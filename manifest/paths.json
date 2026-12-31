@@ -330,6 +330,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/metrics/engine/widgets/widget_catalogue.lua",
+			"from": ["{metrics}/_generated/widgets/widget_catalogue.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/metrics/data",
 			"from": ["{metrics}/catalog/common", "{metrics}/schema"]
 		},
@@ -664,6 +669,41 @@
 		{
 			"to": "{ergoptia.shared}/dictionary/engine/words/data/unicode_classes.lua",
 			"from": ["{dictionary.package}/_generated/common/engine/words/data/unicode_classes.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_catalogue.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_catalogue.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_figures.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_figures.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_drawing.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_drawing.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_places.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_places.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_facts.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_facts.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_board.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_board.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_page.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_page.ahk"],
 			"generated": true
 		},
 		{

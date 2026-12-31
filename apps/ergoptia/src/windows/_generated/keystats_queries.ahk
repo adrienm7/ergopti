@@ -124,6 +124,63 @@ KeystatsQuery(Name, Params := Map()) {
 			["slot", "page_rows", "i"],
 			["literal", "`;"]
 		],
+		"widget.days", [
+			["literal", "SELECT CAST(julianday("],
+			["slot", "today", "s"],
+			["literal", ") - julianday(date) AS INTEGER) AS back, SUM(keys) AS keys, SUM(errors) AS errors, SUM(typing) AS typing, SUM(time) AS time, SUM(credited) AS credited, SUM(produced) AS produced, SUM(replaced) AS replaced, SUM(expansions) AS expansions, SUM(shortcuts) AS shortcuts, SUM(taps) AS taps, SUM(holds) AS holds FROM ( SELECT date, chars AS keys, 0 AS errors, 0 AS typing, 0 AS time, 0 AS credited, hs_chars + llm_chars AS produced, hs_input_chars + llm_input_chars AS replaced, hs_triggers + llm_triggers AS expansions, 0 AS shortcuts, 0 AS taps, 0 AS holds FROM agg_app_day UNION ALL SELECT date, 0, 0, time_sum, time_sum - hs_input_time_sum - llm_input_time_sum, credited - hs_input_credited - llm_input_credited, 0, 0, 0, 0, 0, 0 FROM agg_app_day_buckets WHERE bucket_ms = "],
+			["slot", "pause_ms", "i"],
+			["literal", " UNION ALL SELECT date, 0, bs_total, 0, 0, 0, 0, 0, 0, 0, 0, 0 FROM agg_app_day_errors UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, c, 0, 0 FROM ngram_shortcuts UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, 0, tap_count, hold_count FROM agg_app_day_kc_hold ) WHERE date <= "],
+			["slot", "today", "s"],
+			["literal", " AND date > date("],
+			["slot", "today", "s"],
+			["literal", ", '-' || "],
+			["slot", "days", "i"],
+			["literal", " || ' days') GROUP BY date ORDER BY date`;"]
+		],
+		"widget.hours", [
+			["literal", "SELECT hour, SUM(c) AS count FROM agg_app_day_hourly WHERE date <= "],
+			["slot", "today", "s"],
+			["literal", " AND date > date("],
+			["slot", "today", "s"],
+			["literal", ", '-' || "],
+			["slot", "days", "i"],
+			["literal", " || ' days') GROUP BY hour ORDER BY hour`;"]
+		],
+		"widget.applications", [
+			["literal", "SELECT app AS name, SUM(chars) AS count FROM agg_app_day WHERE date <= "],
+			["slot", "today", "s"],
+			["literal", " AND date > date("],
+			["slot", "today", "s"],
+			["literal", ", '-' || "],
+			["slot", "days", "i"],
+			["literal", " || ' days') AND app <> 'Unknown' GROUP BY app HAVING SUM(chars) > 0 ORDER BY count DESC, app LIMIT "],
+			["slot", "most", "i"],
+			["literal", "`;"]
+		],
+		"widget.shortcuts", [
+			["literal", "SELECT token AS name, SUM(c) AS count FROM ngram_shortcuts WHERE date <= "],
+			["slot", "today", "s"],
+			["literal", " AND date > date("],
+			["slot", "today", "s"],
+			["literal", ", '-' || "],
+			["slot", "days", "i"],
+			["literal", " || ' days') GROUP BY token ORDER BY count DESC, token LIMIT "],
+			["slot", "most", "i"],
+			["literal", "`;"]
+		],
+		"widget.words", [
+			["literal", "SELECT token AS name, SUM(c) AS count FROM ngram_words WHERE date <= "],
+			["slot", "today", "s"],
+			["literal", " AND date > date("],
+			["slot", "today", "s"],
+			["literal", ", '-' || "],
+			["slot", "days", "i"],
+			["literal", " || ' days') AND length(token) >= "],
+			["slot", "shortest", "i"],
+			["literal", " GROUP BY token ORDER BY count DESC, token LIMIT "],
+			["slot", "most", "i"],
+			["literal", "`;"]
+		],
 		"meta.rev", [
 			["literal", "SELECT value FROM meta WHERE key='rev'`;"]
 		],

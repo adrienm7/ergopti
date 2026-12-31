@@ -24,6 +24,7 @@ return {
 		{ path = "shortcuts/engine/actions/refused_actions.lua", kind = "file", sources = { "packages/features/actions/_generated/common/refused_actions.lua" } },
 		{ path = "shortcuts/engine/brightness_actions_data.lua", kind = "file", sources = { "packages/features/actions/_generated/common/brightness_actions_data.lua" } },
 		{ path = "layouts/engine/emulation/game_keys_data.lua", kind = "file", sources = { "packages/layout/layouts/_generated/common/engine/emulation/game_keys_data.lua" } },
+		{ path = "metrics/engine/widgets/widget_catalogue.lua", kind = "file", sources = { "packages/services/metrics/_generated/widgets/widget_catalogue.lua" } },
 		{ path = "shortcuts/engine/actions/catalogue_data.lua", kind = "file", sources = { "packages/features/actions/_generated/common/catalogue_data.lua" } },
 		{ path = "tests/corpus/clipboard/history_vectors.json", kind = "file", sources = { "packages/services/clipboard/tests/common/unit/history_vectors.json" } },
 		{ path = "ui/_generated/metrics_hotstring_families.js", kind = "file", sources = { "packages/services/metrics/_generated/web/metrics_hotstring_families.js" } },

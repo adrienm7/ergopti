@@ -472,6 +472,9 @@ const THEME_OWNER_FILES = new Set([
 	repoExpand('{ergoptia.shared}/core/ui/data/native_theme.toml'),
 	repoExpand('{ergoptia.shared}/core/ui/engine/native_theme_data.lua'),
 	repoExpand('{ergoptia.windows}/_generated/native_theme.ahk'),
+	// The palettes codegen-widgets.cjs computes from the theme's hues.
+	repoExpand('{ergoptia.shared}/metrics/engine/widgets/widget_catalogue.lua'),
+	repoExpand('{ergoptia.windows}/metrics/engine/widgets/widget_catalogue.ahk'),
 	// The pages' canvas, from the same scale, for the Linux windows.
 	repoExpand('{ergoptia.linux}/_generated/page_canvas.lua')
 ]);

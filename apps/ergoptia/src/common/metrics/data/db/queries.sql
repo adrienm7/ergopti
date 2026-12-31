@@ -217,7 +217,66 @@ ORDER BY rowid LIMIT {{i page_rows}};
 
 
 -- ============================================================================
--- 3. METADATA
+-- 3. DESKTOP WIDGETS (one row per day, hour or name, all applications and devices)
+-- ============================================================================
+-- Each column is a text of digits or a name, in the order widget_facts.lua reads
+-- them. {{today}} is the local day, YYYY-MM-DD.
+
+-- name: widget.days
+-- doc: What each day adds up to, by its distance from today. The pause limit is
+-- doc: the dashboard's default, and the time and keys of a trigger a hotstring or a
+-- doc: suggestion replaced leave the speed, as they do there.
+SELECT CAST(julianday({{s today}}) - julianday(date) AS INTEGER) AS back, SUM(keys) AS keys, SUM(errors) AS errors,
+       SUM(typing) AS typing, SUM(time) AS time, SUM(credited) AS credited, SUM(produced) AS produced,
+       SUM(replaced) AS replaced, SUM(expansions) AS expansions, SUM(shortcuts) AS shortcuts,
+       SUM(taps) AS taps, SUM(holds) AS holds
+FROM (
+  SELECT date, chars AS keys, 0 AS errors, 0 AS typing, 0 AS time, 0 AS credited, hs_chars + llm_chars AS produced,
+         hs_input_chars + llm_input_chars AS replaced, hs_triggers + llm_triggers AS expansions,
+         0 AS shortcuts, 0 AS taps, 0 AS holds
+  FROM agg_app_day
+  UNION ALL SELECT date, 0, 0, time_sum, time_sum - hs_input_time_sum - llm_input_time_sum,
+         credited - hs_input_credited - llm_input_credited, 0, 0, 0, 0, 0, 0
+  FROM agg_app_day_buckets WHERE bucket_ms = {{i pause_ms}}
+  UNION ALL SELECT date, 0, bs_total, 0, 0, 0, 0, 0, 0, 0, 0, 0 FROM agg_app_day_errors
+  UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, c, 0, 0 FROM ngram_shortcuts
+  UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, 0, tap_count, hold_count FROM agg_app_day_kc_hold
+)
+WHERE date <= {{s today}} AND date > date({{s today}}, '-' || {{i days}} || ' days')
+GROUP BY date
+ORDER BY date;
+
+-- name: widget.hours
+-- doc: The characters of each hour of the day over the last days.
+SELECT hour, SUM(c) AS count FROM agg_app_day_hourly
+WHERE date <= {{s today}} AND date > date({{s today}}, '-' || {{i days}} || ' days')
+GROUP BY hour
+ORDER BY hour;
+
+-- name: widget.applications
+-- doc: The applications the most was typed in.
+SELECT {{text app AS name}}, SUM(chars) AS count FROM agg_app_day
+WHERE date <= {{s today}} AND date > date({{s today}}, '-' || {{i days}} || ' days') AND app <> 'Unknown'
+GROUP BY app HAVING SUM(chars) > 0
+ORDER BY count DESC, app LIMIT {{i most}};
+
+-- name: widget.shortcuts
+-- doc: The shortcuts made the most often.
+SELECT {{text token AS name}}, SUM(c) AS count FROM ngram_shortcuts
+WHERE date <= {{s today}} AND date > date({{s today}}, '-' || {{i days}} || ' days')
+GROUP BY token
+ORDER BY count DESC, token LIMIT {{i most}};
+
+-- name: widget.words
+-- doc: The words typed the most often, read only when a widget the user added shows them.
+SELECT {{text token AS name}}, SUM(c) AS count FROM ngram_words
+WHERE date <= {{s today}} AND date > date({{s today}}, '-' || {{i days}} || ' days') AND length(token) >= {{i shortest}}
+GROUP BY token
+ORDER BY count DESC, token LIMIT {{i most}};
+
+
+-- ============================================================================
+-- 4. METADATA
 -- ============================================================================
 
 -- name: meta.rev
@@ -255,7 +314,7 @@ UPDATE meta SET value=CAST(CAST(value AS INTEGER)+1 AS TEXT) WHERE key='rev';
 
 
 -- ============================================================================
--- 4. DEVICES
+-- 5. DEVICES
 -- ============================================================================
 
 -- name: devices.upsert
@@ -297,7 +356,7 @@ UPDATE events_system SET id=-rowid WHERE device_id={{s device_id}};
 
 
 -- ============================================================================
--- 5. AGGREGATE UPSERTS (one row per application and day, per device)
+-- 6. AGGREGATE UPSERTS (one row per application and day, per device)
 -- ============================================================================
 -- Every statement adds a flush's delta to the stored row. Sums add, records
 -- take a MAX, the first and last typed minute take a MIN and a MAX, and the
@@ -482,7 +541,7 @@ AND title NOT IN (SELECT title FROM agg_app_day_titles WHERE device_id = {{s dev
 
 
 -- ============================================================================
--- 6. EVENT INSERTS (one row per event, per device)
+-- 7. EVENT INSERTS (one row per event, per device)
 -- ============================================================================
 -- INSERT OR IGNORE: a replayed event keeps the row it already has. A column the
 -- schema declares NOT NULL takes a text slot, a nullable one the `?` form, so

@@ -575,6 +575,20 @@ const GENERATORS = [
 			'{ergoptia.windows}/_generated/keystats_queries.ahk'
 		]
 	},
+	// The widgets of the desktop: their catalogue, their colors and their engine for Windows.
+	{
+		script: 'codegen/metrics/codegen-widgets.cjs',
+		outputs: [
+			'{metrics}/_generated/widgets/widget_catalogue.lua',
+			'{metrics}/_generated/widgets/widget_catalogue.ahk',
+			'{metrics}/_generated/widgets/widget_figures.ahk',
+			'{metrics}/_generated/widgets/widget_drawing.ahk',
+			'{metrics}/_generated/widgets/widget_places.ahk',
+			'{metrics}/_generated/widgets/widget_facts.ahk',
+			'{metrics}/_generated/widgets/widget_board.ahk',
+			'{metrics}/_generated/widgets/widget_page.ahk'
+		]
+	},
 	{
 		script: 'codegen/settings/codegen-feature-inventory.cjs',
 		outputs: ['{ergoptia.docs}/feature-inventory.md', '{ergoptia.docs}/behavior-inventory.md']

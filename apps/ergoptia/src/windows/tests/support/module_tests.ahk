@@ -1809,6 +1809,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/walker/test_walker_edges.ahk"] := true
 		Names["unit/metrics/engine/walker/test_walker_events.ahk"] := true
 		Names["unit/metrics/engine/walker/test_walker_sql.ahk"] := true
+		Names["unit/metrics/ui/test_desktop_widgets_engine.ahk"] := true
 		Names["unit/metrics/ui/test_menu_steps.ahk"] := true
 		Names["unit/metrics/ui/test_metrics_commands.ahk"] := true
 		Names["unit/metrics/ui/test_metrics_menu.ahk"] := true
@@ -3906,6 +3907,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_walker_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_walker_events.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_walker_sql.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_desktop_widgets_engine.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_menu_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_commands.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_menu.ahk

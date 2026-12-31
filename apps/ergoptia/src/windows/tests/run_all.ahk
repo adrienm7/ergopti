@@ -294,6 +294,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../menu/ui/builder/language_rows.ahk
 #Include ../menu/ui/builder/hotstring_app_rows.ahk
 #Include ../dictionary/menu_rows.ahk
+#Include ../metrics/engine/widgets/widgets.ahk
 ; No driver file learns an address: only their stories do (test_learned.ahk).
 #Include ../dictionary/engine/learned_addresses.ahk
 #Include ../_generated/features_manifest.ahk

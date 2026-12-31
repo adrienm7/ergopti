@@ -1,0 +1,147 @@
+--- common/tests/lua/metrics/widgets_contract.lua
+
+--- The engine of the desktop widgets answers every case of
+--- common/tests/corpus/metrics/widget_vectors.json: the figures of the statistics, the
+--- drawings, the widgets put, moved, resized and read from their file, and the page.
+--- The AutoHotkey generated from the same Lua reads the same file.
+local Json = require("core.text.engine.json")
+local Host = require("metrics.engine.widgets.widget_host")
+local Board = require("metrics.engine.widgets.widget_board")
+local Catalogue = require("metrics.engine.widgets.widget_catalogue")
+local Drawing = require("metrics.engine.widgets.widget_drawing")
+local Facts = require("metrics.engine.widgets.widget_facts")
+local Figures = require("metrics.engine.widgets.widget_figures")
+local Page = require("metrics.engine.widgets.widget_page")
+local NativePath = require("core.fs.engine.native_path")
+local shared = debug.getinfo(1, "S").source:gsub("^@", "")
+for _ = 1, 4 do shared = assert(NativePath.dirname(shared)) end
+
+local HEADER = "ergopti-widgets\t1\t0\t0\t1\n"
+local PREFIX = "widgets."
+
+local function read(path)
+	local handle = assert(io.open(path, "rb"), "missing " .. path)
+	local text = handle:read("*a")
+	handle:close()
+	return text
+end
+
+--- A key as the text it stands for, with the names it fills.
+local function text_of(document)
+	return function(key)
+		local id = key:sub(#PREFIX + 1)
+		if id == "thousands" then return " " end
+		local names = document.texts[id]
+		return names and id .. "(" .. names:gsub("%w+", "{%0}") .. ")" or id
+	end
+end
+
+local function screens_of(list)
+	local out = {}
+	for i, screen in ipairs(list) do
+		out[i] = { name = screen.name, zoom = screen.zoom, area = { x = screen.x, y = screen.y, w = screen.w, h = screen.h } }
+	end
+	return out
+end
+
+local function stats_of(document)
+	local stats = Facts.nothing()
+	stats.state, stats.weekday, stats.live = "ok", document.weekday, document.live
+	for _, need in ipairs({ { "days", 1 }, { "hours", 30 }, { "applications", 7 }, { "shortcuts", 7 }, { "words", 30 } }) do
+		Facts.take(stats, { what = need[1], days = need[2] }, document.rows[need[1]])
+	end
+	return stats
+end
+
+local function answer(board, step, screens)
+	if step.act == "drag" then
+		local widget = Board.find(board, step.id)
+		local at = Board.moving(board, widget, tonumber(step.a), tonumber(step.b), screens)
+		Board.dropped(widget, at, screens)
+		return at.x .. "," .. at.y
+	end
+	if step.act == "stretch" then
+		return tostring(Board.stretched(Board.find(board, step.id), tonumber(step.a), tonumber(step.b), screens))
+	end
+	return Page.act(board, step.act, step.id, step.a, step.b, screens)
+end
+
+return function(helpers)
+	local document = assert(Json.decode(read(shared .. "/tests/corpus/metrics/widget_vectors.json")))
+	local stats
+
+	helpers.describe("the engine of the desktop widgets", function()
+		--- A test whose texts are their keys, which are the system's again afterwards.
+		local function it(name, run)
+			helpers.it(name, function()
+				Host.set_texts(text_of(document))
+				Host.set_system(function(stored) return "<" .. stored .. ">" end, function(stored) return "[" .. stored .. "]" end)
+				stats = stats_of(document)
+				local passed, failure = pcall(run)
+				Host.set_texts(nil)
+				Host.set_system(nil, nil)
+				if not passed then error(failure, 0) end
+			end)
+		end
+
+		it("counts as the statistics windows do", function()
+			helpers.assert_true(#document.figures > 0 and #document.runs > 0)
+			for _, case in ipairs(document.figures) do
+				local name = case.metric .. " over " .. case.days
+				helpers.assert_eq(Figures.value(Figures.sum(stats.days, case.days - 1, 0), case.metric), case.value, name)
+				helpers.assert_eq(Figures.change(stats.days, case.days, case.metric), case.change, name .. ", compared")
+			end
+			for _, case in ipairs(document.runs) do
+				helpers.assert_eq(Figures.run(stats.days, case.metric, case.goal), case.run)
+				helpers.assert_eq(Figures.longest_run(stats.days, case.metric, case.goal), case.longest)
+			end
+		end)
+
+		it("draws every form", function()
+			helpers.assert_true(#document.drawings > 0)
+			for _, case in ipairs(document.drawings) do
+				stats.state = case.state
+				local widget = Board.read(HEADER .. case.widget .. "\n").widgets[1]
+				helpers.assert_eq(Drawing.json(Board.drawing(widget, stats, case.mirrored)), case.drawing, case.widget)
+			end
+		end)
+
+		it("puts, moves, resizes and keeps the widgets", function()
+			helpers.assert_true(#document.desks > 0)
+			for _, desk in ipairs(document.desks) do
+				local board, screens = Board.read(desk.start), screens_of(desk.screens)
+				for i, step in ipairs(desk.steps) do
+					helpers.assert_eq(answer(board, step, screens), step.answer, desk.name .. ", step " .. i)
+				end
+				helpers.assert_eq(Board.text(board), desk.text, desk.name)
+				helpers.assert_eq(#board.widgets, #desk.areas, desk.name)
+				for i, widget in ipairs(board.widgets) do
+					local at = Board.area(widget, screens)
+					helpers.assert_eq(table.concat({ at.x, at.y, at.w, at.h }, ","), desk.areas[i], desk.name)
+				end
+				local needs = {}
+				for i, need in ipairs(Board.needs(board)) do needs[i] = need.what .. ":" .. need.days end
+				helpers.assert_eq(table.concat(needs, " "), desk.needs, desk.name)
+				helpers.assert_eq(Board.is_live(board), desk.is_live, desk.name)
+			end
+		end)
+
+		it("tells the page everything as JSON", function()
+			local state = Page.state(Board.read(document.page.file), stats, false, "token", "changed")
+			helpers.assert_eq(state, document.page.state)
+			local decoded = Json.decode(state)
+			helpers.assert_eq(#decoded.kinds, #Catalogue.kinds())
+			helpers.assert_eq(decoded.widgets[1].size, "2x2")
+		end)
+
+		it("never adds a widget past the most, nor shows a typed word unasked", function()
+			local board = Board.empty()
+			local screens = { { name = "A", zoom = 100, area = { x = 0, y = 0, w = 1000, h = 700 } } }
+			for _ = 1, Catalogue.most() do helpers.assert_eq(Page.act(board, "add", 0, "speed", "", screens), "added") end
+			helpers.assert_eq(Page.act(board, "add", 0, "speed", "", screens), "full")
+			for _, kind in ipairs(Catalogue.kinds()) do
+				helpers.assert_eq(kind.private, kind.needs == "words", kind.id)
+			end
+		end)
+	end)
+end

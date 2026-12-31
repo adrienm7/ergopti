@@ -1,0 +1,799 @@
+{
+	"_comment": "What the engine of the desktop widgets answers, on every system. rows are what the queries widget.* give; figures, runs, drawings, desks and page are what the engine makes of them. A text of the interface is its key, with the names it fills in texts.",
+	"texts": {
+		"best_day": "value",
+		"held": "n",
+		"hour": "h",
+		"hours": "h m",
+		"minutes": "n",
+		"of_goal": "goal",
+		"percent": "n",
+		"run_days": "n",
+		"run_longest": "n",
+		"said_calendar": "name weeks days best",
+		"said_figure": "name period value",
+		"said_goal": "goal",
+		"said_hours": "hour",
+		"said_list": "name list",
+		"tapped": "n",
+		"whole_hours": "h"
+	},
+	"weekday": 4,
+	"live": 71,
+	"rows": {
+		"applications": [
+			["Code", "48210"],
+			["Fire\"fox", "21034"],
+			["Notes", "0"]
+		],
+		"days": [
+			["0", "6210", "180", "1100000", "1000000", "6000", "900", "210", "70", "150", "540", "160"],
+			["1", "3000", "90", "700000", "640000", "2900", "400", "100", "30", "60", "200", "70"],
+			["2", "5200", "100", "900000", "850000", "5000", "0", "0", "0", "0", "0", "0"],
+			["4", "100", "200", "0", "0", "0", "0", "0", "0", "0", "0", "0"],
+			["8", "8000", "240", "1500000", "1400000", "7700", "1200", "300", "90", "200", "700", "210"],
+			["731", "9", "9", "9", "9", "9", "9", "9", "9", "9", "9", "9"]
+		],
+		"hours": [
+			["9", "4000"],
+			["14", "9000"],
+			["15", "9000"],
+			["24", "5"],
+			["x", "5"]
+		],
+		"shortcuts": [
+			["cmd+c", "1812"],
+			["ctrl+v", "90"]
+		],
+		"words": [
+			["bonjour", "12"],
+			["été", "3"]
+		]
+	},
+	"figures": [
+		{
+			"change": 33,
+			"days": 1,
+			"metric": "speed",
+			"value": 80
+		},
+		{
+			"change": 2,
+			"days": 2,
+			"metric": "speed",
+			"value": 72
+		},
+		{
+			"change": 109,
+			"days": 1,
+			"metric": "words",
+			"value": 1380
+		},
+		{
+			"change": 74,
+			"days": 7,
+			"metric": "words",
+			"value": 3100
+		},
+		{
+			"change": 0,
+			"days": 1,
+			"metric": "clean",
+			"value": 97
+		},
+		{
+			"change": -1,
+			"days": 7,
+			"metric": "clean",
+			"value": 96
+		},
+		{
+			"change": 80,
+			"days": 7,
+			"metric": "time",
+			"value": 45
+		},
+		{
+			"change": 10,
+			"days": 7,
+			"metric": "saved",
+			"value": 990
+		},
+		{
+			"change": 0,
+			"days": 30,
+			"metric": "expansions",
+			"value": 190
+		},
+		{
+			"change": 150,
+			"days": 1,
+			"metric": "shortcuts",
+			"value": 150
+		},
+		{
+			"change": 5,
+			"days": 7,
+			"metric": "taps",
+			"value": 740
+		},
+		{
+			"change": 9,
+			"days": 7,
+			"metric": "holds",
+			"value": 230
+		},
+		{
+			"change": 0,
+			"days": 365,
+			"metric": "keys",
+			"value": 22510
+		}
+	],
+	"runs": [
+		{
+			"goal": 250,
+			"longest": 3,
+			"metric": "words",
+			"run": 3
+		},
+		{
+			"goal": 700,
+			"longest": 1,
+			"metric": "words",
+			"run": 1
+		},
+		{
+			"goal": 5000,
+			"longest": 0,
+			"metric": "words",
+			"run": 0
+		},
+		{
+			"goal": 1,
+			"longest": 3,
+			"metric": "speed",
+			"run": 3
+		}
+	],
+	"drawings": [
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":880,\"said\":\"said_figure(metric_speed period_7 71)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_speed\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1620,\"h\":300,\"color\":\"ink\",\"size\":300,\"text\":\"71\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":645,\"w\":1080,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"period_7\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1210,\"y\":645,\"w\":540,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"▼ percent(2)\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "speed\tspeed\t2\t1\t7\t60\tblue\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":880,\"h\":880,\"said\":\"said_figure(metric_speed period_7 71)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":110,\"w\":620,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"short_period_7\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":265,\"w\":620,\"h\":240,\"color\":\"ink\",\"size\":240,\"text\":\"71\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"note\",\"x\":130,\"y\":535,\"w\":620,\"h\":275,\"color\":\"muted\",\"size\":125,\"text\":\"metric_speed\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "speed\tspeed\t1\t1\t7\t60\tblue\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":1880,\"said\":\"said_figure(metric_speed period_7 71)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_speed\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1620,\"h\":440,\"color\":\"ink\",\"size\":440,\"text\":\"71\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":785,\"w\":1080,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"period_7\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1210,\"y\":785,\"w\":540,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"▼ percent(2)\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":1734,\"w\":174,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":361,\"y\":1734,\"w\":174,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":592,\"y\":1734,\"w\":174,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":823,\"y\":1734,\"w\":174,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1054,\"y\":1103,\"w\":174,\"h\":647,\"color\":\"soft\",\"size\":40,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1285,\"y\":1195,\"w\":174,\"h\":555,\"color\":\"soft\",\"size\":40,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1516,\"y\":1010,\"w\":174,\"h\":740,\"color\":\"series\",\"size\":40,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "speed\tspeed\t2\t2\t7\t60\tblue\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":880,\"h\":880,\"said\":\"said_figure(metric_words period_1 1 380)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":110,\"w\":620,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"short_period_1\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":265,\"w\":620,\"h\":240,\"color\":\"ink\",\"size\":240,\"text\":\"1 380\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"note\",\"x\":130,\"y\":535,\"w\":620,\"h\":275,\"color\":\"muted\",\"size\":125,\"text\":\"metric_words\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "figure\twords\t1\t1\t1\t1000\tteal\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":1880,\"said\":\"said_figure(metric_words period_1 1 380) said_goal(1 500)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"ring\",\"x\":130,\"y\":130,\"w\":1620,\"h\":1620,\"color\":\"track\",\"size\":180,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":360,\"points\":[]},{\"kind\":\"ring\",\"x\":130,\"y\":130,\"w\":1620,\"h\":1620,\"color\":\"vivid\",\"size\":180,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":331,\"points\":[]},{\"kind\":\"text\",\"x\":454,\"y\":718,\"w\":972,\"h\":324,\"color\":\"ink\",\"size\":324,\"text\":\"1 380\",\"align\":\"center\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":454,\"y\":1102,\"w\":972,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"of_goal(1 500)\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "goal\twords\t2\t2\t1\t1500\tgreen\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "dark",
+			"drawing": "{\"w\":3880,\"h\":1880,\"said\":\"said_figure(metric_time period_1 minutes(18)) said_goal(whole_hours(1))\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":3880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"ring\",\"x\":2130,\"y\":130,\"w\":1620,\"h\":1620,\"color\":\"track\",\"size\":180,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":360,\"points\":[]},{\"kind\":\"ring\",\"x\":2130,\"y\":130,\"w\":1620,\"h\":1620,\"color\":\"vivid\",\"size\":180,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":108,\"points\":[]},{\"kind\":\"text\",\"x\":2454,\"y\":778,\"w\":972,\"h\":324,\"color\":\"ink\",\"size\":324,\"text\":\"percent(30)\",\"align\":\"center\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":650,\"w\":1870,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_time\",\"align\":\"end\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":830,\"w\":1870,\"h\":240,\"color\":\"ink\",\"size\":240,\"text\":\"minutes(18)\",\"align\":\"end\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":1120,\"w\":1870,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"of_goal(whole_hours(1))\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": true,
+			"state": "ok",
+			"widget": "goal\ttime\t4\t2\t1\t60\tgreen\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":880,\"said\":\"said_list(run run_days(3)) run_longest(3).\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"run\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1620,\"h\":250,\"color\":\"ink\",\"size\":250,\"text\":\"run_days(3)\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":655,\"w\":115,\"h\":115,\"color\":\"track\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":361,\"y\":655,\"w\":115,\"h\":115,\"color\":\"track\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":592,\"y\":655,\"w\":115,\"h\":115,\"color\":\"track\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":823,\"y\":655,\"w\":115,\"h\":115,\"color\":\"track\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1054,\"y\":655,\"w\":115,\"h\":115,\"color\":\"vivid\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1285,\"y\":655,\"w\":115,\"h\":115,\"color\":\"vivid\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1516,\"y\":655,\"w\":115,\"h\":115,\"color\":\"vivid\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "run\twords\t2\t1\t365\t250\torange\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":1880,\"said\":\"said_list(run run_days(3)) run_longest(3).\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"run\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1620,\"h\":380,\"color\":\"ink\",\"size\":380,\"text\":\"run_days(3)\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":730,\"w\":1620,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"run_longest(3)\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":1625,\"w\":173,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_5\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":361,\"y\":1625,\"w\":173,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_6\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":592,\"y\":1625,\"w\":173,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_7\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":823,\"y\":1625,\"w\":173,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_1\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1054,\"y\":1625,\"w\":173,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_2\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1285,\"y\":1625,\"w\":173,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_3\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1516,\"y\":1625,\"w\":173,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"weekday_4\",\"align\":\"center\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":1412,\"w\":173,\"h\":173,\"color\":\"track\",\"size\":86,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":361,\"y\":1412,\"w\":173,\"h\":173,\"color\":\"track\",\"size\":86,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":592,\"y\":1412,\"w\":173,\"h\":173,\"color\":\"track\",\"size\":86,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":823,\"y\":1412,\"w\":173,\"h\":173,\"color\":\"track\",\"size\":86,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1054,\"y\":1412,\"w\":173,\"h\":173,\"color\":\"vivid\",\"size\":86,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1285,\"y\":1412,\"w\":173,\"h\":173,\"color\":\"vivid\",\"size\":86,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1516,\"y\":1412,\"w\":173,\"h\":173,\"color\":\"vivid\",\"size\":86,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "run\twords\t2\t2\t365\t250\torange\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "dark",
+			"drawing": "{\"w\":3880,\"h\":1880,\"said\":\"said_figure(metric_words period_7 3 100) best_day(1 380).\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":3880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1336,\"y\":130,\"w\":2414,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_words\",\"align\":\"end\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1206,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"period_7\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1940,\"y\":310,\"w\":1810,\"h\":240,\"color\":\"ink\",\"size\":240,\"text\":\"3 100\",\"align\":\"end\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":405,\"w\":1810,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"best_day(1 380)\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":3362,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_5\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2845,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_6\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2328,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_7\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1811,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_1\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1294,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_2\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":777,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_3\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":260,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"weekday_4\",\"align\":\"center\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3362,\"y\":1579,\"w\":388,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2845,\"y\":1579,\"w\":388,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2328,\"y\":1579,\"w\":388,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1811,\"y\":1579,\"w\":388,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1294,\"y\":876,\"w\":388,\"h\":719,\"color\":\"series\",\"size\":40,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":777,\"y\":1139,\"w\":388,\"h\":456,\"color\":\"soft\",\"size\":40,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":260,\"y\":640,\"w\":388,\"h\":955,\"color\":\"series\",\"size\":40,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":259,\"y\":903,\"w\":3491,\"h\":10,\"color\":\"muted\",\"size\":5,\"text\":\"\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": true,
+			"state": "ok",
+			"widget": "bars\twords\t4\t2\t7\t1000\tpurple\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":1880,\"said\":\"said_figure(metric_words period_30 4 880) best_day(1 780).\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_words\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1620,\"h\":240,\"color\":\"ink\",\"size\":240,\"text\":\"4 880\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":570,\"w\":1620,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"period_30\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":184,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":238,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":292,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":346,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":400,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":454,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":508,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":562,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":616,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":670,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":724,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":778,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":832,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":886,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":940,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":994,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1048,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1102,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1156,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1210,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1264,\"y\":775,\"w\":41,\"h\":975,\"color\":\"series\",\"size\":13,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1318,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1372,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1426,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1480,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1534,\"y\":1734,\"w\":41,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1588,\"y\":1181,\"w\":41,\"h\":569,\"color\":\"series\",\"size\":13,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1642,\"y\":1389,\"w\":41,\"h\":361,\"color\":\"soft\",\"size\":13,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1696,\"y\":995,\"w\":41,\"h\":755,\"color\":\"series\",\"size\":13,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":1203,\"w\":1607,\"h\":10,\"color\":\"muted\",\"size\":5,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "bars\twords\t2\t2\t30\t1000\tpurple\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":3880,\"h\":1880,\"said\":\"said_figure(metric_speed period_30 72) best_day(80).\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":3880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":2414,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_speed\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2544,\"y\":130,\"w\":1206,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"period_30\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1810,\"h\":240,\"color\":\"ink\",\"size\":240,\"text\":\"72\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"line\",\"x\":175,\"y\":640,\"w\":3530,\"h\":1100,\"color\":\"vivid\",\"size\":28,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[2731,937,3461,1064,3583,1487,3705,640]},{\"kind\":\"box\",\"x\":175,\"y\":1740,\"w\":3530,\"h\":10,\"color\":\"track\",\"size\":5,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3660,\"y\":595,\"w\":90,\"h\":90,\"color\":\"vivid\",\"size\":45,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "curve\tspeed\t4\t2\t30\t60\tblue\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":3880,\"h\":1880,\"said\":\"said_calendar(metric_words 18 5 1 780)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":3880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":3620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_words\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":764,\"w\":165,\"h\":165,\"color\":\"heat5\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"heat1\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3532,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3532,\"y\":567,\"w\":165,\"h\":165,\"color\":\"heat3\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3532,\"y\":764,\"w\":165,\"h\":165,\"color\":\"heat2\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3532,\"y\":961,\"w\":165,\"h\":165,\"color\":\"heat4\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "calendar\twords\t4\t2\t365\t1000\tgreen\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":3880,\"h\":1880,\"said\":\"said_hours(hour(14))\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":3880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":2414,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"hours_title\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2544,\"y\":130,\"w\":1206,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"period_30\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":280,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":430,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":580,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":730,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":880,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1030,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1180,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1330,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1480,\"y\":1039,\"w\":113,\"h\":526,\"color\":\"soft\",\"size\":37,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1630,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1780,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1930,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2080,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2230,\"y\":380,\"w\":113,\"h\":1185,\"color\":\"series\",\"size\":37,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2380,\"y\":380,\"w\":113,\"h\":1185,\"color\":\"soft\",\"size\":37,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2530,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2680,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2830,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2980,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3130,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3280,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3430,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3580,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":1625,\"w\":905,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"hour(0)\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1035,\"y\":1625,\"w\":905,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"hour(6)\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1940,\"y\":1625,\"w\":905,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"hour(12)\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2845,\"y\":1625,\"w\":905,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"hour(18)\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "hours\tkeys\t4\t2\t30\t5000\tamber\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":1880,\"said\":\"said_list(records metric_speed 80, metric_words 1 780, run run_days(3))\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"records\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":370,\"w\":1620,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"metric_speed\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":525,\"w\":1620,\"h\":200,\"color\":\"ink\",\"size\":200,\"text\":\"80\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":830,\"w\":1620,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"metric_words\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":985,\"w\":1620,\"h\":200,\"color\":\"ink\",\"size\":200,\"text\":\"1 780\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":1290,\"w\":1620,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"run\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":1445,\"w\":1620,\"h\":200,\"color\":\"ink\",\"size\":200,\"text\":\"run_days(3)\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "records\twords\t2\t2\t365\t250\tpink\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":1880,\"said\":\"said_list(ranking_applications [Code] 48 210, [Fire\\u0022fox] 21 034)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"ranking_applications\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":360,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"[Code]\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":360,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"48 210\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":645,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"[Fire\\u0022fox]\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":645,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"21 034\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":706,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "applications\tapplications\t2\t2\t7\t1\tindigo\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":1880,\"said\":\"said_list(ranking_shortcuts <cmd+c> 1 812, <ctrl+v> 90)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"ranking_shortcuts\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":360,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"<cmd+c>\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":360,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"1 812\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":645,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"<ctrl+v>\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":645,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"90\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":80,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "shortcuts\tshortcuts\t2\t2\t7\t100\tfuchsia\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":880,\"said\":\"said_list(split tapped(740), held(230))\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"split\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":360,\"w\":1620,\"h\":130,\"color\":\"track\",\"size\":65,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":360,\"w\":1620,\"h\":130,\"color\":\"soft\",\"size\":65,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":360,\"w\":1235,\"h\":130,\"color\":\"series\",\"size\":65,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":550,\"w\":810,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"tapped(740)\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":940,\"y\":550,\"w\":810,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"held(230)\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "tap_hold\ttaps\t2\t1\t7\t1\tteal\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":1880,\"said\":\"said_list(ranking_words bonjour 12, été 3)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"ranking_words\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":360,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"bonjour\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":360,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"12\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":645,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"été\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":645,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"3\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":405,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "words\twords\t2\t2\t30\t1000\tred\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":1880,\"said\":\"said_list(live 71)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"ring\",\"x\":130,\"y\":130,\"w\":1620,\"h\":1620,\"color\":\"track\",\"size\":180,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":225,\"sweep\":270,\"points\":[]},{\"kind\":\"ring\",\"x\":130,\"y\":130,\"w\":1620,\"h\":1620,\"color\":\"vivid\",\"size\":180,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":225,\"sweep\":213,\"points\":[]},{\"kind\":\"text\",\"x\":454,\"y\":697,\"w\":972,\"h\":405,\"color\":\"ink\",\"size\":405,\"text\":\"71\",\"align\":\"center\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":454,\"y\":1152,\"w\":972,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"unit_speed\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "live\tspeed\t2\t2\t1\t60\tcyan\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":880,\"said\":\"metric_speed. state_off\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"note\",\"x\":130,\"y\":130,\"w\":1620,\"h\":620,\"color\":\"ink\",\"size\":125,\"text\":\"state_off\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "off",
+			"widget": "speed\tspeed\t2\t1\t7\t60\tblue\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":880,\"h\":880,\"said\":\"metric_speed. state_off\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"note\",\"x\":130,\"y\":130,\"w\":620,\"h\":620,\"color\":\"ink\",\"size\":125,\"text\":\"short_state_off\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "off",
+			"widget": "speed\tspeed\t1\t1\t7\t60\tblue\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":3880,\"h\":1880,\"said\":\"metric_words. state_unreadable\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":3880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":3620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_words\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"note\",\"x\":130,\"y\":350,\"w\":3620,\"h\":1400,\"color\":\"ink\",\"size\":125,\"text\":\"state_unreadable\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "unreadable",
+			"widget": "bars\twords\t4\t2\t7\t1000\tpurple\t100\t100\t0\t\t1\t0\t12\t12"
+		},
+		{
+			"appearance": "light",
+			"drawing": "{\"w\":1880,\"h\":1880,\"said\":\"ranking_applications. state_loading\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"ranking_applications\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"note\",\"x\":130,\"y\":350,\"w\":1620,\"h\":1400,\"color\":\"ink\",\"size\":125,\"text\":\"state_loading\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]}",
+			"mirrored": false,
+			"state": "ok",
+			"widget": "applications\tapplications\t2\t2\t30\t1\tindigo\t100\t100\t0\t\t1\t0\t12\t12"
+		}
+	],
+	"desks": [
+		{
+			"areas": [
+				"1720,36,188,88",
+				"1720,136,188,188",
+				"1520,336,388,188",
+				"1720,536,188,188",
+				"1720,736,188,188",
+				"1320,36,388,188"
+			],
+			"is_live": true,
+			"name": "added one under the other, then in the next column",
+			"needs": "days:730 words:30",
+			"screens": [
+				{
+					"h": 1056,
+					"name": "A",
+					"w": 1920,
+					"x": 0,
+					"y": 24,
+					"zoom": 100
+				},
+				{
+					"h": 1440,
+					"name": "B",
+					"w": 2560,
+					"x": 1920,
+					"y": 0,
+					"zoom": 150
+				}
+			],
+			"start": "",
+			"steps": [
+				{
+					"a": "speed",
+					"act": "add",
+					"answer": "added",
+					"b": "",
+					"id": 0
+				},
+				{
+					"a": "goal",
+					"act": "add",
+					"answer": "added",
+					"b": "",
+					"id": 0
+				},
+				{
+					"a": "bars",
+					"act": "add",
+					"answer": "added",
+					"b": "",
+					"id": 0
+				},
+				{
+					"a": "words",
+					"act": "add",
+					"answer": "added",
+					"b": "",
+					"id": 0
+				},
+				{
+					"a": "live",
+					"act": "add",
+					"answer": "added",
+					"b": "",
+					"id": 0
+				},
+				{
+					"a": "calendar",
+					"act": "add",
+					"answer": "added",
+					"b": "",
+					"id": 0
+				},
+				{
+					"a": "nope",
+					"act": "add",
+					"answer": "",
+					"b": "",
+					"id": 0
+				}
+			],
+			"text": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t1\t7\t60\tblue\t100\t100\t0\tA\t1\t0\t12\t12\ngoal\twords\t2\t2\t1\t1000\tgreen\t100\t100\t0\tA\t1\t0\t12\t112\nbars\twords\t4\t2\t7\t1000\tpurple\t100\t100\t0\tA\t1\t0\t12\t312\nwords\twords\t2\t2\t30\t1000\tred\t100\t100\t0\tA\t1\t1\t12\t356\nlive\tspeed\t2\t2\t1\t60\tcyan\t100\t100\t0\tA\t1\t1\t12\t156\ncalendar\twords\t4\t2\t365\t1000\tgreen\t100\t100\t0\tA\t1\t0\t212\t12\n"
+		},
+		{
+			"areas": ["1626,36,282,282"],
+			"is_live": false,
+			"name": "what the catalogue does not offer is refused",
+			"needs": "days:730",
+			"screens": [
+				{
+					"h": 1056,
+					"name": "A",
+					"w": 1920,
+					"x": 0,
+					"y": 24,
+					"zoom": 100
+				},
+				{
+					"h": 1440,
+					"name": "B",
+					"w": 2560,
+					"x": 1920,
+					"y": 0,
+					"zoom": 150
+				}
+			],
+			"start": "",
+			"steps": [
+				{
+					"a": "figure",
+					"act": "add",
+					"answer": "added",
+					"b": "",
+					"id": 0
+				},
+				{
+					"a": "metric",
+					"act": "set",
+					"answer": "changed",
+					"b": "time",
+					"id": 1
+				},
+				{
+					"a": "metric",
+					"act": "set",
+					"answer": "",
+					"b": "taps",
+					"id": 1
+				},
+				{
+					"a": "size",
+					"act": "set",
+					"answer": "changed",
+					"b": "2x2",
+					"id": 1
+				},
+				{
+					"a": "size",
+					"act": "set",
+					"answer": "",
+					"b": "3x3",
+					"id": 1
+				},
+				{
+					"a": "days",
+					"act": "set",
+					"answer": "changed",
+					"b": "30",
+					"id": 1
+				},
+				{
+					"a": "days",
+					"act": "set",
+					"answer": "",
+					"b": "31",
+					"id": 1
+				},
+				{
+					"a": "goal",
+					"act": "set",
+					"answer": "changed",
+					"b": "120",
+					"id": 1
+				},
+				{
+					"a": "goal",
+					"act": "set",
+					"answer": "",
+					"b": "121",
+					"id": 1
+				},
+				{
+					"a": "hue",
+					"act": "set",
+					"answer": "changed",
+					"b": "pink",
+					"id": 1
+				},
+				{
+					"a": "hue",
+					"act": "set",
+					"answer": "",
+					"b": "nope",
+					"id": 1
+				},
+				{
+					"a": "scale",
+					"act": "set",
+					"answer": "changed",
+					"b": "150",
+					"id": 1
+				},
+				{
+					"a": "scale",
+					"act": "set",
+					"answer": "",
+					"b": "-1",
+					"id": 1
+				},
+				{
+					"a": "opacity",
+					"act": "set",
+					"answer": "changed",
+					"b": "80",
+					"id": 1
+				},
+				{
+					"a": "above",
+					"act": "set",
+					"answer": "changed",
+					"b": "1",
+					"id": 1
+				},
+				{
+					"a": "above",
+					"act": "set",
+					"answer": "",
+					"b": "yes",
+					"id": 1
+				},
+				{
+					"a": "hue",
+					"act": "set",
+					"answer": "",
+					"b": "pink",
+					"id": 9
+				},
+				{
+					"a": "",
+					"act": "remove",
+					"answer": "",
+					"b": "",
+					"id": 9
+				},
+				{
+					"a": "locked",
+					"act": "all",
+					"answer": "changed",
+					"b": "1",
+					"id": 0
+				},
+				{
+					"a": "nope",
+					"act": "all",
+					"answer": "",
+					"b": "1",
+					"id": 0
+				},
+				{
+					"a": "discreet",
+					"act": "all",
+					"answer": "changed",
+					"b": "0",
+					"id": 0
+				},
+				{
+					"a": "hidden",
+					"act": "all",
+					"answer": "",
+					"b": "2",
+					"id": 0
+				}
+			],
+			"text": "ergopti-widgets\t1\t0\t1\t0\nfigure\ttime\t2\t2\t30\t120\tpink\t150\t80\t1\tA\t1\t0\t12\t12\n"
+		},
+		{
+			"areas": ["22,46,188,88", "3706,906,582,282"],
+			"is_live": false,
+			"name": "drawn to an edge and to its neighbor, over to another screen",
+			"needs": "days:730",
+			"screens": [
+				{
+					"h": 1056,
+					"name": "A",
+					"w": 1920,
+					"x": 0,
+					"y": 24,
+					"zoom": 100
+				},
+				{
+					"h": 1440,
+					"name": "B",
+					"w": 2560,
+					"x": 1920,
+					"y": 0,
+					"zoom": 150
+				}
+			],
+			"start": "",
+			"steps": [
+				{
+					"a": "speed",
+					"act": "add",
+					"answer": "added",
+					"b": "",
+					"id": 0
+				},
+				{
+					"a": "goal",
+					"act": "add",
+					"answer": "added",
+					"b": "",
+					"id": 0
+				},
+				{
+					"a": "8",
+					"act": "drag",
+					"answer": "12,36",
+					"b": "40",
+					"id": 1
+				},
+				{
+					"a": "208",
+					"act": "drag",
+					"answer": "212,36",
+					"b": "30",
+					"id": 2
+				},
+				{
+					"a": "4100",
+					"act": "drag",
+					"answer": "4100,1000",
+					"b": "1000",
+					"id": 2
+				},
+				{
+					"a": "-500",
+					"act": "drag",
+					"answer": "0,24",
+					"b": "-500",
+					"id": 1
+				},
+				{
+					"a": "390",
+					"act": "stretch",
+					"answer": "false",
+					"b": "190",
+					"id": 2
+				},
+				{
+					"a": "560",
+					"act": "stretch",
+					"answer": "true",
+					"b": "190",
+					"id": 2
+				},
+				{
+					"a": "right",
+					"act": "move",
+					"answer": "changed",
+					"b": "",
+					"id": 1
+				},
+				{
+					"a": "down",
+					"act": "move",
+					"answer": "changed",
+					"b": "",
+					"id": 1
+				},
+				{
+					"a": "aside",
+					"act": "move",
+					"answer": "",
+					"b": "",
+					"id": 1
+				}
+			],
+			"text": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t1\t7\t60\tblue\t100\t100\t0\tA\t0\t0\t22\t22\ngoal\twords\t4\t2\t1\t1000\tgreen\t100\t100\t0\tB\t1\t1\t128\t168\n"
+		},
+		{
+			"areas": ["1665,815,235,235"],
+			"is_live": false,
+			"name": "a screen that is gone keeps its place",
+			"needs": "days:730",
+			"screens": [
+				{
+					"h": 1056,
+					"name": "A",
+					"w": 1920,
+					"x": 0,
+					"y": 24,
+					"zoom": 100
+				}
+			],
+			"start": "ergopti-widgets\t1\t1\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t125\t90\t1\tB\t1\t1\t20\t30\n",
+			"steps": [],
+			"text": "ergopti-widgets\t1\t1\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t125\t90\t1\tB\t1\t1\t20\t30\n"
+		},
+		{
+			"areas": ["4098,1043,352,352"],
+			"is_live": false,
+			"name": "and is found again when it is back",
+			"needs": "days:730",
+			"screens": [
+				{
+					"h": 1056,
+					"name": "A",
+					"w": 1920,
+					"x": 0,
+					"y": 24,
+					"zoom": 100
+				},
+				{
+					"h": 1440,
+					"name": "B",
+					"w": 2560,
+					"x": 1920,
+					"y": 0,
+					"zoom": 150
+				}
+			],
+			"start": "ergopti-widgets\t1\t1\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t125\t90\t1\tB\t1\t1\t20\t30\n",
+			"steps": [],
+			"text": "ergopti-widgets\t1\t1\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t125\t90\t1\tB\t1\t1\t20\t30\n"
+		},
+		{
+			"areas": ["1720,36,188,88"],
+			"is_live": false,
+			"name": "a damaged file keeps what is readable",
+			"needs": "days:730",
+			"screens": [
+				{
+					"h": 1056,
+					"name": "A",
+					"w": 1920,
+					"x": 0,
+					"y": 24,
+					"zoom": 100
+				},
+				{
+					"h": 1440,
+					"name": "B",
+					"w": 2560,
+					"x": 1920,
+					"y": 0,
+					"zoom": 150
+				}
+			],
+			"start": "ergopti-widgets\t1\t0\t1\t0\nspeed\tspeed\nnope\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\nspeed\tnope\t9\t9\t3\t7\tnope\t7\t7\t7\tA\t0\t0\tx\t2\n",
+			"steps": [],
+			"text": "ergopti-widgets\t1\t0\t1\t0\nspeed\tspeed\t2\t1\t7\t60\tblue\t100\t100\t0\t\t1\t0\t12\t12\n"
+		},
+		{
+			"areas": [],
+			"is_live": false,
+			"name": "another version says nothing",
+			"needs": "",
+			"screens": [
+				{
+					"h": 1056,
+					"name": "A",
+					"w": 1920,
+					"x": 0,
+					"y": 24,
+					"zoom": 100
+				},
+				{
+					"h": 1440,
+					"name": "B",
+					"w": 2560,
+					"x": 1920,
+					"y": 0,
+					"zoom": 150
+				}
+			],
+			"start": "ergopti-widgets\t2\t0\t1\t0\nspeed\tspeed\n",
+			"steps": [],
+			"text": "ergopti-widgets\t1\t0\t0\t1\n"
+		}
+	],
+	"page": {
+		"file": "ergopti-widgets\t1\t1\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t125\t90\t1\tB\t1\t1\t20\t30\n",
+		"state": "{\"session\":\"token\",\"notice\":\"changed\",\"state\":\"ok\",\"hidden\":true,\"locked\":false,\"discreet\":true,\"is_full\":false,\"periods\":[1,7,30,365],\"scales\":[75,100,125,150,200],\"opacities\":[100,95,90,85,80,75,70],\"hues\":[\"red\",\"orange\",\"amber\",\"yellow\",\"lime\",\"green\",\"teal\",\"cyan\",\"sky\",\"blue\",\"indigo\",\"purple\",\"fuchsia\",\"pink\",\"stone\"],\"kinds\":[{\"id\":\"speed\",\"form\":\"figure\",\"metrics\":[\"speed\"],\"sizes\":[\"2x1\",\"1x1\",\"2x2\"],\"private\":false,\"drawing\":{\"w\":1880,\"h\":880,\"said\":\"said_figure(metric_speed period_7 71)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_speed\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1620,\"h\":300,\"color\":\"ink\",\"size\":300,\"text\":\"71\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":645,\"w\":1080,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"period_7\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1210,\"y\":645,\"w\":540,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"▼ percent(2)\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#e8eef3\",\"wash\":\"#d6e1ea\",\"soft\":\"#7397b8\",\"series\":\"#00427e\",\"vivid\":\"#0077db\",\"heat1\":\"#b8cadb\",\"heat2\":\"#8aa8c4\",\"heat3\":\"#5c86ac\",\"heat4\":\"#2e6495\",\"heat5\":\"#00427e\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#3e444b\",\"wash\":\"#4c5560\",\"soft\":\"#677586\",\"series\":\"#bcdbff\",\"vivid\":\"#008cff\",\"heat1\":\"#525c69\",\"heat2\":\"#6d7c8e\",\"heat3\":\"#879cb4\",\"heat4\":\"#a2bbd9\",\"heat5\":\"#bcdbff\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#2f3740\",\"wash\":\"#2f3740\",\"soft\":\"#4f5c6b\",\"series\":\"#bcdbff\",\"vivid\":\"#bcdbff\",\"heat1\":\"#353d47\",\"heat2\":\"#566575\",\"heat3\":\"#788ca3\",\"heat4\":\"#9ab4d1\",\"heat5\":\"#bcdbff\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"live\",\"form\":\"dial\",\"metrics\":[\"speed\"],\"sizes\":[\"2x2\"],\"private\":false,\"drawing\":{\"w\":1880,\"h\":1880,\"said\":\"said_list(live 71)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"ring\",\"x\":130,\"y\":130,\"w\":1620,\"h\":1620,\"color\":\"track\",\"size\":180,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":225,\"sweep\":270,\"points\":[]},{\"kind\":\"ring\",\"x\":130,\"y\":130,\"w\":1620,\"h\":1620,\"color\":\"vivid\",\"size\":180,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":225,\"sweep\":213,\"points\":[]},{\"kind\":\"text\",\"x\":454,\"y\":697,\"w\":972,\"h\":405,\"color\":\"ink\",\"size\":405,\"text\":\"71\",\"align\":\"center\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":454,\"y\":1152,\"w\":972,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"unit_speed\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#e8eff0\",\"wash\":\"#d6e2e5\",\"soft\":\"#739ba6\",\"series\":\"#004a5d\",\"vivid\":\"#0084a4\",\"heat1\":\"#b8ccd2\",\"heat2\":\"#8aacb4\",\"heat3\":\"#5c8b97\",\"heat4\":\"#2e6b7a\",\"heat5\":\"#004a5d\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#39454b\",\"wash\":\"#445760\",\"soft\":\"#587986\",\"series\":\"#99e4ff\",\"vivid\":\"#009bbf\",\"heat1\":\"#485f69\",\"heat2\":\"#5d808e\",\"heat3\":\"#71a1b4\",\"heat4\":\"#85c3d9\",\"heat5\":\"#99e4ff\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#263940\",\"wash\":\"#263940\",\"soft\":\"#40606b\",\"series\":\"#99e4ff\",\"vivid\":\"#99e4ff\",\"heat1\":\"#2b4047\",\"heat2\":\"#466975\",\"heat3\":\"#6292a3\",\"heat4\":\"#7dbbd1\",\"heat5\":\"#99e4ff\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"figure\",\"form\":\"figure\",\"metrics\":[\"words\",\"time\",\"clean\",\"saved\",\"expansions\",\"shortcuts\",\"keys\"],\"sizes\":[\"2x1\",\"1x1\",\"2x2\"],\"private\":false,\"drawing\":{\"w\":1880,\"h\":880,\"said\":\"said_figure(metric_words period_1 1 380)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_words\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1620,\"h\":300,\"color\":\"ink\",\"size\":300,\"text\":\"1 380\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":645,\"w\":1080,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"period_1\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1210,\"y\":645,\"w\":540,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"▲ percent(109)\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#e8efef\",\"wash\":\"#d6e3e2\",\"soft\":\"#709b99\",\"series\":\"#004d49\",\"vivid\":\"#008a82\",\"heat1\":\"#b8cdcc\",\"heat2\":\"#8aadab\",\"heat3\":\"#5c8d8b\",\"heat4\":\"#2e6d6a\",\"heat5\":\"#004d49\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#364647\",\"wash\":\"#3f5a5a\",\"soft\":\"#4f7c7a\",\"series\":\"#83ede4\",\"vivid\":\"#00a199\",\"heat1\":\"#426161\",\"heat2\":\"#528482\",\"heat3\":\"#63a7a2\",\"heat4\":\"#73cac3\",\"heat5\":\"#83ede4\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#213b39\",\"wash\":\"#213b39\",\"soft\":\"#36615d\",\"series\":\"#83ede4\",\"vivid\":\"#83ede4\",\"heat1\":\"#254240\",\"heat2\":\"#3c6d69\",\"heat3\":\"#549892\",\"heat4\":\"#6bc2bb\",\"heat5\":\"#83ede4\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"goal\",\"form\":\"goal\",\"metrics\":[\"words\",\"time\",\"speed\",\"clean\",\"shortcuts\"],\"sizes\":[\"2x2\",\"4x2\"],\"private\":false,\"drawing\":{\"w\":1880,\"h\":1880,\"said\":\"said_figure(metric_words period_1 1 380) said_goal(1 000)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"ring\",\"x\":130,\"y\":130,\"w\":1620,\"h\":1620,\"color\":\"track\",\"size\":180,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":360,\"points\":[]},{\"kind\":\"ring\",\"x\":130,\"y\":130,\"w\":1620,\"h\":1620,\"color\":\"vivid\",\"size\":180,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":360,\"points\":[]},{\"kind\":\"text\",\"x\":454,\"y\":718,\"w\":972,\"h\":324,\"color\":\"ink\",\"size\":324,\"text\":\"1 380\",\"align\":\"center\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":454,\"y\":1102,\"w\":972,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"of_goal(1 000)\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#e8efea\",\"wash\":\"#d6e3da\",\"soft\":\"#709e7e\",\"series\":\"#005119\",\"vivid\":\"#009033\",\"heat1\":\"#b8cebf\",\"heat2\":\"#8aaf95\",\"heat3\":\"#5c906c\",\"heat4\":\"#2e7042\",\"heat5\":\"#005119\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#3b4640\",\"wash\":\"#48594d\",\"soft\":\"#607b65\",\"series\":\"#aceab1\",\"vivid\":\"#00a93d\",\"heat1\":\"#4e6053\",\"heat2\":\"#65836a\",\"heat3\":\"#7da582\",\"heat4\":\"#94c899\",\"heat5\":\"#aceab1\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#2b3b2c\",\"wash\":\"#2b3b2c\",\"soft\":\"#476049\",\"series\":\"#aceab1\",\"vivid\":\"#aceab1\",\"heat1\":\"#304232\",\"heat2\":\"#4f6c51\",\"heat3\":\"#6e9671\",\"heat4\":\"#8dc091\",\"heat5\":\"#aceab1\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"run\",\"form\":\"run\",\"metrics\":[\"words\",\"time\",\"keys\"],\"sizes\":[\"2x1\",\"2x2\"],\"private\":false,\"drawing\":{\"w\":1880,\"h\":880,\"said\":\"said_list(run run_days(1)) run_longest(1).\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"run\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1620,\"h\":250,\"color\":\"ink\",\"size\":250,\"text\":\"run_days(1)\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":655,\"w\":115,\"h\":115,\"color\":\"track\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":361,\"y\":655,\"w\":115,\"h\":115,\"color\":\"track\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":592,\"y\":655,\"w\":115,\"h\":115,\"color\":\"track\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":823,\"y\":655,\"w\":115,\"h\":115,\"color\":\"track\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1054,\"y\":655,\"w\":115,\"h\":115,\"color\":\"vivid\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1285,\"y\":655,\"w\":115,\"h\":115,\"color\":\"track\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1516,\"y\":655,\"w\":115,\"h\":115,\"color\":\"vivid\",\"size\":57,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#f1ede8\",\"wash\":\"#e6dfd6\",\"soft\":\"#aa9073\",\"series\":\"#643500\",\"vivid\":\"#af6100\",\"heat1\":\"#d4c6b8\",\"heat2\":\"#b8a28a\",\"heat3\":\"#9c7e5c\",\"heat4\":\"#80592e\",\"heat5\":\"#643500\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#47423e\",\"wash\":\"#5c524a\",\"soft\":\"#857060\",\"series\":\"#ffcca3\",\"vivid\":\"#cc7200\",\"heat1\":\"#65584f\",\"heat2\":\"#8b7564\",\"heat3\":\"#b29279\",\"heat4\":\"#d8af8e\",\"heat5\":\"#ffcca3\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#403329\",\"wash\":\"#403329\",\"soft\":\"#6b5644\",\"series\":\"#ffcca3\",\"vivid\":\"#ffcca3\",\"heat1\":\"#47392e\",\"heat2\":\"#755e4b\",\"heat3\":\"#a38368\",\"heat4\":\"#d1a786\",\"heat5\":\"#ffcca3\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"bars\",\"form\":\"bars\",\"metrics\":[\"words\",\"time\",\"speed\",\"clean\",\"saved\",\"expansions\",\"shortcuts\"],\"sizes\":[\"4x2\",\"2x2\"],\"private\":false,\"drawing\":{\"w\":3880,\"h\":1880,\"said\":\"said_figure(metric_words period_7 3 100) best_day(1 380).\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":3880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":2414,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_words\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2544,\"y\":130,\"w\":1206,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"period_7\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1810,\"h\":240,\"color\":\"ink\",\"size\":240,\"text\":\"3 100\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1940,\"y\":405,\"w\":1810,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"best_day(1 380)\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_5\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":647,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_6\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1164,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_7\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1681,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_1\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2198,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_2\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2715,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"weekday_3\",\"align\":\"center\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":3232,\"y\":1645,\"w\":388,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"weekday_4\",\"align\":\"center\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":1579,\"w\":388,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":647,\"y\":1579,\"w\":388,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1164,\"y\":1579,\"w\":388,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1681,\"y\":1579,\"w\":388,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2198,\"y\":876,\"w\":388,\"h\":719,\"color\":\"series\",\"size\":40,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2715,\"y\":1139,\"w\":388,\"h\":456,\"color\":\"soft\",\"size\":40,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3232,\"y\":640,\"w\":388,\"h\":955,\"color\":\"series\",\"size\":40,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":903,\"w\":3491,\"h\":10,\"color\":\"muted\",\"size\":5,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#f0eaf4\",\"wash\":\"#e4daec\",\"soft\":\"#a987c1\",\"series\":\"#591987\",\"vivid\":\"#954dd2\",\"heat1\":\"#d1bfdd\",\"heat2\":\"#b395c8\",\"heat3\":\"#956cb2\",\"heat4\":\"#77429d\",\"heat5\":\"#591987\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#43424b\",\"wash\":\"#565260\",\"soft\":\"#797088\",\"series\":\"#e3ccff\",\"vivid\":\"#ae5cf3\",\"heat1\":\"#5d5869\",\"heat2\":\"#7f758e\",\"heat3\":\"#a092b4\",\"heat4\":\"#c2afd9\",\"heat5\":\"#e3ccff\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#393340\",\"wash\":\"#393340\",\"soft\":\"#5f566b\",\"series\":\"#e3ccff\",\"vivid\":\"#e3ccff\",\"heat1\":\"#403947\",\"heat2\":\"#685e75\",\"heat3\":\"#9183a3\",\"heat4\":\"#baa7d1\",\"heat5\":\"#e3ccff\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"curve\",\"form\":\"curve\",\"metrics\":[\"speed\",\"clean\",\"words\",\"time\"],\"sizes\":[\"4x2\",\"2x2\"],\"private\":false,\"drawing\":{\"w\":3880,\"h\":1880,\"said\":\"said_figure(metric_speed period_30 72) best_day(80).\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":3880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":2414,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_speed\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2544,\"y\":130,\"w\":1206,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"period_30\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1810,\"h\":240,\"color\":\"ink\",\"size\":240,\"text\":\"72\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"line\",\"x\":175,\"y\":640,\"w\":3530,\"h\":1100,\"color\":\"vivid\",\"size\":28,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[2731,937,3461,1064,3583,1487,3705,640]},{\"kind\":\"box\",\"x\":175,\"y\":1740,\"w\":3530,\"h\":10,\"color\":\"track\",\"size\":5,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3660,\"y\":595,\"w\":90,\"h\":90,\"color\":\"vivid\",\"size\":45,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#e8eef3\",\"wash\":\"#d6e1ea\",\"soft\":\"#7397b8\",\"series\":\"#00427e\",\"vivid\":\"#0077db\",\"heat1\":\"#b8cadb\",\"heat2\":\"#8aa8c4\",\"heat3\":\"#5c86ac\",\"heat4\":\"#2e6495\",\"heat5\":\"#00427e\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#3e444b\",\"wash\":\"#4c5560\",\"soft\":\"#677586\",\"series\":\"#bcdbff\",\"vivid\":\"#008cff\",\"heat1\":\"#525c69\",\"heat2\":\"#6d7c8e\",\"heat3\":\"#879cb4\",\"heat4\":\"#a2bbd9\",\"heat5\":\"#bcdbff\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#2f3740\",\"wash\":\"#2f3740\",\"soft\":\"#4f5c6b\",\"series\":\"#bcdbff\",\"vivid\":\"#bcdbff\",\"heat1\":\"#353d47\",\"heat2\":\"#566575\",\"heat3\":\"#788ca3\",\"heat4\":\"#9ab4d1\",\"heat5\":\"#bcdbff\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"calendar\",\"form\":\"calendar\",\"metrics\":[\"words\",\"time\",\"keys\",\"shortcuts\"],\"sizes\":[\"4x2\",\"2x2\",\"6x2\"],\"private\":false,\"drawing\":{\"w\":3880,\"h\":1880,\"said\":\"said_calendar(metric_words 18 5 1 780)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":3880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":3620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_words\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":183,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":380,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":577,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":774,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":971,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1168,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1365,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1562,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1759,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1956,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2153,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2350,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2547,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2744,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2941,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":764,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3138,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":567,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":764,\"w\":165,\"h\":165,\"color\":\"heat5\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":961,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":1158,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":1355,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3335,\"y\":1552,\"w\":165,\"h\":165,\"color\":\"heat1\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3532,\"y\":370,\"w\":165,\"h\":165,\"color\":\"track\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3532,\"y\":567,\"w\":165,\"h\":165,\"color\":\"heat3\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3532,\"y\":764,\"w\":165,\"h\":165,\"color\":\"heat2\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3532,\"y\":961,\"w\":165,\"h\":165,\"color\":\"heat4\",\"size\":39,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#e8efea\",\"wash\":\"#d6e3da\",\"soft\":\"#709e7e\",\"series\":\"#005119\",\"vivid\":\"#009033\",\"heat1\":\"#b8cebf\",\"heat2\":\"#8aaf95\",\"heat3\":\"#5c906c\",\"heat4\":\"#2e7042\",\"heat5\":\"#005119\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#3b4640\",\"wash\":\"#48594d\",\"soft\":\"#607b65\",\"series\":\"#aceab1\",\"vivid\":\"#00a93d\",\"heat1\":\"#4e6053\",\"heat2\":\"#65836a\",\"heat3\":\"#7da582\",\"heat4\":\"#94c899\",\"heat5\":\"#aceab1\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#2b3b2c\",\"wash\":\"#2b3b2c\",\"soft\":\"#476049\",\"series\":\"#aceab1\",\"vivid\":\"#aceab1\",\"heat1\":\"#304232\",\"heat2\":\"#4f6c51\",\"heat3\":\"#6e9671\",\"heat4\":\"#8dc091\",\"heat5\":\"#aceab1\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"hours\",\"form\":\"hours\",\"metrics\":[\"keys\"],\"sizes\":[\"4x2\"],\"private\":false,\"drawing\":{\"w\":3880,\"h\":1880,\"said\":\"said_hours(hour(14))\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":3880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":2414,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"hours_title\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2544,\"y\":130,\"w\":1206,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"period_30\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":280,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":430,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":580,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":730,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":880,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1030,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1180,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1330,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1480,\"y\":1039,\"w\":113,\"h\":526,\"color\":\"soft\",\"size\":37,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1630,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1780,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1930,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2080,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2230,\"y\":380,\"w\":113,\"h\":1185,\"color\":\"series\",\"size\":37,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2380,\"y\":380,\"w\":113,\"h\":1185,\"color\":\"soft\",\"size\":37,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2530,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2680,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2830,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":2980,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3130,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3280,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3430,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":3580,\"y\":1549,\"w\":113,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":1625,\"w\":905,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"hour(0)\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1035,\"y\":1625,\"w\":905,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"hour(6)\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1940,\"y\":1625,\"w\":905,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"hour(12)\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":2845,\"y\":1625,\"w\":905,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"hour(18)\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#f0ede8\",\"wash\":\"#e4e0d6\",\"soft\":\"#a29270\",\"series\":\"#593c00\",\"vivid\":\"#9d6d00\",\"heat1\":\"#d1c8b8\",\"heat2\":\"#b3a58a\",\"heat3\":\"#95825c\",\"heat4\":\"#775f2e\",\"heat5\":\"#593c00\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#47423b\",\"wash\":\"#5c5344\",\"soft\":\"#847256\",\"series\":\"#fcd08b\",\"vivid\":\"#b88000\",\"heat1\":\"#645948\",\"heat2\":\"#8a7759\",\"heat3\":\"#b0956a\",\"heat4\":\"#d6b27a\",\"heat5\":\"#fcd08b\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#3f3423\",\"wash\":\"#3f3423\",\"soft\":\"#6a573a\",\"series\":\"#fcd08b\",\"vivid\":\"#fcd08b\",\"heat1\":\"#473a27\",\"heat2\":\"#746040\",\"heat3\":\"#a18559\",\"heat4\":\"#cfab72\",\"heat5\":\"#fcd08b\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"records\",\"form\":\"records\",\"metrics\":[\"words\"],\"sizes\":[\"2x2\"],\"private\":false,\"drawing\":{\"w\":1880,\"h\":1880,\"said\":\"said_list(records metric_speed 80, metric_words 1 780, run run_days(1))\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"records\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":370,\"w\":1620,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"metric_speed\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":525,\"w\":1620,\"h\":200,\"color\":\"ink\",\"size\":200,\"text\":\"80\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":830,\"w\":1620,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"metric_words\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":985,\"w\":1620,\"h\":200,\"color\":\"ink\",\"size\":200,\"text\":\"1 780\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":1290,\"w\":1620,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"run\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":1445,\"w\":1620,\"h\":200,\"color\":\"ink\",\"size\":200,\"text\":\"run_days(1)\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#f3e8ee\",\"wash\":\"#ead6e1\",\"soft\":\"#be82a4\",\"series\":\"#7b0045\",\"vivid\":\"#ca2f7b\",\"heat1\":\"#dab8cb\",\"heat2\":\"#c28aa9\",\"heat3\":\"#ab5c88\",\"heat4\":\"#932e66\",\"heat5\":\"#7b0045\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#474146\",\"wash\":\"#5c5057\",\"soft\":\"#856d78\",\"series\":\"#ffc5d9\",\"vivid\":\"#ea3c90\",\"heat1\":\"#65565e\",\"heat2\":\"#8b727d\",\"heat3\":\"#b28e9b\",\"heat4\":\"#d8a9ba\",\"heat5\":\"#ffc5d9\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#403136\",\"wash\":\"#403136\",\"soft\":\"#6b535b\",\"series\":\"#ffc5d9\",\"vivid\":\"#ffc5d9\",\"heat1\":\"#47373d\",\"heat2\":\"#755b64\",\"heat3\":\"#a37e8b\",\"heat4\":\"#d1a2b2\",\"heat5\":\"#ffc5d9\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"applications\",\"form\":\"ranking\",\"metrics\":[\"applications\"],\"sizes\":[\"2x2\",\"4x2\",\"2x4\"],\"private\":false,\"drawing\":{\"w\":1880,\"h\":1880,\"said\":\"said_list(ranking_applications [Code] 48 210, [Fire\\u0022fox] 21 034)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"ranking_applications\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":360,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"[Code]\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":360,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"48 210\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":645,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"[Fire\\u0022fox]\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":645,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"21 034\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":706,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#edecf6\",\"wash\":\"#deddef\",\"soft\":\"#928fc9\",\"series\":\"#322c99\",\"vivid\":\"#5f62e9\",\"heat1\":\"#c6c4e2\",\"heat2\":\"#a19ed0\",\"heat3\":\"#7c78be\",\"heat4\":\"#5752ab\",\"heat5\":\"#322c99\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#40434b\",\"wash\":\"#505460\",\"soft\":\"#707488\",\"series\":\"#cdd5ff\",\"vivid\":\"#7279ff\",\"heat1\":\"#575b69\",\"heat2\":\"#74798e\",\"heat3\":\"#9298b4\",\"heat4\":\"#afb6d9\",\"heat5\":\"#cdd5ff\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#333540\",\"wash\":\"#333540\",\"soft\":\"#56596b\",\"series\":\"#cdd5ff\",\"vivid\":\"#cdd5ff\",\"heat1\":\"#393c47\",\"heat2\":\"#5e6275\",\"heat3\":\"#8388a3\",\"heat4\":\"#a8afd1\",\"heat5\":\"#cdd5ff\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"shortcuts\",\"form\":\"ranking\",\"metrics\":[\"shortcuts\"],\"sizes\":[\"2x2\",\"2x4\"],\"private\":false,\"drawing\":{\"w\":1880,\"h\":1880,\"said\":\"said_list(ranking_shortcuts <cmd+c> 1 812, <ctrl+v> 90)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"ranking_shortcuts\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":360,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"<cmd+c>\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":360,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"1 812\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":645,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"<ctrl+v>\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":645,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"90\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":80,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#f2e9f2\",\"wash\":\"#e7d8e8\",\"soft\":\"#b584b9\",\"series\":\"#6b0972\",\"vivid\":\"#ae40b6\",\"heat1\":\"#d6bad8\",\"heat2\":\"#bb8ebe\",\"heat3\":\"#a062a5\",\"heat4\":\"#86358b\",\"heat5\":\"#6b0972\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#46404b\",\"wash\":\"#5b4f5f\",\"soft\":\"#836c87\",\"series\":\"#fac1fc\",\"vivid\":\"#cb4ed4\",\"heat1\":\"#645568\",\"heat2\":\"#89708d\",\"heat3\":\"#af8bb2\",\"heat4\":\"#d4a6d7\",\"heat5\":\"#fac1fc\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#3f303f\",\"wash\":\"#3f303f\",\"soft\":\"#6c536c\",\"series\":\"#fac1fc\",\"vivid\":\"#fac1fc\",\"heat1\":\"#463647\",\"heat2\":\"#735974\",\"heat3\":\"#a07ca1\",\"heat4\":\"#cd9ecf\",\"heat5\":\"#fac1fc\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"tap_hold\",\"form\":\"split\",\"metrics\":[\"taps\"],\"sizes\":[\"2x1\"],\"private\":false,\"drawing\":{\"w\":1880,\"h\":880,\"said\":\"said_list(split tapped(740), held(230))\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"split\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":360,\"w\":1620,\"h\":130,\"color\":\"track\",\"size\":65,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":360,\"w\":1620,\"h\":130,\"color\":\"soft\",\"size\":65,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":360,\"w\":1235,\"h\":130,\"color\":\"series\",\"size\":65,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":550,\"w\":810,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"tapped(740)\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":940,\"y\":550,\"w\":810,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"held(230)\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#e8efef\",\"wash\":\"#d6e3e2\",\"soft\":\"#709b99\",\"series\":\"#004d49\",\"vivid\":\"#008a82\",\"heat1\":\"#b8cdcc\",\"heat2\":\"#8aadab\",\"heat3\":\"#5c8d8b\",\"heat4\":\"#2e6d6a\",\"heat5\":\"#004d49\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#364647\",\"wash\":\"#3f5a5a\",\"soft\":\"#4f7c7a\",\"series\":\"#83ede4\",\"vivid\":\"#00a199\",\"heat1\":\"#426161\",\"heat2\":\"#528482\",\"heat3\":\"#63a7a2\",\"heat4\":\"#73cac3\",\"heat5\":\"#83ede4\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#213b39\",\"wash\":\"#213b39\",\"soft\":\"#36615d\",\"series\":\"#83ede4\",\"vivid\":\"#83ede4\",\"heat1\":\"#254240\",\"heat2\":\"#3c6d69\",\"heat3\":\"#549892\",\"heat4\":\"#6bc2bb\",\"heat5\":\"#83ede4\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}},{\"id\":\"words\",\"form\":\"ranking\",\"metrics\":[\"words\"],\"sizes\":[\"2x2\",\"2x4\"],\"private\":true,\"drawing\":{\"w\":1880,\"h\":1880,\"said\":\"said_list(ranking_words bonjour 12, été 3)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"ranking_words\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":360,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"bonjour\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":360,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"12\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":525,\"w\":1620,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":645,\"w\":1215,\"h\":125,\"color\":\"ink\",\"size\":125,\"text\":\"été\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1345,\"y\":645,\"w\":405,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"3\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":1620,\"h\":36,\"color\":\"track\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":810,\"w\":405,\"h\":36,\"color\":\"vivid\",\"size\":18,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#43484e\",\"track\":\"#f4e8e9\",\"wash\":\"#ebd6d8\",\"soft\":\"#c18286\",\"series\":\"#810009\",\"vivid\":\"#d4302e\",\"heat1\":\"#dcb8ba\",\"heat2\":\"#c58a8e\",\"heat3\":\"#ae5c62\",\"heat4\":\"#982e35\",\"heat5\":\"#810009\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#ccd1d9\",\"track\":\"#474143\",\"wash\":\"#5c5151\",\"soft\":\"#856f6d\",\"series\":\"#ffc8c1\",\"vivid\":\"#f53e39\",\"heat1\":\"#655757\",\"heat2\":\"#8b7372\",\"heat3\":\"#b28f8c\",\"heat4\":\"#d8aca7\",\"heat5\":\"#ffc8c1\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#403230\",\"wash\":\"#403230\",\"soft\":\"#6b5451\",\"series\":\"#ffc8c1\",\"vivid\":\"#ffc8c1\",\"heat1\":\"#473836\",\"heat2\":\"#755c59\",\"heat3\":\"#a3807c\",\"heat4\":\"#d1a49e\",\"heat5\":\"#ffc8c1\"},\"ground\":{\"light\":100,\"dark\":100,\"contrast\":100}}],\"widgets\":[{\"id\":1,\"kind\":\"speed\",\"metric\":\"speed\",\"size\":\"2x2\",\"days\":7,\"goal\":60,\"goals\":[30,40,50,60,70,80,90,100,120,150],\"hue\":\"blue\",\"scale\":125,\"opacity\":90,\"above\":true,\"drawing\":{\"w\":1880,\"h\":1880,\"said\":\"said_figure(metric_speed period_7 71)\",\"shapes\":[{\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":1880,\"h\":1880,\"color\":\"ground\",\"size\":220,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":130,\"w\":1620,\"h\":135,\"color\":\"muted\",\"size\":135,\"text\":\"metric_speed\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":310,\"w\":1620,\"h\":440,\"color\":\"ink\",\"size\":440,\"text\":\"71\",\"align\":\"start\",\"strong\":true,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":130,\"y\":785,\"w\":1080,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"period_7\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"text\",\"x\":1210,\"y\":785,\"w\":540,\"h\":125,\"color\":\"muted\",\"size\":125,\"text\":\"▼ percent(2)\",\"align\":\"end\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":130,\"y\":1734,\"w\":174,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":361,\"y\":1734,\"w\":174,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":592,\"y\":1734,\"w\":174,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":823,\"y\":1734,\"w\":174,\"h\":16,\"color\":\"track\",\"size\":8,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1054,\"y\":1103,\"w\":174,\"h\":647,\"color\":\"soft\",\"size\":40,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1285,\"y\":1195,\"w\":174,\"h\":555,\"color\":\"soft\",\"size\":40,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]},{\"kind\":\"box\",\"x\":1516,\"y\":1010,\"w\":174,\"h\":740,\"color\":\"series\",\"size\":40,\"text\":\"\",\"align\":\"start\",\"strong\":false,\"turn\":0,\"sweep\":0,\"points\":[]}]},\"light\":{\"ground\":\"#ffffff\",\"ink\":\"#1b2025\",\"muted\":\"#1b2025\",\"track\":\"#e8eef3\",\"wash\":\"#d6e1ea\",\"soft\":\"#245c90\",\"series\":\"#00427e\",\"vivid\":\"#00427e\",\"heat1\":\"#b8cadb\",\"heat2\":\"#8aa8c4\",\"heat3\":\"#5c86ac\",\"heat4\":\"#2e6495\",\"heat5\":\"#00427e\"},\"dark\":{\"ground\":\"#292b2e\",\"ink\":\"#eff2f6\",\"muted\":\"#eff2f6\",\"track\":\"#3e444b\",\"wash\":\"#4c5560\",\"soft\":\"#8da3bc\",\"series\":\"#bcdbff\",\"vivid\":\"#bcdbff\",\"heat1\":\"#525c69\",\"heat2\":\"#6d7c8e\",\"heat3\":\"#879cb4\",\"heat4\":\"#a2bbd9\",\"heat5\":\"#bcdbff\"},\"contrast\":{\"ground\":\"#000000\",\"ink\":\"#ffffff\",\"muted\":\"#ffffff\",\"track\":\"#2f3740\",\"wash\":\"#2f3740\",\"soft\":\"#95adc9\",\"series\":\"#bcdbff\",\"vivid\":\"#bcdbff\",\"heat1\":\"#353d47\",\"heat2\":\"#566575\",\"heat3\":\"#788ca3\",\"heat4\":\"#9ab4d1\",\"heat5\":\"#bcdbff\"},\"ground\":{\"light\":90,\"dark\":90,\"contrast\":90}}]}"
+	}
+}
