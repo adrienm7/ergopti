@@ -25,6 +25,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { rel, abs, REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
@@ -77,7 +78,7 @@ const assemble = build.slice(
 );
 const staged = assemble.indexOf('macos-bundle-payload.cjs" stage');
 const compiled = assemble.search(
-	/for action in compile verify; do\n\t\tpython3 "\$REPO_ROOT\/tools\/build\/macos\/compile-macos-applescripts\.py" "\$action" "\$app_root\/macos" \\\n\t\t\t\|\| fail /
+	matching`for action in compile verify; do\n\t\tpython3 "\$REPO_ROOT/{tools.build}/macos/compile-macos-applescripts\.py" "\$action" "\$app_root/macos" \\\n\t\t\t\|\| fail `
 );
 assert.ok(
 	staged > 0 && compiled > staged,

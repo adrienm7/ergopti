@@ -115,13 +115,15 @@ assert.throws(() => publicUrl('zz_unserved/x.txt'), /not published by the public
 		repoPaths.abs('lab.ui', 'layout_editor', 'standalone.js'),
 		'utf8'
 	);
-	const match = /const REGISTRY = new URL\('([^']+)', location\.href\)/.exec(source);
-	assert.ok(match, `${editor} declares no registry URL`);
+	const climb = /const FOLDERS_BELOW_SITE_ROOT = (\d+);/.exec(source);
+	const below = /const REGISTRY = new URL\('([^']+)', SITE_ROOT\)/.exec(source);
+	assert.ok(climb && below, `${editor} declares no registry URL`);
+	const registry = '../'.repeat(Number(climb[1])) + below[1];
 	const page = publicUrl(editor).replace(/[^/]+$/, 'index.html');
 	for (const base of ['/', '/dev/']) {
 		const index = new URL(
 			'index.json',
-			new URL(match[1], new URL(base + page, 'https://site.invalid'))
+			new URL(registry, new URL(base + page, 'https://site.invalid'))
 		);
 		assert.ok(
 			index.pathname.startsWith(base),

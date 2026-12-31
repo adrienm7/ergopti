@@ -51,7 +51,7 @@ const DRIVERS_ROOT = repoAbs('ergoptia', 'src');
 // generated output of other tools.
 const SKIPPED_DIRS = new Set(['tests', 'Tests', 'node_modules', '.build']);
 
-// Third-party code under a vendor directory, relative to apps/ergoptia.
+// Third-party code under a vendor directory, relative to {ergoptia}.
 // Only these are skipped: the app's own scripts shipped next to them are not.
 const THIRD_PARTY = [
 	'windows/vendor/UIA.ahk',

@@ -19,7 +19,7 @@ local SentenceLanguage = require("hotstrings.engine.matcher.sentence_language")
 local TextUtils = require("core.text.engine.utils_core")
 
 local SHARED = helpers.driver_root() .. "/../common"
-local TEXTS = helpers.driver_root() .. "/../../../../packages/analysis/corpus/catalog/languages/"
+local TEXTS = helpers.driver_root() .. "/../../../../" .. require("core.text.engine.repo_paths").ids["corpus.languages"] .. "/"
 local PACKS = { "autocorrection.toml", "magickey.toml", "french/autocorrection.toml", "french/magickey.toml" }
 
 local ENGLISH = {

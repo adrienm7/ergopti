@@ -441,8 +441,8 @@ class SDKRouteControls(unittest.TestCase):
             with self.subTest(sdk=sdk):
                 self.report_package_route(sdk=sdk, refuse_source=True)
 
-    QUEUE_BUILD_SHA = "4d82ba71b7c0c904c1e27956ec896bc48e022ce23d88f20e0c4f575f530b3575"
-    PREVIOUS_BUILD_SHA = "d5bb5dcf1c634feaacce372accfe7bb63385c71351c5933610e765e7fe01dfe7"
+    QUEUE_BUILD_SHA = "2151a389e91fabdedc00b86c9779679b9cd060f87fa02522230e46e726cf4e36"
+    PREVIOUS_BUILD_SHA = "a5e83ae920ce5f8474a46735518a6a4f44a9652470889b94487a6aab386f140a"
 
     def protected_source_fixture(self, root):
         repository = repo_root()
@@ -462,7 +462,7 @@ class SDKRouteControls(unittest.TestCase):
     def previous_protected_builder(self, current):
         rows = rb"queue_test\.cpp|queue_ports\.hpp|dispatcher_test\.cpp"
         previous, removed = re.subn(
-            rb'[ ]+rel\(\s*"tools\.build", "fixtures/owned_runtime_(?:'
+            rb'[ ]+rel\(\s*"[\w.]+", "fixtures/owned_runtime_(?:'
             + rows
             + rb')"\s*\): "[0-9a-f]{64}",\n',
             b"",

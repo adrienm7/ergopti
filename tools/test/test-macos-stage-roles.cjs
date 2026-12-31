@@ -1983,7 +1983,7 @@ const BUILD_TESTS = [
 	/\brecord-cold-macos\b/,
 	/\bswift test\b/,
 	/\bunittest\b/,
-	/\btools\/test\/test-[\w-]+\.(?:cjs|py)\b/,
+	matching`\b{tools.test}/test-[\w-]+\.(?:cjs|py)\b`,
 	/_test\.py\b/,
 	/\btest_[\w]+\.(?:py|cjs)\b/,
 	/\bplutil -lint\b/,

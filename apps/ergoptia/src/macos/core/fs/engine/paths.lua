@@ -127,7 +127,7 @@ local _shared_root = nil
 --- ``common`` directory name — deliberately NOT the full
 --- ``{ergoptia.shared}`` path — so it resolves identically across a dev
 --- checkout, the packaged .app (which now mirrors the repo layout under
---- ``Contents/Resources/apps/ergoptia/src/common``), and ~/.hammerspoon symlink
+--- ``Contents/Resources/{ergoptia.shared}``), and ~/.hammerspoon symlink
 --- setups where hs.configdir is the macos/ subtree. Returns nil only when the
 --- shared tree is genuinely unreachable.
 --- @return string|nil

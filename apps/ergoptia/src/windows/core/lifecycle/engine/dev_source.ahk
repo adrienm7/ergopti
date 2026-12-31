@@ -132,9 +132,9 @@ DevSource_ResolveRoot(EnvValue, ScriptDir, IsLocalSource) {
 	Root := StrReplace(EnvValue, "/", "\")
 	if !RegExMatch(Root, "^(?:[A-Za-z]:\\|\\\\)") || SubStr(Root, -1) == "\"
 		throw ValueError("The developer root is not a plain absolute clone path: " . EnvValue)
-	; A literal, not a module global: boot.ahk resolves the root before this
+	; Read here, not in a module global: boot.ahk resolves the root before this
 	; include's globals would be assigned.
-	Expected := Root . "\apps\ergoptia\src\windows"
+	Expected := Root . "\" . StrReplace(RepoPaths.Ids["ergoptia.windows"], "/", "\")
 	if (StrLower(StrReplace(ScriptDir, "/", "\")) != StrLower(Expected))
 		throw ValueError("The developer root names the clone " . Root
 			. ", but this driver runs from " . ScriptDir)
@@ -146,15 +146,17 @@ DevSource_ResolveRoot(EnvValue, ScriptDir, IsLocalSource) {
 ; @param ScriptDir {String} The running script's folder.
 ; @returns {String} The clone root, "" for a source tree outside a clone.
 DevSource_DeriveRoot(ScriptDir) {
-	; A literal for the same reason as DevSource_ResolveRoot's Expected.
-	if !RegExMatch(StrReplace(ScriptDir, "/", "\"), "i)^(.+)\\apps\\ergoptia\\src\\windows$", &Match)
+	; Read here for the same reason as DevSource_ResolveRoot's Expected.
+	Driver := "\" . StrReplace(RepoPaths.Ids["ergoptia.windows"], "/", "\")
+	Folder := StrReplace(ScriptDir, "/", "\")
+	Root := SubStr(Folder, 1, -StrLen(Driver))
+	if (Root == "" || StrLower(Folder) != StrLower(Root . Driver))
 		return ""
-	Root := Match[1]
 	; .git is a folder in a clone and a file in a linked worktree.
 	if (FileExist(Root . "\.git") == "")
 		return ""
 	; The repository's own tree, a file and not a folder of that name.
-	Attributes := FileExist(Root . "\apps\ergoptia\src\common\core\text\data\identifiers.json")
+	Attributes := FileExist(Root . "\" . RepoPaths.Ids["ergoptia.shared"] . "\core\text\data\identifiers.json")
 	if (Attributes == "" || InStr(Attributes, "D"))
 		return ""
 	return Root

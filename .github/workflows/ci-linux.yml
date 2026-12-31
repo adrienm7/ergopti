@@ -2782,7 +2782,7 @@ jobs:
           export LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../common/?.lua;$PWD/../common/?/init.lua;;"
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
-          xvfb-run -a -s "-noreset" luajit tests/hardware/layouts/run_editor_webview.lua ../../../../packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml
+          xvfb-run -a -s "-noreset" luajit tests/hardware/layouts/run_editor_webview.lua "$GITHUB_WORKSPACE/${{ env.P_LAYOUTS_REGISTRY }}/ergopti/sources/ergopti.toml"
         timeout-minutes: 8
 
       # JavaScriptCore suspends threads for its collector with SIGUSR1 unless
@@ -3987,7 +3987,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          check_dir="$(pwd)/apps/ergoptia/src/linux/tests/hardware"
+          check_dir="$(pwd)/${{ env.P_ERGOPTIA_LINUX }}/tests/hardware"
           flatpak run --user \
               --filesystem="$check_dir:ro" \
               --env=LUA_PATH="/app/lib/ergopti/?.lua;/app/lib/ergopti/?/init.lua;/app/lib/ergopti/_shared/?.lua;/app/lib/ergopti/_shared/?/init.lua;;" \

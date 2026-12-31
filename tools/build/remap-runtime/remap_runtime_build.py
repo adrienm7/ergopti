@@ -2011,7 +2011,7 @@ class _SigningSink(_PreparationSink):
 
 
 PRODUCTION_RELATIVE = rel("tools.build", "remap-runtime/product/owned_runtime_product_build.py")
-PRODUCTION_SHA256 = "9e18ba59c689ff1eccdb66df8147007804a6adcace71b9db2481cf1fcd27362f"
+PRODUCTION_SHA256 = "6277af8ac274f5297fa02c52614f784384830d1d377a849a7a3a1d9bbe559edf"
 
 
 @dataclass(frozen=True, slots=True)

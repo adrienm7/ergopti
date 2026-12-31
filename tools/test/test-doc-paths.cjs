@@ -24,7 +24,7 @@
 
 'use strict';
 
-const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
+const { REPO_ROOT: ROOT, abs: repoAbs, rel: repoRel } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
@@ -65,7 +65,7 @@ for (const file of collectMarkdown(DOCS_ROOT, [])) {
 			) {
 				const rel = path.relative(ROOT, file).replace(/\\/g, '/');
 				errors.push(
-					`${rel}:${i + 1} references dead pre-reorg path "static/${dead}" — use apps/ergoptia/<driver>.`
+					`${rel}:${i + 1} references dead pre-reorg path "static/${dead}" — use ${repoRel('ergoptia')}/<driver>.`
 				);
 			}
 		}

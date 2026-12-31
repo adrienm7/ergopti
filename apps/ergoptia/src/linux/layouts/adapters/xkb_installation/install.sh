@@ -773,7 +773,11 @@ else
     printf '%s\n' "$PATHS_ENV_NAME" > .git/info/sparse-checkout
     run_step "Lecture des chemins du dépôt" "Chemins lus" \
         git checkout "$SELECTED_BRANCH"
-    remote_paths_env=$(find "$REPO_DIR" -path '*/_generated/*' -name "$PATHS_ENV_NAME" -print -quit)
+    remote_paths_env=$(
+        shopt -s globstar nullglob
+        set -- "$REPO_DIR"/**/_generated/"$PATHS_ENV_NAME"
+        printf '%s' "${1:-}"
+    )
     { [ -n "$remote_paths_env" ] && read_paths_env "$remote_paths_env"; } \
         || fail "La branche $SELECTED_BRANCH ne nomme pas les dossiers de l'installeur ($PATHS_ENV_NAME)."
     printf '%s\n' "$INSTALLER_DIR" >> .git/info/sparse-checkout

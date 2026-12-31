@@ -320,7 +320,7 @@ function hasAhkFunctionDefinition(source, name) {
 function checkScannedSymbolsExist(files) {
 	const testFiles = files.filter(
 		(f) =>
-			/apps\/ergoptia\/src\/windows\/tests\/.*\.ahk$/.test(runnerPath(f)) &&
+			matching`{ergoptia.windows}/tests/.*\.ahk$`.test(runnerPath(f)) &&
 			fs.existsSync(path.join(REPO_ROOT, f))
 	);
 	if (testFiles.length === 0) return [];

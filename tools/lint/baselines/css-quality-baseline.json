@@ -1,5 +1,5 @@
 {
-	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
+	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node {tools.test}/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 23,
 		"total": 502,
@@ -11,86 +11,86 @@
 		"unlayered": 4
 	},
 	"files": {
-		"apps/ergoptia/src/common/ui/action_picker/style.css": {
+		"{lab.ui}/action_picker/style.css": {
 			"specificity": 3
 		},
-		"apps/ergoptia/src/common/ui/changelog/style.css": {
+		"{lab.ui}/changelog/style.css": {
 			"specificity": 2
 		},
-		"apps/ergoptia/src/common/ui/download_window/style.css": {
+		"{lab.ui}/download_window/style.css": {
 			"important": 1
 		},
-		"apps/ergoptia/src/common/ui/healthcheck/style.css": {
+		"{lab.ui}/healthcheck/style.css": {
 			"specificity": 2
 		},
-		"apps/ergoptia/src/common/ui/hotstring_editor/style.css": {
+		"{lab.ui}/hotstring_editor/style.css": {
 			"colour": 14,
 			"id_selector": 22,
 			"important": 2,
 			"specificity": 7
 		},
-		"apps/ergoptia/src/common/ui/hotstrings_config_window/style.css": {
+		"{lab.ui}/hotstrings_config_window/style.css": {
 			"important": 1,
 			"specificity": 2
 		},
-		"apps/ergoptia/src/common/ui/model_browser/style.css": {
+		"{lab.ui}/model_browser/style.css": {
 			"important": 1,
 			"specificity": 28
 		},
-		"apps/ergoptia/src/common/ui/onboarding/style.css": {
+		"{lab.ui}/onboarding/style.css": {
 			"specificity": 4
 		},
-		"apps/ergoptia/src/common/ui/theme.css": {
+		"{lab.ui}/theme.css": {
 			"colour": 70,
 			"important": 20,
 			"specificity": 4
 		},
-		"apps/ergoptia/src/common/ui/update_check/style.css": {
+		"{lab.ui}/update_check/style.css": {
 			"important": 1
 		},
-		"apps/ergoptia/src/common/ui/user_workflows/style.css": {
+		"{lab.ui}/user_workflows/style.css": {
 			"specificity": 1
 		},
-		"apps/ergotype/src/web/style.css": {
+		"{ergotype}/src/web/style.css": {
 			"id_selector": 1,
 			"specificity": 19
 		},
-		"apps/lab/src/web/layout_editor/style.css": {
+		"{lab}/src/web/layout_editor/style.css": {
 			"specificity": 22
 		},
-		"apps/lab/src/web/layout_try/style.css": {
+		"{lab}/src/web/layout_try/style.css": {
 			"specificity": 1
 		},
-		"packages/analysis/analyzer/src/web/board/keyviz_board.css": {
+		"{analyzer}/src/web/board/keyviz_board.css": {
 			"specificity": 1
 		},
-		"packages/analysis/analyzer/src/web/board/worst_groups.css": {
+		"{analyzer}/src/web/board/worst_groups.css": {
 			"specificity": 3
 		},
-		"packages/analysis/analyzer/src/web/fingering_editor.css": {
+		"{analyzer}/src/web/fingering_editor.css": {
 			"specificity": 2
 		},
-		"packages/analysis/analyzer/src/web/style.css": {
+		"{analyzer}/src/web/style.css": {
 			"specificity": 27
 		},
-		"packages/analysis/optimizer/src/web/style.css": {
+		"{optimizer}/src/web/style.css": {
 			"id_selector": 2,
 			"specificity": 6
 		},
-		"packages/features/hotstrings/web/src/web/HotstringEditor.svelte": {
+		"{hotstrings_web}/src/web/HotstringEditor.svelte": {
 			"px": 2,
 			"specificity": 1,
 			"unlayered": 4
 		},
-		"packages/layout/keyviz/src/web/keyviz.css": {
+		"{keyviz}/src/web/keyviz.css": {
 			"colour": 69,
 			"px": 79,
 			"specificity": 56
 		},
-		"packages/services/metrics/src/web/pages/metrics_apps/style.css": {
+		"{metrics}/src/web/pages/metrics_apps/style.css": {
 			"specificity": 1
 		},
-		"packages/services/metrics/src/web/pages/metrics_typing/style.css": {
+		"{metrics}/src/web/pages/metrics_typing/style.css": {
 			"important": 17,
 			"specificity": 4
 		}

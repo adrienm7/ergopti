@@ -35,7 +35,10 @@ All generated files are registered in `tools/build/generators/generators.cjs`, s
   variable: `"$ROOT/…"`, and `escaped`: the same in a regular expression, with
   `\/`) and `../` chains that climb out of the file's root. A folder the
   repository no longer has and whose name is one common word (`src`, `static`)
-  counts only after a root variable. The gate is hard: no ledger, no count; it
+  counts only after a root variable. A path below any other folder counts too
+  (`held`: `…/Contents/Resources/<folder>`, a clone a test plants), but not in the
+  address of a site. GitHub reads a workflow's `on.*.paths` and `uses: ./…` before
+  any step, so those lines are not places. The gate is hard: no ledger, no count; it
   prints the file and line of each place and fails. In a regular expression,
   write `` matching`^{tools.test}/` `` (`tools/lib/path_pattern.cjs`).
 - `tools/test/test-product-name-literals.cjs`: every current or former

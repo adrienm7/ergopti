@@ -76,6 +76,11 @@ const SPELLINGS = [
 		/format\('\{0\}([^'{}]*)', env\.(P_[A-Z0-9_]+)\)/g,
 		(whole, rest, name) => (VARIABLES.has(name) ? `'${VARIABLES.get(name)}${rest}'` : whole)
 	],
+	// PowerShell writes the folder with the separator of Windows.
+	[
+		/\$\(\$env:(P_[A-Z0-9_]+)\.Replace\('\/', '\\'\)\)/g,
+		(whole, name) => VARIABLES.get(name)?.replaceAll('/', '\\') ?? whole
+	],
 	[/\$\{(?:\{ env\.)?(P_[A-Z0-9_]+)(?: \})?\}/g, (whole, name) => VARIABLES.get(name) ?? whole]
 ];
 

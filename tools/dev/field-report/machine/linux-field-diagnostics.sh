@@ -29,6 +29,8 @@
 # Sourced only; defines functions and runs nothing.
 # ==============================================================================
 
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../../lib/_generated/paths.env"
 # The quiet window of the idle CPU step; the contract test shortens it.
 FIELD_IDLE_SECONDS="${FIELD_IDLE_SECONDS_OVERRIDE:-20}"
 # The daemon's entry script, which every driver process runs.
@@ -77,7 +79,7 @@ field_linux_instances() {
 		rss="$(awk '/^VmRSS:/ { print $2 }' "/proc/${pid}/status" 2>/dev/null)"
 		parent="$(sed -n 's/^Name:[[:space:]]*//p' "/proc/${ppid:-1}/status" 2>/dev/null)"
 		case "${cmd}" in
-			*/apps/ergoptia/src/linux/*) origin=dev ;;
+			*/${P_ERGOPTIA_LINUX}/*) origin=dev ;;
 			*/.local/*|/usr/*|/opt/*) origin=installed ;;
 			*) origin=other ;;
 		esac

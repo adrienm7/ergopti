@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * CLI generator that creates the skeleton of a new ergopti driver from the
  * shared port and domain specifications. Running this tool produces a complete
- * directory tree under apps/ergoptia/<name>/ with stub adapters for every
+ * directory tree under {ergoptia}/<name>/ with stub adapters for every
  * port contract, a README, and a checklist of what still needs implementing.
  *
  * FEATURES & RATIONALE:

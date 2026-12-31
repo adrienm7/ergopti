@@ -22,7 +22,7 @@ const ROOT = require('#paths').REPO_ROOT;
 
 /**
  * Reads one tracked source file as text.
- * @param {string} rel Path under apps/ergoptia.
+ * @param {string} rel Path under {ergoptia}.
  * @returns {string}
  */
 function read(rel) {

@@ -30,7 +30,7 @@ local function repo_root()
 	local src = debug.getinfo(1, "S").source
 	if src:sub(1, 1) == "@" then src = src:sub(2) end
 	src = src:gsub("\\", "/")
-	-- src is <root>/tools/build/generators/gen-process-prediction-corpus.lua, or the bare
+	-- src is <root>/{tools.build}/generators/gen-process-prediction-corpus.lua, or the bare
 	-- file name when it is run from its own folder
 	local folder = src:match("^(.*)/[^/]*$") or "."
 	return folder .. "/../../.."

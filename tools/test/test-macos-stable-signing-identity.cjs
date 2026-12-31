@@ -198,12 +198,12 @@ assemble_native_runtime() {
 assemble_app() {
 	assemble_native_runtime
 	mkdir -p "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE" \\
-		"$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/socket"
-	: > "$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/socket/core.so"
+		"$APP_PATH/Contents/Resources/${repoPath('{ergoptia.macos}')}/socket"
+	: > "$APP_PATH/Contents/Resources/${repoPath('{ergoptia.macos}')}/socket/core.so"
 }
 bash() { :; }
 build_installed_source_module() {
-	local module="$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/$INSTALLED_SOURCE_MODULE"
+	local module="$APP_PATH/Contents/Resources/${repoPath('{ergoptia.macos}')}/$INSTALLED_SOURCE_MODULE"
 	mkdir -p "$(dirname "$module")"
 	: > "$module"
 }
@@ -469,7 +469,7 @@ check(
 				'archive-producer',
 				path.posix.join(
 					path.posix.dirname(fullBuild),
-					'repo/tools/build/macos/release/macos-release-archives.cjs'
+					repoPath('repo/{tools.build}/macos/release/macos-release-archives.cjs')
 				),
 				fullApp,
 				fullBuild

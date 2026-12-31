@@ -443,13 +443,11 @@ for (const name of scripts) {
 }
 
 // ---------------------------------------------------------------------------
-// Literal holders read before any manifest is available
+// Files that run before, or without, the paths manifest
 // ---------------------------------------------------------------------------
-// GitHub reads a workflow's hashFiles() and uses: before any step runs, and
-// the Swift launcher tests run without the repository manifest, so these files
-// spell repository paths and are declared literal holders that the mover
-// rewrites (maintainer policy, 2026-12-19). A path they name in the shared
-// folder must exist: a move that missed one would otherwise leave it stale.
+// A workflow, an action and a Swift launcher test name shared files by a folder
+// id and what follows it. The id moves with its folder; what follows must exist:
+// a file that moved inside its folder would otherwise leave the name stale.
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 
@@ -466,7 +464,7 @@ function anchorByRole(suffix) {
 }
 const SHARED_ID = anchorByRole('.shared');
 
-const RUNTIME_HOLDERS = Object.freeze([
+const SHARED_NAMERS = Object.freeze([
 	'{github.workflows}/*.yml',
 	'{github}/actions/*/action.yml',
 	`{${anchorByRole('.macos')}}/launcher/Tests/**/*.swift`
@@ -474,7 +472,7 @@ const RUNTIME_HOLDERS = Object.freeze([
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * Turns a literal-holder glob into a matcher of repository-relative paths.
+ * Turns a glob into a matcher of repository-relative paths.
  * @param {string} glob A POSIX glob with * and ** segments.
  * @returns {RegExp}
  */
@@ -529,11 +527,7 @@ assert.deepEqual(
 );
 
 let holderPaths = 0;
-for (const glob of RUNTIME_HOLDERS) {
-	if (!repoPaths.manifest.literal_holders.includes(glob))
-		errors.push(
-			`${glob} must be a literal holder of manifest/paths.json, so the mover rewrites it`
-		);
+for (const glob of SHARED_NAMERS) {
 	const matcher = holderMatcher(repoPaths.expand(glob));
 	for (const holder of trackedList.filter((f) => matcher.test(f))) {
 		const text = readSpelled(path.join(ROOT, holder));
@@ -545,7 +539,9 @@ for (const glob of RUNTIME_HOLDERS) {
 	}
 }
 if (holderPaths === 0)
-	errors.push('the literal holders named no shared path: the holder extraction stopped matching');
+	errors.push(
+		'the workflows and launcher tests named no shared path: the extraction stopped matching'
+	);
 
 if (checked < MIN_PATHS) {
 	errors.push(
@@ -561,5 +557,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-	`\x1b[32m[OK] ${checked} source path(s) exist and ${generatedChecked} native output reference(s) have admitted generation recipes in ${scripts.length} packaging script(s); ${holderPaths} shared path(s) named by the workflow and Swift literal holders exist.\x1b[0m`
+	`\x1b[32m[OK] ${checked} source path(s) exist and ${generatedChecked} native output reference(s) have admitted generation recipes in ${scripts.length} packaging script(s); ${holderPaths} shared path(s) named by the workflows and the Swift tests exist.\x1b[0m`
 );

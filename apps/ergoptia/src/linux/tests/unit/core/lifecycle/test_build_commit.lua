@@ -130,7 +130,7 @@ describe("Build commit: the shared stamp parser and resolver", function()
 	it("answers a source run from its git checkout", function()
 		local commit, source = Snapshot.resolve_commit(fixture_fs({
 			["/repo/.git/HEAD"] = OTHER_SHA .. "\n",
-		}), "/repo/apps/ergoptia/src/common", "/repo/apps/ergoptia/src/linux")
+		}), "/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"], "/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"])
 		assert_eq("3b924cd46", commit)
 		assert_eq(Snapshot.COMMIT_SOURCE_GIT, source)
 	end)

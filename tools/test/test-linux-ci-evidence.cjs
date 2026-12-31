@@ -106,7 +106,7 @@ const updaterLuaPath =
 		path.join(SHARED_DIR, '?', 'init.lua')
 	].join(';') + ';;';
 // The native Linux lane must never certify POSIX observations with Windows Lua.
-const targetCwd = 'C:\\owned checkout\\apps\\ergoptia\\src\\linux';
+const targetCwd = path.win32.join('C:\\owned checkout', repoPaths.rel('ergoptia.linux'));
 const targetArgv = ['tests/run.lua', '--only', 'an exact case with spaces'];
 const goodTarget = { status: 0, stdout: 'LuaJIT 2.1.fixture\nLinux\n', stderr: '' };
 function observeRouting(platform, receipts) {
@@ -2142,10 +2142,13 @@ for (const [id, buildPackages] of [
 const firstInstallFixture = readSpelled(
 	repoPaths.abs('ergoptia.linux', 'tests/distro/e2e_install.sh')
 );
-assert.match(firstInstallFixture, /^mkdir -p "\$\{E2E_HOME\}\/ergopti\/tools\/build\/linux"$/m);
 assert.match(
 	firstInstallFixture,
-	/^cp "\$\{SRC\}\/tools\/build\/linux\/build-linux-native-output\.sh" "\$\{E2E_HOME\}\/ergopti\/tools\/build\/linux\/"$/m
+	matching.m`^mkdir -p "\$\{E2E_HOME\}/ergopti/{tools.build}/linux"$`
+);
+assert.match(
+	firstInstallFixture,
+	matching.m`^cp "\$\{SRC\}/{tools.build}/linux/build-linux-native-output\.sh" "\$\{E2E_HOME\}/ergopti/{tools.build}/linux/"$`
 );
 assert.ok(
 	firstInstallFixture.indexOf(

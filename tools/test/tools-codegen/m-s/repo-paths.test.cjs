@@ -27,6 +27,7 @@ const OUT = {
 	lua_root: 'manifest/_generated/paths.lua',
 	shell_root: 'manifest/_generated/paths.env',
 	ahk: 'app/win/_generated/repo_paths.ahk',
+	shell_linux: 'app/lin/_generated/repo_folders.sh',
 	docs: 'notes/tooling/repo-paths.md'
 };
 const BEGIN = '<!-- BEGIN GENERATED: repo-paths table -->';
@@ -44,10 +45,14 @@ const paths = () => ({
 	anchors: {
 		'ergoptia.shared': '{app}/shared',
 		'ergoptia.windows': '{app}/win',
+		'ergoptia.linux': '{app}/lin',
+		'ergoptia.macos': '{app}/mac',
+		'layouts.registry': '{kit}/registry',
 		'tools.lib': '{kit}/lib',
 		'docs.tooling': '{notes}/tooling',
 		'site-web.x_y': '{ergoptia.windows}/a much longer folder'
-	}
+	},
+	former: { app: ['first/app', 'second/app'] }
 });
 
 const products = () => ({
@@ -80,6 +85,9 @@ const IDS = {
 	notes: 'notes',
 	'ergoptia.shared': 'app/shared',
 	'ergoptia.windows': 'app/win',
+	'ergoptia.linux': 'app/lin',
+	'ergoptia.macos': 'app/mac',
+	'layouts.registry': 'kit/registry',
 	'tools.lib': 'kit/lib',
 	'docs.tooling': 'notes/tooling',
 	'site-web.x_y': 'app/win/a much longer folder'
@@ -146,9 +154,10 @@ test('the shell file defines every id and product as a variable', (t) => {
 		{ encoding: 'utf8', env: { PATH: process.env.PATH, HOME: '' } }
 	);
 	const values = out.trimEnd().split('\n');
-	assert.deepEqual(values.slice(0, 8), Object.values(IDS));
-	assert.equal(values[8], 'org.example');
-	assert.deepEqual(values.slice(9, 13), ['My App', 'my-app', 'Lab', 'lab']);
+	const fields = values.splice(Object.keys(IDS).length);
+	assert.deepEqual(values, Object.values(IDS));
+	assert.equal(fields[0], 'org.example');
+	assert.deepEqual(fields.slice(1, 5), ['My App', 'my-app', 'Lab', 'lab']);
 	assert.ok(names.includes('P_SITE_WEB_X_Y'));
 	assert.match(box.read(OUT.shell), /^# kit\/lib\/_generated\/paths\.env\n# AUTO-GENERATED/);
 });
@@ -171,6 +180,11 @@ test('the Lua table holds the manifest, the ids and the products', (t) => {
 		...rows(IDS),
 		...rows(NAMES)
 	]);
+	assert.match(
+		box.read(OUT.lua),
+		/^\tpublished_macos = "first\/app\/mac",$/m,
+		'the first folder the root of the macOS driver ever had'
+	);
 	const shared = '--- shared/core/text/engine/repo_paths.lua\n';
 	assert.ok(box.read(OUT.lua).startsWith(shared));
 	assert.equal(

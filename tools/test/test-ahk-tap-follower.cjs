@@ -6,9 +6,11 @@ const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { expand: repoPath, abs: repoAbs } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
+const { spelled } = require('./lib/spelled-paths.cjs');
 const names = ['Run AHK test suite', 'Run E2E suite (Strategy A — pure engine injection)'];
 
 function checkWorkflow(text) {
@@ -27,8 +29,8 @@ function checkWorkflow(text) {
 		assert.equal(pipeline.stepField(body, 'if'), null);
 		assert.equal(script.split('New-AhkTapFollower -Path $resultsFile').length, 2);
 		assert.match(
-			script,
-			/\. "\$\{\{ github\.workspace \}\}\\tools\\ci\\windows\\ahk-tap-follower\.ps1"/
+			spelled(script).replaceAll('\\', '/'),
+			matching`\. "\$\{\{ github\.workspace \}\}/{tools.ci}/windows/ahk-tap-follower\.ps1"`
 		);
 		assert.match(script, /\$null = \$proc\.Handle/);
 		const loop = pipeline.scriptBlock(lines, 'while (-not $proc.HasExited) {').join('\n');

@@ -19,7 +19,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (the generated projection)
 
-SOURCE_SHA = "35b45858769a13378c7fd57d7a137224293ab025cb763bc4b2a6337dfb433215"
+SOURCE_SHA = "6ade0bd6fc9cfeb1295d0dbff3c99b67e14c53d9993c3bcf4ac18eff53e11f36"
 _source_path = Path(__file__).resolve().with_name("operational_core_source.py")
 _source_info = _source_path.lstat()
 _source_bytes = _source_path.read_bytes()

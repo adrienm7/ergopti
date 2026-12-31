@@ -161,7 +161,8 @@ local _pause_controller = BootstrapPauseOwner.new({
 local function resolve_project_root()
 	local source = debug.getinfo(1, "S").source
 	source = source:sub(1, 1) == "@" and source:sub(2) or source
-	local root = source:match("^(.*)/apps/ergoptia/src/macos/ai/engine/ollama/deps_checker%.lua$")
+	local root = source:match("^(.*)/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]
+		.. "/ai/engine/ollama/deps_checker%.lua$")
 	if root and root ~= "" and hs.fs.attributes(root, "mode") then
 		return root
 	end

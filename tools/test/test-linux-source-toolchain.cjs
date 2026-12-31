@@ -49,7 +49,7 @@ function run(script) {
 	return result;
 }
 try {
-	const sourceDriver = path.join(scratch, 'model repository\n/apps/ergoptia/src/linux');
+	const sourceDriver = path.join(scratch, repoPath('model repository\n/{ergoptia.linux}'));
 	const sourceDirectory = path.join(sourceDriver, 'updater/native');
 	const builderRelative = repoPath('{tools.build}/linux/build-linux-native-output.sh');
 	fs.mkdirSync(sourceDirectory, { recursive: true });

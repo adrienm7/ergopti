@@ -37,7 +37,7 @@ local LOG = "menu_llm.models"
 local function load_models_presets()
 	local path = Paths.shared_llm_path("models.json")
 	if not path then
-		error("[menu_llm.models] apps/ergoptia/src/common/ai/data/models.json not found")
+		error("[menu_llm.models] common/ai/data/models.json not found")
 	end
 	local fh = io.open(path, "r")
 	if not fh then

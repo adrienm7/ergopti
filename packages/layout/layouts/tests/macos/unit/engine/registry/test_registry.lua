@@ -25,7 +25,7 @@ local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANN
 local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/ergol/ergol.keylayout"
 local LOCAL_DIR = "/cfg/layouts/"
 local LAYOUTS_DIR = "/home/Library/Keyboard Layouts/"
-local SHIPPED_DIR = "/app/packages/layout/layouts/catalog/common/"
+local SHIPPED_DIR = "/app/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
 
 --- Reads a file of the repository registry byte for byte.
 --- @param rel string

@@ -27,7 +27,9 @@ HELPER="${DRIVER}/bin/libergopti_archive_publication.so"
 if [ ! -e "${HELPER}" ]; then
 	mkdir -p "${DRIVER}/bin" || exit 1
 	STAGE="$(mktemp -d "${DRIVER}/bin/.model-browser-native-XXXXXX")" || exit 1
-	bash ../../../../tools/build/linux/build-linux-native-output.sh \
+	# shellcheck source=/dev/null
+	. ../../../../manifest/_generated/paths.env
+	bash "../../../../${P_TOOLS_BUILD}/linux/build-linux-native-output.sh" \
 		--source-directory "${DRIVER}/updater/native" --output-directory "${STAGE}" || exit 1
 	mv -n "${STAGE}/libergopti_archive_publication.so" "${HELPER}" || exit 1
 	rmdir "${STAGE}"

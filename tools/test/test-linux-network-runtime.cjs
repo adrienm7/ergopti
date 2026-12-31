@@ -3,6 +3,7 @@
 /** Exercises mandatory network runtime admission; real native probes are opt-in. */
 'use strict';
 const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { LOST_STATUS } = require('./lib/bash-lost-status.cjs');
@@ -463,7 +464,7 @@ function portable() {
 			assert.match(prepare, /_network_runtime_available; then return 0; fi/);
 			assert.match(
 				prepare,
-				/if \[ "\$SRC_DRIVER" != "\$\{repository\}\/apps\/ergoptia\/src\/linux" \]; then return 0; fi/
+				matching`if \[ "\$SRC_DRIVER" != "\$\{repository\}/{ergoptia.linux}" \]; then return 0; fi`
 			);
 			assert.match(prepare, /NATIVE_LUV_CMAKE_OPTIONS\[@\]/);
 			const admission = installer.indexOf(
@@ -566,7 +567,7 @@ function portable() {
 			);
 			assert.match(
 				sourceBranch,
-				/if \[ "\$SRC_DRIVER" = "\$\{NATIVE_OUTPUT_REPO\}\/apps\/ergoptia\/src\/linux" \]; then/
+				matching`if \[ "\$SRC_DRIVER" = "\$\{NATIVE_OUTPUT_REPO\}/{ergoptia.linux}" \]; then`
 			);
 			assert.ok(
 				sourceBranch.indexOf('_ensure_native_output_toolchain || exit 1') <

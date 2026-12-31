@@ -206,7 +206,7 @@ jobs:
         id: ahk-contract
         shell: pwsh
         run: |
-          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\common\updater\data\windows_release_toolchain.json"
+          $contractPath = "${{ github.workspace }}\$($env:P_ERGOPTIA_SHARED.Replace('/', '\'))\updater\data\windows_release_toolchain.json"
           $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
@@ -262,7 +262,7 @@ jobs:
         shell: pwsh
         run: |
           $ahkFiles = Get-ChildItem `
-              -Path "${{ github.workspace }}\apps\ergoptia\src\windows" `
+              -Path "${{ github.workspace }}\$($env:P_ERGOPTIA_WINDOWS.Replace('/', '\'))" `
               -Recurse -Filter "*.ahk" |
               Where-Object { -not $_.FullName.Contains("vendor") }
           $failures = @()
@@ -337,9 +337,9 @@ jobs:
           $ahk = Get-ChildItem "C:\AutoHotkey" -Filter "AutoHotkey64.exe" |
               Select-Object -First 1 -ExpandProperty FullName
           if (-not $ahk) { Write-Error "AutoHotkey64.exe not found."; exit 2 }
-          node "${{ github.workspace }}\tools\test\test-ahk-suite-manifest.cjs" --ahk $ahk
+          node "${{ github.workspace }}\$($env:P_TOOLS_TEST.Replace('/', '\'))\test-ahk-suite-manifest.cjs" --ahk $ahk
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $runner = "${{ github.workspace }}\apps\ergoptia\src\windows\tests\run_all.ahk"
+          $runner = "${{ github.workspace }}\$($env:P_ERGOPTIA_WINDOWS.Replace('/', '\'))\tests\run_all.ahk"
           if (-not (Test-Path $runner)) {
               Write-Error "Test runner not found at $runner"; exit 2
           }
@@ -360,7 +360,7 @@ jobs:
           $filesArgument = if ($env:UNIT_FILES) { " `"--files=$env:UNIT_FILES`"" } else { "" }
           $stdoutFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-suite.stdout.log'
           $stderrFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-suite.stderr.log'
-          . "${{ github.workspace }}\tools\ci\windows\ahk-tap-follower.ps1"
+          . "${{ github.workspace }}\$($env:P_TOOLS_CI.Replace('/', '\'))\windows\ahk-tap-follower.ps1"
           $tapFollower = New-AhkTapFollower -Path $resultsFile
           $tapFailure = $null
           $proc = Start-Process -FilePath $ahk -ArgumentList "/ErrorStdOut `"$runner`" --module=$env:ERGOPTI_AHK_MODULE$filesArgument" -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
@@ -393,7 +393,7 @@ jobs:
               catch { $tapFailure = $_.Exception.GetType().Name }
           }
           $manifestFile = "$env:RUNNER_TEMP\windows-ahk-execution-manifest.json"
-          node "${{ github.workspace }}\tools\test\validate-ahk-suite-manifest.cjs" `
+          node "${{ github.workspace }}\$($env:P_TOOLS_TEST.Replace('/', '\'))\validate-ahk-suite-manifest.cjs" `
               --input $resultsFile --json $manifestFile
           $manifestExit = $LASTEXITCODE
           if ($manifestExit -ne 0) {
@@ -429,7 +429,7 @@ jobs:
           $ahk = Get-ChildItem "C:\AutoHotkey" -Filter "AutoHotkey64.exe" |
               Select-Object -First 1 -ExpandProperty FullName
           if (-not $ahk) { Write-Error "AutoHotkey64.exe not found."; exit 2 }
-          $tests = "${{ github.workspace }}\apps\ergoptia\src\windows\tests"
+          $tests = "${{ github.workspace }}\$($env:P_ERGOPTIA_WINDOWS.Replace('/', '\'))\tests"
           $failed = 0
           foreach ($name in @("run_llm_model_browser.ahk", "run_llm_pointer_dismiss.ahk")) {
               $runner = Join-Path $tests $name
@@ -448,7 +448,7 @@ jobs:
               if (Test-Path $err) { Get-Content $err | Write-Host }
               if ($proc.ExitCode -ne 0) { $failed += 1 }
               $manifestFile = Join-Path $env:RUNNER_TEMP "windows-ahk-isolated-$name.json"
-              node "${{ github.workspace }}\tools\test\validate-ahk-suite-manifest.cjs" `
+              node "${{ github.workspace }}\$($env:P_TOOLS_TEST.Replace('/', '\'))\validate-ahk-suite-manifest.cjs" `
                   --input $env:ERGOPTI_AHK_RESULTS_FILE --json $manifestFile
               if ($LASTEXITCODE -ne 0) { $failed += 1 }
           }
@@ -464,7 +464,7 @@ jobs:
         run: |
           $resultsFile = "$env:TEMP\ergopti_test_results.txt"
           if (Test-Path $resultsFile) {
-              node "${{ github.workspace }}\tools\test\report.cjs" --name windows-ahk --json "$env:RUNNER_TEMP\windows-ahk.json" -- PARSE_FILE $resultsFile
+              node "${{ github.workspace }}\$($env:P_TOOLS_TEST.Replace('/', '\'))\report.cjs" --name windows-ahk --json "$env:RUNNER_TEMP\windows-ahk.json" -- PARSE_FILE $resultsFile
           } else {
               Write-Host "No AHK results file to annotate."
           }
@@ -475,7 +475,7 @@ jobs:
         run: |
           $ahk = Get-ChildItem "C:\AutoHotkey" -Filter "AutoHotkey64.exe" |
               Select-Object -First 1 -ExpandProperty FullName
-          $runner = "${{ github.workspace }}\apps\ergoptia\src\windows\tests\run_all.ahk"
+          $runner = "${{ github.workspace }}\$($env:P_ERGOPTIA_WINDOWS.Replace('/', '\'))\tests\run_all.ahk"
           # Pass --dry-run so AHK parses all files and emits warnings, then
           # exits immediately without running any Test() callbacks. This keeps
           # the warning check fast (~seconds) regardless of corpus size.
@@ -595,7 +595,7 @@ jobs:
         id: ahk-contract
         shell: pwsh
         run: |
-          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\common\updater\data\windows_release_toolchain.json"
+          $contractPath = "${{ github.workspace }}\$($env:P_ERGOPTIA_SHARED.Replace('/', '\'))\updater\data\windows_release_toolchain.json"
           $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
@@ -861,11 +861,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Read E2E runtime contract
         id: ahk-contract
         shell: pwsh
         run: |
-          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\common\updater\data\windows_release_toolchain.json"
+          $contractPath = "${{ github.workspace }}\$($env:P_ERGOPTIA_SHARED.Replace('/', '\'))\updater\data\windows_release_toolchain.json"
           $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
@@ -910,8 +913,8 @@ jobs:
           $ahk = Get-ChildItem "C:\AutoHotkey" -Filter "AutoHotkey64.exe" |
               Select-Object -First 1 -ExpandProperty FullName
           if (-not $ahk) { Write-Error "AutoHotkey64.exe not found."; exit 2 }
-          $runner = "${{ github.workspace }}\apps\ergoptia\src\windows\tests\e2e\run_e2e.ahk"
-          $resultsFile = "${{ github.workspace }}\apps\ergoptia\src\windows\tests\e2e\test_results.txt"
+          $runner = "${{ github.workspace }}\$($env:P_ERGOPTIA_WINDOWS.Replace('/', '\'))\tests\e2e\run_e2e.ahk"
+          $resultsFile = "${{ github.workspace }}\$($env:P_ERGOPTIA_WINDOWS.Replace('/', '\'))\tests\e2e\test_results.txt"
           Remove-Item $resultsFile -Force -ErrorAction SilentlyContinue
           Write-Host "AHK runtime : $ahk"
           Write-Host "E2E runner  : $runner"
@@ -923,7 +926,7 @@ jobs:
           # hanging on an undismissable modal dialog in the headless runner.
           $stdoutFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-e2e.stdout.log'
           $stderrFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-e2e.stderr.log'
-          . "${{ github.workspace }}\tools\ci\windows\ahk-tap-follower.ps1"
+          . "${{ github.workspace }}\$($env:P_TOOLS_CI.Replace('/', '\'))\windows\ahk-tap-follower.ps1"
           $tapFollower = New-AhkTapFollower -Path $resultsFile
           $tapFailure = $null
           $proc = Start-Process -FilePath $ahk -ArgumentList "/ErrorStdOut `"$runner`"" -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
@@ -1087,7 +1090,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
-          $exe = "$env:RUNNER_TEMP\package\apps\ergoptia\src\windows\Ergoptia.exe"
+          $exe = "$env:RUNNER_TEMP\package\$($env:P_ERGOPTIA_WINDOWS.Replace('/', '\'))\Ergoptia.exe"
           $launchRoot = Join-Path $env:RUNNER_TEMP ("ergopti-compiled-" + [guid]::NewGuid().ToString('N'))
           $env:LOCALAPPDATA = Join-Path $launchRoot 'local-app-data'
           $env:ERGOPTI_STARTUP_SMOKE_DIR = Join-Path $launchRoot 'startup'
@@ -1497,7 +1500,7 @@ jobs:
         timeout-minutes: 10
         run: |
           ./${{ env.P_TOOLS_TEST }}/run-compiled-save-upgrade.ps1 `
-            -Executable "$env:RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" `
+            -Executable "$env:RUNNER_TEMP/package/${{ env.P_ERGOPTIA_WINDOWS }}/Ergoptia.exe" `
             -Checkout "$env:GITHUB_WORKSPACE" `
             -StartupEvidence "$env:RUNNER_TEMP/evidence.json" `
             -EvidenceDirectory "$env:RUNNER_TEMP/windows-compiled-upgrade-evidence"
@@ -1521,7 +1524,7 @@ jobs:
           ERGOPTI_PROBE_LOCAL_APP_DATA: ${{ steps.compiled-startup.outputs.local_app_data }}
         run: |
           ./${{ env.P_TOOLS_TEST }}/run-compiled-user-hotstrings.ps1 `
-            -Executable "$env:RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" `
+            -Executable "$env:RUNNER_TEMP/package/${{ env.P_ERGOPTIA_WINDOWS }}/Ergoptia.exe" `
             -Checkout "$env:GITHUB_WORKSPACE" `
             -BundleRoot "$env:ERGOPTI_PROBE_BUNDLE_ROOT" `
             -LocalAppData "$env:ERGOPTI_PROBE_LOCAL_APP_DATA" `
@@ -1570,7 +1573,7 @@ jobs:
         run: |
           # The steps above started the application on this runner.
           python -B ${{ env.P_TOOLS }}/diagnostics/updates/windows_update_proof.py run --disposable \
-              "$RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" "$RUNNER_TEMP/update-proof"
+              "$RUNNER_TEMP/package/${{ env.P_ERGOPTIA_WINDOWS }}/Ergoptia.exe" "$RUNNER_TEMP/update-proof"
 
       - name: Show where a failed update crashed
         if: failure()

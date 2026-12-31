@@ -541,7 +541,7 @@ const STRUCTURE_MOVES = new Map(
 
 /**
  * The current path of an oracle source: its spelling renames, then a landed structure move.
- * @param {string} rel Oracle path relative to apps/ergoptia.
+ * @param {string} rel Oracle path relative to {ergoptia}.
  * @returns {string}
  */
 function currentSourcePath(rel) {

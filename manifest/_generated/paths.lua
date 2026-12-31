@@ -123,4 +123,5 @@ return {
 		["trainer.slug"] = "ergotype",
 		["trainer.route"] = "ergotype",
 	},
+	published_macos = "static/ergopti_plus/macos",
 }

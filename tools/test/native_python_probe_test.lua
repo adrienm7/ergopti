@@ -1,7 +1,7 @@
 --- tools/test/native_python_probe_test.lua
 --- Controlled exact task/timer receiving; no native Hammerspoon execution credit.
 local source = debug.getinfo(1, "S").source:sub(2)
-local root = assert(source:match("^(.*)/tools/test/native_python_probe_test%.lua$"))
+local root = dofile(source:match("^(.*)/") .. "/lib/repository_root.lua")
 local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
 local repository = arg[1] or root
 -- The provider names its folders through the generated app_dirs table.

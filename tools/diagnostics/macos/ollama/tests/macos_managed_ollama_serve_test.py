@@ -99,7 +99,7 @@ class ProductionServeControls(unittest.TestCase):
         self.launcher.write_text("#!" + sys.executable + "\n" + PEER)
         self.launcher.chmod(0o755)
         (self.app / "mode").write_text("normal")
-        payload = self.app / "Contents/Resources/apps/ergoptia/src"
+        payload = self.app / f"Contents/Resources/{rel('ergoptia')}/src"
         dependencies = [
             "macos/ai/adapters/suspended_image_owner.py",
             "macos/ai/adapters/ollama_bootstrap_owner.py",

@@ -33,6 +33,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const Pipeline = require('./ci-pipeline.cjs');
 const { run } = require('./run-linux-http-stream-receipts.cjs');
 
@@ -127,7 +128,7 @@ function validate(root) {
 			Pipeline.step(job, 'Install prerequisites for Qualify native HTTP streaming receipts'),
 			'run'
 		),
-		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" -y --no-install-recommends curl lua-luv/
+		matching`sudo python3 "\$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt\.py" -y --no-install-recommends curl lua-luv`
 	);
 	assert.match(
 		command,

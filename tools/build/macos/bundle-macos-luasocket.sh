@@ -40,7 +40,7 @@ tar -xzf "$work/lua.tar.gz" -C "$work"
 tar -xzf "$work/luasocket.tar.gz" -C "$work"
 
 source_dir="$work/luasocket-3.1.0/src"
-config="$app/Contents/Resources/apps/ergoptia/src/macos"
+config="$app/Contents/Resources/${P_ERGOPTIA_MACOS}"
 test -f "$config/init.lua"
 mkdir -p "$config/socket"
 sources=()

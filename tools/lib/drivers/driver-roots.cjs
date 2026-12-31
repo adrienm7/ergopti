@@ -41,7 +41,7 @@ function isDriverMarkerPath(parts) {
 
 /**
  * The driver folder names under a drivers' root, sorted.
- * @param {string} driversRoot Absolute path of apps/ergoptia.
+ * @param {string} driversRoot Absolute path of {ergoptia}.
  * @returns {string[]} The driver names, e.g. ["linux", "macos", "windows"].
  */
 function driverNames(driversRoot) {

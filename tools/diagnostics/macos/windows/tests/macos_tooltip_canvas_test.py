@@ -820,7 +820,7 @@ class NativeScriptOverlayControls(unittest.TestCase):
         self.assertEqual(
             (
                 self.root
-                / "script-native-overlay.app/Contents/Resources/apps/ergoptia/src/macos/init.lua"
+                / f"script-native-overlay.app/Contents/Resources/{rel('ergoptia.macos')}/init.lua"
             ).read_bytes(),
             (self.source / rel("ergoptia.macos", "init.lua")).read_bytes(),
         )

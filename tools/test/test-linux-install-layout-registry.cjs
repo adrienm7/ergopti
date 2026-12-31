@@ -24,6 +24,7 @@
 'use strict';
 
 const { REPO_ROOT: ROOT, abs: repoAbs, rel: repoRel } = require('#paths');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const childProcess = require('child_process');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
@@ -456,7 +457,7 @@ if (!installer.includes('"${SRC_REGISTRY}" "linux/${LAYOUT_REGISTRY_FOLDER}"')) 
 }
 
 // Every package build requires the extension files, so none ships without them.
-const builder = fs.readFileSync(DRIVER_BUILDER, 'utf8');
+const builder = readSpelled(DRIVER_BUILDER);
 for (const file of [
 	'ergopti/manifest.toml',
 	...MOVED.map((name) => `ergopti/hotstrings/${name}`)

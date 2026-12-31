@@ -57,6 +57,8 @@ function expandForm(text, form, paths, spell = (folder) => folder) {
  */
 const expandShell = (text, paths = ids) => expandForm(text, /\$\{(P_[A-Z0-9_]+)\}/g, paths);
 
+/** A folder in a PowerShell text, with the separator of Windows. */
+const IN_POWERSHELL = /\$\(\$env:(P_[A-Z0-9_]+)\.Replace\('\/', '\\'\)\)/g;
 /** A folder at the start of a text inside an expression, as the codemod writes it. */
 const IN_EXPRESSION = /format\('\{0\}(?=[^']*', env\.(P_[A-Z0-9_]+)\))([^'{}]*)', env\.\1\)/g;
 
@@ -69,7 +71,12 @@ const IN_EXPRESSION = /format\('\{0\}(?=[^']*', env\.(P_[A-Z0-9_]+)\))([^'{}]*)'
  */
 const expandEnvironment = (text, paths = ids) =>
 	expandForm(
-		expandForm(text, IN_EXPRESSION, paths, (folder, rest) => `'${folder}${rest}'`),
+		expandForm(
+			expandForm(text, IN_POWERSHELL, paths, (folder) => folder.replaceAll('/', '\\')),
+			IN_EXPRESSION,
+			paths,
+			(folder, rest) => `'${folder}${rest}'`
+		),
 		/\$\{\{ env\.(P_[A-Z0-9_]+) \}\}/g,
 		paths
 	);

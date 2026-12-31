@@ -82,7 +82,7 @@ assert.equal(
 
 // Only canonical test trees hold intentional foreign and copied URLs: a nested
 // directory named tests inside production code must not escape either policy.
-const FIXTURE_PATH = matching`^{ergoptia}/src/(?:(?:windows|macos|linux|common)/tests|common/lua/test)/`;
+const FIXTURE_PATH = matching`^{ergoptia}/src/(?:windows|macos|linux|common)/tests/`;
 
 /** Classifies the canonical test trees without admitting adjacent owners. */
 function isFixturePath(file) {

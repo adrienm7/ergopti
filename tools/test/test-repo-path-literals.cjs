@@ -14,15 +14,15 @@
  *              that climbs above the root folder holding the file
  *   rooted     "$ROOT/{tools.test}", `${root}/{tools.test}`: a path after the
  *              repository's own folder, as a variable
+ *   held       a path below any other folder: an application's bundle, a planted clone
  *   escaped    the same with escaped slashes, in a regular expression
- * There is no ledger: the last of the 9,494 went in January 2027. Exempt: the
- * manifest, generated outputs ({tools.build}/generators/generators.cjs),
- * the manifest's literal_holders and history globs, lockfiles, the Claude
- * skill mirror and the test suite registries (a path list by nature). Two
- * structurally required lines are not counted: a file's first-line header
- * naming its own path (after a shebang), which the convention lint demands,
- * and a workflow or action step's `uses: ./…`, which GitHub reads only as a
- * literal path.
+ * There is no ledger: the last of the 9,494 went in December 2026. Exempt: the
+ * manifest, generated outputs ({tools.build}/generators/generators.cjs), the manifest's
+ * literal_holders and history globs, lockfiles and the Claude skill mirror.
+ * Three structurally required lines are not counted: a file's first-line header
+ * naming its own path (after a shebang), which the convention lint demands, a
+ * workflow or action step's `uses: ./…` and the `paths` of a workflow's triggers,
+ * which GitHub reads only as literal paths.
  *
  * USAGE: node <this file> [--self-test]
  * ==============================================================================

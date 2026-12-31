@@ -924,7 +924,7 @@ function checkCore(
 	assert.ok(steps.some((step) => pipeline.stepField(step.body, 'run') === 'npm ci'));
 	assert.match(
 		body,
-		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" -y lua5\.4 lua-luv libxml2-utils/
+		matching`sudo python3 "\$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt\.py" -y lua5\.4 lua-luv libxml2-utils`
 	);
 	// Every stage starts with the lane; the verdict requires each of them.
 	assert.deepEqual(pipeline.needsOf(integration), []);
@@ -1360,7 +1360,7 @@ function checkCompiledUpgradeGate(body) {
 	assert.match(run, /\.\/tools\/test\/run-compiled-save-upgrade\.ps1/);
 	assert.match(
 		run,
-		/-Executable "\$env:RUNNER_TEMP\/package\/apps\/ergoptia\/src\/windows\/Ergoptia\.exe"/
+		matching`-Executable "\$env:RUNNER_TEMP/package/{ergoptia.windows}/Ergoptia\.exe"`
 	);
 	assert.match(run, /-StartupEvidence "\$env:RUNNER_TEMP\/evidence\.json"/);
 	assert.ok(body.indexOf('name: Smoke test compiled Ergoptia.exe') < body.indexOf(step));
@@ -1648,7 +1648,10 @@ for (const replacement of [
 		)
 	);
 assert.match(launch, /name: assets-windows/);
-assert.match(launch, /\$env:RUNNER_TEMP\\package\\apps\\ergoptia\\src\\windows\\Ergoptia\.exe/);
+assert.match(
+	launch.replaceAll('\\', '/'),
+	matching`\$env:RUNNER_TEMP/package/{ergoptia.windows}/Ergoptia\.exe`
+);
 assert.doesNotMatch(launch, /build_static_bundle|Ahk2Exe/);
 const profile = "${{ inputs.release && 'release' || 'ci' }}";
 assert.ok(

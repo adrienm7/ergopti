@@ -575,7 +575,10 @@ const actualPolicy = fs.readFileSync(policy, 'utf8');
 const fixturePolicy = path.join(temporary, 'policy.sh');
 const receiverPython = path.join(temporary, 'receiver-python');
 const receiverOllama = path.join(temporary, 'receiver-ollama');
-const managedRoot = path.join(temporary, 'Managed.app/Contents/Resources/apps/ergoptia/src/macos');
+const managedRoot = path.join(
+	temporary,
+	repoPath('Managed.app/Contents/Resources/{ergoptia.macos}')
+);
 const managedReceiver = path.join(managedRoot, 'core/network/adapters/native_http.py');
 fs.mkdirSync(path.dirname(managedReceiver), { recursive: true });
 fs.copyFileSync(repoAbs('ergoptia.macos', 'core/network/adapters/native_http.py'), managedReceiver);
@@ -1184,7 +1187,7 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 	// owner; its native identity tests independently cover that admission.
 	const bootstrapRoot = path.join(
 		temporary,
-		'Bootstrap.app/Contents/Resources/apps/ergoptia/src/macos'
+		repoPath('Bootstrap.app/Contents/Resources/{ergoptia.macos}')
 	);
 	fs.mkdirSync(path.join(bootstrapRoot, 'core/network/adapters'), { recursive: true });
 	fs.mkdirSync(path.join(bootstrapRoot, 'ai/engine'), { recursive: true });

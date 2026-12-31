@@ -137,7 +137,7 @@ try {
 		const bundled = place(
 			packaged.app,
 			RECEIVER,
-			'Contents/Resources/apps/ergoptia/src/macos/core/network/adapters/native_http.py'
+			repoPath('Contents/Resources/{ergoptia.macos}/core/network/adapters/native_http.py')
 		);
 		assert.equal(resolve(bundled, packaged.launcher), packaged.launcher);
 		assert.equal(resolve(bundled, packaged.launcher, dev), packaged.launcher);

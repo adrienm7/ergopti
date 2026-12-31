@@ -201,6 +201,17 @@ LAYOUT_REGISTRY_FOLDER=${quote(ids['layouts.registry'])}
 `;
 }
 
+/**
+ * The macOS driver's folder in the builds whose updater still replaces themselves:
+ * the first folder its root ever had. An installed version looks there for the
+ * boot reporter of the build it installs.
+ */
+function publishedMacosFolder() {
+	const { anchors, former } = paths.manifest;
+	const [, root, below] = /^\{(\w+)\}.*(\/[^/]+)$/.exec(anchors['ergoptia.macos']);
+	return former[root][0] + below;
+}
+
 function renderLua(header, ids, names) {
 	const rows = (table) =>
 		Object.entries(table)
@@ -226,6 +237,7 @@ ${rows(ids)}
 	products = {
 ${rows(names)}
 	},
+	published_macos = ${quote(publishedMacosFolder())},
 }
 `;
 }

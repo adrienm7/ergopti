@@ -96,7 +96,7 @@ guest 'rm -rf /src && mkdir /src && tar -xzf /root/src.tgz -C /src'
 
 set +e
 guest "https_proxy='${GUEST_PROXY}' HTTPS_PROXY='${GUEST_PROXY}' ERGOPTI_PHYS_RECEIPTS=/root/phys-receipts \
-	bash /src/apps/ergoptia/src/linux/tests/hardware/layouts/phys_live_guest.sh"
+	bash /src/${P_ERGOPTIA_LINUX}/tests/hardware/layouts/phys_live_guest.sh"
 STATUS=$?
 set -e
 scp "${SSH_OPTS[@]}" -P "${SSH_PORT}" -r 'root@127.0.0.1:/root/phys-receipts/*' "${RECEIPTS}/" || true

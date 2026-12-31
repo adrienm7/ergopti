@@ -41,6 +41,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const { expand: repoPath } = repoPaths;
 const { spawn, spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
@@ -328,7 +329,7 @@ runChecks(
 			for (const text of [collector, readSpelled(path.join(ROOT, MAC_SCRIPT))]) {
 				assert.match(
 					text,
-					/^\. "\$REPO_ROOT\/apps\/ergoptia\/src\/common\/core\/text\/data\/identifiers\.sh"$/m
+					matching.m`^\. "\$REPO_ROOT/{ergoptia.shared}/core/text/data/identifiers\.sh"$`
 				);
 				assert.match(text, /^\. "\$REPO_ROOT\/tools\/dev\/field-report\/field-report-git\.sh"$/m);
 			}

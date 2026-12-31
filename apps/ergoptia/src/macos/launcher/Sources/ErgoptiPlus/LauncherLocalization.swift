@@ -40,7 +40,7 @@ struct LauncherLocalization {
 	/// - Returns: The catalog, or nil when no candidate file can be parsed.
 	static func load(
 		localesDirectory: String = Bundle.main.bundlePath
-			+ "/Contents/Resources/apps/ergoptia/src/common/core/i18n/data/locales",
+			+ "/Contents/Resources/\(RepoPaths.i18n)/data/locales",
 		storedLocale: String? = storedDriverLocale(),
 		preferredLanguages: [String] = Locale.preferredLanguages
 	) -> LauncherLocalization? {

@@ -22,6 +22,7 @@
 'use strict';
 
 const { expand: repoPath, abs: repoAbs } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
@@ -55,7 +56,7 @@ expect(
 	'the launcher Info.plist must declare the CFBundleLocalizations the helper lists'
 );
 expect(
-	/LAUNCHER_LOCALIZATIONS="\$\(python3 "\$REPO_ROOT\/tools\/build\/macos\/launcher_localizations\.py"\)"/.test(
+	matching`LAUNCHER_LOCALIZATIONS="\$\(python3 "\$REPO_ROOT/{tools.build}/macos/launcher_localizations\.py"\)"`.test(
 		script
 	),
 	repoPath(

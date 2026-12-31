@@ -1,7 +1,7 @@
 --- tools/test/managed_native_python_test.lua
 --- Native candidate policy over injected metadata/header ports; no native execution.
 local source = debug.getinfo(1, "S").source:sub(2)
-local root = assert(source:match("^(.*)/tools/test/managed_native_python_test%.lua$"))
+local root = dofile(source:match("^(.*)/") .. "/lib/repository_root.lua")
 local repository = arg[1] or root
 local path_ids = dofile(repository .. "/manifest/_generated/paths.lua").ids
 package.path = repository .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. package.path

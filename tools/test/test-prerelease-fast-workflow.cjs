@@ -243,7 +243,7 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 });
 
 check('the fast workflow calls no lane of the full CI', () => {
-	assert.doesNotMatch(fastText, /uses: \.\/\.github\/workflows\//);
+	assert.doesNotMatch(fastText, matching`uses: \./{github.workflows}/`);
 	assert.doesNotMatch(fastText, /ci-stage-status\.cjs|publication-plan\.cjs/);
 });
 

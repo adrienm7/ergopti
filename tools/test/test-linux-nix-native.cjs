@@ -8,6 +8,9 @@ const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const NETWORK_STAGER = repoPaths.expand(
+	'{tools.build}/linux/network-runtime/stage-linux-network-runtime.py'
+);
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 const {
 	receipt,
@@ -428,13 +431,7 @@ check('Git index observation does not refresh original locks', () => {
 			)
 		)
 	);
-	assert.ok(
-		joins.includes(
-			repoPaths.expand(
-				"owner: path.join(snapshot, '{tools.build}/linux/network-runtime/stage-linux-network-runtime.py')"
-			)
-		)
-	);
+	assert.ok(joins.includes(`owner: path.join(snapshot, '${NETWORK_STAGER}')`));
 	assert.ok(source.includes("LUA_INIT: '@' + path.join(snapshot, PROBE)"));
 	assert.ok(
 		source.includes(
@@ -934,7 +931,7 @@ async function inventoryPhaseControls() {
 	const inputs = [
 		repoPaths.expand('{tools.test}/run-linux-nix-git-inventory.py'),
 		repoPaths.expand('{tools.test}/run-linux-managed-http-phase.py'),
-		repoPaths.expand('{tools.build}/linux/network-runtime/stage-linux-network-runtime.py'),
+		NETWORK_STAGER,
 		repoPaths.expand('{tools.lib}/host/git_bash.py'),
 		repoPaths.expand('{tools}/__init__.py')
 	];

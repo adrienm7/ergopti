@@ -372,7 +372,9 @@ function verifyOxeylyzer(exe, data, configFile) {
 	if (!fs.existsSync(configFile)) throw new Error(`no Oxeylyzer config at ${configFile}`);
 	if (!fs.existsSync(exe)) throw new Error(`no Oxeylyzer executable at ${exe}`);
 	if (!fs.existsSync(path.join(data, OXEYLYZER_DATA, 'layouts')))
-		throw new Error(`${data} is not Oxeylyzer's data folder (no ${OXEYLYZER_DATA} with layouts)`);
+		throw new Error(
+			`${data} is not Oxeylyzer's data folder (no ${path.posix.join(OXEYLYZER_DATA, 'layouts')})`
+		);
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'oxeylyzer-'));
 	try {
 		fs.cpSync(data, root, { recursive: true });

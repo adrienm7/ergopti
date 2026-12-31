@@ -12,6 +12,7 @@
 
 'use strict';
 const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
@@ -133,7 +134,7 @@ function validate(root) {
 	const command = Pipeline.stepField(step, 'run');
 	assert.match(command, /set -euo pipefail/);
 	const apt = (line) =>
-		/^sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" /.test(line);
+		matching`^sudo python3 "\$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt\.py" `.test(line);
 	assert.equal(
 		Pipeline.runOf(step).filter(apt).length,
 		0,

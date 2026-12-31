@@ -61,7 +61,7 @@ const check = (ok, message) => {
 
 /**
  * Reads one file of the tree, BOM removed; an absent file reads as "".
- * @param {...string} parts Path below apps/ergoptia.
+ * @param {...string} parts Path below {ergoptia}.
  * @returns {string} Content.
  */
 const read = (...parts) => {

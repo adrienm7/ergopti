@@ -1369,7 +1369,7 @@
 	"layout_editor.error.toml_codec_missing": "Sayfada TOML okuyucu eksik. Sayfayı yeniden yükleyin.",
 	"layout_editor.error.toml_syntax": "Dosya geçerli bir TOML değil. Parantez içinde belirtilen yeri düzeltin, ardından dosyayı yeniden içe aktarın.",
 	"layout_editor.export.bundle_note": "macOS paketini ~/Library/Keyboard Layouts klasörüne açın, ardından düzeni sistem ayarlarından ekleyin; {@app} onu doğrudan yükler.",
-	"layout_editor.export.windows_dll_note": "Windows: .klc ve klavye sürücüleri (x86, x64, ARM64 DLL'leri ve 64 bit Windows'un sakladığı 32 bit kopya) sayfada derlenip buradan indirilir; yükleyici (.exe) deponun aracından gelir (npm run kbd-dll -- build).",
+	"layout_editor.export.windows_dll_note": "Windows: .klc ve klavye sürücüleri (x86, x64, ARM64 DLL'leri ve 64 bit Windows'un sakladığı 32 bit kopya) sayfada derlenip buradan indirilir. Yükleyici (.exe) deponun aracından gelir (npm run kbd-dll -- build).",
 	"layout_editor.error.kbd_installer_text": "Düzenin adı veya yayıncısı Windows yükleyicisine konamaz: 1 ile 64 karakter arası, tırnak, « = », parantez ve baştaki ya da sondaki boşluklar olmadan.",
 	"layout_editor.error.kbd_setup_stub_mismatch": "Windows düzen yükleyicisi bozuk (sağlama toplamı eşleşmiyor); sayfayı yeniden yükleyin veya uygulamayı yeniden kurun.",
 	"layout_editor.error.kbd_setup_stub_unavailable": "Windows düzen yükleyicisi yüklenemedi; bağlantıyı denetleyin veya uygulamayı yeniden kurun, sonra yeniden deneyin.",

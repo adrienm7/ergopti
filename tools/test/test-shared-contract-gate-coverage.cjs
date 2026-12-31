@@ -13,7 +13,7 @@
  * ROOT CAUSE ENCODED:
  * ADR-006 declares those two trees binding on all three drivers, yet they were
  * the one file class whose edit selected no driver suite at all: the rules
- * matched on `apps/ergoptia/<driver>/` prefixes, and `common/` starts
+ * matched on `{ergoptia}/<driver>/` prefixes, and `common/` starts
  * with none of them. Only the "js" gate fired, and no JS gate executes a corpus
  * vector. A vector could therefore be changed, reported as fully verified, and
  * have run nothing that consumes it — the exact silent-green shape this repo

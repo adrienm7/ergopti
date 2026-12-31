@@ -19,9 +19,12 @@ while [ ! -f "${REPO_ROOT}/manifest/paths.json" ]; do
 	REPO_ROOT="${REPO_ROOT%/*}"
 done
 
+# shellcheck source=/dev/null
+. "${REPO_ROOT}/manifest/_generated/paths.env"
+
 # shellcheck disable=SC2086
 exec docker run --rm --network host \
 	-v "${REPO_ROOT}:/src:ro" \
 	${ERGOPTI_E2E_DOCKER_ARGS:-} \
 	"${IMAGE}" sh -c 'command -v bash >/dev/null 2>&1 || apk add --no-cache bash >/dev/null
-		exec bash /src/apps/ergoptia/src/linux/tests/distro/e2e_install.sh'
+		exec bash "/src/$1/tests/distro/e2e_install.sh"' e2e-install "${P_ERGOPTIA_LINUX}"

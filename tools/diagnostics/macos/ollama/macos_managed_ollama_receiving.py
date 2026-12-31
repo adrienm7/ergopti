@@ -747,7 +747,7 @@ class Receiver:
 
     def payload(self, app):
         resources = app / "Contents/Resources"
-        payload = app / "Contents/Resources/apps/ergoptia/src"
+        payload = app / f"Contents/Resources/{rel('ergoptia')}/src"
         relatives = [
             "common/core/network/data/http/redirect_policy.json",
             "common/core/network/data/download_retry.json",

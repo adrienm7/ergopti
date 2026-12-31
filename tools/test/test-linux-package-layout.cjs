@@ -303,7 +303,7 @@ if (
 if (
 	!read(NIX_FLAKE).includes(
 		repoPaths.expand(
-			'cp -r {layouts.registry}/. $out/lib/ergopti/packages/layout/layouts/catalog/common/'
+			`cp -r {layouts.registry}/. $out/lib/ergopti/${repoPaths.expand('{layouts.registry}')}/`
 		)
 	)
 ) {

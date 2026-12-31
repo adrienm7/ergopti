@@ -1009,7 +1009,7 @@ function run() {
 	if (fs.existsSync(path.join(repo, P, control)) && full.get(control) !== control) {
 		const ps1 = repoPaths.expand('{tools}/control/z.ps1');
 		const script =
-			"$shared = Join-Path $PSScriptRoot '..\\..\\apps\\ergoptia\\src\\common'\n" +
+			`$shared = Join-Path $PSScriptRoot '..\\..\\${repoPaths.rel('ergoptia.shared').replaceAll('/', '\\')}'\n` +
 			"$spec = Join-Path $shared 'modules\\control\\driver_control.json'\n";
 		const out = Apply.rewriteText(script, Plan.scanFile(ps1, script, fullCtx), moved, ps1);
 		const rel = full.get(control).slice('common/'.length).replace(/\//g, '\\');

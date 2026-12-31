@@ -778,7 +778,7 @@ function scanShell(source) {
 
 /**
  * Scans every surface of the repository.
- * @param {string} driversRoot Absolute path of apps/ergoptia.
+ * @param {string} driversRoot Absolute path of {ergoptia}.
  * @returns {{file: string, sink: string, text: string, line: number}[]} Findings.
  */
 function collectFindings(driversRoot = DRIVERS) {

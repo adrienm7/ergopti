@@ -30,7 +30,7 @@ ffi.cdef([[
 ]])
 
 local SCRIPT = debug.getinfo(1, "S").source:sub(2)
-local ROOT = SCRIPT:match("^(.*)/apps/ergoptia/src/linux/tests/hardware/[^/]+$")
+local ROOT = SCRIPT:match("^(.*)/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"] .. "/tests/hardware/[^/]+$")
 
 local function setenv(name, value) assert(ffi.C.setenv(name, value, 1) == 0, "setenv " .. name) end
 local function quote(text) return "'" .. text:gsub("'", "'\\''") .. "'" end

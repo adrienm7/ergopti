@@ -41,4 +41,4 @@ exec docker run --rm --network host \
 	-e ERGOPTI_UNIT_PREP="$prep" \
 	"$image" sh -c 'set -e
 		eval "$ERGOPTI_UNIT_PREP"
-		exec bash /src/tools/test/prepare-linux-distro-unit.sh "$1" /src "$2"' distro-unit "$distro" "$suite"
+		exec bash "/src/$3/prepare-linux-distro-unit.sh" "$1" /src "$2"' distro-unit "$distro" "$suite" "${P_TOOLS_TEST}"

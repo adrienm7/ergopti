@@ -11,7 +11,7 @@
 
 # The registry folder below a driver root (LAYOUT_REGISTRY_FOLDER), the one the
 # daemon reads: both name it through the paths manifest.
-source "$(dirname -- "${BASH_SOURCE[0]}")/../_generated/repo_folders.sh"
+source "${BASH_SOURCE[0]%/*}/../_generated/repo_folders.sh"
 LAYOUT_REGISTRY_INDEX="index.json"
 
 # The sentences this script prints, in the user's language (install/messages.sh).

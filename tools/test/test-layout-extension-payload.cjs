@@ -175,7 +175,7 @@ check('the Linux build verifies its packaged registry before the missing-file ve
 	const verdict = script.indexOf('if [ $MISSING -gt 0 ]; then');
 	assert.ok(call > 0 && verdict > call, 'the check must run before the MISSING verdict');
 	assert.ok(
-		script.includes('"${BUILD_DIR}/linux/packages/layout/layouts/catalog/common"'),
+		script.includes(`"\${BUILD_DIR}/linux/${rel('layouts.registry')}"`),
 		'the check must read the packaged Linux registry'
 	);
 });

@@ -412,6 +412,8 @@ def compile_commands(repository, work, sdk, lua_headers, *, daemon_report=False)
                     "-bundle",
                     "-undefined",
                     "dynamic_lookup",
+                    # The folder the bundle keeps the macOS driver in, below its resources.
+                    f'-DERGOPTI_MACOS_FOLDER="{rel("ergoptia.macos")}"',
                     "-I",
                     str(lua_headers),
                     "-I",
@@ -1482,7 +1484,7 @@ def _package_live(
         # detached path/report authorizes a later copy or validator execution.
         app = Path(repository) / "build/macos/Ergoptia.app"
         helper_root = app / "Contents/Resources/OwnedRuntimeInstaller"
-        module_root = app / "Contents/Resources/apps/ergoptia/src/macos/adapters/native"
+        module_root = app / f"Contents/Resources/{rel('ergoptia.macos')}/adapters/native"
         for target in (app, helper_root.parent, module_root.parent):
             require(
                 target.resolve(strict=True) == target and target.is_dir(),

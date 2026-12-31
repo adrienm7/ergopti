@@ -705,7 +705,7 @@ build_installed_source_module() {
 	python3 "$REPO_ROOT/${P_TOOLS_BUILD}/remap-runtime/publisher/build_installed_source_module.py" \
 		--repository "$REPO_ROOT" --lua-build "$BUILD_DIR/luasocket-build" \
 		--work "$BUILD_DIR/installed-source-module" \
-		--output "$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/$INSTALLED_SOURCE_MODULE" \
+		--output "$APP_PATH/Contents/Resources/${P_ERGOPTIA_MACOS}/$INSTALLED_SOURCE_MODULE" \
 		|| fail "The installed physical source module could not be built."
 }
 
@@ -1044,7 +1044,7 @@ codesign_app() {
 	fi
 	# Sign nested code first so the host-level pass finds it already valid.
 	# bundle-macos-luasocket.sh builds it into the bundled driver tree.
-	local driver_root="$APP_PATH/Contents/Resources/apps/ergoptia/src/macos"
+	local driver_root="$APP_PATH/Contents/Resources/${P_ERGOPTIA_MACOS}"
 	local luasocket="$driver_root/socket/core.so"
 	[ -f "$luasocket" ] || fail "Bundled LuaSocket extension missing: $luasocket"
 	sign_code "$luasocket"

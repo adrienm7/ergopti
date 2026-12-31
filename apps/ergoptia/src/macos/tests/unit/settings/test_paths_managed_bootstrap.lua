@@ -24,7 +24,7 @@ local helpers = require("tests.helpers")
 local AppDirs = require("core.fs.engine.app_dirs")
 
 local MANAGED_FILE = "/Users/test/" .. AppDirs.config.macos_paths_file
-local BUNDLE_DIR = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos/"
+local BUNDLE_DIR = "/Applications/Ergoptia.app/Contents/Resources/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/"
 local CUSTOM_DIR = "/Volumes/User Config/"
 
 --- Loads ConfigPaths with the exact environment exported by the packaged

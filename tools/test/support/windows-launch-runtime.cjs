@@ -224,7 +224,7 @@ module.exports = function checkWindowsLaunchRuntime() {
 					'\n'
 			);
 			const container = path.join(temporary, scenario);
-			const installed = path.join(container, 'package/apps/ergoptia/src/windows/Ergoptia.exe');
+			const installed = path.join(container, repoPath('package/{ergoptia.windows}/Ergoptia.exe'));
 			fs.mkdirSync(path.dirname(installed), { recursive: true });
 			fs.copyFileSync(executable, installed);
 			const result = invoke(

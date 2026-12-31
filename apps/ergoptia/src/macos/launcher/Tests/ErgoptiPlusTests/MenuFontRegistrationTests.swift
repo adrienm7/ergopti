@@ -34,11 +34,11 @@ final class MenuFontRegistrationTests: XCTestCase {
 	/// The bundle name plays no part: only the path below Resources matters.
 	func testFontsDirectorySitsBesideTheDriverTree() {
 		let directory = MenuFontRegistration.fontsDirectory(
-			configDir: "/Applications/Any.app/Contents/Resources/apps/ergoptia/src/macos"
+			configDir: "/Applications/Any.app/Contents/Resources/\(RepoPaths.ergoptiaMacos)"
 		)
 		XCTAssertEqual(
 			directory.path,
-			"/Applications/Any.app/Contents/Resources/apps/ergoptia/src/common/ui/fonts"
+			"/Applications/Any.app/Contents/Resources/\(RepoPaths.labUi)/fonts"
 		)
 	}
 

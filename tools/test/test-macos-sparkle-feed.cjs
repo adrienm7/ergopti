@@ -1219,7 +1219,7 @@ try {
 		repoPaths.abs('tools', 'diagnostics/macos/update/macos_sparkle_archive_child.swift')
 	);
 	assert.match(fixture, /"OUTPUT_PATH=" \+ generated.path/);
-	assert.match(fixture, /apps\/ergoptia\/src\/common\/updater\/data\/defaults\.json/);
+	assert.match(fixture, matching`{ergoptia.shared}/updater/data/defaults\.json`);
 	assert.match(fixture, /let github = defaults\["github"\]/);
 	assert.match(fixture, /"GH_OWNER=" \+ identity.owner, "GH_REPO=" \+ identity.name/);
 	assert.match(fixture, /"FixtureArchiveOrigin": identity.archiveOrigin/);

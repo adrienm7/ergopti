@@ -347,7 +347,7 @@ def stage_tree(temp):
             path = COMPOSITION / entry["path"]
             if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
                 raise RuntimeError("Manifest-bound production source changed")
-            relative = path.relative_to(COMPOSITION / "candidate/apps/ergoptia/src")
+            relative = path.relative_to(COMPOSITION / "candidate" / rel("ergoptia") / "src")
             target = base / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)

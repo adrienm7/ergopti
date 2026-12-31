@@ -11,7 +11,7 @@ _DCCLI_NativeAdmission(Phase) {
 	global _DriverDir, _SR_TreeOwnedTasks, _SR_TreeCaptureDebts
 	static TIMEOUT_MS := 90000
 	Repo := RepoPaths.RepoRoot()
-	Script := Repo . "\tools\test\test-windows-control-cli.cjs"
+	Script := Repo . "\" . StrReplace(RepoPaths.Ids["tools.test"], "/", "\") . "\test-windows-control-cli.cjs"
 	AssertTrue(FileExist(Script), "the actual control CLI admission test must be present")
 	Observed := [], Control := Map(), Handle := 0
 	Capture(State, Native) {

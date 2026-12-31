@@ -76,6 +76,7 @@
 'use strict';
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const { expand: repoPath } = repoPaths;
 const { SITE_BUILD_REFUSALS, SITE_DEPLOY_REFUSALS } = require('./lib/ci-site-refusals.cjs');
 
@@ -1347,12 +1348,12 @@ const GATE_COMMAND = new RegExp(
 		/\bswift (?:test|build)\b|\bplutil -lint\b/,
 		/_test\.py\b|\bmacos_launch_gate\.py\b|\bmacos-release-launch\.py\b|\bmacos_tooltip_canvas\.py\b/,
 		/\blinux-ci-evidence\.cjs (?:verify|record)\b|\bvalidate-ahk-suite-manifest\.cjs\b/,
-		/\btools\/test\/test-[\w-]+\.(?:py|cjs)\b/,
+		matching`\b{tools.test}/test-[\w-]+\.(?:py|cjs)\b`,
 		/\brun-linux-distro-unit\.sh\b/,
 		/\bnpm run (?:test|build)\b/,
 		/\bformat_toml\.py\b/,
 		/\binstall\.sh\b|\binstalled_layout_check\.lua\b/,
-		/\btools\/build\/(?:[\w-]+\/)*build[\w-]*\.(?:sh|ps1)\b/,
+		matching`\b{tools.build}/(?:[\w-]+/)*build[\w-]*\.(?:sh|ps1)\b`,
 		/\s--help\b/
 	]
 		.map((pattern) => pattern.source)
@@ -7253,7 +7254,9 @@ const DISTRO_UNIT_RUNNER_CODE = [
 	'\t-e ERGOPTI_UNIT_PREP="$prep" \\',
 	'\t"$image" sh -c \'set -e',
 	'\t\teval "$ERGOPTI_UNIT_PREP"',
-	'\t\texec bash /src/tools/test/prepare-linux-distro-unit.sh "$1" /src "$2"\' distro-unit "$distro" "$suite"'
+	'\t\texec bash "/src/$3/prepare-linux-distro-unit.sh" "$1" /src "$2"\' distro-unit "$distro" "$suite" "' +
+		repoPaths.rel('tools.test') +
+		'"'
 ];
 // Every module group of the suite runs at once under the ordinary user, each in
 // its own TMPDIR and HOME: with a shared HOME one group's writes reached another
@@ -7684,8 +7687,8 @@ for (const [what, from, to] of [
 	['prep from another field', 'distro "$distro" prep)"', 'distro "$distro" image)"'],
 	[
 		'helper without the mount',
-		'prepare-linux-distro-unit.sh "$1" /src',
-		'prepare-linux-distro-unit.sh "$1" /tmp'
+		'prepare-linux-distro-unit.sh" "$1" /src',
+		'prepare-linux-distro-unit.sh" "$1" /tmp'
 	],
 	[
 		'helper for another distribution',

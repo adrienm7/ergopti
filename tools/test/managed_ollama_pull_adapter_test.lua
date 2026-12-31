@@ -1,7 +1,7 @@
 --- tools/test/managed_ollama_pull_adapter_test.lua
 --- Injected task/FS boundary controls, never native Hammerspoon evidence.
 local source = debug.getinfo(1, "S").source:sub(2)
-local root = assert(source:match("^(.*)/tools/test/managed_ollama_pull_adapter_test%.lua$"))
+local root = dofile(source:match("^(.*)/") .. "/lib/repository_root.lua")
 local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
 package.path = root .. "/" .. path_ids["ergoptia.macos"] .. "/?.lua;"
 	.. root .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. package.path

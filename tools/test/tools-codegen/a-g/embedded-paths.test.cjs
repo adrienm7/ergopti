@@ -62,7 +62,8 @@ test('each language spells an id its own way', () => {
 });
 
 test('two ids that take one name are refused, and a path that needs an escape', () => {
-	for (const { language } of TARGETS) {
+	// A link leads to another source: it holds no table of ids.
+	for (const { language } of TARGETS.filter((each) => !each.target)) {
 		const clash = { 'a.b': 'x', a_b: 'y' };
 		assert.throws(() => render(target(language), clash), /"a\.b" and "a_b" would both be named/);
 		assert.throws(() => render(target(language), { a: 'x"y' }), /Unquotable path: x"y/);

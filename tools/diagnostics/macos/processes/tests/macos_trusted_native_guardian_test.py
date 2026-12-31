@@ -41,7 +41,7 @@ class TrustedGuardianControls(unittest.TestCase):
         self.binary.write_bytes(b"independent executable bytes")
         self.binary.chmod(0o755)
         self.platform = (
-            self.root / "Native.app/Contents/Resources/apps/ergoptia/src/macos/ai/adapters"
+            self.root / f"Native.app/Contents/Resources/{rel('ergoptia.macos')}/ai/adapters"
         )
         driver = self.platform.parent.parent
         self.platform.mkdir(parents=True)

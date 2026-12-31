@@ -183,7 +183,7 @@ M.SWAP_SCRIPT = table.concat({
 	'	echo "Installed."',
 	'	# A build carrying its boot reporter is checked; an older one is only opened. Every build keeps it at the',
 	'	# first path (add-macos-published-update-probes.sh); v1.0.10 to v1.1.5 had the second one',
-	'	published="$app/Contents/Resources/static/ergopti_plus/macos"',
+	'	published="$app/Contents/Resources/' .. require("core.text.engine.repo_paths").published_macos .. '"',
 	'	if [ ! -f "$published/updater/engine/boot_ready.lua" ] && [ ! -f "$published/infra/updater_boot_ready.lua" ]; then',
 	'		/usr/bin/open -- "$app" || { echo "The installed app could not be opened."; exit 7; }',
 	'		exit 0',

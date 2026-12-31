@@ -128,7 +128,7 @@ function check(file, name, pattern, expected, note) {
  * source. So the assertion is inverted instead of dropped, and it is the stronger
  * of the two: not "these numbers agree" but "there is only one number".
  *
- * @param {string} file Path relative to apps/ergoptia.
+ * @param {string} file Path relative to {ergoptia}.
  * @param {string} name The constant that must not reappear.
  * @param {RegExp} pattern Global regex matching its declaration.
  * @param {string} why What holds the value instead.

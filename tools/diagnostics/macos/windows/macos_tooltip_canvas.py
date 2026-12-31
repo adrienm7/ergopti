@@ -264,7 +264,7 @@ def qualify_script_scope(copied_app, source_root, scratch, output, version, canv
         type(domain) is str and domain != "",
         "Native Script runtime has no actual preference domain",
     )
-    destination = overlay / "Contents/Resources/apps/ergoptia/src"
+    destination = overlay / f"Contents/Resources/{rel('ergoptia')}/src"
     destination.parent.mkdir(parents=True)
     shutil.copytree(source_root / rel("ergoptia", "src"), destination)
     copied = {

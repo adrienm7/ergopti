@@ -888,7 +888,7 @@ function buildScriptProblems(source, externals) {
 	const assembleApp = shellFunction(source, 'assemble_app');
 	if (assembleApp === '') problems.push(`${BUILD_REL}: assemble_app() not found`);
 	if (
-		!/^\tnode "\$REPO_ROOT\/tools\/build\/macos\/macos-bundle-payload\.cjs" stage "\$REPO_ROOT" "\$static_root"$/m.test(
+		!matching.m`^\tnode "\$REPO_ROOT/{tools.build}/macos/macos-bundle-payload\.cjs" stage "\$REPO_ROOT" "\$static_root"$`.test(
 			assembleApp
 		)
 	) {
@@ -1324,9 +1324,13 @@ try {
 const MODULE_LUA = repoPaths.expand(
 	'{ergoptia.macos}/layouts/adapters/installed_physical_source.lua'
 );
-const moduleRelative =
-	(readSpelled(path.join(ROOT, MODULE_LUA)).match(/^M\.MODULE_RELATIVE = "([^"\n]+)"$/m) ||
-		[])[1] || '';
+const moduleRelative = (
+	readSpelled(path.join(ROOT, MODULE_LUA)).match(
+		/^M\.MODULE_RELATIVE = "([^"\n]+)" \.\. "([^"\n]+)"$/m
+	) || []
+)
+	.slice(1)
+	.join('');
 check(moduleRelative !== '', `${MODULE_LUA}: MODULE_RELATIVE not found`);
 const STATIC_PREFIX = '/Contents/Resources/apps/';
 const moduleExternal = manifest.external.find(
@@ -1343,7 +1347,7 @@ const buildModule = (BUILD.match(/^INSTALLED_SOURCE_MODULE="([^"\n]+)"$/m) || []
 check(
 	DRIVER_PREFIX + buildModule === moduleRelative &&
 		BUILD.includes(
-			'"$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/$INSTALLED_SOURCE_MODULE"'
+			repoPaths.expand('"$APP_PATH/Contents/Resources/{ergoptia.macos}/$INSTALLED_SOURCE_MODULE"')
 		) &&
 		BUILD.includes('"$driver_root/$INSTALLED_SOURCE_MODULE"'),
 	`${BUILD_REL}: INSTALLED_SOURCE_MODULE must stage and sign ${moduleRelative}, the path the Lua adapter loads`
@@ -1359,7 +1363,7 @@ check(
 	`${BUILD_REL}: main() must build the installed source module after the LuaSocket headers exist and before codesign_app`
 );
 check(
-	/^\tpython3 "\$REPO_ROOT\/tools\/build\/remap-runtime\/publisher\/build_installed_source_module\.py" /m.test(
+	matching.m`^\tpython3 "\$REPO_ROOT/{tools.build}/remap-runtime/publisher/build_installed_source_module\.py" `.test(
 		shellFunction(BUILD, 'build_installed_source_module')
 	),
 	`${BUILD_REL}: build_installed_source_module() must compile through build_installed_source_module.py`

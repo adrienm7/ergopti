@@ -1639,8 +1639,6 @@
 		"package.json",
 		".prettierignore",
 		".gitignore",
-		"{github.workflows}/*.yml",
-		"{github}/actions/*/action.yml",
 		"{packages}/*/*/Cargo.toml"
 	],
 	"history": [

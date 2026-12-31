@@ -179,7 +179,10 @@ test('the build runs tar, the compiler, both programs and the export test in ord
 			],
 			['/out/ergopti_lua_export_test', ['/repo/shared', '/out/scratch']],
 			['/out/ergopti_lua_export', ['--identity']],
-			['/fake/node', ['/repo/tools/test/test-layout-editor-target-exports.cjs']],
+			[
+				'/fake/node',
+				[repoPaths.expand('/repo/{tools.test}/test-layout-editor-target-exports.cjs')]
+			],
 			[
 				'gcc',
 				[

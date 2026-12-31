@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
@@ -140,7 +141,7 @@ try {
 			calls(paths),
 			`build ERGOPTI_DEV_SOURCE=1 ERGOPTI_LAUNCHER_ARCHS=native\ncatalogue\nopen ${app}\n`
 		);
-		assert.match(result.stdout, /Lua runs from .*clone with space\/apps\/ergoptia\/src\/macos/);
+		assert.match(result.stdout, matching`Lua runs from .*clone with space/{ergoptia.macos}`);
 		// The launcher log is named where the launcher writes it (app_dirs.toml).
 		const launcherLog = path.join(
 			paths.home,

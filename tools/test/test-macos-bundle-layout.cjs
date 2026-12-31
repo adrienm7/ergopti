@@ -89,7 +89,7 @@ if (/static\/drivers\/hammerspoon/.test(swift)) {
 		)
 	);
 }
-if (!/apps\/ergoptia\/src\/macos/.test(swift)) {
+if (!swift.includes(repoPaths.rel('ergoptia.macos'))) {
 	errors.push(
 		repoPaths.expand('main.swift: must point the bundled config dir at {ergoptia.macos}.')
 	);

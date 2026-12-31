@@ -29,7 +29,12 @@ require('../../test/lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('node:fs');
 const { matching } = require('../../lib/path_pattern.cjs');
-const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('../../lib/repo-paths.cjs');
+const {
+	REPO_ROOT: ROOT,
+	expand: repoPath,
+	abs: repoAbs,
+	rel: repoRel
+} = require('../../lib/repo-paths.cjs');
 const path = require('node:path');
 const Census = require('./census.cjs');
 const Rules = require('./rules.cjs');
@@ -575,7 +580,7 @@ function resolvePathToken(
 		if (abs.startsWith(`${PREFIX}windows/`))
 			candidates.push({ form: 'tests-relative', lead: '', keep: base, abs });
 	}
-	// require('../../apps/ergoptia/common/x.json') from a tool.
+	// require('../../{ergoptia}/common/x.json') from a tool.
 	if (!inTree && /^\.\.?\//.test(token))
 		candidates.push({
 			form: 'file',
@@ -2240,7 +2245,7 @@ function scanFile(file, text, ctx) {
 			add('lua-concat', m[0], m[0].replace(j.text, `${m[1]}${lead}${piece}${trail}${m[1]}`), hit);
 		}
 	}
-	// $shared = Join-Path $PSScriptRoot '..\..\apps\ergoptia\common' and
+	// $shared = Join-Path $PSScriptRoot '..\..\{ergoptia}\common' and
 	// then Join-Path $shared 'modules\control\x.json': a PowerShell path joined
 	// onto a base the script anchors on itself follows its file, spelled from
 	// the same base.
@@ -2659,12 +2664,12 @@ function scanFile(file, text, ctx) {
 			else add('path-regex', token, escapeRegExp(hit[2]), { oldRepo: PREFIX + hit[0] });
 		}
 	}
-	// A path in a regular expression: /apps\/ergoptia\/common\/x\.json/.
+	// A path in a regular expression: /{ergoptia}\/common\/x\.json/.
 	if (/\.(c?js|mjs)$/.test(file))
 		for (const found of text.matchAll(/(?<![\w-])[\w-]+(?:\\\/[\w-]+)+(?:\\\.[A-Za-z0-9]+)?/g)) {
-			// \$REPO_ROOT\/apps\/ergoptia\/…: the path starts at the tree,
+			// \$REPO_ROOT\/{ergoptia}\/…: the path starts at the tree,
 			// after the variable that holds the checkout.
-			const anchor = found[0].indexOf('apps\\/ergoptia\\/');
+			const anchor = found[0].indexOf(`${repoRel('ergoptia').replaceAll('/', '\\/')}\\/`);
 			const m = anchor > 0 ? [found[0].slice(anchor)] : found;
 			const plain = m[0].replace(/\\\//g, '/').replace(/\\\./g, '.');
 			const isFile = /\.[A-Za-z0-9]+$/.test(plain);
@@ -3512,7 +3517,7 @@ function jsConstants(text, file) {
 		const tpl = expr.match(/^`\$\{([A-Za-z_$][\w$]*)\}\/([^`$]*)`$/);
 		if (tpl && env.has(tpl[1])) return norm(`${env.get(tpl[1]) || '.'}/${tpl[2]}`);
 		const lit = expr.match(
-			new RegExp(String.raw`^(['"])((?:apps/ergoptia|tools|docs)(?:/[^'"]*)?)\1$`)
+			new RegExp(String.raw`^(['"])((?:${repoRel('ergoptia')}|tools|docs)(?:/[^'"]*)?)\1$`)
 		);
 		if (lit) return norm(lit[2]);
 		return null;

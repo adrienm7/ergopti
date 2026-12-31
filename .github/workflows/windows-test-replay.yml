@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       selection:
-        description: Repository-relative replay selection JSON
+        description: Repository-relative replay selection JSON (empty, the audited one)
         required: false
-        default: .github/ci/ahk-replay/windows-audit-20261104.json
+        default: ''
         type: string
       child_timeout_ms:
         description: Maximum duration of each native replay child in milliseconds

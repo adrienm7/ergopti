@@ -13,7 +13,7 @@
 
 'use strict';
 
-const { abs: repoAbs } = require('#paths');
+const { abs: repoAbs, rel: repoRel } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
 const pipeline = require('./ci-full-default.cjs');
@@ -38,10 +38,9 @@ assert.match(run, /if \(\$warnings\) \{[\s\S]*?exit 1/);
 const isWarning = (line) => new RegExp(warningPattern[1]).test(line);
 const isError = (line) =>
 	new RegExp(errorPattern[1]).test(line) && !new RegExp(errorPattern[2]).test(line);
-const warning =
-	'D:\\a\\ergopti\\apps\\ergoptia\\src\\windows\\tests\\unit\\test_x.ahk (55) : ==> Warning: This variable appears to never be assigned a value.';
-const loadError =
-	'D:\\a\\ergopti\\apps\\ergoptia\\src\\windows\\tests\\run_all.ahk (12) : ==> Missing ")"';
+const tests = `D:\\a\\ergopti\\${repoRel('ergoptia.windows', 'tests').replaceAll('/', '\\')}`;
+const warning = `${tests}\\unit\\test_x.ahk (55) : ==> Warning: This variable appears to never be assigned a value.`;
+const loadError = `${tests}\\run_all.ahk (12) : ==> Missing ")"`;
 assert.ok(isWarning(warning), 'a real /ErrorStdOut warning line fails the gate');
 assert.ok(!isError(warning), 'a warning is not double-counted as an error');
 assert.ok(isError(loadError), 'a real /ErrorStdOut load error fails the gate');

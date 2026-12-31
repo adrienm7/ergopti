@@ -735,7 +735,7 @@ if (windowsSmokeStep !== null) {
 		};
 		const result = spawnSync(
 			process.platform === 'win32' ? 'python' : 'python3',
-			['-c', program, catalogPath],
+			['-c', program, catalogPath, path.join(root, 'manifest', 'products.json')],
 			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		try {

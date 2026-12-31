@@ -15,6 +15,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { rel, expand } = require('#paths');
@@ -662,9 +663,9 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 {
 	const closure = Impact.laneToolClosure();
 	for (const lane of Impact.LANES) {
-		const workflow = fs
-			.readFileSync(path.join(ROOT, rel('github.workflows', 'ci-' + lane + '.yml')), 'utf8')
-			.replace(/^\s*#.*$/gm, '');
+		const workflow = readSpelled(
+			path.join(ROOT, rel('github.workflows', 'ci-' + lane + '.yml'))
+		).replace(/^\s*#.*$/gm, '');
 		const named = [...workflow.matchAll(/tools\/[A-Za-z0-9_./-]+\.(?:cjs|sh|ps1|py)/g)]
 			.map((match) => match[0])
 			.filter((file) => fs.existsSync(path.join(ROOT, file)));

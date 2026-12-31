@@ -103,6 +103,7 @@ class Commands(Base):
             "-bundle",
             "-undefined",
             "dynamic_lookup",
+            f'-DERGOPTI_MACOS_FOLDER="{product.rel("ergoptia.macos")}"',
             "-I",
             str(self.headers),
             "-I",

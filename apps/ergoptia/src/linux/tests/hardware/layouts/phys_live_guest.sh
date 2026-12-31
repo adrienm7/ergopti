@@ -215,7 +215,7 @@ cp "${DRIVER}/tests/hardware/layouts/phys_smoke_deadline.lua" /tmp/ergopti-phys-
 chmod 644 /tmp/ergopti-phys-smoke.lua
 probe during_smoke 300 20
 as_user "LUA_PATH='${INSTALLED_LUA_PATH}' LUA_CPATH='${INSTALLED_LUA_CPATH}' \
-	luajit /tmp/ergopti-phys-smoke.lua '${LIB_ROOT}' ~/ergopti/apps/ergoptia/src/linux/install.sh \
+	luajit /tmp/ergopti-phys-smoke.lua '${LIB_ROOT}' ~/ergopti/${P_ERGOPTIA_LINUX}/install.sh \
 	\"\$(mktemp -d)/smoke\"" > "${RECEIPTS}/smoke-deadline.log" 2>&1
 SMOKE_STATUS=$?
 sed 's/^/     /' "${RECEIPTS}/smoke-deadline.log" | tee -a "${SUMMARY}" >/dev/null

@@ -13,6 +13,8 @@
  *   rooted     a slash path after the repository's own folder, as a variable or
  *              a joined text writes it, or a folder before a Lua search pattern
  *              (?.lua); only when the caller asks for them
+ *   held       a slash path below any other folder: <a bundle>/<root>/<folder>, except
+ *              in the address of a site; with the rooted ones, and so for a backslash
  *   escaped    <root>\/<folder>, as a regular expression spells it; with the rooted ones
  * The path ratchet counts these hits and the codemod replaces them, so what one
  * refuses is exactly what the other rewrites. A caller that asks about some
@@ -22,10 +24,10 @@
  * 1. No lookbehind in the patterns: V8 scans a literal-led alternation quickly
  *    and checks the character before each hit in JS (a lookbehind-led pattern
  *    made one full scan take fourteen minutes).
- * 2. Two structurally required lines are not hits: a file's first-line header
+ * 2. Three structurally required lines are not hits: a file's first-line header
  *    naming its own path (after a shebang), which the convention lint demands,
- *    and a workflow or action step's `uses: ./…`, which GitHub reads only as a
- *    literal path.
+ *    a workflow or action step's `uses: ./…` and the `paths` of a workflow's
+ *    triggers, which GitHub reads only as literal paths.
  * 3. A folder the repository no longer has and whose name is one common word (src,
  *    static) is a path only after the repository's own folder: elsewhere it is the
  *    folder of an older release, of another project or of a package.
@@ -40,7 +42,7 @@ const repoPaths = require('../repo-paths.cjs');
 /**
  * One literal spelling of a path.
  * @typedef {object} Hit
- * @property {'slash'|'backslash'|'piecewise'|'hop'|'rooted'|'escaped'} kind How it is spelled.
+ * @property {'slash'|'backslash'|'piecewise'|'hop'|'rooted'|'held'|'escaped'} kind How it is spelled.
  * @property {number} index Where it starts in the text.
  * @property {string} match The matched text.
  */
@@ -54,6 +56,10 @@ const HEADER = /^\s*(?:#|\/\/|---?|;|<!--|\/\*)\s*(\S+?)\s*(?:-->|\*\/)?\s*$/;
 const LOCAL_USES = /^\s*(?:-\s+)?uses:\s*['"]?\.\/\S+?['"]?\s*$/;
 /** What must stand on the first line, before the header: a shebang, or the version of the Swift tools. */
 const REQUIRED_FIRST = /^(#!|\/\/ swift-tools-version:)/;
+
+/** The `paths` lists of a workflow's triggers: GitHub reads them before any step runs. */
+const TRIGGER_PATHS = /^ {4}paths(?:-ignore)?:\n(?: {6}(?:- .*|#.*)\n|\n)+/gm;
+const TRIGGERS = /^on:\n(?:[ #].*\n|\n)*/m;
 
 /** The same text with a line emptied by spaces, so every offset stays. */
 const blank = (line) => ' '.repeat(line.length);
@@ -72,7 +78,11 @@ function blankRequiredLines(rel, text) {
 	if (rel.startsWith(`${repoPaths.ids.github}/`) && /\.ya?ml$/.test(rel))
 		for (let i = 0; i < lines.length; i++)
 			if (LOCAL_USES.test(lines[i])) lines[i] = blank(lines[i]);
-	return lines.join('\n');
+	const kept = lines.join('\n');
+	if (!rel.startsWith(`${repoPaths.ids['github.workflows']}/`)) return kept;
+	return kept.replace(TRIGGERS, (on) =>
+		on.replace(TRIGGER_PATHS, (list) => list.replace(/[^\n]/g, ' '))
+	);
 }
 
 /** A pattern that matches none of an empty list. */
@@ -84,7 +94,7 @@ function valuePatterns(values, wildcards) {
 	const multi = sorted.filter((v) => v.includes('/'));
 	const single = sorted.filter((v) => !v.includes('/'));
 	// A folder may also end in a slash, before a quote, or before a group of a pattern.
-	const tail = String.raw`(?=[/\\](?:[\w.*{$([${wildcards}-]|['"\x60\s,;)\]}:|^]|$)|['"\x60\s,;)\]}:]|$)`;
+	const tail = String.raw`(?=[/\\](?:[\w.*{$([<${wildcards}-]|['"\x60\s,;)\]}:|^]|$)|['"\x60\s,;)\]}:|]|\.(?:\s|$)|$)`;
 	// A one-segment root (tools, docs) is a path only when a segment follows it.
 	const sep = String.raw`(?=[/\\][\w.*{$${wildcards}-]|/[([|'"\x60])`;
 	const segments = (spell, joint) => (v) => v.split('/').map(spell).join(joint);
@@ -97,7 +107,7 @@ function valuePatterns(values, wildcards) {
 		escaped: `(?:${alternatives(multi, segments(inRegex, slash))})(?=\\\\/|[^\\w-]|$)|(?:${alternatives(single, inRegex)})(?=${slash}[\\w.*{$(\\[\\\\-])`,
 		slashAll: `(?:${alternatives(multi, esc)})${tail}|(?:${alternatives(single, esc)})${sep}`,
 		slashMulti: `(?:${alternatives(multi, esc)})${tail}`,
-		back: String.raw`(?:${alternatives(multi, segments(esc, String.raw`\\{1,2}`))})(?=\\)`,
+		back: String.raw`(?:${alternatives(multi, segments(esc, String.raw`\\{1,4}`))})(?=\\|['"\x60\s,;)$]|$)`,
 		piece: alternatives(multi, segments(quoted, String.raw`\s*[,/]\s*`)),
 		pieceSingle: String.raw`\b(?:${folder})\s*(?:,|/)\s*['"](?:${alternatives(single, esc)})['"]`
 	};
@@ -114,7 +124,10 @@ function leads(text, i) {
 }
 
 /** In a regular expression a path starts after anything but a word or another folder. */
-const escapedLeads = (text, i) => i === 0 || !/[\w@$\-/]/.test(text[i - 1]);
+const escapedLeads = (text, i) =>
+	i === 0 ||
+	!/[\w@$\-/]/.test(text[i - 1]) ||
+	/(?:^|[^\\])\\b$/.test(text.slice(Math.max(0, i - 3), i));
 
 /** What names the folder of the repository before a one-segment root. */
 const ROOT_NAME = /(?:root|repo\w*|repository|workspace|checkout|src)\}?$/i;
@@ -123,13 +136,27 @@ const FROM_MANIFEST = /(?:P_[A-Z0-9_]+\s*\}?|\)|Path)\}$/;
 
 /** A path after "/" whose other side is a variable, or the edge of a joined text. */
 function followsRoot(text, m) {
-	if (text[m.index - 1] !== '/') return false;
+	if (!/[/\\]/.test(text[m.index - 1] ?? '')) return false;
 	const before = text.slice(Math.max(0, m.index - 80), m.index - 1);
-	const several = m[0].includes('/');
+	const several = /[/\\]/.test(m[0]);
 	if (/['"`]$/.test(before)) return several;
 	const variable = /\$(?:env:)?\w+$/.test(before) || /\$\{[^{}]*\}$/.test(before);
 	if (!variable || FROM_MANIFEST.test(before) || /\$\{?P_\w+$/.test(before)) return false;
 	return several || ROOT_NAME.test(before);
+}
+
+/** The folder that holds a copy of the repository, or its application's bundle. */
+const HOLDER =
+	/(?:root|repo\w*|repository|workspace|checkout|clone|src|ergopti|Resources|candidate|\.\.|[)}>*])$/i;
+
+/** A path of several folders below another folder; two common words need a known holder. */
+function isHeld(text, m) {
+	const joint = text[m.index - 1];
+	if ((joint !== '/' && joint !== '\\') || !/[/\\]/.test(m[0])) return false;
+	const ahead = text.slice(Math.max(0, m.index - 200), m.index).replace(/[/\\]+$/, '');
+	const [before] = /[^\s'"`,;]*$/.exec(ahead);
+	if (/^\W*\w+:\/\//.test(before) || /[\w-]+\\?\.(?:com|org|io)\b/.test(before)) return false;
+	return m[0].split(/[/\\]+/).length > 2 || HOLDER.test(before);
 }
 
 /** Each spelling of a climb, with the levels one match climbs. */
@@ -192,15 +219,17 @@ function makeFinder(values, roots, independent, { rooted = false, former = [] } 
 	const slashes = (text, pattern) =>
 		[...text.matchAll(pattern)].flatMap((m) => {
 			if (leads(text, m.index)) return gone.has(m[0]) ? [] : [hit('slash', m)];
-			return rooted && followsRoot(text, m) ? [hit('rooted', m)] : [];
+			if (!rooted) return [];
+			if (followsRoot(text, m)) return [hit('rooted', m)];
+			return isHeld(text, m) ? [hit('held', m)] : [];
 		});
 
 	/** The paths a regular expression spells, but not a folder below another one. */
 	const escapes = (text) =>
 		text.includes(String.raw`\/`)
 			? hitsOf('escaped', text, patterns.escaped, (m) => {
-					if (m[0].includes('/') || !gone.has(m[0])) return escapedLeads(text, m.index);
-					return false;
+					if (!m[0].includes('/') && gone.has(m[0])) return false;
+					return escapedLeads(text, m.index) || isHeld(text, m);
 				})
 			: [];
 
@@ -209,7 +238,9 @@ function makeFinder(values, roots, independent, { rooted = false, former = [] } 
 		const inIndependent = independent.some((p) => rel.startsWith(`${p}/`));
 		const found = [
 			...slashes(text, inIndependent ? patterns.slashMulti : patterns.slashAll),
-			...hitsOf('backslash', text, patterns.back, (m) => leads(text, m.index)),
+			...hitsOf('backslash', text, patterns.back, (m) => {
+				return leads(text, m.index) || (rooted && (followsRoot(text, m) || isHeld(text, m)));
+			}),
 			...hitsOf('piecewise', text, patterns.piece),
 			...(inIndependent
 				? []
@@ -217,7 +248,13 @@ function makeFinder(values, roots, independent, { rooted = false, former = [] } 
 			...(rooted ? escapes(text) : []),
 			...hopsOf(text, depthOf(rel))
 		];
-		return found.sort((a, b) => a.index - b.index);
+		// A climb out of the root already counts for the folder it leads to.
+		const climbed = new Set(
+			found.filter(({ kind }) => kind === 'hop').map(({ index, match }) => index + match.length)
+		);
+		return found
+			.filter(({ kind, index }) => kind !== 'held' || !climbed.has(index))
+			.sort((a, b) => a.index - b.index);
 	};
 }
 
@@ -233,7 +270,7 @@ function tally(hits) {
 }
 
 /** Whether a hit spells its folder as the manifest does, with slashes. */
-const isWritten = ({ kind }) => kind === 'slash' || kind === 'rooted';
+const isWritten = ({ kind }) => ['slash', 'rooted', 'held'].includes(kind);
 
 /**
  * Every path value a manifest defines or used to define.

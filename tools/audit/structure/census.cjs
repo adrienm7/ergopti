@@ -90,7 +90,7 @@ function exemptionOf(folder) {
 /**
  * Builds the folder table of the four trees from a list of tree-relative file
  * paths ("windows/infra/logger.ahk").
- * @param {string[]} files Paths relative to apps/ergoptia.
+ * @param {string[]} files Paths relative to {ergoptia}.
  * @returns {Map<string, Set<string>>} Folder path to its direct entry names.
  */
 function folderTable(files) {
@@ -121,7 +121,7 @@ function isArchitecture(driverRelFolder) {
 
 /**
  * Measures a set of tree-relative file paths.
- * @param {string[]} files Paths relative to apps/ergoptia.
+ * @param {string[]} files Paths relative to {ergoptia}.
  * @returns {object} The census.
  */
 function measure(files) {

@@ -21,9 +21,12 @@ const { matching } = require('../../../lib/path_pattern.cjs');
 const { readLedger, writeLedger } = require('../../../lib/quality/ledger.cjs');
 const { placesOf } = require('../../../lib/quality/zero_gate.cjs');
 const { find } = require('../../../lib/path-literals/scope.cjs');
+const { spelledIds } = require('../../../lib/path-literals/spelled.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 
 const TESTS = repoPaths.rel('tools.test');
+const DRIVER = repoPaths.rel('ergoptia.macos');
+const kinds = (file, text) => find(file, text).map(({ kind }) => kind);
 
 test('a pattern reads its folders by id and keeps its flags', () => {
 	const pattern = matching.gm`^run: node {tools.test}/(\w+)\.cjs$`;
@@ -82,4 +85,32 @@ test('the gate gives the file, the line and the kind of a place', () => {
 	const line = fs.readFileSync(__filename, 'utf8').split("'use strict'")[0].split('\n').length;
 	assert.deepEqual(placesOf(file, seen), [`${file}:${line} slash "tools"`]);
 	assert.deepEqual(placesOf('no/such/file.cjs', seen), []);
+});
+
+test('a path below any folder is found, in either separator, and an address is not', () => {
+	const back = (by) => TESTS.replaceAll('/', by);
+	assert.deepEqual(kinds('zz.lua', `f("/App.app/Contents/Resources/${DRIVER}/x.lua")`), ['held']);
+	assert.deepEqual(kinds('zz.lua', `f("/repo/${TESTS}/x.lua")`), ['held']);
+	assert.deepEqual(kinds('zz.lua', `-- Lives in ${DRIVER}.`), ['slash']);
+	assert.deepEqual(kinds('zz.ps1', `"\${{ github.workspace }}\\${back('\\')}"`), ['backslash']);
+	assert.deepEqual(kinds('zz.cjs', `'C:\\\\repo\\\\${back('\\\\')}\\\\x'`), ['backslash']);
+	assert.deepEqual(kinds('zz.lua', `f("https://github.com/a/b/tree/main/${DRIVER}/x")`), []);
+	assert.deepEqual(kinds('zz.lua', `f("/any/${TESTS}/x.lua")`), [], 'two common words');
+});
+
+test('the trigger paths of a workflow are not places, and its steps are', () => {
+	const file = `${repoPaths.rel('github.workflows')}/zz.yml`;
+	const on = `on:\n  push:\n    paths:\n      - '${TESTS}/x.cjs'\n`;
+	assert.deepEqual(kinds(file, `${on}jobs:\n`), []);
+	assert.deepEqual(kinds(file, `${on}jobs:\n  a: node ${TESTS}/x.cjs\n`), ['slash']);
+});
+
+test('PowerShell reads a folder in the separator of Windows', () => {
+	const read = String.raw`"$root\$($env:P_TOOLS_TEST.Replace('/', '\'))\x.cjs"`;
+	const spelt = `"$root\\${TESTS.replaceAll('/', '\\')}\\x.cjs"`;
+	assert.equal(spelledIds(read), spelt);
+	assert.equal(
+		spelledIds(read.replace('TOOLS_TEST', 'NO_SUCH')),
+		read.replace('TOOLS_TEST', 'NO_SUCH')
+	);
 });

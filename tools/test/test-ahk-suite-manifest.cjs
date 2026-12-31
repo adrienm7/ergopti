@@ -2,7 +2,7 @@
 
 'use strict';
 
-const { expand: repoPath, abs: repoAbs } = require('#paths');
+const { expand: repoPath, abs: repoAbs, rel: repoRel } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
@@ -136,8 +136,7 @@ for (const [job, name] of [
 // Supplemental capture debt cannot bypass the mandatory full suite or lose failed bytes.
 function assertSnapshot16Retention(jobBody) {
 	const script = pipeline.runOf(pipeline.step(jobBody, 'Run AHK test suite')).join('\n');
-	const supplemental =
-		'node "${{ github.workspace }}\\tools\\test\\test-ahk-suite-manifest.cjs" --ahk $ahk';
+	const supplemental = `node "\${{ github.workspace }}\\${repoRel('tools.test').replaceAll('/', '\\')}\\test-ahk-suite-manifest.cjs" --ahk $ahk`;
 	assert.ok(script.includes(supplemental), 'Snapshot16: the actual preflight remains mandatory');
 	assert.ok(
 		script.includes(supplemental + '\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }'),
