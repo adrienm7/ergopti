@@ -12108,6 +12108,90 @@
 			}
 		},
 		{
+			"id": "layout-switch",
+			"module": "packages/layout/layouts",
+			"category": "layout",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0",
+				"android": "0.16.0"
+			},
+			"page": "layout",
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Another layout with one key",
+					"summary": "A key, a shortcut or a gesture goes to the next layout, the previous one, the last one used, or one chosen in advance.",
+					"details": "It walks the layouts used lately, without opening a menu, and a short notice names the new one. On a phone, a key comes back to the last layout or opens the list.",
+					"keywords": [
+						"layout",
+						"switch",
+						"shortcut",
+						"gesture",
+						"toggle"
+					]
+				},
+				"fr": {
+					"name": "Une autre disposition d’une seule touche",
+					"summary": "Une touche, un raccourci ou un geste passe à la disposition suivante, à la précédente, à la dernière ou à une disposition choisie.",
+					"details": "Le passage se fait entre les dispositions utilisées récemment, sans ouvrir de menu, et un court message nomme la nouvelle. Sur un téléphone, une touche revient à la dernière disposition ou ouvre la liste.",
+					"keywords": [
+						"disposition",
+						"changer",
+						"raccourci",
+						"geste",
+						"basculer"
+					]
+				}
+			}
+		},
+		{
 			"id": "ergopti-shortcuts",
 			"module": "packages/features/hotstrings",
 			"category": "layout",
@@ -16685,6 +16769,7 @@
 						"remap-import",
 						"shortcut-sequences",
 						"typing-trainer",
+						"layout-switch",
 						"full-backup"
 					]
 				},
@@ -16898,6 +16983,7 @@
 						"email-addresses",
 						"reading-aloud",
 						"glued-words",
+						"layout-switch",
 						"split-keyboard",
 						"real-keyboard",
 						"keyboard-shapes",

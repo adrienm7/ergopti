@@ -1177,6 +1177,16 @@ local function main()
 		if notifier then notifier.send(notice, { level = "info", transient = true }) end
 		if rebuild_tray_menu then rebuild_tray_menu() end
 	end)
+	-- Another emulated layout by a key, a gesture or a shortcut.
+	local EmulationPreferences = require("layouts.engine.registry.emulation_preferences")
+	require("layouts.engine.emulation.switch").install({
+		settings = EmulationPreferences.settings, choose = EmulationPreferences.choose,
+		registry = require("layouts.engine.registry.registry"), emulation = require("layouts.engine.registry.emulation"),
+		read = require("core.fs.adapters.file_system").read, shared = require("core.fs.engine.paths").shared,
+		translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+		notify = function(text, level) if notifier then notifier.send(text, { level = level, transient = true }) end end,
+		redraw = function() if rebuild_tray_menu then rebuild_tray_menu() end end,
+	})
 
 	-- The rebuild is what makes a toggle visible. Without it the menu was drawn
 	-- once at startup and only ever redrawn by the updater's callback, so every

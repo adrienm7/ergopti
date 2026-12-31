@@ -965,6 +965,22 @@ ios = { status = "could", reason = "A search in the active hotstrings, by abbrev
 android = { status = "have", evidence = "android/Clavier.java#private boolean quiet()" }
 ios = { status = "have", evidence = "ios/shared/Look.swift#case .quiet" }
 
+[rules."sg_actions.emulated_layout_next"]
+android = { status = "could", reason = "A key comes back to the layout used before; a second action would walk the layouts used lately." }
+ios = { status = "could", reason = "A key comes back to the layout used before; a second action would walk the layouts used lately." }
+
+[rules."sg_actions.emulated_layout_previous"]
+android = { status = "could", reason = "The same walk as the next layout, the other way." }
+ios = { status = "could", reason = "The same walk as the next layout, the other way." }
+
+[rules."sg_actions.emulated_layout_last"]
+android = { status = "have", evidence = "android/Clavier.java#a.equals(\"lastlayout\")" }
+ios = { status = "have", evidence = "ios/keyboard/KeyboardViewController.swift#case .lastLayout" }
+
+[rules."sg_actions.emulated_layout_choose"]
+android = { status = "partial", evidence = "android/Clavier.java#a.equals(\"layouts\")", reason = "A key opens the list of the layouts; it cannot name one of them." }
+ios = { status = "partial", evidence = "ios/keyboard/LayoutPage.swift#accessibilityIdentifier = \"layouts\"", reason = "A key opens the list of the layouts; it cannot name one of them." }
+
 [rules."sg_actions.learned_words"]
 android = { status = "have", evidence = "android/WordsPage.java#Shared.Texts.WORDS_SEARCH" }
 ios = { status = "have", evidence = "ios/app/LearnedView.swift#LearnedView" }

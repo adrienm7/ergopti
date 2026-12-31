@@ -1486,6 +1486,25 @@ platform = "all"
 # the magic key ends still expand (matcher/quiet_typing.lua).
 platform = "all"
 
+[sg_actions.emulated_layout_next]
+# The next layout of the « Layout to emulate » menu: « None », the layout in
+# force and the ones chosen last, in the order of the catalogue
+# (common/layouts/engine/emulation/switch.lua). A short notice names it. The
+# layout of the system is another setting, which none of these four changes.
+platform = "all"
+
+[sg_actions.emulated_layout_previous]
+platform = "all"
+
+[sg_actions.emulated_layout_last]
+# The layout used before, as the key of the phones: again, and it comes back.
+platform = "all"
+
+[sg_actions.emulated_layout_choose]
+# The layout stored for the binding, « None » included.
+platform = "all"
+parameter = "emulated_layout"
+
 [sg_actions.learned_words]
 # The words the computer learned (common/ui/learned_words).
 platform = "all"
@@ -2384,6 +2403,10 @@ items = [
     "hotstring_palette",
     "emoji_picker",
     "leave_text_alone",
+    "emulated_layout_next",
+    "emulated_layout_previous",
+    "emulated_layout_last",
+    "emulated_layout_choose",
     "learned_words",
     "gif_search",
     "clipboard_history",

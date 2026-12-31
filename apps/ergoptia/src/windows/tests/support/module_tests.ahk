@@ -1321,6 +1321,7 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/composer/test_keylayout_emulation.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_owner_withdrawal.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_reset_observer_refusals.ahk"] := true
+		Names["unit/layouts/engine/emulation/test_emulation_switch.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_native_hkl.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_send_behaviour.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_symbols.ahk"] := true
@@ -3420,6 +3421,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_emulation.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_owner_withdrawal.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_reset_observer_refusals.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_emulation_switch.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_native_hkl.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_send_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_symbols.ahk

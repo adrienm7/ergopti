@@ -317,9 +317,9 @@ function M.register(helpers, shared)
 			helpers.assert_eq(items[#items].label, require("core.i18n.engine.i18n").get("menu.layout.emulation_others"))
 			items[#items].action()
 			helpers.assert_eq(chosen, "others", "« Others… » opens the picker")
-			local recents = Settings.choice_values("ergol", { "bepo", "ergol" })["layout.emulated_layout_recents"]
+			local recents = Settings.choice_values("ergol", { id = "bepo", recents = { "bepo", "ergol" } })["layout.emulated_layout_recents"]
 			helpers.assert_eq(recents, { "ergol", "bepo" }, "a choice leads the recent layouts")
-			helpers.assert_nil(Settings.choice_values("none", { "bepo" })["layout.emulated_layout_recents"],
+			helpers.assert_nil(Settings.choice_values("none", { id = "bepo", recents = { "bepo" } })["layout.emulated_layout_recents"],
 				"None is never recorded")
 			local off = rows_for({})
 			helpers.assert_true(off[1].items[1].checked, "nothing emulated ticks none")
