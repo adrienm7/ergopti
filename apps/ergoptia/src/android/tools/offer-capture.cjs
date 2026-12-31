@@ -18,7 +18,6 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const repoPaths = require('#paths');
 const {
 	APP,
 	OUT,
@@ -33,16 +32,12 @@ const {
 	tap,
 	until
 } = require('./phone.cjs');
-const { FIELDS, fieldOf, views } = require('./type-in-fields.cjs');
+const { FIELDS, fieldOf, shared, views } = require('./type-in-fields.cjs');
 
 const KEPT = path.join(OUT, 'offered');
 const FOLDER = '/sdcard/Pictures/Screenshots';
 /** What the bar says of a capture, whether the field takes a picture or not. */
 const OFFERED = /(?:Insérer|Copier) la capture$/;
-const shared = (...file) =>
-	JSON.parse(
-		fs.readFileSync(repoPaths.abs('packages', 'features', 'touch-keyboard', ...file), 'utf8')
-	);
 const REFUSE = shared('catalog', 'common', 'texts.json').clips.refuse;
 /** How long the keyboard stays closed, and what each step waits for. */
 const STEPS = shared('tests', 'android', 'unit', 'capture_offered.json');

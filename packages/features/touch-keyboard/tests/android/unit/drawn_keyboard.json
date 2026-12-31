@@ -1,0 +1,7 @@
+{
+	"_comment": "What each step waits for when the settings draw the keyboard on a real phone: only one keyboard may ever be there (type-in-fields.cjs of the Android application). behind is said when the real one stays open under the drawn one.",
+	"real": "The real keyboard alone",
+	"drawn": "The drawn keyboard alone",
+	"behind": "The real keyboard stays behind the drawn one",
+	"again": "The real keyboard again"
+}

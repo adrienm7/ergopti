@@ -14,18 +14,10 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
 import test from 'node:test';
-
-import repoPaths from '#paths';
 
 import { scriptedPhone } from './lib/scripted-phone.js';
 
-/** What the scenario reads of the keyboard: its texts, and its own steps. */
-const SHARED = [
-	['catalog', 'common', 'texts.json'],
-	['tests', 'android', 'unit', 'capture_offered.json']
-];
 const CROSS = 'Ne plus proposer';
 const node = (name, says, app, [left, top, right, bottom]) =>
 	`<node class="${name}" content-desc="${says}" text="" package="${app}" bounds="[${left},${top}][${right},${bottom}]" />`;
@@ -82,11 +74,6 @@ function offers(
 			return `<hierarchy>${[field, ...keys].join('')}</hierarchy>`;
 		}
 	});
-	for (const file of SHARED) {
-		const copy = world.box.at('packages', 'features', 'touch-keyboard', ...file);
-		fs.mkdirSync(path.dirname(copy), { recursive: true });
-		fs.copyFileSync(repoPaths.abs('packages', 'features', 'touch-keyboard', ...file), copy);
-	}
 	world.phone.text = 'Bonjour';
 	const { exports } = world.run('type-in-fields.cjs', { main: false });
 	const run = () => world.run('offer-capture.cjs', { fakes: { './type-in-fields.cjs': exports } });

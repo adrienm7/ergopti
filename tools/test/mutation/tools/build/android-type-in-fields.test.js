@@ -17,7 +17,21 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
+import repoPaths from '#paths';
+
 import { scriptedPhone } from './lib/scripted-phone.js';
+
+const TEXTS = repoPaths.abs(
+	'packages',
+	'features',
+	'touch-keyboard',
+	'catalog',
+	'common',
+	'texts.json'
+);
+const { drawing: DRAWING } = JSON.parse(fs.readFileSync(TEXTS, 'utf8'));
+/** Where the button of the drawn keyboard stands. */
+const BUTTON = [0, 200, 10, 210];
 
 const escaped = (text) =>
 	text
@@ -34,6 +48,8 @@ const node = (name, says, text, app, [left, top, right, bottom]) =>
  */
 function screen(phone, APP, isOurs) {
 	const keys = phone.state().keys.map(({ says, place }) => node('Key', says, '', APP, place));
+	if (isOurs)
+		keys.push(node('Button', phone.isDrawn ? DRAWING.hide : DRAWING.show, '', APP, BUTTON));
 	const own = isOurs ? '' : node('android.widget.EditText', '', '', APP, [0, 0, 100, 50]);
 	const input = node(
 		'android.widget.EditText',
@@ -46,11 +62,18 @@ function screen(phone, APP, isOurs) {
 }
 
 /** The run on one phone; `sees` changes the tree of the screen. */
-function fields(t, { sees = (xml) => xml, fault = () => undefined, isOurs = false } = {}) {
+function fields(
+	t,
+	{ sees = (xml) => xml, fault = () => undefined, isOurs = false, staysOpen = false } = {}
+) {
 	const world = scriptedPhone(t, {
 		fault: (line, phone) => {
 			const own = fault(line, phone);
 			if (own !== undefined) return own;
+			if (line === 'shell input tap 5 205')
+				Object.assign(phone, { isDrawn: true, isReal: staysOpen });
+			if (line === 'shell input tap 50 125') Object.assign(phone, { isDrawn: false, isReal: true });
+			if (line === 'shell dumpsys input_method') return `mInputShown=${phone.isReal}`;
 			if (line.startsWith('shell am start -W'))
 				Object.assign(phone, { page: line, shown: !line.includes('.HOME'), text: '' });
 			if (line === 'shell cat /sdcard/views.xml')
@@ -90,6 +113,16 @@ test('a page of the keyboard itself is typed in by its own field', (t) => {
 	const { red, told, phone } = fields(t, { isOurs: true });
 	assert.equal(red, false, told.out.join('\n'));
 	assert.ok(phone.asked.includes('shell input tap 50 125'));
+	assert.ok(phone.asked.includes('shell input tap 5 205'), 'the drawn keyboard is asked for');
+});
+
+test('two keyboards at once are red', (t) => {
+	const behind = fields(t, { isOurs: true, staysOpen: true });
+	assert.match(behind.told.out[0], /^RED .* The real keyboard stays behind the drawn one$/);
+	const twice = (xml, { isDrawn }) =>
+		isDrawn ? xml.replace(/<node [^>]*content-desc="Espace"[^>]*>/, '$&$&') : xml;
+	const both = fields(t, { isOurs: true, sees: twice });
+	assert.match(both.told.out[0], /^RED .* The drawn keyboard alone never came$/);
 });
 
 test('a wrong text, a key that is not there or a field that never came is red', (t) => {

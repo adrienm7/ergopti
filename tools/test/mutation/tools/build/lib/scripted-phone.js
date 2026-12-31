@@ -17,6 +17,9 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
+
+import repoPaths from '#paths';
 
 import { fakeProcess, load } from '../../lib/load-source.js';
 import { linkOver, sandbox, toolOf } from './phone-tools.js';
@@ -35,6 +38,13 @@ const WRITES = [
 	['etait ', 'était '],
 	['manger.', 'mangé.']
 ];
+
+/** What the scenarios read of what the phones share: the texts, and the steps of each. */
+const SHARED = [
+	['catalog', 'common', 'texts.json'],
+	['tests', 'android', 'unit', 'capture_offered.json'],
+	['tests', 'android', 'unit', 'drawn_keyboard.json']
+].map((file) => ['packages', 'features', 'touch-keyboard', ...file]);
 
 /** A phone that answers adb. */
 class ScriptedPhone {
@@ -148,6 +158,10 @@ export function scriptedPhone(t, { api = 34, fault = () => undefined, env = {} }
 	const phone = new ScriptedPhone(api);
 	const box = sandbox(t);
 	fs.mkdirSync(box.at('ergoptia.android', 'out'), { recursive: true });
+	for (const file of SHARED) {
+		fs.mkdirSync(path.dirname(box.at(...file)), { recursive: true });
+		fs.copyFileSync(repoPaths.abs(...file), box.at(...file));
+	}
 	const spawnSync = (program, args, { input } = {}) => {
 		assert.equal(program, 'adb');
 		const line = args.join(' ');

@@ -16,7 +16,9 @@
  * 3. An application that sets the text of its field anew puts the cursor at its start, with any keyboard: the
  *    contacts of Android 16 did it once after the first word. Android then logs the change, and only that proof
  *    gives a second try. A keyboard that writes at a wrong place leaves no such line, and stays red.
- * 4. Every field leaves a picture and its tree in out/e2e, whatever its result.
+ * 4. In our own settings the button of the drawn keyboard is pressed over the real one, then the field again: only one
+ *    keyboard may ever be there. A tablet showed both.
+ * 5. Every field leaves a picture and its tree in out/e2e, whatever its result.
  *
  * USAGE:  node {ergoptia.android}/tools/type-in-fields.cjs   (after build-apk.cjs --test-key)
  * ==============================================================================
@@ -26,6 +28,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('#paths');
 const {
 	APP,
 	OUT,
@@ -41,7 +44,15 @@ const {
 	until
 } = require('./phone.cjs');
 
+/** What the phones share, that a scenario reads as well. */
+const shared = (...file) =>
+	JSON.parse(
+		fs.readFileSync(repoPaths.abs('packages', 'features', 'touch-keyboard', ...file), 'utf8')
+	);
 const SHOTS = path.join(OUT, 'e2e');
+/** What the button of the drawn keyboard says in our settings. */
+const DRAWING = shared('catalog', 'common', 'texts.json').drawing;
+const STEPS = shared('tests', 'android', 'unit', 'drawn_keyboard.json');
 /** What is pressed: a hotstring that ★ ends, one that a space ends. The field must then hold WANTED. */
 const PRESSED = ['b', 'j', 'r', '★', ' ', 'e', 't', 'a', 'i', 't', ' '];
 const WANTED = 'bonjour était';
@@ -125,6 +136,21 @@ function told() {
 		: 'nothing that the report of Android shows';
 }
 
+/** Draws the keyboard while the real one is open, then touches the field again: one leaves before the other comes. */
+function drawOne(name) {
+	const alone = (button) => () => {
+		const { list } = views();
+		const keyboards = list.filter((view) => view['content-desc'] === 'Espace').length;
+		return keyboards === 1 && list.find((view) => view['content-desc'] === button);
+	};
+	tap(until(STEPS.real, alone(DRAWING.show)));
+	until(STEPS.drawn, alone(DRAWING.hide));
+	if (/mInputShown=true/.test(shell('dumpsys', 'input_method'))) throw new Error(STEPS.behind);
+	keep(`${name}-drawn`);
+	tap(fieldOf(views()));
+	until(STEPS.again, alone(DRAWING.show));
+}
+
 /** Types in one field and reads it; once more, and no more, when the application set its text meanwhile. */
 function tryField({ name, start }, isSecond = false) {
 	const began = Date.now();
@@ -156,6 +182,7 @@ function tryField({ name, start }, isSecond = false) {
 			shell('am', 'force-stop', application);
 			return tryField({ name, start }, true);
 		}
+		if (application === APP) drawOne(name);
 		return { name, ok: true, seconds: (Date.now() - began) / 1000, told: told() };
 	} catch (error) {
 		return { name, ok: false, seconds: (Date.now() - began) / 1000, why: error.message };
@@ -184,4 +211,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ FIELDS, PRESSED, fieldOf, tryField, views });
+module.exports = Object.freeze({ FIELDS, PRESSED, fieldOf, shared, tryField, views });
