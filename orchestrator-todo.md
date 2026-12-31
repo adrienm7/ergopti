@@ -87,6 +87,8 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
       by e543790ab3 of `phone_keyboards` (local, pushed next) → landing B.
 - [ ] **Windows Lua host for the next-word models**: pushed on `build/windows-lua-hosts` as a patch (tools/build/lua_host.patch, never merged) → give the run to the
       session of `words-languages-rest`, which commits the executable.
+- [ ] **`android-typing-rest` c325431fbb** pushed (hotstrings page, add from the keyboard, import and export with computers): landing C; send B's SHA to its session for
+      its join, then emulators and one Mac; send it the SHA of `phone_layout_lab` (page frame) for the editor inside the applications.
 - [ ] **« Windows lines run by a test »** (does not block the release): `unstable-tests-causes` c15fa2e3fe pushed; its next push brings the tests of the clipboard
       history, words and GIFs and two product repairs (forgotten copies that came back; a leaked picture) → computers' landing. Then `windows_coverage_join`
       (dev + `mutation/coverage_windows_end`) → landing C.
