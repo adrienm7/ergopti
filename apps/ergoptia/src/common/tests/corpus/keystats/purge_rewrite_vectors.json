@@ -837,6 +837,98 @@
 					"entries": [false]
 				}
 			]
+		},
+		{
+			"name": "of two tombstones of one instant the last written stays",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 2
+					},
+					"entries": [
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						},
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [false, true]
+				}
+			]
+		},
+		{
+			"name": "a day rollover that opens the file goes with the batch after it",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"rollover": true
+				},
+				{
+					"batch": {
+						"from": 0,
+						"to": 1
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 09:00:00.000",
+							"utc_offset_min": 60
+						}
+					]
+				},
+				{
+					"batch": {
+						"from": 1,
+						"to": 2
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 10:30:00.000",
+							"utc_offset_min": 60
+						}
+					]
+				}
+			],
+			"stays": [
+				false,
+				{
+					"batch": false,
+					"entries": [false]
+				},
+				{
+					"batch": true,
+					"entries": [true]
+				}
+			]
 		}
 	]
 }

@@ -88,3 +88,26 @@ helpers.describe("purge rewrite: what data.sql keeps", function()
 		end)
 	end
 end)
+
+helpers.describe("purge rewrite: what the rule refuses", function()
+	local ROW = { { ts = "2026-12-26 09:00:00.000" } }
+	local TIMES = { ts = "2026-12-26 11:00:00.000", utc = "2026-12-26 10:00:00.000" }
+
+	--- Why the rule refuses these arguments.
+	local function refusal(items, purges)
+		local ok, failure = pcall(Maintenance.ledger_survivors, items, purges, false)
+		helpers.assert_eq(ok, false)
+		return tostring(failure)
+	end
+
+	helpers.it("names a purge without both its instants, rather than keep or erase by half of them", function()
+		for _, purge in ipairs({ "purge", { ts = TIMES.ts }, { utc = TIMES.utc } }) do
+			helpers.assert_contains(refusal(ROW, { purge }), "a purge needs its local and UTC instants")
+		end
+	end)
+
+	helpers.it("names a file or a list of purges that is missing", function()
+		helpers.assert_contains(refusal(nil, { TIMES }), "a rewrite needs items and purges")
+		helpers.assert_contains(refusal(ROW, nil), "a rewrite needs items and purges")
+	end)
+end)

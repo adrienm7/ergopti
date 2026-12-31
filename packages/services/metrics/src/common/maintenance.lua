@@ -90,8 +90,7 @@ local function purge_instant(purge, row_offset, linux)
 	assert(type(purge) == "table" and type(purge.ts) == "string" and type(purge.utc) == "string",
 		"a purge needs its local and UTC instants")
 	if row_offset ~= nil or linux then return purge.utc end
-	if purge.utc_offset_min ~= nil then return LocalTime.local_ts(purge.ts, purge.utc_offset_min) end
-	return purge.ts
+	return LocalTime.local_ts(purge.ts, purge.utc_offset_min)
 end
 
 --- Whether one readable entry is later than every known purge. A tombstone is,
