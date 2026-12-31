@@ -41,6 +41,16 @@ const RESULT = { passed: 'success', failed: 'failure', left: 'skipped' };
 /** The kernel Guidepup's manifest (screenReaders, orca, platformVersion) asks for. */
 const GUIDEPUP_ORCA_KERNEL = 7;
 
+/** Read and write for the users who neither own a file nor belong to its group. */
+const OTHERS_READ_WRITE = fs.constants.S_IROTH | fs.constants.S_IWOTH;
+
+/** Whether a device is here and every user may read and write it. */
+function isOpenToAll(device) {
+	return (
+		fs.existsSync(device) && (fs.statSync(device).mode & OTHERS_READ_WRITE) === OTHERS_READ_WRITE
+	);
+}
+
 /** What a step needs that this host may lack: its trace in the script, a probe and the reason. */
 const HOST_NEEDS = [
 	{
@@ -52,6 +62,12 @@ const HOST_NEEDS = [
 		trace: /guidepup install orca|--reader=orca/,
 		isHere: () => Number.parseInt(os.release(), 10) >= GUIDEPUP_ORCA_KERNEL,
 		reason: `Guidepup's Orca is only made for Linux ${GUIDEPUP_ORCA_KERNEL}`
+	},
+	{
+		// Its container inherits the mode of the device, and an AppImage is mounted by a plain user.
+		trace: /appimage-oldest-lts\.sh smoke/,
+		isHere: () => isOpenToAll('/dev/fuse'),
+		reason: 'an AppImage cannot be mounted: /dev/fuse of this host is not open to every user'
 	}
 ];
 

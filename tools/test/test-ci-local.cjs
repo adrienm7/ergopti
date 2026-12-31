@@ -318,6 +318,17 @@ async function steps(work) {
 			['Load']
 		);
 	}
+
+	// A container inherits the mode of the device: its user mounts nothing it may not open.
+	const isFuseOpen =
+		fs.existsSync('/dev/fuse') && (fs.statSync('/dev/fuse').mode & 0o006) === 0o006;
+	const appimage = await run('appimage', {
+		steps: [{ name: 'Smoke', run: 'echo appimage-oldest-lts.sh smoke' }]
+	});
+	assert.deepEqual(
+		appimage.notHere.map(({ step }) => step),
+		isFuseOpen ? [] : ['Smoke']
+	);
 }
 
 function artifacts(work) {
