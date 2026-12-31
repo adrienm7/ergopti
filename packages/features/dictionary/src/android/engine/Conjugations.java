@@ -296,7 +296,7 @@ final class Conjugations {
 	}
 
 	/** The forms for a person on the lines of the verbs that differ from the typed word by their accents only. */
-	private Set<String> accentedForms(Language language, Vocabulary vocabulary, int person, int mood, String typed) {
+	private Set<String> accentedForms(Language language, Vocabulary vocabulary, int person, Moods mood, String typed) {
 		Set<String> forms = new LinkedHashSet<String>();
 		byte[] fold = Vocabulary.bytes(letters.fold(typed));
 		for (int i = vocabulary.firstFold(fold); vocabulary.foldIs(i, fold); i++) {
