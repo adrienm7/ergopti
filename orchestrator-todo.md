@@ -248,6 +248,9 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Android backups**: Android 26 proven; 34 failed by a fault of the test (labels of its files); new emulator run when `android-typing-rest` has pushed. **iOS** Intel 52869358985: 6 openings lost of 19 on the first part.
 - [ ] **Computers**: a80390b6ae (with `ce3962a68d`) in its hook until about 04:25, then its CI, then the round after.
 - [x] **`dev` = `ce3962a68d`** (31 December, 03:27): CI 52886478430, prerelease v2.0.0-dev.1 if it is green.
+- [ ] **Settled at night by the orchestrator, to tell the maintainer**: the application's common code may call the system only in its own `core/` (9.13), every package keeps the full rule; dictation stops after 30 s of silence by default.
+- [ ] **Watch**: a reload asked while typing may be lost on Windows (seen once under Wine), given to `unstable-tests`; VoiceOver never worked on one Intel Mac.
+- [ ] `shared-cases-rest` 25ebe160d6 accepted (part 4), part 5 under way on it; `coverage-phones` expected about 05:45; the phone tip leaves without it.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
