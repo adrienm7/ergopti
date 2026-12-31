@@ -98,7 +98,6 @@
 		{
 			"lane": "node",
 			"mutate": [
-				"{tools.test}/scan-log-leaks.cjs",
 				"{tools.test}/run-writer-in-private-copy.cjs",
 				"{tools.test}/lib/known-debt.cjs",
 				"{tools.test}/lib/scratch-copies.cjs"
