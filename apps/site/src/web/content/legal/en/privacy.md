@@ -88,7 +88,7 @@ It keeps these on your phone only, in its private folder:
 
 A copy that an app marks as private, such as a password, stays for one hour, encrypted, unless you choose otherwise. So does what you copy in a private window. The passwords you type are not kept, unless you turn that on. In a password field the keyboard learns nothing.
 
-You can write by drawing words over the keys, if you turn that on. The line your finger draws is only used to find the word, on the phone: it is neither kept nor sent, except in the detailed logs if you turn them on.
+You can write by drawing words over the keys, if you turn that on. The line your finger draws is only used to find the word, on the phone. It is neither kept nor sent, except in the detailed logs if you turn them on.
 
 You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts. Nothing goes into the backups of Android, and uninstalling the app erases everything.
 
@@ -135,7 +135,7 @@ The option “Include in the backups of iOS”, in “Profiles and backup”, ca
 
 ## The logs of the {app} keyboard on phones
 
-The keyboard notes its starts, updates and errors on the phone, never the typed text. If you turn on detailed logs, it also notes each touch (place, pressure, duration), the typed text, the words offered and the corrections. Passwords, private fields, e-mail and web addresses and number fields are never in them; a text that is pasted, dictated or written by a hotstring is only there by its length. Detailed logs stop by themselves after 7 days. These files stay in the keyboard's folder, outside backups, and are erased after 14 days, or at once with “Erase the logs”. Nothing leaves the phone until you tap “Send the logs” and choose who gets them.
+The keyboard notes its starts, updates and errors on the phone, never the typed text. If you turn on detailed logs, it also notes each touch (place, pressure, duration), the typed text, the words offered and the corrections. Passwords, private fields, e-mail and web addresses and number fields are never in them. A text that is pasted, dictated or written by a hotstring is only there by its length. Detailed logs stop by themselves after 7 days. These files stay in the keyboard's folder, outside backups, and are erased after 14 days, or at once with “Erase the logs”. Nothing leaves the phone until you tap “Send the logs” and choose who gets them.
 
 ## Your rights
 

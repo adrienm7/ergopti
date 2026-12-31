@@ -135,7 +135,7 @@ L’option « Inclure dans les sauvegardes d’iOS », dans « Profils et sauveg
 
 ## Les logs du clavier {app} sur téléphone
 
-Le clavier note sur le téléphone ses démarrages, ses mises à jour et ses erreurs, jamais le texte tapé. Si vous activez les logs détaillés, il note aussi chaque appui (place, force, durée), le texte tapé, les mots proposés et les corrections. Les mots de passe, les champs privés, les adresses e-mail et web et les champs de chiffres n’y sont jamais ; un texte collé, dicté ou écrit par une hotstring n’y est que par sa longueur. Les logs détaillés s’arrêtent seuls après 7 jours. Ces fichiers restent dans le dossier du clavier, hors des sauvegardes, et sont effacés après 14 jours, ou tout de suite avec « Effacer les logs ». Rien ne quitte le téléphone tant que vous n’appuyez pas sur « Envoyer les logs » et ne choisissez pas à qui les donner.
+Le clavier note sur le téléphone ses démarrages, ses mises à jour et ses erreurs, jamais le texte tapé. Si vous activez les logs détaillés, il note aussi chaque appui (place, force, durée), le texte tapé, les mots proposés et les corrections. Les mots de passe, les champs privés, les adresses e-mail et web et les champs de chiffres n’y sont jamais. Un texte collé, dicté ou écrit par une hotstring n’y est que par sa longueur. Les logs détaillés s’arrêtent seuls après 7 jours. Ces fichiers restent dans le dossier du clavier, hors des sauvegardes, et sont effacés après 14 jours, ou tout de suite avec « Effacer les logs ». Rien ne quitte le téléphone tant que vous n’appuyez pas sur « Envoyer les logs » et ne choisissez pas à qui les donner.
 
 ## Vos droits
 
