@@ -24,6 +24,7 @@ final class Backup {
 		"back",
 		"backAt",
 		"captureSeen",
+		Names.ASKED,
 		EmojiUses.COUNTS,
 		HeldUses.COUNTS,
 		Mails.KNOWN,

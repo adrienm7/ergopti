@@ -195,7 +195,11 @@ public class NamesTest extends Bench {
 	@Test
 	public void withoutTheRightNoContactIsAskedFor() throws Exception {
 		phone().denyPermissions(Names.PERMISSION);
-		Store.prefs(RuntimeEnvironment.getApplication()).edit().putBoolean(Names.CONTACTS, true).commit();
+		Store.prefs(RuntimeEnvironment.getApplication())
+			.edit()
+			.putBoolean(Names.CONTACTS, true)
+			.putBoolean(Names.APPS, false)
+			.commit();
 		Assert.assertTrue(Names.read(RuntimeEnvironment.getApplication()).isEmpty());
 		Assert.assertEquals(0, Book.asked);
 		// Taken back between the question and the answer.
@@ -248,6 +252,50 @@ public class NamesTest extends Bench {
 		k.onStartInputView(k.i, false);
 		for (int i = 0; i < 200 && Book.asked == first; i++) Thread.sleep(10);
 		Assert.assertEquals(first + 1, Book.asked);
+	}
+
+	/** The menu asks for the contacts once: one touch turns them on, or passes, and it asks no more. */
+	@Test
+	public void theMenuAsksForTheContactsOnce() throws Exception {
+		Reglages a = Robolectric.buildActivity(Reglages.class).create().get();
+		android.provider.Settings.Secure.putString(
+			a.getContentResolver(),
+			android.provider.Settings.Secure.DEFAULT_INPUT_METHOD,
+			a.getPackageName() + "/.Clavier"
+		);
+		android.view.inputmethod.InputMethodInfo mine = new android.view.inputmethod.InputMethodInfo(
+			a.getPackageName(),
+			a.getPackageName() + ".Clavier",
+			"Ergopti",
+			null
+		);
+		Shadows.shadowOf(
+			(android.view.inputmethod.InputMethodManager) a.getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
+		).setEnabledInputMethodInfoList(Collections.singletonList(mine));
+		for (String answer : new String[] { Shared.Texts.SETUP_CONTACTS_SKIP, Shared.Texts.SETUP_CONTACTS }) {
+			Store.prefs(a).edit().remove(Names.ASKED).commit();
+			Reglages menu = Robolectric.buildActivity(Reglages.class).setup().get();
+			android.view.View root = menu.getWindow().getDecorView();
+			java.util.ArrayList<android.view.View> found = new java.util.ArrayList<android.view.View>();
+			root.findViewsWithText(found, answer, android.view.View.FIND_VIEWS_WITH_TEXT);
+			android.view.View b = found.get(found.size() - 1);
+			while (!b.hasOnClickListeners()) b = (android.view.View) b.getParent();
+			b.performClick();
+			Assert.assertEquals(
+				answer.equals(Shared.Texts.SETUP_CONTACTS),
+				Shadows.shadowOf(menu).getLastRequestedPermission() != null
+			);
+			Assert.assertNull(
+				says(Robolectric.buildActivity(Reglages.class).setup().get().getWindow().getDecorView(), answer)
+			);
+		}
+	}
+
+	/** The applications are known at first: Android asks nothing for them, and their names go nowhere. */
+	@Test
+	public void theApplicationsAreKnownAtFirst() {
+		Assert.assertTrue(Shared.Defaults.NAME_APPS);
+		Assert.assertFalse(Shared.Defaults.NAME_CONTACTS);
 	}
 
 	/** The question of Android comes with the switch, and a refusal turns it off again. */

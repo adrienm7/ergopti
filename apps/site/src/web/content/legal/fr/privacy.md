@@ -83,7 +83,7 @@ Il garde ceci sur votre téléphone seulement, dans son dossier privé :
 - **Les mots** que vous tapez souvent, et ceux qui les suivent.
 - **Les adresses e-mail** tapées en dernier.
 - **Les emojis :** le nombre d’usages de chacun.
-- **Les copies :** les textes et les captures pendant un mois, les images pendant une semaine, sauf autre choix.
+- **Les copies :** les 1 000 derniers textes et les captures sans limite de temps, les images pendant une semaine, sauf autre choix.
 - **Les appuis :** l’endroit où vos doigts se posent sur chaque touche.
 
 Une copie qu’une application signale comme privée, telle qu’un mot de passe, reste une heure, chiffrée, sauf autre choix. Il en va de même pour ce que vous copiez dans une fenêtre privée. Les mots de passe que vous tapez ne sont pas gardés, sauf si vous activez cette option. Le clavier n’apprend rien dans un champ de mot de passe.
@@ -118,7 +118,7 @@ Il garde ceci sur l’appareil :
 - **Les emojis et les signes :** le nombre d’usages de chacun.
 - **Les statistiques de frappe :** des nombres par jour, comme les touches et la vitesse, jamais le texte.
 - **Les appuis :** l’endroit où les doigts se posent sur chaque touche, sans ce qui est tapé. La zone de chaque touche suit ainsi les doigts.
-- **Les copies,** seulement avec l’accès complet d’iOS : les textes pendant un mois, les images pendant une semaine, sauf autre choix. Une copie qu’une application signale comme privée reste une heure, chiffrée, sauf autre choix.
+- **Les copies,** seulement avec l’accès complet d’iOS : les 1 000 derniers textes sans limite de temps, les images pendant une semaine, sauf autre choix. Une copie qu’une application signale comme privée reste une heure, chiffrée, sauf autre choix.
 
 L’accès complet est un choix fait dans les réglages d’iOS. Il sert à lire et à garder les copies, et à montrer dans l’application les mots appris et les statistiques. Sans lui, le clavier écrit de la même façon.
 

@@ -228,6 +228,28 @@ public class CopiedPicturesTest extends Bench {
 		Assert.assertEquals(0, files());
 	}
 
+	/** A copied text stays with no time limit, and so do the screenshots, which weigh with the pictures: no phone is filled. */
+	@Test
+	public void textsAndScreenshotsHaveNoTimeLimitAtFirst() throws Exception {
+		open(true);
+		clips.add("il y a un an");
+		clips.all.get(0).at -= 365L * 86400000;
+		clips.tidy();
+		Assert.assertEquals(1, clips.all.size());
+		Store.prefs(k).edit().putInt(ClipPictures.TOTAL, 64).commit();
+		File shot = new File(k.getCacheDir(), "shot.png");
+		java.nio.file.Files.write(shot.toPath(), java.util.Arrays.copyOf(png(7, 255), 20 << 20));
+		for (int i = 0; i < 4; i++) {
+			Clips.Clip c = clips.expect(shot, "image/png");
+			c.picture = "capture-" + i + ".png";
+			Assert.assertTrue(clips.fill(c, shot));
+			clips.keep(c);
+		}
+		clips.tidy();
+		Assert.assertEquals("64 MB hold three of 20, and the text", 4, clips.all.size());
+		Assert.assertEquals("il y a un an", clips.all.get(3).text);
+	}
+
 	/** The weight of one and of all are the user's choice; « no limit » leaves only the room of the phone. */
 	@Test
 	public void weights() throws Exception {

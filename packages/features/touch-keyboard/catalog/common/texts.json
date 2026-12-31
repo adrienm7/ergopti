@@ -116,6 +116,11 @@
 		"oneUnknown": "1 réglage n’existe pas",
 		"unknown": "{count} réglages n’existent pas"
 	},
+	"setup": {
+		"contacts": "Proposer les noms des contacts",
+		"contactsHint": "Dès leurs premières lettres, sans jamais les corriger",
+		"contactsSkip": "Non merci"
+	},
 	"bar": {
 		"about": "Ouvrir les réglages de ce bouton"
 	},

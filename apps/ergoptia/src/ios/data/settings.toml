@@ -280,7 +280,7 @@ rows = [
 	{ id = "wordsBold" },
 	{ id = "wordsWhole" },
 	{ id = "wordsMild" },
-	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
+	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés" },
 	{ id = "learn", help = "Tout reste dans le clavier et dans les sauvegardes d’iOS" },
 	{ id = "learnTimes" },
 	{ id = "learnNext" },

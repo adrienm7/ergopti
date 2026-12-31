@@ -20,13 +20,15 @@ import java.util.TreeMap;
 
 /**
  * The names of the contacts and of the installed applications, as words the keyboard knows: offered from their first
- * letters, and never called a mistake. Each source is off until the user turns it on. They are read from Android into the
+ * letters, and never called a mistake. The contacts are off until the user turns them on, for Android asks first. They are read from Android into the
  * memory of the keyboard and written nowhere: turned off, they are gone.
  */
 final class Names {
 
 	static final String CONTACTS = "nameContacts",
 		APPS = "nameApps",
+		/** Whether the user was asked for the contacts once, and answered. */
+		ASKED = "nameContactsAsked",
 		PERMISSION = Manifest.permission.READ_CONTACTS;
 	/** The letters from which a name is offered. */
 	private static final int SHORTEST = 2;

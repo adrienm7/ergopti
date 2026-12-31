@@ -174,9 +174,9 @@ assert.equal(named(settings, 'aims').default, true, 'the areas are learned at fi
 for (const id of ['barBelow', 'digitsBelow'])
 	assert.equal(named(settings, id).default, false, 'the letters move up once it is asked');
 assert.equal(named(settings, 'signsBelow').default, false, 'the two signs are in the bar at first');
-for (const id of ['sizesApart', 'lowBattery', 'nameApps', 'glideWords'])
+for (const id of ['sizesApart', 'lowBattery', 'glideWords'])
 	assert.equal(named(settings, id).default, false, `${id} is off until the user turns it on`);
-for (const id of ['sums', 'shiftCase', 'physicalBar', 'speller', 'starSpace'])
+for (const id of ['sums', 'shiftCase', 'physicalBar', 'speller', 'starSpace', 'nameApps'])
 	assert.equal(named(settings, id).default, true, `${id} is on at first`);
 assert.equal(named(settings, 'gifs').default, false, 'the search is off until it is turned on');
 assert.equal(
@@ -221,10 +221,10 @@ assert.equal(named(settings, 'clipSensitive').default, 60, 'a copied password st
 assert.equal(named(settings, 'clipPrivate').default, true, 'so does what a private window copies');
 assert.equal(named(settings, 'typedSecrets').default, 0, 'no typed password is kept at first');
 assert.match(source('Clips'), /getInt\("clipDays", Shared\.Defaults\.CLIP_DAYS\)/);
-assert.equal(
-	named(settings, 'clipDays').default,
-	30,
-	'copies are kept for the month the page says'
+assert.deepEqual(
+	[named(settings, 'clipDays'), named(settings, 'clipMost')].map((row) => row.default),
+	[0, 1000],
+	'the copied texts have the one limit the page says'
 );
 // Android 8.0 is API 26.
 assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');

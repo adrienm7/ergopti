@@ -105,7 +105,10 @@ final class ClipPictures {
 		return Store.prefs(c).getInt(DAYS, Shared.Defaults.CLIP_PICTURES_DAYS);
 	}
 
-	/** The pictures to forget, the oldest first, so that those left are neither too many nor too heavy; the list has the last copy first. */
+	/**
+	 * The pictures to forget, so that those left are neither too many nor too heavy; the list has the last copy first. The
+	 * screenshots weigh with them: the days of the copies may have no end, and the room of a phone has one.
+	 */
 	List<Clips.Clip> extra(List<Clips.Clip> all) {
 		int most = Store.prefs(c).getInt(MOST, Shared.Defaults.CLIP_PICTURES_MOST),
 			count = 0;
@@ -113,9 +116,10 @@ final class ClipPictures {
 			heavy = 0;
 		List<Clips.Clip> l = new ArrayList<Clips.Clip>();
 		for (Clips.Clip k : all) {
-			if (!is(k) || k.pinned) continue;
+			if (k.picture.isEmpty() || k.pinned) continue;
 			heavy += clips.picture(k).length();
-			if ((++count > most && most > 0) || heavy > together) l.add(k);
+			if (is(k)) count++;
+			if ((is(k) && count > most && most > 0) || heavy > together) l.add(k);
 		}
 		return l;
 	}

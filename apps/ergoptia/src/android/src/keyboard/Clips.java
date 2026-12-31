@@ -663,6 +663,8 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		ready();
 		if (!picture(k).exists()) return; // Swept since, the keyboard having closed meanwhile.
 		all.add(0, k);
+		all.removeAll(copied.extra(all));
+		littered = true;
 		used();
 		bound();
 		save();

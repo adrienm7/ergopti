@@ -184,7 +184,7 @@ const MINUTE_MS = 60000;
 const MEGABYTE = 1 << 20;
 const { pictures } = clipboard;
 for (const [id, limit] of Object.entries({
-	clipDays: clipboard.usualDays,
+	clipDays: clipboard.phones.usualDays,
 	clipLongest: clipboard.longest,
 	clipMost: clipboard.most,
 	clipWeight: clipboard.heaviest,

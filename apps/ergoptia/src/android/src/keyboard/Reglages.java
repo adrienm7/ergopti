@@ -800,6 +800,7 @@ public final class Reglages
 				}
 			);
 		}
+		if (mine && !prefs.contains(Names.CONTACTS) && !prefs.getBoolean(Names.ASKED, false)) askContacts();
 		ui.menu(Shared.Texts.SETTINGS_ALL);
 		for (int i = 0; i < PAGES.length; i++) if (part(i) == i) entry(i);
 		ui.menu("Android");
@@ -826,6 +827,31 @@ public final class Reglages
 			}
 		);
 		own();
+	}
+
+	/** The names of the contacts, once: one touch turns them on, another passes. */
+	private void askContacts() {
+		ui.card(Shared.Texts.SETUP_CONTACTS, Shared.Texts.SETUP_CONTACTS_HINT);
+		ui.button(
+			Shared.Texts.SETUP_CONTACTS,
+			true,
+			new Act() {
+				void run() {
+					prefs.edit().putBoolean(Names.ASKED, true).apply();
+					requestPermissions(new String[] { Names.PERMISSION }, CONTACTS);
+				}
+			}
+		);
+		ui.button(
+			Shared.Texts.SETUP_CONTACTS_SKIP,
+			false,
+			new Act() {
+				void run() {
+					prefs.edit().putBoolean(Names.ASKED, true).apply();
+					show(page);
+				}
+			}
+		);
 	}
 
 	/** What the application itself shows, whatever the keyboard does. */
@@ -2108,7 +2134,7 @@ public final class Reglages
 	private void contacts() {
 		ui.toggle(
 			"Noms des contacts",
-			"Android demande l’accès aux contacts. Seuls leurs noms sont lus, et aucun n’est enregistré par le clavier",
+			"Android demande l’accès aux contacts",
 			Names.CONTACTS,
 			Shared.Defaults.NAME_CONTACTS,
 			new Act() {

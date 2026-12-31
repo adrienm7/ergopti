@@ -1388,7 +1388,7 @@
 				"id": "names",
 				"title": "Noms connus",
 				"words": "contacts, prénoms, carnet d’adresses, applications",
-				"help": "Proposés dès leurs premières lettres, jamais corrigés. Ils restent dans la mémoire du clavier tant que l’option est activée, et ne sont écrits nulle part.",
+				"help": "Proposés dès leurs premières lettres, jamais corrigés.",
 				"rows": [
 					{
 						"type": "slot",
@@ -1400,7 +1400,7 @@
 						"more": true,
 						"label": "Noms des applications",
 						"help": "Celles installées sur ce téléphone",
-						"default": false
+						"default": true
 					}
 				]
 			},
@@ -1917,7 +1917,7 @@
 						"label": "Garder les textes copiés",
 						"help": "Dans le téléphone et ses sauvegardes seulement",
 						"choices": "clipboard.days",
-						"default": 30
+						"default": 0
 					},
 					{
 						"type": "choice",
@@ -2046,7 +2046,7 @@
 				"id": "passwords",
 				"title": "Mots de passe tapés",
 				"words": "identifiants, connexion, gestionnaire de mots de passe",
-				"help": "Le clavier peut retenir ce qui est tapé dans un champ de mot de passe et le proposer de nouveau dans la même application, jamais dans une autre. Dans un navigateur, il le propose sur tous les sites. Un gestionnaire de mots de passe reste plus sûr.",
+				"help": "Le clavier peut retenir ce qui est tapé dans un champ de mot de passe et le proposer de nouveau dans la même application, jamais dans une autre. Dans un navigateur, il le propose sur tous les sites.",
 				"rows": [
 					{
 						"type": "choice",

@@ -9,6 +9,8 @@ struct HomeView: View {
 	@State private var tried = ""
 	@State private var number = ""
 	@State private var asked = ""
+	/// Whether the user was asked for the names of the contacts once, and answered.
+	@AppStorage("nameContactsAsked") private var isContactsAsked = false
 	@FocusState private var isTrying: Bool
 	@Environment(\.openURL) private var openURL
 
@@ -59,6 +61,18 @@ struct HomeView: View {
 				Dans « Claviers », activer \(Bundle.appName). « Autoriser l’accès complet » n’est utile que pour le presse-papiers et pour voir les statistiques de frappe : \
 				sans lui, iOS garantit que rien de ce qui est tapé ne sort du clavier.
 				""").aroundRows()
+		}
+		if !isContactsAsked, !model.settings.isChosen("nameContacts") {
+			Section {
+				Button(Texts.Setup.contacts) {
+					model.settings["nameContacts"] = .flag(true)
+					isContactsAsked = true
+				}
+				.accessibilityIdentifier("contacts-yes")
+				Button(Texts.Setup.contactsSkip) { isContactsAsked = true }.accessibilityIdentifier("contacts-no")
+			} footer: {
+				Text(Texts.Setup.contactsHint).aroundRows()
+			}
 		}
 		Section {
 			NavigationLink { LayoutsView() } label: { ValueRow(title: Place.layouts.title, value: model.layoutName) }

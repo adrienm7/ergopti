@@ -117,6 +117,12 @@ public enum Texts {
 		public static let unknown: String = "{count} réglages n’existent pas"
 	}
 
+	public enum Setup {
+		public static let contacts: String = "Proposer les noms des contacts"
+		public static let contactsHint: String = "Dès leurs premières lettres, sans jamais les corriger"
+		public static let contactsSkip: String = "Non merci"
+	}
+
 	public enum Bar {
 		public static let about: String = "Ouvrir les réglages de ce bouton"
 	}

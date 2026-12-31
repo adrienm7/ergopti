@@ -352,7 +352,7 @@ Réglages : Proposer l’emoji du mot · Emojis toujours visibles
 
 ### Ce qui a été copié
 
-Les textes et les images copiés restent à portée, pour être collés de nouveau. Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Sur un téléphone, ils se modifient, se partagent et se rangent aussi, et un texte qui a un nom est proposé quand ce nom est tapé. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, la dernière capture d’écran peut être proposée aussi.
+Les textes et les images copiés restent à portée, pour être collés de nouveau. Les images sont gardées une semaine et les textes un mois sur un ordinateur ; sur un téléphone, les mille derniers, sans limite de temps. Tout cela se choisit. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Sur un téléphone, ils se modifient, se partagent et se rangent aussi, et un texte qui a un nom est proposé quand ce nom est tapé. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, la dernière capture d’écran peut être proposée aussi.
 
 Active au départ.
 

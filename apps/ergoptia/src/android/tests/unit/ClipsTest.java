@@ -94,7 +94,7 @@ public class ClipsTest extends Bench {
 			Context.CLIPBOARD_SERVICE
 		);
 		// « Jamais gardées »; what is kept otherwise is in SecretsTest.
-		Store.prefs(k).edit().putInt(ClipLimits.SENSITIVE, ClipLimits.NEVER).commit();
+		Store.prefs(k).edit().putInt(ClipLimits.SENSITIVE, ClipLimits.NEVER).putInt("clipDays", 30).commit();
 		m.setPrimaryClip(ClipData.newPlainText("a", "premier texte"));
 		ClipData s = ClipData.newPlainText("a", "secret");
 		PersistableBundle x = new PersistableBundle();

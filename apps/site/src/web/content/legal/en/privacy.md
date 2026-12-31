@@ -83,7 +83,7 @@ It keeps these on your phone only, in its private folder:
 - **Words** you type often, and those that follow them.
 - **Email addresses** you typed last.
 - **Emojis:** how often you use each one.
-- **Copies:** texts and screenshots for a month, pictures for a week, unless you choose otherwise.
+- **Copies:** the last 1,000 texts and the screenshots with no time limit, pictures for a week, unless you choose otherwise.
 - **Touches:** where your fingers land on each key.
 
 A copy that an app marks as private, such as a password, stays for one hour, encrypted, unless you choose otherwise. So does what you copy in a private window. The passwords you type are not kept, unless you turn that on. In a password field the keyboard learns nothing.
@@ -118,7 +118,7 @@ It keeps these on the device:
 - **Emojis and signs:** how often each one is used.
 - **Typing statistics:** numbers for each day, such as the keys and the speed, never the text.
 - **Touches:** where the fingers land on each key, without what is typed. The area of each key then follows the fingers.
-- **Copies,** only with the full access of iOS: texts for a month, pictures for a week, unless another choice is made. A copy that an app marks as private stays for one hour, encrypted, unless another choice is made.
+- **Copies,** only with the full access of iOS: the last 1,000 texts with no time limit, pictures for a week, unless another choice is made. A copy that an app marks as private stays for one hour, encrypted, unless another choice is made.
 
 Full access is a choice made in the settings of iOS. It is used to read and keep the copies, and to show the learned words and the statistics in the app. Without it, the keyboard writes in the same way.
 

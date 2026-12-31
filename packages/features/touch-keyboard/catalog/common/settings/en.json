@@ -462,7 +462,7 @@
 		},
 		"nameContacts": {
 			"label": "Names of the contacts",
-			"help": "Offered from their first letters, never corrected, written nowhere"
+			"help": "Offered from their first letters, never corrected"
 		},
 		"barMore": {
 			"label": "Tools button while typing",
