@@ -41,8 +41,8 @@ if git merge-base --is-ancestor "$FIRST" HEAD; then
 fi
 
 git merge --no-edit "$FIRST^"
-for group in "$@"; do
-	npm run --silent replay:moves -- --group "$group" --apply --commit
-done
+GROUPS_ASKED=()
+for group in "$@"; do GROUPS_ASKED+=(--group "$group"); done
+npm run --silent replay:moves -- "${GROUPS_ASKED[@]}" --apply --commit
 git merge -q -s ours --no-edit "$LAST"
 echo "[follow] done: $(git diff --name-only "$LAST" HEAD | wc -l) file(s) differ from the last group"

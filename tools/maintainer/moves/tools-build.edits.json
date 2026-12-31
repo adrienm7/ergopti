@@ -799,5 +799,30 @@
 		"file": "tools/test/mutation/tools/maintainer-moves/lib/package-world.js",
 		"old": "['build-module-mounts.cjs', 'build-module-roots.cjs']",
 		"new": "['mounts/build-module-mounts.cjs', 'mounts/build-module-roots.cjs']"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/phone-commands.test.js",
+		"old": "load(tool('build', name), {",
+		"new": "load(tool('build', `mobile/${name}`), {"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-tap-hold-android-data.test.js",
+		"old": "'../lib/layouts/keymap-layers.cjs': {",
+		"new": "'../../lib/layouts/keymap-layers.cjs': {"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-tap-hold-android-data.test.js",
+		"old": "'./gen-tap-hold-web-data.cjs': {",
+		"new": "'../site/gen-tap-hold-web-data.cjs': {"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/build-site-seo.test.js",
+		"old": "'../lib/site/site-seo.cjs'",
+		"new": "'../../lib/site/site-seo.cjs'"
+	},
+	{
+		"file": "apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/test_bundle_exclusions.ahk",
+		"old": "\"\\windows_bundle_manifest.json\"",
+		"new": "\"\\windows\\windows_bundle_manifest.json\""
 	}
 ]

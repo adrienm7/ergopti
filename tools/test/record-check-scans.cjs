@@ -17,13 +17,21 @@
  *    entry before held, so another OS can record a check it edits.
  *
  * USAGE:
- *     npm run record:check-scans                 the new and edited checks, and those that
- *                                                may read a folder added since
+ *     npm run record:check-scans                 the new and edited checks, those that may read
+ *                                                a folder added since, and those whose
+ *                                                entry names a file that is gone
  *     npm run record:check-scans -- <id> [<id>]  these too, what the guard asks for
  *     npm run record:check-scans -- --all
  *     npm run record:check-scans -- --moved-since=<commit>
  *                                                after a move: a folder that holds only
  *                                                files renamed since is not a new one
+ *     npm run record:check-scans -- --current=<file>
+ *                                                write there the checks whose entry is up to
+ *                                                date, and record nothing
+ *     npm run record:check-scans -- --carried=<file>
+ *                                                after a replayed move: keep those entries,
+ *                                                their paths moved, instead of observing 900
+ *                                                checks again for the paths they spell
  * ==============================================================================
  */
 
@@ -159,6 +167,72 @@ const knownPlaces = (tracked) =>
 function addedPlaces(tracked, before, moved) {
 	const fresh = new Set(knownPlaces(tracked.filter((file) => !moved.has(file))));
 	return [...fresh].filter((place) => !before.includes(place));
+}
+
+/**
+ * Whether an entry names a file that is there no more: a move left the entry on the
+ * old path, and the guard refused 26 checks of one push for it (2026-12-31).
+ * @param {string[]} scans What the entry holds.
+ * @param {Set<string>} known Every file of the repository.
+ * @returns {boolean}
+ */
+function namesGoneFile(scans, known) {
+	return scans.some(
+		(scan) => !Scans.isPattern(scan) && !Scans.isName(scan) && !known.has(repoPaths.expand(scan))
+	);
+}
+
+/**
+ * What an entry holds once files moved: the check reads the same files where they
+ * stand now. A file a mount still serves at its old place is read at both.
+ * @param {string[]} scans What the entry held.
+ * @param {Map<string, string[]>} moved Each former path to where it stands now.
+ * @param {Set<string>} known Every file of the repository.
+ * @returns {string[]}
+ */
+function carriedScans(scans, moved, known) {
+	const isFile = (scan) => !Scans.isPattern(scan) && !Scans.isName(scan);
+	const files = new Set(scans.filter(isFile).map((scan) => repoPaths.expand(scan)));
+	const kept = scans.filter((scan) => {
+		const file = isFile(scan) && repoPaths.expand(scan);
+		return !file || known.has(file) || !moved.has(file);
+	});
+	const held = new Scans.Coverage();
+	for (const scan of scans) held.add(scan);
+	const added = [];
+	for (const [from, places] of moved) {
+		if (!held.covers(from)) continue;
+		for (const to of places.filter((place) => !held.covers(place))) {
+			const isWhole = !files.has(from) && path.posix.extname(to);
+			const scan = fromPlace(isWhole ? Scans.placeOf(to) : to);
+			held.add(scan);
+			added.push(scan);
+		}
+	}
+	return [...new Set([...kept, ...added])].sort();
+}
+
+/**
+ * Where each moved file stands after every group: a later group may move it again.
+ * @param {[string, string][]} moves Former and new path, in the order they were made.
+ * @param {Set<string>} known Every file of the repository.
+ * @returns {Map<string, string[]>} Each former path to the places that exist now.
+ */
+function standing(moves, known) {
+	const next = new Map();
+	for (const [from, to] of moves) next.set(from, [...(next.get(from) ?? []), to]);
+	const reach = (file, seen) => {
+		if (seen.has(file)) return seen;
+		seen.add(file);
+		for (const to of next.get(file) ?? []) reach(to, seen);
+		return seen;
+	};
+	return new Map(
+		[...next.keys()].map((from) => [
+			from,
+			[...reach(from, new Set())].filter((file) => known.has(file))
+		])
+	);
 }
 
 /** The files renamed since a commit, by their present path. */
@@ -338,6 +412,19 @@ async function main() {
 	const named = byName(tracked);
 	const all = census(tracked);
 	const { checks: old, known: before } = Scans.readRecord();
+	const carriedFile = cliOption('carried');
+	if (carriedFile) {
+		const { ids, moves } = JSON.parse(fs.readFileSync(carriedFile, 'utf8'));
+		const moved = standing(moves, known);
+		const sourceOf = new Map(
+			loadInventory(ROOT).checks.map((check) => [check.id, Scans.sourceHash(checkSources(check))])
+		);
+		for (const id of ids.filter((name) => sourceOf.has(name)))
+			old[id] = {
+				source: sourceOf.get(id),
+				scans: carriedScans(old[id].scans, moved, known)
+			};
+	}
 	const places = knownPlaces(tracked);
 	const entries = new Map();
 	const waiting = [];
@@ -350,9 +437,17 @@ async function main() {
 		const sources = checkSources(check);
 		const source = Scans.sourceHash(sources);
 		const entry = old[check.id];
-		const isCurrent = entry?.source === source && !mayReadAdded(sources, added, entry.scans);
+		const isCurrent =
+			entry?.source === source &&
+			!namesGoneFile(entry.scans, known) &&
+			!mayReadAdded(sources, added, entry.scans);
 		if (isCurrent && !again.has('--all') && !again.has(check.id)) entries.set(check.id, entry);
 		else waiting.push({ check, source });
+	}
+	const currentFile = cliOption('current');
+	if (currentFile) {
+		fs.writeFileSync(currentFile, JSON.stringify([...entries.keys()]));
+		return;
 	}
 	console.log(`${waiting.length} check(s) to observe, ${entries.size} up to date.`);
 	const entriesOf = (files) =>
@@ -389,13 +484,16 @@ async function main() {
 module.exports = {
 	addedPlaces,
 	byName,
+	carriedScans,
 	census,
 	filesRead,
 	fromPlace,
 	knownPlaces,
 	mayReadAdded,
+	namesGoneFile,
 	readEntries,
 	recordText,
+	standing,
 	withNames
 };
 

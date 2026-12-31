@@ -44,6 +44,11 @@
  *   node move-to-package.cjs <prepared folder>            # dry run
  *   node move-to-package.cjs <prepared folder> --apply
  *
+ *   node move-to-package.cjs <prepared folder> --apply --moves=<file>
+ *                                 # for replay-moves.cjs, which settles several moves at once:
+ *                                 # write the moved files there, regenerate the mounts alone
+ *                                 # and leave the ratchets
+ *
  * --apply stages exactly what it wrote and commits nothing.
  * ==============================================================================
  */
@@ -57,6 +62,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const modules = require('../lib/modules/modules.cjs');
 const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
+const { cliOption } = require('../lib/host/cli-option.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const identifiers = require('../lib/product/identifiers.cjs');
 const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/product/products.cjs');
@@ -377,14 +383,15 @@ function lowerRatchets(prettier) {
 
 /**
  * Regenerates every projection of the moved tree.
+ * @param {string[]} generators The programs that write them.
  * @returns {string[]} The generated paths and the lockfile.
  */
-function regenerate() {
+function regenerate(generators) {
 	npm('install', '--package-lock-only', '--ignore-scripts', '--no-audit');
 	run(process.execPath, [
 		repoPaths.abs('tools.codegen', 'repository/codegen-competitors-readme.cjs')
 	]);
-	run(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')]);
+	for (const program of generators) run(process.execPath, [program]);
 	npm('run', '-s', 'sync:agent-skills');
 	const list = 'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))';
 	const registry = require.resolve('../build/generators.cjs');
@@ -399,9 +406,10 @@ function regenerate() {
  */
 function main(argv) {
 	const folders = argv.filter((arg) => !arg.startsWith('--'));
-	const unknown = argv.filter((arg) => arg.startsWith('--') && arg !== '--apply');
+	const unknown = argv.filter((arg) => arg.startsWith('--') && !/^--(apply$|moves=.)/.test(arg));
+	const movesFile = cliOption('moves');
 	if (folders.length !== 1 || unknown.length)
-		throw new Error('usage: move-to-package.cjs <prepared folder> [--apply]');
+		throw new Error('usage: move-to-package.cjs <prepared folder> [--apply [--moves=<file>]]');
 	const prepared = path.resolve(folders[0]);
 	const move = readMove(prepared);
 	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
@@ -467,13 +475,22 @@ function main(argv) {
 	// A new page, or one whose two languages the prepared edits changed together.
 	if (written.includes(`${move.dir}/${FRENCH_README}`)) tieFrenchPage(move.dir);
 	if (written.includes(FORMATS_REL)) run(process.execPath, [FORMATS_GATE, '--record']);
-	const outputs = regenerate();
+	// A later move reads the mounts; the other projections wait for the last one.
+	const generators = movesFile
+		? [
+				repoPaths.abs('tools.build', 'build-module-mounts.cjs'),
+				repoPaths.abs('tools.build', 'build-generated-mounts.cjs')
+			]
+		: [repoPaths.abs('tools.build', 'gen-all.cjs')];
+	const outputs = regenerate(generators);
 	const preparedRel = path.relative(ROOT, prepared).split(path.sep).join('/');
 	fs.rmSync(prepared, { recursive: true });
 	if (tracked.some((file) => file.startsWith(`${preparedRel}/`))) written.push(preparedRel);
 	const moved = files.flatMap(({ from, to }) => [from, to]);
 	run('git', ['add', '-A', '--', ...new Set([...moved, ...written, ...outputs])]);
-	lowerRatchets(prettier);
+	if (movesFile)
+		fs.writeFileSync(movesFile, JSON.stringify(files.map(({ from, to }) => [from, to])));
+	else lowerRatchets(prettier);
 	console.log('Staged the move; run the gates, then commit it as one commit.');
 }
 

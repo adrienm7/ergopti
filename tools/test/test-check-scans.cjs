@@ -29,7 +29,8 @@ const Guard = require('./lib/read-guard.cjs');
 const Modules = require('./lib/module-reads.cjs');
 const Recorder = require('./record-check-scans.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { filesRead, knownPlaces, mayReadAdded, readEntries, census } = Recorder;
+const { carriedScans, census, filesRead, knownPlaces } = Recorder;
+const { mayReadAdded, namesGoneFile, readEntries, standing } = Recorder;
 
 const record = Scans.readRecord();
 const checks = loadInventory(REPO_ROOT).checks.filter((check) => check.always !== true);
@@ -180,6 +181,33 @@ assert.ok(mayReadAdded(sources, ['planted/three/*.ahk']), 'a folder added since 
 assert.ok(!mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/*.ahk']), 'held already');
 assert.ok(mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/one/*.ahk']));
 assert.ok(!mayReadAdded(sources, ['planted/three/*.toml']) && !mayReadAdded(sources, []));
+// A move leaves the entry on the old path: the check is observed again.
+const present = new Set([rel('tools', 'planted.py')]);
+assert.ok(namesGoneFile(['{tools}/planted.py', '{tools}/gone.py'], present));
+assert.ok(!namesGoneFile(['{tools}/planted.py', '{tools}/*.cjs', '**/module.json'], present));
+// A replayed move keeps an entry true: the file is read where it went, and at its old
+// place too while a mount serves it there; a file moved twice is read at the last place.
+const gone = ['planted/a.py', 'planted/b.py', 'planted/box/b.py', 'planted/c.lua'];
+const stands = ['planted/box/a.py', 'planted/far/b.py', 'planted/kit/c.lua'];
+const moves = [
+	[gone[0], stands[0]],
+	[gone[1], gone[2]],
+	[gone[2], stands[1]],
+	[gone[3], stands[2]],
+	['planted/mount.lua', 'planted/kit/mount.lua']
+];
+const now = new Set([...stands, 'planted/mount.lua', 'planted/kit/mount.lua']);
+const moved = standing(moves, now);
+assert.deepEqual(moved.get(gone[1]), [stands[1]]);
+assert.deepEqual(carriedScans(gone.slice(0, 2), moved, now), stands.slice(0, 2));
+assert.deepEqual(carriedScans(['planted/mount.lua'], moved, now), [
+	'planted/kit/mount.lua',
+	'planted/mount.lua'
+]);
+assert.deepEqual(carriedScans(['planted/*.py'], moved, now), ['planted/*.py'], 'held already');
+const outside = standing([['planted/a.py', 'other/a.py']], new Set(['other/a.py']));
+assert.deepEqual(carriedScans(['planted/*.py'], outside, now), ['other/*.py', 'planted/*.py']);
+assert.deepEqual(carriedScans(['planted/lost.py'], moved, now), ['planted/lost.py'], 'seen again');
 const split = ['planted/one/a.ahk', 'planted/one/sub/b.ahk'];
 const knew = ['planted/one/*.ahk'];
 assert.deepEqual(Recorder.addedPlaces(split, knew, new Set()), ['planted/one/sub/*.ahk']);

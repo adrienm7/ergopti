@@ -7,15 +7,18 @@
  * Replays the moves of moves/groups.json, beside it, on the checkout: each
  * group is one command and one commit. The move itself is made by split-folder.cjs
  * or move-to-package.cjs from the group's data; this tool then applies the listed
- * replacements, carries the hash pins and the French prints, regenerates, formats
- * and stages. A branch that holds an old result never merges it: it replays.
+ * replacements and formats. The hash pins, the French prints, the generators and
+ * the ratchets are settled once, after the last group: run for each group, they took
+ * nine tenths of a replay. A branch that holds an old result never merges it: it replays.
  *
  * USAGE:
  *   npm run replay:moves -- --list
  *   npm run replay:moves -- --group <id> [--group <id>...] [--apply] [--commit]
  *   --apply   act on a clean tree and stage the result (dry run without it)
  *   --no-gen  leave the generators out, to read a rehearsal sooner
- *   --commit  with --apply, commit each group with its message, every hook on
+ *   --commit  with --apply, commit each group with its message, every hook on. Several
+ *             groups are settled in a commit of their own; what the checks read is
+ *             recorded in the last one
  * replay-moves.md, in the tooling documentation, documents it.
  * ==============================================================================
  */
@@ -52,6 +55,12 @@ const RATCHETS = Object.freeze([
 	'test:code-quality-ratchet',
 	'test:adapter-only-folders'
 ]);
+
+/** The npm script that records what each check reads. */
+const RECORDER = 'record:check-scans';
+/** The commits that follow the groups. */
+const SETTLED = 'chore(tools): settle the pins, tables and counts after the moves';
+const RECORDED = 'chore(tools): record what the checks read at the new places';
 
 /**
  * Parses the command line.
@@ -103,36 +112,51 @@ const node = (...args) => run(process.execPath, args);
 const stageAll = () => git('add', '-A', '--', '.');
 
 /**
- * A split group: its command and where each file stands afterward.
+ * A split group: moves its files and follows their references.
  * @param {object} group
- * @returns {{command: string[], target: (rel: string) => string}}
+ * @param {string[]} apply `--apply`, or nothing for a dry run.
+ * @returns {[string, string][]} Former and new path of each file.
  */
-function splitOf(group) {
+function split(group, apply) {
 	const map = path.join(MOVES, group.map);
 	const { places } = planSplit(
 		parseMap(fs.readFileSync(map, 'utf8')),
 		gitPaths(ROOT, ['ls-files', '-z'])
 	);
-	return {
-		command: [path.join(__dirname, 'split-folder.cjs'), '--map', map, '--helpers', HELPERS],
-		target: (rel) => places.get(rel) ?? rel
-	};
+	node(path.join(__dirname, 'split-folder.cjs'), '--map', map, '--helpers', HELPERS, ...apply);
+	return [...places];
 }
 
 /**
- * A package group: its command. Its readers keep the old path, so only the moved
- * files change place, and a mount stands where each was.
+ * A package group: moves its files behind mounts, which its readers go on reading.
  * @param {object} group
- * @returns {{command: string[], target: (rel: string) => string}}
+ * @param {string[]} apply `--apply`, or nothing for a dry run.
+ * @returns {[string, string][]} Former and new path of each file.
  */
-function packageOf(group) {
-	return {
-		command: [path.join(__dirname, 'move-to-package.cjs'), path.join(MOVES, group.folder)],
-		target: (rel) => rel
-	};
+function toPackage(group, apply) {
+	const command = [path.join(__dirname, 'move-to-package.cjs'), path.join(MOVES, group.folder)];
+	if (!apply.length) {
+		node(...command);
+		return [];
+	}
+	return inFolder((folder) => {
+		const moves = path.join(folder, 'moves.json');
+		node(...command, ...apply, `--moves=${moves}`);
+		return JSON.parse(fs.readFileSync(moves, 'utf8'));
+	});
 }
 
-const KINDS = Object.freeze({ split: splitOf, package: packageOf });
+/** Runs a body with a folder of its own. */
+function inFolder(body) {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-moves-'));
+	try {
+		return body(folder);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
+const KINDS = Object.freeze({ split, package: toPackage });
 
 /**
  * The replacements of a group, with their paths expanded and the folder names of
@@ -160,47 +184,107 @@ function editsOf(group, names) {
 }
 
 /**
- * Replays one group.
+ * Replays one group: its moves, their references and the listed edits.
  * @param {object} group
- * @param {{apply: boolean, commit: boolean, gen: boolean}} opts
  * @param {Object<string, string>} names As editsOf reads them.
+ * @returns {[string, string][]} Former and new path of each file.
  */
-function replay(group, opts, names) {
-	const { command, target } = KINDS[group.kind](group);
-	if (!opts.apply) {
-		node(...command);
-		return;
-	}
-	const dirty = git('status', '--porcelain', '--untracked-files=no');
-	if (dirty.trim()) throw new Error(`Commit or discard these changes first:\n${dirty}`);
-	const { projections } = JSON.parse(fs.readFileSync(PROJECTIONS, 'utf8'), (key, value) =>
-		key === 'under' ? repoPaths.expand(value) : value
-	);
-	const before = snapshot(ROOT, gitPaths(ROOT, ['ls-files', '-z']), projections);
-	const derived = derivedPins();
-	node(...command, '--apply');
+function replay(group, names) {
+	const moves = KINDS[group.kind](group, ['--apply']);
 	stageAll();
 	node(repoPaths.abs('tools.lint', 'lint-conventions.js'), '--fix-banners');
 	stageAll();
 	respell();
-	const format = [repoPaths.abs('tools.lint', 'format.cjs'), '--staged'];
-	node(...format);
-	// The listed edits were read on formatted text, so they fit only that.
-	applyEdits(ROOT, editsOf(group, names), gitPaths(ROOT, ['ls-files', '-z']));
+	const edits = editsOf(group, names);
+	if (edits.length) {
+		// The listed edits were read on formatted text, so they fit only that.
+		formatStaged();
+		applyEdits(ROOT, edits, gitPaths(ROOT, ['ls-files', '-z']));
+	}
 	stageAll();
-	node(...format);
+	return moves;
+}
+
+/** Formats what is staged. */
+const formatStaged = () => node(repoPaths.abs('tools.lint', 'format.cjs'), '--staged');
+
+/**
+ * Where a file stands after every move. A file a mount still serves keeps its place.
+ * @param {Map<string, string>[]} steps The moves of each group, in order.
+ * @returns {(rel: string) => string}
+ */
+function followed(steps) {
+	return (rel) =>
+		steps.reduce((at, places) => {
+			const to = places.get(at);
+			return to && !fs.existsSync(path.join(ROOT, at)) ? to : at;
+		}, rel);
+}
+
+/**
+ * Carries what the moves changed besides the paths, once for all the groups.
+ * @param {object} start What the tree held before the first group.
+ * @param {(rel: string) => string} target Where a file stands now.
+ * @param {boolean} gen Whether the generators run.
+ */
+function settle({ before, derived }, target, gen) {
+	formatStaged();
 	node(repoPaths.abs('tools', 'agents/sync-skills.cjs'), 'write');
 	restampTranslations(ROOT, before, target);
 	console.log(`Hash pins resealed: ${resealPins(ROOT, before, target)}`);
 	carryDerivedPins(ROOT, derived, derivedPins(), target);
 	console.log(`After the derived pins: ${resealPins(ROOT, before, target)}`);
-	if (opts.gen) {
+	if (gen) {
 		node(programOf('gen'));
 		console.log(`After the generators: ${resealPins(ROOT, before, target)}`);
 	}
 	lowerRatchets();
 	stageAll();
-	if (opts.commit) run('git', ['commit', '-q', '-m', group.message]);
+}
+
+/** Commits what is staged, when something is. */
+function commit(message) {
+	if (git('diff', '--cached', '--name-only').trim()) run('git', ['commit', '-q', '-m', message]);
+}
+
+/**
+ * Replays groups on a clean tree.
+ * @param {object[]} groups In the order they land.
+ * @param {{commit: boolean, gen: boolean}} opts
+ * @param {Object<string, string>} names As editsOf reads them.
+ */
+function replayAll(groups, opts, names) {
+	const dirty = git('status', '--porcelain', '--untracked-files=no');
+	if (dirty.trim()) throw new Error(`Commit or discard these changes first:\n${dirty}`);
+	const { projections } = JSON.parse(fs.readFileSync(PROJECTIONS, 'utf8'), (key, value) =>
+		key === 'under' ? repoPaths.expand(value) : value
+	);
+	inFolder((folder) => {
+		const [current, carried] = ['current', 'carried'].map((name) => path.join(folder, name));
+		const isRecorded = opts.commit && opts.gen;
+		if (isRecorded) node(programOf(RECORDER), `--current=${current}`);
+		const start = {
+			commit: git('rev-parse', 'HEAD').trim(),
+			before: snapshot(ROOT, gitPaths(ROOT, ['ls-files', '-z']), projections),
+			derived: derivedPins()
+		};
+		const steps = [];
+		const target = followed(steps);
+		for (const group of groups) {
+			steps.push(new Map(replay(group, names)));
+			// One group alone is settled in its own commit.
+			if (groups.length > 1 && opts.commit) commit(group.message);
+		}
+		settle(start, target, opts.gen);
+		if (opts.commit) commit(groups.length > 1 ? SETTLED : groups[0].message);
+		if (!isRecorded) return;
+		const ids = JSON.parse(fs.readFileSync(current, 'utf8'));
+		const moves = steps.flatMap((places) => [...places]);
+		fs.writeFileSync(carried, JSON.stringify({ ids, moves }));
+		node(programOf(RECORDER), `--carried=${carried}`, `--moved-since=${start.commit}`);
+		stageAll();
+		commit(RECORDED);
+	});
 }
 
 /**
@@ -215,8 +299,7 @@ function respell() {
 		respelledLines(git('diff', '--cached', '-U0', '--no-renames', former))
 	);
 	if (quoted.size === 0) return;
-	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-moves-'));
-	try {
+	inFolder((folder) => {
 		const lines = path.join(folder, 'lines');
 		fs.writeFileSync(lines, [...quoted.keys()].join('\n'));
 		const found = spawnSync('git', ['grep', '-lzFf', lines, '--', repoPaths.rel('tools')], {
@@ -227,9 +310,7 @@ function respell() {
 		// git grep ends with 1 when no file quotes a line.
 		if (found.status > 1) throw new Error(`git grep failed. ${found.stderr}`);
 		followQuotes(ROOT, found.stdout.split('\0').filter(Boolean), quoted);
-	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
-	}
+	});
 	stageAll();
 }
 
@@ -261,7 +342,7 @@ function lowerRatchets() {
 	stageAll();
 	for (const name of RATCHETS) node(programOf(name), '--shrink');
 	stageAll();
-	node(repoPaths.abs('tools.lint', 'format.cjs'), '--staged');
+	formatStaged();
 }
 
 /**
@@ -276,8 +357,9 @@ function main() {
 	}
 	const unknown = opts.groups.filter((id) => !groups.some((group) => group.id === id));
 	if (unknown.length) throw new Error(`Unknown group: ${unknown.join(', ')}.`);
-	for (const group of groups.filter(({ id }) => opts.groups.includes(id)))
-		replay(group, opts, names);
+	const wanted = groups.filter(({ id }) => opts.groups.includes(id));
+	if (opts.apply) replayAll(wanted, opts, names);
+	else for (const group of wanted) KINDS[group.kind](group, []);
 }
 
 try {
