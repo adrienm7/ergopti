@@ -19,7 +19,7 @@ files, or the whole suite, with:
 
 ```bash
 node tools/test/run-ahk-wine-suite.cjs --files=<list> --report=<json>
-node tools/test/run-ahk-wine-suite.cjs --all --budget=3600
+node tools/test/run-ahk-wine-suite.cjs --all
 ```
 
 ## The site and the rename drill

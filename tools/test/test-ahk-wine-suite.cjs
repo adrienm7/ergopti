@@ -391,6 +391,22 @@ for (const [gate, mode] of Object.entries(modes)) {
 		`${gate} without Wine is deferred, never passed, and names the install command`
 	);
 }
+// The whole suite is the whole suite: a budget once left it half run, and green.
+assert.equal(suite.parseArguments(['--all']).budget, Infinity);
+assert.equal(suite.parseArguments(['--all', '--budget=60']).budget, 60);
+const clean = { unlisted: [], listed: [], stale: [] };
+const said = [];
+const { log } = console;
+console.log = (line) => said.push(line);
+try {
+	assert.equal(ledger.print([], ['unit/a.ahk'], clean, 1, true), 1, 'a file left out of --all');
+	assert.equal(ledger.print([], ['unit/a.ahk'], clean, 1), 0, 'a list names what it left');
+	assert.equal(ledger.print([], [], clean, 1, true), 0);
+} finally {
+	console.log = log;
+}
+assert.match(said[1], /, 1 file\(s\) left out, in 1 s\.$/, 'the last line says how many');
+
 const calls = [];
 const withWine = gateOn(null, calls);
 withWine.run(
@@ -410,6 +426,14 @@ withWine.run('ahk-parse', 'load-check', undefined, root);
 assert.ok(calls[2].args.includes('--load-check'));
 withWine.run('ahk-e2e', 'e2e', undefined, root);
 assert.ok(calls[3].args.includes('--e2e'));
+withWine.run('ahk-suite', 'suite', undefined, root);
+assert.equal(
+	calls
+		.pop()
+		.args.filter((one) => /^--(?:all|budget)/.test(one))
+		.join(),
+	'--all'
+);
 for (const { args } of calls)
 	assert.ok(args.includes(`--driver=${path.join(root, repoPaths.rel('ergoptia.windows'))}`));
 // A base whose driver sat in another folder once ran from a folder it did not have:
