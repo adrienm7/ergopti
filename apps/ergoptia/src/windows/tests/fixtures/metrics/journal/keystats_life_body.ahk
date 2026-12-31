@@ -235,7 +235,10 @@ Case_HalfLedger() {
 		Same(true, KL_BootstrapDataSql())
 		Same(Whole, FileRead(Path, "UTF-8"), StrLen(Part) . " characters")
 	}
-	for Other in [Whole . "INSERT", "-- another heading", StrUpper(SubStr(Whole, 1, 9))] {
+	Write(Whole . "INSERT")
+	Same(true, KL_BootstrapDataSql())
+	Same(Whole, FileRead(Path, "UTF-8"), "half a statement after the heading goes")
+	for Other in ["-- another heading", StrUpper(SubStr(Whole, 1, 9))] {
 		Write(Other)
 		Same(true, KL_BootstrapDataSql())
 		Same(Other, FileRead(Path, "UTF-8"), "anything else is a history")

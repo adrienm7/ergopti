@@ -39,4 +39,6 @@ class KeystatsConst {
     ; end of the file. Reading 64 KB covers thousands of recent INSERTs while keeping
     ; startup I/O O(1) regardless of total file size (which can reach 100+ MB).
     static DATA_SQL_SCAN_TAIL_BYTES := 65536
+    ; What the heading of each batch of data.sql starts with, after an empty line.
+    static BATCH_MARKER := "`n-- === ingest batch "
 }

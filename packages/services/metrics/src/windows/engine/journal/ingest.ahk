@@ -417,7 +417,7 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 	            "committed_offset", Keystats.today_log_offset)
 	    }
 
-	    body := "`n-- === ingest batch " . KL_NowTimestamp()
+	    body := KeystatsConst.BATCH_MARKER . KL_NowTimestamp()
 	        .  " (offset " . Keystats.today_log_offset
 	        .  " -> " . new_offset
 	        .  ", " . entries.Length . " entry(ies)) ===`nBEGIN TRANSACTION;`n"
