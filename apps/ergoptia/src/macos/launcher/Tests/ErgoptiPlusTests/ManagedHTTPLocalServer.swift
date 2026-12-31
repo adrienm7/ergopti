@@ -15,6 +15,8 @@ final class ManagedHTTPLocalServer: @unchecked Sendable {
 	private let listener: Int32
 	private let lock = NSLock()
 	private var received: [String] = []
+	private var isStopping = false
+	private let ended = DispatchSemaphore(value: 0)
 	/// The whole text of every request received so far.
 	var requests: [String] { lock.withLock { received } }
 
@@ -33,8 +35,10 @@ final class ManagedHTTPLocalServer: @unchecked Sendable {
 		}
 		guard bound else { throw CocoaError(.executableNotLoadable) }
 		port = UInt16(bigEndian: address.sin_port)
-		Thread.detachNewThread { [weak self] in
+		Thread.detachNewThread { [weak self, ended] in
+			defer { ended.signal() }
 			while case let client = accept(descriptor, nil, nil), client >= 0 {
+				if self?.lock.withLock({ self?.isStopping }) == true { Darwin.close(client); break }
 				var request = Data(), buffer = [UInt8](repeating: 0, count: 4096)
 				while request.range(of: Data("\r\n\r\n".utf8)) == nil {
 					let count = Darwin.read(client, &buffer, buffer.count)
@@ -50,6 +54,23 @@ final class ManagedHTTPLocalServer: @unchecked Sendable {
 		}
 	}
 	deinit { shutdown(listener, Int32(SHUT_RDWR)); Darwin.close(listener) }
+
+	/// Ends the thread that listens. Linux keeps a number for the next connection as long as a thread waits for one:
+	/// a server that outlives its test would take that number from all the later ones.
+	/// - Returns: Whether the thread ended; one whose answer never comes does not.
+	func stop() -> Bool {
+		lock.withLock { isStopping = true }
+		let caller = socket(AF_INET, Self.stream, 0)
+		defer { Darwin.close(caller) }
+		var address = sockaddr_in()
+		address.sin_family = sa_family_t(AF_INET)
+		address.sin_addr.s_addr = inet_addr("127.0.0.1")
+		address.sin_port = port.bigEndian
+		let called = withUnsafePointer(to: &address) {
+			$0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(caller, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+		}
+		return called == 0 && ended.wait(timeout: .now() + 10) == .success
+	}
 
 	private static let stream: Int32 = {
 		#if os(Linux)

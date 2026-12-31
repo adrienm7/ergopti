@@ -129,7 +129,7 @@ final class OwnedProgramGuardianSystemAnswerTests: XCTestCase {
 
 	/// A program that could not be started is refused with the reason of the system.
 	func testAProgramThatCannotBePreparedIsRefused() throws {
-		for (call, error) in [(SystemCall.actionsInit, ENOMEM), (.attributesInit, ENOMEM), (.attributesSetMask, EPERM)] {
+		for (call, error) in [(AnsweredCall.actionsInit, ENOMEM), (.attributesInit, ENOMEM), (.attributesSetMask, EPERM)] {
 			let result = guardian(try request(), prepare: { $0.give(call, .error(error)) })
 			XCTAssertEqual(result.said, ["V1 REFUSED \(error)"])
 			XCTAssertEqual(result.exit, 0)

@@ -39,7 +39,7 @@ final class AutomationQueryGuardianSystemAnswerTests: XCTestCase {
 		let ended = inProcessRole(words, hangsUp: hangsUp) {
 			SystemAnswer.during({ answers in
 				prepare(answers)
-				for call in [SystemCall.setsid, .getsid] { answers.give(call, .value(Int(getpid()))) }
+				for call in [AnsweredCall.setsid, .getsid] { answers.give(call, .value(Int(getpid()))) }
 				if !isHeard { answers.give(.write, when: { $0.number == STDOUT_FILENO }, .error(EPIPE)) }
 			}) { answers in
 				used = answers
@@ -70,8 +70,8 @@ final class AutomationQueryGuardianSystemAnswerTests: XCTestCase {
 		let program = try script("printf x")
 		_ = guardian(at: program)
 		// Two controls for its input, then four for each pipe; four texts for the program, then its environment.
-		let pipes = [(SystemCall.pipe, 1), (.pipe, 2)] + (3...10).map { (SystemCall.control, $0) }
-		let others: [(SystemCall, Int, Int32, Int32)] = [(.duplicateText, 1, ENOMEM, ESTALE), (.duplicateText, 4, ENOMEM, ESTALE),
+		let pipes = [(AnsweredCall.pipe, 1), (.pipe, 2)] + (3...10).map { (AnsweredCall.control, $0) }
+		let others: [(AnsweredCall, Int, Int32, Int32)] = [(.duplicateText, 1, ENOMEM, ESTALE), (.duplicateText, 4, ENOMEM, ESTALE),
 			(.duplicateText, 5, ENOMEM, ENOMEM), (.attributesInit, 1, EPERM, EPERM), (.actionsInit, 1, ENOMEM, ENOMEM)]
 		let files = steadyOpenFileCount()
 		for (call, turn, error, told) in pipes.map({ ($0.0, $0.1, EMFILE, EIO) }) + others {

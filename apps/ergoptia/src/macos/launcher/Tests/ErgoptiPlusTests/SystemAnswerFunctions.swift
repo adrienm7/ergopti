@@ -17,7 +17,7 @@ private func library<Function>(_ name: String, _ type: Function.Type) -> Functio
 	unsafeBitCast(dlsym(UnsafeMutableRawPointer(bitPattern: -1), name), to: type)
 }
 /// An answer for a function that says -1 and leaves its error aside.
-private func answered(_ call: SystemCall, _ subject: @autoclosure () -> SystemSubject, _ system: () -> Int) -> Int {
+private func answered(_ call: AnsweredCall, _ subject: @autoclosure () -> SystemSubject, _ system: () -> Int) -> Int {
 	switch SystemAnswer.answer(to: call, subject) {
 	case .error(let error): errno = error; return -1
 	case .value(let value): return value
@@ -29,18 +29,18 @@ private func answered(_ call: SystemCall, _ subject: @autoclosure () -> SystemSu
 	default: return system()
 	}
 }
-private func answered(_ call: SystemCall, _ subject: @autoclosure () -> SystemSubject, _ system: () -> Int32) -> Int32 {
+private func answered(_ call: AnsweredCall, _ subject: @autoclosure () -> SystemSubject, _ system: () -> Int32) -> Int32 {
 	Int32(truncatingIfNeeded: answered(call, subject()) { Int(system()) })
 }
 /// An answer for a function that returns its error.
-private func returned(_ call: SystemCall, _ subject: @autoclosure () -> SystemSubject = SystemSubject(), _ system: () -> Int32) -> Int32 {
+private func returned(_ call: AnsweredCall, _ subject: @autoclosure () -> SystemSubject = SystemSubject(), _ system: () -> Int32) -> Int32 {
 	switch SystemAnswer.answer(to: call, subject) {
 	case .error(let error): return error
 	case .doneButRefused(let error): _ = system(); return error
 	default: return system()
 	}
 }
-private func looked(_ call: SystemCall, _ subject: @autoclosure () -> SystemSubject, _ status: UnsafeMutableRawPointer, _ system: () -> Int32) -> Int32 {
+private func looked(_ call: AnsweredCall, _ subject: @autoclosure () -> SystemSubject, _ status: UnsafeMutableRawPointer, _ system: () -> Int32) -> Int32 {
 	switch SystemAnswer.answer(to: call, subject) {
 	case .error(let error): errno = error; return -1
 	case .status(let change):
@@ -51,7 +51,7 @@ private func looked(_ call: SystemCall, _ subject: @autoclosure () -> SystemSubj
 	}
 }
 /// An answer for a function that gives an address, or none.
-private func addressed(_ call: SystemCall, _ subject: @autoclosure () -> SystemSubject, _ system: () -> UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
+private func addressed(_ call: AnsweredCall, _ subject: @autoclosure () -> SystemSubject, _ system: () -> UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
 	if case .error(let error) = SystemAnswer.answer(to: call, subject) { errno = error; return nil }
 	return system()
 }

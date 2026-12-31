@@ -81,7 +81,7 @@ final class AutomationQueryBridgeSystemAnswerTests: XCTestCase {
 	func testWhatCannotBePreparedIsSaidAndGivenBack() throws {
 		let program = try script(good)
 		XCTAssertEqual(bridge(at: program).said, whole)
-		let cases: [(SystemCall, Int, Int32)] = [(.actionsInit, 1, ENOMEM), (.attributesInit, 1, ENOMEM), (.attributesSetFlags, 1, EINVAL),
+		let cases: [(AnsweredCall, Int, Int32)] = [(.actionsInit, 1, ENOMEM), (.attributesInit, 1, ENOMEM), (.attributesSetFlags, 1, EINVAL),
 			(.actionsAddDuplicate, 1, EBADF), (.actionsAddDuplicate, 2, EBADF), (.actionsAddOpen, 1, ENOMEM), (.duplicateText, 1, ENOMEM), (.duplicateText, 5, ENOMEM), (.duplicateText, 6, ENOMEM)]
 		let files = steadyOpenFileCount()
 		for (call, turn, error) in cases {
@@ -186,7 +186,7 @@ final class AutomationQueryBridgeSystemAnswerTests: XCTestCase {
 	func testABrokenPipeEndsTheQuestion() throws {
 		for error in [EINTR, EAGAIN, EIO] {
 			let isLasting = error == EIO, script = isLasting ? "echo 'Q1 HELD'; cat > /dev/null; touch told; \(answer)" : good
-			for call in isLasting ? [SystemCall.write, .read] : [.read] {
+			for call in isLasting ? [AnsweredCall.write, .read] : [.read] {
 				unlink(path("told"))
 				var waits: [Int32] = []
 				let ended = try bridge(script) { answers in

@@ -30,7 +30,7 @@ final class SuspendedImageLifeSystemAnswerTests: XCTestCase {
 	// ===============================
 
 	func testAnEngineThatCannotBePreparedIsRefusedWithItsReason() throws {
-		for (call, turn, error) in [(SystemCall.duplicateText, 1, ENOMEM), (.duplicateText, 3, ENOMEM), (.actionsInit, 1, ENOMEM), (.attributesSetMask, 1, EPERM)] {
+		for (call, turn, error) in [(AnsweredCall.duplicateText, 1, ENOMEM), (.duplicateText, 3, ENOMEM), (.actionsInit, 1, ENOMEM), (.attributesSetMask, 1, EPERM)] {
 			let ended = try scene.inside(prepare: { $0.give(call, at: turn...turn, .error(error)) })
 			XCTAssertEqual(ended.said, ["V1 REFUSED \(error)"], "\(call)")
 			XCTAssertEqual(ended.exit, 0)
@@ -237,7 +237,7 @@ final class SuspendedImageLifeSystemAnswerTests: XCTestCase {
 	// ==============================
 
 	/// How often it looked at anything while it had to wait, a fiftieth of a second at most at a time.
-	private func looks(_ call: SystemCall, hangsUp: Bool = false, react: @escaping (String) -> String? = { _ in nil },
+	private func looks(_ call: AnsweredCall, hangsUp: Bool = false, react: @escaping (String) -> String? = { _ in nil },
 		_ prepare: @escaping (SystemAnswer) -> Void = { _ in }) throws -> (end: SuspendedImageGuardianEnd, count: Int) {
 		let ended = try scene.inside(hangsUp: hangsUp, react: react, prepare: prepare)
 		return (ended, ended.answers.count(call))
@@ -299,7 +299,7 @@ final class SuspendedImageLogCaptureSystemAnswerTests: XCTestCase {
 	override func tearDownWithError() throws { try FileManager.default.removeItem(at: folder) }
 
 	func testAPipeThatIsNotMadeOrNotSetIsSaidWithItsReason() {
-		for (call, turn) in [(SystemCall.pipe, 1), (.control, 1), (.control, 2), (.control, 5), (.control, 6)] {
+		for (call, turn) in [(AnsweredCall.pipe, 1), (.control, 1), (.control, 2), (.control, 5), (.control, 6)] {
 			for (error, told) in [(EMFILE, EMFILE), (0, EIO)] {
 				let value = SystemAnswer.during({ $0.give(call, at: turn...turn, .error(error)) }) { _ in SuspendedImageLogCapture(directory: folder.path) }
 				XCTAssertEqual(value.setupError, told, "\(call) \(turn)")

@@ -53,7 +53,7 @@ final class ManagedBootstrapSystemAnswerTests: XCTestCase {
 		return spool
 	}
 	/// Whether a file is found good when the looks of `call` are answered so.
-	private func isVerified(_ call: SystemCall? = nil, at turns: ClosedRange<Int> = 1...Int.max, _ change: @escaping (inout stat) -> Void = { _ in }) throws -> Bool {
+	private func isVerified(_ call: AnsweredCall? = nil, at turns: ClosedRange<Int> = 1...Int.max, _ change: @escaping (inout stat) -> Void = { _ in }) throws -> Bool {
 		let spool = try written()
 		defer { XCTAssertTrue(spool.close(success: false)) }
 		return SystemAnswer.during({ answers in if let call { answers.give(call, at: turns, .status(change)) } }) { _ in
