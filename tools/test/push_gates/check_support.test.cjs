@@ -13,7 +13,7 @@ const { loadInventory } = require('../lib/change-features.cjs');
 const { onPlatform } = require('./helpers/host.cjs');
 const { plantedCheckout } = require('./helpers/planted_checkout.cjs');
 const Isolated = require('../lib/isolated-git-env.cjs');
-const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
+const { rel, REPO_ROOT } = require('../../lib/repo-paths.cjs');
 
 const CAPABILITIES = require.resolve('../lib/host-capabilities.cjs');
 
@@ -52,7 +52,7 @@ test('the sources of a check are its scripts and the modules they load', (t) => 
 });
 
 test('a check given as a pattern runs every script the pattern finds, in order', () => {
-	const folder = 'tools/test/push_gates';
+	const folder = rel('tools.test', 'push_gates');
 	const args = ['--test', `${folder}/check_s*.test.cjs`, 'x/nowhere/*.test.cjs', 'x/*.json'];
 	const own = checkSources({ id: 'push-gates pattern', args }).filter(({ depth }) => depth === 0);
 	assert.deepEqual(
