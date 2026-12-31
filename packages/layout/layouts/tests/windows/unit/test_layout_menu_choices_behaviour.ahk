@@ -164,7 +164,11 @@ Test("layout menu choices: the edge keys are stored and the menu redrawn", () =>
 
 _LMCB_GameKeys() {
 	global Features
-	AssertEqual(true, _LAY_GameKeysWrite(ConfigKey.LAYOUT_GAME_KEYS, "letters"))
+	Redrawn := 0
+	; The real redraw loads the AI menu, which every later full save then writes too.
+	UpdaterDoubles_With([[RebuildTrayMenu, (*) => (Redrawn += 1, true)]],
+		() => AssertEqual(true, _LAY_GameKeysWrite(ConfigKey.LAYOUT_GAME_KEYS, "letters")))
+	AssertEqual(1, Redrawn, "the menu shows the choice")
 	AssertContains(_LMCB_Stored(), ConfigLeaf.GAME_KEYS)
 	AssertEqual("letters", MasterGateDesiredFeatures(Features)["layout"][ConfigLeaf.GAME_KEYS])
 }

@@ -86,6 +86,7 @@ return {
 		leftover_copy_env = "ERGOPTI_LAUNCHER_LEFTOVER_COPY",
 		update_consent_token_env = "ERGOPTI_UPDATE_CONSENT_TOKEN",
 		reload_pause_setting = "reload_while_paused",
+		reload_pause_chords_setting = "reload_paused_chords",
 	},
 	linux_stage = {
 		infix = "ergopti",

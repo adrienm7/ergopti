@@ -1520,7 +1520,8 @@ local function main()
 	-- « pause 15 » in the hotstring palette ends its pause through this owner.
 	require("shortcuts.engine.timed_pause_owner").install(script_actions)
 
-	require("core.lifecycle.engine.reload.restart_pause").restore(script_actions)
+	require("core.lifecycle.engine.reload.restart_pause").restore(script_actions,
+		require("shortcuts.engine.script_chords").carry_pause_text)
 	-- The layout of the live pause state, as macOS applies once its boot settles.
 	require("layouts.engine.emulation.pause_layout_switch").start_safely(script_actions.is_paused())
 

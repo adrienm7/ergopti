@@ -96,7 +96,11 @@ _MMEN_Gate(Fixture) {
 	} finally CategoryEnabled := Saved
 }
 _MMEN_GateLive() {
-	_HSCS_WithLiveConfig("", Map("Hotstrings", true, "KeyCombinations", true), (Fixture, *) => _MMEN_Gate(Fixture))
+	Rebuilt := 0
+	; The real redraw loads the AI menu, which every later full save then writes too.
+	UpdaterDoubles_With([[RebuildTrayMenu, (*) => (Rebuilt += 1, true)]], () => _HSCS_WithLiveConfig("",
+		Map("Hotstrings", true, "KeyCombinations", true), (Fixture, *) => _MMEN_Gate(Fixture)))
+	AssertEqual(2, Rebuilt, "each click redraws the menu")
 }
 Test("manifest entries: a category switch command flips the live gate", _MMEN_GateLive)
 

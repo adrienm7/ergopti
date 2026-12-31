@@ -219,6 +219,21 @@ helpers.describe("restart pause handoff", function()
 		end)
 	end)
 
+	helpers.it("carries the script chords that answer during the pause", function()
+		pause_handoff_fixture(function(f)
+			local restore_chords = helpers.keep_loaded({ "shortcuts.engine.script_chords" })
+			package.loaded["shortcuts.engine.script_chords"] = { pause_text = function() return "chords of pause time" end }
+			local ok, how = pcall(f.restart, true, function() return true end)
+			restore_chords()
+			helpers.assert_eq({ ok, how }, { true, "relay" })
+			local received
+			local controller = pause_controller(function() return true end)
+			helpers.assert_true(require("core.lifecycle.engine.reload.restart_pause").restore(controller,
+				function(text) received = text end))
+			helpers.assert_eq(received, "chords of pause time")
+		end)
+	end)
+
 	helpers.it("refuses unreadable or already pending handoffs before dispatch", function()
 		for _, unreadable in ipairs({ false, true }) do
 			pause_handoff_fixture(function(f)

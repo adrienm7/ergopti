@@ -2714,12 +2714,12 @@ available and nothing that acts on typing is active.
 - Shortcut slots (decided by the maintainer on 2026-11-14): a script chord,
   a keyboard slot or the editor shortcut changed while paused is saved at once
   and takes effect only on resume; the chord that resumes stays the one active
-  when the pause began. macOS keeps the change in `script_control`'s deferred
-  table until the resume settles; Linux `script_chords` answers presses from
-  the chords live at pause time while that pause lasts; Windows carries them
-  across a reload while paused in `suspend_restore.chords` beside the suspend
-  marker. Do not apply a paused
-  chord change at once: moving the pause toggle would strand a paused driver.
+  when the pause began, also when the driver reloads in between. macOS keeps
+  the change waiting in `script_chord_state` until the resume settles; Linux
+  `script_chords` and Windows answer presses from the chords live at pause
+  time. Each carries them across a reload beside its pause record. Do not apply
+  a paused chord change at once: moving the pause toggle would strand a paused
+  driver.
 
 macOS and Linux follow it through `edd1-paused-writes` regressions (the
 LMH-003 layout manager gate reverted, the prompt editor's create and clone
