@@ -6512,7 +6512,7 @@
 		"tools/test/test-reading-preferences-seed.cjs": {
 			"app": 2
 		},
-		"tools/test/test-rebuild-sqlite-bridge.py": {
+		"tools/test/test_rebuild_sqlite_bridge.py": {
 			"app": 1
 		},
 		"tools/test/test-release-body-sections.cjs": {

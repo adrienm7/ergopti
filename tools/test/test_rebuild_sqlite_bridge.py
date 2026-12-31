@@ -1,4 +1,4 @@
-# tools/test/test-rebuild-sqlite-bridge.py
+# tools/test/test_rebuild_sqlite_bridge.py
 """Exercise the portable rebuild fixture over real Python SQLite and Lua."""
 
 import importlib.util
