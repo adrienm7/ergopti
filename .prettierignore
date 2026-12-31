@@ -24,6 +24,7 @@ yarn.lock
 **/docs/behavior-inventory.md
 apps/ergoptia/src/common/core/ports/contracts.json
 apps/ergoptia/src/common/metrics/data/metrics_general_category_aliases.json
+packages/features/hotstrings/tests/common/unit/typed_sum_random.cases.json
 apps/ergoptia/src/common/tests/corpus/keystats/roi_lowercase_vectors.json
 apps/ergoptia/src/common/tests/corpus/layouts/source/emulation.json
 apps/ergoptia/src/common/tests/corpus/layouts/source/source_emulation.json

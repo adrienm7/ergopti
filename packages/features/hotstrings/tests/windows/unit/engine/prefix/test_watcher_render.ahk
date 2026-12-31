@@ -271,12 +271,15 @@ _HRD_Details() {
 Test("watcher bubble: the details never hold a private text (watcher-bubble)", _HRD_Details)
 
 _HRD_Completion() {
-	Calls := [], Offer := "", Again := 0, Same := true, World := [true, true]
+	Calls := [], Offer := "", Sum := "", Again := 0, Same := true, World := [true, true]
 	Body() {
 		AssertExact("retired retire:owner|tag", _PrefixRenderDictionaryOrRetire("owner", "tag", "ct", 11, 12) . " " . _HWX_Take(Calls), "no completion")
 		Offer := [1]
 		AssertExact("shown show:<Array>|0|1|0|-1", _PrefixRenderDictionaryOrRetire("owner", "tag", "ct", 11, 12) . " " . _HWX_Take(Calls), "the dictionary's completion")
-		Same := false
+		Sum := [1, 2], Asked := Again
+		AssertExact("shown show:<Array>|0|1|0|-1", _PrefixRenderDictionaryOrRetire("owner", "tag", "ct", 11, 12) . " " . _HWX_Take(Calls), "the result of a sum")
+		AssertTrue(Again == Asked, "which leaves the dictionary unasked")
+		Sum := "", Same := false
 		AssertExact("0 ", _PrefixRenderDictionaryOrRetire("owner", "tag", "ct", 11, 12) . " " . _HWX_Take(Calls), "another key came meanwhile")
 		Same := true, Offer := DICTIONARY_ANSWER_AWAITED
 		AssertExact("1 ", _PrefixRenderDictionaryOrRetire("owner", "tag", "ct", 11, 12) . " " . _HWX_Take(Calls), "while the word engine is asked, the bubble stays as it is")
@@ -291,7 +294,7 @@ _HRD_Completion() {
 		Again := OnAnswer
 		return Text == "ct" && Content == 11 && Input == 12 ? Offer : _HWX_Break()
 	}
-	_HWX_Scene([[DictionaryLayer_CompletionItems, Items], [_PrefixRetireEmptyLookup, _HUI_Note(Calls, "retire", "retired")],
+	_HWX_Scene([[TypedSumOffer_Items, (Content, Input) => Content == 11 && Input == 12 ? Sum : _HWX_Break()], [DictionaryLayer_CompletionItems, Items], [_PrefixRetireEmptyLookup, _HUI_Note(Calls, "retire", "retired")],
 		[_PrefixRenderStillCurrent, (Text, Content) => Same && Text == "ct" && Content == 11], [TooltipShow, _HUI_Note(Calls, "show", "shown")]], Body)
 	Retiring() {
 		Owner := { DeferredGeneration: 13 }

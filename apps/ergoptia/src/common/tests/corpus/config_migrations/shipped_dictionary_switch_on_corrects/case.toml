@@ -5,4 +5,4 @@ description = "v33 gives the dictionary three answers to a mistake: the switch t
 drivers = ["ahk", "hs", "linux"]
 outcome = "migrated"
 from_version = 32
-to_version = 33
+to_version = 34

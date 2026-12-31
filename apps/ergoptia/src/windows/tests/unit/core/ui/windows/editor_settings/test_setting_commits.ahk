@@ -28,7 +28,7 @@ _EDSC_Seed() {
 	for Name in _EDSC_Globals()
 		_EDSC_Global(Name, true)
 	_EDSC_Global("HSE_IdleResetSeconds", 11), _EDSC_Global("HSE_CascadeMaxArrows", 9)
-	_EDSC_Global("HSE_BackspaceRestoreWindowMs", 111), _EDSC_Global("HSE_ReminderMode", "strict")
+	_EDSC_Global("HSE_BackspaceRestoreWindowMs", 111), _EDSC_Global("HSE_ReminderMode", "strict"), _EDSC_Global("HSE_TypedSums", "off")
 }
 
 ; Runs one command and checks what it wrote and that no other value moved.
@@ -55,6 +55,7 @@ _EDSC_EachSetting() {
 		[() => SetHotstringsIdleResetSeconds(7, _EDSC_Writer, Notify, Rebuild), "idle_reset_seconds", "HSE_IdleResetSeconds", 7],
 		[() => SetHotstringsCascadeMaxArrows(4, _EDSC_Writer, Notify, Rebuild), "cascade_max_arrows", "HSE_CascadeMaxArrows", 4],
 		[() => SetHotstringsReminderMode("reminder", _EDSC_Writer, Notify, Rebuild), "reminder_mode", "HSE_ReminderMode", "reminder"],
+		[() => SetHotstringsTypedSums("write", _EDSC_Writer, Notify, Rebuild), "typed_sums", "HSE_TypedSums", "write"],
 		[() => SetHotstringsBackspaceRestoreWindowMs(900, _EDSC_Writer, Notify, Rebuild), "backspace_restore_window_ms",
 			"HSE_BackspaceRestoreWindowMs", 900],
 		[() => ToggleHotstringsBackspaceRestore(_EDSC_Writer, Notify, Rebuild), "backspace_restore_enabled",
@@ -75,11 +76,6 @@ _EDSC_EachSetting() {
 	_EDSC_Lines(() => AssertTrue(ToggleHotstringsMagicKeySpace(_EDSC_Writer, Notify, Rebuild) == true))
 	AssertEqual("hotstrings.magic_key_space_enabled=bool 1", ArrayJoin(_EDSC_Writes, ","))
 	AssertTrue(HSE_MagicKeySpaceEnabledCurrent() && Features["hotstrings"]["magic_key_space_enabled"] == true)
-	_EDSC_Global("HSE_TypedSumsEnabled", false)
-	_EDSC_Writes := []
-	_EDSC_Lines(() => AssertTrue(ToggleHotstringsTypedSums(_EDSC_Writer, Notify, Rebuild) == true))
-	AssertEqual("hotstrings.typed_sums_enabled=bool 1", ArrayJoin(_EDSC_Writes, ","))
-	AssertTrue(HSE_TypedSumsEnabledCurrent() && Features["hotstrings"]["typed_sums_enabled"] == true)
 	ToggleHotstringsBackspaceRestore(_EDSC_Writer, Notify, Rebuild)
 	ToggleHotstringsClickResetsWord(_EDSC_Writer, Notify, Rebuild)
 	ToggleHotstringsWordResetFlag("arrow_resets_word", _EDSC_Writer, Notify, Rebuild)
@@ -101,6 +97,8 @@ _EDSC_RefusedValues() {
 		AssertTrue(Set(SetHotstringsCascadeMaxArrows, Value) == false, "arrows " . Value)
 	for Value in ["", "Strict", "never", 1]
 		AssertTrue(Set(SetHotstringsReminderMode, Value) == false, "reminder " . Value)
+	for Value in ["", "Write", "on", true]
+		AssertTrue(Set(SetHotstringsTypedSums, Value) == false, "typed sums " . Value)
 	for Value in [0, 49, 10001, 500.5]
 		AssertTrue(Set(SetHotstringsBackspaceRestoreWindowMs, Value) == false, "window " . Value)
 	AssertTrue(ToggleHotstringsPreviewSwitch("no_such_switch", _EDSC_Writer, (*) => 0, () => 1) == false)

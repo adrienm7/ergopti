@@ -49,6 +49,10 @@ const SPEED_CASES = repoPaths.abs(
 );
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
+/** The sums and their results, those written by hand and those drawn, which every system replays. */
+const SUM_CASES = ['typed_sum', 'typed_sum_random'].map((name) =>
+	repoPaths.abs('hotstrings', `tests/common/unit/${name}.cases.json`)
+);
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
@@ -165,7 +169,7 @@ const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
 /** What the lists over the keys say, and what the typing rules read, given to the keyboard as it is. */
-const TEXTS = ['emoji', 'mail', 'typing'];
+const TEXTS = ['emoji', 'mail'];
 const FILES = {
 	clipboard: Object.fromEntries(
 		Object.entries(clipboard).map(([name, list]) => [
@@ -449,6 +453,13 @@ function settings() {
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
 	for (const name of TEXTS)
 		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(common(name)));
+	const sumNames = Object.fromEntries(
+		makeData.sumNames().names.map(({ name, function: called }) => [name, called])
+	);
+	fs.writeFileSync(
+		path.join(RESOURCES, 'typing.json'),
+		JSON.stringify({ ...common('typing'), sumNames })
+	);
 	fs.writeFileSync(path.join(RESOURCES, 'statistics.json'), JSON.stringify(makeData.statistics()));
 	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
 	// The tests hold the colors and the rows of keys of the code to these.
@@ -459,7 +470,7 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES])
+	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, ...SUM_CASES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }

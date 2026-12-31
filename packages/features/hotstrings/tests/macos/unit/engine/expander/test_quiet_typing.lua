@@ -43,7 +43,7 @@ local function with_screen(body)
 		keymap.add("gm", "Gmail", {})
 		keymap.sort_mappings()
 		assert(keymap.set_magic_key_space_enabled(true))
-		assert(keymap.set_typed_sums_enabled(true))
+		assert(keymap.set_typed_sums("write"))
 		assert(keymap.set_typography_settings({ active = true, apostrophe = true, language = "fr" }))
 		local ok, err = xpcall(body, debug.traceback, KeymapWorld.screen(w),
 			require("hotstrings.engine.matcher.quiet_typing"))

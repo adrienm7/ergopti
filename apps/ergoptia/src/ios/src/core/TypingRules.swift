@@ -19,6 +19,8 @@ public struct TypingRules: Decodable, Sendable {
 	}
 
 	private let spelled: Spelled
+	/// The functions of a sum by their names in every language, in lower case, which the computers read too.
+	let sumNames: [String: String]
 	/// How the changes of a selected text are called.
 	let selection: Selection.Texts
 	/// What may follow the number of an item.

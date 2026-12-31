@@ -5,23 +5,24 @@
 --- DESCRIPTION:
 --- Drives the real keymap eventtap with the shared rule. A small screen applies
 --- every key the tap lets through and every edit it sends, so each case checks
---- what the application shows once « = » ends a sum
---- (hotstrings.typed_sums_enabled).
+--- what the application shows once « = » ends a sum, for each answer of
+--- hotstrings.typed_sums.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local KeymapWorld = require("tests.support.hotstrings.keymap_typing_world")
+local OfferWorld = require("tests.support.keymap_world")
 
 --- Runs a case in a fresh keymap world.
---- @param options table { on, language, unread, undo_off }
+--- @param options table { mode, language, unread, undo_off }
 --- @param body function(screen)
 local function with_screen(options, body)
 	KeymapWorld.with({ on_restore = function()
 		require("hotstrings.engine.dynamic.typography.typography_settings")._reset_for_tests()
 	end }, function(w)
 		local keymap = w.keymap
-		helpers.assert_eq(keymap.is_typed_sums_enabled(), false, "it starts off")
-		if options.on then helpers.assert_eq(keymap.set_typed_sums_enabled(true), true) end
+		helpers.assert_eq(keymap.get_typed_sums(), "offer", "it starts by offering")
+		helpers.assert_eq(keymap.set_typed_sums(options.mode or "off"), true)
 		if options.undo_off then keymap.set_backspace_restore_enabled(false) end
 		helpers.assert_eq(keymap.set_typography_settings({ active = false, language = options.language or "fr" }), true)
 		if options.unread then
@@ -50,9 +51,9 @@ helpers.describe("typed sums (macOS)", function()
 	end)
 
 	helpers.it("types the result after « = », after the same space as stands before it", function()
-		helpers.assert_eq(typed("12 + 30 =", { on = true }), "12 + 30 = 42")
-		helpers.assert_eq(typed("12+30=", { on = true }), "12+30=42")
-		with_screen({ on = true }, function(screen)
+		helpers.assert_eq(typed("12 + 30 =", { mode = "write" }), "12 + 30 = 42")
+		helpers.assert_eq(typed("12+30=", { mode = "write" }), "12+30=42")
+		with_screen({ mode = "write" }, function(screen)
 			screen.type("12 + 30 =")
 			helpers.assert_eq(#screen.emitted, 1, "one edit types « = » and the result together")
 			helpers.assert_eq(screen.emitted[1].text, "= 42")
@@ -61,32 +62,71 @@ helpers.describe("typed sums (macOS)", function()
 	end)
 
 	helpers.it("parts the decimals as the language of the text does", function()
-		helpers.assert_eq(typed("10/4=", { on = true, language = "fr" }), "10/4=2,5")
-		helpers.assert_eq(typed("10/4=", { on = true, language = "en" }), "10/4=2.5")
+		helpers.assert_eq(typed("10/4=", { mode = "write", language = "fr" }), "10/4=2,5")
+		helpers.assert_eq(typed("10/4=", { mode = "write", language = "en" }), "10/4=2.5")
 	end)
 
 	helpers.it("types nothing after what only looks like a sum", function()
-		helpers.assert_eq(typed("f(2) =", { on = true }), "f(2) =")
-		helpers.assert_eq(typed("12 =", { on = true }), "12 =")
+		helpers.assert_eq(typed("f(2) =", { mode = "write" }), "f(2) =")
+		helpers.assert_eq(typed("12 =", { mode = "write" }), "12 =")
 	end)
 
 	helpers.it("goes on from the result just typed", function()
-		helpers.assert_eq(typed("12 + 30 = + 8 =", { on = true }), "12 + 30 = 42 + 8 = 50")
+		helpers.assert_eq(typed("12 + 30 = + 8 =", { mode = "write" }), "12 + 30 = 42 + 8 = 50")
 	end)
 
 	helpers.it("types nothing in a field nobody could read, which may hold a password", function()
-		helpers.assert_eq(typed("12 + 30 =", { on = true, unread = true }), "12 + 30 =")
+		helpers.assert_eq(typed("12 + 30 =", { mode = "write", unread = true }), "12 + 30 =")
 	end)
 
 	helpers.it("lets Backspace take the result back and keep « = »", function()
-		with_screen({ on = true }, function(screen)
+		with_screen({ mode = "write" }, function(screen)
 			screen.type("12 + 30 =")
 			helpers.assert_eq(screen.backspace(), "12 + 30 =")
 			helpers.assert_eq(screen.backspace(), "12 + 30 ", "the next Backspace is an ordinary one")
 		end)
-		with_screen({ on = true, undo_off = true }, function(screen)
+		with_screen({ mode = "write", undo_off = true }, function(screen)
 			screen.type("12 + 30 =")
 			helpers.assert_eq(screen.backspace(), "12 + 30 = 4", "without the undo, one character goes")
 		end)
+	end)
+end)
+
+local KEYCODE_TAB, KEYCODE_BACKSPACE = 48, 51
+
+--- Types a text where the result is offered.
+--- @param body function(world, keymap, last()) last gives the last edit sent.
+local function offered(text, body)
+	local w = OfferWorld.new()
+	local ok, err = xpcall(function()
+		helpers.assert_eq(w.keymap.set_typed_sums("offer"), true)
+		w.type(text)
+		body(w, function() return w.effects.emitted[#w.effects.emitted] end)
+	end, debug.traceback)
+	w.restore()
+	if not ok then error(err, 0) end
+end
+
+helpers.describe("the result of a typed sum on offer (macOS)", function()
+	helpers.it("is shown, typed by Tab, and given back by Backspace", function()
+		offered("12 + 30 =", function(w, last)
+			helpers.assert_eq(#w.effects.emitted, 0, "nothing is typed by itself")
+			helpers.assert_eq(w.effects.suggested, "42", "without the space it is typed with")
+			helpers.assert_eq(w.press("\t", KEYCODE_TAB), true, "Tab does not reach the application")
+			helpers.assert_eq({ last().deletes, last().text }, { 0, " 42" })
+			helpers.assert_eq(w.press("", KEYCODE_BACKSPACE), true)
+			helpers.assert_eq({ last().deletes, last().text }, { 4, "=" }, "« = 42 » goes, « = » comes back")
+		end)
+	end)
+
+	helpers.it("is let go by the next key", function()
+		offered("12+30=x", function(w)
+			helpers.assert_eq(w.press("\t", KEYCODE_TAB) == true, false)
+			helpers.assert_eq(#w.effects.emitted, 0)
+		end)
+	end)
+
+	helpers.it("shows nothing after what is no sum", function()
+		offered("f(2) =", function(w) helpers.assert_eq(w.effects.suggested, nil) end)
 	end)
 end)

@@ -3757,13 +3757,15 @@ id = "magic_key_space"
 i18n = "menu.hotstrings.magic_key_space_enabled"
 checked_when = ["hotstrings_magic_key_space_enabled"]
 
-# The result of a sum written after « = » (hotstrings.typed_sums_enabled), off by
-# default on a computer.
+# The result of a sum after « = » (hotstrings.typed_sums): offered until Tab types
+# it, written by itself, or nothing.
 [[menu.hotstrings_params_group]]
-type = "check"
+type = "choice"
 id = "typed_sums"
-i18n = "menu.hotstrings.typed_sums_enabled"
-checked_when = ["hotstrings_typed_sums_enabled"]
+path = "hotstrings.typed_sums"
+i18n = "menu.hotstrings.typed_sums"
+show_current_choice = true
+current_choice_label_value = true
 
 # The Backspace undo (hotstrings.backspace_restore_enabled) and its window
 # (hotstrings.backspace_restore_window_ms): the feature's preset_values plus a

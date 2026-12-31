@@ -592,23 +592,25 @@ family = "setting"
 type = "boolean"
 description_key = "menu.hotstrings.magic_key_space_enabled"
 
-# Whether typing « = » after a sum writes its result: « 12 + 30 = » gives
-# « 12 + 30 = 42 », after the same space as stands before « = ». Numbers,
-# + − × ÷, parentheses and percents in their usual order; a date, a version or
-# « f(2) = » give nothing. The rule is one shared function,
-# common/hotstrings/engine/matcher/typed_sum.lua, which the AutoHotkey port and the phone
-# keyboards (Sum.java, Sum.swift) replay from typed_sum.cases.json. Off on a
-# computer, where text appears unasked; the phones offer the result in their bar,
-# on by default (maintainer request of 2026-12-27: every phone feature on the
-# computers, a doubtful one off).
+# What « = » typed after a sum does (maintainer decision of 2026-12-31): a tooltip
+# offers the result and Tab types it (« offer », the default: nothing is written
+# that the user did not ask for), the result writes itself (« write »: « 12 + 30 = »
+# gives « 12 + 30 = 42 », after the same space as stands before « = »), or nothing
+# (« off »). Numbers, powers, functions, + − × ÷, parentheses and percents in their
+# usual order; a date, a version or « f(2) = » give nothing. The rule is one shared
+# function, common/hotstrings/engine/matcher/typed_sum.lua, which the AutoHotkey
+# port and the phone keyboards (Sum.java, Sum.swift) replay from
+# typed_sum.cases.json. The phones offer the result in their bar.
 [[features.hotstrings]]
-id = "typed_sums_enabled"
+id = "typed_sums"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = false
-recommended = false
+default = "offer"
+recommended = "offer"
 family = "setting"
-type = "boolean"
-description_key = "menu.hotstrings.typed_sums_enabled"
+type = "enum"
+enum_values = ["offer", "write", "off"]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.typed_sums"
 
 # Whether a Backspace pressed right after an expansion undoes it: the output
 # goes and the text typed for it comes back, the terminator that fired it

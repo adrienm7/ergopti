@@ -210,7 +210,7 @@ TestDictionaryGate_CompletionRow() {
 		AssertTrue(Row.Text == "Bonjour" && Row.Trigger == "Bonj" && Row.Category == "autocorrection")
 		AssertEqual(KeyNameComboLabel("tab"), Row.TriggerLabel, "the row names the accept key")
 		AssertTrue(!Row.IsDimmed && !Row.IsPrivate && Row.DurationSec == 0)
-		Offer := Row.DictionaryOffer
+		Offer := Row.LocalOffer
 		AssertTrue(Offer == _DictionaryLayer.Offer && Offer.Surface == 0)
 		AssertTrue(Offer.Word == "Bonj" && Offer.Output == "Bonjour" && Offer.Suffix == "our")
 		AssertTrue(Offer.Buffer == "x Bonj" && Offer.ContentGeneration == 7 && Offer.InputGeneration == 3)
@@ -348,7 +348,7 @@ TestDictionaryGate_AcceptRefused() {
 		_DCG_Painted(Trial)
 		_Stub_SetOutputHost("", "")
 		Log := _DCL_Log(() => AssertFalse(DictionaryLayer_CompletionTryAccept(), "Tab keeps its own action"))
-		AssertContains(Log, "The completion could not be typed; Tab keeps its own action.")
+		AssertContains(Log, "The text on offer could not be typed (DictionaryAccept); Tab keeps its own action.")
 		AssertTrue(!_DictionaryLayer.TabClaimed && _DictionaryLayer.Offer == 0)
 		AssertEqual("bonj", HSE_Buffer, "the text is untouched")
 		SimulateRegularApp()

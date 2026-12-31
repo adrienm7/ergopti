@@ -404,11 +404,11 @@ Réglages : Taper un symbole encadre la sélection · Taper un symbole encadre l
 
 ### Le résultat d’un calcul
 
-Après le signe égal, le résultat vient tout seul. La barre du téléphone le propose, et un ordinateur l’écrit. Rien n’est envoyé. Sur ordinateur, c’est coupé au départ, et Retour arrière reprend le résultat.
+Après le signe égal, le résultat est prêt à écrire. La barre du téléphone le propose. Un ordinateur l’affiche à côté du texte : Tab l’écrit, toute autre touche le laisse, et Retour arrière le reprend. Il peut aussi s’écrire tout seul, ou être coupé. Puissances, racines, parenthèses, sin, ln ou max comptent aussi. Rien n’est envoyé.
 
 Par exemple : 12,5 × 4 = donne 50.
 
-Réglages : Écrire le résultat d’un calcul après « = » · Résultat d’un calcul
+Réglages : Résultat d’un calcul · Résultat d’un calcul
 
 <a id="phone-wrap"></a>
 

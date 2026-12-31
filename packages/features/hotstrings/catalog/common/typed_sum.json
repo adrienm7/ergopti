@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"description": "The languages of hotstrings.typography.language, the language the user writes in, that part the decimals of a typed sum with a comma (hotstrings.typed_sums_enabled); every other one writes a point. The interface language says what the menus speak, not how the text is written. Used only when the sum itself holds neither a comma nor a point. Lua: common/hotstrings/engine/matcher/typed_sum.lua; AutoHotkey: windows/hotstrings/engine/expander/typed_sum.ahk.",
+	"description": "What the result of a typed sum (hotstrings.typed_sums) reads on every system. decimal_comma_languages: the languages of hotstrings.typography.language, the language the user writes in, that part the decimals with a comma; every other one writes a point. The interface language says what the menus speak, not how the text is written. Used only when the sum itself holds neither a comma nor a point. functions: for each function, its names by language, all of them read whatever the user's language is. An unaccented name is written in lower case and read in any case; an accented or Cyrillic one lists its capitals. A name that is an ordinary word of its language is left out. Lua: common/hotstrings/engine/matcher/typed_sum.lua; AutoHotkey: windows/hotstrings/engine/expander/typed_sum.ahk; Sum.java and Sum.swift.",
 	"decimal_comma_languages": [
 		"cs",
 		"da",
@@ -16,5 +16,80 @@
 		"sv",
 		"tr",
 		"uk"
-	]
+	],
+	"functions": {
+		"exp": {
+			"en": ["exp"]
+		},
+		"ln": {
+			"en": ["ln"]
+		},
+		"log": {
+			"en": ["log"]
+		},
+		"sqrt": {
+			"en": ["sqrt"],
+			"fr": ["racine"],
+			"de": ["wurzel"],
+			"es": ["raiz", "raíz", "RAÍZ"],
+			"pt": ["raiz", "raíz", "RAÍZ"],
+			"it": ["radice", "radq"],
+			"nl": ["wortel"],
+			"no": ["kvadratrot"],
+			"da": ["kvrod"],
+			"sv": ["kvadratrot"],
+			"pl": ["pierwiastek"],
+			"tr": ["karekök", "KAREKÖK"],
+			"ru": ["корень", "КОРЕНЬ"],
+			"uk": ["корінь", "КОРІНЬ"],
+			"cs": ["odmocnina"]
+		},
+		"sin": {
+			"en": ["sin"],
+			"es": ["sen"],
+			"it": ["sen"],
+			"pt": ["sen"]
+		},
+		"cos": {
+			"en": ["cos"]
+		},
+		"tan": {
+			"en": ["tan"],
+			"ru": ["tg"],
+			"pl": ["tg"],
+			"pt": ["tg"]
+		},
+		"abs": {
+			"en": ["abs"]
+		},
+		"round": {
+			"en": ["round"],
+			"fr": ["arrondi"],
+			"de": ["runden"],
+			"es": ["redondear"],
+			"it": ["arrotonda"],
+			"nl": ["afronden"],
+			"pt": ["arred"],
+			"da": ["afrund"],
+			"sv": ["avrunda"],
+			"no": ["avrund"],
+			"pl": ["zaokr"],
+			"tr": ["yuvarla"],
+			"cs": ["zaokrouhlit"],
+			"ru": ["округл", "ОКРУГЛ"],
+			"uk": ["округл", "ОКРУГЛ"]
+		},
+		"min": {
+			"en": ["min"],
+			"es": ["mín", "MÍN"],
+			"pt": ["mín", "MÍN"],
+			"ru": ["мин", "МИН"]
+		},
+		"max": {
+			"en": ["max"],
+			"es": ["máx", "MÁX"],
+			"pt": ["máx", "MÁX"],
+			"ru": ["макс", "МАКС"]
+		}
+	}
 }

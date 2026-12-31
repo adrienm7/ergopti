@@ -4094,10 +4094,10 @@
 			},
 			"settings": [
 				{
-					"id": "hotstrings.typed_sums_enabled",
+					"id": "hotstrings.typed_sums",
 					"name": {
-						"en": "Write the result of a sum after =",
-						"fr": "Écrire le résultat d’un calcul après « = »"
+						"en": "Result of a sum",
+						"fr": "Résultat d’un calcul"
 					},
 					"systems": [
 						"windows",
@@ -4125,24 +4125,26 @@
 			"text": {
 				"en": {
 					"name": "The result of a sum",
-					"summary": "After an equals sign, the result comes by itself.",
-					"details": "The bar of the phone offers it, and a computer writes it. Nothing is sent. On a computer, it is off until it is turned on, and Backspace takes the result back.",
+					"summary": "After an equals sign, the result is ready to write.",
+					"details": "The bar of the phone offers it. A computer shows it next to the text: Tab writes it, any other key lets it go, and Backspace takes it back. It can also write itself, or stay off. Powers, roots, parentheses, sin, ln or max count too. Nothing is sent.",
 					"example": "12.5 × 4 = gives 50.",
 					"keywords": [
 						"sum",
 						"calculator",
-						"math"
+						"math",
+						"function"
 					]
 				},
 				"fr": {
 					"name": "Le résultat d’un calcul",
-					"summary": "Après le signe égal, le résultat vient tout seul.",
-					"details": "La barre du téléphone le propose, et un ordinateur l’écrit. Rien n’est envoyé. Sur ordinateur, c’est coupé au départ, et Retour arrière reprend le résultat.",
+					"summary": "Après le signe égal, le résultat est prêt à écrire.",
+					"details": "La barre du téléphone le propose. Un ordinateur l’affiche à côté du texte : Tab l’écrit, toute autre touche le laisse, et Retour arrière le reprend. Il peut aussi s’écrire tout seul, ou être coupé. Puissances, racines, parenthèses, sin, ln ou max comptent aussi. Rien n’est envoyé.",
 					"example": "12,5 × 4 = donne 50.",
 					"keywords": [
 						"calcul",
 						"calculatrice",
-						"somme"
+						"somme",
+						"fonction"
 					]
 				}
 			}

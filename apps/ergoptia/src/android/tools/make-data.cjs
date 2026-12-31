@@ -116,6 +116,17 @@ const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 
+/** What the result of a sum reads on every system. */
+const SUMS = repoPaths.abs('hotstrings.catalog', 'common', 'typed_sum.json');
+
+/** The names of the functions of a sum in every language, in lower case, each with its function. */
+function sumNames() {
+	const names = new Map();
+	for (const [name, spelled] of Object.entries(readJson(SUMS).functions))
+		for (const spelling of Object.values(spelled).flat()) names.set(spelling.toLowerCase(), name);
+	return { names: [...names].map(([name, called]) => ({ name, function: called })) };
+}
+
 /** The pairs of the computers in their order, each with the short name of its group, and which groups wrap at first. */
 function wrapSymbols() {
 	const name = (group) => group.i18n.replace(/^menu\.shortcuts\.wrap_group_/, '');
@@ -274,6 +285,7 @@ function sharedClass() {
 			Workflows: workflows(),
 			Sequences: sequences(),
 			WrapSymbols: wrapSymbols(),
+			SumNames: sumNames(),
 			Defaults: defaultsTable(settingsPages().declared),
 			Tuning: tuning(),
 			Texts: readJson(touch('texts.json'))
@@ -281,4 +293,4 @@ function sharedClass() {
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics, tuning });
+module.exports = Object.freeze({ settingsPages, sharedClass, statistics, sumNames, tuning });

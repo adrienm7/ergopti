@@ -32,6 +32,11 @@
 
 ; Helper predicates -------------------------------------------------------
 
+; Whether the driver itself has a text on offer that Tab types.
+_TabLocalOfferVisible() {
+	return DictionaryLayer_CompletionVisible() || TypedSumOffer_Visible()
+}
+
 ; The physical Tab key has one hotkey identity, its scan code: once any SC00F
 ; hotkey exists, AutoHotkey's hook resolves every physical Tab through SC00F and
 ; never looks up a hotkey named by the virtual key, so a `Tab::` hotkey never
@@ -41,12 +46,13 @@
 ; variant that owns the key when no tap-hold does (8.5,
 ; llm-tab-accepts-visible-prediction). The canonical policy only accepts while
 ; Tab is physically down, so the offer happens on the press.
-; A dictionary completion (dictionary/engine/layer.ahk) is accepted the same way
-; when no AI prediction is shown: the completion only appears without one.
+; A dictionary completion (dictionary/engine/layer.ahk) and the result of a sum
+; (hotstrings/engine/expander/typed_sum.ahk) are accepted the same way when no AI
+; prediction is shown: they only appear without one.
 ; @returns {Boolean} True when the press accepted the prediction and is consumed.
 _TabAcceptVisiblePrediction() {
-	if LLM_Tooltip_GetText() == "" && DictionaryLayer_CompletionVisible() {
-		if !DictionaryLayer_CompletionTryAccept()
+	if LLM_Tooltip_GetText() == "" && _TabLocalOfferVisible() {
+		if !(DictionaryLayer_CompletionTryAccept() || TypedSumOffer_TryAccept())
 			return false
 		_TapHoldClaimPress("tab")
 		try KS_WaitReleased("SC00F", STUCK_MODIFIER_RELEASE_TIMEOUT_SEC)
@@ -310,7 +316,7 @@ TabHotkeys() {
 	Keys.Create("SC00F", _TabOnGenericTapOnlyHoldNone)
 	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "tab") == "" and TapHoldHoldModifier(TapHold, "tab") == "" and TapHoldHoldLayer(TapHold, "tab") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld() and HotstringEndKeyClaim(0x09, "`t"))
 	Keys.Create("SC00F", _TabOnGenericTapOnlyHoldNone2)
-	Keys := CreatedHotkeys((ThisHotkey) => (LLM_Tooltip_GetText() != "" or DictionaryLayer_CompletionVisible()) and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys := CreatedHotkeys((ThisHotkey) => (LLM_Tooltip_GetText() != "" or _TabLocalOfferVisible()) and not LayerEnabled and not TapHoldKanaAltGrHeld())
 	Keys.Create("SC00F", _TabOnVisibleAIPredictionNoTapHoldOnTheKey)
 	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("tab"))
 	for Name in [ ; system-api: AutoHotkey's own names of its hotkeys

@@ -65,6 +65,30 @@ public class SumTest extends Bench {
 			gives(t, null);
 	}
 
+	/** The cases of every system, those written by hand and those drawn against an exact calculator. */
+	@Test
+	public void theSharedCases() throws Exception {
+		java.util.Locale usual = java.util.Locale.getDefault();
+		try {
+			for (String file : new String[] { "typed_sum", "typed_sum_random" }) {
+				java.io.File cases = new java.io.File(System.getProperty("ergopti.typing"), file + ".cases.json");
+				org.json.JSONArray all = new org.json.JSONObject(
+					new String(java.nio.file.Files.readAllBytes(cases.toPath()), "UTF-8")
+				).getJSONArray("vectors");
+				Assert.assertTrue(file, all.length() > 150);
+				for (int i = 0; i < all.length(); i++) {
+					org.json.JSONObject c = all.getJSONObject(i);
+					java.util.Locale.setDefault(
+						c.optBoolean("decimal_comma", true) ? java.util.Locale.FRANCE : java.util.Locale.US
+					);
+					gives(c.getString("typed"), c.isNull("expected") ? null : c.getString("expected"));
+				}
+			}
+		} finally {
+			java.util.Locale.setDefault(usual);
+		}
+	}
+
 	private void typed(String t) {
 		k.f.e.clear();
 		k.f.e.append(t);

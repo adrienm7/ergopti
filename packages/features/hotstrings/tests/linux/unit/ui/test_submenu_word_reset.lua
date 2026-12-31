@@ -16,6 +16,7 @@ local find, at = World.find, World.at
 
 local IDLE, WINDOW = "menu.hotstrings.idle_reset:", "menu.hotstrings.backspace_restore_window:"
 local ARROWS, REMINDER = "menu.hotstrings.cascade_max_arrows:", "menu.hotstrings.reminder_mode:"
+local SUMS = "menu.hotstrings.typed_sums:"
 
 --- The parameters submenu.
 local function params(world) return at(world.rows(), "menu.hotstrings.params").menu end
@@ -36,7 +37,6 @@ local BOXES = {
 	{ "menu.hotstrings.shortcut_resets_word", "shortcut_resets_word", "toggle_shortcut_resets_word" },
 	{ "menu.hotstrings.tap_hold_resets_word", "tap_hold_resets_word", "toggle_tap_hold_resets_word" },
 	{ "menu.hotstrings.magic_key_space_enabled", "magic_key_space_enabled", "toggle_magic_key_space_enabled" },
-	{ "menu.hotstrings.typed_sums_enabled", "typed_sums_enabled", "toggle_typed_sums_enabled" },
 	{ "menu.hotstrings.backspace_restore_enabled", "backspace_restore_enabled", "toggle_backspace_restore_enabled" },
 }
 
@@ -89,6 +89,7 @@ helpers.describe("new-word rows (linux)", function()
 			helpers.assert_eq(ticked(world, WINDOW), { "500 hs_config.unit_ms" })
 			helpers.assert_eq(ticked(world, ARROWS), { "3 menu.hotstrings.cascade_max_arrows_unit" })
 			helpers.assert_eq(ticked(world, REMINDER), { "menu.hotstrings.reminder_mode.strict" })
+			helpers.assert_eq(ticked(world, SUMS), { "menu.hotstrings.typed_sums.write" })
 		end)
 	end)
 
@@ -98,6 +99,7 @@ helpers.describe("new-word rows (linux)", function()
 			{ WINDOW, "1000 hs_config.unit_ms", "set_backspace_restore_window_ms", 1000 },
 			{ ARROWS, "6 menu.hotstrings.cascade_max_arrows_unit", "set_cascade_max_arrows", 6 },
 			{ REMINDER, "menu.hotstrings.reminder_mode.off", "set_reminder_mode", "off" },
+			{ SUMS, "menu.hotstrings.typed_sums.offer", "set_typed_sums", "offer" },
 		}
 		for _, case in ipairs(cases) do
 			World.run(nil, function(world)

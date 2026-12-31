@@ -15,6 +15,8 @@ local Recorder = require("tests.lua.dictionary.recorder")
 local LAYER = "dictionary.engine.dictionary_layer"
 local LAST_WORD = "dictionary.engine.last_word"
 local LOGGER = "core.logger.engine.shim"
+-- Loaded anew: it writes the layer's lines with the logger it was loaded with.
+local LOCAL_OFFER = "hotstrings.engine.expander.local_offer"
 local FILE_SYSTEM = "core.fs.adapters.file_system"
 -- Loaded now with the runner's own logger, so no dependency keeps a case's.
 require(LAYER)
@@ -154,7 +156,7 @@ local function new_layer(state)
 	state.reads = {}
 	state.read_file = function(...) record(state.reads, ...); return FileSystem.read(...) end
 	local files = { read = state.read_file }
-	return Recorder.with_modules({ [LOGGER] = logger, [FILE_SYSTEM] = files, [LAST_WORD] = false }, function()
+	return Recorder.with_modules({ [LOGGER] = logger, [FILE_SYSTEM] = files, [LAST_WORD] = false, [LOCAL_OFFER] = false }, function()
 		return helpers.fresh_module(LAYER)
 	end)
 end

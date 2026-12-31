@@ -8,6 +8,8 @@
 --- the preferences instance that asks, so both see the same ones.
 --- ==============================================================================
 
+local TypedSum = require("hotstrings.engine.matcher.typed_sum")
+
 --- The rules written out one by one.
 --- @param deps table As the factory below.
 --- @return table rules
@@ -43,9 +45,9 @@ local function listed_rules(deps)
 			if type(value) == "boolean" then return true end
 			return false, "the magic key space is not a boolean"
 		end,
-		typed_sums_enabled = function(value)
-			if type(value) == "boolean" then return true end
-			return false, "the typed sums setting is not a boolean"
+		typed_sums = function(value)
+			if TypedSum.is_mode(value) then return true end
+			return false, "the result of a typed sum is not offer, write or off"
 		end,
 		backspace_restore_enabled = function(value)
 			if type(value) == "boolean" then return true end

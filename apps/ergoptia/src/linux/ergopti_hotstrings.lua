@@ -1675,6 +1675,8 @@ local function main()
 	-- 8.5) Define the character callback.
 	local function handle_char(ch, scancode)
 		if user_hotstring_native then user_hotstring_native.observe_input() end
+		-- Any other key than the Tab that takes it lets the result of a sum go.
+		require("hotstrings.engine.expander.typed_sum").withdraw()
 		-- If an injection is in flight, queue this character so it is replayed
 		-- after the synthetic backspace+replacement events complete. This
 		-- prevents physical keystrokes from interleaving with injected text
@@ -1898,7 +1900,7 @@ local function main()
 			end
 		end
 
-		-- hotstrings.reminder_mode in a field whose verdict is known, then the result of a sum « = » ends (typed_sums_enabled), never in a field that may hold a password.
+		-- hotstrings.reminder_mode in a field whose verdict is known, then the result of a sum « = » ends (typed_sums), never in a field that may hold a password.
 		if not (result or waiting) and hotstrings_on then
 			result = (_metrics_admitted and require("hotstrings.engine.expander.reminder").on_char(ch, _cached_app_id)) or require("hotstrings.engine.expander.typed_sum").result(ch, engine, _metrics_admitted and not secure_focus_guard.blocks_text())
 		end
@@ -2188,6 +2190,9 @@ local function main()
 				blocked = secure_focus_guard.blocks_text(),
 			})
 		end
+		if not result and hotstrings_on then
+			require("hotstrings.engine.expander.typed_sum").offer(ch, _metrics_admitted and not secure_focus_guard.blocks_text())
+		end
 
 		-- Finish the triggering character's prediction work before newer input.
 		-- The matcher already reflects the committed expansion, so queued input
@@ -2465,6 +2470,7 @@ local function main()
 		if user_hotstring_native then user_hotstring_native.observe_input() end
 		-- A control key moves or edits the text a dictionary completion was offered for.
 		require("dictionary.engine.dictionary_layer").withdraw()
+		require("hotstrings.engine.expander.typed_sum").withdraw()
 		-- Forwarded document controls retire the AI's old caret independently of
 		-- the hotstring word-reset options. Consumed offer chords never get here;
 		-- Undo must withdraw before its early return restores the trigger.
@@ -2881,6 +2887,7 @@ local function main()
 		if prediction_engine then prediction_engine.drop_tone("pointer click") end
 		-- The clicked caret is not where a dictionary completion was offered.
 		require("dictionary.engine.dictionary_layer").withdraw()
+		require("hotstrings.engine.expander.typed_sum").withdraw()
 		-- The guard above emptied the buffer at an unknown position; with
 		-- hotstrings.click_resets_word a word-start hotstring still fires there.
 		local at_word_start = WordReset.click_resets_word()
@@ -3119,7 +3126,8 @@ local function main()
 			return true
 		end
 		-- A dictionary completion on screen takes a bare Tab before the AI's chords.
-		if require("dictionary.engine.dictionary_layer").handle_shortcut(detail) then return true end
+		if require("dictionary.engine.dictionary_layer").handle_shortcut(detail)
+			or require("hotstrings.engine.expander.typed_sum").handle_shortcut(detail) then return true end
 		if prediction_engine
 			and type(prediction_engine.handle_shortcut) == "function"
 			and prediction_engine.handle_shortcut(detail) == true then
@@ -4319,6 +4327,21 @@ local function main()
 		preview_showing = function() return tooltip_preview ~= nil and tooltip_preview.is_offered() == true end,
 	})
 
+	-- The result of a sum (hotstrings.typed_sums), offered in the overlay of the predictions.
+	require("hotstrings.engine.expander.typed_sum").start({
+		engine = engine, overlay = llm_overlay, prediction = prediction_engine, dry_run = opts.dry_run == true,
+		blocks_text = function() return secure_focus_guard.blocks_text() == true end,
+		capture_text_owner = function() return secure_focus_guard.capture_text_owner() end,
+		inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
+		translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+		preview_showing = function() return tooltip_preview ~= nil and tooltip_preview.is_offered() == true end,
+		undo = function(edit, destination, buffer, boundary)
+			_undoable = require("hotstrings.engine.expander.undo_record").of(edit, {
+				restores = WordReset.backspace_restore_enabled(), buffer = buffer, boundary = boundary,
+				destination = destination, committed_ms = Monotonic.now_ms(),
+			})
+		end,
+	})
 	require("hotstrings.engine.expander.reminder").start({ engine = engine, defer = event_loop.defer, caret_steps = injector.caret_steps, notifier = notifier })
 
 	-- The idle wait's companions, refilled on every wait: one array, so a wait

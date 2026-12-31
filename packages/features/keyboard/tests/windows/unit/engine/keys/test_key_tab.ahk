@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Tab As A Tap-Hold Key
 ; DESCRIPTION:
-; A press first accepts what is shown for it, a prediction then a completion;
+; A press first accepts what is shown for it, a prediction, then a completion or a result;
 ; otherwise it taps, holds, or holds Alt for the window switcher. Setups and
 ; traces: fixtures/keyboard/key_file_world.ahk and key_world_tab.ahk.
 ; ==============================================================================
@@ -39,6 +39,9 @@ _KTB_Accepts() {
 	Cases := [
 		["a refused prediction leaves a Tab", "prediction=hello;deny=accept", "SC00F", "accept(physical,0) tapkey(Tab)"],
 		["a refused completion leaves a Tab", "on=completion;deny=complete", "SC00F", "complete tapkey(Tab)"],
+		["the result of a sum is taken", "tap.tab=launch;on=sum", "SC00F", StrReplace(_KTB_COMPLETED, "complete", "take_sum")],
+		["a refused result leaves a Tab", "on=sum;deny=take_sum", "SC00F", "take_sum tapkey(Tab)"],
+		["a prediction hides the result", "prediction=hello;on=sum", "SC00F", _KTB_ACCEPTED],
 		["a prediction with the layer on", "prediction=hello;on=layer", "SC00F", "native"],
 		["an empty prediction is reported", "tap.tab=launch;on=empty", "SC00F", "refusal tap(tab) action:launch"],
 		["a prediction hides the completion", "prediction=hello;on=completion", "SC00F", _KTB_ACCEPTED]]

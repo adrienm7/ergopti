@@ -696,6 +696,7 @@
 		"codegen:config-schema-metrics": "node ./tools/codegen/metrics/codegen-config-schema-metrics.cjs",
 		"codegen:tap-dance-schema": "node ./tools/codegen/actions/codegen-tap-dance-schema.cjs",
 		"codegen:unicode-case": "node ./tools/codegen/hotstrings/codegen-unicode-case.cjs",
+		"codegen:typed-sums": "node ./tools/codegen/hotstrings/codegen-typed-sums.cjs",
 		"codegen:unicode-names": "node ./tools/codegen/hotstrings/codegen-unicode-names.cjs",
 		"codegen:keycode-data:js": "node ./tools/codegen/layouts/codegen-keycode-data-js.cjs",
 		"codegen:update-channels": "node ./tools/codegen/network/codegen-update-channels.cjs",

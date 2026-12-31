@@ -15,6 +15,8 @@ local Seams = require("tests.support.hotstrings.seams")
 local M = {}
 
 local MODULE = "hotstrings.engine.word_reset"
+-- Loaded anew with it: it writes with the logger it was loaded with.
+local CHOICES = "hotstrings.engine.setting_choices"
 local CONFIG_NAME = "config.toml"
 
 --- Loads a fresh owner over `source` and runs `body`.
@@ -30,15 +32,15 @@ function M.run(source, stubs, body)
 		return name == CONFIG_NAME and path or base .. "-other-" .. name
 	end } }
 	for name, stub in pairs(stubs or {}) do replaced[name] = stub end
-	local previous = package.loaded[MODULE]
+	local previous, choices = package.loaded[MODULE], package.loaded[CHOICES]
 	local ok, problem = pcall(Seams.with_modules, replaced, function()
 		require("settings.engine.migration.outdated").reset_for_tests()
 		LogRecorder.run(function(said)
-			package.loaded[MODULE] = nil
+			package.loaded[MODULE], package.loaded[CHOICES] = nil, nil
 			body(require(MODULE), { path = path, said = said })
 		end)
 	end)
-	package.loaded[MODULE] = previous
+	package.loaded[MODULE], package.loaded[CHOICES] = previous, choices
 	os.remove(path)
 	if not ok then error(problem, 0) end
 end

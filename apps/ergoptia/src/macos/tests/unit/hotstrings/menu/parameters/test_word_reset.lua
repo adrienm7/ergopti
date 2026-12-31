@@ -19,8 +19,6 @@ local TOGGLES = {
 		state = "repeat_key_enabled", getter = "is_repeat_feature_enabled" },
 	{ caption = "magic_key_space_enabled", value = "magic_key_space", setter = "set_magic_key_space_enabled",
 		state = "magic_key_space_enabled", getter = "is_magic_key_space_enabled" },
-	{ caption = "typed_sums_enabled", value = "typed_sums", setter = "set_typed_sums_enabled",
-		state = "typed_sums_enabled", getter = "is_typed_sums_enabled" },
 	{ caption = "backspace_restore_enabled", value = "restore", setter = "set_backspace_restore_enabled",
 		state = "backspace_restore_enabled", getter = "is_backspace_restore_enabled" },
 	{ caption = "click_resets_word", value = "click", setter = "set_click_resets_word",
@@ -100,6 +98,8 @@ helpers.describe("the word reset choices", function()
 		{ parent = "cascade_max_arrows", pick = "7 ", value = "cascade", state = "cascade_max_arrows", expected = 7 },
 		{ parent = "reminder_mode", pick = KEYS .. "reminder_mode.off", value = "reminder",
 			state = "reminder_mode", expected = "off" },
+		{ parent = "typed_sums", pick = KEYS .. "typed_sums.offer", value = "typed_sums",
+			state = "typed_sums", expected = "offer" },
 		{ parent = "backspace_restore_window", pick = "500 ", value = "restore_window",
 			state = "backspace_restore_window_ms", expected = 500 },
 	}
@@ -121,11 +121,13 @@ helpers.describe("the word reset choices", function()
 		Desk.run(function(desk, ctx)
 			desk.keymap.get_idle_reset_seconds, desk.keymap.get_cascade_max_arrows = nil, nil
 			desk.keymap.get_reminder_mode, desk.keymap.get_backspace_restore_window_ms = nil, nil
+			desk.keymap.get_typed_sums, ctx.state.typed_sums = nil, "write"
 			ctx.state.idle_reset_seconds, ctx.state.cascade_max_arrows = 3, 4
 			ctx.state.reminder_mode, ctx.state.backspace_restore_window_ms = "off", 250
 			helpers.assert_eq(choice(ctx, "idle_reset", "3 ").checked, true)
 			helpers.assert_eq(choice(ctx, "cascade_max_arrows", "4 ").checked, true)
 			helpers.assert_eq(choice(ctx, "reminder_mode", KEYS .. "reminder_mode.off").checked, true)
+			helpers.assert_eq(choice(ctx, "typed_sums", KEYS .. "typed_sums.write").checked, true)
 			helpers.assert_eq(choice(ctx, "backspace_restore_window", "250 ").checked, true)
 		end)
 	end)

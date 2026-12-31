@@ -7,7 +7,7 @@ import XCTest
 /// The cases of SumTest.java: both keyboards give the same results.
 final class SumTests: XCTestCase {
 	private func gives(_ sum: String, _ result: String?, line: UInt = #line) {
-		XCTAssertEqual(Sum.result(of: sum, separator: ","), result, sum, line: line)
+		XCTAssertEqual(Sum.result(of: sum, separator: ",", names: (try? Fixtures.rules().sumNames) ?? [:]), result, sum, line: line)
 	}
 
 	func testTheUsualOrder() {
@@ -26,7 +26,7 @@ final class SumTests: XCTestCase {
 		gives("2/3=", "0,666666666667")
 		gives("2-2=", "0")
 		gives("1 000 000 * 3 =", "3000000")
-		XCTAssertEqual(Sum.result(of: "10/4=", separator: "."), "2.5")
+		XCTAssertEqual(Sum.result(of: "10/4=", separator: ".", names: [:]), "2.5")
 	}
 
 	func testPercents() {
@@ -34,6 +34,30 @@ final class SumTests: XCTestCase {
 		gives("80 - 25 % =", "60")
 		gives("200 * 15% =", "30")
 		gives("15% =", "0,15")
+	}
+
+	private struct Cases: Decodable {
+		struct Case: Decodable {
+			let typed: String
+			let decimal_comma: Bool?
+			let expected: String?
+		}
+
+		let vectors: [Case]
+	}
+
+	/// The cases of every system, those written by hand and those drawn against an exact calculator.
+	func testTheSharedCases() throws {
+		let names = try Fixtures.rules().sumNames
+		for (file, least) in [("typed_sum", 150), ("typed_sum_random", 300)] {
+			let url = Fixtures.out.appendingPathComponent("cases/\(file).cases.json")
+			let all = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: url)).vectors
+			XCTAssertGreaterThan(all.count, least)
+			for item in all {
+				let separator = item.decimal_comma == false ? "." : ","
+				XCTAssertEqual(Sum.result(of: item.typed, separator: separator, names: names), item.expected, item.typed)
+			}
+		}
 	}
 
 	func testWhatIsNoSumGivesNothing() {

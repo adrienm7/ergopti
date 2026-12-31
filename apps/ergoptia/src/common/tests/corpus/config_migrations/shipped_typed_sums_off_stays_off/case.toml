@@ -1,0 +1,8 @@
+# common/tests/corpus/config_migrations/shipped_typed_sums_off_stays_off/case.toml
+
+[case]
+description = "v34 gives the result of a sum three answers: the switch turned off stays off, where the default now offers the result."
+drivers = ["ahk", "hs", "linux"]
+outcome = "migrated"
+from_version = 33
+to_version = 34

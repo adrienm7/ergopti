@@ -49,7 +49,7 @@ _TSE_SameAsLua() {
 		[Chr(0x303F) . "1+1=", 1, "2"],
 		[Chr(0x3040) . "1+1=", 1, ""],
 		[Chr(0x1F600) . "1+1=", 1, ""],
-		[".5+1=", 1, "6"],
+		[".5+1=", 1, "1.5"],
 		["5.+1=", 1, "6"],
 		["0.001*1=", 1, "0.001"],
 		["0.05*1=", 1, "0.05"],
@@ -95,7 +95,7 @@ _TSE_SameAsLua() {
 		["1.5+1=", 0, "2.5"],
 		["1,5+1=", 0, "2,5"]
 	]
-		AssertExact(Row[3], TypedSum_Of(Row[1], Row[2]), "row " . A_Index . ": " . Row[1])
+		AssertExact(Row[3], _TypedSumOf(Row[1], Row[2]), "row " . A_Index . ": " . Row[1])
 }
 Test("(typed-sum-edges) every edge gives what macOS and Linux give", _TSE_SameAsLua)
 
@@ -104,7 +104,7 @@ _TSE_Characters() {
 	for Row in [[0x2F, 0], [0x30, 1], [0x39, 1], [0x3A, 0], [0x40, 0], [0x41, 1], [0x5A, 1], [0x5B, 0], [0x60, 0], [0x61, 1], [0x7A, 1],
 			[0x7B, 0], [0x7F, 0], [0x80, 0], [0xBF, 0], [0xC0, 1], [0xD7, 0], [0xF7, 0], [0x1680, 0], [0x1FFF, 1], [0x2000, 0], [0x2212, 0],
 			[0x2FFF, 0], [0x3000, 0], [0x303F, 0], [0x3040, 1]]
-		AssertExact(Row[2], _TypedSum_IsLetterOrDigit(Chr(Row[1])), Format("U+{:04X}", Row[1]))
+		AssertExact(Row[2], _TypedSum_IsLetter(Chr(Row[1])) || _TypedSum_IsDigit(Chr(Row[1])) ? 1 : 0, Format("U+{:04X}", Row[1]))
 	Face := Chr(0x1F600), Half := SubStr(Face, 1, 1)
 	for Row in [["a" . Face . "b", "1|2|1"], [Half, "1"], [Face, "2"], [Chr(0x10000) . "b", "2|1"], [Chr(0x10FFFF) . "b", "2|1"], [Chr(0xDC00) . "b", "1|1"], [Chr(0xE000) . "b", "1|1"]] {
 		Units := ""
@@ -116,27 +116,42 @@ _TSE_Characters() {
 Test("(typed-sum-edges) where letters and characters begin and end", _TSE_Characters)
 
 _TSE_Refused() {
-	for Row in [[() => TypedSum_Of(12, true), "TypeError: typed_sum: the text must be a string"],
-			[() => TypedSum_Of("1+1=", "1"), "TypeError: typed_sum: DecimalComma must be a boolean"],
-			[() => TypedSum_Of("1+1=", 2), "TypeError: typed_sum: DecimalComma must be a boolean"]]
+	for Row in [[() => TypedSum_Of(12, true, Map()), "TypeError: typed_sum: the text must be a string"],
+			[() => TypedSum_Of("1+1=", "1", Map()), "TypeError: typed_sum: DecimalComma must be a boolean"],
+			[() => TypedSum_Of("1+1=", 2, Map()), "TypeError: typed_sum: DecimalComma must be a boolean"],
+			[() => TypedSum_Of("1+1=", 1, ""), "TypeError: typed_sum: the names of the functions are missing"]]
 		AssertExact(Row[2], _EXP_Answer(Row[1]))
 	Missing := "ValueError: typed_sum: decimal_comma_languages is missing", Code := "ValueError: typed_sum: a language must be a code"
-	Data(Version, List) => Map("schema_version", Version, "decimal_comma_languages", List)
+	Named(Changes*) {
+		Functions := Map()
+		for Name in ["exp", "ln", "log", "sqrt", "sin", "cos", "tan", "abs", "round", "min", "max"]
+			Functions[Name] := Map("en", [Name])
+		loop Changes.Length // 2
+			Functions[Changes[2 * A_Index - 1]] := Changes[2 * A_Index]
+		return Functions
+	}
+	Data(Version, List, Functions := "") => Map("schema_version", Version, "decimal_comma_languages", List, "functions", Functions)
+	Unnamed := Named()
+	Unnamed.Delete("tan")
 	for Row in [["fr", Missing], [Data(2, ["fr"]), Missing], [Map("decimal_comma_languages", ["fr"]), Missing], [Map("schema_version", 1), Missing],
-			[Data(1, "fr"), Missing], [Data(1, [5]), Code], [Data(1, [""]), Code]]
-		AssertExact(Row[2], _EXP_Answer(TypedSum_NewCommaLanguages.Bind(Row[1])), "row " . A_Index)
-	Languages := TypedSum_NewCommaLanguages(Data(1, ["fr", "de"]))
-	AssertTrue(Languages.Count == 2 && Languages["fr"] == true && Languages["de"] == true)
+			[Data(1, "fr"), Missing], [Data(1, [5]), Code], [Data(1, [""]), Code], [Data(1, ["fr"]), "ValueError: typed_sum: functions is missing"],
+			[Data(1, ["fr"], Unnamed), "ValueError: typed_sum: the function tan has no name"],
+			[Data(1, ["fr"], Named("sum", Map())), "ValueError: typed_sum: functions holds one this driver does not know"],
+			[Data(1, ["fr"], Named("max", Map("en", ["min"]))), "ValueError: typed_sum: min names two functions"]]
+		AssertExact(Row[2], _EXP_Answer(TypedSum_NewData.Bind(Row[1])), "row " . A_Index)
+	Read := TypedSum_NewData(Data(1, ["fr", "de"], Named("sqrt", Map("fr", ["Racine"]))))
+	AssertTrue(Read.Languages.Count == 2 && Read.Languages["fr"] == true && Read.Languages["de"] == true)
+	AssertExact("sqrt", Read.Names["racine"], "a name is read in any case")
 }
 Test("(typed-sum-edges) what is no text, no choice or no list is refused", _TSE_Refused)
 
 _TSE_ReadOnce() {
-	global _TypedSumCommaLanguages
-	Saved := _TypedSumCommaLanguages, Mine := Map("xx", true)
+	global _TypedSumData
+	Saved := _TypedSumData, Mine := { Languages: Map(), Names: Map() }
 	try {
-		_TypedSumCommaLanguages := Mine
-		AssertTrue(TypedSum_CommaLanguages() == Mine, "the list already read is the one used")
-	} finally _TypedSumCommaLanguages := Saved
+		_TypedSumData := Mine
+		AssertTrue(TypedSum_Data() == Mine, "the list already read is the one used")
+	} finally _TypedSumData := Saved
 }
 Test("(typed-sum-edges) the languages are read once", _TSE_ReadOnce)
 
@@ -162,30 +177,30 @@ Test("(typed-sum-edges) what is typed after « = » and logged", _TSE_Typing)
 
 _TSE_NotAsked() {
 	Check(Screen) {
-		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_PersonalOnly, HSE_TypedSumsEnabled
+		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_PersonalOnly, HSE_TypedSums
 		HSE_Buffer := "1+1=", HSE_StartIsWordBoundary := true
 		AssertTrue(IsObject(TypedSum_Spec("=")), "control: « = » after a sum")
 		AssertExact("", TypedSum_Spec("x"), "another key")
 		HSE_PersonalOnly := true
 		AssertExact("", TypedSum_Spec("="), "where only the user's own hotstrings run")
-		HSE_PersonalOnly := false, HSE_TypedSumsEnabled := ""
-		Of(Answer) => _HUI_With([[ManifestDefaultFor, (Path) => Answer]], () => HSE_TypedSumsEnabledCurrent())
-		AssertExact("1 0", Of(true) . " " . Of(false), "before the settings are read, the manifest's choice")
+		HSE_PersonalOnly := false, HSE_TypedSums := ""
+		Of(Answer) => _HUI_With([[ManifestDefaultFor, (Path) => Answer]], () => HSE_TypedSumsCurrent())
+		AssertExact("write off", Of("write") . " " . Of("off"), "before the settings are read, the manifest's choice")
 	}
 	_TypedSumWith(Check)
 }
 Test("(typed-sum-edges) a key, an application or a setting that asks for none", _TSE_NotAsked)
 
 _TSE_Pieces() {
-	global _TypedSumCommaLanguages
+	global _TypedSumData
 	AssertTrue(_TypedSum_Spaces() == _TypedSum_Spaces(), "the set of spaces is made once, not for each character")
-	AssertExact("", _TypedSumParser([]).Sign(), "nothing stands after the last sign")
+	AssertExact("", _TypedSumParser([]).Kind(), "nothing stands after the last token")
 	AssertExact("ValueError: typed_sum: unexpected exponent form inf", _EXP_Answer(() => _TypedSum_Plain(1e308 * 10)))
-	Saved := [_TypedSumCommaLanguages, A_FileEncoding]
+	Saved := [_TypedSumData, A_FileEncoding]
 	try {
-		_TypedSumCommaLanguages := ""
+		_TypedSumData := ""
 		FileEncoding("UTF-16")
-		AssertTrue(TypedSum_CommaLanguages().Has("fr"), "the list is read as UTF-8 whatever the default is")
-	} finally _TypedSumCommaLanguages := Saved[1], FileEncoding(Saved[2])
+		AssertTrue(TypedSum_Data().Languages.Has("fr"), "the list is read as UTF-8 whatever the default is")
+	} finally _TypedSumData := Saved[1], FileEncoding(Saved[2])
 }
 Test("(typed-sum-edges) what each piece answers alone", _TSE_Pieces)

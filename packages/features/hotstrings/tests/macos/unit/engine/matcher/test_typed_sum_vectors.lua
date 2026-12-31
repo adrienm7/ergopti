@@ -17,19 +17,24 @@ local handle = assert(io.open(helpers.shared("tests/corpus/hotstrings/typed_sum.
 local corpus = json.decode(handle:read("*a"))
 handle:close()
 
+local SumData = require("tests.lua.typed_sum_data")
+local names = Rule.names(SumData.read)
+
 helpers.describe("typed sums: the shared cases (macOS)", function()
 	helpers.it("the corpus holds cases, and a default for the decimal comma", function()
 		helpers.assert_eq(type(corpus.defaults.decimal_comma), "boolean")
 		helpers.assert_true(#corpus.vectors > 0, "the corpus has no case")
 	end)
 
+	SumData.run_random(helpers)
+
 	for index, vector in ipairs(corpus.vectors) do
 		local decimal_comma = vector.decimal_comma
 		if decimal_comma == nil then decimal_comma = corpus.defaults.decimal_comma end
 		-- A null `expected` or `written` decodes to an absent member: no sum.
 		helpers.it(string.format("(typed-sum %d) %q", index, vector.typed), function()
-			helpers.assert_eq(Rule.of(vector.typed, decimal_comma), vector.expected, "the result")
-			helpers.assert_eq(Rule.written(vector.typed, decimal_comma), vector.written, "what is typed after « = »")
+			helpers.assert_eq(Rule.of(vector.typed, decimal_comma, names), vector.expected, "the result")
+			helpers.assert_eq(Rule.written(vector.typed, decimal_comma, names), vector.written, "what is typed after « = »")
 		end)
 	end
 end)

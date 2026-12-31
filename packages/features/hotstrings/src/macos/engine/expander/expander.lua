@@ -1727,14 +1727,8 @@ function M.decide_magic_key_space(chars)
 	return MagicKeySpace.typed(_state, M.perform_text_replacement, chars)
 end
 
---- Types the result of the sum the held-back « = » ends, after it
---- (hotstrings/engine/matcher/typed_sums.lua).
---- @param chars string The character, the end of the buffer.
---- @return boolean consumed
-function M.type_sum(chars)
-	if not require_state("type_sum") then return false end
-	return TypedSums.typed(_state, { replace = M.perform_text_replacement, remember_undo = remember_undo }, chars)
-end
+-- M.type_sum, M.sum_on_offer and M.apply_sum.
+TypedSums.expose(M, function(name) return require_state(name) and _state or nil end, remember_undo)
 
 --- Sends a typographic edit (hotstrings/engine/dynamic/typography/typography_output.lua)
 --- as an immediate hotstring; the key typed is held back, not yet on screen.

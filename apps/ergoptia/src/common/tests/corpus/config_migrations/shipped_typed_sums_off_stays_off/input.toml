@@ -1,0 +1,8 @@
+# common/tests/corpus/config_migrations/shipped_typed_sums_off_stays_off/input.toml
+
+[_meta]
+schema_version = 33
+
+[hotstrings]
+magic_key_space_enabled = true
+typed_sums_enabled = false

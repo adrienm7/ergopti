@@ -81,12 +81,12 @@ final class SmallRulesTests: XCTestCase {
 	/// The name of the text before, whatever stands between: nothing but a sum is worked out.
 	func testWhatIsNoSumGivesNothing() {
 		for text in ["1/0=", "0/0=", "3+=", "3*=", "(1+2=", "2+(=", "1.2.3+1=", "x2+1=", "1,5+1.5=", "=", "12="] {
-			XCTAssertNil(Sum.result(of: text, separator: ","), text)
+			XCTAssertNil(Sum.result(of: text, separator: ",", names: [:]), text)
 		}
 		let long = String(repeating: "9", count: 38)
-		XCTAssertNil(Sum.result(of: Array(repeating: long, count: 5).joined(separator: "*") + "=", separator: ","), "too large for a number")
-		XCTAssertEqual(Sum.result(of: "3+4*2=", separator: ","), "11")
-		XCTAssertEqual(Sum.result(of: "-(1-3)/4=", separator: ","), "0,5")
+		XCTAssertNil(Sum.result(of: Array(repeating: long, count: 5).joined(separator: "*") + "=", separator: ",", names: [:]), "too large for a number")
+		XCTAssertEqual(Sum.result(of: "3+4*2=", separator: ",", names: [:]), "11")
+		XCTAssertEqual(Sum.result(of: "-(1-3)/4=", separator: ",", names: [:]), "0,5")
 	}
 
 	/// A word is spelled when its letters come slowly; too few of them, or some that no finger typed, tell nothing.

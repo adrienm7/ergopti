@@ -53,7 +53,7 @@ local function on_daemon(body)
 		end,
 	}, function(world)
 		assert(require("hotstrings.engine.word_reset").adopt_configuration({
-			hotstrings = { magic_key_space_enabled = true, typed_sums_enabled = true } }))
+			hotstrings = { magic_key_space_enabled = true, typed_sums = "write" } }))
 		body(world, require("hotstrings.engine.matcher.quiet_typing"))
 	end)
 end

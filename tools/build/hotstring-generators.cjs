@@ -47,6 +47,11 @@ const HOTSTRING_GENERATORS = [
 			'{ergoptia.windows}/_generated/function_words_data.ahk'
 		]
 	},
+	// Sums drawn from a fixed seed with an exact calculator's results, which every port replays.
+	{
+		script: 'codegen/hotstrings/codegen-typed-sums.cjs',
+		outputs: ['{hotstrings}/tests/common/unit/typed_sum_random.cases.json']
+	},
 	// The words the user types, learned by the engine of the dictionary package.
 	{
 		script: 'codegen/dictionary/codegen-learned.cjs',

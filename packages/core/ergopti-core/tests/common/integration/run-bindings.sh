@@ -30,7 +30,7 @@ ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
 path_of() { (cd "$ROOT" && node -p "require('#paths').abs(...process.argv.slice(1))" "$@"); }
 SHARED_LUA="$(path_of 'ergoptia.shared')"
 CALC_LUA="$(path_of 'hotstrings' src common template calc.lua)"
-SUM_JAVA="$(path_of 'ergoptia.android' src keyboard Sum.java)"
+ANDROID="$(path_of 'ergoptia.android')"
 LUA_BENCH="$(path_of 'tools' prototypes shared-core lua_everywhere_bench.lua)"
 WINE_HOST="$(path_of 'tools.test' lib wine-host.cjs)"
 JSON_AHK="$(path_of 'ergoptia.windows' core text engine json.ahk)"
@@ -72,8 +72,10 @@ echo "== Android path: JNI on the host JVM, against Sum.java"
 (cd "$CORE" && cargo build --quiet --release --features jni)
 mkdir -p "$OUT/jni/classes"
 cp "$CARGO_TARGET_DIR/release/libergopti_core.so" "$OUT/jni/libergopti_jni.so"
+# Sum.java reads the names of the functions in the class the Android build writes from the shared data.
+node -e 'console.log(require(process.argv[1]).sharedClass())' "$ANDROID/tools/make-data.cjs" >"$OUT/jni/Shared.java"
 javac -d "$OUT/jni/classes" "$HERE"/bindings/jni/keyboard/*.java \
-	"$SUM_JAVA"
+	"$ANDROID"/src/keyboard/Sum*.java "$OUT/jni/Shared.java"
 java -Djava.library.path="$OUT/jni" -cp "$OUT/jni/classes" keyboard.ReplayVectors "$VECTORS"
 
 if [ "$WITH_ANDROID" = 1 ]; then

@@ -35,9 +35,9 @@ local Logger = require("core.logger.engine.shim")
 local Choices = require("dictionary.engine.choices")
 local Written = require("dictionary.engine.written")
 local GameKeys = require("layouts.engine.emulation.game_keys")
-local EvdevCodes = require("platform.input.evdev_codes")
 local HotstringResult = require("dictionary.engine.hotstring_result")
 local LastWord = require("dictionary.engine.last_word")
+local LocalOffer = require("hotstrings.engine.expander.local_offer")
 local Learned = require("dictionary.engine.learned_owner")
 local TypedWord = require("dictionary.engine.typed_word")
 
@@ -50,8 +50,8 @@ local _excluded = nil
 local _constants = nil
 -- Whether something needs the words, so that they follow the languages written.
 local _on = false
--- The completion on screen: { candidates, completion }.
-local _offer = nil
+-- The completion on screen (local_offer.lua), nil before init().
+local _offers = nil
 
 
 
@@ -97,6 +97,7 @@ function M.init(ports)
 	assert(type(_constants) == "table", "dictionary constants.toml is malformed")
 	_excluded = ports.dictionary.excluded_app_matcher(ports.data_dir, "linux", FileSystem.read)
 	_ports = ports
+	_offers = LocalOffer.new(ports, LOG, "Completion")
 	Logger.success(LOG, "Dictionary layer initialised (overlay %s).",
 		ports.overlay and "available" or "unavailable — no completion shown")
 	return true
@@ -116,11 +117,7 @@ end
 
 --- Removes the completion on screen, if it is still this layer's.
 function M.withdraw()
-	local offer = _offer
-	_offer = nil
-	if offer and _ports and _ports.overlay and _ports.overlay.shows(offer.candidates) then
-		_ports.overlay.hide()
-	end
+	if _offers then _offers.withdraw() end
 end
 
 --- Lets the words go.
@@ -279,12 +276,6 @@ end
 -- ===================================
 -- ===================================
 
---- Whether the completion offer is still the one on screen.
-local function offer_current(offer)
-	if not (_ports.overlay and _ports.overlay.shows(offer.candidates)) then return false end
-	return not (_ports.prediction and _ports.prediction.has_suggestions())
-end
-
 --- Why no completion is offered after this key, or nil.
 local function completion_refusal(settings, ctx)
 	if not Choices.offers(settings) then return "off" end
@@ -294,7 +285,7 @@ local function completion_refusal(settings, ctx)
 	if ctx.preview_showing then return "preview_shown" end
 	if ctx.blocked then return "protected_field" end
 	if not _ports.overlay then return "no_overlay" end
-	if _ports.prediction and _ports.prediction.has_suggestions() then return "ai_offer" end
+	if _offers.ai_offers() then return "ai_offer" end
 	return app_refusal(settings, ctx.app_id)
 end
 
@@ -307,6 +298,21 @@ local function completion_of(settings, ctx)
 	end
 	local offer = Choices.offer(_ports.words, settings, word, ctx.buffer, _constants)
 	return offer, offer == nil and "no_completion" or nil
+end
+
+--- Puts a completion on screen; Tab types it, and it joins the typing ledger.
+--- @return boolean shown, string|nil reason
+local function offer_completion(completion)
+	local chunks = completion.suffix and completion.typed ~= ""
+		and { { type = "equal", text = completion.typed }, { type = "insert", text = completion.suffix } }
+		or { { type = "insert", text = completion.output } }
+	local erase, text = 0, completion.suffix
+	if text == nil then erase, text = completion.erase, completion.output end
+	return _offers.show({ output = completion.output, chunks = chunks, label = _ports.translate(completion.accept_label_key),
+		erase = erase, text = text, landed = function()
+			_ports.record_completion(completion.typed, completion.output, erase, completion.category)
+			Logger.debug(LOG, "Completion accepted: %d char(s) erased, %d typed.", erase, codepoints(text))
+		end })
 end
 
 --- Offers the completion of the word being typed after a text key, or
@@ -327,23 +333,7 @@ function M.on_key(ctx)
 	if not reason then
 		completion, reason = completion_of(settings, ctx)
 		if completion then
-			local chunks = completion.suffix and completion.typed ~= ""
-				and { { type = "equal", text = completion.typed }, { type = "insert", text = completion.suffix } }
-				or { { type = "insert", text = completion.output } }
-			local candidates = { { to_type = completion.output, chunks = chunks,
-				shortcut_label = _ports.translate(completion.accept_label_key) } }
-			-- Someone else's overlay content (an AI answer arriving) is never replaced.
-			local mine = _offer ~= nil and _ports.overlay.shows(_offer.candidates)
-			if not mine and _ports.overlay.is_showing() then
-				_offer = nil
-				return false, "overlay_busy"
-			end
-			if _ports.overlay.show(candidates, {}) ~= true then
-				_offer = nil
-				return false, "overlay_refused"
-			end
-			_offer = { candidates = candidates, completion = completion, typed = completion.typed }
-			return true
+			return offer_completion(completion)
 		end
 	end
 	M.withdraw()
@@ -354,49 +344,12 @@ end
 --- @param detail table The key press { code, mods }.
 --- @return boolean consumed True when Tab must not reach the application.
 function M.handle_shortcut(detail)
-	local offer = _offer
-	if offer == nil or type(detail) ~= "table" or detail.code ~= EvdevCodes.KEY_TAB then return false end
-	for _, held in pairs(type(detail.mods) == "table" and detail.mods or {}) do
-		if held then return false end
-	end
-	if not offer_current(offer) then
-		_offer = nil
-		return false
-	end
-	M.withdraw()
-	if _ports.blocks_text() then
-		Logger.info(LOG, "Completion withdrawn: the field no longer admits text automation.")
-		return false
-	end
-	if _ports.dry_run then
-		Logger.info(LOG, "Completion not typed: dry-run mode.")
-		return true
-	end
-	local destination = _ports.capture_text_owner()
-	if not destination then
-		Logger.info(LOG, "Completion withdrawn: the typing target is unavailable.")
-		return false
-	end
-	local completion = offer.completion
-	local erase, text = 0, completion.suffix
-	if text == nil then erase, text = completion.erase, completion.output end
-	local called, delivery = pcall(_ports.inject, erase, text, destination)
-	if called and type(delivery) == "table" and delivery.ok == true then
-		-- The field holds the accepted word: the buffer follows it as after an expansion.
-		_ports.engine:apply_expansion({ backspace_count = erase, replacement = text })
-		_ports.record_completion(offer.typed, completion.output, erase, completion.category)
-		Logger.debug(LOG, "Completion accepted: %d char(s) erased, %d typed.", erase, codepoints(text))
-		return true
-	end
-	_ports.engine:reset(false, nil, nil, "gone")
-	Logger.error(LOG, "Completion not typed; the word buffer is reset: %s.",
-		tostring(called and type(delivery) == "table" and delivery.error or delivery))
-	return true
+	return _offers ~= nil and _offers.take(detail)
 end
 
 --- Forgets every state (test seam).
 function M._reset_for_tests()
-	_ports, _excluded, _constants, _on, _offer = nil, nil, nil, false, nil
+	_ports, _excluded, _constants, _on, _offers = nil, nil, nil, false, nil
 	last_word:forget()
 end
 

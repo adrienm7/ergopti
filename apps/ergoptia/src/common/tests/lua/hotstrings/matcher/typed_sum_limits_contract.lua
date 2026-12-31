@@ -24,21 +24,39 @@ return function(helpers)
 
 	helpers.describe("typed sums: long results and broken data (shared contract)", function()
 		helpers.it("(typed-sum-long-result) writes every digit of a long whole result", function()
-			helpers.assert_eq(TypedSum.of("1000000*1000000=", false), "1000000000000")
-			helpers.assert_eq(TypedSum.of("2000000*1000000=", true), "2000000000000")
-			helpers.assert_eq(TypedSum.of("0-3000000*10000000=", false), "-30000000000000")
+			helpers.assert_eq(TypedSum.of("1000000*1000000=", false, {}), "1000000000000")
+			helpers.assert_eq(TypedSum.of("2000000*1000000=", true, {}), "2000000000000")
+			helpers.assert_eq(TypedSum.of("0-3000000*10000000=", false, {}), "-30000000000000")
 		end)
 
 		helpers.it("(typed-sum-broken-data) names what a broken list of languages lacks", function()
 			-- The list is read once: a fresh copy, so that no earlier case has read it.
 			local fresh = assert(loadfile(assert(package.searchpath("hotstrings.engine.matcher.typed_sum", package.path))))()
-			for _, data in ipairs({ {}, { schema_version = 2, decimal_comma_languages = { "fr" } }, { schema_version = 1 } }) do
-				assert_refused("decimal_comma_languages is missing", fresh.decimal_comma, "fr", function() return data end)
+			local function named(changes)
+				local functions = {}
+				for _, name in ipairs({ "exp", "ln", "log", "sqrt", "sin", "cos", "tan", "abs", "round", "min", "max" }) do
+					functions[name] = { en = { name } }
+				end
+				for name, names in pairs(changes or {}) do functions[name] = names or nil end
+				return { schema_version = 1, decimal_comma_languages = { "fr" }, functions = functions }
 			end
-			assert_refused("a language must be a code", fresh.decimal_comma, "fr",
-				function() return { schema_version = 1, decimal_comma_languages = { "" } } end)
-			helpers.assert_eq(fresh.decimal_comma("fr", function() return { schema_version = 1, decimal_comma_languages = { "fr" } } end), true,
-				"a refused list is not kept")
+			local function read(data) return fresh.decimal_comma("fr", function() return data end) end
+			for _, data in ipairs({ {}, { schema_version = 2, decimal_comma_languages = { "fr" } }, { schema_version = 1 } }) do
+				assert_refused("decimal_comma_languages is missing", read, data)
+			end
+			assert_refused("a language must be a code", read, { schema_version = 1, decimal_comma_languages = { "" } })
+			assert_refused("functions is missing", read, { schema_version = 1, decimal_comma_languages = { "fr" } })
+			assert_refused("the function tan has no name", read, named({ tan = false }))
+			assert_refused("no function is called sum", read, named({ sum = {} }))
+			assert_refused("min names two functions", read, named({ max = { en = { "min" } } }))
+			helpers.assert_eq(read(named()), true, "a refused list is not kept")
+			helpers.assert_eq(fresh.names(function() error("read once") end).sqrt, "sqrt")
+		end)
+
+		helpers.it("(typed-sum-arguments) refuses a text, a choice or names of another type", function()
+			assert_refused("the text must be a string", TypedSum.of, 12, true, {})
+			assert_refused("decimal_comma must be a boolean", TypedSum.of, "1+1=", "yes", {})
+			assert_refused("the names of the functions are missing", TypedSum.of, "1+1=", true)
 		end)
 
 		helpers.it("(automatic-space-broken-data) names the broken member of the space rule", function()

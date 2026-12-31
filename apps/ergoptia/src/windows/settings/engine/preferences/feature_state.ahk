@@ -286,9 +286,10 @@ ReadScriptConfig(Cache) {
 		; Whether a space follows a hotstring the magic key expanded.
 		global HSE_MagicKeySpaceEnabled
 		HSE_MagicKeySpaceEnabled := _FeatureStateWordResetFlag(Cache, ConfigLeaf.MAGIC_KEY_SPACE_ENABLED)
-		; Whether « = » after a sum types its result.
-		global HSE_TypedSumsEnabled
-		HSE_TypedSumsEnabled := _FeatureStateWordResetFlag(Cache, ConfigLeaf.TYPED_SUMS_ENABLED)
+		; What « = » after a sum does.
+		global HSE_TypedSums
+		HSE_TypedSums := _FeatureStateAnswer(_FeatureStateIniGet(Cache, ConfigKey.HOTSTRINGS, ConfigLeaf.TYPED_SUMS),
+			ConfigKey.HOTSTRINGS_TYPED_SUMS, ["offer", "write", "off"])
 		; The preview-bubble switches: the stored value, or the manifest default.
 		global HSE_PreviewSwitches
 		HSE_PreviewSwitches := Map()
@@ -376,20 +377,31 @@ _FeatureStateCascadeMaxArrows(Raw) {
 }
 
 ; The configured reminder mode, or the manifest default for an absent value.
-; Another value is outdated configuration: one WARNING, read as absent, never a
-; boot failure.
 ; @param Raw {Any} The raw TOML value, "_" when absent.
 ; @returns {String} "off", "reminder" or "strict".
 _FeatureStateReminderMode(Raw) {
-	Default := ManifestDefaultFor(ConfigKey.HOTSTRINGS_REMINDER_MODE)
+	return _FeatureStateAnswer(Raw, ConfigKey.HOTSTRINGS_REMINDER_MODE, ["off", "reminder", "strict"])
+}
+
+; The configured answer of a setting that has several, or the manifest default for
+; an absent value. Another value is outdated configuration: one WARNING, read as
+; absent, never a boot failure. The answers are restated because this reader also
+; boots without the engines (tests/support/feature_state_boot_smoke.ahk).
+; @param Raw {Any} The raw TOML value, "_" when absent.
+; @param Path {String} The setting.
+; @param Answers {Array} What it accepts.
+; @returns {String}
+_FeatureStateAnswer(Raw, Path, Answers) {
+	Default := ManifestDefaultFor(Path)
 	if Raw == "_"
 		return Default
-	; HSE_ValidReminderMode's rule, restated because this reader also boots
-	; without the hotstring engine (tests/support/feature_state_boot_smoke.ahk).
-	if Raw is String && (Raw == "off" || Raw == "reminder" || Raw == "strict")
-		return Raw
-	try LoggerWarn("Config", "hotstrings.reminder_mode '{1}' is not off, reminder or strict — using {2}.",
-		Raw is Object ? Type(Raw) : String(Raw), Default)
+	Known := ""
+	for Index, Answer in Answers {
+		if Raw is String && Raw == Answer
+			return Raw
+		Known .= (Index == 1 ? "" : Index == Answers.Length ? " or " : ", ") . Answer
+	}
+	try LoggerWarn("Config", "{1} '{2}' is not {3} — using {4}.", Path, Raw is Object ? Type(Raw) : String(Raw), Known, Default)
 	return Default
 }
 

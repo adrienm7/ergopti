@@ -1108,7 +1108,7 @@ public final class Typist {
 
 	private func sum(_ line: String) -> Tip? {
 		guard options.sums, line.contains("=") else { return nil }
-		return Sum.result(of: line, separator: options.decimalSeparator).map { Tip(label: $0, kind: .sum, removed: "") }
+		return Sum.result(of: line, separator: options.decimalSeparator, names: rules.sumNames).map { Tip(label: $0, kind: .sum, removed: "") }
 	}
 
 	/// Whether the star would write a hotstring here, as far as they are read.

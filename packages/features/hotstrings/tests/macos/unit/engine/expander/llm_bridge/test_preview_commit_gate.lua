@@ -158,6 +158,7 @@ local function load_fixture(render_result, previews_enabled, options)
 			return { winner = action, candidates = { action }, attempts = { action } }
 		end,
 		perform_text_replacement = function() return true end,
+		sum_on_offer = function() return nil end,
 	}
 	package.loaded["ai.engine"] = {
 		DEFAULT_STATE = { llm_after_hotstring = true, llm_reset_on_nav = true },

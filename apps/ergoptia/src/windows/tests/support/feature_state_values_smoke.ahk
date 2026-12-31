@@ -120,6 +120,11 @@ _FSV_ReminderAndCascade() {
 		_FSV_Equal(Mode, _FeatureStateReminderMode(Mode), "reminder " . Mode)
 	for Index, Bad in ["_", "OFF", "loud", 1]
 		_FSV_Equal(Reminder, _FeatureStateReminderMode(Bad), "reminder outdated " . Index)
+	Sums := ManifestDefaultFor(ConfigKey.HOTSTRINGS_TYPED_SUMS)
+	for Mode in ["offer", "write", "off"]
+		_FSV_Equal(Mode, _FeatureStateAnswer(Mode, ConfigKey.HOTSTRINGS_TYPED_SUMS, ["offer", "write", "off"]), "sums " . Mode)
+	for Index, Bad in ["_", "Offer", "on", 1, Map()]
+		_FSV_Equal(Sums, _FeatureStateAnswer(Bad, ConfigKey.HOTSTRINGS_TYPED_SUMS, ["offer", "write", "off"]), "sums outdated " . Index)
 	Cascade := ManifestDefaultFor(ConfigKey.HOTSTRINGS_CASCADE_MAX_ARROWS)
 	for Count in [1, 2, 10]
 		_FSV_Equal(Count, _FeatureStateCascadeMaxArrows(Count), "cascade " . Count)

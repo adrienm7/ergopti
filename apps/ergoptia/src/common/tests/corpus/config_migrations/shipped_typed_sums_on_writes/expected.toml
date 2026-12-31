@@ -1,0 +1,8 @@
+# common/tests/corpus/config_migrations/shipped_typed_sums_on_writes/expected.toml
+
+[_meta]
+schema_version = 34
+
+[hotstrings]
+magic_key_space_enabled = true
+typed_sums = "write"

@@ -147,7 +147,7 @@
 # tools/test/test-config-migrations.cjs.
 
 [registry]
-current_version = 33
+current_version = 34
 unstamped_version = 2
 oldest_version = 20
 
@@ -564,4 +564,14 @@ reason = "What the dictionary does with a mistake has three answers, as on the p
 ops = [
 	{ op = "rename", section = "hotstrings.dictionary", key = "autocorrect", to_key = "correct" },
 	{ op = "map_value", section = "hotstrings.dictionary", key = "correct", map = [{ from = true, to = "auto" }, { from = false, to = "off" }] },
+]
+
+[steps.v33_to_v34]
+from = 33
+to = 34
+drivers = ["ahk", "hs", "linux"]
+reason = "The result of a typed sum has three answers: a tooltip offers it until Tab types it, it writes itself, or nothing. The switch that wrote it becomes that choice: whoever turned it on keeps a result that writes itself, whoever turned it off keeps nothing, and everyone else is offered the result."
+ops = [
+	{ op = "rename", section = "hotstrings", key = "typed_sums_enabled", to_key = "typed_sums" },
+	{ op = "map_value", section = "hotstrings", key = "typed_sums", map = [{ from = true, to = "write" }, { from = false, to = "off" }] },
 ]

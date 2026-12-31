@@ -404,11 +404,11 @@ Settings: Typing a symbol wraps the selection · Typing a symbol wraps the selec
 
 ### The result of a sum
 
-After an equals sign, the result comes by itself. The bar of the phone offers it, and a computer writes it. Nothing is sent. On a computer, it is off until it is turned on, and Backspace takes the result back.
+After an equals sign, the result is ready to write. The bar of the phone offers it. A computer shows it next to the text: Tab writes it, any other key lets it go, and Backspace takes it back. It can also write itself, or stay off. Powers, roots, parentheses, sin, ln or max count too. Nothing is sent.
 
 For example: 12.5 × 4 = gives 50.
 
-Settings: Write the result of a sum after = · Result of a sum
+Settings: Result of a sum · Result of a sum
 
 <a id="phone-wrap"></a>
 

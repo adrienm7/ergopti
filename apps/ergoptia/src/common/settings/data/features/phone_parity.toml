@@ -82,7 +82,7 @@ ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard t
 android = { status = "partial", evidence = "android/PerApp.java#HOT", reason = "Hotstrings are turned off per application or family by family, not with one switch." }
 ios = { status = "partial", evidence = "ios/core/Settings.swift#families", reason = "Hotstrings are turned off family by family, not with one switch." }
 
-[rules."hotstrings.typed_sums_enabled"]
+[rules."hotstrings.typed_sums"]
 android = { status = "have", evidence = "android/Sum.java#ON = \"sums\"" }
 ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#settings.flag(\"sums\")" }
 
@@ -1480,12 +1480,12 @@ linux = { status = "could", reason = "The list of units is shared; the typograph
 
 [phone_features."text.sums"]
 title = "The result of a sum"
-computer_path = "hotstrings.typed_sums_enabled"
+computer_path = "hotstrings.typed_sums"
 android = { status = "have", evidence = 'android/Sum.java#ON = "sums"' }
 ios = { status = "have", evidence = 'ios/core/KeyboardModel.swift#settings.flag("sums")' }
-windows = { status = "have", evidence = "windows/core/ui/ui/editors.ahk#ToggleHotstringsTypedSums" }
-macos = { status = "have", evidence = "macos/hotstrings/ui/menu/management.lua#typed_sums_enabled" }
-linux = { status = "have", evidence = "linux/hotstrings/engine/word_reset.lua#typed_sums_enabled" }
+windows = { status = "have", evidence = "windows/core/ui/ui/editors.ahk#SetHotstringsTypedSums" }
+macos = { status = "have", evidence = "macos/hotstrings/ui/menu/management.lua#set_typed_sums" }
+linux = { status = "have", evidence = "linux/hotstrings/engine/word_reset.lua#set_typed_sums" }
 
 # Pages
 

@@ -27,7 +27,9 @@ LLM_Tooltip_TryAcceptTab(TabProvenance := false, Modifiers := []) => KeyNote(
 	"accept(" . (TabProvenance ? "physical" : "synthetic") . "," . Modifiers.Length . ")")
 LLM_Engine_CancelTimer() => KeyNote("cancel_timer")
 DictionaryLayer_CompletionVisible() => KeyListed("on", "completion")
-DictionaryLayer_CompletionTryAccept() => KeyNote("complete")
+DictionaryLayer_CompletionTryAccept() => DictionaryLayer_CompletionVisible() ? KeyNote("complete") : false
+TypedSumOffer_Visible() => KeyListed("on", "sum")
+TypedSumOffer_TryAccept() => TypedSumOffer_Visible() ? KeyNote("take_sum") : false
 
 ; Gives back the Alt a Tab still holds, as its key-up does.
 _TapHoldReleaseTabAltOwner() => IsObject(_TH_TabAltOwner)

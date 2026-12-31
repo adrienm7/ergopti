@@ -14965,15 +14965,20 @@
 					}
 				},
 				{
-					"path": "hotstrings.typed_sums_enabled",
-					"id": "typed_sums_enabled",
+					"path": "hotstrings.typed_sums",
+					"id": "typed_sums",
 					"family": "setting",
-					"type": "boolean",
-					"default": false,
-					"recommended": false,
+					"type": "enum",
+					"default": "offer",
+					"recommended": "offer",
+					"enum_values": [
+						"offer",
+						"write",
+						"off"
+					],
 					"active_by_default": false,
-					"label": "Write the result of a sum after =",
-					"label_key": "menu.hotstrings.typed_sums_enabled",
+					"label": "Result of a sum",
+					"label_key": "menu.hotstrings.typed_sums",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -54673,7 +54678,7 @@
 		],
 		"tests": {
 			"js_checks": 1505,
-			"windows_ahk_files": 3991,
+			"windows_ahk_files": 3992,
 			"macos_lua_files": 5727,
 			"linux_lua_files": 3469,
 			"shared_lua_files": 4

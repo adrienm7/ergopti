@@ -59,11 +59,11 @@ class _TypedSumScreen {
 ; @param Options {Map} off, secure, personal_only, paused: true; language.
 _TypedSumWith(Body, Options := Map()) {
 	global _TypographyLayer, _DictionaryLayer, CategoryEnabled, Features, _PrefixBuffer, _PrefixFocusedControlToken
-	global _LC_Settings, HSE_Undoable, _PrefixLastKeyTick, HSE_TypedSumsEnabled, HSE_MagicKeySpaceEnabled
-	global _HSE_SecureFieldProbe, _HSE_FireLogQueue, HSE_PersonalOnly, HSE_BackspaceRestoreWindowMs
+	global _LC_Settings, HSE_Undoable, _PrefixLastKeyTick, HSE_TypedSums, HSE_MagicKeySpaceEnabled
+	global _HSE_SecureFieldProbe, _HSE_FireLogQueue, HSE_PersonalOnly, HSE_BackspaceRestoreWindowMs, _TypedSumOffer
 	Saved := { Layer: _TypographyLayer, Dictionary: _DictionaryLayer, Categories: CategoryEnabled, Features: Features,
 		Prefix: _PrefixBuffer, Focus: _PrefixFocusedControlToken, Languages: _LC_Settings, Tick: _PrefixLastKeyTick,
-		Sums: HSE_TypedSumsEnabled, Space: HSE_MagicKeySpaceEnabled, Secure: _HSE_SecureFieldProbe,
+		Sums: HSE_TypedSums, Space: HSE_MagicKeySpaceEnabled, Secure: _HSE_SecureFieldProbe,
 		Queue: _HSE_FireLogQueue, PersonalOnly: IsSet(HSE_PersonalOnly) ? HSE_PersonalOnly : false,
 		Window: HSE_BackspaceRestoreWindowMs }
 	ResetHotstringRecorders()
@@ -72,7 +72,8 @@ _TypedSumWith(Body, Options := Map()) {
 	_TypographyLayer := 0
 	_DictionaryLayer := 0
 	try {
-		HSE_TypedSumsEnabled := !Options.Get("off", false)
+		HSE_TypedSums := Options.Get("mode", "write")
+		_TypedSumOffer.Offer := 0, _TypedSumOffer.Asked := 0
 		HSE_MagicKeySpaceEnabled := false
 		HSE_BackspaceRestoreWindowMs := ""
 		HSE_PersonalOnly := Options.Get("personal_only", false)
@@ -105,7 +106,9 @@ _TypedSumWith(Body, Options := Map()) {
 		_PrefixFocusedControlToken := Saved.Focus
 		_LC_Settings := Saved.Languages
 		_PrefixLastKeyTick := Saved.Tick
-		HSE_TypedSumsEnabled := Saved.Sums
+		HSE_TypedSums := Saved.Sums
+		_TypedSumOffer.Offer := 0, _TypedSumOffer.Asked := 0, _TypedSumOffer.SurfaceFn := TooltipSurfaceTokenIsCurrent
+		_TypedSumOffer.TabClaimed := false, _TypedSumOffer.TabKeyDownSeen := false
 		HSE_MagicKeySpaceEnabled := Saved.Space
 		HSE_BackspaceRestoreWindowMs := Saved.Window
 		HSE_PersonalOnly := Saved.PersonalOnly
@@ -124,6 +127,10 @@ _TypedSumTyped(Text, Options := Map()) {
 	return Shown
 }
 
+; The rule with the shipped names of the functions.
+_TypedSumOf(Text, Comma) => TypedSum_Of(Text, Comma, TypedSum_Data().Names)
+_TypedSumWritten(Text, Comma) => TypedSum_Written(Text, Comma, TypedSum_Data().Names)
+
 TestTypedSum_SharedVectors() {
 	global _SharedDir
 	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\typed_sum.cases.json", "UTF-8"))
@@ -133,11 +140,11 @@ TestTypedSum_SharedVectors() {
 		Expected := Vector["expected"]
 		Name := Vector["typed"] . (Comma ? "" : " (decimal point)")
 		if IsObject(Expected) {
-			AssertEqual("", TypedSum_Of(Vector["typed"], Comma), Name . " is no sum")
-			AssertEqual("", TypedSum_Written(Vector["typed"], Comma), Name . " writes nothing")
+			AssertEqual("", _TypedSumOf(Vector["typed"], Comma), Name . " is no sum")
+			AssertEqual("", _TypedSumWritten(Vector["typed"], Comma), Name . " writes nothing")
 		} else {
-			AssertEqual(Expected, TypedSum_Of(Vector["typed"], Comma), Name)
-			AssertEqual(Vector["written"], TypedSum_Written(Vector["typed"], Comma), Name . ", written")
+			AssertEqual(Expected, _TypedSumOf(Vector["typed"], Comma), Name)
+			AssertEqual(Vector["written"], _TypedSumWritten(Vector["typed"], Comma), Name . ", written")
 			Sums += 1
 		}
 		Replayed += 1
@@ -146,6 +153,16 @@ TestTypedSum_SharedVectors() {
 	Assert(Sums > 0 && Sums < Replayed, "the vectors hold sums and texts that are none")
 }
 Test("(typed-sum) the port answers every shared vector", TestTypedSum_SharedVectors)
+
+; Drawn sums, each with what an exact calculator answers.
+TestTypedSum_RandomSums() {
+	global _SharedDir
+	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\typed_sum_random.cases.json", "UTF-8"))["vectors"]
+	AssertTrue(Vectors.Length > 0, "the file holds sums")
+	for Vector in Vectors
+		AssertEqual(Vector["expected"], _TypedSumOf(Vector["typed"], Vector["decimal_comma"] ? true : false), Vector["typed"])
+}
+Test("(typed-sum) random sums give what an exact calculator gives", TestTypedSum_RandomSums)
 
 TestTypedSum_QuietTyping() {
 	global HSE_QuietTyping
@@ -165,7 +182,7 @@ TestTypedSum_PhoneVectors() {
 		; A null `expected` is an object: no sum.
 		Expected := IsObject(Vector["expected"]) ? "" : Vector["expected"]
 		Sums += Expected == "" ? 0 : 1
-		AssertEqual(Expected, TypedSum_Of(Vector["text"], CommaOf[Vector["separator"]]), Vector["text"])
+		AssertEqual(Expected, _TypedSumOf(Vector["text"], CommaOf[Vector["separator"]]), Vector["text"])
 	}
 	Assert(Sums > 0 && Sums < Corpus["vectors"].Length, "the table holds sums and texts that are none")
 }
@@ -173,12 +190,12 @@ Test("(typed-sum) the port answers every sum of the phones", TestTypedSum_PhoneV
 
 TestTypedSum_Refusals() {
 	Threw := false
-	try TypedSum_Of(12, true)
+	try TypedSum_Of(12, true, Map())
 	catch TypeError
 		Threw := true
 	AssertTrue(Threw, "a text that is no string is refused")
 	Threw := false
-	try TypedSum_Of("1+1=", "yes")
+	try TypedSum_Of("1+1=", "yes", Map())
 	catch TypeError
 		Threw := true
 	AssertTrue(Threw, "a decimal comma that is no boolean is refused")
@@ -202,8 +219,9 @@ TestTypedSum_On() {
 Test("(typed-sum) on, « = » after a sum types its result", TestTypedSum_On)
 
 TestTypedSum_Nothing() {
-	AssertEqual("12 + 30 =", _TypedSumTyped("12 + 30 =", Map("off", true)), "off, nothing is typed")
-	AssertFalse(ManifestDefaultFor(ConfigKey.HOTSTRINGS_TYPED_SUMS_ENABLED), "a computer starts without it")
+	AssertEqual("12 + 30 =", _TypedSumTyped("12 + 30 =", Map("mode", "off")), "off, nothing is typed")
+	AssertEqual("offer", ManifestDefaultFor(ConfigKey.HOTSTRINGS_TYPED_SUMS), "a computer starts by offering the result")
+	AssertEqual("12 + 30 =", _TypedSumTyped("12 + 30 =", Map("mode", "offer")), "offered, nothing is typed by itself")
 	AssertEqual("f(2)+3 =", _TypedSumTyped("f(2)+3 ="), "what only looks like a sum")
 	AssertEqual("a = 3", _TypedSumTyped("a = 3"), "a lone letter")
 	AssertEqual("1+1=", _TypedSumTyped("1+1=", Map("secure", true)), "nothing in a password field")

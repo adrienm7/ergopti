@@ -87,7 +87,7 @@ TypingTrainer_Open(Args*) => Called("TypingTrainer_Open", Args*)
 KeyboardMap_Open(Args*) => Called("KeyboardMap_Open", Args*)
 ToggleRepeatKeyEnabled(Args*) => Called("ToggleRepeatKeyEnabled", Args*)
 ToggleHotstringsMagicKeySpace(Args*) => Called("ToggleHotstringsMagicKeySpace", Args*)
-ToggleHotstringsTypedSums(Args*) => Called("ToggleHotstringsTypedSums", Args*)
+SetHotstringsTypedSums(Args*) => Called("SetHotstringsTypedSums", Args*)
 ToggleHotstringsBackspaceRestore(Args*) => Called("ToggleHotstringsBackspaceRestore", Args*)
 SetHotstringsBackspaceRestoreWindowMs(Args*) => Called("SetHotstringsBackspaceRestoreWindowMs", Args*)
 PromptHotstringsBackspaceRestoreWindowMs(Args*) => Called("PromptHotstringsBackspaceRestoreWindowMs", Args*)
@@ -98,7 +98,7 @@ SetHotstringsReminderMode(Args*) => Called("SetHotstringsReminderMode", Args*)
 ToggleHotstringsClickResetsWord(Args*) => Called("ToggleHotstringsClickResetsWord", Args*)
 ToggleHotstringsWordResetFlag(Args*) => Called("ToggleHotstringsWordResetFlag", Args*)
 HSE_MagicKeySpaceEnabledCurrent(Args*) => Called("HSE_MagicKeySpaceEnabledCurrent", Args*)
-HSE_TypedSumsEnabledCurrent(Args*) => Called("HSE_TypedSumsEnabledCurrent", Args*)
+HSE_TypedSumsCurrent(Args*) => Called("HSE_TypedSumsCurrent", Args*)
 HSE_BackspaceRestoreEnabledCurrent(Args*) => Called("HSE_BackspaceRestoreEnabledCurrent", Args*)
 HSE_BackspaceRestoreWindowMsCurrent(Args*) => Called("HSE_BackspaceRestoreWindowMsCurrent", Args*)
 HSE_IdleResetSecondsCurrent(Args*) => Called("HSE_IdleResetSecondsCurrent", Args*)
@@ -447,13 +447,12 @@ Case_HotstringGroups() {
 		. Built["hotstrings_dictionary_group"].getters["dictionary"], "the choices of the dictionary come from its rows")
 	Expect("hotstrings.backspace_restore_window_ms: HSE_BackspaceRestoreWindowMsCurrent"
 		. "`nhotstrings.cascade_max_arrows: HSE_CascadeMaxArrowsCurrent`nhotstrings.idle_reset_seconds: HSE_IdleResetSecondsCurrent"
-		. "`nhotstrings.reminder_mode: HSE_ReminderModeCurrent`nhotstrings_arrow_resets_word: HSE_WordResetFlagCurrent arrow_resets_word"
+		. "`nhotstrings.reminder_mode: HSE_ReminderModeCurrent`nhotstrings.typed_sums: HSE_TypedSumsCurrent`nhotstrings_arrow_resets_word: HSE_WordResetFlagCurrent arrow_resets_word"
 		. "`nhotstrings_backspace_restore_enabled: HSE_BackspaceRestoreEnabledCurrent"
 		. "`nhotstrings_click_resets_word: HSE_ClickResetsWordCurrent`nhotstrings_magic_key_space_enabled: HSE_MagicKeySpaceEnabledCurrent"
 		. "`nhotstrings_repeat_enabled: state hotstrings.repeat_key_enabled"
 		. "`nhotstrings_shortcut_resets_word: HSE_WordResetFlagCurrent shortcut_resets_word"
-		. "`nhotstrings_tap_hold_resets_word: HSE_WordResetFlagCurrent tap_hold_resets_word"
-		. "`nhotstrings_typed_sums_enabled: HSE_TypedSumsEnabledCurrent", Reaches(Built["hotstrings_params_group"].getters),
+		. "`nhotstrings_tap_hold_resets_word: HSE_WordResetFlagCurrent tap_hold_resets_word", Reaches(Built["hotstrings_params_group"].getters),
 		"each setting shows its own state")
 	Expect(false, Built["hotstrings_params_group"].getters["hotstrings_repeat_enabled"].Call(), "a repeat key never set is off")
 	Child.answers["feature"] := Map("enabled", true)

@@ -14,9 +14,10 @@
 --- keystroke and follows the same scope (adopt, restore, cleanup ownership).
 --- And the Backspace undo of an expansion: `hotstrings.backspace_restore_enabled`
 --- and `hotstrings.backspace_restore_window_ms`, read on the Backspace that
---- follows each expansion and owned by the same scope. And the two switches the
---- keystroke path reads after a character, owned by the same scope:
---- `hotstrings.magic_key_space_enabled` and `hotstrings.typed_sums_enabled`.
+--- follows each expansion and owned by the same scope. And what the keystroke
+--- path reads after a character, owned by the same scope:
+--- `hotstrings.magic_key_space_enabled`, `hotstrings.typed_sums` and
+--- `hotstrings.reminder_mode`.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Before them the buffer kept the last word for as long as the user stayed
@@ -64,7 +65,7 @@ local Engine = require("hotstrings.engine.engine")
 local DelayRules = require("hotstrings.engine.matcher.delay_rules")
 local Monotonic = require("core.logger.engine.monotonic")
 local BackspaceRestore = require("hotstrings.engine.backspace_restore")
-local Reminder = require("hotstrings.engine.matcher.reminder")
+local Choices = require("hotstrings.engine.setting_choices")
 local InsertionPolicy = require("hotstrings.engine.matcher.insertion_policy")
 local ConfigKeys = require("settings.engine.keys")
 local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
@@ -75,12 +76,11 @@ local IDLE_PATH = KEY.HOTSTRINGS_IDLE_RESET_SECONDS
 local CASCADE_PATH = KEY.HOTSTRINGS_CASCADE_MAX_ARROWS
 local RESTORE_WINDOW_PATH = KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS
 local RESTORE_WINDOW_FIELD = LEAF.BACKSPACE_RESTORE_WINDOW_MS
-local REMINDER_PATH = KEY.HOTSTRINGS_REMINDER_MODE
 
 -- The boolean leaves of [hotstrings] this module owns, each a runtime field of
 -- the same name, and the full feature path of each.
 local SWITCHES = { LEAF.CLICK_RESETS_WORD, LEAF.ARROW_RESETS_WORD, LEAF.SHORTCUT_RESETS_WORD, LEAF.TAP_HOLD_RESETS_WORD,
-	LEAF.BACKSPACE_RESTORE_ENABLED, LEAF.MAGIC_KEY_SPACE_ENABLED, LEAF.TYPED_SUMS_ENABLED }
+	LEAF.BACKSPACE_RESTORE_ENABLED, LEAF.MAGIC_KEY_SPACE_ENABLED }
 local SWITCH_PATH = {
 	[LEAF.CLICK_RESETS_WORD] = KEY.HOTSTRINGS_CLICK_RESETS_WORD,
 	[LEAF.ARROW_RESETS_WORD] = KEY.HOTSTRINGS_ARROW_RESETS_WORD,
@@ -88,7 +88,6 @@ local SWITCH_PATH = {
 	[LEAF.TAP_HOLD_RESETS_WORD] = KEY.HOTSTRINGS_TAP_HOLD_RESETS_WORD,
 	[LEAF.BACKSPACE_RESTORE_ENABLED] = KEY.HOTSTRINGS_BACKSPACE_RESTORE_ENABLED,
 	[LEAF.MAGIC_KEY_SPACE_ENABLED] = KEY.HOTSTRINGS_MAGIC_KEY_SPACE_ENABLED,
-	[LEAF.TYPED_SUMS_ENABLED] = KEY.HOTSTRINGS_TYPED_SUMS_ENABLED,
 }
 
 -- The caret keys arrow_resets_word governs, by the hook's control-key name.
@@ -130,10 +129,9 @@ local _last_key_ms = nil
 --- @return table copy
 local function copy_settings(settings)
 	local copy = { idle_seconds = settings.idle_seconds, cascade_max_arrows = settings.cascade_max_arrows,
-		[RESTORE_WINDOW_FIELD] = settings[RESTORE_WINDOW_FIELD],
-		[LEAF.REMINDER_MODE] = settings[LEAF.REMINDER_MODE] }
+		[RESTORE_WINDOW_FIELD] = settings[RESTORE_WINDOW_FIELD] }
 	for _, key in ipairs(SWITCHES) do copy[key] = settings[key] end
-	return copy
+	return Choices.copy(settings, copy)
 end
 
 --- The manifest defaults of every leaf.
@@ -141,10 +139,9 @@ end
 local function default_settings()
 	local defaults = { idle_seconds = Manifest.default_for(IDLE_PATH),
 		cascade_max_arrows = Manifest.default_for(CASCADE_PATH),
-		[RESTORE_WINDOW_FIELD] = Manifest.default_for(RESTORE_WINDOW_PATH),
-		[LEAF.REMINDER_MODE] = Manifest.default_for(REMINDER_PATH) }
+		[RESTORE_WINDOW_FIELD] = Manifest.default_for(RESTORE_WINDOW_PATH) }
 	for _, key in ipairs(SWITCHES) do defaults[key] = Manifest.default_for(SWITCH_PATH[key]) end
-	return defaults
+	return Choices.resolve(nil, defaults)
 end
 
 --- Whether a Backspace undo window is admissible: inside the value schema's
@@ -167,7 +164,7 @@ end
 --- @return table settings `{ idle_seconds, cascade_max_arrows, click_resets_word,
 ---   arrow_resets_word, shortcut_resets_word, tap_hold_resets_word,
 ---   backspace_restore_enabled, backspace_restore_window_ms, magic_key_space_enabled,
----   typed_sums_enabled, reminder_mode }`.
+---   typed_sums, reminder_mode }`.
 local function resolve_settings(document, mark)
 	local section = ConfigOutdated.settings_table(document.hotstrings, { "hotstrings" }, Logger)
 	local idle = section and section.idle_reset_seconds
@@ -207,17 +204,8 @@ local function resolve_settings(document, mark)
 	elseif mark then mark(KEY.HOTSTRINGS, RESTORE_WINDOW_FIELD) end
 	assert(check_restore_window(window), "the manifest default of backspace_restore_window_ms must be valid")
 
-	local reminder = section and section[LEAF.REMINDER_MODE]
-	if reminder ~= nil and not Reminder.is_mode(reminder) then
-		ConfigOutdated.report(REMINDER_PATH, "the value is not off, reminder or strict", Logger)
-		reminder = nil
-	end
-	if reminder == nil then reminder = Manifest.default_for(REMINDER_PATH)
-	elseif mark then mark(KEY.HOTSTRINGS, LEAF.REMINDER_MODE) end
-	assert(Reminder.is_mode(reminder), "the manifest default of reminder_mode must be a mode")
-
-	local settings = { idle_seconds = idle, cascade_max_arrows = arrows, [RESTORE_WINDOW_FIELD] = window,
-		[LEAF.REMINDER_MODE] = reminder }
+	local settings = { idle_seconds = idle, cascade_max_arrows = arrows, [RESTORE_WINDOW_FIELD] = window }
+	Choices.resolve(section, settings, mark)
 	for _, key in ipairs(SWITCHES) do
 		local path = SWITCH_PATH[key]
 		local value = section and section[key]
@@ -289,7 +277,7 @@ function M.restore_configuration(snapshot)
 	if type(snapshot) ~= "table" or not DelayRules.valid_idle_reset_seconds(snapshot.idle_seconds)
 		or not Engine.valid_cascade_max_arrows(snapshot.cascade_max_arrows)
 		or not BackspaceRestore.valid_window_ms(snapshot[RESTORE_WINDOW_FIELD])
-		or not Reminder.is_mode(snapshot[LEAF.REMINDER_MODE]) then return false end
+		or not Choices.valid(snapshot) then return false end
 	for _, key in ipairs(SWITCHES) do
 		if type(snapshot[key]) ~= "boolean" then return false end
 	end
@@ -346,9 +334,9 @@ function M.magic_key_space_enabled()
 	return M.current()[LEAF.MAGIC_KEY_SPACE_ENABLED]
 end
 
---- @return boolean Whether « = » typed after a sum writes its result.
-function M.typed_sums_enabled()
-	return M.current()[LEAF.TYPED_SUMS_ENABLED]
+--- @return string mode What « = » typed after a sum does: "offer", "write" or "off".
+function M.typed_sums()
+	return M.current()[LEAF.TYPED_SUMS]
 end
 
 --- @return boolean Whether a Backspace right after an expansion undoes it.
@@ -515,28 +503,27 @@ function M.toggle_magic_key_space_enabled()
 	return M.set_magic_key_space_enabled(not M.magic_key_space_enabled())
 end
 
---- Sets whether « = » typed after a sum writes its result.
---- @param enabled boolean
+--- Publishes the answer of a leaf that has several.
+--- @param key string
+--- @param value any
 --- @return boolean committed
-function M.set_typed_sums_enabled(enabled)
-	return set_switch(LEAF.TYPED_SUMS_ENABLED, enabled)
+local function set_choice(key, value)
+	local path = Choices.admitted(key, value)
+	return path ~= nil and persist(path, key, value)
 end
 
---- Flips the result written after a typed sum.
+--- Sets what « = » typed after a sum does.
+--- @param mode string "offer", "write" or "off".
 --- @return boolean committed
-function M.toggle_typed_sums_enabled()
-	return M.set_typed_sums_enabled(not M.typed_sums_enabled())
+function M.set_typed_sums(mode)
+	return set_choice(LEAF.TYPED_SUMS, mode)
 end
 
 --- Sets what a text typed by hand although a hotstring produces it does.
 --- @param mode string "off", "reminder" or "strict".
 --- @return boolean committed
 function M.set_reminder_mode(mode)
-	if not Reminder.is_mode(mode) then
-		Logger.warn(LOG, "Invalid reminder mode '%s' refused.", tostring(mode))
-		return false
-	end
-	return persist(REMINDER_PATH, LEAF.REMINDER_MODE, mode)
+	return set_choice(LEAF.REMINDER_MODE, mode)
 end
 
 --- Sets how long after an expansion a Backspace still undoes it.

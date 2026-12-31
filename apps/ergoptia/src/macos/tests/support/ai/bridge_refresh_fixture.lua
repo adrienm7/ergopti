@@ -147,6 +147,11 @@ local function install_hotstrings(world)
 			world.resolved[#world.resolved + 1] = buffer
 			return answer(world.resolution, buffer, gate)
 		end,
+		sum_on_offer = function() return world.sum end,
+		apply_sum = function(sum)
+			world.applied[#world.applied + 1] = { sum = sum }
+			return world.apply_result
+		end,
 		apply_dictionary_completion = function(completion, shown_buffer)
 			world.applied[#world.applied + 1] = { completion = completion, buffer = shown_buffer }
 			return world.apply_result

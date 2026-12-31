@@ -23,6 +23,8 @@ local function corpus()
 end
 
 local CORPUS = corpus()
+local SumData = require("tests.lua.typed_sum_data")
+local NAMES = TypedSum.names(SumData.read)
 
 helpers.describe("typed sums: the shared cases (linux)", function()
 	helpers.it("holds cases with and without a result", function()
@@ -34,14 +36,16 @@ helpers.describe("typed sums: the shared cases (linux)", function()
 		helpers.assert_true(with > 0 and without > 0, string.format("%d with, %d without", with, without))
 	end)
 
+	SumData.run_random(helpers)
+
 	for index, vector in ipairs(CORPUS.vectors) do
 		helpers.it(string.format("case %d: %q", index, vector.typed), function()
 			local decimal_comma = vector.decimal_comma
 			if decimal_comma == nil then decimal_comma = CORPUS.defaults.decimal_comma end
 			local expected = vector.expected
-			helpers.assert_eq(TypedSum.of(vector.typed, decimal_comma), expected, "the result")
+			helpers.assert_eq(TypedSum.of(vector.typed, decimal_comma, NAMES), expected, "the result")
 			local written = expected ~= nil and vector.written or nil
-			helpers.assert_eq(TypedSum.written(vector.typed, decimal_comma), written, "what is written after « = »")
+			helpers.assert_eq(TypedSum.written(vector.typed, decimal_comma, NAMES), written, "what is written after « = »")
 		end)
 	end
 end)

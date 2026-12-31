@@ -130,5 +130,7 @@ cases = [
 	"shipped_metrics_encrypt_off_removed",
 	"shipped_metrics_encrypt_on_kept_as_promise",
 	"shipped_dictionary_switch_on_corrects",
-	"shipped_dictionary_switch_off_leaves_alone"
+	"shipped_dictionary_switch_off_leaves_alone",
+	"shipped_typed_sums_on_writes",
+	"shipped_typed_sums_off_stays_off",
 ]

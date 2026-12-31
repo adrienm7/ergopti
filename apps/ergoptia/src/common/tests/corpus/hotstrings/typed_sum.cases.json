@@ -1,6 +1,6 @@
 {
 	"$schema": "https://ergopti.com/schema/corpus/hotstrings.v1.json",
-	"description": "The result of the sum a text ends with, « = » included (hotstrings.typed_sums_enabled on the computers, « sums » on the phones). typed is the text up to the cursor; decimal_comma (default true, a French machine) says whether the user's language parts decimals with a comma, used only when the sum holds neither a comma nor a point; expected is the result, null when the text ends with no sum; written, when there is a result, is what a computer types right after « = »: the result after the same space as stands before « = ». Where Sum.java and Sum.swift differ the more useful Swift rule holds: a tab is a space, and a number or a step past 38 digits gives nothing. Replayed by common/hotstrings/engine/matcher/typed_sum.lua (macOS and Linux), windows/hotstrings/engine/expander/typed_sum.ahk, Sum.java and Sum.swift.",
+	"description": "The result of the sum a text ends with, « = » included (hotstrings.typed_sums on the computers, « sums » on the phones). typed is the text up to the cursor; decimal_comma (default true, a French machine) says whether the user's language parts decimals with a comma, used only when the sum holds neither a comma nor a point; expected is the result, null when the text ends with no sum; written, when there is a result, is what a computer types right after « = »: the result after the same space as stands before « = ». Where Sum.java and Sum.swift differ the more useful Swift rule holds: a tab is a space, and a number or a step past 38 digits gives nothing. Replayed by common/hotstrings/engine/matcher/typed_sum.lua (macOS and Linux), windows/hotstrings/engine/expander/typed_sum.ahk, Sum.java and Sum.swift.",
 	"defaults": {
 		"decimal_comma": true
 	},
@@ -117,11 +117,13 @@
 		},
 		{
 			"typed": "1e3 + 1 =",
-			"expected": null
+			"expected": "1001",
+			"written": " 1001"
 		},
 		{
 			"typed": "Prix : 19,99 × 3 =",
-			"expected": null
+			"expected": "59,97",
+			"written": " 59,97"
 		},
 		{
 			"typed": "été 2+3 =",
@@ -242,6 +244,970 @@
 			"typed": "100000000000000000000 / 1000000000000000 =",
 			"expected": "100000",
 			"written": " 100000"
+		},
+		{
+			"typed": "prix 12+3 =",
+			"expected": "15",
+			"written": " 15"
+		},
+		{
+			"typed": "taux : 5*2 =",
+			"expected": "10",
+			"written": " 10"
+		},
+		{
+			"typed": "deux 12+3 =",
+			"expected": "15",
+			"written": " 15"
+		},
+		{
+			"typed": "deux2+3 =",
+			"expected": null
+		},
+		{
+			"typed": "3 x 4 =",
+			"expected": "12",
+			"written": " 12"
+		},
+		{
+			"typed": "2x+3 =",
+			"expected": null
+		},
+		{
+			"typed": "x2+3 =",
+			"expected": null
+		},
+		{
+			"typed": "a x 3 + 2 =",
+			"expected": null
+		},
+		{
+			"typed": "x 12+3 =",
+			"expected": null
+		},
+		{
+			"typed": "2^10 =",
+			"expected": "1024",
+			"written": " 1024"
+		},
+		{
+			"typed": "5² =",
+			"expected": "25",
+			"written": " 25"
+		},
+		{
+			"typed": "5²=",
+			"expected": "25",
+			"written": "25"
+		},
+		{
+			"typed": "2**3 =",
+			"expected": "8",
+			"written": " 8"
+		},
+		{
+			"typed": "2 ** 3=",
+			"expected": "8",
+			"written": "8"
+		},
+		{
+			"typed": "2* *3 =",
+			"expected": null
+		},
+		{
+			"typed": "2^3^2 =",
+			"expected": "512",
+			"written": " 512"
+		},
+		{
+			"typed": "-2^2 =",
+			"expected": "-4",
+			"written": " -4"
+		},
+		{
+			"typed": "2^-1 =",
+			"expected": "0,5",
+			"written": " 0,5"
+		},
+		{
+			"typed": "2⁻² =",
+			"expected": "0,25",
+			"written": " 0,25"
+		},
+		{
+			"typed": "5! =",
+			"expected": "120",
+			"written": " 120"
+		},
+		{
+			"typed": "5!=",
+			"expected": null
+		},
+		{
+			"typed": "5 != ",
+			"expected": null
+		},
+		{
+			"typed": "5 ! =",
+			"expected": null
+		},
+		{
+			"typed": "x != ",
+			"expected": null
+		},
+		{
+			"typed": "3!! =",
+			"expected": null
+		},
+		{
+			"typed": "5,5! =",
+			"expected": null
+		},
+		{
+			"typed": "(-3)! =",
+			"expected": null
+		},
+		{
+			"typed": "sqrt(16) =",
+			"expected": "4",
+			"written": " 4"
+		},
+		{
+			"typed": "SQRT(16) =",
+			"expected": "4",
+			"written": " 4"
+		},
+		{
+			"typed": "Racine(16) =",
+			"expected": "4",
+			"written": " 4"
+		},
+		{
+			"typed": "√16 =",
+			"expected": "4",
+			"written": " 4"
+		},
+		{
+			"typed": "√ 16 =",
+			"expected": "4",
+			"written": " 4"
+		},
+		{
+			"typed": "√(9+16) =",
+			"expected": "5",
+			"written": " 5"
+		},
+		{
+			"typed": "√5² =",
+			"expected": "5",
+			"written": " 5"
+		},
+		{
+			"typed": "√9! =",
+			"expected": null
+		},
+		{
+			"typed": "√(-4) =",
+			"expected": null
+		},
+		{
+			"typed": "exp(1) =",
+			"expected": "2,71828182846",
+			"written": " 2,71828182846"
+		},
+		{
+			"typed": "EXP(1) =",
+			"expected": "2,71828182846",
+			"written": " 2,71828182846"
+		},
+		{
+			"typed": "ln(e) =",
+			"expected": "1",
+			"written": " 1"
+		},
+		{
+			"typed": "log(100) =",
+			"expected": "2",
+			"written": " 2"
+		},
+		{
+			"typed": "log(0) =",
+			"expected": null
+		},
+		{
+			"typed": "sin(30°) =",
+			"expected": "0,5",
+			"written": " 0,5"
+		},
+		{
+			"typed": "sin(180°) =",
+			"expected": "0",
+			"written": " 0"
+		},
+		{
+			"typed": "sin(π) =",
+			"expected": "0",
+			"written": " 0"
+		},
+		{
+			"typed": "SIN(PI) =",
+			"expected": "0",
+			"written": " 0"
+		},
+		{
+			"typed": "cos(90°) =",
+			"expected": "0",
+			"written": " 0"
+		},
+		{
+			"typed": "tan(90°) =",
+			"expected": null
+		},
+		{
+			"typed": "tan(45°) =",
+			"expected": "1",
+			"written": " 1"
+		},
+		{
+			"typed": "20° + 5 =",
+			"expected": null
+		},
+		{
+			"typed": "sin(30°)° =",
+			"expected": null
+		},
+		{
+			"typed": "abs(-3) =",
+			"expected": "3",
+			"written": " 3"
+		},
+		{
+			"typed": "round(2,5) =",
+			"expected": "3",
+			"written": " 3"
+		},
+		{
+			"typed": "arrondi(2,5) =",
+			"expected": "3",
+			"written": " 3"
+		},
+		{
+			"typed": "round(1,005; 2) =",
+			"expected": "1,01",
+			"written": " 1,01"
+		},
+		{
+			"typed": "round(-2,5) =",
+			"expected": "-3",
+			"written": " -3"
+		},
+		{
+			"typed": "min(2; 3) =",
+			"expected": "2",
+			"written": " 2"
+		},
+		{
+			"typed": "min(2, 3) =",
+			"expected": "2",
+			"written": " 2"
+		},
+		{
+			"typed": "min(2,3) =",
+			"expected": null
+		},
+		{
+			"typed": "min(2,3) =",
+			"decimal_comma": false,
+			"expected": "2",
+			"written": " 2"
+		},
+		{
+			"typed": "max(2,3) =",
+			"decimal_comma": false,
+			"expected": "3",
+			"written": " 3"
+		},
+		{
+			"typed": "max(2,5; 3,5) =",
+			"expected": "3,5",
+			"written": " 3,5"
+		},
+		{
+			"typed": "max(2.5, 1) =",
+			"decimal_comma": false,
+			"expected": "2.5",
+			"written": " 2.5"
+		},
+		{
+			"typed": "5 min(3) =",
+			"expected": null
+		},
+		{
+			"typed": "5 min (3+4) =",
+			"expected": null
+		},
+		{
+			"typed": "2π =",
+			"expected": "6,28318530718",
+			"written": " 6,28318530718"
+		},
+		{
+			"typed": "2pi =",
+			"expected": "6,28318530718",
+			"written": " 6,28318530718"
+		},
+		{
+			"typed": "2 * PI =",
+			"expected": "6,28318530718",
+			"written": " 6,28318530718"
+		},
+		{
+			"typed": "pi x 2 =",
+			"expected": "6,28318530718",
+			"written": " 6,28318530718"
+		},
+		{
+			"typed": "π =",
+			"expected": null
+		},
+		{
+			"typed": "pi =",
+			"expected": null
+		},
+		{
+			"typed": "e =",
+			"expected": null
+		},
+		{
+			"typed": "e + 1 =",
+			"expected": "3,71828182846",
+			"written": " 3,71828182846"
+		},
+		{
+			"typed": "la vitamine e + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "2e + 3 =",
+			"expected": null
+		},
+		{
+			"typed": "2(3+4) =",
+			"expected": "14",
+			"written": " 14"
+		},
+		{
+			"typed": "(1+2)(3+4) =",
+			"expected": "21",
+			"written": " 21"
+		},
+		{
+			"typed": "2 (3+4) =",
+			"expected": null
+		},
+		{
+			"typed": "6/2(1+2) =",
+			"expected": null
+		},
+		{
+			"typed": "1/2π =",
+			"expected": null
+		},
+		{
+			"typed": "2(3)^2 =",
+			"expected": "18",
+			"written": " 18"
+		},
+		{
+			"typed": "1E3 + 1 =",
+			"expected": "1001",
+			"written": " 1001"
+		},
+		{
+			"typed": "1,5E-3 * 2 =",
+			"expected": "0,003",
+			"written": " 0,003"
+		},
+		{
+			"typed": "2 * 1,5E-3 =",
+			"expected": "0,003",
+			"written": " 0,003"
+		},
+		{
+			"typed": "2 * 1,5e−3 =",
+			"expected": "0,003",
+			"written": " 0,003"
+		},
+		{
+			"typed": "1e3 =",
+			"expected": null
+		},
+		{
+			"typed": "f(2)(3) =",
+			"expected": null
+		},
+		{
+			"typed": "12/05/2024 =",
+			"expected": null
+		},
+		{
+			"typed": "2024-12-31 =",
+			"expected": null
+		},
+		{
+			"typed": "31-12-2026 =",
+			"expected": null
+		},
+		{
+			"typed": "12:30 + 5 =",
+			"expected": null
+		},
+		{
+			"typed": "10:4 =",
+			"expected": "2,5",
+			"written": " 2,5"
+		},
+		{
+			"typed": "10-2-3 =",
+			"expected": "5",
+			"written": " 5"
+		},
+		{
+			"typed": "12/3/4 =",
+			"expected": "1",
+			"written": " 1"
+		},
+		{
+			"typed": "En 2024 12+3 =",
+			"expected": null
+		},
+		{
+			"typed": "3. 12+3 =",
+			"expected": null
+		},
+		{
+			"typed": ".5+1 =",
+			"expected": "1.5",
+			"written": " 1.5"
+		},
+		{
+			"typed": "5.+1 =",
+			"expected": "6",
+			"written": " 6"
+		},
+		{
+			"typed": "0.1 + 0.2 - 0.3 =",
+			"expected": "0",
+			"written": " 0"
+		},
+		{
+			"typed": "1000000,1 - 1000000 =",
+			"expected": "0,1",
+			"written": " 0,1"
+		},
+		{
+			"typed": "1000000000000001 - 1000000000000000 =",
+			"expected": "1",
+			"written": " 1"
+		},
+		{
+			"typed": "Génial ! 12+3 =",
+			"expected": "15",
+			"written": " 15"
+		},
+		{
+			"typed": "m² + 3 =",
+			"expected": null
+		},
+		{
+			"typed": "20 m² =",
+			"expected": null
+		},
+		{
+			"typed": "[5]²=",
+			"expected": null
+		},
+		{
+			"typed": "0^0 =",
+			"expected": null
+		},
+		{
+			"typed": "0^-1 =",
+			"expected": null
+		},
+		{
+			"typed": "(-8)^(1/3) =",
+			"expected": null
+		},
+		{
+			"typed": "16^0,5 =",
+			"expected": "4",
+			"written": " 4"
+		},
+		{
+			"typed": "10^40 =",
+			"expected": null
+		},
+		{
+			"typed": "a_2+3 =",
+			"expected": null
+		},
+		{
+			"typed": "1,5e-5*1 =",
+			"expected": "0,000015",
+			"written": " 0,000015"
+		},
+		{
+			"typed": "12 000 + 500 =",
+			"expected": "12500",
+			"written": " 12500"
+		},
+		{
+			"typed": "2sin(30°)+1,5 =",
+			"expected": "2,5",
+			"written": " 2,5"
+		},
+		{
+			"typed": "5x2=",
+			"expected": "10",
+			"written": "10"
+		},
+		{
+			"typed": "1920x1080 =",
+			"expected": "2073600",
+			"written": " 2073600"
+		},
+		{
+			"typed": "3xx4 =",
+			"expected": null
+		},
+		{
+			"typed": "a, 12+3 =",
+			"expected": "15",
+			"written": " 15"
+		},
+		{
+			"typed": "n° 12+3 =",
+			"expected": "15",
+			"written": " 15"
+		},
+		{
+			"typed": "C(5)=",
+			"expected": null
+		},
+		{
+			"typed": "@media (2) =",
+			"expected": null
+		},
+		{
+			"typed": "25!  =",
+			"expected": null
+		},
+		{
+			"typed": "x^2 =",
+			"expected": null
+		},
+		{
+			"typed": "10 % 3 =",
+			"expected": null
+		},
+		{
+			"typed": "80+10 %=",
+			"expected": "88",
+			"written": "88"
+		},
+		{
+			"typed": "10² x 10 =",
+			"expected": "1000",
+			"written": " 1000"
+		},
+		{
+			"typed": "round(log(2);5) =",
+			"expected": "0,30103",
+			"written": " 0,30103"
+		},
+		{
+			"typed": "sin (3+4) =",
+			"expected": null
+		},
+		{
+			"typed": "covid-19+3 =",
+			"expected": null
+		},
+		{
+			"typed": "2 ^ 10 =",
+			"expected": "1024",
+			"written": " 1024"
+		},
+		{
+			"typed": "2 ** 3 =",
+			"expected": "8",
+			"written": " 8"
+		},
+		{
+			"typed": "5² + 1 =",
+			"expected": "26",
+			"written": " 26"
+		},
+		{
+			"typed": "5! / 4 =",
+			"expected": "30",
+			"written": " 30"
+		},
+		{
+			"typed": "√16 + 1 =",
+			"expected": "5",
+			"written": " 5"
+		},
+		{
+			"typed": "max(2 ; 3) =",
+			"expected": "3",
+			"written": " 3"
+		},
+		{
+			"typed": "1 000 × 2² =",
+			"expected": "4000",
+			"written": " 4000"
+		},
+		{
+			"typed": "2 ^ 10 =",
+			"expected": "1024",
+			"written": " 1024"
+		},
+		{
+			"typed": "2 ** 3 =",
+			"expected": "8",
+			"written": " 8"
+		},
+		{
+			"typed": "5² + 1 =",
+			"expected": "26",
+			"written": " 26"
+		},
+		{
+			"typed": "5! / 4 =",
+			"expected": "30",
+			"written": " 30"
+		},
+		{
+			"typed": "√16 + 1 =",
+			"expected": "5",
+			"written": " 5"
+		},
+		{
+			"typed": "max(2 ; 3) =",
+			"expected": "3",
+			"written": " 3"
+		},
+		{
+			"typed": "1 000 × 2² =",
+			"expected": "4000",
+			"written": " 4000"
+		},
+		{
+			"typed": "2 ^ 10 =",
+			"expected": "1024",
+			"written": " 1024"
+		},
+		{
+			"typed": "2 ** 3 =",
+			"expected": "8",
+			"written": " 8"
+		},
+		{
+			"typed": "5² + 1 =",
+			"expected": "26",
+			"written": " 26"
+		},
+		{
+			"typed": "5! / 4 =",
+			"expected": "30",
+			"written": " 30"
+		},
+		{
+			"typed": "√16 + 1 =",
+			"expected": "5",
+			"written": " 5"
+		},
+		{
+			"typed": "max(2 ; 3) =",
+			"expected": "3",
+			"written": " 3"
+		},
+		{
+			"typed": "1 000 × 2² =",
+			"expected": "4000",
+			"written": " 4000"
+		},
+		{
+			"typed": "4*10%(3) =",
+			"expected": null
+		},
+		{
+			"typed": "e x 2 =",
+			"expected": "5,43656365692",
+			"written": " 5,43656365692"
+		},
+		{
+			"typed": "PI x 2 =",
+			"expected": "6,28318530718",
+			"written": " 6,28318530718"
+		},
+		{
+			"typed": "3 x ,5 =",
+			"expected": "1,5",
+			"written": " 1,5"
+		},
+		{
+			"typed": "3 x sqrt(4) =",
+			"expected": "6",
+			"written": " 6"
+		},
+		{
+			"typed": "3 x (2) =",
+			"expected": "6",
+			"written": " 6"
+		},
+		{
+			"typed": "3 x √4 =",
+			"expected": "6",
+			"written": " 6"
+		},
+		{
+			"typed": "3 x -2 =",
+			"expected": "-6",
+			"written": " -6"
+		},
+		{
+			"typed": "3 x π =",
+			"expected": "9,42477796077",
+			"written": " 9,42477796077"
+		},
+		{
+			"typed": "3 x =",
+			"expected": null
+		},
+		{
+			"typed": "3 x ! =",
+			"expected": null
+		},
+		{
+			"typed": "ok ; 2+3 =",
+			"expected": "5",
+			"written": " 5"
+		},
+		{
+			"typed": "_2+3 =",
+			"expected": null
+		},
+		{
+			"typed": "ln(0) =",
+			"expected": null
+		},
+		{
+			"typed": "ln(-1) =",
+			"expected": null
+		},
+		{
+			"typed": "exp(1000) =",
+			"expected": null
+		},
+		{
+			"typed": "0^2 =",
+			"expected": "0",
+			"written": " 0"
+		},
+		{
+			"typed": "(-2)^0,5 =",
+			"expected": null
+		},
+		{
+			"typed": "(-2)^2 =",
+			"expected": "4",
+			"written": " 4"
+		},
+		{
+			"typed": "(-2)^3 =",
+			"expected": "-8",
+			"written": " -8"
+		},
+		{
+			"typed": "1^1000 =",
+			"expected": "1",
+			"written": " 1"
+		},
+		{
+			"typed": "2^-1000 =",
+			"expected": null
+		},
+		{
+			"typed": "34! + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "(-1)! + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "2,5! + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "round(2,5 ; -1) =",
+			"expected": null
+		},
+		{
+			"typed": "round(2,5 ; 13) =",
+			"expected": null
+		},
+		{
+			"typed": "round(2,345 ; 2) =",
+			"expected": "2,35",
+			"written": " 2,35"
+		},
+		{
+			"typed": "round(2,5 ; 1,5) =",
+			"expected": null
+		},
+		{
+			"typed": "abs(1 ; 2) =",
+			"expected": null
+		},
+		{
+			"typed": "round(1 ; 2 ; 3) =",
+			"expected": null
+		},
+		{
+			"typed": "min(3) =",
+			"expected": null
+		},
+		{
+			"typed": "max(3) =",
+			"expected": null
+		},
+		{
+			"typed": "min(4 ; 3 ; 5) =",
+			"expected": "3",
+			"written": " 3"
+		},
+		{
+			"typed": "1 23 + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "1 2 + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "1 2345 + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "2024 123 + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "12 345 + 1 =",
+			"expected": "12346",
+			"written": " 12346"
+		},
+		{
+			"typed": "1e+3 + 1 =",
+			"expected": "1001",
+			"written": " 1001"
+		},
+		{
+			"typed": "2E−3 + 1 =",
+			"expected": "1,002",
+			"written": " 1,002"
+		},
+		{
+			"typed": "1e1000 + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "5e3e4 + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "12:30 + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "12:300 + 1 =",
+			"expected": "1,04",
+			"written": " 1,04"
+		},
+		{
+			"typed": "100:20 + 1 =",
+			"expected": "6",
+			"written": " 6"
+		},
+		{
+			"typed": "12:3 + 1 =",
+			"expected": "5",
+			"written": " 5"
+		},
+		{
+			"typed": "12/5-2024 =",
+			"expected": "-2021,6",
+			"written": " -2021,6"
+		},
+		{
+			"typed": "12/5/ 2024 =",
+			"expected": "0,00118577075099",
+			"written": " 0,00118577075099"
+		},
+		{
+			"typed": "12/123/2024 =",
+			"expected": "0,0000482020630483",
+			"written": " 0,0000482020630483"
+		},
+		{
+			"typed": "2024/12/123 =",
+			"expected": "1,37127371274",
+			"written": " 1,37127371274"
+		},
+		{
+			"typed": "123/12/2024 =",
+			"expected": "0,00506422924901",
+			"written": " 0,00506422924901"
+		},
+		{
+			"typed": "12-05-24 =",
+			"expected": "-17",
+			"written": " -17"
+		},
+		{
+			"typed": "12/05/24 =",
+			"expected": null
+		},
+		{
+			"typed": "12/05/123 =",
+			"expected": "0,019512195122",
+			"written": " 0,019512195122"
+		},
+		{
+			"typed": "5/4/3 =",
+			"expected": "0,416666666667",
+			"written": " 0,416666666667"
+		},
+		{
+			"typed": "2024/12/3 =",
+			"expected": null
+		},
+		{
+			"typed": "sqrt(-1) =",
+			"expected": null
+		},
+		{
+			"typed": "√-4 =",
+			"expected": null
+		},
+		{
+			"typed": "log(1000) =",
+			"expected": "3",
+			"written": " 3"
 		}
 	]
 }

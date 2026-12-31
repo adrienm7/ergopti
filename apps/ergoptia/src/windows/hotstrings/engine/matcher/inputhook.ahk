@@ -1639,7 +1639,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				if (HSEMatch != "")
 					HSE_LastEndChar := "", HSE_TypoNbspStripped := false
 			}
-			; Then the result of a sum, after its « = » (hotstrings.typed_sums_enabled).
+			; Then the result of a sum, after its « = » (hotstrings.typed_sums).
 			if (HSEMatch == "") {
 				HSEMatch := TypedSum_Spec(Char)
 				if (HSEMatch != "")
@@ -1816,9 +1816,9 @@ _OnPrefixKeyDown(IH, VK, SC) {
 		_PrefixEndKeyClaim := 0
 		return
 	}
-	; This Tab accepts a dictionary completion: the acceptance reads the buffers
+	; This Tab takes a dictionary completion or the result of a sum: that reads the buffers
 	; (or has already updated them), so the Tab must not reset them.
-	if (VK == 0x09 and DictionaryLayer_ClaimTabKeyDown())
+	if (VK == 0x09 and (DictionaryLayer_ClaimTabKeyDown() or LocalOffer_ClaimTabKeyDown(_TypedSumOffer)))
 		return
 	; Synthetic key events are rejected by InputHook I1.  Only an explicit
 	; engine-level suppression (used by standalone/manual callers) blocks a
@@ -2381,7 +2381,8 @@ _PrefixDismissStaleSuggestion(DbgTag := "PrefixChanged", HideFn := TooltipHide) 
 	HasVisibleDecision := IsObject(_PrefixVisibleFireDecisions)
 		and _PrefixVisibleFireDecisions.Length > 0
 	; A dictionary completion carries no hotstring decision but is hidden the same way.
-	HadOffer := DictionaryLayer_TakeOffer()
+	HadSum := LocalOffer_Drop(_TypedSumOffer)
+	HadOffer := DictionaryLayer_TakeOffer() or HadSum
 	if !IsObject(_KLLastShownSuggestion) and !HasVisibleDecision and !HadOffer
 		return false
 	HideFn.Call(DbgTag, true)
@@ -2401,6 +2402,7 @@ _PrefixInvalidateVisibleSuggestion() {
 	try _PrefixVisibleFireDecisions := []
 	finally Critical(PreviousCritical)
 	DictionaryLayer_TakeOffer()
+	LocalOffer_Drop(_TypedSumOffer)
 	TooltipCancelPendingRequest()
 }
 
@@ -2549,8 +2551,9 @@ HotstringPrefixWatcherOnSurfacePresented(Items, SurfaceToken) {
 		Critical(PreviousCritical)
 	}
 	if ClosesHotstringSuggestion {
-		; A dictionary completion becomes acceptable only once its bubble is painted.
+		; What the driver offers becomes acceptable only once its bubble is painted.
 		DictionaryLayer_CompletionPresented(Items, SurfaceToken)
+		LocalOffer_Presented(_TypedSumOffer, Items, SurfaceToken)
 		return _NotifySuggestionDismissedForSurfaceReplacement(SurfaceToken)
 	}
 	if !IsSet(PrimaryItem)
@@ -3177,13 +3180,16 @@ _PrefixFireLater(Spec, Ending) {
 	return true
 }
 
-; With no hotstring row to show, the dictionary layer may offer the completion
-; of the word (dictionary/engine/layer.ahk); otherwise the empty answer retires
+; With no hotstring row to show, the sum just typed may offer its result
+; (typed_sum.ahk), or the dictionary layer the completion of the word
+; (dictionary/engine/layer.ahk); otherwise the empty answer retires
 ; the surface. The offer passes the same last currency check as a hotstring row.
 _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration, InputContextGeneration) {
+	Items := TypedSumOffer_Items(ContentGeneration, InputContextGeneration)
 	; The word engine answers on a later turn, which asks for the row again.
-	Items := DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration,
-		() => _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration, InputContextGeneration))
+	if !IsObject(Items)
+		Items := DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration,
+			() => _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration, InputContextGeneration))
 	; Meanwhile the pixels of the letter before stay, as while a render is throttled: nothing claims them.
 	if Items == DICTIONARY_ANSWER_AWAITED
 		return true

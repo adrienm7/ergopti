@@ -561,7 +561,7 @@ _DictionaryLayer_LastCharacters(Text, Count) {
  * @returns {Array|String} The rows for TooltipShow, "" for none, or DICTIONARY_ANSWER_AWAITED.
  */
 DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputGeneration, OnAnswer := (*) => 0) {
-	global _DictionaryLayer, HSE_Buffer, HSE_PrivateAncestry, UI_LLM_HINT_ACCEPT_KEY
+	global _DictionaryLayer, HSE_Buffer, HSE_PrivateAncestry
 	Layer := _DictionaryLayer
 	if !IsObject(Layer) || !DictionaryChoices_Offers(Layer.Choices) || A_IsSuspended || HSE_PrivateAncestry != ""
 		return ""
@@ -653,15 +653,10 @@ _DictionaryLayer_Suggested(Layer, Asked, OnAnswer, Best) {
 
 ; Keeps an offer and gives the preview row that shows it.
 _DictionaryLayer_OfferItems(Layer, Result, ContentGeneration, InputGeneration) {
-	global HSE_Buffer, UI_LLM_HINT_ACCEPT_KEY
 	Offer := { Word: Result.Word, Output: Result.Output, Suffix: Result.Suffix, Category: Result.Category,
-		Section: Result.Section, Buffer: HSE_Buffer, Corrects: Result.HasOwnProp("Corrects") && Result.Corrects,
-		ContentGeneration: ContentGeneration, InputGeneration: InputGeneration, Surface: 0 }
-	Layer.Offer := Offer
-	Layer.TabKeyDownSeen := false
-	return [{ Text: Result.Output, TriggerLabel: KeyNameComboLabel(UI_LLM_HINT_ACCEPT_KEY), Glyph: "",
-		GlyphNameKey: "", ColorHex: "", DurationSec: 0, Trigger: Result.Word, Category: Result.Category,
-		IsDimmed: false, IsPrivate: false, DictionaryOffer: Offer }]
+		Section: Result.Section, Corrects: Result.HasOwnProp("Corrects") && Result.Corrects }
+	return LocalOffer_Row(Layer, Offer, { Text: Result.Output, Trigger: Result.Word, Category: Result.Category },
+		ContentGeneration, InputGeneration)
 }
 
 /**
@@ -673,13 +668,7 @@ _DictionaryLayer_OfferItems(Layer, Result, ContentGeneration, InputGeneration) {
  */
 DictionaryLayer_CompletionPresented(Items, SurfaceToken) {
 	global _DictionaryLayer
-	if !IsObject(_DictionaryLayer) || !(Items is Array) || !Items.Length
-		return false
-	Item := Items[1]
-	if !IsObject(Item) || !Item.HasOwnProp("DictionaryOffer") || Item.DictionaryOffer !== _DictionaryLayer.Offer
-		return false
-	_DictionaryLayer.Offer.Surface := SurfaceToken
-	return true
+	return IsObject(_DictionaryLayer) && LocalOffer_Presented(_DictionaryLayer, Items, SurfaceToken)
 }
 
 /**
@@ -688,19 +677,8 @@ DictionaryLayer_CompletionPresented(Items, SurfaceToken) {
  * @returns {Boolean}
  */
 DictionaryLayer_CompletionVisible() {
-	global _DictionaryLayer, HSE_Buffer, _PrefixContentGeneration, _PrefixInputContextGeneration
-	if !IsSet(_DictionaryLayer) || !IsObject(_DictionaryLayer) || A_IsSuspended
-		return false
-	; The Tab #HotIf evaluates this from the first message pump, before the
-	; hotstring engine's includes have assigned the buffers it compares
-	; (hotif-globals-boot-safe): no completion can be on screen then.
-	if !IsSet(HSE_Buffer) || !IsSet(_PrefixContentGeneration) || !IsSet(_PrefixInputContextGeneration)
-		return false
-	Offer := _DictionaryLayer.Offer
-	return IsObject(Offer) && IsObject(Offer.Surface) && _DictionaryLayer.SurfaceFn.Call(Offer.Surface)
-		&& Offer.ContentGeneration == _PrefixContentGeneration
-		&& Offer.InputGeneration == _PrefixInputContextGeneration
-		&& Offer.Buffer == HSE_Buffer
+	global _DictionaryLayer
+	return IsSet(_DictionaryLayer) && IsObject(_DictionaryLayer) && LocalOffer_IsVisible(_DictionaryLayer)
 }
 
 /**
@@ -709,10 +687,7 @@ DictionaryLayer_CompletionVisible() {
  */
 DictionaryLayer_TakeOffer() {
 	global _DictionaryLayer
-	if !IsSet(_DictionaryLayer) || !IsObject(_DictionaryLayer) || !IsObject(_DictionaryLayer.Offer)
-		return false
-	_DictionaryLayer.Offer := 0
-	return true
+	return IsSet(_DictionaryLayer) && IsObject(_DictionaryLayer) && LocalOffer_Drop(_DictionaryLayer)
 }
 
 /**
@@ -722,36 +697,21 @@ DictionaryLayer_TakeOffer() {
  */
 DictionaryLayer_ClaimTabKeyDown() {
 	global _DictionaryLayer
-	if !IsSet(_DictionaryLayer) || !IsObject(_DictionaryLayer)
-		return false
-	if _DictionaryLayer.TabClaimed {
-		_DictionaryLayer.TabClaimed := false
-		return true
-	}
-	if !DictionaryLayer_CompletionVisible()
-		return false
-	_DictionaryLayer.TabKeyDownSeen := true
-	return true
+	return IsSet(_DictionaryLayer) && IsObject(_DictionaryLayer) && LocalOffer_ClaimTabKeyDown(_DictionaryLayer)
 }
 
 /**
  * Types the completion on screen for the Tab press: the missing letters when
  * the typed prefix is already the word's beginning, otherwise the prefix is
- * erased and the word typed. It goes through the hotstring dispatcher, so every
- * host (atomic, terminal, Notepad) and the buffers follow as for an expansion.
+ * erased and the word typed.
  * @returns {Boolean} True when the press is consumed.
  */
 DictionaryLayer_CompletionTryAccept() {
-	global _DictionaryLayer, _PrefixPrivateResidue
+	global _DictionaryLayer
 	if !DictionaryLayer_CompletionVisible()
 		return false
 	Layer := _DictionaryLayer
-	Offer := Layer.Offer
-	Layer.Offer := 0
-	if Layer.TabKeyDownSeen
-		Layer.TabKeyDownSeen := false
-	else
-		Layer.TabClaimed := true
+	Offer := LocalOffer_BeginAccept(Layer)
 	Erases := Offer.Suffix == ""
 	Spec := {
 		Trigger: Erases ? Offer.Word : "",
@@ -770,24 +730,13 @@ DictionaryLayer_CompletionTryAccept() {
 	; A correction the user took from the bubble, then took back: the word typed is a word from now on.
 	if Offer.Corrects && IsObject(Layer.Words)
 		Spec.OnUndone := () => Layer.Words.Keep(Offer.Word)
-	PreviousCritical := Critical("On")
-	try {
-		_PrefixCancelRender()
-		TooltipHide("DictionaryAccept", true)
-		Effect := 0
-		Fired := HSE_DispatchMatch(Spec, "", &Effect)
-		if (Fired is Map) && Fired.Has("Pending")
-			return true
-		if !Fired {
-			LoggerWarn("Dictionary", "The completion could not be typed; Tab keeps its own action.")
-			Layer.TabClaimed := false
-			return false
-		}
-		_PrefixCommitPostFireEffect(Effect)
-		_HSE_QueueFireLog(Offer.Word, Offer.Output, "star", Offer.Category, Offer.Section)
-		LoggerDebug("Dictionary", "Completion accepted ({1}).", Erases ? "rewritten" : "suffix")
-		return true
-	} finally Critical(PreviousCritical)
+	return LocalOffer_Type(Layer, Spec, "DictionaryAccept", _DictionaryLayer_Accepted.Bind(Offer, Erases))
+}
+
+; Records a completion typed.
+_DictionaryLayer_Accepted(Offer, Erases) {
+	_HSE_QueueFireLog(Offer.Word, Offer.Output, "star", Offer.Category, Offer.Section)
+	LoggerDebug("Dictionary", "Completion accepted ({1}).", Erases ? "rewritten" : "suffix")
 }
 
 

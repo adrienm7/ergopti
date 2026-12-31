@@ -30,13 +30,14 @@ function M.run(helpers, driver_root)
 
 	helpers.describe("typed sums: the cases of the phones", function()
 		local sums = 0
+		local names = TypedSum.names(require("tests.lua.typed_sum_data").read)
 		for index, vector in ipairs(vectors) do
 			-- A null `expected` decodes to an absent member: no sum.
 			if vector.expected ~= nil then sums = sums + 1 end
 			helpers.it(string.format("(phone-sum %d) %q, %s", index, vector.text, vector.separator), function()
 				local comma = COMMA_OF[vector.separator]
 				helpers.assert_eq(type(comma), "boolean", "a decimal sign this contract knows")
-				helpers.assert_eq(TypedSum.of(vector.text, comma), vector.expected)
+				helpers.assert_eq(TypedSum.of(vector.text, comma, names), vector.expected)
 			end)
 		end
 		helpers.it("(phone-sum) the table holds sums and texts that are none", function()

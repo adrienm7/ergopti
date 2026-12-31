@@ -113,7 +113,7 @@ end
 local SWITCHES = { "click_resets_word", "arrow_resets_word", "shortcut_resets_word", "tap_hold_resets_word" }
 
 -- The same, with the switches that decide what is typed after an expansion.
-local STORED_SWITCHES = { "magic_key_space_enabled", "typed_sums_enabled" }
+local STORED_SWITCHES = { "magic_key_space_enabled" }
 for index, key in ipairs(SWITCHES) do table.insert(STORED_SWITCHES, index, key) end
 
 helpers.describe("word reset: the settings", function()

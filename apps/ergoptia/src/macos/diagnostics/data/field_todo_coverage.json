@@ -1137,7 +1137,7 @@
 		},
 		{
 			"id": "typed_sums",
-			"title": "Result after « = »: typed after a sum, undone by Backspace, none for a date or a version",
+			"title": "Result after « = »: shown after a sum, typed by Tab or by itself, undone by Backspace, none for a date or a version",
 			"checks": [],
 			"not_testable": "A field run types no text: a person types sums in a real editor, a browser and a chat, and reads the result, the decimal sign and what Backspace leaves."
 		},

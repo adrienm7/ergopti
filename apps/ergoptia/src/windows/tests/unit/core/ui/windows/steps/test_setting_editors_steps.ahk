@@ -201,20 +201,6 @@ _SettingEditorStep_Saves2() {
 		"save magic key with callbacks", "1 editor closed RepeatEnabled=1 key k {hotstrings={trigger_char='k'},shortcuts={}} | plan(c.toml,the magic key,[{Key='trigger_char',Section='hotstrings',Value='k'}],1) commit mine destroy(editor)",
 		"save magic key refused, with callbacks", "0" . P.Untouched . " plan(c.toml,the magic key,[{Key='trigger_char',Section='hotstrings',Value='k'}],function) commit told ['text','options']",
 		"save magic key, its callback refused", "0 editor closed RepeatEnabled=1 key k {hotstrings={trigger_char='k'},shortcuts={}} | plan(c.toml,the magic key,[{Key='trigger_char',Section='hotstrings',Value='k'}],0) commit mine E<Post-commit reload" . P.Malformed,
-		"save reminder", "1 editor closed ReminderMode='strict' RepeatEnabled=1" . P.Plain . "reminder_mode='strict'},shortcuts={}} | valid(strict) plan(c.toml,the hotstring reminder,[{Key='reminder_mode',Section='hotstrings',Value='strict'}],0) commit I<hotstrings.reminder_mode set to strict.> menu",
-		"save reminder without valid1", "0" . P.Untouched . " E<Refused reminder mode: not off, reminder or strict.>",
-		"save reminder without commit1", "0" . P.Untouched . P.Unsaved,
-		"save reminder without menu1", "0 editor closed ReminderMode='strict' RepeatEnabled=1" . P.Plain . "reminder_mode='strict'},shortcuts={}} | E<Post-commit tray rebuild" . P.Malformed,
-		"save reminder without valid1 raising", "raised Error no valid1 |",
-		"save reminder without commit1 raising", "raised Error no commit1 |",
-		"save reminder without menu1 raising", "0 editor closed ReminderMode='strict' RepeatEnabled=1" . P.Plain . "reminder_mode='strict'},shortcuts={}} | E<Post-commit tray rebuild" . P.Failed . "menu1.>",
-		"save reminder, a text for an answer", "0 editor closed ReminderMode='strict' RepeatEnabled=1" . P.Plain . "reminder_mode='strict'},shortcuts={}} | valid(strict) plan(c.toml,the hotstring reminder,[{Key='reminder_mode',Section='hotstrings',Value='strict'}],0) commit",
-		"save reminder in the desired state", "1 editor closed ReminderMode='strict' RepeatEnabled=1" . P.Plain . "repeat_key_enabled='live'},shortcuts={}} | valid(strict) plan(c.toml,the hotstring reminder,['desired','hotstrings.reminder_mode','strict',''],0) commit published I<hotstrings.reminder_mode set to strict.> menu",
-		"save reminder in a hurry", "'1 critical 7' editor closed ReminderMode='strict' RepeatEnabled=1" . P.Plain . "reminder_mode='strict'},shortcuts={}} | valid(strict)! plan(c.toml,the hotstring reminder,[{Key='reminder_mode',Section='hotstrings',Value='strict'}],0) commit I<hotstrings.reminder_mode set to strict.> menu",
-		"save reminder without the settings", "1 editor closed ReminderMode='strict' RepeatEnabled=1 key ★ {} | valid(strict) plan(c.toml,the hotstring reminder,[{Key='reminder_mode',Section='hotstrings',Value='strict'}],0) commit I<hotstrings.reminder_mode set to strict.> menu",
-		"save reminder with callbacks", "1 editor closed ReminderMode='strict' RepeatEnabled=1" . P.Plain . "reminder_mode='strict'},shortcuts={}} | valid(strict) plan(c.toml,the hotstring reminder,[{Key='reminder_mode',Section='hotstrings',Value='strict'}],1) commit I<hotstrings.reminder_mode set to strict.> mine",
-		"save reminder refused, with callbacks", "0" . P.Untouched . " valid(strict) plan(c.toml,the hotstring reminder,[{Key='reminder_mode',Section='hotstrings',Value='strict'}],function) commit told ['text','options']",
-		"save reminder, its callback refused", "0 editor closed ReminderMode='strict' RepeatEnabled=1" . P.Plain . "reminder_mode='strict'},shortcuts={}} | valid(strict) plan(c.toml,the hotstring reminder,[{Key='reminder_mode',Section='hotstrings',Value='strict'}],0) commit I<hotstrings.reminder_mode set to strict.> mine E<Post-commit tray rebuild" . P.Malformed,
 		"save repeat key", "1 editor closed RepeatEnabled=0" . P.Plain . "repeat_key_enabled=0},shortcuts={}} | plan(c.toml,the repeat-key toggle,[{Key='repeat_key_enabled',Section='hotstrings',Value=0}],0) commit generation projection menu",
 		"save repeat key without commit1", "0" . P.Untouched . P.Unsaved,
 		"save repeat key without menu1", "0 editor closed RepeatEnabled=0" . P.Plain . "repeat_key_enabled=0},shortcuts={}} | E<Post-commit tray rebuild" . P.Malformed,
@@ -398,13 +384,35 @@ _SettingEditorStep_Toggle(Name, Engine, Key, What) {
 		Save . ", its callback refused", "0" . Left(0) . " current" . Plan(0) . Logged(0) . " mine E<Post-commit tray rebuild" . P.Malformed]
 }
 
+; A setting with several answers, saved as Value: every refusal, then each other way.
+_SettingEditorStep_Answer(Name, Engine, Key, Value, What, Refusal) {
+	P := SettingEditorStepPiece
+	return ["save " . Name, "1 editor closed " . Engine . "='" . Value . "' RepeatEnabled=1" . P.Plain . Key . "='" . Value . "'},shortcuts={}} | valid(" . Value . ") plan(c.toml," . What . ",[{Key='" . Key . "',Section='hotstrings',Value='" . Value . "'}],0) commit I<hotstrings." . Key . " set to " . Value . ".> menu",
+		"save " . Name . " without valid1", "0" . P.Untouched . " E<" . Refusal . ">",
+		"save " . Name . " without commit1", "0" . P.Untouched . P.Unsaved,
+		"save " . Name . " without menu1", "0 editor closed " . Engine . "='" . Value . "' RepeatEnabled=1" . P.Plain . Key . "='" . Value . "'},shortcuts={}} | E<Post-commit tray rebuild" . P.Malformed,
+		"save " . Name . " without valid1 raising", "raised Error no valid1 |",
+		"save " . Name . " without commit1 raising", "raised Error no commit1 |",
+		"save " . Name . " without menu1 raising", "0 editor closed " . Engine . "='" . Value . "' RepeatEnabled=1" . P.Plain . Key . "='" . Value . "'},shortcuts={}} | E<Post-commit tray rebuild" . P.Failed . "menu1.>",
+		"save " . Name . ", a text for an answer", "0 editor closed " . Engine . "='" . Value . "' RepeatEnabled=1" . P.Plain . Key . "='" . Value . "'},shortcuts={}} | valid(" . Value . ") plan(c.toml," . What . ",[{Key='" . Key . "',Section='hotstrings',Value='" . Value . "'}],0) commit",
+		"save " . Name . " in the desired state", "1 editor closed " . Engine . "='" . Value . "' RepeatEnabled=1" . P.Plain . "repeat_key_enabled='live'},shortcuts={}} | valid(" . Value . ") plan(c.toml," . What . ",['desired','hotstrings." . Key . "','" . Value . "',''],0) commit published I<hotstrings." . Key . " set to " . Value . ".> menu",
+		"save " . Name . " in a hurry", "'1 critical 7' editor closed " . Engine . "='" . Value . "' RepeatEnabled=1" . P.Plain . Key . "='" . Value . "'},shortcuts={}} | valid(" . Value . ")! plan(c.toml," . What . ",[{Key='" . Key . "',Section='hotstrings',Value='" . Value . "'}],0) commit I<hotstrings." . Key . " set to " . Value . ".> menu",
+		"save " . Name . " without the settings", "1 editor closed " . Engine . "='" . Value . "' RepeatEnabled=1 key ★ {} | valid(" . Value . ") plan(c.toml," . What . ",[{Key='" . Key . "',Section='hotstrings',Value='" . Value . "'}],0) commit I<hotstrings." . Key . " set to " . Value . ".> menu",
+		"save " . Name . " with callbacks", "1 editor closed " . Engine . "='" . Value . "' RepeatEnabled=1" . P.Plain . Key . "='" . Value . "'},shortcuts={}} | valid(" . Value . ") plan(c.toml," . What . ",[{Key='" . Key . "',Section='hotstrings',Value='" . Value . "'}],1) commit I<hotstrings." . Key . " set to " . Value . ".> mine",
+		"save " . Name . " refused, with callbacks", "0" . P.Untouched . " valid(" . Value . ") plan(c.toml," . What . ",[{Key='" . Key . "',Section='hotstrings',Value='" . Value . "'}],function) commit told ['text','options']",
+		"save " . Name . ", its callback refused", "0 editor closed " . Engine . "='" . Value . "' RepeatEnabled=1" . P.Plain . Key . "='" . Value . "'},shortcuts={}} | valid(" . Value . ") plan(c.toml," . What . ",[{Key='" . Key . "',Section='hotstrings',Value='" . Value . "'}],0) commit I<hotstrings." . Key . " set to " . Value . ".> mine E<Post-commit tray rebuild" . P.Malformed]
+}
+
 _SettingEditorStep_All() {
 	Expected := _SettingEditorStep_MagicKey()
 	Expected.Push(_SettingEditorStep_Saves1()*)
 	Expected.Push(_SettingEditorStep_Saves2()*)
 	Expected.Push(_SettingEditorStep_Saves3()*)
 	Expected.Push(_SettingEditorStep_Toggle("space", "MagicKeySpaceEnabled", "magic_key_space_enabled", "the magic key space toggle")*)
-	Expected.Push(_SettingEditorStep_Toggle("sums", "TypedSumsEnabled", "typed_sums_enabled", "the typed sums toggle")*)
+	Expected.Push(_SettingEditorStep_Answer("reminder", "ReminderMode", "reminder_mode", "strict", "the hotstring reminder",
+		"Refused reminder mode: not off, reminder or strict.")*)
+	Expected.Push(_SettingEditorStep_Answer("sums", "TypedSums", "typed_sums", "write", "the result of a sum",
+		"Refused typed sums: not offer, write or off.")*)
 	Expected.Push(_SettingEditorStep_Asks()*)
 	Expected.Push(_SettingEditorStep_Others()*)
 	AssertChildReport(Expected, TestReportOfChild("fixtures\core\ui\setting_editors_body.ahk"))
