@@ -202,6 +202,13 @@
 			"reason": "the default only feeds the validation, which 1 and 2 both pass, and the returned entry spreads the original object, so a missing occurrence stays missing whatever the default is"
 		},
 		{
+			"file": "{tools}/mutation/config.cjs",
+			"source": ".map((glob) => ({ glob, start: normalize(glob) === glob ? glob.split(WILDCARD)[0] : '' }));",
+			"original": "normalize(glob) === glob",
+			"replacement": "false",
+			"reason": "an empty start only skips the quick refusal: matchesGlob is then asked for every file, and it refuses each one that does not open with the literal start of a normalized pattern"
+		},
+		{
 			"file": "{tools}/mutation/node-checks.cjs",
 			"source": "const text = fs.readFileSync(path.join(root, file), 'utf8').replace(COMMENT_LINE, '');",
 			"original": "''",

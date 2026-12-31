@@ -503,6 +503,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "return Admitted && this.Owners.Get(Scope, 0) == Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "compared with an owner whose CurrentFn has just been called, so an object: an owner retired by that call leaves 0 or 1, and neither equals it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",

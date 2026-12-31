@@ -99,7 +99,6 @@ function readTests(files, read) {
 function uncoveredTests({ targets }, { sources, lanes, placesOf, modules }) {
 	return lanes.flatMap(({ lane, tests, naming }) => {
 		const own = targets.filter((target) => target.lane === lane);
-		if (own.length === 0) return [];
 		const selected = (file) => own.some((target) => target.tests(file));
 		const mutated = sources.filter((file) => own.some((target) => target.mutate(file)));
 		const packages = new Set(mutated.map((file) => file.match(PACKAGE)?.[0]).filter(Boolean));

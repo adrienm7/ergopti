@@ -47,7 +47,7 @@ function anyOf(globs) {
 	// the pattern is dear and nearly every file is of another folder.
 	const wild = globs
 		.filter((glob) => !plain.has(glob))
-		.map((glob) => ({ glob, start: normalize(glob) === glob ? glob.split(WILDCARD, 1)[0] : '' }));
+		.map((glob) => ({ glob, start: normalize(glob) === glob ? glob.split(WILDCARD)[0] : '' }));
 	return (file) =>
 		plain.has(file) ||
 		wild.some(({ glob, start }) => file.startsWith(start) && path.posix.matchesGlob(file, glob));

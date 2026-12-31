@@ -378,7 +378,7 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 
 	_FlushQueue() {
 		; A request that waits for the end of a pause keeps its failure queued.
-		if this.DocumentUrl == "" || !this._FailureIsCurrent(this.Failure.Owner, this.Failure.Epoch)
+		if !this._FailureIsCurrent(this.Failure.Owner, this.Failure.Epoch)
 			return
 		this.Ready := true
 		Queue := this.Queue

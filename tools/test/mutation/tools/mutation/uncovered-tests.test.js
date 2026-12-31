@@ -55,6 +55,7 @@ test('every form of a name counts, once it says its module', () => {
 	for (const form of [
 		"x(1) require('driver.voice.engine.speak').say()",
 		'loadfile("./driver/voice/engine/speak.lua")',
+		'loadfile("/opt/share/driver/voice/engine/speak.lua")',
 		'loadfile("..\\\\voice\\\\engine\\\\speak.lua")',
 		'-- voice/engine/speak'
 	])
@@ -68,7 +69,8 @@ test('every form of a name counts, once it says its module', () => {
 		'require("speak")',
 		'require("other.engine.speak")',
 		'require("voice.engine.speaker")',
-		'require("voice.other.speak")'
+		'require("voice.other.speak")',
+		'require("voice.engines.peak")'
 	])
 		assert.deepEqual(left({ [SPEAK]: '', [unit('a')]: other }, SPEAK).lines, [], other);
 });
@@ -129,6 +131,11 @@ test('a package loses its tests as a whole, never for a part', () => {
 		`linux: none of the 2 tests of ${PACKAGE} is selected`
 	]);
 	assert.deepEqual(left(files, source, (file) => file === beside('linux', 'b')).lines, []);
+	assert.deepEqual(
+		left({ [source]: '', [beside('linux', 'a')]: '' }, source).lines,
+		[`linux: none of the 1 tests of ${PACKAGE} is selected`],
+		'its only test'
+	);
 	assert.deepEqual(
 		left(files, [source, SPEAK], undefined, 'windows').lines,
 		[],
