@@ -106,16 +106,8 @@ _EB_Logs(Root, Errors) {
 	return Text
 }
 
-; Under load, a quarantined boot sometimes finds its staged tray menu refused and
-; the entry stops there. That boot says nothing about the scenario: one more is run.
-_EB_Boot(Scenario, Files, Options := "") {
-	Boot := _EB_BootOnce(Scenario, Files, Options)
-	Refused := Boot["facts"].Get("uncaught_first", "") == "the configured startup menu could not be published"
-	return Refused && Scenario != "halted" ? _EB_BootOnce(Scenario, Files, Options) : Boot
-}
-
 ; Boots one scenario and returns everything it left.
-_EB_BootOnce(Scenario, Files, Options) {
+_EB_Boot(Scenario, Files, Options := "") {
 	Root := _EB_Profile(Files)
 	Code := _EB_Run(Root, Scenario, Options)
 	Facts := Map()

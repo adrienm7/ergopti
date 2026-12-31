@@ -1888,6 +1888,9 @@ _TrayRootBuildBoot(PublishAuthorizeFn) {
 	try {
 		InitSubMenus()
 		Published := initMenu(PublishAuthorizeFn)
+	} catch as Err {
+		BootProfile_StageAbort("tray menu", ErrorNet_Describe(Err))
+		throw Err
 	} finally {
 		_DriverReady := _SavedReady
 		_MenuPopulationBuilding := false
