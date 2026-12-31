@@ -125,7 +125,7 @@ It keeps these on the device:
 
 Full access is a choice made in the settings of iOS. It is used to read and keep the copies, and to show the learned words and the statistics in the app and in the widgets. Without it, the keyboard writes in the same way.
 
-The widgets of the home screen show these numbers, never the text typed. Without full access, the keyboard cannot give them any, and the widget says so. The count by key and by language only starts when the widget that shows it is added. iOS does not tell when a widget is removed: this count is erased when the keyboard closes, at the earliest seven days after the widget last asked for it. Erasing the statistics erases it too. The pinned copies and the note only appear in their own widget, which iOS may hide while the device is locked. The widgets send nothing over the Internet. These numbers follow the choice made for the system backup.
+The widgets of the home screen show these numbers, never the text typed. Without full access, the keyboard cannot give them any, and the widget says so. The count by key and by language only starts when the widget that shows it is added. iOS does not tell when a widget is removed. This count is therefore erased when the keyboard closes, at the earliest seven days after the widget last asked for it. Erasing the statistics erases it too. The pinned copies and the note only appear in their own widget, which iOS may hide while the device is locked. The widgets send nothing over the Internet. These numbers follow the choice made for the system backup.
 
 In a password field, iOS shows its own keyboard. The option for the names of the contacts, off at first, keeps these names in memory only: they are written nowhere.
 
