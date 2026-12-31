@@ -376,6 +376,10 @@ _LNLC_Started() {
 	_LOCH_Equal("warn stage=key_ledger desktop_watch=0: a release missed on a secure desktop or the lock screen can stay held.",
 		_LNLB.Journal[_LNLB.Journal.Length], "the desktop watch is told")
 	_LOCH_Equal("ErgoptiNav_Start | key port Closure", SubStr(_LOCH_Take(), 1, 35), "the press ledger is published")
+	_LNLB.Answers["ErgoptiNav_QueryKeyPress"] := (Args) => (NumPut("UInt", Args[2], "UInt64", 7, Args[4], 4), 0)
+	Press := _LNLB.KeyPort.Call(0x1D)
+	_LOCH_Equal("29 7", Press.flags . " " . Press.sequence, "the keyboard asks it for the key it names")
+	_LOCH_Equal("ErgoptiNav_QueryKeyPress", _LOCH_Take(), "through the export found at the start")
 	_LNLB_Registers(-11)
 	_LNLB_Refused("Terminal route metadata registration was not admitted at startup.", Start)
 	_LOCH_Take()

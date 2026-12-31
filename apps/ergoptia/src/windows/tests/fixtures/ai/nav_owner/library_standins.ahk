@@ -79,7 +79,7 @@ _LNLB_Told(Level, Template, Values*) => _LNLB.Journal.Push(Level . " " . Format(
 LoggerDebug(Tag, Template, Values*) => _LNLB_Told("debug", Template, Values*)
 LoggerWarn(Tag, Template, Values*) => _LNLB_Told("warn", Template, Values*)
 LoggerError(Tag, Template, Values*) => _LNLB_Told("error", Template, Values*)
-KS_NativeKeyPressPort(Port) => _LOCH_Note("key port " . Type(Port))
+KS_NativeKeyPressPort(Port) => (_LNLB.KeyPort := Port, _LOCH_Note("key port " . Type(Port)))
 
 ; The errors told since the last question, without their common start.
 _LNLB_Errors() {

@@ -209,3 +209,34 @@ _LRP_EvictNothing() {
 	}
 }
 Test("Remote poll: an empty registry drops nothing", _LRP_EvictNothing)
+
+; A registry in which another thread ends the oldest request as soon as it was read.
+class _LRP_EndsWhenRead extends Map {
+	__Item[Id] {
+		get {
+			Entry := super[Id]
+			this.Delete(Id)
+			return Entry
+		}
+		set => super[Id] := Value
+	}
+}
+
+_LRP_EvictEnded() {
+	_LRL_Run(_Body)
+	_Body(Fx) {
+		global _LLM_Remote_Async, LLM_REMOTE_MAX_INFLIGHT
+		Oldest := _LRL_Reserve(Fx, 341), Http := _LRL_NewHttp(Fx)
+		Oldest["transport"] := "winhttp", Oldest["http"] := Http
+		LLM_REMOTE_MAX_INFLIGHT := 1
+		Saved := _LLM_Remote_Async
+		_LLM_Remote_Async := _LRP_EndsWhenRead(341, Oldest)
+		try {
+			_LLMRemote_TrimAsyncRegistry()
+			AssertEqual(0, _LLM_Remote_Async.Count)
+		} finally _LLM_Remote_Async := Saved
+		AssertEqual(0, Http.Count("abort"), "a request that ended by itself is not aborted")
+		AssertEqual(0, Fx.Calls.Length, "nor told that it was dropped")
+	}
+}
+Test("Remote poll: a request that ends while it is chosen is not dropped again", _LRP_EvictEnded)
