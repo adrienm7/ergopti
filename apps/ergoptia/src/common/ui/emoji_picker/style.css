@@ -163,6 +163,7 @@ footer {
 }
 .status {
 	font-weight: 600;
+	order: -1;
 }
 .hint {
 	color: var(--picker-muted);

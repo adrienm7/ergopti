@@ -62,10 +62,13 @@ end
 local function named(state, list)
 	local out = {}
 	for _, name in ipairs(split(list, ",")) do
-		if name ~= "" then out[#out + 1] = assert(state.languages[name], name) end
+		if name ~= "" then out[#out + 1] = assert(state.few[name] or state.languages[name], name) end
 	end
 	return out
 end
+
+--- A whole text that a line holds in one field: its line breaks and its tabs have signs of their own.
+local function whole(field) return (field:gsub("\30", "\n"):gsub("\31", "\t")) end
 
 local function floats(text)
 	local out = {}
@@ -163,7 +166,29 @@ local OPERATIONS = {
 		state.keyboards[f[2]] = keyboard(f[3])
 		return ""
 	end,
+	rules = function(state, f)
+		state.rules = Rules.new(whole(f[2]))
+		state.user = UserWords.new(state.letters, state.rules)
+		return ""
+	end,
+	-- A language of a few words stands in place of the whole one until « forget-all »; damaged files are refused.
+	vocabulary = function(state, f)
+		local taken, words = pcall(Vocabulary.new, whole(f[3]), whole(f[4]), state.letters)
+		if not taken then return "refused" end
+		state.few[f[2]] = words
+		state.engines = {}
+		return ""
+	end,
+	accepts = function(state, f)
+		local languages = named(state, f[2])
+		local taken = pcall(Engine.new, state.letters, state.rules, languages, languages, Keys.new({}), state.user)
+		return taken and "accepted" or "refused"
+	end,
+	saved = function(state) return (state.user:save():gsub("\n$", ""):gsub("\n", "|"):gsub("\t", "\31")) end,
 	["forget-all"] = function(state)
+		state.rules = state.shipped
+		state.few = {}
+		state.engines = {}
 		state.user = UserWords.new(state.letters, state.rules)
 		state.grammar = true
 		state.coarse = {}
@@ -197,7 +222,7 @@ local OPERATIONS = {
 		return ""
 	end,
 	words = function(state) return table.concat(state.user:list(), "|") end,
-	each = function(state, f) return visited(state.languages[f[2]], split(f[3], ",")) end,
+	each = function(state, f) return visited(state.few[f[2]] or state.languages[f[2]], split(f[3], ",")) end,
 	context = function(state, f)
 		local read_context = context_of(state, f[3], f[2])
 		return read_context.first .. "|" .. read_context.second .. "|" .. read_context.typed
@@ -248,7 +273,7 @@ function M.new(read, names)
 	local function must(name) return assert(read(name), "the catalog has no " .. name) end
 	local letters = Letters.new(must("common/charset.txt"))
 	local rules = Rules.new(must("languages/context.toml"))
-	local state = { letters = letters, rules = rules, user = UserWords.new(letters, rules), languages = {}, keyboards = {},
+	local state = { letters = letters, shipped = rules, rules = rules, few = {}, user = UserWords.new(letters, rules), languages = {}, keyboards = {},
 		engines = {}, grammar = true, coarse = {} }
 	for _, named_language in ipairs(names) do
 		local code, folder = named_language:match("^([^=]+)=(.+)$")

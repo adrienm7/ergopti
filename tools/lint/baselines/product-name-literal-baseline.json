@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2268,
-		"total": 10559,
-		"app": 9995,
+		"files": 2265,
+		"total": 10555,
+		"app": 9992,
 		"reverse_dns": 221,
-		"lab": 343
+		"lab": 342
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -2762,9 +2762,6 @@
 		"apps/video/src/node/scripts/prepare.mjs": {
 			"app": 1
 		},
-		"apps/video/src/node/scripts/render-gifs.mjs": {
-			"app": 1
-		},
 		"package.json": {
 			"app": 3
 		},
@@ -5248,9 +5245,6 @@
 		"tools/test/run-windows-replay-route-core.cjs": {
 			"app": 1
 		},
-		"tools/test/run-windows-terminal-output-plan.cjs": {
-			"app": 1
-		},
 		"tools/test/scan-log-leaks.cjs": {
 			"app": 1
 		},
@@ -5270,7 +5264,7 @@
 			"app": 1
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"app": 5
+			"app": 4
 		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
 			"app": 1
@@ -5683,9 +5677,6 @@
 		},
 		"tools/test/test-healthcheck-page.cjs": {
 			"app": 4
-		},
-		"tools/test/test-heat-scale.cjs": {
-			"lab": 1
 		},
 		"tools/test/test-homebrew-cask.cjs": {
 			"app": 13

@@ -75,6 +75,7 @@ helpers.describe("curl client: request admission", function()
 		{ name = "an unsupported protocol", url = "file:///etc/passwd", reason = "HTTP URL protocol is unsupported" },
 		{ name = "warn level", with = { failure_log_level = "warn" } },
 		{ name = "info level", with = { failure_log_level = "info" } },
+		{ name = "caller level", with = { failure_log_level = "caller" } },
 		{ name = "error level", with = { failure_log_level = "error" } },
 		{ name = "unknown level", with = { failure_log_level = "trace" }, reason = "HTTP failure log level is invalid" },
 		{ name = "an invalid header name", headers = { ["X:Y"] = "1" }, reason = "curl configuration refused",

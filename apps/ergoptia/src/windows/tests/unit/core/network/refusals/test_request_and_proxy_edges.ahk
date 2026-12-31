@@ -210,3 +210,32 @@ _ReqEdge_WaitGivesWay() {
 	AssertEqual(TimingsGet("adapters", "http_managed_wait_poll_ms"), Rests[1])
 }
 Test("request edges: waiting gives way between two questions (request-proxy-edges)", _ReqEdge_WaitGivesWay)
+
+; Its own request refused again, a caller is told so once; what it throws then stops nobody.
+_ReqEdge_AskedAgain() {
+	Told := []
+	Waiter(Name, Answer) => { Queued: true, Strict: false, Urls: 0, Reader: 0, Spawn: 0, Budget: 0, Result: Map("name", Name), Callback: Answer }
+	Note(Result) => Told.Push(Result["name"] . " " . Result["_proxy_resolved"])
+	Failing(Result) {
+		Note(Result)
+		throw Error("a caller that fails")
+	}
+	Lines := CoreCapturedLog(() => _SystemProxy_FinishPac({ Done: false, Strict: false, Urls: [], Capture: 0, ConfigIdentity: "", Handle: 0,
+		Waiters: [Waiter("first", Failing), Waiter("second", Note)] }, 1, "", ""))
+	AssertEqual("first 0|second 0", Told[1] . "|" . Told[2])
+	AssertEqual(2, Told.Length)
+	AssertEqual(1, CoreCapturedLogCount(Lines, "[ERROR] [HttpClient]", "System proxy callback threw"))
+}
+Test("proxy edges: a caller that fails keeps no other waiting (request-proxy-edges)", _ReqEdge_AskedAgain)
+
+_ReqEdge_LockedSteps() {
+	Path := A_Temp . "\ergopti_steps_" . A_ScriptHwnd . "_" . A_TickCount . ".txt"
+	FileAppend("started 10:00:00.120`n", Path, "UTF-8-RAW")
+	try {
+		AssertEqual("started 10:00:00.120", _HTTP_CurlReadSteps(Path))
+		Held := FileOpen(Path, "r-rwd")
+		try AssertEqual("", _HTTP_CurlReadSteps(Path), "a file another program holds says nothing, and the failure of the request is kept")
+		finally Held.Close()
+	} finally FileDelete(Path)
+}
+Test("managed request: steps that cannot be read are left out (request-proxy-edges)", _ReqEdge_LockedSteps)

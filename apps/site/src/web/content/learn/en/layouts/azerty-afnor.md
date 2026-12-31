@@ -10,9 +10,9 @@ description: Where the AFNOR AZERTY comes from, how its special characters were 
 related_terms: [afnor-azerty, azerty, bepo, dead-key]
 related:
   [
-    post:the-afnor-2019-azerty-standard,
+    article:the-afnor-2019-azerty-standard,
     article:how-to-type-french-on-a-keyboard,
-    post:what-french-needs-from-a-layout
+    article:what-french-needs-from-a-layout
   ]
 sources:
   - title: Dossier de presse « Clavier informatique »

@@ -9,7 +9,11 @@ summary: Arensito is an English keyboard layout made by Håkon Hallingstad in 20
 description: Where the Arensito layout comes from, why it needs a keyboard with thumb keys, what it does well, what it costs, and its author's figures.
 related_terms: [thumb-cluster, roll, symbol-layer, pinky-load]
 related:
-  [post:rolls-or-alternation, post:symbol-layers-for-programmers, article:what-are-keyboard-layers]
+  [
+    article:rolls-or-alternation,
+    article:symbol-layers-for-programmers,
+    article:what-are-keyboard-layers
+  ]
 sources:
   - title: The Arensito Keyboard Layout
     url: https://pvv.ntnu.no/~hakonhal/main.cgi/keyboard

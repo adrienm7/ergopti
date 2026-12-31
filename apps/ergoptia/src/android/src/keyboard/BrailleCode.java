@@ -1,7 +1,6 @@
 package keyboard;
 
 import android.content.Context;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -69,15 +68,13 @@ final class BrailleCode {
 		int more = id.indexOf(MORE);
 		try {
 			return new BrailleCode(file(c, more < 0 ? id : id.substring(0, more)), more < 0 ? null : file(c, id));
-		} catch (IOException e) {
-			throw new IllegalStateException("braille " + id, e);
 		} catch (JSONException e) {
 			throw new IllegalStateException("braille " + id, e);
 		}
 	}
 
-	private static JSONObject file(Context c, String id) throws IOException, JSONException {
-		return new JSONObject(Store.asset(c, "braille/" + id + ".json"));
+	private static JSONObject file(Context c, String id) {
+		return Store.data(c, "braille/" + id + ".json");
 	}
 
 	/** @param more The contractions, or null for a code written letter by letter. */

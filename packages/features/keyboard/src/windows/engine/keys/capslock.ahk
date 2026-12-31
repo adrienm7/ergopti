@@ -72,11 +72,9 @@ _CapsLockHoldModKey() {
 
 ; Uses *SC03A (wildcard = pass modifiers through Blind) so Shift/Ctrl+CapsLock
 ; still produce Shift+BackSpace / Ctrl+BackSpace as expected.
-#HotIf _CapsLockIsPlainBackspace() and not LayerEnabled
-*SC03A:: {
+_CapslockOnPlainBackspaceVariantTapBackspaceHoldNone(ThisHotkey) {
 	TextPressKey("BackSpace", "Blind")
 }
-#HotIf
 
 
 
@@ -94,15 +92,13 @@ _CapsLockHoldModKey() {
 ; sends the tap action (short press) or keeps the modifier held until release.
 ; The modifier is always released before the tap action fires so the action
 ; itself runs clean (e.g. Enter without Ctrl).
-#HotIf _CapsLockHasHoldModifier() and not LayerEnabled
-*$SC03A:: {
+_CapslockOnHoldModifierVariant(ThisHotkey) {
 	ModKey := _CapsLockHoldModKey()
 	Result := TapHoldOwnImmediateModifier("caps_lock", "CapsLock", ModKey,
 		TapHoldDuration(TapHold, "caps_lock"))
 	if Result["tap"]
 		_CapsLockDispatch()
 }
-#HotIf
 
 
 
@@ -117,8 +113,7 @@ _CapsLockHoldModKey() {
 ; =======================================
 
 ; Mirrors the LAlt layer approach: activate layer on hold, tap action on release.
-#HotIf _CapsLockHasHoldLayer() and not LayerEnabled
-*$SC03A:: {
+_CapslockOnHoldLayerVariant(ThisHotkey) {
 
 	UpdateLastSentCharacter("CapsLock")
 	Result := TapHoldOwnImmediateLayer("caps_lock", "CapsLock", TapHoldDuration(TapHold, "caps_lock"))
@@ -130,7 +125,6 @@ _CapsLockHoldModKey() {
 		_CapsLockDispatch()
 	}
 }
-#HotIf
 
 
 
@@ -145,11 +139,9 @@ _CapsLockHoldModKey() {
 ; ======================================================================================
 
 ; Simple gate: fire the tap action on every press (no hold behaviour).
-#HotIf TapHoldTapAction(TapHold, "caps_lock") != "" and not _CapsLockHasHoldModifier() and not _CapsLockHasHoldLayer() and not _CapsLockIsPlainBackspace() and not LayerEnabled
-*SC03A:: {
+_CapslockOnTapOnlyVariantTapActionSetHoldNoneNotPlainBackspace(ThisHotkey) {
 	_CapsLockDispatch()
 }
-#HotIf
 
 
 
@@ -184,23 +176,22 @@ _CapsLockInvokeTap() {
 	return true
 }
 
-
-
-
-
-
-
-; ====================================
-; ====================================
-; ======= 2.7) Own auto-repeat =======
-; ====================================
-; ====================================
-
-; The key's own auto-repeat while an owner holds its suppressed press. Under
-; a layer hold no variant above is eligible any more, and the navigation layer
-; would map the repeat (CapsLock repeated its layer Backspace) or let it reach
-; the system. Declared before ../layers/nav_layer.ahk, so this variant wins there
-; (see TapHoldPressIsOwned).
-#HotIf TapHoldPressIsOwned("caps_lock")
-*SC03A:: return
-#HotIf
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+CapslockHotkeys() {
+	Keys := CreatedHotkeys((ThisHotkey) => _CapsLockIsPlainBackspace() and not LayerEnabled)
+	Keys.Create("*SC03A", _CapslockOnPlainBackspaceVariantTapBackspaceHoldNone)
+	Keys := CreatedHotkeys((ThisHotkey) => _CapsLockHasHoldModifier() and not LayerEnabled)
+	Keys.Create("*$SC03A", _CapslockOnHoldModifierVariant)
+	Keys := CreatedHotkeys((ThisHotkey) => _CapsLockHasHoldLayer() and not LayerEnabled)
+	Keys.Create("*$SC03A", _CapslockOnHoldLayerVariant)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "caps_lock") != "" and not _CapsLockHasHoldModifier() and not _CapsLockHasHoldLayer() and not _CapsLockIsPlainBackspace() and not LayerEnabled)
+	Keys.Create("*SC03A", _CapslockOnTapOnlyVariantTapActionSetHoldNoneNotPlainBackspace)
+	; The key's own auto-repeat while an owner holds its suppressed press. Under
+	; a layer hold no variant above is eligible any more, and the navigation layer
+	; would map the repeat (CapsLock repeated its layer Backspace) or let it reach
+	; the system. Declared before ../layers/nav_layer.ahk, so this variant wins there
+	; (see TapHoldPressIsOwned).
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("caps_lock"))
+	Keys.Create("*SC03A", (ThisHotkey) => 0)
+}

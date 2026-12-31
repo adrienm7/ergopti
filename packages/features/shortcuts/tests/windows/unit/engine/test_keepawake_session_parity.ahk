@@ -255,3 +255,27 @@ Test("keep-awake: a finished session is credited to awake_ms (snu-02)", _KASP_Se
 Test("keep-awake: a session stopped by a pause is credited after the resume (snu-02)", _KASP_PausedSessionKept)
 Test("keep-awake: stopping an idle keep-awake credits nothing (snu-02)", _KASP_IdleStopCreditsNothing)
 Test("keep-awake: the session's start and stop are logged (snu-03)", _KASP_StopLogged)
+
+; Windows refuses the pointer's position, as it does while the session is locked.
+_KASP_NoPointer() {
+	Warned := [], Refusal := ""
+	LoggerSetTestSink((Line) => InStr(Line, "MCGetPos failed") ? Warned.Push(Line) : 0)
+	Answer := (*) => 0
+	DllCall.DefineProp("Call", {call: (*) => Answer.Call()})
+	try {
+		try MCGetPosStrict()
+		catch OSError as Err
+			Refusal := Err.Extra
+		Answer := (*) => _KASP_Refuses()
+		Position := MCGetPos()
+	} finally {
+		DllCall.DeleteProp("Call")
+		LoggerClearTestSink()
+	}
+	AssertEqual("GetPhysicalCursorPos", Refusal, "a reading that must be right refuses to invent a position")
+	AssertEqual("0,0", Position["x"] . "," . Position["y"], "a hint falls back to the corner")
+}
+_KASP_Refuses() {
+	throw OSError(5)
+}
+Test("pointer position: an unreadable pointer is refused, or answered by the screen's corner for a hint", _KASP_NoPointer)

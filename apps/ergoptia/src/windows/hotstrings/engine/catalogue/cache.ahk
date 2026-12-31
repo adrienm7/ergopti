@@ -329,13 +329,16 @@ HotstringsUndeclaredCategoryGates() {
 	return Gates
 }
 
-; Native display name of a language pack's locale, from the generated locale
-; table (itself built from common/core/i18n/data/locale_names.json). A pack naming a
-; locale the table lacks is a broken index, not a row to label with a raw code.
+; Native display name of a language pack's locale, or of a variant the typography offers
+; (« Français (Canada) »), from the generated locale table (itself built from
+; common/core/i18n/data/locale_names.json). A pack naming a locale the table lacks is a
+; broken index, not a row to label with a raw code.
 HotstringsLanguageName(Locale) {
-	for _, Row in LocaleTableData() {
-		if (Row.Code == Locale)
-			return Row.Name
+	for Rows in [LocaleTableData(), LocaleVariantData()] {
+		for Row in Rows {
+			if (Row.Code == Locale)
+				return Row.Name
+		}
 	}
 	throw Error("Hotstring language pack names unknown locale '" . Locale . "'.")
 }

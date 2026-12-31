@@ -165,10 +165,9 @@ public final class UserWords {
 	}
 
 	private void dropPair(String before, String word) {
+		// What `byUse` holds is in `pairs` too.
 		Map<String, Use> after = pairs.get(before);
-		Use use = after == null ? null : after.remove(word);
-		if (use == null) return;
-		byUse.remove(use);
+		byUse.remove(after.remove(word));
 		pairCount--;
 		if (after.isEmpty()) pairs.remove(before);
 	}

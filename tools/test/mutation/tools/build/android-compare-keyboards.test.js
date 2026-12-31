@@ -56,11 +56,20 @@ function compared(t, { api = 34, loses = () => false, fault = () => undefined } 
 		}
 	});
 	const systems = world.run('type-on-systems.cjs', { main: false }).exports;
-	const ran = () => world.run(TOOL, { fakes: { './type-on-systems.cjs': systems } });
+	/** One step of the comparison: a keyboard, or the judgment of those tried. */
+	const step = (what) =>
+		world.run(TOOL, { argv: [what], fakes: { './type-on-systems.cjs': systems } });
+	/** Each step in its turn, as the workflow runs them; what they said, and how the last one ended. */
+	const ran = () => {
+		const steps = [...WHO, 'judge'].map(step);
+		return { process: steps.at(-1).process, out: steps.flatMap(({ console }) => console.out) };
+	};
 	const read = (name) => fs.readFileSync(world.out('compared', name), 'utf8');
-	return { ...world, ran, read };
+	const kept = (who) => JSON.parse(read(`${who}.json`));
+	return { ...world, step, ran, read, kept };
 }
 
+const WHO = ['android', 'ours', 'bare'];
 const DEEDS = [
 	'leaves the Home screen free, on its side',
 	'opens again, on its side',
@@ -72,25 +81,26 @@ const DEEDS = [
 const all = Object.fromEntries(DEEDS.map((deed) => [deed, { good: 8, tried: 8 }]));
 
 test('a keyboard as good as that of Android passes, and the phone is left upright', (t) => {
-	const { ran, read, phone, Phone } = compared(t, {
+	const { ran, read, kept, phone, Phone } = compared(t, {
 		fault: (line) => {
 			if (line === 'shell dumpsys input_method')
 				return 'mInputShown=true\nnoise\nmStartInputHistory:\n  a field\n';
 			return line === 'shell dumpsys window' ? 'imeControlTarget=x\nother\n' : undefined;
 		}
 	});
-	const { process, console: told } = ran();
+	const { process, out } = ran();
 	assert.equal(process.exitCode, undefined);
 	const bare = `${Phone.APP}.probe/probe.Plain`;
-	assert.deepEqual(JSON.parse(read('results.json')), {
-		...{ [OTHER]: all, [Phone.SERVICE]: all },
-		// The barest keyboard only tells what Android itself does to a page made anew.
-		[bare]: { [DEEDS[3]]: { good: 8, tried: 8 }, [DEEDS[5]]: { good: 8, tried: 8 } }
-	});
-	assert.equal(told.out.filter((line) => line.endsWith(': 8 of 8')).length, 14);
-	const believed = read('believed.txt').split('\n');
-	assert.deepEqual(believed.slice(0, 7), [
-		`==== ${OTHER}`,
+	// The barest keyboard only tells what Android itself does to a page made anew.
+	const few = { [DEEDS[3]]: { good: 8, tried: 8 }, [DEEDS[5]]: { good: 8, tried: 8 } };
+	assert.deepEqual(WHO.map(kept), [
+		{ keyboard: OTHER, counts: all, whole: true },
+		{ keyboard: Phone.SERVICE, counts: all, whole: true },
+		{ keyboard: bare, counts: few, whole: true }
+	]);
+	assert.equal(out.filter((line) => line.endsWith(': 8 of 8')).length, 14);
+	const believed = read('android-believed.txt').split('\n');
+	assert.deepEqual(believed.slice(0, 6), [
 		'== before the turn',
 		...['imeControlTarget=x', 'mInputShown=true', 'mStartInputHistory:', '  a field', '']
 	]);
@@ -99,25 +109,25 @@ test('a keyboard as good as that of Android passes, and the phone is left uprigh
 });
 
 test('a keyboard lost more often than that of Android is red, and says at what', (t) => {
-	const { ran, read, Phone } = compared(t, {
+	const { ran, kept, Phone } = compared(t, {
 		loses: (line, { chosen, page }) =>
 			chosen !== OTHER && page === 'Remade' && line.includes('rotation')
 	});
-	const { process, console: told } = ran();
+	const { process, out } = ran();
 	assert.equal(process.exitCode, 1);
-	assert.deepEqual(told.out.at(-1), `RED  less often than ${OTHER}: ${DEEDS[3]}`);
-	const { [Phone.SERVICE]: ours } = JSON.parse(read('results.json'));
+	assert.deepEqual(out.at(-1), `RED  less often than the keyboard of Android: ${DEEDS[3]}`);
+	const { counts: ours } = kept('ours');
 	assert.deepEqual(ours[DEEDS[3]], { good: 0, tried: 8 });
 	assert.deepEqual(ours[DEEDS[2]], { good: 8, tried: 8 });
 });
 
 test('a keyboard that never opened was not tried, which is no success', (t) => {
-	const { ran, read, Phone } = compared(t, {
+	const { ran, kept, Phone } = compared(t, {
 		loses: (line, { chosen }) => line.includes('tap') && chosen !== OTHER
 	});
 	const never = [DEEDS[0], DEEDS[2], DEEDS[3]].join(', ');
 	assert.throws(ran, { message: `${Phone.SERVICE} never tried: ${never}` });
-	const { [Phone.SERVICE]: ours } = JSON.parse(read('results.json'));
+	const { counts: ours } = kept('ours');
 	assert.deepEqual(
 		DEEDS.map((deed) => ours[deed]),
 		[0, 8, 0, 0, 8, 8].map((tried) => ({ good: 0, tried }))
@@ -143,7 +153,15 @@ test('the windows of Android log what they decide where it can, and a refusal is
 	const refused = compared(t, {
 		fault: (line) => (line.startsWith(asks) ? { stderr: 'unknown' } : undefined)
 	});
-	const { process, console: told } = refused.ran();
+	const { process, out } = refused.ran();
 	assert.equal(process.exitCode, undefined);
-	assert.match(told.out[0], /^Android 34 logs no more: adb .* failed \(1\): unknown$/);
+	assert.match(out[0], /^Android 34 logs no more: adb .* failed \(1\): unknown$/);
+});
+
+test('a step nobody named, or a keyboard that was not tried, is an error', (t) => {
+	const { step } = compared(t);
+	assert.throws(() => step(undefined), { message: 'Say which: android, ours, bare, judge' });
+	step('android');
+	step('ours');
+	assert.throws(() => step('judge'), { message: 'The keyboard « bare » was not wholly tried' });
 });

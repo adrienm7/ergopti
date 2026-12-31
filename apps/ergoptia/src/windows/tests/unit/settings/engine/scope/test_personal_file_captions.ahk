@@ -748,6 +748,7 @@ _HSCS_RefusedFileCountsNothing() {
 	Row := 0
 	try {
 		Path := Fixture.root . "\broken.toml"
+		; A damaged line costs that line alone: two sections of one name refuse the whole file.
 		Assert(FSWriteDurable(Path, '[[alpha]]`n"abcd" = "first"`n[[Alpha]]`n"efgh" = "second"`n'))
 		PersonalFileControls.Refresh()
 		AssertFalse(PersonalFileControls.ForPath(Path), "the ambiguous source is refused by the adoption")

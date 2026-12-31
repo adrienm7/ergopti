@@ -48,7 +48,7 @@ local function location_of(headers)
 	return nil
 end
 
---- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why, offline) once.
+--- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why, offline, status) once.
 local function fetch(worker, contract)
 	local function is_offline(receipt)
 		return NetworkFailure.is_offline(contract, receipt, Logger, LOG, "word files")
@@ -64,7 +64,7 @@ local function fetch(worker, contract)
 				end
 				if result.status ~= 200 or type(result.body) ~= "string" then
 					done(false, "HTTP " .. tostring(result.status) .. " " .. tostring(result.error or ""),
-						is_offline(result.failure_receipt))
+						is_offline(result.failure_receipt), result.status)
 				elseif #result.body ~= bytes then
 					done(false, string.format("the answer has %d bytes, not %d", #result.body, bytes))
 				else

@@ -306,9 +306,37 @@ end
 
 print("--- the grab ---")
 
+-- A key held when the daemon takes the keyboard: the desktop saw it go down on
+-- this device, so it must see it go up on this device, or the key repeats for
+-- ever. DESKTOP is a second reader of the node, as the compositor is.
+local DESKTOP = "desktop"
+local desktop_keys = {}
+local function read_desktop()
+	while EvdevReader.wait_readable(READ_TIMEOUT_MS, DESKTOP) do
+		EvdevReader.drain(function(ev)
+			if ev and ev.type == InputEvent.EV_KEY then desktop_keys[ev.code] = ev.value end
+		end, DESKTOP)
+	end
+end
+check(EvdevReader.open(writer_node, DESKTOP) == true, "a second reader opens the keyboard, as the desktop does")
+UinputWriter.emit(KEY_C, 1)
+read_desktop()
+check_eq(desktop_keys[KEY_C], 1, "the desktop sees the key go down (the case under test)")
+
 local grabbed = EvdevReader.grab()
 check(grabbed == true, "EVIOCGRAB succeeds on a device we own")
 check(EvdevReader.is_grabbed() == true, "and the reader reports itself as holding it")
+
+read_desktop()
+check_eq(desktop_keys[KEY_C], 0, "the key held during the grab goes up for the desktop")
+UinputWriter.emit(KEY_C, 0)
+UinputWriter.emit(KEY_A, 1)
+UinputWriter.emit(KEY_A, 0)
+read_desktop()
+check_eq(desktop_keys[KEY_A], nil, "and nothing typed after the grab reaches the desktop")
+EvdevReader.close(DESKTOP)
+-- What this reader received so far belongs to this case.
+while EvdevReader.wait_readable(READ_TIMEOUT_MS) do EvdevReader.drain(function() end) end
 
 -- A second grab on the same fd is fine; a grab from a SECOND fd must fail with
 -- EBUSY, which is the property that makes the grab exclusive — and the only

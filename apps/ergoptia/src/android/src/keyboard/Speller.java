@@ -183,13 +183,12 @@ public class Speller extends SpellCheckerService {
 			w = l.words().ending(before);
 		if (w.length() < SHORTEST || address(text, end - w.length(), end)) return null;
 		boolean small = false;
-		for (int i = 0; i < w.length(); i++) {
-			if (Character.isDigit(w.charAt(i))) return null;
-			small |= Character.isLowerCase(w.charAt(i));
-		}
+		for (int i = 0; i < w.length(); i++) small |= Character.isLowerCase(w.charAt(i));
 		// Capitals alone are an acronym; one inside a sentence begins a name.
 		if (!small) return null;
 		String start = before.substring(0, before.length() - w.length());
+		// The end of a code: « mot2passse ».
+		if (!start.isEmpty() && Character.isDigit(start.charAt(start.length() - 1))) return null;
 		if (Character.isUpperCase(w.charAt(0)) && !l.words().begins(start)) return null;
 		if (l.names().has(w) || (l.learned().owns(w) && !l.words().lacksAccents(w))) return right();
 		String good = l.words().judged(before);
@@ -199,7 +198,7 @@ public class Speller extends SpellCheckerService {
 		if (good != null && most > 0) offers.add(good);
 		// An application may want to know of the mistake alone.
 		if (most > 0) for (String s : l.words().others(before, most))
-			if (offers.size() < most && !offers.contains(s) && !s.equals(w) && l.learned().offers(s)) offers.add(s);
+			if (offers.size() < most && !offers.contains(s) && l.learned().offers(s)) offers.add(s);
 		int what = SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO;
 		if (good != null) what |= SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS;
 		return new SuggestionsInfo(what, offers.toArray(new String[0]));

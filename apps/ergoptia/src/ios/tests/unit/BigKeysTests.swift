@@ -176,6 +176,23 @@ final class BigKeysTests: XCTestCase {
 		XCTAssertEqual(field.before, "e ", "another key ends the letter")
 	}
 
+	func testNoSilenceRunsUnderAFinger() throws {
+		let field = Field()
+		let model = try model("board-morse-two", field)
+		// A finger left before the board had a way to write: nothing waits.
+		model.bigKeysTouched(false)
+		stroke(model, try key(model, writing: "."))
+		clock.pass(899)
+		model.bigKeysTouched(true)
+		clock.pass(2000)
+		stroke(model, try key(model, writing: "-"), held: 2000)
+		model.bigKeysTouched(false)
+		clock.pass(899)
+		XCTAssertEqual(field.before, "")
+		clock.pass(1)
+		XCTAssertEqual(field.before, "a")
+	}
+
 	func testShiftWaitsForTheLetterOfTheSignals() throws {
 		let field = Field()
 		let model = try model("board-morse-two", field)
@@ -371,5 +388,18 @@ final class BigKeysTests: XCTestCase {
 		XCTAssertEqual(sound.prefix(4), Data("RIFF".utf8))
 		XCTAssertEqual(sound.count, 44 + 2 * 960)
 		XCTAssertEqual(Array(sound[4..<8]), [UInt8](withUnsafeBytes(of: UInt32(sound.count - 8).littleEndian) { Array($0) }))
+	}
+
+	/// A pause may end after the keyboard closed: its keys then open no Shift, and know no word.
+	func testTheKeysMayOutliveTheirKeyboard() throws {
+		let field = Field()
+		var closing: KeyboardModel? = try model("board-braille", field)
+		let keys = try XCTUnwrap(closing?.big)
+		_ = closing?.press(try key(XCTUnwrap(closing), .shift), time: 1)
+		XCTAssertEqual(keys.shift, .once)
+		closing = nil
+		XCTAssertEqual(keys.shift, .off)
+		XCTAssertFalse(keys.isReady)
+		XCTAssertEqual(keys.likely("bien"), 0)
 	}
 }

@@ -60,8 +60,8 @@ public final class TapDance {
 	private final int last;
 	private Stage stage = Stage.IDLE;
 	private int count, run;
-	/** Down: its press; in the gap: the release that opened it. Then the last press, and the end of the last tap. */
-	private long at, pressed, counted;
+	/** Down: its press; in the gap: the release that opened it. Then the last press. */
+	private long at, pressed;
 	private boolean alone;
 
 	public TapDance(Shape shape) {
@@ -106,7 +106,7 @@ public final class TapDance {
 			return;
 		}
 		stage = Stage.GAP;
-		at = counted = now;
+		at = now;
 	}
 
 	private void finish(List<Decision> out, boolean down) {
@@ -121,8 +121,7 @@ public final class TapDance {
 	}
 
 	private boolean ordinary() {
-		String hold = shape.holds.get(count);
-		return hold == null ? !shape.holds.containsKey(1) : hold.equals(shape.holds.get(1));
+		return shape.holds.get(count).equals(shape.holds.get(1));
 	}
 
 	private void hold(List<Decision> out) {
@@ -142,9 +141,9 @@ public final class TapDance {
 		}
 		if (keyDown()) return out;
 		if (stage == Stage.GAP && now - at > shape.termMs) end(out);
-		run = run > 0 && now - counted <= Math.max(1, shape.termMs) && run < shape.most ? run + 1 : 1;
+		run = run < shape.most ? run + 1 : 1;
 		count = run;
-		counted = at = pressed = now;
+		at = pressed = now;
 		stage = Stage.DOWN;
 		alone = true;
 		if (shape.atOnce && !shape.holds.containsKey(count)) {

@@ -147,6 +147,7 @@ public enum Tuning {
 		public static let togetherMs: Int = 70
 		public static let tipNarrow: Int = 40
 		public static let keyLeast: Int = 26
+		public static let nameLeast: Double = 0.7
 		public static let height: Int = 54
 		public static let mostRecorded: Int = 12
 		public static let speedWidth: Int = 40
@@ -191,6 +192,7 @@ public enum Tuning {
 		public static let text: Int = 16
 		public static let margin: Int = 12
 		public static let leastMargin: Int = 6
+		public static let leastOffer: Int = 56
 		public static let part: Int = 32
 		public static let sign: Int = 20
 		public static let capInset: Int = 4
@@ -264,15 +266,34 @@ public enum Tuning {
 	public enum Hotstrings {
 		public static let shortest: Int = 2
 		public static let ownPriority: Int = 1000
+		public static let sealed: Int = 40
 		public static let maxShiftedSigns: Int = 4
+	}
+
+	public enum Typography {
+		public static let placeMost: Int = 32
+		public static let quotes: String = "«»"
+		public static let quoteSpace: String = " "
+		public static let signSpaces: [String] = ["? ", "! ", "; ", ": "]
+		public static let afterSign: [String] = ["??!.…,)]»”\"'", "!?!.…,)]»”\"'", ":\"«“", ";"]
+		public static let noBreak: String = "  "
+		public static let beforeSpacedSign: String = ".)]»”’…%€$°*+\"'"
+		public static let beforeGluedSign: String = ")»”’…%€$°"
+		public static let wordChars: String = "/\\@_=<>{}#&|~^`[+$"
+		public static let lineMarkers: [String] = [" = ", "==", "!=", "~=", ":=", "<=", ">=", "+=", "=>", "->", "()", "</", "/>", "&&", "||", "${", "$(", "::", "`"]
+		public static let urlSchemes: [String] = ["data", "file", "ftp", "http", "https", "mailto", "sftp", "ssh", "tel", "ws", "wss"]
 	}
 
 	public enum MacLayout {
 		public static let deepest: Int = 8
 		public static let shown: Int = 40
+		public static let modifiers: [String] = ["Shift", "Option", "Control"]
 		public static let name: String = "</?([A-Za-z][A-Za-z0-9]*)"
 		public static let known: String = "</?(?:keyboard|layouts?|modifierMap|keyMapSelect|modifier|keyMapSet|keyMap|key|actions?|when|terminators)(?:[/>]|[ \\t\\n\\x0B\\f\\r])"
 		public static let entity: String = "&(?:#x([0-9A-Fa-f]+)|#([0-9]+)|([a-z]+));"
+		public static let attribute: String = "[ \\t\\n\\x0B\\f\\r]+([A-Za-z_:][A-Za-z0-9_:.-]*)[ \\t\\n\\x0B\\f\\r]*=[ \\t\\n\\x0B\\f\\r]*([\"'])"
+		public static let end: String = "[ \\t\\n\\x0B\\f\\r]*(/?)>"
+		public static let number: String = "[ \\t\\n\\x0B\\f\\r]*([+-]?)(0[xX])?([0-9A-Fa-f]+)[ \\t\\n\\x0B\\f\\r]*"
 	}
 
 	public enum Predictor {
@@ -307,6 +328,7 @@ public enum Tuning {
 		public static let gap: Int = 8
 		public static let accent: Int = 14
 		public static let ring: Int = 3
+		public static let line: Int = 1
 	}
 
 	public enum Board {

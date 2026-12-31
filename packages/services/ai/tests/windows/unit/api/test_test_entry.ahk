@@ -235,7 +235,7 @@ _LAT_FailureCompletionNotifies() {
 	try {
 		Owner := _LAT_TestOwner()
 		AssertTrue(_LLM_Menu_OnApiTestDone(false, "", "prod", "Prod",
-			A_TickCount - 30031, Owner, NotifyFn),
+			A_TickCount - 31, Owner, NotifyFn),
 			"a failed completion must publish like a success")
 		AssertEqual(1, Notices.Length, "exactly one notification may survive")
 		AssertFalse(Notices[1]["ok"])
@@ -260,7 +260,7 @@ _LAT_FailureServerMessageNotifies() {
 		Info := Map("reason", "no_completion", "status", 402,
 			"message", "Payment required to access this resource. Visit your billing tab.")
 		AssertTrue(_LLM_Menu_OnApiTestDone(false, "", "prod", "Prod",
-			A_TickCount - 120032, Owner, NotifyFn, Info),
+			A_TickCount - 32, Owner, NotifyFn, Info),
 			"a failed completion with server info must publish")
 		AssertEqual(1, Notices.Length)
 		AssertFalse(Notices[1]["ok"])

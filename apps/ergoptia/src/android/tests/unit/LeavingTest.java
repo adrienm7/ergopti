@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.Assert;
 import org.junit.Test;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.util.ReflectionHelpers;
 
 /** The « Send » button of an application: the last word is corrected when the finger touches it, and only lent until then. */
 public class LeavingTest extends Bench {
@@ -250,5 +251,43 @@ public class LeavingTest extends Bench {
 		Assert.assertEquals("the text went elsewhere", 1, c.writes);
 		lent.takeBack(c.tells("ba", 4, 2, 2));
 		Assert.assertEquals(2, c.writes);
+	}
+
+	/** Nothing is lent while the keys write elsewhere or while the text is being made: hidden keys, a search, a voice. */
+	@Test
+	public void nothingIsLentWhileTheKeysWriteElsewhere() throws Exception {
+		message("il faut fiare");
+		k.shown = false;
+		touched();
+		k.shown = true;
+		EditorInfo usual = k.i;
+		k.i = null;
+		touched();
+		k.i = usual;
+		for (String name : new String[] { "typing", "hearing", "view", "chosen", "numbers", "secret", "mailField" }) {
+			Object was = ReflectionHelpers.getField(k, name);
+			ReflectionHelpers.setField(
+				k,
+				name,
+				name.equals("view") ? null : name.equals("typing") ? new PageInput(v, () -> {}) : (Object) true
+			);
+			touched();
+			ReflectionHelpers.setField(k, name, was);
+		}
+		eq("il faut fiare");
+		// Keys of several letters: the word is not chosen yet.
+		Layout large = ReflectionHelpers.getField(k, "layout");
+		Layout guesses = new Layout();
+		guesses.big = new Big(new org.json.JSONObject("{'columns':1,'rows':1,'row':50,'most':50,'guess':true,'keys':[]}"));
+		ReflectionHelpers.setField(k, "layout", guesses);
+		touched();
+		ReflectionHelpers.setField(k, "layout", large);
+		eq("il faut fiare");
+		touched();
+		eq("il faut faire");
+	}
+
+	private void touched() {
+		ReflectionHelpers.callInstanceMethod(k, "touched");
 	}
 }

@@ -20,6 +20,10 @@
  *    for a free account would ask for none, and the settings would never reach the keyboard.
  * 6. The opening, the keys and the memory were only in the log of a debug build, many times slower
  *    than the one people receive: nobody had a figure to compare.
+ * 7. « Our keyboard did not appear » was all a run said of an opening that was lost, whether iOS had not
+ *    asked for ours or had not waited for it. The log says it (ios-openings.cjs).
+ * 8. One Intel Mac took three hours for all the UI tests: they are cut in parts, which must hold each one.
+ * 9. A page used a name it had lost: Linux compiles no file with a screen, and no Mac was asked before dev.
  * ==============================================================================
  */
 
@@ -36,13 +40,29 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
 const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
-const { backupFaults } = require('../lib/ios-backups.cjs');
+const { CHOOSES, backupFaults } = require('../lib/ios-backups.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
 const { list, pack, program } = require('./lib/ipa-fixture.cjs');
+const {
+	checkBuild,
+	checkBusiest,
+	checkEarly,
+	checkHidden,
+	checkLines,
+	checkMemory,
+	checkNames,
+	checkOpenings,
+	checkParts,
+	checkQuiet,
+	checkTouchTimes,
+	checkTurned,
+	checkXcode
+} = require('./lib/ios-simulator-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
+const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
 
 /** What the keyboard reads runs its tests, the Android app's own files do not. */
@@ -134,7 +154,12 @@ function checkPackageJob() {
 	const { jobs, on } = YAML.parse(
 		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
 	);
-	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'ipa']);
+	assert.deepEqual(on.workflow_dispatch.inputs.what.options, [
+		'simulator',
+		'build',
+		'figures',
+		'ipa'
+	]);
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
 	const { machine } = on.workflow_dispatch.inputs;
@@ -163,7 +188,7 @@ function checkBuildNumber() {
 	const alone = build('');
 	assert.match(alone, /^[1-9]\d*$/);
 	assert.equal(build('54'), `${alone}.54`);
-	const project = fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8');
+	const project = read('project.yml');
 	const { settings } = YAML.parse(project.replaceAll('${APP_BUILD}', '1.50'));
 	assert.equal(settings.base.CURRENT_PROJECT_VERSION, '1.50', 'A text, or the last zero goes');
 }
@@ -366,6 +391,12 @@ function checkFigures() {
 		);
 		assert.throws(() => figuresOf(...without, mac), missing, word);
 	}
+	// A test that could not type takes its own figures away, not those of the openings before it.
+	const untyped = figuresOf(alone.join('\n'), null, mac);
+	assert.equal(untyped.grounds.color.key, null);
+	assert.deepEqual(untyped.grounds.color.again, grounds.color.again);
+	assert.match(tableOf(untyped), /^\| Drawing \| not measured \| not measured \|$/m);
+	assert.throws(() => figuresOf('', null, mac), /no figure over a color for: first, /);
 	assert.throws(() => figuresOf('', '', mac), /no figure over a color/);
 	assert.throws(() => figuresOf('opening first over sand: 3 ms', '', mac), /unknown ground: sand/);
 	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
@@ -386,7 +417,12 @@ function checkBackups() {
 	assert.deepEqual(faults(...whole, said('apart', true, false)), [
 		'apart: taken is true, asked false'
 	]);
-	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
+	// A part of the tests that makes no choice proves none, and still refuses a wrong answer.
+	assert.deepEqual(backupFaults('', ['testOther']), []);
+	assert.deepEqual(backupFaults(said('own', false, true), ['testOther']), [
+		'own: taken is false, asked true'
+	]);
+	assert.ok(read('tests', 'ui', 'KeyboardUITests.swift').includes(`func ${CHOOSES}()`), CHOOSES);
 	assert.match(
 		read('src', 'shared', 'Store.swift'),
 		/#if DEBUG\n[^#]*"backup\.\\\(folder\.rawValue, privacy: \.public\)\.\\\(taken, [^)]*\)\.\\\(asked, /
@@ -399,7 +435,6 @@ function checkBackups() {
 
 /** The keyboard says what those figures read, and the package people receive says nothing. */
 function checkMeasured() {
-	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 	const [opening, pace, memory] = [
 		['src', 'keyboard', 'Opening.swift'],
 		['src', 'shared', 'Pace.swift'],
@@ -417,6 +452,21 @@ function checkMeasured() {
 		assert.doesNotMatch(free, /Store\.log/, 'only a build made for it writes in the log');
 	}
 	assert.match(read('tools', 'run-simulator.mjs'), /CONDITIONS=\$\(inherited\) MEASURED/);
+	// What the typing leaves is kept before its fault is thrown: it is all that says why no keyboard came.
+	const typing = read('tools', 'run-simulator.mjs').split("'figures-typing',")[1];
+	const thrown = typing.indexOf('throw fault');
+	for (const kept of [
+		"keyboardLog('figures-typed'",
+		'pictures(',
+		"diagnose('figures'",
+		'figures.json'
+	]) {
+		const at = typing.indexOf(kept);
+		assert.ok(at >= 0 && at < thrown, `${kept} is kept when the typing fails`);
+	}
+	const diagnosed = /^function diagnose\([^]*?^}$/m.exec(read('tools', 'run-simulator.mjs'))[0];
+	for (const kept of ['crashes(name)', '`${name}-keyboard`', '`${name}-lost-${i + 1}.log`'])
+		assert.ok(diagnosed.includes(kept), `${kept} is kept of a keyboard that did not come`);
 	for (const given of [['project.yml'], ['tools', 'make-ipa.mjs'], ['tools', 'make-project.mjs']])
 		assert.doesNotMatch(read(...given), /MEASURED/, given.join('/'));
 }
@@ -424,6 +474,19 @@ function checkMeasured() {
 checkFigures();
 checkBackups();
 checkMeasured();
+checkLines();
+checkOpenings();
+checkHidden();
+checkTurned();
+checkMemory();
+checkXcode();
+checkBusiest();
+checkEarly();
+checkQuiet();
+checkTouchTimes();
+checkParts();
+checkBuild();
+checkNames();
 checkScope();
 checkPlan();
 checkJob();

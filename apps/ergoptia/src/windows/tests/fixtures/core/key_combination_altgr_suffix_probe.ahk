@@ -3,8 +3,9 @@
 ; ==============================================================================
 ; MODULE: Interpreted AltGr Custom-Suffix Hook Probe
 ; DESCRIPTION:
-; Registers the actual remap files in production order. Explicit injected scan
-; edges and independent criterion/effect ports isolate AHK variant priority.
+; Creates the hotkeys of the actual remap files in production order. Explicit
+; injected scan edges and independent criterion/effect ports isolate AHK variant
+; priority.
 ; The owned US-layout window and native process receipts qualify this controlled
 ; registration boundary; they do not establish physical AltGr generation.
 ;
@@ -41,6 +42,9 @@ OnExit(ProbeRelease)
 SetTimer(ProbeDeadline, -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 try {
 	ProbeDiagnostic("started")
+	; The main driver's order: the first eligible variant of a hotkey answers.
+	CombinationKeysHotkeys()
+	AltgrHotkeys()
 	ProbeRun()
 	ProbeDiagnostic("exit-success")
 	ExitApp(0)
@@ -48,11 +52,9 @@ try {
 	ProbeFailure(Err, "main")
 }
 
-; Keep exactly the main driver's input level and source include order.
-#InputLevel 2
+#Include ../../../platform/input/created_hotkeys.ahk
 #Include ../../../keyboard/engine/keys/combination_keys.ahk
 #Include ../../../keyboard/engine/keys/altgr.ahk
-#InputLevel 0
 
 ; Write directly to the owned evidence path: a timed-out parent deliberately
 ; detaches its completion callback and cannot recover child streams through it.
@@ -202,6 +204,16 @@ ProbeHasFocus() {
 
 KeyCombinationOwnsHotkey() {
 	return _KCT_ProbeOrdinaryOwner(A_ThisHotkey, ProbeHasFocus())
+}
+
+; As combinations.ahk states it.
+KeyCombinationTakesHotkey(*) {
+	return IsSet(Features) && KeyCombinationOwnsHotkey()
+}
+
+; No slot changes here: every pair hotkey stays as it was created.
+KeyCombinationSyncHotkeys() {
+	return 0
 }
 
 KeyCombinationFireHotkey() {

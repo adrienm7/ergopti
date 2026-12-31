@@ -106,7 +106,13 @@ test('the files of each system', async () => {
 				appFiles: ['App-x86_64.AppImage'],
 				layout: file('Lay_xkb.zip')
 			},
-			android: { app: RELEASES, appFiles: ['App-android.apk'], optional: true, layout: null }
+			android: { app: RELEASES, appFiles: ['App-android.apk'], optional: true, layout: null },
+			ios: {
+				app: RELEASES,
+				appFiles: ['App-ios.ipa', '-offline.ipa'],
+				optional: true,
+				layout: null
+			}
 		}
 	);
 	assert.equal(BREW_COMMAND, 'brew tap adrienm7/ergopti && brew install --cask app');
@@ -120,7 +126,7 @@ test('a system’s gaps are listed only when it has a status', async () => {
 		android: { status: 'alpha', gaps: [] }
 	};
 	const { appDownloads } = await load(false, platforms);
-	const [windows, macos, linux, android] = appDownloads('fr');
+	const [windows, macos, linux, android, ios] = appDownloads('fr');
 	assert.deepEqual(windows, {
 		id: 'windows',
 		app: file('App.exe'),
@@ -134,6 +140,8 @@ test('a system’s gaps are listed only when it has a status', async () => {
 	assert.deepEqual(linux.gaps, []);
 	assert.equal(android.optional, true);
 	assert.equal(android.status, 'alpha');
+	// No release carries the app for iOS yet: it has a page, and no stage.
+	assert.deepEqual([ios.id, ios.optional, ios.status, ios.gaps], ['ios', true, null, []]);
 });
 
 test('a release stage is said in the page’s language, and nothing once stable', async () => {

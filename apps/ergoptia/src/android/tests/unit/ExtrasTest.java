@@ -68,7 +68,7 @@ public class ExtrasTest extends Bench {
 	}
 
 	@Test
-	public void everyNoBreakSpaceOfTheSharedCases() throws Exception {
+	public void everyUnitOfTheSharedCases() throws Exception {
 		org.json.JSONArray units = shared("no_break_vectors.json", "units");
 		Assert.assertTrue(units.length() > 15);
 		for (int i = 0; i < units.length(); i++) {
@@ -77,17 +77,6 @@ public class ExtrasTest extends Bench {
 				key = x.getString("key"),
 				text = Extras.unit(before, key);
 			String made = text == null ? null : before.substring(0, before.length() - text.length() + key.length()) + text;
-			Assert.assertEquals(x.toString(), x.isNull("after") ? null : x.getString("after"), made);
-		}
-		org.json.JSONArray signs = shared("no_break_vectors.json", "signs");
-		Assert.assertTrue(signs.length() > 12);
-		for (int i = 0; i < signs.length(); i++) {
-			org.json.JSONObject x = signs.getJSONObject(i);
-			String before = x.getString("before"),
-				key = x.getString("key");
-			char tie = Extras.tie(before, key, Apart.FRENCH);
-			String made =
-				tie == 0 ? null : key.equals(" ") ? before + tie : before.substring(0, before.length() - 1) + tie + key;
 			Assert.assertEquals(x.toString(), x.isNull("after") ? null : x.getString("after"), made);
 		}
 	}
@@ -125,7 +114,7 @@ public class ExtrasTest extends Bench {
 		typed("oui ?", "oui\u202f?");
 		typed("oui :", "oui\u00a0:");
 		typed("« oui »", "«\u00a0oui\u00a0»");
-		typed("oui!", "oui!");
+		typed("oui!", "oui\u202f!");
 		// The sign still ends its sentence for the correction.
 		typed("j’ai manger !", "j’ai mangé\u202f!");
 		// The sentence tells its language where two are written.

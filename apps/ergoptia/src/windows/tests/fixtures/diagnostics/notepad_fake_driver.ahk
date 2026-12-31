@@ -130,8 +130,8 @@ Complete(Owner, Deleted, Inserted, *) {
 	if Fault == "double-close"
 		Port["close"](Owner.Token)
 	Hse := Owner.HasOwnProp("Result")
-	if Fault == "handle-lost"
-		CloseWatchedHandle()
+	if Fault == "handle-kept"
+		RefuseClosingWatchedHandle()
 	Before := FakeEditor.Doc
 	Text := SubStr(Before, 1, StrLen(Before) - StrLen(Deleted)) . Inserted
 	FakeEditor.Doc := Fault == "text" ? Text . "?" : Text

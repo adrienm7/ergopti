@@ -42,6 +42,13 @@ abstract class Way {
 	}
 
 	final Host host;
+	final Silence silence = new Silence(
+		new Runnable() {
+			public void run() {
+				silent();
+			}
+		}
+	);
 
 	Way(Host host) {
 		this.host = host;
@@ -93,6 +100,16 @@ abstract class Way {
 		if (Pen.draws(v)) return Pen.said(s);
 		if (Loops.draws(v)) return Loops.said(v);
 		return s.equals(PRESSED) ? Shared.Texts.MORSE_KEY : Character.isDigit(s.charAt(0)) ? "Point " + s : Morse.said(s);
+	}
+
+	/** A finger is on the board, or the last one left it. */
+	final void touched(boolean on) {
+		silence.touched(on);
+	}
+
+	/** What the silence does. */
+	void silent() {
+		end();
 	}
 
 	/** One more signal. */

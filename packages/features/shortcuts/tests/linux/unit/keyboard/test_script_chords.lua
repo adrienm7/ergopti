@@ -301,3 +301,125 @@ helpers.describe('script chord after a pause cycle', function()
     end)
   end)
 end)
+
+local corpus_path = helpers.driver_root() .. "/../common/tests/corpus/control/paused_chord_vectors.json"
+local corpus_file = assert(io.open(corpus_path, "r"))
+local corpus = require("core.text.engine.json").decode(assert(corpus_file:read("*a")))
+corpus_file:close()
+
+--- config.toml holding these chords.
+local function source(saved)
+	local lines = { "[shortcuts.script_control]" }
+	for key, value in pairs(saved) do
+		lines[#lines + 1] = key .. " = " .. (type(value) == "boolean" and tostring(value) or '"' .. value .. '"')
+	end
+	return table.concat(lines, "\n") .. "\n"
+end
+
+--- Runs one driver over a real pause controller; `carried` is the text of the reload before it.
+local function driver(saved, carried, body)
+	with_chords(source(saved), function(chords, log)
+		local script = helpers.fresh_module("shortcuts.engine.script_actions").new({
+			reset = function() end, reload = function() end, quit = function() end })
+		if carried then
+			assert(script.toggle_pause())
+			chords.carry_pause_text(carried)
+		end
+		chords.init({ is_paused = script.is_paused, pause_epoch = script.pause_epoch,
+			defer = function(fn) log.deferred[#log.deferred + 1] = fn return true end })
+		body(chords, script)
+	end)
+end
+
+--- The slot that toggles the pause now, nil when none does.
+local function pause_slot(chords)
+	local slot = chords.hint_slot("script_pause_toggle")
+	return slot and chords.slot_runs(slot) and slot or nil
+end
+
+--- Runs one driver of a shared case; answers what its reload carries.
+local function run_step(chords, script, step, saved, reloaded, label)
+	local function change(changes)
+		for key, value in pairs(changes or {}) do
+			saved[key] = value
+			if key == "chords_enabled" then
+				helpers.assert_true(chords.set_chords_enabled(value), label)
+			else
+				helpers.assert_true(chords.set_action(key, value), label)
+			end
+		end
+	end
+	helpers.assert_eq(script.is_paused(), reloaded, label)
+	helpers.assert_true(step.before == nil or not reloaded, "`before` is an awake driver's")
+	change(step.before)
+	if not script.is_paused() then assert(script.toggle_pause()) end
+	change(step.during)
+	helpers.assert_eq(pause_slot(chords), step.resumes, label)
+	local text = step["end"] == "reload" and assert(chords.pause_text()) or nil
+	if step["end"] == nil or step["end"] == "refused_reload" then
+		assert(script.toggle_pause())
+		helpers.assert_nil(chords.pause_text(), "an awake driver carries no chord")
+		helpers.assert_eq(pause_slot(chords), step["then"], label .. ", resumed")
+		for key, value in pairs(saved) do
+			local now = key == "chords_enabled" and chords.chords_enabled() or key ~= "chords_enabled" and chords.get_action(key)
+			helpers.assert_eq(now, value, label)
+		end
+	end
+	return text
+end
+
+helpers.describe("script chord across a reload while paused", function()
+	helpers.assert_true(#corpus.cases > 0, "the shared cases are listed")
+	for _, case in ipairs(corpus.cases) do
+		helpers.it(case.name, function()
+			local saved, carried = {}, nil
+			for key, value in pairs(corpus.configured) do saved[key] = value end
+			for number, step in ipairs(case.drivers) do
+				local label = case.name .. ", driver " .. number
+				local reloaded, text = carried ~= nil, nil
+				driver(saved, carried, function(chords, script)
+					text = run_step(chords, script, step, saved, reloaded, label)
+				end)
+				carried = text
+			end
+		end)
+	end
+
+	helpers.it("writes the text the three systems write", function()
+		driver(corpus.configured, nil, function(chords, script)
+			assert(script.toggle_pause())
+			helpers.assert_eq(chords.pause_text(), corpus.carried_text)
+		end)
+	end)
+
+	helpers.it("answers the configured chords when the carried ones cannot be used", function()
+		local saved = { script_altgr_enter = "none", script_altgr_escape = "script_pause_toggle" }
+		for label, text in pairs({
+			empty = "", ["retired action"] = (corpus.carried_text:gsub("script_quit", "an_action_of_another_build")),
+			["missing slot"] = (corpus.carried_text:gsub("script_altgr_escape=[^\n]*\n", "")),
+			["unknown slot"] = corpus.carried_text .. "script_altgr_tab=none\n",
+		}) do
+			driver(saved, text, function(chords)
+				helpers.assert_eq(pause_slot(chords), "script_altgr_escape", label)
+			end)
+		end
+	end)
+
+	helpers.it("forgets the carried chords of a pause that ended before the keyboard was ready", function()
+		with_chords(source({ script_altgr_enter = "none", script_altgr_escape = "script_pause_toggle" }), function(chords, log)
+			chords.carry_pause_text(corpus.carried_text)
+			local ports = { is_paused = function() return log.paused end, defer = function() return true end }
+			chords.init(ports)
+			log.paused = true
+			chords.init(ports)
+			helpers.assert_eq(pause_slot(chords), "script_altgr_escape")
+		end)
+	end)
+
+	helpers.it("carries nothing when the configuration cannot be read", function()
+		with_chords("[shortcuts", function(chords, log)
+			log.paused = true
+			helpers.assert_nil(chords.pause_text(), "the restart stays the way out of a damaged file")
+		end)
+	end)
+end)

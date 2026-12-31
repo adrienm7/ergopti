@@ -78,8 +78,9 @@ local function refusals(helpers)
 				"the threshold is a number in ]0, 1]", "threshold " .. tostring(threshold))
 		end
 		for _, scales in ipairs({ {}, 1 }) do
-			assert_refuses(helpers, find(good, good, options({ scales = scales })),
-				"the matcher needs at least one scale", "scales " .. type(scales))
+			local match, reason = Matcher.find(good, good, options({ scales = scales }))
+			helpers.assert_nil(match, "scales " .. type(scales) .. " find nothing")
+			helpers.assert_eq(reason, "invalid_request", "scales " .. type(scales) .. " are refused")
 		end
 		for _, side in ipairs({ 1, "6" }) do
 			assert_refuses(helpers, find(good, good, options({ coarse_min_px = side })),

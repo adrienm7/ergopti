@@ -18,8 +18,8 @@
  * 2. A geometry from the engine's board (key centres, rows, widths) or the
  *    editor's key places; a code keyviz does not know (the ErgoDox's extra
  *    keys) is drawn by its id with that id's cells (remap): every key is drawn.
- * 3. The heat scale of theme.css (--theme-chart-heat-1 to 5) at a share is two
- *    stops and a mix, its ink the heat ink at 7:1 (test-heat-scale.cjs).
+ * 3. The board's heat scale (its hue's --subject-heat-* shades) at a share is two
+ *    stops and a mix, its ink the text at 7:1 (test-heat-scale.cjs).
  * 4. The boards' words are the shared catalogue's keyviz.* keys.
  * 5. Fail fast: an undeclared dead key, an empty board or a share outside
  *    0 to 1 throws; keyviz refuses an invalid geometry.
@@ -56,10 +56,9 @@ var LAYOUT_KEYVIZ = (function () {
 	// The engine's finger ids: hand then finger.
 	const HANDS = Object.freeze({ l: 'left', r: 'right' });
 	const FINGERS = Object.freeze({ p: 'pinky', r: 'ring', m: 'middle', i: 'index', t: 'thumb' });
-	// The heat scale's stops in theme.css (--theme-chart-heat-1 … 5), unless the
-	// page draws its boards in a hue of its own (--la-heat-1 … 5).
-	const HEAT_STOPS = 5;
-	const heatStop = (stop) => `var(--la-heat-${stop}, var(--theme-chart-heat-${stop}))`;
+	// The heat scale's shades in subject_hues.css, from the least to the most.
+	const HEAT_SHADES = Object.freeze([0, 1, 2, 3, 5]);
+	const heatStop = (stop) => `var(--subject-heat-${HEAT_SHADES[stop]})`;
 	// The class of a key coloured on the heat scale (layout_analysis/style.css).
 	const HEAT_CLASS = 'la-heat';
 
@@ -300,13 +299,13 @@ var LAYOUT_KEYVIZ = (function () {
 	function heat(share) {
 		if (typeof share !== 'number' || !(share >= 0 && share <= 1))
 			throw new Error(`layout keyboards: a heat share must be 0 to 1, not ${share}`);
-		const at = share * (HEAT_STOPS - 1);
-		const from = Math.min(HEAT_STOPS - 2, Math.floor(at));
+		const at = share * (HEAT_SHADES.length - 1);
+		const from = Math.min(HEAT_SHADES.length - 2, Math.floor(at));
 		return {
 			classes: [HEAT_CLASS],
 			style: {
-				'--la-heat-from': heatStop(from + 1),
-				'--la-heat-to': heatStop(from + 2),
+				'--la-heat-from': heatStop(from),
+				'--la-heat-to': heatStop(from + 1),
 				'--la-heat-at': `${Math.round((at - from) * 100)}%`
 			}
 		};

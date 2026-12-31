@@ -48,24 +48,23 @@ _GSQ_ExternalOpenRefused(Stem) {
 }
 
 ; Another process holds the clipboard, as a clipboard history reader does just
-; after each copy, until the capture reports that its own open was refused.
+; after each copy, until the capture reports that its own open was refused. It lives as
+; long as this process: a clock of its own let the clipboard go before a slow capture.
 ; @returns {Object} The holder's PID and the file that releases it.
 _GSQ_HoldClipboard(Stem) {
 	Script := Stem . "_holder.ahk", Release := Stem . "_release", Marker := Stem . "_held"
 	FileAppend("#NoTrayIcon`n"
-		. "Started := A_TickCount`n"
-		. 'while !(Opened := DllCall("OpenClipboard", "Ptr", 0, "Int")) && A_TickCount - Started < 5000`n'
+		. 'while !(Opened := DllCall("OpenClipboard", "Ptr", 0, "Int")) && ProcessExist(A_Args[3])`n'
 		. "`tSleep(5)`n"
 		. "if !Opened`n"
 		. "`tExitApp(3)`n"
 		. 'FileAppend("held", A_Args[2])`n'
-		. "Started := A_TickCount`n"
-		. "while !FileExist(A_Args[1]) && A_TickCount - Started < 10000`n"
+		. "while !FileExist(A_Args[1]) && ProcessExist(A_Args[3])`n"
 		. "`tSleep(5)`n"
 		. 'DllCall("CloseClipboard")`n'
 		. "ExitApp(0)`n", Script, "UTF-8")
 	Holder := {Pid: 0, Release: Release, Script: Script, Marker: Marker}
-	Run('"' . A_AhkPath . '" "' . Script . '" "' . Release . '" "' . Marker . '"', , "Hide", &Pid)
+	Run('"' . A_AhkPath . '" "' . Script . '" "' . Release . '" "' . Marker . '" ' . ProcessExist(), , "Hide", &Pid)
 	Holder.Pid := Pid
 	Started := A_TickCount
 	while !FileExist(Marker) && ProcessExist(Pid) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS

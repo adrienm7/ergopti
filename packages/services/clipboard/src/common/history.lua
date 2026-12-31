@@ -6,7 +6,8 @@
 --- What the history of copies keeps, for how long, and what the user makes of
 --- it, on macOS and Linux; Windows holds the same rules in
 --- clipboard/engine/history.ahk. Pure: the watcher says what was copied and
---- when, the store writes what changed. Every number comes from clipboard.json.
+--- when, the store writes what changed. Every number comes from clipboard.json
+--- and from the settings, which hold the only defaults.
 --- The vectors of the clipboard package (history_vectors.json) prove both.
 ---
 --- FEATURES & RATIONALE:
@@ -29,6 +30,11 @@ local DAY_MS = 86400000
 local SPACES = { ["\194\133"] = true, ["\194\160"] = true, ["\225\154\128"] = true, ["\226\128\168"] = true,
 	["\226\128\169"] = true, ["\226\128\175"] = true, ["\226\129\159"] = true, ["\227\128\128"] = true }
 for byte = 0x80, 0x8A do SPACES["\226\128" .. string.char(byte)] = true end
+
+-- Every setting of a history, and the type of its value.
+local SETTINGS = { days = "number", longest = "number", most = "number", heaviest = "number", codeMinutes = "number",
+	sensitiveMinutes = "number", private = "boolean", pictures = "boolean", pictureCount = "number",
+	pictureDays = "number", pictureSize = "number", pictureTotal = "number" }
 
 local History = {}
 History.__index = History
@@ -63,41 +69,25 @@ function M.trim(text)
 	return text:sub(from, to)
 end
 
---- The settings the rules start from.
---- @param rules table Decoded clipboard.json.
---- @return table settings
-function M.usual_settings(rules)
-	return {
-		days = rules.usualDays,
-		longest = rules.longest,
-		most = rules.most,
-		heaviest = rules.heaviest,
-		codeMinutes = rules.codeMs / MS_IN_A_MINUTE,
-		sensitiveMinutes = rules.sensitiveMs / MS_IN_A_MINUTE,
-		private = true,
-		pictures = true,
-		pictureCount = rules.pictures.usualCount,
-		pictureDays = rules.pictures.usualDays,
-		pictureSize = rules.pictures.heaviest,
-		pictureTotal = rules.pictures.heaviestTogether,
-	}
-end
-
 --- Opens an empty history.
---- @param opts table { rules = decoded clipboard.json, settings? = what the user
----   changed, on_change? = function(kind, clip) with kind "kept" (added or
+--- @param opts table { rules = decoded clipboard.json, settings = what the user
+---   chose, every one (settings.lua reads them), on_change? = function(kind, clip) with kind "kept" (added or
 ---   changed) or "gone" }
 --- @return table history
 function M.new(opts)
 	if type(opts) ~= "table" or type(opts.rules) ~= "table" then error("The clipboard history needs its rules.", 2) end
-	local self = setmetatable({ clips = {}, settings = M.usual_settings(opts.rules), codes = {}, last_id = 0,
+	local self = setmetatable({ clips = {}, settings = {}, codes = {}, last_id = 0,
 		meaning = opts.rules.meaning, code_longest = opts.rules.codeLongest,
 		on_change = opts.on_change or function() end }, History)
 	self.codes[1] = Pattern.compile(opts.rules.kinds.code.pattern)
 	for _, part in ipairs(opts.rules.parts) do
 		if part.kind == "code" then self.codes[#self.codes + 1] = Pattern.compile(part.pattern) end
 	end
-	self:configure(opts.settings or {})
+	if type(opts.settings) ~= "table" then error("The clipboard history needs its settings.", 2) end
+	self:configure(opts.settings)
+	for name in pairs(SETTINGS) do
+		if self.settings[name] == nil then error("The clipboard history needs its setting " .. name .. ".", 2) end
+	end
 	return self
 end
 
@@ -105,7 +95,7 @@ end
 --- @param changes table
 function History:configure(changes)
 	for name, value in pairs(changes) do
-		if type(value) ~= type(self.settings[name]) then error("Unknown clipboard setting or value: " .. tostring(name), 2) end
+		if type(value) ~= SETTINGS[name] then error("Unknown clipboard setting or value: " .. tostring(name), 2) end
 		self.settings[name] = value
 	end
 end
