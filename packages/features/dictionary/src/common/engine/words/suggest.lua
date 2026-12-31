@@ -14,7 +14,7 @@ local Contest = require("dictionary.engine.words.contest")
 local Place = require("dictionary.engine.words.place")
 local Context = require("dictionary.engine.words.context")
 local U = require("dictionary.engine.words.util")
-local NextWord = require("dictionary.engine.next_word")
+local NextWord = require("dictionary.engine.words.data.next_word")
 
 local M = {}
 

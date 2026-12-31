@@ -30,7 +30,7 @@ local UserWords = require("dictionary.engine.words.user_words")
 local CountedWords = require("dictionary.engine.words.data.counted_words")
 local Engine = require("dictionary.engine.words.engine")
 local Packed = require("dictionary.engine.words.packed")
-local NextWord = require("dictionary.engine.next_word")
+local NextWord = require("dictionary.engine.words.data.next_word")
 
 local M = {}
 local Service = {}

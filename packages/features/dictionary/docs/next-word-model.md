@@ -108,7 +108,7 @@ otherwise.
 
 ## Reading it
 
-`common/engine/next_word.lua` reads a model in the Lua of the computers, 5.4
+`common/engine/words/data/next_word.lua` reads a model in the Lua of the computers, 5.4
 and LuaJIT alike. The hash is there for it: no Lua common to both computes a
 SHA-256, and the hash is exact in a double, so in Java and Swift too. A model
 is refused whole, with a line that says why, and the words then rank by the

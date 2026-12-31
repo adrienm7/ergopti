@@ -1,4 +1,4 @@
---- common/dictionary/engine/next_word.lua
+--- common/dictionary/engine/words/data/next_word.lua
 
 --- ==============================================================================
 --- MODULE: Next Word Model Reader (Shared)

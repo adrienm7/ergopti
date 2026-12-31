@@ -7,7 +7,7 @@
 --- Then the word engine of the computers, which weighs its completions again.
 
 local Json = require("core.text.engine.json")
-local NextWord = require("dictionary.engine.next_word")
+local NextWord = require("dictionary.engine.words.data.next_word")
 local NativePath = require("core.fs.engine.native_path")
 
 local SHARED = debug.getinfo(1, "S").source:gsub("^@", "")

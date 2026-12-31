@@ -343,28 +343,6 @@ function M.set_languages(offered, typed)
 	end
 	_files:sync(all)
 	load_next()
-end
-
---- Follows the languages the user writes: those words are offered in, and those typed besides.
---- @param offered table Codes, in the order chosen.
---- @param typed table Codes typed besides; a word of any of them is never corrected.
-function M.set_languages(offered, typed)
-	if _ports == nil then error("the words owner is not initialized", 2) end
-	_offered, _typed = offered, typed
-	for code in pairs(_loaded) do
-		if not wanted(code) then
-			_loaded[code], _models_read[code] = nil, nil
-			_service:remove_language(code)
-		end
-	end
-	if _loading and not wanted(_loading.code) then _loading = nil end
-	_service:set_languages(offered, typed)
-	local all = {}
-	for _, list in ipairs({ offered, typed }) do
-		for _, code in ipairs(list) do all[#all + 1] = code end
-	end
-	_files:sync(all)
-	load_next()
 	tell()
 end
 
