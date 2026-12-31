@@ -396,10 +396,9 @@ final class Store {
 
 	/** Deletes a file that serves no more; what Android keeps all the same is told in the log. */
 	static void drop(java.io.File f) {
-		if (f.exists() && !f.delete()) Logger.warn(
-			"files",
-			"not deleted, in " + f.getAbsoluteFile().getParentFile().getName()
-		);
+		if (!f.exists() || f.delete()) return;
+		String folder = f.getAbsoluteFile().getParentFile().getName();
+		Logger.warn("files", "not deleted, in " + folder);
 	}
 
 	/** What another thread reads, once it is there. */
