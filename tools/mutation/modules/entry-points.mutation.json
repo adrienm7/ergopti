@@ -362,20 +362,6 @@
 		},
 		{
 			"file": "{apps.package}/src/linux/encryptor_core.lua",
-			"source": "if not stage or stage == \"\" then stage = nil reason = \"open_failed\" return end",
-			"original": "stage = nil",
-			"replacement": "do end",
-			"reason": "The stage is then the empty string, and removing an empty path fails without touching anything."
-		},
-		{
-			"file": "{apps.package}/src/linux/encryptor_core.lua",
-			"source": "if not envelope or envelope == \"\" then envelope = nil reason = \"open_failed\" return end",
-			"original": "envelope = nil",
-			"replacement": "do end",
-			"reason": "The envelope is then the empty string, and removing an empty path fails without touching anything."
-		},
-		{
-			"file": "{apps.package}/src/linux/encryptor_core.lua",
 			"source": "local mask = tonumber(previous or \"\", 8)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -394,13 +380,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "438 (0666) is even, so the skipped turn of weight 1 never sets a bit."
-		},
-		{
-			"file": "{apps.package}/src/linux/encryptor_core.lua",
-			"source": "stage = nil",
-			"original": "stage = nil",
-			"replacement": "do end",
-			"reason": "mv has taken the stage's name away, so the cleanup removes a path that no longer exists."
 		},
 		{
 			"file": "{apps.package}/src/linux/encryptor_core.lua",

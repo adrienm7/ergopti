@@ -44,6 +44,25 @@ helpers.describe("Linux Encryptor stopped halfway (encryptor-stopped)", function
 	local probe = os.execute("command -v openssl >/dev/null 2>&1")
 	if probe ~= true and probe ~= 0 then return end
 
+	helpers.it("converts nothing, and keeps no folder, without what would erase it", function()
+		scratch(function(dir)
+			local popen, private = io.popen, nil
+			io.popen = function(command, mode)
+				if mode == "w" then return nil, "Cannot allocate memory" end
+				local pipe = popen(command, mode)
+				if not command:find("umask 077", 1, true) then return pipe end
+				private = pipe:read("*l")
+				pipe:close()
+				return { read = function() return private .. "\n" end, close = function() return true end }
+			end
+			local ran, ok, reason = pcall(Core.convert, World.cheap_format(), "encrypt", dir .. "/plain", dir .. "/out", "pw", "openssl")
+			io.popen = popen
+			helpers.assert_eq({ ran, ok, reason }, { true, false, "private_folder_not_created" })
+			helpers.assert_eq(World.listing(dir), "plain\n")
+			helpers.assert_eq(World.output_of("test -e " .. quote(private) .. " && echo left"), "")
+		end)
+	end)
+
 	for _, signal in ipairs({ "TERM", "HUP", "KILL" }) do
 		helpers.it("leaves neither clear text nor password when " .. signal .. " ends it", function()
 			scratch(function(dir)
