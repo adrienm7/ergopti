@@ -33,11 +33,15 @@ const node = (name, says, app, [left, top, right, bottom]) =>
 /** What one command of the scenario does to the bar and to the field. */
 const HAPPENS = [
 	[/^shell screencap/, (bar) => (bar.taken = true)],
-	[/^shell am force-stop/, (bar) => (bar.stopped = true)],
+	// The application keeps the text of its field until it is stopped itself: another scenario wrote there before.
+	[/^shell am force-stop com\.other$/, (_, phone) => (phone.text = '')],
+	[/^shell am force-stop (?!com\.other$)/, (bar) => (bar.stopped = true)],
 	[/KEYCODE_HOME$/, (bar) => bar.closed++],
 	[/^shell input tap 905 5$/, (bar) => (bar.refused = true)],
-	[/^shell input tap 805 5$/, (_, phone) => (phone.text = '')],
-	[/^shell am start -W/, (_, phone) => Object.assign(phone, { shown: true, text: '' })]
+	[/^shell input tap 805 5$/, (_, phone) => (phone.text = phone.text.slice(0, -1))],
+	[/^shell input tap (?!50 125$)/, (bar) => (bar.begun = true)],
+	[/^shell am start -W/, (bar) => (bar.begun = false)],
+	[/^shell am start -W/, (_, phone) => (phone.shown = true)]
 ];
 
 /** The capture in the bar: whole with its cross, or small at the end once something is typed. */
@@ -56,7 +60,7 @@ function keyboard(app, bar, phone, { loses, moves, comesBack }) {
 	return [
 		...phone.state().keys.map(({ says, place }) => node('Key', says, app, place)),
 		node('Key', 'Effacer', app, [800, 0, 810, 10]),
-		...(isOffered ? offered(app, moves && phone.text !== '') : [])
+		...(isOffered ? offered(app, moves && bar.begun && phone.text !== '') : [])
 	];
 }
 
@@ -65,7 +69,7 @@ function offers(
 	t,
 	{ loses = () => false, moves = true, comesBack = false, log = '', api = 34 } = {}
 ) {
-	const bar = { taken: false, refused: false, closed: 0, stopped: false };
+	const bar = { taken: false, refused: false, closed: 0, stopped: false, begun: false };
 	const world = scriptedPhone(t, {
 		api,
 		fault: (line, phone) => {
@@ -83,6 +87,7 @@ function offers(
 		fs.mkdirSync(path.dirname(copy), { recursive: true });
 		fs.copyFileSync(repoPaths.abs('packages', 'features', 'touch-keyboard', ...file), copy);
 	}
+	world.phone.text = 'Bonjour';
 	const { exports } = world.run('type-in-fields.cjs', { main: false });
 	const run = () => world.run('offer-capture.cjs', { fakes: { './type-in-fields.cjs': exports } });
 	return { ...world, run, read: (name) => world.out('offered', name) };

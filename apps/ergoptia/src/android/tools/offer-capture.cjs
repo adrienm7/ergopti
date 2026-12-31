@@ -73,8 +73,15 @@ function close() {
 	until(STEPS.hidden, () => !said(/^Espace$/));
 }
 
+/** Another scenario may have written in this field, which its application keeps: a new one is empty. */
+function empty() {
+	openField();
+	shell('am', 'force-stop', fieldOf(views()).package);
+}
+
 function follow() {
 	const offered = (when) => until(when, () => said(OFFERED));
+	empty();
 	capture();
 	openField();
 	offered(STEPS.taken);
