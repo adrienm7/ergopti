@@ -197,6 +197,8 @@ const WORDS = `${IPA_KEYBOARD}/carried/words/fr.words`;
 /** What Apple's strip adds to a program that kept no local symbol. */
 const STRIPPED = { name: 'radr://5614542', type: 0x3c };
 const KEYBOARD_POINT = 'com.apple.keyboard-service';
+const IPA_WIDGETS = `${IPA_APP}/PlugIns/Widgets.appex`;
+const WIDGETS_POINT = 'com.apple.widgetkit-extension';
 
 /** What the app says of its icon, and the keyboard of what it extends. */
 const iconNamed = (name) => ({
@@ -237,6 +239,12 @@ function rightPackage(names, icon) {
 			'Keyboard',
 			extensionAt(KEYBOARD_POINT)
 		),
+		[`${IPA_WIDGETS}/Widgets`]: code(),
+		[`${IPA_WIDGETS}/Info.plist`]: info(
+			`${names.APP_ID}.widgets`,
+			'Widgets',
+			extensionAt(WIDGETS_POINT)
+		),
 		[WORDS]: { data: Buffer.from('mots') }
 	};
 	return { files, code, info };
@@ -271,7 +279,19 @@ function brokenPackages({ APP_ID, KEYBOARD_ID }, { files, code, info }) {
 			{ [`${IPA_KEYBOARD}/Info.plist`]: info(KEYBOARD_ID, 'Keyboard', { CFBundleVersion: 'old' }) },
 			/CFBundleVersion is old, not /
 		],
-		[extension(KEYBOARD_ID, 'other'), /not a keyboard$/],
+		[
+			extension(KEYBOARD_ID, 'other'),
+			/Keyboard\.appex\/: does not extend com\.apple\.keyboard-service$/
+		],
+		[{ [`${IPA_WIDGETS}/Widgets`]: null }, /no Widgets$/],
+		[
+			{ [`${IPA_WIDGETS}/Info.plist`]: info(`${APP_ID}.widgets`, 'Widgets', extensionAt('other')) },
+			/Widgets\.appex\/: does not extend com\.apple\.widgetkit-extension$/
+		],
+		[
+			{ [`${IPA_WIDGETS}/Widgets`]: code({ entitlements: {} }) },
+			/Widgets: its signature asks \{\}$/
+		],
 		[{ [`${IPA_APP}/Info.plist`]: info(APP_ID, 'App') }, /no icon$/],
 		[{ [`${IPA_APP}/Assets.car`]: null }, /no icon$/],
 		[{ [WORDS]: null }, /fr\.words: missing$/],

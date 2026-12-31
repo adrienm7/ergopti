@@ -3,13 +3,13 @@
  * MODULE: iOS Package Check
  * DESCRIPTION:
  * Says what is wrong with an .ipa made for someone to sign themselves: it must
- * hold the app and its keyboard for a real device, the data the keyboard reads,
- * and nothing else.
+ * hold the app and its extensions for a real device, the data the keyboard
+ * reads, and nothing else.
  *
  * FEATURES & RATIONALE:
  * 1. The tools that sign with a free account (AltStore, SideStore) ask Apple for
  *    the rights they read in the signature already there. Without it the app and
- *    the keyboard would share no folder, and nobody would be told.
+ *    its extensions would share no folder, and nobody would be told.
  * 2. It reads the files itself, so that a package a Mac built is checked on any
  *    system.
  *
@@ -23,11 +23,12 @@ import { pathToFileURL } from 'node:url';
 import { parse } from 'plist';
 import unzipper from 'unzipper';
 import repoPaths from '#paths';
-import { APP_BUILD, APP_GROUP, APP_ID, APP_VERSION, KEYBOARD_ID } from './app-names.mjs';
+import { APP_BUILD, APP_GROUP, APP_ID, APP_VERSION, EXTENSIONS } from './app-names.mjs';
 import { ICON } from './make-icon.mjs';
 
 const APP = 'Payload/App.app/';
-const KEYBOARD = `${APP}PlugIns/Keyboard.appex/`;
+const extensionFolder = (name) => `${APP}PlugIns/${name}.appex/`;
+const KEYBOARD = extensionFolder('Keyboard');
 /** What the keyboard carries, as make-resources.mjs wrote it. */
 export const CARRIED = path.join(repoPaths.abs('ergoptia.ios'), 'out', 'carried');
 
@@ -134,9 +135,11 @@ export async function faultsOf(file, carried) {
 
 	const bundles = [
 		{ folder: APP, program: 'App', id: APP_ID },
-		{ folder: KEYBOARD, program: 'Keyboard', id: KEYBOARD_ID }
+		...EXTENSIONS.map(({ name, id, point }) => ({
+			...{ folder: extensionFolder(name), program: name, id, point }
+		}))
 	];
-	for (const { folder, program, id } of bundles) {
+	for (const { folder, program, id, point } of bundles) {
 		const [info, code] = ['Info.plist', program].map((name) => entries.get(`${folder}${name}`));
 		if (!info || !code) {
 			faults.push(`${folder}: no ${info ? program : 'Info.plist'}`);
@@ -152,10 +155,10 @@ export async function faultsOf(file, carried) {
 		};
 		for (const [key, value] of Object.entries(wanted))
 			expect(says[key] === value, `${folder}Info.plist: ${key} is ${says[key]}, not ${value}`);
-		if (folder === KEYBOARD)
+		if (point)
 			expect(
-				says.NSExtension?.NSExtensionPointIdentifier === 'com.apple.keyboard-service',
-				`${folder}: not a keyboard`
+				says.NSExtension?.NSExtensionPointIdentifier === point,
+				`${folder}: does not extend ${point}`
 			);
 		else {
 			const icon = says.CFBundleIcons?.CFBundlePrimaryIcon?.CFBundleIconName;
@@ -198,5 +201,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	const faults = await faultsOf(file, CARRIED);
 	for (const fault of faults) console.error(fault);
 	if (faults.length > 0) process.exitCode = 1;
-	else console.log(`${path.basename(file)}: the app, its keyboard and its data, nothing else.`);
+	else console.log(`${path.basename(file)}: the app, its extensions and their data, nothing else.`);
 }

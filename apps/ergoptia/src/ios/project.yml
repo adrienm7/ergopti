@@ -35,6 +35,7 @@ targets:
       - path: ${APP_ROOT}/out/App.xcassets
     dependencies:
       - target: Keyboard
+      - target: Widgets
       - package: KeyboardCore
     settings:
       base:
@@ -93,6 +94,37 @@ targets:
             RequestsOpenAccess: true
     entitlements:
       path: Info/Keyboard.entitlements
+      properties:
+        com.apple.security.application-groups: ['${APP_GROUP}']
+  # What stands on the home screen, on the lock screen and in the Control Center.
+  Widgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ${APP_ROOT}/src/widgets
+      # The files alone: a widget draws no keyboard, and iOS gives it little memory.
+      - path: ${APP_ROOT}/src/shared/Store.swift
+      - path: ${APP_ROOT}/src/shared/PrivacyInfo.xcprivacy
+    dependencies:
+      - package: KeyboardCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}.widgets
+        APPLICATION_EXTENSION_API_ONLY: YES
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: Info/Widgets.plist
+      properties:
+        CFBundleDisplayName: ${APP_NAME}
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroup: ${APP_GROUP}
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Info/Widgets.entitlements
       properties:
         com.apple.security.application-groups: ['${APP_GROUP}']
   KeyboardUITests:

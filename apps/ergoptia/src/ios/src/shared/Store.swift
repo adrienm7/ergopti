@@ -22,11 +22,11 @@ extension Bundle {
 enum Store {
 	static let log = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "keyboard")
 
-	/// The folder of the data, which only the keyboard carries: the app reads it there.
+	/// The folder of the data, which only the keyboard carries: the app and its widgets read it there.
 	static let resources: URL = {
 		let folder = "carried"
 		if let own = Bundle.main.url(forResource: folder, withExtension: nil) { return own }
-		let plugIns = Bundle.main.builtInPlugInsURL!
+		let plugIns = isExtension ? Bundle.main.bundleURL.deletingLastPathComponent() : Bundle.main.builtInPlugInsURL!
 		return plugIns.appendingPathComponent("Keyboard.appex").appendingPathComponent(folder)
 	}()
 
@@ -84,8 +84,8 @@ enum Store {
 
 	static func data(_ path: String) throws -> Data { try carried.data(path) }
 
-	/// Whether this is the keyboard: without full access it only reads the files of the app.
-	private static let isKeyboard = Bundle.main.bundlePath.hasSuffix(".appex")
+	/// Whether this is the keyboard or the widgets, which only read the files of the app.
+	private static let isExtension = Bundle.main.bundlePath.hasSuffix(".appex")
 
 	/// A file of the user, or nil without it. A damaged one is set aside, and never stops the keyboard nor the app.
 	@discardableResult
@@ -115,7 +115,7 @@ enum Store {
 
 	static func settings(_ catalog: SettingsCatalog) throws -> Settings {
 		// The keyboard leaves them to the app, which tells the user.
-		try kept(settingsFile, movesAside: !isKeyboard) { try Settings(catalog, json: $0) } ?? Settings(catalog)
+		try kept(settingsFile, movesAside: !isExtension) { try Settings(catalog, json: $0) } ?? Settings(catalog)
 	}
 
 	/// The settings as they were before all of them were last replaced at once.
@@ -168,7 +168,7 @@ enum Store {
 	/// A layout as its file has it; the usual one in place of an imported one whose file is gone or damaged.
 	static func layout(_ id: String) throws -> Layout {
 		if isOwn(id) {
-			if let own = kept(ownLayouts.appendingPathComponent("\(id).json"), movesAside: !isKeyboard, { try Layout(id: id, json: $0) }) {
+			if let own = kept(ownLayouts.appendingPathComponent("\(id).json"), movesAside: !isExtension, { try Layout(id: id, json: $0) }) {
 				return own
 			}
 			log.error("the imported layout cannot be read, the usual one stands in for it")
@@ -202,7 +202,7 @@ enum Store {
 		}
 		return try library + importedLayouts().keys.sorted().compactMap { id in
 			let file = ownLayouts.appendingPathComponent("\(id).json")
-			let layout = kept(file, movesAside: !isKeyboard) { try Layout(id: id, json: $0) }
+			let layout = kept(file, movesAside: !isExtension) { try Layout(id: id, json: $0) }
 			return layout.map { LayoutItem(id: id, name: $0.name, language: "fr", source: "Importée") }
 		}
 	}
@@ -252,7 +252,7 @@ enum Store {
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
 
 	/// What the user asked in the app of the words and of the addresses, one by one.
-	static func wishes() -> [String: Wish] { json(wishesFile, [String: Wish].self, movesAside: !isKeyboard) ?? [:] }
+	static func wishes() -> [String: Wish] { json(wishesFile, [String: Wish].self, movesAside: !isExtension) ?? [:] }
 
 	static func save(_ wishes: [String: Wish]) throws { try JSONEncoder().encode(wishes).write(to: wishesFile, options: .atomic) }
 
@@ -337,6 +337,18 @@ enum Store {
 	static func sharedStatistics() -> (statistics: Statistics, date: Date)? {
 		guard let written = date(sharedStatisticsFile) else { return nil }
 		return json(sharedStatisticsFile, Statistics.self, movesAside: false).map { ($0, written) }
+	}
+
+	/// What a widget may say of them, read again at each drawing.
+	static func told(now: Date) throws -> Told {
+		let settings = try settings(catalog())
+		let copy: Told.Copy
+		if let (statistics, written) = sharedStatistics() {
+			copy = .read(statistics, written: written)
+		} else {
+			copy = FileManager.default.fileExists(atPath: sharedStatisticsFile.path) ? .damaged : .missing
+		}
+		return Told(isShared ? copy : nil, counts: settings.flag("stats"), erased: settings.forgottenStatistics, now: now)
 	}
 
 	static func forgetSharedStatistics() throws {

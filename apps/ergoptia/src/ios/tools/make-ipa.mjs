@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import repoPaths from '#paths';
-import { APP_ASSET, APP_BUILD, APP_VERSION } from './app-names.mjs';
+import { APP_ASSET, APP_BUILD, APP_VERSION, EXTENSIONS } from './app-names.mjs';
 import { CARRIED, faultsOf } from './check-ipa.mjs';
 
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
@@ -58,9 +58,9 @@ run(
 
 const app = path.join(PAYLOAD, 'App.app');
 run('ditto', [path.join(ARCHIVE, 'Products', 'Applications', 'App.app'), app]);
-// The keyboard first: the signature of the app covers it.
+// The extensions first: the signature of the app covers it.
 for (const [bundle, name] of [
-	[path.join(app, 'PlugIns', 'Keyboard.appex'), 'Keyboard'],
+	...EXTENSIONS.map(({ name }) => [path.join(app, 'PlugIns', `${name}.appex`), name]),
 	[app, 'App']
 ]) {
 	const rights = path.join(OUT, 'Info', `${name}.entitlements`);

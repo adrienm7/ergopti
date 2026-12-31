@@ -28,10 +28,11 @@ const path = require('node:path');
 const { abs } = require('./repo-paths.cjs');
 
 const APP = abs('ergoptia.ios');
-/** The files each program is made of: the application, then its keyboard. */
+/** What each program is made of, folders or files: the application, its keyboard, its widgets. */
 const PROGRAMS = [
 	['app', 'shared'],
-	['keyboard', 'shared']
+	['keyboard', 'shared'],
+	['widgets', 'shared/Store.swift']
 ];
 /** The names Apple gives, one on each line. */
 const LISTED = path.join(APP, 'tests', 'apple-names.txt');
@@ -89,12 +90,13 @@ const swift = (args) =>
  * @returns {Promise<{said: string, held: string[]}>} The errors of Swift, and what heldOf() gives.
  */
 async function readScreens(modules) {
-	const filesOf = (folder) =>
-		fs
-			.readdirSync(path.join(APP, 'src', folder))
-			.filter((file) => file.endsWith('.swift'))
-			.map((file) => path.join(APP, 'src', folder, file));
-	const programs = PROGRAMS.map((folders) => folders.flatMap(filesOf));
+	const filesOf = (part) => {
+		const place = path.join(APP, 'src', part);
+		if (part.endsWith('.swift')) return [place];
+		const files = fs.readdirSync(place).filter((file) => file.endsWith('.swift'));
+		return files.map((file) => path.join(place, file));
+	};
+	const programs = PROGRAMS.map((parts) => parts.flatMap(filesOf));
 	const texts = programs.flat().map((file) => fs.readFileSync(file, 'utf8'));
 	const own = fs.readdirSync(modules);
 	const box = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ios-names-'));

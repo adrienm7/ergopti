@@ -2,6 +2,7 @@
 
 import KeyboardCore
 import SwiftUI
+import WidgetKit
 
 /// The way to what was typed each day. Only the keyboard counts it: it tells the app when iOS lets it, with full access.
 struct StatisticsRow: View {
@@ -66,5 +67,6 @@ extension AppModel {
 	func forgetStatistics() {
 		settings.forgottenStatistics = Date()
 		do { try Store.forgetSharedStatistics() } catch { problem = "Statistiques non effacées : \(error.localizedDescription)" }
+		WidgetCenter.shared.reloadAllTimelines()
 	}
 }

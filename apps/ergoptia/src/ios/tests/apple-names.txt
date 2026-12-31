@@ -74,10 +74,14 @@ ShareLink
 Slider
 Spacer
 State
+StaticConfiguration
 SymmetricKey
 SymmetricKeySize
 Text
 TextField
+Timeline
+TimelineEntry
+TimelineProvider
 Toggle
 ToolbarItem
 ToolbarItemGroup
@@ -134,6 +138,10 @@ UTType
 VStack
 View
 ViewModifier
+Widget
+WidgetBundle
+WidgetCenter
+WidgetConfiguration
 WindowGroup
 WriteConfiguration
 ZStack

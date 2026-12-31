@@ -4,6 +4,7 @@ import CoreMotion
 import ErgoptiDictionary
 import KeyboardCore
 import UIKit
+import WidgetKit
 
 /// The keyboard as iOS starts it: gives the model the text of the app, and the screen what the model says.
 final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate, PageHost {
@@ -366,6 +367,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			let now = try Store.settings(Store.catalog())
 			guard now.forgottenStatistics == model.settings.forgottenStatistics else { return }
 			try Store.save(counter.saved(), isShared: hasFullAccess)
+			if hasFullAccess { WidgetCenter.shared.reloadAllTimelines() }
 		} catch { Store.log.error("the statistics are not kept: \(error)") }
 	}
 
