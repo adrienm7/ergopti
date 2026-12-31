@@ -1,0 +1,58 @@
+{
+	"_comment": "What config.toml becomes when these settings, by the names of Android, are written over the file before; and what a file gives. Both phones make the same bytes.",
+	"written": [
+		{
+			"id": "nothing-changed",
+			"before": "",
+			"settings": {},
+			"after": "[_meta]\nschema_version = {version}\n"
+		},
+		{
+			"id": "the-names-of-the-computers",
+			"before": "",
+			"settings": { "clipDays": 7, "correct": "offer", "family_rolls": true, "words_en": false },
+			"after": "[_meta]\nschema_version = {version}\n\n[clipboard]\ndays = 7\n\n[hotstrings.dictionary]\ncorrect = \"offer\"\n\n[hotstrings.groups]\nrolls = true\n\n[phone.languages]\nen = false\n"
+		},
+		{
+			"id": "the-usual-value-is-not-said",
+			"before": "",
+			"settings": { "layout": "ergopti", "whole": false, "round": 12 },
+			"after": "[_meta]\nschema_version = {version}\n\n[phone]\nround = 12\n"
+		},
+		{
+			"id": "what-a-person-wrote-stays",
+			"before": "# mine\n[phone]\nspace = 9 # wide\nround = 3\njunk {\nlater = true\n\n[llm]\nenabled = true\n",
+			"settings": { "space": 8, "layout": "bepo", "cHot": "#6cb6ff" },
+			"after": "# mine\n[phone]\nlayout = \"bepo\"\nc_hot = \"#6cb6ff\"\nspace = 8 # wide\njunk {\nlater = true\n\n[llm]\nenabled = true\n"
+		},
+		{
+			"id": "a-row-and-its-widths",
+			"before": "",
+			"settings": { "rowFold": "shift,space:3,enter", "evenFold": false },
+			"after": "[_meta]\nschema_version = {version}\n\n[phone]\nrow_fold = \"shift,space:3,enter\"\neven_fold = false\n"
+		}
+	],
+	"read": [
+		{
+			"id": "a-file-of-a-computer",
+			"file": "[_meta]\nschema_version = 33\n\n[script]\nlocale = \"fr\"\n\n[hotstrings]\ntrigger_char = \"★\"\n\n[hotstrings.dictionary]\ncorrect = \"offer\"\nlearn_times = 4\n\n[hotstrings.groups]\nrolls = true\n\n[clipboard]\ndays = 7\nclean_links = true\n",
+			"settings": { "correct": "offer", "family_rolls": true, "clipDays": 7, "clipClean": true },
+			"unknown": ["script.locale", "hotstrings.trigger_char", "hotstrings.dictionary.learn_times"],
+			"broken": []
+		},
+		{
+			"id": "a-damaged-line-costs-itself",
+			"file": "[phone]\nround = 12\ncaps =\nspace = 9\nc_hot = \"#6CB6FF\"\n",
+			"settings": { "round": 12, "space": 9, "cHot": "#6cb6ff" },
+			"unknown": [],
+			"broken": [3]
+		},
+		{
+			"id": "a-value-of-another-kind-is-named",
+			"file": "[phone]\nround = \"wide\"\nspace = 9\nround_x = 1\n",
+			"settings": { "space": 9 },
+			"unknown": ["phone.round", "phone.round_x"],
+			"broken": []
+		}
+	]
+}

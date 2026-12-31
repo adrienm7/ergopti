@@ -9,7 +9,11 @@ final class BackupTests: XCTestCase {
 	private func usual() throws -> Settings { try Settings(SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))) }
 
 	private func read(_ file: String) throws -> Backup {
-		try Backup(Data(file.utf8), usual: usual()) { ["ergopti", "bepo"].contains($0) }
+		try Backup(Data(file.utf8), usual: usual(), families: Fixtures.families()) { ["ergopti", "bepo"].contains($0) }
+	}
+
+	private func write(_ settings: Settings, layouts: [String: Data] = [:]) throws -> Data {
+		try Backup.write(settings, config: ConfigFile.written("", settings, Fixtures.families()), layouts: layouts)
 	}
 
 	private func object(_ data: Data) throws -> [String: Any] { try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any]) }
@@ -46,18 +50,58 @@ final class BackupTests: XCTestCase {
 		XCTAssertEqual(settings.text("standOpen"), "right", "iOS has no floating keyboard of its own: the wide screen follows")
 		XCTAssertEqual(
 			settings.hotstrings, [.init(trigger: "mel★", output: "Je te rappelle.\nMerci"), .init(trigger: "adr", output: "1, rue = Haute")])
-		XCTAssertGreaterThan(backup.left, 0)
+		XCTAssertEqual(backup.left, ["gapOpen", "plainPaste", "shapeOpen", "standOpen"])
 	}
 
-	/// What goes to iOS and back is what left, down to the settings iOS lacks.
+	/// What goes to iOS and back says all it said, down to the settings iOS lacks.
 	func testAFileOfAndroidComesBackWhole() throws {
-		let (first, backup) = (try object(Data(BackupTests.android.utf8)), try read(BackupTests.android))
-		let again = try object(Backup.write(backup.settings, layouts: backup.layouts))
-		for part in ["booleans", "numbers", "texts"] {
-			let (a, b) = (try XCTUnwrap(first[part] as? NSDictionary), try XCTUnwrap(again[part] as? NSDictionary))
-			XCTAssertEqual(a, b, part)
+		let backup = try read(BackupTests.android)
+		let again = try object(write(backup.settings, layouts: backup.layouts))
+		XCTAssertEqual(again["format"] as? Int, 2)
+		let config = try XCTUnwrap(again["config"] as? String)
+		for line in ["layout = \"bepo\"", "height_flat_fold = 40", "stand_open = \"float\"", "even_fold = false", "c_hot = \"#6cb6ff\"", "whole = true"] {
+			XCTAssertTrue(config.contains(line), "\(line) in \(config)")
 		}
-		XCTAssertEqual(again["format"] as? Int, 1)
+		let texts = try XCTUnwrap(again["texts"] as? [String: String])
+		XCTAssertEqual(Set(texts.keys), ["mine", "long_bepo"], "what a computer keeps in files of its own")
+		let (first, second) = (backup.settings.saved, try read(String(decoding: write(backup.settings), as: UTF8.self)).settings.saved)
+		XCTAssertEqual(first.values, second.values)
+		XCTAssertEqual(first.hotstrings, second.hotstrings)
+		XCTAssertEqual(first.held, second.held)
+		XCTAssertEqual(first.recent, second.recent)
+	}
+
+	/// What version 0.50.0 of Android wrote is read: what iOS has of it, and the names of the rest.
+	func testAPublishedBackup() throws {
+		let data = try Data(contentsOf: Fixtures.out.appendingPathComponent("cases/backup_0_50_0.json"))
+		let backup = try Backup(data, usual: usual(), families: Fixtures.families()) { _ in true }
+		XCTAssertGreaterThan(backup.settings.saved.values.count, 80)
+		XCTAssertTrue(backup.left.contains("min_word_length"))
+		for name in backup.left { XCTAssertFalse(backup.settings.has(name), name) }
+	}
+
+	/// The file of a computer brings what the phone knows, and leaves the other settings alone.
+	func testASettingsFileChangesWhatItSays() throws {
+		var settings = try usual()
+		settings["round"] = .number(12)
+		settings.hotstrings = [.init(trigger: "a", output: "b")]
+		let backup = try Backup(Data("[phone]\nspace = 9\nbad\n\n[llm]\nenabled = true\n".utf8), usual: settings, families: Fixtures.families()) { _ in true }
+		XCTAssertEqual(backup.settings.number("round"), 12)
+		XCTAssertEqual(backup.settings.number("space"), 9)
+		XCTAssertEqual(backup.settings.hotstrings.count, 1)
+		XCTAssertEqual(backup.left, ["llm.enabled"])
+		XCTAssertEqual(backup.broken, [3])
+		XCTAssertNil(backup.config)
+	}
+
+	/// A backup holds the file with its comments.
+	func testABackupCarriesTheFile() throws {
+		let mine = "[phone]\n# My eyes.\ntext = 130\n\n[llm]\nenabled = true\n"
+		let data = try Backup.write(usual(), config: mine, layouts: [:])
+		let backup = try Backup(data, usual: usual(), families: Fixtures.families()) { _ in true }
+		XCTAssertEqual(backup.config, mine)
+		XCTAssertEqual(backup.settings.number("text"), 130)
+		XCTAssertEqual(try ConfigFile.written(mine, backup.settings, Fixtures.families()), mine)
 	}
 
 	func testTheSettingsOfIOSComeBack() throws {
@@ -70,8 +114,8 @@ final class BackupTests: XCTestCase {
 		settings.hotstrings = [.init(trigger: "a★", output: "b\nc")]
 		let own = Data(#"{"name":"À moi","rows":{"KeyA":["a","A"]},"dead":{}}"#.utf8)
 		settings.layout = "own-a-moi"
-		let backup = try Backup(Backup.write(settings, layouts: ["own-a-moi": own]), usual: usual()) { _ in false }
-		XCTAssertEqual(backup.left, 0)
+		let backup = try Backup(write(settings, layouts: ["own-a-moi": own]), usual: usual(), families: Fixtures.families()) { _ in false }
+		XCTAssertEqual(backup.left, [])
 		XCTAssertEqual(backup.settings.saved.values, settings.saved.values)
 		XCTAssertEqual(backup.settings.hotstrings, settings.hotstrings)
 		XCTAssertEqual(backup.settings.saved.families, settings.saved.families)
@@ -83,8 +127,9 @@ final class BackupTests: XCTestCase {
 		var settings = try usual()
 		settings["back"] = .text("image")
 		settings["veil"] = .number(40)
-		let texts = try XCTUnwrap(object(Backup.write(settings, layouts: [:]))["texts"] as? [String: String])
-		XCTAssertNil(texts["back"])
+		let file = String(decoding: try write(settings), as: UTF8.self)
+		XCTAssertFalse(file.contains("image"), file)
+		XCTAssertTrue(file.contains("veil = 40"), file)
 		let read = try self.read(#"{"format":1,"texts":{"back":"image"},"booleans":{},"numbers":{"veil":40},"layouts":{}}"#).settings
 		XCTAssertEqual(read.text("back"), "")
 		XCTAssertEqual(read.number("veil"), 40)
@@ -93,7 +138,7 @@ final class BackupTests: XCTestCase {
 	func testABadFileIsRefusedWhole() {
 		let empty = #""booleans":{},"numbers":{},"layouts":{}"#
 		for file in [
-			"", "[]", #"{"format":2,"texts":{},\#(empty)}"#, #"{"format":1,"texts":{"layout":"gone"},\#(empty)}"#,
+			"", "[]", #"{"format":3,"texts":{},\#(empty)}"#, #"{"format":2,"texts":{},\#(empty)}"#, "hello", #"{"format":1,"texts":{"layout":"gone"},\#(empty)}"#,
 			#"{"format":1,"texts":{},"booleans":{},"numbers":{},"layouts":{"../x":{"name":"x","rows":{},"dead":{}}}}"#
 		] { XCTAssertThrowsError(try read(file), file) }
 	}

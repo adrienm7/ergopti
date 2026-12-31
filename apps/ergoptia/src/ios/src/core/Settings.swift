@@ -221,6 +221,8 @@ public struct Settings: Sendable {
 		var ownKeys: [String: Layout.Changes]?
 		/// The signs the user gave to a long press, by layout, then by key.
 		var held: [String: [String: String]]?
+		/// Which config.toml these came from, or were written to: another one is read before anything else.
+		var config: String?
 		/// What a file of Android gave and iOS has no use for, which the next file gives back.
 		var foreign: [String: SettingsCatalog.Value]?
 	}
@@ -332,6 +334,21 @@ public struct Settings: Sendable {
 		if id == Settings.layoutName, case .text(let layout) = value { use(layout) } else if rows[id]?.accepts(value) == true {
 			saved.values[id] = value
 		}
+	}
+
+	/// Every setting, by the name it is saved under.
+	var ids: [String] { Array(rows.keys) }
+
+	/// A text before the user changes it; nil for what is no text.
+	func usualText(_ id: String) -> String? {
+		guard case .text(let text) = rows[id]?.default else { return nil }
+		return text
+	}
+
+	/// Ends what was chosen over the keys for each setting that has another value than before.
+	mutating func noteTurns(since before: Settings) {
+		if layout != before.layout { turned(Settings.layoutName) }
+		for id in rows.keys where saved.values[id] != before.saved.values[id] { turned(id) }
 	}
 
 	/// Whether there is a setting of this name.
@@ -465,6 +482,12 @@ public struct Settings: Sendable {
 		for id in ["cTop", "cFn", "cText", "cEnter"] { restore(id) }
 	}
 
+	/// Which config.toml these settings came from, or were last written to; nil from a version that wrote none.
+	public var config: String? {
+		get { saved.config }
+		set { saved.config = newValue }
+	}
+
 	/// When the user asked to forget the words learned. Only the keyboard holds them: it forgets what is older.
 	public var forgotten: Date? {
 		get { saved.forgotten }
@@ -501,7 +524,7 @@ public struct Settings: Sendable {
 		saved = other.saved
 		(saved.forgotten, saved.forgottenAddresses, saved.forgottenCopies) = (now.forgotten, now.forgottenAddresses, now.forgottenCopies)
 		(saved.forgottenStatistics, saved.forgottenTouches) = (now.forgottenStatistics, now.forgottenTouches)
-		saved.turns = now.turns
+		(saved.turns, saved.config) = (now.turns, now.config)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 
@@ -509,7 +532,7 @@ public struct Settings: Sendable {
 	public mutating func reset() {
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
-			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns)
+			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns, config: saved.config)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

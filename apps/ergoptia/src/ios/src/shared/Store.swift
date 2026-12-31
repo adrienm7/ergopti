@@ -53,6 +53,8 @@ enum Store {
 	private static let shared: URL = group ?? ownFolder
 
 	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
+	/// What `settingsFile` is a copy of: the app writes both, and the keyboard reads the copy alone.
+	private static var configFile: URL { shared.appendingPathComponent(ConfigFile.name) }
 	private static var previousFile: URL { shared.appendingPathComponent("settings-before.json") }
 	/// The picture behind the keys, which the app writes.
 	static var pictureFile: URL { shared.appendingPathComponent("picture.jpg") }
@@ -131,8 +133,24 @@ enum Store {
 
 	static func save(previous: Settings) throws { try previous.encoded().write(to: previousFile, options: .atomic) }
 
-	static func save(_ settings: Settings) throws {
-		try settings.encoded().write(to: settingsFile, options: .atomic)
+	/// The settings file and its copy, which the app alone writes.
+	private static func files() throws -> SettingsFiles {
+		SettingsFiles(truth: configFile, copy: settingsFile, families: try families()) { kept(configFile, UserFile.text) }
+	}
+
+	/// The settings as the app starts.
+	static func opened(_ catalog: SettingsCatalog) throws -> Settings {
+		let (settings, broken) = try files().opened(settings(catalog))
+		if !broken.isEmpty { log.notice("lines left out of the settings file: \(broken, privacy: .public)") }
+		return settings
+	}
+
+	/// The settings file with these settings in it.
+	static func config(_ settings: Settings) throws -> String { try files().text(settings) }
+
+	/// - Parameter before: The settings file to write them in, or nil for the one of this phone.
+	static func save(_ settings: Settings, over before: String? = nil) throws {
+		try files().save(settings, over: before)
 		followBackups(settings)
 	}
 

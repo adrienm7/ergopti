@@ -1,9 +1,10 @@
 {
-	"_comment": "config.toml on the phones: the file the computers write, with the same names where they have the same setting. desktop gives the path of these settings; its values are read as they are, so a row may only stand there when both sides take the same values in the same unit. groups are the settings that come in numbers, one per hotstring family, gesture or application: how their names begin on the phone, and the table that holds them. Any other setting is in table, its name in small letters: backWords is back_words. apart lists what is no setting but something the user wrote or drew: a computer keeps it in files of its own, so a backup carries it beside config.toml. own lists the settings that say something even with their usual value.",
+	"_comment": "config.toml on the phones: the file the computers write, with the same names where they have the same setting. desktop gives the path of these settings; its values are read as they are, so a row may only stand there when both sides take the same values in the same unit. groups are the settings that come in numbers, one per hotstring family, gesture or application: how their names begin on the phone, and the table that holds them. Any other setting is in table, its name in small letters: backWords is back_words. apart lists what is no setting but something the user wrote or drew: a computer keeps it in files of its own, so a backup carries it beside config.toml. own lists the settings that say something even with their usual value. backup counts the formats of a backup: the one that carries config.toml, and the first one, which held a list of each kind of value.",
 	"table": "phone",
 	"stamp": "_meta.schema_version",
 	"settledMs": 400,
 	"deepest": 16,
+	"backup": { "format": 2, "beforeConfig": 1 },
 	"desktop": [
 		{
 			"id": "clipDays",

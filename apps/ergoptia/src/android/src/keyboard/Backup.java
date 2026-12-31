@@ -17,8 +17,8 @@ import org.json.JSONObject;
 final class Backup {
 
 	/** A backup holds the settings file as it is; the first ones held a list of each kind of value. */
-	private static final int FORMAT = 2,
-		BEFORE_CONFIG = 1;
+	private static final int FORMAT = Shared.Config.BACKUP_FORMAT,
+		BEFORE_CONFIG = Shared.Config.BACKUP_BEFORE_CONFIG;
 	private static final String CONFIG = "config";
 	private static final List<String> LOCAL = Arrays.asList(
 		"back",

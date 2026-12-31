@@ -112,6 +112,7 @@
 		"leftOne": "1 réglage du fichier n’existe pas dans cette version : {names}",
 		"broken": "Lignes illisibles, laissées de côté : {lines}",
 		"brokenOne": "Ligne illisible, laissée de côté : {lines}",
+		"refused": "ce fichier n’est pas une sauvegarde du clavier",
 		"oneUnknown": "1 réglage n’existe pas",
 		"unknown": "{count} réglages n’existent pas"
 	},

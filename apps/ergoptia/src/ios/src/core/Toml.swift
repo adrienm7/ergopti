@@ -354,6 +354,9 @@ struct Toml {
 
 	subscript(path: [String]) -> Value? { entry(path)?.value }
 
+	/// The names of a place written with dots.
+	static func path(_ dotted: String) -> [String] { dotted.components(separatedBy: ".") }
+
 	private func entry(_ path: [String]) -> Entry? { entries.last { $0.path == path } }
 
 	/// The same file with this value there; nil takes it away.

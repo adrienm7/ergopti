@@ -324,12 +324,13 @@ const families = () =>
 
 /** The same names as lists, for iOS: a place in one is the same place in the other. */
 function configFile() {
-	const { table, stamp, version, deepest, desktop, groups, apart, apartBegins, own } = {
+	const { table, stamp, version, deepest, backup, desktop, groups, apart, apartBegins, own } = {
 		...readJson(touch('settings', 'config.json')),
 		version: parse(fs.readFileSync(MIGRATIONS, 'utf8')).registry.current_version
 	};
 	return {
 		file: { table, stamp, version, deepest },
+		backup,
 		desktop: { ids: desktop.map(({ id }) => id), paths: desktop.map(({ path }) => path) },
 		groups: {
 			begins: groups.map(({ begins }) => begins),

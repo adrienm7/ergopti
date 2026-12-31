@@ -198,6 +198,7 @@ final class KeyboardUITests: XCTestCase {
 		app.navigationBars.buttons.firstMatch.tap()
 		openSettings("backup")
 		XCTAssertTrue(app.buttons["backup-write"].waitForExistence(timeout: KeyboardUITests.patience))
+		XCTAssertTrue(app.buttons["config-write"].exists)
 		picture("backup")
 	}
 

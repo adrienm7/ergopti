@@ -12,7 +12,9 @@ port, is in
   on Linux too. `KeyboardModel` is the state between two touches, `Typist` turns
   keys into text, `Hotstrings` is the engine, `Board` places the keys, `Palette`
   derives every color, `big/` holds the boards of big keys (each `Way` makes letters of its signals), `Settings` reads what the user chose, `Sizes` says where the keys stand on each screen, `Backup`
-  writes the file both phones read, `Statistics` counts what was typed each day, in numbers alone.
+  writes the file both phones read, `ConfigFile` the settings in `config.toml`, with the names and the format of the computers
+  and only what the user changed (`SettingsFiles`: the app writes it and the copy the keyboard reads when it opens; the file
+  is the truth), `Statistics` counts what was typed each day, in numbers alone.
 - `src/shared/`: what the app and the keyboard both use: `KeyboardView` draws and
   follows the fingers (`BigFingers` and `BigKeysDrawing` on a board of big keys), `Store` holds the files.
 - `src/keyboard/`: the extension: its controller, the bar, the strip beside a keyboard for one hand, and the pages over

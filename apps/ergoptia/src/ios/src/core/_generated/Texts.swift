@@ -112,6 +112,7 @@ public enum Texts {
 		public static let leftOne: String = "1 réglage du fichier n’existe pas dans cette version : {names}"
 		public static let broken: String = "Lignes illisibles, laissées de côté : {lines}"
 		public static let brokenOne: String = "Ligne illisible, laissée de côté : {lines}"
+		public static let refused: String = "ce fichier n’est pas une sauvegarde du clavier"
 		public static let oneUnknown: String = "1 réglage n’existe pas"
 		public static let unknown: String = "{count} réglages n’existent pas"
 	}

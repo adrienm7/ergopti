@@ -84,10 +84,10 @@ final class LayoutFileTests: XCTestCase {
 		XCTAssertEqual(layout.value("KeyN", []), azerty.value("KeyN", []))
 		XCTAssertEqual(settings.ownKeys("ergopti"), [:])
 		// As Android writes it in a backup, and back.
-		let file = try Backup.write(settings, layouts: [:])
+		let file = try Backup.write(settings, config: "", layouts: [:])
 		let texts = try XCTUnwrap((JSONSerialization.jsonObject(with: file) as? [String: Any])?["texts"] as? [String: String])
 		XCTAssertEqual(texts["own_azerty"], #"{"KeyB":["ß",null,"€",null]}"#)
-		XCTAssertEqual(try Backup(file, usual: Settings(catalog)) { _ in true }.settings.ownKeys("azerty"), settings.ownKeys("azerty"))
+		XCTAssertEqual(try Backup(file, usual: Settings(catalog), families: []) { _ in true }.settings.ownKeys("azerty"), settings.ownKeys("azerty"))
 		settings.change("KeyB", of: "azerty", to: nil)
 		XCTAssertEqual(settings.ownKeys("azerty"), [:])
 	}

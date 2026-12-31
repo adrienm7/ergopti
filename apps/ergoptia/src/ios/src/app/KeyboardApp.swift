@@ -27,9 +27,12 @@ final class AppModel: ObservableObject {
 	let statisticsRules: StatisticsRules
 	@Published var settings: Settings {
 		didSet {
-			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
+			defer { config = nil }
+			do { try Store.save(settings, over: config) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
 		}
 	}
+	/// The settings file of a backup, for the settings that come with it: its comments take the place of those of now.
+	var config: String?
 	/// What was asked of the words and of the addresses learned, which the keyboard does when it opens.
 	@Published var wishes: [String: Wish] {
 		didSet {
@@ -65,7 +68,7 @@ final class AppModel: ObservableObject {
 			// Those the keyboard has done are of no more use.
 			wishes = Wish.left(Store.wishes(), since: known?.date, forgotten: nil)
 			(counted, statisticsRules) = (Store.sharedStatistics(), try Store.statisticsRules())
-			var settings = try Store.settings(catalog)
+			var settings = try Store.opened(catalog)
 			#if DEBUG || MEASURED
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)
@@ -145,5 +148,8 @@ final class AppModel: ObservableObject {
 
 	// ======= Backup =======
 
-	func backup() throws -> Data { try Backup.write(settings, layouts: Store.importedLayouts()) }
+	func backup() throws -> Data { try Backup.write(settings, config: Store.config(settings), layouts: Store.importedLayouts()) }
+
+	/// Only what was changed, as the computers write it.
+	func configFile() throws -> Data { Data(try Store.config(settings).utf8) }
 }

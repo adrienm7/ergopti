@@ -147,6 +147,51 @@ public class ConfigFileTest {
 		}
 	}
 
+	/** A setting of the shared cases as this phone keeps it: a color is a number here. */
+	private static Object held(String name, Object v) {
+		return v instanceof String && Known.isColor(name)
+			? (Object) (0xff000000 | Integer.parseInt(((String) v).substring(1), 16))
+			: v;
+	}
+
+	private static Map<String, Object> held(JSONObject settings) throws JSONException {
+		Map<String, Object> r = new HashMap<String, Object>();
+		for (java.util.Iterator<String> i = settings.keys(); i.hasNext(); ) {
+			String name = i.next();
+			r.put(name, held(name, settings.get(name)));
+		}
+		return r;
+	}
+
+	private static List<String> list(JSONArray a) throws JSONException {
+		List<String> r = new ArrayList<String>();
+		for (int i = 0; i < a.length(); i++) r.add(a.get(i).toString());
+		return r;
+	}
+
+	/** The cases iOS answers too. */
+	@Test
+	public void bothPhonesMakeTheSameFile() throws Exception {
+		JSONObject all = new JSONObject(published("config_vectors.json"));
+		JSONArray written = all.getJSONArray("written"),
+			read = all.getJSONArray("read");
+		for (int i = 0; i < written.length(); i++) {
+			JSONObject v = written.getJSONObject(i);
+			Assert.assertEquals(
+				v.getString("id"),
+				v.getString("after").replace("{version}", String.valueOf(Shared.Config.VERSION)),
+				ConfigFile.written(v.getString("before"), held(v.getJSONObject("settings")))
+			);
+		}
+		for (int i = 0; i < read.length(); i++) {
+			JSONObject v = read.getJSONObject(i);
+			ConfigFile.Said said = new ConfigFile.Said(new Toml(v.getString("file")));
+			Assert.assertEquals(v.getString("id"), held(v.getJSONObject("settings")), said.settings);
+			Assert.assertEquals(v.getString("id"), list(v.getJSONArray("unknown")), said.unknown);
+			Assert.assertEquals(v.getString("id"), list(v.getJSONArray("broken")).toString(), said.broken.toString());
+		}
+	}
+
 	// ----- The names -----
 
 	/** Two settings in one place would overwrite each other, and one the file cannot name would be lost. */

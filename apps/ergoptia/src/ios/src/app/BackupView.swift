@@ -9,11 +9,14 @@ import UniformTypeIdentifiers
 struct BackupView: View {
 	/// The name both phones give it.
 	private static let name = "reglages-clavier.json"
+	/// iOS knows no type of its own for the files of the computers.
+	private static let toml = UTType(filenameExtension: URL(fileURLWithPath: ConfigFile.name).pathExtension) ?? .plainText
 
 	/// The file while iOS moves it.
 	private struct Document: FileDocument {
-		static let readableContentTypes = [UTType.json]
+		static let readableContentTypes = [UTType.json, BackupView.toml]
 		let data: Data
+		var (type, name) = (UTType.json, BackupView.name)
 
 		init(_ data: Data) { self.data = data }
 
@@ -60,6 +63,18 @@ struct BackupView: View {
 					}
 				}
 				.accessibilityIdentifier("backup-write")
+				Button(Texts.Backup.config) {
+					do {
+						var file = Document(try model.configFile())
+						(file.type, file.name) = (BackupView.toml, ConfigFile.name)
+						document = file
+						isExporting = true
+					} catch {
+						model.problem = "Fichier non écrit : \(error.localizedDescription)"
+					}
+				}
+				.accessibilityIdentifier("config-write")
+				.accessibilityHint(Texts.Backup.configHint)
 				Button(Texts.Backup.read) { isImporting = true }.accessibilityIdentifier("backup-read")
 			} header: {
 				Text("Fichier").aroundRows()
@@ -81,13 +96,13 @@ struct BackupView: View {
 		}
 		.pageFrame()
 		.navigationTitle(Place.backup.title)
-		.fileExporter(isPresented: $isExporting, document: document, contentType: .json, defaultFilename: BackupView.name) { result in
+		.fileExporter(isPresented: $isExporting, document: document, contentType: document?.type ?? .json, defaultFilename: document?.name ?? BackupView.name) { result in
 			switch result {
 			case .success: model.notice = "Sauvegarde enregistrée."
 			case .failure(let error): model.problem = "Sauvegarde non écrite : \(error.localizedDescription)"
 			}
 		}
-		.fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { result in
+		.fileImporter(isPresented: $isImporting, allowedContentTypes: [.json, BackupView.toml, .plainText]) { result in
 			switch result {
 			case .success(let file): read(file)
 			case .failure(let error): model.problem = "Fichier non lu : \(error.localizedDescription)"

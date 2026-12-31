@@ -12,8 +12,20 @@ struct Replacement: Identifiable {
 	let settings: Settings
 	/// The layouts that come with them, each as its file.
 	var layouts: [String: Data] = [:]
-	/// How many settings of the file iOS has no use for.
-	var left = 0
+	/// The settings file they come with, whose comments stay.
+	var config: String?
+	/// The settings of the file that this version does not have, and its lines that say nothing.
+	var left: [String] = []
+	var broken: [Int] = []
+
+	/// What the file holds and this version leaves out, by name; empty when it takes all.
+	var leftOut: String {
+		let names = left.isEmpty ? nil : (left.count == 1 ? Texts.Backup.leftOne : Texts.Backup.left.with("count", left.count))
+			.with("names", left.joined(separator: ", "))
+		let lines = broken.isEmpty ? nil : (broken.count == 1 ? Texts.Backup.brokenOne : Texts.Backup.broken)
+			.with("lines", broken.map(String.init).joined(separator: ", "))
+		return [names, lines].compactMap { $0 }.joined(separator: "\n")
+	}
 }
 
 /// Shows the keyboard as it would be and what changes, then asks.
@@ -43,12 +55,7 @@ struct ReplaceView: View {
 					ForEach(changes.prefix(ReplaceView.shown), id: \.self) { Text($0) }
 					if rest > 0 { Text(rest == 1 ? Texts.Backup.oneMore : Texts.Backup.more.with("count", rest)) }
 				} footer: {
-					if replacement.left > 0 {
-						Text("""
-							\(replacement.left == 1 ? Texts.Backup.oneUnknown : Texts.Backup.unknown.with("count", replacement.left)) sur iOS : \
-							la prochaine sauvegarde les garde.
-							""").aroundRows()
-					}
+					if !replacement.leftOut.isEmpty { Text(replacement.leftOut).aroundRows() }
 				}
 			}
 			.navigationTitle(replacement.title)
@@ -78,15 +85,16 @@ extension AppModel {
 	func askReset() {
 		var usual = settings
 		usual.reset()
-		replacement = Replacement(title: Texts.Backup.reset, done: Texts.Backup.resetDone, settings: usual)
+		replacement = Replacement(title: Texts.Backup.reset, done: Texts.Backup.resetDone, settings: usual, config: "")
 	}
 
 	/// The settings of a file, read whole before anything is changed.
 	func ask(_ file: Data) {
 		do {
-			let backup = try Backup(file, usual: settings) { id in layouts.contains { $0.id == id } }
+			let backup = try Backup(file, usual: settings, families: families) { id in layouts.contains { $0.id == id } }
 			replacement = Replacement(
-				title: Texts.Backup.readTitle, done: "Réglages importés", settings: backup.settings, layouts: backup.layouts, left: backup.left)
+				title: Texts.Backup.readTitle, done: "Réglages importés", settings: backup.settings, layouts: backup.layouts,
+				config: backup.config, left: backup.left, broken: backup.broken)
 		} catch {
 			problem = "Sauvegarde non lue : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
 		}
@@ -106,6 +114,7 @@ extension AppModel {
 			layouts = try Store.layouts()
 			try Store.save(previous: settings)
 			previous = settings
+			config = replacement.config
 			settings.replace(by: replacement.settings)
 			notice = replacement.done
 		} catch { problem = "Rien n’a changé : \(error.localizedDescription)" }

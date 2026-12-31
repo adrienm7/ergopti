@@ -12,6 +12,11 @@ enum ConfigNames {
 		static let deepest: Int = 16
 	}
 
+	enum Backup {
+		static let format: Int = 2
+		static let beforeConfig: Int = 1
+	}
+
 	enum Desktop {
 		static let ids: [String] = ["clipDays", "clipMost", "clipLongest", "clipWeight", "clipCodes", "clipSensitive", "clipPrivate", "clipPictures", "clipPicturesMost", "clipPicturesDays", "clipPicturesEach", "clipPicturesTotal", "clipClean", "correct", "grammar", "correctSend", "wordsBold", "wordsMild", "learn", "learnTimes", "learnNext", "sums", "starSpace", "undo", "hotLinks", "family_distances_reduction.qu", "wrap", "shortcuts", "sequencesTap", "sequencesNext", "roles", "stats"]
 		static let paths: [String] = ["clipboard.days", "clipboard.most", "clipboard.longest", "clipboard.heaviest", "clipboard.code_minutes", "clipboard.sensitive_minutes", "clipboard.private_windows", "clipboard.pictures_enabled", "clipboard.pictures_most", "clipboard.pictures_days", "clipboard.picture_megabytes", "clipboard.pictures_megabytes", "clipboard.clean_links", "hotstrings.dictionary.correct", "hotstrings.dictionary.grammar", "hotstrings.dictionary.correct_send", "hotstrings.dictionary.words_bold", "hotstrings.dictionary.words_mild", "hotstrings.dictionary.learn", "hotstrings.dictionary.learn_times", "hotstrings.dictionary.learn_next", "hotstrings.typed_sums_enabled", "hotstrings.magic_key_space_enabled", "hotstrings.backspace_restore_enabled", "hotstrings.cascade_max_arrows", "hotstrings.modules.distances_reduction.qu", "shortcuts.wrap_text_if_selected", "shortcuts.enabled", "shortcuts.sequence_settings.double_tap_window_ms", "shortcuts.sequence_settings.next_key_timeout_ms", "tap_holds.enabled", "metrics.enabled"]
