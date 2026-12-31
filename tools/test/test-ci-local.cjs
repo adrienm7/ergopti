@@ -20,6 +20,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { ACTIONS } = require('../ci/local/actions.cjs');
 const { selectedFiles, storeArtifact, storedArtifacts } = require('../ci/local/artifacts.cjs');
+const { openBox } = require('../ci/local/job-box.cjs');
 const { evaluate, holds, interpolate } = require('../ci/local/expressions.cjs');
 const { STATE, rowsOf, walkPipeline, wantedJobs } = require('../ci/local/pipeline.cjs');
 const { assignmentsOf, runJob } = require('../ci/local/run-job.cjs');
@@ -361,6 +362,51 @@ function artifacts(work) {
 	assert.throws(() => storedArtifacts(store, { name: 'other' }), /not found/);
 }
 
+/**
+ * A hosted machine has a system bus, which Flatpak asks before it installs anything; the
+ * image a job names for itself has none on GitHub either. A planted `docker` notes the calls.
+ */
+function systemBus(work) {
+	const tools = path.join(work, 'planted');
+	const calls = path.join(work, 'docker-calls');
+	fs.mkdirSync(tools);
+	fs.writeFileSync(
+		path.join(tools, 'docker'),
+		`#!/bin/sh\nprintf '%s\\n' "$*" >> '${calls}'\necho ergopti\n`,
+		{ mode: 0o755 }
+	);
+	const kept = { PATH: process.env.PATH, authority: process.env.NODE_EXTRA_CA_CERTS };
+	process.env.PATH = `${tools}${path.delimiter}${kept.PATH}`;
+	delete process.env.NODE_EXTRA_CA_CERTS;
+	const busesOf = (container) => {
+		fs.writeFileSync(calls, '');
+		const folder = path.join(work, 'boxed');
+		openBox({ id: 'j', run: 'r', runner: 'ubuntu-latest', container, folder, mounts: [] });
+		return fs.readFileSync(calls, 'utf8').match(/^exec -u root .*dbus-daemon --system/gm) ?? [];
+	};
+	try {
+		assert.equal(busesOf(null).length, 1);
+		assert.equal(busesOf('debian:13').length, 0);
+	} finally {
+		process.env.PATH = kept.PATH;
+		if (kept.authority) process.env.NODE_EXTRA_CA_CERTS = kept.authority;
+	}
+}
+
+/** The hosted runner has the GitHub client; a job that hands a step its token calls it. */
+function runnerTools() {
+	const image = fs.readFileSync(
+		path.join(
+			path.dirname(require.resolve('../ci/local/job-box.cjs')),
+			'runner-image',
+			'Dockerfile'
+		),
+		'utf8'
+	);
+	const installed = image.match(/apt-get install([\s\S]*?)&& rm/)[1].split(/\s+/);
+	assert.ok(installed.includes('gh'), 'the image of the runner has no gh');
+}
+
 /** Only a run where every job ran green ends green. */
 function verdict() {
 	const print = console.log;
@@ -396,6 +442,8 @@ async function main() {
 	if (process.platform === 'win32') return;
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-local-'));
 	try {
+		runnerTools();
+		if (fs.existsSync('/var/run/docker.sock')) systemBus(work);
 		artifacts(work);
 		await steps(work);
 	} finally {

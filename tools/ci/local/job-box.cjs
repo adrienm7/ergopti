@@ -35,6 +35,8 @@ const UBUNTU = Object.freeze({
 });
 const IMAGE_FOLDER = path.join(__dirname, 'runner-image');
 const LABEL = 'ergopti-ci-local';
+const BUS_FOLDER = '/run/dbus';
+const SYSTEM_BUS = 'dbus-daemon --system --fork';
 const DOCKER_SOCKET = '/var/run/docker.sock';
 /** The account of the hosted runner, for a host that runs ci:local as root. */
 const HOSTED_UID = 1001;
@@ -152,6 +154,9 @@ function openBox({ id, run, runner, container, folder, mounts }) {
 		'-c',
 		'while :; do sleep 3600; done'
 	]);
+	// The machine GitHub starts has a system bus, and Flatpak installs nothing without one.
+	if (!container)
+		docker(['exec', '-u', 'root', name, 'sh', '-c', `mkdir -p ${BUS_FOLDER} && ${SYSTEM_BUS}`]);
 	const print = (text) => docker(['exec', '-u', user, name, 'sh', '-c', `printf %s "${text}"`]);
 	const box = {
 		name,
