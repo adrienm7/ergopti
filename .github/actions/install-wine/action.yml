@@ -49,6 +49,9 @@ runs:
         mkdir "$cache/used"
         echo "restored archives: $(find "$cache/restored" -maxdepth 1 -name '*.deb' | wc -l)"
 
+    - name: Read the repository paths
+      uses: ./.github/actions/repo-paths
+
     - name: Install the Wine archives and AutoHotkey
       id: install
       continue-on-error: true
@@ -57,8 +60,8 @@ runs:
         DEADLINE_SECONDS: ${{ inputs.deadline_seconds }}
       run: |
         set -euo pipefail
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" "--deadline-seconds=$DEADLINE_SECONDS" -y --no-install-recommends wine wine64 fonts-wine xvfb unzip
-        node tools/test/lib/wine-host.cjs --install
+        sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" "--deadline-seconds=$DEADLINE_SECONDS" -y --no-install-recommends wine wine64 fonts-wine xvfb unzip
+        node ${{ env.P_TOOLS_TEST }}/lib/wine-host.cjs --install
 
     - name: Name the used Ubuntu archive set
       id: used
