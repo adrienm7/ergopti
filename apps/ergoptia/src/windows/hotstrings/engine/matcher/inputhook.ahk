@@ -953,12 +953,17 @@ _OnPrefixCharGuarded(IH, Char) {
 	} finally Critical(PreviousCritical)
 }
 
+; Critical as for a character: a Backspace the next letter overtook erased that letter
+; from the buffers, and left on the screen the one it had erased there.
 _OnPrefixKeyDownGuarded(IH, VK, SC) {
-	if !_PrefixHookStillCurrent(IH)
-		return
-	try _OnPrefixKeyDown(IH, VK, SC)
-	catch as Err
-		try LoggerError("PrefixWatcher", "OnKeyDown callback failed: {1}.", Err.Message)
+	PreviousCritical := Critical("On")
+	try {
+		if !_PrefixHookStillCurrent(IH)
+			return
+		try _OnPrefixKeyDown(IH, VK, SC)
+		catch as Err
+			try LoggerError("PrefixWatcher", "OnKeyDown callback failed: {1}.", Err.Message)
+	} finally Critical(PreviousCritical)
 }
 
 ; Queued callbacks cannot acquire the replacement hook's input context.
@@ -1949,6 +1954,10 @@ _OnPrefixKeyDown(IH, VK, SC) {
 				if LoggerIsDebugEnabled()
 					LoggerDebug("PrefixWatcher", "Arrow key: hotstrings.arrow_resets_word is off — the word stays open.")
 			}
+			; Tab may insert a whole prediction, which needs its own timers; the
+			; buffers already hold what this key did.
+			if (VK == 0x09)
+				Critical("Off")
 			if IsSet(LLM_Bridge_FeedKeyDownIfActive)
 				LLM_Bridge_FeedKeyDownIfActive(VK, true)
 		}
