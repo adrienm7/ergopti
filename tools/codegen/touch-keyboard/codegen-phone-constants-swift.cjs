@@ -6,8 +6,9 @@
  * DESCRIPTION:
  * Writes as Swift constants what both phone keyboards share and neither reads at
  * run time: what they are tuned by (tuning.json: distances, delays, limits,
- * short lists) and the texts they show (texts.json). Android compiles the same
- * files into Shared.Tuning and Shared.Texts (make-data.cjs), so the two
+ * short lists), the texts they show (texts.json) and the names of the settings in
+ * config.toml (settings/config.json). Android compiles the same files into
+ * Shared.Tuning, Shared.Texts and Shared.Config (make-data.cjs), so the two
  * keyboards cannot drift apart. The engine of the dictionary, a package of its
  * own, has its numbers written for both systems here.
  *
@@ -30,7 +31,9 @@ const dictionary = (...parts) => repoPaths.abs('dictionary.package', ...parts);
 const LIMITS = dictionary('catalog', 'common', 'limits.json');
 const rel = (file) => path.relative(repoPaths.REPO_ROOT, file).split(path.sep).join('/');
 
-const { texts, tuning } = require(repoPaths.abs('ergoptia.android', 'tools', 'make-data.cjs'));
+const { configFile, texts, tuning } = require(
+	repoPaths.abs('ergoptia.android', 'tools', 'make-data.cjs')
+);
 
 const NAME = /^[a-z][A-Za-z0-9]*$/;
 
@@ -49,6 +52,13 @@ const FILES = Object.freeze([
 		type: 'Texts',
 		access: 'public ',
 		says: 'The texts both phone keyboards show; `with` fills a word in braces.'
+	},
+	{
+		source: touch('settings/config.json'),
+		output: core('ConfigNames.swift'),
+		type: 'ConfigNames',
+		access: '',
+		says: 'Where each setting stands in config.toml, as the computers name it.'
 	},
 	{
 		source: LIMITS,
@@ -143,7 +153,7 @@ function write(output, text) {
 
 if (require.main === module) {
 	const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
-	const joined = { Tuning: tuning, Texts: texts };
+	const joined = { Tuning: tuning, Texts: texts, ConfigNames: configFile };
 	for (const file of FILES)
 		write(file.output, render(file, joined[file.type]?.() ?? read(file.source)));
 	const java = dictionary('_generated', 'android', 'engine', 'Limits.java');

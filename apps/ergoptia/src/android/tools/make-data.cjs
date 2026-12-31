@@ -322,6 +322,24 @@ const families = () =>
 		default: on
 	}));
 
+/** The same names as lists, for iOS: a place in one is the same place in the other. */
+function configFile() {
+	const { table, stamp, version, deepest, desktop, groups, apart, apartBegins, own } = {
+		...readJson(touch('settings', 'config.json')),
+		version: parse(fs.readFileSync(MIGRATIONS, 'utf8')).registry.current_version
+	};
+	return {
+		file: { table, stamp, version, deepest },
+		desktop: { ids: desktop.map(({ id }) => id), paths: desktop.map(({ path }) => path) },
+		groups: {
+			begins: groups.map(({ begins }) => begins),
+			tables: groups.map(({ table: at }) => at)
+		},
+		apart: { names: apart, begins: apartBegins },
+		own: { names: own }
+	};
+}
+
 /** The pages of the settings in the order of the menu, each with the part it belongs to. */
 function menuTable() {
 	const { menu, pages, buttons } = readJson(touch('settings', 'pages.json'));
@@ -383,4 +401,11 @@ function sharedClass() {
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics, texts, tuning });
+module.exports = Object.freeze({
+	configFile,
+	settingsPages,
+	sharedClass,
+	statistics,
+	texts,
+	tuning
+});

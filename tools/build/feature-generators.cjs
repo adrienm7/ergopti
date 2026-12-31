@@ -20,6 +20,7 @@ const FEATURE_GENERATORS = [
 		// What the phone keyboards are tuned by and the texts they show, as constants of Swift.
 		script: 'codegen/touch-keyboard/codegen-phone-constants-swift.cjs',
 		outputs: [
+			'{ergoptia.ios}/src/core/_generated/ConfigNames.swift',
 			'{ergoptia.ios}/src/core/_generated/Texts.swift',
 			'{ergoptia.ios}/src/core/_generated/Tuning.swift',
 			'{dictionary.package}/_generated/android/engine/Limits.java',
