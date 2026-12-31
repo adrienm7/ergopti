@@ -198,7 +198,10 @@ final class KeyboardUITests: XCTestCase {
 	}
 
 	/// Opens a page from the bar, or from the key that takes its place there.
-	private func openPage(_ name: String) {
+	private func openPage(_ name: String) { button(ofPage: name).tap() }
+
+	/// The button of a page in the bar, or the key that takes its place there; the arrow brings it when offers hide it.
+	private func button(ofPage name: String) -> XCUIElement {
 		let (inBar, inKeys, more) = (app.buttons["bar-\(name)"], key(name), app.buttons["bar-more"])
 		// The bar of a page leaves before the usual one is there: asked in between, none has a button (run 52933287235).
 		let limit = Date().addingTimeInterval(KeyboardUITests.patience)
@@ -208,7 +211,7 @@ final class KeyboardUITests: XCTestCase {
 			more.tap()
 			_ = inBar.waitForExistence(timeout: KeyboardUITests.patience)
 		}
-		(inBar.exists ? inBar : inKeys).tap()
+		return inBar.exists ? inBar : inKeys
 	}
 
 	/// The keys write in the search of the page, then in the application again.
@@ -253,7 +256,7 @@ final class KeyboardUITests: XCTestCase {
 				""")
 		_ = open("try")
 		picture("keyboards")
-		let (place, name) = (key("KeyQ"), app.buttons["bar-layouts"])
+		let place = key("KeyQ")
 		XCTAssertEqual(place.label.lowercased(), "a")
 		openPage("layouts")
 		XCTAssertTrue(has(place, "q"), "the button goes to the next keyboard")
@@ -262,9 +265,12 @@ final class KeyboardUITests: XCTestCase {
 		let middle = space.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
 		middle.press(forDuration: 1, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -space.frame.height)))
 		XCTAssertTrue(has(place, "b"), "the finger went up to the one after")
-		XCTAssertTrue(name.waitForExistence(timeout: KeyboardUITests.patience))
-		name.press(forDuration: 1)
-		XCTAssertTrue(app.tables["keyboards"].waitForExistence(timeout: KeyboardUITests.patience))
+		let opener = button(ofPage: "layouts")
+		XCTAssertTrue(opener.exists, "neither the bar nor the keys show the button of the keyboards")
+		opener.press(forDuration: 1)
+		let isListed = app.tables["keyboards"].waitForExistence(timeout: KeyboardUITests.patience)
+		if !isListed { picture("keyboards-missing") }
+		XCTAssertTrue(isListed, "a long press on the button lists the keyboards; the key writes \(place.label)")
 		picture("keyboards-list")
 		app.cells["keyboard-k1"].tap()
 		XCTAssertTrue(has(place, "a"), "the list goes to any of them")

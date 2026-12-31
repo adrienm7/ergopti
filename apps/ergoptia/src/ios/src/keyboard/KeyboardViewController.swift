@@ -10,26 +10,26 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// The field of the app, as the model writes in it.
 	/// iOS calls a keyboard on its main thread alone, which the shared code cannot know.
 	private final class Target: TextTarget, @unchecked Sendable {
-		private let proxy: @MainActor () -> UITextDocumentProxy
+		private let proxy: @MainActor () -> UITextDocumentProxy?
 		/// The search of a page, which takes the keys while it is open.
 		var search: SearchText?
 
-		init(_ proxy: @escaping @MainActor () -> UITextDocumentProxy) { self.proxy = proxy }
+		init(_ proxy: @escaping @MainActor () -> UITextDocumentProxy?) { self.proxy = proxy }
 
-		var before: String { search?.before ?? MainActor.assumeIsolated { proxy().documentContextBeforeInput ?? "" } }
-		var after: String { search?.after ?? MainActor.assumeIsolated { proxy().documentContextAfterInput ?? "" } }
-		var selected: String? { search == nil ? MainActor.assumeIsolated { proxy().selectedText } : nil }
+		var before: String { search?.before ?? MainActor.assumeIsolated { proxy()?.documentContextBeforeInput ?? "" } }
+		var after: String { search?.after ?? MainActor.assumeIsolated { proxy()?.documentContextAfterInput ?? "" } }
+		var selected: String? { search == nil ? MainActor.assumeIsolated { proxy()?.selectedText } : nil }
 		func insert(_ text: String) {
 			if let search { return search.insert(text) }
-			MainActor.assumeIsolated { proxy().insertText(text) }
+			MainActor.assumeIsolated { proxy()?.insertText(text) }
 		}
 		func move(_ characters: Int) {
 			if let search { return search.move(characters) }
-			MainActor.assumeIsolated { proxy().adjustTextPosition(byCharacterOffset: characters) }
+			MainActor.assumeIsolated { proxy()?.adjustTextPosition(byCharacterOffset: characters) }
 		}
 		func deleteBackward() {
 			if let search { return search.deleteBackward() }
-			MainActor.assumeIsolated { proxy().deleteBackward() }
+			MainActor.assumeIsolated { proxy()?.deleteBackward() }
 		}
 	}
 
@@ -53,7 +53,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private let remains = Remains()
 	private let opening = Opening()
-	private lazy var target = Target { [unowned self] in textDocumentProxy }
+	private lazy var target = Target { [unowned self] in proxy }
 	private var model: KeyboardModel!
 	private var words: WordService!
 	private var keys: KeyboardView!
@@ -85,6 +85,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private static let keptWords = Kept<Chosen, WordService>()
 	private static let keptHotstrings = Kept<Settings, Hotstrings>()
 	private static var emojis: Emojis?
+
+	// ======= What the application says =======
+
+	/// Whether iOS called this keyboard, which has not read the field yet.
+	private var isCalled = false
+	/// Whether the application is there to answer. Asked before the keyboard is in its window, iOS read what it had freed
+	/// and ended the keyboard, once in 41 openings (run 53044170942). The three below are the only ones to ask it.
+	private var isConnected = false
+	private var proxy: UITextDocumentProxy? { isConnected ? textDocumentProxy : nil }
+	private var isAllowed: Bool { isConnected && hasFullAccess }
+	private var needsGlobe: Bool { isConnected && needsInputModeSwitchKey }
 
 	// ======= Life =======
 
@@ -305,6 +316,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		// Said first: a keyboard that is called and never shown would have stopped in what follows.
 		Memory.log("called")
 		if (Store.settingsDate, Store.wishesDate) != (settingsDate, wishesDate) { load() }
+		(isCalled, isConnected) = (true, false)
+		view.setNeedsLayout()
+	}
+
+	/// Reads the field once the keyboard is in its window, before it is drawn there.
+	private func begin() {
+		(isCalled, isConnected) = (false, true)
+		followGlobe()
 		start()
 		followSteps()
 		keepClip()
@@ -317,13 +336,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	override func viewDidAppear(_ animated: Bool) {
 		super.viewDidAppear(animated)
 		Opening.tell()
+		if isCalled { begin() }
 		DispatchQueue.main.async { [weak self] in self?.readTheRest() }
 	}
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
 		Memory.log("hidden")
-		defer { RunLines.keep() }
+		defer {
+			(isCalled, isConnected) = (false, false)
+			RunLines.keep()
+		}
 		Pace.log()
 		speech.stop()
 		motion.stopAccelerometerUpdates()
@@ -343,7 +366,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			if model.thumbs.isChanged { try Store.save(model.thumbs) }
 			let addresses = model.typist.addresses
 			if let addresses { try Store.save(addresses) }
-			if hasFullAccess {
+			if isAllowed {
 				let known = words.known
 				try Store.save(Store.Known(words: known.words, banned: known.banned, addresses: addresses?.all ?? [], isDamaged: Store.hasDamagedWords))
 			}
@@ -370,7 +393,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		do {
 			let now = try Store.settings(Store.catalog())
 			guard now.forgottenStatistics == model.settings.forgottenStatistics else { return }
-			try Store.save(counter.saved(), isShared: hasFullAccess)
+			try Store.save(counter.saved(), isShared: isAllowed)
 		} catch { Store.log.error("the statistics are not kept: \(error)") }
 	}
 
@@ -385,6 +408,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func viewWillLayoutSubviews() {
 		super.viewWillLayoutSubviews()
+		if isCalled, view.window != nil { begin() } else { followGlobe() }
 		fit()
 		if keys.look.sizes != look.sizes || strip.side != stand.side {
 			dress()
@@ -446,7 +470,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	// ======= Fields =======
 
 	private var field: FieldKind {
-		switch textDocumentProxy.keyboardType {
+		switch proxy?.keyboardType {
 		case .numberPad, .asciiCapableNumberPad: return .numbers(sign: nil)
 		case .decimalPad: return .numbers(sign: Locale.current.decimalSeparator)
 		case .emailAddress: return .mail
@@ -457,11 +481,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	/// What the application asks of the text of this field, and of Enter there.
 	private var manners: FieldManners {
-		let proxy = textDocumentProxy
 		var manners = FieldManners()
-		manners.isCode = proxy.autocorrectionType == .no
-		manners.hasCapitals = proxy.autocapitalizationType != UITextAutocapitalizationType.none
-		switch proxy.returnKeyType {
+		manners.isCode = proxy?.autocorrectionType == .no
+		manners.hasCapitals = proxy?.autocapitalizationType != UITextAutocapitalizationType.none
+		switch proxy?.returnKeyType {
 		case .search, .google, .yahoo: manners.enter = .search
 		case .send: manners.enter = .send
 		case .go, .join, .route, .continue, .emergencyCall: manners.enter = .open
@@ -469,16 +492,22 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .done: manners.enter = .done
 		default: manners.enter = .line
 		}
-		manners.isSearch = manners.enter == .search || proxy.keyboardType == .webSearch
+		manners.isSearch = manners.enter == .search || proxy?.keyboardType == .webSearch
 		return manners
 	}
 
 	/// Writes in the field of the application from now on.
 	private func startField() { model.start(field, manners) }
 
+	/// Shows a key of ours to change keyboards where the user has no other. The bar of a new model has none yet.
+	private func followGlobe() {
+		guard isConnected, needsGlobe != bar.hasGlobe else { return }
+		bar.hasGlobe = needsGlobe
+		model.setNeedsGlobe(bar.hasGlobe)
+		changed()
+	}
+
 	private func start() {
-		model.setNeedsGlobe(needsInputModeSwitchKey)
-		bar.hasGlobe = needsInputModeSwitchKey
 		model.typist.options.guesses = !isSparing
 		listen()
 		startField()
@@ -487,7 +516,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	/// Counts the keys of this field, but for a password, which iOS should never give this keyboard, and for our own searches.
 	private func listen() {
-		model.typist.counter?.listens = target.search == nil && textDocumentProxy.isSecureTextEntry != true
+		model.typist.counter?.listens = target.search == nil && proxy?.isSecureTextEntry != true
 	}
 
 	/// What puts the speed back to 0 once the user stops.
@@ -506,14 +535,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func textDidChange(_ textInput: UITextInput?) {
 		super.textDidChange(textInput)
-		guard isViewLoaded, model != nil, target.search == nil else { return }
+		guard isConnected, model != nil, target.search == nil else { return }
 		if field != model.field || manners != model.manners { return start() }
 		model.capitalize()
 		changed()
 	}
 
-	/// Draws what a key, the app or the user changed.
+	/// Draws what a key, the app or the user changed. Before the field is read, all of it is still to draw.
 	private func changed() {
+		guard isConnected else { return }
 		likely = model.typist.nextLetters()
 		(bar.keysHaveEmojis, bar.isWriting) = (model.keysHaveEmojis, model.typist.isWriting)
 		bar.isQuiet = model.takesQuiet ? model.isQuiet : nil
@@ -548,13 +578,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// Read only for a field of numbers: nothing else needs what was copied.
 	private func numberTips() -> [Tip] {
 		guard case .numbers = model.field else { return [] }
-		let copied = hasFullAccess ? clips.fresh(ClipStore.now) : nil
+		let copied = isAllowed ? clips.fresh(ClipStore.now) : nil
 		return model.numberTips(copied: copied?.isSensitive == true && !model.settings.flag("clipSensitiveTips") ? nil : copied?.text)
 	}
 
 	/// What was just copied, between two words.
 	private func copyTips() -> [Tip] {
-		guard hasFullAccess, model.field == .text, !model.isInWord, read?.isOn == true else { return [] }
+		guard isAllowed, model.field == .text, !model.isInWord, read?.isOn == true else { return [] }
 		let settings = model.settings
 		return clips.offers(
 			ClipStore.now, hasParts: settings.flag("clipParts"), cleans: settings.flag("clipClean"),
@@ -563,7 +593,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	/// The saved texts whose name is being typed.
 	private func namedTips() -> [Tip] {
-		guard hasFullAccess, model.field == .text, read?.isOn == true else { return [] }
+		guard isAllowed, model.field == .text, read?.isOn == true else { return [] }
 		return clips.named(target.before)
 	}
 
@@ -683,7 +713,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	private func run(_ action: KeyAction) {
-		let proxy = textDocumentProxy
 		switch action {
 		case .nextKeyboard: advanceToNextInputMode()
 		case .hide: dismissKeyboard()
@@ -691,9 +720,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .settings: saying = "Les réglages sont dans l’application du clavier"
 		case .speak: readAloud()
 		case .stand: put(stand.side == .full ? .right : .full)
-		case .copy where !hasFullAccess, .cut where !hasFullAccess, .paste where !hasFullAccess: saying = Self.askAccess
+		case .copy where !isAllowed, .cut where !isAllowed, .paste where !isAllowed: saying = Self.askAccess
 		case .copy: if copySelection(), model.settings.flag("copyDrops") { dropSelection() }
-		case .cut: if copySelection() { proxy.deleteBackward() }
+		case .cut: if copySelection() { proxy?.deleteBackward() }
 		case .paste: if let text = UIPasteboard.general.string { model.write(given(text)) }
 		case .move(let by): move(by)
 		case .moveLine(let by): move(lineLength(by))
@@ -744,7 +773,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	@discardableResult
 	private func copySelection() -> Bool {
-		guard hasFullAccess, let text = textDocumentProxy.selectedText, !text.isEmpty else { return false }
+		guard isAllowed, let text = proxy?.selectedText, !text.isEmpty else { return false }
 		UIPasteboard.general.string = text
 		keepClip()
 		return true
@@ -847,7 +876,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func write(_ emoji: Emojis.Emoji, as written: String) {
 		// The emoji goes to the application, even while the keys write in the search.
-		textDocumentProxy.insertText(written)
+		proxy?.insertText(written)
 		if target.search == nil { model.typist.moved() }
 		do {
 			var uses = Store.emojiUses()
@@ -947,7 +976,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	// ======= Copied texts =======
 
 	private func clipPage() -> PageView {
-		let notice = !hasFullAccess
+		let notice = !isAllowed
 			? "iOS ne laisse un clavier lire les textes copiés qu’avec l’accès complet : Réglages, Apps, \(Bundle.appName), Claviers. Taper n’en a jamais besoin."
 			: clips.isOn ? "Rien de copié pour l’instant" : "Ce qui est copié n’est pas gardé : réglages du clavier, Presse-papiers"
 		var all = clips
@@ -999,7 +1028,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	/// Keeps what was copied last. iOS tells the user that the keyboard read it, so it is read once per copy.
 	private func keepClip() {
-		guard hasFullAccess, clips.isOn, ClipStore.isNew else { return }
+		guard isAllowed, clips.isOn, ClipStore.isNew else { return }
 		ClipStore.take(keepsPictures: model.settings.flag("clipPictures")) { [weak self] copy, isSensitive in
 			guard let self else { return }
 			var all = clips
@@ -1019,7 +1048,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) { feel(touch) }
 
 	private func feel(_ touch: Feedback.Touch) {
-		feedback.give(touch, sounds: model.settings.flag("sound"), vibrates: hasFullAccess && model.settings.flag("vibrate"))
+		feedback.give(touch, sounds: model.settings.flag("sound"), vibrates: isAllowed && model.settings.flag("vibrate"))
 	}
 }
 
