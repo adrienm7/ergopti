@@ -79,7 +79,7 @@ releases on GitHub, which learns the address of the phone as any site does, and 
 
 ## The store page
 
-The texts are in `apps/ergoptia/store/google-play/`, French and English, ready to paste, with
+The texts are in `apps/ergoptia/docs/store/_generated/google-play/`, French and English, ready to paste, with
 what is new in each version. `npm run codegen:user-features` writes them from the features
 ([describe a feature](describe-a-feature.md)), and `npm run test:android-store` holds them to the
 lengths Google takes: title 30 signs, short description 80, full description 4,000.

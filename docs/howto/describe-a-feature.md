@@ -44,6 +44,6 @@ Internet: a Swift source that does fails too.
 
 ## Send the texts to the stores
 
-`apps/ergoptia/store/google-play/` and `apps/ergoptia/store/app-store/` are the
+`apps/ergoptia/docs/store/_generated/google-play/` and `apps/ergoptia/docs/store/_generated/app-store/` are the
 metadata folders of fastlane (`supply --metadata_path`, `deliver --metadata_path`).
 The note of a version is what its features say of `since`.

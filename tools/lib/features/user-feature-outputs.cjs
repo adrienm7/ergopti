@@ -21,7 +21,7 @@ const APP_DIR = path.posix.dirname(repoPaths.rel('ergoptia.docs'));
 /** What the feature pages of the site read. */
 const MODEL = repoPaths.rel('site', 'content/data/_generated/user_features.json');
 /** The texts of the stores, one folder per store. */
-const STORE = path.posix.join(APP_DIR, 'store');
+const STORE = repoPaths.rel('ergoptia.docs', 'store/_generated');
 /** The user documentation, by language. */
 const DOCUMENTS = Object.freeze({
 	en: repoPaths.rel('ergoptia.docs', 'features.md'),
