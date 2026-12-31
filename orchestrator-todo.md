@@ -253,6 +253,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] `shared-cases-rest` 25ebe160d6 accepted (part 4), part 5 under way on it; `coverage-phones` expected about 05:45; the phone tip leaves without it.
 - [ ] **Question for the morning**: the demonstration extension pack ships in the Windows application only (two comments say « all three »). Advice: ship it in none, keep it in the repository as an example.
 - [ ] **dev's CI 52886478430 cannot publish**: « Rename drill (Windows) » is red (identity of `ergopti_nav_owner.dll` in the moved copy), in the `complete` lane that Release needs. It goes on for its other reds; the **round after is the prerelease candidate** and must hold: this repair (`local_ci`), the lost reload of Windows (`unstable-tests-causes`), the phone tip, both privacy texts as needed.
+- [ ] **To try on real phones, added at night**: quick slides on Backspace and on Space, the finger lifted without stopping; the first opening after a restart with a background picture; hide the keyboard and touch the field again twenty times (iOS).
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
