@@ -149,6 +149,18 @@ from the shared catalog.
       it goes to `TODO_v3.md` as soon as that file is on `dev`.
 - [ ] **After 2.0:** Japanese, whose letters are converted rather than corrected, written once in the common Rust engine;
       the menu of a user's own extension on Windows.
+- [ ] **The result of a sum on the computers, shown and written by Tab** (`typed_sums`, on `computers-joined`): three
+      choices, show it (at first), write it, or off; powers, functions, constants and products without their sign;
+      « Prix : 19,99 × 3 = » gives nothing today because of its x.
+- [ ] **Quick answers after « = »** (`computers-joined`, after the sums): units, currencies with the day of their rate, the
+      time in another city, dates and more, each with its switch, its example, its feature and its guide.
+- [ ] **Themes for every window of the applications** (`ui_themes`): easy to change, import, make and share.
+- [ ] **Metrics of phones and tablets as complete as the computers'** (`phone_metrics`): where the fingers land, the most
+      frequent mistakes, the most typed words, in the same format.
+- [ ] **Every feature listed by the machine and documented** (`feature_guides`): a window, an entry of a menu or a setting
+      without a feature stops the build; a guide for each; tables against the competitors filled from the same list.
+- [ ] **Widgets of one's own, apart from « Metrics »** (`computer_widgets`, `phone_widgets_android`, `phone_widgets_ios`):
+      figures, text, image, clock and buttons put together by the user, on the computers and the phones.
 
 ## Remaining code work
 
