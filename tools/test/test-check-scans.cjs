@@ -129,6 +129,9 @@ const line = (pid, name, flags = 'O_RDONLY|O_CLOEXEC') =>
 const TRACE = [
 	'7  execve("/usr/bin/python3", ["python3", "x.py"], 0x7f /* 9 vars */) = 0',
 	line(7, 'a.py'),
+	// A module Python runs from the cache an earlier run left beside its source.
+	line(7, 'lib/__pycache__/cached_module.cpython-313.pyc'),
+	line(7, 'lib/__pycache__/optimized-one.cpython-313.opt-1.pyc'),
 	line(7, 'R\\303\\251sultats.jpg'),
 	line(7, 'folder', 'O_RDONLY|O_DIRECTORY'),
 	line(7, 'written.txt', 'O_WRONLY|O_CREAT'),
@@ -143,7 +146,15 @@ const TRACE = [
 	'9  openat(AT_FDCWD</tmp>, "/etc/hosts", O_RDONLY) = 4</etc/hosts>'
 ];
 const traced = filesRead(TRACE, [REPO_ROOT, '/main']).then((files) =>
-	assert.deepEqual(files, ['a.py', 'Résultats.jpg', 'grepped.lua', 'shared/b.js', 'cut.lua'])
+	assert.deepEqual(files, [
+		'a.py',
+		'lib/cached_module.py',
+		'lib/optimized-one.py',
+		'Résultats.jpg',
+		'grepped.lua',
+		'shared/b.js',
+		'cut.lua'
+	])
 );
 
 // 6/ A folder counts when most of it was read, the highest such one alone; a file outside

@@ -1248,9 +1248,21 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			return t(`layout_analysis.metric.${id}`);
 		}
 
+		/** Says whether an analysis is on its way, on what it fills: a slow computer ranks for seconds. */
+		function tellBusy(busy) {
+			for (const part of [metrics, loadColumn, ngramsBox])
+				part.setAttribute('aria-busy', String(busy));
+		}
+
 		function schedule() {
 			clearTimeout(state.timer);
-			state.timer = setTimeout(run, UPDATE_DEBOUNCE_MS);
+			tellBusy(Boolean(state.doc) && node.open);
+			// A run that a newer one follows leaves the mark to it.
+			const timer = setTimeout(
+				() => run().finally(() => timer === state.timer && tellBusy(false)),
+				UPDATE_DEBOUNCE_MS
+			);
+			state.timer = timer;
 		}
 
 		corpusSelect.addEventListener('change', () => {

@@ -11,7 +11,9 @@
  * FEATURES & RATIONALE:
  * 1. A step this host cannot run is recorded with its reason and the later ones
  *    go on. The job is then "partial", which nothing reports as green.
- * 2. Everything a step prints goes to the job's log, under the step's name.
+ * 2. A red check does not hide the checks after it: GitHub leaves them out, and each
+ *    then waits for its own push. A step that prepares something still stops the job.
+ * 3. Everything a step prints goes to the job's log, under the step's name.
  * ==============================================================================
  */
 
@@ -70,6 +72,11 @@ const HOST_NEEDS = [
 		reason: 'an AppImage cannot be mounted: /dev/fuse of this host is not open to every user'
 	}
 ];
+
+/** Whether a step only runs one check of the repository: no other step needs what it leaves. */
+function isCheck({ run, id }) {
+	return id === undefined && /^npm run test:[^\n&;|<>]+$/.test(run?.trim() ?? '');
+}
 
 /** The reason a script cannot run on this host, or null. */
 function reasonNotHere(script) {
@@ -178,6 +185,8 @@ class JobRun {
 		this.task = task;
 		this.folders = foldersOf(folder);
 		this.failed = [];
+		// Whether a step that is no check failed: nothing runs after it unasked.
+		this.isStopped = false;
 		this.notHere = [];
 		const { workspace, temporary } = this.folders;
 		const github = { ...task.contexts.github, workspace, action_path: '' };
@@ -239,7 +248,11 @@ class JobRun {
 		const env = { ...before, ...this.read(step.env ?? {}, scope.contexts) };
 		scope.contexts.env = env;
 		try {
-			if (!holds(step.if, scope.contexts, this.functions)) return null;
+			const functions =
+				isCheck(step) && !this.isStopped
+					? { ...this.functions, success: () => true }
+					: this.functions;
+			if (!holds(step.if, scope.contexts, functions)) return null;
 			this.say(`\n##[group] ${label}`);
 			return await this.runStep(step, scope, env, record, label);
 		} catch (error) {
@@ -259,6 +272,7 @@ class JobRun {
 		if (status !== 0) this.say(`##[error] ${label}: exit ${status}`);
 		if (record.conclusion !== RESULT.failed) return;
 		this.failed.push(label);
+		this.isStopped ||= !isCheck(step);
 		this.contexts.job.status = RESULT.failed;
 	}
 

@@ -489,11 +489,40 @@ function dismissalProblems(observed) {
 const DISMISSING_CODE =
 	/\.(remove|close|hide)\s*\(|\.hidden\s*=\s*true|\.open\s*=\s*false|removeAttribute\(\s*['"]open|display\s*=\s*['"]none|classList\.(remove|toggle)\(|(textContent|innerHTML|innerText)\s*=\s*['"`]{2}|setAttribute\(\s*['"]hidden/;
 
+/** The functions a timer runs: the one it is given, or those its arrow callback calls first. */
+function calledBy(call) {
+	const given = /^(?:window\.)?\w+\s*\(\s*([A-Za-z_$][\w$]*)\s*,/.exec(call);
+	if (given) return [given[1]];
+	const arrow =
+		/^(?:window\.)?\w+\s*\(\s*(?:async\s*)?\([^)]*\)\s*=>\s*(?:void\s+|await\s+)?([A-Za-z_$][\w$]*)\s*\(/.exec(
+			call
+		);
+	return arrow ? [arrow[1]] : [];
+}
+
+/** The text of a function of a source from its name to its last brace; empty when it is not there. */
+function bodyOf(source, name) {
+	const definition = new RegExp(
+		`function\\s+${name}\\s*\\([^)]*\\)\\s*\\{|\\b${name}\\s*=\\s*(?:function\\b|\\([^)]*\\)\\s*=>)`
+	).exec(source);
+	if (!definition) return '';
+	let level = 0;
+	let stop = source.indexOf('{', definition.index);
+	for (let at = stop; at > -1 && at < source.length; at++) {
+		if (source[at] === '{') level++;
+		else if (source[at] === '}' && --level === 0) {
+			stop = at;
+			break;
+		}
+	}
+	return source.slice(definition.index, stop + 1);
+}
+
 /**
  * Every setTimeout and setInterval call of a source text whose callback
  * hides, closes, removes or empties something (DISMISSING_CODE), each with
  * its line and its call text (the arguments up to the matching parenthesis;
- * a named callback is followed to its function's body in the same file).
+ * a callback that is or calls a named function is followed to its body in the same file).
  * @param {string} source
  * @param {string} file - Its path, for the report.
  * @returns {Array<{file: string, line: number, call: string}>}
@@ -509,29 +538,7 @@ function dismissingTimers(source, file) {
 			else if (source[end] === ')' && --depth === 0) break;
 		}
 		const call = source.slice(match.index, end + 1);
-		let body = call;
-		const named = /^\w+\s*\(\s*([A-Za-z_$][\w$]*)\s*,/.exec(call.replace(/^window\./, ''));
-		if (named) {
-			const definition = new RegExp(
-				'function\\s+' +
-					named[1] +
-					'\\s*\\([^)]*\\)\\s*\\{|\\b' +
-					named[1] +
-					'\\s*=\\s*(?:function\\b|\\([^)]*\\)\\s*=>)'
-			).exec(source);
-			if (definition) {
-				let level = 0;
-				let stop = source.indexOf('{', definition.index);
-				for (let at = stop; at > -1 && at < source.length; at++) {
-					if (source[at] === '{') level++;
-					else if (source[at] === '}' && --level === 0) {
-						stop = at;
-						break;
-					}
-				}
-				body += source.slice(definition.index, stop + 1);
-			}
-		}
+		const body = [call, ...calledBy(call).map((name) => bodyOf(source, name))].join('\n');
 		if (DISMISSING_CODE.test(body))
 			found.push({
 				file,

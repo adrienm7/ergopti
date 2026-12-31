@@ -133,9 +133,10 @@ function classifyRed(report, { retry, baseline }) {
 
 /**
  * Prints a run's verdict.
+ * @param {boolean} [whole] Whether the whole suite was asked for: a file left out is a red.
  * @returns {number} Exit status.
  */
-function print(tests, notRun, { unlisted, listed, stale }, seconds) {
+function print(tests, notRun, { unlisted, listed, stale }, seconds, whole = false) {
 	const passed = tests.filter((test) => test.status === 'pass').length;
 	const skipped = tests.filter((test) => test.status === 'skip').length;
 	for (const test of unlisted)
@@ -151,9 +152,9 @@ function print(tests, notRun, { unlisted, listed, stale }, seconds) {
 			`  The time budget left ${notRun.length} file(s) to the Windows CI: ${notRun.join(', ')}`
 		);
 	console.log(
-		`  Under Wine: ${passed} passed, ${unlisted.length} failed, ${listed.length} listed as impossible under Wine, ${stale.length} stale entries, ${skipped} not executed, in ${seconds.toFixed(0)} s.`
+		`  Under Wine: ${passed} passed, ${unlisted.length} failed, ${listed.length} listed as impossible under Wine, ${stale.length} stale entries, ${skipped} not executed, ${notRun.length} file(s) left out, in ${seconds.toFixed(0)} s.`
 	);
-	return unlisted.length + stale.length > 0 ? 1 : 0;
+	return unlisted.length + stale.length + (whole ? notRun.length : 0) > 0 ? 1 : 0;
 }
 
 module.exports = { RESIDUE, WHOLE_FILE, read, judge, classifyRed, print };

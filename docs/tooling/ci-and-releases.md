@@ -145,6 +145,9 @@ browsers. There is no second list: a job added to a workflow is run here too.
 A step that this host cannot run, and every job of Windows or macOS, is printed
 with its reason; the command then ends with `NOT GREEN` and exit code 2. A job
 green on a commit is not run again on it (`--again` forgets that).
+A red check does not stop the checks after it in the same job, as GitHub does: one
+run shows them all. When the Windows unit rows are among the jobs, their whole suite
+also runs under Wine (`--only='^windows/wine-suite'` runs it alone).
 The code is in `tools/ci/local/`.
 
 One timer is left, `dependency-advisories.yml` on Mondays: a flaw of a pinned

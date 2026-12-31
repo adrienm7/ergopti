@@ -53,6 +53,7 @@ class Factory:
 
 class OwnedCase(unittest.TestCase):
     def setUp(self):
+        self.started = time.monotonic()
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.base = Path(temporary.name).resolve()
@@ -69,9 +70,9 @@ class OwnedCase(unittest.TestCase):
         return caught.exception
 
     def near(self, deadline, seconds):
-        """The deadline was set `seconds` after a moment just before now."""
-        left = deadline - time.monotonic()
-        self.assertTrue(seconds - 1 < left <= seconds, left)
+        """The deadline was set `seconds` after a moment of this test, however slow it runs."""
+        self.assertLessEqual(self.started, deadline - seconds)
+        self.assertLessEqual(deadline - seconds, time.monotonic())
 
 
 __all__ = ["BUILD", "Factory", "OwnedCase", "Refusal", "dataclasses", "put", "sha"]
