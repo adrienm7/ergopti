@@ -935,11 +935,6 @@
 						"emoji.json": true,
 						"hotstrings.json": true,
 						"look.json": true,
-						"settings": {
-							"choices.json": true,
-							"config.json": true,
-							"pages.json": true
-						},
 						"shapes.json": true,
 						"themes.json": true
 					}
