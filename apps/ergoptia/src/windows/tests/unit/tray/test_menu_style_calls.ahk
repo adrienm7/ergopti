@@ -436,6 +436,31 @@ _MSC_AnUnreadThemeIsNotDark(Count, Key) {
 Test("menu style calls: a theme that cannot be read at initialization is not dark",
 	(*) => _TMST_With(_MSC_AnUnreadThemeIsNotDark))
 
+_MSC_AnUnreadThemeDoesNotStopTheStart(Count, Key) {
+	RegWrite(0, "REG_DWORD", Key, "AppsUseLightTheme")
+	Before := DllCall("uxtheme\GetThemeAppProperties", "uint")
+	try _MWS_WithEntries("SetThemeAppProperties", "IsThemeActive", () => _MSC_Fresh(_Body))
+	finally DllCall("uxtheme\SetThemeAppProperties", "uint", Before)
+	_Body() {
+		global _TrayMenuStyle
+		Messages := [], Started := ""
+		Lines := _MWT_Logged(() => Messages := _MSC_Recorded(OnMessage, () => _MSC_Recorded(DllCall,
+			() => Started := TrayMenuStyle_Init("10.0.22000"), _MSC_Contrast(0, 0).Answer)))
+		AssertTrue(Started, "the application goes on starting")
+		AssertFalse(TrayMenuStyle_IsDark())
+		AssertEqual(1, _MWT_Count(Lines, "[ERROR] [TrayMenuStyle]", "The theme of the menus could not be read at the start:",
+			"SystemParametersInfo gave no high contrast state"))
+		AssertTrue(_TrayMenuStyle.Hook != 0, "the menus still get their rounded corners")
+		AssertEqual(1, _MSC_SettingChanges(Messages).Length, "a later change of theme is still followed")
+		AssertEqual(1, _MWT_Count(Lines, "[SUCCESS] [TrayMenuStyle]", "theme light)."))
+		TrayMenuStyle_ApplyTheme()
+		AssertTrue(TrayMenuStyle_IsDark(), "once Windows answers, the dark theme is followed")
+		TrayMenuStyle_Shutdown()
+	}
+}
+Test("menu style calls: a theme that cannot be read does not stop the start",
+	(*) => _TMST_With(_MSC_AnUnreadThemeDoesNotStopTheStart))
+
 _MSC_DarkRowsAskTheDarkClass() {
 	global _TrayMenuStyle, _TrayMenuFont
 	SavedStyle := _TrayMenuStyle, SavedFont := _TrayMenuFont
