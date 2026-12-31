@@ -92,11 +92,8 @@ _KL_LedgerPurge_Checked(Instant) {
 ; Asks for the files to be cleaned of what is not later than this instant. A list an
 ; earlier version wrote can name a damaged one, which asks for nothing.
 KL_LedgerPurge_Ask(Instant) {
-	Instant := _KL_LedgerPurge_Checked(Instant)
-	if Instant == ""
-		return
 	Said := Keystats.ledger_purge, Asked := LTrim(Said, KLLedgerPurge.UNKNOWN)
-	Keystats.ledger_purge := (Asked == Said ? "" : KLLedgerPurge.UNKNOWN) . KL_LedgerPurge_Later(Asked, Instant)
+	Keystats.ledger_purge := (Asked == Said ? "" : KLLedgerPurge.UNKNOWN) . KL_LedgerPurge_Later(Asked, _KL_LedgerPurge_Checked(Instant))
 }
 
 ; The same for the purges among the entries that were just stored.
@@ -112,10 +109,10 @@ KL_LedgerPurge_AskFor(Entries) {
 	return Found
 }
 
-; What state.json says is left to clean.
+; What state.json says is left to clean: what KL_LedgerPurge_Ask writes, or it is unknown.
 KL_LedgerPurge_Load(State) {
 	Asked := State.Get("ledger_purge", KLLedgerPurge.UNKNOWN)
-	if !(Asked is String) || !RegExMatch(Asked, "\A\??(?:[^|?]+\|[^|]+)?\z")
+	if !(Asked is String)
 		return KLLedgerPurge.UNKNOWN
 	Instant := LTrim(Asked, KLLedgerPurge.UNKNOWN)
 	return Instant == _KL_LedgerPurge_Checked(Instant) ? Asked : KLLedgerPurge.UNKNOWN
