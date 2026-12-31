@@ -427,6 +427,7 @@ local function shortcut_ports(world, ports)
 	end }
 	ports["tap_hold.engine.manager"] = M.quiet({
 		init = function(options) world.tap_hold = options; return world.tap_hold_starts end,
+		is_initialized = function() return world.tap_hold_starts or world.tap_hold_kept end,
 		set_paused = function(paused) M.note(world, "taphold.paused", paused); return true end,
 		is_active = function() return world.tap_hold_active end, feature_enabled = yes,
 		keys = function() return world.hold_keys end, observe_copy_activity = noting(world, "taphold.copy") })

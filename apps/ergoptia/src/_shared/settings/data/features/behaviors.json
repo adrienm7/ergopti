@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "7fb4dc6358d1e4fa5900e452b435e1325ab6e84704923070ef0135e0390f2a14"
+			"sha256": "debcca5f521caff44a1c209f1aefe2a1827c8537fa79f8987d1d964ff69f6e15"
 		},
 		{
 			"id": "windows-dead-legacy",

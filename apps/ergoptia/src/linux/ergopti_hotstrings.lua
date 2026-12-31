@@ -1429,10 +1429,13 @@ local function main()
 		config_path = require("settings.engine.paths").config("config.toml"),
 	})
 	end)
-	if not privacy_owners.tap_hold_called or privacy_owners.tap_hold_initialized ~= true then
-		if not privacy_owners.tap_hold_called then
-			Logger.error(LOG, "Tap-hold initialization failed: %s.", tostring(privacy_owners.tap_hold_initialized))
-		end
+	privacy_owners.remapping = privacy_owners.tap_hold_called and privacy_owners.tap_hold_initialized == true
+	if not privacy_owners.tap_hold_called then
+		Logger.error(LOG, "Tap-hold initialization failed: %s.", tostring(privacy_owners.tap_hold_initialized))
+	end
+	-- Still initialized after a refusal: the hook kept an engine nobody commands,
+	-- so no key may be captured. Otherwise the session only loses the remapping.
+	if not privacy_owners.remapping and TapHold.is_initialized() then
 		shutdown.request("tap-hold startup refused", "tap-hold startup refused")
 		if shutdown.is_pending() then
 			event_loop.run({ onIdle = shutdown.poll, onPeriodic = shutdown.poll, periodSec = 0.25 })
@@ -1455,7 +1458,11 @@ local function main()
 			end
 		end)
 	end
-	require("tap_hold.engine.writer_start")(TapHold)
+	if privacy_owners.remapping then
+		require("tap_hold.engine.writer_start")(TapHold)
+	else
+		require("tap_hold.ui.without_remapping").start(notifier, RuntimeGuard.optional_require("core.i18n.engine.i18n"))
+	end
 
 	-- The desktop layout a pause, a resume and a quit switch to (Layout menu).
 	do
@@ -1513,7 +1520,7 @@ local function main()
 			if dyn_hotstrings then dyn_hotstrings.invalidate_user_code("script pause transition") end
 			-- A paused script remaps nothing: CapsLock is CapsLock again, and a
 			-- modifier held through the pause is released.
-			local remapper_paused = TapHold.set_paused(paused)
+			local remapper_paused = not privacy_owners.remapping or TapHold.set_paused(paused)
 			-- A pause turns the AI's live mode off; resuming leaves it off.
 			if prediction_engine then prediction_engine.on_pause_change(paused) end
 			-- The local server discovery stops its network work and keeps its
@@ -3345,7 +3352,8 @@ local function main()
 		llm           = prediction_engine,
 		gestures      = gestures,
 		shortcuts     = shortcuts,
-		tap_holds     = TapHold,
+		-- nil without the engine: the menu then draws its declared row for that.
+		tap_holds     = privacy_owners.remapping and TapHold or nil,
 		updater       = updater,
 		webview       = webview_manager,
 			dry_run       = opts.dry_run,

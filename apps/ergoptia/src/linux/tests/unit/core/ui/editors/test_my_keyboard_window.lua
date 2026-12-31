@@ -138,6 +138,19 @@ helpers.describe("my keyboard window (Linux)", function()
 		end)
 	end)
 
+	helpers.it("opens without the tap-holds when their engine never started", function()
+		with_world(function(Map, world)
+			local manager = package.loaded["tap_hold.engine.manager"]
+			for name in pairs(manager) do manager[name] = function() error("tap-hold manager used before init()") end end
+			manager.feature_enabled = function() return nil end
+			Map.open()
+			Map.on_message("ready", { is_paused = function() return false end }, { epoch = 1 })
+			local found = pushed(world)
+			helpers.assert_eq({ #running(found, "tap_hold"), #running(found, "pair"), #running(found, "chord") }, { 0, 0, 0 })
+			helpers.assert_eq(running(found, "shortcut"), { true })
+		end)
+	end)
+
 	helpers.it("gives the page what runs each time it asks", function()
 		with_world(function(Map, world)
 			Map.open()
