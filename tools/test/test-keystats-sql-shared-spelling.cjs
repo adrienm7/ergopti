@@ -48,6 +48,8 @@ const rows = Census.census();
 const queries = Codegen.parse(fs.readFileSync(path.join(ROOT, Codegen.SOURCE), 'utf8'));
 const names = new Set(queries.map((query) => query.name));
 const luaDrivers = new Set(['macos', 'linux']);
+/** The shared Lua engine runs on both: what it renders, each of them renders. */
+const luaCode = new Set([...luaDrivers, 'shared']);
 
 check('no statement is spelled by hand in both Lua drivers', () => {
 	const byText = new Map();
@@ -67,9 +69,7 @@ check('no statement is spelled by hand in both Lua drivers', () => {
 });
 
 check('every catalogue name a driver renders is defined', () => {
-	const used = rows.filter(
-		(row) => luaDrivers.has(row.driver) && row.exact.startsWith('catalogue:')
-	);
+	const used = rows.filter((row) => luaCode.has(row.driver) && row.exact.startsWith('catalogue:'));
 	assert.ok(used.length > 0, 'the census sees the catalogue call sites');
 	for (const row of used) {
 		const name = row.exact.slice('catalogue:'.length);
@@ -80,7 +80,7 @@ check('every catalogue name a driver renders is defined', () => {
 check('every catalogue query is rendered by at least one Lua driver', () => {
 	const used = new Set(
 		rows
-			.filter((row) => luaDrivers.has(row.driver) && row.exact.startsWith('catalogue:'))
+			.filter((row) => luaCode.has(row.driver) && row.exact.startsWith('catalogue:'))
 			.map((row) => row.exact.slice('catalogue:'.length))
 	);
 	assert.deepEqual(

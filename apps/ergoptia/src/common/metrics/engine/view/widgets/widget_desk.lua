@@ -64,6 +64,15 @@ end
 -- =====================================
 -- =====================================
 
+-- The query of each read (queries.sql).
+local QUERIES = {
+	days = "widget.days",
+	hours = "widget.hours",
+	applications = "widget.applications",
+	shortcuts = "widget.shortcuts",
+	words = "widget.words",
+}
+
 --- The query of a read.
 --- @param need table { what, days }
 --- @param today string YYYY-MM-DD.
@@ -73,7 +82,7 @@ function M.statement(need, today)
 	if need.what == "days" then params.pause_ms = Catalogue.pause_ms() end
 	if need.what ~= "days" and need.what ~= "hours" then params.most = Catalogue.ranks() end
 	if need.what == "words" then params.shortest = Catalogue.shortest_word() end
-	return Facts.statement(need.what, Queries.render("widget." .. need.what, "native", params))
+	return Facts.statement(need.what, Queries.render(QUERIES[need.what], "native", params))
 end
 
 --- The rows of the answers, or nil when one of them is not readable.
