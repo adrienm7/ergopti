@@ -170,13 +170,14 @@ end
 
 helpers.describe("dry-run physical remaps", function()
 	for _, fault in ipairs({ "refusal", "exception" }) do
-	helpers.it("refuses daemon startup after tap-hold " .. fault .. " and retires owners (tap-hold-startup-refusal)", function()
+	helpers.it("refuses daemon startup after a tap-hold " .. fault .. " the hook kept an engine of, and retires owners (tap-hold-startup-refusal)", function()
 		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "rb"))
 		local source = assert(file:read("*a")); assert(file:close())
 		local init = assert(source:match("\n\t(privacy_owners%.tap_hold_called, privacy_owners%.tap_hold_initialized = pcall%(.-\n\tend%))"))
-		local guard = assert(source:match("\n\t(if not privacy_owners%.tap_hold_called or privacy_owners%.tap_hold_initialized ~= true then.-\n\tend)"))
-		local trace, pending = {}, false
-		local env = setmetatable({ privacy_owners = {}, Logger = helpers.make_logger_stub(), TapHold = { init = function() trace[#trace + 1] = "init"; if fault == "exception" then error("controlled init failure") end; return false end },
+		local guard = assert(source:match("\n\t(privacy_owners%.remapping = .-refusing input capture\", 0%)\n\tend)"))
+		local trace, pending, kept = {}, false, true
+		local env = setmetatable({ privacy_owners = {}, Logger = helpers.make_logger_stub(), TapHold = { init = function() trace[#trace + 1] = "init"; if fault == "exception" then error("controlled init failure") end; return false end,
+				is_initialized = function() return kept end },
 			opts = {}, gestures = {}, keyboard_hook = {}, engine = {}, WordReset = {},
 			shutdown = { request = function() trace[#trace + 1] = "shutdown"; pending = true end,
 				is_pending = function() return pending end, poll = function() pending = false end },
@@ -186,6 +187,10 @@ helpers.describe("dry-run physical remaps", function()
 		helpers.assert_eq(ok, false)
 		helpers.assert_contains(tostring(err), "refusing input capture")
 		helpers.assert_eq(trace, { "init", "shutdown", "wait" })
+		-- Without an engine in the hook the session only loses the remapping.
+		trace, kept = {}, false
+		helpers.assert_eq(evaluate(init .. "\n" .. guard .. "\nreturn 'captured'", env), "captured")
+		helpers.assert_eq({ trace, env.privacy_owners.remapping }, { { "init" }, false })
 	end)
 	end
 	for _, route in ipairs({ "single", "apart", "ordered", "buffered" }) do
