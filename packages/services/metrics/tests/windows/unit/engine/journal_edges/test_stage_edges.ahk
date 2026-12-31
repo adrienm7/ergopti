@@ -75,6 +75,10 @@ _PXS_Temps(Home) {
 	FileSetTime(DateAdd(A_Now, -120, "Seconds"), Old, "M")
 	_KLPF_ReapStaleTemps(Path, 60000)
 	AssertEqual(0, FSExists(Old), "two minutes are more than one")
+	Plain := Home.Root . "mutated", Old := Plain . ".4294967280-1.tmp"
+	Aged(120)
+	_KLPF_ReapStaleTemps(Plain, 60000)
+	AssertEqual(0, FSExists(Old), "whatever the name of the file")
 	; Someone who reads the file for a moment does not stop its replacement
 	Guard := FSOpenExclusiveGuard(Path)
 	SetTimer(() => FSCloseExclusiveGuard(Guard), -1)

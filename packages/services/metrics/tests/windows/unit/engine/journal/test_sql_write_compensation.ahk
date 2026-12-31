@@ -194,11 +194,16 @@ _KDSC_ReleaseOwnedDebt(Path) {
 _KDSC_ShutdownRepairsDebt() {
 	Path := _FSWL_Path()
 	State := {Reader: 0, Mapping: 0, View: 0}
-	SavedPending := Keystats._pending_entries
-	SavedFlush := Keystats._flush_in_progress
+	; What an exit still has to save: a row an earlier test left would keep it waiting.
+	Owned := Map("_pending_entries", [], "_retry_snapshots", [], "buffer_events", [], "rich_chunks", [],
+		"buffer_text", "", "session_clicks", 0, "session_scrolls", 0, "mouse_distance", 0,
+		"rollover_pending", 0, "initialized", false, "_flush_in_progress", false)
+	Saved := Map()
+	for Name in Owned
+		Saved[Name] := Keystats.%Name%
 	try {
-		Keystats._pending_entries := []
-		Keystats._flush_in_progress := false
+		for Name, Value in Owned
+			Keystats.%Name% := Value
 		FileAppend("prior", Path, "UTF-8-RAW")
 		AssertThrows(() => KL_AppendDataSqlDurable(Path, "incomplete", 0, 0,
 			_KDSC_MapPartialWrite.Bind(State, Path)))
@@ -208,14 +213,14 @@ _KDSC_ShutdownRepairsDebt() {
 		AssertEqual("priorincompl", FileRead(Path, "UTF-8"))
 		AssertFalse(KL_FlushRefusalSettles(Reason), "a failed rollback is a debt, not a wait")
 		_KDSC_ReleaseMapping(State)
-		AssertTrue(KL_FlushShutdownReady(0, (*) => true))
+		AssertTrue(KL_FlushShutdownReady(0, (*) => true, &Reason), "the exit still waits for: " . Reason)
 		AssertEqual("prior", FileRead(Path, "UTF-8"),
 			"quiet shutdown must repair without appending a replacement transaction")
 		AssertTrue(KL_AppendDataSqlDurable(Path, "next"))
 		AssertEqual("priornext", FileRead(Path, "UTF-8"))
 	} finally {
-		Keystats._pending_entries := SavedPending
-		Keystats._flush_in_progress := SavedFlush
+		for Name, Value in Saved
+			Keystats.%Name% := Value
 		_KDSC_ReleaseMapping(State)
 		_KDSC_ReleaseOwnedDebt(Path)
 		if FileExist(Path)

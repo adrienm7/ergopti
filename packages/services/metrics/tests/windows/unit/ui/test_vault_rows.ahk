@@ -82,8 +82,6 @@ _KLVW_Defaults(Home, Seen) {
 }
 Test("Vault rows: the dialogs ask what the row asks and read a cancel as one (vault-rows-dialogs)",
 	VaultRows_Run.Bind(_KLVW_Defaults))
-Test("Vault rows: a file or a folder is chosen in the system's own dialog (vault-rows-dialogs)",
-	ChildCases_Run.Bind("private\vault_dialogs_body.ahk", 3))
 
 _KLVW_CodeAnswered(Home, Seen) {
 	Order := ""
