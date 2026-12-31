@@ -1,4 +1,4 @@
-﻿; tests/fixtures/ai/ollama_window_delivery_cases.ahk
+﻿; tests/fixtures/ai/ollama_window/delivery_cases.ahk
 
 ; ==============================================================================
 ; MODULE: Ollama Download Window Delivery Cases

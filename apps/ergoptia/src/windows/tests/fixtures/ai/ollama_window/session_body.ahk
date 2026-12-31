@@ -1,4 +1,4 @@
-﻿; tests/fixtures/ai/ollama_window_session_body.ahk
+﻿; tests/fixtures/ai/ollama_window/session_body.ahk
 
 ; ==============================================================================
 ; MODULE: Ollama Download Window Child
@@ -8,10 +8,10 @@
 
 #Requires AutoHotkey v2.0
 
-#Include %A_LineFile%\..\ollama_window_standins.ahk
-#Include %A_LineFile%\..\ollama_window_opening_cases.ahk
-#Include %A_LineFile%\..\ollama_window_delivery_cases.ahk
-#Include %A_LineFile%\..\ollama_window_message_cases.ahk
+#Include %A_LineFile%\..\standins.ahk
+#Include %A_LineFile%\..\opening_cases.ahk
+#Include %A_LineFile%\..\delivery_cases.ahk
+#Include %A_LineFile%\..\message_cases.ahk
 
 for _LOWV_Row in [["open", _LOWV_OpenOrder], ["again", _LOWV_ShowAgain], ["refused", _LOWV_Refused],
 	["reopened", _LOWV_Reopened], ["alive", _LOWV_Alive], ["closed", _LOWV_Closed], ["commands", _LOWV_Commands],

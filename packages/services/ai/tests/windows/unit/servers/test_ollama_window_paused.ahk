@@ -15,5 +15,5 @@ for _LOWZ_Row in [["percentage", "an update keeps its percentage"], ["opened", "
 	["cancel", "an update keeps its Cancel"], ["reading", "a page being served is not held"],
 	["others", "the downloads of the AI wait"]]
 	Test("download window during a pause: " . _LOWZ_Row[2] . " (update-window-pause)",
-		_LOCH_Verdict.Bind(_LOWZ_Row[1], "OllamaWV_FlushQueue", "ollama_window_paused_body.ahk",
+		_LOCH_Verdict.Bind(_LOWZ_Row[1], "OllamaWV_FlushQueue", "ollama_window\paused_body.ahk",
 			"#Include " . _DriverDir . "\_generated\identifiers.ahk`n"))

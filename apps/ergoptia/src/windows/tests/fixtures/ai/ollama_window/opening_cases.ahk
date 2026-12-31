@@ -1,4 +1,4 @@
-﻿; tests/fixtures/ai/ollama_window_opening_cases.ahk
+﻿; tests/fixtures/ai/ollama_window/opening_cases.ahk
 
 ; ==============================================================================
 ; MODULE: Ollama Download Window Opening Cases
