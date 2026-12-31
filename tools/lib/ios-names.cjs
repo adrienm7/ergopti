@@ -40,6 +40,10 @@ const IMPORT = /^(?:@\w+ )?import (\w+)$/gm;
 const HELD = /@\w+(?:\([^)\n]*\))?(?: private)?(?:\(set\))? var (\w+)/g;
 /** How much Swift tries for one expression: with types it does not know, one took 19 s; its names are read before. */
 const TRIES = '-solver-scope-threshold=20000';
+/** What the builds the tests type with hold beside what everyone receives. */
+const BUILT = ['-D', 'DEBUG', '-D', 'COVERED'];
+/** A type of Apple that a file adds to: Swift reads nothing of what is added to a type it does not know. */
+const EXTENDED = /^(?:\w+ )?extension (\w+)\b/gm;
 const FAULT = /^(.+\.swift):(\d+):\d+: error: cannot find (?:type )?'([^']+)' in scope/;
 
 /** The modules the sources ask for. */
@@ -47,6 +51,12 @@ const importsOf = (sources) =>
 	[
 		...new Set(sources.flatMap((text) => [...text.matchAll(IMPORT)].map(([, name]) => name)))
 	].toSorted();
+
+/** The types the sources add to, among those Apple gives. */
+const extendedOf = (sources, listed) =>
+	[
+		...new Set(sources.flatMap((text) => [...text.matchAll(EXTENDED)].map(([, name]) => name)))
+	].filter((name) => listed.has(name));
 
 /** The names SwiftUI makes of those the sources give it to hold. */
 const heldOf = (sources) =>
@@ -73,6 +83,22 @@ function unknownOf(said) {
 const strangers = (unknown, listed) =>
 	unknown.filter(({ name }) => !listed.has(name)).map(({ place, name }) => `${place}: ${name}`);
 
+/**
+ * Sorts the listed names Swift did not tell: it also tells none where it gave up a piece of a screen.
+ * @param {string[]} listed The names Apple gives.
+ * @param {Set<string>} told Those Swift could not find.
+ * @param {string[]} sources What the files hold.
+ * @returns {{unused: string[], unread: string[]}} Those no file holds, and those of a piece Swift did not read.
+ */
+function silentOf(listed, told, sources) {
+	const words = new Set(sources.flatMap((text) => text.match(/\w+/g) ?? []));
+	const silent = listed.filter((name) => !told.has(name));
+	return {
+		unused: silent.filter((name) => !words.has(name)),
+		unread: silent.filter((name) => words.has(name))
+	};
+}
+
 /** Runs Swift and gives what it said: it always ends with an error here. */
 const swift = (args) =>
 	new Promise((resolve, reject) => {
@@ -86,9 +112,10 @@ const swift = (args) =>
 /**
  * Reads every file with a screen.
  * @param {string} modules The folder of the modules our own code was built as.
- * @returns {Promise<{said: string, held: string[]}>} The errors of Swift, and what heldOf() gives.
+ * @param {Set<string>} listed The names Apple gives.
+ * @returns {Promise<{said: string, texts: string[]}>} The errors of Swift, and what the files hold.
  */
-async function readScreens(modules) {
+async function readScreens(modules, listed) {
 	const filesOf = (folder) =>
 		fs
 			.readdirSync(path.join(APP, 'src', folder))
@@ -102,6 +129,10 @@ async function readScreens(modules) {
 		// An empty module in the place of each one Linux lacks: without it, Swift stops at the import.
 		const empty = path.join(box, 'Empty.swift');
 		fs.writeFileSync(empty, '@_exported import Foundation\n');
+		// Empty as well, or what the files add to these would not be read.
+		const types = path.join(box, 'Types.swift');
+		const extended = extendedOf(texts, listed);
+		fs.writeFileSync(types, extended.map((name) => `struct ${name} {}\n`).join(''));
 		const missing = importsOf(texts).filter(
 			(name) => name !== 'Foundation' && !own.includes(`${name}.swiftmodule`)
 		);
@@ -116,13 +147,21 @@ async function readScreens(modules) {
 		const said = await Promise.all(
 			programs.map((files) =>
 				swift([
-					...['-frontend', '-typecheck', '-parse-as-library', '-swift-version', '5', TRIES],
+					...[
+						'-frontend',
+						'-typecheck',
+						'-parse-as-library',
+						'-swift-version',
+						'5',
+						TRIES,
+						...BUILT
+					],
 					...['-diagnostic-style', 'llvm', '-module-name', 'Screens', '-I', box, '-I', modules],
-					...files.flatMap((file) => ['-primary-file', file])
+					...[...files, types].flatMap((file) => ['-primary-file', file])
 				])
 			)
 		);
-		return { said: said.join('\n'), held: heldOf(texts) };
+		return { said: said.join('\n'), texts };
 	} finally {
 		fs.rmSync(box, { recursive: true, force: true });
 	}
@@ -134,11 +173,16 @@ async function readScreens(modules) {
  */
 async function checkNames(modules) {
 	const listed = new Set(fs.readFileSync(LISTED, 'utf8').split('\n').filter(Boolean));
-	const { said, held } = await readScreens(modules);
+	const { said, texts } = await readScreens(modules, listed);
+	const held = heldOf(texts);
 	const unknown = unknownOf(said).filter(({ name }) => !held.includes(name));
 	const names = new Set(unknown.map(({ name }) => name));
 	// Swift that read nothing would find no fault either.
-	const unread = [...listed].filter((name) => !names.has(name));
+	const { unused, unread } = silentOf(
+		[...listed],
+		new Set([...names, ...extendedOf(texts, listed)]),
+		texts
+	);
 	if (unread.length > listed.size / 2)
 		throw new Error(
 			'the files with a screen were not read: Swift asked for almost no name of Apple'
@@ -149,15 +193,21 @@ async function checkNames(modules) {
 			`names nothing declares; when Apple does, add them to ${path.basename(LISTED)}:\n${faults.join('\n')}`
 		);
 	console.log(`names of the screens: ${names.size} of Apple, none unknown`);
+	if (unused.length > 0)
+		console.log(`no longer used, to take out of the list: ${unused.join(', ')}`);
 	if (unread.length > 0)
-		console.log(`no longer used, to take out of the list: ${unread.join(', ')}`);
+		console.log(
+			`Swift gave up where these are, and read no name beside them: ${unread.join(', ')}`
+		);
 }
 
 module.exports = Object.freeze({
 	checkNames,
+	extendedOf,
 	heldOf,
 	importsOf,
 	readScreens,
+	silentOf,
 	strangers,
 	unknownOf
 });

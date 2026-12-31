@@ -14,6 +14,9 @@ CAShapeLayer
 CFArray
 CFData
 CFDictionary
+CFNotificationCenterGetDarwinNotifyCenter
+CFNotificationCenterPostNotification
+CFNotificationName
 CFString
 CFTypeRef
 CFURL
@@ -31,6 +34,7 @@ CGImageSourceCreateWithURL
 CMMotionManager
 CTFontCreateWithName
 CTFontGetGlyphsForCharacters
+CTL_KERN
 CTLineCreateWithAttributedString
 CTLineGetGlyphCount
 ChaChaPoly
@@ -46,6 +50,9 @@ ForEach
 GridItem
 HStack
 Image
+KERN_PROC
+KERN_PROC_PID
+KERN_SUCCESS
 Label
 LabeledContent
 LazyVGrid
@@ -76,6 +83,7 @@ Spacer
 State
 SymmetricKey
 SymmetricKeySize
+TASK_VM_INFO
 Text
 TextField
 Toggle
@@ -105,6 +113,7 @@ UIFont
 UIFontDescriptor
 UIGraphicsGetCurrentContext
 UIGraphicsImageRenderer
+UIGraphicsImageRendererFormat
 UIImage
 UIImageView
 UIImpactFeedbackGenerator
@@ -115,6 +124,7 @@ UIListContentConfiguration
 UILongPressGestureRecognizer
 UINotificationFeedbackGenerator
 UIPasteboard
+UIResponder
 UIScreen
 UIScrollView
 UIStackView
@@ -124,7 +134,9 @@ UITableViewDataSource
 UITableViewDelegate
 UITextAutocapitalizationType
 UITextDocumentProxy
+UITextField
 UITextInput
+UITextView
 UITouch
 UITraitCollection
 UIView
@@ -158,7 +170,9 @@ dataSource
 delegate
 dismissKeyboard
 errSecSuccess
+foregroundStyle
 hasFullAccess
+integer_t
 isAccessibilityElement
 isHidden
 isMultipleTouchEnabled
@@ -179,11 +193,15 @@ kSecClass
 kSecClassGenericPassword
 kSecReturnData
 kSecValueData
+kinfo_proc
 layer
 layoutIfNeeded
 leadingAnchor
 leftAnchor
+mach_msg_type_number_t
+modifier
 moveRow
+natural_t
 needsInputModeSwitchKey
 register
 requestSupplementaryLexicon
@@ -193,6 +211,11 @@ screen
 separatorStyle
 setEditing
 setNeedsDisplay
+sysctl
+task_flavor_t
+task_info
+task_self_trap
+task_vm_info_data_t
 textDocumentProxy
 topAnchor
 trailingAnchor

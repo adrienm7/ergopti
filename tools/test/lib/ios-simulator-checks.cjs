@@ -24,7 +24,14 @@ const { memoryOf } = require('../../lib/ios-memory.cjs');
 const { faultsOf, hasNotBegun } = require('../../lib/ios-xcode.cjs');
 const { busiestOf, idleOf, quiet, quietOf } = require('../../lib/quiet-mac.cjs');
 const { added, tableOf } = require('../../coverage/phones/screens.cjs');
-const { heldOf, importsOf, strangers, unknownOf } = require('../../lib/ios-names.cjs');
+const {
+	extendedOf,
+	heldOf,
+	importsOf,
+	silentOf,
+	strangers,
+	unknownOf
+} = require('../../lib/ios-names.cjs');
 const {
 	BUILD,
 	FIGURES,
@@ -350,6 +357,19 @@ function checkNames() {
 	];
 	assert.deepEqual(importsOf(sources), ['Core', 'UIKit']);
 	assert.deepEqual(heldOf(sources), ['$text', '_text', '$isOn', '_isOn']);
+	// Without a stand-in for Color, Swift read nothing of what a file adds to it; AppModel is our own.
+	assert.deepEqual(
+		extendedOf(
+			['extension Color {\n}\nprivate extension AppModel {\n}'],
+			new Set(['Color', 'Text'])
+		),
+		['Color']
+	);
+	// Swift told neither « ZStack » nor « Menu »: only the sources say which one is still used.
+	assert.deepEqual(
+		silentOf(['Menu', 'View', 'ZStack'], new Set(['View']), ['ZStack { drawMenu() }']),
+		{ unused: ['Menu'], unread: ['ZStack'] }
+	);
 	const listed = fs
 		.readFileSync(repoPaths.abs('ergoptia.ios', 'tests', 'apple-names.txt'), 'utf8')
 		.trimEnd()
