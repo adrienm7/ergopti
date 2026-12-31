@@ -25,7 +25,7 @@ Every session was told to push all its work with a file RESUME of ten lines on i
 
 - **To go on in a new session**: read this section, then each branch's RESUME file. Every session was asked on 1 January, 00:40, to push its work through the hook
   and to put a `git bundle` of all its commits in its own conversation (a card to download), in case the quota ends before its push. Archived with all their work on
-  GitHub: `shared-cases-rest` 48c8d26d30, `phone_feedback` a859060f7d.
+  GitHub: `shared-cases-rest` 48c8d26d30, `phone_feedback` a859060f7d, `local_ci` 4cdfaff12d (one red left: test_links_and_files_of_the_old_installer).
 - **Long runs started alone, results to read on GitHub**: the main session's loop starts these one after the other (two at most, none while `dev` runs), as soon as a branch
   has a newer head than the one written. `ios` and `android` are ios-keyboard.yml and android-emulator.yml; `ci-*` is ci.yml. If the main session has stopped, start them by hand.
 
