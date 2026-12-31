@@ -256,18 +256,6 @@ helpers.describe("reload pause: the chords on macOS", function()
 		end
 	end)
 
-	helpers.it("restores the pause and says so when the carried chords cannot be removed", function()
-		local store = new_store()
-		store.values[KEY], store.values[CHORDS_KEY] = true, read_corpus("paused_chord_vectors.json").carried_text
-		store.refuse_chords_delete = true
-		driver(store, function(desk)
-			helpers.assert_eq({ desk.held, desk.restored, desk.sc.is_paused() }, { true, true, true })
-			helpers.assert_true(desk.logged("warn", "could not be removed"))
-			helpers.assert_nil(store.values[KEY], "the pause is consumed: the chords left there are never read again")
-		end)
-		driver(store, function(desk) helpers.assert_eq({ desk.held, desk.sc.is_paused() }, { false, false }) end)
-	end)
-
 	helpers.it("arms the configured chords of a driver whose carried pause is not applied", function()
 		local store = new_store()
 		store.values[KEY], store.values[CHORDS_KEY] = true, read_corpus("paused_chord_vectors.json").carried_text
@@ -300,6 +288,20 @@ helpers.describe("reload pause: the chords on macOS", function()
 			helpers.assert_eq({ store.values[KEY], store.values[CHORDS_KEY] }, { true, nil })
 			helpers.assert_true(desk.logged("error", "the configured ones answer after this reload"))
 		end)
+	end)
+end)
+
+helpers.describe("reload pause: carried chords the store keeps", function()
+	helpers.it("restores the pause and says so when the carried chords cannot be removed", function()
+		local store = new_store()
+		store.values[KEY], store.values[CHORDS_KEY] = true, read_corpus("paused_chord_vectors.json").carried_text
+		store.refuse_chords_delete = true
+		driver(store, function(desk)
+			helpers.assert_eq({ desk.held, desk.restored, desk.sc.is_paused() }, { true, true, true })
+			helpers.assert_true(desk.logged("warn", "could not be removed"))
+			helpers.assert_nil(store.values[KEY], "the pause is consumed: the chords left there are never read again")
+		end)
+		driver(store, function(desk) helpers.assert_eq({ desk.held, desk.sc.is_paused() }, { false, false }) end)
 	end)
 end)
 
