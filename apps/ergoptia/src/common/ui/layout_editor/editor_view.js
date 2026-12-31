@@ -168,15 +168,15 @@ const LayoutEditorView = (function () {
 
 		/**
 		 * The draft of a key editor about to be drawn.
-		 * @param {Array<*>} of - Document, key, layer and platform edited, and the
-		 *   mapping as text: another one, or a mapping that changed, starts again.
+		 * @param {Array<*>} about - Document, key, layer, platform and mapping edited:
+		 *   another one, or a mapping that changed, starts again.
 		 * @returns {{kind: (string|undefined), keep: Function}} The kind left chosen,
 		 *   and keep(kindNow, area, fields), to call once the fields are drawn: it
 		 *   gives them back what they held.
 		 */
-		function keyDraft(of) {
-			const same = drawn && drawn.of.every((part, index) => part === of[index]);
-			const kept = same ? drawn.read() : null;
+		function keyDraft(about) {
+			const now = JSON.stringify(about);
+			const kept = drawn && drawn.about === now ? drawn.read() : null;
 			return {
 				kind: kept ? kept.kind : undefined,
 				keep(kindNow, area, inputs, checks) {
@@ -188,7 +188,7 @@ const LayoutEditorView = (function () {
 						...area.querySelectorAll('#le-locate')
 					];
 					if (kept) giveBack(controls(), kept.held);
-					drawn = { of, read: () => ({ kind: kindNow(), held: heldBy(controls()) }) };
+					drawn = { about: now, read: () => ({ kind: kindNow(), held: heldBy(controls()) }) };
 				}
 			};
 		}

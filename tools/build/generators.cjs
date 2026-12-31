@@ -189,13 +189,6 @@ const GENERATORS = [
 		]
 	},
 	{
-		script: 'codegen/metrics/codegen-app-categories.cjs',
-		outputs: [
-			'{metrics}/_generated/view/app_categories.lua',
-			'{metrics}/_generated/web/metrics_app_categories.js'
-		]
-	},
-	{
 		script: 'codegen/settings/codegen-config-migration-ops.cjs',
 		outputs: ['{ergoptia.windows}/_generated/config_migration_ops.ahk']
 	},

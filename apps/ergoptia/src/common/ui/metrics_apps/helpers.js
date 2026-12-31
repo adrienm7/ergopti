@@ -79,20 +79,16 @@ function $id(id) {
 // ===================================
 // ===================================
 
-// The stable id (common/core/i18n/data/locales/<code>.json app_category.* keys) of
-// each category as macOS stored it, generated from the metrics package's
-// app_categories.json, which the macOS reader shares.
+// Each category as macOS stored it → its app_category.* text id (app_categories.json).
 if (!window.APP_CATEGORY_IDS)
 	throw new Error('metrics_app_categories.js must load before helpers.js');
 const CATEGORY_ID_MAP = window.APP_CATEGORY_IDS;
 const CATEGORY_IDS = new Set(Object.values(CATEGORY_ID_MAP));
 
-// Reverse map (any locale label → stable id), populated lazily by translateCategory
-// so getCategoryColor can resolve a translated label back to its id.
+// Any locale's label → stable id, filled by translateCategory.
 const _labelToId = {};
 
-// Pre-seed the French legacy labels so existing user categories stored with
-// the old hardcoded French strings still resolve to the correct id.
+// The French labels older versions stored.
 const _FRENCH_LEGACY_LABELS = {
 	Productivité: 'productivity',
 	'Réseaux sociaux': 'social',
@@ -119,19 +115,14 @@ const _FRENCH_LEGACY_LABELS = {
 	Général: 'general'
 };
 
-// Every localised spelling of the default category, from the generated alias
-// data (tools/build/gen-metrics-category-aliases.cjs). app_categories.json stores
-// the spelling of the language active when it was written, so a user who changed
-// language holds an older one: all fold into the canonical 'general' id instead of
-// showing as a custom category. A page without the data would orphan them, so it
-// fails here rather than falling back to a partial list.
+// Every localized spelling of the default category: the user's file holds the one of
+// the language active when it was written (gen-metrics-category-aliases.cjs).
 if (!Array.isArray(window.GeneralCategoryAliases))
 	throw new Error('metrics_general_category_aliases.js must load before helpers.js');
 const _GENERAL_CATEGORY_ALIASES = new Set(window.GeneralCategoryAliases);
 
 /**
- * Resolves a preset to its stable i18n id while preserving custom category text.
- * Accepts an English macOS category, a French legacy label, or an already-stable id.
+ * Resolves a preset (macOS name, French label or id) to its stable id; custom text stays.
  * @param {string} catName
  * @returns {string} Preset id or custom text; empty/invalid input defaults to 'utility'.
  */
@@ -140,14 +131,14 @@ function categoryToId(catName) {
 	// Direct English → id
 	if (Object.prototype.hasOwnProperty.call(CATEGORY_ID_MAP, catName))
 		return CATEGORY_ID_MAP[catName];
-	// French legacy label → id (backward compat with existing user categories)
+	// A French label of an older version?
 	if (Object.prototype.hasOwnProperty.call(_FRENCH_LEGACY_LABELS, catName))
 		return _FRENCH_LEGACY_LABELS[catName];
 	// Already a stable id?
 	if (CATEGORY_IDS.has(catName)) return catName;
-	// Reverse cache populated by previous translateCategory calls
+	// A label translateCategory gave?
 	if (Object.prototype.hasOwnProperty.call(_labelToId, catName)) return _labelToId[catName];
-	// The default category as written under any other UI language
+	// The default category in another language?
 	if (_GENERAL_CATEGORY_ALIASES.has(catName)) return 'general';
 	return catName;
 }

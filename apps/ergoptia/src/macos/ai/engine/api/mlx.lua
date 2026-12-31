@@ -372,11 +372,12 @@ end
 --- Tells whether a pause or a reset superseded a warmup while it armed a timer,
 --- and releases that timer: arming one first retries the cleanups the system
 --- refused, which can run the observer of an older timer on the spot.
---- @param handle table The timer just armed, not yet in its slot.
+--- @param committed boolean Whether the timer was armed at all.
+--- @param handle table That timer, not yet in its slot.
 --- @param generation integer Warmup generation read before the arming.
 --- @return boolean superseded The slots and the intention then belong to a newer owner.
-local function superseded_while_arming(handle, generation)
-	if generation == _warmup_gen then return false end
+local function superseded_while_arming(committed, handle, generation)
+	if committed ~= true or generation == _warmup_gen then return false end
 	local ok, result = xpcall(function() return TimerScheduler.cancel(handle) end, debug.traceback)
 	if not ok or result ~= true then
 		Logger.error(LOG, "The timer of a superseded warmup could not be released: %s.", tostring(result))
@@ -409,7 +410,7 @@ local function schedule_warmup_retry(model_name, profile)
 			M.warmup(model_name, profile)
 		end)
 	end, debug.traceback)
-	if retry_committed == true and superseded_while_arming(retry_handle, retry_generation) then return true end
+	if superseded_while_arming(retry_committed, retry_handle, retry_generation) then return true end
 	if type(retry_handle) == "table" and retry_handle.timer ~= nil then
 		_warmup_retry_timer = retry_handle
 	end
@@ -893,7 +894,7 @@ stage_warmup_resume = function(snapshot, pause_epoch, delay_sec, acquire_retries
 			end
 		end)
 	end, debug.traceback)
-	if resume_committed == true and superseded_while_arming(resume_handle, resume_generation) then return false end
+	if superseded_while_arming(resume_committed, resume_handle, resume_generation) then return false end
 	if type(resume_handle) == "table" and resume_handle.timer ~= nil then
 		_warmup_resume_timer = resume_handle
 	end
@@ -1441,7 +1442,7 @@ function M.warmup(model_name, profile)
 			end
 		end)
 	end, debug.traceback)
-	if timeout_committed == true and superseded_while_arming(_wt_handle, my_warmup_gen) then return false end
+	if superseded_while_arming(timeout_committed, _wt_handle, my_warmup_gen) then return false end
 	if type(_wt_handle) == "table" and _wt_handle.timer ~= nil then
 		_warmup_timeout = _wt_handle
 	end

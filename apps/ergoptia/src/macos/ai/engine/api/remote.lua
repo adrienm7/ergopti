@@ -817,9 +817,7 @@ local function settle_token_resolutions(reason, notify_waiters)
 	for _, owned in ipairs(records) do
 		local cache_key = owned.cache_key
 		local record = owned.record
-		-- Told even when the reading ended inside an earlier answer: it no longer
-		-- holds the waiters taken from it above.
-		for _, waiter in ipairs(owned.waiters) do
+		for _, waiter in ipairs(owned.waiters) do -- told even if an earlier answer ended the reading
 			if waiter.active == true then
 				waiter.active = false
 				if notify_waiters == true then
@@ -2048,14 +2046,12 @@ function M.warmup(_model_name, _profile, on_acquired)
 				local was_ready = _is_ready
 				local response_valid, refusal_reason = models_response_is_valid(format, r)
 				_is_ready = response_valid
-				if _is_ready then
-					if not was_ready then
-						Logger.info(LOG, "Remote API ready (provider=%s, model=%s).",
-							tostring(entry.provider), tostring(entry.model))
-					end
-				elseif type(r) == "table" and r.ok == true then
+				if _is_ready and not was_ready then
+					Logger.info(LOG, "Remote API ready (provider=%s, model=%s).",
+						tostring(entry.provider), tostring(entry.model))
+				elseif not _is_ready and type(r) == "table" and r.ok == true then
 					log_models_response_refusal("warmup", entry, r, refusal_reason)
-				else
+				elseif not _is_ready then
 					Logger.warn(LOG, "Remote API ping failed (status=%s) for provider=%s.",
 						tostring(type(r) == "table" and r.status or nil),
 						tostring(entry.provider))
@@ -2094,9 +2090,7 @@ function M.warmup(_model_name, _profile, on_acquired)
 					pending_response = nil
 					apply_response(response)
 				end
-				-- A pause that landed inside the dispatch owns the intent again: its resume
-				-- sends the warmup, so this one is not reported as acquired.
-				if my_warmup == _warmup_generation then report_acquisition(true) end
+				if my_warmup == _warmup_generation then report_acquisition(true) end -- else a pause keeps the intent
 			end
 		end
 		-- A local server entry that follows its scanned address pinged the

@@ -157,6 +157,13 @@ const WEB_GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/metrics/codegen-app-categories.cjs',
+		outputs: [
+			'{metrics}/_generated/view/app_categories.lua',
+			'{metrics}/_generated/web/metrics_app_categories.js'
+		]
+	},
+	{
 		// The usual layouts the site draws beside Ergopti, from the editor's own table.
 		script: 'codegen/layouts/codegen-reference-keylayouts.cjs',
 		precommitInputs: [

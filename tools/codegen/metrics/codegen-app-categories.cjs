@@ -53,8 +53,7 @@ function lua() {
 function js() {
 	const names = Object.fromEntries([...ids].map(([type, id]) => [stored(type), id]));
 	return (
-		`// common/ui/_generated/metrics_app_categories.js\n\n// ${NOTICE}\n// ${ORIGIN}\n\n` +
-		`// The category each macOS type is filed under, by the name macOS stored.\n` +
+		`// common/ui/_generated/metrics_app_categories.js\n\n// ${NOTICE}\n\n` +
 		`(function (global) {\n\t'use strict';\n` +
 		`\tglobal.APP_CATEGORY_IDS = Object.freeze(${JSON.stringify(names)});\n` +
 		`})(typeof window !== "undefined" ? window : globalThis);\n`

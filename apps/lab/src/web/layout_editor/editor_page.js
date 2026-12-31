@@ -3433,13 +3433,7 @@ var LayoutEditorPage = (function () {
 		function mappingEditor(code) {
 			const found = currentMapping(code);
 			const mapping = found ? found.mapping : null;
-			const draft = view.keyDraft([
-				lineage(),
-				code,
-				state.layer,
-				state.platform,
-				JSON.stringify(mapping)
-			]);
+			const draft = view.keyDraft([lineage(), code, state.layer, state.platform, mapping]);
 			let kind = draft.kind || (mapping ? LayoutEditorModel.kindOf(mapping) : 'none');
 			const area = el('div', { class: 'le-mapping-fields' });
 			const deadOptions = (doc().dead_keys || []).map((d) => [d.id, d.name || d.id]);
