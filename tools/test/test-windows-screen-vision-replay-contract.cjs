@@ -103,6 +103,25 @@ for (const vector of corpus.vectors) {
 for (const key of sceneKeys) assert.ok(script.includes(key), `the script handles scene.${key}`);
 
 // 3/ Same assertions as the AutoHotkey replay.
+const refusals = JSON.parse(
+	read('apps/ergoptia/src/common/tests/corpus/keep_awake/auto_click_refusal_vectors.json')
+);
+for (const key of [
+	'options',
+	'template',
+	'image',
+	'ratio_vectors',
+	'option_vectors',
+	'size_vectors'
+]) {
+	assert.ok(key in refusals, `the refusal cases define ${key}`);
+	assert.match(
+		script,
+		new RegExp(`\\$Refusals\\.${key}\\b`),
+		`the script reads the refusal ${key}`
+	);
+}
+assert.match(script, /Matcher\]::ScalesRefusal\(/, 'the script replays the refusal reasons');
 for (const field of ['x', 'y', 'width', 'height', 'scale']) {
 	assert.match(script, new RegExp(`expect\\.${field}\\b`), `the script asserts expect.${field}`);
 }
