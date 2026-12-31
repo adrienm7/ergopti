@@ -238,6 +238,8 @@ assert.equal(asset('emoji-styles.webp'), 'pictures of the styles');
 assert.equal(asset('emoji-styles-license.txt'), 'who drew them');
 for (const name of ['list', 'license'])
 	assert.equal(asset(`emoji-${name}.txt`), `content of emoji ${name}\n`);
+assert.equal(asset('settings-search.tsv'), 'names');
+assert.equal(fs.readFileSync(box.at(APP, 'out', 'settings-questions.tsv'), 'utf8'), 'questions');
 // Each word once, in order, then its places: eight to an emoji, the last one for its keywords.
 const names = fs.readFileSync(box.at(APP, 'out', 'assets', 'emoji-names.bin'));
 const head = 5 * 4;

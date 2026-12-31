@@ -25,7 +25,8 @@ has none.
 - `WordsPage`: the learned words, seen, searched, added, corrected, forgotten, and put in or taken from a file. `UndoBar`
   takes back the last changes of the words or of the whole settings; `TryField` is the field to try at the bottom of every page.
 - `Finder`: the search of the settings; the pages tell it their lines while they are drawn (`Ui.lines`), so a new one is
-  found without a list to keep. `SearchBox` is its field in the menu. A row marked `more` in the shared pages waits under
+  found without a list to keep. The engine is `packages/services/search`; what people call each setting is `search.json` of
+  the shared settings. `SearchBox` is its field in the menu. A row marked `more` in the shared pages waits under
   « Plus de réglages » until the user changes it.
 - `BackupPage`: the profiles (`Profiles`), the file of the settings and the way back. `Worn` is a context with other
   settings, so that a keyboard shows them before they are taken; `Changes` says what differs, in the words of the pages.

@@ -40,8 +40,14 @@ const { ANDROID, OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
 
 const SOURCES = path.join('src', 'keyboard');
-/** The engines of the packages: the words, the tap-hold keys and the shortcuts, each with its generated part. */
-const ENGINES = ['dictionary.package', 'tap_hold.package', 'shortcuts', 'workflows'].flatMap((id) =>
+/** The engines of the packages: the words, the tap-hold keys, the shortcuts and the search, each with its generated part. */
+const ENGINES = [
+	'dictionary.package',
+	'tap_hold.package',
+	'shortcuts',
+	'workflows',
+	'search.package'
+].flatMap((id) =>
 	['src', '_generated']
 		.map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
 		// An engine whose tables are read, not written.

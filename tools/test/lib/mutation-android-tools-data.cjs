@@ -110,6 +110,11 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(WRAPS, WRAPS_DATA);
 	for (const [id, file] of REAL)
 		plant(`${id}/${file}`, fs.readFileSync(repoPaths.abs(id, file), 'utf8'));
+	// Its own check holds what it writes; here, that it reaches the application and its tests.
+	plant(
+		'tools.lib/settings-search.cjs',
+		"module.exports = { namesFile: () => 'names', questionsFile: () => 'questions' };"
+	);
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
 	plant(
 		'tools.lib/published-words.cjs',

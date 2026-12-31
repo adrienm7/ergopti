@@ -616,6 +616,16 @@
 			"data_keys": ["key_signs"]
 		},
 		{
+			"id": "search-language",
+			"files": ["{search.package}/catalog/common/languages/*.json"],
+			"version": 1
+		},
+		{
+			"id": "search-tuning",
+			"files": ["{search.package}/catalog/common/tuning.json"],
+			"version": 1
+		},
+		{
 			"id": "tap-hold-defaults",
 			"files": ["{tap_hold.package}/catalog/common/defaults.toml"],
 			"version": 1
@@ -802,6 +812,12 @@
 			"id": "touch-keyboard-texts",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/texts.json"],
 			"version": 1
+		},
+		{
+			"id": "touch-keyboard-settings-names",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/search.json"],
+			"version": 1,
+			"data_keys": ["rows", "others"]
 		},
 		{
 			"id": "touch-keyboard-shapes",

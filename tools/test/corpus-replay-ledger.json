@@ -54,6 +54,16 @@
 				"network/mlx_truststore_activation_vectors.json": ["windows", "macos", "linux"]
 			}
 		},
+		"list_search": {
+			"why": "The computers search a list in their web views alone, with the JavaScript engine: its unit tests replay the table, and test-search-ports.cjs replays it on the Java and Swift engines of the phones. No AutoHotkey or Lua code has a port.",
+			"tables": {
+				"packages/services/search/tests/common/unit/search_cases.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
+			}
+		},
 		"phone_keyboards": {
 			"why": "Only the phone keyboards have this rule today: a JS check holds each table, the Android suite replays them all, in a language this gate does not read (VectorsTest.java for the emoji and glide ones, ClipVectorsTest.java for the clipboard one); the computers get it from the shared core after 2.0.",
 			"tables": {

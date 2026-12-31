@@ -151,7 +151,7 @@ final class Ui {
 		return g;
 	}
 
-	TextView text(String s, float size, int color, boolean bold) {
+	TextView text(CharSequence s, float size, int color, boolean bold) {
 		TextView t = new TextView(a);
 		t.setText(s);
 		t.setTextSize(size);
@@ -183,7 +183,7 @@ final class Ui {
 
 	/** Tells the search of a line that no row says, as a choice made of pictures. */
 	void known(String name, String[] words, View v) {
-		if (lines != null) lines.line(name, "", android.text.TextUtils.join(" ", words), v);
+		if (lines != null) lines.line(name, "", android.text.TextUtils.join(Finder.BETWEEN, words), v);
 	}
 
 	/** A row: its name and help on the left, `control` on the right. */
@@ -207,7 +207,7 @@ final class Ui {
 			r.addView(control, p);
 		}
 		put(r);
-		if (lines != null) lines.line(name, help, android.text.TextUtils.join(" ", words), r);
+		if (lines != null) lines.line(name, help, android.text.TextUtils.join(Finder.BETWEEN, words), r);
 		return r;
 	}
 
@@ -278,7 +278,7 @@ final class Ui {
 	}
 
 	/** A line of the menu: its drawing, its name and what is set now. */
-	View entry(String icon, String name, String now, boolean on, Act act) {
+	View entry(String icon, CharSequence name, String now, boolean on, Act act) {
 		LinearLayout r = new LinearLayout(a),
 			l = new LinearLayout(a);
 		r.setGravity(Gravity.CENTER_VERTICAL);

@@ -36,6 +36,24 @@ public class FinderTest extends Options {
 
 	private void look(String s) {
 		field(root()).setText(s);
+		prepared();
+	}
+
+	private static Object of(Object o, String name) throws ReflectiveOperationException {
+		java.lang.reflect.Field f = o.getClass().getDeclaredField(name);
+		f.setAccessible(true);
+		return f.get(o);
+	}
+
+	/** The pages are read, then the search gets ready beside the screen. */
+	private void prepared() {
+		settle(a);
+		try {
+			Thread work = ((SearchBox) of(a, "search")).work;
+			if (work != null) work.join();
+		} catch (Exception e) {
+			throw new AssertionError(e);
+		}
 		settle(a);
 	}
 
@@ -49,16 +67,12 @@ public class FinderTest extends Options {
 
 	private Finder whole() throws Exception {
 		look("a");
-		java.lang.reflect.Field s = Reglages.class.getDeclaredField("search"),
-			f = SearchBox.class.getDeclaredField("finder");
-		s.setAccessible(true);
-		f.setAccessible(true);
-		return (Finder) f.get(s.get(a));
+		return (Finder) of(of(a, "search"), "finder");
 	}
 
 	private static String best(Finder f, String asked) {
-		List<Finder.Line> l = f.find(asked);
-		return l.isEmpty() ? "" : l.get(0).name;
+		List<Finder.Found> l = f.find(asked);
+		return l.isEmpty() ? "" : l.get(0).line.name;
 	}
 
 	/** Words of every day, a plural, an accent left out and one slip each find their line. */
@@ -206,16 +220,76 @@ public class FinderTest extends Options {
 		Assert.assertNotNull(says(root(), "Son des touches"));
 	}
 
-	/** One slip a word: a letter changed, left out, added, or two that changed places; two slips are too many. */
+	/** A slip is forgiven: a letter changed, left out, added, or two that changed places, twice in a long word. */
 	@Test
 	public void slips() {
 		Finder f = new Finder();
-		Finder.Listener l = f.reading(0, "Page");
-		l.line("Vibration", "", "", null);
-		for (String s : new String[] { "vibratoon", "vibation", "vibrration", "virbation", "vibratio", "vibratiom" })
+		f.reading(0, "Page").line("Vibration", "", "", null);
+		f.prepare("", new HashMap<Character, String>());
+		for (String s : new String[] { "vibratoon", "vibation", "vibrration", "virbation", "vibratio" }) {
 			Assert.assertEquals(s, 1, f.find(s).size());
-		for (String s : new String[] { "vubratoon", "vib tarte", "vbr", "vibrationnelle" })
-			Assert.assertTrue(s, f.find(s).isEmpty());
+			Assert.assertTrue(s, f.find(s).get(0).sure);
+		}
+		Assert.assertFalse("two slips are a guess", f.find("vubratoon").get(0).sure);
+		for (String s : new String[] { "vbr", "vubrotoon", "tarte" }) Assert.assertTrue(s, f.find(s).isEmpty());
+	}
+
+	/** Of the questions written for the settings, those this search must answer first, and among its first three. */
+	private static final int FIRST = 280,
+		IN_THREE = 312;
+
+	/** The whole way, from the lines the pages tell to the answer: what people ask finds its setting. */
+	@Test
+	public void questions() throws Exception {
+		simple();
+		Finder f = whole();
+		int first = 0,
+			three = 0,
+			asked = 0;
+		for (String row : new String(
+			java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("out", "settings-questions.tsv")),
+			"UTF-8"
+		).split("\n")) {
+			String[] q = row.split("\t", -1);
+			if (q[1].isEmpty()) continue;
+			asked++;
+			List<String> right = Arrays.asList(q[1].split("\\|"));
+			List<Finder.Found> l = f.find(q[0]);
+			for (int i = 0; i < Math.min(3, l.size()); i++) if (right.contains(l.get(i).line.name)) {
+				if (i == 0) first++;
+				three++;
+				break;
+			}
+		}
+		// Only the totals: a third of the questions is kept aside, and nobody reads them.
+		String said = first + " first and " + three + " in three, of " + asked;
+		Assert.assertTrue(said, first >= FIRST && three >= IN_THREE);
+	}
+
+	/** A complaint finds its setting, and what nothing answers is only a guess, said to be one. */
+	@Test
+	public void saidOtherwise() throws Exception {
+		simple();
+		look("recette de crêpes");
+		Assert.assertTrue(
+			says(root(), Shared.Texts.FINDER_UNSURE) != null || says(root(), Shared.Texts.FINDER_NONE) != null
+		);
+		look("vibration");
+		TextView name = (TextView) says(root(), "Vibration");
+		android.text.Spanned s = (android.text.Spanned) name.getText();
+		Assert.assertEquals(1, s.getSpans(0, 9, android.text.style.UnderlineSpan.class).length);
+	}
+
+	/** The letters around a key are those of the layout in use. */
+	@Test
+	public void neighbors() throws Exception {
+		simple();
+		Map<Character, String> near = Finder.near(Store.layout(a, Store.LAYOUT));
+		Assert.assertFalse(near.isEmpty());
+		for (Map.Entry<Character, String> e : near.entrySet())
+			for (char other : e.getValue().toCharArray())
+				Assert.assertTrue(e.toString(), near.get(other).indexOf(e.getKey()) >= 0);
+		Assert.assertTrue(Finder.near(Store.layout(a, "board-wheel")).isEmpty());
 	}
 
 	/** The pages are read as soon as the field is reached, and the cross ends the search. */

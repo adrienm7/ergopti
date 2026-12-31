@@ -281,7 +281,7 @@ cataloguing = "cataloging"
 "**/vendor/**" = "third-party code"
 "{corpus}/catalog/languages/**" = "words counted in published corpora"
 "{packages}/features/touch-keyboard/catalog/common/settings/search.json" = "words people type to find a setting, British ones too"
-"{packages}/features/touch-keyboard/tests/common/unit/settings_search/**" = "questions as people type them"
+"{packages}/features/touch-keyboard/tests/common/integration/settings_search/**" = "questions as people type them"
 "{tools.lint}/american-english.toml" = "the list itself"
 "{tools.test}/test-american-english.cjs" = "British words planted for the check to refuse"
 

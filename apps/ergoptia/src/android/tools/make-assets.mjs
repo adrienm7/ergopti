@@ -24,6 +24,10 @@ import workflows from './workflow-texts.cjs';
 import products from '#products';
 import { createRequire } from 'node:module';
 
+/** What people call each setting. */
+const settingsSearch = createRequire(import.meta.url)(
+	repoPaths.abs('tools.lib', 'settings-search.cjs')
+);
 /** The packed words of each language, which the computers download too. */
 const publishedWords = createRequire(import.meta.url)(
 	repoPaths.abs('tools.lib', 'published-words.cjs')
@@ -424,6 +428,8 @@ const emojis = (name) => feature('touch-keyboard', 'catalog', 'common', 'emoji',
 for (const name of ['list', 'license'])
 	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));
 fs.writeFileSync(path.join(ASSETS, 'emoji-names.bin'), packNames(read(emojis('words'))));
+fs.writeFileSync(path.join(ASSETS, 'settings-search.tsv'), settingsSearch.namesFile());
+fs.writeFileSync(path.join(OUT, 'settings-questions.tsv'), settingsSearch.questionsFile());
 styles();
 machineVectors(OUT);
 tapHoldCases(path.join(OUT, 'tap-hold-cases.jsonl'));

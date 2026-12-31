@@ -95,6 +95,7 @@ IDS = {
     "dictionary.package": "packages/features/dictionary",
     "apps.package": "packages/features/apps",
     "clipboard.package": "packages/services/clipboard",
+    "search.package": "packages/services/search",
     "workflows": "packages/features/workflows",
     "actions": "packages/features/actions",
     "gestures": "packages/features/gestures",

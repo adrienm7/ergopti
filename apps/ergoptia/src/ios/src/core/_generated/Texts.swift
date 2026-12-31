@@ -108,6 +108,8 @@ public enum Texts {
 	public enum Finder {
 		public static let search: String = "Chercher un réglage"
 		public static let none: String = "Aucun réglage trouvé"
+		public static let unsure: String = "Rien de sûr, mais peut-être :"
+		public static let maybe: String = "Et peut-être :"
 	}
 
 	public enum Words {

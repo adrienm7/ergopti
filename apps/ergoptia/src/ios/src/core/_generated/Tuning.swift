@@ -80,6 +80,7 @@ public enum Tuning {
 	public enum Finder {
 		public static let forgiven: Int = 5
 		public static let most: Int = 40
+		public static let maybes: Int = 5
 		public static let begins: Int = 8
 		public static let inName: Int = 6
 		public static let insideName: Int = 4

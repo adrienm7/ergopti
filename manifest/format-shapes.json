@@ -4497,6 +4497,57 @@
 				"unknown_continuation[]": ["string"]
 			}
 		},
+		"search-language": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"empty": ["list"],
+				"empty[]": ["string"],
+				"endings": ["list"],
+				"endings[]": ["string"],
+				"root": ["number"],
+				"sounds": ["list"],
+				"sounds[]": ["list"],
+				"sounds[][]": ["string"]
+			}
+		},
+		"search-tuning": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"commonFrom": ["number"],
+				"coverLeast": ["number"],
+				"emptyWeight": ["number"],
+				"fields": ["table"],
+				"fields.description": ["number"],
+				"fields.keywords": ["number"],
+				"fields.section": ["number"],
+				"fields.synonyms": ["number"],
+				"fields.title": ["number"],
+				"inside": ["number"],
+				"insideFrom": ["number"],
+				"joined": ["number"],
+				"limit": ["number"],
+				"neighborCost": ["number"],
+				"oneSlipFrom": ["number"],
+				"partFrom": ["number"],
+				"phraseShare": ["number"],
+				"shownFrom": ["number"],
+				"slip": ["number"],
+				"slipCost": ["number"],
+				"sound": ["number"],
+				"soundFrom": ["number"],
+				"start": ["number"],
+				"startFrom": ["number"],
+				"startLast": ["number"],
+				"startLeast": ["number"],
+				"stem": ["number"],
+				"sureFrom": ["number"],
+				"sureShare": ["number"],
+				"twoSlipsFrom": ["number"],
+				"unknownWeight": ["number"]
+			}
+		},
 		"tap-hold-defaults": {
 			"version": 1,
 			"shape": {
@@ -6451,6 +6502,7 @@
 				"finder.inRest": ["number"],
 				"finder.insideName": ["number"],
 				"finder.insideRest": ["number"],
+				"finder.maybes": ["number"],
 				"finder.most": ["number"],
 				"finder.singular": ["number"],
 				"guess": ["table"],
@@ -6725,8 +6777,10 @@
 				"clips.search": ["string"],
 				"clips.unpin": ["string"],
 				"finder": ["table"],
+				"finder.maybe": ["string"],
 				"finder.none": ["string"],
 				"finder.search": ["string"],
+				"finder.unsure": ["string"],
 				"held": ["table"],
 				"held.differs": ["string"],
 				"held.intro": ["string"],
@@ -6847,6 +6901,26 @@
 				"workflows.waits": ["string"],
 				"workflows.wrap": ["string"],
 				"workflows.wrongAddress": ["string"]
+			}
+		},
+		"touch-keyboard-settings-names": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"others": ["table"],
+				"others.*": ["table"],
+				"others.*.en": ["list"],
+				"others.*.en[]": ["string"],
+				"others.*.fr": ["list"],
+				"others.*.fr[]": ["string"],
+				"others.*.label": ["table"],
+				"others.*.label.en": ["string"],
+				"rows": ["table"],
+				"rows.*": ["table"],
+				"rows.*.en": ["list"],
+				"rows.*.en[]": ["string"],
+				"rows.*.fr": ["list"],
+				"rows.*.fr[]": ["string"]
 			}
 		},
 		"touch-keyboard-shapes": {

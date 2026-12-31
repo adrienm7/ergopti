@@ -42,6 +42,7 @@
 			"title": "Boiling water",
 			"synonyms": ["kettle", "make it hot"]
 		},
+		{ "id": "flour", "language": "en", "title": "Bag of flour", "synonyms": ["country bread"] },
 		{ "id": "bread", "language": "en", "title": "Country bread", "synonyms": ["loaf"] },
 		{ "id": "street", "language": "de", "title": "Straßen und Häuser" },
 		{ "id": "noodle", "language": "ja", "title": "ラーメンの作り方", "synonyms": ["東京の食べ物"] },
@@ -52,6 +53,13 @@
 		{ "id": "olive", "language": "he", "title": "שמן זית" }
 	],
 	"cases": [
+		{
+			"query": "country bread",
+			"best": "bread",
+			"sure": true,
+			"order": ["bread", "flour"],
+			"why": "a title beats the synonym of an earlier entry that says the same"
+		},
 		{ "query": "pain", "best": "bread", "sure": true, "kinds": ["word"], "title": [[0, 4]] },
 		{ "query": "PÀÎN", "best": "bread", "sure": true, "why": "case and accents do not count" },
 		{

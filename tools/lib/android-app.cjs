@@ -90,6 +90,9 @@ const INPUTS = Object.freeze(
 		'{packages}/features/dictionary/src/android/engine/',
 		'{packages}/features/dictionary/_generated/android/engine/',
 		'{packages}/features/dictionary/tests/android/unit/ReplayLearnedCases.java',
+		'{search.package}/_generated/android/engine/',
+		'{search.package}/src/android/engine/',
+		'{tools.lib}/settings-search.cjs',
 		'{packages}/features/dictionary/tests/common/unit/learned_vectors.json',
 		'{packages}/features/hotstrings/_generated/web/catalogue/',
 		'{packages}/features/hotstrings/src/web/',
@@ -120,6 +123,7 @@ const INPUTS = Object.freeze(
 		'{tap_hold.package}/tests/web/unit/engine_cases.js',
 		'{tap_hold.package}/tests/web/unit/fixture.js',
 		'{packages}/features/touch-keyboard/tests/android/unit/',
+		'{packages}/features/touch-keyboard/tests/common/integration/',
 		'{packages}/features/touch-keyboard/tests/common/unit/'
 	].map(expand)
 );

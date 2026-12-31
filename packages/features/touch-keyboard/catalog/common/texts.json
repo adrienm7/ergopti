@@ -106,7 +106,9 @@
 	},
 	"finder": {
 		"search": "Chercher un réglage",
-		"none": "Aucun réglage trouvé"
+		"none": "Aucun réglage trouvé",
+		"unsure": "Rien de sûr, mais peut-être :",
+		"maybe": "Et peut-être :"
 	},
 	"words": {
 		"needsAccess": "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet.",

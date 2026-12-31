@@ -1,6 +1,11 @@
 package keyboard;
 
+import android.graphics.Typeface;
 import android.text.InputType;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.StyleSpan;
+import android.text.style.UnderlineSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -8,7 +13,9 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 /** The field of the menu that looks in every page, and what it found, in the place of the menu. */
 final class SearchBox {
@@ -118,50 +125,98 @@ final class SearchBox {
 				public void run() {
 					if (finder != now) return;
 					if (host.read(now, next++)) field.post(this);
-					show();
+					else prepare(now);
 				}
 			}
 		);
 	}
 
-	private void show() {
-		found.removeAllViews();
-		if (!on() || finder == null) return;
-		LinearLayout column = ui.column();
-		ui.into(found);
-		List<Finder.Line> l = finder.find(field.getText().toString());
-		TextView count = ui.note(
-			l.isEmpty()
-				? Shared.Texts.FINDER_NONE
-				: l.size() == 1
-					? "1 réglage"
-					: (l.size() == Finder.MOST ? "Les " : "") + l.size() + " réglages"
-		);
-		count.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-		if (!l.isEmpty()) {
-			LinearLayout card = new LinearLayout(ui.a);
-			card.setOrientation(LinearLayout.VERTICAL);
-			card.setBackground(Ui.shape(ui.card, ui.px(18)));
-			card.setClipToOutline(true);
-			card.setDividerDrawable(ui.rule());
-			card.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
-			ui.put(card);
-			ui.into(card);
-			for (final Finder.Line x : l)
-				ui.entry(
-					host.icon(x.page),
-					x.name,
-					x.behind.isEmpty()
-						? host.title(x.page) + (x.section.isEmpty() || x.section.equals(x.name) ? "" : " › " + x.section)
-						: host.title(x.page) + " › selon « " + x.behind + " »",
-					false,
-					new Act() {
-						void run() {
-							host.open(x);
+	/** What prepares the search, off the screen's thread: a fifth of a second and more on an old phone. */
+	Thread work;
+
+	private void prepare(final Finder now) {
+		final Map<Character, String> near = Finder.near(Store.layout(ui.a));
+		work = new Thread("settings search") {
+			@Override
+			public void run() {
+				try {
+					now.prepare(new String(Store.bytes(ui.a, Finder.CALLED), "UTF-8"), near);
+				} catch (IOException e) {
+					throw new IllegalStateException(Finder.CALLED, e);
+				}
+				field.post(
+					new Runnable() {
+						public void run() {
+							if (finder == now) show();
 						}
 					}
 				);
+			}
+		};
+		work.start();
+	}
+
+	private void show() {
+		found.removeAllViews();
+		if (!on() || finder == null || !finder.ready()) return;
+		LinearLayout column = ui.column();
+		ui.into(found);
+		List<Finder.Found> l = finder.find(field.getText().toString());
+		int sure = 0;
+		for (Finder.Found f : l) if (f.sure) sure++;
+		TextView count = ui.note(
+			l.isEmpty()
+				? Shared.Texts.FINDER_NONE
+				: sure == 0
+					? Shared.Texts.FINDER_UNSURE
+					: sure == 1
+						? "1 réglage"
+						: (sure == Finder.MOST ? "Les " : "") + sure + " réglages"
+		);
+		count.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+		card(l.subList(0, sure));
+		if (sure > 0 && sure < l.size()) ui.note(Shared.Texts.FINDER_MAYBE);
+		card(l.subList(sure, l.size()));
+		ui.into(column);
+	}
+
+	private void card(List<Finder.Found> l) {
+		if (l.isEmpty()) return;
+		LinearLayout column = ui.column(),
+			card = new LinearLayout(ui.a);
+		card.setOrientation(LinearLayout.VERTICAL);
+		card.setBackground(Ui.shape(ui.card, ui.px(18)));
+		card.setClipToOutline(true);
+		card.setDividerDrawable(ui.rule());
+		card.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
+		ui.put(card);
+		ui.into(card);
+		for (Finder.Found f : l) {
+			final Finder.Line x = f.line;
+			ui.entry(
+				host.icon(x.page),
+				marked(x.name, f.marks),
+				x.behind.isEmpty()
+					? host.title(x.page) + (x.section.isEmpty() || x.section.equals(x.name) ? "" : " › " + x.section)
+					: host.title(x.page) + " › selon « " + x.behind + " »",
+				false,
+				new Act() {
+					void run() {
+						host.open(x);
+					}
+				}
+			);
 		}
 		ui.into(column);
+	}
+
+	/** A name whose parts that answer are bold and underlined: a color alone would not be seen by all. */
+	private static CharSequence marked(String name, List<int[]> marks) {
+		SpannableString s = new SpannableString(name);
+		for (int[] m : marks) {
+			s.setSpan(new StyleSpan(Typeface.BOLD), m[0], m[1], Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+			s.setSpan(new UnderlineSpan(), m[0], m[1], Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+		}
+		return s;
 	}
 }
