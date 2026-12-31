@@ -1525,6 +1525,14 @@
 			"args": ["tools/test/test-ergopti-core.cjs"],
 			"repro": "npm run test:ergopti-core",
 			"requires": ["cargo"]
+		},
+		{
+			"id": "launcher-test-helper-names",
+			"ordinal": 1466,
+			"name": "no launcher test class names a helper as an NSObject member, which only a Mac refuses to build",
+			"cmd": "node",
+			"args": ["tools/test/test-launcher-test-helper-names.cjs"],
+			"repro": "npm run test:launcher-test-helper-names"
 		}
 	]
 }

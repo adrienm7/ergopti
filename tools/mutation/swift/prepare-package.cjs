@@ -189,6 +189,11 @@ function linuxImports(text) {
 	);
 }
 
+/** The shared temporary folder of a Mac is /tmp here: /private exists on no Linux. */
+function sharedFolder(text) {
+	return text.replace(/"\/private\/tmp(?=["/])/g, '"/tmp');
+}
+
 /**
  * Prepares the package in a scratch tree.
  * @param {string} treeDirectory Where, outside the repository.
@@ -226,7 +231,9 @@ function prepare(treeDirectory, { replaced = {}, added = {} } = {}) {
 	for (const name of SPLIT.compiledC) {
 		writeChanged(
 			inPackage('CPOSIXCompatibility', name),
-			fs.readFileSync(path.join(LAUNCHER, 'Sources/CPOSIXCompatibility', name))
+			sharedFolder(
+				fs.readFileSync(path.join(LAUNCHER, 'Sources/CPOSIXCompatibility', name), 'utf8')
+			)
 		);
 	}
 	mirror(path.join(LAUNCHER, 'Sources', MODULE), inPackage(COMPILED, MODULE), {

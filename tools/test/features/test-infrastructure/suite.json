@@ -2340,7 +2340,7 @@
 		},
 		{
 			"id": "ci-branch-run",
-			"ordinal": 1467,
+			"ordinal": 1468,
 			"name": "a branch run executes only what its changes reach, names the reds of dev and proves nothing else",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-branch-run.cjs"],
@@ -2348,7 +2348,7 @@
 		},
 		{
 			"id": "js-push-base",
-			"ordinal": 1468,
+			"ordinal": 1469,
 			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-base.cjs"],
@@ -2356,7 +2356,7 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1477,
+			"ordinal": 1478,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
@@ -2364,7 +2364,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1479,
+			"ordinal": 1480,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2374,7 +2374,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1481,
+			"ordinal": 1482,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2385,7 +2385,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1482,
+			"ordinal": 1483,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2396,7 +2396,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1483,
+			"ordinal": 1484,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
@@ -2406,7 +2406,7 @@
 		},
 		{
 			"id": "js-swift-mutation",
-			"ordinal": 1484,
+			"ordinal": 1485,
 			"name": "a Swift mutant woven behind the switch answers as the same change written by hand",
 			"cmd": "node",
 			"args": ["tools/test/test-swift-mutation.cjs"],

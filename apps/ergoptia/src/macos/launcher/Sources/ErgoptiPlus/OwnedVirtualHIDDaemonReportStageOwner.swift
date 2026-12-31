@@ -133,7 +133,11 @@ final class OwnedVirtualHIDDaemonReportStageOwner {
 				guard publisher?.retire() == true else { failed = true; return false }; publisherClosed = true; started = true
 			}
 			for index in nodes.indices.reversed() {
-				let node = nodes[index]; if node.removed { continue }
+				let node = nodes[index]
+				if node.removed { // An earlier try may have been stopped between the removal and the close.
+					guard node.held.close() else { failed = true; return false }
+					continue
+				}
 				guard nativeCurrent(), node.held.current(), node.parent.current(), node.ancestors.allSatisfy({ $0.current() }), parent.current() else { return false }; try parentTree.verifyAnchor()
 				var value = stat(), named = stat()
 				guard fstat(node.held.number, &value) == 0, fstatat(node.parent.number, node.name, &named, AT_SYMLINK_NOFOLLOW) == 0,

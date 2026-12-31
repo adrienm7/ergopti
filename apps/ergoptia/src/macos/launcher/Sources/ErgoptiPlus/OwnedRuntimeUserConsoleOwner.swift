@@ -217,10 +217,14 @@ final class OwnedRuntimeUserConsoleOwner {
 			streams.closeAll()
 			if streams.closeRefused { retainDebt() } else { settleImage() }
 		}
-		guard !stopping(), session.leader(), atConsole(), holds(), let root = configurationRoot,
+		// A stop asked before the child exists ends the start; it is no failure of it.
+		guard !stopping() else { finish(); return }
+		guard session.leader(), atConsole(), holds(), let root = configurationRoot,
 			let environment = environment(configurationRoot: root) else { finish(.admission); return }
 		guard let input = streams.pair(), let output = streams.pair(), let errors = streams.pair() else { finish(.stream); return }
-		guard !stopping(), holds() else { finish(.admission); return }
+		guard !stopping() else { finish(); return }
+		guard holds() else { finish(.admission); return }
+		prepareLeaseChildReaping()
 		let (prepared, owner) = program.prepare(image, environment, [input[0], output[1], errors[1]])
 		for descriptor in [input[0], input[1], output[1], errors[1]] { streams.close(descriptor) }
 		guard let child = owner else { finish(.spawn); return }

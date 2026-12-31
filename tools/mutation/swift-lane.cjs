@@ -91,6 +91,24 @@ function runsOf(tests, usual) {
 }
 
 /**
+ * Repeats a run until it passes: a failure must happen each time. A run that is late
+ * once tells nothing, since the machine may have stalled for that long.
+ * @param {() => Promise<{status: number | null, timedOut?: boolean, needsMac?: boolean}>} run
+ * @param {number} attempts How many failures in a row make a verdict.
+ * @returns {Promise<string>} What the last run says.
+ */
+async function judgeAttempts(run, attempts) {
+	let verdict = 'survived';
+	for (let attempt = 0; attempt < attempts; attempt += 1) {
+		const result = await run();
+		if (result.needsMac) return LACKING;
+		if (!result.timedOut && result.status === 0) return 'survived';
+		verdict = result.timedOut ? 'timeout' : 'killed';
+	}
+	return verdict;
+}
+
+/**
  * Judges a mutant by its runs. A run that fails with the mutant off as well tells
  * nothing of it: one of its tests disturbs another. Its tests then judge alone.
  * @param {string[][]} selection The runs, quickest first.
@@ -264,20 +282,14 @@ class SwiftLane {
 		return this.unmutated.get(key);
 	}
 
-	/** Runs some tests over the active mutant; a failure must happen each time. */
+	/** Runs some tests over the active mutant. */
 	async notice(folder, ids, attempts = 2) {
 		const usual = ids.reduce((sum, id) => sum + this.tests.get(id).ms, 0);
 		const timeoutMs = Math.max(
 			MIN_TIMEOUT_MS,
 			Math.min(usual * TIMEOUT_FACTOR, usual * 2 + TIMEOUT_MARGIN_MS)
 		);
-		for (let attempt = 0; attempt < attempts; attempt += 1) {
-			const result = await caged(folder, ids, timeoutMs);
-			if (result.needsMac) return LACKING;
-			if (result.timedOut) return 'timeout';
-			if (result.status === 0) return 'survived';
-		}
-		return 'killed';
+		return judgeAttempts(() => caged(folder, ids, timeoutMs), attempts);
 	}
 
 	/** Compiles the tests with one mutant written in its place. */
@@ -313,4 +325,11 @@ async function openSwiftLane(options) {
 	return lane;
 }
 
-module.exports = { MAX_NAMES_BYTES, judgeRuns, listSwiftMutants, openSwiftLane, runsOf };
+module.exports = {
+	MAX_NAMES_BYTES,
+	judgeAttempts,
+	judgeRuns,
+	listSwiftMutants,
+	openSwiftLane,
+	runsOf
+};

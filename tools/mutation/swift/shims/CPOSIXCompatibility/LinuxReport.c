@@ -14,6 +14,7 @@
 #include <unistd.h>
 
 #undef getsockopt
+#undef fstat
 
 enum { CS_OPS_STATUS = 0, CS_OPS_CDHASH = 5, CS_VALID = 1, IMAGE_BYTES = 20 };
 
@@ -39,6 +40,13 @@ int ergopti_local_getsockopt(int descriptor, int level, int name, void *value, s
 	if (*size != sizeof(pid_t)) { errno = EINVAL; return -1; }
 	if (peer_of(descriptor, &peer) != 0) { return -1; }
 	memcpy(value, &peer.pid, sizeof(pid_t));
+	return 0;
+}
+
+int ergopti_shared_folder_fstat(int descriptor, struct stat *facts) {
+	struct stat shared;
+	if (fstat(descriptor, facts) != 0) { return -1; }
+	if (stat("/tmp", &shared) == 0 && facts->st_dev == shared.st_dev && facts->st_ino == shared.st_ino) { facts->st_uid = 0; }
 	return 0;
 }
 

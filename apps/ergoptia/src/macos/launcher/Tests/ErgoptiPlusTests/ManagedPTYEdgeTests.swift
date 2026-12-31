@@ -42,7 +42,7 @@ final class ManagedPTYEdgeTests: XCTestCase {
 	}
 
 	/// The path of the copy being made.
-	private func copy() throws -> String {
+	private func unfinishedCopy() throws -> String {
 		let operation = root + "/" + (try XCTUnwrap(FileManager.default.contentsOfDirectory(atPath: root).first))
 		return operation + "/installer.sh"
 	}
@@ -63,7 +63,7 @@ final class ManagedPTYEdgeTests: XCTestCase {
 			var asked = 0
 			let made = snapshot(interrupted: {
 				asked += 1
-				if asked == 2 { do { try change(try copy()) } catch { XCTFail("\(error)") } }
+				if asked == 2 { do { try change(try unfinishedCopy()) } catch { XCTFail("\(error)") } }
 				return false
 			})
 			XCTAssertNil(made, name)
