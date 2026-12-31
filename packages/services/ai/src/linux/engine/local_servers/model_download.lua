@@ -288,7 +288,7 @@ function dispatch(request)
 		finish(request, attempt, false, translated("menu.llm.download_failed"))
 		return false
 	end
-	if not current(request, attempt) or _active ~= request or request.terminal then
+	if not current(request, attempt) or request.terminal then
 		request.acquiring = false
 		request.cancelled, request.shutting_down = true, true
 		M.cancel(request)
@@ -471,20 +471,20 @@ function M.cancel(expected)
 		local observed, session_id = pcall(WindowSessionId)
 		if not observed or (session_id ~= nil and (type(session_id) ~= "number"
 			or session_id <= 0 or session_id % 1 ~= 0)) then return false end
-		if _retained ~= request and _active ~= request and _retry_request ~= request then return false end
+		if _retained ~= request then return false end
 		if session_id == request.session_id and not request.terminal and not request.ui_cancelled then
 			-- Cancellation presentation is cleanup of this known namespace, never
 			-- a stale server result, retry receipt or model-selection callback.
 			request.ui_completing = true
 			local named, message = pcall(translated, "ollama.download_cancelled")
 			local same, live = pcall(WindowSessionId)
-			if not named or not same or (_retained ~= request and _active ~= request and _retry_request ~= request)
+			if not named or not same or _retained ~= request
 				or live ~= request.session_id then request.ui_completing = false; return false end
 			local called, completed = pcall(CompleteWindow, request.session_id, false, message)
 			local read, now = pcall(WindowSessionId)
 			request.ui_completing = false
 			if not read or (now ~= nil and (type(now) ~= "number" or now <= 0 or now % 1 ~= 0))
-				or (_retained ~= request and _active ~= request and _retry_request ~= request) then return false end
+				or _retained ~= request then return false end
 			if now == request.session_id and (not called or completed ~= true) then return false end
 			request.ui_cancelled = true
 			session_id = now
@@ -495,7 +495,7 @@ function M.cancel(expected)
 			local read, now = pcall(WindowSessionId)
 			request.ui_completing = false
 			if not read or (now ~= nil and (type(now) ~= "number" or now <= 0 or now % 1 ~= 0))
-				or (_retained ~= request and _active ~= request and _retry_request ~= request) then return false end
+				or _retained ~= request then return false end
 			if now == request.session_id and (not ok or retired ~= true) then return false end
 		end
 		-- A successfully observed absent/new serial proves this old namespace gone.
