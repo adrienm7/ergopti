@@ -69,3 +69,34 @@ Paths are below `packages/features/keyboard/src/windows/`, or below `apps/ergopt
 ## Entries
 
 Every entry names one mutant: `node tools/mutation/broad-equivalents.cjs tools/mutation/modules/keyboard-windows.mutation.json` lists nothing.
+
+## Judged again from nothing, 31 December (branch `mutation/proof_windows_keyboard`)
+
+The kills above came from batches, before the tool confirmed each of them in a fresh process. This pass starts without a cache. Every kill it keeps names its test and was confirmed with that mutant alone. Code: `integration-22` with the last measuring tool and `maintainer_decisions`.
+
+**Settled:** 13,366 of the 13,714 mutants of the keyboard.
+
+- `combinations.ahk`: 2,147 mutants, 100 %, its 59 equivalents judged and still alive. `keyboard_map_window.ahk`: 301 mutants, 100 %, its 7 equivalents too.
+- Every other file: all mutants that no entry names are killed, but for the five below and eight that do not load.
+- The 760 entries of the two configurations were read against the code: each still names the line its reason describes.
+
+**Bug repaired:** a key held as the layer (AltGr, Win, right Ctrl, left Alt, the second key of a pair) ran its tap on a press shorter than the shared minimum. Linux and macOS refuse it on every key.
+
+**Open:**
+
+- 337 listed equivalents have not been judged in this pass. 27 of them are in code that runs as the script loads, so each meets every test, about 45 minutes a mutant.
+- Five mutants live through the tests of their own module and have not met the others:
+  - `engine/keys/constants.ahk:705`, `LayerBelow: 0` to 1
+  - `engine/layers/nav_layer_helpers.ahk:101`, `_TH_LayerOwner : 0` to 1
+  - `engine/layers/nav_layer_helpers.ahk:128`, `Owner.Held := false` to true
+  - `engine/one_shot_shift.ahk:165`, `static Cancels := 0` to 1
+  - `engine/one_shot_shift.ahk:173`, `++Cancels` to `--Cancels`
+- `core/process/adapters/lifecycle.ahk` (826 mutants, `process-windows`): no verdict kept. The four other files of that configuration were proved on `mutation/repairs_updater`.
+
+**Resume**, as a normal user, from the root of the checkout. The verdicts are in the last commit of the branch, `keyboard-windows.verdicts.tar.xz` beside this page:
+
+```bash
+tar -xJf docs/plans/mutation-lots/keyboard-windows.verdicts.tar.xz
+node tools/mutation/run.cjs tools/mutation/modules/process-windows.mutation.json --file='**/adapters/lifecycle.ahk' --rejudge-unnamed --check-equivalents --workers=4 --report=<outside the checkout>
+node tools/mutation/run.cjs tools/mutation/modules/keyboard-windows.mutation.json --rejudge-unnamed --check-equivalents --workers=4 --report=<outside the checkout>
+```
