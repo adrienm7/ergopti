@@ -125,7 +125,7 @@ others: 22 files, « Tests that fail beside themselves » in `docs/plans/mutatio
 `origin/mutation/diagnostics-menu-lua-fin`. Judge again, without a cache, the mutants those tests reach: `only_doubtful.cjs`
 of this branch keeps just them (`ERGOPTI_ONLY=<list of the 22> node -r <outside>/only_doubtful.cjs tools/mutation/run.cjs …`).
 
-## The tool to use from now on: `95df8d3d6c` (31 December)
+## The tool to use from now on: `690dd10b18` (31 December, contains `95df8d3d6c`)
 
 `mutation/tools-maintainer-mutation-fin`, merge it before your next Windows run. One changed row of a table in a Windows test file no
 longer voids the kept kills, kept verdicts stay valid, and `--prove-kept` stops and names the statement when no kept kill holds.
@@ -142,3 +142,9 @@ then confirmed. In every lot, look at the kills one of them alone names and repl
 
 A mutant that only a doubtful macOS test reaches is not run in the linux lane and shows as survived though a sound linux test kills it.
 Judge the survivors of a filtered run again without the filter before writing a test.
+
+## A mutant that signals every process (31 December)
+
+`690dd10b18` makes the Lua and Go lanes refuse a signal to process -1; kept verdicts stay valid. Without it, use only the ROOT form
+`unshare -pf --mount-proc --kill-child`, then drop to `runner`. Never `--map-current-user`: 66 Linux test files are red there without a
+mutant, hence false kills.
