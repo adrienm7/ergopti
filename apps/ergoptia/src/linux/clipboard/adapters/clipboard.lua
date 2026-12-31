@@ -43,9 +43,11 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local Shell = require("core.process.adapters.shell_runner")
+local Backends = require("clipboard.adapters.backends")
 local DisplayServer = require("core.ui.engine.display_server")
 local EvdevCodes = require("platform.input.evdev_codes")
 local OwedRestore = require("clipboard.adapters.owed_restore")
+local OwnUse = require("clipboard.adapters.own_use")
 local PasteReport = require("clipboard.adapters.paste_report")
 local Targets = require("clipboard.adapters.targets")
 local Timings = require("core.timing.engine.timings")
@@ -64,7 +66,8 @@ local LOG = "clipboard.adapters.clipboard"
 
 -- Seconds a clipboard operation may take before it is abandoned. A stalled
 -- display can block setters as well as readers and freeze the injection path.
-local IO_TIMEOUT_S = 1
+local IO_TIMEOUT_S = Backends.IO_TIMEOUT_S
+local OWN_COPY_ANSWER_MS = Timings.ms("adapters", "clipboard_own_copy_answer_ms")
 
 -- Milliseconds to let the target application register the new clipboard content
 -- before the paste keystroke arrives. A paste that races the set pastes what was
@@ -98,94 +101,14 @@ local US_KEY_V = 47
 
 -- ===============================================
 -- ===============================================
--- ======= 2/ Backends ===========================
+-- ======= 2/ Reading and writing ================
 -- ===============================================
 -- ===============================================
-
---- One run of a clipboard tool, abandoned after a while.
---- @param tool string Program name.
---- @param arguments string Its arguments, already quoted.
---- @param seconds string|number|nil IO_TIMEOUT_S by default.
---- @return string command
-local function timed(tool, arguments, seconds)
-	return string.format("%s %s %s %s", SystemCommands.path("timeout"), seconds or IO_TIMEOUT_S, SystemCommands.path(tool), arguments)
-end
-
---- The same run, silent about why the tool refuses.
---- @return string command
-local function quiet(tool, arguments, seconds)
-	return timed(tool, arguments, seconds) .. " 2>/dev/null"
-end
-
---- The Wayland commands (wl-clipboard).
---- @return table
-local function wayland_backend()
-	return {
-		name  = "wl-clipboard",
-		-- --no-newline: wl-paste appends one, and an expansion that grows a
-		-- trailing newline every time it round-trips is a corruption.
-		read  = quiet("wl-paste", "--no-newline"),
-		write = SystemCommands.path("wl-copy"),
-		-- A file manager publishes a copied selection under this target
-		-- (RFC 2483); the plain read gets its text form, if any.
-		read_uri_list = quiet("wl-paste", "--no-newline --type text/uri-list"),
-		-- Every MIME type the owner offers, one per line: a borrower
-		-- checks it before replacing formats it could not put back.
-		list_types = quiet("wl-paste", "--list-types"),
-		-- wl-paste exits 1 on an empty clipboard and on a failed read
-		-- alike; only its message tells them apart.
-		owned = function()
-			local empty = Shell.exec_checked("{ " .. timed("wl-paste", "--list-types 2>&1 >/dev/null; } | ")
-				.. SystemCommands.path("grep") .. " -qx 'Nothing is copied'")
-			if empty then return false end
-			return nil
-		end,
-		-- Gives an empty clipboard back empty, not as an owned "" entry.
-		clear = function() return Shell.exec_checked(timed("wl-copy", "--clear")) == true end,
-		-- One advertised type's exact bytes, for a multi-format snapshot.
-		read_target = function(target) return quiet("wl-paste", "--no-newline --type " .. Shell.quote(target)) end,
-	}
-end
-
---- The X11 commands through xclip.
---- @return table
-local function xclip_backend()
-	local Selection = require("clipboard.adapters.x11_selection_stamp")
-	return {
-		name  = "xclip",
-		read  = quiet("xclip", "-selection clipboard -o"),
-		write = SystemCommands.path("xclip") .. " -selection clipboard -in",
-		read_uri_list = quiet("xclip", "-selection clipboard -t text/uri-list -o"),
-		-- The ICCCM TARGETS answer: every target the owner can convert to.
-		list_types = quiet("xclip", "-selection clipboard -t TARGETS -o"),
-		-- xclip exits 1 on an ownerless clipboard and on a failed read alike.
-		owned = function() return (Selection.owned()) end,
-		-- Gives an unowned clipboard back unowned, not as an owned "" entry.
-		clear = function() return Selection.disown() == true end,
-		read_target = function(target) return quiet("xclip", "-selection clipboard -t " .. Shell.quote(target) .. " -o") end,
-	}
-end
-
---- The commands for the running session, or nil when no tool is installed.
---- @return table|nil { name, read, write, ... }; xsel lacks the optional ones.
-local function backend()
-	if DisplayServer.is_wayland() then
-		return Shell.has_command("wl-copy") and Shell.has_command("wl-paste") and wayland_backend() or nil
-	end
-	if not DisplayServer.is_x11() then return nil end
-	if Shell.has_command("xclip") then return xclip_backend() end
-	if not Shell.has_command("xsel") then return nil end
-	return {
-		name  = "xsel",
-		read  = quiet("xsel", "--clipboard --output"),
-		write = SystemCommands.path("xsel") .. " --clipboard --input",
-	}
-end
 
 --- Whether a clipboard route exists on this session.
 --- @return boolean available, string|nil reason
 function M.is_available()
-	local b = backend()
+	local b = Backends.current(Shell, DisplayServer)
 	if b then return true end
 	return false, DisplayServer.kind() == DisplayServer.UNKNOWN
 		and "no display server"
@@ -196,7 +119,7 @@ end
 --- @return string The contents, or "" when empty or unreadable.
 function M.read()
 	OwedRestore.settle()
-	local b = backend()
+	local b = Backends.current(Shell, DisplayServer)
 	if not b then return "" end
 	return Shell.exec(b.read)
 end
@@ -266,6 +189,7 @@ end
 --- @return table|nil report The owner's report (owner.lua) or the focused field's,
 ---   nil when none can be had.
 local function write_transient_checked(selected_backend, text, reported)
+	OwnUse.borrowed(text)
 	if _transient_armed and _transient_owner == nil then
 		_transient_owner = require("clipboard.adapters.owner").available() == true
 		if not _transient_owner then
@@ -407,12 +331,22 @@ local function read_restorable_snapshot(selected_backend)
 	return true, { text = contents, targets = targets }, nil
 end
 
+--- What the history of copies would read of a snapshot: its text, else its picture.
+local function told_content(snapshot)
+	if snapshot.text ~= "" then return snapshot.text end
+	for _, target in ipairs(snapshot.targets or {}) do
+		if target.name == Targets.PICTURE then return target.data end
+	end
+	return ""
+end
+
 --- Restores a snapshot through the writer that can carry all of it.
 --- @param selected_backend table
 --- @param snapshot table From read_restorable_snapshot.
 --- @return boolean
 local function restore_snapshot(selected_backend, snapshot)
 	if snapshot.unowned then return selected_backend.clear() == true end
+	OwnUse.gave_back(told_content(snapshot))
 	if not snapshot.targets then return write_backend_checked(selected_backend, snapshot.text) end
 	if require("clipboard.adapters.owner").write(snapshot.targets) == true then return true end
 	-- The owner's exit status is not the only proof: a clipboard manager that
@@ -463,7 +397,7 @@ end
 --- @return string|nil error_message
 function M.read_checked()
 	OwedRestore.settle()
-	local selected_backend = backend()
+	local selected_backend = Backends.current(Shell, DisplayServer)
 	if not selected_backend then
 		local _, why = M.is_available()
 		return false, "", why
@@ -493,7 +427,7 @@ end
 --- @return string|nil reason "empty", "concealed" or "unreadable".
 function M.read_for_display()
 	OwedRestore.settle()
-	local selected_backend = backend()
+	local selected_backend = Backends.current(Shell, DisplayServer)
 	if not selected_backend then return nil, "unreadable" end
 	local before = concealed(selected_backend)
 	if before == nil then
@@ -541,7 +475,7 @@ function M.change_counter()
 	if not Shell.has_command("xclip") then
 		return require("clipboard.adapters.x11_selection_stamp").read(tonumber(COUNTER_TIMEOUT_S))
 	end
-	local ok, output = Shell.exec_checked(quiet("xclip", "-selection clipboard -t TIMESTAMP -o", COUNTER_TIMEOUT_S))
+	local ok, output = Shell.exec_checked(Backends.quiet("xclip", "-selection clipboard -t TIMESTAMP -o", COUNTER_TIMEOUT_S))
 	if not ok then return nil, "unreadable" end
 	local counter = decode_selection_timestamp(output)
 	if counter == nil then return nil, "unreadable" end
@@ -557,11 +491,11 @@ end
 --- @return string|nil
 local function primary_read_command()
 	if DisplayServer.is_wayland() then
-		return Shell.has_command("wl-paste") and quiet("wl-paste", "--primary --no-newline") or nil
+		return Shell.has_command("wl-paste") and Backends.quiet("wl-paste", "--primary --no-newline") or nil
 	end
 	if not DisplayServer.is_x11() then return nil end
-	if Shell.has_command("xclip") then return quiet("xclip", "-selection primary -o") end
-	return Shell.has_command("xsel") and quiet("xsel", "--primary --output") or nil
+	if Shell.has_command("xclip") then return Backends.quiet("xclip", "-selection primary -o") end
+	return Shell.has_command("xsel") and Backends.quiet("xsel", "--primary --output") or nil
 end
 
 --- Whether this session has a tool that can read the PRIMARY selection.
@@ -597,9 +531,24 @@ end
 --- @return boolean
 function M.write(text)
 	OwedRestore.settle()
-	local b = backend()
+	local b = Backends.current(Shell, DisplayServer)
 	if not b then return false end
+	OwnUse.wrote(text or "")
 	return write_backend_checked(b, text)
+end
+
+--- Writes a picture, which stays on the clipboard.
+--- @param bytes string The picture's file.
+--- @param mime string Its format.
+--- @return boolean
+function M.write_picture(bytes, mime)
+	OwedRestore.settle()
+	local b = Backends.current(Shell, DisplayServer)
+	if not b or not b.write_picture then return false end
+	OwnUse.wrote(bytes)
+	local Owner = require("clipboard.adapters.owner")
+	if Owner.available() and Owner.write({ { name = mime, data = bytes } }) == true then return true end
+	return Owner.with_private_file(bytes, function(path) return Shell.run(b.write_picture(mime, path)) == true end)
 end
 
 --- Writes a private text the user asked for: clipboard managers are asked not to
@@ -608,8 +557,10 @@ end
 --- @return boolean
 function M.write_transient(text)
 	OwedRestore.settle()
-	local b = backend()
+	local b = Backends.current(Shell, DisplayServer)
 	if not b then return false end
+	-- It stays there: a later paste that gives it back makes it no copy of the user's.
+	OwnUse.wrote(text)
 	return write_transient_checked(b, text)
 end
 
@@ -728,7 +679,7 @@ function M.new_paste_stage(text, sleep_ms, key_v, admission)
 		busy = true
 		local ok, ready = pcall(function()
 			if not current() then return false end
-			b = backend()
+			b = Backends.current(Shell, DisplayServer)
 			if not b or not current() then return false end
 			local read_ok, snapshot = read_restorable_snapshot(b)
 			if not read_ok then return false end
@@ -795,7 +746,7 @@ function M.paste_text(text, uinput, sleep_ms, admission)
 		return false
 	end
 
-	local b = backend()
+	local b = Backends.current(Shell, DisplayServer)
 	if not b then
 		local _, why = M.is_available()
 		Logger.error(LOG, "paste_text(): %s.", tostring(why))
@@ -890,6 +841,7 @@ local function copy_selection(b, emit_combo, sleep_ms, publication)
 	if not write_transient_checked(b, sentinel) then return false, "clipboard_probe_write_failed", sentinel end
 	if not current() then return false, "destination_changed", sentinel end
 	local copy_ok, copied = pcall(emit_combo, "ctrl+c", publication)
+	OwnUse.probed(OWN_COPY_ANSWER_MS)
 	if not copy_ok or copied ~= true then return false, "copy_chord_failed", sentinel end
 	-- Once the chord is out, the original field may already have copied its
 	-- selection: the clipboard then holds neither the sentinel nor the saved
@@ -921,7 +873,7 @@ local function selection_backend(emit_combo, sleep_ms)
 		return nil, "invalid_dependencies"
 	end
 	OwedRestore.settle()
-	local b = backend()
+	local b = Backends.current(Shell, DisplayServer)
 	if not b then
 		local _, why = M.is_available()
 		return nil, why
@@ -985,6 +937,7 @@ function M.read_selection_uri_list(emit_combo, sleep_ms)
 		return false, "", "clipboard_probe_write_failed"
 	end
 	local copy_ok, copied = pcall(emit_combo, "ctrl+c")
+	OwnUse.probed(OWN_COPY_ANSWER_MS)
 	local settled = copy_ok and copied == true and wait_checked(sleep_ms, COPY_SETTLE_MS)
 	-- Nothing copied leaves the sentinel. wl-copy offers it under text types
 	-- only, so the uri-list read fails; xclip answers every target with its

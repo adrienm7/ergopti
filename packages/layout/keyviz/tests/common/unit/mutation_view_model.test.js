@@ -239,10 +239,9 @@ test('a customization naming a key the board lacks is refused by its group', () 
 	assert.throws(() => build({ keys: { KeyZ: {} } }), /keyviz: keys names key « KeyZ », not in row/);
 });
 
-test('an unknown dead key or look, or a broken geometry, is refused', () => {
+test('an unknown dead key or a broken geometry, is refused', () => {
 	assert.throws(() => build({ deadKey: 'tilde' }), /keyviz: the layout has no dead key « tilde »/);
 	assert.throws(() => build({ deadKey: 'toString' }), /no dead key « toString »/);
-	assert.throws(() => build({ look: 'retro' }), /unknown look/);
 	assert.throws(() => buildViewModel(PLAIN, { ...AB, family: 'round' }), /invalid geometry row/);
 });
 

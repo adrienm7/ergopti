@@ -131,7 +131,7 @@ function parseChangedPaths(output, status) {
 		if (record.length <= 3 || !/^[ MADRCU?!T]{2} /.test(record))
 			throw new Error('Git status record is missing its status or path');
 		files.push(record.slice(3));
-		if (/[RC]/.test(record.slice(0, 2))) {
+		if (/^.?[RC]/.test(record)) {
 			const original = records[++index];
 			if (!original) throw new Error('Git rename/copy record is missing its original path');
 			files.push(original);
@@ -154,33 +154,29 @@ function parseChangedPaths(output, status) {
  * @returns {string[]} Human-readable problems.
  */
 function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
+	// Following every include of the runner takes seconds, and only AHK moves the answer.
 	const runner = path.join(repoRoot, repoExpand('{ergoptia.windows}/tests/run_all.ahk'));
-	if (!fs.existsSync(runner)) return [];
+	if (!files.some((file) => /\.ahk$/i.test(file)) || !fs.existsSync(runner)) return [];
 	const closure = [...includeClosure(runner)];
 	const reachable = new Set(closure.map((file) => file.toLowerCase()));
 	// A startup/ harness runs as a child process of a reachable test, never as an
 	// include (it must see the state before the runner's own includes): a code
 	// line of that test naming startup\<file> registers it, a comment does not.
-	let launchLines = null;
-	const launched = (relative) => {
-		if (!launchLines)
-			launchLines = closure.flatMap((file) =>
-				fs
-					.readFileSync(file, 'utf8')
-					.split('\n')
-					.filter((line) => !/^\s*;/.test(line))
-					.map((line) => line.replace(/\\/g, '/').toLowerCase())
-			);
-		const needle = relative.toLowerCase();
-		return launchLines.some((line) => line.includes(needle));
-	};
+	const launched = (relative) =>
+		closure.some((file) =>
+			fs
+				.readFileSync(file, 'utf8')
+				.split('\n')
+				.filter((line) => !/^\s*;/.test(line))
+				.some((line) => line.replaceAll('\\', '/').toLowerCase().includes(relative.toLowerCase()))
+		);
 	const problems = [];
 	for (const f of files) {
 		const m = runnerPath(f).match(
 			/^apps\/ergoptia\/src\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i
 		);
 		if (!m) continue;
-		const absolute = path.resolve(repoRoot, f).replace(/\\/g, '/');
+		const absolute = path.resolve(repoRoot, f).split(path.sep).join('/');
 		if (!fs.existsSync(absolute)) continue;
 		if (!reachable.has(absolute.toLowerCase()) && !(/^startup\//i.test(m[1]) && launched(m[1]))) {
 			problems.push(
@@ -191,124 +187,32 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	return problems;
 }
 
+// A string, whose quote a backtick escapes, a line comment or a block comment. One that
+// never ends holds the rest of the source.
+const AHK_TEXT = /"(?:`[^]|[^"`])*"?|'(?:`[^]|[^'`])*'?|;[^\n]*|\/\*[^]*?(?:\*\/|$)/g;
+
 /**
  * Finds a braced AHK function definition without assuming that its parameter
- * list fits on one line. The scanner deliberately balances nested parentheses
- * and ignores strings/comments: defaults such as `Map("key", Value())` must not
- * truncate the signature, while a column-zero call site must not count as a
- * definition.
+ * list fits on one line. Strings and comments are blanked first, and the nested
+ * parentheses balanced: defaults such as `Map("key", Value())` must not truncate
+ * the signature, while a column-zero call site must not count as a definition.
  * @param {string} source - One or more AHK source files.
  * @param {string} name - Exact function name to find.
  * @returns {boolean} Whether a matching definition exists.
  */
 function hasAhkFunctionDefinition(source, name) {
-	const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	const candidates = source.matchAll(new RegExp(`^[ \\t]*${escapedName}[ \\t]*\\(`, 'gm'));
-
-	for (const candidate of candidates) {
-		let lexicalIndex = 0;
-		let candidateStringQuote = '';
-		let candidateInLineComment = false;
-		let candidateInBlockComment = false;
-		while (lexicalIndex < candidate.index) {
-			const char = source[lexicalIndex];
-			const next = source[lexicalIndex + 1] || '';
-			if (candidateInLineComment) {
-				if (char === '\n') candidateInLineComment = false;
-			} else if (candidateInBlockComment) {
-				if (char === '*' && next === '/') {
-					candidateInBlockComment = false;
-					lexicalIndex += 1;
-				}
-			} else if (candidateStringQuote) {
-				if (char === '`') lexicalIndex += 1;
-				else if (char === candidateStringQuote) candidateStringQuote = '';
-			} else if (char === ';') candidateInLineComment = true;
-			else if (char === '/' && next === '*') {
-				candidateInBlockComment = true;
-				lexicalIndex += 1;
-			} else if (char === '"' || char === "'") candidateStringQuote = char;
-			lexicalIndex += 1;
+	const code = source.replace(AHK_TEXT, (text) =>
+		text.replace(/[^\n]/g, /^["']/.test(text) ? '"' : '')
+	);
+	return [...code.matchAll(new RegExp(`^[ \\t]*${name}[ \\t]*\\(`, 'gm'))].some((candidate) => {
+		const rest = code.slice(candidate.index + candidate[0].length);
+		let depth = 1;
+		for (const { 0: parenthesis, index } of rest.matchAll(/[()]/g)) {
+			depth += parenthesis === '(' ? 1 : -1;
+			if (depth === 0) return /^\)\s*\{/.test(rest.slice(index));
 		}
-		if (candidateStringQuote || candidateInLineComment || candidateInBlockComment) continue;
-
-		let index = candidate.index + candidate[0].lastIndexOf('(');
-		let depth = 0;
-		let stringQuote = '';
-		let inLineComment = false;
-		let inBlockComment = false;
-		let closedAt = -1;
-
-		for (; index < source.length; index += 1) {
-			const char = source[index];
-			const next = source[index + 1] || '';
-
-			if (inLineComment) {
-				if (char === '\n') inLineComment = false;
-				continue;
-			}
-			if (inBlockComment) {
-				if (char === '*' && next === '/') {
-					inBlockComment = false;
-					index += 1;
-				}
-				continue;
-			}
-			if (stringQuote) {
-				if (char === '`') {
-					index += 1;
-					continue;
-				}
-				if (char === stringQuote) stringQuote = '';
-				continue;
-			}
-
-			if (char === ';') {
-				inLineComment = true;
-				continue;
-			}
-			if (char === '/' && next === '*') {
-				inBlockComment = true;
-				index += 1;
-				continue;
-			}
-			if (char === '"' || char === "'") {
-				stringQuote = char;
-				continue;
-			}
-			if (char === '(') depth += 1;
-			else if (char === ')') {
-				depth -= 1;
-				if (depth === 0) {
-					closedAt = index;
-					break;
-				}
-			}
-		}
-
-		if (closedAt < 0) continue;
-		index = closedAt + 1;
-		while (index < source.length) {
-			if (/\s/.test(source[index])) {
-				index += 1;
-				continue;
-			}
-			if (source[index] === ';') {
-				const newline = source.indexOf('\n', index + 1);
-				index = newline < 0 ? source.length : newline + 1;
-				continue;
-			}
-			if (source[index] === '/' && source[index + 1] === '*') {
-				const end = source.indexOf('*/', index + 2);
-				index = end < 0 ? source.length : end + 2;
-				continue;
-			}
-			break;
-		}
-		if (source[index] === '{') return true;
-	}
-
-	return false;
+		return false;
+	});
 }
 
 /**
@@ -328,18 +232,19 @@ function checkScannedSymbolsExist(files) {
 	if (testFiles.length === 0) return [];
 
 	const driverRoot = path.join(REPO_ROOT, repoRel('ergoptia', 'src'), 'windows');
-	let driverSource = '';
+	const sources = [];
 	const walk = (dir) => {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 			const p = path.join(dir, entry.name);
-			const posix = p.replace(/\\/g, '/');
+			const posix = p.split(path.sep).join('/');
 			if (posix.includes('/tests/') || posix.includes('/vendor/') || posix.includes('/_generated/'))
 				continue;
 			if (entry.isDirectory()) walk(p);
-			else if (entry.name.endsWith('.ahk')) driverSource += '\n' + fs.readFileSync(p, 'utf8');
+			else if (entry.name.endsWith('.ahk')) sources.push(fs.readFileSync(p, 'utf8'));
 		}
 	};
 	walk(driverRoot);
+	const driverSource = sources.join('\n');
 
 	const problems = [];
 	for (const f of testFiles) {
@@ -388,8 +293,7 @@ function isCrossDriverContract(f) {
 		f.startsWith(repoExpand('{ergoptia.shared}/core/text/data/domain/')) ||
 		f.startsWith(repoExpand('{ergoptia.shared}/settings/data/config_schema/')) ||
 		f.startsWith(SHARED_TESTS) ||
-		f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/')) ||
-		f === repoExpand('{ergoptia.shared}/layouts/data/keycodes/physical_keys.json')
+		f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/'))
 	);
 }
 
@@ -607,11 +511,11 @@ const RULES = [
 				repoExpand('{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua'),
 				repoExpand('{ergoptia.linux}/platform/input/keyboard_hook.lua'),
 				repoExpand('{ergoptia.linux}/hotstrings/engine/device_finder.lua'),
-				repoExpand('{ergoptia.linux}/hotstrings/engine/magic_key_source.lua'),
+				repoExpand('{ergoptia.linux}/hotstrings/engine/magic_key.lua'),
 				repoExpand('{ergoptia.linux}/shortcuts/engine/keyboard_shortcuts.lua'),
 				repoExpand('{ergoptia.linux}/ergopti_hotstrings.lua'),
 				repoExpand('{ergoptia.linux}/tests/hardware/layouts/run_xkb_source_qualification.lua'),
-				repoExpand('{ergoptia.shared}/shortcuts/engine/magic_editor_core.lua'),
+				repoExpand('{ergoptia.shared}/hotstrings/engine/magic_key_rules.lua'),
 				repoExpand('{tools}/test/run-linux-xkb-source.cjs'),
 				repoExpand('{github}/workflows/ci-linux.yml')
 			].includes(f) || f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/'))
@@ -634,7 +538,7 @@ const RULES = [
 				repoExpand('{ergoptia.linux}/_generated/action_catalogue.lua'),
 				repoExpand('{ergoptia.shared}/shortcuts/engine/actions/catalogue.lua'),
 				repoExpand('{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua'),
-				repoExpand('{ergoptia.linux}/_generated/action_emit.lua'),
+				repoExpand('{ergoptia.linux}/_generated/gesture_emit_actions.lua'),
 				repoExpand('{ergoptia.linux}/tests/hardware/core/run_window_switch_receipts.py'),
 				repoExpand('{ergoptia.linux}/tests/hardware/core/run_window_switch_operation.lua'),
 				repoExpand('{tools}/test/run-linux-window-switch-receipts.cjs'),
@@ -1427,8 +1331,17 @@ function scopeGates(selected, files, changedText, inventory) {
 	if (js) {
 		// A selected js gate stands in for the cross-cutting gate
 		// (omitCoveredGates), so its scoped list carries the always-run checks:
-		// without them a change the js rule matched ran no ratchet at all.
+		// without them a change the js rule matched ran no ratchet at all. So do the
+		// other gates it stands for: a report beside a JSON file met no convention check.
+		const runs = [...selected.keys()]
+			.map((gate) => GATE_COMMANDS[gate])
+			.filter((spec) => spec?.coveredBy && !spec.checks)
+			.flatMap(({ npm, script }) => [npm, script]);
+		const standsFor = inventory.checks.filter((check) =>
+			check.args.some((arg) => runs.includes(arg))
+		);
 		const ids = new Set([
+			...standsFor.map((check) => check.id),
 			...(selected.get('feature-js')?.checks || []),
 			...jsChecksForFiles(inventory, withManifestReach(files, changedText)),
 			...Features.alwaysCheckIds(inventory)
@@ -1502,9 +1415,19 @@ const WSL_E2E_DEFERRAL =
 const GATE_COMMANDS = {
 	format: { npm: 'format:check' },
 	'ahk-encoding': { npm: 'test:ahk-encoding' },
-	'ahk-loop-capture': { npm: 'test:ahk-loop-capture', coveredBy: 'js' },
+	// What the JS suite covers is a check that starts the same npm script, or this one: a
+	// scoped js gate runs it.
+	'ahk-loop-capture': {
+		npm: 'test:ahk-loop-capture',
+		coveredBy: 'js',
+		script: repoRel('tools.test', 'test-ahk-loop-capture.cjs')
+	},
 	'report-style': { npm: 'lint:conventions:strict', coveredBy: 'js' },
-	'windows-exe-surface': { npm: 'test:windows-exe-av-surface', coveredBy: 'js' },
+	'windows-exe-surface': {
+		npm: 'test:windows-exe-av-surface',
+		coveredBy: 'js',
+		script: repoRel('tools.test', 'test-windows-exe-av-surface.cjs')
+	},
 	js: { npm: 'test:js' },
 	'macos-tooltip-canvas': { npm: 'test:macos-tooltip-canvas' },
 	// Its runner exits 0 elsewhere, which read as a pass of a test that never ran.
@@ -1799,8 +1722,12 @@ function classifyGateResult(gate, result, selectedByChange) {
 // ==================================================
 // ==================================================
 
-function main() {
-	const args = process.argv.slice(2);
+/**
+ * Plans the gates of a change and runs them.
+ * @param {string[]} args Command line options.
+ * @returns {number|Promise<number>} Process exit status.
+ */
+function main(args) {
 	const planOnly = args.includes('--plan');
 	// A plan executes nothing, so only a run must match the CI toolchain.
 	if (!planOnly) requireCiEquivalentHost('verify-change');
@@ -1808,14 +1735,16 @@ function main() {
 	const diagnose = args.includes('--diagnose');
 	const range = (args.find((a) => a.startsWith('--range=')) || '').replace('--range=', '') || null;
 	// The pre-push hook reruns only part of a reused verdict (push-verdict.cjs)
-	// and records the gates a passing run executed.
+	// and records the gates that passed. One excused by the base or left to the CI is
+	// not among them: the base may be fixed before the same patches are pushed again.
 	const onlyArg = args.find((a) => a.startsWith('--only-gates='));
 	const verdictOut = (args.find((a) => a.startsWith('--verdict-out=')) || '').slice(
 		'--verdict-out='.length
 	);
-	const passed = (code, ran) => {
+	const vouched = new Set();
+	const passed = (code) => {
 		if (code === 0 && verdictOut)
-			fs.writeFileSync(verdictOut, JSON.stringify({ gates: [...ran].sort() }) + '\n', 'utf8');
+			fs.writeFileSync(verdictOut, JSON.stringify({ gates: [...vouched].sort() }) + '\n', 'utf8');
 		return code;
 	};
 	if (diagnose && !all) {
@@ -1845,7 +1774,7 @@ function main() {
 	const files = changedFiles(range);
 	if (!all && files.length === 0) {
 		console.log('verify-change: nothing changed — nothing to verify.');
-		return passed(0, []);
+		return passed(0);
 	}
 
 	if (files.length > 0) {
@@ -1885,7 +1814,7 @@ function main() {
 
 	if (gates.size === 0) {
 		console.log('verify-change: no gate matches these files. Run with --all if in doubt.');
-		return passed(0, []);
+		return passed(0);
 	}
 
 	console.log('\n  Gates required by this change:');
@@ -1940,15 +1869,14 @@ function main() {
 						files,
 						carrierOf: (earlier) => createCarrier({ earlier, files, ...carriedSelection() })
 					});
-		const run = (selected) => runGates(selected, changeGates, diagnose, openBaseline(), evidence);
+		const run = (selected) =>
+			runGates(selected, changeGates, diagnose, openBaseline(), evidence, vouched);
 		const outcome = runStaticFirst(gates, {
 			isKept: evidence !== null,
 			always: Features.alwaysCheckIds(loadFeatureContext().inventory),
 			run
 		});
-		return outcome instanceof Promise
-			? outcome.then((code) => passed(code, gates.keys()))
-			: passed(outcome, gates.keys());
+		return outcome instanceof Promise ? outcome.then(passed) : passed(outcome);
 	}, release);
 }
 
@@ -2096,9 +2024,10 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 	if (res.wine)
 		verdict = WineGate.judge(gate, GATE_COMMANDS[gate].wine, res.wine, REPO_ROOT, baseline.wine);
 	else if (JS_GATES.has(gate) && res.journal) {
-		const red = Verdict.redChecksFromJournals(res.journal);
-		// A red run that names no red check failed outside any check: it blocks.
-		if (red.length === 0) return res;
+		const { red, complete } = Verdict.checksFromJournals(res.journal);
+		// A red run that names no red check failed outside any check, and one cut short
+		// left checks it never started: excusing the reds it names would hide those.
+		if (red.length === 0 || !complete) return res;
 		const { inventory } = loadFeatureContext();
 		const { changedFiles = () => [] } = baseline;
 		let outputs = outputsOf(res.journal, REPO_ROOT);
@@ -2112,7 +2041,9 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 				// A re-run on files the run changed is no proof about the commit.
 				if (changedFiles().length === 0) proven(again);
 				outputs = new Map([...outputs, ...outputsOf(again.journal, REPO_ROOT)]);
-				return again.status === 0 ? [] : Verdict.redChecksFromJournals(again.journal);
+				// A re-run that stopped before a check says nothing for it.
+				const { passed } = Verdict.checksFromJournals(again.journal);
+				return ids.filter((id) => !passed.includes(id));
 			},
 			baseline: (ids) => {
 				const { known, report } = compareOutputs(ids, outputs, baseline.js(ids));
@@ -2156,12 +2087,14 @@ function printBackgroundLog(gate, log, res) {
  * @param {Map<string, object>} selected Gates to run.
  * @param {Map<string, object>} changeGates Gates the change itself selected.
  * @param {boolean} diagnose Whether to classify full-audit reds.
- * @param {object|null} [baseline] baselineContext() of a scoped run: a red gate
+ * @param {object|null} baseline baselineContext() of a scoped run: a red gate
  *   then blocks only on reds the change introduced (judgeRed).
- * @param {object|null} [evidence] What already passed on this exact commit.
+ * @param {object|null} evidence What already passed on this exact commit.
+ * @param {Set<string>} vouched Holds, once the run ends, the gates that passed: a gate
+ *   whose static part passed first leaves it when the rest does not.
  * @returns {number|Promise<number>} Process exit status.
  */
-function runGates(selected, changeGates, diagnose, baseline = null, evidence = null) {
+function runGates(selected, changeGates, diagnose, baseline, evidence, vouched) {
 	const { left: gates, reused } = Evidence.splitByEvidence(
 		selected,
 		evidence,
@@ -2257,6 +2190,9 @@ function runGates(selected, changeGates, diagnose, baseline = null, evidence = n
 	};
 	const finish = () => {
 		release();
+		for (const { gate, kind } of classifications)
+			if (kind === 'pass') vouched.add(gate);
+			else vouched.delete(gate);
 		return reportGates(classifications, failed, diagnosticBlockers, diagnose);
 	};
 	const interrupted = () => {
@@ -2361,13 +2297,15 @@ module.exports = {
 	wasInterrupted,
 	judgeRed,
 	judgeLuaRed,
+	main,
+	runGate,
 	basePath,
 	hasAhkFunctionDefinition,
 	checkTestsAreRegistered
 };
 
 if (require.main === module) {
-	const outcome = main();
+	const outcome = main(process.argv.slice(2));
 	if (outcome instanceof Promise)
 		outcome.then(
 			(code) => process.exit(code),

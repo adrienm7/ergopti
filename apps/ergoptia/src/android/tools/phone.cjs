@@ -13,31 +13,15 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { manifest } = require('#products');
+const { adb, read, starts } = require(repoPaths.abs('tools.lib', 'adb-link.cjs'));
 
 const OUT = repoPaths.abs('ergoptia.android', 'out');
 const APP = `${manifest.reverse_dns.current}.clavier`;
 const SERVICE = `${APP}/keyboard.Clavier`;
 const WAIT_MS = 1000;
 const TRIES = 20;
-/** An emulated phone sometimes freezes; without a limit, adb then waits until the whole run is stopped. */
-const FROZEN_MS = 120000;
-
-/** Runs adb; its output, or an error that says what it said. */
-function adb(args, options = {}) {
-	const result = spawnSync('adb', args, {
-		maxBuffer: 64 << 20,
-		timeout: FROZEN_MS,
-		killSignal: 'SIGKILL',
-		...options
-	});
-	if (result.error) throw result.error;
-	if (result.status !== 0)
-		throw new Error(`adb ${args.join(' ')} failed: ${result.stderr}${result.stdout}`);
-	return result.stdout;
-}
 const shell = (...args) => adb(['shell', ...args]).toString();
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const tap = ({ x, y }) => shell('input', 'tap', String(x), String(y));
@@ -91,8 +75,14 @@ function choose() {
  * @returns {() => string} What the log holds since this call.
  */
 function listen() {
-	const since = shell('date', '"+%m-%d %H:%M:%S.000"').trim();
-	return () => adb(['logcat', '-d', '-T', since]).toString();
+	const started = starts();
+	const since = read(['shell', 'date', '"+%m-%d %H:%M:%S.000"']).trim();
+	return () => {
+		const log = read(['logcat', '-d', '-T', since]);
+		if (starts() !== started)
+			throw new Error('The emulated phone started again by itself: what its log held is lost');
+		return log;
+	};
 }
 
 /** Keeps what tells why the keyboard is not there: the screen, the state of the keyboards and the log. */

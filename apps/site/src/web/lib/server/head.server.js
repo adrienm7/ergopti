@@ -22,9 +22,10 @@ import { organization, person, webPage, website } from '#site-seo/lib/jsonld.js'
 export const seo = validateConfig(seoConfig, { products, paths });
 
 /**
- * The head of a page. Every page is a WebPage node; the home page also defines
+ * The head of a page. It gives no date: the texts of the site show none, and a search engine
+ * asks for none. Every page is a WebPage node; the home page also defines
  * the site, the project and its author, which the other pages refer to.
- * @param {{path: string, title: string, description: string, modified?: string,
+ * @param {{path: string, title: string, description: string,
  *   language?: string, noindex?: boolean, jsonld?: object[]}} page The page; `path` has no
  *   language, which `language` gives (English when omitted); `jsonld` holds the nodes it adds.
  * @returns {string} HTML for svelte:head.
@@ -41,8 +42,7 @@ export function pageHead({
 		path,
 		name: page.title,
 		description: page.description,
-		inLanguage: language,
-		dateModified: page.modified
+		inLanguage: language
 	});
 	const site =
 		neutral === '/' ? [website(seo, { inLanguage: language }), organization(seo), person(seo)] : [];

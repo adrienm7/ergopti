@@ -257,8 +257,11 @@ _TSTest_CancelDecrementsActiveCount() {
 Test("TimerScheduler — cancel(): decrements activeCount", _TSTest_CancelDecrementsActiveCount)
 
 _TSTest_CancelNoopOnZero() {
-	; Must not throw when called with 0 / unset handle
-	TimerCancel(0)
+	_TS_ResetRegistry()
+	H := TimerAfter(10, () => 0)
+	AssertTrue(TimerCancel(0), "canceling no handle has nothing left to release")
+	AssertEqual(1, TimerActiveCount(), "canceling no handle leaves the live timers alone")
+	TimerCancel(H)
 }
 Test("TimerScheduler — cancel(): no-op when passed 0", _TSTest_CancelNoopOnZero)
 

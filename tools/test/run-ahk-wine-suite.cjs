@@ -122,7 +122,7 @@ function runAhk(session, desktop, args, options) {
 			else if (now - progress > options.stallMs) stopped = 'stall';
 			if (stopped) {
 				clearInterval(timer);
-				session.stop(desktop);
+				session.kill(desktop);
 			}
 		}, POLL_MS);
 		child.on('error', (error) => {
@@ -132,8 +132,7 @@ function runAhk(session, desktop, args, options) {
 		child.on('exit', (status) => {
 			clearInterval(timer);
 			// A child the script left behind would hold the output pipes open.
-			session.stop(desktop);
-			resolve({ status, stopped, output });
+			session.stop(desktop).then(() => resolve({ status, stopped, output }), reject);
 		});
 	});
 }
@@ -164,7 +163,7 @@ async function loadCheck(session, driver) {
 	const broken = await validate(session.desktops[0], session.root, 'broken.ahk');
 	if (valid.status !== 0 || broken.status === 0 || fs.existsSync(proof))
 		throw new Error(
-			`/validate cannot be trusted here: valid script ${valid.status}, broken script ${broken.status}, executed ${fs.existsSync(proof)}`
+			`/validate cannot be trusted here: valid script ${valid.status}, broken script ${broken.status}, executed ${fs.existsSync(proof)}: ${valid.output}${broken.output || '(the broken script said nothing)'}`
 		);
 	const queue = [...ENTRY_POINTS];
 	const failures = [];

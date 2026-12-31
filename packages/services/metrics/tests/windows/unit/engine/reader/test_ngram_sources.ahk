@@ -1066,10 +1066,10 @@ _KLRSource_LuaExportDeps(VendorDir, Log) {
 
 ; Writes a stand-in host executable and the identity naming its digest.
 _KLRSource_LuaExportVendor(Dir, Digest := "") {
-	FileAppend("MZ stand-in host", Dir . "\ergopti_lua_export.exe", "UTF-8-RAW")
+	FileAppend("MZ stand-in host", Dir . "\lua_host.exe", "UTF-8-RAW")
 	if (Digest == "")
-		Digest := CryptoSha256Bytes(FSReadBytesStrict(Dir . "\ergopti_lua_export.exe"))
-	FileAppend('{"schema_version":1,"exe_sha256":"' . Digest . '"}', Dir . "\ergopti_lua_export.json", "UTF-8-RAW")
+		Digest := CryptoSha256Bytes(FSReadBytesStrict(Dir . "\lua_host.exe"))
+	FileAppend('{"schema_version":1,"exe_sha256":"' . Digest . '"}', Dir . "\lua_host.json", "UTF-8-RAW")
 }
 
 ; Without its identity, or with an executable that does not match it, the
@@ -1110,10 +1110,11 @@ _KLRSource_LuaExportRuns() {
 		AssertTrue(LayoutEditorWindow_HandleMessage(Map("action", "lua_export", "request", 7, "step", "xkb",
 			"input", '{"a":1}'), Deps))
 		Spawned := Log["spawned"]
-		AssertEqual(Dir . "\ergopti_lua_export.exe", Spawned["exe"])
-		AssertEqual("C:\shared", Spawned["args"][1])
-		AssertEqual("xkb", Spawned["args"][2])
-		AssertEqual('{"a":1}', Log["inputs"][Spawned["args"][3]], "the input is staged as given")
+		AssertEqual(Dir . "\lua_host.exe", Spawned["exe"])
+		AssertEqual("export", Spawned["args"][1], "the host is told its use")
+		AssertEqual("C:\shared", Spawned["args"][2])
+		AssertEqual("xkb", Spawned["args"][3])
+		AssertEqual('{"a":1}', Log["inputs"][Spawned["args"][4]], "the input is staged as given")
 		AssertEqual(30000, Log["timer"]["ms"], "the step is bounded by the defaults' timeout")
 		Spawned["done"].Call(0, '{"symbols":"x"}', "")
 		AssertEqual(1, Log["pushed"].Length)
@@ -1121,7 +1122,7 @@ _KLRSource_LuaExportRuns() {
 		AssertContains(Log["pushed"][1], '"ok":true')
 		AssertContains(Log["pushed"][1], '"request":7')
 		AssertContains(Log["pushed"][1], '"output":"{\"symbols\":\"x\"}"')
-		AssertEqual(Spawned["args"][3], Log["removed"][1], "the staged input is removed")
+		AssertEqual(Spawned["args"][4], Log["removed"][1], "the staged input is removed")
 		Log["timer"]["fn"].Call()
 		AssertEqual(1, Log["pushed"].Length, "a step that ended answers once")
 

@@ -188,4 +188,12 @@ function M.report(contract, receipt, logger, tag, owner)
 	return report
 end
 
+--- Whether a transfer failed because this computer has no network, which no user error and no repair of ours explains.
+--- The arguments are those of report().
+--- @return boolean
+function M.is_offline(contract, receipt, logger, tag, owner)
+	local report = M.report(contract, receipt, logger, tag, owner)
+	return report ~= nil and report.kind == "offline"
+end
+
 return M

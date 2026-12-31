@@ -328,11 +328,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		} else if kind == .word || kind == .deleteWord {
 			drawWordEraser(in: frame, isForward: kind == .deleteWord, UIColor(ink))
 		} else if key.kind == .space {
-			if let language = shown?.language {
-				drawText(language.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.color(of: language))
-			} else {
-				drawText(model.typist.layout.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.dim)
-			}
+			let (name, quiet) = shown?.language.map { ($0.name, palette.color(of: $0)) } ?? (model.typist.layout.name, palette.dim)
+			let isRead = NameRoom.isRead(Double(attributed(name, Size.name, UIColor(quiet)).size().width), in: Double(room))
+			drawText(isRead ? name : KeySign.space, center, isRead ? Size.name : Size.command, room, isLoose ? palette.inkOnBack : quiet)
 		}
 	}
 
@@ -1010,7 +1008,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				action(KeySign.spoken(model.drawn(sign))) { $0.delegate?.keyboardView($0, picked: sign) }
 			}
 		case .back: return [action(Texts.Keyboard.deleteWord) { $0.delegate?.keyboardView($0, pressed: Key(kind: .word), on: nil, touch: nil) }]
-		case .shift: return [action("Changer les majuscules du mot") { _ = $0.delegate?.keyboardViewHeldShift($0) }]
+		case .shift: return [action(Texts.Keyboard.wordCapitals) { _ = $0.delegate?.keyboardViewHeldShift($0) }]
 		default: return []
 		}
 	}

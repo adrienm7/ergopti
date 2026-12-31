@@ -3833,12 +3833,12 @@ async function exerciseHeatmap(browser, origin) {
 	await page.waitForSelector('#le-start', { state: 'detached' });
 	await page.waitForSelector('#la-panel-heat');
 	// A key's share of the heat scale, read back from its two stops and how far
-	// between them (keyviz_board.js heat: five stops, 0 to 1), or null.
+	// between them (keyviz_board.js heat: five stops numbered from 0), or null.
 	const shareOf = `(key) => {
 		if (!key.classList.contains('la-heat')) return null;
 		const from = /heat-(\\d)\\)/.exec(key.style.getPropertyValue('--la-heat-from'))[1];
 		const at = parseFloat(key.style.getPropertyValue('--la-heat-at'));
-		return (Number(from) - 1 + at / 100) / 4;
+		return (Number(from) + at / 100) / 4;
 	}`;
 	const heatOf = (code) =>
 		page.evaluate(
@@ -3900,12 +3900,15 @@ async function exerciseHeatmap(browser, origin) {
 		)
 	);
 	const before = await heatOf('KeyE');
+	// One hue does not say which end is worse: the scale's ends are written out.
+	const legend = page.locator('.la-panel-heat-legend');
+	assert.match(await legend.innerText(), /^0[^]*%[^]*least to most/, 'the scale has its legend');
 	assert.ok(before.heat > 0.3, `KeyE is among the worst SFB keys (${before.heat})`);
 	assert.match(before.title, /Same-finger bigrams|SFB/i);
 	assert.equal(
 		(await heatOf('Space')) && (await heatOf('Space')).heat,
 		0,
-		'a key without SFB is green'
+		'a key without SFB takes the start of the scale'
 	);
 	// Moving « e » onto another finger's key recolours KeyE at once.
 	await page.click('#le-board [data-code="KeyE"]');
@@ -3916,6 +3919,7 @@ async function exerciseHeatmap(browser, origin) {
 	// The colours follow every render and leave with « None ».
 	await page.selectOption('#la-panel-heat', 'off');
 	await page.waitForFunction(() => document.querySelectorAll('#le-board .la-heat').length === 0);
+	assert.equal(await legend.isHidden(), true, 'no legend without the colors');
 	assert.deepEqual(errors, [], 'heatmap: page errors');
 	await page.context().close();
 }

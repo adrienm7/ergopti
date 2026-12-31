@@ -96,7 +96,7 @@ local function load_keyboard()
 		setEnabled = function(handle, want) enabled[handle] = want == true return true end,
 	}
 	package.loaded["core.fs.adapters.file_system"] = {
-		read = function() return '{"keys":[{"id":"a","label":"A"},{"id":"b","label":"B"}]}' end,
+		read = function() return '{"keys":[{"id":"a","label":"A"},{"id":"b","label":"B"},{"id":"space","label":"Space"}]}' end,
 	}
 	package.loaded["core.fs.engine.paths"] = { shared = function() return "catalogue.json" end }
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
@@ -108,7 +108,8 @@ local function load_keyboard()
 	package.loaded["shortcuts.engine.ai_actions"] = nil
 	package.loaded["shortcuts.engine.keyboard_shortcuts"] = nil
 	require("tests.support.layouts.keyboard_config_fixture").install(
-		{ primary_a = "llm_generate_prediction", primary_b = "script_pause_toggle" })
+		{ primary_a = "llm_generate_prediction", primary_b = "script_pause_toggle",
+			primary_secondary_space = "none" })
 	local subject = require("shortcuts.engine.keyboard_shortcuts")
 	return subject, enabled, require("shortcuts.engine.ai_actions")
 end

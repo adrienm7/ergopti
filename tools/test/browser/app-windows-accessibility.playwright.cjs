@@ -54,7 +54,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { collectOutline, outlineProblems } = require('../lib/heading-landmarks.cjs');
+const {
+	collectFooterStatus,
+	collectOutline,
+	outlineProblems
+} = require('../lib/heading-landmarks.cjs');
 const { walkProblems } = require('../lib/keyboard-walk.cjs');
 const operability = require('../lib/keyboard-operability.cjs');
 // The app windows' own checks: hover-only content, control roles without
@@ -311,9 +315,12 @@ async function openWindow(browser, origin, target, scheme, family) {
 	context.setDefaultTimeout(30000);
 	const page = await context.newPage();
 	const errors = [];
+	// The addresses the fixture of this window answers itself; every other one is refused.
+	const served = target.served || {};
 	page.on('pageerror', (error) => errors.push('page error: ' + error.message));
 	page.on('request', (request) => {
 		const url = request.url();
+		if (Object.hasOwn(served, url)) return;
 		if (!url.startsWith(origin + '/') && !url.startsWith('blob:') && !url.startsWith('data:'))
 			errors.push('unexpected request: ' + url);
 	});
@@ -323,7 +330,10 @@ async function openWindow(browser, origin, target, scheme, family) {
 	});
 	await context.route(
 		(url) => !url.href.startsWith(origin + '/'),
-		(route) => route.abort()
+		(route) => {
+			const url = route.request().url();
+			return Object.hasOwn(served, url) ? route.fulfill(served[url]) : route.abort();
+		}
 	);
 	// Records every pointer and key listener, so the operability check sees
 	// what only a mouse could use (lib/keyboard-operability.cjs).
@@ -378,7 +388,10 @@ async function auditState(browser, origin, { target, state, scheme }, family, so
 				`${target.id} (${state.name}) shows raw locale keys`
 			);
 			// Read as drawn: the walk below fills the live regions of the controls it reaches.
-			const outline = outlineProblems(await page.evaluate(collectOutline));
+			const outline = outlineProblems({
+				...(await page.evaluate(collectOutline)),
+				footerStatus: await page.evaluate(collectFooterStatus)
+			});
 			// Anything a mouse can use, the keyboard must use too.
 			const rows = await page.evaluate(operability.collectOperability, {
 				pointer: operability.POINTER_EVENTS,

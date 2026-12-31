@@ -3,8 +3,6 @@ package ergopti.taphold;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -58,15 +56,11 @@ final class Taps {
 		return physical.contains("right_ctrl") && taps("right_ctrl", Bound.ONE_SHOT);
 	}
 
-	/** The modifiers down now, without those `out` already lifts. */
-	private List<String> held(List<Event> out) {
-		Set<String> keys = new LinkedHashSet<>(oneShot.levels());
+	/** The modifiers down now. */
+	private List<String> held() {
+		List<String> keys = oneShot.levels();
 		for (String key : SHORTCUTS) if (output.down(key)) keys.add(key);
-		Map<String, Event.Type> last = new HashMap<>();
-		for (Event e : out) if (e.type.ordinal() <= Event.Type.REPEAT.ordinal()) last.put(e.what, e.type);
-		List<String> kept = new ArrayList<>();
-		for (String key : keys) if (last.get(key) != Event.Type.UP) kept.add(key);
-		return kept;
+		return keys;
 	}
 
 	private void write(List<Event> out, Chord... chords) {
@@ -74,7 +68,7 @@ final class Taps {
 			kept = false;
 		for (Chord c : chords) all &= c.ctrl;
 		List<String> lifted = new ArrayList<>();
-		for (String key : held(out)) {
+		for (String key : held()) {
 			if (all && key.endsWith("_ctrl")) kept = true;
 			else lifted.add(key);
 		}

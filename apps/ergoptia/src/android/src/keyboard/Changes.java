@@ -55,7 +55,8 @@ final class Changes {
 		for (String k : keys) {
 			Object a = before.get(k),
 				b = after.get(k);
-			if (a == null ? b == null : a.equals(b)) continue;
+			// One of the two has it.
+			if (a != null && a.equals(b)) continue;
 			// The list of the layouts used lately follows the layout.
 			if (k.equals("last")) continue;
 			JSONObject row = SharedPages.row(k);

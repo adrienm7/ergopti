@@ -227,7 +227,9 @@
 				"ios": {
 					"reason": "touch_keys"
 				},
-				"windows": "done",
+				"windows": {
+					"reason": "windows_names_late"
+				},
 				"macos": "done",
 				"linux": "done"
 			},

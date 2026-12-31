@@ -46,14 +46,12 @@ _DeleteHoldModKey() {
 ; ===========================================
 ; ===========================================
 
-#HotIf TapHoldHoldModifier(TapHold, "delete") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC153:: {
+_DeleteOnHoldModifierVariant(ThisHotkey) {
 	Result := TapHoldOwnHoldModifier("delete", "Delete",
 		_DeleteHoldModKey(), TapHoldDuration(TapHold, "delete"), _DeleteDispatch)
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("delete"))
 		_DeleteDispatch()
 }
-#HotIf
 
 
 
@@ -67,13 +65,11 @@ $SC153:: {
 ; ========================================
 ; ========================================
 
-#HotIf TapHoldHoldLayer(TapHold, "delete") != "" and TapHoldHoldModifier(TapHold, "delete") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC153:: {
+_DeleteOnHoldLayerVariant(ThisHotkey) {
 	Result := TapHoldOwnHoldLayer("delete", "Delete", TapHoldDuration(TapHold, "delete"), _DeleteDispatch)
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("delete"))
 		_DeleteDispatch()
 }
-#HotIf
 
 
 
@@ -95,47 +91,9 @@ $SC153:: {
 ; emulation's Shift+Space hotkey. The bare key and every chord of Ctrl, Alt,
 ; Shift and Win are therefore declared too; a static variant is created before
 ; every Hotkey() one, and the first eligible variant of an identity fires.
-#HotIf TapHoldPressIsOwned("delete")
-*SC153::
-SC153::
-^SC153::
-!SC153::
-^!SC153::
-+SC153::
-^+SC153::
-!+SC153::
-^!+SC153::
-#SC153::
-^#SC153::
-!#SC153::
-^!#SC153::
-+#SC153::
-^+#SC153::
-!+#SC153::
-^!+#SC153::
-{
+_DeleteOnOwnAutoRepeat(ThisHotkey) {
 	return
 }
-#HotIf
-
-
-
-
-
-
-
-; ==============================================================================
-; ==============================================================================
-; ======= 13.4) Tap-only (tap action set to something other than delete) =======
-; ==============================================================================
-; ==============================================================================
-
-; $ prevents re-entry. Fire immediately on key-down — no KeyWait or A_PriorKey
-; guard needed since there is no hold behaviour. No ~ needed: the action replaces
-; the native key entirely; ~ would send both Delete and the action.
-#HotIf TapHoldTapAction(TapHold, "delete") != "" and TapHoldTapAction(TapHold, "delete") != "delete" and TapHoldHoldModifier(TapHold, "delete") == "" and TapHoldHoldLayer(TapHold, "delete") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC153:: _DeleteDispatch()
-#HotIf
 
 
 
@@ -151,10 +109,30 @@ $SC153:: _DeleteDispatch()
 
 _DeleteDispatch() {
 	local action := TapHoldTapAction(TapHold, "delete")
-	; No tap configured or tap = delete itself → native key behaviour.
+	; No tap configured or tap = delete itself → native key behavior.
 	if (action == "" or action == "delete") {
 		TapHoldDispatchTap("delete", TapHoldEmitKeyTap.Bind("Delete"))
 		return
 	}
 	_TapHoldFireAction("delete")
+}
+
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+DeleteHotkeys() {
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldModifier(TapHold, "delete") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC153", _DeleteOnHoldModifierVariant)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldLayer(TapHold, "delete") != "" and TapHoldHoldModifier(TapHold, "delete") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC153", _DeleteOnHoldLayerVariant)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("delete"))
+	for Name in [ ; system-api: AutoHotkey's own names of its hotkeys
+		"*SC153", "SC153", "^SC153", "!SC153", "^!SC153", "+SC153", "^+SC153", "!+SC153", "^!+SC153", "#SC153",
+		"^#SC153", "!#SC153", "^!#SC153", "+#SC153", "^+#SC153", "!+#SC153", "^!+#SC153"
+	]
+		Keys.Create(Name, _DeleteOnOwnAutoRepeat)
+	; $ prevents re-entry. Fire immediately on key-down — no KeyWait or A_PriorKey
+	; guard needed since there is no hold behavior. No ~ needed: the action replaces
+	; the native key entirely; ~ would send both Delete and the action.
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "delete") != "" and TapHoldTapAction(TapHold, "delete") != "delete" and TapHoldHoldModifier(TapHold, "delete") == "" and TapHoldHoldLayer(TapHold, "delete") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC153", (ThisHotkey) => _DeleteDispatch())
 }

@@ -28,7 +28,7 @@ final class HeldUses {
 
 	/** A sign was taken from a long press. */
 	static void use(SharedPreferences p, String sign) {
-		if (!p.getBoolean(ON, false)) return;
+		if (!p.getBoolean(ON, Shared.Defaults.HELD_BY_USE)) return;
 		Map<String, Integer> all = read(p);
 		all.put(sign, all.getOrDefault(sign, 0) + 1);
 		boolean full = all.get(sign) >= FULL;
@@ -43,7 +43,7 @@ final class HeldUses {
 	/** These signs, the most used first after the one of the key itself; those used as much keep their order. */
 	static List<String> sorted(SharedPreferences p, java.util.Collection<String> signs) {
 		List<String> l = new ArrayList<String>(signs);
-		if (l.size() < 2 || !p.getBoolean(ON, false)) return l;
+		if (l.size() < 2 || !p.getBoolean(ON, Shared.Defaults.HELD_BY_USE)) return l;
 		final Map<String, Integer> all = read(p);
 		l.subList(1, l.size()).sort(
 			new java.util.Comparator<String>() {

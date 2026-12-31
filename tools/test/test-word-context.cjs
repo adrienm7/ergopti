@@ -19,7 +19,10 @@
  *    the recorded floors (context_quality.json), which only rise: each kind of
  *    typing mistake has its own, with and without the next word.
  *
- * USAGE: npm run test:word-context [-- --print | --raise]
+ * The suite runs it as two checks, which take minutes each: the answers of the
+ * engines (1 to 3) and the quality (4). Without --part, both run.
+ *
+ * USAGE: npm run test:word-context [-- --part=answers | --part=quality] [--print | --raise]
  * --print shows the answers of the engine for each case instead of comparing.
  * --raise records the figures that are better than their floor, when none is worse.
  * ==============================================================================
@@ -35,28 +38,27 @@ const path = require('node:path');
 const { promisify } = require('node:util');
 
 const builder = require('../build/build-word-context.cjs');
+const { cliOption } = require('../lib/host/cli-option.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { figures, mistakeFigures, signFigures } = require('./lib/word-figures.cjs');
-const { drawnLines } = require('./lib/word-questions.cjs');
 const { replayLines } = require('./lib/word-cases.cjs');
-const { regressionLines, replayLua } = require('./lib/word-replay-lua.cjs');
+const { CATALOG, languageNames, wordLines } = require('./lib/word-lines.cjs');
+const { replayLua } = require('./lib/word-replay-lua.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
-const CATALOG = path.join(PACKAGE, 'catalog');
 const LANGUAGES = path.join(CATALOG, 'languages');
 const TESTS = path.join(PACKAGE, 'tests', 'android');
 const QUALITY = path.join(TESTS, 'integration', 'context_quality.json');
 const JAVA_RELEASE = '8';
 const SWIFT_BUILD = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'swift-dictionary');
 const RAISE = process.argv.includes('--raise');
+const PARTS = { answers: checkAnswers, quality: checkQuality };
 
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 const sources = JSON.parse(read(LANGUAGES, 'context_sources.json')).languages;
 const vectors = JSON.parse(read(TESTS, 'unit', 'context.cases.json'));
 const learned = JSON.parse(read(PACKAGE, 'tests', 'common', 'unit', 'learned_vectors.json'));
 const floors = JSON.parse(read(QUALITY));
-const readHeld = (held) => read(expand(held.path));
-const readCoarse = (source) => read(expand(source.never_suggested));
 const expand = (template) => path.join(repoPaths.REPO_ROOT, repoPaths.expand(template));
 
 /**
@@ -112,7 +114,8 @@ function checkLearned(jvm) {
 			learned.domains.join(','),
 			...['times', 'shortest', 'longest', 'most_words', 'most_pairs', 'most_addresses'].map(
 				(name) => String(learned.limits[name])
-			)
+			),
+			String(learned.usual)
 		],
 		`${steps.map(({ line }) => line).join('\n')}\n`
 	).split(/\r?\n/);
@@ -211,10 +214,8 @@ function replaySwift(lines, names, answers) {
 		SWIFT_BUILD
 	];
 	run('swift', build);
-	const program = path.join(
-		run('swift', [...build, '--show-bin-path']).trim(),
-		'ReplayContextCases'
-	);
+	// The name of the product in Package.swift, which the measure of the iPhone builds too.
+	const program = path.join(run('swift', [...build, '--show-bin-path']).trim(), 'word-replay');
 	const input = `${lines.map(({ line }) => line).join('\n')}\n`;
 	const swift = run(program, [CATALOG, ...names], input).split('\n');
 	lines.forEach(({ where }, i) => assert.equal(swift[i], answers[i], `Swift: ${where}`));
@@ -240,22 +241,22 @@ async function checkQuality(jvm) {
 			expand(held.path),
 			...more
 		]);
-	const measures = await pooled(
-		texts.flatMap((text) => [
-			() => measure('Measure', text),
-			() => measure('MeasureMistakes', text, path.join(TESTS, 'integration', 'confused_words.txt'))
-		])
+	// One pool for all: a second one waited for the longest measure of the first.
+	const perText = texts.flatMap((text) => [
+		() => measure('Measure', text),
+		() => measure('MeasureMistakes', text, path.join(TESTS, 'integration', 'confused_words.txt'))
+	]);
+	const perLanguage = sources.map(
+		(source) => () =>
+			measure(
+				'MeasureSigns',
+				{ source, held: source.held_out },
+				path.join(TESTS, 'integration', 'signs.txt')
+			)
 	);
-	const signs = await pooled(
-		sources.map(
-			(source) => () =>
-				measure(
-					'MeasureSigns',
-					{ source, held: source.held_out },
-					path.join(TESTS, 'integration', 'signs.txt')
-				)
-		)
-	);
+	const found = await pooled([...perText, ...perLanguage]);
+	const measures = found.slice(0, perText.length);
+	const signs = found.slice(perText.length);
 	const worseSigns = sources.flatMap(({ language }, i) => {
 		const measured = signFigures(signs[i]);
 		assert.deepEqual(Object.keys(measured), Object.keys(floors[language].signs), language);
@@ -290,67 +291,72 @@ async function checkQuality(jvm) {
 	});
 	assert.deepEqual(worse, [], 'figures worse than their record');
 	if (RAISE) fs.writeFileSync(QUALITY, `${JSON.stringify(floors, null, '\t')}\n`);
+	console.log(`word context: the quality on ${texts.length} texts is as recorded.`);
 }
 
-/** Compiles the engine and checks the cases and the quality. */
-async function main() {
+/**
+ * Holds the data to its sources and every engine to the recorded answers.
+ * @param {string[]} jvm What starts a compiled class.
+ */
+async function checkAnswers(jvm) {
 	await checkData();
+	const recorded = replayLines(vectors);
+	const lines = wordLines();
+	const names = languageNames();
+	const answers = run(
+		'java',
+		[...jvm, 'ergopti.dictionary.ReplayContextCases', CATALOG, ...names],
+		`${lines.map(({ line }) => line).join('\n')}\n`
+	).split(/\r?\n/);
+	if (process.argv.includes('--print')) {
+		recorded.forEach(({ where }, i) => console.log(`${where}  =>  ${answers[i]}`));
+		return;
+	}
+	lines.forEach(({ where, expected }, i) => {
+		if (expected !== undefined) assert.equal(answers[i], expected, where);
+	});
+	replaySwift(lines, names, answers);
+	await replayLua(lines, [CATALOG, ...names], answers);
+	assert.ok(lines.filter(({ expected }) => expected !== undefined).length > 80, 'cases compared');
+	checkLearned(jvm);
+	console.log(`word context: data and ${recorded.length} replayed lines are as recorded.`);
+}
+
+/** Compiles the engine into a folder. */
+function compileEngine(classes) {
+	const java = [
+		path.join('src', 'android', 'engine'),
+		path.join('_generated', 'android', 'engine'),
+		path.join('tests', 'android', 'unit'),
+		path.join('tests', 'android', 'integration')
+	].flatMap((folder) =>
+		fs
+			.readdirSync(path.join(PACKAGE, folder))
+			.filter((file) => file.endsWith('.java'))
+			.map((file) => path.join(PACKAGE, folder, file))
+	);
+	run('javac', [
+		'--release',
+		JAVA_RELEASE,
+		'-Xlint:-options',
+		'-encoding',
+		'UTF-8',
+		'-d',
+		classes,
+		...java
+	]);
+}
+
+/** Runs the part asked for, or both. */
+async function main() {
+	// --print asks for the answers of the cases, --raise for the figures.
+	const part = cliOption('part') ?? (process.argv.includes('--print') ? 'answers' : undefined);
+	assert.ok(part === undefined || Object.hasOwn(PARTS, part), `no part is named ${part}`);
 	const classes = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-words-'));
 	try {
-		const java = [
-			path.join('src', 'android', 'engine'),
-			path.join('_generated', 'android', 'engine'),
-			path.join('tests', 'android', 'unit'),
-			path.join('tests', 'android', 'integration')
-		].flatMap((folder) =>
-			fs
-				.readdirSync(path.join(PACKAGE, folder))
-				.filter((file) => file.endsWith('.java'))
-				.map((file) => path.join(PACKAGE, folder, file))
-		);
-		run('javac', [
-			'--release',
-			JAVA_RELEASE,
-			'-Xlint:-options',
-			'-encoding',
-			'UTF-8',
-			'-d',
-			classes,
-			...java
-		]);
+		compileEngine(classes);
 		const jvm = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes];
-
-		const recorded = replayLines(vectors);
-		const lines = [
-			...recorded,
-			...drawnLines({ sources, keyboards: vectors.keyboards, readHeld, readCoarse }),
-			...regressionLines()
-		];
-		const names = sources.map(
-			(s) => `${s.language}=${path.basename(path.dirname(s.context.path))}`
-		);
-		const answers = run(
-			'java',
-			[...jvm, 'ergopti.dictionary.ReplayContextCases', CATALOG, ...names],
-			`${lines.map(({ line }) => line).join('\n')}\n`
-		).split(/\r?\n/);
-		if (process.argv.includes('--print')) {
-			recorded.forEach(({ where }, i) => console.log(`${where}  =>  ${answers[i]}`));
-			return;
-		}
-		lines.forEach(({ where, expected }, i) => {
-			if (expected !== undefined) assert.equal(answers[i], expected, where);
-		});
-		replaySwift(lines, names, answers);
-		await replayLua(lines, [CATALOG, ...names], answers);
-		assert.ok(lines.filter(({ expected }) => expected !== undefined).length > 80, 'cases compared');
-
-		checkLearned(jvm);
-
-		await checkQuality(jvm);
-		console.log(
-			`word context: data, ${recorded.length} replayed lines and quality are as recorded.`
-		);
+		for (const check of part ? [PARTS[part]] : Object.values(PARTS)) await check(jvm);
 	} finally {
 		fs.rmSync(classes, { recursive: true, force: true });
 	}

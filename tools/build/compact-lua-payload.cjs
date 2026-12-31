@@ -150,4 +150,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { compactLua, compactTree };
+module.exports = { compactLua, compactTree, refuseTrackedTree };

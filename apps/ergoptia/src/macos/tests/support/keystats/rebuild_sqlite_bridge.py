@@ -176,6 +176,16 @@ class RebuildSQLiteBridge:
         self.connections.clear()
 
 
+def how_it_ended(status, receipt, requests):
+    """Says what only the parent knows of a child that wrote no error of its own."""
+    import signal
+
+    cause = f"signal {signal.Signals(-status).name}" if status < 0 else f"status {status}"
+    end = "without its last message" if receipt is None else "after its last message"
+    last = f", the last « {requests[-1]} »" if requests else ""
+    return f"Lua SQLite fixture ended by {cause}, {end}, {len(requests)} request(s) served{last}"
+
+
 def run_fixture(lua, script, root, temporary, source_root=None, timeout=90):
     """Run a Lua JSON-line child against real SQLite, with an owned deadline."""
     import json
@@ -196,6 +206,7 @@ def run_fixture(lua, script, root, temporary, source_root=None, timeout=90):
     selector = selectors.DefaultSelector()
     selector.register(child.stdout, selectors.EVENT_READ)
     deadline, pending, receipt = time.monotonic() + timeout, b"", None
+    requests = []
     try:
         while True:
             while b"\n" not in pending:
@@ -215,13 +226,14 @@ def run_fixture(lua, script, root, temporary, source_root=None, timeout=90):
                 break
             if request.get("kind") != "request":
                 raise ValueError("unexpected Lua fixture message")
+            requests.append(request.get("op"))
             child.stdin.write(json.dumps(bridge.handle(request)) + "\n")
             child.stdin.flush()
         child.stdin.close()
         status = child.wait(timeout=max(0.1, deadline - time.monotonic()))
         if status != 0 or receipt is None:
             raise AssertionError(
-                child.stderr.read() or f"Lua SQLite fixture did not finish: exit {status}"
+                f"{how_it_ended(status, receipt, requests)}\n{child.stderr.read()}"
             )
         if bridge.connections or bridge.backups:
             raise AssertionError("Lua fixture retained SQLite connections or backups")

@@ -62,18 +62,56 @@ public final class Hotstrings {
 	private var immediate: [String: [Int]] = [:]
 	private var ending: [String: [Int]] = [:]
 	private var entries: [Entry] = []
+	/// Each entry as a search compares it, written at the first one: its next letters read them again.
+	private var folded: [String] = []
 	/// The capital forms whose signs are shifted: matched, never suggested.
 	private var forms: [Entry] = []
 	private var longest = 0
+	/// The most hotstrings one key writes, each found in the text of the one before; one lets none follow.
+	public var links = 1
+	/// What adds them all, until it is done.
+	private var unread: ((Hotstrings) -> Void)?
 
 	public init() {}
 
-	public var count: Int { entries.count }
+	/// - Parameter fill: Adds them all, when `read()` asks it or at the first key: the keyboard is drawn before.
+	public init(later fill: @escaping (Hotstrings) -> Void) { unread = fill }
+
+	public var isRead: Bool { unread == nil }
+
+	public func read() {
+		guard let fill = unread else { return }
+		unread = nil
+		fill(self)
+	}
+
+	public var count: Int {
+		read()
+		return entries.count
+	}
+	/// The most lines a search shows.
+	public static let mostFound = Tuning.Lessons.found
+
+	/// The active ones whose abbreviation or text holds what is asked, whatever its capitals and accents.
+	public func find(_ asked: String) -> [Entry] {
+		read()
+		let asked = Emojis.fold(asked.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+		for entry in entries.dropFirst(folded.count) { folded.append(Emojis.fold(entry.trigger + "\t" + entry.output)) }
+		return asked.isEmpty ? entries : zip(entries, folded).filter { $1.contains(asked) }.map(\.0)
+	}
+
+	/// Every active one, the first added first.
+	public var all: [Entry] {
+		read()
+		return entries
+	}
 
 	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
 	public func add(lines: String) throws {
-		for line in lines.split(separator: "\n") {
-			let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(Hotstrings.unescape)
+		// Cut at bytes: finding where each character ends took half of the time.
+		for line in lines.utf8.split(separator: UInt8(ascii: "\n")).map(Substring.init) {
+			let fields = line.utf8.split(separator: UInt8(ascii: "\t"), omittingEmptySubsequences: false)
+				.map { Hotstrings.unescape(Substring($0)) }
 			guard fields.count == 4, let flags = Int(fields[2]), let priority = Int(fields[3]) else {
 				throw KeyboardDataError("hotstrings: malformed line « \(line) »")
 			}
@@ -82,7 +120,9 @@ public final class Hotstrings {
 	}
 
 	static func unescape(_ field: Substring) -> String {
-		String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
+		// Almost none has one, and thousands are read before the keyboard is shown.
+		guard field.utf8.contains(UInt8(ascii: "\\")) else { return String(field) }
+		return String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
 	}
 
 	public func add(_ trigger: String, _ output: String, _ flags: Flags, priority: Int) {
@@ -137,7 +177,7 @@ public final class Hotstrings {
 
 	/// Both small sigmas are the same letter.
 	private static func key(_ lower: String) -> String {
-		lower.contains("ς") ? lower.replacing("ς", with: "σ") : lower
+		lower.unicodeScalars.contains("ς") ? lower.replacing("ς", with: "σ") : lower
 	}
 
 	private static func isInWord(_ c: Unicode.Scalar) -> Bool {
@@ -196,6 +236,7 @@ public final class Hotstrings {
 
 	/// What typing `key` after `before` replaces, or nil when the key is typed as it is.
 	public func match(_ before: String, _ key: String) -> Edit? {
+		read()
 		let now = best(before + key, in: immediate)
 		var ended: Hit?
 		var space = ""
@@ -211,14 +252,42 @@ public final class Hotstrings {
 		if let ended, now.map({ Hotstrings.wins(ended, over: $0) }) ?? true {
 			if ended.output.isSame(as: ended.typed) { return nil }
 			let echo = key == Hotstrings.magic ? "" : space + key
-			return Edit(
+			let edit = Edit(
 				remove: ended.typed.utf16.count + space.utf16.count, insert: ended.output + echo,
 				restore: Hotstrings.bare(ended.typed) + echo
 			)
+			return chained(before, edit, ended, echo: echo, end: space + key)
 		}
 		guard let now, !now.output.isSame(as: now.typed) else { return nil }
-		return Edit(
+		let edit = Edit(
 			remove: now.typed.utf16.count - key.utf16.count, insert: now.output, restore: Hotstrings.bare(now.typed)
+		)
+		return chained(before, edit, now, echo: "", end: "")
+	}
+
+	/// The one edit of a first hotstring and of those its text triggers in turn, none twice (cascade.lua of the computers).
+	/// - Parameters:
+	///   - echo: What the key writes after them all.
+	///   - end: What ended the first word and ends the next ones too; empty after an immediate hotstring. One that would
+	///     swallow it ends the chain.
+	private func chained(_ before: String, _ edit: Edit, _ first: Hit, echo: String, end: String) -> Edit {
+		let kept = before.utf16.count - edit.remove
+		var start = kept
+		var text = String(decoding: before.utf16.prefix(kept), as: UTF16.self) + first.output
+		var used: Set<Int> = [first.entry.rank]
+		while used.count < links {
+			let now = best(text + end, in: immediate)
+			guard let next = end.isEmpty ? now : best(text, in: ending), !next.output.isSame(as: next.typed),
+				end.isEmpty || now.map({ Hotstrings.wins(next, over: $0) }) ?? true, used.insert(next.entry.rank).inserted
+			else { break }
+			let left = text.utf16.count - next.typed.utf16.count
+			start = min(start, left)
+			text = String(decoding: text.utf16.prefix(left), as: UTF16.self) + next.output
+		}
+		if used.count == 1 { return edit }
+		return Edit(
+			remove: before.utf16.count - start, insert: String(decoding: text.utf16.dropFirst(start), as: UTF16.self) + echo,
+			restore: String(decoding: before.utf16.prefix(kept).dropFirst(start), as: UTF16.self) + edit.restore
 		)
 	}
 
@@ -230,6 +299,7 @@ public final class Hotstrings {
 	/// The entries whose trigger begins with the word being typed, the most useful first.
 	public func suggest(_ word: String, max: Int) -> [Entry] {
 		guard word.utf16.count >= Hotstrings.shortest, max > 0 else { return [] }
+		read()
 		let start = Casing.lower(word)
 		let found = entries.filter {
 			$0.lower.hasPrefix(start) && Hotstrings.output($0, begun: word) != nil && !$0.output.contains("\n")

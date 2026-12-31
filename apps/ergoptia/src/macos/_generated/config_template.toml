@@ -587,9 +587,16 @@ time_activation_seconds = 0.75
 
 
 [hotstrings.dictionary]
-autocorrect = false
+correct = "auto"
+grammar = true
+correct_send = true
+words_bold = "normal"
+words_mild = false
 completion = false
-languages = ["fr"]
+learn = true
+learn_times = 2
+learn_next = true
+languages = ["system"]
 disabled_apps = []
 
 
@@ -716,6 +723,7 @@ script_altgr_escape = "script_quit"
 
 [shortcuts.keyboard]
 secondary_star = "open_hotstrings_editor"
+primary_secondary_space = "emoji_picker"
 
 
 
@@ -939,6 +947,26 @@ key_combinations = true
 
 [ui]
 menubar_icon = "v1"
+
+
+
+
+
+[clipboard]
+history_enabled = true
+days = 30
+most = 1000
+longest = 100000
+heaviest = 4000000
+code_minutes = 60
+sensitive_minutes = 60
+private_windows = true
+pictures_enabled = true
+pictures_most = 50
+pictures_days = 7
+picture_megabytes = 16
+pictures_megabytes = 256
+clean_links = false
 
 
 

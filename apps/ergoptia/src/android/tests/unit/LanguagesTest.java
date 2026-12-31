@@ -401,7 +401,7 @@ public class LanguagesTest extends Bench {
 	public void theFirstDrawingComesBeforeTheNetwork() throws Exception {
 		start(1170);
 		Assert.assertEquals(0, phone().getNetworkCallbacks().size());
-		ShadowLooper.idleMainLooper(Downloads.LISTENS_AFTER, java.util.concurrent.TimeUnit.MILLISECONDS);
+		ShadowLooper.idleMainLooper(Clavier.TIDY_MS + Downloads.LISTENS_AFTER, java.util.concurrent.TimeUnit.MILLISECONDS);
 		Assert.assertEquals("words and emojis", 2, phone().getNetworkCallbacks().size());
 	}
 

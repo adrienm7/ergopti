@@ -144,12 +144,14 @@ final class Bottom {
 	static List<Cell> parse(String s) {
 		List<Cell> r = new ArrayList<Cell>();
 		for (String c : s.split(",")) {
-			String[] p = c.trim().split(":");
+			// Every part, the empty ones too: a file written by hand may hold « : » alone.
+			String[] p = c.trim().split(":", -1);
 			String[] own = p[0].split("=", -1);
 			if (index(own[0]) < 0 || own[0].equals(TEXT) != (own.length == 3)) continue;
 			float w = 1;
 			if (p.length > 1) try {
-				w = Math.max(.6f, Math.min(9, Float.parseFloat(p[1])));
+				float asked = Float.parseFloat(p[1]);
+				if (!Float.isNaN(asked)) w = Math.max(.6f, Math.min(9, asked));
 			} catch (NumberFormatException e) {
 				w = 1;
 			}

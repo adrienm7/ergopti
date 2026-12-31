@@ -41,17 +41,25 @@ public struct RowKeys: Equatable, Sendable {
 	private var next = 0
 
 	public init(_ row: String) {
-		let parts = row.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-		isEven = parts.contains(RowKeys.even)
-		for part in parts where part != RowKeys.even {
-			let sides = part.split(separator: ":", maxSplits: 1)
-			let names = sides[0].split(separator: "=", omittingEmptySubsequences: false).map(String.init)
-			add(names[0], width: sides.count > 1 ? Double(sides[1]) ?? 1 : 1)
+		let parts = row.split(separator: ",").map(RowKeys.read)
+		isEven = parts.contains { $0.names[0] == RowKeys.even }
+		for (names, width) in parts where names[0] != RowKeys.even && !names[0].isEmpty {
+			add(names[0], width: width)
 			if names.count == 3 {
 				(items[items.count - 1].text, items[items.count - 1].label) = (RowKeys.decoded(names[1]) ?? "", RowKeys.decoded(names[2]) ?? "")
 			}
 		}
 	}
+
+	/// The names and the width of a key, « text=what=label:width ». A row may come from a file written by hand: whatever is
+	/// between two commas gives a name, an empty one at worst, and a width that can be drawn.
+	static func read(_ key: some StringProtocol) -> (names: [String], width: Double) {
+		let sides = key.trimmingCharacters(in: .whitespaces).split(separator: ":", omittingEmptySubsequences: false)
+		let width = sides.count > 1 ? Double(sides[1]) ?? 1 : 1
+		return (sides[0].split(separator: "=", omittingEmptySubsequences: false).map(String.init), width.isNaN ? 1 : held(width))
+	}
+
+	private static func held(_ width: Double) -> Double { min(max(width, widths.lowerBound), widths.upperBound) }
 
 	/// The row as the settings hold it. A key of the user's own that writes nothing is no key.
 	public var row: String {
@@ -69,13 +77,13 @@ public struct RowKeys: Equatable, Sendable {
 
 	private static let plain = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_*")
 
-	private static func encoded(_ text: String) -> String { text.addingPercentEncoding(withAllowedCharacters: plain) ?? "" }
+	private static func encoded(_ text: String) -> String { text.addingPercentEncoding(withAllowedCharacters: plain)! }
 
 	/// Android writes a space as « + ».
 	static func decoded(_ text: String) -> String? { text.replacingOccurrences(of: "+", with: " ").removingPercentEncoding }
 
 	public mutating func add(_ action: String, width: Double = 1) {
-		items.append(Item(id: next, action: action, width: min(max(width, RowKeys.widths.lowerBound), RowKeys.widths.upperBound)))
+		items.append(Item(id: next, action: action, width: RowKeys.held(width)))
 		next += 1
 	}
 

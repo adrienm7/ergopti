@@ -6,6 +6,7 @@ translates: none
 title: 'Roulements au clavier : faut-il en chercher le plus possible ?'
 summary: Un roulement, ce sont deux touches tapées à la suite par deux doigts de la même main. L’AZERTY en compte plus que le bépo ou Ergopti, sans être plus agréable, car la plupart obligent à changer de rangée ou à s’étirer. Mieux vaut chercher de bons roulements que beaucoup de roulements.
 description: Ce qu’est un roulement au clavier, ce qui en fait un bon, combien en compte chaque disposition, et comment en placer de meilleurs, mesures à l’appui.
+category: metrics
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson et Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf
@@ -19,9 +20,9 @@ related_terms:
   - row-jump
   - alternation
 related:
-  - post:rolls-or-alternation
+  - article:rolls-or-alternation
   - article:why-put-the-vowels-on-one-side
-  - post:redirects-and-bad-redirects-sturdy
+  - article:redirects-and-bad-redirects-sturdy
   - article:typing-metrics-explained
 keywords:
   - roulement clavier
@@ -76,7 +77,7 @@ elle roule, et plus elle risque ces demi-tours.
 Le bépo, Optimot et Ergopti roulent moins, parce qu’ils [réunissent les
 voyelles](article:why-put-the-vowels-on-one-side) d’un seul côté. En échange, ils n’ont presque plus de
 redirections. Ergo-L accepte l’inverse. Aucune mesure sérieuse ne départage ces deux familles : le
-[débat](post:rolls-or-alternation) est ancien, et les données restent rares.
+[débat](article:rolls-or-alternation) est ancien, et les données restent rares.
 
 ## Qu’est-ce qui fait un bon roulement ?
 

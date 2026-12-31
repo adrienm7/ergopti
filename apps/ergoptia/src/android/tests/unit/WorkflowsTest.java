@@ -4,15 +4,9 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.text.InputType;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.ListView;
-import java.util.ArrayList;
-import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assert;
@@ -209,37 +203,6 @@ public class WorkflowsTest extends Fingers {
 
 	// ----- The settings -----
 
-	private void choose(String line) {
-		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-		Assert.assertTrue(line, d.isShowing());
-		ListView l = d.getListView();
-		List<String> all = new ArrayList<>();
-		for (int i = 0; i < l.getAdapter().getCount(); i++) {
-			all.add(l.getAdapter().getItem(i).toString());
-			if (!line.equals(l.getAdapter().getItem(i))) continue;
-			l.performItemClick(l.getAdapter().getView(i, null, l), i, i);
-			settle();
-			return;
-		}
-		Assert.fail("no line " + line + " in " + all);
-	}
-
-	private static EditText field(View v) {
-		if (v instanceof EditText) return (EditText) v;
-		if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
-			EditText t = field(((ViewGroup) v).getChildAt(i));
-			if (t != null) return t;
-		}
-		return null;
-	}
-
-	private void answer(String text) {
-		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-		field(d.getWindow().getDecorView()).setText(text);
-		d.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
-		settle();
-	}
-
 	@Test
 	public void oneIsMadeFromShortLists() throws Exception {
 		workflows();
@@ -341,5 +304,42 @@ public class WorkflowsTest extends Fingers {
 
 	private static String step(String kind) {
 		return Workflows.named(Shared.Workflows.KINDS_ID, Shared.Workflows.KINDS_NAME, kind);
+	}
+
+	/** What a step becomes for each kind of action, and what it says it runs. */
+	@Test
+	public void aStepTakesTheKindOfItsAction() throws Exception {
+		String[][] kinds = {
+			{ Needs.of(Needs.APP, "org.example"), Needs.APP, "org.example" },
+			{ Needs.of(Needs.LINK, "https://example.org"), "url", "https://example.org" },
+		};
+		for (String[] c : kinds) {
+			JSONObject step = new JSONObject().put("old", 1);
+			Workflows.becomes(step, c[0]);
+			Assert.assertFalse(step.has("old"));
+			Assert.assertEquals(c[1], step.getString(ergopti.workflows.Fields.TARGET));
+			Assert.assertEquals(c[2], step.getString(ergopti.workflows.Fields.VALUE));
+			Assert.assertEquals(c[0], Workflows.opened(step));
+		}
+		for (String action : new String[] { Gestes.IDS[1], Needs.of(Needs.WORKFLOW, "one") }) {
+			JSONObject step = new JSONObject();
+			Workflows.becomes(step, action);
+			Assert.assertEquals(action, Workflows.action(step));
+			Assert.assertEquals(action.contains("one"), Workflows.is(action));
+		}
+		Assert.assertFalse("none was chosen", Workflows.is(Needs.WORKFLOW));
+	}
+
+	/** A stored list is read up to the most workflows a phone keeps. */
+	@Test
+	public void howManyAreRead() throws Exception {
+		org.json.JSONArray all = new org.json.JSONArray();
+		for (int i = 0; i < Shared.Workflows.WORKFLOWS_MAX; i++) all.put(i);
+		JSONObject file = new JSONObject().put(ergopti.workflows.Fields.WORKFLOWS, all);
+		Assert.assertTrue(Workflows.reads(""));
+		Assert.assertTrue(Workflows.reads(file.toString()));
+		all.put(0);
+		Assert.assertFalse(Workflows.reads(file.toString()));
+		Assert.assertFalse(Workflows.reads("{"));
 	}
 }

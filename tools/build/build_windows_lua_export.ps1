@@ -1,6 +1,6 @@
 # tools/build/build_windows_lua_export.ps1
-# Build the Windows driver's Lua hosts, the export host and the words host; each executable and its source identity
-# travel together.
+# Build the Windows driver's Lua host, the one program of its word engine and of the layout editor's export; the
+# executable and its source identity travel together.
 # The pinned Lua archive (ergopti_lua_export.pin.json) is downloaded unless -SourceArchive names it;
 # -Publish copies the qualified executable, its identity and licence into windows/vendor.
 [CmdletBinding()]
@@ -97,21 +97,13 @@ foreach ($Line in $Notice) {
 }
 
 # source_fingerprint: SHA-256 of '<archive sha256>\n<host source sha256>\n' (the pin's rule).
-$HostSource = Join-Path $NativeSource 'ergopti_lua_export.c'
+$HostSource = Join-Path $NativeSource 'lua_host.c'
 $HostSha = (Get-FileHash -LiteralPath $HostSource -Algorithm SHA256).Hash.ToLowerInvariant()
 $Fingerprint = Get-TextSha256 ($Pin.sha256 + "`n" + $HostSha + "`n")
-$WordSource = Join-Path $NativeSource 'words_host.c'
-$WordSha = (Get-FileHash -LiteralPath $WordSource -Algorithm SHA256).Hash.ToLowerInvariant()
-$WordFingerprint = Get-TextSha256 ($Pin.sha256 + "`n" + $WordSha + "`n")
 
 # /Tc names each C source: /TC would also read the .obj inputs of a link step as C.
 $Common = @('/nologo', '/Brepro', '/std:c11', '/O2', '/MT', '/guard:cf', '/D_CRT_SECURE_NO_WARNINGS', ('/I' + $LuaSource))
-# The strict warnings of a host's own source, with the define that names its fingerprint.
-function Get-StrictFlags {
-	param([string]$Define, [string]$HostFingerprint)
-	return @('/W4', '/WX', '/wd5105', ('/D' + $Define + '=' + $HostFingerprint))
-}
-$Strict = Get-StrictFlags 'ERGOPTI_LUA_EXPORT_FINGERPRINT' $Fingerprint
+$Strict = @('/W4', '/WX', '/wd5105', ('/DLUA_HOST_FINGERPRINT=' + $Fingerprint))
 $Link = @('/link', '/Brepro', '/MACHINE:X64', '/DYNAMICBASE', '/HIGHENTROPYVA', '/NXCOMPAT', '/guard:cf')
 $Objects = @()
 Push-Location -LiteralPath $BuildRoot
@@ -123,14 +115,11 @@ try {
 		Invoke-LuaExportBuildCommand 'cl.exe' ($Common + @('/W0', '/c', ('/Tc' + (Join-Path $LuaSource $File)), ('/Fo' + $Object)))
 		$Objects += $Object
 	}
-	Invoke-LuaExportBuildCommand 'cl.exe' ($Common + $Strict + @(('/I' + $NativeSource), ('/Tc' + (Join-Path $NativeSource 'ergopti_lua_export_test.c'))) + $Objects + @('/Feergopti_lua_export_test.exe') + $Link)
+	Invoke-LuaExportBuildCommand 'cl.exe' ($Common + $Strict + @(('/I' + $NativeSource), ('/Tc' + (Join-Path $NativeSource 'lua_host_test.c'))) + $Objects + @('/Felua_host_test.exe') + $Link)
 	$Scratch = Join-Path $BuildRoot 'scratch'
 	New-Item -ItemType Directory -Force -Path $Scratch | Out-Null
-	Invoke-LuaExportBuildCommand (Join-Path $BuildRoot 'ergopti_lua_export_test.exe') @($SharedRoot, $Scratch)
-	Invoke-LuaExportBuildCommand 'cl.exe' ($Common + $Strict + @(('/Tc' + $HostSource)) + $Objects + @('/Feergopti_lua_export.exe') + $Link)
-	# The words host: the same pinned Lua and objects, the shared word engine, its own fingerprint.
-	$WordStrict = Get-StrictFlags 'WORDS_HOST_FINGERPRINT' $WordFingerprint
-	Invoke-LuaExportBuildCommand 'cl.exe' ($Common + $WordStrict + @(('/Tc' + $WordSource)) + $Objects + @('/Fewords_host.exe') + $Link)
+	Invoke-LuaExportBuildCommand (Join-Path $BuildRoot 'lua_host_test.exe') @($SharedRoot, $Scratch)
+	Invoke-LuaExportBuildCommand 'cl.exe' ($Common + $Strict + @(('/Tc' + $HostSource)) + $Objects + @('/Felua_host.exe') + $Link)
 } finally { Pop-Location }
 
 # Qualifies one built host: its identity, its x64 PE mitigations and its single system dependency, then writes
@@ -171,16 +160,33 @@ function Confirm-LuaHost {
 		[Text.UTF8Encoding]::new($false))
 }
 
-Confirm-LuaHost 'ergopti_lua_export' $Fingerprint
-Confirm-LuaHost 'words_host' $WordFingerprint
-# The words host just built answers what a driver asks and the shared word cases, in its sandbox, as recorded.
-Invoke-LuaExportBuildCommand 'npm' @('run', '--silent', 'test:word-engine-host')
+Confirm-LuaHost 'lua_host' $Fingerprint
+# The host just built answers, in its sandbox, what a driver asks its word engine and the shared word cases as
+# recorded, then exports a layout byte for byte as the site does. It is asked alone: the job that builds the
+# application installs no npm package.
+Invoke-LuaExportBuildCommand 'node' @((Join-Path (Split-Path $PSScriptRoot -Parent) 'test/test-word-engine-host.cjs'),
+	'--host', (Join-Path $BuildRoot 'lua_host.exe'), '--host-alone')
+# The site's converter, which the export is compared with, runs in a plain Lua, and Windows has none: the whole
+# interpreter of the same archive is built for this comparison alone, in a folder nothing is taken from.
+$Reference = Join-Path $BuildRoot 'reference'
+New-Item -ItemType Directory -Force -Path $Reference | Out-Null
+$Interpreter = @(Get-ChildItem -LiteralPath $LuaSource -Filter 'l*.c' | Where-Object { $_.Name -cne 'luac.c' } |
+	ForEach-Object { '/Tc' + $_.FullName })
+Push-Location -LiteralPath $Reference
+try { Invoke-LuaExportBuildCommand 'cl.exe' ($Common + @('/W0') + $Interpreter + @('/Felua.exe') + $Link) }
+finally { Pop-Location }
+$MachinePath = $env:PATH
+$env:PATH = $Reference + [IO.Path]::PathSeparator + $MachinePath
+$env:ERGOPTI_LUA_EXPORT_HOST = Join-Path $BuildRoot 'lua_host.exe'
+try { Invoke-LuaExportBuildCommand 'npm' @('run', '--silent', 'test:layout-editor-target-exports') }
+finally {
+	$env:PATH = $MachinePath
+	Remove-Item Env:ERGOPTI_LUA_EXPORT_HOST
+}
 if ($Publish) {
 	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor'
-	foreach ($Name in @('ergopti_lua_export', 'words_host')) {
-		foreach ($Extension in @('.exe', '.json')) {
-			Copy-Item -LiteralPath (Join-Path $BuildRoot ($Name + $Extension)) -Destination (Join-Path $Vendor ($Name + $Extension))
-		}
+	foreach ($Extension in @('.exe', '.json')) {
+		Copy-Item -LiteralPath (Join-Path $BuildRoot ('lua_host' + $Extension)) -Destination (Join-Path $Vendor ('lua_host' + $Extension))
 	}
 }
-Write-Host ('Lua hosts qualified: ' + $Pin.lua_release + ', export ' + $Fingerprint + ', words ' + $WordFingerprint)
+Write-Host ('Lua host qualified: ' + $Pin.lua_release + ', ' + $Fingerprint)

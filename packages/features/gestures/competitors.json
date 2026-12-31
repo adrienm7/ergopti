@@ -3,7 +3,7 @@
 	"ergopti": [
 		{
 			"key": "touchpad-gestures",
-			"support": "yes",
+			"user_features": ["touchpad-gestures"],
 			"fact": "Taps and swipes of two to five fingers, diagonals included, run an action on Windows, macOS and Linux.",
 			"source": "{ergoptia.shared}/settings/data/features/manifest.toml"
 		}

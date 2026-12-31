@@ -114,7 +114,8 @@ function Get-MatchOptions {
 	$Options = New-Object Ergopti.ScreenVision.MatchOptions
 	$Options.Threshold = [double]$Raw.threshold
 	$Options.Scales = [double[]]@($Raw.scales)
-	$Options.DisplayScales = [double[]]@($Raw.display_scales)
+	# A missing list is no known scale; @($null) would hold a scale of zero.
+	$Options.DisplayScales = if ($null -ne $Raw.display_scales) { [double[]]@($Raw.display_scales) } else { $null }
 	$Options.CoarseMinPx = [int]$Raw.coarse_min_px
 	$Options.CoarseMargin = [double]$Raw.coarse_margin
 	$Options.CoarseCandidates = [int]$Raw.coarse_candidates
@@ -151,6 +152,8 @@ function ConvertTo-FrameAnswer {
 function Find-Templates {
 	param($Gray, $Request, [double]$DisplayScale = 0)
 	$Options = Get-MatchOptions $Request.options
+	$Refusal = [Ergopti.ScreenVision.Matcher]::ScalesRefusal($Options)
+	if ($null -ne $Refusal) { return @{ reason = $Refusal } }
 	$Hits = @()
 	$Refused = @{}
 	foreach ($Template in @($Request.templates)) {
@@ -236,6 +239,7 @@ function Invoke-Request {
 		"match" {
 			$Gray = [Ergopti.ScreenVision.Capture]::LoadGray([string]$Request.source)
 			$Found = Find-Templates $Gray $Request
+			if ($null -ne $Found.reason) { return @{ ok = $false; reason = $Found.reason } }
 			return @{ ok = $true; hits = $Found.hits; refused = $Found.refused; scale = 1 }
 		}
 		"ocr" {
@@ -249,6 +253,7 @@ function Invoke-Request {
 			try {
 				$Gray = [Ergopti.ScreenVision.Capture]::ToGray($Target.bitmap)
 				$Found = Find-Templates $Gray $Request $Target.display_scale
+				if ($null -ne $Found.reason) { return @{ ok = $false; reason = $Found.reason } }
 				$Answer = @{ ok = $true; frame = (ConvertTo-FrameAnswer $Target.frame); scale = 1
 					display_scale = $Target.display_scale
 					width = $Gray.Width; height = $Gray.Height; hits = $Found.hits; refused = $Found.refused }

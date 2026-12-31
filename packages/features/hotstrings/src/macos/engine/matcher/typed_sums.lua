@@ -27,6 +27,7 @@ local Rule = require("hotstrings.engine.matcher.typed_sum")
 local LlmContext = require("ai.engine.api.context")
 local Logger = require("core.logger.engine.logger")
 local km_utils = require("hotstrings.engine.expander.utils")
+local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 local text_utils = require("core.text.engine.utils")
 
 local LOG = "keymap.typed_sums"
@@ -54,9 +55,9 @@ end
 --- What to type right after the « = » the buffer ends with.
 --- @param state table The keymap's core state.
 --- @param chars string The character typed, the end of the buffer.
---- @return string|nil written Nil when the setting is off or no sum ends there.
+--- @return string|nil written Nil when the setting is off, the text is left alone or no sum ends there.
 function M.written(state, chars)
-	if state.typed_sums_enabled ~= true or chars ~= EQUALS then return nil end
+	if state.typed_sums_enabled ~= true or chars ~= EQUALS or QuietTyping.is_on() then return nil end
 	return Rule.written(state.buffer, Rule.decimal_comma(require("hotstrings.engine.dynamic.typography.typography_settings").current().language, shared_json))
 end
 

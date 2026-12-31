@@ -93,8 +93,11 @@ _TACF_Refusals() {
 	for Bad in [0, -1, 1.01, "high"]
 		AssertEqual("The threshold is a number in ]0, 1].", _TACF_Message(Image, Button, Map("threshold", Bad)),
 			"threshold " . Bad)
-	for Bad in ["1", []]
-		AssertEqual("The matcher needs at least one scale.", _TACF_Message(Image, Button, Map("scales", Bad)))
+	for Bad in ["1", []] {
+		AssertEqual("", _TACF_Message(Image, Button, Map("scales", Bad)), "scales " . A_Index . " raise nothing")
+		AssertEqual("", AutoClickFind(Image, Button, _TACF_Options(Map("scales", Bad)), &Reason))
+		AssertEqual("invalid_request", Reason, "scales " . A_Index . " are refused")
+	}
 	for Bad in [Map("coarse_min_px", 1), Map("coarse_margin", -0.1), Map("coarse_candidates", 0)]
 		AssertEqual("The coarse search options are out of range.", _TACF_Message(Image, Button, Bad))
 	AssertEqual("The capture must be an image object.", _TACF_Message("", Button, 0))

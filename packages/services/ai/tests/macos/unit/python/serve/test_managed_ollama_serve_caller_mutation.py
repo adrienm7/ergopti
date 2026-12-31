@@ -333,6 +333,8 @@ class CallerPipe(ServeCase):
         self.assertIsNone(self.state._cleanup_debt)
 
     def test_attaching_happens_once(self):
+        second = selectors.DefaultSelector()
+        self.addCleanup(second.close)
         selector = self.attached()
         second = selectors.DefaultSelector()
         self.addCleanup(second.close)

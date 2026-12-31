@@ -45,6 +45,7 @@ PACKAGE = ROOT / PATHS.rel("packages", "services/ai/src")
 SERVE_SOURCE = PACKAGE / "macos/engine/ollama/managed_ollama_serve.py"
 NONCE = "0123456789abcdef0123456789abcdef"
 NOW = 1000.0
+DESCRIPTORS = "/proc/self/fd"
 PROOF_HEADER = "X-Ergopti-Native-Proof"
 CHALLENGE_HEADER = "X-Ergopti-Native-Challenge"
 
@@ -172,19 +173,6 @@ def admission_response(owner, headers):
     return FakeResponse(dict(owner.operation.listener), body, [(PROOF_HEADER, proof)])
 
 
-def open_descriptors():
-    """The descriptors this process holds, or None where the system does not list them."""
-    folder = Path("/proc/self/fd")
-    if not folder.is_dir():
-        return None
-    held = {}
-    for name in os.listdir(folder):
-        # The one that lists the folder is closed by then
-        with contextlib.suppress(FileNotFoundError):
-            held[name] = os.readlink(folder / name)
-    return set(held.items())
-
-
 @contextlib.contextmanager
 def descriptor_zero(descriptor):
     """Put a descriptor on standard input, which the owner names by number."""
@@ -203,12 +191,25 @@ def descriptor_zero(descriptor):
             os.close(saved)
 
 
+def held_descriptors():
+    """The descriptors of this process and what each is open on, where the system lists them."""
+    held = set()
+    if os.path.isdir(DESCRIPTORS):
+        for name in os.listdir(DESCRIPTORS):
+            # The one the listing itself used is closed by now
+            with contextlib.suppress(FileNotFoundError):
+                held.add((name, os.readlink(os.path.join(DESCRIPTORS, name))))
+    return held
+
+
 class ServeCase(unittest.TestCase):
     """A private home holding one admitted runtime, and a hand-moved clock."""
 
     def setUp(self):
-        # Registered first, so it looks once everything else is given back
-        self.addCleanup(self.nothing_left_open, open_descriptors())
+        # Registered first, so asked last. What a test leaves open is closed by the
+        # collector during a later test, at a moment that depends on the Python: one
+        # that compares its descriptors was red under 3.12 and green under 3.13.
+        self.addCleanup(self.assert_nothing_left_open, held_descriptors())
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.home = Path(temporary.name).resolve()
@@ -278,10 +279,8 @@ class ServeCase(unittest.TestCase):
         self.addCleanup(self.release, owner)
         return owner
 
-    def nothing_left_open(self, before):
-        """A descriptor left to the garbage collector closes during a later test."""
-        if before is not None:
-            self.assertEqual(open_descriptors() - before, set())
+    def assert_nothing_left_open(self, before):
+        self.assertEqual(sorted(held_descriptors() - before), [], "the test left these open")
 
     def release(self, owner):
         """Close what a test left open; its assertions are already made."""
@@ -292,11 +291,9 @@ class ServeCase(unittest.TestCase):
             for descriptor in getattr(held, "_fds", {}).values():
                 self.close(descriptor)
         self.close(owner.source_fd)
-        selector = getattr(owner.operation, "_selector", None)
-        if selector is not None:
-            selector.close()
-        guardian = getattr(owner.operation, "_default_guardian", None)
-        self.close(getattr(guardian, "_descriptor", None))
+        if isinstance(owner.operation, PeerlessImage):
+            owner.operation._close_selector()
+            self.close(getattr(owner.operation._default_guardian, "_descriptor", None))
 
     @staticmethod
     def close(descriptor):

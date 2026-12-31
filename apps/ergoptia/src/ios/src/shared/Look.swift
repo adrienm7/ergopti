@@ -107,6 +107,9 @@ struct Look {
 
 /// The sign and the spoken name of the keys that write no letter.
 enum KeySign {
+	/// The key of the space, where its name has no room.
+	static let space = "␣"
+
 	static func symbol(_ kind: KeyKind, isActive: Bool, isLocked: Bool) -> String? {
 		switch kind {
 		case .shift: return isLocked ? "capslock.fill" : isActive ? "shift.fill" : "shift"

@@ -64,11 +64,16 @@ Test("auto-click limits: the summed tables hold room for one zero row and column
 ; =========================
 
 _TACB_Tolerance() {
-	; 1.0e-8 is exactly one millionth of a percent: the last distance still accepted.
-	AssertEqual(0, _AutoClickPercent(1.0e-8))
-	AssertEqual("", _AutoClickPercent(1.1e-8), "beyond it")
+	; A millionth of a percent on either side of a whole percent.
+	for Whole in [1, 100, 250] {
+		for Side in [1, -1] {
+			AssertEqual(Whole, _AutoClickPercent(Whole / 100 + Side * 0.9e-8), Whole . " %, within it, side " . Side)
+			AssertEqual("", _AutoClickPercent(Whole / 100 + Side * 1.1e-8), Whole . " %, beyond it, side " . Side)
+		}
+	}
+	AssertEqual("", _AutoClickPercent(1.0e-8), "within it of no percent at all")
 }
-Test("auto-click limits: the display-scale tolerance includes its own value", _TACB_Tolerance)
+Test("auto-click limits: a display scale within a millionth of a whole percent is that percent", _TACB_Tolerance)
 
 _TACB_NoScaleInRegistry() {
 	Known := [1, 1.004, 2]

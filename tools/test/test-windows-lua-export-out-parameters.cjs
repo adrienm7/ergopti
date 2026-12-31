@@ -2,13 +2,13 @@
 
 /**
  * ==============================================================================
- * MODULE: Windows Lua Export Host Out-Parameter Initialization Test
+ * MODULE: Windows Lua Host Out-Parameter Initialization Test
  * DESCRIPTION:
- * The Windows build compiles the Lua export host (apps/ergoptia/src/windows/
- * native/ergopti_lua_export.c, also included by ergopti_lua_export_test.c) with
+ * The Windows build compiles the Lua host (lua_host.c, also included by
+ * lua_host_test.c) with
  * MSVC /W4 /WX, where C4701 ("potentially uninitialized local variable") is an
  * error. MSVC does not follow a local through a function that fills it by
- * address when that call sits on one branch only: run_step's input_length,
+ * address when that call sits on one branch only: run_export's input_length,
  * filled by read_input unless the input file failed to open, failed the
  * Windows build although every path that reads it was assigned. gcc, the only
  * compiler of the local proof (build-lua-export-host.cjs), accepts that code,
@@ -34,7 +34,7 @@ const NATIVE = path.join(
 	'platform',
 	'script_native'
 );
-const SOURCES = ['ergopti_lua_export.c', 'ergopti_lua_export_test.c'];
+const SOURCES = ['lua_host.c', 'lua_host_test.c'];
 // Statement keywords a declaration-shaped line can start with.
 const KEYWORDS = new Set(['return', 'goto', 'break', 'continue', 'else', 'case', 'do']);
 // One local declaration statement at function scope: a type, then declarators.
@@ -107,5 +107,5 @@ assert.deepEqual(
 	'initialize every local whose address is taken where it is declared (MSVC C4701 under /WX)'
 );
 console.log(
-	`[OK] Windows Lua export host: every out-parameter local is initialized (${SOURCES.join(', ')}).`
+	`[OK] Windows Lua host: every out-parameter local is initialized (${SOURCES.join(', ')}).`
 );

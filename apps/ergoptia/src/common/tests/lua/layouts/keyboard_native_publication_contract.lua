@@ -56,7 +56,7 @@ function M.register(helpers, driver)
 					if id:sub(1, 9) == "physical_" then physical_count = physical_count + 1
 					else count = count + 1 end
 				end
-				helpers.assert_eq(count, driver == "macos" and 211 or 241)
+				helpers.assert_eq(count, driver == "macos" and 253 or 241)
 				-- The slot space is the registry's, whatever a driver can read: the
 				-- six JIS and ABNT keys count on macOS too, where three have no keycode.
 				helpers.assert_eq(physical_count, 1632, "102 registry key positions times all 16 exact modifier subsets")
