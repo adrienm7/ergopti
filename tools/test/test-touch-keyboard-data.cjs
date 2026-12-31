@@ -20,6 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { layerVocabulary } = require('../lib/layouts/layer-vocabulary.cjs');
 
 const data = (...parts) =>
 	fs.readFileSync(
@@ -85,6 +86,7 @@ for (const file of [
 	'emoji',
 	'mail',
 	'gestures',
+	'navigation',
 	'statistics'
 ])
 	for (const [name, value] of Object.entries(JSON.parse(data(`${file}.json`)))) {
@@ -142,6 +144,28 @@ for (const id of androidOnly)
 		actions.some((action) => action.id === id),
 		`arrangements.json: androidOnly names no action « ${id} »`
 	);
+
+/** Each action of a layer of the computers does one of the phones, or says why not; each limit of iOS has its reason. */
+{
+	const gestures = JSON.parse(data('gestures.json'));
+	const layer = JSON.parse(data('navigation.json'));
+	const known = new Set(gestures.actions.map(({ id }) => id));
+	const { actions: words } = layerVocabulary();
+	const named = (list) => list.map(({ id }) => id).sort();
+	assert.deepEqual(named(layer.actions), named(words), 'navigation.json: actions of the computers');
+	for (const { does } of [...layer.actions, ...layer.chords, ...layer.selecting])
+		assert.ok(!does || known.has(does), `navigation.json: no action « ${does} »`);
+	for (const id of [...gestures.repeats, ...layer.selecting.map((move) => move.id)])
+		assert.ok(known.has(id), `gestures.json, navigation.json: no action « ${id} »`);
+	assert.deepEqual(
+		layer.limits.flatMap(({ actions: limited }) => limited).sort(),
+		[...gestures.androidOnly].sort(),
+		'navigation.json: the actions that iOS lacks each have one reason'
+	);
+	const whys = new Set(layer.whys.map(({ id }) => id));
+	for (const why of [layer.unknown, layer.keys, ...layer.limits.map(({ id }) => id)])
+		assert.ok(whys.has(why), `navigation.json: no reason « ${why} »`);
+}
 
 /** What a copy is must be told by its form, and by one form only. */
 const clipboard = JSON.parse(

@@ -756,6 +756,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-navigation",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/navigation.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-pen",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/pen.json"],
 			"version": 1

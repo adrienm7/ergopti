@@ -49,10 +49,8 @@ const SPEED_CASES = repoPaths.abs(
 );
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
-/** The rules of the modes, then what stands over the letters, which Android replays too. */
-const TOUCH_CASES = ['modes', 'over', 'layer_hold', 'line_edit'].map((name) =>
-	repoPaths.abs('packages', `features/touch-keyboard/tests/common/unit/${name}_vectors.json`)
-);
+/** The cases of the keyboard on a screen, which Android replays too. */
+const TOUCH_CASES = repoPaths.abs('packages', 'features/touch-keyboard/tests/common/unit');
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
@@ -445,8 +443,15 @@ function layers() {
 		path.join(RESOURCES, 'layer_vocabulary.json'),
 		JSON.stringify(makeData.layerVocabulary())
 	);
-	const advised = makeData.advisedLayer;
-	fs.copyFileSync(advised, path.join(RESOURCES, path.basename(advised)));
+	fs.writeFileSync(
+		path.join(RESOURCES, 'navigation.json'),
+		JSON.stringify({ ...makeData.navigation, repeats: FILES.gestures.repeats })
+	);
+	fs.mkdirSync(path.join(RESOURCES, 'layers'), { recursive: true });
+	fs.copyFileSync(
+		makeData.advisedLayer,
+		path.join(RESOURCES, 'layers', `${makeData.navigation.file}.toml`)
+	);
 }
 
 /** Writes the settings and what the tests compare them with; gives how many there are. */
@@ -483,7 +488,11 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, ...TOUCH_CASES])
+	const touch = fs.readdirSync(TOUCH_CASES).filter((name) => name.endsWith('_vectors.json'));
+	for (const file of [
+		...[LEARNED_CASES, SPEED_CASES, CHAIN_CASES],
+		...touch.map((name) => path.join(TOUCH_CASES, name))
+	])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }

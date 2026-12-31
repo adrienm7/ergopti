@@ -50,6 +50,7 @@ const SHARED = {
 	braille: { cells: ['a'] },
 	emoji: { usual: 'a' },
 	gestures: { androidOnly: ['a'] },
+	navigation: { file: 'own' },
 	tuning: { emojiNames: TUNING.emojiNames, hotstrings: { delay: 11 }, stats: { most: 0.5 } },
 	texts: { stats: { empty: 'Rien' } },
 	mail: { most: 1 },
@@ -118,8 +119,9 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	// Its own tests hold the vocabulary of the layers to the files of the computers.
 	plant(
 		'tools.lib/layouts/layer-vocabulary.cjs',
-		'module.exports = { layerVocabulary: () => ({ version: 1 }) };'
+		'module.exports = { RECOMMENDED_PATH: `${__dirname}/advised.toml`, layerVocabulary: () => ({ version: 1 }) };'
 	);
+	plant('tools.lib/layouts/advised.toml', 'the advised layer');
 	plant(
 		'tools.lib/published-words.cjs',
 		fs.readFileSync(repoPaths.abs('tools.lib', 'published-words.cjs'), 'utf8').replace(

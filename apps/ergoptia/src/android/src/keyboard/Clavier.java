@@ -3,6 +3,7 @@ package keyboard;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.inputmethodservice.InputMethodService;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -2188,7 +2189,19 @@ public class Clavier
 		} else if (a.equals("globe")) nextKeyboard();
 		else if (a.equals("settings")) settings();
 		else if (a.equals("hide")) hide();
+		else if (a.equals("volumeup")) sound(AudioManager.ADJUST_RAISE);
+		else if (a.equals("volumedown")) sound(AudioManager.ADJUST_LOWER);
+		else if (a.equals("mute")) sound(AudioManager.ADJUST_TOGGLE_MUTE);
 		else throw new IllegalArgumentException("action " + a);
+	}
+
+	/** Changes the sound the buttons of the phone would change now, and shows it as they do. */
+	private void sound(int how) {
+		((AudioManager) getSystemService(AUDIO_SERVICE)).adjustSuggestedStreamVolume(
+			how,
+			AudioManager.USE_DEFAULT_STREAM_TYPE,
+			AudioManager.FLAG_SHOW_UI
+		);
 	}
 
 	/** Where the keyboard stands for the way the screen is held; before Android has shown it, its width tells. */

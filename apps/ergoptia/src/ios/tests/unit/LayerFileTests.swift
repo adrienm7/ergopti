@@ -26,7 +26,8 @@ final class LayerFileTests: XCTestCase {
 		let cases = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: folder.appendingPathComponent("vectors.json")))
 		XCTAssertGreaterThanOrEqual(cases.vectors.count, 25)
 		for item in cases.vectors {
-			let text = try item.file.map(Fixtures.text)
+			// The only file the cases name is the layer the keyboard ships.
+			let text = try item.file.map { _ in try Fixtures.text("layers/ergopti.toml") }
 			let read = LayerFile(text ?? item.toml, platform: item.os, words: words)
 			XCTAssertEqual(read.errors.sorted(), item.expected.errors.sorted(), item.id)
 			XCTAssertEqual(read.layers.mapValues { $0.mapValues(\.form) }, item.expected.layers, item.id)

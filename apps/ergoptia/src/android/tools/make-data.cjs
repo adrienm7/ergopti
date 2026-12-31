@@ -308,6 +308,7 @@ function sharedClass() {
 		'emoji',
 		'mail',
 		'gestures',
+		'navigation',
 		'strikes',
 		'modes',
 		'drawn',
@@ -333,6 +334,7 @@ module.exports = Object.freeze({
 	// What the layers of the computers may name, and the one Ergopti advises: iOS carries both too.
 	advisedLayer: RECOMMENDED_PATH,
 	layerVocabulary,
+	navigation: readJson(touch('navigation.json')),
 	settingsPages,
 	sharedClass,
 	statistics,

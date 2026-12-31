@@ -75,7 +75,8 @@ public struct LayerFile {
 	}
 
 	private static let meta = "_meta", version = "schema_version", names = "layers", every = "all"
-	private static let keys = "keystroke:", call = "call:", count = "repeat_count:", nothing = "none", primary = "primary"
+	static let keys = "keystroke:"
+	private static let call = "call:", count = "repeat_count:", nothing = "none", primary = "primary"
 	private static let type = "invalid_value_type", field = "unknown_field", absent = "unavailable_on_os"
 
 	/// « code|layer|section|key|reason » for each thing refused, in the words every loader uses.

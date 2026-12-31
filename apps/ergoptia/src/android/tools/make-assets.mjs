@@ -107,6 +107,11 @@ function layouts() {
 	pack(texts, usual);
 	fs.writeFileSync(path.join(ASSETS, 'index.json'), JSON.stringify(index));
 	fs.writeFileSync(path.join(ASSETS, 'workflows.json'), JSON.stringify(workflows.rules()));
+	fs.mkdirSync(path.join(ASSETS, 'layers'), { recursive: true });
+	fs.copyFileSync(
+		makeData.advisedLayer,
+		path.join(ASSETS, 'layers', `${makeData.navigation.file}.toml`)
+	);
 	boards(data.boards);
 	return index.length;
 }

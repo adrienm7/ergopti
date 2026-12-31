@@ -1,0 +1,313 @@
+{
+	"_comment": "What a layer of the computers does on a phone (layers.toml, layer_actions.toml). reads is the system whose entries a phone reads, layer the layer a held key opens, file the one Ergopti ships. actions gives each action of the computers its action of gestures.json; without one, unknown names the line of whys that says so; keys names that of keys sent as they are. chords are keys written as they are that a phone has an action for. borrows: a key the layer leaves free takes what the layer puts on another one, which a phone does not show. selecting gives each move the one that selects, for « Sélectionner » kept on. limits says why an action of androidOnly waits for no finger on iOS; test-touch-keyboard-data.cjs holds the lists together.",
+	"reads": "linux",
+	"layer": "nav",
+	"file": "ergopti",
+	"unknown": "phone",
+	"keys": "keys",
+	"actions": [
+		{
+			"id": "arrow_up",
+			"does": "lineup"
+		},
+		{
+			"id": "arrow_down",
+			"does": "linedown"
+		},
+		{
+			"id": "arrow_left",
+			"does": "left"
+		},
+		{
+			"id": "arrow_right",
+			"does": "right"
+		},
+		{
+			"id": "sel_up",
+			"does": "selectup"
+		},
+		{
+			"id": "sel_down",
+			"does": "selectdown"
+		},
+		{
+			"id": "sel_left",
+			"does": "selectleft"
+		},
+		{
+			"id": "sel_right",
+			"does": "selectright"
+		},
+		{
+			"id": "word_prev",
+			"does": "wordleft"
+		},
+		{
+			"id": "word_next",
+			"does": "wordright"
+		},
+		{
+			"id": "sel_word_prev",
+			"does": "selectwordleft"
+		},
+		{
+			"id": "sel_word_next",
+			"does": "selectwordright"
+		},
+		{
+			"id": "line_start",
+			"does": "start"
+		},
+		{
+			"id": "line_end",
+			"does": "end"
+		},
+		{
+			"id": "sel_line_start",
+			"does": "selectstart"
+		},
+		{
+			"id": "sel_line_end",
+			"does": "selectend"
+		},
+		{
+			"id": "para_prev",
+			"does": "paraprev"
+		},
+		{
+			"id": "para_next",
+			"does": "paranext"
+		},
+		{
+			"id": "sel_para_prev",
+			"does": "selectparaprev"
+		},
+		{
+			"id": "sel_para_next",
+			"does": "selectparanext"
+		},
+		{
+			"id": "doc_start",
+			"does": "docstart"
+		},
+		{
+			"id": "doc_end",
+			"does": "docend"
+		},
+		{
+			"id": "sel_doc_start",
+			"does": "selectdocstart"
+		},
+		{
+			"id": "sel_doc_end",
+			"does": "selectdocend"
+		},
+		{
+			"id": "move_line_up",
+			"does": "moveup"
+		},
+		{
+			"id": "move_line_down",
+			"does": "movedown"
+		},
+		{
+			"id": "duplicate_line_up",
+			"does": "copyup"
+		},
+		{
+			"id": "duplicate_line_down",
+			"does": "copydown"
+		},
+		{
+			"id": "new_line_below",
+			"does": "below"
+		},
+		{
+			"id": "backspace",
+			"does": "back"
+		},
+		{
+			"id": "delete",
+			"does": "delete"
+		},
+		{
+			"id": "enter",
+			"does": "enter"
+		},
+		{
+			"id": "tab",
+			"does": "tab"
+		},
+		{
+			"id": "escape",
+			"does": "escape"
+		},
+		{
+			"id": "escape_or_option_shift",
+			"does": "escape"
+		},
+		{
+			"id": "none",
+			"does": "none"
+		},
+		{
+			"id": "maximize",
+			"does": "keyswide"
+		},
+		{
+			"id": "snap_left",
+			"does": "keysleft"
+		},
+		{
+			"id": "snap_right",
+			"does": "keysright"
+		},
+		{
+			"id": "window_to_monitor_left",
+			"does": "lastlayout"
+		},
+		{
+			"id": "window_to_monitor_right",
+			"does": "nextlayout"
+		},
+		{
+			"id": "brightness_up",
+			"does": ""
+		},
+		{
+			"id": "brightness_down",
+			"does": ""
+		},
+		{
+			"id": "vol_up",
+			"does": "volumeup"
+		},
+		{
+			"id": "vol_down",
+			"does": "volumedown"
+		},
+		{
+			"id": "mute",
+			"does": "mute"
+		},
+		{
+			"id": "spotlight",
+			"does": ""
+		}
+	],
+	"chords": [
+		{
+			"keys": "ctrl+Backspace",
+			"does": "word"
+		},
+		{
+			"keys": "ctrl+Delete",
+			"does": "deleteword"
+		}
+	],
+	"borrows": [
+		{
+			"code": "KeyB",
+			"from": "AltRight"
+		}
+	],
+	"selecting": [
+		{
+			"id": "left",
+			"does": "selectleft"
+		},
+		{
+			"id": "right",
+			"does": "selectright"
+		},
+		{
+			"id": "lineup",
+			"does": "selectup"
+		},
+		{
+			"id": "linedown",
+			"does": "selectdown"
+		},
+		{
+			"id": "wordleft",
+			"does": "selectwordleft"
+		},
+		{
+			"id": "wordright",
+			"does": "selectwordright"
+		},
+		{
+			"id": "start",
+			"does": "selectstart"
+		},
+		{
+			"id": "end",
+			"does": "selectend"
+		},
+		{
+			"id": "paraprev",
+			"does": "selectparaprev"
+		},
+		{
+			"id": "paranext",
+			"does": "selectparanext"
+		},
+		{
+			"id": "docstart",
+			"does": "selectdocstart"
+		},
+		{
+			"id": "docend",
+			"does": "selectdocend"
+		}
+	],
+	"limits": [
+		{
+			"id": "selects",
+			"actions": [
+				"all",
+				"selectleft",
+				"selectright",
+				"selectup",
+				"selectdown",
+				"selectwordleft",
+				"selectwordright",
+				"selectstart",
+				"selectend",
+				"selectparaprev",
+				"selectparanext",
+				"selectdocstart",
+				"selectdocend",
+				"selectword",
+				"selectline",
+				"selectpara"
+			]
+		},
+		{
+			"id": "keys",
+			"actions": ["backtab", "escape"]
+		},
+		{
+			"id": "system",
+			"actions": ["voice", "volumeup", "volumedown", "mute"]
+		}
+	],
+	"whys": [
+		{
+			"id": "phone",
+			"name": "Un clavier de téléphone ne peut pas le faire"
+		},
+		{
+			"id": "selects",
+			"name": "iOS ne laisse aucun clavier sélectionner du texte"
+		},
+		{
+			"id": "keys",
+			"name": "iOS ne laisse aucun clavier envoyer cette touche"
+		},
+		{
+			"id": "system",
+			"name": "iOS réserve cette action à ses propres boutons"
+		}
+	]
+}

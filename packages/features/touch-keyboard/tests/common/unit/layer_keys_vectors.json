@@ -1,0 +1,275 @@
+{
+	"_comment": "What each key of a layer of the computers does on a phone. Both phone keyboards replay it (HeldLayerTest.java, HeldLayerTests.swift). layer is « advised », the one Ergopti ships, or a name of layers; « none » is a file without the layer. again: is an action a held key does again, do: one done once, keys: keys to send, count: how many times the next action runs, why: the reason the key is gray, and « - » a key the layer leaves free.",
+	"layers": {
+		"own": {
+			"_meta": {
+				"schema_version": 1
+			},
+			"layers": {
+				"nav": {
+					"all": {
+						"KeyA": "keystroke:ctrl+Backspace",
+						"KeyS": "none",
+						"KeyD": "brightness_up",
+						"KeyF": "copy_everything",
+						"KeyB": "doc_end",
+						"AltRight": "escape",
+						"KeyG": "keystroke:ctrl+ArrowLeft",
+						"KeyH": "mute",
+						"KeyJ": "keystroke:F5,F6"
+					},
+					"linux": {
+						"KeyQ": "arrow_left"
+					},
+					"macos": {
+						"KeyQ": "arrow_right",
+						"Space": "spotlight"
+					}
+				},
+				"other": {
+					"all": {
+						"KeyA": "enter"
+					}
+				}
+			}
+		},
+		"none": {
+			"_meta": {
+				"schema_version": 1
+			},
+			"layers": {
+				"other": {
+					"all": {
+						"KeyA": "enter"
+					}
+				}
+			}
+		}
+	},
+	"cases": [
+		{
+			"name": "a move",
+			"layer": "advised",
+			"key": "KeyS",
+			"selecting": false,
+			"android": "again:lineup",
+			"ios": "again:lineup"
+		},
+		{
+			"name": "a move once for a line",
+			"layer": "advised",
+			"key": "KeyM",
+			"selecting": false,
+			"android": "do:start",
+			"ios": "do:start"
+		},
+		{
+			"name": "a move that selects",
+			"layer": "advised",
+			"key": "KeyI",
+			"selecting": false,
+			"android": "again:selectleft",
+			"ios": "why:selects"
+		},
+		{
+			"name": "a line that moves",
+			"layer": "advised",
+			"key": "KeyZ",
+			"selecting": false,
+			"android": "again:moveup",
+			"ios": "again:moveup"
+		},
+		{
+			"name": "a copy of the line",
+			"layer": "advised",
+			"key": "IntlBackslash",
+			"selecting": false,
+			"android": "again:copyup",
+			"ios": "again:copyup"
+		},
+		{
+			"name": "a key that is only sent",
+			"layer": "advised",
+			"key": "KeyT",
+			"selecting": false,
+			"android": "keys:F2",
+			"ios": "why:keys"
+		},
+		{
+			"name": "a place of the keyboard",
+			"layer": "advised",
+			"key": "Comma",
+			"selecting": false,
+			"android": "do:keysleft",
+			"ios": "do:keysleft"
+		},
+		{
+			"name": "the keyboard before",
+			"layer": "advised",
+			"key": "KeyH",
+			"selecting": false,
+			"android": "do:lastlayout",
+			"ios": "do:lastlayout"
+		},
+		{
+			"name": "a count",
+			"layer": "advised",
+			"key": "Digit3",
+			"selecting": false,
+			"android": "count:3",
+			"ios": "count:3"
+		},
+		{
+			"name": "the last count",
+			"layer": "advised",
+			"key": "Digit0",
+			"selecting": false,
+			"android": "count:10",
+			"ios": "count:10"
+		},
+		{
+			"name": "a key the layer does not name",
+			"layer": "advised",
+			"key": "Tab",
+			"selecting": false,
+			"android": "-",
+			"ios": "-"
+		},
+		{
+			"name": "a free key takes the one a phone does not show",
+			"layer": "advised",
+			"key": "KeyB",
+			"selecting": false,
+			"android": "again:escape",
+			"ios": "why:keys"
+		},
+		{
+			"name": "a move while selecting",
+			"layer": "advised",
+			"key": "KeyK",
+			"selecting": true,
+			"android": "again:selectleft",
+			"ios": "why:selects"
+		},
+		{
+			"name": "a line bound while selecting",
+			"layer": "advised",
+			"key": "Slash",
+			"selecting": true,
+			"android": "do:selectend",
+			"ios": "why:selects"
+		},
+		{
+			"name": "an action without a move while selecting",
+			"layer": "advised",
+			"key": "KeyZ",
+			"selecting": true,
+			"android": "again:moveup",
+			"ios": "again:moveup"
+		},
+		{
+			"name": "a selection while selecting",
+			"layer": "advised",
+			"key": "KeyI",
+			"selecting": true,
+			"android": "again:selectleft",
+			"ios": "why:selects"
+		},
+		{
+			"name": "keys a phone has an action for",
+			"layer": "own",
+			"key": "KeyA",
+			"selecting": false,
+			"android": "again:word",
+			"ios": "again:word"
+		},
+		{
+			"name": "the keys of an action of the computers",
+			"layer": "own",
+			"key": "KeyG",
+			"selecting": false,
+			"android": "again:wordleft",
+			"ios": "again:wordleft"
+		},
+		{
+			"name": "those keys while selecting",
+			"layer": "own",
+			"key": "KeyG",
+			"selecting": true,
+			"android": "again:selectwordleft",
+			"ios": "why:selects"
+		},
+		{
+			"name": "several keys",
+			"layer": "own",
+			"key": "KeyJ",
+			"selecting": false,
+			"android": "keys:F5,F6",
+			"ios": "why:keys"
+		},
+		{
+			"name": "nothing, on purpose",
+			"layer": "own",
+			"key": "KeyS",
+			"selecting": false,
+			"android": "do:none",
+			"ios": "do:none"
+		},
+		{
+			"name": "what no phone does",
+			"layer": "own",
+			"key": "KeyD",
+			"selecting": false,
+			"android": "why:phone",
+			"ios": "why:phone"
+		},
+		{
+			"name": "an action no one knows",
+			"layer": "own",
+			"key": "KeyF",
+			"selecting": false,
+			"android": "-",
+			"ios": "-"
+		},
+		{
+			"name": "a key bound for itself borrows nothing",
+			"layer": "own",
+			"key": "KeyB",
+			"selecting": false,
+			"android": "do:docend",
+			"ios": "do:docend"
+		},
+		{
+			"name": "the sound",
+			"layer": "own",
+			"key": "KeyH",
+			"selecting": false,
+			"android": "do:mute",
+			"ios": "why:system"
+		},
+		{
+			"name": "the entry of the system read",
+			"layer": "own",
+			"key": "KeyQ",
+			"selecting": false,
+			"android": "again:left",
+			"ios": "again:left"
+		},
+		{
+			"name": "the entry of another system",
+			"layer": "own",
+			"key": "Space",
+			"selecting": false,
+			"android": "-",
+			"ios": "-"
+		},
+		{
+			"name": "another layer of the file",
+			"layer": "none",
+			"key": "KeyA",
+			"selecting": false,
+			"android": "-",
+			"ios": "-"
+		}
+	]
+}

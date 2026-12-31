@@ -60,11 +60,11 @@ final class LayerFile {
 		}
 	}
 
+	static final String KEYS = "keystroke:";
 	private static final String META = "_meta",
 		VERSION = "schema_version",
 		LAYERS = "layers",
 		EVERY = "all",
-		KEYS = "keystroke:",
 		CALL = "call:",
 		COUNT = "repeat_count:",
 		NOTHING = "none",
@@ -284,7 +284,7 @@ final class LayerFile {
 		return all;
 	}
 
-	private static String join(List<String> parts) {
+	static String join(List<String> parts) {
 		StringBuilder b = new StringBuilder();
 		for (String part : parts) b.append(b.length() > 0 ? "," : "").append(part);
 		return b.toString();

@@ -6352,6 +6352,42 @@
 				"signs[].text": ["string"]
 			}
 		},
+		"touch-keyboard-navigation": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"actions": ["list"],
+				"actions[]": ["table"],
+				"actions[].does": ["string"],
+				"actions[].id": ["string"],
+				"borrows": ["list"],
+				"borrows[]": ["table"],
+				"borrows[].code": ["string"],
+				"borrows[].from": ["string"],
+				"chords": ["list"],
+				"chords[]": ["table"],
+				"chords[].does": ["string"],
+				"chords[].keys": ["string"],
+				"file": ["string"],
+				"keys": ["string"],
+				"layer": ["string"],
+				"limits": ["list"],
+				"limits[]": ["table"],
+				"limits[].actions": ["list"],
+				"limits[].actions[]": ["string"],
+				"limits[].id": ["string"],
+				"reads": ["string"],
+				"selecting": ["list"],
+				"selecting[]": ["table"],
+				"selecting[].does": ["string"],
+				"selecting[].id": ["string"],
+				"unknown": ["string"],
+				"whys": ["list"],
+				"whys[]": ["table"],
+				"whys[].id": ["string"],
+				"whys[].name": ["string"]
+			}
+		},
 		"touch-keyboard-pen": {
 			"version": 1,
 			"shape": {

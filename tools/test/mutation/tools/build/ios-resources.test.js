@@ -111,7 +111,7 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant('hotstrings.catalog/common/magic_key_space.json', '"spaces"');
 	box.plant(
 		`${ANDROID}/tools/make-data.cjs`,
-		`module.exports = { statistics: () => ({ days: 30 }), layerVocabulary: () => ({ version: 1 }), advisedLayer: ${JSON.stringify(box.at('layers/advised.toml'))} };`
+		`module.exports = { statistics: () => ({ days: 30 }), layerVocabulary: () => ({ version: 1 }), navigation: { file: 'own' }, advisedLayer: ${JSON.stringify(box.at('layers/advised.toml'))} };`
 	);
 	box.plant('layers/advised.toml', 'the advised layer');
 	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
@@ -125,6 +125,7 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant(`${TOUCH}/tests/common/unit/over_vectors.json`, 'over');
 	box.plant(`${TOUCH}/tests/common/unit/layer_hold_vectors.json`, 'layer hold');
 	box.plant(`${TOUCH}/tests/common/unit/line_edit_vectors.json`, 'line edit');
+	box.plant(`${TOUCH}/tests/common/unit/layer_keys_vectors.json`, 'layer keys');
 	for (const id of ['ergopti', 'ergol', 'optimot'])
 		box.plant(`layouts.registry/${id}/${id}.keylayout`, `keys of ${id}`);
 	box.plant('dictionary.package/catalog/common/charset.txt', 'abc');
@@ -188,22 +189,22 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.equal(error, undefined);
 	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
-		...[
-			'advised.toml',
-			'boards.json',
-			'braille',
-			'clipboard.json',
-			'emoji-license.txt',
-			'emoji-list.txt'
-		],
+		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
 		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json'],
-		...['layer_vocabulary.json', 'layouts'],
-		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
+		...['layer_vocabulary.json', 'layers', 'layouts'],
+		...[
+			'magic_key_space.json',
+			'mail.json',
+			'navigation.json',
+			'scores.tsv',
+			'settings.json',
+			'statistics.json'
+		],
 		...['typing.json', 'words', 'wraps.json']
 	]);
 	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });
 	assert.deepEqual(box.json(`${CARRIED}/layer_vocabulary.json`), { version: 1 });
-	assert.equal(box.read(`${CARRIED}/advised.toml`), 'the advised layer');
+	assert.equal(box.read(`${CARRIED}/layers/own.toml`), 'the advised layer');
 	assert.equal(box.read(`${CARRIED}/emoji-words.txt`), 'words of the emojis');
 	assert.deepEqual(box.json(`${CARRIED}/wraps.json`), {
 		groups: [{ name: 'quotes', pairs: [['«', '»']] }]
@@ -250,6 +251,7 @@ test('the tests get the cases of every system and the shared data', async (t) =>
 			'ergol.keylayout',
 			'ergopti.keylayout',
 			'layer_hold_vectors.json',
+			'layer_keys_vectors.json',
 			'learned_vectors.json',
 			'line_edit_vectors.json',
 			'live_wpm_produced_text_vectors.json'

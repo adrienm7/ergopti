@@ -202,6 +202,18 @@
 			"name": "Fermer le clavier"
 		},
 		{
+			"id": "volumeup",
+			"name": "Monter le son"
+		},
+		{
+			"id": "volumedown",
+			"name": "Baisser le son"
+		},
+		{
+			"id": "mute",
+			"name": "Couper le son"
+		},
+		{
 			"id": "newline",
 			"name": "Aller à la ligne"
 		},
@@ -387,7 +399,10 @@
 		"selectdocend",
 		"selectword",
 		"selectline",
-		"selectpara"
+		"selectpara",
+		"volumeup",
+		"volumedown",
+		"mute"
 	],
 	"repeats": [
 		"back",
@@ -414,6 +429,8 @@
 		"selectwordleft",
 		"selectwordright",
 		"selectparaprev",
-		"selectparanext"
+		"selectparanext",
+		"volumeup",
+		"volumedown"
 	]
 }
