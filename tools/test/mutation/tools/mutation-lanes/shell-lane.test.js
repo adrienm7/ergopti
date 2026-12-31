@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -123,5 +124,42 @@ test('a check that cannot be started is refused, its time limit dropped', { skip
 		fs.rmSync(root, { recursive: true });
 		await assert.rejects(lane.run(0, 'checks/test-run.sh', 200), { code: 'ENOENT' });
 		await new Promise((resolve) => setTimeout(resolve, 600));
+	})
+);
+
+// Bash refuses this short form, zsh reads it.
+const ZSH_ONLY = 'if [[ -n $1 ]] { echo hello }\n';
+const zsh = spawnSync('zsh', ['-c', 'true']).status === 0;
+
+test(
+	'a script is read by the shell its first line names',
+	{ skip: skip || (!zsh && 'needs zsh') },
+	() =>
+		withLane({ 'checks/test-run.sh': RUNS }, ({ lane }) => {
+			const read = (first, body) => lane.loads([`${first}\n${body}`])[0];
+			for (const first of ['#!/bin/zsh', '#!/usr/bin/env zsh', '#! /bin/zsh -f']) {
+				assert.equal(read(first, ZSH_ONLY), true, first);
+				assert.equal(read(first, 'if true; then\n'), false, first);
+			}
+			for (const first of [
+				'#!/bin/bash',
+				'#!/usr/bin/env bash',
+				'#!/bin/sh',
+				'# zsh',
+				'#!/bin/zshoo'
+			])
+				assert.equal(read(first, ZSH_ONLY), false, first);
+		})
+);
+
+test('a shell the host does not have is an error, not an invalid mutant', { skip }, () =>
+	withLane({ 'checks/test-run.sh': RUNS }, ({ lane }) => {
+		const PATH = process.env.PATH;
+		try {
+			process.env.PATH = '/nowhere';
+			assert.throws(() => lane.loads(['#!/bin/zsh\ntrue\n']), /needs zsh to read this script/);
+		} finally {
+			process.env.PATH = PATH;
+		}
 	})
 );
