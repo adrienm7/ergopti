@@ -349,6 +349,28 @@ async function redSteps(run) {
 	assert.match(red.text, /^always$/m);
 }
 
+/** Every check of a job says what it finds; what prepares the next steps does not go on. */
+async function redChecks(run) {
+	const scripts = { 'test:bad': 'exit 1', 'test:good': 'echo checked' };
+	const steps = [
+		{ run: `echo '${JSON.stringify({ scripts })}' > package.json` },
+		{ name: 'Bad', run: 'npm run test:bad' },
+		{ name: 'Good', run: 'npm run test:good -- --shots="$RUNNER_TEMP"' },
+		{ run: 'echo prepared' }
+	];
+	const red = await run('checks', { steps: [...steps, { name: 'Last', run: 'npm run test:bad' }] });
+	assert.deepEqual(red.failed, ['Bad', 'Last']);
+	assert.equal(red.result, 'failure');
+	assert.match(red.text, /^checked /m);
+	assert.doesNotMatch(red.text, /^prepared$/m);
+
+	const stopped = await run('stopped', {
+		steps: [steps[0], { run: 'exit 1', name: 'Build' }, steps[2]]
+	});
+	assert.deepEqual(stopped.failed, ['Build']);
+	assert.doesNotMatch(stopped.text, /^checked /m);
+}
+
 /** A step this host cannot run is told, and never green. */
 async function stepsNotHere(run) {
 	if (!fs.existsSync('/dev/uinput')) {
@@ -412,6 +434,7 @@ async function main() {
 		const run = jobRunner(work);
 		await greenSteps(run);
 		await redSteps(run);
+		await redChecks(run);
 		await stepsNotHere(run);
 	} finally {
 		fs.rmSync(work, { recursive: true, force: true });
