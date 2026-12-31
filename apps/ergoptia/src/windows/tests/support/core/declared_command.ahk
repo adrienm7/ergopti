@@ -1,4 +1,4 @@
-﻿; tests/support/declared_command.ahk
+﻿; tests/support/core/declared_command.ahk
 
 ; ==============================================================================
 ; MODULE: Declared Command Drawing

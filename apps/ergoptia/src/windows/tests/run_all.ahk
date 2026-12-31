@@ -148,7 +148,7 @@ _TestResultsBeginRun()
 #Include support/pixel_probe.ahk
 #Include support/core/native_a11y_tree.ahk
 #Include support/child_receipt.ahk
-#Include support/declared_command.ahk
+#Include support/core/declared_command.ahk
 
 ; Stubs second — they define ScriptInformation, Features, SendNewResult,
 ; WrapTextIfSelected, DeadKey, ToggleCapsLock, etc., which infra/ files
@@ -1591,7 +1591,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_menu_rebuild_rows.ahk
 #Include unit/menu/builder/test_menu_rebuild_publication.ahk
 #Include unit/menu/builder/test_menu_rebuild_failures.ahk
-#Include unit/menu/builder/test_menu_rebuild_superseded_retry.ahk
 #Include unit/menu/builder/test_menu_rebuild_boot_projections.ahk
 #Include unit/menu/builder/test_menu_rebuild_live_generations.ahk
 #Include unit/menu/engine/test_menu_counts_boundaries.ahk

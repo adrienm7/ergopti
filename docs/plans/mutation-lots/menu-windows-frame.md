@@ -68,7 +68,7 @@ Per part: `node tools/mutation/run.cjs tools/mutation/modules/menu-windows-engin
 - 1 cannot be run: the empty callback of the « loading » row (`_MenuDeferred_AddPlaceholder`).
   `Menu.Add` requires one, and the row is disabled at once, so no click reaches it.
 - `menu/ui/builder/rebuild.ahk` 466, named later by `windows_uncovered_lines.json`, is run by
-  `test_menu_rebuild_superseded_retry.ahk`: a newer request replaces a build to retry.
+  `test_menu_rebuild_failures.ahk`: a newer request replaces a build to retry.
 
 ## Seen, not changed
 

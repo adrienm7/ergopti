@@ -63,3 +63,27 @@ _TMRBF_Automatic() {
 	AssertEqual(7, _TrayRootPublishedGeneration, "a newer generation is acknowledged over an older one")
 }
 Test("tray root: automatic retries are counted per generation, then retired once", _TMRB_Idle.Bind(_TMRBF_Automatic))
+
+; A build to retry later gives way to a request accepted while it ran.
+_TMRBF_NewerRequestReplacesTheRetry() {
+	global _TrayRootRequestedGeneration, _TrayRootPublishedGeneration, _TrayRootActive
+	global _TRC_Builds, _TRC_FailureMode, _TRC_ExpectedError
+	Saved := _TRC_SaveState()
+	try {
+		_TRC_ResetState()
+		_TRC_FailureMode := "throw"
+		_TRC_ExpectedError := TrayRootRetryPendingError("injected retained root")
+		Answer := "", Raised := 0
+		try Answer := RebuildTrayMenu(0, _TRC_FailingWorker, false)
+		catch as Err
+			Raised := Err
+		AssertEqual(0, Raised, "the retry of a build nobody waits for any more is not raised")
+		AssertTrue(Answer, "the newer request is published by the same call")
+		AssertEqual(2, _TRC_Builds.Length, "the newer request is built once")
+		AssertEqual(2, _TrayRootRequestedGeneration)
+		AssertEqual(2, _TrayRootPublishedGeneration)
+		AssertFalse(_TrayRootActive, "the next request can build in its turn")
+	} finally _TRC_RestoreState(Saved)
+}
+Test("tray root: a newer request replaces a build to retry (tray-root-superseded-retry)",
+	_TMRBF_NewerRequestReplacesTheRetry)
