@@ -1472,6 +1472,12 @@
 			"title": "Metrics vault created, kept across a restart, and a refused Keychain",
 			"checks": [],
 			"not_testable": "A person updates a Mac that has a 1.2 history and answers the login Keychain; the vault, its migration and a refused key are unit-tested over a scripted Keychain."
+		},
+		{
+			"id": "launcher_owned_programs",
+			"title": "Programs the app starts end with it, on the installed app",
+			"checks": [],
+			"not_testable": "A person quits and kills the installed signed app and reads the process list; the C decisions are unit-tested under a scripted kernel (CPOSIXCompatibilityTests) and the suspended start, the peer and the mapped image on a hosted Mac (OwnedSuspendedImageTests, ManagedOllamaAPIWorkerTests)."
 		}
 	]
 }
