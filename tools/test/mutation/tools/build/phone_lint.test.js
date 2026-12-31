@@ -48,7 +48,8 @@ function tool(t, { issues = [issue('Old', 'Warning')], left = { Old: 1 }, main =
 				files: (use) => [`/lib/${use}-1.jar`, `/lib/${use}-2.jar`],
 				runTool: (start) => start()
 			},
-			'./build-apk.cjs': { OUT: box.at('out'), UBUNTU_SDK: '/sdk', run }
+			'./build-apk.cjs': { UBUNTU_SDK: '/sdk' },
+			'./run-tool.cjs': { OUT: box.at('out'), run }
 		}
 	});
 	return { ...loaded, box, calls };

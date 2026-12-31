@@ -64,6 +64,9 @@ async function store(t, { hues = [210, 40], shot = [540, 700], main = false } = 
 		main,
 		fakes: {
 			...{ fs, sharp: watched, '#paths': { abs } },
+			[box.at('tools.lib', 'app-logo.cjs')]: {
+				LOGO: box.at('site_img', 'logo', 'logo_simple_square.svg')
+			},
 			'#products': { manifest: { products: { app: { current: { display: 'Shown' } } } } }
 		}
 	});

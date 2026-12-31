@@ -20,12 +20,16 @@ import process from 'node:process';
 import test from 'node:test';
 import { promisify } from 'node:util';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 
 const IOS = 'ergoptia.ios';
 const OUT = `${IOS}/out`;
 const APP = 'org.example.clavier';
 const MINUTE = 60_000;
+const FIGURES_TOOL = JSON.stringify(repoPaths.abs('tools.lib', 'ios-figures.cjs'));
+/** The Mac: one of Intel takes three times as long. */
+const MAC = process.arch === 'arm64' ? { arch: 'arm64', slower: 1 } : { arch: 'x86_64', slower: 3 };
 const HEAP = ' 1  48  48  WordService  Swift  Keyboard\n';
 
 /** The run on one device; `lasts` says how long a command takes, `answer` replaces what it says. */
@@ -35,6 +39,7 @@ async function simulated(
 ) {
 	const box = sandbox(t);
 	box.plant(`${OUT}/app-id.txt`, `${APP}\n`);
+	box.plant('tools.lib/ios-figures.cjs', `module.exports = require(${FIGURES_TOOL});`);
 	const [calls, waits] = [[], []];
 	const clock = { now: 5000 };
 	t.mock.method(Date, 'now', () => clock.now);
@@ -64,8 +69,11 @@ async function simulated(
 	const said = await runModule(t, toolOf('ios', 'run-simulator.mjs'), {
 		argv,
 		fakes: {
-			'node:child_process': { execFile, execFileSync: asked },
-			'node:os': { default: { homedir: () => box.at() } },
+			'node:child_process': {
+				...{ execFile, execFileSync: asked },
+				spawnSync: () => assert.fail('only the device of the figures ends a program')
+			},
+			'node:os': { default: { homedir: () => box.at(), loadavg: () => [0.5], cpus: () => [{}] } },
 			'node:timers/promises': {
 				setTimeout: async (ms) => {
 					waits.push(ms);
@@ -87,7 +95,9 @@ test('a device goes through the same commands each time, from its making to its 
 	const inside = (words) => `xcrun simctl spawn ID ${words}`;
 	const write = (words) => inside(`defaults write ${words}`);
 	const project = `-project ${at('Keyboard.xcodeproj')} -scheme App -derivedDataPath ${at('build')} -skipPackagePluginValidation`;
-	const arch = process.arch === 'arm64' ? 'arm64' : 'x86_64';
+	const goesOn =
+		'-IDEBuildingContinueBuildingAfterErrors=YES OTHER_SWIFT_FLAGS=$(inherited) -continue-building-after-errors';
+	const typing = '-skip-testing:KeyboardUITests/KeyboardUITests/testTypesForTheMeasures';
 	const shots = (seconds) =>
 		`xcrun simctl io ID screenshot ${at('shots', `ipad-opening-${seconds}.png`)}`;
 	const measure = [
@@ -100,7 +110,7 @@ test('a device goes through the same commands each time, from its making to its 
 	const ours = `${APP}.keyboard`;
 	assert.deepEqual(lines, [
 		'defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO',
-		`xcodebuild build-for-testing ${project} -destination generic/platform=iOS Simulator CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=${arch}`,
+		`xcodebuild build-for-testing ${project} -configuration Debug -destination generic/platform=iOS Simulator ${goesOn} CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=${MAC.arch}`,
 		...['xcrun simctl create Keyboard iPad Air iPad Air', 'xcrun simctl bootstatus ID -b'],
 		`xcrun simctl install ID ${at('build', 'Build', 'Products', 'Debug-iphonesimulator', 'App.app')}`,
 		write(`-g AppleKeyboards -array ${ours} fr_FR@sw=AZERTY-French;hw=Automatic`),
@@ -111,14 +121,14 @@ test('a device goes through the same commands each time, from its making to its 
 		write('com.apple.Preferences AutomaticMinimizationEnabled -bool NO'),
 		`xcrun simctl launch ID ${APP} -tries`,
 		...[shots(15), shots(45), shots(90), inside('launchctl list'), ...measure],
-		`xcodebuild test-without-building ${project} -destination id=ID -resultBundlePath ${result}`,
+		`xcodebuild test-without-building ${project} -destination id=ID ${typing} -resultBundlePath ${result}`,
 		...measure,
 		inside('pluginkit -m -v -p com.apple.keyboard-service'),
 		...[inside('defaults read -g AppleKeyboards')],
 		inside('defaults read com.apple.keyboard.preferences'),
-		inside(`${recent} --last 30m --predicate subsystem == "${ours}"`),
+		inside(`${recent} --last ${30 * MAC.slower}m --predicate subsystem == "${ours}"`),
 		inside(
-			`${recent} --info --last 30m --predicate process == "Keyboard" OR eventMessage CONTAINS "${ours}"`
+			`${recent} --info --last ${30 * MAC.slower}m --predicate process == "Keyboard" OR eventMessage CONTAINS "${ours}"`
 		),
 		`xcrun xcresulttool export attachments --path ${result} --output-path ${result}-pictures`,
 		'xcrun simctl delete ID'
@@ -130,10 +140,19 @@ test('each step has its limit, and room for all it says', async (t) => {
 	const { calls } = await simulated(t);
 	const of = (words) => calls.find(({ line }) => line.includes(words)).options;
 	const command = { encoding: 'utf8', maxBuffer: 2 ** 28, killSignal: 'SIGKILL' };
+	const env = { ...process.env, TEST_RUNNER_SLOWER: String(MAC.slower) };
 	assert.deepEqual(of('simctl install'), { ...command, timeout: 8 * MINUTE });
 	assert.deepEqual(of('simctl bootstatus'), { ...command, timeout: 15 * MINUTE });
-	assert.deepEqual(of('build-for-testing'), { maxBuffer: 2 ** 28, timeout: 10 * MINUTE });
-	assert.deepEqual(of('test-without-building'), { maxBuffer: 2 ** 28, timeout: 22 * MINUTE });
+	assert.deepEqual(of('build-for-testing'), {
+		maxBuffer: 2 ** 28,
+		timeout: 10 * MINUTE * MAC.slower,
+		env
+	});
+	assert.deepEqual(of('test-without-building'), {
+		maxBuffer: 2 ** 28,
+		timeout: 22 * MINUTE * MAC.slower,
+		env
+	});
 	assert.deepEqual(of('sudo heap'), { encoding: 'utf8', timeout: MINUTE });
 });
 
@@ -163,15 +182,17 @@ test('what Xcode and the memory said is kept', async (t) => {
 	assert.equal(read('heap-tested.log'), HEAP);
 });
 
-test('sixty errors of a build are shown, the others left to the log', async (t) => {
-	const stdout = Array.from({ length: 70 }, (_, i) => `${i}: error: x`).join('\n');
+test('every error of a build is shown, and sixty of the steps that failed because of them', async (t) => {
+	const steps = Array.from({ length: 70 }, (_, i) => `step ${i} failed`);
+	const errors = Array.from({ length: 70 }, (_, i) => `${i}: error: x`);
+	const stdout = [...steps, ...errors].join('\n');
 	const { err } = await simulated(t, {
 		answer: (line) =>
 			line.startsWith('xcodebuild build')
 				? Object.assign(new Error('failed'), { stdout, stderr: '' })
 				: undefined
 	});
-	assert.equal(err[0].split('\n').length, 60);
+	assert.deepEqual(err[0].split('\n'), [...errors, ...steps.slice(0, 60)]);
 });
 
 test('two keyboards still in memory are one too many, and add to another red', async (t) => {

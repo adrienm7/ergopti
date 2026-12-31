@@ -104,6 +104,11 @@ function tool(t, options = {}) {
 		asked.push([program, args, settings]);
 		return program === 'keytool' ? keytool : { status: 0, stdout: verified };
 	};
+	const libraries = { files: (use) => jars[use] };
+	const build = { OUT: box.at('out'), run };
+	const { exports: google } = load(toolOf('android', 'bundletool.cjs'), {
+		fakes: { './libraries.cjs': libraries, './run-tool.cjs': build }
+	});
 	let wrong;
 	const loaded = load(toolOf('android', 'build-bundle.cjs'), {
 		main,
@@ -118,11 +123,13 @@ function tool(t, options = {}) {
 				name: (product, kind) => `${product}-${kind}`
 			},
 			'./build-apk.cjs': {
-				...{ OUT: box.at('out'), VERSION: { code: 45 }, VERSION_NAME: '1.2.3', run },
+				...{ VERSION: { code: 45 }, VERSION_NAME: '1.2.3' },
 				releaseKey: () => '/keys/release.jks'
 			},
+			'./bundletool.cjs': google,
+			'./run-tool.cjs': build,
 			'./libraries.cjs': {
-				files: (use) => jars[use],
+				...libraries,
 				runTool: (start) => {
 					try {
 						start();

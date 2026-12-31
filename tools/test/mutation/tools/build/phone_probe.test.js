@@ -60,10 +60,12 @@ function probe(t, { main = true, first = false } = {}) {
 			...{ fs, '#paths': box.paths },
 			'#products': { manifest: { reverse_dns: { current: 'org.example' } } },
 			'./build-apk.cjs': {
-				...{ OUT: box.at('out'), TEST_APK: 'test.apk', run },
+				TEST_APK: 'test.apk',
 				testKey: () => (calls.push(['key']), '/keys/test.jks')
 			},
-			'./build-bundle.cjs': { TEST_APKS: 'test.apks', testApks: (key) => bundles.push(key) },
+			'./build-bundle.cjs': { testApks: (key) => bundles.push(key) },
+			'./bundletool.cjs': { TEST_APKS: 'test.apks' },
+			'./run-tool.cjs': { OUT: box.at('out'), run },
 			'./libraries.cjs': { files: (use) => [`/lib/${use}.jar`], runTool: (start) => start() }
 		}
 	});
