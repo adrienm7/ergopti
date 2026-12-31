@@ -1,5 +1,5 @@
 {
-	"_comment": "config.toml on the phones: the file the computers write, with the same names where they have the same setting. desktop gives the path of these settings; its values are read as they are, so a row may only stand there when both sides take the same values in the same unit. Both start with the same value, or differs says why not. groups are the settings that come in numbers, one per hotstring family, gesture or application: how their names begin on the phone, and the table that holds them. Any other setting is in table, its name in small letters: backWords is back_words. apart lists what is no setting but something the user wrote or drew: a computer keeps it in files of its own, so a backup carries it beside config.toml. own lists the settings that say something even with their usual value. backup counts the formats of a backup: the one that carries config.toml, and the first one, which held a list of each kind of value.",
+	"_comment": "config.toml on the phones: the file the computers write, with the same names where they have the same setting. desktop gives the path of these settings; its values are read as they are, so a row may only stand there when both sides take the same values in the same unit. Both start with the same value, or differs says why not, by the name on the phone. groups are the settings that come in numbers, one per hotstring family, gesture or application: how their names begin on the phone, and the table that holds them. Any other setting is in table, its name in small letters: backWords is back_words. apart lists what is no setting but something the user wrote or drew: a computer keeps it in files of its own, so a backup carries it beside config.toml. own lists the settings that say something even with their usual value. backup counts the formats of a backup: the one that carries config.toml, and the first one, which held a list of each kind of value.",
 	"table": "phone",
 	"stamp": "_meta.schema_version",
 	"settledMs": 400,
@@ -8,8 +8,7 @@
 	"desktop": [
 		{
 			"id": "clipDays",
-			"path": "clipboard.days",
-			"differs": "A phone keeps the copied texts with no time limit, a computer a month (maintainer, 2026-12-31)."
+			"path": "clipboard.days"
 		},
 		{
 			"id": "clipMost",
@@ -93,13 +92,11 @@
 		},
 		{
 			"id": "sums",
-			"path": "hotstrings.typed_sums_enabled",
-			"differs": "Each had its own start before they shared this setting; neither was chosen for both yet."
+			"path": "hotstrings.typed_sums_enabled"
 		},
 		{
 			"id": "starSpace",
-			"path": "hotstrings.magic_key_space_enabled",
-			"differs": "Each had its own start before they shared this setting; neither was chosen for both yet."
+			"path": "hotstrings.magic_key_space_enabled"
 		},
 		{
 			"id": "undo",
@@ -115,13 +112,11 @@
 		},
 		{
 			"id": "wrap",
-			"path": "shortcuts.wrap_text_if_selected",
-			"differs": "On a computer this starts off and its first screens propose it; the keyboard of a phone has it from the start."
+			"path": "shortcuts.wrap_text_if_selected"
 		},
 		{
 			"id": "shortcuts",
-			"path": "shortcuts.enabled",
-			"differs": "On a computer this starts off and its first screens propose it; the keyboard of a phone has it from the start."
+			"path": "shortcuts.enabled"
 		},
 		{
 			"id": "sequencesTap",
@@ -137,10 +132,17 @@
 		},
 		{
 			"id": "stats",
-			"path": "metrics.enabled",
-			"differs": "On a computer this starts off and its first screens propose it; the keyboard of a phone has it from the start."
+			"path": "metrics.enabled"
 		}
 	],
+	"differs": {
+		"clipDays": "A phone keeps the copied texts with no time limit, a computer a month (maintainer, 2026-12-31).",
+		"sums": "Each had its own start before they shared this setting; neither was chosen for both yet.",
+		"starSpace": "Each had its own start before they shared this setting; neither was chosen for both yet.",
+		"wrap": "On a computer this starts off and its first screens propose it; the keyboard of a phone has it from the start.",
+		"shortcuts": "On a computer this starts off and its first screens propose it; the keyboard of a phone has it from the start.",
+		"stats": "On a computer this starts off and its first screens propose it; the keyboard of a phone has it from the start."
+	},
 	"groups": [
 		{
 			"begins": "family_",

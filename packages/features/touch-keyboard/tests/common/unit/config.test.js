@@ -79,7 +79,10 @@ test('every shared path is a setting of the computers, with values both sides ta
 });
 
 test('a shared setting starts the same on a phone and on a computer, or says why not', () => {
-	for (const { id, path: dotted, differs } of config.desktop) {
+	const shared = new Set(config.desktop.map(({ id }) => id));
+	for (const id of Object.keys(config.differs)) assert.ok(shared.has(id), `${id} is not shared`);
+	for (const { id, path: dotted } of config.desktop) {
+		const differs = config.differs[id];
 		const { row: feature } = onComputers(dotted);
 		if (!feature || id.startsWith('family_')) continue;
 		const usual = [feature.default ?? Object.values(feature.default_per_platform)[0]];
