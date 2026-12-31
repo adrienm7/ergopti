@@ -659,13 +659,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
-			"source": "if (!Result.OK or Result.Char == \"\") {",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The dialog accepts only one whole character, so it never ends agreed and empty: an empty answer keeps it open."
-		},
-		{
-			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "if (PersonalPath != \"\" and FileExist(PersonalPath)) {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1547,6 +1540,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Record.Section comes from TOML_ParseDocument, which parsed the same header strictly and refuses the file otherwise; the loose reading gives it the same parts."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
+			"source": "try return TOML_ParseKeyPath(Raw, true).Length > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "TOML_ParseKeyPath raises when it finds no key, so what it answers is never empty."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -6432,6 +6432,21 @@
 			"reason": "The flag is false on entry and set true only by the last statement that can throw, so the catch always sees false."
 		},
 		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "static WriteSeq := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only makes the name of each staged file new within the process: from 2 as from 1, no two are alike. A file that a dead process with the same window left is refused, whichever number it carries."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "The hold surrounds the single assignment of Loading, which no thread can cut in two, and PreviousCritical already has the caller's state: both ways here noted it again, after giving it back."
+		},
+		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
 			"source": ": \"\"",
 			"original": "\"\"",
@@ -6684,6 +6699,13 @@
 			"reason": "Neither \"\" nor \"mutated\" matches ^r[1-9]\\d{0,2}$, so both are ignored."
 		},
 		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk",
+			"source": "static Sequence := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only makes the token of each list differ from the others: the page sends back the one it was given, and from 2 as from 1 no two are alike."
+		},
+		{
 			"file": "{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk",
 			"source": "Catalogue := 0",
 			"original": "0",
@@ -6718,6 +6740,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "TimedPause_Admits requires an Integer: both texts are refused."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk",
+			"source": "static Sequence := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only makes the token of each palette differ from the others: the page sends back the one it was given, and from 2 as from 1 no two are alike."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk",
@@ -6822,6 +6851,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "_HsEdWeb_TryOpen never reads DefaultSection (documented as advisory)."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk",
+			"source": "try return JsonParse(FileRead(_SharedDir . \"\\hotstrings\\data\\catalogue\\priority.json\", \"UTF-8\"))[\"personal\"]",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The value read is a number under an ASCII key, and the shipped file is ASCII: the system code page reads the same characters."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk",
