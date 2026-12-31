@@ -22,7 +22,10 @@ OwnedTarget() {
 	global _OWNED_NOTEPAD_SEED_NAME := SEED_NAME
 	FakeEditor.Open(SEED_NAME . " - Notepad")
 	Pid := DllCall("GetCurrentProcessId")
+	; A number freed below the harness's own: the diagnostic is given it, as Windows does now and then by itself.
+	Freed := DllCall("CreateEventW", "Ptr", 0, "Int", false, "Int", false, "Ptr", 0, "Ptr")
 	Handle := DllCall("OpenProcess", "UInt", 0x101000, "Int", false, "UInt", Pid, "Ptr")
+	DllCall("CloseHandle", "Ptr", Freed)
 	return { Handle: Handle, Pid: Pid, Window: FakeEditor.Gui.Hwnd, Control: FakeEditor.Hwnd }
 }
 
@@ -300,8 +303,8 @@ CallerCases() {
 ; Stands for the supervisor of the whole receiving run: it prepares the owned
 ; editor and the seven arguments, then lets the diagnostic's entry point run.
 HarnessMain(Variant) {
-	global _OWNED_NOTEPAD_SEED_NAME, FocusAnswer, Fault, _TextSenderNativeTestPort
-	T := OwnedTarget()
+	global _OWNED_NOTEPAD_SEED_NAME, FocusAnswer, Fault, _TextSenderNativeTestPort, HarnessTarget
+	T := HarnessTarget := OwnedTarget()
 	Birth := Buffer(8), Rest := Buffer(24)
 	DllCall("GetProcessTimes", "Ptr", T.Handle, "Ptr", Birth, "Ptr", Rest.Ptr, "Ptr", Rest.Ptr + 8, "Ptr", Rest.Ptr + 16)
 	Born := NumGet(Birth, "UInt64")
