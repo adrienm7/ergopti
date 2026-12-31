@@ -93,6 +93,7 @@ const REAL = [
 	['actions', 'catalog/common/modifier_chords.json'],
 	['actions', 'catalog/common/slot_roles.json'],
 	['i18n.package', 'locales/fr.json'],
+	['hotstrings.catalog', 'common/typed_sum.json'],
 	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
 	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml']
 ];

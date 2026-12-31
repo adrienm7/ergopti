@@ -110,9 +110,14 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant('hotstrings.catalog/common/magic_key_space.json', '"spaces"');
 	box.plant(
 		`${ANDROID}/tools/make-data.cjs`,
-		'module.exports = { statistics: () => ({ days: 30 }) };'
+		`module.exports = {
+			statistics: () => ({ days: 30 }),
+			sumNames: () => ({ names: [{ name: 'racine', function: 'sqrt' }] })
+		};`
 	);
 	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
+	for (const name of ['typed_sum', '_generated/typed_sum_random'])
+		box.plant(`hotstrings/tests/common/unit/${name}.cases.json`, name);
 	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', 'speed');
 	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
 	for (const language of ['french', 'english'])
@@ -190,6 +195,7 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	]);
 	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });
 	assert.equal(box.read(`${CARRIED}/emoji-words.txt`), 'words of the emojis');
+	assert.deepEqual(box.json(`${CARRIED}/typing.json`).sumNames, { racine: 'sqrt' });
 	assert.deepEqual(box.json(`${CARRIED}/wraps.json`), {
 		groups: [{ name: 'quotes', pairs: [['«', '»']] }]
 	});
@@ -230,7 +236,8 @@ test('the tests get the cases of every system and the shared data', async (t) =>
 	const { box } = await made(t, { argv: [] });
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
 		...['cascade.cases.json', 'case.json', 'ergol.keylayout', 'ergopti.keylayout'],
-		...['learned_vectors.json', 'live_wpm_produced_text_vectors.json', 'optimot.keylayout']
+		...['learned_vectors.json', 'live_wpm_produced_text_vectors.json', 'optimot.keylayout'],
+		...['typed_sum.cases.json', 'typed_sum_random.cases.json']
 	]);
 	for (const name of ['cases', 'braille', 'braille-likely', 'braille-mixed'])
 		assert.equal(box.read(`${OUT}/${name}.tsv`), name);
