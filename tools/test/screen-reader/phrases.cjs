@@ -283,11 +283,18 @@ function controlMismatch(spoken, control, reader = '') {
  * Why the phrases said as an arrow moved through the list a field drives do not
  * tell which choice is active, or null when they do. The focus stays in the field,
  * so nothing else tells a blind user where they are.
+ *
+ * A search field is refused as such. WebKit, the engine of the windows on Linux and
+ * macOS, follows the active choice of a combo box and of a text box, never of a search
+ * field: with Orca 51.1, WebKitGTK 2.52.6 said nothing of it, and its page crashed when
+ * the field also named its list (aria-controls). Chromium and Firefox say it.
  * @param {string} spoken - Every phrase said after the key, joined.
+ * @param {string} role - The field's role.
  * @param {string|null} choice - The active choice's name; null when the field points at none.
  * @returns {string|null}
  */
-function choiceMismatch(spoken, choice) {
+function choiceMismatch(spoken, role, choice) {
+	if (role === 'searchbox') return 'a search field tells no active choice in WebKit';
 	if (choice === null) return 'the arrow points at no choice';
 	if (!normalize(choice)) return 'the active choice has no accessible name';
 	return holdsName(normalize(spoken), choice)

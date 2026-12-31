@@ -281,11 +281,16 @@ check(
 );
 
 // The choice an arrow moves to, in the list a field drives.
-check(sr.choiceMismatch('Actions, List with 2 items, Copy', 'Copy') === null, 'the choice is said');
-check(sr.choiceMismatch('Copy, 1 of 2', 'Cut') !== null, 'another choice is said');
-check(sr.choiceMismatch('', 'Cut') !== null, 'nothing is said');
-check(sr.choiceMismatch('Cut', null) !== null, 'the field points at no choice');
-check(sr.choiceMismatch('Cut', ' ') !== null, 'a choice with no name');
+check(
+	sr.choiceMismatch('Actions, List with 2 items, Copy', 'combobox', 'Copy') === null,
+	'the choice is said'
+);
+check(sr.choiceMismatch('Copy, 1 of 2', 'combobox', 'Cut') !== null, 'another choice is said');
+check(sr.choiceMismatch('', 'combobox', 'Cut') !== null, 'nothing is said');
+check(sr.choiceMismatch('Cut', 'combobox', null) !== null, 'the field points at no choice');
+check(sr.choiceMismatch('Cut', 'combobox', ' ') !== null, 'a choice with no name');
+check(sr.choiceMismatch('Cut', 'textbox', 'Cut') === null, 'a text box may drive a list');
+check(sr.choiceMismatch('Cut', 'searchbox', 'Cut') !== null, 'a search field may not');
 
 check(
 	sr.controlMismatch('Nom, edit, blank', { role: 'textbox', name: 'Nom' }) === null,

@@ -204,7 +204,11 @@ async function walkTarget(reader, page, target) {
 		const moved = await reader.arrow();
 		spoken += moved.length;
 		heard.controls.push(key + ', arrow down ← ' + moved.join(' | '));
-		const unsaid = phrases.choiceMismatch(moved.join(', '), (await activeChoice(page)).choice);
+		const unsaid = phrases.choiceMismatch(
+			moved.join(', '),
+			control.role,
+			(await activeChoice(page)).choice
+		);
 		if (unsaid) problems.controls.push(key + ': ' + unsaid);
 	}
 	return { spoken, problems, outline, heard };
