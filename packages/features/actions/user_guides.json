@@ -1,0 +1,104 @@
+{
+	"schema": 1,
+	"guides": {
+		"text-actions": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Give the action {text:sg_actions.paste_plain} to a shortcut, a gesture or a key.",
+						"fr": "Donner l’action {text:sg_actions.paste_plain} à un raccourci, un geste ou une touche."
+					},
+					{
+						"en": "Use it in any program: the text is pasted without its colors and sizes.",
+						"fr": "L’utiliser dans un programme : le texte est collé sans ses couleurs ni ses tailles."
+					}
+				]
+			},
+			"related": ["keyboard-shortcuts", "touchpad-gestures"],
+			"tips": [
+				{
+					"en": "{text:sg_actions.select_word} and {text:sg_actions.select_line} are given the same way.",
+					"fr": "{text:sg_actions.select_word} et {text:sg_actions.select_line} se donnent de la même façon."
+				}
+			]
+		},
+		"screenshots": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Give the action {text:sg_actions.screenshot_region_clipboard} to a shortcut, a gesture or a key.",
+						"fr": "Donner l’action {text:sg_actions.screenshot_region_clipboard} à un raccourci, un geste ou une touche."
+					},
+					{
+						"en": "Use it, then draw the area: its picture is copied.",
+						"fr": "L’utiliser, puis tracer la zone : son image est copiée."
+					}
+				]
+			},
+			"related": ["keyboard-shortcuts", "touchpad-gestures"],
+			"tips": [
+				{
+					"en": "{text:sg_actions.ocr_screenshot} copies the text of the area instead.",
+					"fr": "{text:sg_actions.ocr_screenshot} copie plutôt le texte de la zone."
+				}
+			]
+		},
+		"system-actions": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Give the action {text:sg_actions.lock_screen} to a shortcut, a gesture or a key.",
+						"fr": "Donner l’action {text:sg_actions.lock_screen} à un raccourci, un geste ou une touche."
+					},
+					{
+						"en": "Use it: the screen locks.",
+						"fr": "L’utiliser : l’écran se verrouille."
+					}
+				]
+			},
+			"related": ["keyboard-shortcuts", "touchpad-gestures"],
+			"tips": [
+				{
+					"en": "{text:sg_actions.open_url} asks for its address when it is chosen.",
+					"fr": "{text:sg_actions.open_url} demande son adresse quand elle est choisie."
+				}
+			]
+		},
+		"media-actions": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Give the action {text:sg_actions.brightness_up} to a shortcut, a gesture or a key.",
+						"fr": "Donner l’action {text:sg_actions.brightness_up} à un raccourci, un geste ou une touche."
+					},
+					{
+						"en": "Use it: the screen gets brighter.",
+						"fr": "L’utiliser : l’écran devient plus lumineux."
+					}
+				]
+			},
+			"related": ["keyboard-shortcuts", "touchpad-gestures"]
+		},
+		"window-actions": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Give the action {text:sg_actions.snap_left} to a shortcut, a gesture or a key.",
+						"fr": "Donner l’action {text:sg_actions.snap_left} à un raccourci, un geste ou une touche."
+					},
+					{
+						"en": "Use it: the window takes the left half of the screen.",
+						"fr": "L’utiliser : la fenêtre prend la moitié gauche de l’écran."
+					}
+				]
+			},
+			"related": ["keyboard-shortcuts", "touchpad-gestures"],
+			"tips": [
+				{
+					"en": "{text:sg_actions.window_screen_left} moves it to another screen.",
+					"fr": "{text:sg_actions.window_screen_left} la déplace sur un autre écran."
+				}
+			]
+		}
+	}
+}

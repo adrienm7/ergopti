@@ -113,6 +113,91 @@
 					}
 				]
 			}
+		},
+		"typed-languages": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In the menu {text:menu.hotstrings.title}, open {text:menu.hotstrings.typed_languages}.",
+						"fr": "Dans le menu {text:menu.hotstrings.title}, ouvrir {text:menu.hotstrings.typed_languages}."
+					},
+					{
+						"en": "Check the other languages typed on this computer.",
+						"fr": "Cocher les autres langues tapées sur cet ordinateur."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{text:menu.hotstrings.typed_languages_apps} changes them for one application.",
+					"fr": "{text:menu.hotstrings.typed_languages_apps} les change pour une application."
+				}
+			]
+		},
+		"expansion-preview": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In the menu {text:menu.hotstrings.title}, open {text:menu.hotstrings.preview_bubbles}.",
+						"fr": "Dans le menu {text:menu.hotstrings.title}, ouvrir {text:menu.hotstrings.preview_bubbles}."
+					},
+					{
+						"en": "Check the kinds of text to show, such as {text:menu.hotstrings.tooltip_magic}.",
+						"fr": "Cocher les sortes de textes à montrer, comme {text:menu.hotstrings.tooltip_magic}."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{text:menu.hotstrings.tooltip_announcements} says them aloud.",
+					"fr": "{text:menu.hotstrings.tooltip_announcements} les dit à voix haute."
+				}
+			]
+		},
+		"personal-hotstrings": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Select a text in any program.",
+						"fr": "Sélectionner un texte dans un programme."
+					},
+					{
+						"en": "Use the action {text:sg_actions.open_hotstrings_editor}: the text fills the form.",
+						"fr": "Utiliser l’action {text:sg_actions.open_hotstrings_editor} : le texte remplit la fiche."
+					},
+					{
+						"en": "Choose its abbreviation, and try it in {text:editor.hotstrings.test_zone_label}.",
+						"fr": "Choisir son abréviation, et l’essayer dans {text:editor.hotstrings.test_zone_label}."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{text:menu.hotstrings.import} takes the list of another tool.",
+					"fr": "{text:menu.hotstrings.import} reprend la liste d’un autre outil."
+				}
+			],
+			"related": ["text-expansion"]
+		},
+		"repeat-key": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:repeat_key}.",
+						"fr": "Activer {menu:repeat_key}."
+					},
+					{
+						"en": "Type a letter, then ★: the letter is doubled.",
+						"fr": "Taper une lettre, puis ★ : la lettre est doublée."
+					}
+				],
+				"phones": [
+					{
+						"en": "Type a letter, then ★: the letter is doubled.",
+						"fr": "Taper une lettre, puis ★ : la lettre est doublée."
+					}
+				]
+			}
 		}
 	}
 }

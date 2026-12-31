@@ -33,6 +33,8 @@ const GUIDES_FILE = 'user_guides.json';
 const SCHEMA_REL = path.posix.join('manifest', 'user_guides.schema.json');
 /** The features written before the guides. The list must be empty for 2.0. */
 const WAITING_REL = repoPaths.rel('tools.lint', 'baselines', 'missing_guide_baseline.json');
+/** What the lists of actions write after one that asks for a value. */
+const TO_SET = /\s*\[[^\]]*\]$/;
 const REFERENCE = /\{(\w+):([^{}]+)\}/g;
 /** Between the names of a way, as the pages show it. */
 const WAY = ' > ';
@@ -123,7 +125,8 @@ const RESOLVERS = Object.freeze({
 	// A button or a label inside a window of the computers, by its locale key.
 	text: (key, { system, language, sources }) => {
 		const words = PHONES.includes(system) ? undefined : sources.locales[language][key];
-		return words ? quoted(plainLabel(fillText(words, NAMES)), language) : null;
+		if (!words) return null;
+		return quoted(plainLabel(fillText(words, NAMES)).replace(TO_SET, ''), language);
 	},
 	feature: (id, { language, names }) => (names.has(id) ? names.get(id)[language] : null)
 });

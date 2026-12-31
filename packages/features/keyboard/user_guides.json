@@ -94,6 +94,24 @@
 				]
 			},
 			"related": ["tap-hold-keys"]
+		},
+		"game-keys": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In {text:menu.layout.title}, open {text:menu.layout.game_keys}.",
+						"fr": "Dans {text:menu.layout.title}, ouvrir {text:menu.layout.game_keys}."
+					},
+					{
+						"en": "Choose {text:menu.layout.game_keys.physical}.",
+						"fr": "Choisir {text:menu.layout.game_keys.physical}."
+					},
+					{
+						"en": "For one game alone, type in it first, then open {text:menu.layout.game_keys_apps}.",
+						"fr": "Pour un seul jeu, y taper d’abord, puis ouvrir {text:menu.layout.game_keys_apps}."
+					}
+				]
+			}
 		}
 	}
 }

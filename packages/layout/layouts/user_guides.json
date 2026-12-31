@@ -1,0 +1,28 @@
+{
+	"schema": 1,
+	"guides": {
+		"layout-switch-on-pause": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In {text:menu.layout.title}, turn on {text:menu.layout.pause_layout_enabled}.",
+						"fr": "Dans {text:menu.layout.title}, activer {text:menu.layout.pause_layout_enabled}."
+					},
+					{
+						"en": "Choose the layout to bring back during a pause.",
+						"fr": "Choisir la disposition à retrouver pendant une pause."
+					}
+				]
+			},
+			"related": ["pause-everything"],
+			"limits": {
+				"linux": [
+					{
+						"en": "It needs GNOME, KDE or X11.",
+						"fr": "Il faut GNOME, KDE ou X11."
+					}
+				]
+			}
+		}
+	}
+}

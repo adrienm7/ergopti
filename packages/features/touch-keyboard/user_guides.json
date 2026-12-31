@@ -536,6 +536,82 @@
 					}
 				]
 			}
+		},
+		"gif-search": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:gif_search_open}.",
+						"fr": "Ouvrir {menu:gif_search_open}."
+					},
+					{
+						"en": "Turn on {text:gif_search.turn_on}, and choose the site.",
+						"fr": "Activer {text:gif_search.turn_on}, et choisir le site."
+					},
+					{
+						"en": "Search for a word, click a picture, then paste it.",
+						"fr": "Chercher un mot, cliquer sur une image, puis la coller."
+					}
+				],
+				"android": [
+					{
+						"en": "Turn on {phone:gifs}.",
+						"fr": "Activer {phone:gifs}."
+					},
+					{
+						"en": "Search for a word, then tap a picture.",
+						"fr": "Chercher un mot, puis toucher une image."
+					}
+				]
+			}
+		},
+		"dictation": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Give the action {text:sg_actions.dictation} to a shortcut, a gesture or a key.",
+						"fr": "Donner l’action {text:sg_actions.dictation} à un raccourci, un geste ou une touche."
+					},
+					{
+						"en": "Use it, then speak.",
+						"fr": "L’utiliser, puis parler."
+					}
+				],
+				"android": [
+					{
+						"en": "Choose the language with {phone:dictationLanguage}.",
+						"fr": "Choisir la langue avec {phone:dictationLanguage}."
+					},
+					{
+						"en": "Tap the microphone key, then speak.",
+						"fr": "Toucher la touche du micro, puis parler."
+					}
+				]
+			}
+		},
+		"known-names": {
+			"steps": {
+				"android": [
+					{
+						"en": "Turn on {phone:nameApps}, and the contacts in the same place.",
+						"fr": "Activer {phone:nameApps}, et les contacts au même endroit."
+					},
+					{
+						"en": "Type the start of a name: the bar offers it.",
+						"fr": "Taper le début d’un nom : la barre le propose."
+					}
+				],
+				"ios": [
+					{
+						"en": "Turn on {phone:nameContacts}.",
+						"fr": "Activer {phone:nameContacts}."
+					},
+					{
+						"en": "Type the start of a name: the bar offers it.",
+						"fr": "Taper le début d’un nom : la barre le propose."
+					}
+				]
+			}
 		}
 	}
 }

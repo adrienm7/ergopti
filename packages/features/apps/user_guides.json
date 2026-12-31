@@ -1,0 +1,43 @@
+{
+	"schema": 1,
+	"guides": {
+		"app-cloner": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In the menu {text:menu.apps.title}, open {text:menu.apps.clone_desc}.",
+						"fr": "Dans le menu {text:menu.apps.title}, ouvrir {text:menu.apps.clone_desc}."
+					},
+					{
+						"en": "Choose the application, then its new name.",
+						"fr": "Choisir l’application, puis son nouveau nom."
+					},
+					{
+						"en": "Create it with {text:apps.cloner.btn_clone}.",
+						"fr": "La créer avec {text:apps.cloner.btn_clone}."
+					}
+				]
+			}
+		},
+		"file-encryption": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In the menu {text:menu.apps.title}, open {text:menu.apps.encrypt_desc}.",
+						"fr": "Dans le menu {text:menu.apps.title}, ouvrir {text:menu.apps.encrypt_desc}."
+					},
+					{
+						"en": "Choose the file, then type a password twice.",
+						"fr": "Choisir le fichier, puis taper deux fois un mot de passe."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "Nobody can open the file without its password: keep it safe.",
+					"fr": "Personne ne peut ouvrir le fichier sans son mot de passe : le garder en lieu sûr."
+				}
+			]
+		}
+	}
+}

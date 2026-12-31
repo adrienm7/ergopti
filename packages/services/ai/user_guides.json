@@ -39,6 +39,45 @@
 					}
 				]
 			}
+		},
+		"local-models": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In {text:menu.llm.title}, open {text:menu.llm.browse_models_entry}.",
+						"fr": "Dans {text:menu.llm.title}, ouvrir {text:menu.llm.browse_models_entry}."
+					},
+					{
+						"en": "Compare the memory each model needs with that of the computer.",
+						"fr": "Comparer la mémoire demandée par chaque modèle à celle de l’ordinateur."
+					},
+					{
+						"en": "Get one with {text:model_browser.download_button}.",
+						"fr": "En prendre un avec {text:model_browser.download_button}."
+					}
+				]
+			},
+			"related": ["ai-suggestions"]
+		},
+		"ai-agent": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Choose when it works in {menu:agent_mode}.",
+						"fr": "Choisir quand il travaille dans {menu:agent_mode}."
+					},
+					{
+						"en": "Accept or refuse what it prepares: nothing is created before.",
+						"fr": "Accepter ou refuser ce qu’il prépare : rien n’est créé avant."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{menu:agent_disabled_apps} leaves some applications out.",
+					"fr": "{menu:agent_disabled_apps} laisse des applications de côté."
+				}
+			]
 		}
 	}
 }

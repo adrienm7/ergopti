@@ -190,6 +190,10 @@ const titles = new Set(sources.owned.panels.values());
 for (const [i, step] of ways.steps.entries())
 	assert.ok(titles.has(/^« (.+?)(?: > .+)? »\.$/.exec(step.fr)[1]), `${rows[i][0]} has no page`);
 
+// An action goes by its name alone, without the mark of those that ask for a value.
+const action = planted(step('Use {text:sg_actions.open_url}.', FINE)).guides[TRIED];
+assert.doesNotMatch(action.systems.linux.steps[0].en, /\[/);
+
 // The list of the guides to come only shrinks.
 assert.match(waitingProblems(['new'], []).join(), /the feature « new » has no guide/);
 assert.match(waitingProblems([], ['old']).join(), /« old » has its guide/);

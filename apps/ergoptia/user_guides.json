@@ -98,6 +98,26 @@
 					"fr": "{menu:healthcheck} dit ce qui ne marche pas sur cet ordinateur."
 				}
 			]
+		},
+		"app-behavior": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Check {menu:start_at_login} to have it at each start of the computer.",
+						"fr": "Cocher {menu:start_at_login} pour l’avoir à chaque démarrage de l’ordinateur."
+					},
+					{
+						"en": "Behind a company proxy, give its address in {menu:proxy_override}.",
+						"fr": "Derrière un proxy d’entreprise, donner son adresse dans {menu:proxy_override}."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{menu:config_folder} shows where the settings are.",
+					"fr": "{menu:config_folder} montre où sont les réglages."
+				}
+			]
 		}
 	}
 }

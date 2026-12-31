@@ -15,6 +15,83 @@
 				]
 			},
 			"related": ["typing-statistics"]
+		},
+		"typing-statistics": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:metrics_toggle}.",
+						"fr": "Activer {menu:metrics_toggle}."
+					},
+					{
+						"en": "Type for a while, then open {menu:show_typing}.",
+						"fr": "Taper quelque temps, puis ouvrir {menu:show_typing}."
+					}
+				],
+				"phones": [
+					{
+						"en": "Turn on {phone:stats}.",
+						"fr": "Activer {phone:stats}."
+					},
+					{
+						"en": "Look at the results on the same page.",
+						"fr": "Regarder les résultats sur la même page."
+					}
+				]
+			},
+			"related": ["speed-display", "private-statistics"]
+		},
+		"speed-display": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:metrics_toggle}.",
+						"fr": "Activer {menu:metrics_toggle}."
+					},
+					{
+						"en": "Check {menu:wpm_widget}, or {menu:wpm_menubar}.",
+						"fr": "Cocher {menu:wpm_widget}, ou {menu:wpm_menubar}."
+					},
+					{
+						"en": "Move the window and change its size with {menu:edit_wpm_widget}.",
+						"fr": "Déplacer la fenêtre et changer sa taille avec {menu:edit_wpm_widget}."
+					}
+				],
+				"phones": [
+					{
+						"en": "Turn on {phone:stats}.",
+						"fr": "Activer {phone:stats}."
+					},
+					{
+						"en": "Then turn on {phone:statsBar}.",
+						"fr": "Activer ensuite {phone:statsBar}."
+					}
+				]
+			}
+		},
+		"private-statistics": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Check {menu:filter_secure} and {menu:filter_private}.",
+						"fr": "Cocher {menu:filter_secure} et {menu:filter_private}."
+					},
+					{
+						"en": "To leave an application out, open {text:menu.metrics.exclude_apps}.",
+						"fr": "Pour écarter une application, ouvrir {text:menu.metrics.exclude_apps}."
+					}
+				],
+				"phones": [
+					{
+						"en": "Type in a password field: nothing is counted there.",
+						"fr": "Taper dans un champ de mot de passe : rien n’y est compté."
+					},
+					{
+						"en": "To count nothing at all, turn off {phone:stats}.",
+						"fr": "Pour ne rien compter du tout, couper {phone:stats}."
+					}
+				]
+			}
 		}
 	}
 }

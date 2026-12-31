@@ -1,6 +1,38 @@
 {
 	"generator": "tools/codegen/site/codegen-user-features.cjs",
 	"guides": {
+		"ai-agent": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Choose when it works in “AI agent > Mode”.",
+							"fr": "Choisir quand il travaille dans « Agent IA > Mode »."
+						},
+						{
+							"en": "Accept or refuse what it prepares: nothing is created before.",
+							"fr": "Accepter ou refuser ce qu’il prépare : rien n’est créé avant."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“AI agent > Apps excluded from the automatic mode” leaves some applications out.",
+						"fr": "« Agent IA > Applications exclues du mode automatique » laisse des applications de côté."
+					},
+					"systems": null
+				}
+			],
+			"related": []
+		},
 		"ai-exclusions": {
 			"ways": [
 				{
@@ -80,6 +112,66 @@
 						{
 							"en": "Choose it in the settings of Android: the way is in « Suggestions > Correcteur d’Android ».",
 							"fr": "Le choisir dans les réglages d’Android : le chemin est dans « Suggestions > Correcteur d’Android »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"app-behavior": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Check “Versions / Updates > Start at login” to have it at each start of the computer.",
+							"fr": "Cocher « Versions / Mises à jour > Démarrer à l’ouverture de session » pour l’avoir à chaque démarrage de l’ordinateur."
+						},
+						{
+							"en": "Behind a company proxy, give its address in “Configuration > Proxy for downloads”.",
+							"fr": "Derrière un proxy d’entreprise, donner son adresse dans « Configuration > Proxy des téléchargements »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Configuration > Paths (configuration & logs)” shows where the settings are.",
+						"fr": "« Configuration > Chemins (configuration & logs) » montre où sont les réglages."
+					},
+					"systems": null
+				}
+			],
+			"related": []
+		},
+		"app-cloner": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In the menu “Applications”, open “Duplicate an app”.",
+							"fr": "Dans le menu « Applications », ouvrir « Dupliquer une application »."
+						},
+						{
+							"en": "Choose the application, then its new name.",
+							"fr": "Choisir l’application, puis son nouveau nom."
+						},
+						{
+							"en": "Create it with “Clone app”.",
+							"fr": "La créer avec « Cloner l’application »."
 						}
 					]
 				}
@@ -341,6 +433,44 @@
 			"tips": [],
 			"related": []
 		},
+		"dictation": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos"
+					],
+					"steps": [
+						{
+							"en": "Give the action “Dictation” to a shortcut, a gesture or a key.",
+							"fr": "Donner l’action « Dictée vocale » à un raccourci, un geste ou une touche."
+						},
+						{
+							"en": "Use it, then speak.",
+							"fr": "L’utiliser, puis parler."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose the language with “Language” (« Dictée et lecture > Dictée > Langue »).",
+							"fr": "Choisir la langue avec « Dictée et lecture > Dictée > Langue »."
+						},
+						{
+							"en": "Tap the microphone key, then speak.",
+							"fr": "Toucher la touche du micro, puis parler."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"email-addresses": {
 			"ways": [
 				{
@@ -503,6 +633,38 @@
 			],
 			"related": []
 		},
+		"expansion-preview": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In the menu “Hotstrings”, open “Preview bubbles”.",
+							"fr": "Dans le menu « Hotstrings », ouvrir « Bulles de prévisualisation »."
+						},
+						{
+							"en": "Check the kinds of text to show, such as “Magic key (★) preview”.",
+							"fr": "Cocher les sortes de textes à montrer, comme « Aperçu de la touche magique (★) »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Read previews to the screen reader” says them aloud.",
+						"fr": "« Lire les aperçus au lecteur d’écran » les dit à voix haute."
+					},
+					"systems": null
+				}
+			],
+			"related": []
+		},
 		"expansion-undo": {
 			"ways": [
 				{
@@ -582,6 +744,38 @@
 			],
 			"related": []
 		},
+		"file-encryption": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In the menu “Applications”, open “Encrypt files and folders”.",
+							"fr": "Dans le menu « Applications », ouvrir « Chiffrer des fichiers et dossiers »."
+						},
+						{
+							"en": "Choose the file, then type a password twice.",
+							"fr": "Choisir le fichier, puis taper deux fois un mot de passe."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "Nobody can open the file without its password: keep it safe.",
+						"fr": "Personne ne peut ouvrir le fichier sans son mot de passe : le garder en lieu sûr."
+					},
+					"systems": null
+				}
+			],
+			"related": []
+		},
 		"finger-writing": {
 			"ways": [
 				{
@@ -628,6 +822,77 @@
 			"related": [
 				"phone-layouts"
 			]
+		},
+		"game-keys": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In “Layouts and emulation”, open “Game keys”.",
+							"fr": "Dans « Dispositions et émulation », ouvrir « Touches de jeu »."
+						},
+						{
+							"en": "Choose “Stay at their physical place”.",
+							"fr": "Choisir « Restent à leur place physique »."
+						},
+						{
+							"en": "For one game alone, type in it first, then open “Game keys per application”.",
+							"fr": "Pour un seul jeu, y taper d’abord, puis ouvrir « Touches de jeu par application »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"gif-search": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Hotstrings > GIFs and memes”.",
+							"fr": "Ouvrir « Hotstrings > GIF et mèmes »."
+						},
+						{
+							"en": "Turn on “Search on the web”, and choose the site.",
+							"fr": "Activer « Chercher sur Internet », et choisir le site."
+						},
+						{
+							"en": "Search for a word, click a picture, then paste it.",
+							"fr": "Chercher un mot, cliquer sur une image, puis la coller."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Turn on the GIFs” (« GIF et mèmes > Activer les GIF »).",
+							"fr": "Activer « GIF et mèmes > Activer les GIF »."
+						},
+						{
+							"en": "Search for a word, then tap a picture.",
+							"fr": "Chercher un mot, puis toucher une image."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"guided-setup": {
 			"ways": [
@@ -970,7 +1235,12 @@
 				"caps-word",
 				"key-combinations",
 				"keyboard-map",
+				"media-actions",
+				"screenshots",
 				"shortcut-sequences",
+				"system-actions",
+				"text-actions",
+				"window-actions",
 				"workflows"
 			]
 		},
@@ -1006,6 +1276,43 @@
 			"related": [
 				"tap-hold-keys"
 			]
+		},
+		"known-names": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Names of the apps” (« Suggestions > Noms connus > Noms des applications »), and the contacts in the same place.",
+							"fr": "Activer « Suggestions > Noms connus > Noms des applications », et les contacts au même endroit."
+						},
+						{
+							"en": "Type the start of a name: the bar offers it.",
+							"fr": "Taper le début d’un nom : la barre le propose."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Names of the contacts” (« Suggestions et correction > Noms des contacts »).",
+							"fr": "Activer « Suggestions et correction > Noms des contacts »."
+						},
+						{
+							"en": "Type the start of a name: the bar offers it.",
+							"fr": "Taper le début d’un nom : la barre le propose."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"layer-while-held": {
 			"ways": [
@@ -1080,6 +1387,42 @@
 			"tips": [],
 			"related": [
 				"layout-emulation"
+			]
+		},
+		"layout-switch-on-pause": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In “Layouts and emulation”, turn on “Auto-switch layout on pause / resume”.",
+							"fr": "Dans « Dispositions et émulation », activer « Changer de disposition à la pause / reprise »."
+						},
+						{
+							"en": "Choose the layout to bring back during a pause.",
+							"fr": "Choisir la disposition à retrouver pendant une pause."
+						}
+					]
+				}
+			],
+			"limits": [
+				{
+					"words": {
+						"en": "It needs GNOME, KDE or X11.",
+						"fr": "Il faut GNOME, KDE ou X11."
+					},
+					"systems": [
+						"linux"
+					]
+				}
+			],
+			"tips": [],
+			"related": [
+				"pause-everything"
 			]
 		},
 		"learned-touches": {
@@ -1230,6 +1573,63 @@
 			"limits": [],
 			"tips": [],
 			"related": []
+		},
+		"local-models": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In “Artificial Intelligence”, open “Browse all models”.",
+							"fr": "Dans « Intelligence Artificielle », ouvrir « Parcourir tous les modèles »."
+						},
+						{
+							"en": "Compare the memory each model needs with that of the computer.",
+							"fr": "Comparer la mémoire demandée par chaque modèle à celle de l’ordinateur."
+						},
+						{
+							"en": "Get one with “Download”.",
+							"fr": "En prendre un avec « Télécharger »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"ai-suggestions"
+			]
+		},
+		"media-actions": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Give the action “Brightness +” to a shortcut, a gesture or a key.",
+							"fr": "Donner l’action « Luminosité + » à un raccourci, un geste ou une touche."
+						},
+						{
+							"en": "Use it: the screen gets brighter.",
+							"fr": "L’utiliser : l’écran devient plus lumineux."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"keyboard-shortcuts",
+				"touchpad-gestures"
+			]
 		},
 		"morse-keyboard": {
 			"ways": [
@@ -1397,7 +1797,47 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [
+				"layout-switch-on-pause"
+			]
+		},
+		"personal-hotstrings": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Select a text in any program.",
+							"fr": "Sélectionner un texte dans un programme."
+						},
+						{
+							"en": "Use the action “Hotstrings editor”: the text fills the form.",
+							"fr": "Utiliser l’action « Éditeur Hotstrings » : le texte remplit la fiche."
+						},
+						{
+							"en": "Choose its abbreviation, and try it in “Test area”.",
+							"fr": "Choisir son abréviation, et l’essayer dans « Zone de test »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Import from another app” takes the list of another tool.",
+						"fr": "« Importer depuis une autre application » reprend la liste d’un autre outil."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"text-expansion"
+			]
 		},
 		"phone-caps-word": {
 			"ways": [
@@ -1568,6 +2008,62 @@
 			"tips": [],
 			"related": []
 		},
+		"private-statistics": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Check “Metrics > Ignore password fields” and “Metrics > Ignore private browsing”.",
+							"fr": "Cocher « Métriques > Ignorer les champs mot de passe » et « Métriques > Ignorer la navigation privée »."
+						},
+						{
+							"en": "To leave an application out, open “Ignore applications”.",
+							"fr": "Pour écarter une application, ouvrir « Ignorer des applications »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Type in a password field: nothing is counted there.",
+							"fr": "Taper dans un champ de mot de passe : rien n’y est compté."
+						},
+						{
+							"en": "To count nothing at all, turn off “Count the keys and the speed” (« Statistiques de frappe > Compter la frappe > Compter les touches et la vitesse »).",
+							"fr": "Pour ne rien compter du tout, couper « Statistiques de frappe > Compter la frappe > Compter les touches et la vitesse »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Type in a password field: nothing is counted there.",
+							"fr": "Taper dans un champ de mot de passe : rien n’y est compté."
+						},
+						{
+							"en": "To count nothing at all, turn off “Count the keys and the speed” (« Statistiques de frappe > Compter les touches et la vitesse »).",
+							"fr": "Pour ne rien compter du tout, couper « Statistiques de frappe > Compter les touches et la vitesse »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"typing-statistics"
+			]
+		},
 		"readable-windows": {
 			"ways": [
 				{
@@ -1632,6 +2128,42 @@
 			"tips": [],
 			"related": []
 		},
+		"repeat-key": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Hotstrings > Hotstring settings > key repeats last keystroke”.",
+							"fr": "Activer « Hotstrings > Paramètres hotstrings > La touche ★ répète la dernière frappe »."
+						},
+						{
+							"en": "Type a letter, then ★: the letter is doubled.",
+							"fr": "Taper une lettre, puis ★ : la lettre est doublée."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android",
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Type a letter, then ★: the letter is doubled.",
+							"fr": "Taper une lettre, puis ★ : la lettre est doublée."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"screen-time": {
 			"ways": [
 				{
@@ -1656,6 +2188,41 @@
 			"tips": [],
 			"related": [
 				"typing-statistics"
+			]
+		},
+		"screenshots": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Give the action “Copy region” to a shortcut, a gesture or a key.",
+							"fr": "Donner l’action « Copier région » à un raccourci, un geste ou une touche."
+						},
+						{
+							"en": "Use it, then draw the area: its picture is copied.",
+							"fr": "L’utiliser, puis tracer la zone : son image est copiée."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Capture → text” copies the text of the area instead.",
+						"fr": "« Capture → texte » copie plutôt le texte de la zone."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"keyboard-shortcuts",
+				"touchpad-gestures"
 			]
 		},
 		"sensitive-copies": {
@@ -1785,6 +2352,66 @@
 			"tips": [],
 			"related": []
 		},
+		"speed-display": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Metrics > Enable metrics”.",
+							"fr": "Activer « Métriques > Activer les métriques »."
+						},
+						{
+							"en": "Check “Metrics > Floating words-per-minute (WPM) widget”, or “Metrics > Words per minute (WPM) in menu bar”.",
+							"fr": "Cocher « Métriques > Widget flottant des mots par minute (MPM) », ou « Métriques > Mots par minute (MPM) dans la barre des menus »."
+						},
+						{
+							"en": "Move the window and change its size with “Metrics > Edit position and size”.",
+							"fr": "Déplacer la fenêtre et changer sa taille avec « Métriques > Modifier la position et la taille »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Count the keys and the speed” (« Statistiques de frappe > Compter la frappe > Compter les touches et la vitesse »).",
+							"fr": "Activer « Statistiques de frappe > Compter la frappe > Compter les touches et la vitesse »."
+						},
+						{
+							"en": "Then turn on “Speed in the bar” (« Statistiques de frappe > Compter la frappe > Vitesse dans la barre »).",
+							"fr": "Activer ensuite « Statistiques de frappe > Compter la frappe > Vitesse dans la barre »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Count the keys and the speed” (« Statistiques de frappe > Compter les touches et la vitesse »).",
+							"fr": "Activer « Statistiques de frappe > Compter les touches et la vitesse »."
+						},
+						{
+							"en": "Then turn on “Speed in the bar” (« Statistiques de frappe > Vitesse dans la barre »).",
+							"fr": "Activer ensuite « Statistiques de frappe > Vitesse dans la barre »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"typing-statistics"
+			]
+		},
 		"swipe-typing": {
 			"ways": [
 				{
@@ -1830,6 +2457,41 @@
 			],
 			"related": []
 		},
+		"system-actions": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Give the action “Lock screen” to a shortcut, a gesture or a key.",
+							"fr": "Donner l’action « Verrouiller » à un raccourci, un geste ou une touche."
+						},
+						{
+							"en": "Use it: the screen locks.",
+							"fr": "L’utiliser : l’écran se verrouille."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Open a link” asks for its address when it is chosen.",
+						"fr": "« Ouvrir un lien » demande son adresse quand elle est choisie."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"keyboard-shortcuts",
+				"touchpad-gestures"
+			]
+		},
 		"tap-hold-keys": {
 			"ways": [
 				{
@@ -1870,6 +2532,41 @@
 				"keyboard-map",
 				"keys-per-keyboard",
 				"navigation-layer"
+			]
+		},
+		"text-actions": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Give the action “Paste without formatting” to a shortcut, a gesture or a key.",
+							"fr": "Donner l’action « Coller sans mise en forme » à un raccourci, un geste ou une touche."
+						},
+						{
+							"en": "Use it in any program: the text is pasted without its colors and sizes.",
+							"fr": "L’utiliser dans un programme : le texte est collé sans ses couleurs ni ses tailles."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Select word” and “Select line” are given the same way.",
+						"fr": "« Sélectionner le mot » et « Sélectionner la ligne » se donnent de la même façon."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"keyboard-shortcuts",
+				"touchpad-gestures"
 			]
 		},
 		"text-expansion": {
@@ -2012,7 +2709,103 @@
 					"systems": null
 				}
 			],
+			"related": [
+				"media-actions",
+				"screenshots",
+				"system-actions",
+				"text-actions",
+				"window-actions"
+			]
+		},
+		"typed-languages": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In the menu “Hotstrings”, open “I also type in”.",
+							"fr": "Dans le menu « Hotstrings », ouvrir « Je tape aussi en »."
+						},
+						{
+							"en": "Check the other languages typed on this computer.",
+							"fr": "Cocher les autres langues tapées sur cet ordinateur."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Typed languages per application” changes them for one application.",
+						"fr": "« Langues tapées par application » les change pour une application."
+					},
+					"systems": null
+				}
+			],
 			"related": []
+		},
+		"typing-statistics": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Metrics > Enable metrics”.",
+							"fr": "Activer « Métriques > Activer les métriques »."
+						},
+						{
+							"en": "Type for a while, then open “Metrics > Dashboard of typing metrics”.",
+							"fr": "Taper quelque temps, puis ouvrir « Métriques > Tableau de bord des métriques de frappe »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Count the keys and the speed” (« Statistiques de frappe > Compter la frappe > Compter les touches et la vitesse »).",
+							"fr": "Activer « Statistiques de frappe > Compter la frappe > Compter les touches et la vitesse »."
+						},
+						{
+							"en": "Look at the results on the same page.",
+							"fr": "Regarder les résultats sur la même page."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Count the keys and the speed” (« Statistiques de frappe > Compter les touches et la vitesse »).",
+							"fr": "Activer « Statistiques de frappe > Compter les touches et la vitesse »."
+						},
+						{
+							"en": "Look at the results on the same page.",
+							"fr": "Regarder les résultats sur la même page."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"private-statistics",
+				"screen-time",
+				"speed-display"
+			]
 		},
 		"typing-trainer": {
 			"ways": [
@@ -2148,6 +2941,41 @@
 				}
 			],
 			"related": []
+		},
+		"window-actions": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Give the action “Snap left” to a shortcut, a gesture or a key.",
+							"fr": "Donner l’action « Ancrer à gauche » à un raccourci, un geste ou une touche."
+						},
+						{
+							"en": "Use it: the window takes the left half of the screen.",
+							"fr": "L’utiliser : la fenêtre prend la moitié gauche de l’écran."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Move the window to the left screen” moves it to another screen.",
+						"fr": "« Déplacer la fenêtre vers l’écran de gauche » la déplace sur un autre écran."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"keyboard-shortcuts",
+				"touchpad-gestures"
+			]
 		},
 		"word-start": {
 			"ways": [
