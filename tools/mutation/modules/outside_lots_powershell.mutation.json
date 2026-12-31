@@ -976,13 +976,6 @@
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
 			"source": "} catch { $shell.Dispose(); $stop.Dispose(); throw }",
-			"original": "$shell.Dispose()",
-			"replacement": "[void]0",
-			"reason": "The refusal that is thrown next ends the program: only what the system takes back at its end is freed."
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
-			"source": "} catch { $shell.Dispose(); $stop.Dispose(); throw }",
 			"original": "$stop.Dispose()",
 			"replacement": "[void]0",
 			"reason": "The refusal that is thrown next ends the program: only what the system takes back at its end is freed."

@@ -59,6 +59,21 @@ Test-Case 'what will be moved or erased is held as such' {
 	Assert-Equal (& $Leases ".cleanup-$Ticket.json") 'lease'
 }
 
+Test-Case 'a version that runs is only looked at, down to its last file' {
+	New-Disk
+	$Receipt = New-Version
+	$Published = $World.Published.version_path
+	$Native = 'Ergopti.Ollama.ManagedNative' -as [type]
+	foreach ($Looks in $true, $false) {
+		[Drive]::Calls.Clear()
+		$Handle = $Native::OpenObservedDirectory($Published)
+		try { Use-Root { param($Root) Close-OllamaPreparedChildren (Open-OllamaPreparedStage $Root $Ticket $Receipt.stage_identity $Receipt.manifest_sha256 $false $Published $Handle $Looks) } }
+		finally { [void]$Native::CloseHandle($Handle) }
+		$How = if ($Looks) { 'observe' } else { 'lease' }
+		Assert-Equal @((& $Leases '\lib'), (& $Leases '\ollama.exe'), (& $Leases '\prepared.json')) @("$How folder", $How, $How) "looked at only: $Looks"
+	}
+}
+
 Test-Case 'a refusal names what it could not close, and only that' {
 	foreach ($Stuck in $false, $true) {
 		New-Disk
