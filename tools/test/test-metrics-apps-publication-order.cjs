@@ -407,8 +407,8 @@ test('loaded HTML admits the exact Lua readiness query and paints normal native 
 	const f = loadMetricsAppsPage();
 	assert.equal(
 		f.scripts.length,
-		29,
-		'all twenty-eight external scripts (a11y_prefs.js, page_locale.js, metrics_chart_values.js and the generated identifiers.js included) and the actual inline script execute'
+		30,
+		'all twenty-nine external scripts (a11y_prefs.js, page_locale.js, metrics_chart_values.js and the generated identifiers.js included) and the actual inline script execute'
 	);
 	assert.equal(f.scripts.includes('script.js'), false, 'the legacy dashboard is not loaded');
 	const lua = fs.readFileSync(
@@ -526,7 +526,7 @@ test('defensive order control exposes native publishers only after the final ext
 	const external = phases.filter(({ name }) => name !== '#inline');
 	// a11y_prefs.js leads the head (the reading preferences apply before the first
 	// paint) and page_locale.js sets the root language and direction.
-	assert.equal(external.length, 28);
+	assert.equal(external.length, 29);
 	assert.equal(external[external.length - 1].name, 'modal.js');
 	for (const phase of external.slice(0, -1)) {
 		assert.equal(

@@ -152,7 +152,6 @@ const PATH_ONLY = {
 	'{APP.linux}/uninstall.sh': 'reads the generated shell messages, filled by their codegen',
 	'{APP.macos}/apps/ui/menu/apps.lua': 'hands the folder to the bundled apps, which fill',
 	'{APP.shared}/ui/layout_editor/editor_page.js': 'names the folder in a comment',
-	'{APP.shared}/ui/metrics_apps/helpers.js': 'reads the store i18n.js filled',
 	'{APP.windows}/ai/engine/ollama/webview.ahk': 'hands the folder to the page, whose i18n.js fills',
 	'{APP.windows}/ai/ui/model_browser/init.ahk': 'hands the folder to the page, whose i18n.js fills',
 	'{APP.windows}/ai/ui/prompt_editor/init.ahk': 'hands the folder to the page, whose i18n.js fills',
