@@ -5,7 +5,7 @@
 			"lane": "linux",
 			"mutate": ["{hotstrings}/src/linux/engine/**/*.lua", "{hotstrings}/src/linux/adapters/*.lua"],
 			"tests": [
-				"{ergoptia.linux}/tests/unit/hotstrings/**/*.lua",
+				"{hotstrings}/tests/linux/unit/**/*.lua",
 				"{hotstrings}/tests/linux/unit/**/*.lua",
 				"{ergoptia.linux}/tests/unit/settings/preferences/**/*.lua",
 				"{ergoptia.linux}/tests/unit/settings/scope/**/*.lua",

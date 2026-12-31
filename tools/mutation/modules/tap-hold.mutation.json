@@ -72,7 +72,7 @@
 				"{shortcuts}/tests/macos/unit/engine/text_actions/fifo/*.lua",
 				"{shortcuts}/tests/macos/unit/ui/*.lua",
 				"{ergoptia.macos}/tests/unit/platform/input/**/*.lua",
-				"{ergoptia.macos}/tests/unit/hotstrings/engine/expander/**/*.lua"
+				"{hotstrings}/tests/macos/unit/engine/expander/**/*.lua"
 			]
 		}
 	],

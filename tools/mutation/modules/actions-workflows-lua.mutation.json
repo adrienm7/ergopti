@@ -95,7 +95,7 @@
 				"!{ai.package}/tests/linux/unit/engine/settings/entries/*.lua",
 				"!{ai.package}/tests/linux/unit/engine/vectors/*.lua",
 				"!{ai.package}/tests/linux/unit/ui/*.lua",
-				"!{ergoptia.linux}/tests/unit/hotstrings/**/*.lua",
+				"!{hotstrings}/tests/linux/unit/**/*.lua",
 				"!{ergoptia.linux}/tests/unit/menu/llm/**/*.lua",
 				"!{ergoptia.linux}/tests/unit/menu/about/**/*.lua",
 				"!{ergoptia.linux}/tests/unit/menu/hotstrings/**/*.lua",
@@ -168,10 +168,10 @@
 				"!{metrics}/tests/macos/unit/engine/keystats/*.lua",
 				"!{ergoptia.macos}/tests/unit/core/ui/tooltip/*.lua",
 				"!{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/*.lua",
-				"!{ergoptia.macos}/tests/unit/hotstrings/menu/groups/*.lua",
+				"!{hotstrings}/tests/macos/unit/menu/groups/*.lua",
 				"!{ergoptia.macos}/tests/unit/menu/ui/hotstrings/*.lua",
 				"!{ai.package}/tests/macos/unit/**/*.lua",
-				"!{ergoptia.macos}/tests/unit/hotstrings/**/*.lua"
+				"!{hotstrings}/tests/macos/unit/**/*.lua"
 			]
 		}
 	],

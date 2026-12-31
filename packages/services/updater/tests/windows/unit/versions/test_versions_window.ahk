@@ -15,8 +15,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\support\updater\scripted_request.ahk
-#Include %A_LineFile%\..\..\..\..\support\updater\webview_double.ahk
+#Include %A_ScriptDir%/support/updater/scripted_request.ahk
+#Include %A_ScriptDir%/support/updater/webview_double.ahk
 
 
 

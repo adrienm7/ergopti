@@ -69,7 +69,7 @@
 				"{keyboard.package}/tests/macos/unit/engine/runtime_owner/*.lua",
 				"{keyboard.package}/tests/macos/unit/engine/watchers/*.lua",
 				"{layouts}/tests/macos/unit/*.lua",
-				"{ergoptia.macos}/tests/unit/hotstrings/menu/groups/*.lua",
+				"{hotstrings}/tests/macos/unit/menu/groups/*.lua",
 				"{layouts}/tests/macos/unit/engine/*.lua",
 				"{layouts}/tests/macos/unit/engine/registry/*.lua",
 				"{layouts}/tests/macos/unit/ui/*.lua",
