@@ -13,9 +13,28 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
-const { atTheEnd, linux, planting, whenTouched } = require('../../support/native_run_world.cjs');
-const { qualify, refuses, stepOf } = require('../../support/managed_http_world.cjs');
+const os = require('node:os');
+const path = require('node:path');
+const {
+	ROOT,
+	atTheEnd,
+	linux,
+	planting,
+	repo,
+	whenTouched
+} = require('../../support/native_run_world.cjs');
+const {
+	HEAD,
+	digestOf,
+	qualify,
+	refuses,
+	stepOf
+} = require('../../support/managed_http_world.cjs');
+
+const EVIDENCE = require.resolve('../../../linux-managed-http-evidence.cjs');
+const CLIENT = path.join(ROOT, repo('{ergoptia.linux}/core/network/adapters/curl_http_client.lua'));
 
 linux('a curl that changes as it is copied, or a copy that does, is never started', async () => {
 	const seen = {};
@@ -97,4 +116,50 @@ linux('a stop is still heard while a program is held', async () => {
 		}
 	);
 	assert.equal(status, 1);
+});
+
+/** What a green run prints for this client. */
+const printed = (client) =>
+	[
+		...[
+			['retained output', 18],
+			['public transport', 31]
+		].map(
+			([group, count]) =>
+				`[OK] Linux managed HTTP ${group}: ${count} actual native controls passed; 0 skipped.\n`
+		),
+		`Linux managed HTTP source: ${HEAD}; inventory ${'2'.repeat(64)}; native ${digestOf(client)}.\n`
+	].join('');
+
+linux('the client a count is of is read whole up to its bound, and no further', () => {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-client-bound-'));
+	const [client, preload, log] = ['client.lua', 'preload.cjs', 'log'].map((name) =>
+		path.join(folder, name)
+	);
+	const support = require.resolve('../../support/native_run_world.cjs');
+	const [real, big] = [CLIENT, client].map((place) => JSON.stringify(place));
+	const bound = 8 * 1024 * 1024;
+	try {
+		// The command reads another client in place of the driver's own.
+		fs.writeFileSync(
+			preload,
+			`require(${JSON.stringify(support)}).movedPlaces((name) => (name === ${real} ? ${big} : name));\n`
+		);
+		for (const [size, wanted] of [
+			[bound, [0, '18\n']],
+			[bound + 1, [1, '']]
+		]) {
+			fs.writeFileSync(client, '');
+			fs.truncateSync(client, size);
+			fs.writeFileSync(log, printed(client));
+			const { status, stdout } = spawnSync(
+				process.execPath,
+				['--require', preload, EVIDENCE, '--count', 'output', log, HEAD],
+				{ encoding: 'utf8' }
+			);
+			assert.deepEqual([status, stdout], wanted);
+		}
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
 });

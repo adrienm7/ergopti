@@ -21,6 +21,23 @@ const { test } = require('node:test');
 const { linux } = require('../../support/native_run_world.cjs');
 const { PID, RUNNER, told } = require('../../support/managed_http_world.cjs');
 
+/** Keeps the watchers that are set, and how often each looks, until `back`; `stop` ends them. */
+function watchers() {
+	const { setInterval } = global;
+	const kept = [];
+	const looks = [];
+	global.setInterval = (...words) => {
+		kept.push(setInterval(...words));
+		looks.push(words[1]);
+		return kept.at(-1);
+	};
+	return {
+		looks,
+		back: () => (global.setInterval = setInterval),
+		stop: () => kept.forEach(clearInterval)
+	};
+}
+
 /** Owns one program that a double plays, at a time the case sets. */
 async function own(given = {}) {
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-owned-phase-'));
@@ -59,17 +76,14 @@ async function own(given = {}) {
 	// What stays held stays for good: each case has a runner of its own.
 	delete require.cache[RUNNER];
 	const { ownPhase, requestActiveCancellation, hasRetainedPhases } = require(RUNNER);
-	const { setInterval } = global;
+	const watching = watchers();
 	// Kept before the program starts: a case may replace it as it does.
 	const { closeSync } = fs;
-	const watchers = [];
-	world.looks = [];
-	global.setInterval = (...words) => {
-		watchers.push(setInterval(...words));
-		world.looks.push(words[1]);
-		return watchers.at(-1);
-	};
-	Object.assign(world, { requestActiveCancellation, hasRetainedPhases });
+	Object.assign(world, {
+		looks: watching.looks,
+		requestActiveCancellation,
+		hasRetainedPhases
+	});
 	const answer = ownPhase({
 		command: 'program',
 		args: ['word'],
@@ -93,13 +107,13 @@ async function own(given = {}) {
 		},
 		...given.phase
 	});
-	global.setInterval = setInterval;
+	watching.back();
 	try {
 		await given.act?.(world, answer);
 		return { ...(await answer), world };
 	} finally {
 		fs.closeSync = closeSync;
-		watchers.forEach(clearInterval);
+		watching.stop();
 		assert.equal(hasRetainedPhases(), given.held === true, 'what is held is told');
 		fs.rmSync(work, { recursive: true, force: true });
 	}
