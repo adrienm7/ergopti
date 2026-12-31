@@ -45,7 +45,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 
 	/// What the keyboard learned from the user, and the app can only ask it to forget.
 	public enum Kept: String, Decodable, Sendable {
-		case words, addresses, copies, statistics
+		case words, addresses, copies, touches, statistics
 	}
 
 	/// Shows a row only while another setting has one of these values, or none of those.
@@ -209,6 +209,8 @@ public struct Settings: Sendable {
 		var forgottenAddresses: Date?
 		/// The same for the private copies.
 		var forgottenCopies: Date?
+		/// The same for where the fingers fall.
+		var forgottenTouches: Date?
 		/// The same for the typing statistics.
 		var forgottenStatistics: Date?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
@@ -264,13 +266,6 @@ public struct Settings: Sendable {
 		var saved = try json.map { try JSONDecoder().decode(Saved.self, from: $0) } ?? Saved(values: [:], families: [:])
 		saved.values = saved.values.filter { rows[$0.key]?.accepts($0.value) ?? false }
 		self.saved = saved
-	}
-
-	/// The settings a file keeps, those of the catalog when there is none or when it is damaged and was put aside.
-	public init(_ catalog: SettingsCatalog, file: URL, tell: (_ damaged: String, _ aside: String?) -> Void) throws {
-		// Read first: a fault of the catalog is no damage of the file.
-		let usual = try Settings(catalog)
-		self = OwnFile.read(file, tell: tell) { try Settings(catalog, json: $0) } ?? usual
 	}
 
 	public func encoded() throws -> Data { try JSONEncoder().encode(saved) }
@@ -487,6 +482,12 @@ public struct Settings: Sendable {
 		set { saved.forgottenCopies = newValue }
 	}
 
+	/// The same for where the fingers fall.
+	public var forgottenTouches: Date? {
+		get { saved.forgottenTouches }
+		set { saved.forgottenTouches = newValue }
+	}
+
 	/// The same for the typing statistics.
 	public var forgottenStatistics: Date? {
 		get { saved.forgottenStatistics }
@@ -498,7 +499,7 @@ public struct Settings: Sendable {
 		let now = saved
 		saved = other.saved
 		(saved.forgotten, saved.forgottenAddresses, saved.forgottenCopies) = (now.forgotten, now.forgottenAddresses, now.forgottenCopies)
-		saved.forgottenStatistics = now.forgottenStatistics
+		(saved.forgottenStatistics, saved.forgottenTouches) = (now.forgottenStatistics, now.forgottenTouches)
 		saved.turns = now.turns
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
@@ -507,7 +508,7 @@ public struct Settings: Sendable {
 	public mutating func reset() {
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
-			forgottenCopies: saved.forgottenCopies, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns)
+			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

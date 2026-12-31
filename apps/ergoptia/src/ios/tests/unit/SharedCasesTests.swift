@@ -12,7 +12,42 @@ final class SharedCasesTests: XCTestCase {
 	}
 
 	private func typist(_ field: Field, _ hotstrings: Hotstrings = Hotstrings(), wraps: Wraps = Wraps()) throws -> Typist {
-		Typist(layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), words: nil, wraps: wraps, target: field)
+		Typist(layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: nil, wraps: wraps, target: field)
+	}
+
+	private struct Tied: Decodable {
+		struct Case: Decodable {
+			let before, key: String
+			let after: String?
+		}
+
+		let units: [Case]
+	}
+
+	private struct Selections: Decodable {
+		struct Case: Decodable { let text, quoted, bare, tidy: String }
+
+		let cases: [Case]
+	}
+
+	func testASelectedTextChanges() throws {
+		let all = try JSONDecoder().decode(Selections.self, from: cases("selection_vectors")).cases
+		XCTAssertGreaterThan(all.count, 12)
+		for item in all {
+			for (made, expected) in [
+				(Selection.quoted(item.text), item.quoted), (Selection.bare(item.text), item.bare), (Selection.tidy(item.text), item.tidy)
+			] { XCTAssertTrue(made.isSame(as: expected), "\(item.text): \(made), not \(expected)") }
+		}
+	}
+
+	func testANoBreakSpaceTiesAUnit() throws {
+		let all = try JSONDecoder().decode(Tied.self, from: cases("no_break_vectors"))
+		let rules = try Fixtures.rules()
+		XCTAssertGreaterThan(all.units.count, 15)
+		for item in all.units {
+			let made = rules.unit(item.before, item.key).map { String(item.before.dropLast($0.removed.count)) + $0.text }
+			XCTAssertEqual(made, item.after, "\(item.key) after \(item.before)")
+		}
 	}
 
 	private struct Wrapped: Decodable {
@@ -81,5 +116,56 @@ final class SharedCasesTests: XCTestCase {
 			words.place(try Fixtures.model(Field(), words).neighbours)
 			XCTAssertEqual(words.correct(item.before, next: item.next.map { .word($0) } ?? .open), item.answer, "\(item.country): \(item.before)")
 		}
+	}
+
+	private struct Offered: Decodable {
+		struct Case: Decodable { let typed, word, stands, left: String }
+
+		let cases: [Case]
+	}
+
+	func testAnOfferShowsWhatItsKeyAdds() throws {
+		let all = try JSONDecoder().decode(Offered.self, from: cases("offer_vectors")).cases
+		XCTAssertGreaterThan(all.count, 10)
+		for item in all {
+			let parts = Tip.split(item.word, typed: item.typed)
+			XCTAssertEqual([parts.typed, parts.left], [item.stands, item.left], "\(item.typed) → \(item.word)")
+		}
+	}
+
+	private struct Screens: Decodable {
+		struct Case: Decodable {
+			let name: String
+			let width, height, keys: Double
+			let lying, unfolded: Bool
+			let on: [String]
+			let chosen: [String: Int]
+		}
+
+		let cases: [Case]
+	}
+
+	/// Which sizes a screen takes, told from its own size alone.
+	func testEachScreenTakesItsOwnSizes() throws {
+		let all = try JSONDecoder().decode(Screens.self, from: cases("screen_vectors")).cases
+		XCTAssertGreaterThan(all.count, 10)
+		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
+		for item in all {
+			var settings = try Settings(catalog)
+			for id in item.on { settings[id] = .flag(true) }
+			for (id, size) in item.chosen { settings[id] = .number(size) }
+			let screen = Screen(width: item.width, height: item.height)
+			XCTAssertEqual(screen.isLying, item.lying, item.name)
+			XCTAssertEqual(screen.isUnfolded, item.unfolded, item.name)
+			XCTAssertEqual(Sizes(settings, .split, screen: screen).keyHeight, item.keys, item.name)
+		}
+	}
+
+	/// Opening a foldable makes the keyboard wide, and folding it makes it narrow again.
+	func testAFoldedPhoneShowsTheNarrowKeyboard() {
+		let (outer, inner) = (Screen(width: 466, height: 678), Screen(width: 951, height: 669))
+		XCTAssertEqual(outer.mode(isSplit: true), .narrow)
+		XCTAssertEqual(inner.mode(isSplit: true), .split)
+		XCTAssertEqual(inner.mode(isSplit: false), .whole)
 	}
 }

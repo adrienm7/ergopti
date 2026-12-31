@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Magic Key Character Rules Tests (Windows)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/magic_key_vectors.json through the
+; Replays common/tests/corpus/hotstrings/magic_key.cases.json through the
 ; AutoHotkey twin (common/hotstrings/data/magic_key.ahk) and its Windows
 ; binding (hotstrings/engine/magic_key_rules.ahk): the layout default of the
 ; magic key and its « ★ (ù) » display, as the Lua drivers and the hotstring
@@ -15,7 +15,7 @@
 
 _MKR_Corpus() {
 	global _SharedDir
-	return JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\magic_key_vectors.json", "UTF-8"))
+	return JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\magic_key.cases.json", "UTF-8"))
 }
 
 Test("magic key rules: the layout default follows the shared vectors (magic-key-default)", () => (

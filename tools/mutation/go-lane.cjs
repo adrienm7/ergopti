@@ -28,11 +28,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
 const { run } = require('./lua-lane.cjs');
-const { removeTree } = require('./sandbox.cjs');
+const { removeTree, withTemporary } = require('./sandbox.cjs');
 
 const LISTER = path.join(__dirname, 'go');
 const MODULE_FILE = 'go.mod';
-const OUTPUT_BYTES = 512 * 1024 * 1024;
 const TEST_TIMEOUT_MS = 120000;
 const MIN_TIMEOUT_MS = 10000;
 const TIMEOUT_FACTOR = 10;
@@ -56,7 +55,8 @@ const answers = new Map();
 function go(args, options) {
 	const result = spawnSync('go', args, {
 		encoding: 'utf8',
-		maxBuffer: OUTPUT_BYTES,
+		// The list of a large module is longer than what Node keeps by itself.
+		maxBuffer: Infinity,
 		...options,
 		env: { ...process.env, ...options.env }
 	});
@@ -130,13 +130,13 @@ function declaringFiles(folder) {
 
 /** The digest of what a module's tests run besides themselves. */
 function sourcesDigest(folder) {
-	const contents = createHash('sha256');
+	const contents = [];
 	for (const name of fs.readdirSync(folder, { recursive: true }).sort()) {
 		const file = path.join(folder, name);
 		if (!name.endsWith('_test.go') && fs.statSync(file).isFile())
-			contents.update(name).update(fs.readFileSync(file));
+			contents.push(name, digest(fs.readFileSync(file)));
 	}
-	return contents.digest('hex');
+	return digest(contents.join());
 }
 
 /** The tests of one Go module, in compiled binaries. */
@@ -144,6 +144,9 @@ class GoLane {
 	constructor({ tests, root = REPO_ROOT }) {
 		this.base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-go-mutation-'));
 		Object.assign(this, { root, accepts: tests, tests: new Map(), packages: new Map() });
+		// A run that is interrupted ends without closing its lanes.
+		this.end = () => removeTree(this.base);
+		process.once('exit', this.end);
 	}
 
 	/** Compiles the woven test binaries of one module and names their tests. */
@@ -191,11 +194,13 @@ class GoLane {
 	/** Runs some tests of one package's binary. */
 	launch(name, binary, tests, env, timeoutMs) {
 		const pattern = `^(?:${tests.map((id) => this.tests.get(id).test).join('|')})$`;
-		return run(binary, [`-test.run=${pattern}`, '-test.failfast', '-test.count=1'], {
-			cwd: this.packages.get(name).folder,
-			env: { ...process.env, ...env },
-			timeoutMs
-		});
+		return withTemporary(this.base, (temporary) =>
+			run(binary, [`-test.run=${pattern}`, '-test.failfast', '-test.count=1'], {
+				cwd: this.packages.get(name).folder,
+				env: { ...process.env, ...temporary, ...env },
+				timeoutMs
+			})
+		);
 	}
 
 	/** Runs one test without any mutant, and keeps what it reaches. */
@@ -275,7 +280,8 @@ class GoLane {
 	}
 
 	dispose() {
-		removeTree(this.base);
+		process.off('exit', this.end);
+		this.end();
 	}
 }
 

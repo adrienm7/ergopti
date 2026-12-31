@@ -2,10 +2,10 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 2190,
-		"total": 21600,
-		"number_constant": 2794,
-		"word_list": 1044,
-		"text": 16100,
+		"total": 21587,
+		"number_constant": 2792,
+		"word_list": 1040,
+		"text": 16093,
 		"regex": 1662
 	},
 	"files": {
@@ -153,7 +153,6 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Extras.java": {
-			"number_constant": 1,
 			"regex": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Feel.java": {
@@ -197,7 +196,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/KeyboardView.java": {
 			"number_constant": 12,
-			"text": 21,
+			"text": 20,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Keylayout.java": {
@@ -320,8 +319,8 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Reglages.java": {
 			"number_constant": 7,
-			"text": 149,
-			"word_list": 3
+			"text": 148,
+			"word_list": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Roles.java": {
 			"number_constant": 2,
@@ -340,7 +339,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Selected.java": {
-			"number_constant": 2,
+			"number_constant": 1,
 			"text": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Sorted.java": {
@@ -379,7 +378,7 @@
 			"number_constant": 6
 		},
 		"apps/ergoptia/src/android/src/keyboard/Store.java": {
-			"number_constant": 3,
+			"number_constant": 2,
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Stroke.java": {
@@ -441,7 +440,7 @@
 		},
 		"apps/ergoptia/src/android/tools/build-apk.cjs": {
 			"text": 3,
-			"word_list": 4
+			"word_list": 3
 		},
 		"apps/ergoptia/src/android/tools/build-bundle.cjs": {
 			"word_list": 1
@@ -502,7 +501,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/android/tools/run-tests.cjs": {
-			"number_constant": 1
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/android/tools/store-pictures.cjs": {
 			"number_constant": 2,
@@ -672,11 +671,11 @@
 		},
 		"apps/ergoptia/src/ios/tools/make-resources.mjs": {
 			"text": 1,
-			"word_list": 2
+			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/tools/run-simulator.mjs": {
 			"text": 2,
-			"word_list": 2
+			"word_list": 1
 		},
 		"apps/ergoptia/src/linux/ai/engine/agent/connectors.lua": {
 			"number_constant": 4,
@@ -2495,7 +2494,7 @@
 		},
 		"apps/ergoptia/src/macos/gestures/engine/init.lua": {
 			"number_constant": 1,
-			"text": 37,
+			"text": 36,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/macos/gestures/engine/session_actions.lua": {
@@ -3960,7 +3959,7 @@
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/shutdown/uninstall.ahk": {
 			"regex": 1,
-			"text": 5
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/transition.ahk": {
 			"text": 1,
@@ -5783,7 +5782,7 @@
 		},
 		"packages/features/gestures/src/macos/engine/init.lua": {
 			"number_constant": 1,
-			"text": 37,
+			"text": 36,
 			"word_list": 3
 		},
 		"packages/features/gestures/src/macos/engine/sticky_modifiers.lua": {

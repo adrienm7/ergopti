@@ -12,7 +12,7 @@ final class TypistLimitsTests: XCTestCase {
 	private func typist(_ hotstrings: Hotstrings? = nil, words: WordService?, target: TextTarget? = nil) throws -> Typist {
 		Typist(
 			layout: try Fixtures.layout("ergopti"), hotstrings: try hotstrings ?? Fixtures.hotstrings(["french_magickey"]),
-			spaces: try Fixtures.spaces(), words: words, target: target ?? field)
+			spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: words, target: target ?? field)
 	}
 
 	private func type(_ text: String, _ typist: Typist) { for c in text { typist.type(String(c)) } }

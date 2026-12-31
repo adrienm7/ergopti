@@ -32,6 +32,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.json.JSONArray;
 import org.json.JSONException;
 
 /** The page of the app: a menu whose every line opens its own page; both stand side by side on a wide screen. */
@@ -64,7 +65,8 @@ public final class Reglages
 		WORDS = 20,
 		HELD = 21,
 		PHYSICAL = 22,
-		STATS = 23;
+		STATS = 23,
+		WORKFLOWS = 24;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -90,6 +92,7 @@ public final class Reglages
 		"Appui long",
 		"Clavier physique",
 		"Statistiques de frappe",
+		Shared.Workflows.TITLE,
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -116,6 +119,7 @@ public final class Reglages
 		Icons.CORNER,
 		Icons.KEYS,
 		Icons.CHART,
+		Icons.BOLT,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -382,7 +386,9 @@ public final class Reglages
 
 	/** Whether Back stays in the settings, rather than returning to the application before. */
 	private boolean inside() {
-		return looking() || (page == APPS && only != null) || (!wide && page != MENU);
+		return (
+			looking() || (page == APPS && only != null) || (page == WORKFLOWS && suite != null) || (!wide && page != MENU)
+		);
 	}
 
 	/** Whether the search stands in the place of the menu now. */
@@ -396,9 +402,10 @@ public final class Reglages
 			search.clear();
 			return;
 		}
-		boolean one = page == APPS && only != null;
-		only = null;
-		show(one ? APPS : MENU);
+		boolean one = page == APPS && only != null,
+			steps = page == WORKFLOWS && suite != null;
+		only = suite = null;
+		show(one ? APPS : steps ? WORKFLOWS : MENU);
 	}
 
 	private Back back;
@@ -455,6 +462,7 @@ public final class Reglages
 		final int at = scroll.getScrollY();
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
 		if (i != APPS) only = null;
+		if (i != WORKFLOWS) suite = null;
 		if (!same) undo.clear();
 		page = i;
 		takeBack();
@@ -638,6 +646,9 @@ public final class Reglages
 			case LAYERS:
 				layers();
 				break;
+			case WORKFLOWS:
+				new WorkflowsPage(this, ui).draw();
+				break;
 			case HOTSTRINGS:
 				hotstrings();
 				break;
@@ -785,6 +796,7 @@ public final class Reglages
 		entry(PAD, prefs.getBoolean(Pad.ON, true) ? "Codes, montants, téléphone, dates" : "Désactivé");
 		entry(GESTURES, Gestes.any(prefs) ? "À deux et trois doigts" : "Aucun");
 		entry(LAYERS, "Avec Majuscule ou AltGr");
+		entry(WORKFLOWS, Shared.Workflows.SUMMARY);
 		entry(HOTSTRINGS, families + " familles actives, " + own + (own > 1 ? " personnelles" : " personnelle"));
 		int apart = 0;
 		for (String a : PerApp.seen(prefs)) if (PerApp.set(prefs, a)) apart++;
@@ -1623,6 +1635,14 @@ public final class Reglages
 
 	/** The application whose choices are shown, or null for the list. */
 	private String only;
+	/** The workflow whose steps are shown, or null for their list. */
+	String suite;
+
+	/** Shows the steps of one workflow, or their list without one. */
+	void workflow(String id) {
+		suite = id;
+		show(WORKFLOWS);
+	}
 
 	private void apps() {
 		if (only != null) {
@@ -1733,11 +1753,8 @@ public final class Reglages
 			for (int m = 0; m < Gestes.MOVES.length; m++) gesture(n, m);
 		}
 		ui.note("Un appui à deux doigts peut se confondre avec une frappe très rapide : il est libre au départ.");
-		ui.card(
-			"Mes workflows",
-			"Une suite d’étapes lancée d’un coup : des textes, des touches, des attentes, une application. Un geste, une touche ou un raccourci la lance."
-		);
-		ActionPick.workflows(ui, again);
+		ui.card(Shared.Workflows.TITLE, Shared.Workflows.ABOUT);
+		ui.link(Shared.Workflows.MINE, Workflows.told(this), "", go(WORKFLOWS));
 		ui.button(
 			"Remettre d’origine",
 			false,
@@ -1997,6 +2014,7 @@ public final class Reglages
 		else if (slot.equals("shortcuts")) Shortcuts.rows(ui, again);
 		else if (slot.equals("stats")) StatsPage.rows(ui, System.currentTimeMillis(), again);
 		else if (slot.equals("navigation")) PhysicalPage.navigation(ui, again);
+		else if (slot.equals("sequences")) new StrikesPage(ui, again).rows();
 		else if (slot.equals("system")) PhysicalPage.system(ui);
 		else throw new IllegalArgumentException("slot " + slot);
 	}

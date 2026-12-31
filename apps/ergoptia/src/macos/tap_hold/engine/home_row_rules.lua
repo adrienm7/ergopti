@@ -233,27 +233,31 @@ end
 -- ================================
 -- ================================
 
---- Forgets the armed one-shots, which wait as a number no hand holds.
+--- Forgets the armed one-shots, which wait as a number no hand holds. Which ones
+--- they were means nothing while none is armed: the next one-shot forgets it.
 local function disarm(...)
-	local events = { set("nested", 0), set("armed", 0) }
-	for _, modifier in ipairs(Events.MODIFIERS) do events[#events + 1] = set("armed_" .. modifier.id, 0) end
-	return extend({}, events, ...)
+	return extend({}, { set("nested", 0), set("armed", 0) }, ...)
 end
 
 --- A home row key while a layer is held: its modifier while it is down, armed for
 --- the next key when nothing used it, disarmed by a second tap.
 local function one_shot(ctx, key)
-	local armed = "armed_" .. key.modifier
+	local armed, any = "armed_" .. key.modifier, is("armed", 1)
 	local manipulator = basic(key.code, { optional = { "any" } }, { ctx.layer() })
 	manipulator.to = {
-		when(set("cancels", 0), is(armed, 0)),
-		when(set("cancels", 1), is(armed, 1)),
+		set("cancels", 0),
+		when(set("cancels", 1), is(armed, 1), any),
 		-- A roll across the layer may have forgotten the number: below zero, it would
 		-- take the next letters.
-		when(add("nested", -key.bit), is(armed, 1), is_not("nested", 0)),
+		when(add("nested", -key.bit), is(armed, 1), any, is_not("nested", 0)),
 		when(set(armed, 0), is(armed, 1)),
 		{ key_code = key.modifier_key },
 	}
+	for _, modifier in ipairs(Events.MODIFIERS) do
+		if modifier.id ~= key.modifier then
+			table.insert(manipulator.to, 1, when(set("armed_" .. modifier.id, 0), is("armed", 0)))
+		end
+	end
 	manipulator.to_if_alone = extend({}, { add("nested", key.bit), set(armed, 1), set("armed", 1), set("hand", 0) }, is("cancels", 0))
 	-- A one-shot has no delay: Karabiner's own limit on a lone press must not be one.
 	manipulator.parameters = { ["basic.to_if_alone_timeout_milliseconds"] = Timings.ms("tap_hold", "karabiner_unlimited_ms") }
@@ -378,8 +382,15 @@ function M.place(rules, built, settings, among)
 		if rule == nil then return end
 		ordered[#ordered + 1], among.owned[rule] = rule, true
 	end
+	-- A navigation layer that binds nothing has no rule: the one-shots then come
+	-- before the first tap-hold key, which that rule would precede.
+	local layer_keys = built.on_layer
+	local function put_layer_keys()
+		put(layer_keys)
+		layer_keys = nil
+	end
 	for _, rule in ipairs(rules) do
-		if rule == among.layer then put(built.on_layer) end
+		if rule == among.layer or (among.layer == nil and among.tap_holds[rule]) then put_layer_keys() end
 		if among.tap_holds[rule] and not among.dances[rule] and not apart[rule] then
 			if not placed then put(built.keys) end
 			placed = true
@@ -391,6 +402,7 @@ function M.place(rules, built, settings, among)
 		end
 		ordered[#ordered + 1] = rule
 	end
+	put_layer_keys()
 	if not placed then put(built.keys) end
 	put(built.typing)
 	return ordered

@@ -35,13 +35,13 @@ A driver that does not pass every vector in the corpus is considered broken.
 
 Current corpus directories:
 
-- `static/ergopti_plus/_shared/tests/corpus/hotstrings/vectors.json` — hotstring
+- `static/ergopti_plus/_shared/tests/corpus/hotstrings/matcher.cases.json` — hotstring
   expansion input/output pairs.
 - `static/ergopti_plus/_shared/tests/corpus/hotstrings/family_samples.json` —
   two or three shipped expansions per hotstring family of the menu manifest,
   read from the shipped packs by `_shared/tests/lua/hotstrings/family_samples.lua`
   and replayed by the macOS and Linux E2E harnesses.
-- `static/ergopti_plus/_shared/tests/corpus/hotstrings/sequence_vectors.json` —
+- `static/ergopti_plus/_shared/tests/corpus/hotstrings/sequence.cases.json` —
   typed sequences over several mappings (chaining, synthetic output, erase
   accounting) and the text they leave on screen, replayed by the same harnesses.
 - `static/ergopti_plus/_shared/tests/corpus/tap_hold/vectors.json` — tap-hold
@@ -92,7 +92,7 @@ Hammerspoon consumption is implemented in:
 
 ## Evidence in the codebase
 
-- Hotstring vectors: `static/ergopti_plus/_shared/tests/corpus/hotstrings/vectors.json`
+- Hotstring vectors: `static/ergopti_plus/_shared/tests/corpus/hotstrings/matcher.cases.json`
 - Tap-hold vectors: `static/ergopti_plus/_shared/tests/corpus/tap_hold/vectors.json`
 - Tap-hold decision vectors: `static/ergopti_plus/_shared/tests/corpus/tap_hold/decision_vectors.json`
 - HS corpus runners: `static/ergopti_plus/macos/tests/meta/corpus/test_corpus_hotstrings.lua`, `test_corpus_tap_hold.lua`

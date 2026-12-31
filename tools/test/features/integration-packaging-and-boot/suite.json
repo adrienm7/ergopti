@@ -542,6 +542,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-read-failures.cjs"],
 			"repro": "npm run test:linux-read-failures"
+		},
+		{
+			"id": "js-corpus-tree-pack",
+			"ordinal": 1473,
+			"name": "corpus characters, pairs and triples read back unchanged and in order",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-corpus-tree-pack.cjs"],
+			"repro": "npm run test:corpus-tree-pack"
 		}
 	]
 }

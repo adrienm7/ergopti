@@ -78,8 +78,12 @@ const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
 const REPORT = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'android-coverage');
 const PERCENT = 100;
-/** The packages of the app: the keyboard, and the engines of the dictionary and tap-hold modules. */
-const OURS = 'keyboard.*:ergopti.dictionary.*:ergopti.taphold.*';
+const KEYS = ['lines', 'branches'];
+/** The lines or branches of one class that may run or not from one run to the next. */
+const VARYING = 2;
+/** The packages of the app: the keyboard, and the engines of the dictionary, tap-hold, shortcuts and workflows modules. */
+const OURS =
+	'keyboard.*:ergopti.dictionary.*:ergopti.taphold.*:ergopti.shortcuts.*:ergopti.workflows.*';
 /**
  * The quick compiler alone, with room for what it compiles: alone, Java gives it 48 MB, which the longest worker filled
  * and then failed at random. And the files Android's own classes close through a private field of Java.

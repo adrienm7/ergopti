@@ -38,6 +38,7 @@
 			"source": "y: middle + (index - (lines.length - 1) / 2) * size * ACTION.lineHeight,",
 			"original": "*",
 			"replacement": "/",
+			"occurrence": 2,
 			"reason": "ACTION.lineHeight is 1, so multiplying and dividing by it give the same place."
 		},
 		{
@@ -59,7 +60,16 @@
 			"source": "dy: ERGODOX_STAGGER[0],",
 			"original": "0",
 			"replacement": "1",
-			"reason": "ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the built geometry is identical."
+			"occurrence": 1,
+			"reason": "The left outer column: ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the geometry is the same."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/ergonomic.js",
+			"source": "dy: ERGODOX_STAGGER[0],",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The right outer column: ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the geometry is the same."
 		},
 		{
 			"file": "{keyviz}/src/common/geometries/ergonomic.js",
@@ -115,13 +125,6 @@
 			"source": "else if (state.layer === 'base') options.single = 'base';",
 			"original": "state.layer === 'base'",
 			"replacement": "false",
-			"reason": "When state.layer is 'base' the next branch (layer !== 'all') assigns single = state.layer, which is 'base' as well."
-		},
-		{
-			"file": "{keyviz}/src/common/layers.js",
-			"source": "else if (state.layer === 'base') options.single = 'base';",
-			"original": "'base'",
-			"replacement": "''",
 			"reason": "When state.layer is 'base' the next branch (layer !== 'all') assigns single = state.layer, which is 'base' as well."
 		},
 		{
@@ -241,7 +244,8 @@
 			"source": "if (!button) return;",
 			"original": "!button",
 			"replacement": "false",
-			"reason": "refocus only runs with a focusId that render() kept among the view's keys, and every view key is drawn with a .keyviz-button."
+			"occurrence": 1,
+			"reason": "refocus only runs with a focusId that render() has just kept among the keys of the view, and every key of the view is drawn with its .keyviz-button."
 		},
 		{
 			"file": "{keyviz}/src/web/mount.js",
@@ -283,14 +287,16 @@
 			"source": "return { char: null, emulated: false };",
 			"original": "{ char: null, emulated: false }",
 			"replacement": "undefined",
-			"reason": "chordChar is private and decide calls it only with a modifier held and a code in macCodes, so this first refusal is unreachable."
+			"occurrence": 1,
+			"reason": "The first refusal never runs: decide() alone calls chordChar, with a chord held and a code it has just found in macCodes."
 		},
 		{
 			"file": "{layouts}/src/web/keylayout_emulation.js",
 			"source": "return { char: null, emulated: false };",
 			"original": "false",
 			"replacement": "true",
-			"reason": "chordChar is private and decide calls it only with a modifier held and a code in macCodes, so this first refusal is unreachable."
+			"occurrence": 1,
+			"reason": "The first refusal never runs: decide() alone calls chordChar, with a chord held and a code it has just found in macCodes."
 		},
 		{
 			"file": "{layouts}/src/web/keylayout_emulation.js",
@@ -367,7 +373,8 @@
 			"source": "if (!(ctrl || alt || win) || !session.model.macCodes.has(code))",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "Outer operator only: decide() enters with a chord held and a known code, so both operands are false with either operator (the inner '||' is killed)."
+			"occurrence": 3,
+			"reason": "The outer operator only: decide() alone calls chordChar, with a chord held and a code it has just found in macCodes, so both operands are false under either operator."
 		},
 		{
 			"file": "{layouts}/src/web/keylayout_model.js",

@@ -390,8 +390,32 @@ public class PagesLimitsTest extends Bench {
 		Store.write(words, "{ broken");
 		Assert.assertEquals("", Memes.all(k).get(0).words);
 		Assert.assertTrue(words.delete());
-		VaultTest.stuck(words);
-		refused("words not saved");
+		// Nothing can be written: those that were lost are still shown.
+		File part = new File(folder, "words.part");
+		VaultTest.stuck(part);
+		Store.write(words, "{ broken");
+		Assert.assertEquals("", Memes.all(k).get(0).words);
+		Assert.assertFalse(words.exists());
+		Assert.assertTrue(new File(part, "in").delete() && part.delete());
+		// What stands in the way came while the picture was read.
+		final File way = words;
+		try {
+			Memes.add(
+				k,
+				new ByteArrayInputStream(png()) {
+					@Override
+					public synchronized int read(byte[] to, int at, int n) {
+						int r = super.read(to, at, n);
+						if (r < 0 && !new File(way, "in").mkdirs()) throw new AssertionError(way);
+						return r;
+					}
+				},
+				"chat"
+			);
+			Assert.fail("words not saved");
+		} catch (java.io.IOException e) {
+			Assert.assertEquals("words not saved", e.getMessage());
+		}
 		Assert.assertFalse(new File(folder, "coming.part").exists());
 	}
 

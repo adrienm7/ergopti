@@ -1,7 +1,13 @@
 package keyboard;
 
+import android.content.Context;
 import android.content.SharedPreferences;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Iterator;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Assert;
 import org.junit.Test;
 import org.robolectric.RuntimeEnvironment;
@@ -180,5 +186,38 @@ public class LyingTest extends Bench {
 		says(all, Mode.NARROW.title).performClick();
 		org.robolectric.shadows.ShadowLooper.runUiThreadTasks();
 		Assert.assertNull(says(all, "Écran déplié"));
+	}
+
+	/** The cases every phone keyboard answers: which sizes a screen takes, told from its own size alone. */
+	@Test
+	public void everyScreenOfThePhones() throws Exception {
+		JSONArray cases = new JSONObject(
+			new String(Files.readAllBytes(Paths.get(System.getProperty("ergopti.touch"), "screen_vectors.json")), "UTF-8")
+		).getJSONArray("cases");
+		Assert.assertTrue(cases.length() > 10);
+		for (int i = 0; i < cases.length(); i++) {
+			JSONObject x = cases.getJSONObject(i);
+			String name = x.getString("name");
+			boolean lying = x.getBoolean("lying");
+			RuntimeEnvironment.setQualifiers(
+				"w" + x.getInt("width") + "dp-h" + x.getInt("height") + "dp-" + (lying ? "land" : "port") + "-160dpi"
+			);
+			SharedPreferences.Editor e = p().edit().clear();
+			for (int j = 0; j < x.getJSONArray("on").length(); j++) e.putBoolean(x.getJSONArray("on").getString(j), true);
+			JSONObject chosen = x.getJSONObject("chosen");
+			for (Iterator<String> ids = chosen.keys(); ids.hasNext(); ) {
+				String id = ids.next();
+				e.putInt(id, chosen.getInt(id));
+			}
+			e.commit();
+			Context c = RuntimeEnvironment.getApplication();
+			Assert.assertEquals(name, lying, Lying.lies(c));
+			Assert.assertEquals(name, x.getBoolean("unfolded"), Lying.unfolded(c));
+			Assert.assertEquals(
+				name,
+				x.getInt("keys"),
+				Lying.of(p(), Lying.lies(c), Lying.unfolded(c)).getInt("height" + MODE, 0)
+			);
+		}
 	}
 }

@@ -8,7 +8,7 @@ import org.json.JSONObject;
 import org.junit.Assert;
 import org.junit.Test;
 
-/** The no-break spaces beside the signs of French, as on the computers, which replay the same typography_vectors.json. */
+/** The no-break spaces beside the signs of French, as on the computers, which replay the same typography.cases.json. */
 public class SignSpacesTest {
 
 	private static String with(String text, SignSpaces.Edit e) {
@@ -55,7 +55,7 @@ public class SignSpacesTest {
 
 	@Test
 	public void everyCaseOfTheComputers() throws Exception {
-		File cases = new File(System.getProperty("ergopti.typing"), "typography_vectors.json");
+		File cases = new File(System.getProperty("ergopti.typing"), "typography.cases.json");
 		JSONObject all = new JSONObject(new String(Files.readAllBytes(cases.toPath()), "UTF-8"));
 		JSONArray told = all.getJSONArray("vectors");
 		int played = 0;

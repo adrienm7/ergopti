@@ -6,7 +6,7 @@
 ; Recognises a text the user just typed by hand while an active hotstring
 ; produces it: « c'était » typed whole although « ct★ » exists. The AutoHotkey
 ; port of common/hotstrings/engine/matcher/opportunity.lua, pinned to it by
-; common/tests/corpus/hotstrings/opportunity_vectors.json. The reminder
+; common/tests/corpus/hotstrings/opportunity.cases.json. The reminder
 ; (reminder.ahk) owns when it is asked and what follows.
 ;
 ; FEATURES & RATIONALE:

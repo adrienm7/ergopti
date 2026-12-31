@@ -188,6 +188,17 @@ local function unfinished_word_cases()
 		helpers.assert_eq(corrected("48", listed, "49"), fixed, "too rare in both languages")
 	end)
 
+	helpers.it("takes no word of the same length for a longer one", function()
+		local engine = engine_with({ en = { frequent = { "50\tabced", "60\tabcét" }, completions = { "abc\tabcet\tabcét" } } })
+		helpers.assert_eq(engine:correct("abcet", EN), correction("abced", 5, "edit", "en"))
+	end)
+
+	helpers.it("weighs the longer word of the first language when two are as frequent", function()
+		local engine = engine_with({ en = { frequent = { "60\tabcte" }, completions = { "abc\tabcte\tabcte" } },
+			fr = { frequent = { "60\tabctdd" }, completions = { "abc\tabctdd\tabctdd" } } })
+		helpers.assert_eq(engine:correct("abct", BOTH), correction("abcte", 4, "edit", "en"))
+	end)
+
 	helpers.it("ends an unfinished word by the letter it lacks", function()
 		local engine = engine_with({ en = { frequent = { "60\tabcte" }, completions = { "abc\tabcte\tabcte" } } })
 		helpers.assert_eq(engine:correct("abct", EN), correction("abcte", 4, "edit", "en"))

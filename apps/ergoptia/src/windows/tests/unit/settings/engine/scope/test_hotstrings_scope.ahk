@@ -536,7 +536,7 @@ _HotstringsScopeDelayVectorInherited(Vector, *) {
 _HotstringsScopeDelayVectors() {
 	global _SharedDir
 	Fixture := JsonParse(FSReadUtf8Exact(_SharedDir .
-		"\tests\corpus\hotstrings\scope_override_delay_vectors.json"))
+		"\tests\corpus\hotstrings\scope_override_delay.cases.json"))
 	for Vector in Fixture["vectors"] {
 		Rows := HotstringsScopeDelayRecommendations(Vector["mode"], Fixture["features"],
 			[Map("id", Vector["id"], "sections", [Vector["section"]],
@@ -555,7 +555,7 @@ Test("hotstrings-scope: independent delay vectors agree with both Lua drivers", 
 _HotstringsScopeSectionDefaultDelayVectors() {
 	global _SharedDir
 	Fixture := JsonParse(FSReadUtf8Exact(_SharedDir .
-		"\tests\corpus\hotstrings\section_default_delay_vectors.json"))
+		"\tests\corpus\hotstrings\section_default_delay.cases.json"))
 	AssertTrue(Fixture["vectors"].Length >= 10, "the corpus must hold its vectors")
 	for Vector in Fixture["vectors"]
 		AssertEqual(Vector.Has("expected") ? Vector["expected"] : "",

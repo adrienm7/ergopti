@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring collision report (hotstring-collision-report)
 ; DESCRIPTION:
-; Replays the shared collision_report_vectors.json corpus through the Windows
+; Replays the shared collision_report.cases.json corpus through the Windows
 ; port of the collision report (matcher/collisions.ahk), then registers specs in
 ; the real HSE registry and checks the line the driver logs once per load. The
 ; same corpus runs on Linux and macOS (test_collision_report.lua).
@@ -22,7 +22,7 @@
 ; ====================================
 
 _HCR_Corpus() {
-	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\collision_report_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\collision_report.cases.json"
 	if !FileExist(Path)
 		throw Error("shared corpus not found at '" . Path . "'")
 	return JsonParse(FileRead(Path, "UTF-8"))
@@ -37,7 +37,7 @@ _HCR_JoinLosers(Losers) {
 
 _HCR_VectorsBody() {
 	Vectors := _HCR_Corpus()["vectors"]
-	AssertTrue(Vectors.Length >= 10, "collision_report_vectors.json must hold its vectors")
+	AssertTrue(Vectors.Length >= 10, "collision_report.cases.json must hold its vectors")
 	Failures := ""
 	for Vector in Vectors {
 		Report := HSE_CollisionDetect(Vector["records"])
@@ -67,7 +67,7 @@ _HCR_VectorsBody() {
 	}
 	AssertEqual("", Failures, "collision report vectors")
 }
-Test("collision report: the shared collision_report_vectors.json corpus (hotstring-collision-report)",
+Test("collision report: the shared collision_report.cases.json corpus (hotstring-collision-report)",
 	(*) => _AHK04_RunIsolated(_HCR_VectorsBody))
 
 

@@ -342,12 +342,12 @@ final class BigKeysTests: XCTestCase {
 		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
 		var settings = try Settings(catalog)
 		func shown() -> [String] {
-			let ways = ["morsePause", "morseDash", "morseSound", "braillePause", "penPause", "loopSpace", "loopRest", "scanStep"]
+			let ways = ["morsePause", "morseDash", "morseSound", "brailleCode", "braillePause", "penPause", "loopSpace", "loopRest", "scanStep"]
 			return catalog.pages.flatMap(\.rows).filter { ways.contains($0.id) && settings.shows($0) }.map(\.id)
 		}
 		XCTAssertEqual(shown(), [])
 		for (layout, rows) in [
-			("board-morse-one", ["morsePause", "morseDash", "morseSound"]), ("board-braille", ["braillePause"]), ("board-pen", ["penPause"]),
+			("board-morse-one", ["morsePause", "morseDash", "morseSound"]), ("board-braille", ["brailleCode", "braillePause"]), ("board-pen", ["penPause"]),
 			("board-loops", ["loopSpace", "loopRest"]), ("board-scan", ["scanStep"])
 		] {
 			settings.layout = layout

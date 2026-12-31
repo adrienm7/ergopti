@@ -179,12 +179,13 @@ Test("gesture boot: a refused window hook is reported, not claimed", _GBOOT_Refu
 _GBOOT_Request() {
 	Report := _GBOOT_Run("Map()", [
 		'Ask(Self, Procedure, Args*) {',
-		'	Note("window hook events=" . Args[2] . "-" . Args[4] . " flags=" . Args[14])',
+		'	Note("window hook events=" . Args[2] . "-" . Args[4] . " module=" . Args[6]',
+		'		. " process=" . Args[10] . " thread=" . Args[12] . " flags=" . Args[14])',
 		'	return 1234',
 		'}',
 		'DllCall.DefineProp("Call", {Call: Ask})',
 		'Owned.Call()'])
-	AssertContains(Report, "window hook events=3-3 flags=0`n",
-		"the foreground event alone, out of context, with no thread or process left out")
+	AssertContains(Report, "window hook events=3-3 module=0 process=0 thread=0 flags=0`n",
+		"the foreground event alone, out of context and so without a module, with no thread or process left out")
 }
 Test("gesture boot: the window hook leaves out no window of the driver", _GBOOT_Request)

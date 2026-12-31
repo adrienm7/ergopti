@@ -137,7 +137,7 @@ public class TypingRulesTest extends Bench {
 	/** The same hotstrings leave the same text as on the computers. */
 	@Test
 	public void everySequence() throws Exception {
-		File cases = new File(System.getProperty("ergopti.typing"), "sequence_vectors.json");
+		File cases = new File(System.getProperty("ergopti.typing"), "sequence.cases.json");
 		JSONArray list = new JSONObject(new String(Files.readAllBytes(cases.toPath()), "UTF-8")).getJSONArray("vectors");
 		start(1170);
 		StringBuilder wrong = new StringBuilder();

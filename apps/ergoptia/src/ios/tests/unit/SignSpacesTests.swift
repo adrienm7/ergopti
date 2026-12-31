@@ -4,7 +4,7 @@ import XCTest
 
 @testable import KeyboardCore
 
-/// The no-break spaces beside the signs of French, as on the computers, which replay the same typography_vectors.json.
+/// The no-break spaces beside the signs of French, as on the computers, which replay the same typography.cases.json.
 final class SignSpacesTests: XCTestCase {
 	private func with(_ text: String, _ edit: SignSpaces.Edit) -> String {
 		XCTAssertTrue(text.hasSuffix(edit.erase), "\(text) ends with \(edit.erase)")
@@ -48,7 +48,7 @@ final class SignSpacesTests: XCTestCase {
 	}
 
 	func testEveryCaseOfTheComputers() throws {
-		let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("typography_vectors.json")) as? [String: Any])
+		let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("typography.cases.json")) as? [String: Any])
 		let played = try XCTUnwrap(all["vectors"] as? [[String: Any]]).filter { isOurs($0["settings"] as? [String: Any]) }
 		XCTAssertGreaterThan(played.count, 20)
 		for one in played {

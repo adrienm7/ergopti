@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Tokens of a Hotstring Output (Windows)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/output_token_vectors.json through
+; Replays common/tests/corpus/hotstrings/output_token.cases.json through
 ; SendKeysParseOutput, which the macOS and Linux suites replay too, then fires
 ; entries through the loaders' one registrar and reads the exact burst.
 ;
@@ -17,7 +17,7 @@
 
 _HOT_ReplayCorpus() {
 	global _SharedDir
-	Path := _SharedDir . "\tests\corpus\hotstrings\output_token_vectors.json"
+	Path := _SharedDir . "\tests\corpus\hotstrings\output_token.cases.json"
 	AssertTrue(FileExist(Path) != "", "the output token corpus must exist at " . Path)
 	Corpus := JsonParse(FileRead(Path, "UTF-8"))
 	Checked := 0

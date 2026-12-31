@@ -2,12 +2,11 @@ package keyboard;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * The no-break spaces of French, beside its signs and inside its quotes: that of a space typed there, or one more. The next
  * character confirms it or shows that the sign was code, an address or a smiley. The rules are those of the computers
- * (typography/rules.lua), and typography_vectors.json holds them together. It only answers what to write.
+ * (typography/rules.lua), and typography.cases.json holds them together. It only answers what to write.
  */
 final class SignSpaces {
 
@@ -31,8 +30,6 @@ final class SignSpaces {
 	/** The text before a place tells it from another by this much. */
 	private static final int PLACE = Shared.Tuning.TYPOGRAPHY_PLACE_MOST;
 	private static final String FENCE = "```";
-	private static final Pattern FORMULA = Pattern.compile("[ \t]*=.*", Pattern.DOTALL),
-		NUMBER = Pattern.compile("[0-9]+");
 
 	/** A sign whose space the next character may take back: the end it wrote, and what was typed there. */
 	private String written, typed;
@@ -160,8 +157,13 @@ final class SignSpaces {
 			return prose(word, Shared.Tuning.TYPOGRAPHY_BEFORE_SPACED_SIGN) ? new Edit(" " + c, space + c) : null;
 		}
 		// « 12:30 »: a number takes its space only once another one follows the colon.
-		boolean number = c == ':' && NUMBER.matcher(before.substring(wordStart(before))).matches();
-		return number || !glued(before, c) ? null : new Edit("" + c, space + c);
+		boolean hour = c == ':' && number(before.substring(wordStart(before)));
+		return hour || !glued(before, c) ? null : new Edit("" + c, space + c);
+	}
+
+	private static boolean number(String word) {
+		for (int i = 0; i < word.length(); i++) if (word.charAt(i) < '0' || word.charAt(i) > '9') return false;
+		return true;
 	}
 
 	/** Whether a text ends with a letter, a digit or one of these signs. */
@@ -224,7 +226,7 @@ final class SignSpaces {
 		}
 		for (int i = text.indexOf(FENCE); i >= 0; i = text.indexOf(FENCE, i + FENCE.length())) fences++;
 		String line = text.substring(text.lastIndexOf('\n') + 1);
-		if (braces > 0 || fences % 2 == 1 || FORMULA.matcher(line).matches()) return true;
+		if (braces > 0 || fences % 2 == 1 || line.trim().startsWith("=")) return true;
 		for (String mark : Shared.Tuning.TYPOGRAPHY_LINE_MARKERS) if (line.contains(mark)) return true;
 		return called(line);
 	}

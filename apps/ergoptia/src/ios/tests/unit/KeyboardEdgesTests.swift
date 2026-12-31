@@ -72,7 +72,7 @@ final class KeyboardEdgesTests: XCTestCase {
 		let wraps = try Wraps(json: Data(Fixtures.text("wraps.json").utf8))
 		func typist(_ target: TextTarget) throws -> Typist {
 			let typist = Typist(
-				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), words: nil, wraps: wraps, target: target)
+				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: nil, wraps: wraps, target: target)
 			typist.options.wraps = Set(wraps.groups)
 			return typist
 		}

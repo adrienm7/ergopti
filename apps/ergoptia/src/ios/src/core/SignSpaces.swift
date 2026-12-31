@@ -4,7 +4,7 @@ import Foundation
 
 /// The no-break spaces of French, beside its signs and inside its quotes: that of a space typed there, or one more. The
 /// next character confirms it or shows that the sign was code, an address or a smiley. The rules are those of the
-/// computers (typography/rules.lua), and typography_vectors.json holds them together. It only answers what to write.
+/// computers (typography/rules.lua), and typography.cases.json holds them together. It only answers what to write.
 struct SignSpaces {
 	/// What takes the place of the end of the text.
 	struct Edit: Equatable {

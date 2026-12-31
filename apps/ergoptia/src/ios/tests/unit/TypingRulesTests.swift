@@ -22,6 +22,18 @@ final class TypingRulesTests: XCTestCase {
 		return all
 	}
 
+	/// A word is spelled when its letters are many enough and far enough from each other, all of them timed.
+	func testAWordTypedSlowlyIsSpelled() throws {
+		let rules = try Fixtures.rules()
+		let slow = (0..<8).map { Double($0) * 2 },
+			fast = (0..<8).map { Double($0) * 0.05 }
+		XCTAssertTrue(rules.isSpelled(slow, letters: 8))
+		XCTAssertFalse(rules.isSpelled(fast, letters: 8))
+		XCTAssertFalse(rules.isSpelled(slow, letters: 9), "a letter without its time")
+		XCTAssertFalse(rules.isSpelled(slow, letters: 1), "too short to tell")
+		XCTAssertNil(rules.unit("5 km", ""), "no key ends nothing")
+	}
+
 	private func model(_ one: [String: Any]) throws -> KeyboardModel {
 		let changes = try XCTUnwrap(one["settings"] as? [String: Any])
 		func change(_ settings: inout Settings) {
@@ -81,7 +93,7 @@ final class TypingRulesTests: XCTestCase {
 
 	/// The same hotstrings leave the same text as on the computers.
 	func testEverySequence() throws {
-		let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("sequence_vectors.json")) as? [String: Any])
+		let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("sequence.cases.json")) as? [String: Any])
 		let cases = try XCTUnwrap(all["vectors"] as? [[String: Any]])
 		XCTAssertGreaterThanOrEqual(cases.count, 10)
 		let usual: [String: Any] = ["field": "text", "settings": ["correct": "off", "starSpace": false] as [String: Any]]

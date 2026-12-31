@@ -39,7 +39,7 @@ final class HotstringCasesTests: XCTestCase {
 
 	/// What follows a final text, as on the computers, which replay the same file.
 	func testAFinalTextIsNeverMatchedAgain() throws {
-		let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("final_result_vectors.json")) as? [String: Any])
+		let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("final_result.cases.json")) as? [String: Any])
 		let told = try XCTUnwrap(all["vectors"] as? [[String: Any]])
 		XCTAssertGreaterThanOrEqual(told.count, 10)
 		for one in told {

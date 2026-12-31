@@ -340,6 +340,13 @@
 			"reason": "The queue is only filled while a start is dispatched, and a query starts once: it is never read again."
 		},
 		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts_native.lua",
+			"source": "if physical then notify(); return settled() end",
+			"original": "notify()",
+			"replacement": "do end",
+			"reason": "Whatever completes a query (the exit, the settlement, the end of a chunk) calls notify() itself, and so does start() right after the one cancel() that can follow a completion: this call finds the query ended already or not ended yet."
+		},
+		{
 			"file": "{actions}/src/macos/adapters/mouse_control.lua",
 			"source": "return { x = 0, y = 0 }",
 			"original": "{ x = 0, y = 0 }",

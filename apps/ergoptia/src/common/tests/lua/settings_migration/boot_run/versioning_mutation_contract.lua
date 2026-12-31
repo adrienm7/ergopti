@@ -88,6 +88,29 @@ local function versioning_cases(helpers)
 	end)
 end
 
+--- A broken line a hand edit left: the reader and the line scanner both skip it
+--- alone, so the header after it still opens its section.
+local function broken_line_cases(helpers)
+	helpers.it("versions a file with a broken line before a section, and keeps its text", function()
+		local source = "[a]\njunk {\n[b]\n}\nc.d = 1\n"
+		local box = sandbox(new_path(), source)
+		box.options.registry = registry_of({ { op = "set_if_absent", section = "z", key = "k", value = 1 } })
+		local result = Engine.boot(box.options)
+		helpers.assert_eq(result.status, "migrated", tostring(result.detail))
+		helpers.assert_eq(result.read_only, false)
+		helpers.assert_true(box.files[box.path]:find(source, 1, true) ~= nil, box.files[box.path])
+	end)
+
+	helpers.it("takes no version stamp from the section after a broken line", function()
+		local source = "[_meta]\njunk {\n[b]\n}\nschema_version = 7\n"
+		local box = sandbox(new_path(), source)
+		local result = Engine.boot(box.options)
+		helpers.assert_eq(result.status, "migrated", tostring(result.detail))
+		helpers.assert_eq(result.from, 1)
+		helpers.assert_true(box.files[box.path]:find("[b]\n}\nschema_version = 7\n", 1, true) ~= nil, box.files[box.path])
+	end)
+end
+
 
 
 
@@ -215,6 +238,7 @@ end
 return function(helpers)
 	helpers.describe("migration run: a file it can version", function()
 		versioning_cases(helpers)
+		broken_line_cases(helpers)
 	end)
 	helpers.describe("migration run: its registry and context", function()
 		registry_cases(helpers)

@@ -9,7 +9,7 @@
  * to a section of a language pack of the hotstrings catalog
  * ({hotstrings.catalog}/languages/<language>/<file>.toml) and
  * its regression sentence to
- * {hotstrings}/tests/common/unit/catalogue_regression_vectors.json,
+ * {hotstrings}/tests/common/unit/catalogue_regression.cases.json,
  * which test-hotstring-catalogue-regressions.cjs types through the engine.
  *
  * FEATURES & RATIONALE:
@@ -32,7 +32,7 @@ const lib = require('./scaffold-lib.cjs');
 
 const PACKAGE = repoPaths.rel('packages');
 const CATALOG = `${PACKAGE}/features/hotstrings/catalog/languages`;
-const VECTORS_REL = `${PACKAGE}/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json`;
+const VECTORS_REL = `${PACKAGE}/features/hotstrings/tests/common/unit/catalogue_regression.cases.json`;
 const MAGIC_KEY = '★';
 const FLAGS = Object.freeze(['word', 'auto-expand', 'case-sensitive', 'final-result']);
 
@@ -73,7 +73,8 @@ function plan(texts, rule) {
 	const header = lines.indexOf(`[[${rule.section}]]`);
 	let end = header + 1;
 	while (end < lines.length && !lines[end].startsWith('[')) end++;
-	while (end > header + 1 && lines[end - 1].trim() === '') end--;
+	// The header itself is never blank.
+	while (lines[end - 1].trim() === '') end--;
 	lines.splice(end, 0, line);
 
 	const vectors = JSON.parse(texts[VECTORS_REL]);
@@ -96,11 +97,9 @@ function plan(texts, rule) {
 	if (close === -1 || !body.endsWith('}'))
 		throw new Error(`${VECTORS_REL}: the end of the vectors list was not found`);
 	const nextVectors = `${body},\n\t\t${JSON.stringify(vector)}${text.slice(close)}`;
-	const reread = JSON.parse(nextVectors);
-	if (
-		JSON.stringify(reread.vectors.at(-1)) !== JSON.stringify(vector) ||
-		reread.vectors.length !== vectors.vectors.length + 1
-	)
+	// Another list of the file may end like this one.
+	const last = JSON.parse(nextVectors).vectors.at(-1);
+	if (JSON.stringify(last) !== JSON.stringify(vector))
 		throw new Error(`${VECTORS_REL}: the vector was not appended to the vectors list`);
 	return {
 		[rel]: lines.join('\n'),

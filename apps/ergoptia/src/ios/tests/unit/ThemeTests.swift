@@ -30,6 +30,10 @@ final class ThemeTests: XCTestCase {
 					let least = kind == .character || kind == .text ? Palette.textContrast : Palette.signContrast
 					XCTAssertGreaterThanOrEqual(dress.ink.contrast(with: dress.fill), least, "\(theme.id) \(style) \(kind)")
 				}
+				// The offers of the bar, whose gray end is read as well.
+				for dress in [palette.dress(.character), palette.offer(isStar: true, isLight: true), palette.offer(isStar: false, isLight: true)] {
+					XCTAssertGreaterThanOrEqual(palette.left(on: dress).contrast(with: dress.fill), Palette.textContrast, "\(theme.id) \(style)")
+				}
 				for end in [palette.top, palette.back] {
 					XCTAssertGreaterThanOrEqual(palette.inkOnBack.contrast(with: end), Palette.textContrast, theme.id)
 					XCTAssertGreaterThanOrEqual(palette.dimOnBack.contrast(with: end), Palette.edgeContrast, theme.id)

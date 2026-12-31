@@ -40,6 +40,8 @@
 ; ==============================================================================
 
 #Requires Autohotkey v2.0+
+; The driver's own ceiling, as in run_all.ahk.
+#MaxThreads 64
 SetWorkingDir(A_ScriptDir)
 #Warn All, StdOut
 #Warn VarUnset, Off
@@ -183,12 +185,12 @@ global E2E_SUPPRESSION_RELEASE_FACTOR := 20
 
 ; Load the canonical corpus; missing/empty data must fail instead of skipping.
 global E2E_SCENARIOS := JsonParse(FileRead(A_ScriptDir
-    . "\..\..\..\common\tests\corpus\hotstrings\vectors.json", "UTF-8"))["vectors"]
+    . "\..\..\..\common\tests\corpus\hotstrings\matcher.cases.json", "UTF-8"))["vectors"]
 if !(E2E_SCENARIOS is Array) or E2E_SCENARIOS.Length == 0
     throw Error("The shared hotstring corpus contains no E2E vectors.")
 ; What a typed sequence leaves on screen, over several mappings.
 global E2E_SEQUENCES := JsonParse(FileRead(A_ScriptDir
-    . "\..\..\..\common\tests\corpus\hotstrings\sequence_vectors.json", "UTF-8"))["vectors"]
+    . "\..\..\..\common\tests\corpus\hotstrings\sequence.cases.json", "UTF-8"))["vectors"]
 if !(E2E_SEQUENCES is Array) or E2E_SEQUENCES.Length == 0
     throw Error("The shared hotstring sequences contain no E2E vectors.")
 

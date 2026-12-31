@@ -8,7 +8,7 @@ import org.json.JSONObject;
 import org.junit.Assert;
 import org.junit.Test;
 
-/** What follows a final text, as on the computers, which replay the same final_result_vectors.json. */
+/** What follows a final text, as on the computers, which replay the same final_result.cases.json. */
 public class FinalResultTest {
 
 	private static JSONObject rule(
@@ -54,7 +54,7 @@ public class FinalResultTest {
 
 	@Test
 	public void everyStory() throws Exception {
-		File cases = new File(System.getProperty("ergopti.typing"), "final_result_vectors.json");
+		File cases = new File(System.getProperty("ergopti.typing"), "final_result.cases.json");
 		JSONObject all = new JSONObject(new String(Files.readAllBytes(cases.toPath()), "UTF-8")),
 			m = all.getJSONObject("matrix");
 		JSONArray told = all.getJSONArray("vectors");
