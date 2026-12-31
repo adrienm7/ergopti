@@ -25,7 +25,7 @@ enum ClipStore {
 	}
 
 	private static var plainFile: URL { Store.ownFolder.appendingPathComponent("clips.json") }
-	private static var privateFile: URL { Store.apartFolder.appendingPathComponent("private.bin") }
+	private static var privateFile: URL { Store.place(of: .copies) }
 
 	static func file(_ picture: Clips.Picture) -> URL {
 		let own = privateFolder.appendingPathComponent(picture.file)

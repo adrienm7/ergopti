@@ -322,16 +322,22 @@ public class SystemBackupTest {
 		Assert.assertFalse(p.contains("gifKey_giphy"));
 	}
 
-	/** Android asks the rules of the application again for each file that comes back: it must take all that went. */
+	/**
+	 * Android asks the rules of the application again for each file that comes back: it must take all that went. The phrases
+	 * noticed never go, as the privacy page says. One test alone may ask: Android keeps the rules with the folder it read.
+	 */
 	@Test
 	public void theRulesTakeWhatWentAndNothingElse() throws Exception {
 		used();
+		String[] here = { Vault.COPIES, Vault.TYPED, PhraseBook.COUNTS, PhraseBook.PROPOSED, "words-fr-1.gz" };
+		for (String f : here) put(f, SECRET);
 		for (int from : new int[] { 0, 1 }) {
 			ReflectionHelpers.setField(BackupAgent.class, agent, "mBackupDestination", from);
 			ReflectionHelpers.setField(c.getApplicationInfo(), "dataExtractionRulesRes", R.xml.transfer);
-			for (String f : backup(from == 0 ? SEALED : NEAR, LIMIT)) Assert.assertTrue(f, accepted(f));
-			for (String f : new String[] { Vault.COPIES, Vault.TYPED, "words-fr-1.gz", "../shared_prefs/clavier.xml" })
-				Assert.assertFalse(f, accepted(f));
+			List<String> gone = backup(from == 0 ? SEALED : NEAR, LIMIT);
+			for (String f : gone) Assert.assertTrue(f, accepted(f));
+			for (String f : here) Assert.assertFalse(f, gone.contains(f) || accepted(f));
+			Assert.assertFalse(accepted("../shared_prefs/clavier.xml"));
 		}
 	}
 

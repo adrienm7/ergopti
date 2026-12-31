@@ -11,12 +11,21 @@ public enum SystemBackup {
 		case own
 		/// The settings, which the app writes for the keyboard.
 		case group
-		/// The copies marked as private: their key never leaves this device, so that no other one could read them.
+		/// The copies marked as private and the phrases noticed: their key never leaves this device, so that no other one could
+		/// read them.
 		case apart
 
 		/// Whether a backup takes it.
 		/// - Parameter isWanted: What the user chose.
 		public func isTaken(_ isWanted: Bool) -> Bool { isWanted && self != .apart }
+	}
+
+	/// The files whose content only this device can read, by their name; Store.swift puts each in the folder that this gives.
+	public enum Sealed: String, CaseIterable, Sendable {
+		case copies = "private.bin"
+		case phrases = "phrases.json"
+
+		public var folder: Folder { .apart }
 	}
 
 	/// The settings of a device that has none yet. Someone who wanted nothing in the backups finds that choice again on a new

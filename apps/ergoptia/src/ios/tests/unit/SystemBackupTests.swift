@@ -19,6 +19,14 @@ final class SystemBackupTests: XCTestCase {
 		XCTAssertEqual(taken(settings), [])
 	}
 
+	/// What the privacy page says of the private copies and of the phrases noticed.
+	func testWhatOnlyThisDeviceReadsIsInNoBackup() {
+		XCTAssertEqual(Set(SystemBackup.Sealed.allCases), [.copies, .phrases])
+		for file in SystemBackup.Sealed.allCases {
+			for isWanted in [true, false] { XCTAssertFalse(file.folder.isTaken(isWanted), file.rawValue) }
+		}
+	}
+
 	/// No settings come back when none were saved: what each program noted says why, and nothing starts to be saved again.
 	func testANewDeviceRemembersThatNothingMustBeSaved() throws {
 		let catalog = try catalog()

@@ -35,9 +35,10 @@ final class PhraseBook {
 	}
 
 	static final String ON = "phrases";
-	private static final String COUNTS = "phrases.txt",
-		PROPOSED = "phrases.bin",
-		KEY = "phrases",
+	/** The files of the prints and of the phrase that waits: no backup takes them. */
+	static final String COUNTS = "phrases.txt",
+		PROPOSED = "phrases.bin";
+	private static final String KEY = "phrases",
 		STORE = "AndroidKeyStore";
 	private static WeakReference<PhraseBook> live = new WeakReference<PhraseBook>(null);
 

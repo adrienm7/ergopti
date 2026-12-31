@@ -71,8 +71,7 @@ enum Store {
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
 	private static var thumbsFile: URL { ownFolder.appendingPathComponent("thumbs.json") }
 	private static var madeFile: URL { ownFolder.appendingPathComponent("made.json") }
-	/// In the folder that no backup takes.
-	private static var phrasesFile: URL { apartFolder.appendingPathComponent("phrases.json") }
+	private static var phrasesFile: URL { place(of: .phrases) }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
 	private static var heldUsesFile: URL { ownFolder.appendingPathComponent("held.json") }
@@ -83,6 +82,12 @@ enum Store {
 		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		return folder
 	}()
+
+	/// Where a file goes that only this device can read.
+	static func place(of file: SystemBackup.Sealed) -> URL { folders[file.folder]!.appendingPathComponent(file.rawValue) }
+
+	/// The folders of this program, as the backups know them.
+	private static let folders: [SystemBackup.Folder: URL] = [.own: ownFolder, .apart: apartFolder]
 
 	/// What no backup takes.
 	static let apartFolder: URL = {
@@ -147,9 +152,9 @@ enum Store {
 	static func followBackups(_ settings: Settings) {
 		let isWanted = settings.flag(SystemBackup.row)
 		UserDefaults.standard.set(isWanted, forKey: SystemBackup.row)
-		var folders: [(SystemBackup.Folder, URL)] = [(.own, ownFolder), (.apart, apartFolder)]
+		var folders = folders
 		// Without full access the keyboard may only read the folder of the app, which sees to it.
-		if !isKeyboard, let group { folders.append((.group, group)) }
+		if !isKeyboard, let group { folders[.group] = group }
 		for (folder, place) in folders {
 			var (place, values) = (place, URLResourceValues())
 			values.isExcludedFromBackup = !folder.isTaken(isWanted)
