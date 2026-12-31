@@ -516,9 +516,20 @@ class WorkflowOwner {
 	}
 
 	OnEnd(Workflow, Outcome) {
+		global WORKFLOW_LOG
 		Listener := this.Listeners.Get(Workflow["id"], 0)
 		if this.Listeners.Has(Workflow["id"])
 			this.Listeners.Delete(Workflow["id"])
+		; A notice that cannot be shown must not keep the workflow that waits for this one.
+		try this.TellEnd(Workflow, Outcome)
+		catch Any as Err
+			LoggerError(WORKFLOW_LOG, "The end of workflow {1} could not be told: {2}.", Workflow["id"], _WorkflowRaised(Err))
+		if (Listener is Map) && Listener.Has("on_end")
+			Listener["on_end"].Call(Outcome)
+	}
+
+	; Tells the user how a run ended, unless it finished.
+	TellEnd(Workflow, Outcome) {
 		if Outcome["op"] == "failed" {
 			Translate := this.Ports["translate"]
 			this.Tell("workflows.notice.failed", [Workflow["name"], WorkflowReadablePath(Outcome.Get("path", "")),
@@ -526,8 +537,6 @@ class WorkflowOwner {
 				Translate.Call("workflows.reason." . Outcome.Get("reason", ""))])
 		} else if Outcome["op"] == "aborted"
 			this.Tell("workflows.notice.aborted", [Workflow["name"]])
-		if (Listener is Map) && Listener.Has("on_end")
-			Listener["on_end"].Call(Outcome)
 	}
 
 	Begin(Workflow, Listener) {

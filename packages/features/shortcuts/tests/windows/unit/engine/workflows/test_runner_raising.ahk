@@ -241,3 +241,18 @@ _TWFP_NestedStepRaises() {
 	AssertContains(H.World.Notices[2], "<workflows.notice.failed>W1|1|<workflows.step.run_action>")
 }
 Test("workflows: a nested workflow whose step raises ends the one that waits for it (workflow-raising)", _TWFP_NestedStepRaises)
+
+_TWFP_NoticeRaises() {
+	H := _TWFR_Harness(_TWFR_Files("[" . _TWFR_Runs("wf_2") . "]", '[{"kind":"wait","duration_ms":5},' . _TWFR_Typed("b") . "]"),
+		Map("type_text", _TWFP_Raise))
+	Ends := []
+	AssertTrue(H.Owner.Start("wf_1", Map("on_end", (Outcome) => Ends.Push(Outcome))))
+	H.World.Notices := { Push: _TWFP_Raise }
+	Lines := TestCaptureLog(() => _TWFR_Fire(H.World, 5))
+	AssertFalse(H.Owner.IsRunning(), "neither one runs on")
+	AssertEqual(1, Ends.Length)
+	AssertEqual("step_failed", Ends[1]["reason"])
+	for Id in ["wf_2", "wf_1"]
+		AssertEqual(1, _TWFP_Count(Lines, "[ERROR] [Workflows] The end of workflow " . Id . " could not be told: port down."), Id)
+}
+Test("workflows: a notice that cannot be shown keeps no workflow waiting (workflow-raising)", _TWFP_NoticeRaises)

@@ -104,6 +104,18 @@ function M.new(ports)
 		ports.notify(M.fill(ports.translate(key), values or {}))
 	end
 
+	--- Tells the user how a run ended, unless it finished.
+	local function tell_end(workflow, outcome)
+		if outcome.op == "failed" then
+			tell("workflows.notice.failed", {
+				workflow.name, M.readable_path(outcome.path), ports.translate("workflows.step." .. tostring(outcome.kind)),
+				ports.translate("workflows.reason." .. tostring(outcome.reason)),
+			})
+		elseif outcome.op == "aborted" then
+			tell("workflows.notice.aborted", { workflow.name })
+		end
+	end
+
 	-- The workflows a step of another one runs: each run's parent, by id, and
 	-- the run each pending effect waits for.
 	local parents, children = {}, {}
@@ -177,13 +189,10 @@ function M.new(ports)
 		on_end = function(workflow, outcome)
 			local listener = listeners[workflow.id]
 			listeners[workflow.id] = nil
-			if outcome.op == "failed" then
-				tell("workflows.notice.failed", {
-					workflow.name, M.readable_path(outcome.path), ports.translate("workflows.step." .. tostring(outcome.kind)),
-					ports.translate("workflows.reason." .. tostring(outcome.reason)),
-				})
-			elseif outcome.op == "aborted" then
-				tell("workflows.notice.aborted", { workflow.name })
+			-- A notice that cannot be shown must not keep the workflow that waits for this one.
+			local told, detail = pcall(tell_end, workflow, outcome)
+			if not told then
+				Logger.error(LOG, "The end of workflow %s could not be told: %s.", workflow.id, tostring(detail))
 			end
 			if listener and listener.on_end then listener.on_end(outcome) end
 		end,

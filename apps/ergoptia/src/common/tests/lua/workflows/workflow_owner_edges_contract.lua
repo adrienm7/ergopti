@@ -313,6 +313,21 @@ local function register_nested(helpers, context)
 		helpers.assert_eq(#world.notices, 2)
 	end)
 
+	helpers.it("workflows: a notice that cannot be shown keeps no workflow waiting", function()
+		for _, port in ipairs({ "notify", "translate" }) do
+			local owner, world = harness(context, file_of({ call("wf_2") }, { nap(), typed("refused") }))
+			local ends = ends_of(owner)
+			world.options[port] = function() error("no screen", 0) end
+			wake(world, 5)
+			helpers.assert_eq(owner.is_running(), false, port)
+			helpers.assert_eq(#ends, 1, port)
+			helpers.assert_eq(ends[1].reason, "step_failed", port)
+			for _, id in ipairs({ "wf_2", "wf_1" }) do
+				helpers.assert_true(logged(world, "error: The end of workflow " .. id .. " could not be told: no screen."), id)
+			end
+		end
+	end)
+
 	helpers.it("workflows: a finished nested run may be run again by a later step", function()
 		local owner, world = harness(context, file_of({ call("wf_2"), call("wf_2"), typed("end") }, { typed("b") }))
 		helpers.assert_eq(ends_of(owner)[1].op, "done")
