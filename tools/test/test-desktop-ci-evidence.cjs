@@ -3172,7 +3172,7 @@ console.log(
 	const workflow = pipeline.file(`${repoPaths.rel('github.workflows')}/ci-macos.yml`);
 	const resolve = `run: bash ${repoPaths.rel('tools.ci')}/runner/swiftpm-resolve.sh ${repoPaths.rel('ergoptia.macos')}/launcher "$RUNNER_TEMP/swift-launcher-ci"`;
 	const swift =
-		/\bswift (?:test|build)\b[^\n]*(?:\\\n[^\n]*)*--scratch-path "\$RUNNER_TEMP\/swift-launcher-ci"/g;
+		/\b(?:swift (?:test|build)|swift_xctest_parts\.cjs)(?=\s)[^\n]*(?:\\\n[^\n]*)*--scratch-path "\$RUNNER_TEMP\/swift-launcher-ci"/g;
 	// The package job runs no role matrix, so its whole job body is the lot.
 	const lots = [
 		['launcher-native', Mac.body(workflow, 'launcher-native')],

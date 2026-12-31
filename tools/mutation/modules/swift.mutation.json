@@ -6200,6 +6200,503 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The wait writes this field before it returns, and nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "var errorCode: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "It is read only after a failure, which writes it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "var rawStatus: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is read only once the end was read, which writes it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "var errorCode: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The read writes it first of all."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "guard !cancelled else {",
+			"original": "!cancelled",
+			"replacement": "true",
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "guard !cancelled, let callback = completion else {",
+			"original": "!cancelled",
+			"replacement": "true",
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "cancelled = true",
+			"original": "cancelled = true",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "cancelled = true",
+			"original": "cancelled = true",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InputSourceUpgradeWorker.swift",
+			"source": "guard !replacements.isEmpty, replacements.allSatisfy({",
+			"original": "!replacements.isEmpty",
+			"replacement": "true",
+			"reason": "With nothing to replace there is no last layout, and the function refuses with the same error before any effect."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InputSourceUpgradeWorker.swift",
+			"source": "(arguments.count - 2) % 2 == 0 else { return nil }",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Two less and two more are even together."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeyboardSourceProbe.swift",
+			"source": "private let kMaximumKeyboardSourceCodes = 128",
+			"original": "128",
+			"replacement": "129",
+			"reason": "The keys are at most 128, zero to 127, and one named twice is refused below: a longer list never passes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeyboardSourceProbe.swift",
+			"source": "arguments.count - 3 <= kMaximumKeyboardSourceCodes else { return nil }",
+			"original": "arguments.count - 3 <= kMaximumKeyboardSourceCodes",
+			"replacement": "true",
+			"reason": "The keys are at most 128, zero to 127, and one named twice is refused below: a longer list never passes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeyboardSourceProbe.swift",
+			"source": "arguments.count - 3 <= kMaximumKeyboardSourceCodes else { return nil }",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The keys are at most 128, zero to 127, and one named twice is refused below: a longer list never passes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "var buffer = [UInt8](repeating: 0, count: 4_096)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The read writes the bytes before they are taken, and only those are."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "if count < 0 && errno == EINTR { continue }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Zero returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "if count < 0 && errno == EINTR { continue }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Zero returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "guard count > 0 else { return nil }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Zero returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "if written < 0 && errno == EINTR { continue }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On the descriptors this role is given, a write of at least one byte answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "if written < 0 && errno == EINTR { continue }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "On the descriptors this role is given, a write of at least one byte answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "guard written > 0 else { return false }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "On the descriptors this role is given, a write of at least one byte answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LauncherInstanceOwnership.swift",
+			"source": "private var descriptor: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any negative number says that no lock is held."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LauncherInstanceOwnership.swift",
+			"source": "descriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any negative number says that no lock is held."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LauncherInstanceOwnership.swift",
+			"source": "guard descriptor >= 0 else { return }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"reason": "With no lock held the number is negative: the system refuses both calls, and nothing reads their answers or the error number they leave."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LauncherLocalization.swift",
+			"source": "if text.contains(\"{@\") {",
+			"original": "text.contains(\"{@\")",
+			"replacement": "true",
+			"reason": "A text without a placeholder has nothing to fill and names no unknown product."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/PermissionDragPanel.swift",
+			"source": "while index + 1 < arguments.count {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The number of words is six or eight, and the word looked at is always at an even place: the next one is never the end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard parentFD >= 0 else { return 2 }",
+			"original": "parentFD >= 0",
+			"replacement": "true",
+			"reason": "With a folder that did not open, the next opening fails too and gives the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard opened >= 0 else { return 2 }",
+			"original": "opened >= 0",
+			"replacement": "true",
+			"reason": "With a file that did not open, the copy of its number fails too and gives the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "let opened = openat(parentFD, name, O_RDWR | O_CREAT | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC, 0o600)",
+			"original": "0o600",
+			"replacement": "385",
+			"reason": "The launcher takes a strict file mask at its start, before this role, and the mask takes this bit away."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "let lease = fcntl(opened, F_DUPFD_CLOEXEC, 4)",
+			"original": "4",
+			"replacement": "5",
+			"reason": "Any number above three stays clear of the one the caller closes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard lease >= 0 else { return 2 }",
+			"original": "lease >= 0",
+			"replacement": "true",
+			"reason": "With a copy that failed, the look at the lock fails too and gives the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard lease >= 0 else { return 2 }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The copy was asked for at four or above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard lease >= 0 else { return 2 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The copy was asked for at four or above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard !name.isEmpty, name != \".\", name != \"..\" else { return nil }",
+			"original": "!name.isEmpty",
+			"replacement": "true",
+			"reason": "A path that starts with a slash and does not end with one has a last part."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard opened >= 0 else { return 2 }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The folder opened just before is still open and holds a lower number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard opened >= 0 else { return 2 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The folder opened just before is still open and holds a lower number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard destinationFD >= 0 else { _ = Darwin.close(sourceFD); return 2 }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The folder opened just before is still open and holds a lower number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard destinationFD >= 0 else { _ = Darwin.close(sourceFD); return 2 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The folder opened just before is still open and holds a lower number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "var out = [Int](repeating: 0, count: w * h)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every cell is written before the image is given back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "var out = [Int](repeating: 0, count: w * image.height * 2)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every cell is written before the image is given back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "var out = [Int](repeating: 0, count: w * h)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every cell is written before the image is given back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "while f > 1 { f /= 2 }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "One is halved, then doubled again by the next line; the end of any other factor is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "let stride = image.width + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The same width is kept with the tables: each row has one more cell, which nothing reads."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "var sum = [Int](repeating: 0, count: stride * (image.height + 1))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every sum, those of the squares too, is one more: a window adds two of them and takes two away."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "var sum = [Int](repeating: 0, count: stride * (image.height + 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The tables have one more row, which nothing reads."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "if score != other.score { return score > other.score }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two scores differ on this line."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "if y != other.y { return y < other.y }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two rows differ on this line."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "return x < other.x",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No two places are the same: each start of a smaller picture and each place in it give another one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "(image.width - ox) / 2 >= minW",
+			"replacement": "true",
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "(image.height - oy) / 2 >= minH",
+			"replacement": "true",
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "/",
+			"replacement": "*",
+			"occurrence": 1,
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 1,
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "/",
+			"replacement": "*",
+			"occurrence": 2,
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "cache[key] = variants",
+			"original": "cache[key] = variants",
+			"replacement": "",
+			"reason": "The kept pictures only spare the time to make them again."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard v.image.width >= small.width, v.image.height >= small.height else { continue }",
+			"original": "v.image.width >= small.width",
+			"replacement": "true",
+			"reason": "A smaller picture that cannot hold the small template was already left out where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard v.image.width >= small.width, v.image.height >= small.height else { continue }",
+			"original": "v.image.height >= small.height",
+			"replacement": "true",
+			"reason": "A smaller picture that cannot hold the small template was already left out where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "if index < options.coarseCandidates {",
+			"original": "index < options.coarseCandidates",
+			"replacement": "true",
+			"reason": "A place put after the last seat is taken away again just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "if index < options.coarseCandidates {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A place put after the last seat is taken away again just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "|| (s == current.score && (y < current.y || (y == current.y && x < current.x)))",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "With the same score, row and column, the place already kept is written again."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "best = ScreenVisionHit(x: x, y: y, width: t.width, height: t.height, score: s, scale: 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The caller writes the scale it asked for before anything reads this one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "guard home.hasPrefix(\"/\"), home != \"/\", path.hasPrefix(home + \"/\"),",
+			"original": "home != \"/\"",
+			"replacement": "true",
+			"reason": "With the home folder `/`, an admitted path would have to start with two slashes, and no such path is its own standardized form: the comparison with the standardized path refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "guard home.hasPrefix(\"/\"), home != \"/\", path.hasPrefix(home + \"/\"),",
+			"original": "\"/\"",
+			"replacement": "\"?\"",
+			"occurrence": 2,
+			"reason": "With the home folder `/`, an admitted path would have to start with two slashes, and no such path is its own standardized form: the comparison with the standardized path refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "!path.hasSuffix(\"/\"),",
+			"original": "!path.hasSuffix(\"/\")",
+			"replacement": "true",
+			"reason": "The shortest form of a path has no slash at its end: the next condition refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "!path.hasSuffix(\"/\"),",
+			"original": "\"/\"",
+			"replacement": "\"?\"",
+			"reason": "The shortest form of a path has no slash at its end, and no folder name of the application ends with this character."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "var event = pollfd(fd: input, events: Int16(POLLIN), revents: 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Nothing reads this field, and the system ignores its input value."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "var byte: UInt8 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The read writes the byte before it is taken."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UpdaterCommandRouter.swift",
+			"source": "pendingConsent = nil",
+			"original": "pendingConsent = nil",
+			"replacement": "",
+			"reason": "It is read only when a request waits, and the wait of a request writes it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UserOwnedLocationRelocation.swift",
+			"source": "var list = [gid_t](repeating: 0, count: Int(count))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The system writes the numbers before they are taken, and only those are."
 		}
 	]
 }

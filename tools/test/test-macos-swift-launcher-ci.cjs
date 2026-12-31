@@ -354,7 +354,7 @@ check(
 	'`Run Swift launcher tests on macOS 26` is absent or too small to enforce a trustworthy XCTest verdict'
 );
 check(
-	/script -q \/dev\/null swift test\b/.test(testStep),
+	/script -q \/dev\/null node tools\/diagnostics\/swift_xctest_parts\.cjs /.test(testStep),
 	'the Swift test step must use a pseudo-terminal so the last completed XCTest is visible'
 );
 check(
@@ -363,7 +363,7 @@ check(
 );
 check(
 	testStep.includes(
-		`swift test --package-path ${repoPaths.rel('ergoptia.macos')}/launcher ${SWIFT_SCRATCH} `
+		`swift_xctest_parts.cjs --package-path ${repoPaths.rel('ergoptia.macos')}/launcher ${SWIFT_SCRATCH} `
 	),
 	`the Swift test step must build in the tests' own scratch path, ${SWIFT_SCRATCH}`
 );

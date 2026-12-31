@@ -164,9 +164,10 @@ final class ManagedPACLoadTests: XCTestCase {
 		let url = try XCTUnwrap(URL(string: "https://PAC.example/a"))
 		XCTAssertEqual(asks(try owner(url)), .performDefaultHandling)
 		XCTAssertEqual(asks(try owner(url), host: "Pac.Example"), .performDefaultHandling)
-		// A Mac's protection space may not keep a scheme in capitals: a server without a scheme gets nothing.
+		// A Mac's protection space may keep another scheme than the one it was given in capitals, or none: only a
+		// server it says to be behind the configuration's own scheme gets the account.
 		let capitals = URLProtectionSpace(host: "pac.example", port: 443, protocol: "HTTPS", realm: nil, authenticationMethod: NSURLAuthenticationMethodNTLM)
-		XCTAssertEqual(asks(try owner(url), scheme: "HTTPS"), capitals.protocol == nil ? .cancelAuthenticationChallenge : .performDefaultHandling)
+		XCTAssertEqual(asks(try owner(url), scheme: "HTTPS"), capitals.protocol?.lowercased() == "https" ? .performDefaultHandling : .cancelAuthenticationChallenge)
 		XCTAssertEqual(asks(try owner(url), host: "other.example"), .cancelAuthenticationChallenge)
 		XCTAssertEqual(asks(try owner(url), port: 80), .cancelAuthenticationChallenge)
 		XCTAssertEqual(asks(try owner(url), scheme: "http"), .cancelAuthenticationChallenge)
