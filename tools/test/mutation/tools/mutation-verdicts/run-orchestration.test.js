@@ -195,6 +195,25 @@ test('a batch settles what it can and the rest runs alone', { skip }, () => {
 	assert.match(rows.join(''), /k\.py/);
 });
 
+test('what a kill of a batch depends on is noted for a later run', { skip }, () => {
+	shop.scenario({
+		notes: true,
+		settle: {
+			[RETURNED]: { state: 'killed', killer: ['k.py', '1'] },
+			[EQUALS]: { state: 'killed' },
+			[NUMBER]: { state: 'not judged', left: 2 }
+		}
+	});
+	run();
+	assert.deepEqual(
+		shop
+			.calls('noteKiller')
+			.map(({ file }) => file)
+			.sort(),
+		['k.py', 't.py']
+	);
+});
+
 test('a batch without a killer keeps the tests of the job', { skip }, () => {
 	shop.scenario({ settle: { [NUMBER]: { state: 'killed' } } });
 	run();
@@ -339,7 +358,8 @@ test(
 		assert.deepEqual(keys('judge').slice(3).sort(), [EQUALS, RETURNED].sort());
 		assert.equal(status, 0, said);
 		assert.doesNotMatch(said, alleged);
-		run('--prove-kept');
+		assert.equal(report().kept, 1, 'what was judged again is not said to be kept');
+		assert.match(run('--prove-kept').said, /\{"killed":3\}/);
 		assert.deepEqual([keys('prove').length, keys('judge').length], [2, 5], 'each is proved once');
 	}
 );
@@ -354,6 +374,10 @@ test('the kills the time of a run left unproved stay in doubt', { skip }, () => 
 	const { said } = run('--prove-kept', '--budget=1');
 	assert.deepEqual(keys('prove'), [RETURNED]);
 	assert.match(said, /^2 kept kill\(s\) come from one failure/m);
+	// The first proof ends with the last millisecond of the budget, which is not past.
+	shop.write('scenario.json', JSON.stringify({ verdicts, proofs, tickMs: 1000 }));
+	run('--prove-kept', '--budget=1');
+	assert.deepEqual(keys('prove').length, 3);
 });
 
 test('a false kill stays forgotten when the run stops before it is judged again', { skip }, () => {

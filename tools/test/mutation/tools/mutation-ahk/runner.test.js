@@ -201,3 +201,19 @@ test('a test file tells the fixtures it names, itself or through the one it brin
 	);
 	assert.equal(through, named);
 });
+
+test('what a file beside every test names counts for that file alone', async () => {
+	const over = (text, file) =>
+		inSuite(
+			suite({
+				[TEST]: A,
+				'unit/test_kept.ahk': 'Load(Read("data.txt"))\n',
+				'fixtures/data.txt': text
+			}),
+			(tests) => openRunner(tests).fixtures()(file)
+		);
+	assert.equal(await over('one', TEST), '', 'the state of every test counts it already');
+	const kept = await over('one', 'unit/test_kept.ahk');
+	assert.notEqual(kept, '');
+	assert.notEqual(await over('two', 'unit/test_kept.ahk'), kept);
+});

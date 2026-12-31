@@ -273,6 +273,34 @@ test(
 	}
 );
 
+test(
+	'a run waits a second for the last words, and leaves no timer once it has them',
+	{ skip },
+	async (t) => {
+		const timers = [];
+		const start = globalThis.setTimeout;
+		t.mock.method(globalThis, 'setTimeout', (work, ms) => {
+			const timer = start(work, ms);
+			timers.push({ ms, timer });
+			return timer;
+		});
+		const cleared = t.mock.method(globalThis, 'clearTimeout');
+		await run('true', [], { timeoutMs: 20000 });
+		assert.deepEqual(
+			timers.map(({ ms }) => ms),
+			[20000, 1000]
+		);
+		const ended = new Set(cleared.mock.calls.map(({ arguments: [timer] }) => timer));
+		for (const { ms, timer } of timers) assert.ok(ended.has(timer), `the timer of ${ms} ms`);
+	}
+);
+
+test('the lane says that test files share a run', { skip }, () =>
+	withRunner(RUNNER, { test_a: '' }, ({ lane }) => {
+		assert.equal(lane.inRuns, true, 'what an earlier tool let live there is judged again');
+	})
+);
+
 test('a file red once on the unchanged source still kills what it notices', { skip }, () => {
 	const unlucky = `if dofile("mod.lua") == 2 then error("noticed") end
 ${ONCE}`;
