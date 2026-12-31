@@ -528,7 +528,6 @@ async function run({
 		}
 		const identities = {
 			nix: nixHash,
-			worker: inputHashes[inputs[0]],
 			owner: inputHashes[inputs[1]],
 			probe: inputHashes[PROBE]
 		};
