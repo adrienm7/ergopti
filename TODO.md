@@ -69,9 +69,25 @@ from the shared catalog.
       then built in lots; key sounds on computers are the first example.
 - [ ] **At least every feature and setting of every competitor** (`common_features`): a table line by line, SwiftKey's
       « Typing » and « Layout & keys » pages first. Refused: advertising, a required account, texts sent to a server.
-- [ ] **Settings of the phone applications that anyone finds** (`phone_settings`, to start): few sections with obvious
+- [ ] **Settings of the phone applications that anyone finds** (`phone_settings`): few sections with obvious
       names, the common settings first, a search that knows the competitors' words, the keyboard always in view, and the
       number of touches counted for real questions.
+- [ ] **Settings of the phones in a `config.toml` written as on the computers** (`phone_settings`): only what the user
+      changed is in it, so an untouched setting follows a new default after an update; « Valeur d'origine » for a
+      setting, a page or everything, as on the computers.
+- [ ] **Every setting apart by situation on phones** (`phone_settings`, with `phone_modes`): narrow screen, wide screen
+      (unfolded or tablet), upright or on its side, physical keyboard; changed by itself; the width where « wide » begins
+      is a setting; good defaults for each. SwiftKey's page « Clavier physique » is the least of it.
+- [ ] **Search of GIFs on iOS, as on Android**: off until the user turns it on, with the user's own free key for Klipy
+      or GIPHY. The privacy page then says that the keyboard never uses the Internet, except to search GIFs, that this
+      is off by default and what it needs; its text and the code land together.
+- [ ] **Phone applications complete by default**: every language, layout and emoji name inside, no Internet needed from the
+      first start, the same on Android and iOS; the light application, which downloads them, is built by a parameter.
+- [ ] **Backspace held goes to whole words sooner** (`phone_settings`): on by default today, but it starts so late that
+      the maintainer never saw it; its delay becomes a setting.
+- [ ] **One search that understands synonyms and paraphrases** (`common_search`, to start): a package of its own, used by
+      the settings of the phones, then by those of the computers and by the site, and usable by other projects. Word
+      vectors prepared at build time are kept only if they find more on real questions; no AI model in the application.
 - [ ] **The phone applications in the 21 languages** (`phone_translations`, on `phone-language-files`): French only
       today; the last pass comes once the features above are written.
 - [ ] **Personal hotstrings from a computer to a phone and back, and the « final result » mark on phones**
@@ -80,6 +96,9 @@ from the shared catalog.
       in French and English (`leftovers-rest`).
 - [ ] **Our own copy of the German and Dutch noun lists** outside the Git tree, with their authors and license, refreshed
       by one command before a release (`words-languages-rest`).
+- [ ] **V3: the application becomes a launcher too**, as Raycast or Alfred: files, applications, bookmarks, calendar and
+      settings found from one bar on the three computers. It builds on the common search package and the Rust engine;
+      it goes to `TODO_v3.md` as soon as that file is on `dev`.
 - [ ] **After 2.0:** Japanese, whose letters are converted rather than corrected, written once in the common Rust engine;
       the menu of a user's own extension on Windows.
 
@@ -178,7 +197,7 @@ it only shrinks.
       folded while a text is typed, with « Tailles à part, écran déplié » on and off. A simulator of it is not on the
       build machine, and the tests take an iPad for its inner screen.
 
-Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core. So does the drawing of the areas
+Dates, CapsWord and typography while typing on iOS are in 2.0 (`docs/plans/common_features.md`). After it comes the drawing of the areas
 learned from the touches, as Android shows them (`AimsPicture`): iOS has only the button that forgets them.
 
 ## Site and user documentation
