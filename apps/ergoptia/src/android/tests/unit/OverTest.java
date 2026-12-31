@@ -2,7 +2,11 @@ package keyboard;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assert;
@@ -30,15 +34,23 @@ public class OverTest extends Bench {
 
 	@Test
 	public void theSharedCases() throws Exception {
-		JSONArray all = cases("signs", 10);
+		JSONArray all = cases("boards", 8);
 		for (int i = 0; i < all.length(); i++) {
-			JSONObject x = all.getJSONObject(i);
-			String wanted = x.isNull("over") ? null : x.getString("over");
-			Assert.assertEquals(
-				x.toString(),
-				wanted,
-				Over.of(x.getString("code"), x.getBoolean("digits"), x.getBoolean("marks"))
+			JSONObject x = all.getJSONObject(i),
+				over = x.getJSONObject("over");
+			List<Board.Key> keys = new ArrayList<Board.Key>();
+			JSONArray rows = x.getJSONArray("rows");
+			for (int r = 0; r < rows.length(); r++) for (int c = 0; c < rows.getJSONArray(r).length(); c++) keys.add(
+				// From the last to the first: only their places count.
+				0,
+				new Board.Key(Board.CHAR, rows.getJSONArray(r).getString(c), c, r, 1)
 			);
+			Map<String, String> wanted = new HashMap<String, String>();
+			for (Iterator<String> codes = over.keys(); codes.hasNext(); ) {
+				String code = codes.next();
+				wanted.put(code, over.getString(code));
+			}
+			Assert.assertEquals(x.getString("name"), wanted, Over.of(keys, x.getBoolean("digits"), x.getBoolean("marks")));
 		}
 		all = cases("slides", 5);
 		List<String> writes = java.util.Arrays.asList("", "shift", "altgr", "over");
@@ -110,14 +122,35 @@ public class OverTest extends Bench {
 		open(Over.DIGITS, Over.SIGNS);
 		shot(fr, "over_signs");
 		slide("KeyA", -1);
-		slide("KeyM", -1);
-		eq("@/");
+		slide("KeyZ", -1);
+		eq("@€");
 		Layout l = (Layout) g("layout");
 		k.f.e.clear();
 		v.shift = 0;
 		slide("KeyA", 1);
 		String altgr = l.at("KeyA", 2);
 		eq(altgr == null ? Hotstrings.upper(l.at("KeyA", 0)) : altgr);
+	}
+
+	/** The signs of a row follow each other from the left on every layout, so that a pair is never parted. */
+	@Test
+	public void theSignsKeepTheirOrderOnEveryLayout() throws Exception {
+		for (String id : new String[] { "ergopti", "azerty", "qwerty", "qwertz", "bepo" }) {
+			open(Over.DIGITS, Over.SIGNS);
+			Store.choose(k, id);
+			ShadowLooper.idleMainLooper();
+			lay();
+			v.shift = 0;
+			Board b = (Board) g("board");
+			Map<String, String> over = Over.of(b.keys, true, true);
+			String[] rows = { "", "", "" };
+			List<Board.Key> keys = new ArrayList<Board.Key>(b.keys);
+			java.util.Collections.sort(keys, (x, y) -> Float.compare(x.x, y.x));
+			for (Board.Key q : keys)
+				if (q.kind == Board.CHAR && over.containsKey(q.code)) rows[(int) q.y] += over.get(q.code);
+			Assert.assertArrayEquals(id, new String[] { "1234567890", "@#&*-+=()", "_€\"':;/" }, rows);
+			shot(fr, "over_" + id);
+		}
 	}
 
 	/** What the key shows is under the finger as soon as it is held. */

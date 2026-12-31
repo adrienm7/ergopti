@@ -78,6 +78,8 @@ public final class KeyboardModel {
 	public private(set) var board: Board {
 		didSet { boardVersion += 1 }
 	}
+	/// What stands over the letters of the board, by the code of each.
+	private var overs: [String: String] = [:]
 	/// Changes with the board: who follows its keys need not look at each of them after each letter.
 	public private(set) var boardVersion = 0
 	/// Whether a key leads to the emojis, so that the bar need not.
@@ -211,6 +213,7 @@ public final class KeyboardModel {
 			board = letters()
 			if settings.flag("digitsBelow") { board.sinkDigits() }
 			if settings.flag("fieldKeys"), let first = FieldKeys.first(field) { board.putFieldKeys(first) }
+			overs = Over.of(board.keys, digits: settings.flag(Over.digits), signs: settings.flag(Over.signs))
 		}
 		board.free(Float(settings.number("backGap")) / 100)
 	}
@@ -473,7 +476,7 @@ public final class KeyboardModel {
 	/// What stands over a letter, or nil: nothing over the big keys, nor on the layer of AltGr.
 	public func over(_ key: Key) -> String? {
 		guard key.kind == .character, let code = key.code, bigKeys == nil, !level.contains(.altgr) else { return nil }
-		return Over.sign(code, digits: settings.flag(Over.digits), signs: settings.flag(Over.signs))
+		return overs[code]
 	}
 
 	/// The sign a trace writes instead of a word, when the finger only went up from its key.

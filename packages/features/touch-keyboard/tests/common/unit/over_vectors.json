@@ -1,65 +1,319 @@
 {
-	"_comment": "What stands over the letters when the row of digits, or the common signs, share the keys: by the place of a key, whatever the layout writes there. Then what a slide on such a key does; « shift » and « altgr » are the layers of the key. Android (OverTest.java) and iOS (OverTests.swift) replay this table. « rises » are traces of a finger while words are drawn, in keys from where it fell: one that goes straight up from the first row writes the digit, and every other one is a word.",
-	"signs": [
+	"_comment": "What stands over the letters when the row of digits, or the common signs, share the keys: by the order of the letters as a layout draws them: « rows » are the codes of the keys from left to right, and « over » what stands over each; a key that is not named there has nothing. Then what a slide on such a key does; « shift » and « altgr » are the layers of the key. Android (OverTest.java) and iOS (OverTests.swift) replay this table. « rises » are traces of a finger while words are drawn, in keys from where it fell: one that goes straight up from the first row writes the digit, and every other one is a word.",
+	"boards": [
 		{
-			"code": "KeyQ",
-			"digits": true,
-			"marks": false,
-			"over": "1"
-		},
-		{
-			"code": "KeyT",
-			"digits": true,
-			"marks": false,
-			"over": "5"
-		},
-		{
-			"code": "KeyY",
+			"name": "QWERTY, and QWERTZ by the place of its keys",
 			"digits": true,
 			"marks": true,
-			"over": "6"
+			"rows": [
+				["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
+				["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL"],
+				["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM"]
+			],
+			"over": {
+				"KeyQ": "1",
+				"KeyW": "2",
+				"KeyE": "3",
+				"KeyR": "4",
+				"KeyT": "5",
+				"KeyY": "6",
+				"KeyU": "7",
+				"KeyI": "8",
+				"KeyO": "9",
+				"KeyP": "0",
+				"KeyA": "@",
+				"KeyS": "#",
+				"KeyD": "&",
+				"KeyF": "*",
+				"KeyG": "-",
+				"KeyH": "+",
+				"KeyJ": "=",
+				"KeyK": "(",
+				"KeyL": ")",
+				"KeyZ": "_",
+				"KeyX": "€",
+				"KeyC": "\"",
+				"KeyV": "'",
+				"KeyB": ":",
+				"KeyN": ";",
+				"KeyM": "/"
+			}
 		},
 		{
-			"code": "KeyP",
-			"digits": true,
-			"marks": false,
-			"over": "0"
-		},
-		{
-			"code": "BracketLeft",
+			"name": "AZERTY: ten letters in the second row",
 			"digits": true,
 			"marks": true,
-			"over": null
+			"rows": [
+				["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
+				["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon"],
+				["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM"]
+			],
+			"over": {
+				"KeyQ": "1",
+				"KeyW": "2",
+				"KeyE": "3",
+				"KeyR": "4",
+				"KeyT": "5",
+				"KeyY": "6",
+				"KeyU": "7",
+				"KeyI": "8",
+				"KeyO": "9",
+				"KeyP": "0",
+				"KeyA": "@",
+				"KeyS": "#",
+				"KeyD": "&",
+				"KeyF": "*",
+				"KeyG": "-",
+				"KeyH": "+",
+				"KeyJ": "=",
+				"KeyK": "(",
+				"KeyL": ")",
+				"KeyZ": "_",
+				"KeyX": "€",
+				"KeyC": "\"",
+				"KeyV": "'",
+				"KeyB": ":",
+				"KeyN": ";",
+				"KeyM": "/"
+			}
 		},
 		{
-			"code": "KeyQ",
+			"name": "BÉPO: the key beside the left Shift writes, and has the first sign of its row",
+			"digits": true,
+			"marks": true,
+			"rows": [
+				[
+					"KeyQ",
+					"KeyW",
+					"KeyE",
+					"KeyR",
+					"KeyT",
+					"KeyY",
+					"KeyU",
+					"KeyI",
+					"KeyO",
+					"KeyP",
+					"BracketLeft",
+					"BracketRight"
+				],
+				[
+					"KeyA",
+					"KeyS",
+					"KeyD",
+					"KeyF",
+					"KeyG",
+					"KeyH",
+					"KeyJ",
+					"KeyK",
+					"KeyL",
+					"Semicolon",
+					"Quote",
+					"Backslash"
+				],
+				[
+					"IntlBackslash",
+					"KeyZ",
+					"KeyX",
+					"KeyC",
+					"KeyV",
+					"KeyB",
+					"KeyN",
+					"KeyM",
+					"Comma",
+					"Period",
+					"Slash"
+				]
+			],
+			"over": {
+				"KeyQ": "1",
+				"KeyW": "2",
+				"KeyE": "3",
+				"KeyR": "4",
+				"KeyT": "5",
+				"KeyY": "6",
+				"KeyU": "7",
+				"KeyI": "8",
+				"KeyO": "9",
+				"KeyP": "0",
+				"KeyA": "@",
+				"KeyS": "#",
+				"KeyD": "&",
+				"KeyF": "*",
+				"KeyG": "-",
+				"KeyH": "+",
+				"KeyJ": "=",
+				"KeyK": "(",
+				"KeyL": ")",
+				"IntlBackslash": "_",
+				"KeyZ": "€",
+				"KeyX": "\"",
+				"KeyC": "'",
+				"KeyV": ":",
+				"KeyB": ";",
+				"KeyN": "/"
+			}
+		},
+		{
+			"name": "Ergopti: the key B stands last, past the signs, and « : » keeps « ; » beside it",
+			"digits": true,
+			"marks": true,
+			"rows": [
+				[
+					"KeyQ",
+					"KeyW",
+					"KeyE",
+					"KeyR",
+					"KeyT",
+					"KeyY",
+					"KeyU",
+					"KeyI",
+					"KeyO",
+					"KeyP",
+					"BracketLeft"
+				],
+				[
+					"KeyA",
+					"KeyS",
+					"KeyD",
+					"KeyF",
+					"KeyG",
+					"KeyH",
+					"KeyJ",
+					"KeyK",
+					"KeyL",
+					"Semicolon",
+					"Quote"
+				],
+				[
+					"IntlBackslash",
+					"KeyZ",
+					"KeyX",
+					"KeyC",
+					"KeyV",
+					"KeyN",
+					"KeyM",
+					"Comma",
+					"Period",
+					"Slash",
+					"KeyB"
+				]
+			],
+			"over": {
+				"KeyQ": "1",
+				"KeyW": "2",
+				"KeyE": "3",
+				"KeyR": "4",
+				"KeyT": "5",
+				"KeyY": "6",
+				"KeyU": "7",
+				"KeyI": "8",
+				"KeyO": "9",
+				"KeyP": "0",
+				"KeyA": "@",
+				"KeyS": "#",
+				"KeyD": "&",
+				"KeyF": "*",
+				"KeyG": "-",
+				"KeyH": "+",
+				"KeyJ": "=",
+				"KeyK": "(",
+				"KeyL": ")",
+				"IntlBackslash": "_",
+				"KeyZ": "€",
+				"KeyX": "\"",
+				"KeyC": "'",
+				"KeyV": ":",
+				"KeyN": ";",
+				"KeyM": "/"
+			}
+		},
+		{
+			"name": "a last key put before the third row keeps no sign from the letters",
 			"digits": false,
 			"marks": true,
-			"over": null
+			"rows": [
+				["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
+				["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL"],
+				["Backslash", "IntlBackslash", "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB"]
+			],
+			"over": {
+				"KeyA": "@",
+				"KeyS": "#",
+				"KeyD": "&",
+				"KeyF": "*",
+				"KeyG": "-",
+				"KeyH": "+",
+				"KeyJ": "=",
+				"KeyK": "(",
+				"KeyL": ")",
+				"IntlBackslash": "_",
+				"KeyZ": "€",
+				"KeyX": "\"",
+				"KeyC": "'",
+				"KeyV": ":",
+				"KeyB": ";"
+			}
 		},
 		{
-			"code": "KeyA",
+			"name": "the digits alone",
 			"digits": true,
 			"marks": false,
-			"over": null
+			"rows": [
+				["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
+				["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL"],
+				["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM"]
+			],
+			"over": {
+				"KeyQ": "1",
+				"KeyW": "2",
+				"KeyE": "3",
+				"KeyR": "4",
+				"KeyT": "5",
+				"KeyY": "6",
+				"KeyU": "7",
+				"KeyI": "8",
+				"KeyO": "9",
+				"KeyP": "0"
+			}
 		},
 		{
-			"code": "KeyA",
+			"name": "the signs alone",
 			"digits": false,
 			"marks": true,
-			"over": "@"
+			"rows": [
+				["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
+				["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL"],
+				["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM"]
+			],
+			"over": {
+				"KeyA": "@",
+				"KeyS": "#",
+				"KeyD": "&",
+				"KeyF": "*",
+				"KeyG": "-",
+				"KeyH": "+",
+				"KeyJ": "=",
+				"KeyK": "(",
+				"KeyL": ")",
+				"KeyZ": "_",
+				"KeyX": "€",
+				"KeyC": "\"",
+				"KeyV": "'",
+				"KeyB": ":",
+				"KeyN": ";",
+				"KeyM": "/"
+			}
 		},
 		{
-			"code": "KeyM",
-			"digits": true,
-			"marks": true,
-			"over": "/"
-		},
-		{
-			"code": "KeyQ",
+			"name": "neither",
 			"digits": false,
 			"marks": false,
-			"over": null
+			"rows": [
+				["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
+				["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL"],
+				["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM"]
+			],
+			"over": {}
 		}
 	],
 	"slides": [

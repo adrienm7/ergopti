@@ -8,10 +8,11 @@ import XCTest
 /// The digits and the signs over the letters, by the cases Android replays too (OverTest.java).
 final class OverTests: XCTestCase {
 	private struct Cases: Decodable {
-		struct Sign: Decodable {
-			let code: String
+		struct Drawn: Decodable {
+			let name: String
 			let digits, marks: Bool
-			let over: String?
+			let rows: [[String]]
+			let over: [String: String]
 		}
 		struct Slide: Decodable {
 			let up, over, altgr: Bool
@@ -22,7 +23,7 @@ final class OverTests: XCTestCase {
 			let x, y: [Float]
 			let rises: Bool
 		}
-		let signs: [Sign]
+		let boards: [Drawn]
 		let slides: [Slide]
 		let rises: [Rise]
 	}
@@ -30,9 +31,13 @@ final class OverTests: XCTestCase {
 	func testTheSharedCases() throws {
 		let url = Fixtures.out.appendingPathComponent("cases/over_vectors.json")
 		let cases = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: url))
-		XCTAssertGreaterThanOrEqual(cases.signs.count, 10)
-		for item in cases.signs {
-			XCTAssertEqual(Over.sign(item.code, digits: item.digits, signs: item.marks), item.over, item.code)
+		XCTAssertGreaterThanOrEqual(cases.boards.count, 8)
+		for item in cases.boards {
+			let keys = item.rows.enumerated().flatMap { y, row in
+				row.enumerated().map { x, code in Key(kind: .character, code: code, text: nil, x: Float(x), y: Float(y), width: 1) }
+			}
+			// From the last to the first: only their places count.
+			XCTAssertEqual(Over.of(keys.reversed(), digits: item.digits, signs: item.marks), item.over, item.name)
 		}
 		XCTAssertEqual(cases.slides.count, 5)
 		for item in cases.slides {
@@ -67,6 +72,22 @@ final class OverTests: XCTestCase {
 		XCTAssertNil(model.rises(first, [(0, 0), (1, 1)]), "a word")
 		XCTAssertNil(model.over(try key(model, "KeyA")))
 		XCTAssertNil(model.slide(try key(model, "KeyA"), isUp: true), "the slides are off elsewhere")
+	}
+
+	/// The signs of a row follow each other from the left on every layout, so that a pair is never parted.
+	func testTheSignsKeepTheirOrderOnEveryLayout() throws {
+		for id in ["ergopti", "azerty", "qwerty", "qwertz", "bepo"] {
+			let model = try model {
+				$0.layout = id
+				$0[Over.digits] = .flag(true)
+				$0[Over.signs] = .flag(true)
+			}
+			var rows: [Float: String] = [:]
+			for key in model.board.keys.sorted(by: { $0.x < $1.x }) {
+				if let over = model.over(key) { rows[key.y, default: ""] += over }
+			}
+			XCTAssertEqual(rows.sorted { $0.key < $1.key }.map(\.value), ["1234567890", "@#&*-+=()", "_€\"':;/"], id)
+		}
 	}
 
 	/// The signs are a choice apart, and AltGr keeps its slide.

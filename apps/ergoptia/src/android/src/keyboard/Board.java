@@ -96,9 +96,11 @@ final class Board {
 	}
 
 	private static final String[] R0 = Shared.Shapes.ROWS_DIGITS;
-	private static final String[] R1 = Shared.Shapes.ROWS_UPPER;
-	private static final String[] R2 = Shared.Shapes.ROWS_HOME;
-	private static final String[] R3 = Shared.Shapes.ROWS_LOWER;
+	/** The columns of letters: a longer row ends with a key the user places. */
+	static final int LETTERS = 11;
+	static final String[] R1 = Shared.Shapes.ROWS_UPPER;
+	static final String[] R2 = Shared.Shapes.ROWS_HOME;
+	static final String[] R3 = Shared.Shapes.ROWS_LOWER;
 	private static final String[][] SYM = Shared.Shapes.SIGNS;
 
 	/** How far the letters stand from the left when a column of other keys comes before them. */

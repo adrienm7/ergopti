@@ -1,7 +1,13 @@
 package keyboard;
 
 import android.content.SharedPreferences;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * What stands small over a letter and a slide up writes: the digits on the first row, once their own row is given back
@@ -30,12 +36,32 @@ final class Over {
 		return p.getBoolean(DIGITS, Shared.Defaults.DIGITS_OVER);
 	}
 
-	/** What stands over the key at this place, or null. */
-	static String of(String code, boolean digits, boolean signs) {
-		int at = Arrays.asList(Shared.Tuning.OVER_DIGIT_KEYS).indexOf(code);
-		if (at >= 0) return digits ? Shared.Tuning.OVER_DIGITS[at] : null;
-		at = signs ? Arrays.asList(Shared.Tuning.OVER_SIGN_KEYS).indexOf(code) : -1;
-		return at < 0 ? null : Shared.Tuning.OVER_SIGNS[at];
+	/**
+	 * What stands over the keys of a board, by the code of each: a row of letters takes its signs from the left, in the
+	 * order it is drawn, so that « ( » and « ) » stay side by side on every layout.
+	 */
+	static Map<String, String> of(List<Board.Key> keys, boolean digits, boolean signs) {
+		Map<String, String> over = new HashMap<String, String>();
+		if (digits) fill(over, keys, Board.R1, Shared.Tuning.OVER_DIGITS);
+		if (signs) fill(over, keys, Board.R2, Shared.Tuning.OVER_HOME);
+		if (signs) fill(over, keys, Board.R3, Shared.Tuning.OVER_LOWER);
+		return over;
+	}
+
+	private static void fill(Map<String, String> over, List<Board.Key> keys, String[] row, String[] signs) {
+		// The last key of a long row goes where the user wants it, and would push the signs of the others aside.
+		List<String> codes = Arrays.asList(row).subList(0, Math.min(row.length, Board.LETTERS));
+		List<Board.Key> drawn = new ArrayList<Board.Key>();
+		for (Board.Key k : keys) if (k.kind == Board.CHAR && codes.contains(k.code)) drawn.add(k);
+		Collections.sort(
+			drawn,
+			new Comparator<Board.Key>() {
+				public int compare(Board.Key a, Board.Key b) {
+					return Float.compare(a.x, b.x);
+				}
+			}
+		);
+		for (int i = 0; i < Math.min(signs.length, drawn.size()); i++) over.put(drawn.get(i).code, signs[i]);
 	}
 
 	/**
@@ -43,7 +69,7 @@ final class Over {
 	 * @param x Where it went, in keys from where it fell, as `y`.
 	 */
 	static boolean rises(String code, float[] x, float[] y) {
-		if (!Arrays.asList(Shared.Tuning.OVER_DIGIT_KEYS).contains(code)) return false;
+		if (!Arrays.asList(Board.R1).contains(code)) return false;
 		for (int i = 0; i < x.length; i++) if (
 			Math.abs(x[i]) > Shared.Tuning.OVER_STRAIGHT || y[i] > Shared.Tuning.OVER_RISE
 		) return false;

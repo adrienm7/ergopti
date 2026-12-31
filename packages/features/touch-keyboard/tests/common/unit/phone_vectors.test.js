@@ -29,16 +29,16 @@ test('every case of the modes names a mode, a posture or a handle of the catalog
 	for (const { name, from, to } of modes.resizes) assert.equal(from.length, to.length, name);
 });
 
-test('each place has one sign at most, and a case gives the sign of its place', () => {
-	const { digitKeys, digits, signKeys, signs } = tuning;
-	assert.equal(digitKeys.length, digits.length);
-	assert.equal(signKeys.length, signs.length);
-	const keys = [...digitKeys, ...signKeys];
-	assert.equal(new Set(keys).size, keys.length);
-	assert.equal(new Set([...digits, ...signs]).size, keys.length);
+test('each sign stands once, a pair is side by side, and a case names only keys of its board', () => {
+	const { digits, home, lower } = tuning;
+	const signs = [...digits, ...home, ...lower];
+	assert.equal(new Set(signs).size, signs.length);
 	assert.equal(digits.join(''), '1234567890');
-	const at = new Map(keys.map((key, i) => [key, [...digits, ...signs][i]]));
-	for (const { code, over: sign } of over.signs)
-		if (sign !== null) assert.equal(sign, at.get(code), code);
+	assert.ok(home.join('').includes('()') && lower.join('').includes(':;'));
+	for (const { name, rows, over: stands } of over.boards) {
+		const codes = new Set(rows.flat());
+		for (const [code, sign] of Object.entries(stands))
+			assert.ok(codes.has(code) && signs.includes(sign), `${name}: ${code}`);
+	}
 	for (const { name, x, y } of over.rises) assert.equal(x.length, y.length, name);
 });

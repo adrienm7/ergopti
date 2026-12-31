@@ -108,6 +108,8 @@ public struct Board: Sendable {
 	// The rows are those of shapes.json, which the tests hold them to.
 	static let digits = codes(
 		"Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal")
+	/// The columns of letters: a longer row ends with a key the user places.
+	static let letters = 11
 	static let upper = codes("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight")
 	static let home = codes("KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash")
 	static let lower = codes("IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash")

@@ -414,7 +414,7 @@ final class KeyboardView extends View {
 		CORNER_BOTH = "cornerBoth";
 	private boolean cornerShift, cornerAlt, cornerBoth;
 	/** Whether the digits, then the signs, stand over the letters. */
-	private boolean digitsOver, signsOver;
+	private java.util.Map<String, String> over = java.util.Collections.emptyMap();
 	private int solid;
 
 	KeyboardView(Context c, Host h) {
@@ -1297,8 +1297,7 @@ final class KeyboardView extends View {
 		barKey = whole ? 44 * dp : unit - 2 * space;
 		scale = (padded ? s.getInt(Pad.TEXT, Shared.Defaults.PAD_TEXT) : s.getInt("text", Shared.Defaults.TEXT)) / 100f;
 		padShape = padded ? s.getString(Pad.SHAPE, Shared.Defaults.PAD_SHAPE) : "";
-		digitsOver = Over.digits(s);
-		signsOver = s.getBoolean(Over.SIGNS, Shared.Defaults.SIGNS_OVER);
+		over = Over.of(board.keys, Over.digits(s), s.getBoolean(Over.SIGNS, Shared.Defaults.SIGNS_OVER));
 		cornerShift = s.getBoolean(CORNER_SHIFT, Shared.Defaults.CORNER_SHIFT);
 		cornerAlt = s.getBoolean(CORNER_ALT, Shared.Defaults.CORNER_ALT);
 		cornerBoth = s.getBoolean(CORNER_BOTH, Shared.Defaults.CORNER_BOTH);
@@ -1369,7 +1368,7 @@ final class KeyboardView extends View {
 
 	/** What stands over a letter, or null: nothing over the big keys, nor on the layer of AltGr. */
 	private String over(Board.Key k) {
-		return k.kind == Board.CHAR && big() == null && level() < 2 ? Over.of(k.code, digitsOver, signsOver) : null;
+		return k.kind == Board.CHAR && big() == null && level() < 2 ? over.get(k.code) : null;
 	}
 
 	private String value(Board.Key k, int level) {
