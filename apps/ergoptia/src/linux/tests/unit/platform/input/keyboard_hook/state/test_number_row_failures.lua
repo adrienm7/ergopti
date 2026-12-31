@@ -69,6 +69,16 @@ helpers.describe("keyboard hook: a digit the layout refuses half-way", function(
 		end
 	end)
 
+	helpers.it("gives a digit back once however often the end asks for it", function()
+		Rows.with_rows(nil, function(s, row)
+			edge(s, KEY_1, DOWN, 10)
+			local before = Rows.count(row, "retire")
+			row.answer.release = no
+			s.hook.stop()
+			helpers.assert_eq(Rows.count(row, "retire") - before, 1, "a refused release is not retired again")
+		end)
+	end)
+
 	helpers.it("needs no release from a layout session already gone", function()
 		Rows.with_rows(nil, function(s, row)
 			edge(s, KEY_1, DOWN, 10)

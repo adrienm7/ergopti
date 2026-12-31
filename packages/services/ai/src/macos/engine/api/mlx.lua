@@ -827,7 +827,7 @@ end
 --- @param snapshot table|nil Retained pause intention.
 --- @param pause_epoch integer|nil ScriptControl generation authorizing recovery.
 --- @return boolean committed
---- @return boolean retryable True only when a refused dispatch left no cleanup debt.
+--- @return boolean|nil retryable When not committed: true only when the refused dispatch left no cleanup debt.
 local function activate_warmup_snapshot(snapshot, pause_epoch)
 	if _warmup_settlement_recovery
 		and _warmup_settlement_recovery.snapshot == snapshot then
@@ -841,7 +841,7 @@ local function activate_warmup_snapshot(snapshot, pause_epoch)
 		return false, false
 	end
 	-- An observer of the discovery paused or reset the warmup meanwhile: its state is newer.
-	if generation ~= _warmup_gen then return true, true end
+	if generation ~= _warmup_gen then return true end
 
 	_warmup_stopped = false
 	if snapshot and snapshot.was_active == true
@@ -1233,7 +1233,6 @@ function M.warmup(model_name, profile)
 	-- Skip if the backend already answered a previous warmup successfully — the
 	-- model is loaded, no need to re-prime
 	if _is_ready then
-		_warmup_active = false
 		consume_reoffered_snapshot(true)
 		Logger.debug(LOG, "MLX warmup skipped — backend already ready.")
 		return true

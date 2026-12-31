@@ -44,6 +44,21 @@ helpers.describe("ended inside a callback: a digit of the number row", function(
 	end)
 end)
 
+helpers.describe("ended inside a callback: the release of a modifier", function()
+	helpers.it("passes nothing more once its hold was told", function()
+		for name, ending in pairs(ENDINGS) do
+			local session
+			Dispatch.session({ start = { onHold = function() ending(session) end } }, function(s)
+				session = s
+				s.type({ CTRL, 1 })
+				s.type({ CTRL, 0 })
+				assert_ending(s, name)
+				assert_eq(s.wire, { "29:1", "29:0" }, name .. ": the end of the capture let it go")
+			end)
+		end
+	end)
+end)
+
 helpers.describe("ended inside a callback: a pointer report", function()
 	--- Runs a mouse whose reports the test hears, with an engine whose due hold
 	--- runs an action.

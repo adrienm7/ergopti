@@ -2380,11 +2380,6 @@ local function ensure_pump_watchdog()
 			if batch and batch.status == "queued" then
 				local recovered_ok, recovered_err = xpcall(function()
 					discard_active_trigger(batch)
-					if batch.watchdog_failure_count >= M.PUMP_WATCHDOG_MAX_FAILURES then
-						fail_queued_batch(batch,
-							"synthetic pump watchdog repeatedly failed", true)
-						return
-					end
 					if not ensure_pump_started() then
 						fail_queued_batch(batch, "synthetic pump could not recover", true)
 						return

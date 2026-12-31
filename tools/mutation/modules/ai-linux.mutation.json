@@ -988,22 +988,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if #candidates > 0 then publish() else clear_offer() end",
-			"original": "#candidates > 0",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "finish_failed runs only when concurrent.answered is false, and in concurrent mode candidates receives an entry only after the same callback set answered to true, so the list is always empty here and the original already clears the offer, as the mutant does."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if #candidates > 0 then publish() else clear_offer() end",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "finish_failed runs only when concurrent.answered is false, and in concurrent mode candidates receives an entry only after the same callback set answered to true, so its length is 0 here and is above neither 0 nor 1."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
 			"source": "if _runtime_closed or _scope_owner then return end",
 			"original": "_runtime_closed or _scope_owner",
 			"replacement": "false",

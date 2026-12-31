@@ -477,8 +477,8 @@ function M.cancel(expected)
 			-- a stale server result, retry receipt or model-selection callback.
 			request.ui_completing = true
 			local named, message = pcall(translated, "ollama.download_cancelled")
-			local same, live = pcall(WindowSessionId)
-			if not named or not same or _retained ~= request
+			local _, live = pcall(WindowSessionId)
+			if not named or _retained ~= request
 				or live ~= request.session_id then request.ui_completing = false; return false end
 			local called, completed = pcall(CompleteWindow, request.session_id, false, message)
 			local read, now = pcall(WindowSessionId)

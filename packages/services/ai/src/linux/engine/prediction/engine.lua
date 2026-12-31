@@ -430,7 +430,6 @@ local function clear_offer(defer_hide)
 	-- Accepted output defers that callback until its transport has been retired.
 	_suggestions = {}
 	_suggestion_context = nil
-	_offer_notified = false
 	if not defer_hide then hide_overlay() end
 	-- An offer that was shown and not taken is a dismissal for the metrics.
 	if _observers.dismiss and notified and #offered > 0 and context and context.acceptance == nil and context.agent == nil then
@@ -1193,10 +1192,10 @@ function M.predict(context, output_context, override, automatic)
 		else clear_offer() end
 	end
 
-	--- Ends the request after its last call failed: what arrived stays on offer.
+	--- Ends a request whose calls all failed: a candidate only comes with an answer.
 	local function finish_failed()
 		_predicting = false
-		if #candidates > 0 then publish() else clear_offer() end
+		clear_offer()
 	end
 
 	local dispatch
@@ -3560,9 +3559,8 @@ local function accept_candidate(index, complete)
 			completed = ack == true
 			if not completed then complete(false); return end
 			context.acceptance = { chosen_index = tonumber(index), all_predictions = { candidate.to_type }, deletes = 0 }
-			if _on_output then
-				pcall(_on_output, candidate.to_type, context)
-			end
+			-- Without an observer the protected call refuses by itself.
+			pcall(_on_output, candidate.to_type, context)
 			if _suggestion_context ~= context or epoch ~= _request_epoch then complete(true); return end
 			local retired_epoch = close_accepted_offer()
 			if _request_epoch == retired_epoch then

@@ -1092,7 +1092,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 10,
+			"occurrence": 8,
 			"reason": "The missing trigger is reported by the error on the line above, and neither caller of retain_warmup_settlement_recovery uses the value it returns."
 		},
 		{

@@ -241,17 +241,23 @@ end)
 
 helpers.describe("synthetic input batches: consumers that leave", function()
 	helpers.it("calls many consumers in the order of their names", function()
-		Batches.run(function(world)
-			local heard = {}
-			local names = { "g", "b", "k", "a", "e", "m", "c", "i", "d", "l", "f", "h", "j" }
-			for _, name in ipairs(names) do
-				world.input.register_action_listener(name, function() heard[#heard + 1] = name end)
-			end
-			act(world)
-			world.settle()
-			helpers.assert_eq(table.concat(heard), "abcdefghijklm")
-			helpers.assert_eq(#world.logged("error"), 0, "sorting them is no failure")
-		end)
+		-- Lua walks a table in an order of its own, new at each start: several sets of
+		-- names, so that no lucky order hides a wrong comparison.
+		for round = 1, 12 do
+			Batches.run(function(world)
+				local heard, sorted = {}, {}
+				for index = 1, world.input.CONSUMER_LIMIT do
+					local name = string.format("%02d.%d", (index * 7) % 17, round)
+					sorted[#sorted + 1] = name
+					world.input.register_action_listener(name, function() heard[#heard + 1] = name end)
+				end
+				table.sort(sorted)
+				act(world)
+				world.settle()
+				helpers.assert_eq(heard, sorted)
+				helpers.assert_eq(#world.logged("error"), 0, "sorting them is no failure")
+			end)
+		end
 	end)
 
 	helpers.it("keeps the others served, and stops the dispatcher after the last one", function()

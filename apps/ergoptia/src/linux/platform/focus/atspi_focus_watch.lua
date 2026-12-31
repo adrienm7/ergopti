@@ -267,7 +267,8 @@ function M.new(options)
 	--- @param length integer
 	--- @return boolean announced
 	function watcher.announce_paste(length)
-		if not active or failed or not ready or not transport then return false end
+		-- A stopped or failed watch is not ready, and a ready one has its transport.
+		if not ready then return false end
 		paste = paste + 1
 		if not transport.announce_paste(paste, length) then fail("paste announcement refused"); return false end
 		return true
