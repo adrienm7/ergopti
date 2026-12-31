@@ -666,7 +666,7 @@ android = { status = "have", evidence = "android/Actions.java#docstart" }
 ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .docstart', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."ax_actions.volume"]
-android = { status = "have", evidence = 'android/Actions.java#"volumeup"' }
+android = { status = "have", evidence = 'android/Clavier.java#"volumeup"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."ax_actions.tracks"]
@@ -1058,15 +1058,15 @@ android = { status = "partial", evidence = "android/Captures.java#screenshot", r
 ios = { status = "cannot", reason = "A keyboard extension cannot read the screen." }
 
 [rules."sg_actions.vol_up"]
-android = { status = "have", evidence = 'android/Actions.java#"volumeup"' }
+android = { status = "have", evidence = 'android/Clavier.java#"volumeup"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."sg_actions.vol_down"]
-android = { status = "have", evidence = 'android/Actions.java#"volumedown"' }
+android = { status = "have", evidence = 'android/Clavier.java#"volumedown"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."sg_actions.mute"]
-android = { status = "have", evidence = 'android/Actions.java#"mute"' }
+android = { status = "have", evidence = 'android/Clavier.java#"mute"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."sg_actions.track_play"]
@@ -1350,15 +1350,15 @@ android = { status = "cannot", reason = "Android lets an application change the 
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the brightness." }
 
 [rules."layers.actions.vol_up"]
-android = { status = "have", evidence = 'android/Actions.java#"volumeup"' }
+android = { status = "have", evidence = 'android/Clavier.java#"volumeup"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."layers.actions.vol_down"]
-android = { status = "have", evidence = 'android/Actions.java#"volumedown"' }
+android = { status = "have", evidence = 'android/Clavier.java#"volumedown"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."layers.actions.mute"]
-android = { status = "have", evidence = 'android/Actions.java#"mute"' }
+android = { status = "have", evidence = 'android/Clavier.java#"mute"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."layers.actions.spotlight"]
