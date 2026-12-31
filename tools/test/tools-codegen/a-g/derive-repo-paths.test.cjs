@@ -226,12 +226,12 @@ for (const [rel, before, after] of [
 	[
 		'prog/app/tests/a.lua',
 		'f("kit/test/x")',
-		'f(require("core.text.engine.repo_paths").ids["tools.test"] .. "/x")'
+		'f(require("core.text._generated.repo_paths").ids["tools.test"] .. "/x")'
 	],
 	[
 		'prog/app/tests/a.lua',
 		'f(r .. "/prog/app/mac")',
-		'f(r .. "/" .. require("core.text.engine.repo_paths").ids["app.mac"])'
+		'f(r .. "/" .. require("core.text._generated.repo_paths").ids["app.mac"])'
 	],
 	['prog/app/tests/a.ahk', 'F(R . "/prog/app/x")', 'F(R . "/" . RepoPaths.Ids["app"] . "/x")'],
 	[

@@ -104,7 +104,7 @@ test('the load a JavaScript source gains joins the loads it stands above', () =>
 });
 
 test('a Lua text in long brackets is split where it is a plain operand', () => {
-	const id = 'require("core.text.engine.repo_paths").ids["tools.test"]';
+	const id = 'require("core.text._generated.repo_paths").ids["tools.test"]';
 	const lua = (text) => run('prog/app/mac/tests/a.lua', text);
 	assert.equal(
 		lua("local s = [=[\np/'kit/test/x']=]\n").text,

@@ -52,7 +52,9 @@ def literal(text, offset):
 
 def published_folder(source):
     """Return the folder the installer reads from the generated paths, by its one declaration."""
-    declaration = 'local PUBLISHED_MACOS = require("core.text.engine.repo_paths").published_macos'
+    declaration = (
+        'local PUBLISHED_MACOS = require("core.text._generated.repo_paths").published_macos'
+    )
     if len(re.findall(r"(?m)^" + re.escape(declaration) + r"$", source)) != 1 or (
         len(re.findall(r"(?m)^(?:local[ \t]+)?PUBLISHED_MACOS\s*=", source)) != 1
     ):

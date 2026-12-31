@@ -129,7 +129,7 @@ const STRING_READERS = Object.freeze({
 		edit: (hit, region, text) => {
 			const table = hasLuaTable(text, region.start)
 				? LUA_IDS
-				: 'require("core.text.engine.repo_paths").ids';
+				: 'require("core.text._generated.repo_paths").ids';
 			const read = (id) => `${table}["${id}"]`;
 			if (region.open.length > 1) return joinedLong(hit, region, text, read);
 			return joined(' .. ', read)(hit, region, text);

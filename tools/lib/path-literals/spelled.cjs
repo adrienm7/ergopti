@@ -65,7 +65,7 @@ const SPELLINGS = [
 	],
 	// Lua and AutoHotkey index the table by the id, and join what follows to it.
 	[
-		/(?:require\("core\.text\.engine\.repo_paths"\)|\b\w+)\.[iI]ds\[(["'])([\w.]+)\1\](?:\s*\.{1,2}\s*(?:"([^"\n]*)"|'([^'\n]*)'|\[=*\[([^\]\n]*)))?/g,
+		/(?:require\("core\.text\._generated\.repo_paths"\)|\b\w+)\.[iI]ds\[(["'])([\w.]+)\1\](?:\s*\.{1,2}\s*(?:"([^"\n]*)"|'([^'\n]*)'|\[=*\[([^\]\n]*)))?/g,
 		(whole, _quote, id, double, single, long) => {
 			const folder = under(id);
 			return folder === null ? whole : `"${folder}${double ?? single ?? long ?? ''}"`;
