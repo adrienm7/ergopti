@@ -149,4 +149,14 @@ final class BoardPartsTests: XCTestCase {
 		XCTAssertEqual(digits[0], board.height - 1)
 		XCTAssertEqual(digits[1], board.height - 1.25)
 	}
+
+	/// A big key that does something no key does is a fault of the data, not a key that does nothing.
+	func testABigKeyThatDoesNothingKnownIsRefused() throws {
+		func board(_ does: String) throws -> BigBoard {
+			let key = #"{"does": "\#(does)", "x": 0, "y": 0, "w": 1, "h": 1}"#
+			return try JSONDecoder().decode(BigBoard.self, from: Data(#"{"columns": 1, "rows": 1, "row": 54, "most": 104, "keys": [\#(key)]}"#.utf8))
+		}
+		XCTAssertNoThrow(try board("shift"))
+		XCTAssertThrowsError(try board("fly")) { XCTAssertEqual("\($0)", "no key does « fly »") }
+	}
 }

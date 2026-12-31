@@ -79,6 +79,21 @@ function replay(program, input, record) {
 	});
 }
 
+/**
+ * What a build of Swift left: the program of the tests, and the folder of its modules. Swift 6.4 builds with another
+ * tool, which gives each target a library of its own beside its modules; the ones before put all tests in one program.
+ * @param {string} built The folder « swift build --show-bin-path » names.
+ * @returns {{suite: string, modules: string}}
+ */
+function productsOf(built) {
+	const names = fs.readdirSync(built).sort();
+	const suites = names.filter((name) => /(?:PackageTests\.xctest|Tests\.so)$/.test(name));
+	if (suites.length !== 1)
+		throw new Error(`one test program expected in ${built}, found: ${suites.join(', ') || 'none'}`);
+	const modules = names.includes('Modules') ? path.join(built, 'Modules') : built;
+	return { suite: path.join(built, suites[0]), modules };
+}
+
 /** How the ledger names a source: by its file, since no two have one name; null when it is not ours. */
 function nameOf(file) {
 	return SOURCES.some((folder) => file.startsWith(folder + path.sep)) ? path.basename(file) : null;
@@ -98,9 +113,8 @@ async function measured(options) {
 	run('swift', ['test', ...where]);
 	run('swift', ['build', ...where, '--product', REPLAY]);
 	const built = run('swift', ['build', ...where, '--show-bin-path'], { quiet: true }).trim();
-	const suites = fs.readdirSync(built).filter((name) => name.endsWith('PackageTests.xctest'));
-	if (suites.length !== 1) throw new Error(`One test program expected in ${built}`);
-	await checkNames(path.join(built, 'Modules'));
+	const { suite, modules } = productsOf(built);
+	await checkNames(modules);
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ios-coverage-'));
 	try {
 		const program = path.join(built, REPLAY);
@@ -113,7 +127,7 @@ async function measured(options) {
 		run(tool('llvm-profdata'), ['merge', '-sparse', tests, ...records, '-o', all]);
 		const report = run(
 			tool('llvm-cov'),
-			['export', `-instr-profile=${all}`, path.join(built, suites[0]), '-object', program],
+			['export', `-instr-profile=${all}`, suite, '-object', program],
 			{ quiet: true }
 		);
 		const found = read(JSON.parse(report), nameOf, (file) => fs.readFileSync(file, 'utf8'));
@@ -123,4 +137,4 @@ async function measured(options) {
 	}
 }
 
-module.exports = { measured, plain };
+module.exports = { measured, plain, productsOf };
