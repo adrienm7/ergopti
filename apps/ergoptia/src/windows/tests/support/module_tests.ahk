@@ -770,6 +770,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_virtual_desktop_reads.ahk"] := true
 		Names["unit/gestures/engine/test_window_cycle_actions.ahk"] := true
 		Names["unit/gestures/engine/test_window_cycle_world.ahk"] := true
+		Names["unit/gestures/engine/test_worker_claim.ahk"] := true
 		Names["unit/gestures/engine/test_worker_result_poll_pause.ahk"] := true
 		Names["unit/hotstrings/adapters/test_clipboard_history_objects.ahk"] := true
 		Names["unit/hotstrings/adapters/test_native_requests.ahk"] := true
@@ -3015,6 +3016,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_virtual_desktop_reads.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_window_cycle_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_window_cycle_world.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_worker_claim.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_worker_result_poll_pause.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/adapters/test_clipboard_history_objects.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/adapters/test_native_requests.ahk

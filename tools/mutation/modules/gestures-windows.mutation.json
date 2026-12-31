@@ -2635,6 +2635,13 @@
 			"original": "\"starting\"",
 			"replacement": "\"\"",
 			"reason": "The start-up job is only read through Get(\"starting\", false), which answers false for a missing key."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/worker_claim.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16, as probed for the same change in the other files of this lot."
 		}
 	]
 }
