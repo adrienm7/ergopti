@@ -339,13 +339,17 @@ async function main() {
 	const all = census(tracked);
 	const { checks: old, known: before } = Scans.readRecord();
 	const carriedFile = cliOption('carried');
-	if (carriedFile) carryEntries(old, JSON.parse(fs.readFileSync(carriedFile, 'utf8')), known);
+	const replayed = carriedFile && JSON.parse(fs.readFileSync(carriedFile, 'utf8'));
+	if (replayed) carryEntries(old, replayed, known);
 	const places = knownPlaces(tracked);
 	const entries = new Map();
 	const waiting = [];
 	const again = new Set(process.argv.slice(2));
 	const since = cliOption('moved-since');
-	const added = addedPlaces(tracked, before, since ? movedSince(since) : new Set());
+	const moved = since ? movedSince(since) : new Set();
+	// To Git, a file a mount still serves at its old place is new at the other.
+	for (const [, to] of replayed?.moves ?? []) moved.add(to);
+	const added = addedPlaces(tracked, before, moved);
 	const branch = { addedModules: Modules.createAddedModules(), beside: Modules.addedBeside() };
 	for (const check of loadInventory(ROOT).checks) {
 		if (check.always === true) continue;
