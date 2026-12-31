@@ -40,15 +40,15 @@ function readUi(...parts) {
 
 /** The class list of an element, read and written through its class name. */
 function makeClassList(el) {
-	return {
-		contains: (name) => el.className.split(' ').includes(name),
-		toggle(name, on) {
-			const names = new Set(el.className.split(' ').filter(Boolean));
-			if (on) names.add(name);
-			else names.delete(name);
-			el.className = [...names].join(' ');
-		}
+	const read = () => new Set(el.className.split(' ').filter(Boolean));
+	const write = (names) => (el.className = [...names].join(' '));
+	const list = {
+		contains: (name) => read().has(name),
+		add: (...names) => write([...new Set([...read(), ...names])]),
+		remove: (...names) => write([...read()].filter((name) => !names.includes(name))),
+		toggle: (name, on) => (on ? list.add(name) : list.remove(name))
 	};
+	return list;
 }
 
 /** What a user or a script does to an element: events, clicks and focus. */
