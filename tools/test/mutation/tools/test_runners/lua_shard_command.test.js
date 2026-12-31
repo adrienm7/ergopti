@@ -295,7 +295,13 @@ test('a runner is given its files and its receipt, and both go away', async () =
 	);
 	assert.deepEqual(
 		[options.cwd, options.env, options.stdio, options.windowsHide],
-		['/driver', { HOSTS: 'own' }, ['ignore', 'pipe', 'pipe'], true]
+		[
+			'/driver',
+			{ HOSTS: 'own', TMPDIR: path.join(path.dirname(files), 'tmp') },
+			['ignore', 'pipe', 'pipe'],
+			true
+		],
+		'its temporary folder is its own, and goes with the receipt'
 	);
 	assert.ok(!fs.existsSync(path.dirname(files)));
 	assert.deepEqual(

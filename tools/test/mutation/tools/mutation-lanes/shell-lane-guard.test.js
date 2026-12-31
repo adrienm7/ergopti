@@ -44,6 +44,14 @@ function sleepers(duration) {
 	return found;
 }
 
+/** Waits until none of them is left, three seconds at most: a killed process takes a moment. */
+async function noneLeft(duration) {
+	const until = Date.now() + 3000;
+	while (sleepers(duration).length > 0 && Date.now() < until)
+		await new Promise((resolve) => setTimeout(resolve, 50));
+	assert.deepEqual(sleepers(duration), []);
+}
+
 /** A lane that is refused before it reads anything. */
 const refused = () => openShellLane({ files: [], roots: [os.tmpdir()] });
 
@@ -209,10 +217,7 @@ test('a check past its time ends though it ignores SIGTERM and its parent', { sk
 				timer = setTimeout(() => resolve({ timedOut: 'never ended' }), 10000);
 			});
 			assert.equal((await Promise.race([lane.run(0, CHECK, 1000), stuck])).timedOut, true);
-			const until = Date.now() + 3000;
-			while (sleepers(marker).length > 0 && Date.now() < until)
-				await new Promise((resolve) => setTimeout(resolve, 50));
-			assert.deepEqual(sleepers(marker), []);
+			await noneLeft(marker);
 		} finally {
 			clearTimeout(timer);
 			for (const id of sleepers(marker)) process.kill(id, 'SIGKILL');
@@ -232,7 +237,7 @@ test('an interrupted run ends the check it was in', { skip }, () =>
 			for (const leaving of process.listeners('exit').filter((one) => !before.includes(one)))
 				leaving();
 			assert.equal((await running).timedOut, false);
-			assert.deepEqual(sleepers(marker), []);
+			await noneLeft(marker);
 			assert.deepEqual(process.listeners('exit'), before, 'nothing is left to call');
 		} finally {
 			for (const id of sleepers(marker)) process.kill(id, 'SIGKILL');

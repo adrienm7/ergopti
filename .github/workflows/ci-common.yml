@@ -93,8 +93,7 @@ jobs:
         if: steps.common-lot.outputs.suite != 'left-out'
         timeout-minutes: 10
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit clang lld llvm nsis p7zip-full
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y zsh
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv zsh libxml2-utils luajit clang lld llvm nsis p7zip-full
 
       # The lots that run run-python-tests.cjs, where a missing package is red.
       - name: Install the packages the Python tests import
@@ -180,8 +179,7 @@ jobs:
         if: steps.common-lot.outputs.suite != 'left-out'
         timeout-minutes: 10
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit sqlite3 nsis
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y zsh
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv zsh libxml2-utils luajit sqlite3 nsis
 
       - name: Run shared integration suite
         env:

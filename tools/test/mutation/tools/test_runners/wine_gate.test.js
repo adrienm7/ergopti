@@ -71,7 +71,7 @@ test('each gate of the change asks for its own run', () => {
 		['--load-check', driver],
 		['--e2e', driver],
 		['--all', '--budget=3600', driver],
-		['--with-meta', driver]
+		[driver]
 	]);
 	assert.deepEqual(
 		calls.map(({ files }) => files),

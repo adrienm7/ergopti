@@ -101,13 +101,15 @@ async function command(
 
 test('every file of the runner runs, each once, and a green run ends with 0', async (t) => {
 	const files = ['unit/b.ahk', 'unit/a.ahk', 'unit/deep/c.ahk', 'unit/deep/d.ahk'];
-	const all = [...files, 'meta/n.ahk', 'meta/m.ahk'];
+	const readers = ['meta/n.ahk', 'meta/m.ahk'];
+	const all = [...files, ...readers];
 	const tests = all.map((file) => one(file, `of ${file}`));
 	const { code, runs, report, session, console } = await command(t, ['--all'], { tests });
 	assert.equal(code, 0);
 	assert.deepEqual(
 		runs.map(({ files: list }) => list),
-		[all]
+		[files, readers],
+		'those that read the driver share a process of their own'
 	);
 	assert.deepEqual(
 		report.tests.map(({ file }) => file),
@@ -204,16 +206,22 @@ test('the end-to-end run is one desktop, one file and no load check', async (t) 
 	);
 });
 
-test('a list runs first, then every meta test, and nothing twice', async (t) => {
+test('a list and every meta test run in their order, and nothing twice', async (t) => {
 	const { root } = checkout(t);
 	const list = path.join(root, 'list.txt');
 	fs.writeFileSync(list, 'meta/n.ahk\r\nunit/b.ahk\n\n');
-	const files = async (...args) => (await command(t, [`--files=${list}`, ...args])).runs[0].files;
-	assert.deepEqual(await files(), ['meta/n.ahk', 'unit/b.ahk']);
-	assert.deepEqual(await files('--with-meta'), ['meta/n.ahk', 'unit/b.ahk', 'meta/m.ahk']);
-	const order = shuffled(['meta/n.ahk', 'unit/b.ahk', 'meta/m.ahk'], seeded(2));
-	assert.notDeepEqual(order, ['meta/n.ahk', 'unit/b.ahk', 'meta/m.ahk']);
-	assert.deepEqual(await files('--with-meta', '--shuffle=2'), order);
+	const files = async (...args) =>
+		(await command(t, [`--files=${list}`, ...args])).runs.map((run) => run.files);
+	assert.deepEqual(await files(), [['meta/n.ahk'], ['unit/b.ahk']]);
+	assert.deepEqual(await files('--with-meta'), [['meta/n.ahk', 'meta/m.ahk'], ['unit/b.ahk']]);
+	const given = ['meta/n.ahk', 'unit/b.ahk', 'meta/m.ahk'];
+	const order = shuffled(given, seeded(2));
+	assert.notDeepEqual(order, given);
+	assert.deepEqual(
+		await files('--with-meta', '--shuffle=2'),
+		[order],
+		'an order that is looked for is kept whole'
+	);
 });
 
 test('a spent budget names what it left out and is no failure', async (t) => {
