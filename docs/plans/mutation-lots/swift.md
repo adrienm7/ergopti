@@ -226,7 +226,8 @@ reason. Only a run on `eb9ecd6a6f` or later gives a score.
 | `RemapLeaseGuardian.swift`            | 89.93 % of 1479 | 1031   | 299       | 69       | 80            | 2       | `a4a56de8d7`, 30 December |
 | `RemapLeaseWorker.swift`              | 93.21 % of 1936 | 1436   | 184       | 60       | 58            | 2       | `fdaf5cce6d`, 30 December |
 | `main.swift`                          | 77.62 % of 724  | 478    | 84        | 46       | 116           | 46      | `f288109d9f`, 30 December |
-| `InstalledPhysicalSourceBridge.swift` | 89.44 % of 540  | 408    | 75        | 33       | 24            | 0       | `5b714af33c`, 30 December |
+| `InstalledPhysicalSourceBridge.swift` | 89.71 % of 544  | 407    | 81        | 32       | 24            | 0       | `4edac256a4`, 31 December |
+| `OwnedSuspendedImageGuardian.swift`   | 73.43 % of 1513 | 1008   | 103       | 306      | 96            | 0       | `4edac256a4`, 31 December |
 | `CatalogUpdateUserDriver.swift`       | 99.07 % of 107  | 106    | 0         | 0        | 1             | 0       | `5b714af33c`, 30 December |
 | `CopyHandover.swift`                  | 71.43 % of 14   | 10     | 0         | 0        | 4             | 0       | `5b714af33c`, 30 December |
 | `EmbeddedChildActivity.swift`         | 90.00 % of 10   | 9      | 0         | 0        | 1             | 0       | `5b714af33c`, 30 December |
@@ -360,7 +361,7 @@ counts the mutants that lead to a call only a Mac answers.
 
 The 28 files `OwnedRuntime*`, `OwnedVirtualHID*` and `OwnedVHD*` (`ReportProtocol` had
 no survivor to begin with). Tests only, except the
-five repairs below that the maintainer allowed. Two tools made them possible, both for Linux only (a Mac
+nine repairs below that the maintainer allowed. Two tools made them possible, both for Linux only (a Mac
 skips those tests):
 
 - `AdministratorRoom.swift`: a copy of the test process in a namespace and a root
@@ -374,7 +375,7 @@ skips those tests):
 A removed lock is judged without a race too: the test takes the object's own lock
 (through `Mirror`), and the call on another thread must wait for it.
 
-### Faults found, five of them repaired
+### Faults found, nine of them repaired
 
 The first four concern code that runs as administrator or starts a helper. Each of the
 five has a commit and a test of its own (`OwnedRuntimeFaultProofTests.swift`, and
@@ -397,9 +398,32 @@ five has a commit and a test of its own (`OwnedRuntimeFaultProofTests.swift`, an
    `admission`. It is no failure any more. Nothing reads `failure()` today, so a user
    saw nothing of it.
 
+Four more were read in the code by the account of the C mutants, then reproduced and
+repaired here on 31 December, one commit and one test each. All four are proven on
+Linux only:
+
+6. `OwnedSuspendedImageGuardian` (`24717b3d85`, `SuspendedImageListenerDebtTests.swift`):
+   when the folder of its listener could no longer be changed, the guardian of the
+   local AI tried for ever to remove that listener and never ended, both when it
+   refused to start and at its normal end. It now tries during
+   `listener_release_grace_ms`, then leaves the folder; its normal end then answers 74.
+7. `InstalledPhysicalSourceBridge` (`7c2b3f1dbb`), `OwnedRuntimeUserConsoleOwner`
+   (`568ffe97ae`) and `OwnedVirtualHIDDaemonReportMainOperation` (`4edac256a4`): a
+   caller that ignores the end of its children (SIGCHLD) passes that on to the
+   launcher, and the system then forgets how a child ended. Each now asks for it again
+   before it starts one. Seven owners were named; the four others already did
+   (`prepareLeaseChildReaping`).
+
+The lane now runs the listener channel of the guardian on Linux (`235d435cc9`), so
+eight of its tests left `needs-mac-tests.json`.
+
+A helper of a test named as a member of NSObject (`copy()`) compiles on Linux and not
+on a Mac, where a test case is an NSObject: run 52882560565 built no launcher test for
+that. `npm run test:launcher-test-helper-names` refuses such a name on every system.
+
 Noted only, not repaired:
 
-6. Never read or never called: `OwnedRuntimePublisherSignature.information(_:role:)`,
+8. Never read or never called: `OwnedRuntimePublisherSignature.information(_:role:)`,
    `OwnedRuntimeInstalledPublisher.fixtureObserveOriginalTree`,
    `scriptReturned` of the report's main operation, `publisherAttempted` and
    `treeAttempted` of its stage, `routePath` of its request channel, `firstErrno` and
