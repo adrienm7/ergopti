@@ -71,6 +71,11 @@
 				"_shared/settings/data/features/requirements.toml",
 				"_shared/ai/data/validate_*.py"
 			]
+		},
+		{
+			"group": "demonstration-pack",
+			"reason": "The demonstration pack ships with the Windows driver only, as before the packs moved into the shared tree; the user's own packs are read from the configuration folder.",
+			"patterns": ["_shared/extensions/**"]
 		}
 	]
 }

@@ -27,7 +27,7 @@
 		"ergoptia.android": "{ergoptia}/src/android",
 		"ergoptia.ios": "{ergoptia}/src/ios",
 		"ergoptia.docs": "{ergoptia}/docs",
-		"ergoptia.extensions": "{ergoptia}/src/extensions",
+		"ergoptia.extensions": "apps/ergoptia/src/common/extensions",
 		"layouts.kalamine": "{layouts}/docs/history/kalamine",
 		"ai": "{ergoptia.shared}/ai",
 		"i18n": "{ergoptia.shared}/core/i18n",
@@ -1748,6 +1748,6 @@
 		"ergoptia.windows": ["apps/ergoptia/windows"],
 		"ergoptia.macos": ["apps/ergoptia/macos"],
 		"ergoptia.linux": ["apps/ergoptia/linux"],
-		"ergoptia.extensions": ["apps/ergoptia/extensions"]
+		"ergoptia.extensions": ["apps/ergoptia/extensions", "apps/ergoptia/src/extensions"]
 	}
 }

@@ -92,9 +92,9 @@ their header says so.
 | `apps/ergoptia/src/common/settings/data/outdated.ahk`                           |      38 |
 | `apps/ergoptia/src/common/hotstrings/engine/personal_info/defaults.lua`         |      31 |
 | `apps/ergoptia/src/linux/tap_hold/ui/home_row.lua`                              |      30 |
-| `apps/ergoptia/src/extensions/ergopti-demo/shortcuts/menu.lua`                  |      18 |
+| `apps/ergoptia/src/common/extensions/ergopti-demo/shortcuts/menu.lua`           |      18 |
 | `apps/ergoptia/src/common/metrics/engine/view/studio_ngrams_contract.lua`       |      17 |
-| `apps/ergoptia/src/extensions/ergopti-demo/shortcuts/menu.ahk`                  |      17 |
+| `apps/ergoptia/src/common/extensions/ergopti-demo/shortcuts/menu.ahk`           |      17 |
 | `apps/ergoptia/src/linux/tap_hold/ui/user_file.lua`                             |      15 |
 | `packages/features/keyboard/src/macos/engine/absent.lua`                        |      10 |
 | `apps/ergoptia/src/common/metrics/engine/privacy/roi_policy_core.lua`           |       9 |

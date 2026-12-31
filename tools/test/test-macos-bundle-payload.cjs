@@ -572,6 +572,9 @@ function stripLuaComment(line) {
 
 // A literal is a path candidate when it holds a slash and none of the
 // characters of a pattern, a URL, a shell expansion or a user path
+// The packs are found by listing their folder: a text « extensions/ » names the layouts the user
+// downloaded, not the demonstration pack left out.
+const PACK_FILES = `${repoPaths.rel('ergoptia.extensions').replace(/^apps\//, '')}/`;
 const NOT_A_PATH = /[%*^$\\<>(){}|?~:\s]|^\/tmp\//;
 
 /**
@@ -724,7 +727,8 @@ function audit({ staged, unfiltered, externals, read }) {
 	const problems = [];
 	let checked = 0;
 	const stagedIndex = indexPaths(staged);
-	const knownIndex = indexPaths([...unfiltered, ...staged]);
+	const named = [...unfiltered].filter((target) => !target.startsWith(PACK_FILES));
+	const knownIndex = indexPaths([...named, ...staged]);
 
 	// Every reference the complete trees can satisfy must survive the exclusions
 	for (const reader of [...staged].sort()) {

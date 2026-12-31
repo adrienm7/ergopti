@@ -45,6 +45,9 @@ const READERS = /\.(?:lua|sh|py|js|html|css)$/;
 const COMMENT_LINE = /^\s*(?:--|#|\/\/|\/?\*).*$/gm;
 // A reference is judged from two path segments on: « README.md » alone names no place.
 const PATH_LITERAL = /["']((?:[\w.@-]+\/)+[\w.@-]+\.\w+)["']/g;
+// The files of an extension pack are found by listing its folder, and the code names them relative
+// to any pack: « shortcuts/menu.lua » says nothing of the demonstration pack left out.
+const PACK_FILE = `_shared/${repoPaths.rel('ergoptia.extensions').slice(repoPaths.rel('ergoptia.shared').length + 1)}/`;
 const REQUIRE_CALL = /\brequire\s*\(?\s*["']([\w.]+)["']/g;
 
 /**
@@ -90,7 +93,7 @@ function brokenReferences(kept, dropped, read) {
 		const relative = name.replaceAll('.', '/');
 		return roots.flatMap((root) => [`${root}/${relative}.lua`, `${root}/${relative}/init.lua`]);
 	};
-	const droppedPaths = [...dropped.keys()];
+	const droppedPaths = [...dropped.keys()].filter((file) => !file.startsWith(PACK_FILE));
 	const keptPaths = [...kept.keys()];
 	const broken = [];
 	for (const [target, source] of kept) {
@@ -145,6 +148,17 @@ assert.deepEqual(
 		() => 'local h = require("tests.helpers")\n-- "corpus/x.json"\nopen("corpus/x.json")\n'
 	),
 	['linux/a.lua: require("tests.helpers")', 'linux/a.lua: "corpus/x.json"']
+);
+assert.deepEqual(
+	brokenReferences(
+		new Map([['linux/a.lua', 'a']]),
+		new Map(
+			[`${PACK_FILE}demo/shortcuts/menu.lua`, '_shared/other/shortcuts/item.lua'].map((f) => [f, f])
+		),
+		() => 'open("shortcuts/menu.lua", "shortcuts/item.lua")\n'
+	),
+	['linux/a.lua: "shortcuts/item.lua"'],
+	'only the pack is named relative to itself'
 );
 
 // ======================================

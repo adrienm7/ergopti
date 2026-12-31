@@ -419,7 +419,7 @@ global _DriverDir := _AppDir . "\windows"
 ; Extension packs sit beside common. Resolved once here because two read sites
 ; had independently derived the pre-reorg path and both failed silently behind
 ; a DirExist() guard.
-global _ExtensionsDir := _AppDir . "\extensions"
+global _ExtensionsDir := _SharedDir . "\extensions"
 
 ; #Warn directives apply to the whole compilation unit in AHK v2 — they
 ; cannot be scoped to a single #Include. VarUnset and LocalSameAsGlobal are
@@ -766,12 +766,12 @@ BootProfile_Stamp("WebView and metrics UI state initialised")
 ; Bundled extension shortcut menus — each defines BuildExtMenu_<id>().
 ; ``*i`` keeps the driver runnable if an extension is removed without
 ; updating this list. NOTE: one ``..`` only — this file lives in
-; {ergoptia.windows}/, so ``..\extensions`` is the real tree. The
+; {ergoptia.windows}/, so ``..\common\extensions`` is the real tree. The
 ; previous ``..\..\extensions`` resolved to static/extensions/, which has not
 ; existed since the static/ reorg, and ``*i`` suppressed the include error, so
 ; BuildExtMenu_ergopti_demo() was never defined and the extensions submenu never
 ; rendered.
-#Include *i ..\extensions\ergopti-demo\shortcuts\menu.ahk
+#Include *i ..\common\extensions\ergopti-demo\shortcuts\menu.ahk
 #Include metrics/engine/reader/reader.ahk
 #Include metrics/engine/journal/prefetch.ahk
 #Include metrics/engine/view/webview.ahk

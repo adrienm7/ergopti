@@ -178,7 +178,7 @@ EntryProbe_PathFacts() {
 	global _AppDir, _SharedDir, _DriverDir, _VendorDir, _ImgDir, _StaticDir, _ExtensionsDir
 	EntryFact("driver_dir", _DriverDir = A_ScriptDir ? 1 : 0)
 	for Name, Pair in Map("app", [_AppDir, ".."], "shared", [_SharedDir, "..\common"],
-			"vendor", [_VendorDir, "vendor"], "extensions", [_ExtensionsDir, "..\extensions"])
+			"vendor", [_VendorDir, "vendor"], "extensions", [_ExtensionsDir, "..\common\extensions"])
 		EntryFact(Name . "_dir", EntryProbe_Same(Pair[1], A_ScriptDir . "\" . Pair[2]))
 	EntryFact("img_dir", DirExist(_ImgDir) && InStr(_ImgDir, "img") ? 1 : 0)
 	EntryFact("static_dir", EntryProbe_Same(_StaticDir, A_ScriptDir . "\..\..\.."))

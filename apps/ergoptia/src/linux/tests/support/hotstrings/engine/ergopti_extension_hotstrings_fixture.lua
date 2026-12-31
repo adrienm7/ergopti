@@ -79,7 +79,7 @@ end
 --- @param with_ergopti boolean Whether the registry ships the Ergopti extension.
 --- @return table
 local function roots(with_ergopti)
-	local out = { Paths.shared_root() .. "/../extensions" }
+	local out = { Paths.shared_root() .. "/extensions" }
 	if with_ergopti then
 		local registry = Paths.shared_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 		out[#out + 1] = Extension.shipped_root(registry, registry_settings(), exists)

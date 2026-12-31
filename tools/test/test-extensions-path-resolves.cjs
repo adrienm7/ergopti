@@ -87,16 +87,20 @@ if (!entry) {
 	errors.push('windows/Ergoptia.ahk is unreadable.');
 } else {
 	// _AppDir is the app folder (of the clone or of the bundle); the global
-	// must append extensions.
-	const m = entry.match(/global\s+_ExtensionsDir\s*:=\s*_AppDir\s*\.\s*"([^"]+)"/);
+	// must append the folder of the packs below common, whichever of the two it starts from.
+	const m = entry.match(/global\s+_ExtensionsDir\s*:=\s*_(App|Shared)Dir\s*\.\s*"([^"]+)"/);
 	if (!m) {
 		errors.push(
-			'windows/Ergoptia.ahk: no `global _ExtensionsDir := _AppDir . "…"` found. ' +
+			'windows/Ergoptia.ahk: no `global _ExtensionsDir := _SharedDir . "…"` found. ' +
 				'The AHK driver must resolve the extensions root exactly once.'
 		);
 	} else {
-		const suffix = m[1].replace(/\\/g, path.sep).replace(/^[\\/]+/, '');
-		assertIsExtensionsTree('windows _ExtensionsDir', appPath(suffix));
+		// Joined to the real folder: appPath() would turn a stale « extensions » into its id.
+		const base = m[1] === 'App' ? path.dirname(appPath('common')) : appPath('common');
+		assertIsExtensionsTree(
+			'windows _ExtensionsDir',
+			path.join(base, m[2].replace(/\\/g, path.sep))
+		);
 	}
 
 	// The bundled pack's shortcut menu is pulled in by a relative #Include, which
@@ -332,9 +336,9 @@ if (macSitesSeen === 0) {
 	errors.push('no macOS extensions expression was checked — the selector is stale, not the tree.');
 }
 
-// ─── 3b. Lua discovery owners: the bundled root beside common ───────────────
+// ─── 3b. Lua discovery owners: the bundled root inside common ───────────────
 
-// Both Lua drivers discover packs from the shared root's sibling, the one anchor
+// Both Lua drivers discover packs below the shared root, the one anchor
 // their path owners already probe. Resolved from the real common directory.
 const LUA_DISCOVERY_OWNERS = [
 	repoPaths.expand('{ergoptia.macos}/hotstrings/engine/catalogue/extension_packs.lua'),
@@ -370,15 +374,15 @@ if (!bundler || !bundleManifest) {
 		)
 	);
 } else {
+	const packs = repoPaths.rel('ergoptia.extensions');
 	const trees = repoPaths
 		.expandData(JSON.parse(bundleManifest))
-		.include.filter((entry) => /(?:^|\/)extensions$/.test(entry.source));
+		.include.filter(({ source }) => packs.startsWith(`${source}/`));
 	if (trees.length !== 1) {
 		errors.push(
-			`windows_bundle_manifest.json declares ${trees.length} extensions trees — the .exe must ship exactly one.`
+			`windows_bundle_manifest.json ships the extensions tree ${trees.length} times — the .exe must ship it once.`
 		);
 	} else {
-		assertIsExtensionsTree('bundle manifest include', path.join(ROOT, trees[0].source));
 		if (trees[0].dest !== trees[0].source) {
 			errors.push(
 				`windows_bundle_manifest.json ships the extensions tree at ${trees[0].dest}, ` +

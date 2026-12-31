@@ -20,10 +20,12 @@
  * 2. A read is allowed when it names a base global of Lua 5.4 or LuaJIT (the
  *    shared modules run on both, and probe the other runtime's names such as
  *    jit or unpack), a host global of a driver (hs on macOS, arg for a Linux
- *    entry script), or a global that production Lua of the same tree assigns.
+ *    entry script), a global that production Lua of the same tree assigns, or, in
+ *    the shortcut menu of an extension pack alone, a name its host passes it.
  * 3. Self-test: the shapes that shipped (a missing require, a local function
- *    called above its declaration) are flagged; locals, upvalues, base and
- *    host globals, and an assigned global are not.
+ *    called above its declaration) are flagged, and so is a name passed to a pack
+ *    but read elsewhere, or not passed to it; locals, upvalues, base and host
+ *    globals, and an assigned global are not.
  * 4. Production: every Lua file of macos/, linux/ and common outside the
  *    test folders, every hit listed at once.
  * ==============================================================================
@@ -97,6 +99,10 @@ const LUAJIT_BASE = [
 // arg for a Linux entry script.
 const HOST = ['hs', 'arg'];
 const ALLOWED = new Set([...LUA_BASE, ...LUAJIT_BASE, ...HOST]);
+// The macOS and Linux hosts run the shortcut menu of an extension pack in a
+// sandbox that holds these names (their shortcuts/ui/menu/shortcuts.lua).
+const PACK_MENU = /(^|\/)extensions\/[^/]+\/shortcuts\/menu\.lua$/;
+const PACK_SANDBOX = new Set(['add_item', 'ext_name', 't']);
 
 let failures = 0;
 function check(condition, message) {
@@ -151,8 +157,9 @@ function undefinedReads(luac, files) {
 	for (const { writes } of found.values()) for (const name of writes) assigned.add(name);
 	const hits = [];
 	for (const [file, { reads }] of found) {
+		const passed = PACK_MENU.test(file.split(path.sep).join('/')) ? PACK_SANDBOX : new Set();
 		for (const read of reads) {
-			if (ALLOWED.has(read.name) || assigned.has(read.name)) continue;
+			if (ALLOWED.has(read.name) || assigned.has(read.name) || passed.has(read.name)) continue;
 			hits.push({ file, ...read });
 		}
 	}
@@ -198,6 +205,11 @@ try {
 			'local function base_delay() return 0.1 end',
 			'return { ms = ms, base_delay = base_delay }'
 		],
+		'extensions/demo/shortcuts/menu.lua': [
+			'add_item({ title = t("a") .. ext_name })',
+			'remove_item()'
+		],
+		'extensions/demo/menu.lua': ['add_item({})'],
 		'clean.lua': [
 			'local Text = require("core.text.engine.utils_core")',
 			'local unpack_ = table.unpack or unpack',
@@ -209,19 +221,36 @@ try {
 	};
 	const files = Object.entries(fixtures).map(([name, lines]) => {
 		const file = path.join(scratch, name);
+		fs.mkdirSync(path.dirname(file), { recursive: true });
 		fs.writeFileSync(file, lines.join('\n') + '\n');
 		return file;
 	});
 	const seen = undefinedReads(luac, files)
-		.map((hit) => `${path.basename(hit.file)}:${hit.line}:${hit.name}`)
+		.map((hit) => `${path.relative(scratch, hit.file)}:${hit.line}:${hit.name}`)
 		.sort();
 	check(
 		JSON.stringify(seen) ===
-			JSON.stringify(['forward_local.lua:1:base_delay', 'missing_require.lua:3:TextUtils']),
-		`self-test flags exactly the missing require and the forward local (saw ${JSON.stringify(seen)})`
+			JSON.stringify([
+				'extensions/demo/menu.lua:1:add_item',
+				'extensions/demo/shortcuts/menu.lua:2:remove_item',
+				'forward_local.lua:1:base_delay',
+				'missing_require.lua:3:TextUtils'
+			]),
+		`self-test flags exactly the missing require, the forward local and the two pack names (saw ${JSON.stringify(seen)})`
 	);
 } finally {
 	fs.rmSync(scratch, { recursive: true, force: true });
+}
+
+// A name the hosts stop passing would still be allowed: read it from them.
+for (const driver of ['macos', 'linux']) {
+	const host = fs.readFileSync(path.join(BASE, driver, 'shortcuts/ui/menu/shortcuts.lua'), 'utf8');
+	const sandbox = /local sandbox = \{([\s\S]*?)setmetatable\(sandbox/.exec(host)?.[1] ?? '';
+	for (const name of PACK_SANDBOX)
+		check(
+			new RegExp(`^\\s*${name}\\s*=`, 'm').test(sandbox),
+			`${driver} no longer passes ${name} to a pack`
+		);
 }
 
 // ── 2. Production Lua of every Lua tree ─────────────────────────────────────
@@ -245,5 +274,5 @@ if (failures) {
 	process.exit(1);
 }
 console.log(
-	`[OK] Lua undefined global reads: ${production.length} production files, self-test 2 shapes, no hit.`
+	`[OK] Lua undefined global reads: ${production.length} production files, self-test 4 shapes, no hit.`
 );

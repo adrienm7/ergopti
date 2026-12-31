@@ -16,7 +16,7 @@
 ---    or removal scans a candidate generation (rescan) that only the live
 ---    applier (extension_live) commits, together with the keymap groups it
 ---    registers, so no reader sees packs the loader did not register.
---- 2. Roots in overlay order: the bundled extensions shipped next to common,
+--- 2. Roots in overlay order: the bundled extensions shipped inside common,
 ---    the committed generations of installed layouts, the Ergopti extension the
 ---    app ships (installed by shipping), then the user's folder, whose copy of
 ---    an id wins, as the hotstring packs' own overlay rule does.
@@ -131,7 +131,7 @@ function M.roots()
 	local shared = require("core.fs.engine.paths").shared_root()
 	if not shared then error("The shared extension directory cannot be resolved", 0) end
 	local LayoutRegistry = require("layouts.engine.registry.registry")
-	local roots = { shared .. "/../extensions" }
+	local roots = { shared .. "/extensions" }
 	-- The installed-layouts record may have been written by another build or cut
 	-- short by a crash or a sync tool. Its layouts' packs are then missing from
 	-- this boot, reported, while the bundled and the user's packs still load.

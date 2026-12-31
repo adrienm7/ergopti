@@ -222,8 +222,8 @@ for (const [name, file, text, count] of [
 	['test-like directory', `${SP}/common/test_owner/repository_url.lua`, canonicalUrl, 1],
 	['test-like filename', `${SP}/common/test.lua`, foreignUrl, 1],
 	['other Lua test directory', `${SP}/macos/test/repository_url.lua`, canonicalUrl, 1],
-	['standalone example', `${SP}/extensions/example.lua`, canonicalUrl, 0],
-	['standalone example foreign URL', `${SP}/extensions/example.lua`, foreignUrl, 1]
+	['standalone example', `${SP}/common/extensions/example.lua`, canonicalUrl, 0],
+	['standalone example foreign URL', `${SP}/common/extensions/example.lua`, foreignUrl, 1]
 ]) {
 	assert.equal(violations(file, text).length, count, `repository source role: ${name}`);
 }
@@ -300,7 +300,7 @@ const identifiers = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_REL),
 const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$/;
 // Tests, vendored code, generated copies and the maintainer's diagnostics may
 // spell identifiers; so may the example extension users copy as one file.
-const IDENTIFIER_EXEMPT = matching`(^|/)(tests?|vendor|node_modules|_generated|diagnostics)/|^{ergoptia}/src/(extensions|common/core/text/engine/identifiers\.lua|common/core/text/data/identifiers\.(py|sh))|^{tools.test}/|_test\.(py|go)$|\.generated\.swift$`;
+const IDENTIFIER_EXEMPT = matching`(^|/)(tests?|vendor|node_modules|_generated|diagnostics)/|^{ergoptia}/src/(common/extensions/|common/core/text/engine/identifiers\.lua|common/core/text/data/identifiers\.(py|sh))|^{tools.test}/|_test\.(py|go)$|\.generated\.swift$`;
 const COMMENT_LINE = /^\s*(--|;|\/\/|#|\*|\/\*)/;
 
 const KIND_PATTERNS = {

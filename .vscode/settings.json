@@ -125,6 +125,7 @@
 		"ergopti-core",
 		"ergotype",
 		"ergotype-engine",
+		"extensions",
 		"features",
 		"format",
 		"fs",

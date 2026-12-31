@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Include %A_LineFile%\..\platform_child_common.ahk
-#Include %A_LineFile%\..\..\..\..\extensions\ergopti-demo\shortcuts\menu.ahk
+#Include %A_LineFile%\..\..\..\..\common\extensions\ergopti-demo\shortcuts\menu.ahk
 
 global Rows := []
 
