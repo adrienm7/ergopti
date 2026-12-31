@@ -80,6 +80,9 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
       53014959808 cancelled, its nine reds repaired or given. Next on `dev`: `round_mutation`. Landing B goes without `coverage-phones`, whose author joins B
       afterwards (landing C). A + B are pushed together on `batch-5` first: start one Mac compile and the emulators on that SHA. `feature-packages` pushes
       its join as it is: start a complete CI on it.
+- [ ] **Dev run 53051287821, one red that holds the release** (00:12): « Generators and parity », the Linux bundle cut after 60 s on a stalled GitHub machine (2.5 s
+      here): no fault of the product. Repair asked of `unstable-tests-causes` (one commit, for the next push of `dev`). One new try of that job alone, once
+      the run ends, needs the maintainer's yes (asked in the chat at 00:20).
 - [ ] **« Windows lines run by a test »** (does not block the release): `unstable-tests-causes` c15fa2e3fe pushed; its next push brings the tests of the clipboard
       history, words and GIFs and two product repairs (forgotten copies that came back; a leaked picture) → computers' landing. Then `windows_coverage_join`
       (dev + `mutation/coverage_windows_end`) → landing C.
