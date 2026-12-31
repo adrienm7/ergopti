@@ -2611,9 +2611,6 @@
 			"text": 8,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/windows/dictionary/menu_rows.ahk": {
-			"regex": 1
-		},
 		"apps/ergoptia/src/windows/gestures/ui/menu/gestures.ahk": {
 			"regex": 1,
 			"text": 1
@@ -3249,6 +3246,9 @@
 		},
 		"packages/features/dictionary/src/windows/engine/learned_host.ahk": {
 			"number_constant": 1,
+			"regex": 1
+		},
+		"packages/features/dictionary/src/windows/ui/menu_rows.ahk": {
 			"regex": 1
 		},
 		"packages/features/gestures/src/linux/adapters/pointer_actions.lua": {

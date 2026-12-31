@@ -159,6 +159,7 @@ return {
 		{ path = "shortcuts/engine/workflows.lua", kind = "file", sources = { "packages/features/workflows/src/macos/engine/workflows.lua" } },
 		{ path = "gestures/engine/actions.lua", kind = "file", sources = { "packages/features/actions/src/macos/engine/actions.lua" } },
 		{ path = "ai/engine/network-retry.sh", kind = "file", sources = { "packages/services/ai/_generated/macos/engine/network-retry.sh" } },
+		{ path = "dictionary/menu_rows.lua", kind = "file", sources = { "packages/features/dictionary/src/macos/ui/menu_rows.lua" } },
 		{ path = "shortcuts/engine/actions", kind = "folder", sources = { "packages/features/actions/src/macos/engine/shortcuts" } },
 		{ path = "apps/App Cloner.app", kind = "folder", sources = { "packages/features/apps/src/macos/App Cloner.app" } },
 		{ path = "hotstrings/adapters", kind = "folder", sources = { "packages/features/hotstrings/src/macos/adapters" } },
