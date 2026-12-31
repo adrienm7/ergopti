@@ -67,7 +67,9 @@ var LAYOUT_PHONE = (function () {
 		scancodes: LAYOUT_SCANCODES,
 		composer: LayoutComposer,
 		table: TABLE,
-		convention: CONVENTION
+		convention: CONVENTION,
+		// The signs another touch keyboard gives held down are those of a long press here.
+		held: true
 	});
 
 	/** An error of the source model, as the readers write theirs. */
@@ -182,7 +184,8 @@ var LAYOUT_PHONE = (function () {
 		const result = bytes
 			? LAYOUT_FORMATS.readBytes(name, bytes, tools())
 			: LAYOUT_FORMATS.readText(words, tools());
-		return [found(result.format, result.layout, result.unmapped)];
+		const one = found(result.format, result.layout, result.unmapped);
+		return [{ ...one, state: { ...one.state, held: { ...result.held } } }];
 	}
 
 	// ============================

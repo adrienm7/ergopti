@@ -649,7 +649,8 @@
 						" ": "¤"
 					}
 				}
-			}
+			},
+			"held": {}
 		},
 		"kalamine-qwerty-prog.toml": {
 			"format": "kalamine_toml",
@@ -836,7 +837,8 @@
 						" ": "¨"
 					}
 				}
-			}
+			},
+			"held": {}
 		},
 		"kla-european.azerty.json": {
 			"format": "kla",
@@ -897,7 +899,8 @@
 					"Space": [" ", null, null, null]
 				},
 				"dead": {}
-			}
+			},
+			"held": {}
 		},
 		"libdof.aptmak.dof": {
 			"format": "dof",
@@ -945,7 +948,8 @@
 					"Space": [" ", null, null, null]
 				},
 				"dead": {}
-			}
+			},
+			"held": {}
 		},
 		"mod-dh.colemak_dh_ansi_us.klc": {
 			"format": "klc",
@@ -1457,7 +1461,8 @@
 						"L": "Ŀ"
 					}
 				}
-			}
+			},
+			"held": {}
 		},
 		"xkeyboard-config.epo.xkb_symbols": {
 			"format": "xkb",
@@ -1495,7 +1500,324 @@
 					"Period": [".", ">", "»", "›"]
 				},
 				"dead": {}
+			},
+			"held": {}
+		},
+		"sample.heliboard.json": {
+			"format": "heliboard",
+			"losses": [
+				{
+					"what": "special",
+					"detail": "clipboard"
+				},
+				{
+					"what": "key",
+					"detail": ","
+				},
+				{
+					"what": "key",
+					"detail": "."
+				}
+			],
+			"keys": 10,
+			"layout": {
+				"name": "sample.heliboard",
+				"language": "fr",
+				"rows": {
+					"KeyQ": ["b", "B", null, null],
+					"KeyW": ["é", "É", null, null],
+					"KeyE": [";", ":", null, null],
+					"KeyR": ["'", "«", null, null],
+					"KeyT": ["ch", "CH", null, null],
+					"KeyA": ["a", "A", null, null],
+					"KeyS": ["u", "U", null, null],
+					"KeyZ": ["y", "Y", null, null],
+					"KeyX": ["x", "X", null, null],
+					"Space": [" ", null, null, null]
+				},
+				"dead": {}
+			},
+			"held": {
+				"KeyQ": "ß |",
+				"KeyA": "à â"
 			}
+		},
+		"sample.kcm": {
+			"format": "android_kcm",
+			"losses": [
+				{
+					"what": "key",
+					"detail": "999 F1"
+				},
+				{
+					"what": "key",
+					"detail": "BUTTON_A"
+				}
+			],
+			"keys": 49,
+			"layout": {
+				"name": "sample",
+				"language": "fr",
+				"rows": {
+					"KeyQ": ["a", "A", "æ", "Æ"],
+					"KeyA": ["q", "Q", null, null],
+					"BracketLeft": ["\u0001dead_circumflex", "\u0001dead_diaeresis", null, null],
+					"Quote": ["'", "\\", null, null],
+					"IntlBackslash": ["<", ">", null, null],
+					"Backquote": ["`", "~", null, null],
+					"Digit1": ["1", "!", null, null],
+					"Digit2": ["2", "@", null, null],
+					"Digit3": ["3", "#", null, null],
+					"Digit4": ["4", "$", null, null],
+					"Digit5": ["5", "%", null, null],
+					"Digit6": ["6", "^", null, null],
+					"Digit7": ["7", "&", null, null],
+					"Digit8": ["8", "*", null, null],
+					"Digit9": ["9", "(", null, null],
+					"Digit0": ["0", ")", null, null],
+					"Minus": ["-", "_", null, null],
+					"Equal": ["=", "+", null, null],
+					"KeyW": ["w", "W", null, null],
+					"KeyE": ["e", "E", null, null],
+					"KeyR": ["r", "R", null, null],
+					"KeyT": ["t", "T", null, null],
+					"KeyY": ["y", "Y", null, null],
+					"KeyU": ["u", "U", null, null],
+					"KeyI": ["i", "I", null, null],
+					"KeyO": ["o", "O", null, null],
+					"KeyP": ["p", "P", null, null],
+					"BracketRight": ["]", "}", null, null],
+					"Backslash": ["\\", "|", null, null],
+					"KeyS": ["s", "S", null, null],
+					"KeyD": ["d", "D", null, null],
+					"KeyF": ["f", "F", null, null],
+					"KeyG": ["g", "G", null, null],
+					"KeyH": ["h", "H", null, null],
+					"KeyJ": ["j", "J", null, null],
+					"KeyK": ["k", "K", null, null],
+					"KeyL": ["l", "L", null, null],
+					"Semicolon": [";", ":", null, null],
+					"KeyZ": ["z", "Z", null, null],
+					"KeyX": ["x", "X", null, null],
+					"KeyC": ["c", "C", null, null],
+					"KeyV": ["v", "V", null, null],
+					"KeyB": ["b", "B", null, null],
+					"KeyN": ["n", "N", null, null],
+					"KeyM": ["m", "M", null, null],
+					"Comma": [",", "<", null, null],
+					"Period": [".", ">", null, null],
+					"Slash": ["/", "?", null, null],
+					"Space": [" ", " ", null, null]
+				},
+				"dead": {
+					"dead_circumflex": {
+						"a": "â",
+						"A": "Â",
+						"w": "ŵ",
+						"W": "Ŵ",
+						"e": "ê",
+						"E": "Ê",
+						"y": "ŷ",
+						"Y": "Ŷ",
+						"u": "û",
+						"U": "Û",
+						"i": "î",
+						"I": "Î",
+						"o": "ô",
+						"O": "Ô",
+						"s": "ŝ",
+						"S": "Ŝ",
+						"g": "ĝ",
+						"G": "Ĝ",
+						"h": "ĥ",
+						"H": "Ĥ",
+						"j": "ĵ",
+						"J": "Ĵ",
+						"z": "ẑ",
+						"Z": "Ẑ",
+						"c": "ĉ",
+						"C": "Ĉ",
+						" ": "^"
+					},
+					"dead_diaeresis": {
+						"a": "ä",
+						"A": "Ä",
+						"w": "ẅ",
+						"W": "Ẅ",
+						"e": "ë",
+						"E": "Ë",
+						"t": "ẗ",
+						"y": "ÿ",
+						"Y": "Ÿ",
+						"u": "ü",
+						"U": "Ü",
+						"i": "ï",
+						"I": "Ï",
+						"o": "ö",
+						"O": "Ö",
+						"h": "ḧ",
+						"H": "Ḧ",
+						"x": "ẍ",
+						"X": "Ẍ",
+						" ": "¨"
+					}
+				}
+			},
+			"held": {}
+		},
+		"sample.kmn": {
+			"format": "keyman",
+			"losses": [
+				{
+					"what": "rule",
+					"detail": "+ [CTRL K_S] > 'never'"
+				},
+				{
+					"what": "rule",
+					"detail": "'a' + 'e' > 'æ'"
+				}
+			],
+			"keys": 49,
+			"layout": {
+				"name": "Sample of Keyman",
+				"language": "fr",
+				"rows": {
+					"KeyQ": ["b", "B", "|", "¦"],
+					"BracketLeft": ["\u0001keyman_hat", "{", null, null],
+					"BracketRight": ["ç", "}", null, null],
+					"IntlBackslash": ["ê", null, null, null],
+					"KeyJ": ["x", "J", null, null],
+					"KeyK": ["y", "K", null, null],
+					"KeyL": ["z", "L", null, null],
+					"KeyW": ["é", "W", null, null],
+					"Backquote": ["\u0001keyman_1", "~", null, null],
+					"Quote": ["\u0001keyman_1_2", "\"", null, null],
+					"Digit1": ["1", "!", null, null],
+					"Digit2": ["2", "@", null, null],
+					"Digit3": ["3", "#", null, null],
+					"Digit4": ["4", "$", null, null],
+					"Digit5": ["5", "%", null, null],
+					"Digit6": ["6", "^", null, null],
+					"Digit7": ["7", "&", null, null],
+					"Digit8": ["8", "*", null, null],
+					"Digit9": ["9", "(", null, null],
+					"Digit0": ["0", ")", null, null],
+					"Minus": ["-", "_", null, null],
+					"Equal": ["=", "+", null, null],
+					"KeyE": ["e", "E", null, null],
+					"KeyR": ["r", "R", null, null],
+					"KeyT": ["t", "T", null, null],
+					"KeyY": ["y", "Y", null, null],
+					"KeyU": ["u", "U", null, null],
+					"KeyI": ["i", "I", null, null],
+					"KeyO": ["o", "O", null, null],
+					"KeyP": ["p", "P", null, null],
+					"Backslash": ["\\", "|", null, null],
+					"KeyA": ["a", "A", null, null],
+					"KeyS": ["s", "S", null, null],
+					"KeyD": ["d", "D", null, null],
+					"KeyF": ["f", "F", null, null],
+					"KeyG": ["g", "G", null, null],
+					"KeyH": ["h", "H", null, null],
+					"Semicolon": [";", ":", null, null],
+					"KeyZ": ["z", "Z", null, null],
+					"KeyX": ["x", "X", null, null],
+					"KeyC": ["c", "C", null, null],
+					"KeyV": ["v", "V", null, null],
+					"KeyB": ["b", "B", null, null],
+					"KeyN": ["n", "N", null, null],
+					"KeyM": ["m", "M", null, null],
+					"Comma": [",", "<", null, null],
+					"Period": [".", ">", null, null],
+					"Slash": ["/", "?", null, null],
+					"Space": [" ", " ", null, null]
+				},
+				"dead": {
+					"keyman_hat": {
+						"a": "â",
+						"e": "ê",
+						" ": "^"
+					},
+					"keyman_1": {
+						"a": "à",
+						"e": "è",
+						"i": "ì",
+						"o": "ò",
+						"u": "ù",
+						"A": "À",
+						"E": "È",
+						"I": "Ì",
+						"O": "Ò",
+						"U": "Ù",
+						" ": "`"
+					},
+					"keyman_1_2": {
+						"a": "á",
+						"e": "é",
+						"i": "í",
+						"o": "ó",
+						"u": "ú",
+						"A": "Á",
+						"E": "É",
+						"I": "Í",
+						"O": "Ó",
+						"U": "Ú",
+						"b": "ɓ",
+						" ": "'"
+					}
+				}
+			},
+			"held": {}
+		},
+		"sample.qmk.c": {
+			"format": "qmk",
+			"losses": [
+				{
+					"what": "layer",
+					"detail": "_LOWER"
+				}
+			],
+			"keys": 32,
+			"layout": {
+				"name": "sample.qmk",
+				"language": "fr",
+				"rows": {
+					"KeyQ": ["b", "B", null, null],
+					"KeyW": ["w", "W", null, null],
+					"KeyE": ["f", "F", null, null],
+					"KeyR": ["p", "P", null, null],
+					"KeyT": ["g", "G", null, null],
+					"KeyY": ["j", "J", null, null],
+					"KeyU": ["l", "L", null, null],
+					"KeyI": ["u", "U", null, null],
+					"KeyO": ["y", "Y", null, null],
+					"KeyP": [";", ":", null, null],
+					"KeyA": ["a", "A", null, null],
+					"KeyS": ["r", "R", null, null],
+					"KeyD": ["s", "S", null, null],
+					"KeyF": ["t", "T", null, null],
+					"KeyG": ["d", "D", null, null],
+					"KeyH": ["h", "H", null, null],
+					"KeyJ": ["n", "N", null, null],
+					"KeyK": ["e", "E", null, null],
+					"KeyL": ["i", "I", null, null],
+					"Semicolon": ["o", "O", null, null],
+					"Quote": ["'", "\"", null, null],
+					"KeyZ": ["z", "Z", null, null],
+					"KeyX": ["x", "X", null, null],
+					"KeyC": ["c", "C", null, null],
+					"KeyV": ["v", "V", null, null],
+					"KeyB": ["b", "B", null, null],
+					"KeyN": ["k", "K", null, null],
+					"KeyM": ["m", "M", null, null],
+					"Comma": [",", "<", null, null],
+					"Period": [".", ">", null, null],
+					"Slash": ["/", "?", null, null],
+					"Space": [" ", null, null, null]
+				},
+				"dead": {}
+			},
+			"held": {}
 		},
 		"ergopti.keylayout": {
 			"format": "keylayout",
@@ -1967,7 +2289,8 @@
 						" ": "ℝ"
 					}
 				}
-			}
+			},
+			"held": {}
 		}
 	}
 }

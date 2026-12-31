@@ -146,6 +146,11 @@ for (const file of [
 	'layout_analysis/_generated/analysis_data.js',
 	'layout_analysis/analysis_engine.js',
 	'layout_analysis/layout_formats.js',
+	'layout_analysis/layout_us_keys.js',
+	'layout_analysis/layout_formats_keyman.js',
+	'layout_analysis/layout_formats_system.js',
+	'layout_analysis/layout_formats_touch.js',
+	'layout_analysis/layout_formats_firmware.js',
 	'layout_composer/_generated/composer_data.js',
 	'layout_composer/composer_model.js',
 	'layout_composer/source_model.js'

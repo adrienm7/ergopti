@@ -1390,6 +1390,27 @@ all is refused with a stable code (`format_unknown`, `format_invalid`,
 | `readText(text, tools)`                      | any of the above, pasted or dropped as text            | `detect(text)` names the format from the content alone (a line of 30 characters is three rows); the pages show it as the user types, by `formatNameKey`.                                                                                                                             |
 | `readBytes(name, bytes, tools)`              | any of the above, from a picked file's bytes           | a .kbe by its header, else `decode(bytes)` (UTF-16 by its byte-order mark, else UTF-8) then `read`.                                                                                                                                                                                  |
 
+### Formats of other keyboards
+
+Each of these readers lives in a file loaded after `layout_formats.js` and `layout_us_keys.js`, and joins it with `add` (its name, the extensions of
+its files, how its content is recognized, its reader). A format of this list is recognized by its content alone, before the
+others.
+
+| File                         | Format                                             | What is read                                                                                                                                                                                                                                        |
+| ---------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout_formats_keyman.js`   | Keyman `.kmn`                                      | the rules of one key, by its place on a US keyboard, and what a dead key makes of the next one; the first rule of a key wins, as in Keyman; a rule that looks further back is reported (`rule`); a key without a rule types what a US keyboard does |
+| `layout_formats_system.js`   | Android `.kcm`                                     | the keys and those `map key` renames, `base`, `shift`, `ralt` and both; a combining accent is a dead key                                                                                                                                            |
+| `layout_formats_system.js`   | Portable Keyboard Layout `.ini`                    | the columns of `shiftstates` 0, 1, 6 and 7 by scan code, and the numbered dead keys                                                                                                                                                                 |
+| `layout_formats_touch.js`    | HeliBoard and FlorisBoard JSON, HeliBoard's text   | the rows from the left, a row of digits above them, Shift, and the signs of a key held down                                                                                                                                                         |
+| `layout_formats_touch.js`    | Unexpected Keyboard XML, AnySoftKeyboard XML       | the same; the corners of a key are the signs of its long press                                                                                                                                                                                      |
+| `layout_formats_firmware.js` | QMK (Configurator JSON, `keymap.c`), ZMK `.keymap` | the first layer, on the keyboards of `BOARDS`, known by how many keys they have; the tap of a key with two roles                                                                                                                                    |
+| `layout_formats_firmware.js` | Kanata and KMonad `.kbd`                           | the first `deflayer` over `defsrc`, aliases included                                                                                                                                                                                                |
+
+QMK, ZMK, Kanata and KMonad name keys and not characters: their letters are those of a computer set to US QWERTY. Their
+other layers are reported (`layer`), since a layer of functions is no layout. What a touch keyboard gives held down comes in
+the result's `held` for a page that asks for it (`tools.held`, the phones), and is reported elsewhere (`held`).
+Their samples are in `tools/test/fixtures/layout-formats/own/`.
+
 Every refusal has a stable code (`format_unknown`, `format_invalid`,
 `format_unsupported_board`, `format_kbe_encrypted`, and the strict ones that
 say where and how to fix it: `format_syntax` with the line and column of a

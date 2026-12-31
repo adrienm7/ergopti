@@ -20,7 +20,8 @@
  *    KLC, Oxeylyzer DOF (libdof's boards, anchors and layers), genkey
  *    layouts, cmini JSON and plain rows of characters. A macOS .keylayout
  *    goes through the layout composer's reader, which the editor already
- *    loads. A KbdEdit .kbe is recognised and refused: its body is encrypted
+ *    loads. The formats of other keyboards (layout_formats_system.js, _touch.js,
+ *    _firmware.js) join through add, each in its own file. A KbdEdit .kbe is recognized and refused: its body is encrypted
  *    (KBE_SIGNATURE). A cyanophage playground link or string, and
  *    Oxeylyzer's legacy .kb rows, are read too.
  * 1b. Pasted or dropped text: detect names the format from the content
@@ -74,20 +75,11 @@ var LAYOUT_FORMATS = (function () {
 	// The file types the Studio opens, for the pages' file pickers; the app's
 	// native panel reads the same list from the layout defaults
 	// (source.pick_extensions, held equal by tools/test/test-layout-formats.cjs).
-	const EXTENSIONS = [
-		'toml',
-		'keylayout',
-		'json',
-		'klc',
-		'kbe',
-		'xkb',
-		'xkb_symbols',
-		'yaml',
-		'dof',
-		'txt',
-		// Oxeylyzer's legacy layout files: three rows of keys, as plain text.
-		'kb'
-	];
+	// kb: Oxeylyzer's legacy layout files, three rows of keys as plain text.
+	const EXTENSIONS = 'toml keylayout json klc kbe xkb xkb_symbols yaml dof txt kb'.split(' ');
+	// The sections of a KLC.
+	const KLC_SECTIONS =
+		/^(SHIFTSTATE|LAYOUT|DEADKEY|KEYNAME(_EXT|_DEAD)?|LIGATURE|DESCRIPTIONS|LANGUAGENAMES|ENDKBD)$/;
 	// Kawalyzer's replacement files (fromKawalyzerRules): the two lists of
 	// rules, the characters its key strings write for its special keys, and the
 	// longest context and longest typed text a magic table holds
@@ -184,6 +176,7 @@ var LAYOUT_FORMATS = (function () {
 		'level_keys',
 		'rule',
 		'special',
+		'held',
 		'character'
 	];
 	// The words of a level the losses name: Shift, then the modifiers it holds.
@@ -1197,6 +1190,23 @@ var LAYOUT_FORMATS = (function () {
 	// ======= 3/ Readers =======
 	// ==========================
 
+	// The formats of other files (add), asked first: each recognizes its own content alone.
+	const added = [];
+
+	/**
+	 * Adds a format whose reader is in a file of its own, loaded after this one.
+	 * @param {{id: string, extensions: string[], is: function, read: function}} format - Its
+	 *   name, its files' extensions, whether a text is in it (text), and its reader
+	 *   (text, name without extension, tools).
+	 */
+	function add(format) {
+		if (FORMAT_NAMES.includes(format.id)) fail('format_name_taken', format.id);
+		added.push(Object.freeze(format));
+		FORMAT_NAMES.push(format.id);
+		for (const extension of format.extensions)
+			if (!EXTENSIONS.includes(extension)) EXTENSIONS.push(extension);
+	}
+
 	/**
 	 * The thumb keys of a KLA file on a board with thumb clusters (ErgoDox,
 	 * KLAnext's matrix and ergolinear), when one of them types a letter, a digit or a
@@ -1624,20 +1634,7 @@ var LAYOUT_FORMATS = (function () {
 			if (line === '') continue;
 			const words = line.split(/\s+/);
 			const keyword = words[0].toUpperCase();
-			if (
-				[
-					'SHIFTSTATE',
-					'LAYOUT',
-					'DEADKEY',
-					'KEYNAME',
-					'KEYNAME_EXT',
-					'KEYNAME_DEAD',
-					'LIGATURE',
-					'DESCRIPTIONS',
-					'LANGUAGENAMES',
-					'ENDKBD'
-				].includes(keyword)
-			) {
+			if (KLC_SECTIONS.test(keyword)) {
 				section = keyword;
 				if (keyword === 'DEADKEY') {
 					if (!HEX4.test(words[1] || '')) fail('format_invalid', `DEADKEY ${words[1]}`);
@@ -2008,13 +2005,13 @@ var LAYOUT_FORMATS = (function () {
 	 * @param {string} text - Its text.
 	 * @param {object} tools - parseToml (the TOML codec), scancodes
 	 *   (LAYOUT_ANALYSIS_DATA.scancodes), and for a .keylayout composer, table
-	 *   and convention.
-	 * @returns {object} {format, layout, unmapped}.
+	 *   and convention; held when the page knows what a long press is.
+	 * @returns {object} {format, layout, unmapped}, and held (code → signs) when asked.
 	 * @throws {Error} With code format_unknown when nothing matches, format_invalid
 	 *   when the file is damaged or places no character on any key.
 	 */
 	function read(name, text, tools) {
-		return checked(recognise(name, text, tools));
+		return checked(withHeld(recognise(name, text, tools), tools));
 	}
 
 	/** The reader of a file's format, by extension and content. */
@@ -2022,6 +2019,8 @@ var LAYOUT_FORMATS = (function () {
 		// A genkey layout is a file without an extension (genkey's layouts folder).
 		const extension = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
 		if (extension === 'kbe' || isKbe(text)) return fromKbe(text);
+		const other = added.find((format) => format.is(text));
+		if (other) return other.read(text, name.replace(/\.[^.]+$/, ''), tools);
 		if (extension === 'keylayout' || /<keyboard\s/.test(text))
 			return fromKeylayout(text, name.replace(/\.[^.]+$/, ''), tools.convention || 'iso', tools);
 		if (extension === 'klc' || /^KBD\s/m.test(text)) return fromKlc(text, tools.scancodes);
@@ -2190,6 +2189,8 @@ var LAYOUT_FORMATS = (function () {
 			.trim();
 		if (s === '') return null;
 		if (isKbe(s)) return 'kbe';
+		const other = added.find((format) => format.is(s));
+		if (other) return other.id;
 		if (/^\s*format\s*=\s*"ergopti-layout"/m.test(s)) return 'ergopti';
 		if (/<keyboard\s/.test(s)) return 'keylayout';
 		if (/^KBD\s/m.test(s)) return 'klc';
@@ -2235,22 +2236,20 @@ var LAYOUT_FORMATS = (function () {
 		const format = detect(clean);
 		if (!format) fail('format_unrecognised', `${clean.split('\n').length} lines`);
 		if (format === 'cyanophage') return checked(fromCyanophage(clean));
+		if (added.some(({ id }) => id === format)) return read('', clean, tools);
 		// The editor opens its own sources before it calls readText; the Comparer cannot.
 		if (format === 'ergopti') fail('format_unknown', 'ergopti-layout');
-		const names = {
-			kbe: 'pasted.kbe',
-			keylayout: 'pasted.keylayout',
-			klc: 'pasted.klc',
-			xkb: 'pasted.xkb',
-			kla: 'pasted.json',
-			kalamine_json: 'pasted.json',
-			dof: 'pasted.dof',
-			cmini: 'pasted.json',
-			genkey: 'pasted',
-			kalamine_toml: 'pasted.toml',
-			rows: 'pasted.txt'
-		};
-		return read(names[format], clean.trim(), tools);
+		// The files of these formats have another extension than their name.
+		const other = { kla: 'json', kalamine_json: 'json', cmini: 'json', kalamine_toml: 'toml' };
+		const extension = { ...other, rows: 'txt' }[format] || format;
+		return read(format === 'genkey' ? 'pasted' : `pasted.${extension}`, clean.trim(), tools);
+	}
+
+	/** What a touch keyboard gives held down goes to a page that has long presses, and is said lost elsewhere. */
+	function withHeld(result, tools) {
+		if (!result.held || (tools && tools.held)) return result;
+		result.unmapped.push({ what: 'held', detail: String(Object.keys(result.held).length) });
+		return { ...result, held: undefined };
 	}
 
 	/** A result that types something, or the refusal of a layout without a character. */
@@ -3348,6 +3347,9 @@ var LAYOUT_FORMATS = (function () {
 		KLA_ACTION_SIGN,
 		ACCENTS,
 		composeAccent,
+		add,
+		// What the readers of other files build a result with.
+		BUILD: Object.freeze({ ROW_CODES, fail, start, put, slug, finishAccents }),
 		fromKla,
 		fromKalamineJson,
 		fromKalamineToml,

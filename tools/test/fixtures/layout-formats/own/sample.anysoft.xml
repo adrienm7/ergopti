@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Keyboard xmlns:android="http://schemas.android.com/apk/res/android" xmlns:ask="http://schemas.android.com/apk/res-auto" android:keyWidth="10%p">
+    <Row>
+        <Key android:codes="98" android:keyLabel="b" android:popupCharacters="|\u00A6 \\"/>
+        <Key android:codes="233,232" ask:shiftedCodes="63"/>
+    </Row>
+    <Row>
+        <Key android:codes="a" android:popupCharacters="&gt;"/>
+        <Key android:codes="-94" android:keyLabel="layouts"/>
+    </Row>
+    <Row>
+        <Key android:codes="@integer/key_code_shift"/>
+        <Key android:codes="\u0027"/>
+        <Key android:codes="@integer/key_code_delete"/>
+    </Row>
+</Keyboard>

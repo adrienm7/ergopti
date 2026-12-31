@@ -1,0 +1,45 @@
+# A sample of a key character map of Android.
+type OVERLAY
+
+map key 16 A
+map key 30 Q
+map key 86 PLUS
+map key 999 F1
+
+key A {
+    label:                              'A'
+    base:                               'a'
+    shift, capslock:                    'A'
+    shift+capslock:                     'a'
+    ralt:                               '\u00e6'
+    ralt+shift, ralt+capslock:          '\u00c6'
+}
+
+key Q {
+    label:                              'Q'
+    base:                               'q'
+    shift, capslock:                    'Q'
+    ctrl, alt, meta:                    none
+}
+
+key LEFT_BRACKET {
+    label:                              '^'
+    base:                               '\u0302'
+    shift:                              '\u0308'
+}
+
+key APOSTROPHE {
+    label:                              '\''
+    base:                               '\''
+    shift:                              '\\'
+}
+
+key PLUS {
+    label:                              '<'
+    base:                               '<'
+    shift:                              '>'
+}
+
+key BUTTON_A {
+    base:                               'x'
+}

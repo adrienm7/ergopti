@@ -1,0 +1,24 @@
+;; A sample of Kanata, as KMonad writes it too.
+#| (deflayer never a) |#
+(defcfg process-unmapped-keys yes)
+(defalias
+  a_ctl (tap-hold 200 200 a lctl)
+  one   (tap-hold 200 200 1 lsft)
+  round @round
+  nav   (layer-toggle arrows)
+)
+(defsrc
+  esc  1
+  q    w    e    r    t    y    u
+  a    s    d    ;    '    \
+  102d z    ,    comm spc
+)
+(deflayer sample
+  esc  @one
+  b    S-1  _    XX   A    \(   é
+  @a_ctl @nav @round (tap-next o lalt) ' "
+  <    y    lctl k    spc
+)
+(deflayer arrows
+  _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+)

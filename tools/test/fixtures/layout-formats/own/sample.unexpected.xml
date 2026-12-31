@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A sample of Unexpected Keyboard, with <key c="no"/> in a comment. -->
+<keyboard name="Sample &amp; more" script="latin">
+  <modmap>
+    <shift a="i" b="İ"/>
+  </modmap>
+  <row height="0.7">
+    <key c="1" ne="!"/>
+    <key c="2"/>
+  </row>
+  <row>
+    <key key0="b" key1="loc esc" key2="|" key4="\\"/>
+    <key c="i" n="î" se="accent_aigu" w='"'/>
+    <key c="my@:'my:text'"/>
+  </row>
+  <row>
+    <key c="a" ne="&#224;" nw="&#xe2;"/>
+    <key width="1.5" c="tab" ne="~"/>
+  </row>
+  <row>
+    <key width="1.5" c="shift"/>
+    <key c="y"/>
+    <key width="1.5" c="backspace" ne="delete"/>
+  </row>
+  <row>
+    <key c="ctrl"/>
+    <key c="," />
+  </row>
+</keyboard>

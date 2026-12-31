@@ -175,6 +175,7 @@ public class OwnLayoutsTest extends Bench {
 		for (Iterator<String> i = adds.keys(); i.hasNext(); ) {
 			String sample = i.next();
 			JSONObject given = adds.getJSONObject(sample).getJSONObject("layout"),
+				held = adds.getJSONObject(sample).getJSONObject("held"),
 				rows = given.getJSONObject("rows"),
 				dead = given.getJSONObject("dead");
 			if (rows.length() < Shared.AppPages.LEAST_KEYS) {
@@ -182,7 +183,8 @@ public class OwnLayoutsTest extends Bench {
 				refused(given, new JSONObject(), null, Shared.Texts.OWN_LAYOUTS_FEW.replace("{least}", "20"));
 				continue;
 			}
-			String id = OwnLayouts.keep(app(), new JSONObject(given.toString()), new JSONObject(), null);
+			String id = OwnLayouts.keep(app(), new JSONObject(given.toString()), held, null);
+			Assert.assertEquals(sample, held.toString(), OwnLayouts.held(app(), id).toString());
 			Layout l = Store.layout(app(), id);
 			Assert.assertEquals(sample, given.getString("name"), l.name);
 			Assert.assertEquals(sample, given.getString("language"), l.lang);

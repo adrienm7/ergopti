@@ -36,6 +36,11 @@ module.exports = {
 		'test-layout-editor-model.cjs',
 		'test-layout-jis-abnt.cjs'
 	),
+	layout_us_keys: target('layout_us_keys.js', 'test-layout-formats.cjs'),
+	layout_formats_keyman: target('layout_formats_keyman.js'),
+	layout_formats_system: target('layout_formats_system.js'),
+	layout_formats_touch: target('layout_formats_touch.js'),
+	layout_formats_firmware: target('layout_formats_firmware.js'),
 	layout_text_levels: target('layout_text_levels.js', 'test-layout-editor-levels.cjs'),
 	pdf_text: target('pdf_text.js', 'test-mutation-targets.cjs'),
 	corpus_files: target(

@@ -1,0 +1,28 @@
+// A sample of the rows of HeliBoard and FlorisBoard.
+[
+	[
+		{
+			"$": "auto_text_key",
+			"code": 98,
+			"label": "b",
+			"popup": { "main": { "label": "ß" }, "relevant": [{ "code": 124 }, { "label": "two words" }] }
+		},
+		{ "label": "é" },
+		{ "$": "case_selector", "lower": { "label": ";" }, "upper": { "label": ":" } },
+		{ "$": "shift_state_selector", "shiftedManual": { "label": "«" }, "default": { "label": "'" } },
+		{ "$": "multi_text_key", "codePoints": [99, 104], "label": "ch" }
+	],
+	// The middle row.
+	[
+		{
+			"label": "a",
+			"popup": { "relevant": [{ "label": "à" }, { "label": "à" }, { "label": "â" }] }
+		},
+		{ "$": "variation_selector", "email": { "label": "@" }, "default": { "label": "u" } },
+		{ "$": "variation_selector", "email": { "label": "@" } },
+		{ "code": -7, "label": "delete" },
+		{ "code": -10008, "label": "clipboard" }
+	],
+	[{ "label": "y" }, { "label": "x" }],
+	[{ "label": "," }, { "label": "." }]
+]

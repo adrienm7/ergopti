@@ -1,0 +1,21 @@
+/* A sample of ZMK. */
+#include <behaviors.dtsi>
+/ {
+	combos {
+		compatible = "zmk,combos";
+		esc { key-positions = <0 1>; bindings = <&kp ESC>; };
+	};
+	keymap {
+		compatible = "zmk,keymap";
+		base {
+			display-name = "Sample of ZMK";
+			bindings = < // the letters
+				&kp B &kp W &mt LCTRL P &lt 1 DOT &kp SQT &kp J &kp LS(N1) &trans &kp LBRC &kp BSPC
+				&kp A &kp O &kp E &kp U &kp I &kp D &kp H &kp T &kp N &kp S
+				&kp SEMI &kp Q &kp J2 &bt BT_SEL 0 &kp X &none &kp M &kp COMMA &kp V &kp Z
+				&mo 1 &kp SPACE
+			>;
+		};
+		numbers { bindings = <&kp N1>; };
+	};
+};

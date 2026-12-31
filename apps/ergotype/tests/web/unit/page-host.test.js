@@ -23,7 +23,12 @@ const READERS = [
 	'layout_composer/composer_model.js',
 	'layout_editor/toml_prelude.js',
 	'vendor/smol-toml.js',
-	'layout_analysis/layout_formats.js'
+	'layout_analysis/layout_formats.js',
+	'layout_analysis/layout_us_keys.js',
+	'layout_analysis/layout_formats_keyman.js',
+	'layout_analysis/layout_formats_system.js',
+	'layout_analysis/layout_formats_touch.js',
+	'layout_analysis/layout_formats_firmware.js'
 ];
 const EDITOR_EVENT = 'ergopti-studio:editor-layouts';
 

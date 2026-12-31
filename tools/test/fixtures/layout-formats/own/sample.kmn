@@ -1,0 +1,52 @@
+c A sample: letters of its own, two kinds of dead keys, conditions and rules left aside.
+c This comment ends with a sign that would go on with the next line \
+store(&NAME) 'Sample of Keyman'
+store(&VERSION) '10.0'
+store(&TARGETS) 'any'
+begin Unicode > use(main)
+
+store(option) ''
+store(vowels)  'aeiou' \
+               'AEIOU'
+store(grave)   'àèìòù' 'ÀÈÌÒÙ'
+store(acuteCapitals) 'ÁÉÍÓÚ'
+store(acute)   U+00E1 U+00E9 U+00ED U+00F3 U+00FA outs(acuteCapitals)
+store(late)    U+0020 U+0061 U+0065
+store(made)    U+005E U+00E2 U+00EA
+store(signs) "`'"
+store(letters) [K_J] .. [K_L]
+store(others)  'x' .. 'z'
+
+group(main) using keys
+
+c The keys, by their place on a US keyboard.
++ [NCAPS K_Q] > 'b'            c a comment after the rule
++ [CAPS K_Q] > 'B'
++ [NCAPS SHIFT K_Q] > 'B'
++ [NCAPS RALT K_Q] > '|'
++ [NCAPS CTRL ALT SHIFT K_Q] > U+00A6
++ [K_LBRKT] > deadkey(hat)
++ "]" > 'ç'
++ [K_oE2] > U+00EA
++ any(letters) > index(others, 1)
++ [CTRL K_S] > 'never'
+$keymanweb: + [K_W] > 'web'
+$keymanonly: + [K_W] > 'é'
++ [K_W] > 'late'
+if(option = '') + any(signs) > index(signs, 2) dk(1)
+if(option = 'on') + [K_E] > 'never'
+if(&platform = 'touch') + [T_new] > 'never'
++ [T_other] > 'never'
+
+c What a dead key makes of the next one.
+"`" dk(1) + any(vowels) > index(grave, 3)
+"'" dk(1) + any(vowels) > index(acute, 3)
+"'" dk(1) + [K_Q] > 'ɓ'
+
+c Rules no table holds.
+'a' + 'e' > 'æ'
+
+match > use(after)
+
+group(after)
+dk(hat) any(late) > index(made, 2)

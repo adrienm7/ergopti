@@ -88,7 +88,14 @@
 			"yaml",
 			"dof",
 			"txt",
-			"kb"
+			"kb",
+			"kmn",
+			"kcm",
+			"ini",
+			"xml",
+			"c",
+			"keymap",
+			"kbd"
 		],
 		"max_export_suffix": 99,
 		"max_export_step_bytes": 16777216,

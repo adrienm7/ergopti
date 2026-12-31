@@ -19,6 +19,7 @@ const { PAGES, found } = require(repoPaths.abs('tools.build', 'phone-pages.cjs')
 
 const FIXTURES = repoPaths.abs('tools.test', 'fixtures');
 const THIRD_PARTY = path.join(FIXTURES, 'layout-formats', 'third-party');
+const OWN = path.join(FIXTURES, 'layout-formats', 'own');
 const LAYOUTS = repoPaths.abs('layouts.registry');
 /** The last script that touches no screen. */
 const LAST = 'phone_desk.js';
@@ -49,10 +50,12 @@ function desk() {
 /** One sample of each kind the Lab reads: its name, and its bytes. */
 function samples() {
 	const files = [
-		...fs
-			.readdirSync(THIRD_PARTY)
-			.filter((name) => !/^LICENSE|^README/.test(name))
-			.map((name) => path.join(THIRD_PARTY, name)),
+		...[THIRD_PARTY, OWN].flatMap((folder) =>
+			fs
+				.readdirSync(folder)
+				.filter((name) => !/^LICENSE|^README/.test(name))
+				.map((name) => path.join(folder, name))
+		),
 		path.join(FIXTURES, 'kbd-dll', 'bepo.klc'),
 		...fs
 			.globSync('*/*.keylayout', { cwd: LAYOUTS })

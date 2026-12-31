@@ -40,7 +40,11 @@ const RECORDED = [
 	'libdof.aptmak.dof',
 	'mod-dh.colemak_dh_ansi_us.klc',
 	'xkeyboard-config.epo.xkb_symbols',
-	'ergopti.keylayout'
+	'ergopti.keylayout',
+	'sample.kmn',
+	'sample.kcm',
+	'sample.heliboard.json',
+	'sample.qmk.c'
 ];
 
 const typed = (state, code, level) => plain(Desk.cell(state, code, level));
@@ -70,17 +74,14 @@ async function everyFormat() {
 				format: one.format,
 				losses: one.losses,
 				keys: Desk.count(one.state),
-				layout: { ...layout, language: 'fr' }
+				layout: { ...layout, language: 'fr' },
+				held: one.state.held
 			};
 	}
 	assert.deepEqual([...formats].sort(), [
-		'dof',
-		'kalamine_json',
-		'kalamine_toml',
-		'keylayout',
-		'kla',
-		'klc',
-		'xkb'
+		...['android_kcm', 'anysoftkeyboard', 'dof', 'heliboard', 'heliboard_simple'],
+		...['kalamine_json', 'kalamine_toml', 'kanata', 'keylayout', 'keyman', 'kla', 'klc'],
+		...['pkl', 'qmk', 'unexpected_keyboard', 'xkb', 'zmk']
 	]);
 	const text = `${JSON.stringify({ version: 1, adds: recorded }, null, '\t')}\n`;
 	if (process.argv.includes('--record')) fs.writeFileSync(VECTORS, text);
