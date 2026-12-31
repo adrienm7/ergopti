@@ -1,0 +1,76 @@
+<!-- docs/tooling/underscores.md -->
+
+# Underscores in our names
+
+The names this repository chooses have underscores and no hyphen: files,
+folders, checks of the JS suite and npm scripts (maintainer decision,
+30 December 2026). The tree was written with hyphens;
+`tools/maintainer/underscores/underscore-names.cjs` replaces them, and
+`npm run test:hyphens` refuses the next one. Nobody renames by hand.
+
+## Commands
+
+```sh
+node tools/maintainer/underscores/underscore-names.cjs --step=paths --verbose  # dry run
+bash tools/maintainer/underscores/underscores.sh                               # the three steps
+bash tools/maintainer/underscores/underscores.sh checks                        # one of them
+```
+
+| Step      | What it renames                                                    |
+| --------- | ------------------------------------------------------------------ |
+| `paths`   | files and folders, and every text that names one                   |
+| `checks`  | the ids of the JS suite, in their `suite.json` and what lists them |
+| `scripts` | the npm scripts, in each `package.json` and what tells to run one  |
+
+One step is one commit, and each runs alone, in any order. The script starts
+from a clean checkout. It runs the generators and the formatters, then
+`tools/audit/structure/repin.cjs`, which follows every digest pinned of a changed
+file, and carries the record of what the checks read. It stops when a step finds
+something the second time.
+
+A checkout that takes the renamed tree needs `npm install`: the links of
+`node_modules` lead to the former folders of our packages. A branch that merges the renamed tree runs the same script again: it
+renames what the branch brought. Before that merge, raise Git's limit, or it
+compares too few files to follow the renames:
+
+```sh
+git config merge.renameLimit 20000
+```
+
+## What keeps its hyphen
+
+`tools/maintainer/underscores/hyphens.rules.json` lists every exception with its
+reason: a name another tool imposes, an address of the site, a name installed or
+saved on a user's machine, a file of another project, an archive. The renamer
+and the gate read this one list, and an exception that no name uses any more is
+refused.
+
+A published file is found through the `public` map of `manifest/paths.json`. The
+other files of the same name keep it as well, so a mirror and its source do not
+differ.
+
+npm package names keep their hyphens, and so does what is made from them: the
+`name` of a module and its commit scope. `packages/features/tap_hold` holds the
+module `tap-hold`, published as `@ergopti/tap-hold`.
+
+## How a name is recognized
+
+A file name with its extension is a name wherever it stands. A folder, or a
+script without its extension, is often a word too, so it is only renamed where
+its neighbor in the text is its neighbor in the tree: `tap-hold/index.js`,
+`rel('packages', 'features/tap-hold')`. `--verbose` prints what nothing decides.
+
+Three lists of the rules file help it:
+
+- `namers`: files whose quoted names are always files or folders;
+- `read_history`: a table among the archives that a program still reads;
+- `prefixed`: files that choose tests by the start of their names;
+- `ids_of`: folders whose children give their name to what they describe;
+- `edits`: what code builds or compares, such as a regular expression over names.
+  An edit whose text is found neither before nor after stops the run.
+
+## Older trees
+
+A change is still compared with a base from before the renaming.
+`tools/lib/text/former-name.cjs` finds a check, a script or a file there under
+its former name, so that an older red is not taken for a new one.

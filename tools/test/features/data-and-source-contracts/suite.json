@@ -1488,6 +1488,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-rename-app-names.cjs"],
 			"repro": "npm run test:rename-app-names"
+		},
+		{
+			"id": "hyphens",
+			"ordinal": 1465,
+			"name": "a file, a folder, a check or an npm script takes no hyphen outside the written exceptions, and each of those has a reason and a use",
+			"cmd": "node",
+			"args": ["tools/test/test-hyphens.cjs"],
+			"repro": "npm run test:hyphens"
+		},
+		{
+			"id": "underscore-names",
+			"ordinal": 1466,
+			"name": "the underscore renamer tells a name from a word, an address or a package, and an older tree still answers to its own names",
+			"cmd": "node",
+			"args": ["tools/test/test-underscore-names.cjs"],
+			"repro": "npm run test:underscore-names"
 		}
 	]
 }

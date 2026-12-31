@@ -57,6 +57,12 @@ See [rename-product.md](rename-product.md). It edits `manifest/products.json` (t
 regenerates, runs the product-name ratchet and prints the manual checklist of
 `manual_actions`.
 
+## A name of ours has underscores
+
+`npm run test:hyphens` refuses a hyphen in a new file, folder, check or npm
+script once its step has run; the exceptions and the program that renames are in
+[underscores.md](underscores.md).
+
 ## Rename drill
 
 `tools/ci/drills/rename-drill.cjs` copies the tracked tree to a scratch folder, moves

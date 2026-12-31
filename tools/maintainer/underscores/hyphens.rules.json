@@ -1,0 +1,435 @@
+{
+	"_comment": "Where a hyphen stays in the name of a file, a folder, a check or an npm script, each with its reason (maintainer decision, 30 December 2026: underscores everywhere else). underscore-names.cjs renames by it and test-hyphens.cjs refuses any other hyphen. `enforced` lists the steps already made.",
+	"enforced": [],
+	"keep": [
+		{
+			"why": "The name npm, Node or Python version managers read.",
+			"path": ["**/package-lock.json", ".node-version", ".python-version"]
+		},
+		{
+			"why": "Git calls a hook by this name.",
+			"path": [".husky/*"]
+		},
+		{
+			"why": "GitHub Copilot reads this very path.",
+			"path": ["{github}/copilot-instructions.md"]
+		},
+		{
+			"why": "The npm trusted publisher is tied to the name of this workflow.",
+			"path": ["{github.workflows}/publish-packages.yml"]
+		},
+		{
+			"why": "The format of a skill allows hyphens in its name and no underscore, and its folder has the same name.",
+			"path": ["{agents}/skills/*", ".claude/skills/*"]
+		},
+		{
+			"why": "Android reads the qualifier of a resource folder.",
+			"path": ["**/res/values-night"]
+		},
+		{
+			"why": "The stores and LibreOffice name a language this way.",
+			"segment": "^(?:acor_)?[a-z]{2}-[A-Z]{2}(?:\\.dat\\.d)?$"
+		},
+		{
+			"why": "A date.",
+			"segment": "^(?:.*[_-])?20\\d{2}-(?:0[1-9]|1[0-2])(?:-.*)?(?:\\.\\w+)?$"
+		},
+		{
+			"why": "An address of the site: a link or a search engine knows it.",
+			"public": true
+		},
+		{
+			"why": "The name of a page of the site is its address.",
+			"path": [
+				"{site.routes}/**",
+				"{site.learn}/*/**",
+				"{site}/content/compare/*",
+				"{docs}/howto/*"
+			]
+		},
+		{
+			"why": "A picture that pages outside the repository show.",
+			"path": ["{keyviz}/docs/ergopti-on-iso.png"]
+		},
+		{
+			"why": "Signed, installed or registered under this name on a user's machine.",
+			"segment": "^(?:99-)?ergopti-(?:hotstrings|uinput\\.(?:rules|conf)|proxy-relay(?:\\.exe|\\.json)?|layout-setup\\.exe|demo)$|\\.remap-guardian\\.plist$"
+		},
+		{
+			"why": "Files of another project, under the name it gives them.",
+			"path": [
+				"**/vendor/**",
+				"**/fonts/**",
+				"**/third-party/**",
+				"**/third_party/**",
+				"{tools.build}/core_sdk/**",
+				"{tools.build}/keys/**",
+				"**/*.patch",
+				"**/*xkeyboard-config*",
+				"**/*-unstable-v[0-9]*.xml",
+				"**/*.gpg",
+				"{site.lib}/icons/icomoon/**"
+			]
+		},
+		{
+			"why": "The author of the layout or of the corpus gives this name.",
+			"path": ["{layouts.web}/**", "{corpus.languages}/**"]
+		},
+		{
+			"why": "Proofs of native runs and archives whose digests or sizes name their files.",
+			"path": ["{tools}/diagnostics/fixtures/**", "**/ollama-install-files/*.zip", "**/*.frozen"]
+		},
+		{
+			"why": "The archives tell the past as it was (maintainer decision, 30 December 2026).",
+			"path": ["{docs.audits}/**", "{docs.plans}/**", "**/docs/history/**", "**/0_old/**"]
+		},
+		{
+			"why": "A phone saves the board its user chose under this name.",
+			"path": ["{packages}/features/touch-keyboard/catalog/common/boards/*"]
+		},
+		{
+			"why": "Compiled inside Karabiner's own source tree, whose pinned inputs name them.",
+			"segment": "^(?:hs274|ergopti-owned)-.+\\.(?:hpp|cpp|c|h)$"
+		},
+		{
+			"why": "The release of the emoji fonts publishes it under this name, and the phone app carries it under this name.",
+			"path": ["**/styles-license.txt"]
+		},
+		{
+			"why": "A version writes its channel after a hyphen.",
+			"segment": "^v?\\d+\\.\\d+\\.\\d+-dev\\.\\d+$"
+		}
+	],
+	"unread": ["{docs.audits}/**", "{docs.plans}/**", "{corpus.languages}/**"],
+	"namers": [
+		"{site.lib}/server/legal.server.js",
+		"{tools.test}/lib/mutation-tap-hold-engine.cjs",
+		"{tools.test}/mutation/tools/fixes/gate-base.test.js",
+		"{tools.test}/mutation/tools/maintainer-moves/lib/repo.js",
+		"{tools.test}/mutation/tools/mutation-verdicts/test_python_mutants.py",
+		"{tools.test}/test-app-windows-semantic-markup.cjs",
+		"{tools.test}/test-driver-tree-parity-ledger.cjs",
+		"{tools.test}/test-generators-registered.cjs",
+		"{tools.test}/test-lib-layout-source.cjs",
+		"{tools.test}/test-linux-appimage-self-update.cjs",
+		"{tools.test}/test-linux-package-layout.cjs",
+		"{tools.test}/test-macos-background-bundles.cjs",
+		"{tools.test}/test-mutation-keyboard-web-*.cjs",
+		"{tools.test}/test-mutation-tap-hold-*.cjs",
+		"{tools.test}/test-repository-naming-readers.cjs",
+		"{tools}/diagnostics/macos_release_launch_mutation_test.py"
+	],
+	"suites": ["{tools.test}/features/*/suite.json"],
+	"check_holders": [
+		"{agents}/skills/verify-change/**",
+		"{tools.test}/lib/gate-*.cjs",
+		"{tools.test}/lib/host-prerequisites.cjs",
+		"{tools.test}/lib/source-bound-gates.cjs",
+		"{tools.test}/lib/static-gates.cjs",
+		"{tools.test}/test-ahk-e2e-manifest.cjs",
+		"{tools.test}/test-ahk-wine-suite.cjs",
+		"{tools.test}/test-change-verdict.cjs",
+		"{tools.test}/test-check-outputs.cjs",
+		"{tools.test}/test-driver-files-single-list.cjs",
+		"{tools.test}/test-e2e-gate-symmetry.cjs",
+		"{tools.test}/test-gate-*.cjs",
+		"{tools.test}/test-layouts-registry.cjs",
+		"{tools.test}/test-linux-*-gate.cjs",
+		"{tools.test}/test-linux-*-registration.cjs",
+		"{tools.test}/test-macos-remap-launchagent.cjs",
+		"{tools.test}/test-macos-tooltip-canvas-admission.cjs",
+		"{tools.test}/test-push-verdict.cjs",
+		"{tools.test}/test-shared-*-gate-coverage.cjs",
+		"{tools.test}/test-verify-change-*.cjs",
+		"{tools.test}/unit-durations.json",
+		"{tools.test}/verify-change.cjs",
+		"{tools}/coverage/lua/record.cjs"
+	],
+	"edits": {
+		"paths": [
+			{
+				"file": "{tools.ci}/scope/impact-classes.cjs",
+				"from": "/lint/baselines/[a-z0-9-]+-(?:baseline|exceptions)",
+				"to": "/lint/baselines/[a-z0-9_]+_(?:baseline|exceptions)"
+			},
+			{
+				"file": "{tools.maintainer}/new-module.cjs",
+				"from": "`${parts[1]}-catalog` : parts[parts.length - 1];",
+				"to": "`${parts[1]}-catalog` : parts[parts.length - 1].replaceAll('_', '-');"
+			},
+			{
+				"file": "{tools.lib}/modules/modules.cjs",
+				"from": "\t\tconst expectedName =\n\t\t\tlocation.parent === null ? folder : `${location.parent.split('/').pop()}-${folder}`;\n",
+				"to": "\t\t// The name is the npm one too, which has hyphens where a folder has underscores.\n\t\tconst owner = location.parent === null ? '' : `${location.parent.split('/').pop()}-`;\n\t\tconst expectedName = `${owner}${folder}`.replaceAll('_', '-');\n"
+			},
+			{
+				"file": "{tools.ci}/scope/change-impact.cjs",
+				"from": "'/actions/build-' + lane",
+				"to": "'/actions/build_' + lane"
+			},
+			{
+				"file": "{tools.ci}/scope/change-impact.cjs",
+				"from": "'/actions/build-' + name",
+				"to": "'/actions/build_' + name"
+			},
+			{
+				"file": "{tools.test}/test-structure-shared-root-switch.cjs",
+				"from": "\\/test-structure-[\\w-]+\\.cjs",
+				"to": "\\/test_structure_[\\w-]+\\.cjs"
+			},
+			{
+				"file": "{tools.test}/lib/carried-evidence.cjs",
+				"from": "/run-`",
+				"to": "/run_`"
+			},
+			{
+				"file": "{tools.test}/lib/visual-geometry/index.cjs",
+				"from": "'page', name + '.js'",
+				"to": "'page', name.replaceAll('-', '_') + '.js'"
+			},
+			{
+				"file": "{tools.test}/find-unstable-tests.cjs",
+				"from": "(?:find|test-find)-unstable-tests",
+				"to": "(?:find|test_find)_unstable_tests"
+			},
+			{
+				"file": "{tools.test}/browser/site-accessibility.playwright.cjs",
+				"from": "name + '-baseline' + suffix + '.json'",
+				"to": "(name + '-baseline' + suffix).replaceAll('-', '_') + '.json'"
+			},
+			{
+				"file": "{tap_hold.package}/README.md",
+				"from": "features/tap-hold/docs/tap-or-hold.svg",
+				"to": "features/tap_hold/docs/tap_or_hold.svg"
+			},
+			{
+				"file": "{tools.maintainer}/move-to-package.cjs",
+				"from": "${lint}/*-baseline.json",
+				"to": "${lint}/*_baseline.json"
+			},
+			{
+				"file": "{tools.test}/fixtures/common-unit-run.cjs",
+				"from": "startsWith('integration-')",
+				"to": "startsWith('integration_')"
+			},
+			{
+				"file": "{tools.test}/test-desktop-ci-evidence.cjs",
+				"from": "startsWith('integration-')",
+				"to": "startsWith('integration_')"
+			},
+			{
+				"file": "{tools.test}/test-keylayout-single-parser.cjs",
+				"from": "startsWith('test-')",
+				"to": "startsWith('test_')"
+			},
+			{
+				"file": "{tools.test}/test-npm-aliases-match-the-suite.cjs",
+				"from": "replace(/^test-/, '')",
+				"to": "replace(/^test_/, '')"
+			},
+			{
+				"file": "{tools.test}/test-package-size-budgets.cjs",
+				"from": "'actions', `build-${platform}`",
+				"to": "'actions', `build_${platform}`"
+			},
+			{
+				"file": "{tools.test}/test-macos-stage-roles.cjs",
+				"from": "/actions\\/upload-artifact/.test(",
+				"to": "/actions\\/upload[-_]artifact/.test("
+			},
+			{
+				"file": "{tools.test}/lib/ollama-upload-checks.cjs",
+				"from": "/actions\\/upload-artifact/.test(",
+				"to": "/actions\\/upload[-_]artifact/.test("
+			},
+			{
+				"file": "{tools}/audit/shared-literal-inventory.cjs",
+				"from": "/single-source|parity|",
+				"to": "/single[-_]source|parity|"
+			},
+			{
+				"file": "{tools}/audit/shared-literal-inventory.cjs",
+				"from": "visible-text|no-fallback|",
+				"to": "visible[-_]text|no[-_]fallback|"
+			},
+			{
+				"file": "{tools}/audit/shared-literal-inventory.cjs",
+				"from": "[\\w-]+-(?:baseline|ledger)",
+				"to": "[\\w-]+[-_](?:baseline|ledger)"
+			},
+			{
+				"file": "{tools.test}/test-literal-inventory-report.cjs",
+				"from": "test-a-parity",
+				"to": "test_a_parity"
+			},
+			{
+				"file": "{tools.test}/test-literal-inventory-report.cjs",
+				"from": "test-b-shared",
+				"to": "test_b_shared"
+			},
+			{
+				"file": "{tools.test}/test-literal-inventory-report.cjs",
+				"from": "test-c-tree",
+				"to": "test_c_tree"
+			},
+			{
+				"file": "{tools.test}/test-literal-inventory-report.cjs",
+				"from": "test-d-locale",
+				"to": "test_d_locale"
+			},
+			{
+				"file": "{tools.test}/test-literal-inventory-report.cjs",
+				"from": "test-e-vectors",
+				"to": "test_e_vectors"
+			},
+			{
+				"file": "{tools.test}/test-literal-inventory-report.cjs",
+				"from": "test-f-tree",
+				"to": "test_f_tree"
+			},
+			{
+				"file": "{tools.test}/test-literal-inventory-report.cjs",
+				"from": "test-unrelated",
+				"to": "test_unrelated"
+			},
+			{
+				"file": "{tools.test}/test-literal-inventory-report.cjs",
+				"from": "test-shared.txt",
+				"to": "test_shared.txt"
+			},
+			{
+				"file": "{tools.test}/test-change-impact-classify.cjs",
+				"from": "baselines/a-baseline.json",
+				"to": "baselines/a_baseline.json"
+			},
+			{
+				"file": "{tools.test}/test-impact-classes.cjs",
+				"from": "baselines/a-baseline.json",
+				"to": "baselines/a_baseline.json"
+			},
+			{
+				"file": "{tools.test}/fixtures/planted-checkout.cjs",
+				"from": "/actions/build-${lane}/",
+				"to": "/actions/build_${lane}/"
+			},
+			{
+				"file": "{tools.test}/test-ci-rename-drill-command.cjs",
+				"from": "DRILL_FAIL: 'move-folder'",
+				"to": "DRILL_FAIL: 'move_folder'"
+			},
+			{
+				"file": "{tools.test}/tools-codegen/m-s/new-driver-golden.test.cjs",
+				"from": "expected('lua-stub')",
+				"to": "expected('lua_stub')"
+			},
+			{
+				"file": "{tools.test}/tools-codegen/m-s/new-driver-golden.test.cjs",
+				"from": "expected('ahk-stub')",
+				"to": "expected('ahk_stub')"
+			},
+			{
+				"file": "{tools.test}/tools-codegen/m-s/new-driver-golden.test.cjs",
+				"from": "expected('adapters-readme')",
+				"to": "expected('adapters_readme')"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/site-seo/config.test.js",
+				"from": "path.dirname(CONFIG_PATH)), 'site-seo'",
+				"to": "path.dirname(CONFIG_PATH)), 'site_seo'"
+			},
+			{
+				"file": "{tools.test}/test-android-app.cjs",
+				"from": "'release', 'publication_plan'",
+				"to": "'release', 'publication-plan'"
+			},
+			{
+				"file": "{tools}/ci/publishing/package-tarballs.json",
+				"from": "\"kbd-dll\": {",
+				"to": "\"kbd_dll\": {"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/mutation-lanes/stryker-lots.test.js",
+				"from": "${TESTS}/analyzer-comparer`",
+				"to": "${TESTS}/analyzer_comparer`"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/mutation-lanes/stryker-lots.test.js",
+				"from": "^${TESTS}/ui-pages/",
+				"to": "^${TESTS}/ui_pages/"
+			},
+			{
+				"file": "{tools}/codegen/app/codegen-identifiers.cjs",
+				"from": "/collect-*-field-report",
+				"to": "/collect_*_field_report"
+			},
+			{
+				"file": "{tools}/ci/publishing/package-tarballs.json",
+				"from": "\"emit-c.d.cts\"",
+				"to": "\"emit_c.d.cts\""
+			},
+			{
+				"file": "{tools}/ci/publishing/package-tarballs.json",
+				"from": "\"pe-writer.d.cts\"",
+				"to": "\"pe_writer.d.cts\""
+			},
+			{
+				"file": "{tools}/ci/publishing/package-tarballs.json",
+				"from": "\"shortcut-keys.d.cts\"",
+				"to": "\"shortcut_keys.d.cts\""
+			},
+			{
+				"file": "{tools.test}/test-macos-background-bundles.cjs",
+				"from": "${BUILD}/owned-runtime-installer/",
+				"to": "${BUILD}/owned_runtime_installer/"
+			},
+			{
+				"file": "{tools.test}/test-impact-classes.cjs",
+				"from": "baselines/a-exceptions.json",
+				"to": "baselines/a_exceptions.json"
+			},
+			{
+				"file": "{tools.test}/lib/literal-inventory-expected.cjs",
+				"from": "test-a-parity",
+				"to": "test_a_parity"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/build/generators.test.js",
+				"from": "(?:\\/[a-z0-9-]+)+",
+				"to": "(?:\\/[a-z0-9_]+)+"
+			},
+			{
+				"file": "{tools.test}/tools-codegen/h-l/committed-check-mode.test.cjs",
+				"from": "'site/codegen-site-data-keys'",
+				"to": "'site/codegen_site_data_keys'"
+			}
+		],
+		"checks": [
+			{
+				"file": "{tools.test}/test-e2e-gate-symmetry.cjs",
+				"from": "endsWith('-e2e')",
+				"to": "endsWith('_e2e')"
+			},
+			{
+				"file": "{tools.test}/test-verify-change-git-paths.cjs",
+				"from": "`${driver}-e2e`",
+				"to": "`${driver}_e2e`"
+			}
+		],
+		"scripts": []
+	},
+	"ids_of": [
+		"{tools.test}/features",
+		"{tools.test}/mutation/tools/maintainer-live/lib/journals",
+		"{github}/actions"
+	],
+	"live_checks": ["{tools.maintainer}/windows-live-checks-*.cjs"],
+	"links": ["{docs.audits}/**", "{docs.plans}/**"],
+	"gates": "{tools.test}/verify-change.cjs",
+	"prefixed": [
+		"{tools}/mutation/modules/analyzer-comparer.stryker.cjs",
+		"{tools}/mutation/modules/generator.harness.cjs",
+		"{tools}/mutation/modules/ui-pages.stryker.mjs",
+		"{tools.test}/mutation/tools/mutation-lanes/stryker-lots.test.js"
+	],
+	"read_history": ["{docs}/design/structure-plan/*/edits.json"]
+}
