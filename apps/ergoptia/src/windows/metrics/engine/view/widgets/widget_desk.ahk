@@ -30,15 +30,18 @@ class WidgetDeskOwner {
 	; What the widgets were drawn from the last time, and how many reads were made.
 	Drawn := ""
 	Reads := 0
+	; Where the page goes, and how many times it was told to.
+	Target := ""
+	Aims := 0
 
 	/**
 	 * @param {Map} Ports read () -> text kept, write (Text) -> Boolean, screens () -> Array of { Name, Area, Zoom },
-	 *   show (Id, Spec), close (Id), appearance () -> "light", "dark" or "contrast", is_on () -> Boolean,
+	 *   show (Id, Spec), close (Id), appearance () -> "light", "dark" or "contrast", is_on () -> Boolean, enable () turns the statistics on,
 	 *   query (Needs, Today, Done), Done taking the rows, 0 when unreadable or "canceled", typed () -> a mark of the history,
 	 *   live () -> Integer,
 	 *   letters () -> Map, KeyboardEvent.code -> text or Map("dead", text), is_shared () -> Boolean, language () -> String, now_ms () -> Integer, today () -> Array of day, weekday.
 	 * @param {Map} Timings read_ms, watch_ms, live_ms.
-	 * @param {Func} OnChange Called once there are widgets to see, or none any more.
+	 * @param {Func} OnChange Called when the menu has another tick to draw.
 	 */
 	__New(Ports, Timings, OnChange) {
 		for Name in WidgetCatalogue_Ports()
@@ -48,8 +51,11 @@ class WidgetDeskOwner {
 		this.Timings := Timings
 		this.OnChange := OnChange
 		this.Owner := WidgetOwner_Fresh(Ports["read"].Call())
-		this.WasVisible := this.IsVisible()
+		this.Told := this.Ticks()
 	}
+
+	; What the menu ticks.
+	Ticks() => this.IsVisible() . this.IsLocked()
 
 	; Reads what the widgets need, when it is time to.
 	Read(Now) {
@@ -216,8 +222,8 @@ class WidgetDeskOwner {
 			this.Tick()
 		else
 			this.Draw()
-		if this.WasVisible != this.IsVisible() {
-			this.WasVisible := this.IsVisible()
+		if this.Told != this.Ticks() {
+			this.Told := this.Ticks()
 			this.OnChange.Call()
 		}
 		return Written
@@ -226,6 +232,12 @@ class WidgetDeskOwner {
 	; Carries out what the page asked.
 	; @returns {String} What happened, "" for nothing.
 	Act(Action, Id, Field, Value) {
+		if Action == "enable" {
+			this.Ports["enable"].Call()
+			this.NextWatch := 0
+			this.Tick()
+			return ""
+		}
 		Screens := this.Ports["screens"].Call()
 		if !Screens.Length
 			return ""
@@ -235,14 +247,31 @@ class WidgetDeskOwner {
 		return Done
 	}
 
-	; Shows all the widgets, or hides them.
-	; @returns {Boolean} Whether they are shown now.
-	Toggle() {
+	; Turns over a choice that holds for all the widgets.
+	; @param {String} Field "hidden" or "locked".
+	; @returns {Boolean} Whether it holds now.
+	Toggle(Field) {
 		Board := this.Owner.Board
-		WidgetBoard_SetAll(Board, "hidden", Board.Hidden ? "0" : "1")
+		WidgetBoard_SetAll(Board, Field, Board.%Field% ? "0" : "1")
 		this.Keep()
 		this.Tell()
-		return !Board.Hidden
+		return Board.%Field%
+	}
+
+	; Whether the widgets are kept where they are.
+	IsLocked() => this.Owner.Board.Locked
+
+	; Says what the page brings under the eyes when it opens, or now when it is open.
+	; @param {String} Target "gallery", "settings", or the number of a widget.
+	Aim(Target) {
+		this.Target := Target, this.Aims += 1
+		this.Tell()
+	}
+
+	; Takes a widget away.
+	Remove(Id) {
+		this.Act("remove", Id, "", "")
+		this.Tell()
 	}
 
 	HasWidgets() => this.Owner.Board.Widgets.Length > 0

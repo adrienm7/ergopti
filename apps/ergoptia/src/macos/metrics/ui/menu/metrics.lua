@@ -301,9 +301,11 @@ function M.build(ctx)
 		sync_wpm_visibility(MetricsState.FLOAT_WPM, "WPM widget", WpmWidget,
 			state.keystats_float_graph)
 	end
+	local switch_metrics
 	-- They say it themselves when the statistics are off.
 	require("metrics.ui.widgets.desk").start({
 		is_on = function() return state.keystats_enabled == true end,
+		enable = function() return state.keystats_enabled == true or switch_metrics() end,
 		on_change = updateMenu,
 		letters = function() return select(2, require("keyboard.ui.typed_layout").now()).base end,
 	})
@@ -341,7 +343,6 @@ function M.build(ctx)
 		metrics_menubar_wpm    = function() return state.keystats_menubar_wpm end,
 		metrics_menubar_colors = function() return state.keystats_menubar_colors end,
 	}
-	STATE_GETTERS["desktop_widgets_visible"] = require("metrics.engine.view.widgets.widget_service").is_visible
 
 	-- `command` rows since 2026-08-07: the label and the greying are the
 	-- manifest's, so these supply only the click.
@@ -599,7 +600,13 @@ function M.build(ctx)
 				i18n.get("button.activate"), i18n.get("button.cancel"), "warning")
 			if res ~= i18n.get("button.activate") then return end
 		end
+		return switch_metrics()
+	end
 
+	--- Turns the statistics over once the user agreed: the dialog above, or the page of
+	--- the widgets, which says what is kept beside its button.
+	--- @return boolean|nil committed
+	switch_metrics = function()
 		local desired_enabled = not state.keystats_enabled
 		local ok_kl, Keystats = pcall(require, "metrics.engine")
 		if not ok_kl then Keystats = nil end
@@ -713,9 +720,7 @@ function M.build(ctx)
 		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
 			backup = vault("backup") },
 		filters = filter_port,
-		windows = { typing = cmd_show_typing, apps = cmd_show_apps,
-			widgets = function() return require("metrics.ui.widgets.window").open() end },
-		widgets = { toggle = function() return require("metrics.ui.widgets.window").toggle() end },
+		windows = { typing = cmd_show_typing, apps = cmd_show_apps },
 		wpm_widget = wpm_widget_port,
 		wpm_readout = wpm_menubar_port,
 	})

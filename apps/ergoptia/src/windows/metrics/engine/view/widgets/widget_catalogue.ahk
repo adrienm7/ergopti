@@ -320,6 +320,7 @@ WidgetCatalogue_Ports() {
 	_WidgetHost_Add(Out, "now_ms")
 	_WidgetHost_Add(Out, "today")
 	_WidgetHost_Add(Out, "letters")
+	_WidgetHost_Add(Out, "enable")
 	return Out
 }
 

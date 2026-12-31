@@ -394,7 +394,9 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 #Include ../updater/updater.ahk
 #Include ../core/lifecycle/engine/shutdown/uninstall.ahk
 #Include ../onboarding/engine/start_at_login.ahk
+#Include ../onboarding/engine/pending_window.ahk
 #Include ../onboarding/engine/import_request.ahk
+#Include ../onboarding/engine/widgets_request.ahk
 #Include ../hotstrings/engine/import_detection.ahk
 ; json.ahk must precede locale.ahk — _I18nLoadLocaleMap delegates to JsonParse.
 #Include ../settings/engine/registry.ahk
@@ -805,6 +807,7 @@ InstallSendNoOps()
 #Include ../metrics/engine/shortcuts.ahk
 #Include ../metrics/ui/widgets/window.ahk
 #Include ../metrics/ui/menu/metrics.ahk
+#Include ../metrics/ui/menu/widgets.ahk
 #Include ../metrics/ui/menu/actions.ahk
 #Include ../metrics/ui/menu/vault.ahk
 #Include unit/settings/engine/persistence/test_shortcuts_types.ahk

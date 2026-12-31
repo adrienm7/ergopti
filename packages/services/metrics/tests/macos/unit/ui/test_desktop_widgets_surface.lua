@@ -12,7 +12,7 @@ local RISE, FALL = 0.8, 0.2
 
 --- @return table surface, table world
 local function surface()
-	local world = { canvases = {}, mouse = { x = 0, y = 0 } }
+	local world = { canvases = {}, mouse = { x = 0, y = 0 }, buttons = {}, keys = {}, menus = {}, later = {} }
 	local hs = {
 		drawing = { getTextDrawingSize = function(text, style) return { w = #text * style.size * LETTER, h = style.size } end },
 		styledtext = { fontInfo = function(font)
@@ -20,6 +20,15 @@ local function surface()
 		end },
 		mouse = { absolutePosition = function() return { x = world.mouse.x, y = world.mouse.y } end },
 		screen = {},
+		eventtap = { checkMouseButtons = function() return world.buttons end, checkKeyboardModifiers = function() return world.keys end },
+		menubar = { new = function(is_in_bar)
+			local item = { is_in_bar = is_in_bar }
+			function item:setMenu(rows) self.rows = rows end
+			function item:popupMenu(at) self.at = at end
+			function item:delete() self.is_deleted = true end
+			world.menus[#world.menus + 1] = item
+			return item
+		end },
 		canvas = { windowLevels = { floating = 3, desktopIcon = -20 } },
 	}
 	function hs.canvas.new(frame)
@@ -37,8 +46,9 @@ local function surface()
 	end
 	world.hs = hs
 	local module
-	helpers.with_fresh_modules({ "metrics.adapters.widget_surface" }, function()
+	helpers.with_fresh_modules({ "metrics.adapters.widget_surface", "core.events.timer_scheduler" }, function()
 		local before = _G.hs
+		package.loaded["core.events.timer_scheduler"] = { after = function(_, run) world.later[#world.later + 1] = run end }
 		_G.hs = hs
 		local is_loaded, loaded = pcall(require, "metrics.adapters.widget_surface")
 		_G.hs = before
@@ -116,6 +126,40 @@ local function stands()
 			up = function() tell("mouseUp") end,
 			moved_to = function() return world.canvases[1].moved.x end,
 		})
+	end)
+
+	helpers.it("opens a menu on a right click, or a click with Control, once the click is over", function()
+		for _, held in ipairs({ { buttons = { right = true }, keys = {} }, { buttons = { left = true }, keys = { ctrl = true } } }) do
+			local module, world = surface()
+			local function tell(message, x, y)
+				local before = _G.hs
+				_G.hs = world.hs
+				world.canvases[1].callback(world.canvases[1], message, nil, x, y)
+				_G.hs = before
+			end
+			world.buttons, world.keys = held.buttons, held.keys
+			Contract.menu(helpers, module, {
+				right = function(x, y)
+					world.mouse = { x = 105, y = 55 }
+					tell("mouseDown", x, y)
+					helpers.assert_eq(#world.menus, 0)
+					local before = _G.hs
+					_G.hs = world.hs
+					world.later[1]()
+					_G.hs = before
+				end,
+				move = function(dx, dy) tell("mouseMove", dx, dy) end,
+				titles = function()
+					local titles = {}
+					for i, row in ipairs(world.menus[1].rows) do titles[i] = row.title end
+					return titles
+				end,
+				choose = function(i) world.menus[1].rows[i].fn() end,
+			})
+			helpers.assert_eq(world.menus[1].is_in_bar, false)
+			helpers.assert_eq(world.menus[1].at.x, 105)
+			helpers.assert_eq(world.menus[1].is_deleted, true)
+		end
 	end)
 
 

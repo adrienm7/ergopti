@@ -428,6 +428,7 @@ _MI_StageErgoptiStudio() => 0
 _MI_StageTypingTrainer() => 0
 _MI_StageKeyboardMap() => 0
 _MI_StageDebug() => 0
+_MI_StageWidgets() => 0
 _MI_StageMetrics() {
  global _LMPC_State
  _LMPC_State["siblings"] += 1

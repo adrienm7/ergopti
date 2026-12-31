@@ -87,12 +87,18 @@ local function ports()
 		moving = function(...) return Service.desk():moving(...) end,
 		dropped = function(...) Service.desk():dropped(...) end,
 		stretched = function(...) Service.desk():stretched(...) end,
+		menu = function(id)
+			local WidgetMenu = require("metrics.engine.view.widgets.widget_menu")
+			return WidgetMenu.of_widget(require("menu.engine.manifest_menu"),
+				WidgetMenu.build(require("metrics.ui.widgets.window"), id))
+		end,
 	})
 	local database = require("settings.engine.paths").metrics_path()
 	return {
 		screens = Surface.screens, show = Surface.show, close = Surface.close, appearance = appearance, query = query,
 		letters = function() return select(2, require("keyboard.ui.typed_layout").now()).base end, is_shared = is_shared, language = I18n.get_locale, text = I18n.get,
 		is_on = function() return _daemon.is_on() end,
+		enable = function() return _daemon.enable() end,
 		live = function() return _daemon.live() end,
 		typed = function() return changed_at(database) + changed_at(database .. "-wal") end,
 		now_ms = function() return require("core.logger.engine.monotonic").now_ms() end,
@@ -103,7 +109,7 @@ local function ports()
 end
 
 --- Starts the widgets of the last time.
---- @param daemon table { is_on() -> boolean whether the statistics are kept, live() -> integer the speed now,
+--- @param daemon table { is_on() -> boolean whether the statistics are kept, enable() turns them on, live() -> integer the speed now,
 ---   on_change() rebuilds the menu }
 function M.start(daemon)
 	_daemon = daemon

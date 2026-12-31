@@ -25,7 +25,7 @@ local _host = nil
 local _desk = nil
 
 --- @param host table { read() -> text|nil, write(text) -> boolean, ports() -> the other ports of widget_desk.lua,
----   timings the registry of the system, on_change() called once there are widgets to see, or none any more }
+---   timings the registry of the system, on_change() called when the menu has another tick to draw }
 function M.bind(host)
 	if _host then error("the desktop widgets are bound already", 2) end
 	_host = host
@@ -88,12 +88,19 @@ function M.has_widgets()
 	return _desk ~= nil and #_desk.owner.board.widgets > 0
 end
 
---- Shows the widgets or hides them; without any, opens their page.
---- @param open function Opens the page.
+--- Whether the widgets are kept where they are, for the tick of the menu.
+--- @return boolean
+function M.is_locked()
+	return _desk ~= nil and _desk:is_locked()
+end
+
+--- Shows the widgets or hides them, locks them or lets them go; without any, opens the gallery.
+--- @param open function open(target) opens the page.
+--- @param field string "hidden" or "locked".
 --- @return boolean done
-function M.toggle(open)
-	if not M.has_widgets() then return open() end
-	_desk:toggle()
+function M.toggle(open, field)
+	if not M.has_widgets() then return open("gallery") end
+	_desk:toggle(field)
 	return true
 end
 

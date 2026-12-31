@@ -80,6 +80,8 @@
 	const post = makeHostBridge('widgets_bridge');
 	const $ = (id) => document.getElementById(id);
 	let state = null;
+	/** The last time the host said where to go: it says it again with every state. */
+	let aimed = 0;
 	/** The cards on the page, by the id of their widget and by the kind they offer. */
 	const cards = { mine: new Map(), gallery: new Map() };
 
@@ -281,12 +283,14 @@
 			card.item.remove();
 			held.delete(id);
 		}
-		for (const entry of entries) {
-			if (held.has(idOf(entry))) continue;
-			const card = create(entry);
-			held.set(idOf(entry), card);
-			$(list).append(card.item);
-		}
+		const items = entries.map((entry) => {
+			const id = idOf(entry);
+			if (!held.has(id)) held.set(id, create(entry));
+			return held.get(id).item;
+		});
+		// A card that moves loses the focus: they are placed only when one is not in its place.
+		const there = [...$(list).children];
+		if (items.some((item, i) => item !== there[i])) $(list).append(...items);
 		return held;
 	}
 
@@ -294,6 +298,8 @@
 		const problem = STATES[state.state];
 		$('state').textContent = problem ? t(problem) : '';
 		$('state').hidden = !problem;
+		const isOff = state.state === 'off';
+		$('enable').hidden = !isOff;
 		const nothing = state.widgets.length === 0;
 		$('none').hidden = !nothing;
 		$('switches').hidden = nothing;
@@ -311,7 +317,11 @@
 			card.above.checked = widget.above;
 			paint(card, widget);
 		}
-		const gallery = keep('gallery', state.kinds, ({ id }) => id, galleryCard);
+		// Without the statistics, what shows something at once comes first.
+		const offered = isOff
+			? [...state.kinds].sort((a, b) => a.needs_statistics - b.needs_statistics)
+			: state.kinds;
+		const gallery = keep('gallery', offered, ({ id }) => id, galleryCard);
 		for (const kind of state.kinds) {
 			const card = gallery.get(kind.id);
 			card.add.disabled = state.is_full;
@@ -319,10 +329,26 @@
 		}
 	}
 
-	/** The host's state: { state: the JSON the engine wrote }. */
+	/** Brings the gallery, the settings, or those of one widget under the eyes and the focus. */
+	function go(target) {
+		if (!target) return;
+		const card = cards.mine.get(Number(target));
+		if (card) {
+			card.item.scrollIntoView({ block: 'start' });
+			// The size, which every widget offers.
+			card.selects.size.focus({ preventScroll: true });
+			return;
+		}
+		const title = $(target === 'gallery' ? 'gallery-title' : 'mine-title');
+		title.scrollIntoView({ block: 'start' });
+		title.focus({ preventScroll: true });
+	}
+
+	/** The host's state: { state: the JSON the engine wrote, aim, target }. */
 	window.receiveWidgets = (message) => {
 		const next = JSON.parse(message.state);
 		if (state && next.session !== state.session) return;
+		const wasEnabling = document.activeElement === $('enable-now');
 		const removed = [...$('mine').children].findIndex((item) =>
 			item.contains(document.activeElement)
 		);
@@ -333,8 +359,13 @@
 			const left = state.widgets[Math.min(removed, state.widgets.length - 1)];
 			(left ? cards.mine.get(left.id).remove : $('close')).focus();
 		}
+		if (wasEnabling && $('enable').hidden) $('gallery-title').focus();
 		const notice = NOTICES[state.notice];
 		if (notice) $('status').textContent = t(notice);
+		if (message.aim > aimed) {
+			aimed = message.aim;
+			go(message.target);
+		}
 	};
 
 	for (const id of ['hidden', 'locked', 'discreet'])
@@ -345,8 +376,16 @@
 		look.addEventListener('change', () => {
 			if (state) draw();
 		});
+	$('enable-now').addEventListener('click', () => send('enable'));
 	const close = () => send('cancel');
 	$('close').addEventListener('click', close);
+	// A double click on a preview: a shortcut of the mouse for the button below it, which
+	// every other way uses.
+	document.addEventListener('dblclick', ({ target }) => {
+		if (!state || state.is_full) return;
+		const pressed = [...cards.gallery].find(([, { preview }]) => preview.contains(target));
+		if (pressed) send('add', { field: pressed[0] });
+	});
 	document.addEventListener('keydown', (event) => {
 		if (event.key === 'Escape' && !event.isComposing) close();
 	});

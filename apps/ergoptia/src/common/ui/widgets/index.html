@@ -18,11 +18,21 @@
 			<h1 data-i18n="widgets.title"></h1>
 			<p class="note" data-i18n="widgets.intro"></p>
 			<p id="state" class="strong" hidden></p>
+			<section id="enable" class="enable" role="region" aria-labelledby="enable-now" hidden>
+				<p id="enable-note" data-i18n="widgets.enable_note"></p>
+				<button
+					type="button"
+					id="enable-now"
+					class="primary"
+					aria-describedby="enable-note"
+					data-i18n="menu.metrics.enable"
+				></button>
+			</section>
 			<p id="status" class="strong" role="status" aria-live="polite"></p>
 		</header>
 		<main>
 			<section role="region" aria-labelledby="mine-title">
-				<h2 id="mine-title" data-i18n="widgets.on_desktop"></h2>
+				<h2 id="mine-title" tabindex="-1" data-i18n="widgets.on_desktop"></h2>
 				<p id="none" data-i18n="widgets.none" hidden></p>
 				<ul id="switches" class="switches">
 					<li class="switch">
@@ -42,7 +52,7 @@
 				<ul id="mine" class="mine"></ul>
 			</section>
 			<section role="region" aria-labelledby="gallery-title">
-				<h2 id="gallery-title" data-i18n="widgets.gallery"></h2>
+				<h2 id="gallery-title" tabindex="-1" data-i18n="widgets.gallery"></h2>
 				<p id="full" hidden></p>
 				<ul id="gallery" class="gallery"></ul>
 			</section>

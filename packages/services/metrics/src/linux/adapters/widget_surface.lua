@@ -30,11 +30,14 @@ local FONT_FAMILY = "Sans"
 -- Pango works in its own units; a pixel size is multiplied by this to get them.
 local PANGO_SCALE = 1024 -- system-api: PANGO_SCALE
 local PRIMARY_BUTTON = 1 -- system-api: GDK_BUTTON_PRIMARY
+local SECONDARY_BUTTON = 3 -- system-api: GDK_BUTTON_SECONDARY
 
 -- nil until probed; false when this machine cannot draw.
 local _gtk = nil
 -- The open windows by widget: { window, spec, drag, name }.
 local _open = {}
+-- The menu of the last right click: GTK forgets one that nothing holds.
+local _menu = nil
 local _handlers = {}
 
 
@@ -249,7 +252,34 @@ local function is_grip(entry, x, y)
 	return x >= at.w - grip and y >= at.h - grip
 end
 
+--- One row of the menu, as the manifest renderer gives it: { title, fn, disabled }.
+local function menu_item(g, row)
+	if row.title == "-" then return g.Gtk.SeparatorMenuItem() end
+	local item = g.Gtk.MenuItem({ label = row.title })
+	item:set_sensitive(not row.disabled)
+	item.on_activate = function()
+		local ok, failure = pcall(row.fn)
+		if not ok then Logger.error(LOG, "A row of the menu of a widget failed: %s.", tostring(failure)) end
+	end
+	return item
+end
+
+--- Opens the menu of a widget where the mouse is.
+local function open_menu(entry)
+	local rows = call("menu", entry.id)
+	if not rows then return end
+	_menu = _gtk.Gtk.Menu()
+	for _, row in ipairs(rows) do _menu:append(menu_item(_gtk, row)) end
+	_menu:show_all()
+	-- No event is given: GTK then takes the one being handled.
+	_menu:popup_at_pointer(nil)
+end
+
 local function on_press(entry, event)
+	if event.button == SECONDARY_BUTTON and not entry.spec.locked then
+		open_menu(entry)
+		return true
+	end
 	if event.button ~= PRIMARY_BUTTON or entry.spec.locked then return false end
 	entry.drag = { is_resize = is_grip(entry, event.x, event.y), x = event.x_root, y = event.y_root }
 	return true
@@ -291,7 +321,8 @@ local function on_release(entry, event)
 end
 
 --- Hands who follows the mouse.
---- @param handlers table { moving(id, x, y) -> area|nil, dropped(id, x, y), stretched(id, w, h) }
+--- @param handlers table { moving(id, x, y) -> area|nil, dropped(id, x, y), stretched(id, w, h),
+---   menu(id) -> rows of the manifest renderer }
 function M.listen(handlers)
 	_handlers = handlers
 end
@@ -369,7 +400,10 @@ function M.close(id)
 	local entry = _open[id]
 	if not entry then return end
 	_open[id] = nil
+	-- Nothing more may run the events of GTK once the last widget is gone.
+	local display = entry.window:get_display()
 	entry.window:destroy()
+	display:flush()
 end
 
 --- Every monitor, the primary first, as the engine places widgets on them.

@@ -32,11 +32,11 @@ local Logger = require("core.logger.engine.logger")
 local LOG = "menu.branch_rows"
 
 --- Menu module keys whose rows read only that module's state.
-M.BRANCH_LOCAL = { keystats = true, shortcuts = true, tap_holds = true, gestures = true, apps = true }
+M.BRANCH_LOCAL = { keystats = true, shortcuts = true, tap_holds = true, gestures = true, widgets = true, apps = true }
 
 --- Menu module keys whose rows a branch-local refresh may reuse.
 M.REUSED = {
-	keystats = true, shortcuts = true, tap_holds = true, gestures = true, apps = true,
+	keystats = true, shortcuts = true, tap_holds = true, gestures = true, widgets = true, apps = true,
 	keyboard_layout = true, about = true,
 }
 

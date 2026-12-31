@@ -164,7 +164,6 @@ local function _manifest_metrics_rows(ctx, k)
 			return ok and readout.is_running() or false
 		end,
 	}
-	getters["desktop_widgets_visible"] = require("metrics.engine.view.widgets.widget_service").is_visible
 
 	--- Opens one of the two metrics windows through the webview manager.
 	--- @param app string Window id, e.g. "metrics_typing".
@@ -345,9 +344,7 @@ local function _manifest_metrics_rows(ctx, k)
 		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
 			backup = vault("backup") },
 		filters = filter_port,
-		windows = { typing = open_window("metrics_typing"), apps = open_window("metrics_apps"),
-			widgets = function() return require("metrics.ui.widgets.window").open() end },
-		widgets = { toggle = function() return require("metrics.ui.widgets.window").toggle() end },
+		windows = { typing = open_window("metrics_typing"), apps = open_window("metrics_apps") },
 		wpm_widget = wpm_widget_port,
 		wpm_readout = { toggle = toggle_tray_readout, toggle_colors = toggle_tray_readout_colors },
 	})

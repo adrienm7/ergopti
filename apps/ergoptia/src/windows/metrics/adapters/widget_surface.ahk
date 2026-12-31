@@ -81,7 +81,7 @@ class _WidgetGdip extends _WPMGdipFrameNative {
 
 class WidgetSurface {
 	static Windows := Map()
-	; { Moving (Id, X, Y) -> area or 0, Dropped (Id, X, Y), Stretched (Id, W, H) }
+	; { Moving (Id, X, Y) -> area or 0, Dropped (Id, X, Y), Stretched (Id, W, H), Menu (Id) }
 	static Handlers := 0
 	static Drag := 0
 	; What GDI+ keeps while there is a widget (_WPMGdipAcquire), 0 without one.
@@ -90,8 +90,8 @@ class WidgetSurface {
 	static OPAQUE := 255 ; system-api: the alpha of a full color
 	; Hebrew and Arabic: a text whose first letter is one of theirs starts at the right.
 	static RIGHT_TO_LEFT := "^[^A-Za-z]*[\x{0590}-\x{08FF}]"
-	; WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_LBUTTONUP, WM_CAPTURECHANGED, WM_SETCURSOR.
-	static MESSAGES := [0x0201, 0x0200, 0x0202, 0x0215, 0x0020]
+	; WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_LBUTTONUP, WM_CAPTURECHANGED, WM_SETCURSOR, WM_RBUTTONUP.
+	static MESSAGES := [0x0201, 0x0200, 0x0202, 0x0215, 0x0020, 0x0205]
 }
 
 
@@ -277,7 +277,7 @@ _WidgetSurface_IsGrip(Entry, At) {
 
 ; Follows the mouse over the widgets: a message of another window is left alone.
 _WidgetSurface_OnMessage(WParam, LParam, Message, Hwnd) {
-	static DOWN := 0x0201, MOVE := 0x0200, UP := 0x0202, LOST := 0x0215, CURSOR := 0x0020, SIZE_NWSE := 32642
+	static DOWN := 0x0201, MOVE := 0x0200, UP := 0x0202, LOST := 0x0215, CURSOR := 0x0020, RIGHT := 0x0205, SIZE_NWSE := 32642
 	Drag := WidgetSurface.Drag
 	if Drag && Hwnd == Drag.Hwnd && Message != CURSOR {
 		At := _WidgetSurface_Cursor()
@@ -300,11 +300,16 @@ _WidgetSurface_OnMessage(WParam, LParam, Message, Hwnd) {
 			return 0
 		}
 	}
-	if Message != DOWN && Message != CURSOR
+	if Message != DOWN && Message != CURSOR && Message != RIGHT
 		return
 	Entry := _WidgetSurface_Entry(Hwnd)
 	if !Entry || Entry.Spec.Locked
 		return
+	if Message == RIGHT {
+		; The menu holds its thread while it is open: the message is answered first.
+		TimerSetCallback(WidgetSurface.Handlers.Menu.Bind(Entry.Id), -1)
+		return 0
+	}
 	At := _WidgetSurface_Cursor()
 	if Message == DOWN {
 		WidgetSurface.Drag := { Id: Entry.Id, Hwnd: Hwnd, At: At, Area: Entry.Spec.Area, IsResize: _WidgetSurface_IsGrip(Entry, At) }
@@ -362,7 +367,7 @@ _WidgetSurface_Stop() {
 }
 
 ; Hands who follows the mouse.
-; @param {Object} Handlers { Moving, Dropped, Stretched }.
+; @param {Object} Handlers { Moving, Dropped, Stretched, Menu }.
 WidgetSurface_Follow(Handlers) {
 	WidgetSurface.Handlers := Handlers
 }

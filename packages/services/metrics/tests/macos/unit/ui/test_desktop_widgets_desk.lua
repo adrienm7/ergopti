@@ -4,4 +4,4 @@
 --- service costs nothing to who has no widget.
 local helpers = require("tests.helpers")
 require("tests.lua.metrics.widget_desk_contract").run(helpers)
-require("tests.lua.metrics.widget_service_contract")(helpers)
+require("tests.lua.metrics.widget_service_contract")(helpers, require("menu.engine.manifest_menu"), require("core.i18n.engine.i18n").get)

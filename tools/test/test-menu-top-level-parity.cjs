@@ -467,6 +467,7 @@ const APPROVED_TOP_LEVEL = [
 	'typing_trainer',
 	'hotstrings',
 	'metrics',
+	'widgets',
 	SEPARATOR,
 	'llm',
 	'agent',

@@ -104,6 +104,11 @@ main {
 	gap: 1.5rem;
 	margin-block: 1rem;
 }
+.enable {
+	display: grid;
+	gap: var(--wi-space);
+	justify-items: start;
+}
 .gallery {
 	display: grid;
 	gap: var(--wi-space);

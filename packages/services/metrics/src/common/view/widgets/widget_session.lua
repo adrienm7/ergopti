@@ -37,9 +37,9 @@ function M.new(push)
 end
 
 --- @param notice string What just happened, "" for nothing.
---- @return table
+--- @return table The state, and where the page goes when « aim » is not the last one it followed.
 function Session:state(notice)
-	return { state = self.desk:state(self.token, notice) }
+	return { state = self.desk:state(self.token, notice), aim = self.desk.aims, target = self.desk.target }
 end
 
 local function text_of(value)
@@ -70,9 +70,12 @@ end
 
 --- What opens the page in a window of a system.
 --- @param window table core/ui/ui/session_window.
---- @return function open() -> boolean opened, or the open window brought forward
+--- @return function open(target) -> boolean opened, or the open window brought forward; a
+---   named action gives no target, and the page stays where it is
 function M.opener(window)
-	return function()
+	return function(target)
+		local desk = Service.desk()
+		if target then desk:aim(target) else desk.target = "" end
 		return window:open(function()
 			local owner = {}
 			owner.session = M.new(function(state) window:send(owner, state) end)
@@ -81,11 +84,12 @@ function M.opener(window)
 	end
 end
 
---- What the row and the action « show the widgets » do.
---- @param open function Opens the page: without a widget, there is only that to show.
+--- What the row and the action « show the widgets » do, and the row that locks them.
+--- @param open function open(target) opens the page: without a widget, there is only that to show.
+--- @param field string "hidden" or "locked".
 --- @return function toggle() -> boolean done
-function M.toggler(open)
-	return function() return Service.toggle(open) end
+function M.toggler(open, field)
+	return function() return Service.toggle(open, field) end
 end
 
 return M

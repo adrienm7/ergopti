@@ -10,10 +10,11 @@ local HEADER = "ergopti-widgets\t1\t0\t0\t1\n"
 local WIDGET = "speed\tspeed\t2\t1\t7\t60\tblue\t100\t100\t0\t\t1\t0\t12\t12\n"
 local Service = require("metrics.engine.view.widgets.widget_service")
 local Session = require("metrics.engine.view.widgets.widget_session")
+local WidgetMenu = require("metrics.engine.view.widgets.widget_menu")
 
 --- A computer whose widgets are the ones of a file.
 local function computer(text)
-	local world = { ports = 0, shown = {}, written = nil, screens = nil, changes = 0 }
+	local world = { ports = 0, shown = {}, written = nil, screens = nil, changes = 0, is_on = true }
 	Service._reset()
 	Service.bind({
 		read = function() return text end,
@@ -33,7 +34,8 @@ local function computer(text)
 				show = function(id, spec) world.shown[id] = spec end,
 				close = function(id) world.shown[id] = nil end,
 				appearance = function() return "light" end,
-				is_on = function() return true end,
+				is_on = function() return world.is_on end,
+				enable = function() world.is_on = true end,
 				query = function() end,
 				typed = function() return 1 end,
 				live = function() return 0 end,
@@ -101,14 +103,16 @@ local function service(helpers)
 		end)
 
 		it("shows and hides them, or opens their page when there is none", function()
-			local opened = 0
-			local toggle = Session.toggler(function()
-				opened = opened + 1
+			local opened, target = 0, nil
+			local function open(on)
+				opened, target = opened + 1, on
 				return true
-			end)
+			end
+			local toggle, lock = Session.toggler(open, "hidden"), Session.toggler(open, "locked")
 			computer(nil)
 			helpers.assert_eq(toggle(), true)
 			helpers.assert_eq(opened, 1)
+			helpers.assert_eq(target, "gallery", "there is one to add")
 			computer(HEADER .. WIDGET)
 			Service.restore()
 			helpers.assert_eq(toggle(), true)
@@ -116,11 +120,86 @@ local function service(helpers)
 			helpers.assert_eq(toggle(), true)
 			helpers.assert_eq(Service.is_visible(), true)
 			helpers.assert_eq(opened, 1)
+			helpers.assert_eq(Service.is_locked(), false)
+			helpers.assert_eq(lock(), true)
+			helpers.assert_eq(Service.is_locked(), true)
+			helpers.assert_eq(Service.is_visible(), true)
 		end)
 
 		it("is bound once", function()
 			computer(nil)
 			helpers.assert_eq(pcall(Service.bind, {}), false)
+		end)
+	end)
+end
+
+--- Clicks the row of a menu that has this text.
+local function click(rows, title)
+	for _, row in ipairs(rows) do
+		if row.title == title then return row.fn() end
+	end
+	error("no row says " .. title)
+end
+
+--- The menus are drawn by the real renderer of the system, from the shared manifest.
+local function menus(helpers, renderer, text)
+	local it = tester(helpers)
+	helpers.describe("the menus of the desktop widgets", function()
+		local function window()
+			local seen = { asked = {} }
+			local function open(target)
+				seen.asked[#seen.asked + 1] = target
+				return true
+			end
+			seen.open, seen.toggle, seen.lock = open, Session.toggler(open, "hidden"), Session.toggler(open, "locked")
+			return seen
+		end
+
+		--- macOS and Linux do not name the rows of a branch alike.
+		local function entry_rows(seen)
+			local row = assert(WidgetMenu.entry(renderer, WidgetMenu.build(seen)))
+			return assert(row.menu or row.submenu)
+		end
+
+		it("adds a widget from the first row of the entry, and opens the settings apart", function()
+			computer(nil)
+			local seen = window()
+			local rows = entry_rows(seen)
+			helpers.assert_eq(rows[1].title, text("menu.widgets.add"))
+			rows[1].fn()
+			click(rows, text("menu.widgets.settings"))
+			click(rows, text("menu.widgets.show"))
+			click(rows, text("widgets.locked"))
+			helpers.assert_eq(table.concat(seen.asked, " "), "gallery settings gallery gallery")
+		end)
+
+		it("ticks what is shown and what is locked", function()
+			computer(HEADER .. WIDGET)
+			Service.restore()
+			local seen = window()
+			click(entry_rows(seen), text("widgets.locked"))
+			local ticks = {}
+			for _, row in ipairs(entry_rows(seen)) do
+				if row.checked then ticks[#ticks + 1] = row.title end
+			end
+			helpers.assert_eq(table.concat(ticks, ", "), text("menu.widgets.show") .. ", " .. text("widgets.locked"))
+		end)
+
+		it("settles, adds, hides, locks and removes from a right click", function()
+			local world = computer(HEADER .. WIDGET)
+			Service.restore()
+			local seen = window()
+			local function choose(key) click(WidgetMenu.of_widget(renderer, WidgetMenu.build(seen, 1)), text(key)) end
+			choose("menu.widgets.this_settings")
+			choose("menu.widgets.add_another")
+			helpers.assert_eq(table.concat(seen.asked, " "), "1 gallery")
+			choose("widgets.locked")
+			helpers.assert_eq(Service.is_locked(), true)
+			choose("widgets.hide_all")
+			helpers.assert_eq(Service.is_visible(), false)
+			choose("menu.widgets.remove_this")
+			helpers.assert_eq(Service.has_widgets(), false)
+			helpers.assert_eq(next(world.shown), nil)
 		end)
 	end)
 end
@@ -153,6 +232,31 @@ local function session_of_the_page(helpers)
 			helpers.assert_eq(next(world.shown), nil)
 		end)
 
+		it("turns the statistics on in one press, and the widget lives at once", function()
+			local world = computer(HEADER .. WIDGET)
+			world.is_on = false
+			local session = Session.new(function() end)
+			helpers.assert_eq(Json.decode(session:handle("ready").state).state, "off")
+			helpers.assert_eq(ask(session, "enable").state, "loading")
+			helpers.assert_eq(world.is_on, true)
+		end)
+
+		it("goes where it was asked to, once for each time", function()
+			computer(HEADER .. WIDGET)
+			local opened = {}
+			local open = Session.opener({ open = function(_, make) opened[#opened + 1] = make() return true end, send = function() end })
+			open("gallery")
+			local first = opened[1].session:handle("ready")
+			helpers.assert_eq(first.target, "gallery")
+			open()
+			helpers.assert_eq(opened[2].session:handle("ready").aim, first.aim, "a named action moves nothing")
+			helpers.assert_eq(opened[2].session:handle("ready").target, "", "nor in a page just opened")
+			open("1")
+			helpers.assert_eq(opened[3].session:handle("ready").aim, first.aim + 1)
+			helpers.assert_eq(opened[3].session:handle("ready").target, "1")
+			for _, owner in ipairs(opened) do owner.session:close() end
+		end)
+
 		it("ignores what is not a message of its page", function()
 			computer(nil)
 			local session = Session.new(function() end)
@@ -183,7 +287,11 @@ local function session_of_the_page(helpers)
 	end)
 end
 
-return function(helpers)
+--- @param helpers table
+--- @param renderer table The manifest renderer of the system.
+--- @param text function text(key) -> what the system shows for it.
+return function(helpers, renderer, text)
 	service(helpers)
+	menus(helpers, renderer, text)
 	session_of_the_page(helpers)
 end

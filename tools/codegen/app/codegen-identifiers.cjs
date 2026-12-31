@@ -58,6 +58,7 @@ const GROUPS = [
 	'hotstring_template',
 	'emoji_picker',
 	'hotstring_import',
+	'desktop_widgets',
 	'clipboard_history',
 	'linux_launchers',
 	'linux_desktop',
@@ -91,6 +92,7 @@ const LUA_ONLY_GROUPS = new Set([
 	'hotstring_template',
 	'emoji_picker',
 	'hotstring_import',
+	'desktop_widgets',
 	'clipboard_history',
 	'linux_launchers',
 	'linux_desktop',
@@ -121,12 +123,14 @@ const SWIFT_GROUPS = GROUPS.filter(
 // same catalogue as the Lua drivers (core/i18n/engine/i18n.ahk _I18nDetectSystemLocale, I18W-001),
 // the Windows template executor reads the counters file name, the emoji picker
 // its state file name, and the import from
-// other applications its pending request and its catalogue.
+// other applications its pending request and its catalogue; the wizard keeps the one of
+// the gallery of the widgets the same way.
 const AHK_GROUPS = [
 	...PROJECTED_GROUPS,
 	'hotstring_template',
 	'emoji_picker',
 	'hotstring_import',
+	'desktop_widgets',
 	'clipboard_history',
 	'locales',
 	...WINDOWS_ONLY_GROUPS
@@ -349,6 +353,7 @@ const AHK_CLASS = {
 	hotstring_template: 'HotstringTemplate',
 	emoji_picker: 'EmojiPicker',
 	hotstring_import: 'HotstringImport',
+	desktop_widgets: 'DesktopWidgets',
 	clipboard_history: 'ClipboardHistory',
 	locales: 'Locales',
 	windows_vendor: 'WindowsVendor'

@@ -365,6 +365,7 @@ function M.ports()
 	Host.add(out, "now_ms")
 	Host.add(out, "today")
 	Host.add(out, "letters")
+	Host.add(out, "enable")
 	return out
 end
 

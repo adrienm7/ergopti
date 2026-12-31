@@ -32,7 +32,7 @@ end
 
 --- @return table surface, table world
 local function surface()
-	local world = { calls = {}, windows = {} }
+	local world = { calls = {}, windows = {}, menu = nil }
 	local function layout()
 		local self = { text = "", size = 0, width = nil }
 		function self:get_context() return {} end
@@ -56,6 +56,18 @@ local function surface()
 				get_window = function() return nil end, destroy = function() world.is_destroyed = true end })
 			world.windows[#world.windows + 1] = window
 			return window
+		end,
+		Menu = function()
+			world.menu = { items = {} }
+			function world.menu:append(item) self.items[#self.items + 1] = item end
+			function world.menu:show_all() end
+			function world.menu:popup_at_pointer(event) self.is_shown = event == nil end
+			return world.menu
+		end,
+		SeparatorMenuItem = function() return { label = "-" } end,
+		MenuItem = function(item)
+			function item:set_sensitive(is_sensitive) self.is_sensitive = is_sensitive end
+			return item
 		end },
 		Gdk = { EventMask = { BUTTON_PRESS_MASK = 1, BUTTON_RELEASE_MASK = 2, POINTER_MOTION_MASK = 4 } },
 		cairo = { FontOptions = { create = function() return { set_antialias = function() end } end },
@@ -135,7 +147,7 @@ local function stands()
 		Contract.drag(helpers, module, {
 			down = function(x, y)
 				at = { x = x, y = y }
-				helpers.assert_eq(send("on_button_press_event", 0, 0, 3), false, "another button does nothing")
+				helpers.assert_eq(send("on_button_press_event", 0, 0, 2), false, "another button does nothing")
 				send("on_button_press_event", 0, 0)
 			end,
 			move = function(dx, dy)
@@ -148,6 +160,28 @@ local function stands()
 		})
 		module.show(7, spec_of({}, { locked = true }))
 		helpers.assert_eq(send("on_button_press_event", 0, 0), false)
+		helpers.assert_eq(send("on_button_press_event", 0, 0, 3), false, "a locked widget has no menu")
+		helpers.assert_eq(world.menu, nil)
+	end)
+
+	helpers.it("opens a menu on a right click", function()
+		local module, world = surface()
+		local function send(name, x, y, button)
+			local window = world.windows[1]
+			return window[name](window, { x = x, y = y, x_root = x, y_root = y, button = button })
+		end
+		Contract.menu(helpers, module, {
+			right = function(x, y) helpers.assert_eq(send("on_button_press_event", x, y, 3), true) end,
+			move = function(dx, dy) send("on_motion_notify_event", dx, dy, 0) end,
+			titles = function()
+				local titles = {}
+				for i, item in ipairs(world.menu.items) do titles[i] = item.label end
+				return titles
+			end,
+			choose = function(i) world.menu.items[i].on_activate() end,
+		})
+		helpers.assert_eq(world.menu.is_shown, true)
+		helpers.assert_eq(world.menu.items[3].is_sensitive, false)
 	end)
 
 

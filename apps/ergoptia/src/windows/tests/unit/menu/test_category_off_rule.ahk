@@ -139,7 +139,7 @@ Test("menu: a greyed row of an off category names the reason (category-off-rule)
 _MCO_RealMetricsMenu() {
 	global MetricsShortcuts
 	Saved := MetricsShortcuts.enabled
-	Live := [t("menu.metrics.enable"), t("menu.metrics.show_typing"), t("menu.metrics.show_apps"), t("menu.metrics.widgets")]
+	Live := [t("menu.metrics.enable"), t("menu.metrics.show_typing"), t("menu.metrics.show_apps")]
 	try {
 		MetricsShortcuts.enabled := false
 		Clickable := 0
@@ -151,7 +151,7 @@ _MCO_RealMetricsMenu() {
 				Assert(Row["greyed"], "greyed with metrics off: " . Row["label"])
 			}
 		}
-		AssertEqual(Live.Length, Clickable, "the switch, the two readers and the page of the widgets")
+		AssertEqual(Live.Length, Clickable, "the switch and the two readers")
 		MetricsShortcuts.enabled := true
 		Found := false
 		for Row in _MCO_Rows(BuildMetricsMenu()) {

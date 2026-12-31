@@ -18,9 +18,10 @@ local window = SessionWindow.new({ app_id = Session.APP_ID, bridge = Session.BRI
 local open = Session.opener(window)
 
 --- Opens the page, or brings forward the one already open.
+--- @param target string|nil What it shows first: "gallery", "settings", or the number of a widget.
 --- @return boolean opened
-function M.open()
-	local opened = open()
+function M.open(target)
+	local opened = open(target)
 	-- The statistics of the gallery are read while the page is open.
 	require("metrics.ui.widgets.desk").follow()
 	return opened
@@ -28,6 +29,10 @@ end
 
 --- Shows every widget of the desktop, or hides them.
 --- @return boolean done
-M.toggle = Session.toggler(M.open)
+M.toggle = Session.toggler(M.open, "hidden")
+
+--- Keeps every widget where it is, or lets them be moved.
+--- @return boolean done
+M.lock = Session.toggler(M.open, "locked")
 
 return M

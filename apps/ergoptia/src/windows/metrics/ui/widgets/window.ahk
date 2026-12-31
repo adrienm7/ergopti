@@ -58,9 +58,12 @@ class WidgetSession {
 		return Map("reply", this.Reply(Notice), "close", false)
 	}
 
-	; What the page draws, as the message it takes.
+	; What the page draws, as the message it takes, and where it goes when « aim » is not the
+	; last one it followed.
 	; @param {String} Notice What just happened, "" for nothing.
-	Reply(Notice) => "{" . JsonStringLiteral("state") . ":" . JsonStringLiteral(this.Desk.State(this.Token, Notice)) . "}"
+	Reply(Notice) => "{" . JsonStringLiteral("state") . ":" . JsonStringLiteral(this.Desk.State(this.Token, Notice)) . ","
+		. JsonStringLiteral("aim") . ":" . this.Desk.Aims . "," . JsonStringLiteral("target") . ":"
+		. JsonStringLiteral(this.Desk.Target) . "}"
 
 	; Ends the session: the statistics of the gallery are no longer read.
 	Close() {
@@ -73,10 +76,15 @@ class WidgetSession {
 
 /**
  * Opens the page of the widgets, or brings forward the one already open.
+ * @param {String} Target What it shows first: "gallery", "settings", the number of a widget, or "".
  * @param {Func} OpenFn Test seam: OpenFn(Opts) with WebViewHost.TryOpen's result.
  * @returns {Boolean} Whether a window is open.
  */
-WidgetWindow_Open(OpenFn := 0) {
+WidgetWindow_Open(Target := "", OpenFn := 0) {
+	if Target != ""
+		WidgetDesk_Desk().Aim(Target)
+	else
+		WidgetDesk_Desk().Target := ""
 	if !HasMethod(OpenFn, "Call")
 		OpenFn := (Opts) => WebViewHost.TryOpen("widgets", Opts)
 	LoggerInfo("Widgets", "Opening the page of the widgets.")

@@ -62,6 +62,7 @@ const ROOT_SUBMENUS = {
 	keyboard_layout: 'layout_menu',
 	hotstrings: 'hotstrings_menu',
 	metrics: 'metrics_menu',
+	widgets: 'widgets_menu',
 	llm: 'llm_menu',
 	agent: 'agent_menu',
 	apps: 'apps_menu',

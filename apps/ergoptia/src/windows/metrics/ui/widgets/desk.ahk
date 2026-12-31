@@ -101,10 +101,12 @@ WidgetDesk_Desk() {
 		return WidgetDesk.Desk
 	WidgetHost_SetPorts(t, WidgetDesk_ShortcutLabel, _WidgetDesk_Application)
 	WidgetSurface_Follow({ Moving: (Id, X, Y) => WidgetDesk_Desk().Moving(Id, X, Y),
-		Dropped: (Id, X, Y) => WidgetDesk_Desk().Dropped(Id, X, Y), Stretched: (Id, W, H) => WidgetDesk_Desk().Stretched(Id, W, H) })
+		Dropped: (Id, X, Y) => WidgetDesk_Desk().Dropped(Id, X, Y), Stretched: (Id, W, H) => WidgetDesk_Desk().Stretched(Id, W, H),
+		Menu: WidgetMenu_Open })
 	WidgetDesk.Desk := WidgetDeskOwner(Map("read", _WidgetDesk_Kept, "write", (Text) => ST_Set(WidgetBoard_KeptAs(), Text),
 		"screens", WidgetSurface_Screens, "show", WidgetSurface_Show, "close", WidgetSurface_Close,
-		"appearance", _WidgetDesk_Appearance, "is_on", () => MetricsShortcuts.enabled, "query", _WidgetDesk_Query,
+		"appearance", _WidgetDesk_Appearance, "is_on", () => MetricsShortcuts.enabled,
+		"enable", () => MetricsShortcuts.enabled || _MetricsSetEnabledLive(true), "query", _WidgetDesk_Query,
 		"typed", _WidgetDesk_Typed, "live", () => WPMWidget_Calc()["wpm"], "is_shared", WidgetSurface_IsPresented,
 		"letters", () => _KeyboardMap_Levels()["base"], "language", I18nGetLocale, "now_ms", () => A_TickCount, "today", _WidgetDesk_Today),
 		Map("read_ms", TimingsGet("ui", "widgets_worker_read_ms"), "watch_ms", TimingsGet("ui", "widgets_watch_ms"),
@@ -163,12 +165,19 @@ WidgetDesk_IsVisible() {
 	return WidgetDesk.Desk && WidgetDesk.Desk.IsVisible()
 }
 
-; Shows the widgets or hides them; without any, opens their page.
+; Whether the widgets are kept where they are, for the tick of the menu.
+; @returns {Boolean}
+WidgetDesk_IsLocked() {
+	return WidgetDesk.Desk && WidgetDesk.Desk.IsLocked()
+}
+
+; Shows the widgets or hides them, locks them or lets them go; without any, opens the gallery.
+; @param {String} Field "hidden" or "locked".
 ; @returns {Boolean} Done.
-WidgetDesk_Toggle() {
+WidgetDesk_Toggle(Field := "hidden") {
 	if !WidgetDesk.Desk || !WidgetDesk.Desk.HasWidgets()
-		return WidgetWindow_Open()
-	WidgetDesk.Desk.Toggle()
+		return WidgetWindow_Open("gallery")
+	WidgetDesk.Desk.Toggle(Field)
 	WidgetDesk_Pace()
 	return true
 }

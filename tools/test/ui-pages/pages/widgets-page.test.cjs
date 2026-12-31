@@ -194,3 +194,51 @@ test('another language writes the cards again; the state of another window is ig
 	page.receive({ session: 'another', widgets: [] });
 	assert.equal(page.cards('mine').length, STATE.widgets.length);
 });
+
+test('a preview pressed twice adds its widget, unless the desktop is full', () => {
+	const page = openPage();
+	const [preview] = page.cards('gallery')[0].children;
+	const press = (target) => dispatch(page.document, 'dblclick', { target });
+	press(preview);
+	assert.deepEqual(page.take(), [
+		{ session: STATE.session, action: 'add', field: STATE.kinds[0].id }
+	]);
+	press(page.byId('gallery-title'));
+	assert.deepEqual(page.take(), []);
+	page.receive({ is_full: true });
+	press(preview);
+	assert.deepEqual(page.take(), []);
+});
+
+test('statistics that are off are turned on in one press, in the page', () => {
+	const order = (page) => page.cards('gallery').map((card) => card.querySelector('h3').textContent);
+	const usual = order(openPage());
+	const page = openPage({ state: 'off' });
+	assert.deepEqual(page.shown('enable'), ['enable']);
+	const free = usual.filter((_, i) => !STATE.kinds[i].needs_statistics);
+	assert.ok(free.length > 0);
+	assert.deepEqual(order(page).slice(0, free.length), free, 'what works at once comes first');
+	page.byId('enable-now').focus();
+	dispatch(page.byId('enable-now'), 'click');
+	assert.deepEqual(page.take(), [{ session: STATE.session, action: 'enable' }]);
+	page.receive({ state: 'loading' });
+	assert.deepEqual(page.shown('enable'), []);
+	assert.equal(page.document.focusedId, 'gallery-title', 'the focus is not lost with the button');
+	assert.deepEqual(order(page), usual);
+});
+
+test('the page goes where it was asked to, once for each time', () => {
+	const page = openPage();
+	page.receive({}, { aim: 1, target: 'gallery' });
+	assert.equal(page.document.focusedId, 'gallery-title');
+	page.byId('close').focus();
+	page.receive({}, { aim: 1, target: 'gallery' });
+	assert.equal(page.document.focusedId, 'close', 'a later state moves nothing');
+	page.receive({}, { aim: 2, target: 'settings' });
+	assert.equal(page.document.focusedId, 'mine-title');
+	page.receive({}, { aim: 3, target: String(WIDGET.id) });
+	assert.ok(page.document.focused === page.settings()['widgets.field_size']);
+	page.byId('close').focus();
+	page.receive({}, { aim: 4, target: '' });
+	assert.equal(page.document.focusedId, 'close');
+});

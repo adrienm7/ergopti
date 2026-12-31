@@ -41,7 +41,7 @@ record_ms = 60000
 [desk]
 ports = [
 	"read", "write", "screens", "show", "close", "appearance", "is_on", "query", "typed", "live",
-	"is_shared", "language", "now_ms", "today", "letters",
+	"is_shared", "language", "now_ms", "today", "letters", "enable",
 ]
 
 # The programs that run only while the screen is recorded or shared, as each system

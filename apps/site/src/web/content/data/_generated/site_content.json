@@ -53912,7 +53912,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1489,
+			"js_checks": 1490,
 			"windows_ahk_files": 3981,
 			"macos_lua_files": 5722,
 			"linux_lua_files": 3463,

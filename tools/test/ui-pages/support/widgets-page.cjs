@@ -77,8 +77,8 @@ function loadPage() {
 		painted,
 		looks,
 		take: () => messages.splice(0),
-		receive(extra = {}) {
-			sandbox.receiveWidgets({ state: JSON.stringify({ ...STATE, ...extra }) });
+		receive(extra = {}, go = {}) {
+			sandbox.receiveWidgets({ state: JSON.stringify({ ...STATE, ...extra }), ...go });
 			return page;
 		},
 		cards: (list) => byId(list).children,

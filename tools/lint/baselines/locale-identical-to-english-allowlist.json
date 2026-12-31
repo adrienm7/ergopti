@@ -5233,7 +5233,7 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "es", "fr", "nl", "pt"]
 		},
-		"menu.metrics.widgets": {
+		"menu.widgets.title": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "es", "fr", "nl", "pt"]
 		}

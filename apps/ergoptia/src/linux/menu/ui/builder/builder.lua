@@ -216,6 +216,8 @@ local _build_agent = require("ai.ui.menu.agent").build
 
 local _build_metrics = require("metrics.ui.menu.metrics").build
 
+local _build_widgets = require("metrics.ui.menu.widgets").build
+
 local _build_shortcuts = require("shortcuts.ui.menu.shortcuts").build
 
 local _build_tap_holds = require("tap_hold.ui.menu_tap_holds").build
@@ -340,6 +342,7 @@ function M.build(ctx)
 		["llm"]             = _build_llm,
 		["agent"]           = _build_agent,
 		["metrics"]         = _build_metrics,
+		["widgets"]         = _build_widgets,
 		["shortcuts"]       = _build_shortcuts,
 		["tap_holds"]       = _build_tap_holds,
 		["gestures"]        = _build_gestures,

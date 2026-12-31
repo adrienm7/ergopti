@@ -383,6 +383,16 @@ rows = []
 checked_when = ["keystats_enabled"]
 boot_deferred = true
 
+# The widgets of the desktop, an entry of their own since 2026-12-31 (maintainer: a new
+# user could not find how one is added inside the metrics). Not ticked: a tick here is a
+# category that is on, and the widgets have no switch.
+[[menu.top_level]]
+type = "group"
+id = "widgets"
+i18n = "menu.widgets.title"
+rows = []
+boot_deferred = true
+
 [[menu.top_level]]
 id = "---"
 
@@ -1044,6 +1054,67 @@ i18n = "menu.agent.model_missing"
 caption_getter = "agent_system_model_caption"
 caption_format = "numbered"
 disabled_when = ["agent_system_model_ready"]
+
+# The widgets of the desktop (common/ui/widgets): the gallery, their settings, then the
+# two choices that hold for all of them. Every row stays live: they say it themselves
+# when the statistics are off, and without a widget the last two open the gallery.
+[[menu.widgets_menu]]
+type = "command"
+id = "desktop_widgets_add"
+i18n = "menu.widgets.add"
+
+[[menu.widgets_menu]]
+type = "command"
+id = "desktop_widgets_open"
+i18n = "menu.widgets.settings"
+
+[[menu.widgets_menu]]
+type = "---"
+
+[[menu.widgets_menu]]
+type = "check"
+id = "desktop_widgets_shown"
+i18n = "menu.widgets.show"
+checked_when = ["desktop_widgets_visible"]
+
+[[menu.widgets_menu]]
+type = "check"
+id = "desktop_widgets_locked"
+i18n = "widgets.locked"
+checked_when = ["desktop_widgets_locked"]
+
+# What a right click on a widget offers. No tick: a locked widget lets the click through,
+# and a hidden one has none.
+[[menu.desktop_widget_menu]]
+type = "command"
+id = "desktop_widget_settings"
+i18n = "menu.widgets.this_settings"
+
+[[menu.desktop_widget_menu]]
+type = "command"
+id = "desktop_widget_another"
+i18n = "menu.widgets.add_another"
+
+[[menu.desktop_widget_menu]]
+type = "---"
+
+[[menu.desktop_widget_menu]]
+type = "command"
+id = "desktop_widget_lock"
+i18n = "widgets.locked"
+
+[[menu.desktop_widget_menu]]
+type = "command"
+id = "desktop_widget_hide"
+i18n = "widgets.hide_all"
+
+[[menu.desktop_widget_menu]]
+type = "---"
+
+[[menu.desktop_widget_menu]]
+type = "command"
+id = "desktop_widget_remove"
+i18n = "menu.widgets.remove_this"
 
 # The Applications submenu: one row per bundled app, each launching it. macOS
 # lists the bundles found on disk; Linux and Windows list their two apps. A row
@@ -2688,24 +2759,6 @@ type = "command"
 id = "show_apps"
 i18n = "menu.metrics.show_apps"
 readable_when_off = true
-
-[[menu.metrics_menu]]
-type = "---"
-
-# The widgets of the desktop (common/ui/widgets): their page, then all of them shown
-# or hidden. They read stored history only, and say it when the statistics are off.
-[[menu.metrics_menu]]
-type = "command"
-id = "desktop_widgets_open"
-i18n = "menu.metrics.widgets"
-readable_when_off = true
-
-[[menu.metrics_menu]]
-type = "check"
-id = "desktop_widgets_shown"
-i18n = "menu.metrics.show_widgets"
-checked_when = ["desktop_widgets_visible"]
-disabled_when = ["keystats_enabled"]
 
 [[menu.metrics_menu]]
 type = "---"

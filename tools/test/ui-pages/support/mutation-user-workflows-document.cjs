@@ -237,7 +237,9 @@ class Element {
 	}
 
 	focus() {
-		if (!FOCUSABLE_TAGS.has(this.tag) || this.disabled || !this.isConnected) return;
+		// A tabindex, -1 included, lets a script give the focus to any element.
+		const canFocus = FOCUSABLE_TAGS.has(this.tag) || this.getAttribute('tabindex') !== null;
+		if (!canFocus || this.disabled || !this.isConnected) return;
 		for (let at = this; at; at = at.parentNode) if (at.hidden) return;
 		this.ownerDocument.focused = this;
 	}

@@ -23,6 +23,7 @@ local hs = hs
 local Choices = require("metrics.engine.view.widgets.widget_choices")
 local Host = require("metrics.engine.view.widgets.widget_host")
 local Logger = require("core.logger.engine.logger")
+local TimerScheduler = require("core.events.timer_scheduler")
 local TooltipConfig = require("core.ui.ui.tooltip.config")
 
 local LOG = "metrics.adapters.widget_surface"
@@ -175,7 +176,8 @@ end
 -- =====================================
 
 --- Hands who follows the mouse.
---- @param handlers table { moving(id, x, y) -> area|nil, dropped(id, x, y), stretched(id, w, h) }
+--- @param handlers table { moving(id, x, y) -> area|nil, dropped(id, x, y), stretched(id, w, h),
+---   menu(id) -> rows of the manifest renderer }
 function M.listen(handlers)
 	_handlers = handlers
 end
@@ -186,9 +188,32 @@ local function taken(entry)
 	return entry.spec.area.x + at.x - entry.drag.x, entry.spec.area.y + at.y - entry.drag.y
 end
 
+--- Whether the button that is down asks for a menu: the right one, or the left one with
+--- Control, as everywhere on macOS. A canvas gives the same event for every button.
+local function asks_for_menu()
+	return hs.eventtap.checkMouseButtons().right == true or hs.eventtap.checkKeyboardModifiers().ctrl == true
+end
+
+--- Opens the menu of a widget where the mouse is, once the click is over: macOS answers
+--- nothing else while a menu is open.
+local function open_menu(id)
+	local at = hs.mouse.absolutePosition()
+	TimerScheduler.after(0, function()
+		local item = hs.menubar.new(false)
+		if not item then return Logger.error(LOG, "macOS gave no menu for a widget.") end
+		local opened, failure = pcall(function()
+			item:setMenu(_handlers.menu(id))
+			item:popupMenu(at)
+		end)
+		item:delete()
+		if not opened then Logger.error(LOG, "The menu of a widget failed: %s.", tostring(failure)) end
+	end)
+end
+
 local function follow(entry, id, event, x, y)
 	local spec = entry.spec
 	if event == "mouseDown" then
+		if asks_for_menu() then return open_menu(id) end
 		local at = hs.mouse.absolutePosition()
 		entry.drag = { x = at.x, y = at.y, is_resize = x >= spec.area.w - spec.grip and y >= spec.area.h - spec.grip }
 		return

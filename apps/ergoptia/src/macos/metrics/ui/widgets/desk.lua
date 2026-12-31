@@ -84,11 +84,17 @@ local function ports()
 		moving = function(...) return Service.desk():moving(...) end,
 		dropped = function(...) Service.desk():dropped(...) end,
 		stretched = function(...) Service.desk():stretched(...) end,
+		menu = function(id)
+			local WidgetMenu = require("metrics.engine.view.widgets.widget_menu")
+			return WidgetMenu.of_widget(require("menu.engine.manifest_menu"),
+				WidgetMenu.build(require("metrics.ui.widgets.window"), id))
+		end,
 	})
 	return {
 		screens = Surface.screens, show = Surface.show, close = Surface.close, appearance = appearance, query = query,
 		letters = function() return _menu.letters() end, is_shared = is_shared, language = I18n.get_locale, text = I18n.get,
 		is_on = function() return _menu.is_on() end,
+		enable = function() return _menu.enable() end,
 		live = function() return math.floor(require("metrics.engine").get_live_stats().wpm or 0) end,
 		typed = function() return System.changed_at(database()) end,
 		now_ms = now_ms,
@@ -118,7 +124,7 @@ function M.follow()
 end
 
 --- Starts the widgets of the last time. Called at each build of the menu.
---- @param menu table { is_on() -> boolean whether the statistics are kept, on_change() draws the menu again,
+--- @param menu table { is_on() -> boolean whether the statistics are kept, enable() turns them on, on_change() draws the menu again,
 ---   letters() -> KeyboardEvent.code -> what the key types }
 function M.start(menu)
 	_menu = menu

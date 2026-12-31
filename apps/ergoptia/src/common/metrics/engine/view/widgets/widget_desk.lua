@@ -268,8 +268,8 @@ function Desk:keep()
 	if not written then Logger.error(LOG, "The widgets could not be written: they are lost when the program stops.") end
 	self.next_watch, self.next_look = 0, 0
 	if self:is_needed() then self:tick() else self:draw() end
-	if self.was_visible ~= self:is_visible() then
-		self.was_visible = self:is_visible()
+	if self.told ~= self:ticks() then
+		self.told = self:ticks()
 		self.on_change()
 	end
 	return written
@@ -282,6 +282,12 @@ end
 --- @param value string
 --- @return string What happened, "" for nothing.
 function Desk:act(action, id, field, value)
+	if action == "enable" then
+		self.ports.enable()
+		self.next_watch = 0
+		self:tick()
+		return ""
+	end
 	local screens = self.ports.screens()
 	if #screens == 0 then return "" end
 	local done = Page.act(self.owner.board, action, id, field, value, screens)
@@ -289,14 +295,41 @@ function Desk:act(action, id, field, value)
 	return done
 end
 
---- Shows all the widgets, or hides them.
---- @return boolean Whether they are shown now.
-function Desk:toggle()
+--- Turns over a choice that holds for all the widgets.
+--- @param field string "hidden" or "locked".
+--- @return boolean Whether it holds now.
+function Desk:toggle(field)
 	local board = self.owner.board
-	Board.set_all(board, "hidden", board.hidden and "0" or "1")
+	Board.set_all(board, field, board[field] and "0" or "1")
 	self:keep()
 	self:tell()
-	return not board.hidden
+	return board[field]
+end
+
+--- Whether the widgets are kept where they are.
+--- @return boolean
+function Desk:is_locked()
+	return self.owner.board.locked
+end
+
+--- What the menu ticks.
+--- @return string
+function Desk:ticks()
+	return tostring(self:is_visible()) .. tostring(self:is_locked())
+end
+
+--- Says what the page brings under the eyes when it opens, or now when it is open.
+--- @param target string "gallery", "settings", or the number of a widget.
+function Desk:aim(target)
+	self.target, self.aims = target, self.aims + 1
+	self:tell()
+end
+
+--- Takes a widget away.
+--- @param id integer
+function Desk:remove(id)
+	self:act("remove", id, "", "")
+	self:tell()
 end
 
 --- Whether the user has widgets and lets them be seen.
@@ -368,11 +401,12 @@ end
 --- @param ports table { read() -> text|nil what the file holds, write(text) -> boolean,
 ---   screens() -> list of { name, area, zoom }, show(id, spec), close(id), appearance() -> "light"|"dark"|"contrast",
 ---   is_on() -> boolean, query(statements, done(answers|nil)), typed() -> integer, live() -> integer,
+---   enable() turns the statistics on,
 ---   letters() -> KeyboardEvent.code -> text or { dead },
 ---   is_shared() -> boolean, language() -> string, now_ms() -> number, today() -> string, weekday,
 ---   text(key) -> text of the interface, shortcut(stored) -> text, application(stored) -> text }
 --- @param timings table { read_ms, watch_ms, live_ms }
---- @param on_change function Called once there are widgets to see, or none any more.
+--- @param on_change function Called when the menu has another tick to draw.
 --- @return table desk
 function M.new(ports, timings, on_change)
 	for _, name in ipairs(Catalogue.ports()) do
@@ -381,8 +415,8 @@ function M.new(ports, timings, on_change)
 	Host.set_texts(ports.text)
 	Host.set_system(ports.shortcut, ports.application)
 	local desk = setmetatable({ ports = ports, timings = timings, on_change = on_change, owner = Owner.fresh(ports.read() or ""),
-		shown = {}, drawn = nil, reads = 0, appearance = "light", next_watch = 0, next_look = 0, next_live = 0 }, Desk)
-	desk.was_visible = desk:is_visible()
+		shown = {}, drawn = nil, reads = 0, target = "", aims = 0, appearance = "light", next_watch = 0, next_look = 0, next_live = 0 }, Desk)
+	desk.told = desk:ticks()
 	return desk
 end
 

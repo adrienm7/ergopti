@@ -66,6 +66,9 @@ class Identifiers {
 		static REQUEST_KEY := "onboarding_import_request"
 		static SOURCES_FILE := "hotstrings/data/import_sources.json"
 	}
+	class DesktopWidgets {
+		static REQUEST_KEY := "onboarding_widgets_request"
+	}
 	class ClipboardHistory {
 		static STORE := "clipboard-history"
 		static PICTURE_FORMAT := "ergopti-clipboard-picture-1"

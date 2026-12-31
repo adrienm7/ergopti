@@ -198,6 +198,7 @@ _MR_IsForAhk(Entry) => true
 KS_LedgerFailure() => Child.answers.Get("ledger", "")
 BuildGesturesMenu() => Child.answers["gestures menu"] := Menu()
 BuildMetricsMenu() => Menu()
+_MI_StageWidgets() => 0
 LLM_Agent_MenuBuild() => Menu()
 LLM_Agent_Setting(Leaf) => Child.answers.Get("agent", "off")
 LLM_Menu_BuildSavedOpts(Cache) => Map("options", "saved")

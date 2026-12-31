@@ -189,6 +189,7 @@ _MI_StageTypingTrainer() => 0
 _MI_StageKeyboardMap() => 0
 _MI_StageDebug() => 0
 _MI_StageMetrics() => TrayMenuStage_Add("metrics", Menu())
+_MI_StageWidgets() => 0
 ; A root build publishes the IA child deferred, built at its first open; this
 ; harness opens it at once, so the recording builder sees the published child.
 MenuDeferred_Create(BuildFn, ListId) {

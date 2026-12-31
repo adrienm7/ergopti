@@ -64,9 +64,6 @@ class WPMWidget {
 	static _lbl_unit := false
 	static _lbl_strip := false
 }
-class DeskShown {
-	static is_visible := false
-}
 class WPMTrayReadout {
 	static running := false
 	static use_colors := false
@@ -101,9 +98,6 @@ WPMWidget_Show(Revision) => Called("show", Revision)
 WPMWidget_Hide() => Called("hide")
 WPMWidget_BootShow() => Called("boot-show")
 WPMWidget_StandDown() => Called("stand-down")
-WidgetWindow_Open() => Called("widgets-page")
-WidgetDesk_Toggle() => Called("widgets-shown")
-WidgetDesk_IsVisible() => DeskShown.is_visible
 WPMTrayReadout_Toggle() => Called("readout")
 WPMTrayReadout_ToggleColors() => Called("readout-colors")
 KL_LiveStop() => Called("stop")
@@ -314,7 +308,6 @@ Case_Build() {
 		MenuCommand.FILTER_SYSAUTH, "filter system_auth, follow MetricsMenu 0", MenuCommand.VAULT_SHOW_CODE, "code",
 		MenuCommand.VAULT_TRANSFER, "transfer", MenuCommand.VAULT_IMPORT, "import", MenuCommand.METRICS_BACKUP, "backup",
 		MenuCommand.EDIT_WPM_WIDGET, "edit 1, rebuild", MenuCommand.RESET_WPM_POSITION, "reset", MenuCommand.SHOW_TYPING, "typing",
-		MenuCommand.DESKTOP_WIDGETS_OPEN, "widgets-page", MenuCommand.DESKTOP_WIDGETS_SHOWN, "widgets-shown",
 		MenuCommand.SHOW_APPS, "apps-view", MenuCommand.SCOPE_RESTORE, "restore",
 		MenuCommand.METRICS_TOGGLE, "ask dialog.metrics.disable_confirm dialog.metrics.title OKCancel Icon?")
 	Same(Expected.Count, Commands.Count, "the menu has no other command: no clear")

@@ -67,4 +67,22 @@ function M.drag(helpers, module, mouse)
 	helpers.assert_eq(table.concat(told, ", "), "moving 7 130 60, dropped 7 130 60, stretched 7 240 120")
 end
 
+--- A right click opens the menu of the widget under it, and drags nothing.
+--- @param helpers table
+--- @param module table The painter.
+--- @param mouse table { right(x, y), move(dx, dy), titles() -> the titles of the menu shown, choose(i) }
+function M.menu(helpers, module, mouse)
+	local told = {}
+	module.listen({ moving = function() told[#told + 1] = "moving" end, menu = function(id)
+		return { { title = "Settings " .. id, fn = function() told[#told + 1] = "settings" end }, { title = "-" },
+			{ title = "Remove", fn = function() told[#told + 1] = "remove" end, disabled = true } }
+	end })
+	module.show(7, M.spec_of({}))
+	mouse.right(5, 5)
+	mouse.move(30, 10)
+	helpers.assert_eq(table.concat(mouse.titles(), " | "), "Settings 7 | - | Remove")
+	mouse.choose(1)
+	helpers.assert_eq(table.concat(told, ", "), "settings")
+end
+
 return M

@@ -103,7 +103,8 @@ local function kind_text(kind, stats, mirrored)
 	return "{" .. pair("id", Host.quote(kind.id)) .. COMMA .. pair("has_days", is_among(kind.form, OF_DAYS)) .. COMMA
 		.. pair("has_goal", is_among(kind.form, OF_GOAL)) .. COMMA
 		.. pair("metrics", texts_of(kind.metrics)) .. COMMA .. pair("sizes", array_of(sizes)) .. COMMA
-		.. pair("private", boolean_of(kind.private)) .. COMMA .. picture(Choices.fresh(kind, 0), stats, mirrored) .. "}"
+		.. pair("private", boolean_of(kind.private)) .. COMMA
+		.. pair("needs_statistics", boolean_of(kind.needs ~= "letters")) .. COMMA .. picture(Choices.fresh(kind, 0), stats, mirrored) .. "}"
 end
 
 --- @param widget Widget

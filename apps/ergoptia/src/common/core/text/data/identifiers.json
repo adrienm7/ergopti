@@ -93,6 +93,9 @@
 		"request_key": "onboarding_import_request",
 		"sources_file": "hotstrings/data/import_sources.json"
 	},
+	"desktop_widgets": {
+		"request_key": "onboarding_widgets_request"
+	},
 	"clipboard_history": {
 		"store": "clipboard-history",
 		"picture_format": "ergopti-clipboard-picture-1",

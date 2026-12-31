@@ -15,12 +15,17 @@ local window = SessionWindow.new({ app_id = Session.APP_ID, receive = Session.RE
 -- The manager opens a page only for the bridge its host names.
 local M = SessionWindow.page(window, Session.BRIDGE_NAME)
 
---- Opens the page, or brings forward the one already open.
+--- Opens the page on "gallery", "settings" or the number of a widget, or brings forward
+--- the one already open.
 --- @return boolean opened
 M.open = Session.opener(window)
 
 --- Shows every widget of the desktop, or hides them.
 --- @return boolean done
-M.toggle = Session.toggler(M.open)
+M.toggle = Session.toggler(M.open, "hidden")
+
+--- Keeps every widget where it is, or lets them be moved.
+--- @return boolean done
+M.lock = Session.toggler(M.open, "locked")
 
 return M

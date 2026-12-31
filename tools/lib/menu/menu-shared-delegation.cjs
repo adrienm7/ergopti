@@ -13,6 +13,7 @@ const MODULES = new Set(['menu.engine.personal_files', 'menu.engine.programmable
 // in the shared module, so a scan of the driver's own folder alone finds none.
 const COMMAND_BUILDERS = new Set([
 	'metrics.engine.view.menu_commands',
+	'metrics.engine.view.widgets.widget_menu',
 	'clipboard.engine.menu_rows',
 	'dictionary.engine.menu_rows'
 ]);

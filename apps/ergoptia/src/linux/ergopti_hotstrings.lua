@@ -3639,6 +3639,9 @@ local function main()
 	RuntimeGuard.call("desktop widgets", function()
 		require("metrics.ui.widgets.desk").start({
 			is_on = keystats.is_enabled,
+			enable = function()
+				if keystats.set_enabled(true) == true and rebuild_tray_menu then rebuild_tray_menu() end
+			end,
 			live = function()
 				if script_actions.is_paused() then return 0 end
 				return math.floor(keystats.get_live_stats(Monotonic.now_ms()).wpm or 0)
@@ -3759,9 +3762,10 @@ local function main()
 			end
 		end,
 	})
-	-- The wizard's last answer: the import dialog it asked for before this restart.
+	-- The windows the wizard was asked for before this restart: the import, the gallery of the widgets.
 	if webview_manager and opts.tray == true and not opts.dry_run then
-		require("onboarding.engine.import_request").open_pending(require("core.fs.adapters.storage"),
+		local storage = require("core.fs.adapters.storage")
+		require("onboarding.engine.import_request").open_pending(storage,
 			function() return require("hotstrings.ui.hotstring_editor.bridge").open_import(webview_manager) == true end,
 			function()
 				if notifier and ok_i18n and i18n_mod then
@@ -3770,6 +3774,10 @@ local function main()
 					})
 				end
 			end)
+		-- The window manager says itself that a window could not open.
+		require("onboarding.engine.widgets_request").open_pending(storage,
+			function() return require("metrics.ui.widgets.window").open("gallery") == true end,
+			function() end)
 	end
 
 	if not privacy_owners.startup_checkpoint() then return end

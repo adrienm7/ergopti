@@ -37,6 +37,10 @@ local function system(story, document)
 		close = function(id) note("close " .. id) end,
 		appearance = function() return world.env.appearance end,
 		is_on = function() return world.env.is_on end,
+		enable = function()
+			note("enable")
+			world.env.is_on = true
+		end,
 		query = function(statements, done)
 			local names = {}
 			for i, statement in ipairs(statements) do names[i] = statement:match("%-%- (.-)\n") end
@@ -60,7 +64,8 @@ end
 -- What each step of a story does, from its id and its two values; what it answers, if anything.
 local STEPS = {
 	tick = function(desk) desk:tick() end,
-	toggle = function(desk) return tostring(desk:toggle()) end,
+	toggle = function(desk, _, _, field) return tostring(desk:toggle(field)) end,
+	take = function(desk, _, id) desk:remove(id) end,
 	follow = function(desk, world) desk:follow(function() world.log[#world.log + 1] = "tell" end) end,
 	leave = function(desk) desk:follow(nil) end,
 	answer = function(_, world)

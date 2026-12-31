@@ -50,6 +50,18 @@ _WidgetEngineTest_Answer(Board, Step, Screens) {
 	return WidgetPage_Act(Board, Step["act"], Step["id"], Step["a"], Step["b"], Screens)
 }
 
+; The widgets of the first screens, over regular typing.
+_WidgetEngineTest_Examples(Document) {
+	Stats := WidgetFacts_Nothing()
+	Stats.State := "ok", Stats.Weekday := Document["weekday"]
+	WidgetFacts_Take(Stats, { What: "days", Days: 1 }, Document["examples"]["days"])
+	AssertTrue(Document["examples"]["drawings"].Length > 0)
+	for Case_ in Document["examples"]["drawings"] {
+		Widget := WidgetBoard_Read("ergopti-widgets`t1`t0`t0`t1`n" . Case_["widget"] . "`n").Widgets[1]
+		AssertEqual(Case_["drawing"], WidgetShapes_Json(WidgetBoard_Drawing(Widget, Stats, false)), Case_["name"])
+	}
+}
+
 _WidgetEngineTest_Desk(Desk) {
 	Board := WidgetBoard_Read(Desk["start"]), Screens := _WidgetEngineTest_Screens(Desk["screens"])
 	for Index, Step in Desk["steps"]
@@ -128,6 +140,7 @@ Test_DesktopWidgets_Engine() {
 			AssertEqual(Case_["drawing"], WidgetShapes_Json(WidgetBoard_Drawing(Widget, Stats, Case_["mirrored"])),
 				Case_["widget"])
 		}
+		_WidgetEngineTest_Examples(Document)
 		Stats.State := "ok"
 		for Desk in Document["desks"]
 			_WidgetEngineTest_Desk(Desk)

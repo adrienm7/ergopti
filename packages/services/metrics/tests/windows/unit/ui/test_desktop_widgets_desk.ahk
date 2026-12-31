@@ -20,7 +20,7 @@ class _WidgetDeskTest_World {
 		this.Env := Document["env"].Clone(), this.Screens := Document["screens"]
 		this.Ports := Map("read", () => Story["start"], "write", (Text) => (this.Note("write"), this.Env["writes"]),
 			"screens", () => this.List(), "show", (Id, Spec) => this.Show(Id, Spec), "close", (Id) => this.Note("close " . Id),
-			"appearance", () => this.Env["appearance"], "is_on", () => this.Env["is_on"],
+			"appearance", () => this.Env["appearance"], "is_on", () => this.Env["is_on"], "enable", () => (this.Note("enable"), this.Env["is_on"] := true),
 			"query", (Needs, Today, Done) => (this.Note("query " . StrReplace(WidgetReading_Ask(Needs), ",", " ")),
 				this.Asked := { Count: Needs.Length, Done: Done }),
 			"typed", () => this.Env["typed"], "live", () => this.Env["live"],
@@ -52,7 +52,8 @@ _WidgetDeskTest_Play(Desk, World, Step) {
 	Id := Step.Get("id", 0), A := Step.Get("a", ""), B := Step.Get("b", "")
 	switch Step["act"], true {
 		case "tick": Desk.Tick()
-		case "toggle": return Desk.Toggle() ? "true" : "false"
+		case "toggle": return Desk.Toggle(A) ? "true" : "false"
+		case "take": Desk.Remove(Id)
 		case "follow": Desk.Follow((*) => World.Note("tell"))
 		case "leave": Desk.Follow(0)
 		case "answer":
@@ -180,6 +181,10 @@ _WidgetDeskTest_Session() {
 	World.Asked.Done.Call(Answers)
 	AssertEqual(1, Pushed.Length)
 	AssertEqual("ok", Read(Pushed[1])["state"])
+	Desk.Aim("gallery")
+	Told := JsonParse(Pushed[2])
+	AssertEqual("1 gallery", Told["aim"] . " " . Told["target"])
+	Desk.Tick()
 	AssertTrue(Session.Handle(Map("action", "cancel", "session", ""))["close"])
 	Session.Close()
 	AssertEqual("", Session.Handle("ready")["reply"])
@@ -279,3 +284,38 @@ Test_DesktopWidgets_Surface() {
 	_WidgetDeskTest_Surface()
 }
 Test("Desktop widgets: a window paints every kind of shape and goes with its widget", Test_DesktopWidgets_Surface)
+
+; The rows of a menu, "label" for a live one and "*label" for a ticked one.
+_WidgetDeskTest_MenuRows(Shown) {
+	Text := ""
+	loop TrayMenuItemCount(Shown) {
+		State := TrayMenuHandleItemState(Shown.Handle, A_Index - 1)
+		Label := TrayMenuHandleItemText(Shown.Handle, A_Index - 1)
+		Text .= (Text == "" ? "" : "|") . (State & 0x8 ? "*" : "") . (Label == "" ? "-" : Label)
+	}
+	return Text
+}
+
+; The two menus are the shared manifest's: the entry of the tray, and a right click.
+_WidgetDeskTest_Menus() {
+	Kept := WidgetDesk.Desk
+	Document := _WidgetDeskTest_Document()
+	Start := "ergopti-widgets`t1`t0`t0`t1`nspeed`tspeed`t2`t2`t7`t60`tblue`t100`t90`t0`tA`t1`t0`t12`t12`n"
+	World := _WidgetDeskTest_World(Map("start", Start), Document)
+	WidgetDesk.Desk := _WidgetDeskTest_New(World, Document)
+	try {
+		Entry := BuildWidgetsMenu()
+		AssertEqual(t("menu.widgets.add") . "|" . t("menu.widgets.settings") . "|-|*" . t("menu.widgets.show") . "|"
+			. t("widgets.locked"), _WidgetDeskTest_MenuRows(Entry))
+		WidgetDesk_Toggle("locked")
+		AssertTrue(WidgetDesk_IsLocked())
+		AssertContains(_WidgetDeskTest_MenuRows(BuildWidgetsMenu()), "*" . t("widgets.locked"))
+		WidgetDesk_Toggle("hidden")
+		AssertFalse(WidgetDesk_IsVisible())
+		AssertEqual(t("menu.widgets.this_settings") . "|" . t("menu.widgets.add_another") . "|-|" . t("widgets.locked") . "|"
+			. t("widgets.hide_all") . "|-|" . t("menu.widgets.remove_this"), _WidgetDeskTest_MenuRows(WidgetMenu_Build(1)))
+		WidgetDesk.Desk.Remove(1)
+		AssertFalse(WidgetDesk.Desk.HasWidgets())
+	} finally WidgetDesk.Desk := Kept
+}
+Test("Desktop widgets: their menus are the shared ones, with what they tick", _WidgetDeskTest_WithTexts.Bind(_WidgetDeskTest_Menus))

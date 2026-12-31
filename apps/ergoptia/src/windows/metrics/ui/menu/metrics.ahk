@@ -31,7 +31,6 @@ global _MET_STATE_GETTERS := Map(
 	ConfigLeaf.WPM_WIDGET_VISIBLE,      () => WPMWidget.visible,
 	"metrics_widget_colors",   () => WPMWidget.use_colors,
 	"metrics_widget_graph",    () => WPMWidget.show_graph,
-	"desktop_widgets_visible", () => WidgetDesk_IsVisible(),
 	; Ticked while the widget is being placed by hand (edit.ahk).
 	"wpm_widget_editing",      () => WPMWidget.editing,
 	; Read by the manifest's checked_when predicates, so the checkmark state is
@@ -61,8 +60,6 @@ BuildMetricsMenu() {
 	Commands := _MET_ScopeCommands()
 	for Id, Handler in Map(
 		MenuCommand.METRICS_TOGGLE,  (*) => ToggleMetricsEnabled(),
-		MenuCommand.DESKTOP_WIDGETS_OPEN,  (*) => WidgetWindow_Open(),
-		MenuCommand.DESKTOP_WIDGETS_SHOWN, (*) => WidgetDesk_Toggle(),
 		MenuCommand.WPM_MENUBAR,     (*) => _ToggleWpmTrayReadout(),
 		MenuCommand.MENUBAR_COLORS,  (*) => _ToggleWpmTrayReadoutColors(),
 		MenuCommand.WPM_WIDGET,      (*) => _ToggleWpmWidget(),

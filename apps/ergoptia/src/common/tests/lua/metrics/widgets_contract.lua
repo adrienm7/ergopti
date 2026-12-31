@@ -130,6 +130,17 @@ PLAYS["draws every form"] = function(helpers, document, stats)
 	end
 end
 
+PLAYS["draws the widgets of the first screens"] = function(helpers, document)
+	helpers.assert_true(#document.examples.drawings > 0)
+	local stats = Facts.nothing()
+	stats.state, stats.weekday = "ok", document.weekday
+	Facts.take(stats, { what = "days", days = 1 }, document.examples.days)
+	for _, case in ipairs(document.examples.drawings) do
+		local widget = Board.read(HEADER .. case.widget .. "\n").widgets[1]
+		helpers.assert_eq(Shapes.json(Board.drawing(widget, stats, false)), case.drawing, case.name)
+	end
+end
+
 PLAYS["puts, moves, resizes and keeps the widgets"] = function(helpers, document, stats)
 	helpers.assert_true(#document.desks > 0)
 	for _, desk in ipairs(document.desks) do
@@ -185,6 +196,7 @@ end
 local ORDER = {
 	"counts as the statistics windows do",
 	"draws every form",
+	"draws the widgets of the first screens",
 	"puts, moves, resizes and keeps the widgets",
 	"reads only when it is time to",
 	"tells the page everything as JSON",

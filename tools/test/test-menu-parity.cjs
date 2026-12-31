@@ -1096,6 +1096,8 @@ const OPENS_SUBMENU = {
 	// The « Anti-veille » submenu (2026-11-25): presets and the active preset's
 	// options, both lists of runtime rows, on the three drivers.
 	keep_awake: 'keep_awake_menu',
+	// The widgets on the desktop, declared 2026-12-31 on the three drivers.
+	widgets: 'widgets_menu',
 	// The history of what was copied, declared 2026-12-29 on the three drivers.
 	// Its last rows, on Linux, say what the desktop does not tell: the copies, or the active application.
 	clipboard_history: [
@@ -1753,7 +1755,20 @@ function actionable(menuKey, platform) {
 // only as visible as the row that opens it. `tap_holds_menu` restricted to
 // Windows is not a Windows-only menu by its own rows; it is one because the row
 // opening it says so, and its children inherit that without repeating it.
-const reachableOn = { top_level: PLATFORMS.slice() };
+// The menu of a right click on a widget of the desktop has no row above it: each
+// system's widgets ask the renderer for it by name.
+const WIDGET_POPUP = 'desktop_widget_menu';
+const WIDGET_POPUP_OPENERS = {
+	ahk: 'windows/metrics/ui/menu/widgets.ahk',
+	hs: 'common/metrics/engine/view/widgets/widget_menu.lua',
+	linux: 'common/metrics/engine/view/widgets/widget_menu.lua'
+};
+const reachableOn = {
+	top_level: PLATFORMS.slice(),
+	[WIDGET_POPUP]: PLATFORMS.filter((platform) =>
+		readSourceFile(appPath(WIDGET_POPUP_OPENERS[platform])).includes(`"${WIDGET_POPUP}"`)
+	)
+};
 const openedBy = {};
 const reachedByKinds = {};
 

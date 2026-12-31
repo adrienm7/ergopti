@@ -752,6 +752,7 @@ function M.generate(ctx, menu_mods, actions)
 			return agent_item and { agent_item } or {}
 		end,
 		["metrics"]         = function() return module_rows("keystats") end,
+		["widgets"]         = function() return module_rows("widgets") end,
 		-- The shortcuts submodule surfaces the edit-shortcuts callback, so it gets
 		-- the actions on top of the context.
 		["shortcuts"]       = function()

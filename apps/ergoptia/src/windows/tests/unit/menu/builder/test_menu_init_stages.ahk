@@ -130,12 +130,12 @@ _TMIS_Builders() {
 			MenuCommand.KEYBOARD_CORE_STATUS, _MI_StageKeyboardCoreStatus,
 			MenuCommand.ERGOPTI_STUDIO, _MI_StageErgoptiStudio, MenuCommand.TYPING_TRAINER, _MI_StageTypingTrainer,
 			MenuCommand.KEYBOARD_MAP, _MI_StageKeyboardMap, "hotstrings", _MI_StageHotstrings, "llm", _MI_StageLlm,
-			"agent", _MI_StageAgent, "metrics", _MI_StageMetrics, "shortcuts", _MI_StageShortcuts,
+			"agent", _MI_StageAgent, "metrics", _MI_StageMetrics, "widgets", _MI_StageWidgets, "shortcuts", _MI_StageShortcuts,
 			ConfigLeaf.TAP_HOLDS, _MI_StageTapHolds, "gestures", _MI_StageGestures, "apps", _MI_StageApps,
 			"configuration", _MI_StageConfiguration, "language", _MI_StageLanguage, "about", _MI_StageAbout,
 			"suspend", _MI_StageSuspend, "reload", _MI_StageReload, "quit", _MI_StageQuit, "debug", _MI_StageDebug)
 		AssertTrue(Builders[Id] == Owner, "row " . Id . " is staged by its own builder")
-	AssertEqual(20, Builders.Count)
+	AssertEqual(21, Builders.Count)
 }
 Test("root stages: each top-level id has its own builder", _TMIS_Builders)
 

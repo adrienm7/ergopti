@@ -6,7 +6,7 @@
 --- The one map from the metrics submenu's command ids
 --- (settings.engine.keys COMMAND) to what each does, shared by the macOS and
 --- Linux menus. A driver injects only its platform ports, grouped by the thing
---- they drive (collection, scope, encryption, filters, windows, desktop widgets, WPM widget,
+--- they drive (collection, scope, encryption, filters, windows, WPM widget,
 --- WPM readout); this module wires every command id to its port.
 ---
 --- FEATURES & RATIONALE:
@@ -28,8 +28,7 @@ M.PORTS = {
 	scope = { "restore" },
 	vault = { "show_code", "transfer", "import", "backup" },
 	filters = { "private", "secure", "sysauth" },
-	windows = { "typing", "apps", "widgets" },
-	widgets = { "toggle" },
+	windows = { "typing", "apps" },
 	wpm_widget = { "toggle", "toggle_colors", "toggle_graph", "reset_position", "toggle_editing" },
 	wpm_readout = { "toggle", "toggle_colors" },
 }
@@ -47,8 +46,6 @@ M.WIRING = {
 	{ id = COMMAND.FILTER_SYSAUTH, group = "filters", port = "sysauth" },
 	{ id = COMMAND.SHOW_TYPING, group = "windows", port = "typing" },
 	{ id = COMMAND.SHOW_APPS, group = "windows", port = "apps" },
-	{ id = COMMAND.DESKTOP_WIDGETS_OPEN, group = "windows", port = "widgets" },
-	{ id = COMMAND.DESKTOP_WIDGETS_SHOWN, group = "widgets", port = "toggle" },
 	{ id = COMMAND.WPM_WIDGET, group = "wpm_widget", port = "toggle" },
 	{ id = COMMAND.WIDGET_COLORS, group = "wpm_widget", port = "toggle_colors" },
 	{ id = COMMAND.INCLUDE_REALTIME, group = "wpm_widget", port = "toggle_graph" },
