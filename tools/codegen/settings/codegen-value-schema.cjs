@@ -263,12 +263,12 @@ function render() {
 // ==========================================
 
 function main() {
-	fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
 	for (const [file, content] of [
 		[OUTPUT, render()],
 		[LUA_OUTPUT, renderLua()],
 		[BROWSER_OUTPUT, renderBrowser()]
 	]) {
+		fs.mkdirSync(path.dirname(file), { recursive: true });
 		fs.writeFileSync(file, content, 'utf8');
 		console.log(`  wrote ${path.relative(ROOT, file).split(path.sep).join('/')}`);
 	}

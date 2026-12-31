@@ -46,6 +46,7 @@ function buildSource() {
  */
 function main() {
 	console.log('codegen:layout-composer-corpus — compiling the corpus composition…');
+	fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
 	fs.writeFileSync(OUT_PATH, buildSource());
 	console.log(`codegen:layout-composer-corpus — wrote ${OUT_PATH}`);
 }

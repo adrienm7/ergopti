@@ -172,6 +172,7 @@ function serialise(contracts, enums) {
 function main() {
 	const contracts = buildContracts();
 	const out = serialise(contracts, buildEnums());
+	fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
 	fs.writeFileSync(OUTPUT_PATH, out, 'utf8');
 	process.stdout.write(
 		`codegen:contracts — wrote ${Object.keys(contracts.ports).length} port contract(s) to ${path.relative(process.cwd(), OUTPUT_PATH)}\n`

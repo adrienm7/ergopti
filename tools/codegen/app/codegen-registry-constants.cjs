@@ -300,9 +300,13 @@ ERGOPTI_USER_QUIT_DEADLINE_MS=${quitMs}
 ERGOPTI_QUIT_HANDSHAKE_MARGIN_MS=${marginMs}
 `;
 
+fs.mkdirSync(path.dirname(OUTPUT_SHELL), { recursive: true });
 fs.writeFileSync(OUTPUT_SHELL, shell);
+fs.mkdirSync(path.dirname(OUTPUT_LUA), { recursive: true });
 fs.writeFileSync(OUTPUT_LUA, lua);
+fs.mkdirSync(path.dirname(OUTPUT_AHK), { recursive: true });
 fs.writeFileSync(OUTPUT_AHK, ahk);
+fs.mkdirSync(path.dirname(OUTPUT_SWIFT), { recursive: true });
 fs.writeFileSync(OUTPUT_SWIFT, swift);
 console.log(`[OK] ${path.relative(ROOT, OUTPUT_LUA)} (${Object.keys(limits).length} limit(s))`);
 console.log(`[OK] ${path.relative(ROOT, OUTPUT_AHK)} (${Object.keys(limits).length} limit(s))`);

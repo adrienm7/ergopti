@@ -76,7 +76,10 @@ if (require.main === module) {
 		if (fs.readFileSync(path.join(ROOT, OUTPUT), 'utf8') !== result) {
 			throw new Error('The generated Lua ROI policy is stale.');
 		}
-	} else fs.writeFileSync(path.join(ROOT, OUTPUT), result);
+	} else {
+		fs.mkdirSync(path.dirname(path.join(ROOT, OUTPUT)), { recursive: true });
+		fs.writeFileSync(path.join(ROOT, OUTPUT), result);
+	}
 	console.log('[OK] Trigger ROI policy matches Windows.');
 }
 
