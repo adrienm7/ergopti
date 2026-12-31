@@ -102,9 +102,11 @@ How to read it:
   On 2026-12-30, on 4 cores of an Intel Xeon at 2.1 GHz under Linux, Lua 5.4.6 paced as the macOS
   driver paces it took 0.86 ms in the middle and 2.27 ms 99 times out of 100 (1.42 ms in English,
   1.90 in German, 2.04 to 2.09 in Portuguese, Italian and French, 2.52 in Spanish, 2.68 in Dutch).
-  LuaJIT 2.1, as the Linux driver runs it, took 1.05 and 3.48 ms: its compiler slows this code,
-  and with it turned off (`luajit -joff`) the same words took about 0.6 and 1.9 ms. A real Mac is
-  to be measured.
+  LuaJIT 2.1 took 1.05 and 3.48 ms with its compiler: a trace made for one word is seldom taken
+  by the next. The Linux driver has it interpret the engine's modules alone
+  (`dictionary/engine/word_interpreted.lua`), and the bench runs LuaJIT so: on 2026-12-31, 0.61
+  and 1.91 ms (1.36 ms in German to 2.39 in Portuguese and 2.61 in Dutch), Lua 5.4 0.86 and
+  2.25 ms. A real Mac is to be measured.
 - Lua frees its memory while it allocates. Left alone in the Windows word engine,
   that made one question in several hundred last 10 to 30 ms. No memory is freed
   during a question any more: the driver asks « rest » once it has the answer, and one
@@ -307,6 +309,13 @@ Known to be wrong: German « von dem verstehe » becomes « verstehen ».
 Spanish « más que » and « menos que » come before no subject (« nadie más que tú puede » stays): measured on
 2026-12-30, the person of a verb is repaired as before, 75.4 % of 126 here and 73.5 % of 456 aside, and one right word
 fewer is changed in the 46,143 kept aside (1.00 → 0.98 in 1,000).
+
+A verb typed without its accent takes the person of its own line: « yo esta aquí » is « estoy » and « eu esta aqui »
+« estou », where the endings of « estar » made « esto », a word but no form of it. Only when the endings read the
+typed word as a verb and give no form a verb's own line holds, and only an accent left out: « wir ware » stays
+« waren », « ich wüssten » keeps its « ü ». Measured on 2026-12-30, the sentences hold almost none: Spanish is
+unchanged, here and aside, and Portuguese repairs one verb fewer of the 1,573 aside (72.1 → 72.0 %), « ajudar você
+estas tarde », whose « esta » the endings had found by chance.
 
 ## German
 

@@ -21,6 +21,7 @@
 
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
 
 const bench = require('../bench/word-two-mistakes.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -85,8 +86,12 @@ function checkReplay(all) {
 		);
 		assert.equal(plain.status, 0, `${engine.name}: ${plain.stderr}`);
 		const expected = plain.stdout.split('\n').slice(0, asked.lines.length);
-		for (const paced of bench.PACED.has(engine.name) ? [false, true] : [false]) {
-			const { micros, answers } = bench.round(command, paced, tree, asked);
+		assert.ok(
+			fs.existsSync(tree.setups[engine.name]),
+			`${engine.name}: its driver's setup is there`
+		);
+		for (const setup of [null, engine.name]) {
+			const { micros, answers } = bench.round(command, setup, tree, asked);
 			assert.deepEqual(answers, expected, `${engine.name}: the timed replay answers alike`);
 			micros.forEach((spent, i) => {
 				const isTimed = asked.lines[i].startsWith('time\t');

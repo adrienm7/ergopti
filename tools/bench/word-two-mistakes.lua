@@ -14,13 +14,15 @@
 ---    from before this measure included.
 --- 2. os.clock is the time of this process: what the machine gives to others
 ---    while a question runs is not counted.
+--- 3. The setup of the driver comes first: the collector pacing of macOS, the
+---    interpreted engine of Linux (each with apply()), or « - » for none.
 ---
---- USAGE: lua word-two-mistakes.lua <pacing.lua|-> <replay.lua> <engine> <generated> <shared> <catalog> [fr=french …]
+--- USAGE: lua word-two-mistakes.lua <setup.lua|-> <replay.lua> <engine> <generated> <shared> <catalog> [fr=french …]
 --- ==============================================================================
 
-local pacing = assert(arg[1], "the collector pacing of the driver, or -")
+local setup = assert(arg[1], "the setup of the driver, or -")
 local replay = assert(arg[2], "the replay of the tree")
-if pacing ~= "-" then dofile(pacing).apply() end
+if setup ~= "-" then dofile(setup).apply() end
 
 local stdout = io.stdout
 local timed, started = false, 0

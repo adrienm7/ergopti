@@ -413,6 +413,7 @@ function Conjugations:judge(vocabulary, context, typed, next_word)
 	if not state.agrees and self:is_object(language, vocabulary, asked, typed) then return false end
 	local is_heard = asked.is_opened and not state.is_held
 	if is_heard then self:heard_forms(language, vocabulary, asked.person, asked.mood, typed, state) end
+	require("dictionary.engine.words.grammar.accented_verbs").mend(self, language, vocabulary, asked, typed, state)
 	if not self:is_elided_right(language, context.second, typed) and is_cut(language, typed) then return false end
 	if state.agrees then
 		local is_second = self:is_second(language, vocabulary, asked, typed)

@@ -195,6 +195,7 @@ else
 	package.loaded["core.lifecycle.engine.bytecode_package"] = BytecodePackage
 	BytecodePackage.install(SCRIPT_DIR)
 end
+require("dictionary.engine.word_interpreted").apply() -- before the word engine loads: its traces slowed it
 
 -- Before anything can load WebKit: its collector would otherwise take SIGUSR1,
 -- the reload request's signal, and a reload with a WebView open crashed us.

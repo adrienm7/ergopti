@@ -702,7 +702,7 @@ public final class WordEngine {
 		Costs starting = new Costs();
 		for (int i = 0; i < named.words.length; i++) {
 			int word = named.words[i];
-			if (named.starts(i, plainBytes) && (!asksAccents || keepsAccents(typed, vocabulary.word(word)))) starting.keep(word, 0);
+			if (named.starts(i, plainBytes) && (!asksAccents || letters.keepsAccents(typed, vocabulary.word(word)))) starting.keep(word, 0);
 		}
 		// One more than wanted, since the typed word itself is not offered; and more than that, since the most frequent
 		// ones are not always the kind of word that stands here.
@@ -718,7 +718,7 @@ public final class WordEngine {
 			int alone = vocabulary.aloneAtFold(i);
 			int word = vocabulary.placeAtFold(i);
 			if (found == best.length && !comesBefore(vocabulary, alone, word, best[found - 1])) continue;
-			if (asksAccents && !keepsAccents(typed, vocabulary.word(word))) continue;
+			if (asksAccents && !letters.keepsAccents(typed, vocabulary.word(word))) continue;
 			if (found < best.length) found++;
 			int at = found - 1;
 			for (; at > 0 && comesBefore(vocabulary, alone, word, best[at - 1]); at--) best[at] = best[at - 1];
@@ -759,18 +759,6 @@ public final class WordEngine {
 			if (vocabulary.aloneAtFold(i) > vocabulary.aloneAtFold(best)) best = i;
 		}
 		return vocabulary.placeAtFold(best);
-	}
-
-	/** An accent typed on purpose is kept; one left out is forgiven. */
-	private boolean keepsAccents(String typed, String word) {
-		for (int i = 0; i < typed.length() && i < word.length(); i++) {
-			char asked = typed.charAt(i);
-			char given = word.charAt(i);
-			if (asked == given) continue;
-			if (letters.isAccented(asked)) return false;
-			if (!letters.sameBase(asked, given)) return true;
-		}
-		return true;
 	}
 
 	private void offerLearned(List<Place> places, Map<String, Integer> learnedAfter, String typed, Offers offers) {
@@ -870,7 +858,7 @@ public final class WordEngine {
 
 	private void addNext(double[] byLetter, Vocabulary vocabulary, int word, String typed, boolean asksAccents, int score) {
 		char next = vocabulary.letter(word, typed.length());
-		if (next == 0 || (asksAccents && !keepsAccents(typed, vocabulary.word(word)))) return;
+		if (next == 0 || (asksAccents && !letters.keepsAccents(typed, vocabulary.word(word)))) return;
 		int letter = letters.indexOf(next);
 		if (letter >= 0) byLetter[letter] += likelihoodOf(score);
 	}
@@ -1426,7 +1414,7 @@ public final class WordEngine {
 			for (int i = vocabulary.firstFold(bytes); vocabulary.foldIs(i, bytes); i++) {
 				int word = vocabulary.placeAtFold(i);
 				String meant = vocabulary.word(word);
-				if (typed.indexOf(Letters.APOSTROPHE) >= 0 ? !typed.equals(meant) : !keepsAccents(typed, meant)) continue;
+				if (typed.indexOf(Letters.APOSTROPHE) >= 0 ? !typed.equals(meant) : !letters.keepsAccents(typed, meant)) continue;
 				String shown = head + letters.write(vocabulary.shown(word), shape);
 				contest.add(shown, shown, Kind.EDIT, place.score(word) - cost);
 			}
@@ -1826,11 +1814,11 @@ public final class WordEngine {
 		for (int i = vocabulary.firstFold(plainBytes); vocabulary.foldIs(i, plainBytes); i++) {
 			int word = vocabulary.placeAtFold(i);
 			String accented = vocabulary.word(word);
-			boolean isAccent = accented.length() == typed.length() && !accented.equals(typed) && keepsAccents(typed, accented);
+			boolean isAccent = accented.length() == typed.length() && !accented.equals(typed) && letters.keepsAccents(typed, accented);
 			if (isAccent) contest.add(accented, vocabulary.shown(word), Kind.ACCENT, place.score(word));
 		}
 		String listed = vocabulary.accented(plain);
-		if (listed == null || listed.equals(typed) || vocabulary.placeOf(listed) >= 0 || !keepsAccents(typed, listed)) return;
+		if (listed == null || listed.equals(typed) || vocabulary.placeOf(listed) >= 0 || !letters.keepsAccents(typed, listed)) return;
 		contest.add(listed, listed, Kind.ACCENT, 0);
 	}
 
@@ -1966,7 +1954,7 @@ public final class WordEngine {
 		byte[] plain = Vocabulary.bytes(letters.fold(tail));
 		for (int i = vocabulary.firstFold(plain); vocabulary.foldIs(i, plain); i++) {
 			int word = vocabulary.placeAtFold(i);
-			if (keepsAccents(tail, vocabulary.word(word))) splitAt(place, context, first, word, between, glued, 0, contest);
+			if (letters.keepsAccents(tail, vocabulary.word(word))) splitAt(place, context, first, word, between, glued, 0, contest);
 		}
 	}
 
