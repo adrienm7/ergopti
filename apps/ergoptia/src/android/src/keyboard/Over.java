@@ -50,7 +50,7 @@ final class Over {
 
 	private static void fill(Map<String, String> over, List<Board.Key> keys, String[] row, String[] signs) {
 		// The last key of a long row goes where the user wants it, and would push the signs of the others aside.
-		List<String> codes = Arrays.asList(row).subList(0, Math.min(row.length, Board.LETTERS));
+		List<String> codes = Arrays.asList(row).subList(0, Math.min(row.length, Shared.Tuning.OVER_COLUMNS));
 		List<Board.Key> drawn = new ArrayList<Board.Key>();
 		for (Board.Key k : keys) if (k.kind == Board.CHAR && codes.contains(k.code)) drawn.add(k);
 		Collections.sort(

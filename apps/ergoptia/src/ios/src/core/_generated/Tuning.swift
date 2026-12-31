@@ -14,6 +14,7 @@ public enum Tuning {
 		public static let digits: [String] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
 		public static let home: [String] = ["@", "#", "&", "*", "-", "+", "=", "(", ")"]
 		public static let lower: [String] = ["_", "€", "\"", "'", ":", ";", "/"]
+		public static let columns: Int = 11
 		public static let size: Double = 0.24
 		public static let least: Int = 11
 		public static let down: Double = 0.1

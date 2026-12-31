@@ -15,7 +15,7 @@ public enum Over {
 		var over: [String: String] = [:]
 		func fill(_ row: [String], _ signs: [String]) {
 			// The last key of a long row goes where the user wants it, and would push the signs of the others aside.
-			let codes = row.prefix(Board.letters)
+			let codes = row.prefix(Tuning.Over.columns)
 			let drawn = keys.filter { $0.kind == .character && $0.code.map(codes.contains) == true }.sorted { $0.x < $1.x }
 			for (key, sign) in zip(drawn, signs) { if let code = key.code { over[code] = sign } }
 		}
