@@ -98,6 +98,128 @@ function member(value, key) {
 	return own === undefined ? null : (value[own] ?? null);
 }
 
+const LITERALS = { true: true, false: false, null: null };
+
+const COMPARISONS = {
+	'==': isEqual,
+	'!=': (a, b) => !isEqual(a, b),
+	'<': (a, b) => numberOf(a) < numberOf(b),
+	'<=': (a, b) => numberOf(a) <= numberOf(b),
+	'>': (a, b) => numberOf(a) > numberOf(b),
+	'>=': (a, b) => numberOf(a) >= numberOf(b)
+};
+
+/**
+ * Reads the value of one expression, a method for each level of precedence. Both sides of
+ * an operator are read whatever the first gives: the language has no side effect.
+ */
+class Reader {
+	constructor(source, contexts, functions) {
+		this.source = source;
+		this.contexts = contexts;
+		this.functions = { ...FUNCTIONS, ...functions };
+		this.tokens = tokensOf(source);
+		this.at = 0;
+	}
+
+	/** The kind of the next token. */
+	get next() {
+		return this.tokens[this.at]?.kind;
+	}
+
+	/** Takes the next token, which must be of this kind. */
+	take(kind) {
+		if (this.next !== kind) throw new Error(`Expected ${kind} in: ${this.source}`);
+		return this.tokens[this.at++].value;
+	}
+
+	/** Whether the next token was of this kind, and is now taken. */
+	skip(kind) {
+		if (this.next !== kind) return false;
+		this.at++;
+		return true;
+	}
+
+	whole() {
+		const value = this.either();
+		if (this.at !== this.tokens.length)
+			throw new Error(`Unexpected text after the expression: ${this.source}`);
+		return value;
+	}
+
+	either() {
+		let value = this.both();
+		while (this.skip('||')) {
+			const next = this.both();
+			value = isTrue(value) ? value : next;
+		}
+		return value;
+	}
+
+	both() {
+		let value = this.compared();
+		while (this.skip('&&')) {
+			const next = this.compared();
+			value = isTrue(value) ? next : value;
+		}
+		return value;
+	}
+
+	compared() {
+		let value = this.unary();
+		while (this.next in COMPARISONS) {
+			const compare = COMPARISONS[this.take(this.next)];
+			value = compare(value, this.unary());
+		}
+		return value;
+	}
+
+	unary() {
+		return this.skip('!') ? !isTrue(this.unary()) : this.reached();
+	}
+
+	/** A value and the members read from it. */
+	reached() {
+		let value = this.primary();
+		for (;;) {
+			if (this.skip('.')) {
+				if (this.next === '*')
+					throw new Error(`An object filter is not supported by ci:local: ${this.source}`);
+				value = member(value, this.take('name'));
+			} else if (this.skip('[')) {
+				value = member(value, this.either());
+				this.take(']');
+			} else return value;
+		}
+	}
+
+	primary() {
+		if (this.skip('(')) {
+			const value = this.either();
+			this.take(')');
+			return value;
+		}
+		if (this.next === 'value') return this.take('value');
+		const name = this.take('name');
+		if (this.next === '(') return this.call(name);
+		return Object.hasOwn(LITERALS, name) ? LITERALS[name] : member(this.contexts, name);
+	}
+
+	call(name) {
+		const run = this.functions[name.toLowerCase()];
+		if (!run) throw new Error(`Unknown function ${name} in: ${this.source}`);
+		const values = [];
+		this.take('(');
+		while (this.next !== ')') {
+			values.push(this.either());
+			if (!this.skip(',') && this.next !== ')')
+				throw new Error(`Expected , or ) in: ${this.source}`);
+		}
+		this.take(')');
+		return run(...values);
+	}
+}
+
 /**
  * The value of an expression.
  * @param {string} source The expression, without its `${{ }}`.
@@ -106,99 +228,7 @@ function member(value, key) {
  * @returns {unknown}
  */
 function evaluate(source, contexts, functions = {}) {
-	const tokens = tokensOf(source);
-	let at = 0;
-	const peek = () => tokens[at]?.kind;
-	const take = (kind) => {
-		if (peek() !== kind) throw new Error(`Expected ${kind} in: ${source}`);
-		return tokens[at++].value;
-	};
-	const call = (name) => {
-		const known = { ...FUNCTIONS, ...functions };
-		const run = known[name.toLowerCase()];
-		if (!run) throw new Error(`Unknown function ${name} in: ${source}`);
-		const values = [];
-		take('(');
-		while (peek() !== ')') {
-			values.push(either());
-			if (peek() === ',') at++;
-			else if (peek() !== ')') throw new Error(`Expected , or ) in: ${source}`);
-		}
-		take(')');
-		return run(...values);
-	};
-	const literal = { true: true, false: false, null: null };
-	const primary = () => {
-		if (peek() === '(') {
-			at++;
-			const value = either();
-			take(')');
-			return value;
-		}
-		if (peek() === 'value') return take('value');
-		const name = take('name');
-		if (peek() === '(') return call(name);
-		if (Object.hasOwn(literal, name)) return literal[name];
-		return member(contexts, name);
-	};
-	const reached = () => {
-		let value = primary();
-		for (;;) {
-			if (peek() === '.') {
-				at++;
-				if (peek() === '*')
-					throw new Error(`An object filter is not supported by ci:local: ${source}`);
-				value = member(value, take('name'));
-			} else if (peek() === '[') {
-				at++;
-				value = member(value, either());
-				take(']');
-			} else return value;
-		}
-	};
-	const unary = () => {
-		if (peek() !== '!') return reached();
-		at++;
-		return !isTrue(unary());
-	};
-	const compare = {
-		'==': isEqual,
-		'!=': (a, b) => !isEqual(a, b),
-		'<': (a, b) => numberOf(a) < numberOf(b),
-		'<=': (a, b) => numberOf(a) <= numberOf(b),
-		'>': (a, b) => numberOf(a) > numberOf(b),
-		'>=': (a, b) => numberOf(a) >= numberOf(b)
-	};
-	const compared = () => {
-		let value = unary();
-		while (peek() in compare) {
-			const operator = compare[tokens[at++].kind];
-			value = operator(value, unary());
-		}
-		return value;
-	};
-	// Both sides are read whatever the first gives: the language has no side effect.
-	const both = () => {
-		let value = compared();
-		while (peek() === '&&') {
-			at++;
-			const next = compared();
-			value = isTrue(value) ? next : value;
-		}
-		return value;
-	};
-	function either() {
-		let value = both();
-		while (peek() === '||') {
-			at++;
-			const next = both();
-			value = isTrue(value) ? value : next;
-		}
-		return value;
-	}
-	const value = either();
-	if (at !== tokens.length) throw new Error(`Unexpected text after the expression: ${source}`);
-	return value;
+	return new Reader(source, contexts, functions).whole();
 }
 
 const INTERPOLATION = /\$\{\{((?:'(?:[^']|'')*'|[^'])*?)\}\}/g;

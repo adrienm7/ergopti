@@ -19,12 +19,11 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { ACTIONS } = require('../ci/local/actions.cjs');
-const { selectedFiles, storeArtifact, storedArtifacts } = require('../ci/local/artifacts.cjs');
-const { openBox } = require('../ci/local/job-box.cjs');
 const { evaluate, holds, interpolate } = require('../ci/local/expressions.cjs');
 const { STATE, rowsOf, walkPipeline, wantedJobs } = require('../ci/local/pipeline.cjs');
 const { assignmentsOf, runJob } = require('../ci/local/run-job.cjs');
-const { CACHE, EXIT, summarize } = require('../ci/local/run.cjs');
+const { EXIT, summarize } = require('../ci/local/run.cjs');
+const { hostCases } = require('./lib/ci-local-host-cases.cjs');
 
 const quiet = {
 	always: () => true,
@@ -246,8 +245,9 @@ function plainBox(home) {
 	};
 }
 
-async function steps(work) {
-	const run = async (name, job) => {
+/** What runs planted jobs in a folder. */
+function jobRunner(work) {
+	return async (name, job) => {
 		const folder = path.join(work, name);
 		fs.mkdirSync(folder);
 		const file = path.join(work, `${name}.log`);
@@ -268,6 +268,9 @@ async function steps(work) {
 		fs.closeSync(log);
 		return { ...ended, text: fs.readFileSync(file, 'utf8') };
 	};
+}
+
+async function greenSteps(run) {
 	const green = await run('green', {
 		env: { ROW: 'row ${{ matrix.n }}' },
 		outputs: { said: '${{ steps.say.outputs.said }}' },
@@ -293,7 +296,9 @@ async function steps(work) {
 	assert.equal(green.outputs.said, 'row 3 from a step\nown');
 	assert.match(green.text, /^reached$/m);
 	assert.doesNotMatch(green.text, /^never$/m);
+}
 
+async function redSteps(run) {
 	const red = await run('red', {
 		steps: [
 			{ run: 'exit 3', 'continue-on-error': true, id: 'excused' },
@@ -312,7 +317,10 @@ async function steps(work) {
 	assert.deepEqual(red.failed, ['Pipe', 'some/unknown@v1']);
 	assert.doesNotMatch(red.text, /^after$/m);
 	assert.match(red.text, /^always$/m);
+}
 
+/** A step this host cannot run is told, and never green. */
+async function stepsNotHere(run) {
 	if (!fs.existsSync('/dev/uinput')) {
 		const partial = await run('partial', { steps: [{ name: 'Load', run: 'modprobe uinput' }] });
 		assert.equal(partial.result, 'success');
@@ -332,167 +340,6 @@ async function steps(work) {
 		appimage.notHere.map(({ step }) => step),
 		isFuseOpen ? [] : ['Smoke']
 	);
-}
-
-function artifacts(work) {
-	const job = path.join(work, 'files');
-	for (const file of ['a/one.log', 'a/two.txt', 'a/.hidden', 'b/three.log']) {
-		fs.mkdirSync(path.dirname(path.join(job, file)), { recursive: true });
-		fs.writeFileSync(path.join(job, file), file);
-	}
-	const where = { cwd: job, home: work, withHidden: false };
-	const seen = (folder) => (fs.existsSync(folder) ? folder : null);
-	const names = (patterns, more = {}) =>
-		selectedFiles(patterns, { ...where, ...more }, seen).map(({ name }) => name);
-	assert.deepEqual(names('a/one.log'), ['one.log']);
-	assert.deepEqual(names('a/'), ['one.log', 'two.txt']);
-	assert.deepEqual(names('a/', { withHidden: true }), ['.hidden', 'one.log', 'two.txt']);
-	assert.deepEqual(names('a/*.log'), ['one.log']);
-	assert.deepEqual(names('a/\n!a/two.txt'), ['one.log']);
-	assert.deepEqual(names('a/one.log\nb/three.log'), ['a/one.log', 'b/three.log']);
-	assert.deepEqual(names('missing/'), []);
-	const store = path.join(work, 'shelf');
-	const put = (by) => storeArtifact(store, 'n/1', selectedFiles('a/', where, seen), by);
-	put({ owner: 'first', mayReplace: false });
-	put({ owner: 'first', mayReplace: false });
-	assert.throws(() => put({ owner: 'second', mayReplace: false }), /already exists/);
-	put({ owner: 'second', mayReplace: true });
-	assert.deepEqual(
-		storedArtifacts(store, { pattern: 'n*/*' }).map(({ name }) => name),
-		['n/1']
-	);
-	assert.throws(() => storedArtifacts(store, { name: 'other' }), /not found/);
-}
-
-/**
- * A hosted machine has a system bus, which Flatpak asks before it installs anything; the
- * image a job names for itself has none on GitHub either. A planted `docker` notes the calls.
- */
-function systemBus(work) {
-	const tools = path.join(work, 'planted');
-	const calls = path.join(work, 'docker-calls');
-	fs.mkdirSync(tools);
-	fs.writeFileSync(
-		path.join(tools, 'docker'),
-		`#!/bin/sh\nprintf '%s\\n' "$*" >> '${calls}'\necho ergopti\n`,
-		{ mode: 0o755 }
-	);
-	const kept = { PATH: process.env.PATH, authority: process.env.NODE_EXTRA_CA_CERTS };
-	process.env.PATH = `${tools}${path.delimiter}${kept.PATH}`;
-	delete process.env.NODE_EXTRA_CA_CERTS;
-	const busesOf = (container) => {
-		fs.writeFileSync(calls, '');
-		const folder = path.join(work, 'boxed');
-		openBox({ id: 'j', run: 'r', runner: 'ubuntu-latest', container, folder, mounts: [] });
-		return fs.readFileSync(calls, 'utf8').match(/^exec -u root .*dbus-daemon --system/gm) ?? [];
-	};
-	try {
-		assert.equal(busesOf(null).length, 1);
-		assert.equal(busesOf('debian:13').length, 0);
-	} finally {
-		process.env.PATH = kept.PATH;
-		if (kept.authority) process.env.NODE_EXTRA_CA_CERTS = kept.authority;
-	}
-}
-
-/** A container a step started ends with its job, as on the machine GitHub throws away. */
-function strayContainers(work) {
-	const tools = path.join(work, 'planted-strays');
-	const calls = path.join(work, 'stray-calls');
-	const folder = path.join(work, 'strays');
-	fs.mkdirSync(tools);
-	fs.writeFileSync(
-		path.join(tools, 'docker'),
-		`#!/bin/sh
-printf '%s\\n' "$*" >> '${calls}'
-case "$1" in
-	ps) echo inside; echo beside ;;
-	inspect) echo 'inside ["${folder}/work"]'; echo 'beside ["${folder}-other/work"]' ;;
-	*) echo ergopti ;;
-esac
-`,
-		{ mode: 0o755 }
-	);
-	const kept = { PATH: process.env.PATH, authority: process.env.NODE_EXTRA_CA_CERTS };
-	process.env.PATH = `${tools}${path.delimiter}${kept.PATH}`;
-	delete process.env.NODE_EXTRA_CA_CERTS;
-	try {
-		openBox({
-			id: 'j',
-			run: 'r',
-			runner: 'ubuntu-latest',
-			container: null,
-			folder,
-			mounts: []
-		}).stop();
-		const removed = fs.readFileSync(calls, 'utf8').match(/^rm --force --volumes \w+$/gm);
-		assert.deepEqual(removed, ['rm --force --volumes inside']);
-	} finally {
-		process.env.PATH = kept.PATH;
-		if (kept.authority) process.env.NODE_EXTRA_CA_CERTS = kept.authority;
-	}
-}
-
-/** Whatever history a job asks for, it tests the commit of the run and no branch of the remote. */
-async function checkout(work) {
-	const remote = path.join(work, 'owner', 'remote');
-	const git = (cwd, ...args) => {
-		const { status, stdout, stderr } = spawnSync(
-			'git',
-			['-c', 'user.name=ci', '-c', 'user.email=ci@localhost', ...args],
-			{ cwd, encoding: 'utf8' }
-		);
-		assert.equal(status, 0, stderr);
-		return stdout.trim();
-	};
-	fs.mkdirSync(remote, { recursive: true });
-	git(remote, 'init', '--quiet', '--initial-branch=a-branch');
-	git(remote, 'config', 'uploadpack.allowAnySHA1InWant', 'true');
-	git(remote, 'commit', '--quiet', '--allow-empty', '-m', 'under test');
-	const sha = git(remote, 'rev-parse', 'HEAD');
-	git(remote, 'commit', '--quiet', '--allow-empty', '-m', 'the branch went on');
-	for (const depth of [0, 1]) {
-		const workspace = path.join(work, `checkout-${depth}`);
-		await ACTIONS['actions/checkout'](
-			{
-				workspace,
-				contexts: { github: { sha, server_url: `file://${work}`, repository: 'owner/remote' } },
-				run: async ([command, ...args]) => {
-					const { status, stderr } = spawnSync(command, args, { encoding: 'utf8' });
-					assert.equal(status, 0, stderr);
-				}
-			},
-			{ 'fetch-depth': depth }
-		);
-		assert.equal(git(workspace, 'rev-parse', 'HEAD'), sha, `fetch-depth ${depth}`);
-	}
-}
-
-/**
- * Below node_modules Node refuses TypeScript and the tools skip every file as installed;
- * below a repository the Linux installer refuses a source checkout.
- */
-function workFolders() {
-	assert.ok(!CACHE.split(path.sep).includes('node_modules'), CACHE);
-	assert.ok(path.relative(repoPaths.REPO_ROOT, CACHE).startsWith('..'), CACHE);
-}
-
-/** What the hosted runner has and a job uses without installing it. */
-function runnerTools() {
-	const image = fs.readFileSync(
-		path.join(
-			path.dirname(require.resolve('../ci/local/job-box.cjs')),
-			'runner-image',
-			'Dockerfile'
-		),
-		'utf8'
-	);
-	const installed = image.match(/apt-get install([\s\S]*?)&& rm/)[1].split(/\s+/);
-	// libxkbcommon0: the hosted runner carries it, and the unit tests load it without installing it.
-	for (const name of ['cargo', 'gh', 'libxkbcommon0'])
-		assert.ok(installed.includes(name), `the image of the runner has no ${name}`);
-	assert.match(image, /^RUN .*\/usr\/bin\/pwsh/m, 'the image of the runner has no PowerShell');
-	assert.match(image, /google-chrome-stable/, 'the image of the runner has no browser');
 }
 
 /** Only a run where every job ran green ends green. */
@@ -530,15 +377,11 @@ async function main() {
 	if (process.platform === 'win32') return;
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-local-'));
 	try {
-		runnerTools();
-		workFolders();
-		await checkout(work);
-		if (fs.existsSync('/var/run/docker.sock')) {
-			systemBus(work);
-			strayContainers(work);
-		}
-		artifacts(work);
-		await steps(work);
+		await hostCases(work);
+		const run = jobRunner(work);
+		await greenSteps(run);
+		await redSteps(run);
+		await stepsNotHere(run);
 	} finally {
 		fs.rmSync(work, { recursive: true, force: true });
 	}

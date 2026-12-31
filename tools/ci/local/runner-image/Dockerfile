@@ -43,7 +43,9 @@ RUN mkdir -p /opt/microsoft/powershell/7 \
 	&& chmod +x /opt/microsoft/powershell/7/pwsh
 RUN ln -s /opt/microsoft/powershell/7/pwsh /usr/bin/pwsh && pwsh -NoProfile -Command 'exit 0'
 RUN userdel --remove ubuntu 2>/dev/null || true
+# A folder mounted below .cache makes Docker create it, for root, when it is missing.
 RUN useradd --create-home --uid ${RUNNER_UID} --shell /bin/bash runner \
+	&& install --directory --owner=runner --group=runner ~runner/.cache \
 	&& usermod --append --groups adm,systemd-journal runner \
 	&& printf 'runner ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/runner \
 	&& chmod 0440 /etc/sudoers.d/runner

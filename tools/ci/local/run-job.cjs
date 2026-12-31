@@ -118,6 +118,258 @@ function hashFiles(workspace, patterns) {
 	return all.digest('hex');
 }
 
+/** The folders of a job on this host, each open to every account of its container. */
+function foldersOf(folder) {
+	const made = {
+		workspace: path.join(folder, 'work'),
+		temporary: path.join(folder, 'temp'),
+		channel: path.join(folder, 'channel')
+	};
+	for (const each of Object.values(made)) {
+		fs.mkdirSync(each, { recursive: true });
+		fs.chmodSync(each, 0o777);
+	}
+	return made;
+}
+
+/** The variables GitHub gives every step. */
+function hostedVariables({ workspace, temporary }, { github, runner }, box) {
+	return {
+		CI: 'true',
+		GITHUB_ACTIONS: 'true',
+		GITHUB_WORKSPACE: workspace,
+		HOME: box.home,
+		LANG: 'C.UTF-8',
+		LOGNAME: box.user,
+		USER: box.user,
+		RUNNER_ARCH: runner.arch,
+		RUNNER_OS: runner.os,
+		RUNNER_NAME: runner.name,
+		RUNNER_ENVIRONMENT: 'github-hosted',
+		RUNNER_TEMP: temporary,
+		RUNNER_TOOL_CACHE: TOOLS,
+		// A container a step starts mounts these folders by path.
+		TMPDIR: temporary,
+		...Object.fromEntries(
+			Object.entries(github)
+				.filter(([name, value]) => typeof value !== 'object' && name !== 'token')
+				.map(([name, value]) => [`GITHUB_${name.toUpperCase()}`, textOf(value)])
+		)
+	};
+}
+
+/** The files a step writes to, by the name of the variable that gives each: emptied before it. */
+function openChannel(channel) {
+	return Object.fromEntries(
+		['env', 'path', 'output', 'step_summary', 'state'].map((name) => {
+			const file = path.join(channel, name);
+			// Emptied, not removed: a root step and a runner step both append to it.
+			fs.writeFileSync(file, '', { flag: 'w' });
+			fs.chmodSync(file, 0o666);
+			return [name, file];
+		})
+	);
+}
+
+/** A job while its steps run: what they share, and what became of them. */
+class JobRun {
+	constructor(task, openBox) {
+		const { job, folder } = task;
+		this.task = task;
+		this.folders = foldersOf(folder);
+		this.failed = [];
+		this.notHere = [];
+		const { workspace, temporary } = this.folders;
+		const github = { ...task.contexts.github, workspace, action_path: '' };
+		const runner = { os: 'Linux', arch: 'X64', temp: temporary, tool_cache: TOOLS };
+		this.contexts = {
+			...task.contexts,
+			github,
+			runner: { ...runner, name: 'ci-local' },
+			steps: {},
+			job: { status: RESULT.passed }
+		};
+		this.functions = {
+			always: () => true,
+			cancelled: () => false,
+			failure: () => this.failed.length > 0,
+			success: () => this.failed.length === 0,
+			hashfiles: (...patterns) => hashFiles(workspace, patterns)
+		};
+		this.contexts.env = this.read(task.workflowEnv);
+		Object.assign(this.contexts.env, this.read(job.env ?? {}));
+		const asked = this.read(job.container ?? null) || null;
+		this.box = openBox({ container: asked?.image ?? asked });
+		this.deadline = Date.now() + this.minutesOf(job) * MINUTE_MS;
+		this.shared = {
+			path: this.box.path.split(':'),
+			env: hostedVariables(this.folders, this.contexts, this.box)
+		};
+	}
+
+	say(line) {
+		fs.writeSync(this.task.log, `${line}\n`);
+	}
+
+	/** A value of the workflow with its expressions replaced. */
+	read(value, contexts = this.contexts) {
+		return interpolate(value, contexts, this.functions);
+	}
+
+	/** The time limit of a job or a step. */
+	minutesOf({ 'timeout-minutes': limit = DEFAULT_MINUTES }, contexts = this.contexts) {
+		return Number(this.read(limit, contexts));
+	}
+
+	/** Runs one list of steps: the job's, or those of a local action. */
+	async runSteps(steps, scope, prefix) {
+		for (const [index, step] of steps.entries()) {
+			const named = step.name ?? step.uses ?? step.id ?? `step ${index + 1}`;
+			const label = `${prefix}${textOf(this.read(named, scope.contexts))}`;
+			const record = { outputs: {}, outcome: RESULT.left, conclusion: RESULT.left };
+			if (step.id) scope.contexts.steps[step.id] = record;
+			const status = await this.tryStep(step, scope, record, label);
+			if (status !== null) this.conclude(step, scope, record, label, status);
+		}
+	}
+
+	/** The exit code of a step; null when its condition or this host leaves it out. */
+	async tryStep(step, scope, record, label) {
+		const before = scope.contexts.env;
+		const env = { ...before, ...this.read(step.env ?? {}, scope.contexts) };
+		scope.contexts.env = env;
+		try {
+			if (!holds(step.if, scope.contexts, this.functions)) return null;
+			this.say(`\n##[group] ${label}`);
+			return await this.runStep(step, scope, env, record, label);
+		} catch (error) {
+			this.say(`ci:local: ${error.message}`);
+			return 1;
+		} finally {
+			// What the step wrote to GITHUB_ENV stays, its own `env` does not.
+			scope.contexts.env = { ...before, ...scope.added };
+		}
+	}
+
+	/** Records how a step ended. */
+	conclude(step, scope, record, label, status) {
+		record.outcome = status === 0 ? RESULT.passed : RESULT.failed;
+		const isExcused = textOf(this.read(step['continue-on-error'] ?? false, scope.contexts));
+		record.conclusion = isExcused === 'true' ? RESULT.passed : record.outcome;
+		if (status !== 0) this.say(`##[error] ${label}: exit ${status}`);
+		if (record.conclusion !== RESULT.failed) return;
+		this.failed.push(label);
+		this.contexts.job.status = RESULT.failed;
+	}
+
+	/** Runs one step; null when this host cannot. */
+	async runStep(step, scope, env, record, label) {
+		const script = step.run === undefined ? null : textOf(this.read(step.run, scope.contexts));
+		const reason = script === null ? null : reasonNotHere(script);
+		if (reason) {
+			this.notHere.push({ step: label, reason });
+			this.say(`Not run here: ${reason}`);
+			return null;
+		}
+		const files = openChannel(this.folders.channel);
+		const run = this.runnerOf(step, scope, env, files);
+		let status;
+		if (script !== null) status = await this.runScript(step, scope, script, run);
+		else if (step.uses.startsWith('./'))
+			status = await this.runLocalAction(step, scope, record, label);
+		else status = await this.runAction(step, scope, record, run);
+		this.keepWritten(files, scope, record);
+		return status;
+	}
+
+	/** What runs a command of a step, with its variables and within its time. */
+	runnerOf(step, scope, env, files) {
+		const { workspace } = this.folders;
+		const variables = () => ({
+			...this.shared.env,
+			...Object.fromEntries(Object.entries(env).map(([name, value]) => [name, textOf(value)])),
+			PATH: this.shared.path.join(':'),
+			GITHUB_ACTION_PATH: scope.contexts.github.action_path,
+			...Object.fromEntries(
+				Object.entries(files).map(([name, file]) => [`GITHUB_${name.toUpperCase()}`, file])
+			)
+		});
+		const limit = this.minutesOf(step, scope.contexts) * MINUTE_MS;
+		return async (command, cwd = workspace, as = undefined) => {
+			const timeoutMs = Math.min(limit, this.deadline - Date.now());
+			if (timeoutMs <= 0) throw new Error('the job is over its time limit');
+			const how = { as, cwd, env: variables(), log: this.task.log, timeoutMs };
+			const { status, isLate } = await this.box.exec(command, how);
+			if (isLate) throw new Error(`stopped at its time limit`);
+			return status;
+		};
+	}
+
+	runScript(step, scope, script, run) {
+		const shell = SHELLS[step.shell];
+		if (!shell) throw new Error(`ci:local does not know the shell ${step.shell}`);
+		const file = path.join(this.folders.channel, 'script.sh');
+		fs.writeFileSync(file, script);
+		const folder = textOf(this.read(step['working-directory'] ?? '.', scope.contexts));
+		return run([...shell, file], path.resolve(this.folders.workspace, folder));
+	}
+
+	/** Does what a published action does. */
+	runAction(step, scope, record, run) {
+		const { folder, shelf, store, owner } = this.task;
+		const { workspace } = this.folders;
+		const place = {
+			...this.shared,
+			...{ contexts: scope.contexts, folder, shelf, store, owner, workspace, run },
+			home: this.box.home,
+			user: this.box.user,
+			asRoot: (command) => run(command, workspace, 'root'),
+			say: (line) => this.say(line),
+			onHost: (inJob) => {
+				if (inJob.startsWith(`${folder}/`)) return fs.existsSync(inJob) ? inJob : null;
+				const copy = path.join(fs.mkdtempSync(path.join(folder, 'copied-')), 'out');
+				return this.box.copyOut(inJob, copy) ? copy : null;
+			}
+		};
+		return actionFor(step.uses)(place, this.read(step.with ?? {}, scope.contexts), record);
+	}
+
+	/** Takes what a step wrote for the next ones. */
+	keepWritten(files, scope, record) {
+		const written = (name) => fs.readFileSync(files[name], 'utf8');
+		Object.assign(record.outputs, assignmentsOf(written('output')));
+		const added = assignmentsOf(written('env'));
+		Object.assign(scope.added, added);
+		Object.assign(this.shared.env, added);
+		this.shared.path.unshift(...written('path').split('\n').filter(Boolean).reverse());
+		const summary = written('step_summary');
+		if (summary) this.say(`##[summary]\n${summary}`);
+	}
+
+	/** Runs the steps of an action of this repository, with its own inputs and step results. */
+	async runLocalAction(step, scope, record, label) {
+		const at = path.join(this.folders.workspace, step.uses);
+		const action = YAML.parse(fs.readFileSync(path.join(at, 'action.yml'), 'utf8'));
+		if (action.runs.using !== 'composite') throw new Error(`${step.uses} is not composite`);
+		const given = this.read(step.with ?? {}, scope.contexts);
+		const inputs = Object.fromEntries(
+			Object.entries(action.inputs ?? {}).map(([name, { default: value }]) => [
+				name,
+				textOf(given[name] ?? this.read(value ?? '', scope.contexts))
+			])
+		);
+		const github = { ...this.contexts.github, action_path: at };
+		const contexts = { ...scope.contexts, github, inputs, steps: {} };
+		const failedBefore = this.failed.length;
+		await this.runSteps(action.runs.steps, { added: scope.added, contexts }, `${label} › `);
+		for (const [name, { value }] of Object.entries(action.outputs ?? {}))
+			record.outputs[name] = textOf(this.read(value, contexts));
+		const failed = this.failed.splice(failedBefore);
+		if (failed.length > 0) this.say(`Red in the action: ${failed.join(', ')}`);
+		return failed.length > 0 ? 1 : 0;
+	}
+}
+
 /**
  * Runs a job.
  * @param {object} task
@@ -133,247 +385,17 @@ function hashFiles(workspace, patterns) {
  * @returns {Promise<{result: string, outputs: Record<string, string>, notHere: {step: string, reason: string}[], failed: string[]}>}
  */
 async function runJob(task, openBox) {
-	const { job, folder, log } = task;
-	const workspace = path.join(folder, 'work');
-	const temporary = path.join(folder, 'temp');
-	const channel = path.join(folder, 'channel');
-	for (const made of [workspace, temporary, channel]) {
-		fs.mkdirSync(made, { recursive: true });
-		fs.chmodSync(made, 0o777);
-	}
-	const say = (line) => fs.writeSync(log, `${line}\n`);
-	const github = { ...task.contexts.github, workspace, action_path: '' };
-	const contexts = {
-		...task.contexts,
-		github,
-		runner: { os: 'Linux', arch: 'X64', temp: temporary, tool_cache: TOOLS, name: 'ci-local' },
-		steps: {},
-		job: { status: RESULT.passed }
-	};
-	const functionsWith = (hasFailed) => ({
-		always: () => true,
-		cancelled: () => false,
-		failure: () => hasFailed(),
-		success: () => !hasFailed(),
-		hashfiles: (...patterns) => hashFiles(workspace, patterns)
-	});
-	const state = { failed: [], notHere: [] };
-	const functions = functionsWith(() => state.failed.length > 0);
-	contexts.env = interpolate(task.workflowEnv, contexts, functions);
-	Object.assign(contexts.env, interpolate(job.env ?? {}, contexts, functions));
-	const wanted = interpolate(job.container ?? null, contexts, functions) || null;
-	const image = wanted && typeof wanted === 'object' ? wanted.image : wanted;
-	const box = openBox({ container: image || null });
-	const deadline =
-		Date.now() +
-		Number(interpolate(job['timeout-minutes'] ?? DEFAULT_MINUTES, contexts, functions)) * MINUTE_MS;
-	const shared = {
-		path: box.path.split(':'),
-		env: {
-			CI: 'true',
-			GITHUB_ACTIONS: 'true',
-			GITHUB_WORKSPACE: workspace,
-			HOME: box.home,
-			LANG: 'C.UTF-8',
-			LOGNAME: box.user,
-			USER: box.user,
-			RUNNER_ARCH: contexts.runner.arch,
-			RUNNER_OS: contexts.runner.os,
-			RUNNER_NAME: contexts.runner.name,
-			RUNNER_ENVIRONMENT: 'github-hosted',
-			RUNNER_TEMP: temporary,
-			RUNNER_TOOL_CACHE: TOOLS,
-			// A container a step starts mounts these folders by path.
-			TMPDIR: temporary,
-			...Object.fromEntries(
-				Object.entries(github)
-					.filter(([name, value]) => typeof value !== 'object' && name !== 'token')
-					.map(([name, value]) => [`GITHUB_${name.toUpperCase()}`, textOf(value)])
-			)
-		}
-	};
-
-	/** Runs one list of steps: the job's, or those of a local action. */
-	async function runSteps(steps, scope, prefix) {
-		for (const [index, step] of steps.entries()) {
-			const record = { outputs: {}, outcome: RESULT.left, conclusion: RESULT.left };
-			const before = scope.contexts.env;
-			const label = `${prefix}${textOf(
-				interpolate(step.name ?? step.uses ?? step.id ?? `step ${index + 1}`, scope.contexts, {
-					...functions
-				})
-			)}`;
-			if (step.id) scope.contexts.steps[step.id] = record;
-			const env = { ...before, ...interpolate(step.env ?? {}, scope.contexts, functions) };
-			scope.contexts.env = env;
-			let isRun = false;
-			let status = 0;
-			try {
-				isRun = holds(step.if, scope.contexts, functions);
-				if (isRun) {
-					say(`\n##[group] ${label}`);
-					status = await runStep(step, scope, env, record, label);
-				}
-			} catch (error) {
-				isRun = true;
-				status = 1;
-				say(`ci:local: ${error.message}`);
-			} finally {
-				// What the step wrote to GITHUB_ENV stays, its own `env` does not.
-				scope.contexts.env = { ...before, ...scope.added };
-			}
-			if (!isRun || status === null) continue;
-			record.outcome = status === 0 ? RESULT.passed : RESULT.failed;
-			const isExcused = textOf(
-				interpolate(step['continue-on-error'] ?? false, scope.contexts, functions)
-			);
-			record.conclusion = isExcused === 'true' ? RESULT.passed : record.outcome;
-			if (status !== 0) say(`##[error] ${label}: exit ${status}`);
-			if (record.conclusion === RESULT.failed) {
-				state.failed.push(label);
-				contexts.job.status = RESULT.failed;
-			}
-		}
-	}
-
-	/** Runs one step; null when this host cannot. */
-	async function runStep(step, scope, env, record, label) {
-		const files = Object.fromEntries(
-			['env', 'path', 'output', 'step_summary', 'state'].map((name) => {
-				const file = path.join(channel, name);
-				// Emptied, not removed: a root step and a runner step both append to it.
-				fs.writeFileSync(file, '', { flag: 'w' });
-				fs.chmodSync(file, 0o666);
-				return [name, file];
-			})
-		);
-		const variables = () => ({
-			...shared.env,
-			...Object.fromEntries(Object.entries(env).map(([name, value]) => [name, textOf(value)])),
-			PATH: shared.path.join(':'),
-			GITHUB_ACTION_PATH: scope.contexts.github.action_path,
-			...Object.fromEntries(
-				Object.entries(files).map(([name, file]) => [`GITHUB_${name.toUpperCase()}`, file])
-			)
-		});
-		const minutes = Number(
-			interpolate(step['timeout-minutes'] ?? DEFAULT_MINUTES, scope.contexts, functions)
-		);
-		const run = async (command, cwd = workspace, as = undefined) => {
-			const timeoutMs = Math.min(minutes * MINUTE_MS, deadline - Date.now());
-			if (timeoutMs <= 0) throw new Error('the job is over its time limit');
-			const { status, isLate } = await box.exec(command, {
-				as,
-				cwd,
-				env: variables(),
-				log,
-				timeoutMs
-			});
-			if (isLate) throw new Error(`stopped at its time limit`);
-			return status;
-		};
-		let status;
-		if (step.run !== undefined) {
-			const script = textOf(interpolate(step.run, scope.contexts, functions));
-			const reason = reasonNotHere(script);
-			if (reason) {
-				state.notHere.push({ step: label, reason });
-				say(`Not run here: ${reason}`);
-				return null;
-			}
-			const shell = SHELLS[step.shell];
-			if (!shell) throw new Error(`ci:local does not know the shell ${step.shell}`);
-			const file = path.join(channel, 'script.sh');
-			fs.writeFileSync(file, script);
-			const cwd = path.resolve(
-				workspace,
-				textOf(interpolate(step['working-directory'] ?? '.', scope.contexts, functions))
-			);
-			status = await run([...shell, file], cwd);
-		} else if (step.uses.startsWith('./')) {
-			status = await runLocalAction(step, scope, record, label);
-		} else {
-			const input = interpolate(step.with ?? {}, scope.contexts, functions);
-			const place = {
-				...shared,
-				contexts: scope.contexts,
-				folder,
-				home: box.home,
-				user: box.user,
-				run,
-				asRoot: (command) => run(command, workspace, 'root'),
-				say,
-				shelf: task.shelf,
-				store: task.store,
-				owner: task.owner,
-				workspace,
-				onHost: (inJob) => {
-					if (inJob.startsWith(`${folder}/`)) return fs.existsSync(inJob) ? inJob : null;
-					const copy = path.join(fs.mkdtempSync(path.join(folder, 'copied-')), 'out');
-					return box.copyOut(inJob, copy) ? copy : null;
-				}
-			};
-			status = await actionFor(step.uses)(place, input, record);
-		}
-		Object.assign(record.outputs, assignmentsOf(fs.readFileSync(files.output, 'utf8')));
-		const added = assignmentsOf(fs.readFileSync(files.env, 'utf8'));
-		Object.assign(scope.added, added);
-		Object.assign(shared.env, added);
-		shared.path.unshift(
-			...fs.readFileSync(files.path, 'utf8').split('\n').filter(Boolean).reverse()
-		);
-		const summary = fs.readFileSync(files.step_summary, 'utf8');
-		if (summary) say(`##[summary]\n${summary}`);
-		return status;
-	}
-
-	/** Runs the steps of an action of this repository, with its own inputs and step results. */
-	async function runLocalAction(step, scope, record, label) {
-		const at = path.join(workspace, step.uses);
-		const action = YAML.parse(fs.readFileSync(path.join(at, 'action.yml'), 'utf8'));
-		if (action.runs.using !== 'composite') throw new Error(`${step.uses} is not composite`);
-		const given = interpolate(step.with ?? {}, scope.contexts, functions);
-		const inputs = Object.fromEntries(
-			Object.entries(action.inputs ?? {}).map(([name, { default: value }]) => [
-				name,
-				textOf(given[name] ?? interpolate(value ?? '', scope.contexts, functions))
-			])
-		);
-		const inner = {
-			added: scope.added,
-			contexts: {
-				...scope.contexts,
-				github: { ...github, action_path: at },
-				inputs,
-				steps: {}
-			}
-		};
-		const failedBefore = state.failed.length;
-		await runSteps(action.runs.steps, inner, `${label} › `);
-		for (const [name, { value }] of Object.entries(action.outputs ?? {}))
-			record.outputs[name] = textOf(interpolate(value, inner.contexts, functions));
-		const failed = state.failed.splice(failedBefore);
-		if (failed.length > 0) say(`Red in the action: ${failed.join(', ')}`);
-		return failed.length > 0 ? 1 : 0;
-	}
-
+	const run = new JobRun(task, openBox);
+	const { failed, notHere, contexts } = run;
 	try {
-		await runSteps(job.steps, { contexts, added: {} }, '');
+		await run.runSteps(task.job.steps, { contexts, added: {} }, '');
 	} finally {
-		box.stop();
+		run.box.stop();
 	}
 	const outputs = Object.fromEntries(
-		Object.entries(job.outputs ?? {}).map(([name, value]) => [
-			name,
-			textOf(interpolate(value, contexts, functions))
-		])
+		Object.entries(task.job.outputs ?? {}).map(([name, value]) => [name, textOf(run.read(value))])
 	);
-	return {
-		result: state.failed.length > 0 ? RESULT.failed : RESULT.passed,
-		outputs,
-		notHere: state.notHere,
-		failed: state.failed
-	};
+	return { result: failed.length > 0 ? RESULT.failed : RESULT.passed, outputs, notHere, failed };
 }
 
-module.exports = { assignmentsOf, reasonNotHere, runJob };
+module.exports = { assignmentsOf, runJob };

@@ -130,6 +130,164 @@ function wantedJobs(read, entry, only) {
 	return wanted;
 }
 
+/** What a job reads as `needs`, and a workflow as `jobs`. */
+const resultsOf = (ended) =>
+	Object.fromEntries(
+		Object.entries(ended).map(([id, { state, outputs }]) => [
+			id,
+			{ result: RESULT[state] ?? '', outputs }
+		])
+	);
+
+/** The status functions of a job, from how the jobs it waited for ended. */
+function statusOf(waited) {
+	const states = Object.values(waited).map(({ state }) => state);
+	return {
+		always: () => true,
+		cancelled: () => false,
+		failure: () => states.includes(STATE.red),
+		success: () => states.every((state) => state === STATE.green),
+		hashfiles: () => ''
+	};
+}
+
+/** Why a job does not run here, with the state that gives it; null for a job to run. */
+function reasonToLeave(job, waited, contexts, functions) {
+	const needs = Object.keys(waited);
+	const unknown = needs.filter((need) => UNKNOWN.has(waited[need].state));
+	if (unknown.length > 0)
+		return [STATE.notHere, `waits for ${unknown.join(', ')}, not whole on this host`];
+	if (!holds(job.if, contexts, functions)) {
+		const red = needs.filter((need) => waited[need].state === STATE.red);
+		return [
+			STATE.skipped,
+			red.length > 0 ? `waits for ${red.join(', ')}, red` : 'this range does not need it'
+		];
+	}
+	return mayWrite(job) ? [STATE.notHere, 'changes something on GitHub'] : null;
+}
+
+/** The title GitHub gives a row: its values follow a name that says none. */
+function titleOfRow(job, id, matrix, isAlone, contexts, functions) {
+	const title = textOf(interpolate(job.name ?? id, contexts, functions));
+	if (isAlone || /\$\{\{/.test(job.name ?? '')) return title;
+	return `${title} (${Object.values(matrix)
+		.filter((value) => typeof value !== 'object')
+		.join(', ')})`;
+}
+
+/** One workflow of the pipeline, called or not. */
+class Walk {
+	/**
+	 * @param {object} run What walkPipeline() was given.
+	 * @param {object} call
+	 * @param {string} call.file The workflow, from the root.
+	 * @param {Record<string, any>} call.given Its inputs.
+	 * @param {string} call.prefix The path of the jobs that call it.
+	 * @param {string[]} call.titles The names of the entry workflow and of those jobs.
+	 * @param {Record<string, any>} call.secrets
+	 */
+	constructor(run, { file, given, prefix, titles, secrets }) {
+		const workflow = parsed(run.read, file);
+		const called = workflow.on?.workflow_call;
+		const inputs = { ...given };
+		for (const [name, { default: value }] of Object.entries(called?.inputs ?? {}))
+			inputs[name] ??= value ?? null;
+		const github = { ...run.github, workflow: titles[0] };
+		Object.assign(this, { run, workflow, prefix, titles, secrets });
+		this.outputs = called?.outputs ?? {};
+		this.base = { github, inputs, secrets, vars: {} };
+		this.ended = {};
+	}
+
+	async whole() {
+		const order = Object.keys(this.workflow.jobs);
+		// Every job first has a promise, so one written before what it needs finds it.
+		const opened = {};
+		for (const id of order) this.ended[id] = new Promise((...ends) => (opened[id] = ends));
+		await Promise.all(
+			order.map((id) => this.runJob(id).then(opened[id][0], (error) => opened[id][1](error)))
+		);
+		const results = await this.endOf(order);
+		const jobs = resultsOf(results);
+		const outputs = Object.entries(this.outputs).map(([name, { value }]) => [
+			name,
+			textOf(interpolate(value, { ...this.base, jobs }))
+		]);
+		return {
+			...together(Object.values(results), false),
+			outputs: Object.fromEntries(outputs)
+		};
+	}
+
+	/** How jobs ended, once they have. */
+	async endOf(ids) {
+		return Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await this.ended[id]])));
+	}
+
+	/** Reports a job that ends without a row run. */
+	leave(id, title, [state, reason]) {
+		const whole = [...this.titles.slice(1), title].join(' / ');
+		this.run.report({ id: `${this.prefix}${id}`, title: whole, state, reason });
+		return { state, outputs: {} };
+	}
+
+	async runJob(id) {
+		const job = this.workflow.jobs[id];
+		const waited = await this.endOf(needsOf(job));
+		const { wanted } = this.run;
+		if (wanted && !wanted.has(`${this.prefix}${id}`)) return { state: STATE.skipped, outputs: {} };
+		const contexts = { ...this.base, needs: resultsOf(waited) };
+		const functions = statusOf(waited);
+		const left = reasonToLeave(job, waited, contexts, functions);
+		if (left) return this.leave(id, textOf(job.name ?? id), left);
+		return job.uses
+			? this.runCalled(id, job, contexts, functions)
+			: this.runRows(id, job, contexts, functions);
+	}
+
+	/** Walks the workflow a job calls. */
+	runCalled(id, job, contexts, functions) {
+		const read = (value) => interpolate(value ?? {}, contexts, functions);
+		return new Walk(this.run, {
+			file: job.uses.slice(2),
+			given: read(job.with),
+			prefix: `${this.prefix}${id}/`,
+			titles: [...this.titles, textOf(job.name ?? id)],
+			secrets: job.secrets === 'inherit' ? this.secrets : read(job.secrets)
+		}).whole();
+	}
+
+	/** Runs the rows of the matrix of a job. */
+	async runRows(id, job, contexts, functions) {
+		const rows = rowsOf(interpolate(job.strategy ?? {}, contexts, functions).matrix);
+		const isAlone = rows.length === 1;
+		const results = await Promise.all(
+			rows.map(async (matrix, index) => {
+				const own = {
+					...contexts,
+					matrix,
+					strategy: { 'job-index': index, 'job-total': rows.length }
+				};
+				const title = titleOfRow(job, id, matrix, isAlone, own, functions);
+				const runner = textOf(interpolate(job['runs-on'], own, functions));
+				const reason = reasonOfRunner(runner);
+				if (reason) return this.leave(id, title, [STATE.notHere, reason]);
+				return this.run.start({
+					id: `${this.prefix}${id}${isAlone ? '' : `/${index + 1}`}`,
+					title: [...this.titles.slice(1), title].join(' / '),
+					job,
+					runner,
+					followers: longestWait(this.workflow.jobs, id),
+					contexts: own,
+					workflowEnv: this.workflow.env ?? {}
+				});
+			})
+		);
+		return together(results, job['continue-on-error'] === true);
+	}
+}
+
 /**
  * Walks a pipeline.
  * @param {object} run
@@ -142,121 +300,10 @@ function wantedJobs(read, entry, only) {
  * @param {(entry: object) => void} run.report Told of every job that ends without a row run.
  * @returns {Promise<void>}
  */
-async function walkPipeline({ read, entry, github, inputs, wanted, start, report }) {
-	const walk = async (file, given, prefix, titles, secrets) => {
-		const workflow = parsed(read, file);
-		const called = workflow.on?.workflow_call;
-		const typed = { ...given };
-		for (const [name, { default: value }] of Object.entries(called?.inputs ?? {}))
-			typed[name] ??= value ?? null;
-		const base = { github: { ...github, workflow: titles[0] }, inputs: typed, secrets, vars: {} };
-		const ended = {};
-		const order = Object.keys(workflow.jobs);
-		const runOne = async (id) => {
-			const job = workflow.jobs[id];
-			const at = `${prefix}${id}`;
-			const needs = needsOf(job);
-			const waited = Object.fromEntries(
-				await Promise.all(needs.map(async (need) => [need, await ended[need]]))
-			);
-			const done = (state, reason, title = textOf(job.name ?? id)) => {
-				report({ id: at, title: [...titles.slice(1), title].join(' / '), state, reason });
-				return { state, outputs: {} };
-			};
-			if (wanted && !wanted.has(at)) return { state: STATE.skipped, outputs: {} };
-			const contexts = {
-				...base,
-				needs: Object.fromEntries(
-					Object.entries(waited).map(([need, { state, outputs }]) => [
-						need,
-						{ result: RESULT[state] ?? '', outputs }
-					])
-				)
-			};
-			const functions = {
-				always: () => true,
-				cancelled: () => false,
-				failure: () => Object.values(waited).some(({ state }) => state === STATE.red),
-				success: () => Object.values(waited).every(({ state }) => state === STATE.green),
-				hashfiles: () => ''
-			};
-			const unknown = needs.filter((need) => UNKNOWN.has(waited[need].state));
-			if (unknown.length > 0)
-				return done(STATE.notHere, `waits for ${unknown.join(', ')}, not whole on this host`);
-			if (!holds(job.if, contexts, functions)) {
-				const red = needs.filter((need) => waited[need].state === STATE.red);
-				return done(
-					STATE.skipped,
-					red.length > 0 ? `waits for ${red.join(', ')}, red` : 'this range does not need it'
-				);
-			}
-			if (mayWrite(job)) return done(STATE.notHere, 'changes something on GitHub');
-			if (job.uses) {
-				const inner = await walk(
-					job.uses.slice(2),
-					interpolate(job.with ?? {}, contexts, functions),
-					`${at}/`,
-					[...titles, textOf(job.name ?? id)],
-					job.secrets === 'inherit' ? secrets : interpolate(job.secrets ?? {}, contexts, functions)
-				);
-				return inner;
-			}
-			const strategy = interpolate(job.strategy ?? {}, contexts, functions);
-			const rows = rowsOf(strategy.matrix);
-			const results = await Promise.all(
-				rows.map(async (matrix, index) => {
-					const own = {
-						...contexts,
-						matrix,
-						strategy: { 'job-index': index, 'job-total': rows.length }
-					};
-					const values = Object.values(matrix).filter((value) => typeof value !== 'object');
-					const isNamed = /\$\{\{/.test(job.name ?? '');
-					const title = `${textOf(interpolate(job.name ?? id, own, functions))}${
-						rows.length > 1 && !isNamed ? ` (${values.join(', ')})` : ''
-					}`;
-					const runner = textOf(interpolate(job['runs-on'], own, functions));
-					const reason = reasonOfRunner(runner);
-					if (reason) return done(STATE.notHere, reason, title);
-					return start({
-						id: rows.length > 1 ? `${at}/${index + 1}` : at,
-						title: [...titles.slice(1), title].join(' / '),
-						job,
-						runner,
-						followers: longestWait(workflow.jobs, id),
-						contexts: own,
-						workflowEnv: workflow.env ?? {}
-					});
-				})
-			);
-			return together(results, job['continue-on-error'] === true);
-		};
-		// Every job first has a promise, so one written before what it needs finds it.
-		const opened = {};
-		for (const id of order) ended[id] = new Promise((...ends) => (opened[id] = ends));
-		await Promise.all(
-			order.map((id) => runOne(id).then(opened[id][0], (error) => opened[id][1](error)))
-		);
-		const results = Object.fromEntries(
-			await Promise.all(order.map(async (id) => [id, await ended[id]]))
-		);
-		const whole = together(Object.values(results), false);
-		const jobs = Object.fromEntries(
-			Object.entries(results).map(([id, { state, outputs }]) => [
-				id,
-				{ result: RESULT[state] ?? '', outputs }
-			])
-		);
-		whole.outputs = Object.fromEntries(
-			Object.entries(called?.outputs ?? {}).map(([name, { value }]) => [
-				name,
-				textOf(interpolate(value, { ...base, jobs }))
-			])
-		);
-		return whole;
-	};
-	const { name } = parsed(read, entry);
-	await walk(entry, inputs, '', [name], {});
+async function walkPipeline(run) {
+	const titles = [parsed(run.read, run.entry).name];
+	const call = { file: run.entry, given: run.inputs, prefix: '', titles, secrets: {} };
+	await new Walk(run, call).whole();
 }
 
 /** The one state of several jobs or rows, and their outputs together. */

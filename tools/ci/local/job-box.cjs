@@ -130,6 +130,78 @@ function removeStrays(folder) {
 	}
 }
 
+/** The arguments that start the container of a job. */
+function startArguments({ name, run, folder, mounts, image, authority }) {
+	const authorityMounts = authority
+		? [`${authority}:${AUTHORITY_FILE}:ro`, `${DOCKER_WITH_AUTHORITY}:${DOCKER_IN_JOB}:ro`]
+		: [];
+	const volumes = [
+		`${folder}:${folder}`,
+		`${DOCKER_SOCKET}:${DOCKER_SOCKET}`,
+		...mounts.map(({ from, to, writable }) => `${from}:${to}${writable ? '' : ':ro'}`),
+		...authorityMounts
+	];
+	return [
+		...['run', '--detach', '--init', '--privileged', '--name', name],
+		...['--label', `${LABEL}=${run}`],
+		...['--group-add', String(fs.statSync(DOCKER_SOCKET).gid)],
+		...['--shm-size', '1g'],
+		...volumes.flatMap((volume) => ['-v', volume]),
+		...['--entrypoint', '/bin/sh', image, '-c', 'while :; do sleep 3600; done']
+	];
+}
+
+/** The started container of a job. */
+class Box {
+	constructor({ name, user, folder, isHosted }) {
+		Object.assign(this, { name, user, folder });
+		const print = (text) => docker(['exec', '-u', user, name, 'sh', '-c', `printf %s "${text}"`]);
+		this.home = isHosted ? print('$HOME') : path.join(folder, 'home');
+		/** The PATH a step starts with. */
+		this.path = print('$PATH');
+	}
+
+	/**
+	 * Runs a command in the job, its output appended to a file.
+	 * @param {string[]} command
+	 * @param {{as?: string, cwd: string, env?: Record<string, string>, log: number, timeoutMs?: number}} how
+	 * @returns {Promise<{status: number, isLate: boolean}>}
+	 */
+	exec(command, { as = this.user, cwd, env = {}, log, timeoutMs }) {
+		// By name: a value may hold a new line, which no --env-file can carry.
+		const names = Object.keys(env).flatMap((key) => ['-e', key]);
+		return new Promise((resolve, reject) => {
+			const child = spawn(
+				'docker',
+				['exec', '-u', as, '-w', cwd, ...names, this.name, ...command],
+				{ env: { ...process.env, ...env }, stdio: ['ignore', log, log] }
+			);
+			let isLate = false;
+			const stop = () => {
+				isLate = true;
+				docker(['kill', this.name]);
+			};
+			const timer = timeoutMs && setTimeout(stop, timeoutMs);
+			child.on('error', reject);
+			child.on('close', (status) => {
+				clearTimeout(timer);
+				resolve({ status: status ?? 1, isLate });
+			});
+		});
+	}
+
+	/** Copies a path of the job to this host; false when it is not there. */
+	copyOut(from, to) {
+		const copied = spawnSync('docker', ['cp', `${this.name}:${from}`, to], { encoding: 'utf8' });
+		return copied.status === 0;
+	}
+
+	stop() {
+		docker(['rm', '--force', '--volumes', this.name]);
+		removeStrays(this.folder);
+	}
+}
+
 /**
  * Starts the container of a job.
  * @param {object} job
@@ -139,104 +211,21 @@ function removeStrays(folder) {
  * @param {string|null} job.container The image it asks for.
  * @param {string} job.folder Its folder on this host.
  * @param {{from: string, to: string, writable?: boolean}[]} job.mounts More folders it sees.
- * @returns {{exec: Function, copyOut: Function, user: string, home: string, stop: () => void}}
+ * @returns {Box}
  */
 function openBox({ id, run, runner, container, folder, mounts }) {
 	const authority = hostAuthority();
 	const image = withAuthority(container ?? runnerImage(runner), authority);
-	// A job's own image has no such account: GitHub runs its steps as root too.
-	const user = container ? 'root' : 'runner';
 	fs.mkdirSync(path.join(folder, 'home'), { recursive: true });
 	const name = `${LABEL}-${run}-${id}`.toLowerCase();
 	// An interrupted run left it.
 	spawnSync('docker', ['rm', '--force', '--volumes', name]);
-	docker([
-		'run',
-		'--detach',
-		'--init',
-		'--privileged',
-		'--name',
-		name,
-		'--label',
-		`${LABEL}=${run}`,
-		'--group-add',
-		String(fs.statSync(DOCKER_SOCKET).gid),
-		'--shm-size',
-		'1g',
-		'-v',
-		`${folder}:${folder}`,
-		'-v',
-		`${DOCKER_SOCKET}:${DOCKER_SOCKET}`,
-		...mounts.flatMap(({ from, to, writable }) => ['-v', `${from}:${to}${writable ? '' : ':ro'}`]),
-		...(authority ? ['-v', `${authority}:${AUTHORITY_FILE}:ro`] : []),
-		...(authority ? ['-v', `${DOCKER_WITH_AUTHORITY}:${DOCKER_IN_JOB}:ro`] : []),
-		'--entrypoint',
-		'/bin/sh',
-		image,
-		'-c',
-		'while :; do sleep 3600; done'
-	]);
+	docker(startArguments({ name, run, folder, mounts, image, authority }));
 	// The machine GitHub starts has a system bus, and Flatpak installs nothing without one.
 	if (!container)
 		docker(['exec', '-u', 'root', name, 'sh', '-c', `mkdir -p ${BUS_FOLDER} && ${SYSTEM_BUS}`]);
-	const print = (text) => docker(['exec', '-u', user, name, 'sh', '-c', `printf %s "${text}"`]);
-	const box = {
-		name,
-		user,
-		home: container ? path.join(folder, 'home') : print('$HOME'),
-		/** The PATH a step starts with. */
-		path: print('$PATH'),
-		/**
-		 * Runs a command in the job, its output appended to a file.
-		 * @param {string[]} command
-		 * @param {{as?: string, cwd: string, env?: Record<string, string>, log: number, timeoutMs?: number}} how
-		 * @returns {Promise<{status: number, isLate: boolean}>}
-		 */
-		exec(command, { as = user, cwd, env = {}, log, timeoutMs }) {
-			return new Promise((resolve, reject) => {
-				const child = spawn(
-					'docker',
-					[
-						'exec',
-						'-u',
-						as,
-						'-w',
-						cwd,
-						...Object.keys(env).flatMap((key) => ['-e', key]),
-						name,
-						...command
-					],
-					// By name: a value may hold a new line, which no --env-file can carry.
-					{ env: { ...process.env, ...env }, stdio: ['ignore', log, log] }
-				);
-				let isLate = false;
-				const timer =
-					timeoutMs &&
-					setTimeout(() => {
-						isLate = true;
-						docker(['kill', name]);
-					}, timeoutMs);
-				child.on('error', reject);
-				child.on('close', (status) => {
-					clearTimeout(timer);
-					resolve({ status: status ?? 1, isLate });
-				});
-			});
-		},
-		/** Copies a path of the job to this host; false when it is not there. */
-		copyOut(from, to) {
-			return spawnSync('docker', ['cp', `${name}:${from}`, to], { encoding: 'utf8' }).status === 0;
-		},
-		/** Copies a path of this host into the job. */
-		copyIn(from, to) {
-			docker(['cp', from, `${name}:${to}`]);
-		},
-		stop() {
-			docker(['rm', '--force', '--volumes', name]);
-			removeStrays(folder);
-		}
-	};
-	return box;
+	// A job's own image has no account of the runner: GitHub runs its steps as root too.
+	return new Box({ name, user: container ? 'root' : 'runner', folder, isHosted: !container });
 }
 
 /** Empties a job's folder: what its container wrote may belong to another account. */
@@ -245,4 +234,4 @@ function emptyFolder(folder) {
 	docker(['run', '--rm', '-v', `${parent}:${parent}`, 'alpine:3', 'rm', '-rf', folder]);
 }
 
-module.exports = { UBUNTU, docker, emptyFolder, hostAuthority, openBox, runnerUid };
+module.exports = { docker, emptyFolder, openBox };

@@ -142,105 +142,118 @@ function lastLines(file) {
 
 const minutes = (ms) => `${(ms / 60000).toFixed(1)} min`;
 
-async function main(argv) {
-	const asked = options(argv);
-	docker(['version']);
-	const github = githubContext(asked);
+/** What every job of a run finds on this host: its folders, the remote and the event. */
+function layOut(asked, github) {
 	const key = asked.isComplete ? 'complete' : asked.base.slice(0, SHORT);
-	const home = path.join(CACHE, `${asked.head.slice(0, SHORT)}-${key}`);
-	const at = (...parts) => path.join(home, ...parts);
-	if (asked.isAgain) fs.rmSync(home, { recursive: true, force: true });
+	const name = `${asked.head.slice(0, SHORT)}-${key}`;
+	const at = (...parts) => path.join(CACHE, name, ...parts);
+	if (asked.isAgain) fs.rmSync(at(), { recursive: true, force: true });
 	for (const folder of ['results', 'logs', 'artifacts', 'jobs'])
 		fs.mkdirSync(at(folder), { recursive: true });
 	const shelf = path.join(CACHE, 'languages');
 	fs.mkdirSync(shelf, { recursive: true });
 	const remote = standInRemote(at('remote.git'), asked.head);
+	for (const setting of ['uploadpack.allowFilter', 'uploadpack.allowAnySHA1InWant'])
+		git('-C', remote.folder, 'config', setting, 'true');
 	const url = `${github.server_url}/${github.repository}`;
 	fs.writeFileSync(
 		at('gitconfig'),
 		`[safe]\n\tdirectory = *\n[url "file://${remote.folder}"]\n\tinsteadOf = ${url}\n`
 	);
-	for (const [name, value] of [
-		['uploadpack.allowFilter', 'true'],
-		['uploadpack.allowAnySHA1InWant', 'true']
-	])
-		git('-C', remote.folder, 'config', name, value);
 	fs.writeFileSync(at('event.json'), JSON.stringify(github.event));
 	github.event_path = at('event.json');
-	const isDirty = git('status', '--porcelain', '--untracked-files=no') !== '';
-	console.log(
-		`CI of ${asked.head.slice(0, SHORT)}${asked.isComplete ? ', complete' : ` since ${key}`}, ${asked.jobs} job(s) at a time. Logs: ${at('logs')}`
-	);
-	if (isDirty) console.log('What is not committed is not tested.');
+	const seen = [remote.folder, remote.objects, at('artifacts'), at('event.json')];
+	const mounts = [
+		{ from: shelf, to: SHELF },
+		...seen.map((place) => ({ from: place, to: place })),
+		{ from: at('gitconfig'), to: '/etc/gitconfig' }
+	];
+	return { at, key, name, shelf, mounts };
+}
 
-	const read = (file) => git('show', `${asked.head}:${file}`);
-	const entries = [];
-	const report = (entry) => {
-		entries.push(entry);
+/** The jobs of a run as they end, each told at once. */
+class Journal {
+	entries = [];
+
+	report(entry) {
+		this.entries.push(entry);
 		if (entry.state === STATE.skipped) return;
 		const detail = entry.reason ? ` — ${entry.reason}` : '';
 		console.log(`[${entry.state}] ${entry.title}${detail}`);
-	};
-	const slots = Slots.startSlotServer(asked.jobs);
-	const environment = { [Slots.ADDRESS_VARIABLE]: slots.address };
-	const start = async (task) => {
+	}
+}
+
+/** Runs a job in a new folder and container, all its output in its log. */
+async function runInBox(task, { asked, place, name, file }) {
+	const folder = place.at('jobs', name);
+	const log = fs.openSync(file, 'w');
+	const { shelf, mounts } = place;
+	const open = ({ container }) =>
+		openBox({ id: name, run: place.name, runner: task.runner, container, folder, mounts });
+	try {
+		if (fs.existsSync(folder)) emptyFolder(folder);
+		fs.mkdirSync(folder, { recursive: true });
+		const store = place.at('artifacts');
+		return await runJob({ ...task, folder, log, shelf, store, owner: name }, open);
+	} catch (error) {
+		fs.writeSync(log, `\nci:local: ${error.stack}\n`);
+		return { result: 'failure', outputs: {}, notHere: [], failed: [error.message] };
+	} finally {
+		fs.closeSync(log);
+		if (!asked.isKept && fs.existsSync(folder)) emptyFolder(folder);
+	}
+}
+
+/** How a job that ran ended. */
+function stateOf({ result, notHere }) {
+	if (result === 'failure') return STATE.red;
+	return notHere.length > 0 ? STATE.partial : STATE.green;
+}
+
+/** What runs one job of the graph, or takes its kept result. */
+function starter({ asked, place, journal, environment }) {
+	return async (task) => {
 		const name = task.id.replaceAll('/', '_');
-		const kept = at('results', `${name}.json`);
+		const kept = place.at('results', `${name}.json`);
 		if (fs.existsSync(kept)) {
 			const result = JSON.parse(fs.readFileSync(kept, 'utf8'));
-			report({ ...result, reason: 'already green on this commit' });
+			journal.report({ ...result, reason: 'already green on this commit' });
 			return result;
 		}
 		// The slots go to the longest first; a job counts the ones that wait for it.
 		const release = await Slots.acquireSlot(task.followers, environment);
 		const began = Date.now();
-		const folder = at('jobs', name);
-		const file = at('logs', `${name}.log`);
-		const log = fs.openSync(file, 'w');
-		let ended;
-		try {
-			if (fs.existsSync(folder)) emptyFolder(folder);
-			fs.mkdirSync(folder, { recursive: true });
-			ended = await runJob(
-				{ ...task, folder, log, shelf, store: at('artifacts'), owner: name },
-				({ container }) =>
-					openBox({
-						id: name,
-						run: `${asked.head.slice(0, SHORT)}-${key}`,
-						runner: task.runner,
-						container,
-						folder,
-						mounts: [
-							{ from: shelf, to: SHELF },
-							{ from: remote.folder, to: remote.folder },
-							{ from: remote.objects, to: remote.objects },
-							{ from: at('artifacts'), to: at('artifacts') },
-							{ from: at('event.json'), to: at('event.json') },
-							{ from: at('gitconfig'), to: '/etc/gitconfig' }
-						]
-					})
-			);
-		} catch (error) {
-			fs.writeSync(log, `\nci:local: ${error.stack}\n`);
-			ended = { result: 'failure', outputs: {}, notHere: [], failed: [error.message] };
-		} finally {
-			fs.closeSync(log);
-			if (!asked.isKept && fs.existsSync(folder)) emptyFolder(folder);
-			release();
-		}
-		const isRed = ended.result === 'failure';
-		const state = isRed ? STATE.red : ended.notHere.length > 0 ? STATE.partial : STATE.green;
+		const file = place.at('logs', `${name}.log`);
+		const ended = await runInBox(task, { asked, place, name, file }).finally(release);
+		const state = stateOf(ended);
 		const result = { id: task.id, title: task.title, state, outputs: ended.outputs };
 		const reason = [
 			minutes(Date.now() - began),
 			...ended.failed,
 			...ended.notHere.map((step) => `${step.step}: ${step.reason}`)
 		].join('; ');
-		report({ ...result, reason });
-		if (isRed) console.log(`${lastLines(file)}\n  whole log: ${file}`);
+		journal.report({ ...result, reason });
+		if (state === STATE.red) console.log(`${lastLines(file)}\n  whole log: ${file}`);
 		if (state === STATE.green) fs.writeFileSync(kept, JSON.stringify(result));
 		return result;
 	};
+}
+
+async function main(argv) {
+	const asked = options(argv);
+	docker(['version']);
+	const github = githubContext(asked);
+	const place = layOut(asked, github);
+	const range = asked.isComplete ? ', complete' : ` since ${place.key}`;
+	console.log(
+		`CI of ${asked.head.slice(0, SHORT)}${range}, ${asked.jobs} job(s) at a time. Logs: ${place.at('logs')}`
+	);
+	if (git('status', '--porcelain', '--untracked-files=no') !== '')
+		console.log('What is not committed is not tested.');
+	const read = (file) => git('show', `${asked.head}:${file}`);
+	const journal = new Journal();
+	const slots = Slots.startSlotServer(asked.jobs);
+	const environment = { [Slots.ADDRESS_VARIABLE]: slots.address };
 	try {
 		await walkPipeline({
 			read,
@@ -248,13 +261,13 @@ async function main(argv) {
 			github,
 			inputs: asked.isComplete ? { os_lanes: 'all', scope: 'complete', base: 'dev' } : {},
 			wanted: wantedJobs(read, ENTRY, asked.only),
-			start,
-			report
+			start: starter({ asked, place, journal, environment }),
+			report: (entry) => journal.report(entry)
 		});
 	} finally {
 		slots.stop();
 	}
-	return summarize(entries);
+	return summarize(journal.entries);
 }
 
 /** Prints how many jobs ended how, and gives the exit code. */
