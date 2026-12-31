@@ -150,13 +150,13 @@
 		{
 			"id": "suggestions",
 			"title": "Mots et correction",
-			"help": "Correction automatique, suggestions, langues, abréviations",
+			"help": "Langues, correction automatique, espaces, mots appris",
 			"words": "orthographe, dictionnaire, prédiction, texte prédictif",
 			"pages": [
 				{
 					"id": "offers",
-					"title": "Plus sur les suggestions",
-					"help": "Leur aspect, noms, adresses e-mail, variantes d’un pays, correcteur",
+					"title": "Suggestions",
+					"help": "Ce qui est proposé, aspect, noms, adresses e-mail, pays, correcteur",
 					"words": "prédiction, correcteur orthographique"
 				},
 				{
@@ -1164,57 +1164,10 @@
 				]
 			},
 			{
-				"id": "offered",
-				"title": "Mots et hotstrings",
-				"words": "prédiction, prédictif, propositions, texte prédictif, mots proposés, gros mots, insultes, calcul, emoji, espace",
+				"id": "spaces",
+				"title": "Espaces et hotstrings",
+				"words": "espace insécable, ponctuation",
 				"rows": [
-					{
-						"type": "choice",
-						"id": "tips",
-						"label": "Nombre de suggestions",
-						"help": "De chaque sorte",
-						"choices": "choices.tips",
-						"default": 3
-					},
-					{
-						"type": "switch",
-						"id": "tipsFill",
-						"more": true,
-						"label": "Remplir la barre",
-						"help": "Autant de mots que la largeur le permet",
-						"default": true
-					},
-					{
-						"type": "switch",
-						"id": "sums",
-						"more": true,
-						"label": "Résultat d’un calcul",
-						"help": "Après « = » : 12,5 × 4 = propose 50",
-						"default": true
-					},
-					{
-						"type": "switch",
-						"id": "emojiTips",
-						"label": "Proposer l’emoji du mot",
-						"help": "« chat » propose aussi 🐱",
-						"default": true
-					},
-					{
-						"type": "switch",
-						"id": "wordsWhole",
-						"more": true,
-						"label": "Proposer deux mots en un seul",
-						"help": "« Haus tür » propose Haustür, « porte monnaie » propose porte-monnaie",
-						"default": false
-					},
-					{
-						"type": "switch",
-						"id": "wordsMild",
-						"more": true,
-						"label": "Masquer les gros mots",
-						"help": "Aucune suggestion ni correction n’en écrit ; tapés en entier, ils restent tels quels",
-						"default": false
-					},
 					{
 						"type": "switch",
 						"id": "tipSpace",
@@ -1233,7 +1186,6 @@
 					{
 						"type": "switch",
 						"id": "frenchSpace",
-						"more": true,
 						"label": "Espace insécable avant ? ! : ;",
 						"help": "À la place de l’espace tapée, en français. Dans un SMS, un message qui en contient peut compter double",
 						"default": false
@@ -1265,26 +1217,11 @@
 					},
 					{
 						"type": "switch",
-						"id": "lessons",
-						"label": "Entraînement",
-						"help": "Après un mot tapé en entier, la barre montre la hotstring qui l’aurait écrit et les touches gagnées",
-						"default": false
-					},
-					{
-						"type": "switch",
 						"id": "selected",
 						"more": true,
 						"label": "Agir sur le texte sélectionné",
 						"help": "Majuscules, guillemets, accents, espaces ; ★ en fait une hotstring",
 						"default": true
-					},
-					{
-						"type": "slot",
-						"slot": "autofill",
-						"label": "Codes et mots de passe du téléphone",
-						"platforms": ["android"],
-						"unavailable": "grey",
-						"reason_key": "platform_reason.ios_fills_secrets"
 					},
 					{
 						"type": "switch",
@@ -1367,11 +1304,80 @@
 		],
 		"offers": [
 			{
+				"id": "given",
+				"title": "Ce qui est proposé",
+				"words": "prédiction, prédictif, propositions, texte prédictif, mots proposés, gros mots, insultes, calcul, emoji",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "tips",
+						"label": "Nombre de suggestions",
+						"help": "De chaque sorte",
+						"choices": "choices.tips",
+						"default": 3
+					},
+					{
+						"type": "switch",
+						"id": "emojiTips",
+						"label": "Proposer l’emoji du mot",
+						"help": "« chat » propose aussi 🐱",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "wordsWhole",
+						"more": true,
+						"label": "Proposer deux mots en un seul",
+						"help": "« Haus tür » propose Haustür, « porte monnaie » propose porte-monnaie",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "sums",
+						"more": true,
+						"label": "Résultat d’un calcul",
+						"help": "Après « = » : 12,5 × 4 = propose 50",
+						"default": true
+					},
+					{
+						"type": "slot",
+						"slot": "autofill",
+						"label": "Codes et mots de passe du téléphone",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_fills_secrets"
+					},
+					{
+						"type": "switch",
+						"id": "wordsMild",
+						"more": true,
+						"label": "Masquer les gros mots",
+						"help": "Aucune suggestion ni correction n’en écrit ; tapés en entier, ils restent tels quels",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "lessons",
+						"label": "Entraînement",
+						"help": "Après un mot tapé en entier, la barre montre la hotstring qui l’aurait écrit et les touches gagnées",
+						"default": false
+					}
+				]
+			},
+			{
 				"id": "looks",
 				"title": "Aspect des suggestions",
 				"words": "bulle, arrondi, place des suggestions",
 				"help": "★ devant une hotstring : cette touche l’écrit tout de suite. ␣ devant une correction : Espace l’écrit. Les autres s’écrivent d’un appui.",
 				"rows": [
+					{
+						"type": "switch",
+						"id": "tipsFill",
+						"more": true,
+						"label": "Remplir la barre",
+						"help": "Autant de mots que la largeur le permet",
+						"default": true
+					},
 					{
 						"type": "choice",
 						"id": "tipKey",
