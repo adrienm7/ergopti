@@ -51,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$GH_TOKEN" ] || { echo '::error::PAT_ERGOPTI is not set: the tag cannot be created.'; exit 1; }
-          taken="$(git ls-remote --tags origin "refs/tags/$TAG")"
+          taken=$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$TAG")
           [ -z "$taken" ] || { echo "::error::$TAG already exists; new lists take a new release."; exit 1; }
           gh release create "$TAG" "$RUNNER_TEMP"/lists/*.gz --repo "$GITHUB_REPOSITORY" --target main \
             --title 'Word inputs, December 2026' --prerelease --latest=false --notes-file .github/word-inputs-notes.md
