@@ -161,6 +161,20 @@ from the shared catalog.
       without a feature stops the build; a guide for each; tables against the competitors filled from the same list.
 - [ ] **Widgets of one's own, apart from « Metrics »** (`computer_widgets`, `phone_widgets_android`, `phone_widgets_ios`):
       figures, text, image, clock and buttons put together by the user, on the computers and the phones.
+- [ ] **Seen by the maintainer on a tablet, for both phone systems**: never the drawing of the keyboard and the real one
+      together, and « Changer une touche » opens the drawing by itself; one offer, not two, after one screenshot
+      (`android-actions-rest`).
+- [ ] **A customized layout is a layout of its own** (`phone_keyboards`): the first changed key creates « Ergopti
+      (personnalisée) » in the list, the original stays intact; rename, duplicate, edit, share, delete with Undo, reset.
+      The computers then take the same name, the origin of a copy and the reset of one key.
+- [ ] **A list of names to read is one column, never several**, on phones and tablets (`phone_keyboards` for the layouts,
+      `phone_settings` for the rest); grids only for themes, emojis and sounds.
+- [ ] **Long texts of the settings in short titled paragraphs** (`phone_settings`), « Vie privée et version » first;
+      justified with hyphenation on a wide screen, left on a phone held upright, and a setting turns it off. No technical
+      trace on a page: a closed row of keys and values with « Copier ».
+- [ ] **Two themes from the wallpaper** (`ios-boards-rest`): « Couleurs du fond d'écran », explained and shown in its real
+      colors, and « Image du fond d'écran », the picture itself behind the keys, chosen with the photo picker where the
+      system does not let a keyboard read it.
 
 ## Remaining code work
 
