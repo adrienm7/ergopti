@@ -331,6 +331,14 @@ test('an unfinished run shows the last warnings, the early log and the dialogs',
 	await assert.rejects(run(silent), unfinished('ended with 7 after', [], [''], NO_KEY));
 });
 
+test('an unfinished run under Wine also shows the desktop it was left on', async (t) => {
+	const silent = { end: false, log: 'last', report: '' };
+	await assert.rejects(run(harness(t, silent), { wine: true }), {
+		message: /\nlast\nTHE DESKTOP$/
+	});
+	await assert.rejects(run(harness(t, silent)), { message: /\nlast$/ });
+});
+
 test('a typist that cannot start fails the run', async (t) => {
 	await assert.rejects(run(harness(t, { spawnFails: true })), { message: 'no spawn' });
 });

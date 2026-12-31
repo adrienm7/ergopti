@@ -208,6 +208,7 @@ function machineStubs(seen, options) {
 	const { config, unsorted, tracing } = options;
 	const stubs = {
 		'../../test/lib/ahk-startup-fixture.cjs': fakeFixture(seen, options),
+		'./ahk-reload-desktop.cjs': { describeDesktop: () => 'THE DESKTOP' },
 		'node:child_process': {
 			spawnSync: fakeCompiler(seen, options),
 			spawn: fakeSpawn(seen, options)

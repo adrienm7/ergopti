@@ -54,6 +54,7 @@ const {
 	servesAtTheEnd,
 	unexpectedReloads
 } = require('./ahk-reload-report.cjs');
+const { describeDesktop } = require('./ahk-reload-desktop.cjs');
 const { driverScript, typistScript } = require('./ahk-reload-scripts.cjs');
 const {
 	describeLosses,
@@ -345,7 +346,7 @@ async function runReloads(
 				`The driver did not complete its reloads before the deadline: ` +
 					`${fs.existsSync(ledger) ? fs.statSync(ledger).size : 0} of ${reloads} asked for; ` +
 					`the first process: ${firstEnd}.\n` +
-					evidence(log, typed, logDir)
+					[evidence(log, typed, logDir), ...(wine ? [describeDesktop()] : [])].join('\n')
 			);
 		const gaps = readGaps(typed);
 		const phases = readPhases(log);
