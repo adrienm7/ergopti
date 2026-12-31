@@ -102,7 +102,7 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 - [ ] **Handwriting on phones** (asked on 31 December, about 15:00 Paris, picture of Samsung's keyboard): write with a pen or a finger, turned into text on the device, Android and iOS. Branch `phone_handwriting`, words-languages session, study first. TODO.md of `dev` to say it.
 - [ ] **What the keyboard opens on** (31 December, about 15:10 Paris): « À l'ouverture, afficher »: letters (at first), dictation, handwriting, another panel, by application and with a pen; long press on a panel's button; and the bin of the clipboard page. android-actions-rest session, after the joint tip.
 - [ ] **Detailed logs of the phones, then a keyboard that learns from them** (asked on 31 December, about 15:15 Paris): branch `phone_logs`, session of its own. The maintainer then switches « Logs détaillés » on and sends the file; it stays out of the public repository, and nothing taken from it enters the dictionary before they approve the list line by line. TODO.md of `dev` to say it. `product-names` (cbd212c380) is archived until its turn: session_01Xt8dDw2r5Ucz7tiTmGdNSn.
-- [ ] **The capture offered in the bar must survive a closed keyboard** (fault seen by the maintainer on 31 December, 15:20 Paris, 0.50.0): android-actions-rest session, after the joint tip.
+- [ ] **DONE on `android-actions-rest` cb1e23a9fe (20:44), to land after its runs: the capture offered in the bar must survive a closed keyboard; the bin of the clipboard page** (fault seen by the maintainer on 31 December, 15:20 Paris, 0.50.0): android-actions-rest session, after the joint tip.
 - [ ] **Keyboard only under the pane of the text field** on a wide screen (same message): mode « Sous le champ de texte », phone_modes session, limits of Android studied first.
 - [ ] **Navigation layer and text block of the phones, the maintainer's remarks of 31 December, 15:25 Paris**: Ergopti's whole layer, no key empty; wholly customisable in the computers' `layers.toml` with the computers' layer editor page; the block redrawn (one family of icons, clipboard column far left, pad centred), three directions to choose from BEFORE its look is coded.
 - [ ] **Two manifests** (computers, phones), and one definition for what both have; the pages of `common/ui` are shown on the phones rather than written again.
@@ -148,6 +148,9 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 
 ## To try on real machines
 
+- [ ] **Capture and bin, on a phone** (`cb1e23a9fe`): a screenshot stays offered after closing, waiting two minutes, changing application; typing makes it a
+      small picture at the end of the bar, erasing brings it back whole; the cross sends it away until a newer one; « Proposer la dernière copie pendant »; the bin,
+      « Annuler », long press « Tout effacer, épinglés compris ». iPhone: the same with a copied text; a screenshot must be copied first.
 - [ ] **To try on real computers, emoji picker** (`computers-emoji` `8f4c8ced8d`, finished 23:12, session archived, to be joined in `batch-5`): opening speed; flag, family and skin tone typed in the window one came from; recent ones and tone kept; no empty box; Escape and a click outside close it.
 
 - [ ] **Still to ask:** the four Swift network files, once swift-network ends. **To try:** Windows start on a real PC (Wine: 65 bad starts of 100 before, 0 of 520 after); a real foldable iPhone.
