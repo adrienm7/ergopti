@@ -2119,8 +2119,7 @@ public class Clavier
 			given(c, Needs.id(a), Needs.given(a));
 			return;
 		}
-		if (a.equals("escape")) go(KeyEvent.KEYCODE_ESCAPE, 0);
-		else if (a.equals("back")) back();
+		if (a.equals("back")) back();
 		else if (a.equals("word")) word();
 		else if (a.equals("enter")) enter();
 		else if (a.equals("tab")) tab();
@@ -2136,11 +2135,12 @@ public class Clavier
 		else if (a.equals("stand")) stands();
 		else if (a.equals(KeyboardView.QUIET)) quiet(!view.quiet);
 		else if (a.equals("hands")) {
-			// Before Android has shown the keyboard its width tells how the screen is held.
-			float wide = view.getWidth() / getResources().getDisplayMetrics().density;
-			Stand now = stage == null ? new Stand(Store.prefs(this), Posture.of(this, wide)) : stage.stand();
+			Stand now = stand();
 			now.use(now.mode().equals(Modes.THUMBS) ? Modes.STANDARD : Modes.THUMBS);
-		} else if (a.equals("delete")) {
+		} else if (a.equals("keysleft")) stand().use(Modes.LEFT);
+		else if (a.equals("keysright")) stand().use(Modes.RIGHT);
+		else if (a.equals("keyswide")) stand().use(Modes.STANDARD);
+		else if (a.equals("delete")) {
 			if (combined(null, Board.DELETE)) return;
 			last = null;
 			remember(History.DELETE);
@@ -2156,12 +2156,7 @@ public class Clavier
 			remember(History.SPACE);
 			c.commitText("\n", 1);
 			done();
-		} else if (a.equals("backtab")) go(KeyEvent.KEYCODE_TAB, SHIFTED);
-		else if (a.equals("selectleft")) go(KeyEvent.KEYCODE_DPAD_LEFT, SHIFTED);
-		else if (a.equals("selectright")) go(KeyEvent.KEYCODE_DPAD_RIGHT, SHIFTED);
-		else if (a.equals("selectup")) go(KeyEvent.KEYCODE_DPAD_UP, SHIFTED);
-		else if (a.equals("selectdown")) go(KeyEvent.KEYCODE_DPAD_DOWN, SHIFTED);
-		else if (a.equals("redo")) {
+		} else if (a.equals("redo")) {
 			last = null;
 			words.lift();
 			if (!history.redo(c)) {
@@ -2174,13 +2169,11 @@ public class Clavier
 			last = null;
 			remember(History.OTHER);
 			c.performContextMenuAction(android.R.id.cut);
-		} else if (a.equals("wordleft")) go(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON);
-		else if (a.equals("wordright")) go(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON);
-		else if (a.equals("start")) go(KeyEvent.KEYCODE_MOVE_HOME, 0);
-		else if (a.equals("end")) go(KeyEvent.KEYCODE_MOVE_END, 0);
-		else if (a.equals("docstart")) go(KeyEvent.KEYCODE_MOVE_HOME, CONTROL);
-		else if (a.equals("docend")) go(KeyEvent.KEYCODE_MOVE_END, CONTROL);
-		else if (a.equals("lock")) {
+		} else if (a.equals(Roles.PLAIN)) {
+			last = null;
+			remember(History.OTHER);
+			c.performContextMenuAction(android.R.id.pasteAsPlainText);
+		} else if (a.equals("lock")) {
 			view.shift = view.shift == 2 ? 0 : 2;
 			view.invalidate();
 		} else if (a.equals("emoji")) emojis();
@@ -2188,10 +2181,21 @@ public class Clavier
 		else if (a.equals("lastlayout")) {
 			List<String> l = Store.used(this);
 			if (l.size() > 1) Store.choose(this, l.get(1));
+		} else if (a.equals("nextlayout")) {
+			// The one left the longest ago: pressed again, it goes through all of them.
+			List<String> l = Store.used(this);
+			if (l.size() > 1) Store.choose(this, l.get(l.size() - 1));
 		} else if (a.equals("globe")) nextKeyboard();
 		else if (a.equals("settings")) settings();
 		else if (a.equals("hide")) hide();
 		else throw new IllegalArgumentException("action " + a);
+	}
+
+	/** Where the keyboard stands for the way the screen is held; before Android has shown it, its width tells. */
+	private Stand stand() {
+		if (stage != null) return stage.stand();
+		float wide = view.getWidth() / getResources().getDisplayMetrics().density;
+		return new Stand(Store.prefs(this), Posture.of(this, wide));
 	}
 
 	/** Does an action that needs something, with what the user gave; without it, there is nothing to do. */

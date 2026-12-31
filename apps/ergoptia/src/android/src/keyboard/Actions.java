@@ -9,6 +9,10 @@ import android.view.KeyEvent;
 import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * The actions of the computers a phone keyboard can run too, beside those of its own keys: the media, a search of
@@ -29,7 +33,6 @@ final class Actions {
 		"mute",
 		"systemsettings",
 		"find",
-		"selectline",
 		"parens",
 		"pageup",
 		"pagedown",
@@ -45,7 +48,6 @@ final class Actions {
 		Shared.Texts.ACTIONS_MUTE,
 		Shared.Texts.ACTIONS_SYSTEM_SETTINGS,
 		Shared.Texts.ACTIONS_FIND,
-		Shared.Texts.ACTIONS_SELECT_LINE,
 		Shared.Texts.ACTIONS_WRAP_LINE,
 		"Page précédente",
 		"Page suivante",
@@ -53,25 +55,61 @@ final class Actions {
 	/** How much of the text on each side of the cursor is read at most, to find the end of its line. */
 	private static final int LINE = 4000;
 
+	/** The actions of the shared list done here from the text around the cursor. */
+	private static final List<String> TEXTS = Arrays.asList(
+		"paraprev",
+		"paranext",
+		"selectparaprev",
+		"selectparanext",
+		"selectline",
+		"selectpara"
+	);
+	/** The actions that every field does by a key, with its modifiers. */
+	private static final Map<String, int[]> KEYS = new HashMap<String, int[]>();
+
+	static {
+		int control = Modifiers.CONTROL,
+			shift = Modifiers.SHIFTED;
+		KEYS.put("pageup", new int[] { KeyEvent.KEYCODE_PAGE_UP, 0 });
+		KEYS.put("pagedown", new int[] { KeyEvent.KEYCODE_PAGE_DOWN, 0 });
+		KEYS.put("find", new int[] { KeyEvent.KEYCODE_F, control });
+		KEYS.put("escape", new int[] { KeyEvent.KEYCODE_ESCAPE, 0 });
+		KEYS.put("backtab", new int[] { KeyEvent.KEYCODE_TAB, shift });
+		KEYS.put("wordleft", new int[] { KeyEvent.KEYCODE_DPAD_LEFT, control });
+		KEYS.put("wordright", new int[] { KeyEvent.KEYCODE_DPAD_RIGHT, control });
+		KEYS.put("start", new int[] { KeyEvent.KEYCODE_MOVE_HOME, 0 });
+		KEYS.put("end", new int[] { KeyEvent.KEYCODE_MOVE_END, 0 });
+		KEYS.put("docstart", new int[] { KeyEvent.KEYCODE_MOVE_HOME, control });
+		KEYS.put("docend", new int[] { KeyEvent.KEYCODE_MOVE_END, control });
+		KEYS.put("selectleft", new int[] { KeyEvent.KEYCODE_DPAD_LEFT, shift });
+		KEYS.put("selectright", new int[] { KeyEvent.KEYCODE_DPAD_RIGHT, shift });
+		KEYS.put("selectup", new int[] { KeyEvent.KEYCODE_DPAD_UP, shift });
+		KEYS.put("selectdown", new int[] { KeyEvent.KEYCODE_DPAD_DOWN, shift });
+		KEYS.put("selectwordleft", new int[] { KeyEvent.KEYCODE_DPAD_LEFT, control | shift });
+		KEYS.put("selectwordright", new int[] { KeyEvent.KEYCODE_DPAD_RIGHT, control | shift });
+		KEYS.put("selectstart", new int[] { KeyEvent.KEYCODE_MOVE_HOME, shift });
+		KEYS.put("selectend", new int[] { KeyEvent.KEYCODE_MOVE_END, shift });
+		KEYS.put("selectdocstart", new int[] { KeyEvent.KEYCODE_MOVE_HOME, control | shift });
+		KEYS.put("selectdocend", new int[] { KeyEvent.KEYCODE_MOVE_END, control | shift });
+	}
+
 	private Actions() {}
 
 	/** Whether run() or keys() does it. */
 	static boolean has(String id) {
-		if (edits(id) || id.equals("paraprev") || id.equals("paranext")) return true;
+		if (edits(id) || KEYS.containsKey(id) || TEXTS.contains(id)) return true;
 		for (String a : IDS) if (a.equals(id)) return true;
 		return false;
 	}
 
 	/** Whether the action changes the text, so that the history must keep what was there. */
 	static boolean edits(String id) {
-		return id.equals("deletestart") || id.equals("deleteend") || id.equals("parens");
+		return id.equals("deletestart") || id.equals("deleteend") || id.equals("parens") || LineEdit.has(id);
 	}
 
 	/** The key and the modifiers of an action that is only a shortcut of the applications, or null. */
 	static int[] keys(String id) {
-		if (id.equals("pageup")) return new int[] { KeyEvent.KEYCODE_PAGE_UP, 0 };
-		if (id.equals("pagedown")) return new int[] { KeyEvent.KEYCODE_PAGE_DOWN, 0 };
-		return id.equals("find") ? new int[] { KeyEvent.KEYCODE_F, Modifiers.CONTROL } : null;
+		return KEYS.get(id);
 	}
 
 	/** How many characters before the cursor stand on its line. */
@@ -152,6 +190,79 @@ final class Actions {
 		c.setSelection(at, at);
 	}
 
+	/** Moves the free end of the selection by a paragraph; the end where the selection began stays. */
+	private static void extend(InputConnection c, boolean back) {
+		ExtractedText t = c.getExtractedText(new ExtractedTextRequest(), 0);
+		if (t == null || t.text == null || t.selectionStart < 0 || t.selectionEnd < 0) {
+			Modifiers.strike(
+				c,
+				back ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN,
+				Modifiers.CONTROL | Modifiers.SHIFTED
+			);
+			return;
+		}
+		int at = Math.min(t.selectionEnd, t.text.length()),
+			to;
+		if (back) {
+			to = at - toLineStart(t.text.subSequence(0, at));
+			if (to == at && at > 0) to = at - 1 - toLineStart(t.text.subSequence(0, at - 1));
+		} else {
+			to = at + toLineEnd(t.text.subSequence(at, t.text.length()));
+			if (to < t.text.length()) to++;
+		}
+		c.setSelection(t.startOffset + t.selectionStart, t.startOffset + to);
+	}
+
+	/** Selects the lines around the cursor up to an empty one on each side. */
+	private static void block(InputConnection c) {
+		int[] s = selection(c);
+		if (s == null) {
+			line(c);
+			return;
+		}
+		String before = around(c.getTextBeforeCursor(LINE, 0)),
+			after = around(c.getTextAfterCursor(LINE, 0));
+		int start = toLineStart(before),
+			end = toLineEnd(after);
+		for (int n; start < before.length(); start += 1 + n) {
+			n = toLineStart(before.substring(0, before.length() - start - 1));
+			if (n == 0) break;
+		}
+		for (int n; end < after.length(); end += 1 + n) {
+			n = toLineEnd(after.substring(end + 1));
+			if (n == 0) break;
+		}
+		c.setSelection(s[0] - start, s[1] + end);
+	}
+
+	private static String around(CharSequence text) {
+		return text == null ? "" : text.toString();
+	}
+
+	/** Moves, copies or opens the line; an application that tells nothing of its text gets the keys of a computer. */
+	private static void lines(InputConnection c, String id) {
+		int[] s = selection(c);
+		if (s == null) {
+			if (id.equals(LineEdit.BELOW)) {
+				Modifiers.strike(c, KeyEvent.KEYCODE_MOVE_END, 0);
+				Modifiers.strike(c, KeyEvent.KEYCODE_ENTER, 0);
+				return;
+			}
+			boolean copies = id.equals(LineEdit.COPY_UP) || id.equals(LineEdit.COPY_DOWN),
+				up = id.equals(LineEdit.UP) || id.equals(LineEdit.COPY_UP);
+			int alt = KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON;
+			Modifiers.strike(
+				c,
+				up ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN,
+				copies ? alt | Modifiers.SHIFTED : alt
+			);
+			return;
+		}
+		if (s[0] != s[1]) c.setSelection(s[1], s[1]);
+		LineEdit edit = LineEdit.of(id, around(c.getTextBeforeCursor(LINE, 0)), around(c.getTextAfterCursor(LINE, 0)));
+		if (edit != null) edit.run(c, s[1]);
+	}
+
 	/** What a search reads: the selection, else the word before the cursor; null when there is none. */
 	static String query(CharSequence selected, String word) {
 		String s = selected == null ? "" : selected.toString().trim();
@@ -178,6 +289,9 @@ final class Actions {
 			int n = toLineEnd(c.getTextAfterCursor(LINE, 0));
 			if (n > 0) c.deleteSurroundingText(0, n);
 		} else if (id.equals("selectline")) line(c);
+		else if (id.equals("selectpara")) block(c);
+		else if (id.equals("selectparaprev") || id.equals("selectparanext")) extend(c, id.equals("selectparaprev"));
+		else if (LineEdit.has(id)) lines(c, id);
 		else if (id.equals("parens")) parentheses(c);
 		else if (id.equals("paraprev") || id.equals("paranext")) paragraph(c, id.equals("paraprev"));
 		else if (id.equals("search")) {

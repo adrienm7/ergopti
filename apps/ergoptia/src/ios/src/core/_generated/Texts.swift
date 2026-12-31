@@ -202,7 +202,6 @@ public enum Texts {
 		public static let mute: String = "Couper ou remettre le son"
 		public static let systemSettings: String = "Réglages du téléphone"
 		public static let find: String = "Rechercher dans l’application (Ctrl F)"
-		public static let selectLine: String = "Sélectionner la ligne"
 		public static let wrapLine: String = "Entourer la ligne de parenthèses"
 		public static let nobodyCan: String = "Aucune application ne peut le faire"
 	}

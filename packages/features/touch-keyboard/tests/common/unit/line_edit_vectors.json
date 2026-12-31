@@ -1,0 +1,83 @@
+{
+	"_comment": "What moves, copies or opens a line at the cursor. Both phone keyboards replay it (LineEditTest.java, LineEditTests.swift). text has the cursor at « | »; gives is the text after, or null when there is nothing to do.",
+	"cases": [
+		{
+			"name": "a line goes up with its cursor",
+			"does": "moveup",
+			"text": "one\ntw|o\nsix",
+			"gives": "tw|o\none\nsix"
+		},
+		{
+			"name": "the first line has nowhere to go",
+			"does": "moveup",
+			"text": "on|e\ntwo",
+			"gives": null
+		},
+		{
+			"name": "a line goes down with its cursor",
+			"does": "movedown",
+			"text": "|one\ntwo\nsix",
+			"gives": "two\n|one\nsix"
+		},
+		{
+			"name": "a line goes down past the last one",
+			"does": "movedown",
+			"text": "one\ntwo|\nsix",
+			"gives": "one\nsix\ntwo|"
+		},
+		{
+			"name": "the last line has nowhere to go",
+			"does": "movedown",
+			"text": "one\ntwo|",
+			"gives": null
+		},
+		{
+			"name": "an empty line moves too",
+			"does": "movedown",
+			"text": "one\n|\nsix",
+			"gives": "one\nsix\n|"
+		},
+		{
+			"name": "a line trades its place with an empty one",
+			"does": "moveup",
+			"text": "\ntwo|",
+			"gives": "two|\n"
+		},
+		{
+			"name": "the copy above keeps the cursor",
+			"does": "copyup",
+			"text": "one\nt|wo",
+			"gives": "one\nt|wo\ntwo"
+		},
+		{
+			"name": "the copy below keeps the cursor",
+			"does": "copydown",
+			"text": "one\nt|wo\nsix",
+			"gives": "one\ntwo\nt|wo\nsix"
+		},
+		{
+			"name": "a text of one line is copied",
+			"does": "copydown",
+			"text": "one|",
+			"gives": "one\none|"
+		},
+		{
+			"name": "an empty field is copied as an empty line",
+			"does": "copyup",
+			"text": "|",
+			"gives": "|\n"
+		},
+		{
+			"name": "a line opens below, whatever the column",
+			"does": "below",
+			"text": "o|ne\ntwo",
+			"gives": "one\n|\ntwo"
+		},
+		{
+			"name": "a sign of several characters stays whole",
+			"does": "moveup",
+			"text": "é👍🏽\n👨‍👩‍👧|a",
+			"gives": "👨‍👩‍👧|a\né👍🏽"
+		}
+	]
+}

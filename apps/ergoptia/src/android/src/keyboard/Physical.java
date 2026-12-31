@@ -411,9 +411,7 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 	}
 
 	private void act(String action) {
-		InputConnection c = k.getCurrentInputConnection();
-		if (!action.equals(Roles.PLAIN)) k.act(action);
-		else if (c != null) c.performContextMenuAction(android.R.id.pasteAsPlainText);
+		k.act(action);
 	}
 
 	/** A key of the layer: see Navigation.on. */

@@ -6171,7 +6171,9 @@
 				"moves[]": ["table"],
 				"moves[].id": ["string"],
 				"moves[].name": ["string"],
-				"moves[].two": ["string"]
+				"moves[].two": ["string"],
+				"repeats": ["list"],
+				"repeats[]": ["string"]
 			}
 		},
 		"touch-keyboard-hotstrings": {
@@ -6834,7 +6836,7 @@
 			}
 		},
 		"touch-keyboard-texts": {
-			"version": 2,
+			"version": 3,
 			"shape": {
 				"_comment": ["string"],
 				"actions": ["table"],
@@ -6850,7 +6852,6 @@
 				"actions.playPause": ["string"],
 				"actions.quieter": ["string"],
 				"actions.searchWeb": ["string"],
-				"actions.selectLine": ["string"],
 				"actions.systemSettings": ["string"],
 				"actions.workflow": ["string"],
 				"actions.wrap": ["string"],

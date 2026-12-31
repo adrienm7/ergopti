@@ -60,8 +60,10 @@ public enum KeyAction: Equatable, Sendable {
 	case moveLine(Int)
 	case deleteForward
 	case deleteWordForward
-	/// Types with the layout used before this one.
-	case lastLayout
+	/// Types with the layout used before this one, or with the one left the longest ago.
+	case lastLayout, nextLayout
+	/// Gives the keyboard this place on the screen.
+	case mode(KeyboardMode)
 }
 
 /// The state of the keyboard between two touches: its page, its layers, its
@@ -620,6 +622,10 @@ public final class KeyboardModel {
 		switch action {
 		case "newline": return .enter
 		case "lock": return .caps
+		case "lineup": return .up
+		case "linedown": return .down
+		// iOS gives a keyboard the text alone.
+		case "paste_plain": return .paste
 		default: return KeyKind(rawValue: action)
 		}
 	}
@@ -639,11 +645,22 @@ public final class KeyboardModel {
 	public func act(_ action: String, time: Double) -> KeyAction? {
 		switch action {
 		case "lastlayout": return .lastLayout
+		case "nextlayout": return .nextLayout
+		case "keysleft": return .mode(.left)
+		case "keysright": return .mode(.right)
+		case "keyswide": return .mode(.standard)
 		case "deletestart", "deleteend":
 			typist.eraseLine(toEnd: action == "deleteend")
 			capitalize()
 			return nil
 		default:
+			if let edit = LineEdit(rawValue: action) {
+				if let target, edit.run(in: target) {
+					typist.moved()
+					capitalize()
+				}
+				return nil
+			}
 			if let jump = Jump(rawValue: action) { return .move(jump.characters(before: target?.before ?? "", after: target?.after ?? "")) }
 			guard let kind = KeyboardModel.kind(action) else { preconditionFailure("no action \(action)") }
 			return work(Key(kind: kind), time: time)

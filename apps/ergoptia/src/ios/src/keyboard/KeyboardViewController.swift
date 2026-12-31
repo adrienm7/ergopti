@@ -792,6 +792,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .moveLine(let by): move(lineLength(by))
 		case .deleteForward: deleteForward(1)
 		case .deleteWordForward: deleteForward(model.nextWord)
+		case .mode(let mode): put(mode)
+		case .nextLayout: if model.settings.recentLayouts.count > 1, let next = model.settings.recentLayouts.last { use(layout: next) }
 		case .lastLayout: if let last = model.settings.recentLayouts.dropFirst().first { use(layout: last) }
 		}
 	}

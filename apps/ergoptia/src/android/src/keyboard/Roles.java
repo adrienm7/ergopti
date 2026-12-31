@@ -103,7 +103,7 @@ final class Roles {
 
 	/** The actions of the gestures, without those a key above already does. */
 	private static String[] taps(String[] first, String[] actions) {
-		List<String> done = Arrays.asList(Gestes.NONE, "back", "delete", "enter", "tab", "lock");
+		List<String> done = Arrays.asList(Gestes.NONE, "back", "delete", "enter", "tab", "lock", "escape", PLAIN);
 		List<String> l = new ArrayList<String>(Arrays.asList(first));
 		for (int i = 0; i < Gestes.IDS.length; i++) if (!done.contains(Gestes.IDS[i])) l.add(actions[i]);
 		return l.toArray(new String[0]);

@@ -1,5 +1,5 @@
 {
-	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What a gesture of several fingers, and a key that writes nothing under Shift or AltGr, may do. two gives what each move of two fingers does until the user chooses; one finger and three do nothing. androidOnly names the actions iOS does not let a keyboard do.",
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What a gesture of several fingers, and a key that writes nothing under Shift or AltGr, may do. two gives what each move of two fingers does until the user chooses; one finger and three do nothing. androidOnly names the actions iOS does not let a keyboard do. repeats names those a held key does again.",
 	"actions": [
 		{
 			"id": "none",
@@ -24,6 +24,10 @@
 		{
 			"id": "paste",
 			"name": "Coller"
+		},
+		{
+			"id": "paste_plain",
+			"name": "Coller sans mise en forme"
 		},
 		{
 			"id": "all",
@@ -54,12 +58,24 @@
 			"name": "Tabulation"
 		},
 		{
+			"id": "escape",
+			"name": "Échap"
+		},
+		{
 			"id": "left",
 			"name": "Curseur à gauche"
 		},
 		{
 			"id": "right",
 			"name": "Curseur à droite"
+		},
+		{
+			"id": "lineup",
+			"name": "Curseur en haut"
+		},
+		{
+			"id": "linedown",
+			"name": "Curseur en bas"
 		},
 		{
 			"id": "wordleft",
@@ -102,6 +118,26 @@
 			"name": "Supprimer jusqu’à la fin de la ligne"
 		},
 		{
+			"id": "moveup",
+			"name": "Monter la ligne"
+		},
+		{
+			"id": "movedown",
+			"name": "Descendre la ligne"
+		},
+		{
+			"id": "copyup",
+			"name": "Dupliquer la ligne au-dessus"
+		},
+		{
+			"id": "copydown",
+			"name": "Dupliquer la ligne au-dessous"
+		},
+		{
+			"id": "below",
+			"name": "Nouvelle ligne au-dessous"
+		},
+		{
 			"id": "lock",
 			"name": "Bloquer les majuscules"
 		},
@@ -130,6 +166,10 @@
 			"name": "Disposition précédente"
 		},
 		{
+			"id": "nextlayout",
+			"name": "Disposition suivante"
+		},
+		{
 			"id": "globe",
 			"name": "Changer de clavier"
 		},
@@ -140,6 +180,18 @@
 		{
 			"id": "stand",
 			"name": "Mode du clavier"
+		},
+		{
+			"id": "keysleft",
+			"name": "Clavier à gauche"
+		},
+		{
+			"id": "keysright",
+			"name": "Clavier à droite"
+		},
+		{
+			"id": "keyswide",
+			"name": "Clavier sur toute la largeur"
 		},
 		{
 			"id": "settings",
@@ -174,8 +226,48 @@
 			"name": "Sélectionner vers le bas"
 		},
 		{
+			"id": "selectwordleft",
+			"name": "Sélectionner le mot précédent"
+		},
+		{
+			"id": "selectwordright",
+			"name": "Sélectionner le mot suivant"
+		},
+		{
+			"id": "selectstart",
+			"name": "Sélectionner jusqu’au début de la ligne"
+		},
+		{
+			"id": "selectend",
+			"name": "Sélectionner jusqu’à la fin de la ligne"
+		},
+		{
+			"id": "selectparaprev",
+			"name": "Sélectionner le paragraphe précédent"
+		},
+		{
+			"id": "selectparanext",
+			"name": "Sélectionner le paragraphe suivant"
+		},
+		{
+			"id": "selectdocstart",
+			"name": "Sélectionner jusqu’au début du texte"
+		},
+		{
+			"id": "selectdocend",
+			"name": "Sélectionner jusqu’à la fin du texte"
+		},
+		{
 			"id": "selectword",
 			"name": "Sélectionner le mot, puis la phrase"
+		},
+		{
+			"id": "selectline",
+			"name": "Sélectionner la ligne"
+		},
+		{
+			"id": "selectpara",
+			"name": "Sélectionner le paragraphe"
 		},
 		{
 			"id": "text",
@@ -280,10 +372,48 @@
 		"all",
 		"voice",
 		"backtab",
+		"escape",
 		"selectleft",
 		"selectright",
 		"selectup",
 		"selectdown",
-		"selectword"
+		"selectwordleft",
+		"selectwordright",
+		"selectstart",
+		"selectend",
+		"selectparaprev",
+		"selectparanext",
+		"selectdocstart",
+		"selectdocend",
+		"selectword",
+		"selectline",
+		"selectpara"
+	],
+	"repeats": [
+		"back",
+		"word",
+		"delete",
+		"deleteword",
+		"left",
+		"right",
+		"lineup",
+		"linedown",
+		"wordleft",
+		"wordright",
+		"paraprev",
+		"paranext",
+		"moveup",
+		"movedown",
+		"copyup",
+		"copydown",
+		"below",
+		"selectleft",
+		"selectright",
+		"selectup",
+		"selectdown",
+		"selectwordleft",
+		"selectwordright",
+		"selectparaprev",
+		"selectparanext"
 	]
 }

@@ -820,9 +820,10 @@
 		{
 			"id": "touch-keyboard-texts",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/texts.json"],
-			"version": 2,
+			"version": 3,
 			"migrations": {
-				"2": "What a file of learned words changed left (words.readNone, words.oneLeft and words.left): a reader takes the sentences learned_words.import_* of the locales, which every system shares."
+				"2": "What a file of learned words changed left (words.readNone, words.oneLeft and words.left): a reader takes the sentences learned_words.import_* of the locales, which every system shares.",
+				"3": "The name of « select the line » left (actions.selectLine): a reader takes the name of the action selectline in gestures.json, with those of the other actions."
 			}
 		},
 		{

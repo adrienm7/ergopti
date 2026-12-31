@@ -128,6 +128,7 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant(`${TOUCH}/tests/common/unit/modes_vectors.json`, 'modes');
 	box.plant(`${TOUCH}/tests/common/unit/over_vectors.json`, 'over');
 	box.plant(`${TOUCH}/tests/common/unit/layer_hold_vectors.json`, 'layer hold');
+	box.plant(`${TOUCH}/tests/common/unit/line_edit_vectors.json`, 'line edit');
 	for (const id of ['ergopti', 'ergol', 'optimot'])
 		box.plant(`layouts.registry/${id}/${id}.keylayout`, `keys of ${id}`);
 	box.plant('dictionary.package/catalog/common/charset.txt', 'abc');
@@ -254,6 +255,7 @@ test('the tests get the cases of every system and the shared data', async (t) =>
 			'ergopti.keylayout',
 			'layer_hold_vectors.json',
 			'learned_vectors.json',
+			'line_edit_vectors.json',
 			'live_wpm_produced_text_vectors.json'
 		],
 		...['modes_vectors.json', 'optimot.keylayout', 'over_vectors.json']

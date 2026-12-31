@@ -100,6 +100,32 @@ public class GivenActionsTest extends Options {
 		}
 	}
 
+	@Test
+	public void aParagraph() {
+		does("selectpara", "un\n\ndeux\ntr|ois\nquatre\n\ncinq", "un\n\n|deux\ntrois\nquatre|\n\ncinq");
+		does("selectpara", "un|\ndeux", "|un\ndeux|");
+		// By paragraph, the end where the selection began stays.
+		does("selectparanext", "u|n\ndeux\ntrois", "u|n\n|deux\ntrois");
+		k.act("selectparanext");
+		is("u|n\ndeux\n|trois");
+		k.act("selectparaprev");
+		is("u|n\n|deux\ntrois");
+		does("selectparaprev", "un\nde|ux", "un\n|de|ux");
+		k.act("selectparaprev");
+		is("|un\nde|ux");
+	}
+
+	/** The cases of a line are those of LineEditTest; here they go through the keyboard, which gives them back. */
+	@Test
+	public void aLineThatMoves() {
+		does("moveup", "un\nde|ux", "de|ux\nun");
+		k.act("undo");
+		Assert.assertEquals("un\ndeux", field.e.toString());
+		// The line where a selection ends.
+		does("copydown", "|un\nde|ux", "un\ndeux\nde|ux");
+		does("moveup", "u|n\ndeux", "u|n\ndeux");
+	}
+
 	/** Half an emoji is never left behind, nor is the cursor put in its middle, where the text read is cut. */
 	@Test
 	public void aCutEmoji() {
@@ -108,6 +134,24 @@ public class GivenActionsTest extends Options {
 	}
 
 	/** A terminal tells nothing of its text: it gets the keys of a computer. */
+	@Test
+	public void aFieldThatTellsNothingOfItsLines() {
+		text("|");
+		field.mute = true;
+		for (String action : new String[] { "moveup", "copydown", "below", "selectparaprev" }) k.act(action);
+		int alt = KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON;
+		Assert.assertEquals(
+			Arrays.asList(
+				KeyEvent.KEYCODE_DPAD_UP + "+" + alt,
+				KeyEvent.KEYCODE_DPAD_DOWN + "+" + (alt | Modifiers.SHIFTED),
+				KeyEvent.KEYCODE_MOVE_END + "+0",
+				KeyEvent.KEYCODE_ENTER + "+0",
+				KeyEvent.KEYCODE_DPAD_UP + "+" + (Modifiers.CONTROL | Modifiers.SHIFTED)
+			),
+			field.keys
+		);
+	}
+
 	@Test
 	public void aFieldThatTellsNothing() {
 		text("|");

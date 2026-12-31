@@ -24,20 +24,7 @@ final class Layers {
 	static final String LOCKED = "layersLocked";
 	/** What ends a one-shot layer, as a letter does; everything else leaves it open. */
 	private static final List<String> WRITES = Arrays.asList("enter", "newline", "tab", "backtab", "lock");
-	private static final List<String> REPEATS = Arrays.asList(
-		"back",
-		"word",
-		"delete",
-		"deleteword",
-		"left",
-		"right",
-		"wordleft",
-		"wordright",
-		"selectleft",
-		"selectright",
-		"selectup",
-		"selectdown"
-	);
+	private static final List<String> REPEATS = Arrays.asList(Shared.Gestures.REPEATS);
 
 	private Layers() {}
 
