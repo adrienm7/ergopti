@@ -169,7 +169,6 @@ function Resolve-ErgoptiRoutePlanRedirect {
 	if ($Url -isnot [string] -or $Url -cmatch '[\x00-\x1F\x7F\s\\]') { return $Refused }
 	if ($Url -cnotmatch '^https://([^/?#]*)') { return $Refused }
 	$Authority = ($Matches[1] -replace '^.*@', '') -replace ':[0-9]+$', ''
-	if ($Authority -ceq '') { return $Refused }
 	$HostName = ConvertTo-ErgoptiRoutePlanHost $Authority
 	if ($null -eq $HostName) { return $Refused }
 	if (-not $Plan.Hosts.ContainsKey($HostName)) {
@@ -209,7 +208,6 @@ function Get-ErgoptiOwnedProxyEnvironment {
 		[Parameter(Mandatory = $true)][scriptblock]$Resolve,
 		[Parameter(Mandatory = $true)][scriptblock]$ReadEnvironment,
 		[Parameter(Mandatory = $true)][scriptblock]$Probe)
-	if ($Origins.Count -eq 0) { return @{ Ok = $false; Reason = $script:ErgoptiRoutePlanEmpty } }
 	$Entries = New-Object System.Collections.ArrayList
 	$OverrideDirect = $false
 	foreach ($Origin in $Origins) {
@@ -388,7 +386,7 @@ function Read-ErgoptiRelayProbe {
 		$Reason = $Matches[1]
 		$Known = @($Contract.refusals.PSObject.Properties | ForEach-Object { $_.Name })
 		if (($ExitCode -ne $Exits.refused -and $ExitCode -ne $Exits.invalid_arguments) -or
-			$Known -cnotcontains $Reason -or $Reason -ceq 'relay_unavailable') { return $Unavailable }
+			$Known -cnotcontains $Reason) { return $Unavailable }
 		return @{ Status = 'refused'; Reason = $Reason }
 	}
 	return $Unavailable

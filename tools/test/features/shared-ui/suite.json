@@ -1836,7 +1836,7 @@
 		},
 		{
 			"id": "layout-drafts",
-			"ordinal": 1473,
+			"ordinal": 1474,
 			"name": "the drafts that led to Ergopti say, as .keylayout files and drafts.json, every key and layer their sources said",
 			"cmd": "node",
 			"args": ["tools/test/test_layout_drafts.cjs"],

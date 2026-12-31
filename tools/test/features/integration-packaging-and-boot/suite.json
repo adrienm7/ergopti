@@ -545,7 +545,7 @@
 		},
 		{
 			"id": "shipped-shell-uninstall",
-			"ordinal": 1472,
+			"ordinal": 1473,
 			"name": "Linux uninstaller removes only what it installed and puts it back when it fails",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=uninstall"],
@@ -553,7 +553,7 @@
 		},
 		{
 			"id": "shipped-shell-release",
-			"ordinal": 1474,
+			"ordinal": 1475,
 			"name": "macOS release stage accepts only the signed application it was asked for",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=release"],
@@ -561,7 +561,7 @@
 		},
 		{
 			"id": "shipped-shell-install",
-			"ordinal": 1476,
+			"ordinal": 1477,
 			"name": "Linux installer writes its own files, keeps those of the user and stops whole",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=install"],
@@ -569,7 +569,7 @@
 		},
 		{
 			"id": "shipped-shell-xkb",
-			"ordinal": 1478,
+			"ordinal": 1479,
 			"name": "Linux keyboard layout installer chooses, installs and removes only its files",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=xkb"],
@@ -577,7 +577,7 @@
 		},
 		{
 			"id": "shipped-shell-ai",
-			"ordinal": 1481,
+			"ordinal": 1482,
 			"name": "macOS AI installers bring verified programs and publish only a working environment",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=ai"],
@@ -585,7 +585,7 @@
 		},
 		{
 			"id": "shipped-shell-apps",
-			"ordinal": 1483,
+			"ordinal": 1484,
 			"name": "macOS app scripts publish whole files and never replace those of the user",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=apps"],
@@ -593,7 +593,7 @@
 		},
 		{
 			"id": "shipped-shell-cloner",
-			"ordinal": 1485,
+			"ordinal": 1486,
 			"name": "macOS App Cloner makes a whole clone or leaves nothing",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=cloner"],

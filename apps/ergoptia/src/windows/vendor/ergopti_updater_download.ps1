@@ -23,11 +23,10 @@ function Get-ErgoptiUpdaterFailureReceipt {
         return $State.Receipt
     }
     $Native = Get-ErgoptiUpdaterNativeException $Exception
-    $Stage = if ($State.Stage -in @('proxy_resolve', 'connect', 'http', 'tls',
+    $Stage = if ($State.Stage -in @('proxy_resolve', 'http', 'tls',
         'file_read', 'file_write', 'file_create', 'file_remove')) { $State.Stage } else { 'connect' }
     $Receipt = @{ backend = 'dotnet'; stage = $Stage; failure_provenance = 'unknown' }
     if ($State.Stage -in @('file_read', 'file_write', 'file_create', 'file_remove')) {
-        $Receipt.stage = $State.Stage
         if ($Native -is [ComponentModel.Win32Exception] -and $Native.NativeErrorCode -gt 0) {
             $Receipt.failure_provenance = 'verified'
             $Receipt.native_errno_domain = 'win32'
@@ -567,7 +566,6 @@ function Invoke-ErgoptiUpdaterArtifactDownload {
             if ($Metrics.completed -and $Metrics.status -in @(301, 302, 303, 307, 308)) {
                 if ($Hop -ge $MaximumHops -or -not $Metrics.headers.headers.ContainsKey('location')) { throw 'Artifact redirect was refused.' }
                 $Destination = [Uri]::new($Destination, $Metrics.headers.headers.location)
-                Assert-ErgoptiUpdaterDestination $Destination
                 $Hop++
                 continue
             }
