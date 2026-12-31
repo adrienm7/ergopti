@@ -77,11 +77,6 @@ final class VHIDReportLauncherFixture {
 	let helperCode: SecCode
 	private let lock = NSLock(), helperFile: SecStaticCode, parts: [String: SecStaticCode]
 
-	private static func file(_ code: SecCode) throws -> SecStaticCode {
-		var file: SecStaticCode?
-		XCTAssertEqual(SecCodeCopyStaticCode(code, [], &file), errSecSuccess)
-		return try XCTUnwrap(file)
-	}
 	init(root: URL) throws {
 		_ = Darwin.signal(SIGPIPE, SIG_IGN)
 		self.root = root
@@ -89,12 +84,8 @@ final class VHIDReportLauncherFixture {
 		child = try VHIDReportChild()
 		helper = root.appendingPathComponent("Downloaded.app")
 		program = helper.appendingPathComponent("Contents/MacOS/\(Identifiers.App.name)-Runtime-Installer")
-		var code: SecCode?
-		let attributes = [kSecGuestAttributePid as String: NSNumber(value: getpid())] as CFDictionary
-		XCTAssertEqual(SecCodeCopyGuestWithAttributes(nil, attributes, [], &code), errSecSuccess)
-		helperCode = try XCTUnwrap(code)
-		helperFile = try Self.file(helperCode)
-		parts = ["arm64": try Self.file(helperCode), "x86_64": try Self.file(helperCode)]
+		(helperCode, helperFile) = try OwnedRuntimeFixtureCode.helper.objects()
+		parts = ["arm64": try OwnedRuntimeFixtureCode.helperArm.objects().file, "x86_64": try OwnedRuntimeFixtureCode.helperIntel.objects().file]
 		fields = OwnedRuntimePublisherFixture.fields(Identifiers.SigningIds.runtimeInstaller, program: program)
 		fields[kSecCodeInfoCdHashes as String] = [Data(repeating: 7, count: 32)]
 		signer = launcher.leaf; place = helper

@@ -39,6 +39,8 @@ final class OwnedRuntimePublisherFixture {
 		fields = Self.fields(Identifiers.BundleIds.launcher, program: program)
 		var here = OwnedRuntimePublisherIdentity.Surroundings()
 		here.users = { (501, 501) }
+		here.principal = { OwnedRuntimeFixtureCode.answer() }
+		here.system.staticCode = { OwnedRuntimeFixtureCode.file(of: $0) }
 		here.bundle = { [bundle] in bundle }
 		here.identifier = { Identifiers.BundleIds.launcher }
 		here.executable = { [program] in program }

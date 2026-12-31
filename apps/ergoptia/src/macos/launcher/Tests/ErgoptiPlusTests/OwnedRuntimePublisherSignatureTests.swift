@@ -26,11 +26,8 @@ final class OwnedRuntimePublisherSignatureTests: XCTestCase {
 	private var code: SecStaticCode!
 
 	override func setUpWithError() throws {
-		var running: SecCode?, file: SecStaticCode?
-		XCTAssertEqual(SecCodeCopySelf([], &running), errSecSuccess)
-		principal = try XCTUnwrap(running)
-		XCTAssertEqual(SecCodeCopyStaticCode(principal, [], &file), errSecSuccess)
-		code = try XCTUnwrap(file)
+		let own = try OwnedRuntimeFixtureCode.principal.objects()
+		principal = own.running; code = own.file
 		fields = [kSecCodeInfoIdentifier as String: Signature.Role.core.rawValue,
 				  kSecCodeInfoCMS as String: Data([1]), kSecCodeInfoFlags as String: NSNumber(value: UInt32(0x10000))]
 		answerWell()

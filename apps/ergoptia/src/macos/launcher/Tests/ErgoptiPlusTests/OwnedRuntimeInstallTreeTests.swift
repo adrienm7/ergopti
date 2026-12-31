@@ -165,7 +165,7 @@ final class OwnedRuntimeInstallTreeTests: XCTestCase {
 
 	/// The launcher and the helper start other programs, which must not inherit the folders they hold.
 	func testEveryDescriptorOfATreeClosesInAStartedProgram() throws {
-		let open = { Set((0..<Int32(256)).filter { fcntl($0, F_GETFD) != -1 }) }
+		let open = { Set(possibleDescriptors().filter { fcntl($0, F_GETFD) != -1 }) }
 		let before = open()
 		let held = try tree()
 		let copy = try held.duplicateRootDescriptor()

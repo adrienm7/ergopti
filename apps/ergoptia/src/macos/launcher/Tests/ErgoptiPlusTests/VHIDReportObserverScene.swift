@@ -47,8 +47,8 @@ final class VHIDReportObserverScene {
 		fixture = try VHIDReportFixture()
 		try listen()
 	}
-	/// The numbers open now, among the few this program uses.
-	static func numbers() -> Set<Int32> { Set((0..<512).filter { Darwin.fcntl($0, F_GETFD) != -1 && !isRunningProgram($0) }) }
+	/// The numbers open now.
+	static func numbers() -> Set<Int32> { Set(possibleDescriptors().filter { Darwin.fcntl($0, F_GETFD) != -1 && !isRunningProgram($0) }) }
 	func listen() throws { waiting = try fixture.startDaemon() }
 	func remove() throws {
 		observer = nil; end = nil; waiting = nil; atLook = nil; afterwards = nil; atPeer = nil; atRun = nil
@@ -58,9 +58,10 @@ final class VHIDReportObserverScene {
 	/// What the helper holds, of these kinds.
 	private var opened: Set<Int32> = []
 	func held(_ kinds: mode_t...) -> [Int32] {
-		(0..<512).filter { descriptor in
+		possibleDescriptors().filter { descriptor in
 			var value = stat()
 			return fstat(descriptor, &value) == 0 && kinds.contains(value.st_mode & mode_t(S_IFMT)) && descriptor != end?.descriptor && !opened.contains(descriptor)
+				&& !before.contains(descriptor) && !isRunningProgram(descriptor)
 		}
 	}
 	var sockets: [Int32] { held(mode_t(S_IFSOCK)) }

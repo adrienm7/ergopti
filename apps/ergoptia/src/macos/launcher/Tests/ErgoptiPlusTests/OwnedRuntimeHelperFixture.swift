@@ -48,12 +48,7 @@ final class OwnedRuntimeHelperFixture {
 		stage = support.appendingPathComponent(".runtime-installer-" + UUID().uuidString)
 		helper = stage.appendingPathComponent("Helper.app")
 		program = helper.appendingPathComponent("Contents/MacOS/program")
-		var code: SecCode?, file: SecStaticCode?
-		let attributes = [kSecGuestAttributePid as String: NSNumber(value: getpid())] as CFDictionary
-		XCTAssertEqual(SecCodeCopyGuestWithAttributes(nil, attributes, [], &code), errSecSuccess)
-		coreCode = try XCTUnwrap(code)
-		XCTAssertEqual(SecCodeCopyStaticCode(coreCode, [], &file), errSecSuccess)
-		coreFile = try XCTUnwrap(file)
+		(coreCode, coreFile) = try OwnedRuntimeFixtureCode.core.objects()
 		helperFields = OwnedRuntimePublisherFixture.fields(Identifiers.SigningIds.runtimeInstaller, program: program)
 		coreFields = OwnedRuntimePublisherFixture.fields(Identifiers.SigningIds.remapCore, program: URL(fileURLWithPath: Self.coreProgram))
 		corePlace = URL(fileURLWithPath: Self.coreProgram); coreLeaf = leaf; helperPlace = helper
@@ -106,18 +101,16 @@ final class OwnedRuntimeHelperFixture {
 
 	func answerWell() {
 		var here = OwnedRuntimePublisherIdentity.Surroundings()
-		let own = here.system
 		here.users = { [unowned self] in users }
 		here.bundle = { [helper] in helper }
 		here.identifier = { [unowned self] in identifier }
 		here.executable = { [program] in program }
 		here.path = { [unowned self] in $0 === coreFile ? corePlace : helperPlace }
 		here.system.file = { _, _ in errSecSuccess }
-		let principal = here.principal
-		here.principal = { [unowned self] in principalStatus == errSecSuccess ? principal() : (principalStatus, nil) }
+		here.principal = { [unowned self] in principalStatus == errSecSuccess ? OwnedRuntimeFixtureCode.answer() : (principalStatus, nil) }
 		here.system.running = { [unowned self] code, _ in code === coreCode ? coreStatus : helperStatus }
 		here.system.staticCode = { [unowned self] in
-			$0 === coreCode ? (fileStatus, fileStatus == errSecSuccess ? coreFile : nil) : own.staticCode($0)
+			$0 === coreCode ? (fileStatus, fileStatus == errSecSuccess ? coreFile : nil) : OwnedRuntimeFixtureCode.file(of: $0)
 		}
 		here.system.information = { [unowned self] in (errSecSuccess, $0 === coreFile ? coreFields : helperFields) }
 		here.system.certificate = { [unowned self] fields in

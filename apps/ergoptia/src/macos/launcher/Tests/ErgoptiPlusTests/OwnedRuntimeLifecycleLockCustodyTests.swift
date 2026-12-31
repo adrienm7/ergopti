@@ -162,6 +162,7 @@ final class OwnedRuntimeLifecycleLockCustodyTests: XCTestCase {
 
 	/// Acquires with standard input closed at the last look before the file is opened, so the file gets number 0.
 	private func withInputFree(_ body: () throws -> Void) rethrows {
+		openSystemQueues()
 		let saved = dup(STDIN_FILENO)
 		XCTAssertGreaterThan(saved, STDERR_FILENO)
 		defer { dup2(saved, STDIN_FILENO); close(saved) }

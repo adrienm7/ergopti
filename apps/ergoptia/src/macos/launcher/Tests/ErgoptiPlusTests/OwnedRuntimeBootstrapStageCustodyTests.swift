@@ -42,7 +42,7 @@ final class OwnedRuntimeBootstrapStageCustodyTests: XCTestCase {
 	private static func identity(of path: String) -> stat { var value = stat(); XCTAssertEqual(lstat(path, &value), 0); return value }
 	/// The numbers this process holds on a file or folder, in the order it opened them.
 	private static func numbers(of wanted: stat) -> [Int32] {
-		(0..<256).filter { number in
+		possibleDescriptors().filter { number in
 			var value = stat()
 			return fstat(number, &value) == 0 && value.st_ino == wanted.st_ino && value.st_dev == wanted.st_dev
 		}
@@ -68,6 +68,8 @@ final class OwnedRuntimeBootstrapStageCustodyTests: XCTestCase {
 		func join() { lock.lock(); over = true; lock.unlock(); done.wait() }
 	}
 	private static let largeSize = 1_000_000
+	/// Reading this one's bytes back takes longer than the steps in which a moment after it is looked for, on a fast Mac too.
+	private static let slowSize = 16_000_000
 
 	// ===================================================
 	// ===== 1.1) A change while the copy is removed =====
@@ -129,7 +131,7 @@ final class OwnedRuntimeBootstrapStageCustodyTests: XCTestCase {
 		for whole in [true, false] {
 			var told = false
 			for delay in 0..<40 where !told {
-				try fill(large: Self.largeSize)
+				try fill(large: whole ? Self.largeSize : Self.slowSize)
 				var other: Other?, closed = false
 				let first = first
 				let removed = try Stage.fixtureRetire(stage: stage) {

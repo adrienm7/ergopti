@@ -159,6 +159,7 @@ final class VHIDReportMainDesk {
 	}
 	/// Runs this while the number of the standard input may be taken by another file.
 	static func withInputFree<T>(_ body: () throws -> T) rethrows -> T {
+		openSystemQueues()
 		let saved = Darwin.dup(STDIN_FILENO)
 		XCTAssertGreaterThan(saved, STDERR_FILENO)
 		defer { Darwin.dup2(saved, STDIN_FILENO); Darwin.close(saved) }

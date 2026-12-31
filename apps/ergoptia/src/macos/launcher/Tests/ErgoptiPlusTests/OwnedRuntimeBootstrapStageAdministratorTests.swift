@@ -46,7 +46,7 @@ final class OwnedRuntimeBootstrapStageAdministratorTests: XCTestCase {
 				guard let install = try self.published(fixture) else { return room.check(false, "root publishes") }
 				var wanted = stat()
 				room.equal(lstat(large.path, &wanted), 0, "lstat")
-				let held = { (Int32(0)..<512).filter { number in
+				let held = { possibleDescriptors().filter { number in
 					var value = stat()
 					return fstat(number, &value) == 0 && value.st_ino == wanted.st_ino && value.st_dev == wanted.st_dev
 				}.count }

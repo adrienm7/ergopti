@@ -42,7 +42,7 @@ extension SuspendedImageGuardianScene {
 		try? release()
 		return "ACTIVATE\n"
 	}
-	private static func openDescriptors() -> Set<Int32> { Set((0..<256).filter { fcntl($0, F_GETFD) >= 0 }) }
+	private static func openDescriptors() -> Set<Int32> { Set(possibleDescriptors().filter { fcntl($0, F_GETFD) >= 0 }) }
 
 	/// Runs the guardian here, its session said to be its own.
 	/// - Parameters:

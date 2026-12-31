@@ -32,12 +32,7 @@ final class OwnedRuntimeInstalledPublisherTests: XCTestCase {
 	}
 	override func tearDownWithError() throws { try FileManager.default.removeItem(at: parent) }
 
-	private static func anyCode() -> SecStaticCode? {
-		var running: SecCode?, code: SecStaticCode?
-		guard SecCodeCopySelf([], &running) == errSecSuccess, let running,
-			SecCodeCopyStaticCode(running, [], &code) == errSecSuccess else { return nil }
-		return code
-	}
+	private static func anyCode() -> SecStaticCode? { try? OwnedRuntimeFixtureCode.principal.objects().file }
 	private func assertRefused(_ name: String, line: UInt = #line) {
 		let filesBefore = openFileCount()
 		XCTAssertNil(OwnedRuntimeInstalledPublisher.acquire(installation), name, line: line)

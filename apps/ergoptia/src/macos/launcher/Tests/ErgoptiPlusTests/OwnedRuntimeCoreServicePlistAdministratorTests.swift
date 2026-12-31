@@ -54,7 +54,7 @@ final class OwnedRuntimeCoreServicePlistAdministratorTests: XCTestCase {
 				let held = try ServiceFile(file: file)
 				var wanted = stat()
 				room.equal(lstat(file.path, &wanted), 0, "lstat")
-				let numbers = (Int32(0)..<256).filter { number in
+				let numbers = possibleDescriptors().filter { number in
 					var value = stat()
 					return fstat(number, &value) == 0 && value.st_ino == wanted.st_ino && value.st_dev == wanted.st_dev
 				}

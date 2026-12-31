@@ -35,7 +35,8 @@ final class OwnedRuntimeInstalledPeerFixture {
 		for image in [Peer.Image.console, .cli] { try write(image) }
 		answerWell()
 	}
-	func remove() throws { try launcher.remove() }
+	/// Its answers keep the fixture, and the fixture its answers, until they are let go here.
+	func remove() throws { installation = .init(); try launcher.remove() }
 
 	func write(_ image: Peer.Image, _ text: String = "program") throws {
 		let program = image.program(in: runtime)
@@ -65,12 +66,7 @@ final class OwnedRuntimeInstalledPeerFixture {
 
 	/// From here on, any process asked about is a certified copy of this program.
 	func recognize(_ image: Peer.Image) throws {
-		var code: SecCode?, file: SecStaticCode?
-		let attributes = [kSecGuestAttributePid as String: NSNumber(value: getpid())] as CFDictionary
-		XCTAssertEqual(SecCodeCopyGuestWithAttributes(nil, attributes, [], &code), errSecSuccess)
-		guest = try XCTUnwrap(code)
-		XCTAssertEqual(SecCodeCopyStaticCode(try XCTUnwrap(guest), [], &file), errSecSuccess)
-		guestCode = try XCTUnwrap(file)
+		(guest, guestCode) = try OwnedRuntimeFixtureCode.installed.objects()
 		guestFields = OwnedRuntimePublisherFixture.fields(image.role.rawValue, program: image.program(in: runtime))
 		guestPlace = image.program(in: runtime)
 		guestLeaf = launcher.leaf
