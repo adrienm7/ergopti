@@ -340,6 +340,45 @@ _LNRD_RetainedReceipt(State) {
 Test("LLM nav event owner: a receipt that cannot settle stays claimed",
 	(*) => _LNAF_WithOwner(_LNRD_RetainedReceipt))
 
+; An owner that is gone serves nothing, so its receipt would hold the key, the next
+; receipts and the stop for good.
+_LNRD_OrphanReceipt(State) {
+	global _LLM_NavEventOwnerClaimedReceipt
+	Entry := _LNRD_Retain(1), Selected := []
+	Select := (Id) => (Selected.Push(Id), 1)
+	for Action in [2, 3] {
+		_LNRD_Queue(State, Action * 10, 7, 2, Action)
+		_LNRD_Queue(State, Action * 10 + 1, 1, Action, 2)
+		State.CompleteMode := "refuse"
+		Asked := State.CompleteCalls.Length
+		LLM_NavEventOwner_Drain((*) => 1, 0, Select)
+		AssertEqual(Action * 10, _LLM_NavEventOwnerClaimedReceipt["seq"], "it stays claimed until the hook lets it go")
+		AssertEqual(Asked + 1, State.CompleteCalls.Length)
+		State.CompleteMode := "accept"
+		_LNAF_ClearReports()
+		AssertEqual(true, LLM_NavEventOwner_Drain((*) => 1, 0, Select))
+		AssertEqual("A receipt whose owner is gone was released without effect",
+			_LNAF_OnlyReport("the released receipt is named"))
+		AssertEqual(0, _LLM_NavEventOwnerClaimedReceipt)
+		AssertEqual(0, State.Pending.Get(7, 0), "the hook lets its key go")
+		AssertEqual(0, State.ReceiptQueue.Length)
+		AssertEqual(Action, Entry.Record.ActiveIdx, "the next receipt is served")
+	}
+	AssertEqual(0, Selected.Length, "no profile is chosen for it")
+	_LNRD_Profile(1, ["a", "b"])
+	Completed := State.CompleteCalls.Length
+	for Bad in [_LNRD_ProfileReceipt("target_idx", 9), _LNRD_ProfileReceipt("owner_epoch", 2)]
+		AssertEqual(false, _LLM_NavEventOwnerApplyProfileReceipt(Bad, Select))
+	AssertEqual(Completed, State.CompleteCalls.Length, "a malformed receipt of a living owner is kept")
+	Orphan := _LNRD_ProfileReceipt("owner_token", 9, "owner_epoch", 9)
+	_LNAF_EachFence(["suspended", "quiesced"], (Name) => AssertEqual(false,
+		_LLM_NavEventOwnerApplyProfileReceipt(Orphan, Select), Name . ": nothing is released in a pause"))
+	AssertEqual(Completed, State.CompleteCalls.Length)
+}
+
+Test("LLM nav event owner: a receipt whose owner is gone is released",
+	(*) => _LNAF_WithOwner(_LNRD_OrphanReceipt))
+
 
 
 

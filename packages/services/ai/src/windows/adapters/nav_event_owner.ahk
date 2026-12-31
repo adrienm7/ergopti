@@ -1768,9 +1768,10 @@ _LLM_NavEventOwnerApplyProfileReceipt(Receipt, SelectFn := 0) {
 	global _LLM_NavEventOwnerProfileEffectActive
 	global _LLM_NavEventOwnerProfileFailures
 	global LLM_NAV_EVENT_OWNER_PROFILE_MAX_ATTEMPTS
+	global _LLM_NavEventOwnerProfileOwners
 	Entry := _LLM_NavEventOwnerProfileEntryFromReceipt(Receipt)
 	if !IsObject(Entry)
-		return false
+		return Receipt is Map && _LLM_NavEventOwnerReleaseOrphan(Receipt, _LLM_NavEventOwnerProfileOwners)
 	Sequence := Receipt["seq"], Token := Receipt["owner_token"], TargetIdx := Receipt["target_idx"]
 	if !Receipt.Get("profile_effect_done", false) {
 		PreviousCritical := Critical("On")
@@ -1841,6 +1842,26 @@ _LLM_NavEventOwnerApplyProfileReceipt(Receipt, SelectFn := 0) {
 		_LLM_NavEventOwnerCollectProfileToken(Token)
 		return true
 	} finally Critical(PreviousCritical)
+}
+
+; Releases a claimed receipt whose owner is gone: nobody can serve it, and it would
+; hold its key, the next receipts and the stop for good. A malformed receipt of an
+; owner that is still there is kept, never acknowledged as served.
+; @param {Map} Receipt The claimed receipt.
+; @param {Map} Owners The living owners of its kind, by token.
+; @returns {Boolean} True once the native hook let it go.
+_LLM_NavEventOwnerReleaseOrphan(Receipt, Owners) {
+	global _LLM_NavEventOwnerClaimedReceipt, _LLM_NavEventOwnerLifecycleQuiesced
+	Token := Receipt.Get("owner_token", 0)
+	PreviousCritical := Critical("On")
+	try {
+		if !Token || Owners.Has(Token) || A_IsSuspended || _LLM_NavEventOwnerLifecycleQuiesced
+				|| !_LLM_NavEventOwnerCompleteReceipt(Receipt.Get("seq", 0), Token, Receipt.Get("target_idx", 0))
+			return false
+		_LLM_NavEventOwnerClaimedReceipt := 0
+	} finally Critical(PreviousCritical)
+	_LLM_NavEventOwnerReport("A receipt whose owner is gone was released without effect.")
+	return true
 }
 
 _LLM_NavEventOwnerCompleteReceipt(Sequence, OwnerToken, AppliedIndex) {
@@ -1922,9 +1943,11 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 					TargetIdx := Receipt.Get("target_idx", 0)
 					Entry := _LLM_NavEventOwnerApplyReceipt(Receipt)
 					if !IsObject(Entry) {
-						FailureDetail :=
-							"Navigation receipt could not be applied to its exact owner."
-						BreakDrain := true
+						if !_LLM_NavEventOwnerReleaseOrphan(Receipt, _LLM_NavEventOwnerRecords) {
+							FailureDetail :=
+								"Navigation receipt could not be applied to its exact owner."
+							BreakDrain := true
+						}
 					} else if !_LLM_NavEventOwnerCompleteReceipt(
 							Sequence, Token, TargetIdx) {
 						FailureDetail :=
