@@ -56,7 +56,7 @@ Test-Case 'a version stands under the name its receipt gives, and is followed th
 		Close-OllamaPreparedStage $Open
 	}
 	$Native = 'Ergopti.Ollama.ManagedNative' -as [type]
-	$Open = { param($Path) $Handle = $Native::OpenDirectory($Path, $true); try { Use-Root { param($Root) $Checked = Open-OllamaPreparedStage $Root $Ticket $World.Receipt.stage_identity $World.Receipt.manifest_sha256 $false $Path $Handle; Close-OllamaPreparedChildren $Checked; 'opened' } } finally { [void]$Native::CloseHandle($Handle) } }
+	$Open = { param($Path) $Handle = $Native::OpenDirectory($Path, $true); try { Use-Root { param($Root) $Checked = Open-OllamaPreparedStage $Root $Ticket $World.Receipt.stage_identity $World.Receipt.manifest_sha256 $false $Path $Handle; Close-OllamaPreparedChildren $Checked; Assert-Equal @($Checked.streams.Count, $Checked.directory_handles.Count) @(0, 0) 'what a move must not find open'; 'opened' } } finally { [void]$Native::CloseHandle($Handle) } }
 	Assert-Equal (& $Open $World.Published.version_path) 'opened'
 	[System.IO.Directory]::Move([Drive]::At($World.Published.version_path), [Drive]::At("$Versions\other"))
 	Assert-Refused { & $Open "$Versions\other" } 'The published target differs from its exact prepared source.'
