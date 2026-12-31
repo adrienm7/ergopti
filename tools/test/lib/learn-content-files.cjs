@@ -64,6 +64,22 @@ function collect() {
 	return files;
 }
 
+/**
+ * Reads a repository file by its repository-relative path.
+ * @param {string} rel The path.
+ * @returns {string|null} Its text, or null when it is not a file of the repository.
+ */
+function readRepoFile(rel) {
+	const full = path.resolve(repoPaths.REPO_ROOT, rel);
+	if (
+		!full.startsWith(repoPaths.REPO_ROOT + path.sep) ||
+		!fs.existsSync(full) ||
+		!fs.statSync(full).isFile()
+	)
+		return null;
+	return fs.readFileSync(full, 'utf8');
+}
+
 /** The planned slugs of planned.json as sets, per content folder. */
 function plannedSets(planned) {
 	return Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, new Set(planned[kind] ?? [])]));

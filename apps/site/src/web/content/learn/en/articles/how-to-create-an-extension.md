@@ -5,6 +5,7 @@ locale: en
 title: How do you create an extension for Ergoptia?
 summary: An extension is a folder with a manifest, files of hotstrings and, on macOS and Linux, a menu of your own. You copy it into the settings folder of Ergoptia, reload the app and turn it on in the menu.
 description: Write an Ergoptia extension with your own hotstrings and menu. The files to write, where to put the folder and how to try it on each system.
+category: ergopti
 sources:
   - title: The example extension
     url: https://github.com/adrienm7/ergopti/tree/dev/apps/ergoptia/src/extensions/ergopti-demo
