@@ -191,6 +191,25 @@ function mayReadAdded(sources, added, scans = []) {
 }
 
 /**
+ * Whether a check that reads files of half of all kinds meets a kind for the first time: it
+ * sorts files by what they hold. The checks of the tree read 0.57 of the kinds or more, the
+ * others 0.44 or less (1440 checks, 2026-12-31).
+ * @param {string[]} scans What it was seen reading.
+ * @param {string[]} open Added places its entry leaves out.
+ * @param {string[]} seen Places known before.
+ * @returns {boolean}
+ */
+function meetsNewKind(scans, open, seen) {
+	const kindsOf = (places) => new Set(places.map((place) => path.posix.extname(place)));
+	const kinds = kindsOf(seen);
+	const read = [...kindsOf(scans)].filter((kind) => kinds.has(kind));
+	return (
+		read.length >= LOOKS_AT_ALL * kinds.size &&
+		open.some((place) => !kinds.has(path.posix.extname(place)))
+	);
+}
+
+/**
  * Whether a check reads places its entry says nothing of: its source names their kind, or
  * it reads all the tree, whose places a new kind joins without its source naming it.
  * @param {{scans: string[]}} entry What it was seen reading.
@@ -212,6 +231,7 @@ function mayReadUnseen({ scans }, sources, unseen, known) {
 	return (
 		mayReadAdded(sources, open, scans) ||
 		looksAtAll(seen) ||
+		meetsNewKind(scans, open, seen) ||
 		open.some((place) => {
 			const kind = path.posix.extname(place);
 			return looksAtAll(seen.filter((one) => path.posix.extname(one) === kind));
