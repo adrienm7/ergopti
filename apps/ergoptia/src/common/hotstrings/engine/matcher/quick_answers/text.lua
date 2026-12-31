@@ -1,0 +1,276 @@
+--- common/hotstrings/engine/matcher/quick_answers/text.lua
+
+--- ==============================================================================
+--- MODULE: Quick Answer Text (shared)
+--- DESCRIPTION:
+--- Cuts the question before « = » into numbers, words and signs
+--- (quick_answers.lua), each with its folded and its typed spelling.
+---
+--- FEATURES & RATIONALE:
+--- 1. The question goes from the start of its sentence or line to « = »: all of it
+---    must be understood, so the sentence before it is left out and nothing else.
+--- 2. An accent, a capital, a hyphen, an apostrophe or a second space never counts:
+---    each word is folded, and the typed spelling is kept, for « MB » and « Mb »
+---    differ.
+--- 3. A number no one is sure of gives nothing: « 1.000 km » in French is one or a
+---    thousand.
+--- ==============================================================================
+
+local M = {}
+
+local SumText = require("hotstrings.engine.matcher.typed_sum.text")
+
+local SPACES, MARKS, is_digit, is_letter = SumText.SPACES, SumText.MARKS, SumText.is_digit, SumText.is_letter
+
+-- A question longer than this is a text.
+local LONGEST = 120
+
+-- What ends the sentence before the question, when a space follows it.
+local ENDINGS = { ["."] = true, ["!"] = true, ["?"] = true, [":"] = true, [";"] = true, ["…"] = true }
+
+-- What parts two words without being one.
+local BREAKS = { ["-"] = true, ["‑"] = true, ["’"] = true, ["'"] = true }
+
+local MINUSES = { ["-"] = true, ["−"] = true }
+local FRACTIONS = { ["½"] = 0.5, ["¼"] = 0.25, ["¾"] = 0.75, ["⅓"] = 1 / 3, ["⅔"] = 2 / 3 }
+-- The sign of a millionth, which no alphabet of this file calls a letter.
+local MICRO = "µ"
+
+-- How every arrow reads.
+local ARROW = "->"
+
+local RAISED = { ["²"] = "2", ["³"] = "3" }
+
+-- How many digits stand between two signs of a number.
+local THOUSANDS = 3
+
+
+
+
+
+-- ==========================
+-- ==========================
+-- ======= 1/ Numbers =======
+-- ==========================
+-- ==========================
+
+--- The digits at `at`, the thousands parted by a space joined.
+--- @return string digits, number at Past them.
+local function read_digits(t, at)
+	local digits = {}
+	-- The 3 of « in3 640 cm3 » belongs to its unit.
+	local is_raised = is_letter(t[at - 1])
+	while is_digit(t[at]) do digits[#digits + 1] = t[at]; at = at + 1 end
+	local first = is_raised and THOUSANDS + 1 or #digits
+	while first <= THOUSANDS and SPACES[t[at]] and is_digit(t[at + 1]) do
+		local group = 1
+		while is_digit(t[at + 1 + group]) do group = group + 1 end
+		if group ~= THOUSANDS then break end
+		for index = at + 1, at + THOUSANDS do digits[#digits + 1] = t[index] end
+		at = at + THOUSANDS + 1
+	end
+	return table.concat(digits), at
+end
+
+--- Whether each group of digits after the first, up to `last`, holds three, and every
+--- mark before them is the same.
+local function are_thousands(groups, marks, last)
+	if #groups[1] > THOUSANDS or groups[1] == "0" then return false end
+	for index = 2, last do
+		if #groups[index] ~= THOUSANDS or marks[index - 1] ~= marks[1] then return false end
+	end
+	return true
+end
+
+--- What the groups of digits between commas and points are worth.
+--- @param groups table The digits; `marks[i]` stands after groups[i].
+--- @param decimal string The decimal mark of the user's language.
+--- @return number|nil
+local function number_of(groups, marks, decimal)
+	local count = #groups
+	if count == 1 then return tonumber(groups[1]) end
+	if are_thousands(groups, marks, count) then
+		if count > 2 then return tonumber(table.concat(groups)) end
+		-- « 1,000 »: a thousand where the point parts the decimals; « 1.000 » where the
+		-- comma does is read in two ways.
+		if marks[1] ~= decimal then return marks[1] == "," and tonumber(table.concat(groups)) or nil end
+	end
+	-- The last mark parts the decimals, and is none of those before it.
+	if count > 2 and (marks[count - 1] == marks[1] or not are_thousands(groups, marks, count - 1)) then return nil end
+	return tonumber(table.concat(groups, "", 1, count - 1) .. "." .. groups[count])
+end
+
+--- The number at `at`: « 1 000,5 », « 1,234.5 », « .5 », « 1/2 ».
+--- @return number|nil value Nil when nothing says what it is.
+--- @return number at
+local function read_number(t, at, decimal)
+	local groups, marks = {}, {}
+	if MARKS[t[at]] then groups[1] = "0" else groups[1], at = read_digits(t, at) end
+	while MARKS[t[at]] and is_digit(t[at + 1]) do
+		marks[#marks + 1] = t[at]
+		groups[#groups + 1], at = read_digits(t, at + 1)
+	end
+	local value = number_of(groups, marks, decimal)
+	if value and #marks == 0 and t[at] == "/" and is_digit(t[at + 1]) then
+		local bottom, after = read_digits(t, at + 1)
+		-- « 25/12/2026 » is a date.
+		if t[after] == "/" or tonumber(bottom) == 0 then return nil, after end
+		return value / tonumber(bottom), after
+	end
+	return value, at
+end
+
+
+
+
+
+-- ===========================
+-- ===========================
+-- ======= 2/ Question =======
+-- ===========================
+-- ===========================
+
+-- What a question may hold at its ends, beside its words.
+local OPENING, CLOSING = { ["¿"] = true }, { ["?"] = true, ["？"] = true }
+
+--- The next index from `at`, by `step`, that is neither a space nor one of `signs`.
+local function past(t, at, step, signs)
+	while SPACES[t[at]] or signs[t[at]] do at = at + step end
+	return at
+end
+
+--- Whether the sentence or the line before the question ends at `at`.
+local function is_ending(t, at)
+	return t[at] == "\n" or t[at] == "\r" or (ENDINGS[t[at]] and SPACES[t[at + 1]]) == true
+end
+
+--- The bounds of the question: after the last end of a sentence or line.
+--- @return number|nil from, number finish
+local function bounds(t)
+	local equals = past(t, #t, -1, {})
+	if t[equals] ~= "=" then return nil, 0 end
+	local finish = past(t, equals - 1, -1, CLOSING)
+	local from = finish
+	while from > 0 and not is_ending(t, from) do
+		if finish - from > LONGEST then return nil, 0 end
+		from = from - 1
+	end
+	from = past(t, from + 1, 1, OPENING)
+	return from <= finish and from or nil, finish
+end
+
+local function fold_char(fold, char)
+	if #char == 1 then return char:lower() end
+	return fold[char] or char
+end
+
+-- A reader takes one kind of token at `at`: reader(self, at) -> number|nil past it.
+local Reader = {}
+Reader.__index = Reader
+
+--- Appends a token; `tight` says that no space stands before it.
+function Reader:add(token)
+	token.tight, self.tight = self.tight, true
+	self.tokens[#self.tokens + 1] = token
+end
+
+--- The word right before, touched.
+function Reader:touched_word()
+	local previous = self.tokens[#self.tokens]
+	return self.tight and previous ~= nil and previous.number == nil
+end
+
+--- Adds a number, to the one before when it is a fraction of it: « 1 1/2 », « 2½ ».
+function Reader:add_number(typed, value, is_fraction)
+	local previous = self.tokens[#self.tokens]
+	if is_fraction and previous and previous.number then
+		previous.number = previous.number + value
+	else
+		self:add({ fold = typed, typed = typed, number = value })
+	end
+end
+
+function Reader:number(at)
+	local t = self.t
+	if FRACTIONS[t[at]] then
+		self:add_number(t[at], FRACTIONS[t[at]], true)
+		return at + 1
+	end
+	if RAISED[t[at]] then
+		self:add_number(RAISED[t[at]], tonumber(RAISED[t[at]]), false)
+		return at + 1
+	end
+	if not (is_digit(t[at]) or (MARKS[t[at]] and is_digit(t[at + 1]))) then return nil end
+	local value, after = read_number(t, at, self.decimal)
+	if value == nil then self.is_unsure = true end
+	local typed = table.concat(t, "", at, after - 1)
+	self:add_number(typed, value, typed:find("/", 1, true) ~= nil)
+	return after
+end
+
+function Reader:word(at)
+	local t, first, folded = self.t, at, {}
+	while is_letter(t[at]) or t[at] == MICRO do
+		folded[#folded + 1] = fold_char(self.fold, t[at])
+		at = at + 1
+	end
+	if at == first then return nil end
+	self:add({ fold = table.concat(folded), typed = table.concat(t, "", first, at - 1) })
+	return at
+end
+
+--- What parts two words, or ends a shortened one, and is no word: « année-lumière »,
+--- « l'heure », « sq. ft », « m^2 ».
+function Reader:nothing(at)
+	local char, after = self.t[at], self.t[at + 1]
+	if char == "^" then return is_digit(after) and at + 1 or nil end
+	if not self:touched_word() then return nil end
+	if BREAKS[char] then return is_letter(after) and at + 1 or nil end
+	return char == "." and (SPACES[after] or at == self.finish) and at + 1 or nil
+end
+
+function Reader:sign(at)
+	local t, char, after = self.t, self.t[at], self.t[at + 1]
+	if (char == "-" or char == "=") and after == ">" then
+		self:add({ fold = ARROW, typed = ARROW })
+		return at + 2
+	end
+	if MINUSES[char] and is_digit(after) and (#self.tokens == 0 or not self.tight) then
+		self:add({ fold = "-", typed = "-", minus = true })
+		return at + 1
+	end
+	local sign = char == "’" and "'" or t[at]
+	self:add({ fold = sign, typed = sign })
+	return at + 1
+end
+
+--- The tokens between two characters.
+--- @return table|nil tokens { fold, typed, number, minus, tight }; nil when a number is unsure.
+function M.tokens(fold, t, decimal, from, finish)
+	local at = from or 1
+	local reader = setmetatable({ fold = fold, t = t, decimal = decimal, finish = finish or #t, tokens = {}, tight = true }, Reader)
+	while at <= reader.finish do
+		if SPACES[t[at]] then
+			at, reader.tight = at + 1, false
+		else
+			at = reader:number(at) or reader:word(at) or reader:nothing(at) or reader:sign(at)
+		end
+		if reader.is_unsure or at > reader.finish + 1 then return nil end
+	end
+	return reader.tokens
+end
+
+--- The tokens of the question a text ends with.
+--- @param fold table text_fold.json's map.
+--- @param before string The text up to the cursor.
+--- @param decimal string The decimal mark of the user's language, "," or ".".
+--- @return table|nil tokens Nil when the text ends with no question.
+function M.read(fold, before, decimal)
+	if before:sub(-1) ~= "=" and not before:match("=[^=]*$") then return nil end
+	local t = SumText.chars_of(before)
+	local from, finish = bounds(t)
+	if from == nil then return nil end
+	return M.tokens(fold, t, decimal, from, finish)
+end
+
+return M

@@ -97,6 +97,7 @@ return {
 	"tests.unit.hotstrings.engine.dynamic.test_manager_magic_key_space",
 	"tests.unit.hotstrings.engine.expander.test_magic_key_space",
 	"tests.unit.hotstrings.engine.expander.test_typed_sum_vectors",
+	"tests.unit.hotstrings.engine.matcher.test_quick_answers",
 	"tests.unit.hotstrings.engine.matcher.test_typed_sum_limits",
 	"tests.unit.hotstrings.engine.catalogue.test_readable_source_notice",
 	"tests.unit.hotstrings.engine.catalogue.test_readable_source_multiline",

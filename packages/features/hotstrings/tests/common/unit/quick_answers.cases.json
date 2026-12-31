@@ -1,0 +1,425 @@
+{
+	"description": "The quick answers every system gives to a question that ends with « = » (quick_answers.lua): units asked in any order, with what must give nothing. language: the one the user writes in. The random questions are in quick_answers_random.cases.json.",
+	"vectors": [
+		{
+			"language": "fr",
+			"typed": "10 km en miles =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "10km en miles=",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "miles 10 km =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "en miles 10 km =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "combien de miles font 10 km ? =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "72 kg en lb =",
+			"expected": "158,733 lb"
+		},
+		{
+			"language": "fr",
+			"typed": "20 °C en °F =",
+			"expected": "68 °F"
+		},
+		{
+			"language": "fr",
+			"typed": "-5 °C en °F =",
+			"expected": "23 °F"
+		},
+		{
+			"language": "fr",
+			"typed": "20 degrés celsius en fahrenheit =",
+			"expected": "68 °F"
+		},
+		{
+			"language": "fr",
+			"typed": "3 h en min =",
+			"expected": "180 min"
+		},
+		{
+			"language": "fr",
+			"typed": "1h30 en min =",
+			"expected": "90 min"
+		},
+		{
+			"language": "fr",
+			"typed": "5 ft 10 in cm =",
+			"expected": "177,8 cm"
+		},
+		{
+			"language": "en",
+			"typed": "5 ft 10 in in cm =",
+			"expected": "177.8 cm"
+		},
+		{
+			"language": "en",
+			"typed": "5'10\" in cm =",
+			"expected": "177.8 cm"
+		},
+		{
+			"language": "en",
+			"typed": "10 in in cm =",
+			"expected": "25.4 cm"
+		},
+		{
+			"language": "en",
+			"typed": "10 cm in in =",
+			"expected": "3.93701 in"
+		},
+		{
+			"language": "fr",
+			"typed": "combien de cl dans une tasse =",
+			"expected": "25 cL"
+		},
+		{
+			"language": "fr",
+			"typed": "1/2 tasse en ml =",
+			"expected": "125 mL"
+		},
+		{
+			"language": "en",
+			"typed": "1 1/2 cups to ml =",
+			"expected": "354.882 mL"
+		},
+		{
+			"language": "fr",
+			"typed": "100 km/h en mph =",
+			"expected": "62,1371 mph"
+		},
+		{
+			"language": "fr",
+			"typed": "100 mph en km/h =",
+			"expected": "160,934 km/h"
+		},
+		{
+			"language": "fr",
+			"typed": "500 Mo en Go =",
+			"expected": "0,5 Go"
+		},
+		{
+			"language": "en",
+			"typed": "500 MB in GB =",
+			"expected": "0.5 GB"
+		},
+		{
+			"language": "en",
+			"typed": "100 Mb in MB =",
+			"expected": "12.5 MB"
+		},
+		{
+			"language": "en",
+			"typed": "100 mb in gb =",
+			"expected": "0.1 GB"
+		},
+		{
+			"language": "fr",
+			"typed": "50 m² en pieds carrés =",
+			"expected": "538,196 ft²"
+		},
+		{
+			"language": "fr",
+			"typed": "50 m2 en ft2 =",
+			"expected": "538,196 ft²"
+		},
+		{
+			"language": "fr",
+			"typed": "1.000 km en miles =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "1,000 km in miles =",
+			"expected": "621.371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "1 000 km en miles =",
+			"expected": "621,371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "10 metrs en pieds =",
+			"expected": "32,8084 ft"
+		},
+		{
+			"language": "fr",
+			"typed": "10 m en h =",
+			"expected": "0,166667 h"
+		},
+		{
+			"language": "fr",
+			"typed": "5 m =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "Il court 10 km en 50 min =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "Rappel. 10 km en miles =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "10 km en miles et le total =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "5 m en s =",
+			"expected": "300 s"
+		},
+		{
+			"language": "en",
+			"typed": "how many feet in a mile =",
+			"expected": "5280 ft"
+		},
+		{
+			"language": "en",
+			"typed": "what is 100 lbs in kg? =",
+			"expected": "45.3592 kg"
+		},
+		{
+			"language": "fr",
+			"typed": "25/12/2026 en km =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "nombre d'onces dans 1 kg =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "combien d'onces dans 1 kg =",
+			"expected": "35,274 oz"
+		},
+		{
+			"language": "fr",
+			"typed": "1 al en km =",
+			"expected": "9460730472581 km"
+		},
+		{
+			"language": "fr",
+			"typed": "0 °C en K =",
+			"expected": "273,15 K"
+		},
+		{
+			"language": "fr",
+			"typed": "quinze km en miles =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "1/0 km en miles =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "10 km en km =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "10 km en kg =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "a = 10 km en miles =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "10 km en miles",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "5 m 10 s en min =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "3 h 90 en min =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "5 pi 10 po en cm =",
+			"expected": "177,8 cm"
+		},
+		{
+			"language": "fr",
+			"typed": "100 Mbit/s en Mo/s =",
+			"expected": "12,5 Mo/s"
+		},
+		{
+			"language": "fr",
+			"typed": "1 pinte en cl =",
+			"expected": "47,3176 cL"
+		},
+		{
+			"language": "en",
+			"typed": "1,234,567 mm in km =",
+			"expected": "1.23457 km"
+		},
+		{
+			"language": "en",
+			"typed": "1.234,5 km in m =",
+			"expected": "1234500 m"
+		},
+		{
+			"language": "fr",
+			"typed": "1.234,5 km en m =",
+			"expected": "1234500 m"
+		},
+		{
+			"language": "fr",
+			"typed": "12.34.56 km en m =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "0 km en miles =",
+			"expected": "0 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "1000000 années-lumière en µm =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "10 KILOMÈTRES EN MILES =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "10 kilometres en miles =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "10 kolimètres en miles =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "10 kilomètres en milers =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "10 kmm en miles =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "25 °C en F =",
+			"expected": "77 °F"
+		},
+		{
+			"language": "en",
+			"typed": "25 C in F =",
+			"expected": "77 °F"
+		},
+		{
+			"language": "fr",
+			"typed": "½ L en cl =",
+			"expected": "50 cL"
+		},
+		{
+			"language": "fr",
+			"typed": "2 ½ L en cl =",
+			"expected": "250 cL"
+		},
+		{
+			"language": "fr",
+			"typed": "f(10 km en miles) =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "x km en miles =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "10 km / h en mph =",
+			"expected": "6,21371 mph"
+		},
+		{
+			"language": "fr",
+			"typed": "en miles, 10 km =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "un km en m =",
+			"expected": "1000 m"
+		},
+		{
+			"language": "fr",
+			"typed": "un km en 5 m =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "1h30 minutes en s =",
+			"expected": "5400 s"
+		},
+		{
+			"language": "fr",
+			"typed": "2 h 5 min 10 s en s =",
+			"expected": "7510 s"
+		},
+		{
+			"language": "fr",
+			"typed": "-10 km en m =",
+			"expected": "-10000 m"
+		},
+		{
+			"language": "fr",
+			"typed": "10 - 5 km en m =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "Trajet : 10 km en miles =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "10 km en miles ? =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "en",
+			"typed": "convert 5 stone to kg please =",
+			"expected": "31.7515 kg"
+		},
+		{
+			"language": "fr",
+			"typed": "5 min (3+4) =",
+			"expected": null
+		}
+	]
+}

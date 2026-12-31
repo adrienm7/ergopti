@@ -1,0 +1,337 @@
+{
+	"schema_version": 1,
+	"description": "The words of a quick answer beside its values (typed « combien font 10 km en miles ? = »), by language: links, before what is asked for; fillers, which change nothing; ones, an article that stands for 1. Those of the user's language and of English are read. An accent, a capital, a hyphen or an apostrophe never counts.",
+	"languages": {
+		"en": {
+			"links": ["to", "in", "into", "as", "=>", "->", "→", ">"],
+			"fillers": [
+				"how many",
+				"how much",
+				"how long",
+				"how far",
+				"is",
+				"are",
+				"in",
+				"there",
+				"the",
+				"of",
+				"what",
+				"what is",
+				"what's",
+				"whats",
+				"convert",
+				"conversion",
+				"does",
+				"do",
+				"make",
+				"makes",
+				"equal",
+				"equals",
+				"worth",
+				"from",
+				"please",
+				"about",
+				"me",
+				"tell me",
+				"give me",
+				"that",
+				"it",
+				"for",
+				"?"
+			],
+			"ones": ["a", "an", "one"]
+		},
+		"fr": {
+			"links": ["en", "vers", "dans", "=>", "->", "→", ">"],
+			"fillers": [
+				"combien",
+				"combien de",
+				"combien d",
+				"combien font",
+				"combien fait",
+				"combien ça fait",
+				"ça fait",
+				"font",
+				"fait",
+				"faire",
+				"est",
+				"sont",
+				"c'est",
+				"quoi",
+				"de",
+				"d",
+				"des",
+				"du",
+				"le",
+				"la",
+				"les",
+				"l",
+				"il y a",
+				"y a-t-il",
+				"y a t il",
+				"a-t-il",
+				"convertir",
+				"convertis",
+				"convertit",
+				"conversion",
+				"conversion de",
+				"vaut",
+				"valent",
+				"quel",
+				"quelle",
+				"égal",
+				"égale",
+				"à",
+				"équivaut",
+				"donne",
+				"donnent",
+				"s'il te plaît",
+				"stp",
+				"svp",
+				"moi",
+				"donne-moi",
+				"dis-moi",
+				"ça",
+				"ca",
+				"cela",
+				"soit",
+				"?"
+			],
+			"ones": ["un", "une"]
+		},
+		"de": {
+			"links": ["in", "nach", "zu", "auf"],
+			"fillers": [
+				"wie viel",
+				"wie viele",
+				"wieviel",
+				"wieviele",
+				"sind",
+				"ist",
+				"ein",
+				"das",
+				"der",
+				"die",
+				"von",
+				"umrechnen",
+				"konvertiere",
+				"wandle",
+				"um",
+				"bitte",
+				"was",
+				"rechne",
+				"?"
+			],
+			"ones": ["ein", "eine", "einer", "einem"]
+		},
+		"es": {
+			"links": ["en", "a"],
+			"fillers": [
+				"cuántos",
+				"cuántas",
+				"cuánto",
+				"son",
+				"es",
+				"hay",
+				"de",
+				"un",
+				"la",
+				"el",
+				"los",
+				"las",
+				"convertir",
+				"convierte",
+				"cuánto es",
+				"por favor",
+				"qué",
+				"¿",
+				"?"
+			],
+			"ones": ["un", "una"]
+		},
+		"it": {
+			"links": ["in", "a"],
+			"fillers": [
+				"quanti",
+				"quante",
+				"quanto",
+				"sono",
+				"è",
+				"ci sono",
+				"di",
+				"il",
+				"la",
+				"le",
+				"i",
+				"gli",
+				"convertire",
+				"converti",
+				"fanno",
+				"fa",
+				"per favore",
+				"?"
+			],
+			"ones": ["un", "uno", "una"]
+		},
+		"pt": {
+			"links": ["em", "para"],
+			"fillers": [
+				"quantos",
+				"quantas",
+				"quanto",
+				"são",
+				"é",
+				"há",
+				"tem",
+				"de",
+				"o",
+				"a",
+				"os",
+				"as",
+				"converter",
+				"converta",
+				"por favor",
+				"?"
+			],
+			"ones": ["um", "uma"]
+		},
+		"nl": {
+			"links": ["in", "naar"],
+			"fillers": [
+				"hoeveel",
+				"zijn",
+				"is",
+				"de",
+				"het",
+				"van",
+				"er",
+				"gaan",
+				"omrekenen",
+				"converteer",
+				"reken",
+				"om",
+				"wat",
+				"?"
+			],
+			"ones": ["een"]
+		},
+		"da": {
+			"links": ["i", "til"],
+			"fillers": [
+				"hvor mange",
+				"hvor meget",
+				"er",
+				"der",
+				"det",
+				"af",
+				"på",
+				"omregn",
+				"konverter",
+				"går",
+				"?"
+			],
+			"ones": ["en", "et"]
+		},
+		"no": {
+			"links": ["i", "til"],
+			"fillers": [
+				"hvor mange",
+				"hvor mye",
+				"er",
+				"det",
+				"av",
+				"på",
+				"konverter",
+				"omregn",
+				"går",
+				"?"
+			],
+			"ones": ["en", "ei", "et"]
+		},
+		"sv": {
+			"links": ["i", "till"],
+			"fillers": [
+				"hur många",
+				"hur mycket",
+				"är",
+				"det",
+				"av",
+				"på",
+				"konvertera",
+				"omvandla",
+				"går",
+				"?"
+			],
+			"ones": ["en", "ett"]
+		},
+		"pl": {
+			"links": ["na", "w", "do"],
+			"fillers": ["ile", "to", "jest", "ma", "przelicz", "zamień", "?"],
+			"ones": ["jeden", "jedna", "jedno"]
+		},
+		"cs": {
+			"links": ["na", "v", "do"],
+			"fillers": ["kolik", "je", "jsou", "to", "má", "převeď", "převést", "?"],
+			"ones": ["jeden", "jedna", "jedno"]
+		},
+		"ru": {
+			"links": ["в", "на"],
+			"fillers": ["сколько", "это", "есть", "будет", "перевести", "переведи", "?"],
+			"ones": ["один", "одна", "одно", "одной", "одном"]
+		},
+		"uk": {
+			"links": ["в", "у", "на"],
+			"fillers": ["скільки", "це", "є", "буде", "перевести", "переведи", "?"],
+			"ones": ["один", "одна", "одне", "одній", "одному"]
+		},
+		"tr": {
+			"links": ["kaç"],
+			"fillers": ["kaç", "ne kadar", "eder", "çevir", "dönüştür", "olarak", "bir", "?"],
+			"ones": ["bir"]
+		},
+		"ar": {
+			"links": ["إلى", "الى", "ب", "في"],
+			"fillers": ["كم", "يساوي", "تساوي", "هو", "هي", "حول", "تحويل", "؟", "?"],
+			"ones": ["واحد", "واحدة"]
+		},
+		"he": {
+			"links": ["ל", "אל", "ב"],
+			"fillers": ["כמה", "זה", "הם", "יש", "המר", "להמיר", "?"],
+			"ones": ["אחד", "אחת"]
+		},
+		"hi": {
+			"links": ["में", "को"],
+			"fillers": [
+				"कितने",
+				"कितना",
+				"कितनी",
+				"है",
+				"हैं",
+				"होते",
+				"होता",
+				"बदलें",
+				"बदलो",
+				"का",
+				"के",
+				"की",
+				"?"
+			],
+			"ones": ["एक"]
+		},
+		"ja": {
+			"links": ["を", "は", "で", "に"],
+			"fillers": ["何", "いくつ", "いくら", "ですか", "か", "変換", "?", "？"],
+			"ones": ["一"]
+		},
+		"ko": {
+			"links": ["를", "을", "은", "는", "로", "으로"],
+			"fillers": ["몇", "얼마", "인가요", "변환", "?"],
+			"ones": ["한", "일"]
+		},
+		"zh": {
+			"links": ["到", "换", "換", "转", "等于", "是", "为"],
+			"fillers": ["多少", "几", "等于", "是", "换算", "转换", "?", "？"],
+			"ones": ["一"]
+		}
+	}
+}

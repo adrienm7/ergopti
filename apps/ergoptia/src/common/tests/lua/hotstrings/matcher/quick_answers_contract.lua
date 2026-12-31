@@ -1,0 +1,66 @@
+--- common/tests/lua/hotstrings/matcher/quick_answers_contract.lua
+
+--- ==============================================================================
+--- MODULE: Quick Answers Contract (tests)
+--- DESCRIPTION:
+--- Replays the written and the drawn questions through the shared rule
+--- (hotstrings/engine/matcher/quick_answers.lua), for the suites of macOS and Linux.
+--- ==============================================================================
+
+local M = {}
+
+local QuickAnswers = require("hotstrings.engine.matcher.quick_answers")
+local SumData = require("tests.lua.typed_sum_data")
+
+local FOLDER = "tests/corpus/hotstrings/"
+
+-- The languages of the cases that part the decimals with a comma.
+local COMMA = { fr = true, en = false }
+
+--- @param helpers table The driver's test helpers.
+function M.run(helpers)
+	local prepared = {}
+
+	local function asked(rule, language, typed)
+		prepared[language] = prepared[language] or QuickAnswers.prepare(SumData.read, language)
+		return QuickAnswers[rule](typed, COMMA[language], prepared[language])
+	end
+
+	helpers.describe("quick answers: the shared cases", function()
+		for index, vector in ipairs(SumData.read(FOLDER .. "quick_answers.cases.json").vectors) do
+			helpers.it(string.format("case %d (%s): %q", index, vector.language, vector.typed), function()
+				helpers.assert_eq(asked("of", vector.language, vector.typed), vector.expected)
+			end)
+		end
+
+		helpers.it("a question gives one answer in every order of its parts", function()
+			local vectors = SumData.read(FOLDER .. "quick_answers_random.cases.json").vectors
+			helpers.assert_true(#vectors > 0, "the file holds questions")
+			for _, vector in ipairs(vectors) do
+				for _, typed in ipairs(vector.typed) do
+					helpers.assert_eq(asked("of", vector.language, typed), vector.expected, typed)
+				end
+			end
+		end)
+
+		helpers.it("what is typed keeps the space before « = »", function()
+			helpers.assert_eq(asked("written", "fr", "10 km en m ="), " 10000 m")
+			helpers.assert_eq(asked("written", "fr", "10 km en m="), "10000 m")
+			helpers.assert_eq(asked("written", "fr", "10 km ="), nil)
+		end)
+
+		helpers.it("every language reads its own names", function()
+			for _, language in ipairs({ "ar", "cs", "da", "de", "es", "he", "hi", "it", "ja", "ko", "nl", "no", "pl", "pt", "ru",
+				"sv", "tr", "uk", "zh" }) do
+				local answers = QuickAnswers.prepare(SumData.read, language)
+				helpers.assert_eq(QuickAnswers.of("10 km to miles =", false, answers), "6.21371 mi", language)
+			end
+		end)
+
+		helpers.it("a language without words is read in English", function()
+			helpers.assert_eq(QuickAnswers.of("10 km to miles =", false, QuickAnswers.prepare(SumData.read, "xx")), "6.21371 mi")
+		end)
+	end)
+end
+
+return M

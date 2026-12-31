@@ -1,0 +1,5241 @@
+{
+	"description": "Questions drawn by tools/codegen/hotstrings/codegen-quick-answers.cjs: every text of « typed » asks the same and has the one answer « expected ». Do not edit; run the tool.",
+	"vectors": [
+		{
+			"language": "fr",
+			"typed": [
+				"1 kilo-mètre en pouces =",
+				"1 kilo-mètre pouces =",
+				"pouces 1 kilo-mètre=",
+				"en pouces 1 kilo-mètre =",
+				"convertis 1 kilo-mètre en pouces ? =",
+				"convertis pouces 1 kilo-mètre =",
+				"1  kilo-mètre  ->  pouces  =",
+				"1 kilo mètre en pouces ="
+			],
+			"expected": "39370,1 in"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 km en µm =",
+				"5 km µm =",
+				"µm 5 km=",
+				"en µm 5 km =",
+				"c’est quoi 5 km en µm ? =",
+				"c’est quoi µm 5 km =",
+				"5  km  ->  µm  =",
+				"5 km en µm ="
+			],
+			"expected": "5000000000 µm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 dm en mm =",
+				"12 dm mm =",
+				"mm 12 dm=",
+				"en mm 12 dm =",
+				"convertis 12 dm en mm ? =",
+				"convertis mm 12 dm =",
+				"12  dm  ->  mm  =",
+				"12 dm en mm ="
+			],
+			"expected": "1200 mm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 dm en micron =",
+				"0,5 dm micron =",
+				"micron 0,5 dm=",
+				"en micron 0,5 dm =",
+				"c’est quoi 0,5 dm en micron ? =",
+				"c’est quoi micron 0,5 dm =",
+				"0,5  dm  ->  micron  =",
+				"0,5 dm en micron ="
+			],
+			"expected": "50000 µm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 cms en dm =",
+				"2 cms dm =",
+				"dm 2 cms=",
+				"en dm 2 cms =",
+				"combien font 2 cms en dm ? =",
+				"combien font dm 2 cms =",
+				"2  cms  ->  dm  =",
+				"2 cms en dm ="
+			],
+			"expected": "0,2 dm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 mm en μm =",
+				"12 mm μm =",
+				"μm 12 mm=",
+				"en μm 12 mm =",
+				"convertis 12 mm en μm ? =",
+				"convertis μm 12 mm =",
+				"12  mm  ->  μm  =",
+				"12 mm en μm ="
+			],
+			"expected": "12000 µm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 mm en kilo-mètres =",
+				"37,25 mm kilo-mètres =",
+				"kilo-mètres 37,25 mm=",
+				"en kilo-mètres 37,25 mm =",
+				"convertis 37,25 mm en kilo-mètres ? =",
+				"convertis kilo-mètres 37,25 mm =",
+				"37,25  mm  ->  kilo-mètres  =",
+				"37,25 mm en kilo mètres ="
+			],
+			"expected": "0,00003725 km"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 microns en milles nautiques =",
+				"37,25 microns milles nautiques =",
+				"milles nautiques 37,25 microns=",
+				"en milles nautiques 37,25 microns =",
+				"c’est quoi 37,25 microns en milles nautiques ? =",
+				"c’est quoi milles nautiques 37,25 microns =",
+				"37,25  microns  ->  milles nautiques  =",
+				"37,25 microns en milles nautiques ="
+			],
+			"expected": "0,0000000201134 NM"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 micron en mm =",
+				"1 micron mm =",
+				"mm 1 micron=",
+				"en mm 1 micron =",
+				"combien font 1 micron en mm ? =",
+				"combien font mm 1 micron =",
+				"1  micron  ->  mm  =",
+				"1 micron en mm ="
+			],
+			"expected": "0,001 mm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 miles en bornes =",
+				"640 miles bornes =",
+				"bornes 640 miles=",
+				"en bornes 640 miles =",
+				"combien font 640 miles en bornes ? =",
+				"combien font bornes 640 miles =",
+				"640  miles  ->  bornes  =",
+				"640 miles en bornes ="
+			],
+			"expected": "1029,98 km"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 mile en µm =",
+				"37,25 mile µm =",
+				"µm 37,25 mile=",
+				"en µm 37,25 mile =",
+				"c’est quoi 37,25 mile en µm ? =",
+				"c’est quoi µm 37,25 mile =",
+				"37,25  mile  ->  µm  =",
+				"37,25 mile en µm ="
+			],
+			"expected": "59948064000 µm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 yds en ' =",
+				"2 yds ' =",
+				"' 2 yds=",
+				"en ' 2 yds =",
+				"combien font 2 yds en ' ? =",
+				"combien font ' 2 yds =",
+				"2  yds  ->  '  =",
+				"2 yds en ' ="
+			],
+			"expected": "6 ft"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 yds en cm =",
+				"5 yds cm =",
+				"cm 5 yds=",
+				"en cm 5 yds =",
+				"c’est quoi 5 yds en cm ? =",
+				"c’est quoi cm 5 yds =",
+				"5  yds  ->  cm  =",
+				"5 yds en cm ="
+			],
+			"expected": "457,2 cm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 ft en miles =",
+				"1 ft miles =",
+				"miles 1 ft=",
+				"en miles 1 ft =",
+				"convertis 1 ft en miles ? =",
+				"convertis miles 1 ft =",
+				"1  ft  ->  miles  =",
+				"1 ft en miles ="
+			],
+			"expected": "0,000189394 mi"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 ' en yd =",
+				"5 ' yd =",
+				"yd 5 '=",
+				"en yd 5 ' =",
+				"convertis 5 ' en yd ? =",
+				"convertis yd 5 ' =",
+				"5  '  ->  yd  =",
+				"5 ' en yd ="
+			],
+			"expected": "1,66667 yd"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 pouces en mm =",
+				"1 pouces mm =",
+				"mm 1 pouces=",
+				"en mm 1 pouces =",
+				"c’est quoi 1 pouces en mm ? =",
+				"c’est quoi mm 1 pouces =",
+				"1  pouces  ->  mm  =",
+				"1 pouces en mm ="
+			],
+			"expected": "25,4 mm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 mille marin en mile =",
+				"12 mille marin mile =",
+				"mile 12 mille marin=",
+				"en mile 12 mille marin =",
+				"c’est quoi 12 mille marin en mile ? =",
+				"c’est quoi mile 12 mille marin =",
+				"12  mille marin  ->  mile  =",
+				"12 mille marin en mile ="
+			],
+			"expected": "13,8094 mi"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 nmi en bornes =",
+				"2,5 nmi bornes =",
+				"bornes 2,5 nmi=",
+				"en bornes 2,5 nmi =",
+				"c’est quoi 2,5 nmi en bornes ? =",
+				"c’est quoi bornes 2,5 nmi =",
+				"2,5  nmi  ->  bornes  =",
+				"2,5 nmi en bornes ="
+			],
+			"expected": "4,63 km"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 AU en mille terrestre =",
+				"5 AU mille terrestre =",
+				"mille terrestre 5 AU=",
+				"en mille terrestre 5 AU =",
+				"c’est quoi 5 AU en mille terrestre ? =",
+				"c’est quoi mille terrestre 5 AU =",
+				"5  AU  ->  mille terrestre  =",
+				"5 AU en mille terrestre ="
+			],
+			"expected": "464779036 mi"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 au en kilo-mètres =",
+				"0,5 au kilo-mètres =",
+				"kilo-mètres 0,5 au=",
+				"en kilo-mètres 0,5 au =",
+				"combien font 0,5 au en kilo-mètres ? =",
+				"combien font kilo-mètres 0,5 au =",
+				"0,5  au  ->  kilo-mètres  =",
+				"0,5 au en kilo mètres ="
+			],
+			"expected": "74798935 km"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 gr en once =",
+				"5 gr once =",
+				"once 5 gr=",
+				"en once 5 gr =",
+				"combien font 5 gr en once ? =",
+				"combien font once 5 gr =",
+				"5  gr  ->  once  =",
+				"5 gr en once ="
+			],
+			"expected": "0,17637 oz"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 gr en mg =",
+				"0,5 gr mg =",
+				"mg 0,5 gr=",
+				"en mg 0,5 gr =",
+				"combien font 0,5 gr en mg ? =",
+				"combien font mg 0,5 gr =",
+				"0,5  gr  ->  mg  =",
+				"0,5 gr en mg ="
+			],
+			"expected": "500 mg"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 kgs en ct =",
+				"37,25 kgs ct =",
+				"ct 37,25 kgs=",
+				"en ct 37,25 kgs =",
+				"c’est quoi 37,25 kgs en ct ? =",
+				"c’est quoi ct 37,25 kgs =",
+				"37,25  kgs  ->  ct  =",
+				"37,25 kgs en ct ="
+			],
+			"expected": "186250 ct"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 Kg en ct =",
+				"5 Kg ct =",
+				"ct 5 Kg=",
+				"en ct 5 Kg =",
+				"combien font 5 Kg en ct ? =",
+				"combien font ct 5 Kg =",
+				"5  Kg  ->  ct  =",
+				"5 Kg en ct ="
+			],
+			"expected": "25000 ct"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 mg en g =",
+				"2,5 mg g =",
+				"g 2,5 mg=",
+				"en g 2,5 mg =",
+				"combien font 2,5 mg en g ? =",
+				"combien font g 2,5 mg =",
+				"2,5  mg  ->  g  =",
+				"2,5 mg en g ="
+			],
+			"expected": "0,0025 g"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 mg en ug =",
+				"12 mg ug =",
+				"ug 12 mg=",
+				"en ug 12 mg =",
+				"c’est quoi 12 mg en ug ? =",
+				"c’est quoi ug 12 mg =",
+				"12  mg  ->  ug  =",
+				"12 mg en ug ="
+			],
+			"expected": "12000 µg"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 µg en kgs =",
+				"2 µg kgs =",
+				"kgs 2 µg=",
+				"en kgs 2 µg =",
+				"convertis 2 µg en kgs ? =",
+				"convertis kgs 2 µg =",
+				"2  µg  ->  kgs  =",
+				"2 µg en kgs ="
+			],
+			"expected": "0,000000002 kg"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 μg en st =",
+				"37,25 μg st =",
+				"st 37,25 μg=",
+				"en st 37,25 μg =",
+				"c’est quoi 37,25 μg en st ? =",
+				"c’est quoi st 37,25 μg =",
+				"37,25  μg  ->  st  =",
+				"37,25 μg en st ="
+			],
+			"expected": "0,00000000586587 st"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 tonnes métriques en mg =",
+				"5 tonnes métriques mg =",
+				"mg 5 tonnes métriques=",
+				"en mg 5 tonnes métriques =",
+				"c’est quoi 5 tonnes métriques en mg ? =",
+				"c’est quoi mg 5 tonnes métriques =",
+				"5  tonnes métriques  ->  mg  =",
+				"5 tonnes métriques en mg ="
+			],
+			"expected": "5000000000 mg"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 t en ct =",
+				"0,5 t ct =",
+				"ct 0,5 t=",
+				"en ct 0,5 t =",
+				"convertis 0,5 t en ct ? =",
+				"convertis ct 0,5 t =",
+				"0,5  t  ->  ct  =",
+				"0,5 t en ct ="
+			],
+			"expected": "2500000 ct"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 livre en mg =",
+				"1 livre mg =",
+				"mg 1 livre=",
+				"en mg 1 livre =",
+				"combien font 1 livre en mg ? =",
+				"combien font mg 1 livre =",
+				"1  livre  ->  mg  =",
+				"1 livre en mg ="
+			],
+			"expected": "453592 mg"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 lb en tonnes courtes =",
+				"2 lb tonnes courtes =",
+				"tonnes courtes 2 lb=",
+				"en tonnes courtes 2 lb =",
+				"combien font 2 lb en tonnes courtes ? =",
+				"combien font tonnes courtes 2 lb =",
+				"2  lb  ->  tonnes courtes  =",
+				"2 lb en tonnes courtes ="
+			],
+			"expected": "0,001 sh tn"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 once en livres =",
+				"640 once livres =",
+				"livres 640 once=",
+				"en livres 640 once =",
+				"c’est quoi 640 once en livres ? =",
+				"c’est quoi livres 640 once =",
+				"640  once  ->  livres  =",
+				"640 once en livres ="
+			],
+			"expected": "40 lb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 once en lbs =",
+				"1 once lbs =",
+				"lbs 1 once=",
+				"en lbs 1 once =",
+				"combien font 1 once en lbs ? =",
+				"combien font lbs 1 once =",
+				"1  once  ->  lbs  =",
+				"1 once en lbs ="
+			],
+			"expected": "0,0625 lb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 st en tonne métrique =",
+				"2,5 st tonne métrique =",
+				"tonne métrique 2,5 st=",
+				"en tonne métrique 2,5 st =",
+				"convertis 2,5 st en tonne métrique ? =",
+				"convertis tonne métrique 2,5 st =",
+				"2,5  st  ->  tonne métrique  =",
+				"2,5 st en tonne métrique ="
+			],
+			"expected": "0,0158757 t"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 st en Kg =",
+				"2,5 st Kg =",
+				"Kg 2,5 st=",
+				"en Kg 2,5 st =",
+				"convertis 2,5 st en Kg ? =",
+				"convertis Kg 2,5 st =",
+				"2,5  st  ->  Kg  =",
+				"2,5 st en Kg ="
+			],
+			"expected": "15,8757 kg"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 tonnes courtes en tonne métrique =",
+				"37,25 tonnes courtes tonne métrique =",
+				"tonne métrique 37,25 tonnes courtes=",
+				"en tonne métrique 37,25 tonnes courtes =",
+				"c’est quoi 37,25 tonnes courtes en tonne métrique ? =",
+				"c’est quoi tonne métrique 37,25 tonnes courtes =",
+				"37,25  tonnes courtes  ->  tonne métrique  =",
+				"37,25 tonnes courtes en tonne métrique ="
+			],
+			"expected": "33,7926 t"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 tonnes courtes en oz =",
+				"12 tonnes courtes oz =",
+				"oz 12 tonnes courtes=",
+				"en oz 12 tonnes courtes =",
+				"c’est quoi 12 tonnes courtes en oz ? =",
+				"c’est quoi oz 12 tonnes courtes =",
+				"12  tonnes courtes  ->  oz  =",
+				"12 tonnes courtes en oz ="
+			],
+			"expected": "384000 oz"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 ct en Kg =",
+				"12 ct Kg =",
+				"Kg 12 ct=",
+				"en Kg 12 ct =",
+				"combien font 12 ct en Kg ? =",
+				"combien font Kg 12 ct =",
+				"12  ct  ->  Kg  =",
+				"12 ct en Kg ="
+			],
+			"expected": "0,0024 kg"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 ct en st =",
+				"0,5 ct st =",
+				"st 0,5 ct=",
+				"en st 0,5 ct =",
+				"combien font 0,5 ct en st ? =",
+				"combien font st 0,5 ct =",
+				"0,5  ct  ->  st  =",
+				"0,5 ct en st ="
+			],
+			"expected": "0,0000157473 st"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 sec en semaines =",
+				"5 sec semaines =",
+				"semaines 5 sec=",
+				"en semaines 5 sec =",
+				"c’est quoi 5 sec en semaines ? =",
+				"c’est quoi semaines 5 sec =",
+				"5  sec  ->  semaines  =",
+				"5 sec en semaines ="
+			],
+			"expected": "0,0000082672 wk"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 s en min =",
+				"5 s min =",
+				"min 5 s=",
+				"en min 5 s =",
+				"c’est quoi 5 s en min ? =",
+				"c’est quoi min 5 s =",
+				"5  s  ->  min  =",
+				"5 s en min ="
+			],
+			"expected": "0,0833333 min"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 min en secs =",
+				"2 min secs =",
+				"secs 2 min=",
+				"en secs 2 min =",
+				"combien font 2 min en secs ? =",
+				"combien font secs 2 min =",
+				"2  min  ->  secs  =",
+				"2 min en secs ="
+			],
+			"expected": "120 s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 mn en années =",
+				"37,25 mn années =",
+				"années 37,25 mn=",
+				"en années 37,25 mn =",
+				"convertis 37,25 mn en années ? =",
+				"convertis années 37,25 mn =",
+				"37,25  mn  ->  années  =",
+				"37,25 mn en années ="
+			],
+			"expected": "0,0000708229 yr"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 hr en ms =",
+				"12 hr ms =",
+				"ms 12 hr=",
+				"en ms 12 hr =",
+				"convertis 12 hr en ms ? =",
+				"convertis ms 12 hr =",
+				"12  hr  ->  ms  =",
+				"12 hr en ms ="
+			],
+			"expected": "43200000 ms"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 hr en s =",
+				"2,5 hr s =",
+				"s 2,5 hr=",
+				"en s 2,5 hr =",
+				"combien font 2,5 hr en s ? =",
+				"combien font s 2,5 hr =",
+				"2,5  hr  ->  s  =",
+				"2,5 hr en s ="
+			],
+			"expected": "9000 s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 jour en secs =",
+				"37,25 jour secs =",
+				"secs 37,25 jour=",
+				"en secs 37,25 jour =",
+				"c’est quoi 37,25 jour en secs ? =",
+				"c’est quoi secs 37,25 jour =",
+				"37,25  jour  ->  secs  =",
+				"37,25 jour en secs ="
+			],
+			"expected": "3218400 s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 jours en semaines =",
+				"640 jours semaines =",
+				"semaines 640 jours=",
+				"en semaines 640 jours =",
+				"convertis 640 jours en semaines ? =",
+				"convertis semaines 640 jours =",
+				"640  jours  ->  semaines  =",
+				"640 jours en semaines ="
+			],
+			"expected": "91,4286 wk"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 semaine en ms =",
+				"12 semaine ms =",
+				"ms 12 semaine=",
+				"en ms 12 semaine =",
+				"c’est quoi 12 semaine en ms ? =",
+				"c’est quoi ms 12 semaine =",
+				"12  semaine  ->  ms  =",
+				"12 semaine en ms ="
+			],
+			"expected": "7257600000 ms"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 année en hr =",
+				"5 année hr =",
+				"hr 5 année=",
+				"en hr 5 année =",
+				"combien font 5 année en hr ? =",
+				"combien font hr 5 année =",
+				"5  année  ->  hr  =",
+				"5 année en hr ="
+			],
+			"expected": "43830 h"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 ans en secs =",
+				"12 ans secs =",
+				"secs 12 ans=",
+				"en secs 12 ans =",
+				"combien font 12 ans en secs ? =",
+				"combien font secs 12 ans =",
+				"12  ans  ->  secs  =",
+				"12 ans en secs ="
+			],
+			"expected": "378691200 s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 ms en années =",
+				"37,25 ms années =",
+				"années 37,25 ms=",
+				"en années 37,25 ms =",
+				"c’est quoi 37,25 ms en années ? =",
+				"c’est quoi années 37,25 ms =",
+				"37,25  ms  ->  années  =",
+				"37,25 ms en années ="
+			],
+			"expected": "0,00000000118038 yr"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 ms en µs =",
+				"0,5 ms µs =",
+				"µs 0,5 ms=",
+				"en µs 0,5 ms =",
+				"convertis 0,5 ms en µs ? =",
+				"convertis µs 0,5 ms =",
+				"0,5  ms  ->  µs  =",
+				"0,5 ms en µs ="
+			],
+			"expected": "500 µs"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 μs en hrs =",
+				"37,25 μs hrs =",
+				"hrs 37,25 μs=",
+				"en hrs 37,25 μs =",
+				"combien font 37,25 μs en hrs ? =",
+				"combien font hrs 37,25 μs =",
+				"37,25  μs  ->  hrs  =",
+				"37,25 μs en hrs ="
+			],
+			"expected": "0,0000000103472 h"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 ns en µs =",
+				"2,5 ns µs =",
+				"µs 2,5 ns=",
+				"en µs 2,5 ns =",
+				"c’est quoi 2,5 ns en µs ? =",
+				"c’est quoi µs 2,5 ns =",
+				"2,5  ns  ->  µs  =",
+				"2,5 ns en µs ="
+			],
+			"expected": "0,0025 µs"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 ns en ms =",
+				"5 ns ms =",
+				"ms 5 ns=",
+				"en ms 5 ns =",
+				"combien font 5 ns en ms ? =",
+				"combien font ms 5 ns =",
+				"5  ns  ->  ms  =",
+				"5 ns en ms ="
+			],
+			"expected": "0,000005 ms"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 hL en cl =",
+				"37,25 hL cl =",
+				"cl 37,25 hL=",
+				"en cl 37,25 hL =",
+				"combien font 37,25 hL en cl ? =",
+				"combien font cl 37,25 hL =",
+				"37,25  hL  ->  cl  =",
+				"37,25 hL en cl ="
+			],
+			"expected": "372500 cL"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 hL en tasses américaines =",
+				"640 hL tasses américaines =",
+				"tasses américaines 640 hL=",
+				"en tasses américaines 640 hL =",
+				"convertis 640 hL en tasses américaines ? =",
+				"convertis tasses américaines 640 hL =",
+				"640  hL  ->  tasses américaines  =",
+				"640 hL en tasses américaines ="
+			],
+			"expected": "270512 cup"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 dl en gal =",
+				"2 dl gal =",
+				"gal 2 dl=",
+				"en gal 2 dl =",
+				"c’est quoi 2 dl en gal ? =",
+				"c’est quoi gal 2 dl =",
+				"2  dl  ->  gal  =",
+				"2 dl en gal ="
+			],
+			"expected": "0,0528344 gal"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 dL en gal =",
+				"5 dL gal =",
+				"gal 5 dL=",
+				"en gal 5 dL =",
+				"combien font 5 dL en gal ? =",
+				"combien font gal 5 dL =",
+				"5  dL  ->  gal  =",
+				"5 dL en gal ="
+			],
+			"expected": "0,132086 gal"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 cL en dL =",
+				"0,5 cL dL =",
+				"dL 0,5 cL=",
+				"en dL 0,5 cL =",
+				"combien font 0,5 cL en dL ? =",
+				"combien font dL 0,5 cL =",
+				"0,5  cL  ->  dL  =",
+				"0,5 cL en dL ="
+			],
+			"expected": "0,05 dL"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 cl en pinte anglaise =",
+				"37,25 cl pinte anglaise =",
+				"pinte anglaise 37,25 cl=",
+				"en pinte anglaise 37,25 cl =",
+				"c’est quoi 37,25 cl en pinte anglaise ? =",
+				"c’est quoi pinte anglaise 37,25 cl =",
+				"37,25  cl  ->  pinte anglaise  =",
+				"37,25 cl en pinte anglaise ="
+			],
+			"expected": "0,655508 imp pt"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 ml en pinte anglaise =",
+				"12 ml pinte anglaise =",
+				"pinte anglaise 12 ml=",
+				"en pinte anglaise 12 ml =",
+				"combien font 12 ml en pinte anglaise ? =",
+				"combien font pinte anglaise 12 ml =",
+				"12  ml  ->  pinte anglaise  =",
+				"12 ml en pinte anglaise ="
+			],
+			"expected": "0,021117 imp pt"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 mL en qts =",
+				"2,5 mL qts =",
+				"qts 2,5 mL=",
+				"en qts 2,5 mL =",
+				"convertis 2,5 mL en qts ? =",
+				"convertis qts 2,5 mL =",
+				"2,5  mL  ->  qts  =",
+				"2,5 mL en qts ="
+			],
+			"expected": "0,00264172 qt"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 m³ en hl =",
+				"12 m³ hl =",
+				"hl 12 m³=",
+				"en hl 12 m³ =",
+				"combien font 12 m³ en hl ? =",
+				"combien font hl 12 m³ =",
+				"12  m³  ->  hl  =",
+				"12 m³ en hl ="
+			],
+			"expected": "120 hL"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 m³ en cup =",
+				"12 m³ cup =",
+				"cup 12 m³=",
+				"en cup 12 m³ =",
+				"combien font 12 m³ en cup ? =",
+				"combien font cup 12 m³ =",
+				"12  m³  ->  cup  =",
+				"12 m³ en cup ="
+			],
+			"expected": "50721 cup"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 cm3 en in3 =",
+				"640 cm3 in3 =",
+				"in3 640 cm3=",
+				"en in3 640 cm3 =",
+				"c’est quoi 640 cm3 en in3 ? =",
+				"c’est quoi in3 640 cm3 =",
+				"640  cm3  ->  in3  =",
+				"640 cm3 en in3 ="
+			],
+			"expected": "39,0552 in³"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 cm^3 en cups =",
+				"12 cm^3 cups =",
+				"cups 12 cm^3=",
+				"en cups 12 cm^3 =",
+				"combien font 12 cm^3 en cups ? =",
+				"combien font cups 12 cm^3 =",
+				"12  cm^3  ->  cups  =",
+				"12 cm^3 en cups ="
+			],
+			"expected": "0,050721 cup"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 ft³ en once liquide impériale =",
+				"12 ft³ once liquide impériale =",
+				"once liquide impériale 12 ft³=",
+				"en once liquide impériale 12 ft³ =",
+				"convertis 12 ft³ en once liquide impériale ? =",
+				"convertis once liquide impériale 12 ft³ =",
+				"12  ft³  ->  once liquide impériale  =",
+				"12 ft³ en once liquide impériale ="
+			],
+			"expected": "11959,4 imp fl oz"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 ft^3 en tasse à café américaine =",
+				"5 ft^3 tasse à café américaine =",
+				"tasse à café américaine 5 ft^3=",
+				"en tasse à café américaine 5 ft^3 =",
+				"c’est quoi 5 ft^3 en tasse à café américaine ? =",
+				"c’est quoi tasse à café américaine 5 ft^3 =",
+				"5  ft^3  ->  tasse à café américaine  =",
+				"5 ft^3 en tasse à café américaine ="
+			],
+			"expected": "566,337 tasse (25 cL)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 in³ en ft^3 =",
+				"2,5 in³ ft^3 =",
+				"ft^3 2,5 in³=",
+				"en ft^3 2,5 in³ =",
+				"c’est quoi 2,5 in³ en ft^3 ? =",
+				"c’est quoi ft^3 2,5 in³ =",
+				"2,5  in³  ->  ft^3  =",
+				"2,5 in³ en ft^3 ="
+			],
+			"expected": "0,00144676 ft³"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 in3 en cm³ =",
+				"37,25 in3 cm³ =",
+				"cm³ 37,25 in3=",
+				"en cm³ 37,25 in3 =",
+				"convertis 37,25 in3 en cm³ ? =",
+				"convertis cm³ 37,25 in3 =",
+				"37,25  in3  ->  cm³  =",
+				"37,25 in3 en cm³ ="
+			],
+			"expected": "610,418 cm³"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 gallon en pts =",
+				"1 gallon pts =",
+				"pts 1 gallon=",
+				"en pts 1 gallon =",
+				"c’est quoi 1 gallon en pts ? =",
+				"c’est quoi pts 1 gallon =",
+				"1  gallon  ->  pts  =",
+				"1 gallon en pts ="
+			],
+			"expected": "8 pt"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 gallon américain en hl =",
+				"5 gallon américain hl =",
+				"hl 5 gallon américain=",
+				"en hl 5 gallon américain =",
+				"combien font 5 gallon américain en hl ? =",
+				"combien font hl 5 gallon américain =",
+				"5  gallon américain  ->  hl  =",
+				"5 gallon américain en hl ="
+			],
+			"expected": "0,189271 hL"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 gallons anglais en fl oz =",
+				"1 gallons anglais fl oz =",
+				"fl oz 1 gallons anglais=",
+				"en fl oz 1 gallons anglais =",
+				"c’est quoi 1 gallons anglais en fl oz ? =",
+				"c’est quoi fl oz 1 gallons anglais =",
+				"1  gallons anglais  ->  fl oz  =",
+				"1 gallons anglais en fl oz ="
+			],
+			"expected": "153,722 fl oz"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 gallon impérial en c à c =",
+				"1 gallon impérial c à c =",
+				"c à c 1 gallon impérial=",
+				"en c à c 1 gallon impérial =",
+				"convertis 1 gallon impérial en c à c ? =",
+				"convertis c à c 1 gallon impérial =",
+				"1  gallon impérial  ->  c à c  =",
+				"1 gallon impérial en c à c ="
+			],
+			"expected": "909,218 tsp"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 qts en cm^3 =",
+				"2 qts cm^3 =",
+				"cm^3 2 qts=",
+				"en cm^3 2 qts =",
+				"c’est quoi 2 qts en cm^3 ? =",
+				"c’est quoi cm^3 2 qts =",
+				"2  qts  ->  cm^3  =",
+				"2 qts en cm^3 ="
+			],
+			"expected": "1892,71 cm³"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 quart américain en pinte anglaise =",
+				"2,5 quart américain pinte anglaise =",
+				"pinte anglaise 2,5 quart américain=",
+				"en pinte anglaise 2,5 quart américain =",
+				"convertis 2,5 quart américain en pinte anglaise ? =",
+				"convertis pinte anglaise 2,5 quart américain =",
+				"2,5  quart américain  ->  pinte anglaise  =",
+				"2,5 quart américain en pinte anglaise ="
+			],
+			"expected": "4,16337 imp pt"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 pts en hl =",
+				"37,25 pts hl =",
+				"hl 37,25 pts=",
+				"en hl 37,25 pts =",
+				"combien font 37,25 pts en hl ? =",
+				"combien font hl 37,25 pts =",
+				"37,25  pts  ->  hl  =",
+				"37,25 pts en hl ="
+			],
+			"expected": "0,176258 hL"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 pt en pintes anglaises =",
+				"2,5 pt pintes anglaises =",
+				"pintes anglaises 2,5 pt=",
+				"en pintes anglaises 2,5 pt =",
+				"convertis 2,5 pt en pintes anglaises ? =",
+				"convertis pintes anglaises 2,5 pt =",
+				"2,5  pt  ->  pintes anglaises  =",
+				"2,5 pt en pintes anglaises ="
+			],
+			"expected": "2,08169 imp pt"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 pinte impériale en barils =",
+				"12 pinte impériale barils =",
+				"barils 12 pinte impériale=",
+				"en barils 12 pinte impériale =",
+				"convertis 12 pinte impériale en barils ? =",
+				"convertis barils 12 pinte impériale =",
+				"12  pinte impériale  ->  barils  =",
+				"12 pinte impériale en barils ="
+			],
+			"expected": "0,0428911 bbl"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 pintes anglaises en cl =",
+				"1 pintes anglaises cl =",
+				"cl 1 pintes anglaises=",
+				"en cl 1 pintes anglaises =",
+				"convertis 1 pintes anglaises en cl ? =",
+				"convertis cl 1 pintes anglaises =",
+				"1  pintes anglaises  ->  cl  =",
+				"1 pintes anglaises en cl ="
+			],
+			"expected": "56,8261 cL"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 cup en ml =",
+				"1 cup ml =",
+				"ml 1 cup=",
+				"en ml 1 cup =",
+				"c’est quoi 1 cup en ml ? =",
+				"c’est quoi ml 1 cup =",
+				"1  cup  ->  ml  =",
+				"1 cup en ml ="
+			],
+			"expected": "236,588 mL"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 cups en in³ =",
+				"12 cups in³ =",
+				"in³ 12 cups=",
+				"en in³ 12 cups =",
+				"c’est quoi 12 cups en in³ ? =",
+				"c’est quoi in³ 12 cups =",
+				"12  cups  ->  in³  =",
+				"12 cups en in³ ="
+			],
+			"expected": "173,25 in³"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 tasse à café américaine en cl =",
+				"12 tasse à café américaine cl =",
+				"cl 12 tasse à café américaine=",
+				"en cl 12 tasse à café américaine =",
+				"c’est quoi 12 tasse à café américaine en cl ? =",
+				"c’est quoi cl 12 tasse à café américaine =",
+				"12  tasse à café américaine  ->  cl  =",
+				"12 tasse à café américaine en cl ="
+			],
+			"expected": "300 cL"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 tasse à café américaine en cuil à café =",
+				"1 tasse à café américaine cuil à café =",
+				"cuil à café 1 tasse à café américaine=",
+				"en cuil à café 1 tasse à café américaine =",
+				"convertis 1 tasse à café américaine en cuil à café ? =",
+				"convertis cuil à café 1 tasse à café américaine =",
+				"1  tasse à café américaine  ->  cuil à café  =",
+				"1 tasse à café américaine en cuil à café ="
+			],
+			"expected": "50 tsp"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 onces liquides en dL =",
+				"12 onces liquides dL =",
+				"dL 12 onces liquides=",
+				"en dL 12 onces liquides =",
+				"combien font 12 onces liquides en dL ? =",
+				"combien font dL 12 onces liquides =",
+				"12  onces liquides  ->  dL  =",
+				"12 onces liquides en dL ="
+			],
+			"expected": "3,54882 dL"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 floz en pintes impériales =",
+				"640 floz pintes impériales =",
+				"pintes impériales 640 floz=",
+				"en pintes impériales 640 floz =",
+				"convertis 640 floz en pintes impériales ? =",
+				"convertis pintes impériales 640 floz =",
+				"640  floz  ->  pintes impériales  =",
+				"640 floz en pintes impériales ="
+			],
+			"expected": "33,307 imp pt"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 onces liquides impériales en onces liquides =",
+				"12 onces liquides impériales onces liquides =",
+				"onces liquides 12 onces liquides impériales=",
+				"en onces liquides 12 onces liquides impériales =",
+				"combien font 12 onces liquides impériales en onces liquides ? =",
+				"combien font onces liquides 12 onces liquides impériales =",
+				"12  onces liquides impériales  ->  onces liquides  =",
+				"12 onces liquides impériales en onces liquides ="
+			],
+			"expected": "11,5291 fl oz"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 once liquide impériale en tasse à café américaine =",
+				"0,5 once liquide impériale tasse à café américaine =",
+				"tasse à café américaine 0,5 once liquide impériale=",
+				"en tasse à café américaine 0,5 once liquide impériale =",
+				"convertis 0,5 once liquide impériale en tasse à café américaine ? =",
+				"convertis tasse à café américaine 0,5 once liquide impériale =",
+				"0,5  once liquide impériale  ->  tasse à café américaine  =",
+				"0,5 once liquide impériale en tasse à café américaine ="
+			],
+			"expected": "0,0568261 tasse (25 cL)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 Tbsp en gallon anglais =",
+				"2 Tbsp gallon anglais =",
+				"gallon anglais 2 Tbsp=",
+				"en gallon anglais 2 Tbsp =",
+				"convertis 2 Tbsp en gallon anglais ? =",
+				"convertis gallon anglais 2 Tbsp =",
+				"2  Tbsp  ->  gallon anglais  =",
+				"2 Tbsp en gallon anglais ="
+			],
+			"expected": "0,00659908 imp gal"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 càs en ft3 =",
+				"2 càs ft3 =",
+				"ft3 2 càs=",
+				"en ft3 2 càs =",
+				"convertis 2 càs en ft3 ? =",
+				"convertis ft3 2 càs =",
+				"2  càs  ->  ft3  =",
+				"2 càs en ft3 ="
+			],
+			"expected": "0,00105944 ft³"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 cuillères à café en cm³ =",
+				"1 cuillères à café cm³ =",
+				"cm³ 1 cuillères à café=",
+				"en cm³ 1 cuillères à café =",
+				"convertis 1 cuillères à café en cm³ ? =",
+				"convertis cm³ 1 cuillères à café =",
+				"1  cuillères à café  ->  cm³  =",
+				"1 cuillères à café en cm³ ="
+			],
+			"expected": "5 cm³"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 cuiller à café en once liquide =",
+				"1 cuiller à café once liquide =",
+				"once liquide 1 cuiller à café=",
+				"en once liquide 1 cuiller à café =",
+				"convertis 1 cuiller à café en once liquide ? =",
+				"convertis once liquide 1 cuiller à café =",
+				"1  cuiller à café  ->  once liquide  =",
+				"1 cuiller à café en once liquide ="
+			],
+			"expected": "0,16907 fl oz"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 bbl en mètre cube =",
+				"640 bbl mètre cube =",
+				"mètre cube 640 bbl=",
+				"en mètre cube 640 bbl =",
+				"convertis 640 bbl en mètre cube ? =",
+				"convertis mètre cube 640 bbl =",
+				"640  bbl  ->  mètre cube  =",
+				"640 bbl en mètre cube ="
+			],
+			"expected": "101,752 m³"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 bbl en gallons impériaux =",
+				"12 bbl gallons impériaux =",
+				"gallons impériaux 12 bbl=",
+				"en gallons impériaux 12 bbl =",
+				"c’est quoi 12 bbl en gallons impériaux ? =",
+				"c’est quoi gallons impériaux 12 bbl =",
+				"12  bbl  ->  gallons impériaux  =",
+				"12 bbl en gallons impériaux ="
+			],
+			"expected": "419,668 imp gal"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 mètres carré en mi^2 =",
+				"12 mètres carré mi^2 =",
+				"mi^2 12 mètres carré=",
+				"en mi^2 12 mètres carré =",
+				"convertis 12 mètres carré en mi^2 ? =",
+				"convertis mi^2 12 mètres carré =",
+				"12  mètres carré  ->  mi^2  =",
+				"12 mètres carré en mi^2 ="
+			],
+			"expected": "0,00000463323 mi²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 mètre carrés en kilomètres carrés =",
+				"5 mètre carrés kilomètres carrés =",
+				"kilomètres carrés 5 mètre carrés=",
+				"en kilomètres carrés 5 mètre carrés =",
+				"c’est quoi 5 mètre carrés en kilomètres carrés ? =",
+				"c’est quoi kilomètres carrés 5 mètre carrés =",
+				"5  mètre carrés  ->  kilomètres carrés  =",
+				"5 mètre carrés en kilomètres carrés ="
+			],
+			"expected": "0,000005 km²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 sq km en sq m =",
+				"2,5 sq km sq m =",
+				"sq m 2,5 sq km=",
+				"en sq m 2,5 sq km =",
+				"c’est quoi 2,5 sq km en sq m ? =",
+				"c’est quoi sq m 2,5 sq km =",
+				"2,5  sq km  ->  sq m  =",
+				"2,5 sq km en sq m ="
+			],
+			"expected": "2500000 m²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 kilomètre carré en ha =",
+				"2 kilomètre carré ha =",
+				"ha 2 kilomètre carré=",
+				"en ha 2 kilomètre carré =",
+				"convertis 2 kilomètre carré en ha ? =",
+				"convertis ha 2 kilomètre carré =",
+				"2  kilomètre carré  ->  ha  =",
+				"2 kilomètre carré en ha ="
+			],
+			"expected": "200 ha"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 cm² en yd^2 =",
+				"5 cm² yd^2 =",
+				"yd^2 5 cm²=",
+				"en yd^2 5 cm² =",
+				"combien font 5 cm² en yd^2 ? =",
+				"combien font yd^2 5 cm² =",
+				"5  cm²  ->  yd^2  =",
+				"5 cm² en yd^2 ="
+			],
+			"expected": "0,000597995 yd²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 cm^2 en in² =",
+				"0,5 cm^2 in² =",
+				"in² 0,5 cm^2=",
+				"en in² 0,5 cm^2 =",
+				"c’est quoi 0,5 cm^2 en in² ? =",
+				"c’est quoi in² 0,5 cm^2 =",
+				"0,5  cm^2  ->  in²  =",
+				"0,5 cm^2 en in² ="
+			],
+			"expected": "0,0775002 in²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 mm² en cm2 =",
+				"1 mm² cm2 =",
+				"cm2 1 mm²=",
+				"en cm2 1 mm² =",
+				"convertis 1 mm² en cm2 ? =",
+				"convertis cm2 1 mm² =",
+				"1  mm²  ->  cm2  =",
+				"1 mm² en cm2 ="
+			],
+			"expected": "0,01 cm²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 ha en ac =",
+				"37,25 ha ac =",
+				"ac 37,25 ha=",
+				"en ac 37,25 ha =",
+				"convertis 37,25 ha en ac ? =",
+				"convertis ac 37,25 ha =",
+				"37,25  ha  ->  ac  =",
+				"37,25 ha en ac ="
+			],
+			"expected": "92,0468 ac"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 ha en km^2 =",
+				"5 ha km^2 =",
+				"km^2 5 ha=",
+				"en km^2 5 ha =",
+				"combien font 5 ha en km^2 ? =",
+				"combien font km^2 5 ha =",
+				"5  ha  ->  km^2  =",
+				"5 ha en km^2 ="
+			],
+			"expected": "0,05 km²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 ares en mi2 =",
+				"640 ares mi2 =",
+				"mi2 640 ares=",
+				"en mi2 640 ares =",
+				"convertis 640 ares en mi2 ? =",
+				"convertis mi2 640 ares =",
+				"640  ares  ->  mi2  =",
+				"640 ares en mi2 ="
+			],
+			"expected": "0,0247105 mi²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 ares en sq mi =",
+				"37,25 ares sq mi =",
+				"sq mi 37,25 ares=",
+				"en sq mi 37,25 ares =",
+				"convertis 37,25 ares en sq mi ? =",
+				"convertis sq mi 37,25 ares =",
+				"37,25  ares  ->  sq mi  =",
+				"37,25 ares en sq mi ="
+			],
+			"expected": "0,00143823 mi²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 ac en cm² =",
+				"640 ac cm² =",
+				"cm² 640 ac=",
+				"en cm² 640 ac =",
+				"convertis 640 ac en cm² ? =",
+				"convertis cm² 640 ac =",
+				"640  ac  ->  cm²  =",
+				"640 ac en cm² ="
+			],
+			"expected": "25899881103 cm²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 ac en km^2 =",
+				"5 ac km^2 =",
+				"km^2 5 ac=",
+				"en km^2 5 ac =",
+				"convertis 5 ac en km^2 ? =",
+				"convertis km^2 5 ac =",
+				"5  ac  ->  km^2  =",
+				"5 ac en km^2 ="
+			],
+			"expected": "0,0202343 km²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 ft2 en in2 =",
+				"1 ft2 in2 =",
+				"in2 1 ft2=",
+				"en in2 1 ft2 =",
+				"convertis 1 ft2 en in2 ? =",
+				"convertis in2 1 ft2 =",
+				"1  ft2  ->  in2  =",
+				"1 ft2 en in2 ="
+			],
+			"expected": "144 in²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 sqft en mi² =",
+				"37,25 sqft mi² =",
+				"mi² 37,25 sqft=",
+				"en mi² 37,25 sqft =",
+				"convertis 37,25 sqft en mi² ? =",
+				"convertis mi² 37,25 sqft =",
+				"37,25  sqft  ->  mi²  =",
+				"37,25 sqft en mi² ="
+			],
+			"expected": "0,00000133616 mi²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 in^2 en yd^2 =",
+				"37,25 in^2 yd^2 =",
+				"yd^2 37,25 in^2=",
+				"en yd^2 37,25 in^2 =",
+				"combien font 37,25 in^2 en yd^2 ? =",
+				"combien font yd^2 37,25 in^2 =",
+				"37,25  in^2  ->  yd^2  =",
+				"37,25 in^2 en yd^2 ="
+			],
+			"expected": "0,0287423 yd²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 yd2 en cm² =",
+				"5 yd2 cm² =",
+				"cm² 5 yd2=",
+				"en cm² 5 yd2 =",
+				"c’est quoi 5 yd2 en cm² ? =",
+				"c’est quoi cm² 5 yd2 =",
+				"5  yd2  ->  cm²  =",
+				"5 yd2 en cm² ="
+			],
+			"expected": "41806,4 cm²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 yd² en kilomètres carrés =",
+				"2 yd² kilomètres carrés =",
+				"kilomètres carrés 2 yd²=",
+				"en kilomètres carrés 2 yd² =",
+				"c’est quoi 2 yd² en kilomètres carrés ? =",
+				"c’est quoi kilomètres carrés 2 yd² =",
+				"2  yd²  ->  kilomètres carrés  =",
+				"2 yd² en kilomètres carrés ="
+			],
+			"expected": "0,00000167225 km²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 mi² en sqft =",
+				"640 mi² sqft =",
+				"sqft 640 mi²=",
+				"en sqft 640 mi² =",
+				"combien font 640 mi² en sqft ? =",
+				"combien font sqft 640 mi² =",
+				"640  mi²  ->  sqft  =",
+				"640 mi² en sqft ="
+			],
+			"expected": "17842176000 ft²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 mi² en cm² =",
+				"5 mi² cm² =",
+				"cm² 5 mi²=",
+				"en cm² 5 mi² =",
+				"c’est quoi 5 mi² en cm² ? =",
+				"c’est quoi cm² 5 mi² =",
+				"5  mi²  ->  cm²  =",
+				"5 mi² en cm² ="
+			],
+			"expected": "129499405517 cm²"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 kilomètre heure en miles par heure =",
+				"12 kilomètre heure miles par heure =",
+				"miles par heure 12 kilomètre heure=",
+				"en miles par heure 12 kilomètre heure =",
+				"convertis 12 kilomètre heure en miles par heure ? =",
+				"convertis miles par heure 12 kilomètre heure =",
+				"12  kilomètre heure  ->  miles par heure  =",
+				"12 kilomètre heure en miles par heure ="
+			],
+			"expected": "7,45645 mph"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 kilomètres heure en nœuds =",
+				"640 kilomètres heure nœuds =",
+				"nœuds 640 kilomètres heure=",
+				"en nœuds 640 kilomètres heure =",
+				"combien font 640 kilomètres heure en nœuds ? =",
+				"combien font nœuds 640 kilomètres heure =",
+				"640  kilomètres heure  ->  nœuds  =",
+				"640 kilomètres heure en nœuds ="
+			],
+			"expected": "345,572 kn"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 m/s en ft/s =",
+				"5 m/s ft/s =",
+				"ft/s 5 m/s=",
+				"en ft/s 5 m/s =",
+				"convertis 5 m/s en ft/s ? =",
+				"convertis ft/s 5 m/s =",
+				"5  m/s  ->  ft/s  =",
+				"5 m/s en ft/s ="
+			],
+			"expected": "16,4042 ft/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 m/s en kilomètres par heure =",
+				"37,25 m/s kilomètres par heure =",
+				"kilomètres par heure 37,25 m/s=",
+				"en kilomètres par heure 37,25 m/s =",
+				"c’est quoi 37,25 m/s en kilomètres par heure ? =",
+				"c’est quoi kilomètres par heure 37,25 m/s =",
+				"37,25  m/s  ->  kilomètres par heure  =",
+				"37,25 m/s en kilomètres par heure ="
+			],
+			"expected": "134,1 km/h"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 miles à l'heure en mps =",
+				"37,25 miles à l'heure mps =",
+				"mps 37,25 miles à l'heure=",
+				"en mps 37,25 miles à l'heure =",
+				"c’est quoi 37,25 miles à l'heure en mps ? =",
+				"c’est quoi mps 37,25 miles à l'heure =",
+				"37,25  miles à l'heure  ->  mps  =",
+				"37,25 miles à l'heure en mps ="
+			],
+			"expected": "16,6522 m/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 miles à l'heure en kn =",
+				"5 miles à l'heure kn =",
+				"kn 5 miles à l'heure=",
+				"en kn 5 miles à l'heure =",
+				"combien font 5 miles à l'heure en kn ? =",
+				"combien font kn 5 miles à l'heure =",
+				"5  miles à l'heure  ->  kn  =",
+				"5 miles à l'heure en kn ="
+			],
+			"expected": "4,34488 kn"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 kt en pieds par seconde =",
+				"2 kt pieds par seconde =",
+				"pieds par seconde 2 kt=",
+				"en pieds par seconde 2 kt =",
+				"convertis 2 kt en pieds par seconde ? =",
+				"convertis pieds par seconde 2 kt =",
+				"2  kt  ->  pieds par seconde  =",
+				"2 kt en pieds par seconde ="
+			],
+			"expected": "3,37562 ft/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 kts en km par heure =",
+				"2 kts km par heure =",
+				"km par heure 2 kts=",
+				"en km par heure 2 kts =",
+				"convertis 2 kts en km par heure ? =",
+				"convertis km par heure 2 kts =",
+				"2  kts  ->  km par heure  =",
+				"2 kts en km par heure ="
+			],
+			"expected": "3,704 km/h"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 pieds par seconde en mps =",
+				"2 pieds par seconde mps =",
+				"mps 2 pieds par seconde=",
+				"en mps 2 pieds par seconde =",
+				"c’est quoi 2 pieds par seconde en mps ? =",
+				"c’est quoi mps 2 pieds par seconde =",
+				"2  pieds par seconde  ->  mps  =",
+				"2 pieds par seconde en mps ="
+			],
+			"expected": "0,6096 m/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 fps en mètres seconde =",
+				"640 fps mètres seconde =",
+				"mètres seconde 640 fps=",
+				"en mètres seconde 640 fps =",
+				"convertis 640 fps en mètres seconde ? =",
+				"convertis mètres seconde 640 fps =",
+				"640  fps  ->  mètres seconde  =",
+				"640 fps en mètres seconde ="
+			],
+			"expected": "195,072 m/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 o en Mo =",
+				"5 o Mo =",
+				"Mo 5 o=",
+				"en Mo 5 o =",
+				"c’est quoi 5 o en Mo ? =",
+				"c’est quoi Mo 5 o =",
+				"5  o  ->  Mo  =",
+				"5 o en Mo ="
+			],
+			"expected": "0,000005 Mo"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 o en gigaoctets =",
+				"12 o gigaoctets =",
+				"gigaoctets 12 o=",
+				"en gigaoctets 12 o =",
+				"c’est quoi 12 o en gigaoctets ? =",
+				"c’est quoi gigaoctets 12 o =",
+				"12  o  ->  gigaoctets  =",
+				"12 o en gigaoctets ="
+			],
+			"expected": "0,000000012 Go"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 bit en B =",
+				"640 bit B =",
+				"B 640 bit=",
+				"en B 640 bit =",
+				"convertis 640 bit en B ? =",
+				"convertis B 640 bit =",
+				"640  bit  ->  B  =",
+				"640 bit en B ="
+			],
+			"expected": "80 o"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 ko en mébioctets =",
+				"640 ko mébioctets =",
+				"mébioctets 640 ko=",
+				"en mébioctets 640 ko =",
+				"convertis 640 ko en mébioctets ? =",
+				"convertis mébioctets 640 ko =",
+				"640  ko  ->  mébioctets  =",
+				"640 ko en mébioctets ="
+			],
+			"expected": "0,610352 Mio"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 kilooctet en kbits =",
+				"1 kilooctet kbits =",
+				"kbits 1 kilooctet=",
+				"en kbits 1 kilooctet =",
+				"combien font 1 kilooctet en kbits ? =",
+				"combien font kbits 1 kilooctet =",
+				"1  kilooctet  ->  kbits  =",
+				"1 kilooctet en kbits ="
+			],
+			"expected": "8 kb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 kbit en Tbit =",
+				"37,25 kbit Tbit =",
+				"Tbit 37,25 kbit=",
+				"en Tbit 37,25 kbit =",
+				"convertis 37,25 kbit en Tbit ? =",
+				"convertis Tbit 37,25 kbit =",
+				"37,25  kbit  ->  Tbit  =",
+				"37,25 kbit en Tbit ="
+			],
+			"expected": "0,00000003725 Tb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 kbit en Gbit =",
+				"2,5 kbit Gbit =",
+				"Gbit 2,5 kbit=",
+				"en Gbit 2,5 kbit =",
+				"c’est quoi 2,5 kbit en Gbit ? =",
+				"c’est quoi Gbit 2,5 kbit =",
+				"2,5  kbit  ->  Gbit  =",
+				"2,5 kbit en Gbit ="
+			],
+			"expected": "0,0000025 Gb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 Mo en Gbit =",
+				"12 Mo Gbit =",
+				"Gbit 12 Mo=",
+				"en Gbit 12 Mo =",
+				"combien font 12 Mo en Gbit ? =",
+				"combien font Gbit 12 Mo =",
+				"12  Mo  ->  Gbit  =",
+				"12 Mo en Gbit ="
+			],
+			"expected": "0,096 Gb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 mégaoctet en kilooctet =",
+				"640 mégaoctet kilooctet =",
+				"kilooctet 640 mégaoctet=",
+				"en kilooctet 640 mégaoctet =",
+				"c’est quoi 640 mégaoctet en kilooctet ? =",
+				"c’est quoi kilooctet 640 mégaoctet =",
+				"640  mégaoctet  ->  kilooctet  =",
+				"640 mégaoctet en kilooctet ="
+			],
+			"expected": "640000 ko"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 Mbit en kibioctet =",
+				"1 Mbit kibioctet =",
+				"kibioctet 1 Mbit=",
+				"en kibioctet 1 Mbit =",
+				"convertis 1 Mbit en kibioctet ? =",
+				"convertis kibioctet 1 Mbit =",
+				"1  Mbit  ->  kibioctet  =",
+				"1 Mbit en kibioctet ="
+			],
+			"expected": "122,07 Kio"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 gigas en téraoctet =",
+				"640 gigas téraoctet =",
+				"téraoctet 640 gigas=",
+				"en téraoctet 640 gigas =",
+				"combien font 640 gigas en téraoctet ? =",
+				"combien font téraoctet 640 gigas =",
+				"640  gigas  ->  téraoctet  =",
+				"640 gigas en téraoctet ="
+			],
+			"expected": "0,64 To"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 gigaoctets en pétas =",
+				"1 gigaoctets pétas =",
+				"pétas 1 gigaoctets=",
+				"en pétas 1 gigaoctets =",
+				"combien font 1 gigaoctets en pétas ? =",
+				"combien font pétas 1 gigaoctets =",
+				"1  gigaoctets  ->  pétas  =",
+				"1 gigaoctets en pétas ="
+			],
+			"expected": "0,000001 Po"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 Gbit en kbits =",
+				"1 Gbit kbits =",
+				"kbits 1 Gbit=",
+				"en kbits 1 Gbit =",
+				"convertis 1 Gbit en kbits ? =",
+				"convertis kbits 1 Gbit =",
+				"1  Gbit  ->  kbits  =",
+				"1 Gbit en kbits ="
+			],
+			"expected": "1000000 kb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 Gbit en Mbits =",
+				"2,5 Gbit Mbits =",
+				"Mbits 2,5 Gbit=",
+				"en Mbits 2,5 Gbit =",
+				"c’est quoi 2,5 Gbit en Mbits ? =",
+				"c’est quoi Mbits 2,5 Gbit =",
+				"2,5  Gbit  ->  Mbits  =",
+				"2,5 Gbit en Mbits ="
+			],
+			"expected": "2500 Mb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 téras en Mo =",
+				"12 téras Mo =",
+				"Mo 12 téras=",
+				"en Mo 12 téras =",
+				"convertis 12 téras en Mo ? =",
+				"convertis Mo 12 téras =",
+				"12  téras  ->  Mo  =",
+				"12 téras en Mo ="
+			],
+			"expected": "12000000 Mo"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 téraoctet en GiB =",
+				"0,5 téraoctet GiB =",
+				"GiB 0,5 téraoctet=",
+				"en GiB 0,5 téraoctet =",
+				"convertis 0,5 téraoctet en GiB ? =",
+				"convertis GiB 0,5 téraoctet =",
+				"0,5  téraoctet  ->  GiB  =",
+				"0,5 téraoctet en GiB ="
+			],
+			"expected": "465,661 Gio"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 Tbit en bits =",
+				"12 Tbit bits =",
+				"bits 12 Tbit=",
+				"en bits 12 Tbit =",
+				"convertis 12 Tbit en bits ? =",
+				"convertis bits 12 Tbit =",
+				"12  Tbit  ->  bits  =",
+				"12 Tbit en bits ="
+			],
+			"expected": "12000000000000 bit"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 Tbits en PB =",
+				"37,25 Tbits PB =",
+				"PB 37,25 Tbits=",
+				"en PB 37,25 Tbits =",
+				"combien font 37,25 Tbits en PB ? =",
+				"combien font PB 37,25 Tbits =",
+				"37,25  Tbits  ->  PB  =",
+				"37,25 Tbits en PB ="
+			],
+			"expected": "0,00465625 Po"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 péta en kilooctet =",
+				"2 péta kilooctet =",
+				"kilooctet 2 péta=",
+				"en kilooctet 2 péta =",
+				"convertis 2 péta en kilooctet ? =",
+				"convertis kilooctet 2 péta =",
+				"2  péta  ->  kilooctet  =",
+				"2 péta en kilooctet ="
+			],
+			"expected": "2000000000000 ko"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 pétaoctet en TiB =",
+				"5 pétaoctet TiB =",
+				"TiB 5 pétaoctet=",
+				"en TiB 5 pétaoctet =",
+				"convertis 5 pétaoctet en TiB ? =",
+				"convertis TiB 5 pétaoctet =",
+				"5  pétaoctet  ->  TiB  =",
+				"5 pétaoctet en TiB ="
+			],
+			"expected": "4547,47 Tio"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 Kio en Mbit =",
+				"12 Kio Mbit =",
+				"Mbit 12 Kio=",
+				"en Mbit 12 Kio =",
+				"convertis 12 Kio en Mbit ? =",
+				"convertis Mbit 12 Kio =",
+				"12  Kio  ->  Mbit  =",
+				"12 Kio en Mbit ="
+			],
+			"expected": "0,098304 Mb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 KiB en kbit =",
+				"5 KiB kbit =",
+				"kbit 5 KiB=",
+				"en kbit 5 KiB =",
+				"c’est quoi 5 KiB en kbit ? =",
+				"c’est quoi kbit 5 KiB =",
+				"5  KiB  ->  kbit  =",
+				"5 KiB en kbit ="
+			],
+			"expected": "40,96 kb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 mébioctets en Mbits =",
+				"1 mébioctets Mbits =",
+				"Mbits 1 mébioctets=",
+				"en Mbits 1 mébioctets =",
+				"combien font 1 mébioctets en Mbits ? =",
+				"combien font Mbits 1 mébioctets =",
+				"1  mébioctets  ->  Mbits  =",
+				"1 mébioctets en Mbits ="
+			],
+			"expected": "8,38861 Mb"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 mébioctets en mégaoctets =",
+				"37,25 mébioctets mégaoctets =",
+				"mégaoctets 37,25 mébioctets=",
+				"en mégaoctets 37,25 mébioctets =",
+				"convertis 37,25 mébioctets en mégaoctets ? =",
+				"convertis mégaoctets 37,25 mébioctets =",
+				"37,25  mébioctets  ->  mégaoctets  =",
+				"37,25 mébioctets en mégaoctets ="
+			],
+			"expected": "39,0595 Mo"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 gibioctet en mébioctet =",
+				"0,5 gibioctet mébioctet =",
+				"mébioctet 0,5 gibioctet=",
+				"en mébioctet 0,5 gibioctet =",
+				"c’est quoi 0,5 gibioctet en mébioctet ? =",
+				"c’est quoi mébioctet 0,5 gibioctet =",
+				"0,5  gibioctet  ->  mébioctet  =",
+				"0,5 gibioctet en mébioctet ="
+			],
+			"expected": "512 Mio"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 gibioctet en MiB =",
+				"640 gibioctet MiB =",
+				"MiB 640 gibioctet=",
+				"en MiB 640 gibioctet =",
+				"combien font 640 gibioctet en MiB ? =",
+				"combien font MiB 640 gibioctet =",
+				"640  gibioctet  ->  MiB  =",
+				"640 gibioctet en MiB ="
+			],
+			"expected": "655360 Mio"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 tébioctet en octet =",
+				"12 tébioctet octet =",
+				"octet 12 tébioctet=",
+				"en octet 12 tébioctet =",
+				"c’est quoi 12 tébioctet en octet ? =",
+				"c’est quoi octet 12 tébioctet =",
+				"12  tébioctet  ->  octet  =",
+				"12 tébioctet en octet ="
+			],
+			"expected": "13194139533312 o"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 tébioctet en kilooctet =",
+				"12 tébioctet kilooctet =",
+				"kilooctet 12 tébioctet=",
+				"en kilooctet 12 tébioctet =",
+				"c’est quoi 12 tébioctet en kilooctet ? =",
+				"c’est quoi kilooctet 12 tébioctet =",
+				"12  tébioctet  ->  kilooctet  =",
+				"12 tébioctet en kilooctet ="
+			],
+			"expected": "13194139533 ko"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 ko/s en kilobit par seconde =",
+				"0,5 ko/s kilobit par seconde =",
+				"kilobit par seconde 0,5 ko/s=",
+				"en kilobit par seconde 0,5 ko/s =",
+				"combien font 0,5 ko/s en kilobit par seconde ? =",
+				"combien font kilobit par seconde 0,5 ko/s =",
+				"0,5  ko/s  ->  kilobit par seconde  =",
+				"0,5 ko/s en kilobit par seconde ="
+			],
+			"expected": "4 kbit/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 kilooctet par seconde en mégaoctet par seconde =",
+				"0,5 kilooctet par seconde mégaoctet par seconde =",
+				"mégaoctet par seconde 0,5 kilooctet par seconde=",
+				"en mégaoctet par seconde 0,5 kilooctet par seconde =",
+				"convertis 0,5 kilooctet par seconde en mégaoctet par seconde ? =",
+				"convertis mégaoctet par seconde 0,5 kilooctet par seconde =",
+				"0,5  kilooctet par seconde  ->  mégaoctet par seconde  =",
+				"0,5 kilooctet par seconde en mégaoctet par seconde ="
+			],
+			"expected": "0,0005 Mo/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 kilobit par seconde en kilooctet par seconde =",
+				"12 kilobit par seconde kilooctet par seconde =",
+				"kilooctet par seconde 12 kilobit par seconde=",
+				"en kilooctet par seconde 12 kilobit par seconde =",
+				"convertis 12 kilobit par seconde en kilooctet par seconde ? =",
+				"convertis kilooctet par seconde 12 kilobit par seconde =",
+				"12  kilobit par seconde  ->  kilooctet par seconde  =",
+				"12 kilobit par seconde en kilooctet par seconde ="
+			],
+			"expected": "1,5 ko/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 kilobit par seconde en gigabits par seconde =",
+				"2,5 kilobit par seconde gigabits par seconde =",
+				"gigabits par seconde 2,5 kilobit par seconde=",
+				"en gigabits par seconde 2,5 kilobit par seconde =",
+				"c’est quoi 2,5 kilobit par seconde en gigabits par seconde ? =",
+				"c’est quoi gigabits par seconde 2,5 kilobit par seconde =",
+				"2,5  kilobit par seconde  ->  gigabits par seconde  =",
+				"2,5 kilobit par seconde en gigabits par seconde ="
+			],
+			"expected": "0,0000025 Gbit/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 mégaoctet par seconde en kilooctet par seconde =",
+				"37,25 mégaoctet par seconde kilooctet par seconde =",
+				"kilooctet par seconde 37,25 mégaoctet par seconde=",
+				"en kilooctet par seconde 37,25 mégaoctet par seconde =",
+				"convertis 37,25 mégaoctet par seconde en kilooctet par seconde ? =",
+				"convertis kilooctet par seconde 37,25 mégaoctet par seconde =",
+				"37,25  mégaoctet par seconde  ->  kilooctet par seconde  =",
+				"37,25 mégaoctet par seconde en kilooctet par seconde ="
+			],
+			"expected": "37250 ko/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 mégaoctets par seconde en Mbits/s =",
+				"37,25 mégaoctets par seconde Mbits/s =",
+				"Mbits/s 37,25 mégaoctets par seconde=",
+				"en Mbits/s 37,25 mégaoctets par seconde =",
+				"c’est quoi 37,25 mégaoctets par seconde en Mbits/s ? =",
+				"c’est quoi Mbits/s 37,25 mégaoctets par seconde =",
+				"37,25  mégaoctets par seconde  ->  Mbits/s  =",
+				"37,25 mégaoctets par seconde en Mbits/s ="
+			],
+			"expected": "298 Mbit/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 mégabit par seconde en kbits/s =",
+				"2 mégabit par seconde kbits/s =",
+				"kbits/s 2 mégabit par seconde=",
+				"en kbits/s 2 mégabit par seconde =",
+				"combien font 2 mégabit par seconde en kbits/s ? =",
+				"combien font kbits/s 2 mégabit par seconde =",
+				"2  mégabit par seconde  ->  kbits/s  =",
+				"2 mégabit par seconde en kbits/s ="
+			],
+			"expected": "2000 kbit/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 Mbit/s en kilobits par seconde =",
+				"1 Mbit/s kilobits par seconde =",
+				"kilobits par seconde 1 Mbit/s=",
+				"en kilobits par seconde 1 Mbit/s =",
+				"convertis 1 Mbit/s en kilobits par seconde ? =",
+				"convertis kilobits par seconde 1 Mbit/s =",
+				"1  Mbit/s  ->  kilobits par seconde  =",
+				"1 Mbit/s en kilobits par seconde ="
+			],
+			"expected": "1000 kbit/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 gigaoctet par seconde en Mo/s =",
+				"2 gigaoctet par seconde Mo/s =",
+				"Mo/s 2 gigaoctet par seconde=",
+				"en Mo/s 2 gigaoctet par seconde =",
+				"c’est quoi 2 gigaoctet par seconde en Mo/s ? =",
+				"c’est quoi Mo/s 2 gigaoctet par seconde =",
+				"2  gigaoctet par seconde  ->  Mo/s  =",
+				"2 gigaoctet par seconde en Mo/s ="
+			],
+			"expected": "2000 Mo/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 gigaoctets par seconde en kilobits par seconde =",
+				"12 gigaoctets par seconde kilobits par seconde =",
+				"kilobits par seconde 12 gigaoctets par seconde=",
+				"en kilobits par seconde 12 gigaoctets par seconde =",
+				"convertis 12 gigaoctets par seconde en kilobits par seconde ? =",
+				"convertis kilobits par seconde 12 gigaoctets par seconde =",
+				"12  gigaoctets par seconde  ->  kilobits par seconde  =",
+				"12 gigaoctets par seconde en kilobits par seconde ="
+			],
+			"expected": "96000000 kbit/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 Gbit/s en kbits/s =",
+				"640 Gbit/s kbits/s =",
+				"kbits/s 640 Gbit/s=",
+				"en kbits/s 640 Gbit/s =",
+				"c’est quoi 640 Gbit/s en kbits/s ? =",
+				"c’est quoi kbits/s 640 Gbit/s =",
+				"640  Gbit/s  ->  kbits/s  =",
+				"640 Gbit/s en kbits/s ="
+			],
+			"expected": "640000000 kbit/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 gigabit par seconde en kilooctet par seconde =",
+				"2 gigabit par seconde kilooctet par seconde =",
+				"kilooctet par seconde 2 gigabit par seconde=",
+				"en kilooctet par seconde 2 gigabit par seconde =",
+				"convertis 2 gigabit par seconde en kilooctet par seconde ? =",
+				"convertis kilooctet par seconde 2 gigabit par seconde =",
+				"2  gigabit par seconde  ->  kilooctet par seconde  =",
+				"2 gigabit par seconde en kilooctet par seconde ="
+			],
+			"expected": "250000 ko/s"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 kj en kWh =",
+				"37,25 kj kWh =",
+				"kWh 37,25 kj=",
+				"en kWh 37,25 kj =",
+				"convertis 37,25 kj en kWh ? =",
+				"convertis kWh 37,25 kj =",
+				"37,25  kj  ->  kWh  =",
+				"37,25 kj en kWh ="
+			],
+			"expected": "0,0103472 kWh"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 kJ en kcal =",
+				"2 kJ kcal =",
+				"kcal 2 kJ=",
+				"en kcal 2 kJ =",
+				"convertis 2 kJ en kcal ? =",
+				"convertis kcal 2 kJ =",
+				"2  kJ  ->  kcal  =",
+				"2 kJ en kcal ="
+			],
+			"expected": "0,478011 kcal"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 kilocalorie en kJ =",
+				"2 kilocalorie kJ =",
+				"kJ 2 kilocalorie=",
+				"en kJ 2 kilocalorie =",
+				"c’est quoi 2 kilocalorie en kJ ? =",
+				"c’est quoi kJ 2 kilocalorie =",
+				"2  kilocalorie  ->  kJ  =",
+				"2 kilocalorie en kJ ="
+			],
+			"expected": "8,368 kJ"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 kcal en kj =",
+				"640 kcal kj =",
+				"kj 640 kcal=",
+				"en kj 640 kcal =",
+				"combien font 640 kcal en kj ? =",
+				"combien font kj 640 kcal =",
+				"640  kcal  ->  kj  =",
+				"640 kcal en kj ="
+			],
+			"expected": "2677,76 kJ"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 kWh en kJ =",
+				"0,5 kWh kJ =",
+				"kJ 0,5 kWh=",
+				"en kJ 0,5 kWh =",
+				"c’est quoi 0,5 kWh en kJ ? =",
+				"c’est quoi kJ 0,5 kWh =",
+				"0,5  kWh  ->  kJ  =",
+				"0,5 kWh en kJ ="
+			],
+			"expected": "1800 kJ"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 kWh en kilocalories =",
+				"2 kWh kilocalories =",
+				"kilocalories 2 kWh=",
+				"en kilocalories 2 kWh =",
+				"c’est quoi 2 kWh en kilocalories ? =",
+				"c’est quoi kilocalories 2 kWh =",
+				"2  kWh  ->  kilocalories  =",
+				"2 kWh en kilocalories ="
+			],
+			"expected": "1720,84 kcal"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 bar en psi =",
+				"37,25 bar psi =",
+				"psi 37,25 bar=",
+				"en psi 37,25 bar =",
+				"combien font 37,25 bar en psi ? =",
+				"combien font psi 37,25 bar =",
+				"37,25  bar  ->  psi  =",
+				"37,25 bar en psi ="
+			],
+			"expected": "540,266 psi"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 bars en mmHg =",
+				"2 bars mmHg =",
+				"mmHg 2 bars=",
+				"en mmHg 2 bars =",
+				"c’est quoi 2 bars en mmHg ? =",
+				"c’est quoi mmHg 2 bars =",
+				"2  bars  ->  mmHg  =",
+				"2 bars en mmHg ="
+			],
+			"expected": "1500,12 mmHg"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 hPa en bars =",
+				"1 hPa bars =",
+				"bars 1 hPa=",
+				"en bars 1 hPa =",
+				"c’est quoi 1 hPa en bars ? =",
+				"c’est quoi bars 1 hPa =",
+				"1  hPa  ->  bars  =",
+				"1 hPa en bars ="
+			],
+			"expected": "0,001 bar"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 hPa en atm =",
+				"37,25 hPa atm =",
+				"atm 37,25 hPa=",
+				"en atm 37,25 hPa =",
+				"convertis 37,25 hPa en atm ? =",
+				"convertis atm 37,25 hPa =",
+				"37,25  hPa  ->  atm  =",
+				"37,25 hPa en atm ="
+			],
+			"expected": "0,0367629 atm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 Pa en mmHg =",
+				"640 Pa mmHg =",
+				"mmHg 640 Pa=",
+				"en mmHg 640 Pa =",
+				"convertis 640 Pa en mmHg ? =",
+				"convertis mmHg 640 Pa =",
+				"640  Pa  ->  mmHg  =",
+				"640 Pa en mmHg ="
+			],
+			"expected": "4,80039 mmHg"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 Pa en hPa =",
+				"37,25 Pa hPa =",
+				"hPa 37,25 Pa=",
+				"en hPa 37,25 Pa =",
+				"c’est quoi 37,25 Pa en hPa ? =",
+				"c’est quoi hPa 37,25 Pa =",
+				"37,25  Pa  ->  hPa  =",
+				"37,25 Pa en hPa ="
+			],
+			"expected": "0,3725 hPa"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 psi en atm =",
+				"640 psi atm =",
+				"atm 640 psi=",
+				"en atm 640 psi =",
+				"combien font 640 psi en atm ? =",
+				"combien font atm 640 psi =",
+				"640  psi  ->  atm  =",
+				"640 psi en atm ="
+			],
+			"expected": "43,5494 atm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 psi en bar =",
+				"2 psi bar =",
+				"bar 2 psi=",
+				"en bar 2 psi =",
+				"c’est quoi 2 psi en bar ? =",
+				"c’est quoi bar 2 psi =",
+				"2  psi  ->  bar  =",
+				"2 psi en bar ="
+			],
+			"expected": "0,137895 bar"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 atm en Pa =",
+				"37,25 atm Pa =",
+				"Pa 37,25 atm=",
+				"en Pa 37,25 atm =",
+				"convertis 37,25 atm en Pa ? =",
+				"convertis Pa 37,25 atm =",
+				"37,25  atm  ->  Pa  =",
+				"37,25 atm en Pa ="
+			],
+			"expected": "3774356 Pa"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"37,25 atm en mmHg =",
+				"37,25 atm mmHg =",
+				"mmHg 37,25 atm=",
+				"en mmHg 37,25 atm =",
+				"convertis 37,25 atm en mmHg ? =",
+				"convertis mmHg 37,25 atm =",
+				"37,25  atm  ->  mmHg  =",
+				"37,25 atm en mmHg ="
+			],
+			"expected": "28310 mmHg"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 mmHg en hPa =",
+				"0,5 mmHg hPa =",
+				"hPa 0,5 mmHg=",
+				"en hPa 0,5 mmHg =",
+				"c’est quoi 0,5 mmHg en hPa ? =",
+				"c’est quoi hPa 0,5 mmHg =",
+				"0,5  mmHg  ->  hPa  =",
+				"0,5 mmHg en hPa ="
+			],
+			"expected": "0,666612 hPa"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"1 mmHg en atm =",
+				"1 mmHg atm =",
+				"atm 1 mmHg=",
+				"en atm 1 mmHg =",
+				"combien font 1 mmHg en atm ? =",
+				"combien font atm 1 mmHg =",
+				"1  mmHg  ->  atm  =",
+				"1 mmHg en atm ="
+			],
+			"expected": "0,00131579 atm"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0,5 kW en hp =",
+				"0,5 kW hp =",
+				"hp 0,5 kW=",
+				"en hp 0,5 kW =",
+				"c’est quoi 0,5 kW en hp ? =",
+				"c’est quoi hp 0,5 kW =",
+				"0,5  kW  ->  hp  =",
+				"0,5 kW en hp ="
+			],
+			"expected": "0,670511 hp"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 kW en HP =",
+				"640 kW HP =",
+				"HP 640 kW=",
+				"en HP 640 kW =",
+				"c’est quoi 640 kW en HP ? =",
+				"c’est quoi HP 640 kW =",
+				"640  kW  ->  HP  =",
+				"640 kW en HP ="
+			],
+			"expected": "858,254 hp"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2,5 PS en hp =",
+				"2,5 PS hp =",
+				"hp 2,5 PS=",
+				"en hp 2,5 PS =",
+				"convertis 2,5 PS en hp ? =",
+				"convertis hp 2,5 PS =",
+				"2,5  PS  ->  hp  =",
+				"2,5 PS en hp ="
+			],
+			"expected": "2,4658 hp"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"640 hp en kW =",
+				"640 hp kW =",
+				"kW 640 hp=",
+				"en kW 640 hp =",
+				"combien font 640 hp en kW ? =",
+				"combien font kW 640 hp =",
+				"640  hp  ->  kW  =",
+				"640 hp en kW ="
+			],
+			"expected": "477,248 kW"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 hp en kW =",
+				"12 hp kW =",
+				"kW 12 hp=",
+				"en kW 12 hp =",
+				"convertis 12 hp en kW ? =",
+				"convertis kW 12 hp =",
+				"12  hp  ->  kW  =",
+				"12 hp en kW ="
+			],
+			"expected": "8,9484 kW"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 metres to decimetre =",
+				"2.5 metres decimetre =",
+				"decimetre 2.5 metres=",
+				"to decimetre 2.5 metres =",
+				"convert 2.5 metres to decimetre ? =",
+				"convert decimetre 2.5 metres =",
+				"2.5  metres  ->  decimetre  =",
+				"2.5 metres to decimetre ="
+			],
+			"expected": "25 dm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 metres to centimetre =",
+				"12 metres centimetre =",
+				"centimetre 12 metres=",
+				"to centimetre 12 metres =",
+				"how much is 12 metres to centimetre ? =",
+				"how much is centimetre 12 metres =",
+				"12  metres  ->  centimetre  =",
+				"12 metres to centimetre ="
+			],
+			"expected": "1200 cm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 kilometres to metre =",
+				"1 kilometres metre =",
+				"metre 1 kilometres=",
+				"to metre 1 kilometres =",
+				"what is 1 kilometres to metre ? =",
+				"what is metre 1 kilometres =",
+				"1  kilometres  ->  metre  =",
+				"1 kilometres to metre ="
+			],
+			"expected": "1000 m"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 kms to micrometres =",
+				"2.5 kms micrometres =",
+				"micrometres 2.5 kms=",
+				"to micrometres 2.5 kms =",
+				"convert 2.5 kms to micrometres ? =",
+				"convert micrometres 2.5 kms =",
+				"2.5  kms  ->  micrometres  =",
+				"2.5 kms to micrometres ="
+			],
+			"expected": "2500000000 µm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 decimetre to millimetre =",
+				"12 decimetre millimetre =",
+				"millimetre 12 decimetre=",
+				"to millimetre 12 decimetre =",
+				"what is 12 decimetre to millimetre ? =",
+				"what is millimetre 12 decimetre =",
+				"12  decimetre  ->  millimetre  =",
+				"12 decimetre to millimetre ="
+			],
+			"expected": "1200 mm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 decimetre to ″ =",
+				"1 decimetre ″ =",
+				"″ 1 decimetre=",
+				"to ″ 1 decimetre =",
+				"how much is 1 decimetre to ″ ? =",
+				"how much is ″ 1 decimetre =",
+				"1  decimetre  ->  ″  =",
+				"1 decimetre to ″ ="
+			],
+			"expected": "3.93701 in"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 cms to inch =",
+				"37.25 cms inch =",
+				"inch 37.25 cms=",
+				"to inch 37.25 cms =",
+				"convert 37.25 cms to inch ? =",
+				"convert inch 37.25 cms =",
+				"37.25  cms  ->  inch  =",
+				"37.25 cms to inch ="
+			],
+			"expected": "14.6654 in"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 millimetres to kms =",
+				"37.25 millimetres kms =",
+				"kms 37.25 millimetres=",
+				"to kms 37.25 millimetres =",
+				"what is 37.25 millimetres to kms ? =",
+				"what is kms 37.25 millimetres =",
+				"37.25  millimetres  ->  kms  =",
+				"37.25 millimetres to kms ="
+			],
+			"expected": "0.00003725 km"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 millimetres to nanometre =",
+				"2 millimetres nanometre =",
+				"nanometre 2 millimetres=",
+				"to nanometre 2 millimetres =",
+				"how much is 2 millimetres to nanometre ? =",
+				"how much is nanometre 2 millimetres =",
+				"2  millimetres  ->  nanometre  =",
+				"2 millimetres to nanometre ="
+			],
+			"expected": "2000000 nm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 micrometres to decimetre =",
+				"5 micrometres decimetre =",
+				"decimetre 5 micrometres=",
+				"to decimetre 5 micrometres =",
+				"convert 5 micrometres to decimetre ? =",
+				"convert decimetre 5 micrometres =",
+				"5  micrometres  ->  decimetre  =",
+				"5 micrometres to decimetre ="
+			],
+			"expected": "0.00005 dm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 nanometre to cm =",
+				"2.5 nanometre cm =",
+				"cm 2.5 nanometre=",
+				"to cm 2.5 nanometre =",
+				"convert 2.5 nanometre to cm ? =",
+				"convert cm 2.5 nanometre =",
+				"2.5  nanometre  ->  cm  =",
+				"2.5 nanometre to cm ="
+			],
+			"expected": "0.00000025 cm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 mi to microns =",
+				"5 mi microns =",
+				"microns 5 mi=",
+				"to microns 5 mi =",
+				"how much is 5 mi to microns ? =",
+				"how much is microns 5 mi =",
+				"5  mi  ->  microns  =",
+				"5 mi to microns ="
+			],
+			"expected": "8046720000 µm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 mi to au =",
+				"640 mi au =",
+				"au 640 mi=",
+				"to au 640 mi =",
+				"convert 640 mi to au ? =",
+				"convert au 640 mi =",
+				"640  mi  ->  au  =",
+				"640 mi to au ="
+			],
+			"expected": "0.00000688499 au"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 yds to dm =",
+				"2.5 yds dm =",
+				"dm 2.5 yds=",
+				"to dm 2.5 yds =",
+				"convert 2.5 yds to dm ? =",
+				"convert dm 2.5 yds =",
+				"2.5  yds  ->  dm  =",
+				"2.5 yds to dm ="
+			],
+			"expected": "22.86 dm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 yd to micrometres =",
+				"2.5 yd micrometres =",
+				"micrometres 2.5 yd=",
+				"to micrometres 2.5 yd =",
+				"how much is 2.5 yd to micrometres ? =",
+				"how much is micrometres 2.5 yd =",
+				"2.5  yd  ->  micrometres  =",
+				"2.5 yd to micrometres ="
+			],
+			"expected": "2286000 µm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 foot to kilometres =",
+				"5 foot kilometres =",
+				"kilometres 5 foot=",
+				"to kilometres 5 foot =",
+				"how much is 5 foot to kilometres ? =",
+				"how much is kilometres 5 foot =",
+				"5  foot  ->  kilometres  =",
+				"5 foot to kilometres ="
+			],
+			"expected": "0.001524 km"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 ′ to decimetre =",
+				"5 ′ decimetre =",
+				"decimetre 5 ′=",
+				"to decimetre 5 ′ =",
+				"convert 5 ′ to decimetre ? =",
+				"convert decimetre 5 ′ =",
+				"5  ′  ->  decimetre  =",
+				"5 ′ to decimetre ="
+			],
+			"expected": "15.24 dm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 ″ to metre =",
+				"5 ″ metre =",
+				"metre 5 ″=",
+				"to metre 5 ″ =",
+				"how much is 5 ″ to metre ? =",
+				"how much is metre 5 ″ =",
+				"5  ″  ->  metre  =",
+				"5 ″ to metre ="
+			],
+			"expected": "0.127 m"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 nmi to mi =",
+				"2 nmi mi =",
+				"mi 2 nmi=",
+				"to mi 2 nmi =",
+				"what is 2 nmi to mi ? =",
+				"what is mi 2 nmi =",
+				"2  nmi  ->  mi  =",
+				"2 nmi to mi ="
+			],
+			"expected": "2.30156 mi"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 nmi to centimetres =",
+				"37.25 nmi centimetres =",
+				"centimetres 37.25 nmi=",
+				"to centimetres 37.25 nmi =",
+				"what is 37.25 nmi to centimetres ? =",
+				"what is centimetres 37.25 nmi =",
+				"37.25  nmi  ->  centimetres  =",
+				"37.25 nmi to centimetres ="
+			],
+			"expected": "6898700 cm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 AU to km =",
+				"1 AU km =",
+				"km 1 AU=",
+				"to km 1 AU =",
+				"convert 1 AU to km ? =",
+				"convert km 1 AU =",
+				"1  AU  ->  km  =",
+				"1 AU to km ="
+			],
+			"expected": "149597871 km"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 AU to kms =",
+				"640 AU kms =",
+				"kms 640 AU=",
+				"to kms 640 AU =",
+				"convert 640 AU to kms ? =",
+				"convert kms 640 AU =",
+				"640  AU  ->  kms  =",
+				"640 AU to kms ="
+			],
+			"expected": "95742637248 km"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 gms to metric ton =",
+				"640 gms metric ton =",
+				"metric ton 640 gms=",
+				"to metric ton 640 gms =",
+				"convert 640 gms to metric ton ? =",
+				"convert metric ton 640 gms =",
+				"640  gms  ->  metric ton  =",
+				"640 gms to metric ton ="
+			],
+			"expected": "0.00064 t"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 grammes to metric ton =",
+				"1 grammes metric ton =",
+				"metric ton 1 grammes=",
+				"to metric ton 1 grammes =",
+				"convert 1 grammes to metric ton ? =",
+				"convert metric ton 1 grammes =",
+				"1  grammes  ->  metric ton  =",
+				"1 grammes to metric ton ="
+			],
+			"expected": "0.000001 t"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 kilo to ct =",
+				"12 kilo ct =",
+				"ct 12 kilo=",
+				"to ct 12 kilo =",
+				"what is 12 kilo to ct ? =",
+				"what is ct 12 kilo =",
+				"12  kilo  ->  ct  =",
+				"12 kilo to ct ="
+			],
+			"expected": "60000 ct"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 Kg to metric tons =",
+				"2 Kg metric tons =",
+				"metric tons 2 Kg=",
+				"to metric tons 2 Kg =",
+				"how much is 2 Kg to metric tons ? =",
+				"how much is metric tons 2 Kg =",
+				"2  Kg  ->  metric tons  =",
+				"2 Kg to metric tons ="
+			],
+			"expected": "0.002 t"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 mg to metric tons =",
+				"2.5 mg metric tons =",
+				"metric tons 2.5 mg=",
+				"to metric tons 2.5 mg =",
+				"convert 2.5 mg to metric tons ? =",
+				"convert metric tons 2.5 mg =",
+				"2.5  mg  ->  metric tons  =",
+				"2.5 mg to metric tons ="
+			],
+			"expected": "0.0000000025 t"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 mg to oz =",
+				"5 mg oz =",
+				"oz 5 mg=",
+				"to oz 5 mg =",
+				"how much is 5 mg to oz ? =",
+				"how much is oz 5 mg =",
+				"5  mg  ->  oz  =",
+				"5 mg to oz ="
+			],
+			"expected": "0.00017637 oz"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 μg to ct =",
+				"640 μg ct =",
+				"ct 640 μg=",
+				"to ct 640 μg =",
+				"convert 640 μg to ct ? =",
+				"convert ct 640 μg =",
+				"640  μg  ->  ct  =",
+				"640 μg to ct ="
+			],
+			"expected": "0.0032 ct"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 mcg to oz =",
+				"640 mcg oz =",
+				"oz 640 mcg=",
+				"to oz 640 mcg =",
+				"what is 640 mcg to oz ? =",
+				"what is oz 640 mcg =",
+				"640  mcg  ->  oz  =",
+				"640 mcg to oz ="
+			],
+			"expected": "0.0000225753 oz"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 metric tons to US ton =",
+				"12 metric tons US ton =",
+				"US ton 12 metric tons=",
+				"to US ton 12 metric tons =",
+				"what is 12 metric tons to US ton ? =",
+				"what is US ton 12 metric tons =",
+				"12  metric tons  ->  US ton  =",
+				"12 metric tons to US ton ="
+			],
+			"expected": "13.2277 sh tn"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 t to oz =",
+				"12 t oz =",
+				"oz 12 t=",
+				"to oz 12 t =",
+				"convert 12 t to oz ? =",
+				"convert oz 12 t =",
+				"12  t  ->  oz  =",
+				"12 t to oz ="
+			],
+			"expected": "423288 oz"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 pound to gramme =",
+				"2.5 pound gramme =",
+				"gramme 2.5 pound=",
+				"to gramme 2.5 pound =",
+				"how much is 2.5 pound to gramme ? =",
+				"how much is gramme 2.5 pound =",
+				"2.5  pound  ->  gramme  =",
+				"2.5 pound to gramme ="
+			],
+			"expected": "1133.98 g"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 pound to oz =",
+				"5 pound oz =",
+				"oz 5 pound=",
+				"to oz 5 pound =",
+				"what is 5 pound to oz ? =",
+				"what is oz 5 pound =",
+				"5  pound  ->  oz  =",
+				"5 pound to oz ="
+			],
+			"expected": "80 oz"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 oz to short tons =",
+				"0.5 oz short tons =",
+				"short tons 0.5 oz=",
+				"to short tons 0.5 oz =",
+				"convert 0.5 oz to short tons ? =",
+				"convert short tons 0.5 oz =",
+				"0.5  oz  ->  short tons  =",
+				"0.5 oz to short tons ="
+			],
+			"expected": "0.000015625 sh tn"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 oz to st =",
+				"1 oz st =",
+				"st 1 oz=",
+				"to st 1 oz =",
+				"what is 1 oz to st ? =",
+				"what is st 1 oz =",
+				"1  oz  ->  st  =",
+				"1 oz to st ="
+			],
+			"expected": "0.00446429 st"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 st to gramme =",
+				"2.5 st gramme =",
+				"gramme 2.5 st=",
+				"to gramme 2.5 st =",
+				"how much is 2.5 st to gramme ? =",
+				"how much is gramme 2.5 st =",
+				"2.5  st  ->  gramme  =",
+				"2.5 st to gramme ="
+			],
+			"expected": "15875.7 g"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 st to oz =",
+				"2 st oz =",
+				"oz 2 st=",
+				"to oz 2 st =",
+				"convert 2 st to oz ? =",
+				"convert oz 2 st =",
+				"2  st  ->  oz  =",
+				"2 st to oz ="
+			],
+			"expected": "448 oz"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 short tons to ct =",
+				"37.25 short tons ct =",
+				"ct 37.25 short tons=",
+				"to ct 37.25 short tons =",
+				"what is 37.25 short tons to ct ? =",
+				"what is ct 37.25 short tons =",
+				"37.25  short tons  ->  ct  =",
+				"37.25 short tons to ct ="
+			],
+			"expected": "168963158 ct"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 short tons to mcg =",
+				"2.5 short tons mcg =",
+				"mcg 2.5 short tons=",
+				"to mcg 2.5 short tons =",
+				"what is 2.5 short tons to mcg ? =",
+				"what is mcg 2.5 short tons =",
+				"2.5  short tons  ->  mcg  =",
+				"2.5 short tons to mcg ="
+			],
+			"expected": "2267961850000 µg"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 ct to metric ton =",
+				"2.5 ct metric ton =",
+				"metric ton 2.5 ct=",
+				"to metric ton 2.5 ct =",
+				"what is 2.5 ct to metric ton ? =",
+				"what is metric ton 2.5 ct =",
+				"2.5  ct  ->  metric ton  =",
+				"2.5 ct to metric ton ="
+			],
+			"expected": "0.0000005 t"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 ct to oz =",
+				"0.5 ct oz =",
+				"oz 0.5 ct=",
+				"to oz 0.5 ct =",
+				"how much is 0.5 ct to oz ? =",
+				"how much is oz 0.5 ct =",
+				"0.5  ct  ->  oz  =",
+				"0.5 ct to oz ="
+			],
+			"expected": "0.0035274 oz"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 s to μs =",
+				"37.25 s μs =",
+				"μs 37.25 s=",
+				"to μs 37.25 s =",
+				"how much is 37.25 s to μs ? =",
+				"how much is μs 37.25 s =",
+				"37.25  s  ->  μs  =",
+				"37.25 s to μs ="
+			],
+			"expected": "37250000 µs"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 s to day =",
+				"640 s day =",
+				"day 640 s=",
+				"to day 640 s =",
+				"how much is 640 s to day ? =",
+				"how much is day 640 s =",
+				"640  s  ->  day  =",
+				"640 s to day ="
+			],
+			"expected": "0.00740741 d"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 min to ns =",
+				"2 min ns =",
+				"ns 2 min=",
+				"to ns 2 min =",
+				"what is 2 min to ns ? =",
+				"what is ns 2 min =",
+				"2  min  ->  ns  =",
+				"2 min to ns ="
+			],
+			"expected": "120000000000 ns"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 min to sec =",
+				"0.5 min sec =",
+				"sec 0.5 min=",
+				"to sec 0.5 min =",
+				"what is 0.5 min to sec ? =",
+				"what is sec 0.5 min =",
+				"0.5  min  ->  sec  =",
+				"0.5 min to sec ="
+			],
+			"expected": "30 s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 hr to years =",
+				"37.25 hr years =",
+				"years 37.25 hr=",
+				"to years 37.25 hr =",
+				"how much is 37.25 hr to years ? =",
+				"how much is years 37.25 hr =",
+				"37.25  hr  ->  years  =",
+				"37.25 hr to years ="
+			],
+			"expected": "0.00424937 yr"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 h to s =",
+				"0.5 h s =",
+				"s 0.5 h=",
+				"to s 0.5 h =",
+				"convert 0.5 h to s ? =",
+				"convert s 0.5 h =",
+				"0.5  h  ->  s  =",
+				"0.5 h to s ="
+			],
+			"expected": "1800 s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 days to wk =",
+				"0.5 days wk =",
+				"wk 0.5 days=",
+				"to wk 0.5 days =",
+				"convert 0.5 days to wk ? =",
+				"convert wk 0.5 days =",
+				"0.5  days  ->  wk  =",
+				"0.5 days to wk ="
+			],
+			"expected": "0.0714286 wk"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 days to s =",
+				"2.5 days s =",
+				"s 2.5 days=",
+				"to s 2.5 days =",
+				"how much is 2.5 days to s ? =",
+				"how much is s 2.5 days =",
+				"2.5  days  ->  s  =",
+				"2.5 days to s ="
+			],
+			"expected": "216000 s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 weeks to secs =",
+				"1 weeks secs =",
+				"secs 1 weeks=",
+				"to secs 1 weeks =",
+				"how much is 1 weeks to secs ? =",
+				"how much is secs 1 weeks =",
+				"1  weeks  ->  secs  =",
+				"1 weeks to secs ="
+			],
+			"expected": "604800 s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 wks to years =",
+				"37.25 wks years =",
+				"years 37.25 wks=",
+				"to years 37.25 wks =",
+				"how much is 37.25 wks to years ? =",
+				"how much is years 37.25 wks =",
+				"37.25  wks  ->  years  =",
+				"37.25 wks to years ="
+			],
+			"expected": "0.713895 yr"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 years to ms =",
+				"2.5 years ms =",
+				"ms 2.5 years=",
+				"to ms 2.5 years =",
+				"how much is 2.5 years to ms ? =",
+				"how much is ms 2.5 years =",
+				"2.5  years  ->  ms  =",
+				"2.5 years to ms ="
+			],
+			"expected": "78894000000 ms"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 ms to hr =",
+				"5 ms hr =",
+				"hr 5 ms=",
+				"to hr 5 ms =",
+				"convert 5 ms to hr ? =",
+				"convert hr 5 ms =",
+				"5  ms  ->  hr  =",
+				"5 ms to hr ="
+			],
+			"expected": "0.00000138889 h"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 ms to s =",
+				"2.5 ms s =",
+				"s 2.5 ms=",
+				"to s 2.5 ms =",
+				"how much is 2.5 ms to s ? =",
+				"how much is s 2.5 ms =",
+				"2.5  ms  ->  s  =",
+				"2.5 ms to s ="
+			],
+			"expected": "0.0025 s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 µs to mins =",
+				"640 µs mins =",
+				"mins 640 µs=",
+				"to mins 640 µs =",
+				"what is 640 µs to mins ? =",
+				"what is mins 640 µs =",
+				"640  µs  ->  mins  =",
+				"640 µs to mins ="
+			],
+			"expected": "0.0000106667 min"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 μs to ms =",
+				"12 μs ms =",
+				"ms 12 μs=",
+				"to ms 12 μs =",
+				"what is 12 μs to ms ? =",
+				"what is ms 12 μs =",
+				"12  μs  ->  ms  =",
+				"12 μs to ms ="
+			],
+			"expected": "0.012 ms"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 l to cubic metres =",
+				"2.5 l cubic metres =",
+				"cubic metres 2.5 l=",
+				"to cubic metres 2.5 l =",
+				"what is 2.5 l to cubic metres ? =",
+				"what is cubic metres 2.5 l =",
+				"2.5  l  ->  cubic metres  =",
+				"2.5 l to cubic metres ="
+			],
+			"expected": "0.0025 m³"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 litres to UK fluid ounce =",
+				"2.5 litres UK fluid ounce =",
+				"UK fluid ounce 2.5 litres=",
+				"to UK fluid ounce 2.5 litres =",
+				"how much is 2.5 litres to UK fluid ounce ? =",
+				"how much is UK fluid ounce 2.5 litres =",
+				"2.5  litres  ->  UK fluid ounce  =",
+				"2.5 litres to UK fluid ounce ="
+			],
+			"expected": "87.9877 imp fl oz"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 hL to qts =",
+				"5 hL qts =",
+				"qts 5 hL=",
+				"to qts 5 hL =",
+				"convert 5 hL to qts ? =",
+				"convert qts 5 hL =",
+				"5  hL  ->  qts  =",
+				"5 hL to qts ="
+			],
+			"expected": "528.344 qt"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 hL to metric cups =",
+				"2.5 hL metric cups =",
+				"metric cups 2.5 hL=",
+				"to metric cups 2.5 hL =",
+				"what is 2.5 hL to metric cups ? =",
+				"what is metric cups 2.5 hL =",
+				"2.5  hL  ->  metric cups  =",
+				"2.5 hL to metric cups ="
+			],
+			"expected": "1000 tasse (25 cL)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 dL to metric cups =",
+				"640 dL metric cups =",
+				"metric cups 640 dL=",
+				"to metric cups 640 dL =",
+				"how much is 640 dL to metric cups ? =",
+				"how much is metric cups 640 dL =",
+				"640  dL  ->  metric cups  =",
+				"640 dL to metric cups ="
+			],
+			"expected": "256 tasse (25 cL)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 dL to tea spoon =",
+				"640 dL tea spoon =",
+				"tea spoon 640 dL=",
+				"to tea spoon 640 dL =",
+				"convert 640 dL to tea spoon ? =",
+				"convert tea spoon 640 dL =",
+				"640  dL  ->  tea spoon  =",
+				"640 dL to tea spoon ="
+			],
+			"expected": "12800 tsp"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 cL to metric cups =",
+				"37.25 cL metric cups =",
+				"metric cups 37.25 cL=",
+				"to metric cups 37.25 cL =",
+				"how much is 37.25 cL to metric cups ? =",
+				"how much is metric cups 37.25 cL =",
+				"37.25  cL  ->  metric cups  =",
+				"37.25 cL to metric cups ="
+			],
+			"expected": "1.49 tasse (25 cL)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 cL to mL =",
+				"2.5 cL mL =",
+				"mL 2.5 cL=",
+				"to mL 2.5 cL =",
+				"how much is 2.5 cL to mL ? =",
+				"how much is mL 2.5 cL =",
+				"2.5  cL  ->  mL  =",
+				"2.5 cL to mL ="
+			],
+			"expected": "25 mL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 ml to cu in =",
+				"2 ml cu in =",
+				"cu in 2 ml=",
+				"to cu in 2 ml =",
+				"how much is 2 ml to cu in ? =",
+				"how much is cu in 2 ml =",
+				"2  ml  ->  cu in  =",
+				"2 ml to cu in ="
+			],
+			"expected": "0.122047 in³"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 mL to qts =",
+				"5 mL qts =",
+				"qts 5 mL=",
+				"to qts 5 mL =",
+				"how much is 5 mL to qts ? =",
+				"how much is qts 5 mL =",
+				"5  mL  ->  qts  =",
+				"5 mL to qts ="
+			],
+			"expected": "0.00528344 qt"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 m³ to pints =",
+				"37.25 m³ pints =",
+				"pints 37.25 m³=",
+				"to pints 37.25 m³ =",
+				"how much is 37.25 m³ to pints ? =",
+				"how much is pints 37.25 m³ =",
+				"37.25  m³  ->  pints  =",
+				"37.25 m³ to pints ="
+			],
+			"expected": "78723.3 pt"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 m^3 to dl =",
+				"2 m^3 dl =",
+				"dl 2 m^3=",
+				"to dl 2 m^3 =",
+				"how much is 2 m^3 to dl ? =",
+				"how much is dl 2 m^3 =",
+				"2  m^3  ->  dl  =",
+				"2 m^3 to dl ="
+			],
+			"expected": "20000 dL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 cc to cl =",
+				"2.5 cc cl =",
+				"cl 2.5 cc=",
+				"to cl 2.5 cc =",
+				"what is 2.5 cc to cl ? =",
+				"what is cl 2.5 cc =",
+				"2.5  cc  ->  cl  =",
+				"2.5 cc to cl ="
+			],
+			"expected": "0.25 cL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 cc to fl oz =",
+				"1 cc fl oz =",
+				"fl oz 1 cc=",
+				"to fl oz 1 cc =",
+				"convert 1 cc to fl oz ? =",
+				"convert fl oz 1 cc =",
+				"1  cc  ->  fl oz  =",
+				"1 cc to fl oz ="
+			],
+			"expected": "0.033814 fl oz"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 ft³ to millilitre =",
+				"12 ft³ millilitre =",
+				"millilitre 12 ft³=",
+				"to millilitre 12 ft³ =",
+				"how much is 12 ft³ to millilitre ? =",
+				"how much is millilitre 12 ft³ =",
+				"12  ft³  ->  millilitre  =",
+				"12 ft³ to millilitre ="
+			],
+			"expected": "339802 mL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 ft3 to cl =",
+				"2 ft3 cl =",
+				"cl 2 ft3=",
+				"to cl 2 ft3 =",
+				"how much is 2 ft3 to cl ? =",
+				"how much is cl 2 ft3 =",
+				"2  ft3  ->  cl  =",
+				"2 ft3 to cl ="
+			],
+			"expected": "5663.37 cL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 in³ to imperial fluid ounces =",
+				"37.25 in³ imperial fluid ounces =",
+				"imperial fluid ounces 37.25 in³=",
+				"to imperial fluid ounces 37.25 in³ =",
+				"how much is 37.25 in³ to imperial fluid ounces ? =",
+				"how much is imperial fluid ounces 37.25 in³ =",
+				"37.25  in³  ->  imperial fluid ounces  =",
+				"37.25 in³ to imperial fluid ounces ="
+			],
+			"expected": "21.4837 imp fl oz"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 in³ to teaspoon =",
+				"2.5 in³ teaspoon =",
+				"teaspoon 2.5 in³=",
+				"to teaspoon 2.5 in³ =",
+				"convert 2.5 in³ to teaspoon ? =",
+				"convert teaspoon 2.5 in³ =",
+				"2.5  in³  ->  teaspoon  =",
+				"2.5 in³ to teaspoon ="
+			],
+			"expected": "8.19353 tsp"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 gallon to barrel =",
+				"37.25 gallon barrel =",
+				"barrel 37.25 gallon=",
+				"to barrel 37.25 gallon =",
+				"what is 37.25 gallon to barrel ? =",
+				"what is barrel 37.25 gallon =",
+				"37.25  gallon  ->  barrel  =",
+				"37.25 gallon to barrel ="
+			],
+			"expected": "0.886905 bbl"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 gal to cL =",
+				"2.5 gal cL =",
+				"cL 2.5 gal=",
+				"to cL 2.5 gal =",
+				"convert 2.5 gal to cL ? =",
+				"convert cL 2.5 gal =",
+				"2.5  gal  ->  cL  =",
+				"2.5 gal to cL ="
+			],
+			"expected": "946.353 cL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 UK gallon to litres =",
+				"12 UK gallon litres =",
+				"litres 12 UK gallon=",
+				"to litres 12 UK gallon =",
+				"how much is 12 UK gallon to litres ? =",
+				"how much is litres 12 UK gallon =",
+				"12  UK gallon  ->  litres  =",
+				"12 UK gallon to litres ="
+			],
+			"expected": "54.5531 L"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 imperial gallon to barrels =",
+				"2.5 imperial gallon barrels =",
+				"barrels 2.5 imperial gallon=",
+				"to barrels 2.5 imperial gallon =",
+				"what is 2.5 imperial gallon to barrels ? =",
+				"what is barrels 2.5 imperial gallon =",
+				"2.5  imperial gallon  ->  barrels  =",
+				"2.5 imperial gallon to barrels ="
+			],
+			"expected": "0.0714851 bbl"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 qt to imperial fluid ounce =",
+				"2 qt imperial fluid ounce =",
+				"imperial fluid ounce 2 qt=",
+				"to imperial fluid ounce 2 qt =",
+				"how much is 2 qt to imperial fluid ounce ? =",
+				"how much is imperial fluid ounce 2 qt =",
+				"2  qt  ->  imperial fluid ounce  =",
+				"2 qt to imperial fluid ounce ="
+			],
+			"expected": "66.6139 imp fl oz"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 qt to millilitres =",
+				"1 qt millilitres =",
+				"millilitres 1 qt=",
+				"to millilitres 1 qt =",
+				"how much is 1 qt to millilitres ? =",
+				"how much is millilitres 1 qt =",
+				"1  qt  ->  millilitres  =",
+				"1 qt to millilitres ="
+			],
+			"expected": "946.353 mL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 US pint to ft^3 =",
+				"12 US pint ft^3 =",
+				"ft^3 12 US pint=",
+				"to ft^3 12 US pint =",
+				"how much is 12 US pint to ft^3 ? =",
+				"how much is ft^3 12 US pint =",
+				"12  US pint  ->  ft^3  =",
+				"12 US pint to ft^3 ="
+			],
+			"expected": "0.200521 ft³"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 pint to hl =",
+				"1 pint hl =",
+				"hl 1 pint=",
+				"to hl 1 pint =",
+				"what is 1 pint to hl ? =",
+				"what is hl 1 pint =",
+				"1  pint  ->  hl  =",
+				"1 pint to hl ="
+			],
+			"expected": "0.00473176 hL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 imperial pints to dl =",
+				"2 imperial pints dl =",
+				"dl 2 imperial pints=",
+				"to dl 2 imperial pints =",
+				"what is 2 imperial pints to dl ? =",
+				"what is dl 2 imperial pints =",
+				"2  imperial pints  ->  dl  =",
+				"2 imperial pints to dl ="
+			],
+			"expected": "11.3652 dL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 imperial pint to ft^3 =",
+				"37.25 imperial pint ft^3 =",
+				"ft^3 37.25 imperial pint=",
+				"to ft^3 37.25 imperial pint =",
+				"how much is 37.25 imperial pint to ft^3 ? =",
+				"how much is ft^3 37.25 imperial pint =",
+				"37.25  imperial pint  ->  ft^3  =",
+				"37.25 imperial pint to ft^3 ="
+			],
+			"expected": "0.747531 ft³"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 cup to metric cup =",
+				"2.5 cup metric cup =",
+				"metric cup 2.5 cup=",
+				"to metric cup 2.5 cup =",
+				"what is 2.5 cup to metric cup ? =",
+				"what is metric cup 2.5 cup =",
+				"2.5  cup  ->  metric cup  =",
+				"2.5 cup to metric cup ="
+			],
+			"expected": "2.36588 tasse (25 cL)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 US cup to cc =",
+				"2.5 US cup cc =",
+				"cc 2.5 US cup=",
+				"to cc 2.5 US cup =",
+				"convert 2.5 US cup to cc ? =",
+				"convert cc 2.5 US cup =",
+				"2.5  US cup  ->  cc  =",
+				"2.5 US cup to cc ="
+			],
+			"expected": "591.471 cm³"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 metric cup to barrel =",
+				"5 metric cup barrel =",
+				"barrel 5 metric cup=",
+				"to barrel 5 metric cup =",
+				"what is 5 metric cup to barrel ? =",
+				"what is barrel 5 metric cup =",
+				"5  metric cup  ->  barrel  =",
+				"5 metric cup to barrel ="
+			],
+			"expected": "0.00786226 bbl"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 metric cups to gallon =",
+				"5 metric cups gallon =",
+				"gallon 5 metric cups=",
+				"to gallon 5 metric cups =",
+				"how much is 5 metric cups to gallon ? =",
+				"how much is gallon 5 metric cups =",
+				"5  metric cups  ->  gallon  =",
+				"5 metric cups to gallon ="
+			],
+			"expected": "0.330215 gal"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 fluid ounces to imperial pints =",
+				"37.25 fluid ounces imperial pints =",
+				"imperial pints 37.25 fluid ounces=",
+				"to imperial pints 37.25 fluid ounces =",
+				"what is 37.25 fluid ounces to imperial pints ? =",
+				"what is imperial pints 37.25 fluid ounces =",
+				"37.25  fluid ounces  ->  imperial pints  =",
+				"37.25 fluid ounces to imperial pints ="
+			],
+			"expected": "1.93857 imp pt"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 fluid ounces to ft3 =",
+				"37.25 fluid ounces ft3 =",
+				"ft3 37.25 fluid ounces=",
+				"to ft3 37.25 fluid ounces =",
+				"how much is 37.25 fluid ounces to ft3 ? =",
+				"how much is ft3 37.25 fluid ounces =",
+				"37.25  fluid ounces  ->  ft3  =",
+				"37.25 fluid ounces to ft3 ="
+			],
+			"expected": "0.0389031 ft³"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 UK fluid ounces to US gallon =",
+				"2.5 UK fluid ounces US gallon =",
+				"US gallon 2.5 UK fluid ounces=",
+				"to US gallon 2.5 UK fluid ounces =",
+				"what is 2.5 UK fluid ounces to US gallon ? =",
+				"what is US gallon 2.5 UK fluid ounces =",
+				"2.5  UK fluid ounces  ->  US gallon  =",
+				"2.5 UK fluid ounces to US gallon ="
+			],
+			"expected": "0.0187648 gal"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 imperial fluid ounces to UK gallons =",
+				"12 imperial fluid ounces UK gallons =",
+				"UK gallons 12 imperial fluid ounces=",
+				"to UK gallons 12 imperial fluid ounces =",
+				"convert 12 imperial fluid ounces to UK gallons ? =",
+				"convert UK gallons 12 imperial fluid ounces =",
+				"12  imperial fluid ounces  ->  UK gallons  =",
+				"12 imperial fluid ounces to UK gallons ="
+			],
+			"expected": "0.075 imp gal"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 tablespoon to quarts =",
+				"37.25 tablespoon quarts =",
+				"quarts 37.25 tablespoon=",
+				"to quarts 37.25 tablespoon =",
+				"what is 37.25 tablespoon to quarts ? =",
+				"what is quarts 37.25 tablespoon =",
+				"37.25  tablespoon  ->  quarts  =",
+				"37.25 tablespoon to quarts ="
+			],
+			"expected": "0.590425 qt"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 tbsp to gallons =",
+				"2 tbsp gallons =",
+				"gallons 2 tbsp=",
+				"to gallons 2 tbsp =",
+				"what is 2 tbsp to gallons ? =",
+				"what is gallons 2 tbsp =",
+				"2  tbsp  ->  gallons  =",
+				"2 tbsp to gallons ="
+			],
+			"expected": "0.00792516 gal"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 teaspoon to US cups =",
+				"2 teaspoon US cups =",
+				"US cups 2 teaspoon=",
+				"to US cups 2 teaspoon =",
+				"convert 2 teaspoon to US cups ? =",
+				"convert US cups 2 teaspoon =",
+				"2  teaspoon  ->  US cups  =",
+				"2 teaspoon to US cups ="
+			],
+			"expected": "0.0422675 cup"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 teaspoons to L =",
+				"0.5 teaspoons L =",
+				"L 0.5 teaspoons=",
+				"to L 0.5 teaspoons =",
+				"how much is 0.5 teaspoons to L ? =",
+				"how much is L 0.5 teaspoons =",
+				"0.5  teaspoons  ->  L  =",
+				"0.5 teaspoons to L ="
+			],
+			"expected": "0.0025 L"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 bbl to hL =",
+				"2.5 bbl hL =",
+				"hL 2.5 bbl=",
+				"to hL 2.5 bbl =",
+				"convert 2.5 bbl to hL ? =",
+				"convert hL 2.5 bbl =",
+				"2.5  bbl  ->  hL  =",
+				"2.5 bbl to hL ="
+			],
+			"expected": "3.97468 hL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 bbl to millilitre =",
+				"640 bbl millilitre =",
+				"millilitre 640 bbl=",
+				"to millilitre 640 bbl =",
+				"what is 640 bbl to millilitre ? =",
+				"what is millilitre 640 bbl =",
+				"640  bbl  ->  millilitre  =",
+				"640 bbl to millilitre ="
+			],
+			"expected": "101751869 mL"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 m² to ft² =",
+				"5 m² ft² =",
+				"ft² 5 m²=",
+				"to ft² 5 m² =",
+				"how much is 5 m² to ft² ? =",
+				"how much is ft² 5 m² =",
+				"5  m²  ->  ft²  =",
+				"5 m² to ft² ="
+			],
+			"expected": "53.8196 ft²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 sqm to yd² =",
+				"37.25 sqm yd² =",
+				"yd² 37.25 sqm=",
+				"to yd² 37.25 sqm =",
+				"convert 37.25 sqm to yd² ? =",
+				"convert yd² 37.25 sqm =",
+				"37.25  sqm  ->  yd²  =",
+				"37.25 sqm to yd² ="
+			],
+			"expected": "44.5506 yd²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 sq km to cm2 =",
+				"12 sq km cm2 =",
+				"cm2 12 sq km=",
+				"to cm2 12 sq km =",
+				"what is 12 sq km to cm2 ? =",
+				"what is cm2 12 sq km =",
+				"12  sq km  ->  cm2  =",
+				"12 sq km to cm2 ="
+			],
+			"expected": "120000000000 cm²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 km^2 to ac =",
+				"2 km^2 ac =",
+				"ac 2 km^2=",
+				"to ac 2 km^2 =",
+				"what is 2 km^2 to ac ? =",
+				"what is ac 2 km^2 =",
+				"2  km^2  ->  ac  =",
+				"2 km^2 to ac ="
+			],
+			"expected": "494.211 ac"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 cm2 to yd2 =",
+				"12 cm2 yd2 =",
+				"yd2 12 cm2=",
+				"to yd2 12 cm2 =",
+				"how much is 12 cm2 to yd2 ? =",
+				"how much is yd2 12 cm2 =",
+				"12  cm2  ->  yd2  =",
+				"12 cm2 to yd2 ="
+			],
+			"expected": "0.00143519 yd²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 cm2 to square metres =",
+				"1 cm2 square metres =",
+				"square metres 1 cm2=",
+				"to square metres 1 cm2 =",
+				"what is 1 cm2 to square metres ? =",
+				"what is square metres 1 cm2 =",
+				"1  cm2  ->  square metres  =",
+				"1 cm2 to square metres ="
+			],
+			"expected": "0.0001 m²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 mm^2 to sq yd =",
+				"2 mm^2 sq yd =",
+				"sq yd 2 mm^2=",
+				"to sq yd 2 mm^2 =",
+				"how much is 2 mm^2 to sq yd ? =",
+				"how much is sq yd 2 mm^2 =",
+				"2  mm^2  ->  sq yd  =",
+				"2 mm^2 to sq yd ="
+			],
+			"expected": "0.00000239198 yd²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 square millimetre to yd2 =",
+				"0.5 square millimetre yd2 =",
+				"yd2 0.5 square millimetre=",
+				"to yd2 0.5 square millimetre =",
+				"what is 0.5 square millimetre to yd2 ? =",
+				"what is yd2 0.5 square millimetre =",
+				"0.5  square millimetre  ->  yd2  =",
+				"0.5 square millimetre to yd2 ="
+			],
+			"expected": "0.000000597995 yd²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 ha to ft2 =",
+				"640 ha ft2 =",
+				"ft2 640 ha=",
+				"to ft2 640 ha =",
+				"how much is 640 ha to ft2 ? =",
+				"how much is ft2 640 ha =",
+				"640  ha  ->  ft2  =",
+				"640 ha to ft2 ="
+			],
+			"expected": "68889027 ft²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 ha to yd2 =",
+				"1 ha yd2 =",
+				"yd2 1 ha=",
+				"to yd2 1 ha =",
+				"convert 1 ha to yd2 ? =",
+				"convert yd2 1 ha =",
+				"1  ha  ->  yd2  =",
+				"1 ha to yd2 ="
+			],
+			"expected": "11959.9 yd²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 ac to mm² =",
+				"37.25 ac mm² =",
+				"mm² 37.25 ac=",
+				"to mm² 37.25 ac =",
+				"how much is 37.25 ac to mm² ? =",
+				"how much is mm² 37.25 ac =",
+				"37.25  ac  ->  mm²  =",
+				"37.25 ac to mm² ="
+			],
+			"expected": "150745401734 mm²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 ac to cm² =",
+				"37.25 ac cm² =",
+				"cm² 37.25 ac=",
+				"to cm² 37.25 ac =",
+				"how much is 37.25 ac to cm² ? =",
+				"how much is cm² 37.25 ac =",
+				"37.25  ac  ->  cm²  =",
+				"37.25 ac to cm² ="
+			],
+			"expected": "1507454017 cm²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 ft^2 to cm² =",
+				"12 ft^2 cm² =",
+				"cm² 12 ft^2=",
+				"to cm² 12 ft^2 =",
+				"what is 12 ft^2 to cm² ? =",
+				"what is cm² 12 ft^2 =",
+				"12  ft^2  ->  cm²  =",
+				"12 ft^2 to cm² ="
+			],
+			"expected": "11148.4 cm²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 sq ft to in2 =",
+				"2 sq ft in2 =",
+				"in2 2 sq ft=",
+				"to in2 2 sq ft =",
+				"how much is 2 sq ft to in2 ? =",
+				"how much is in2 2 sq ft =",
+				"2  sq ft  ->  in2  =",
+				"2 sq ft to in2 ="
+			],
+			"expected": "288 in²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 in² to mi^2 =",
+				"12 in² mi^2 =",
+				"mi^2 12 in²=",
+				"to mi^2 12 in² =",
+				"convert 12 in² to mi^2 ? =",
+				"convert mi^2 12 in² =",
+				"12  in²  ->  mi^2  =",
+				"12 in² to mi^2 ="
+			],
+			"expected": "0.00000000298917 mi²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 in2 to square foot =",
+				"0.5 in2 square foot =",
+				"square foot 0.5 in2=",
+				"to square foot 0.5 in2 =",
+				"convert 0.5 in2 to square foot ? =",
+				"convert square foot 0.5 in2 =",
+				"0.5  in2  ->  square foot  =",
+				"0.5 in2 to square foot ="
+			],
+			"expected": "0.00347222 ft²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 yd^2 to mi^2 =",
+				"37.25 yd^2 mi^2 =",
+				"mi^2 37.25 yd^2=",
+				"to mi^2 37.25 yd^2 =",
+				"what is 37.25 yd^2 to mi^2 ? =",
+				"what is mi^2 37.25 yd^2 =",
+				"37.25  yd^2  ->  mi^2  =",
+				"37.25 yd^2 to mi^2 ="
+			],
+			"expected": "0.0000120254 mi²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 sq yd to km² =",
+				"12 sq yd km² =",
+				"km² 12 sq yd=",
+				"to km² 12 sq yd =",
+				"convert 12 sq yd to km² ? =",
+				"convert km² 12 sq yd =",
+				"12  sq yd  ->  km²  =",
+				"12 sq yd to km² ="
+			],
+			"expected": "0.0000100335 km²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 mi² to sq yd =",
+				"0.5 mi² sq yd =",
+				"sq yd 0.5 mi²=",
+				"to sq yd 0.5 mi² =",
+				"what is 0.5 mi² to sq yd ? =",
+				"what is sq yd 0.5 mi² =",
+				"0.5  mi²  ->  sq yd  =",
+				"0.5 mi² to sq yd ="
+			],
+			"expected": "1548800 yd²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 mi2 to square millimetre =",
+				"1 mi2 square millimetre =",
+				"square millimetre 1 mi2=",
+				"to square millimetre 1 mi2 =",
+				"what is 1 mi2 to square millimetre ? =",
+				"what is square millimetre 1 mi2 =",
+				"1  mi2  ->  square millimetre  =",
+				"1 mi2 to square millimetre ="
+			],
+			"expected": "2589988110336 mm²"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 kmh to mps =",
+				"2.5 kmh mps =",
+				"mps 2.5 kmh=",
+				"to mps 2.5 kmh =",
+				"convert 2.5 kmh to mps ? =",
+				"convert mps 2.5 kmh =",
+				"2.5  kmh  ->  mps  =",
+				"2.5 kmh to mps ="
+			],
+			"expected": "0.694444 m/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 kilometres per hour to fps =",
+				"2.5 kilometres per hour fps =",
+				"fps 2.5 kilometres per hour=",
+				"to fps 2.5 kilometres per hour =",
+				"convert 2.5 kilometres per hour to fps ? =",
+				"convert fps 2.5 kilometres per hour =",
+				"2.5  kilometres per hour  ->  fps  =",
+				"2.5 kilometres per hour to fps ="
+			],
+			"expected": "2.27836 ft/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 mps to feet per second =",
+				"0.5 mps feet per second =",
+				"feet per second 0.5 mps=",
+				"to feet per second 0.5 mps =",
+				"convert 0.5 mps to feet per second ? =",
+				"convert feet per second 0.5 mps =",
+				"0.5  mps  ->  feet per second  =",
+				"0.5 mps to feet per second ="
+			],
+			"expected": "1.64042 ft/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 metre per second to km/hr =",
+				"2.5 metre per second km/hr =",
+				"km/hr 2.5 metre per second=",
+				"to km/hr 2.5 metre per second =",
+				"how much is 2.5 metre per second to km/hr ? =",
+				"how much is km/hr 2.5 metre per second =",
+				"2.5  metre per second  ->  km/hr  =",
+				"2.5 metre per second to km/hr ="
+			],
+			"expected": "9 km/h"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 mph to foot per second =",
+				"0.5 mph foot per second =",
+				"foot per second 0.5 mph=",
+				"to foot per second 0.5 mph =",
+				"convert 0.5 mph to foot per second ? =",
+				"convert foot per second 0.5 mph =",
+				"0.5  mph  ->  foot per second  =",
+				"0.5 mph to foot per second ="
+			],
+			"expected": "0.733333 ft/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 miles per hour to km/h =",
+				"2 miles per hour km/h =",
+				"km/h 2 miles per hour=",
+				"to km/h 2 miles per hour =",
+				"convert 2 miles per hour to km/h ? =",
+				"convert km/h 2 miles per hour =",
+				"2  miles per hour  ->  km/h  =",
+				"2 miles per hour to km/h ="
+			],
+			"expected": "3.21869 km/h"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 kts to m/s =",
+				"0.5 kts m/s =",
+				"m/s 0.5 kts=",
+				"to m/s 0.5 kts =",
+				"convert 0.5 kts to m/s ? =",
+				"convert m/s 0.5 kts =",
+				"0.5  kts  ->  m/s  =",
+				"0.5 kts to m/s ="
+			],
+			"expected": "0.257222 m/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 kn to metre per second =",
+				"1 kn metre per second =",
+				"metre per second 1 kn=",
+				"to metre per second 1 kn =",
+				"what is 1 kn to metre per second ? =",
+				"what is metre per second 1 kn =",
+				"1  kn  ->  metre per second  =",
+				"1 kn to metre per second ="
+			],
+			"expected": "0.514444 m/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 feet per second to miles per hour =",
+				"640 feet per second miles per hour =",
+				"miles per hour 640 feet per second=",
+				"to miles per hour 640 feet per second =",
+				"how much is 640 feet per second to miles per hour ? =",
+				"how much is miles per hour 640 feet per second =",
+				"640  feet per second  ->  miles per hour  =",
+				"640 feet per second to miles per hour ="
+			],
+			"expected": "436.364 mph"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 ft/s to kilometers an hour =",
+				"640 ft/s kilometers an hour =",
+				"kilometers an hour 640 ft/s=",
+				"to kilometers an hour 640 ft/s =",
+				"how much is 640 ft/s to kilometers an hour ? =",
+				"how much is kilometers an hour 640 ft/s =",
+				"640  ft/s  ->  kilometers an hour  =",
+				"640 ft/s to kilometers an hour ="
+			],
+			"expected": "702.259 km/h"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 B to Gbit =",
+				"0.5 B Gbit =",
+				"Gbit 0.5 B=",
+				"to Gbit 0.5 B =",
+				"what is 0.5 B to Gbit ? =",
+				"what is Gbit 0.5 B =",
+				"0.5  B  ->  Gbit  =",
+				"0.5 B to Gbit ="
+			],
+			"expected": "0.000000004 Gb"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 B to bits =",
+				"37.25 B bits =",
+				"bits 37.25 B=",
+				"to bits 37.25 B =",
+				"what is 37.25 B to bits ? =",
+				"what is bits 37.25 B =",
+				"37.25  B  ->  bits  =",
+				"37.25 B to bits ="
+			],
+			"expected": "298 bit"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 kbit to B =",
+				"37.25 kbit B =",
+				"B 37.25 kbit=",
+				"to B 37.25 kbit =",
+				"how much is 37.25 kbit to B ? =",
+				"how much is B 37.25 kbit =",
+				"37.25  kbit  ->  B  =",
+				"37.25 kbit to B ="
+			],
+			"expected": "4656.25 B"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 Mbits to tebibyte =",
+				"2 Mbits tebibyte =",
+				"tebibyte 2 Mbits=",
+				"to tebibyte 2 Mbits =",
+				"what is 2 Mbits to tebibyte ? =",
+				"what is tebibyte 2 Mbits =",
+				"2  Mbits  ->  tebibyte  =",
+				"2 Mbits to tebibyte ="
+			],
+			"expected": "0.000000227374 TiB"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 Mbits to mebibytes =",
+				"12 Mbits mebibytes =",
+				"mebibytes 12 Mbits=",
+				"to mebibytes 12 Mbits =",
+				"how much is 12 Mbits to mebibytes ? =",
+				"how much is mebibytes 12 Mbits =",
+				"12  Mbits  ->  mebibytes  =",
+				"12 Mbits to mebibytes ="
+			],
+			"expected": "1.43051 MiB"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 Gbits to Mbit =",
+				"5 Gbits Mbit =",
+				"Mbit 5 Gbits=",
+				"to Mbit 5 Gbits =",
+				"how much is 5 Gbits to Mbit ? =",
+				"how much is Mbit 5 Gbits =",
+				"5  Gbits  ->  Mbit  =",
+				"5 Gbits to Mbit ="
+			],
+			"expected": "5000 Mb"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 Gbit to kibibytes =",
+				"0.5 Gbit kibibytes =",
+				"kibibytes 0.5 Gbit=",
+				"to kibibytes 0.5 Gbit =",
+				"how much is 0.5 Gbit to kibibytes ? =",
+				"how much is kibibytes 0.5 Gbit =",
+				"0.5  Gbit  ->  kibibytes  =",
+				"0.5 Gbit to kibibytes ="
+			],
+			"expected": "61035.2 KiB"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 Tbit to gibibyte =",
+				"5 Tbit gibibyte =",
+				"gibibyte 5 Tbit=",
+				"to gibibyte 5 Tbit =",
+				"convert 5 Tbit to gibibyte ? =",
+				"convert gibibyte 5 Tbit =",
+				"5  Tbit  ->  gibibyte  =",
+				"5 Tbit to gibibyte ="
+			],
+			"expected": "582.077 GiB"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 Tbit to GiB =",
+				"37.25 Tbit GiB =",
+				"GiB 37.25 Tbit=",
+				"to GiB 37.25 Tbit =",
+				"what is 37.25 Tbit to GiB ? =",
+				"what is GiB 37.25 Tbit =",
+				"37.25  Tbit  ->  GiB  =",
+				"37.25 Tbit to GiB ="
+			],
+			"expected": "4336.47 GiB"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 PB to Mbit =",
+				"2.5 PB Mbit =",
+				"Mbit 2.5 PB=",
+				"to Mbit 2.5 PB =",
+				"convert 2.5 PB to Mbit ? =",
+				"convert Mbit 2.5 PB =",
+				"2.5  PB  ->  Mbit  =",
+				"2.5 PB to Mbit ="
+			],
+			"expected": "20000000000 Mb"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 kibibytes to kbit =",
+				"12 kibibytes kbit =",
+				"kbit 12 kibibytes=",
+				"to kbit 12 kibibytes =",
+				"how much is 12 kibibytes to kbit ? =",
+				"how much is kbit 12 kibibytes =",
+				"12  kibibytes  ->  kbit  =",
+				"12 kibibytes to kbit ="
+			],
+			"expected": "98.304 kb"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 kibibyte to kbits =",
+				"2 kibibyte kbits =",
+				"kbits 2 kibibyte=",
+				"to kbits 2 kibibyte =",
+				"convert 2 kibibyte to kbits ? =",
+				"convert kbits 2 kibibyte =",
+				"2  kibibyte  ->  kbits  =",
+				"2 kibibyte to kbits ="
+			],
+			"expected": "16.384 kb"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 mebibyte to bits =",
+				"37.25 mebibyte bits =",
+				"bits 37.25 mebibyte=",
+				"to bits 37.25 mebibyte =",
+				"convert 37.25 mebibyte to bits ? =",
+				"convert bits 37.25 mebibyte =",
+				"37.25  mebibyte  ->  bits  =",
+				"37.25 mebibyte to bits ="
+			],
+			"expected": "312475648 bit"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 mebibytes to Mbit =",
+				"12 mebibytes Mbit =",
+				"Mbit 12 mebibytes=",
+				"to Mbit 12 mebibytes =",
+				"what is 12 mebibytes to Mbit ? =",
+				"what is Mbit 12 mebibytes =",
+				"12  mebibytes  ->  Mbit  =",
+				"12 mebibytes to Mbit ="
+			],
+			"expected": "100.663 Mb"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 GiB to kibibytes =",
+				"2 GiB kibibytes =",
+				"kibibytes 2 GiB=",
+				"to kibibytes 2 GiB =",
+				"what is 2 GiB to kibibytes ? =",
+				"what is kibibytes 2 GiB =",
+				"2  GiB  ->  kibibytes  =",
+				"2 GiB to kibibytes ="
+			],
+			"expected": "2097152 KiB"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 gibibyte to kibibyte =",
+				"2.5 gibibyte kibibyte =",
+				"kibibyte 2.5 gibibyte=",
+				"to kibibyte 2.5 gibibyte =",
+				"convert 2.5 gibibyte to kibibyte ? =",
+				"convert kibibyte 2.5 gibibyte =",
+				"2.5  gibibyte  ->  kibibyte  =",
+				"2.5 gibibyte to kibibyte ="
+			],
+			"expected": "2621440 KiB"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 tebibytes to bits =",
+				"12 tebibytes bits =",
+				"bits 12 tebibytes=",
+				"to bits 12 tebibytes =",
+				"how much is 12 tebibytes to bits ? =",
+				"how much is bits 12 tebibytes =",
+				"12  tebibytes  ->  bits  =",
+				"12 tebibytes to bits ="
+			],
+			"expected": "105553116266496 bit"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 tebibytes to kbit =",
+				"5 tebibytes kbit =",
+				"kbit 5 tebibytes=",
+				"to kbit 5 tebibytes =",
+				"how much is 5 tebibytes to kbit ? =",
+				"how much is kbit 5 tebibytes =",
+				"5  tebibytes  ->  kbit  =",
+				"5 tebibytes to kbit ="
+			],
+			"expected": "43980465111 kb"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 kilobytes per second to gigabytes per second =",
+				"1 kilobytes per second gigabytes per second =",
+				"gigabytes per second 1 kilobytes per second=",
+				"to gigabytes per second 1 kilobytes per second =",
+				"convert 1 kilobytes per second to gigabytes per second ? =",
+				"convert gigabytes per second 1 kilobytes per second =",
+				"1  kilobytes per second  ->  gigabytes per second  =",
+				"1 kilobytes per second to gigabytes per second ="
+			],
+			"expected": "0.000001 GB/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 kilobytes per second to Gbits/s =",
+				"5 kilobytes per second Gbits/s =",
+				"Gbits/s 5 kilobytes per second=",
+				"to Gbits/s 5 kilobytes per second =",
+				"convert 5 kilobytes per second to Gbits/s ? =",
+				"convert Gbits/s 5 kilobytes per second =",
+				"5  kilobytes per second  ->  Gbits/s  =",
+				"5 kilobytes per second to Gbits/s ="
+			],
+			"expected": "0.00004 Gbit/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 kilobits per second to kilobytes per second =",
+				"1 kilobits per second kilobytes per second =",
+				"kilobytes per second 1 kilobits per second=",
+				"to kilobytes per second 1 kilobits per second =",
+				"convert 1 kilobits per second to kilobytes per second ? =",
+				"convert kilobytes per second 1 kilobits per second =",
+				"1  kilobits per second  ->  kilobytes per second  =",
+				"1 kilobits per second to kilobytes per second ="
+			],
+			"expected": "0.125 kB/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 kilobit per second to megabit per second =",
+				"2 kilobit per second megabit per second =",
+				"megabit per second 2 kilobit per second=",
+				"to megabit per second 2 kilobit per second =",
+				"what is 2 kilobit per second to megabit per second ? =",
+				"what is megabit per second 2 kilobit per second =",
+				"2  kilobit per second  ->  megabit per second  =",
+				"2 kilobit per second to megabit per second ="
+			],
+			"expected": "0.002 Mbit/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 megabytes per second to Mbits/s =",
+				"0.5 megabytes per second Mbits/s =",
+				"Mbits/s 0.5 megabytes per second=",
+				"to Mbits/s 0.5 megabytes per second =",
+				"how much is 0.5 megabytes per second to Mbits/s ? =",
+				"how much is Mbits/s 0.5 megabytes per second =",
+				"0.5  megabytes per second  ->  Mbits/s  =",
+				"0.5 megabytes per second to Mbits/s ="
+			],
+			"expected": "4 Mbit/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 megabytes per second to Mbits/s =",
+				"37.25 megabytes per second Mbits/s =",
+				"Mbits/s 37.25 megabytes per second=",
+				"to Mbits/s 37.25 megabytes per second =",
+				"convert 37.25 megabytes per second to Mbits/s ? =",
+				"convert Mbits/s 37.25 megabytes per second =",
+				"37.25  megabytes per second  ->  Mbits/s  =",
+				"37.25 megabytes per second to Mbits/s ="
+			],
+			"expected": "298 Mbit/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 Mbits/s to Gbit/s =",
+				"640 Mbits/s Gbit/s =",
+				"Gbit/s 640 Mbits/s=",
+				"to Gbit/s 640 Mbits/s =",
+				"what is 640 Mbits/s to Gbit/s ? =",
+				"what is Gbit/s 640 Mbits/s =",
+				"640  Mbits/s  ->  Gbit/s  =",
+				"640 Mbits/s to Gbit/s ="
+			],
+			"expected": "0.64 Gbit/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 Mbits/s to kilobits per second =",
+				"1 Mbits/s kilobits per second =",
+				"kilobits per second 1 Mbits/s=",
+				"to kilobits per second 1 Mbits/s =",
+				"how much is 1 Mbits/s to kilobits per second ? =",
+				"how much is kilobits per second 1 Mbits/s =",
+				"1  Mbits/s  ->  kilobits per second  =",
+				"1 Mbits/s to kilobits per second ="
+			],
+			"expected": "1000 kbit/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 gigabytes per second to kbit/s =",
+				"2.5 gigabytes per second kbit/s =",
+				"kbit/s 2.5 gigabytes per second=",
+				"to kbit/s 2.5 gigabytes per second =",
+				"convert 2.5 gigabytes per second to kbit/s ? =",
+				"convert kbit/s 2.5 gigabytes per second =",
+				"2.5  gigabytes per second  ->  kbit/s  =",
+				"2.5 gigabytes per second to kbit/s ="
+			],
+			"expected": "20000000 kbit/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 gigabyte per second to kilobits per second =",
+				"640 gigabyte per second kilobits per second =",
+				"kilobits per second 640 gigabyte per second=",
+				"to kilobits per second 640 gigabyte per second =",
+				"convert 640 gigabyte per second to kilobits per second ? =",
+				"convert kilobits per second 640 gigabyte per second =",
+				"640  gigabyte per second  ->  kilobits per second  =",
+				"640 gigabyte per second to kilobits per second ="
+			],
+			"expected": "5120000000 kbit/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 Gbits/s to gigabytes per second =",
+				"12 Gbits/s gigabytes per second =",
+				"gigabytes per second 12 Gbits/s=",
+				"to gigabytes per second 12 Gbits/s =",
+				"convert 12 Gbits/s to gigabytes per second ? =",
+				"convert gigabytes per second 12 Gbits/s =",
+				"12  Gbits/s  ->  gigabytes per second  =",
+				"12 Gbits/s to gigabytes per second ="
+			],
+			"expected": "1.5 GB/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 Gbit/s to megabyte per second =",
+				"37.25 Gbit/s megabyte per second =",
+				"megabyte per second 37.25 Gbit/s=",
+				"to megabyte per second 37.25 Gbit/s =",
+				"how much is 37.25 Gbit/s to megabyte per second ? =",
+				"how much is megabyte per second 37.25 Gbit/s =",
+				"37.25  Gbit/s  ->  megabyte per second  =",
+				"37.25 Gbit/s to megabyte per second ="
+			],
+			"expected": "4656.25 MB/s"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 J to kj =",
+				"640 J kj =",
+				"kj 640 J=",
+				"to kj 640 J =",
+				"how much is 640 J to kj ? =",
+				"how much is kj 640 J =",
+				"640  J  ->  kj  =",
+				"640 J to kj ="
+			],
+			"expected": "0.64 kJ"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 J to kcal =",
+				"5 J kcal =",
+				"kcal 5 J=",
+				"to kcal 5 J =",
+				"how much is 5 J to kcal ? =",
+				"how much is kcal 5 J =",
+				"5  J  ->  kcal  =",
+				"5 J to kcal ="
+			],
+			"expected": "0.00119503 kcal"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 kj to J =",
+				"640 kj J =",
+				"J 640 kj=",
+				"to J 640 kj =",
+				"what is 640 kj to J ? =",
+				"what is J 640 kj =",
+				"640  kj  ->  J  =",
+				"640 kj to J ="
+			],
+			"expected": "640000 J"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 kJ to kWh =",
+				"2 kJ kWh =",
+				"kWh 2 kJ=",
+				"to kWh 2 kJ =",
+				"convert 2 kJ to kWh ? =",
+				"convert kWh 2 kJ =",
+				"2  kJ  ->  kWh  =",
+				"2 kJ to kWh ="
+			],
+			"expected": "0.000555556 kWh"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 kcal to kJ =",
+				"2.5 kcal kJ =",
+				"kJ 2.5 kcal=",
+				"to kJ 2.5 kcal =",
+				"what is 2.5 kcal to kJ ? =",
+				"what is kJ 2.5 kcal =",
+				"2.5  kcal  ->  kJ  =",
+				"2.5 kcal to kJ ="
+			],
+			"expected": "10.46 kJ"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 kcal to kJ =",
+				"5 kcal kJ =",
+				"kJ 5 kcal=",
+				"to kJ 5 kcal =",
+				"convert 5 kcal to kJ ? =",
+				"convert kJ 5 kcal =",
+				"5  kcal  ->  kJ  =",
+				"5 kcal to kJ ="
+			],
+			"expected": "20.92 kJ"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 kWh to kcal =",
+				"2 kWh kcal =",
+				"kcal 2 kWh=",
+				"to kcal 2 kWh =",
+				"convert 2 kWh to kcal ? =",
+				"convert kcal 2 kWh =",
+				"2  kWh  ->  kcal  =",
+				"2 kWh to kcal ="
+			],
+			"expected": "1720.84 kcal"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2.5 kWh to J =",
+				"2.5 kWh J =",
+				"J 2.5 kWh=",
+				"to J 2.5 kWh =",
+				"what is 2.5 kWh to J ? =",
+				"what is J 2.5 kWh =",
+				"2.5  kWh  ->  J  =",
+				"2.5 kWh to J ="
+			],
+			"expected": "9000000 J"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 bars to hPa =",
+				"2 bars hPa =",
+				"hPa 2 bars=",
+				"to hPa 2 bars =",
+				"how much is 2 bars to hPa ? =",
+				"how much is hPa 2 bars =",
+				"2  bars  ->  hPa  =",
+				"2 bars to hPa ="
+			],
+			"expected": "2000 hPa"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 bar to hPa =",
+				"0.5 bar hPa =",
+				"hPa 0.5 bar=",
+				"to hPa 0.5 bar =",
+				"convert 0.5 bar to hPa ? =",
+				"convert hPa 0.5 bar =",
+				"0.5  bar  ->  hPa  =",
+				"0.5 bar to hPa ="
+			],
+			"expected": "500 hPa"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 hPa to Pa =",
+				"640 hPa Pa =",
+				"Pa 640 hPa=",
+				"to Pa 640 hPa =",
+				"convert 640 hPa to Pa ? =",
+				"convert Pa 640 hPa =",
+				"640  hPa  ->  Pa  =",
+				"640 hPa to Pa ="
+			],
+			"expected": "64000 Pa"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 hPa to psi =",
+				"2 hPa psi =",
+				"psi 2 hPa=",
+				"to psi 2 hPa =",
+				"convert 2 hPa to psi ? =",
+				"convert psi 2 hPa =",
+				"2  hPa  ->  psi  =",
+				"2 hPa to psi ="
+			],
+			"expected": "0.0290075 psi"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1 Pa to bars =",
+				"1 Pa bars =",
+				"bars 1 Pa=",
+				"to bars 1 Pa =",
+				"convert 1 Pa to bars ? =",
+				"convert bars 1 Pa =",
+				"1  Pa  ->  bars  =",
+				"1 Pa to bars ="
+			],
+			"expected": "0.00001 bar"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"640 Pa to psi =",
+				"640 Pa psi =",
+				"psi 640 Pa=",
+				"to psi 640 Pa =",
+				"how much is 640 Pa to psi ? =",
+				"how much is psi 640 Pa =",
+				"640  Pa  ->  psi  =",
+				"640 Pa to psi ="
+			],
+			"expected": "0.0928242 psi"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 psi to atm =",
+				"37.25 psi atm =",
+				"atm 37.25 psi=",
+				"to atm 37.25 psi =",
+				"how much is 37.25 psi to atm ? =",
+				"how much is atm 37.25 psi =",
+				"37.25  psi  ->  atm  =",
+				"37.25 psi to atm ="
+			],
+			"expected": "2.53471 atm"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5 psi to bars =",
+				"5 psi bars =",
+				"bars 5 psi=",
+				"to bars 5 psi =",
+				"how much is 5 psi to bars ? =",
+				"how much is bars 5 psi =",
+				"5  psi  ->  bars  =",
+				"5 psi to bars ="
+			],
+			"expected": "0.344738 bar"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 atm to Pa =",
+				"37.25 atm Pa =",
+				"Pa 37.25 atm=",
+				"to Pa 37.25 atm =",
+				"convert 37.25 atm to Pa ? =",
+				"convert Pa 37.25 atm =",
+				"37.25  atm  ->  Pa  =",
+				"37.25 atm to Pa ="
+			],
+			"expected": "3774356 Pa"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 atm to mmHg =",
+				"0.5 atm mmHg =",
+				"mmHg 0.5 atm=",
+				"to mmHg 0.5 atm =",
+				"what is 0.5 atm to mmHg ? =",
+				"what is mmHg 0.5 atm =",
+				"0.5  atm  ->  mmHg  =",
+				"0.5 atm to mmHg ="
+			],
+			"expected": "380 mmHg"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 mmHg to bar =",
+				"2 mmHg bar =",
+				"bar 2 mmHg=",
+				"to bar 2 mmHg =",
+				"convert 2 mmHg to bar ? =",
+				"convert bar 2 mmHg =",
+				"2  mmHg  ->  bar  =",
+				"2 mmHg to bar ="
+			],
+			"expected": "0.00266645 bar"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 mmHg to Pa =",
+				"0.5 mmHg Pa =",
+				"Pa 0.5 mmHg=",
+				"to Pa 0.5 mmHg =",
+				"how much is 0.5 mmHg to Pa ? =",
+				"how much is Pa 0.5 mmHg =",
+				"0.5  mmHg  ->  Pa  =",
+				"0.5 mmHg to Pa ="
+			],
+			"expected": "66.6612 Pa"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 kW to PS =",
+				"12 kW PS =",
+				"PS 12 kW=",
+				"to PS 12 kW =",
+				"convert 12 kW to PS ? =",
+				"convert PS 12 kW =",
+				"12  kW  ->  PS  =",
+				"12 kW to PS ="
+			],
+			"expected": "16.3155 PS"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 kW to metric horsepower =",
+				"0.5 kW metric horsepower =",
+				"metric horsepower 0.5 kW=",
+				"to metric horsepower 0.5 kW =",
+				"what is 0.5 kW to metric horsepower ? =",
+				"what is metric horsepower 0.5 kW =",
+				"0.5  kW  ->  metric horsepower  =",
+				"0.5 kW to metric horsepower ="
+			],
+			"expected": "0.679811 PS"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2 PS to kW =",
+				"2 PS kW =",
+				"kW 2 PS=",
+				"to kW 2 PS =",
+				"convert 2 PS to kW ? =",
+				"convert kW 2 PS =",
+				"2  PS  ->  kW  =",
+				"2 PS to kW ="
+			],
+			"expected": "1.471 kW"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12 PS to bhp =",
+				"12 PS bhp =",
+				"bhp 12 PS=",
+				"to bhp 12 PS =",
+				"how much is 12 PS to bhp ? =",
+				"how much is bhp 12 PS =",
+				"12  PS  ->  bhp  =",
+				"12 PS to bhp ="
+			],
+			"expected": "11.8358 hp"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"37.25 HP to kW =",
+				"37.25 HP kW =",
+				"kW 37.25 HP=",
+				"to kW 37.25 HP =",
+				"what is 37.25 HP to kW ? =",
+				"what is kW 37.25 HP =",
+				"37.25  HP  ->  kW  =",
+				"37.25 HP to kW ="
+			],
+			"expected": "27.7773 kW"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0.5 hp to kW =",
+				"0.5 hp kW =",
+				"kW 0.5 hp=",
+				"to kW 0.5 hp =",
+				"how much is 0.5 hp to kW ? =",
+				"how much is kW 0.5 hp =",
+				"0.5  hp  ->  kW  =",
+				"0.5 hp to kW ="
+			],
+			"expected": "0.37285 kW"
+		}
+	]
+}

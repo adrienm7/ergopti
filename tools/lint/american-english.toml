@@ -282,6 +282,8 @@ cataloguing = "cataloging"
 "{corpus}/catalog/languages/**" = "words counted in published corpora"
 "{tools.lint}/american-english.toml" = "the list itself"
 "{tools.test}/test-american-english.cjs" = "British words planted for the check to refuse"
+"{packages}/features/hotstrings/catalog/common/quick_answers/units.json" = "the units as people type them: « metre » and « litre » must be read"
+"{packages}/features/hotstrings/tests/common/unit/quick_answers_random.cases.json" = "questions drawn from those names"
 
 # A name or a quotation, wherever it stands.
 [exceptions.texts]

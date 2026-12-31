@@ -1,0 +1,119 @@
+--- common/hotstrings/engine/matcher/quick_answers.lua
+
+--- ==============================================================================
+--- MODULE: Quick Answers (shared)
+--- DESCRIPTION:
+--- The answer to the question a text ends with, « = » included: « 10 km en
+--- miles = » gives « 6,21371 mi ». The one door of every answerer but the sums
+--- (typed_sum.lua), which are asked first.
+---
+--- FEATURES & RATIONALE:
+--- 1. Nothing is read, not even the data, before « = » is typed.
+--- 2. The words are read in the user's language and in English, in any order
+---    (quick_answers/lexicon.lua). Two readings that mean something: the cheapest,
+---    then the likeliest, first in the data; two as likely give nothing.
+--- 3. An answer names its unit, so that a wrong reading shows.
+--- ==============================================================================
+
+local M = {}
+
+local Text = require("hotstrings.engine.matcher.quick_answers.text")
+local Lexicon = require("hotstrings.engine.matcher.quick_answers.lexicon")
+local Units = require("hotstrings.engine.matcher.quick_answers.units")
+local SumText = require("hotstrings.engine.matcher.typed_sum.text")
+
+-- The data, below common/.
+local FOLD_PATH = "core/text/data/text_fold.json"
+local FOLDER = "hotstrings/data/quick_answers/"
+
+-- Read whatever the user's language is.
+local ENGLISH = "en"
+
+-- A value past these is written with an exponent by some systems and is no everyday one.
+local LARGEST, SMALLEST = 1e15, 1e-9
+
+--- What a language needs to be read, from the data.
+--- @param read_json function (path below common/) -> decoded document.
+--- @param language string The language the user writes in.
+--- @return table prepared For M.of.
+function M.prepare(read_json, language)
+	local words = read_json(FOLDER .. "words.json").languages
+	local codes = (language == ENGLISH or words[language] == nil) and { ENGLISH } or { language, ENGLISH }
+	local lexicon = Lexicon.new(read_json(FOLD_PATH).fold)
+	local languages = {}
+	for index, code in ipairs(codes) do
+		lexicon:add_words(words[code])
+		languages[index] = { code = code, names = read_json(FOLDER .. "languages/" .. code .. ".json") }
+	end
+	return { language = codes[1], lexicon = lexicon, units = Units.install(lexicon, read_json(FOLDER .. "units.json"), languages) }
+end
+
+--- Writes a value with the decimal mark of the language, without trailing zeros.
+local function written_value(value, places, decimal)
+	local text = string.format("%." .. places .. "f", value)
+	if places > 0 then text = text:gsub("0+$", ""):gsub("%.$", "") end
+	if text == "-0" then text = "0" end
+	return (text:gsub("%.", decimal))
+end
+
+--- Keeps the best of the readings.
+local function weigh(best, meaning, cost)
+	local id = meaning.base .. " " .. meaning.from.id .. " " .. meaning.to.id
+	if best.id == id then best.cost = math.min(best.cost, cost); return end
+	local is_better = best.id == nil or cost < best.cost or (cost == best.cost and meaning.rank < best.meaning.rank)
+	if is_better then best.id, best.cost, best.meaning, best.is_tied = id, cost, meaning, false
+	elseif cost == best.cost and meaning.rank == best.meaning.rank then best.is_tied = true end
+end
+
+--- The answer to the question this text ends with, « = » included.
+--- @param before string The text up to the cursor.
+--- @param decimal_comma boolean Whether the user's language parts decimals with a comma.
+--- @param prepared table Of M.prepare.
+--- @return string|nil answer
+function M.of(before, decimal_comma, prepared)
+	local decimal = decimal_comma and "," or "."
+	local lexicon, best = prepared.lexicon, {}
+	local tokens = Text.read(lexicon.fold, before, decimal)
+	if tokens == nil then return nil end
+	local function read(question, cost_before)
+		lexicon:read(question, function(items, cost)
+			local meaning = Units.meaning(items, prepared.units)
+			if meaning then weigh(best, meaning, cost + cost_before) end
+		end)
+	end
+	read(tokens, 0)
+	if best.id == nil then
+		local seen = nil
+		lexicon:repairs(tokens, function(question)
+			best = {}
+			read(question, 0)
+			if best.id == nil then return end
+			seen = seen or {}
+			seen[best.id] = best
+		end)
+		local id, only = next(seen or {})
+		-- One slip that two words would explain is no slip anyone can be sure of.
+		if id == nil or next(seen, id) then return nil end
+		best = only
+	end
+	if best.is_tied then return nil end
+	local value, places = Units.answer(best.meaning)
+	local size = math.abs(value)
+	if size ~= 0 and (size >= LARGEST or size < SMALLEST) then return nil end
+	local unit = best.meaning.to
+	local sign = unit.sign_in and unit.sign_in[prepared.language] or unit.sign
+	return written_value(value, places, decimal) .. " " .. sign
+end
+
+--- The answer after the same space as stands before « = », as typed_sum.lua's M.written.
+function M.written(before, decimal_comma, prepared)
+	local answer = M.of(before, decimal_comma, prepared)
+	if answer == nil then return nil end
+	local chars = SumText.chars_of(before)
+	local equals = #chars
+	while chars[equals] ~= "=" do equals = equals - 1 end
+	local space = chars[equals - 1]
+	return (SumText.SPACES[space] and space or "") .. answer
+end
+
+return M

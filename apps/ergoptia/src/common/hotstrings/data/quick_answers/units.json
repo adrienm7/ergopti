@@ -1,0 +1,1196 @@
+{
+	"schema_version": 1,
+	"description": "The units « 10 km en miles = » converts, the likeliest first: where a spelling names two, the first one of a kind that fits is offered. factor: how many of the base of its dimension one unit is; offset: added after it, for the temperatures. sign: what the answer writes, sign_in: in one language. signs: how it is written in every language, its case kept: an exact sign goes before one that differs by its case. names: words by language that CLDR leaves out, or gives to another unit, which then loses them. cldr: where units_words.json takes its names, by tools/codegen/hotstrings/codegen-quick-units.cjs.",
+	"units": [
+		{
+			"id": "meter",
+			"dimension": "length",
+			"factor": 1,
+			"sign": "m",
+			"cldr": "length-meter",
+			"signs": ["m"],
+			"names": {
+				"en": ["metre", "metres"]
+			}
+		},
+		{
+			"id": "kilometer",
+			"dimension": "length",
+			"factor": 1000,
+			"sign": "km",
+			"cldr": "length-kilometer",
+			"signs": ["km"],
+			"names": {
+				"en": ["kilometre", "kilometres", "kms"],
+				"fr": ["kms", "kilo-mètre", "kilo-mètres", "borne", "bornes"]
+			}
+		},
+		{
+			"id": "decimeter",
+			"dimension": "length",
+			"factor": 0.1,
+			"sign": "dm",
+			"cldr": "length-decimeter",
+			"signs": ["dm"],
+			"names": {
+				"en": ["decimetre", "decimetres"]
+			}
+		},
+		{
+			"id": "centimeter",
+			"dimension": "length",
+			"factor": 0.01,
+			"sign": "cm",
+			"cldr": "length-centimeter",
+			"signs": ["cm"],
+			"names": {
+				"en": ["centimetre", "centimetres", "cms"],
+				"fr": ["cms"]
+			}
+		},
+		{
+			"id": "millimeter",
+			"dimension": "length",
+			"factor": 0.001,
+			"sign": "mm",
+			"cldr": "length-millimeter",
+			"signs": ["mm"],
+			"names": {
+				"en": ["millimetre", "millimetres"]
+			}
+		},
+		{
+			"id": "micrometer",
+			"dimension": "length",
+			"factor": 1e-6,
+			"sign": "µm",
+			"cldr": "length-micrometer",
+			"signs": ["µm", "μm", "um"],
+			"names": {
+				"en": ["micron", "microns", "micrometre", "micrometres"],
+				"fr": ["micron", "microns"]
+			}
+		},
+		{
+			"id": "nanometer",
+			"dimension": "length",
+			"factor": 1e-9,
+			"sign": "nm",
+			"cldr": "length-nanometer",
+			"signs": ["nm"],
+			"names": {
+				"en": ["nanometre", "nanometres"]
+			}
+		},
+		{
+			"id": "mile",
+			"dimension": "length",
+			"factor": 1609.344,
+			"sign": "mi",
+			"cldr": "length-mile",
+			"signs": ["mi"],
+			"names": {
+				"fr": ["mille terrestre", "milles terrestres", "mile", "miles"]
+			}
+		},
+		{
+			"id": "yard",
+			"dimension": "length",
+			"factor": 0.9144,
+			"sign": "yd",
+			"cldr": "length-yard",
+			"signs": ["yd", "yds"],
+			"names": {
+				"fr": ["verge", "verges"]
+			}
+		},
+		{
+			"id": "foot",
+			"dimension": "length",
+			"factor": 0.3048,
+			"sign": "ft",
+			"cldr": "length-foot",
+			"signs": ["ft", "'", "′"],
+			"names": {
+				"en": ["foot", "feet"],
+				"fr": ["pied", "pieds"]
+			}
+		},
+		{
+			"id": "inch",
+			"dimension": "length",
+			"factor": 0.0254,
+			"sign": "in",
+			"cldr": "length-inch",
+			"signs": ["in", "\"", "″"],
+			"names": {
+				"en": ["inch", "inches"],
+				"fr": ["pouce", "pouces"]
+			}
+		},
+		{
+			"id": "nautical_mile",
+			"dimension": "length",
+			"factor": 1852,
+			"sign": "NM",
+			"cldr": "length-nautical-mile",
+			"signs": ["NM", "nmi"],
+			"names": {
+				"fr": ["mille marin", "milles marins", "mille nautique", "milles nautiques"]
+			}
+		},
+		{
+			"id": "light_year",
+			"dimension": "length",
+			"factor": 9460730472580800,
+			"sign": "ly",
+			"cldr": "length-light-year",
+			"signs": ["ly"],
+			"names": {
+				"fr": ["année-lumière", "années-lumière", "al"]
+			}
+		},
+		{
+			"id": "astronomical_unit",
+			"dimension": "length",
+			"factor": 149597870700,
+			"sign": "au",
+			"cldr": "length-astronomical-unit",
+			"signs": ["au", "AU"]
+		},
+		{
+			"id": "gram",
+			"dimension": "mass",
+			"factor": 1,
+			"sign": "g",
+			"cldr": "mass-gram",
+			"signs": ["g", "gr"],
+			"names": {
+				"en": ["gramme", "grammes", "gms"]
+			}
+		},
+		{
+			"id": "kilogram",
+			"dimension": "mass",
+			"factor": 1000,
+			"sign": "kg",
+			"cldr": "mass-kilogram",
+			"signs": ["kg", "kgs", "Kg"],
+			"names": {
+				"en": ["kilo", "kilos"],
+				"fr": ["kilo", "kilos"]
+			}
+		},
+		{
+			"id": "milligram",
+			"dimension": "mass",
+			"factor": 0.001,
+			"sign": "mg",
+			"cldr": "mass-milligram",
+			"signs": ["mg"]
+		},
+		{
+			"id": "microgram",
+			"dimension": "mass",
+			"factor": 1e-6,
+			"sign": "µg",
+			"cldr": "mass-microgram",
+			"signs": ["µg", "μg", "ug", "mcg"]
+		},
+		{
+			"id": "tonne",
+			"dimension": "mass",
+			"factor": 1000000.0,
+			"sign": "t",
+			"cldr": "mass-tonne",
+			"signs": ["t"],
+			"names": {
+				"en": ["metric ton", "metric tons"],
+				"fr": ["tonne métrique", "tonnes métriques"]
+			}
+		},
+		{
+			"id": "pound",
+			"dimension": "mass",
+			"factor": 453.59237,
+			"sign": "lb",
+			"cldr": "mass-pound",
+			"signs": ["lb", "lbs"],
+			"names": {
+				"en": ["pound", "pounds"],
+				"fr": ["livre", "livres"]
+			}
+		},
+		{
+			"id": "ounce",
+			"dimension": "mass",
+			"factor": 28.349523125,
+			"sign": "oz",
+			"cldr": "mass-ounce",
+			"signs": ["oz"],
+			"names": {
+				"fr": ["once", "onces"]
+			}
+		},
+		{
+			"id": "stone",
+			"dimension": "mass",
+			"factor": 6350.29318,
+			"sign": "st",
+			"cldr": "mass-stone",
+			"signs": ["st"]
+		},
+		{
+			"id": "short_ton",
+			"dimension": "mass",
+			"factor": 907184.74,
+			"sign": "sh tn",
+			"cldr": "mass-ton",
+			"names": {
+				"en": ["short ton", "short tons", "US ton", "US tons"],
+				"fr": ["tonne courte", "tonnes courtes"]
+			}
+		},
+		{
+			"id": "carat",
+			"dimension": "mass",
+			"factor": 0.2,
+			"sign": "ct",
+			"cldr": "mass-carat",
+			"signs": ["ct"]
+		},
+		{
+			"id": "celsius",
+			"dimension": "temperature",
+			"factor": 1,
+			"sign": "°C",
+			"cldr": "temperature-celsius",
+			"signs": ["°C", "C", "℃"],
+			"names": {
+				"en": [
+					"celsius",
+					"degree celsius",
+					"degrees celsius",
+					"centigrade",
+					"degrees centigrade",
+					"degrees C",
+					"degree C"
+				],
+				"fr": [
+					"celsius",
+					"degré celsius",
+					"degrés celsius",
+					"degrés C",
+					"degré C",
+					"centigrade",
+					"centigrades"
+				]
+			}
+		},
+		{
+			"id": "fahrenheit",
+			"dimension": "temperature",
+			"factor": 0.5555555555555556,
+			"offset": -17.77777777777778,
+			"sign": "°F",
+			"cldr": "temperature-fahrenheit",
+			"signs": ["°F", "F", "℉"],
+			"names": {
+				"en": ["fahrenheit", "degree fahrenheit", "degrees fahrenheit", "degrees F", "degree F"],
+				"fr": ["fahrenheit", "degré fahrenheit", "degrés fahrenheit", "degrés F", "degré F"]
+			}
+		},
+		{
+			"id": "kelvin",
+			"dimension": "temperature",
+			"factor": 1,
+			"offset": -273.15,
+			"sign": "K",
+			"cldr": "temperature-kelvin",
+			"signs": ["K"],
+			"names": {
+				"en": ["kelvin", "kelvins"]
+			}
+		},
+		{
+			"id": "second",
+			"dimension": "duration",
+			"factor": 1,
+			"sign": "s",
+			"cldr": "duration-second",
+			"signs": ["s", "sec", "secs"]
+		},
+		{
+			"id": "minute",
+			"dimension": "duration",
+			"factor": 60,
+			"sign": "min",
+			"cldr": "duration-minute",
+			"signs": ["min", "mins", "mn", "m"]
+		},
+		{
+			"id": "hour",
+			"dimension": "duration",
+			"factor": 3600,
+			"sign": "h",
+			"cldr": "duration-hour",
+			"signs": ["h", "hr", "hrs"]
+		},
+		{
+			"id": "day",
+			"dimension": "duration",
+			"factor": 86400,
+			"sign": "d",
+			"cldr": "duration-day",
+			"names": {
+				"en": ["day", "days"],
+				"fr": ["jour", "jours", "j"]
+			}
+		},
+		{
+			"id": "week",
+			"dimension": "duration",
+			"factor": 604800,
+			"sign": "wk",
+			"cldr": "duration-week",
+			"names": {
+				"en": ["week", "weeks", "wk", "wks"],
+				"fr": ["semaine", "semaines", "sem"]
+			}
+		},
+		{
+			"id": "year",
+			"dimension": "duration",
+			"factor": 31557600,
+			"sign": "yr",
+			"cldr": "duration-year",
+			"names": {
+				"en": ["year", "years", "yr", "yrs"],
+				"fr": ["an", "ans", "année", "années"]
+			}
+		},
+		{
+			"id": "millisecond",
+			"dimension": "duration",
+			"factor": 0.001,
+			"sign": "ms",
+			"cldr": "duration-millisecond",
+			"signs": ["ms"]
+		},
+		{
+			"id": "microsecond",
+			"dimension": "duration",
+			"factor": 1e-6,
+			"sign": "µs",
+			"cldr": "duration-microsecond",
+			"signs": ["µs", "μs"]
+		},
+		{
+			"id": "nanosecond",
+			"dimension": "duration",
+			"factor": 1e-9,
+			"sign": "ns",
+			"cldr": "duration-nanosecond",
+			"signs": ["ns"]
+		},
+		{
+			"id": "liter",
+			"dimension": "volume",
+			"factor": 1,
+			"sign": "L",
+			"cldr": "volume-liter",
+			"signs": ["l", "L"],
+			"names": {
+				"en": ["litre", "litres"]
+			}
+		},
+		{
+			"id": "hectoliter",
+			"dimension": "volume",
+			"factor": 100,
+			"sign": "hL",
+			"cldr": "volume-hectoliter",
+			"signs": ["hl", "hL"]
+		},
+		{
+			"id": "deciliter",
+			"dimension": "volume",
+			"factor": 0.1,
+			"sign": "dL",
+			"cldr": "volume-deciliter",
+			"signs": ["dl", "dL"]
+		},
+		{
+			"id": "centiliter",
+			"dimension": "volume",
+			"factor": 0.01,
+			"sign": "cL",
+			"cldr": "volume-centiliter",
+			"signs": ["cl", "cL"]
+		},
+		{
+			"id": "milliliter",
+			"dimension": "volume",
+			"factor": 0.001,
+			"sign": "mL",
+			"cldr": "volume-milliliter",
+			"signs": ["ml", "mL"],
+			"names": {
+				"en": ["millilitre", "millilitres"]
+			}
+		},
+		{
+			"id": "cubic_meter",
+			"dimension": "volume",
+			"factor": 1000,
+			"sign": "m³",
+			"cldr": "volume-cubic-meter",
+			"signs": ["m³", "m3", "m^3"],
+			"names": {
+				"en": ["cubic metre", "cubic metres"],
+				"fr": ["mètre cube", "mètres cubes", "mètre cubes", "mètres cube"]
+			}
+		},
+		{
+			"id": "cubic_centimeter",
+			"dimension": "volume",
+			"factor": 0.001,
+			"sign": "cm³",
+			"cldr": "volume-cubic-centimeter",
+			"signs": ["cm³", "cm3", "cm^3", "cc"]
+		},
+		{
+			"id": "cubic_foot",
+			"dimension": "volume",
+			"factor": 28.316846592,
+			"sign": "ft³",
+			"cldr": "volume-cubic-foot",
+			"signs": ["ft³", "ft3", "ft^3", "cu ft"]
+		},
+		{
+			"id": "cubic_inch",
+			"dimension": "volume",
+			"factor": 0.016387064,
+			"sign": "in³",
+			"cldr": "volume-cubic-inch",
+			"signs": ["in³", "in3", "in^3", "cu in"]
+		},
+		{
+			"id": "gallon",
+			"dimension": "volume",
+			"factor": 3.785411784,
+			"sign": "gal",
+			"cldr": "volume-gallon",
+			"signs": ["gal"],
+			"names": {
+				"en": ["gallon", "gallons", "US gallon", "US gallons"],
+				"fr": ["gallon", "gallons", "gallon américain", "gallons américains"]
+			}
+		},
+		{
+			"id": "imperial_gallon",
+			"dimension": "volume",
+			"factor": 4.54609,
+			"sign": "imp gal",
+			"cldr": "volume-gallon-imperial",
+			"names": {
+				"en": ["imperial gallon", "imperial gallons", "UK gallon", "UK gallons"],
+				"fr": ["gallon impérial", "gallons impériaux", "gallon anglais", "gallons anglais"]
+			}
+		},
+		{
+			"id": "quart",
+			"dimension": "volume",
+			"factor": 0.946352946,
+			"sign": "qt",
+			"cldr": "volume-quart",
+			"signs": ["qt", "qts"],
+			"names": {
+				"en": ["quart", "quarts"],
+				"fr": ["quart américain", "quarts américains"]
+			}
+		},
+		{
+			"id": "pint",
+			"dimension": "volume",
+			"factor": 0.473176473,
+			"sign": "pt",
+			"cldr": "volume-pint",
+			"signs": ["pt", "pts"],
+			"names": {
+				"en": ["pint", "pints", "US pint", "US pints"]
+			}
+		},
+		{
+			"id": "imperial_pint",
+			"dimension": "volume",
+			"factor": 0.56826125,
+			"sign": "imp pt",
+			"cldr": "volume-pint-imperial",
+			"names": {
+				"en": ["imperial pint", "imperial pints", "UK pint", "UK pints"],
+				"fr": ["pinte anglaise", "pintes anglaises", "pinte impériale", "pintes impériales"]
+			}
+		},
+		{
+			"id": "cup",
+			"dimension": "volume",
+			"factor": 0.2365882365,
+			"sign": "cup",
+			"cldr": "volume-cup",
+			"signs": ["cup"],
+			"names": {
+				"en": ["cup", "cups", "US cup", "US cups"],
+				"fr": ["cup", "cups", "tasse américaine", "tasses américaines"]
+			}
+		},
+		{
+			"id": "metric_cup",
+			"dimension": "volume",
+			"factor": 0.25,
+			"sign": "tasse (25 cL)",
+			"cldr": "volume-cup-metric",
+			"names": {
+				"en": ["metric cup", "metric cups"],
+				"fr": ["tasse", "tasses", "tasse à café américaine"]
+			}
+		},
+		{
+			"id": "fluid_ounce",
+			"dimension": "volume",
+			"factor": 0.0295735295625,
+			"sign": "fl oz",
+			"cldr": "volume-fluid-ounce",
+			"signs": ["fl oz", "floz"],
+			"names": {
+				"en": ["fluid ounce", "fluid ounces"],
+				"fr": ["once liquide", "onces liquides"]
+			}
+		},
+		{
+			"id": "imperial_fluid_ounce",
+			"dimension": "volume",
+			"factor": 0.0284130625,
+			"sign": "imp fl oz",
+			"cldr": "volume-fluid-ounce-imperial",
+			"names": {
+				"en": [
+					"imperial fluid ounce",
+					"imperial fluid ounces",
+					"UK fluid ounce",
+					"UK fluid ounces"
+				],
+				"fr": ["once liquide impériale", "onces liquides impériales"]
+			}
+		},
+		{
+			"id": "tablespoon",
+			"dimension": "volume",
+			"factor": 0.015,
+			"sign": "tbsp",
+			"signs": ["tbsp", "tbs", "Tbsp"],
+			"names": {
+				"en": ["tablespoon", "tablespoons", "table spoon", "table spoons"],
+				"fr": [
+					"cuillère à soupe",
+					"cuillères à soupe",
+					"cuiller à soupe",
+					"cuillers à soupe",
+					"càs",
+					"cs",
+					"cuil à soupe",
+					"c à s"
+				]
+			}
+		},
+		{
+			"id": "teaspoon",
+			"dimension": "volume",
+			"factor": 0.005,
+			"sign": "tsp",
+			"signs": ["tsp"],
+			"names": {
+				"en": ["teaspoon", "teaspoons", "tea spoon", "tea spoons"],
+				"fr": [
+					"cuillère à café",
+					"cuillères à café",
+					"cuiller à café",
+					"cuillers à café",
+					"càc",
+					"cc",
+					"cuil à café",
+					"c à c"
+				]
+			}
+		},
+		{
+			"id": "barrel",
+			"dimension": "volume",
+			"factor": 158.987294928,
+			"sign": "bbl",
+			"cldr": "volume-barrel",
+			"signs": ["bbl"],
+			"names": {
+				"en": ["barrel", "barrels"],
+				"fr": ["baril", "barils"]
+			}
+		},
+		{
+			"id": "square_meter",
+			"dimension": "area",
+			"factor": 1,
+			"sign": "m²",
+			"cldr": "area-square-meter",
+			"signs": ["m²", "m2", "m^2", "sqm", "sq m"],
+			"names": {
+				"en": ["square metre", "square metres", "sq meter", "sq meters"],
+				"fr": ["mètre carré", "mètres carrés", "mètre carrés", "mètres carré"]
+			}
+		},
+		{
+			"id": "square_kilometer",
+			"dimension": "area",
+			"factor": 1000000.0,
+			"sign": "km²",
+			"cldr": "area-square-kilometer",
+			"signs": ["km²", "km2", "km^2", "sq km"],
+			"names": {
+				"en": ["square kilometre", "square kilometres"],
+				"fr": ["kilomètre carré", "kilomètres carrés"]
+			}
+		},
+		{
+			"id": "square_centimeter",
+			"dimension": "area",
+			"factor": 0.0001,
+			"sign": "cm²",
+			"cldr": "area-square-centimeter",
+			"signs": ["cm²", "cm2", "cm^2"]
+		},
+		{
+			"id": "square_millimeter",
+			"dimension": "area",
+			"factor": 1e-6,
+			"sign": "mm²",
+			"signs": ["mm²", "mm2", "mm^2"],
+			"names": {
+				"en": [
+					"square millimeter",
+					"square millimeters",
+					"square millimetre",
+					"square millimetres"
+				],
+				"fr": ["millimètre carré", "millimètres carrés"]
+			}
+		},
+		{
+			"id": "hectare",
+			"dimension": "area",
+			"factor": 10000.0,
+			"sign": "ha",
+			"cldr": "area-hectare",
+			"signs": ["ha"]
+		},
+		{
+			"id": "are",
+			"dimension": "area",
+			"factor": 100,
+			"sign": "a",
+			"names": {
+				"fr": ["are", "ares"]
+			}
+		},
+		{
+			"id": "acre",
+			"dimension": "area",
+			"factor": 4046.8564224,
+			"sign": "ac",
+			"cldr": "area-acre",
+			"signs": ["ac"]
+		},
+		{
+			"id": "square_foot",
+			"dimension": "area",
+			"factor": 0.09290304,
+			"sign": "ft²",
+			"cldr": "area-square-foot",
+			"signs": ["ft²", "ft2", "ft^2", "sqft", "sq ft"],
+			"names": {
+				"en": ["square foot", "square feet"],
+				"fr": ["pied carré", "pieds carrés"]
+			}
+		},
+		{
+			"id": "square_inch",
+			"dimension": "area",
+			"factor": 0.00064516,
+			"sign": "in²",
+			"cldr": "area-square-inch",
+			"signs": ["in²", "in2", "in^2", "sq in"]
+		},
+		{
+			"id": "square_yard",
+			"dimension": "area",
+			"factor": 0.83612736,
+			"sign": "yd²",
+			"cldr": "area-square-yard",
+			"signs": ["yd²", "yd2", "yd^2", "sq yd"]
+		},
+		{
+			"id": "square_mile",
+			"dimension": "area",
+			"factor": 2589988.110336,
+			"sign": "mi²",
+			"cldr": "area-square-mile",
+			"signs": ["mi²", "mi2", "mi^2", "sq mi"]
+		},
+		{
+			"id": "kilometer_per_hour",
+			"dimension": "speed",
+			"factor": 0.2777777777777778,
+			"sign": "km/h",
+			"cldr": "speed-kilometer-per-hour",
+			"signs": ["km/h", "kmh", "kph", "km/hr", "kmph"],
+			"names": {
+				"en": ["kilometres per hour", "kilometre per hour", "km per hour", "kilometers an hour"],
+				"fr": [
+					"km heure",
+					"km à l'heure",
+					"km par heure",
+					"kilomètres heure",
+					"kilomètres par heure",
+					"kilomètres à l'heure",
+					"kilomètre heure"
+				]
+			}
+		},
+		{
+			"id": "meter_per_second",
+			"dimension": "speed",
+			"factor": 1,
+			"sign": "m/s",
+			"cldr": "speed-meter-per-second",
+			"signs": ["m/s", "mps"],
+			"names": {
+				"en": ["metres per second", "metre per second"],
+				"fr": ["mètres seconde"]
+			}
+		},
+		{
+			"id": "mile_per_hour",
+			"dimension": "speed",
+			"factor": 0.44704,
+			"sign": "mph",
+			"cldr": "speed-mile-per-hour",
+			"signs": ["mph", "mi/h"],
+			"names": {
+				"en": ["miles an hour", "miles per hour"],
+				"fr": ["miles par heure", "miles à l'heure", "miles heure"]
+			}
+		},
+		{
+			"id": "knot",
+			"dimension": "speed",
+			"factor": 0.5144444444444445,
+			"sign": "kn",
+			"cldr": "speed-knot",
+			"signs": ["kn", "kt", "kts"],
+			"names": {
+				"en": ["knot", "knots"],
+				"fr": ["nœud", "nœuds"]
+			}
+		},
+		{
+			"id": "foot_per_second",
+			"dimension": "speed",
+			"factor": 0.3048,
+			"sign": "ft/s",
+			"signs": ["ft/s", "fps"],
+			"names": {
+				"en": ["foot per second", "feet per second"],
+				"fr": ["pied par seconde", "pieds par seconde"]
+			}
+		},
+		{
+			"id": "byte",
+			"dimension": "data",
+			"factor": 8,
+			"sign": "B",
+			"sign_in": {
+				"fr": "o"
+			},
+			"cldr": "digital-byte",
+			"signs": ["B"],
+			"names": {
+				"fr": ["octet", "octets", "o"]
+			}
+		},
+		{
+			"id": "bit",
+			"dimension": "data",
+			"factor": 1,
+			"sign": "bit",
+			"cldr": "digital-bit",
+			"signs": ["bit", "bits"]
+		},
+		{
+			"id": "kilobyte",
+			"dimension": "data",
+			"factor": 8000,
+			"sign": "kB",
+			"sign_in": {
+				"fr": "ko"
+			},
+			"cldr": "digital-kilobyte",
+			"signs": ["kB", "KB"],
+			"names": {
+				"fr": ["kilooctet", "kilooctets", "ko", "kilo", "kilos", "Ko"]
+			}
+		},
+		{
+			"id": "kilobit",
+			"dimension": "data",
+			"factor": 1000,
+			"sign": "kb",
+			"cldr": "digital-kilobit",
+			"signs": ["kb", "kbit", "kbits"]
+		},
+		{
+			"id": "megabyte",
+			"dimension": "data",
+			"factor": 8000000,
+			"sign": "MB",
+			"sign_in": {
+				"fr": "Mo"
+			},
+			"cldr": "digital-megabyte",
+			"signs": ["MB"],
+			"names": {
+				"fr": ["mégaoctet", "mégaoctets", "Mo", "méga", "mégas"]
+			}
+		},
+		{
+			"id": "megabit",
+			"dimension": "data",
+			"factor": 1000000,
+			"sign": "Mb",
+			"cldr": "digital-megabit",
+			"signs": ["Mb", "Mbit", "Mbits"]
+		},
+		{
+			"id": "gigabyte",
+			"dimension": "data",
+			"factor": 8000000000,
+			"sign": "GB",
+			"sign_in": {
+				"fr": "Go"
+			},
+			"cldr": "digital-gigabyte",
+			"signs": ["GB"],
+			"names": {
+				"fr": ["gigaoctet", "gigaoctets", "Go", "giga", "gigas"]
+			}
+		},
+		{
+			"id": "gigabit",
+			"dimension": "data",
+			"factor": 1000000000,
+			"sign": "Gb",
+			"cldr": "digital-gigabit",
+			"signs": ["Gb", "Gbit", "Gbits"]
+		},
+		{
+			"id": "terabyte",
+			"dimension": "data",
+			"factor": 8000000000000,
+			"sign": "TB",
+			"sign_in": {
+				"fr": "To"
+			},
+			"cldr": "digital-terabyte",
+			"signs": ["TB"],
+			"names": {
+				"fr": ["téraoctet", "téraoctets", "To", "téra", "téras"]
+			}
+		},
+		{
+			"id": "terabit",
+			"dimension": "data",
+			"factor": 1000000000000,
+			"sign": "Tb",
+			"cldr": "digital-terabit",
+			"signs": ["Tb", "Tbit", "Tbits"]
+		},
+		{
+			"id": "petabyte",
+			"dimension": "data",
+			"factor": 8000000000000000,
+			"sign": "PB",
+			"sign_in": {
+				"fr": "Po"
+			},
+			"cldr": "digital-petabyte",
+			"signs": ["PB"],
+			"names": {
+				"fr": ["pétaoctet", "pétaoctets", "Po", "péta", "pétas"]
+			}
+		},
+		{
+			"id": "kibibyte",
+			"dimension": "data",
+			"factor": 8192,
+			"sign": "KiB",
+			"sign_in": {
+				"fr": "Kio"
+			},
+			"signs": ["KiB"],
+			"names": {
+				"en": ["kibibyte", "kibibytes"],
+				"fr": ["kibioctet", "kibioctets", "Kio"]
+			}
+		},
+		{
+			"id": "mebibyte",
+			"dimension": "data",
+			"factor": 8388608,
+			"sign": "MiB",
+			"sign_in": {
+				"fr": "Mio"
+			},
+			"signs": ["MiB"],
+			"names": {
+				"en": ["mebibyte", "mebibytes"],
+				"fr": ["mébioctet", "mébioctets", "Mio"]
+			}
+		},
+		{
+			"id": "gibibyte",
+			"dimension": "data",
+			"factor": 8589934592,
+			"sign": "GiB",
+			"sign_in": {
+				"fr": "Gio"
+			},
+			"signs": ["GiB"],
+			"names": {
+				"en": ["gibibyte", "gibibytes"],
+				"fr": ["gibioctet", "gibioctets", "Gio"]
+			}
+		},
+		{
+			"id": "tebibyte",
+			"dimension": "data",
+			"factor": 8796093022208,
+			"sign": "TiB",
+			"sign_in": {
+				"fr": "Tio"
+			},
+			"signs": ["TiB"],
+			"names": {
+				"en": ["tebibyte", "tebibytes"],
+				"fr": ["tébioctet", "tébioctets", "Tio"]
+			}
+		},
+		{
+			"id": "kilobyte_per_second",
+			"dimension": "data_rate",
+			"factor": 8000,
+			"sign": "kB/s",
+			"sign_in": {
+				"fr": "ko/s"
+			},
+			"signs": ["kB/s", "kBps"],
+			"names": {
+				"en": ["kilobyte per second", "kilobytes per second"],
+				"fr": ["ko/s", "kilooctet par seconde", "kilooctets par seconde"]
+			}
+		},
+		{
+			"id": "kilobit_per_second",
+			"dimension": "data_rate",
+			"factor": 1000,
+			"sign": "kbit/s",
+			"signs": ["kbit/s", "kbits/s", "kb/s", "kbps"],
+			"names": {
+				"en": ["kilobit per second", "kilobits per second"],
+				"fr": ["kilobit par seconde", "kilobits par seconde"]
+			}
+		},
+		{
+			"id": "megabyte_per_second",
+			"dimension": "data_rate",
+			"factor": 8000000,
+			"sign": "MB/s",
+			"sign_in": {
+				"fr": "Mo/s"
+			},
+			"signs": ["MB/s", "MBps"],
+			"names": {
+				"en": ["megabyte per second", "megabytes per second"],
+				"fr": ["Mo/s", "mégaoctet par seconde", "mégaoctets par seconde"]
+			}
+		},
+		{
+			"id": "megabit_per_second",
+			"dimension": "data_rate",
+			"factor": 1000000,
+			"sign": "Mbit/s",
+			"signs": ["Mbit/s", "Mbits/s", "Mb/s", "Mbps"],
+			"names": {
+				"en": ["megabit per second", "megabits per second"],
+				"fr": ["mégabit par seconde", "mégabits par seconde"]
+			}
+		},
+		{
+			"id": "gigabyte_per_second",
+			"dimension": "data_rate",
+			"factor": 8000000000,
+			"sign": "GB/s",
+			"sign_in": {
+				"fr": "Go/s"
+			},
+			"signs": ["GB/s", "GBps"],
+			"names": {
+				"en": ["gigabyte per second", "gigabytes per second"],
+				"fr": ["Go/s", "gigaoctet par seconde", "gigaoctets par seconde"]
+			}
+		},
+		{
+			"id": "gigabit_per_second",
+			"dimension": "data_rate",
+			"factor": 1000000000,
+			"sign": "Gbit/s",
+			"signs": ["Gbit/s", "Gbits/s", "Gb/s", "Gbps"],
+			"names": {
+				"en": ["gigabit per second", "gigabits per second"],
+				"fr": ["gigabit par seconde", "gigabits par seconde"]
+			}
+		},
+		{
+			"id": "joule",
+			"dimension": "energy",
+			"factor": 1,
+			"sign": "J",
+			"cldr": "energy-joule",
+			"signs": ["J"]
+		},
+		{
+			"id": "kilojoule",
+			"dimension": "energy",
+			"factor": 1000,
+			"sign": "kJ",
+			"cldr": "energy-kilojoule",
+			"signs": ["kJ", "kj"]
+		},
+		{
+			"id": "kilocalorie",
+			"dimension": "energy",
+			"factor": 4184,
+			"sign": "kcal",
+			"cldr": "energy-kilocalorie",
+			"signs": ["kcal", "Cal"],
+			"names": {
+				"fr": ["kilocalorie", "kilocalories"]
+			}
+		},
+		{
+			"id": "calorie",
+			"dimension": "energy",
+			"factor": 4.184,
+			"sign": "cal",
+			"cldr": "energy-calorie",
+			"signs": ["cal"]
+		},
+		{
+			"id": "kilowatt_hour",
+			"dimension": "energy",
+			"factor": 3600000.0,
+			"sign": "kWh",
+			"cldr": "energy-kilowatt-hour",
+			"signs": ["kWh"]
+		},
+		{
+			"id": "bar",
+			"dimension": "pressure",
+			"factor": 100000.0,
+			"sign": "bar",
+			"cldr": "pressure-bar",
+			"signs": ["bar", "bars"]
+		},
+		{
+			"id": "hectopascal",
+			"dimension": "pressure",
+			"factor": 100,
+			"sign": "hPa",
+			"cldr": "pressure-hectopascal",
+			"signs": ["hPa"]
+		},
+		{
+			"id": "pascal",
+			"dimension": "pressure",
+			"factor": 1,
+			"sign": "Pa",
+			"cldr": "pressure-pascal",
+			"signs": ["Pa"]
+		},
+		{
+			"id": "psi",
+			"dimension": "pressure",
+			"factor": 6894.757293168,
+			"sign": "psi",
+			"cldr": "pressure-pound-force-per-square-inch",
+			"signs": ["psi"]
+		},
+		{
+			"id": "atmosphere",
+			"dimension": "pressure",
+			"factor": 101325,
+			"sign": "atm",
+			"cldr": "pressure-atmosphere",
+			"signs": ["atm"]
+		},
+		{
+			"id": "mmhg",
+			"dimension": "pressure",
+			"factor": 133.322387415,
+			"sign": "mmHg",
+			"cldr": "pressure-millimeter-ofhg",
+			"signs": ["mmHg"]
+		},
+		{
+			"id": "watt",
+			"dimension": "power",
+			"factor": 1,
+			"sign": "W",
+			"cldr": "power-watt",
+			"signs": ["W"]
+		},
+		{
+			"id": "kilowatt",
+			"dimension": "power",
+			"factor": 1000,
+			"sign": "kW",
+			"cldr": "power-kilowatt",
+			"signs": ["kW"]
+		},
+		{
+			"id": "metric_horsepower",
+			"dimension": "power",
+			"factor": 735.49875,
+			"sign": "PS",
+			"signs": ["PS"],
+			"names": {
+				"en": ["metric horsepower"],
+				"fr": ["cheval", "chevaux", "ch", "cheval-vapeur", "chevaux-vapeur", "cv"]
+			}
+		},
+		{
+			"id": "horsepower",
+			"dimension": "power",
+			"factor": 745.6998715822702,
+			"sign": "hp",
+			"cldr": "power-horsepower",
+			"signs": ["hp", "HP", "bhp"]
+		}
+	]
+}
