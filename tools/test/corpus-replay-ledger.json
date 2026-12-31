@@ -74,6 +74,16 @@
 				]
 			}
 		},
+		"phone_widgets": {
+			"why": "The widgets of a home screen exist on the phones alone: a JS check holds the table, and the suites of the Android and iOS keyboards replay it, in languages this gate does not read. No system of the computers gives an application a widget of a home screen to fill from its typing statistics.",
+			"tables": {
+				"packages/features/touch-keyboard/tests/common/unit/widget_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
+			}
+		},
 		"one_reader": {
 			"why": "The OS named reads its settings through the shared TOML codec alone, which the codec suites hold: it has no scalar reader of its own to compare.",
 			"tables": {

@@ -814,6 +814,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-widgets",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/widgets.json"],
+			"version": 1
+		},
+		{
 			"id": "updater-asset-signing",
 			"files": ["{updater.package}/catalog/common/asset_signing.json"],
 			"version": 1,
