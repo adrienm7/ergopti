@@ -226,7 +226,7 @@ reason. Only a run on `eb9ecd6a6f` or later gives a score.
 | `RemapLeaseGuardian.swift`            | 89.93 % of 1479 | 1031   | 299       | 69       | 80            | 2       | `a4a56de8d7`, 30 December |
 | `RemapLeaseWorker.swift`              | 93.21 % of 1936 | 1436   | 184       | 60       | 58            | 2       | `fdaf5cce6d`, 30 December |
 | `main.swift`                          | 77.62 % of 724  | 478    | 84        | 46       | 116           | 46      | `f288109d9f`, 30 December |
-| `InstalledPhysicalSourceBridge.swift` | 89.71 % of 544  | 407    | 81        | 32       | 24            | 0       | `4edac256a4`, 31 December |
+| `InstalledPhysicalSourceBridge.swift` | 89.65 % of 541  | 404    | 81        | 32       | 24            | 0       | `4edac256a4`, 31 December |
 | `OwnedSuspendedImageGuardian.swift`   | 73.43 % of 1513 | 1008   | 103       | 306      | 96            | 0       | `4edac256a4`, 31 December |
 | `CatalogUpdateUserDriver.swift`       | 99.07 % of 107  | 106    | 0         | 0        | 1             | 0       | `27e6c23707`, 31 December |
 | `CopyHandover.swift`                  | 71.43 % of 14   | 10     | 0         | 0        | 4             | 0       | `27e6c23707`, 31 December |
@@ -464,17 +464,30 @@ measured again after its repair (`1cd88a8c0e`): the same mutants are left.
 | `OwnedRuntimePublisherIdentity.swift`             | 62     | 1        | 7             | 16         | 97.83 %     |
 | `OwnedRuntimeServiceLifecycleLock.swift`          | 118    | 0        | 18            | 16         | 94.30 %     |
 | `OwnedRuntimeServiceRepairEntry.swift`            | 1      | 0        | 0             | 0          | 100.00 %    |
-| `OwnedRuntimeUserConsoleOwner.swift`              | 144    | 0        | 23            | 32         | 94.78 %     |
+| `OwnedRuntimeUserConsoleOwner.swift`              | 144    | 0        | 23            | 32         | 94.80 %     |
 | `OwnedRuntimeVirtualHIDProvisionOwner.swift`      | 9      | 0        | 0             | 1          | 100.00 %    |
 | `OwnedVHDReportCapture.swift`                     | 15     | 0        | 0             | 4          | 100.00 %    |
 | `OwnedVirtualHIDDaemonReportClock.swift`          | 13     | 2        | 0             | 10         | 93.33 %     |
-| `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 377    | 0        | 3             | 57         | 99.74 %     |
+| `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 377    | 1        | 3             | 57         | 99.65 %     |
 | `OwnedVirtualHIDDaemonReportObserver.swift`       | 364    | 0        | 0             | 83         | 100.00 %    |
 | `OwnedVirtualHIDDaemonReportProtocol.swift`       | 0      | 0        | 0             | 0          | 100.00 %    |
 | `OwnedVirtualHIDDaemonReportRequestChannel.swift` | 239    | 1        | 0             | 42         | 99.86 %     |
 | `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 193    | 1        | 13            | 25         | 97.06 %     |
 | `OwnedVirtualHIDDaemonReportWorker.swift`         | 45     | 7        | 0             | 4          | 95.27 %     |
-| **All**                                           | 2987   | 32       | 199           | 534        | **97.63 %** |
+| **All**                                           | 2987   | 33       | 199           | 534        | **97.62 %** |
+
+Measured again on 31 December after their repair: the two lines of `UserConsoleOwner`
+and `ReportMainOperation`. Two things that run taught:
+
+- On a busy machine three mutants of the capture bridge declared equivalent came out as
+  killed, by tests that have nothing to do with them, and as equivalent when judged
+  again alone. A kill is believed at once, so a few false ones may hide in any score
+  here.
+- Two locks of `ReportMainOperation` (346, 384) are judged by threads that must meet by
+  luck, for the lock of a static list cannot be held from a test. The test noticed a
+  missing one in 47 and 27 runs of 60. Since `90c55dab72` it counts the owners the list
+  lost, and notices it in 60 and 48 runs of 60, never when the locks are there. The
+  second (384) may still come out as a survivor. It did in this run, made before that.
 
 ### Left to a Mac, or to nobody
 

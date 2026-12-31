@@ -3100,6 +3100,7 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	22	uncovered	statement	_ = script.executeAndReturnError(&error)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	180	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	182	uncovered	boolean	false	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	384	survived	statement	rootsLock.lock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportRequestChannel.swift	139	survived	assignment	address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportStageOwner.swift	79	uncovered	statement	acl_free(UnsafeMutableRawPointer(acl))	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportStageOwner.swift	79	uncovered	assignment	errno = 0	
