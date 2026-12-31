@@ -3103,6 +3103,43 @@
 			"covers": {
 				"phone": ["allSettings"]
 			}
+		},
+		{
+			"id": "home-screen-widgets",
+			"category": "statistics",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"systems": {
+				"windows": {
+					"reason": "home_screen"
+				},
+				"macos": {
+					"reason": "home_screen"
+				},
+				"linux": {
+					"reason": "home_screen"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Widgets on the home screen",
+					"summary": "36 widgets for the home screen: the speed of the day, a goal of words, the layout, the themes, emojis to copy.",
+					"details": "Each one comes in several sizes and in the colors of the keyboard, of the phone, light or dark. Some show numbers, others copy a sign, change the theme, or start an exercise. Those that show the applications, the pinned clips or a note say so before they are added. With the statistics off, a widget says so instead of a number.",
+					"example": "In the settings, open “Widgets”, choose “Goal of the day”, then “Add to the home screen”.",
+					"keywords": ["widget", "home screen", "goal", "streak"]
+				},
+				"fr": {
+					"name": "Des widgets sur l’écran d’accueil",
+					"summary": "36 widgets pour l’écran d’accueil : la vitesse du jour, un objectif de mots, la disposition, les thèmes, des emojis à copier.",
+					"details": "Chacun existe en plusieurs tailles, aux couleurs du clavier ou du téléphone, claires ou sombres. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les applications, les copies épinglées ou une note le disent avant l’ajout. Statistiques coupées, un widget le dit au lieu d’afficher un nombre.",
+					"example": "Dans les réglages, ouvrir « Widgets », choisir « Objectif du jour », puis « Ajouter à l’écran d’accueil ».",
+					"keywords": ["widget", "écran d’accueil", "objectif", "série"]
+				}
+			}
 		}
 	]
 }

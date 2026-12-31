@@ -11582,6 +11582,98 @@
 			}
 		},
 		{
+			"id": "home-screen-widgets",
+			"module": "packages/features/touch-keyboard",
+			"category": "statistics",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for the home screen of a phone. A computer shows its statistics in their own window.",
+						"fr": "Fait pour l’écran d’accueil d’un téléphone. Un ordinateur montre ses statistiques dans leur propre fenêtre."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for the home screen of a phone. A computer shows its statistics in their own window.",
+						"fr": "Fait pour l’écran d’accueil d’un téléphone. Un ordinateur montre ses statistiques dans leur propre fenêtre."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for the home screen of a phone. A computer shows its statistics in their own window.",
+						"fr": "Fait pour l’écran d’accueil d’un téléphone. Un ordinateur montre ses statistiques dans leur propre fenêtre."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "planned",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Widgets on the home screen",
+					"summary": "36 widgets for the home screen: the speed of the day, a goal of words, the layout, the themes, emojis to copy.",
+					"details": "Each one comes in several sizes and in the colors of the keyboard, of the phone, light or dark. Some show numbers, others copy a sign, change the theme, or start an exercise. Those that show the applications, the pinned clips or a note say so before they are added. With the statistics off, a widget says so instead of a number.",
+					"example": "In the settings, open “Widgets”, choose “Goal of the day”, then “Add to the home screen”.",
+					"keywords": [
+						"widget",
+						"home screen",
+						"goal",
+						"streak"
+					]
+				},
+				"fr": {
+					"name": "Des widgets sur l’écran d’accueil",
+					"summary": "36 widgets pour l’écran d’accueil : la vitesse du jour, un objectif de mots, la disposition, les thèmes, des emojis à copier.",
+					"details": "Chacun existe en plusieurs tailles, aux couleurs du clavier ou du téléphone, claires ou sombres. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les applications, les copies épinglées ou une note le disent avant l’ajout. Statistiques coupées, un widget le dit au lieu d’afficher un nombre.",
+					"example": "Dans les réglages, ouvrir « Widgets », choisir « Objectif du jour », puis « Ajouter à l’écran d’accueil ».",
+					"keywords": [
+						"widget",
+						"écran d’accueil",
+						"objectif",
+						"série"
+					]
+				}
+			}
+		},
+		{
 			"id": "speed-display",
 			"module": "packages/services/metrics",
 			"category": "statistics",
@@ -16837,6 +16929,7 @@
 						"phone-workflows",
 						"typing-statistics",
 						"private-statistics",
+						"home-screen-widgets",
 						"speed-display",
 						"unfolded-screen",
 						"phone-home-row",
