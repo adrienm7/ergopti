@@ -1,0 +1,1592 @@
+[
+	{
+		"file": "apps/ergoptia/catalog/common/settings/manifest.toml",
+		"old": "# common/settings/data/features/manifest.toml",
+		"new": "# catalog/common/settings/manifest.toml"
+	},
+	{
+		"file": "apps/ergoptia/catalog/common/settings/manifest.toml",
+		"old": "# common/menu/data/menu.toml (moved 2026-10-31), and test-menu-manifest",
+		"new": "# catalog/common/menu/menu.toml (moved 2026-10-31), and test-menu-manifest"
+	},
+	{
+		"file": "apps/ergoptia/catalog/common/settings/phone_parity.toml",
+		"old": "# common/settings/data/features/phone_parity.toml",
+		"new": "# catalog/common/settings/phone_parity.toml"
+	},
+	{
+		"file": "apps/ergoptia/catalog/common/settings/platform_parity.toml",
+		"old": "# common/settings/data/features/platform_parity.toml",
+		"new": "# catalog/common/settings/platform_parity.toml"
+	},
+	{
+		"file": "apps/ergoptia/catalog/common/settings/requirements.toml",
+		"old": "# common/settings/data/features/requirements.toml",
+		"new": "# catalog/common/settings/requirements.toml"
+	},
+	{
+		"file": "apps/ergoptia/catalog/common/settings/shortcuts.toml",
+		"old": "# common/settings/data/features/shortcuts.toml",
+		"new": "# catalog/common/settings/shortcuts.toml"
+	},
+	{
+		"file": "apps/ergoptia/catalog/common/menu/menu.toml",
+		"old": "# common/menu/data/menu.toml",
+		"new": "# catalog/common/menu/menu.toml"
+	},
+	{
+		"file": "apps/ergoptia/catalog/common/menu/menu.toml",
+		"old": "# These tables lived in common/settings/data/features/manifest.toml until",
+		"new": "# These tables lived in catalog/common/settings/manifest.toml until"
+	},
+	{
+		"file": "apps/ergoptia/catalog/common/menu/startup_tray.toml",
+		"old": "# common/menu/data/startup_tray.toml",
+		"new": "# catalog/common/menu/startup_tray.toml"
+	},
+	{
+		"file": "apps/ergoptia/docs/design/windows-input-hooks.md",
+		"old": "`common/settings/data/features/manifest.toml`), declared for `ahk` only with the",
+		"new": "`catalog/common/settings/manifest.toml`), declared for `ahk` only with the"
+	},
+	{
+		"file": "apps/ergoptia/docs/glossary.md",
+		"old": "(`common/settings/data/features/manifest.toml`) and emits driver-specific feature",
+		"new": "(`catalog/common/settings/manifest.toml`) and emits driver-specific feature"
+	},
+	{
+		"file": "apps/ergoptia/docs/glossary.md",
+		"old": "The single authoritative TOML file (`common/settings/data/features/manifest.toml`) that",
+		"new": "The single authoritative TOML file (`catalog/common/settings/manifest.toml`) that"
+	},
+	{
+		"file": "apps/ergoptia/docs/glossary.md",
+		"old": "A JSON Schema file (`common/settings/data/features/manifest.schema.json`) that validates",
+		"new": "A JSON Schema file (`schema/manifest.schema.json`) that validates"
+	},
+	{
+		"file": "apps/ergoptia/docs/platform-parity-audit.md",
+		"old": "  an owner declared in `common/settings/data/features/platform_parity.toml`,",
+		"new": "  an owner declared in `catalog/common/settings/platform_parity.toml`,"
+	},
+	{
+		"file": "apps/ergoptia/docs/platform-parity-audit.md",
+		"old": "- Configuration and settings: `common/settings/data/features/manifest.toml`, resolved",
+		"new": "- Configuration and settings: `catalog/common/settings/manifest.toml`, resolved"
+	},
+	{
+		"file": "apps/ergoptia/docs/platform-parity-audit.md",
+		"old": "- User-visible unavailable controls: `common/menu/data/menu.toml` and its",
+		"new": "- User-visible unavailable controls: `catalog/common/menu/menu.toml` and its"
+	},
+	{
+		"file": "apps/ergoptia/docs/tooling/windows-pc-agent-handoff.md",
+		"old": "  the tray menu moved to `common/menu/data/menu.toml`. Run:",
+		"new": "  the tray menu moved to `catalog/common/menu/menu.toml`. Run:"
+	},
+	{
+		"file": "apps/ergoptia/module.json",
+		"old": "\t\t{ \"task\": \"Add or move a row of the menu\", \"path\": \"src/common/menu/data/menu.toml\" },\n\t\t{ \"task\": \"Add a setting and its default\", \"path\": \"src/common/settings/data\" },",
+		"new": "\t\t{ \"task\": \"Add or move a row of the menu\", \"path\": \"catalog/common/menu/menu.toml\" },\n\t\t{ \"task\": \"Add a setting and its default\", \"path\": \"catalog/common/settings/manifest.toml\" },"
+	},
+	{
+		"file": "apps/ergoptia/schema/manifest.schema.json",
+		"old": "\t\"description\": \"JSON Schema for common/settings/data/features/manifest.toml — the single source of truth that drives first-boot config generation and tray-menu rendering in both drivers.\",",
+		"new": "\t\"description\": \"JSON Schema for catalog/common/settings/manifest.toml — the single source of truth that drives first-boot config generation and tray-menu rendering in both drivers.\","
+	},
+	{
+		"file": "apps/ergoptia/catalog/common/menu/README.md",
+		"old": "   `common/settings/data/features/manifest.toml`; a `choice` row names one by `path`).",
+		"new": "   `catalog/common/settings/manifest.toml`; a `choice` row names one by `path`)."
+	},
+	{
+		"file": "apps/ergoptia/src/common/menu/engine/manifest_reader_core.lua",
+		"old": "--- `common/settings/data/features/manifest.toml`) that the macOS and Linux drivers",
+		"new": "--- `catalog/common/settings/manifest.toml`) that the macOS and Linux drivers"
+	},
+	{
+		"file": "apps/ergoptia/src/common/menu/engine/tray_shortcut_hints.lua",
+		"old": "-- Top-level row id (common/menu/data/menu.toml) -> the action id its click",
+		"new": "-- Top-level row id (catalog/common/menu/menu.toml) -> the action id its click"
+	},
+	{
+		"file": "apps/ergoptia/src/common/settings/data/config_schema/SCHEMA.md",
+		"old": "per-entry `platforms` of `common/settings/data/features/manifest.toml`. The generated",
+		"new": "per-entry `platforms` of `catalog/common/settings/manifest.toml`. The generated"
+	},
+	{
+		"file": "apps/ergoptia/src/common/settings/data/config_schema/SCHEMA.md",
+		"old": "`common/settings/data/features/manifest.toml` is **not** parsed by the drivers directly. A Node script runs at build time:",
+		"new": "`catalog/common/settings/manifest.toml` is **not** parsed by the drivers directly. A Node script runs at build time:"
+	},
+	{
+		"file": "apps/ergoptia/src/common/settings/data/config_schema/examples/ahk_config.example.toml",
+		"old": "# common/settings/data/features/manifest.toml. The [layout] values below are the shipped",
+		"new": "# catalog/common/settings/manifest.toml. The [layout] values below are the shipped"
+	},
+	{
+		"file": "apps/ergoptia/src/common/settings/data/config_schema/examples/hs_config.example.toml",
+		"old": "# Generated at first boot by the HS driver from common/settings/data/features/manifest.toml.",
+		"new": "# Generated at first boot by the HS driver from catalog/common/settings/manifest.toml."
+	},
+	{
+		"file": "apps/ergoptia/src/common/settings/engine/features/manifest.lua",
+		"old": "--- common/settings/data/features/manifest.toml). The two drivers' manifests shared",
+		"new": "--- catalog/common/settings/manifest.toml). The two drivers' manifests shared"
+	},
+	{
+		"file": "apps/ergoptia/src/linux/diagnostics/adapters/tray_check_ports.lua",
+		"old": "---    declaration (common/menu/data/menu.toml) for the captions and section",
+		"new": "---    declaration (catalog/common/menu/menu.toml) for the captions and section"
+	},
+	{
+		"file": "apps/ergoptia/src/linux/diagnostics/adapters/tray_check_ports.lua",
+		"old": "--- (common/menu/data/menu.toml, layout_emulation_others_commands): « Others… »",
+		"new": "--- (catalog/common/menu/menu.toml, layout_emulation_others_commands): « Others… »"
+	},
+	{
+		"file": "apps/ergoptia/src/linux/tests/unit/menu/structure/test_compose_input_method_row.lua",
+		"old": "\t\tlocal manifest = read(driver .. \"/../common/menu/data/menu.toml\")",
+		"new": "\t\tlocal manifest = read(driver .. \"/../../catalog/common/menu/menu.toml\")"
+	},
+	{
+		"file": "apps/ergoptia/src/macos/menu/engine/manifest_reader.lua",
+		"old": "--- manifest at `common/settings/data/features/manifest.toml`, so the cross-driver",
+		"new": "--- manifest at `catalog/common/settings/manifest.toml`, so the cross-driver"
+	},
+	{
+		"file": "apps/ergoptia/src/macos/tests/unit/menu/engine/test_manifest_reader.lua",
+		"old": "--- (`_generated/features_manifest.lua`, single source `common/settings/data/features/manifest.toml`)",
+		"new": "--- (`_generated/features_manifest.lua`, single source `catalog/common/settings/manifest.toml`)"
+	},
+	{
+		"file": "apps/ergoptia/src/windows/core/text/engine/toml/config_loader.ahk",
+		"old": "; ``common/settings/data/features/manifest.toml``. Distinct from the legacy ``loader.ahk``",
+		"new": "; ``catalog/common/settings/manifest.toml``. Distinct from the legacy ``loader.ahk``"
+	},
+	{
+		"file": "apps/ergoptia/src/windows/menu/engine/manifest_reader.ahk",
+		"old": "; truth at ``common/settings/data/features/manifest.toml``.",
+		"new": "; truth at ``catalog/common/settings/manifest.toml``."
+	},
+	{
+		"file": "apps/ergoptia/src/windows/menu/ui/builder/hotstring_app_rows.ahk",
+		"old": "; hotstring_personal_only_apps rows (common/menu/data/menu.toml): « Applications",
+		"new": "; hotstring_personal_only_apps rows (catalog/common/menu/menu.toml): « Applications"
+	},
+	{
+		"file": "apps/ergoptia/src/windows/menu/ui/builder/language_rows.ahk",
+		"old": "; hotstring_disabled_entries rows (common/menu/data/menu.toml), the same rows",
+		"new": "; hotstring_disabled_entries rows (catalog/common/menu/menu.toml), the same rows"
+	},
+	{
+		"file": "apps/ergoptia/src/windows/tests/meta/metrics/engine/metrics/test_menu_metrics_disabled_when.ahk",
+		"old": "\tSplitPath(WinDir, , &EpDir)\n\tTomlPath := EpDir . \"\\common\\menu\\data\\menu.toml\"",
+		"new": "\tSplitPath(WinDir, , &SrcDir)\n\tSplitPath(SrcDir, , &AppDir)\n\tTomlPath := AppDir . \"\\catalog\\common\\menu\\menu.toml\""
+	},
+	{
+		"file": "apps/site/src/web/lib/server/recommended.server.js",
+		"old": "const read = (file) => parse(readFileSync(resolve(repoPaths.abs('ergoptia.shared'), file), 'utf8'));",
+		"new": "const readToml = (file) => parse(readFileSync(file, 'utf8'));\nconst read = (file) => readToml(resolve(repoPaths.abs('ergoptia.shared'), file));"
+	},
+	{
+		"file": "apps/site/src/web/lib/server/recommended.server.js",
+		"old": "const { gestures } = read('settings/data/features/manifest.toml').features;",
+		"new": "const { gestures } = readToml(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')).features;"
+	},
+	{
+		"file": "apps/video/src/node/scripts/prepare.mjs",
+		"old": "const featureTree = readToml(join(SHARED_ROOT, 'settings/data/features/manifest.toml')).features;",
+		"new": "const featureTree = readToml(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')).features;"
+	},
+	{
+		"file": "apps/video/src/node/scripts/prepare.mjs",
+		"old": "const shortcutTables = readToml(join(SHARED_ROOT, 'settings/data/features/manifest.toml')).features\n\t.shortcuts;",
+		"new": "const shortcutTables = readToml(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'))\n\t.features.shortcuts;"
+	},
+	{
+		"file": "docs/ERGOPTI_PLUS.md",
+		"old": "| `common/settings/data/features/manifest.toml` (3 313 l)                              | tout toggle de fonctionnalité, son défaut, sa clé i18n, ses plateformes      | non — **c'est la source**  | via les manifestes générés                          | `test:manifest-parity`, `test:feature-read-sites` |",
+		"new": "| `catalog/common/settings/manifest.toml` (3 313 l)                                    | tout toggle de fonctionnalité, son défaut, sa clé i18n, ses plateformes      | non — **c'est la source**  | via les manifestes générés                          | `test:manifest-parity`, `test:feature-read-sites` |"
+	},
+	{
+		"file": "docs/ERGOPTI_PLUS.md",
+		"old": "`[menu.*]` de `common/menu/data/menu.toml` (séparées du manifeste de fonctionnalités le",
+		"new": "`[menu.*]` de `catalog/common/menu/menu.toml` (séparées du manifeste de fonctionnalités le"
+	},
+	{
+		"file": "docs/ERGOPTI_PLUS.md",
+		"old": "`common/menu/data/menu.toml` :",
+		"new": "`catalog/common/menu/menu.toml` :"
+	},
+	{
+		"file": "docs/ERGOPTI_PLUS.md",
+		"old": "**Cible (plan, lot 5)** : une ligne dans `common/menu/data/menu.toml`, avec au besoin un",
+		"new": "**Cible (plan, lot 5)** : une ligne dans `catalog/common/menu/menu.toml`, avec au besoin un"
+	},
+	{
+		"file": "docs/ERGOPTI_PLUS.md",
+		"old": "1. Éditer `common/settings/data/features/manifest.toml` : une entrée `[[features.<chemin>]]`",
+		"new": "1. Éditer `catalog/common/settings/manifest.toml` : une entrée `[[features.<chemin>]]`"
+	},
+	{
+		"file": "docs/memory/shared-architecture.md",
+		"old": "re-pin `common/settings/data/features/behaviors.json` when an owner file",
+		"new": "re-pin `catalog/common/settings/behaviors.json` when an owner file"
+	},
+	{
+		"file": "docs/memory/shared-architecture.md",
+		"old": "The tray menu is declared only in `common/menu/data/menu.toml`;",
+		"new": "The tray menu is declared only in `catalog/common/menu/menu.toml`;"
+	},
+	{
+		"file": "docs/memory/shared-architecture.md",
+		"old": "the source signatures of `common/settings/data/features/requirements.toml`, with",
+		"new": "the source signatures of `catalog/common/settings/requirements.toml`, with"
+	},
+	{
+		"file": "manifest/paths.json",
+		"old": "\t\t\"ergoptia.docs\": \"{ergoptia}/docs\",",
+		"new": "\t\t\"ergoptia.docs\": \"{ergoptia}/docs\",\n\t\t\"ergoptia.catalog\": \"{ergoptia}/catalog/common\",\n\t\t\"ergoptia.schema\": \"{ergoptia}/schema\","
+	},
+	{
+		"file": "manifest/paths.json",
+		"old": "\t\t\t\"path\": \"{ergoptia.shared}/menu/data/menu.toml\"",
+		"new": "\t\t\t\"path\": \"{ergoptia.catalog}/menu/menu.toml\""
+	},
+	{
+		"file": "manifest/paths.json",
+		"old": "\t\t\t\"path\": \"{ergoptia.shared}/settings/data/features/manifest.toml\"",
+		"new": "\t\t\t\"path\": \"{ergoptia.catalog}/settings/manifest.toml\""
+	},
+	{
+		"file": "packages/features/actions/catalog/README.md",
+		"old": "  `common/settings/data/features/platform_parity.toml`.",
+		"new": "  `catalog/common/settings/platform_parity.toml`."
+	},
+	{
+		"file": "packages/features/actions/src/common/engine/open_target.lua",
+		"old": "--- (common/settings/data/features/manifest.toml); test-open-target-vectors-shared",
+		"new": "--- (catalog/common/settings/manifest.toml); test-open-target-vectors-shared"
+	},
+	{
+		"file": "packages/features/dictionary/src/common/engine/menu_rows.lua",
+		"old": "--- list row of common/menu/data/menu.toml: « Langues du dictionnaire » with a",
+		"new": "--- list row of catalog/common/menu/menu.toml: « Langues du dictionnaire » with a"
+	},
+	{
+		"file": "packages/features/dictionary/src/macos/ui/menu_rows.lua",
+		"old": "--- (common/menu/data/menu.toml hotstrings_dictionary_group): the two feature",
+		"new": "--- (catalog/common/menu/menu.toml hotstrings_dictionary_group): the two feature"
+	},
+	{
+		"file": "packages/features/dictionary/src/windows/ui/menu_rows.ahk",
+		"old": "; common/menu/data/menu.toml, the rows macOS and Linux draw from",
+		"new": "; catalog/common/menu/menu.toml, the rows macOS and Linux draw from"
+	},
+	{
+		"file": "packages/features/gestures/competitors.json",
+		"old": "\t\t\t\"source\": \"{ergoptia.shared}/settings/data/features/manifest.toml\"",
+		"new": "\t\t\t\"source\": \"{ergoptia.catalog}/settings/manifest.toml\""
+	},
+	{
+		"file": "packages/features/hotstrings/src/common/dynamic/typography/rows.lua",
+		"old": "--- common/menu/data/menu.toml: the switches, then the `hotstring_typography_language`",
+		"new": "--- catalog/common/menu/menu.toml: the switches, then the `hotstring_typography_language`"
+	},
+	{
+		"file": "packages/features/hotstrings/src/common/language_menu.lua",
+		"old": "--- (common/menu/data/menu.toml hotstring_typed_languages and",
+		"new": "--- (catalog/common/menu/menu.toml hotstring_typed_languages and"
+	},
+	{
+		"file": "packages/features/hotstrings/src/linux/engine/dynamic/manager.lua",
+		"old": "--- catalogue folds underscores away. `common/settings/data/features/manifest.toml`",
+		"new": "--- catalogue folds underscores away. `catalog/common/settings/manifest.toml`"
+	},
+	{
+		"file": "packages/features/hotstrings/src/macos/engine/expander/init.lua",
+		"old": "--- (`common/settings/data/features/manifest.toml` -> `_generated/features_manifest.lua`) via",
+		"new": "--- (`catalog/common/settings/manifest.toml` -> `_generated/features_manifest.lua`) via"
+	},
+	{
+		"file": "packages/features/hotstrings/src/macos/ui/menu/typography_rows.lua",
+		"old": "--- (common/menu/data/menu.toml hotstrings_typography_group), whose rows",
+		"new": "--- (catalog/common/menu/menu.toml hotstrings_typography_group), whose rows"
+	},
+	{
+		"file": "packages/features/keyboard/src/macos/engine/runtime/generator.lua",
+		"old": "-- (common/settings/data/features/requirements.toml); test-feature-requirements.cjs",
+		"new": "-- (catalog/common/settings/requirements.toml); test-feature-requirements.cjs"
+	},
+	{
+		"file": "packages/features/shortcuts/src/common/engine/keep_awake/menu.lua",
+		"old": "--- (common/menu/data/menu.toml, keep_awake_menu): the presets list as one",
+		"new": "--- (catalog/common/menu/menu.toml, keep_awake_menu): the presets list as one"
+	},
+	{
+		"file": "packages/layout/editor/docs/layout-editor.md",
+		"old": "   same window): in `common/menu/data/menu.toml` row `open_layout_editor`, drop `platforms`, `unavailable` and `reason_key`",
+		"new": "   same window): in `catalog/common/menu/menu.toml` row `open_layout_editor`, drop `platforms`, `unavailable` and `reason_key`"
+	},
+	{
+		"file": "packages/services/i18n/src/windows/i18n.ahk",
+		"old": "; common/settings/data/features/manifest.toml like every other, which it was not until",
+		"new": "; catalog/common/settings/manifest.toml like every other, which it was not until"
+	},
+	{
+		"file": "packages/services/metrics/src/windows/engine/filters.ahk",
+		"old": "\t\t; (common/settings/data/features/manifest.toml, [[features.metrics]]).",
+		"new": "\t\t; (catalog/common/settings/manifest.toml, [[features.metrics]])."
+	},
+	{
+		"file": "packages/services/metrics/tests/linux/unit/engine/privacy/test_filters.lua",
+		"old": "--- common/settings/data/features/manifest.toml. Linux could not: [sections.metrics]",
+		"new": "--- catalog/common/settings/manifest.toml. Linux could not: [sections.metrics]"
+	},
+	{
+		"file": "tools/build/generators/build-features-manifest.js",
+		"old": "const { shared } = sharedPaths;",
+		"new": "const { shared, catalog, FEATURES_MANIFEST_REL } = sharedPaths;"
+	},
+	{
+		"file": "tools/build/generators/build-features-manifest.js",
+		"old": "const MANIFEST_PATH = shared('settings/data/features/manifest.toml');",
+		"new": "const MANIFEST_PATH = catalog(FEATURES_MANIFEST_REL);"
+	},
+	{
+		"file": "tools/build/generators/build-features-manifest.js",
+		"old": "// match the platforms enum in common/settings/data/features/manifest.schema.json.",
+		"new": "// match the platforms enum in schema/manifest.schema.json."
+	},
+	{
+		"file": "tools/build/generators/build-features-manifest.js",
+		"old": "\tlines.push('; AUTO-GENERATED from common/settings/data/features/manifest.toml.');",
+		"new": "\tlines.push('; AUTO-GENERATED from catalog/common/settings/manifest.toml.');"
+	},
+	{
+		"file": "tools/build/generators/build-features-manifest.js",
+		"old": "\tlines.push('--- _generated/features_manifest.lua');\n\tlines.push('--- AUTO-GENERATED from common/settings/data/features/manifest.toml.');",
+		"new": "\tlines.push('--- _generated/features_manifest.lua');\n\tlines.push('--- AUTO-GENERATED from catalog/common/settings/manifest.toml.');"
+	},
+	{
+		"file": "tools/build/generators/build-features-manifest.js",
+		"old": "\tlines.push('--- AUTO-GENERATED from common/settings/data/features/manifest.toml.');",
+		"new": "\tlines.push('--- AUTO-GENERATED from catalog/common/settings/manifest.toml.');"
+	},
+	{
+		"file": "tools/build/generators/build-features-manifest.js",
+		"old": "\t\t'--- AUTO-GENERATED from common/settings/data/features/manifest.toml.',",
+		"new": "\t\t'--- AUTO-GENERATED from catalog/common/settings/manifest.toml.',"
+	},
+	{
+		"file": "tools/build/generators/build-menu-manifest.js",
+		"old": "const { shared, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;",
+		"new": "const { shared, catalog, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;"
+	},
+	{
+		"file": "tools/build/generators/build-menu-manifest.js",
+		"old": "const MANIFEST_PATH = shared(FEATURES_MANIFEST_REL);\nconst MENU_SOURCE_PATH = shared(MENU_SOURCE_REL);",
+		"new": "const MANIFEST_PATH = catalog(FEATURES_MANIFEST_REL);\nconst MENU_SOURCE_PATH = catalog(MENU_SOURCE_REL);"
+	},
+	{
+		"file": "tools/build/generators/build-menu-manifest.js",
+		"old": "\t\t'common/menu/data/menu.toml [menu.*]. Do not edit by hand — ' +",
+		"new": "\t\t'catalog/common/menu/menu.toml [menu.*]. Do not edit by hand — ' +"
+	},
+	{
+		"file": "tools/build/generators/build-menu-manifest.js",
+		"old": "\tconst startupPolicy = parseToml(readFileSync(shared('menu/data/startup_tray.toml'), 'utf8'));",
+		"new": "\tconst startupPolicy = parseToml(readFileSync(catalog('menu/startup_tray.toml'), 'utf8'));"
+	},
+	{
+		"file": "tools/build/generators/tag-hotstring-conflicts.cjs",
+		"old": "const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/build/generators/web-generators.cjs",
+		"old": "\t\t\t'{ergoptia.shared}/settings/data/features/manifest.toml',",
+		"new": "\t\t\t'{ergoptia.catalog}/settings/manifest.toml',"
+	},
+	{
+		"file": "tools/build/macos/macos-bundle-manifest.json",
+		"old": "\t\t\t\"reason\": \"Maintainer scripts, source-review declarations and the parity, evidence and requirement tables consumed by code generators, and installer scripts no driver invokes.\",",
+		"new": "\t\t\t\"reason\": \"Maintainer scripts, and installer scripts no driver invokes.\","
+	},
+	{
+		"file": "tools/build/macos/macos-bundle-manifest.json",
+		"old": "\t\t\t\"patterns\": [\n\t\t\t\t\"ergoptia/src/common/settings/data/features/behaviors.json\",\n\t\t\t\t\"**/common/settings/data/features/linux_evidence.json\",\n\t\t\t\t\"**/common/settings/data/features/phone_parity.toml\",\n\t\t\t\t\"**/common/settings/data/features/platform_parity.toml\",\n\t\t\t\t\"**/common/settings/data/features/requirements.toml\",",
+		"new": "\t\t\t\"patterns\": ["
+	},
+	{
+		"file": "tools/build/site/gen-hotstrings-web-catalogue.cjs",
+		"old": "const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/build/site/gen-hotstrings-web-catalogue.cjs",
+		"old": "\t\t`${sharedRel('settings/data/features/manifest.toml')}.`;",
+		"new": "\t\t`${repoPaths.rel('ergoptia.catalog', 'settings/manifest.toml')}.`;"
+	},
+	{
+		"file": "tools/build/site/gen-keyboard-web-rules.cjs",
+		"old": "const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/build/site/gen-layouts-web-emulation-data.cjs",
+		"old": "const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/build/site/gen-tap-hold-web-data.cjs",
+		"old": "\tmanifest: shared('settings', 'data', 'features', 'manifest.toml'),",
+		"new": "\tmanifest: repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),"
+	},
+	{
+		"file": "tools/build/windows/windows_bundle_manifest.json",
+		"old": "\t\t},\n\t\t{\n\t\t\t\"name\": \"behavior-review-metadata\",\n\t\t\t\"globs\": [\n\t\t\t\t\"apps/ergoptia/catalog/common/settings/behaviors.json\",\n\t\t\t\t\"**/common/settings/data/features/phone_parity.toml\",\n\t\t\t\t\"**/common/settings/data/features/platform_parity.toml\",\n\t\t\t\t\"**/common/settings/data/features/requirements.toml\"\n\t\t\t],\n\t\t\t\"why\": \"Reviewed source-owner declarations and the parity and requirement tables feed the website and documentation generators only; the driver never reads this contributor metadata.\"\n\t\t},",
+		"new": "\t\t},"
+	},
+	{
+		"file": "tools/build/windows/windows_bundle_manifest.json",
+		"old": "\t\t\t\t\"apps/ergoptia/src/common/layouts/data/keycodes/hid_usages.json\",\n\t\t\t\t\"apps/ergoptia/catalog/common/settings/linux_evidence.json\",",
+		"new": "\t\t\t\t\"apps/ergoptia/src/common/layouts/data/keycodes/hid_usages.json\","
+	},
+	{
+		"file": "tools/ci/scope/impact-classes.cjs",
+		"old": "const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');",
+		"new": "const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');\nconst repoPaths = require('../../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/ci/scope/impact-classes.cjs",
+		"old": "\tsharedRel('settings/data/features/phone_parity.toml'),\n\tsharedRel('settings/data/features/linux_evidence.json')",
+		"new": "\trepoPaths.rel('ergoptia.catalog', 'settings/phone_parity.toml'),\n\trepoPaths.rel('ergoptia.catalog', 'settings/linux_evidence.json')"
+	},
+	{
+		"file": "tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs",
+		"old": "const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs",
+		"old": "\t\t`// ${sharedRel('settings/data/features/manifest.toml')}`,",
+		"new": "\t\t`// ${repoPaths.rel('ergoptia.catalog', 'settings/manifest.toml')}`,"
+	},
+	{
+		"file": "tools/codegen/menu/codegen-menu-capabilities.cjs",
+		"old": " * common/menu/data/menu.toml into a strict Lua table the probe owners of both",
+		"new": " * catalog/common/menu/menu.toml into a strict Lua table the probe owners of both"
+	},
+	{
+		"file": "tools/codegen/menu/codegen-menu-capabilities.cjs",
+		"old": "const { REPO_ROOT, shared } = require('../../lib/paths.cjs');",
+		"new": "const { REPO_ROOT, shared } = require('../../lib/paths.cjs');\nconst repoPaths = require('../../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/codegen/menu/codegen-menu-capabilities.cjs",
+		"old": "const source = shared('menu', 'data', 'menu.toml');",
+		"new": "const source = repoPaths.abs('ergoptia.catalog', 'menu/menu.toml');"
+	},
+	{
+		"file": "tools/codegen/menu/codegen-menu-capabilities.cjs",
+		"old": "\t\t'--- Source: common/menu/data/menu.toml [menu.capabilities].\\n\\n' +",
+		"new": "\t\t'--- Source: catalog/common/menu/menu.toml [menu.capabilities].\\n\\n' +"
+	},
+	{
+		"file": "tools/codegen/metrics/codegen-config-schema-metrics.cjs",
+		"old": "const toml = require('smol-toml');",
+		"new": "const toml = require('smol-toml');\nconst repoPaths = require('../../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/codegen/metrics/codegen-config-schema-metrics.cjs",
+		"old": "const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/codegen/settings/codegen-feature-inventory.cjs",
+		"old": "\t\t'Edit `common/settings/data/features/behaviors.json` after reviewing the named owners, then run `npm run codegen:feature-inventory`. Any changed owner file blocks generation until its source receipt is explicitly reviewed; generation never updates review hashes. These conservative whole-file hashes detect source drift, not semantic correctness or an unlisted capability.',",
+		"new": "\t\t'Edit `catalog/common/settings/behaviors.json` after reviewing the named owners, then run `npm run codegen:feature-inventory`. Any changed owner file blocks generation until its source receipt is explicitly reviewed; generation never updates review hashes. These conservative whole-file hashes detect source drift, not semantic correctness or an unlisted capability.',"
+	},
+	{
+		"file": "tools/codegen/settings/codegen-feature-requirements.cjs",
+		"old": " * table, from the `requires` declarations of common/settings/data/features/manifest.toml\n * and the vocabulary of common/settings/data/features/requirements.toml.",
+		"new": " * table, from the `requires` declarations of catalog/common/settings/manifest.toml\n * and the vocabulary of catalog/common/settings/requirements.toml."
+	},
+	{
+		"file": "tools/codegen/settings/codegen-onboarding-catalogue.cjs",
+		"old": " *   common/settings/data/features/manifest.toml   features, scopes, [onboarding]",
+		"new": " *   catalog/common/settings/manifest.toml   features, scopes, [onboarding]"
+	},
+	{
+		"file": "tools/codegen/settings/codegen-onboarding-catalogue.cjs",
+		"old": "const { listTickGroups, answerKind } = require('../../lib/features/onboarding-list-ticks.cjs');",
+		"new": "const { listTickGroups, answerKind } = require('../../lib/features/onboarding-list-ticks.cjs');\nconst repoPaths = require('../../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/codegen/settings/codegen-onboarding-catalogue.cjs",
+		"old": "const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/codegen/settings/codegen-onboarding-catalogue.cjs",
+		"old": "\t\t`// Source: ${sharedRel('settings', 'data', 'features', 'manifest.toml')} [onboarding]`,",
+		"new": "\t\t`// Source: ${repoPaths.rel('ergoptia.catalog', 'settings/manifest.toml')} [onboarding]`,"
+	},
+	{
+		"file": "tools/codegen/settings/codegen-phone-parity.cjs",
+		"old": "const RULES_FILE = repoPaths.rel('ergoptia.shared', 'settings/data/features/phone_parity.toml');",
+		"new": "const RULES_FILE = repoPaths.rel('ergoptia.catalog', 'settings/phone_parity.toml');"
+	},
+	{
+		"file": "tools/codegen/settings/codegen-platform-parity.cjs",
+		"old": "const PARITY_FILE = `${SHARED}/settings/data/features/platform_parity.toml`;",
+		"new": "const PARITY_FILE = repoPaths.rel('ergoptia.catalog', 'settings/platform_parity.toml');"
+	},
+	{
+		"file": "tools/codegen/settings/codegen-platform-parity.cjs",
+		"old": "\t\thiddenReasons: JSON.parse(readText(`${SHARED}/menu/data/hidden_row_reasons.json`))",
+		"new": "\t\thiddenReasons: JSON.parse(\n\t\t\treadText(repoPaths.rel('ergoptia.catalog', 'menu/hidden_row_reasons.json'))\n\t\t)"
+	},
+	{
+		"file": "tools/lib/features/behavior-capabilities.cjs",
+		"old": "const CATALOGUE = repoPaths.rel('ergoptia.shared', 'settings/data/features/behaviors.json');",
+		"new": "const CATALOGUE = repoPaths.rel('ergoptia.catalog', 'settings/behaviors.json');"
+	},
+	{
+		"file": "tools/lib/features/config-template-projection.cjs",
+		"old": "\treturn `# _generated/config_template.toml\n# AUTO-GENERATED from common/settings/data/features/manifest.toml.",
+		"new": "\treturn `# _generated/config_template.toml\n# AUTO-GENERATED from catalog/common/settings/manifest.toml."
+	},
+	{
+		"file": "tools/lib/features/config-template-projection.cjs",
+		"old": "# AUTO-GENERATED from common/settings/data/features/manifest.toml.",
+		"new": "# AUTO-GENERATED from catalog/common/settings/manifest.toml."
+	},
+	{
+		"file": "tools/lib/features/feature-requirements.cjs",
+		"old": " * Reads what every feature of common/settings/data/features/manifest.toml declares",
+		"new": " * Reads what every feature of catalog/common/settings/manifest.toml declares"
+	},
+	{
+		"file": "tools/lib/features/feature-requirements.cjs",
+		"old": " * common/settings/data/features/requirements.toml; the macOS Karabiner mapping lives",
+		"new": " * catalog/common/settings/requirements.toml; the macOS Karabiner mapping lives"
+	},
+	{
+		"file": "tools/lib/features/feature-requirements.cjs",
+		"old": "const MANIFEST_PATH = appPath('common/settings/data/features/manifest.toml');\nconst VOCABULARY_PATH = appPath('common/settings/data/features/requirements.toml');",
+		"new": "const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');\nconst VOCABULARY_PATH = repoPaths.abs('ergoptia.catalog', 'settings/requirements.toml');"
+	},
+	{
+		"file": "tools/lib/features/feature-requirements.cjs",
+		"old": "\t\t'What each feature of `common/settings/data/features/manifest.toml` needs outside',",
+		"new": "\t\t'What each feature of `catalog/common/settings/manifest.toml` needs outside',"
+	},
+	{
+		"file": "tools/lib/features/user-feature-sources.cjs",
+		"old": "\tconst { reasons } = readToml(\n\t\trepoPaths.abs('ergoptia.shared', 'settings', 'data', 'features', 'platform_parity.toml')\n\t);",
+		"new": "\tconst { reasons } = readToml(repoPaths.abs('ergoptia.catalog', 'settings/platform_parity.toml'));"
+	},
+	{
+		"file": "tools/lib/menu/menu-native-startup-binding.cjs",
+		"old": "const projection = require('./codegen-startup-tray.cjs');",
+		"new": "const projection = require('./codegen-startup-tray.cjs');\nconst repoPaths = require('../repo-paths.cjs');"
+	},
+	{
+		"file": "tools/lib/menu/menu-native-startup-binding.cjs",
+		"old": "\t\t!one('const { shared, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;') ||\n\t\t!one('const MANIFEST_PATH = shared(FEATURES_MANIFEST_REL);') ||\n\t\t!one('const MENU_SOURCE_PATH = shared(MENU_SOURCE_REL);') ||",
+		"new": "\t\t!one('const { shared, catalog, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;') ||\n\t\t!one('const MANIFEST_PATH = catalog(FEATURES_MANIFEST_REL);') ||\n\t\t!one('const MENU_SOURCE_PATH = catalog(MENU_SOURCE_REL);') ||"
+	},
+	{
+		"file": "tools/lib/menu/menu-native-startup-binding.cjs",
+		"old": "    const startupPolicy = parseToml(readFileSync(shared('menu/data/startup_tray.toml'), 'utf8'));",
+		"new": "    const startupPolicy = parseToml(readFileSync(catalog('menu/startup_tray.toml'), 'utf8'));"
+	},
+	{
+		"file": "tools/lib/menu/menu-native-startup-binding.cjs",
+		"old": "\t\tpolicy: parse(readShared('menu/data/startup_tray.toml')),",
+		"new": "\t\tpolicy: parse(\n\t\t\tfs.readFileSync(\n\t\t\t\tpath.join(repositoryRoot, repoPaths.rel('ergoptia.catalog', 'menu/startup_tray.toml')),\n\t\t\t\t'utf8'\n\t\t\t)\n\t\t),"
+	},
+	{
+		"file": "tools/lib/menu/menu-source.cjs",
+		"old": " * common/menu/data/menu.toml, whose [menu] tables build-menu-manifest.js",
+		"new": " * catalog/common/menu/menu.toml, whose [menu] tables build-menu-manifest.js"
+	},
+	{
+		"file": "tools/lib/menu/menu-source.cjs",
+		"old": "const { shared, MENU_SOURCE_REL } = require('../paths.cjs');",
+		"new": "const { catalog, MENU_SOURCE_REL } = require('../paths.cjs');"
+	},
+	{
+		"file": "tools/lib/menu/menu-source.cjs",
+		"old": "const MENU_SOURCE_PATH = shared(MENU_SOURCE_REL);",
+		"new": "const MENU_SOURCE_PATH = catalog(MENU_SOURCE_REL);"
+	},
+	{
+		"file": "tools/lib/paths.cjs",
+		"old": "// The tray-menu source (the [menu] tables) and the feature manifest, under\n// common/. Every reader names these constants instead of the literal paths.\nconst MENU_SOURCE_REL = 'menu/data/menu.toml';\nconst FEATURES_MANIFEST_REL = 'settings/data/features/manifest.toml';",
+		"new": "/**\n * A file of the application's catalog: the menu and the settings, written by hand and read by\n * the generators only.\n * @param {...string} segments Path segments below catalog/common/.\n * @returns {string} Its absolute path.\n */\nconst catalog = (...segments) => repoPaths.abs('ergoptia.catalog', ...segments);\n\n// The tray-menu source (the [menu] tables) and the feature manifest, in the catalog.\n// Every reader names these constants instead of the literal paths.\nconst MENU_SOURCE_REL = 'menu/menu.toml';\nconst FEATURES_MANIFEST_REL = 'settings/manifest.toml';"
+	},
+	{
+		"file": "tools/lib/paths.cjs",
+		"old": "\tappPath,",
+		"new": "\tappPath,\n\tcatalog,"
+	},
+	{
+		"file": "tools/test/fixtures/badge-root-predecessor/menu_manifest.json",
+		"old": "\t\"_comment\": \"GENERATED by tools/build/generators/build-menu-manifest.js from common/settings/data/features/manifest.toml [menu.*]. Do not edit by hand — edit the manifest and run \\\"npm run build:menu\\\" (or build:domain).\",",
+		"new": "\t\"_comment\": \"GENERATED by tools/build/generators/build-menu-manifest.js from catalog/common/settings/manifest.toml [menu.*]. Do not edit by hand — edit the manifest and run \\\"npm run build:menu\\\" (or build:domain).\","
+	},
+	{
+		"file": "tools/test/lib/contributor-tables.cjs",
+		"old": "\treturn parts.slice(-4, -1).join('/') === 'settings/data/features' && TABLES.has(parts.at(-1));",
+		"new": "\treturn parts.at(-2) === 'settings' && TABLES.has(parts.at(-1));"
+	},
+	{
+		"file": "tools/test/lib/i18n-dynamic-keys/drivers.cjs",
+		"old": "const MENU_TOML = ROOT + 'common/menu/data/menu.toml';",
+		"new": "const MENU_TOML = ROOT + 'catalog/common/menu/menu.toml';"
+	},
+	{
+		"file": "tools/test/lib/i18n-dynamic-keys/drivers.cjs",
+		"old": "const FEATURES_MANIFEST = ROOT + 'common/settings/data/features/manifest.toml';",
+		"new": "const FEATURES_MANIFEST = ROOT + 'catalog/common/settings/manifest.toml';"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/features-manifest-build.test.js",
+		"old": "; AUTO-GENERATED from common/settings/data/features/manifest.toml.",
+		"new": "; AUTO-GENERATED from catalog/common/settings/manifest.toml."
+	},
+	{
+		"file": "tools/test/mutation/tools/build/features-manifest-build.test.js",
+		"old": "const LUA_DATA = `--- common/settings/_generated/manifest_data.lua\n--- AUTO-GENERATED from common/settings/data/features/manifest.toml.",
+		"new": "const LUA_DATA = `--- common/settings/_generated/manifest_data.lua\n--- AUTO-GENERATED from catalog/common/settings/manifest.toml."
+	},
+	{
+		"file": "tools/test/mutation/tools/build/features-manifest-build.test.js",
+		"old": "const MAC_VIEW = `--- _generated/features_manifest.lua\n--- AUTO-GENERATED from common/settings/data/features/manifest.toml.",
+		"new": "const MAC_VIEW = `--- _generated/features_manifest.lua\n--- AUTO-GENERATED from catalog/common/settings/manifest.toml."
+	},
+	{
+		"file": "tools/test/mutation/tools/build/features-manifest-build.test.js",
+		"old": "--- AUTO-GENERATED from common/settings/data/features/manifest.toml.",
+		"new": "--- AUTO-GENERATED from catalog/common/settings/manifest.toml."
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-hotstrings-web-catalogue.test.js",
+		"old": "const MANIFEST = '/repo/shared/settings/data/features/manifest.toml';",
+		"new": "const MANIFEST = `${fakeRepoPaths.abs('ergoptia.catalog')}/settings/manifest.toml`;"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-hotstrings-web-catalogue.test.js",
+		"old": "\t'layouts.registry/ergopti/hotstrings, shared/settings/data/features/manifest.toml.';",
+		"new": "\t`layouts.registry/ergopti/hotstrings, ${fakeRepoPaths.rel('ergoptia.catalog')}/settings/manifest.toml.`;"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-keyboard-web-rules.test.js",
+		"old": "\tmanifest: '/repo/shared/settings/data/features/manifest.toml',",
+		"new": "\tmanifest: `${fakeRepoPaths.abs('ergoptia.catalog')}/settings/manifest.toml`,"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-layouts-web-emulation-data.test.js",
+		"old": "const MANIFEST = shared('settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-tap-hold-web-data.test.js",
+		"old": "\tmanifest: '/repo/shared/settings/data/features/manifest.toml',",
+		"new": "\tmanifest: `${fakeRepoPaths.abs('ergoptia.catalog')}/settings/manifest.toml`,"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/features-manifest.js",
+		"old": "/** Where the build reads the manifest, under the fake shared tree. */\nconst MANIFEST = '/shared/settings/data/features/manifest.toml';",
+		"new": "/** Where the build reads the manifest, in the fake catalog. */\nconst MANIFEST = '/catalog/settings/manifest.toml';"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/features-manifest.js",
+		"old": "\t\t\t'../../lib/paths.cjs': { shared: (...parts) => ['/shared', ...parts].join('/') },",
+		"new": "\t\t\t'../../lib/paths.cjs': {\n\t\t\t\tshared: (...parts) => ['/shared', ...parts].join('/'),\n\t\t\t\tcatalog: (...parts) => ['/catalog', ...parts].join('/'),\n\t\t\t\tFEATURES_MANIFEST_REL: 'settings/manifest.toml'\n\t\t\t},"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/menu-manifest.js",
+		"old": "\t'/shared/features.toml': '',\n\t'/shared/menu.toml': '[menu]\\n[[menu.main]]\\ntype = \"label\"\\ni18n = \"a\"\\n',\n\t'/shared/menu/data/startup_tray.toml': 'policy = 1',",
+		"new": "\t'/catalog/features.toml': '',\n\t'/catalog/menu.toml': '[menu]\\n[[menu.main]]\\ntype = \"label\"\\ni18n = \"a\"\\n',\n\t'/catalog/menu/startup_tray.toml': 'policy = 1',"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/menu-manifest.js",
+		"old": "\t\t\t\tshared: (...parts) => ['/shared', ...parts].join('/'),",
+		"new": "\t\t\t\tshared: (...parts) => ['/shared', ...parts].join('/'),\n\t\t\t\tcatalog: (...parts) => ['/catalog', ...parts].join('/'),"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/tag-world.js",
+		"old": "const MANIFEST = path.join(SHARED, 'settings/data/features/manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/svelte-site/server/site-server-recommended.test.mjs",
+		"old": "\t'/repo/settings/data/features/manifest.toml': {",
+		"new": "\t'/repo/catalog/settings/manifest.toml': {"
+	},
+	{
+		"file": "tools/test/svelte-site/server/site-server-recommended.test.mjs",
+		"old": "\t\t\trepoPaths: { abs: (key) => (key === 'ergoptia.shared' ? '/repo' : key) }",
+		"new": "\t\t\trepoPaths: {\n\t\t\t\tabs: (key, file) => (key === 'ergoptia.shared' ? '/repo' : `/repo/${key.split('.').pop()}/${file}`)\n\t\t\t}"
+	},
+	{
+		"file": "tools/test/svelte-site/support/video-prepare-repo.cjs",
+		"old": "const SHARED = '/repo/apps/e/shared';",
+		"new": "const SHARED = '/repo/apps/e/shared';\nconst CATALOG = '/repo/apps/e/catalog';"
+	},
+	{
+		"file": "tools/test/svelte-site/support/video-prepare-repo.cjs",
+		"old": "\t\t\t\t'ergoptia.shared': '{app}/shared',",
+		"new": "\t\t\t\t'ergoptia.shared': '{app}/shared',\n\t\t\t\t'ergoptia.catalog': '{app}/catalog',"
+	},
+	{
+		"file": "tools/test/svelte-site/support/video-prepare-repo.cjs",
+		"old": "\t\t[`${SHARED}/settings/data/features/manifest.toml`]: `\\uFEFF\\uFEFF${json({ features: f.features })}`,",
+		"new": "\t\t[`${CATALOG}/settings/manifest.toml`]: `\\uFEFF\\uFEFF${json({ features: f.features })}`,"
+	},
+	{
+		"file": "tools/test/test-caps-word-auto-off-single-source.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath } = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-caps-word-auto-off-single-source.cjs",
+		"old": "const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-cascade-arrow-bounds.cjs",
+		"old": "const { driverFileDefining } = require('../lib/drivers/driver-source-owner.cjs');",
+		"new": "const { driverFileDefining } = require('../lib/drivers/driver-source-owner.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-cascade-arrow-bounds.cjs",
+		"old": "const manifest = TOML.parse(read(shared('settings/data/features/manifest.toml')));",
+		"new": "const manifest = TOML.parse(read(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')));"
+	},
+	{
+		"file": "tools/test/test-config-schema.cjs",
+		"old": "const { driverNames } = require('../lib/drivers/driver-roots.cjs');",
+		"new": "const { driverNames } = require('../lib/drivers/driver-roots.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-config-schema.cjs",
+		"old": "const MANIFEST_PATH = shared('settings/data/features/manifest.toml');",
+		"new": "const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-defaults-single-source.cjs",
+		"old": "const paths = require('../lib/paths.cjs');",
+		"new": "const paths = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-defaults-single-source.cjs",
+		"old": "\tconst source = fs.readFileSync(paths.shared('settings/data/features/manifest.toml'), 'utf8');",
+		"new": "\tconst source = fs.readFileSync(\n\t\trepoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),\n\t\t'utf8'\n\t);"
+	},
+	{
+		"file": "tools/test/test-driver-config-surface-is-declared.cjs",
+		"old": " * common/settings/data/features/manifest.toml FOR THAT PLATFORM. The manifest is the",
+		"new": " * catalog/common/settings/manifest.toml FOR THAT PLATFORM. The manifest is the"
+	},
+	{
+		"file": "tools/test/test-driver-config-surface-is-declared.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath } = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-driver-config-surface-is-declared.cjs",
+		"old": "const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-feature-family-rule.cjs",
+		"old": "const { familyRuleViolations } = require('../lib/features/feature-family-rule.cjs');",
+		"new": "const { familyRuleViolations } = require('../lib/features/feature-family-rule.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-feature-family-rule.cjs",
+		"old": "\t\t\t.readFileSync(paths.shared('settings/data/features/manifest.toml'), 'utf8')",
+		"new": "\t\t\t.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-feature-namespace-ratchet.cjs",
+		"old": "const MANIFEST = path.join(ROOT, 'apps', 'ergoptia', 'catalog/common/settings/manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-feature-read-sites.js",
+		"old": " * single source of truth (common/settings/data/features/manifest.toml). It exists to kill the",
+		"new": " * single source of truth (catalog/common/settings/manifest.toml). It exists to kill the"
+	},
+	{
+		"file": "tools/test/test-feature-read-sites.js",
+		"old": "import sharedPaths from '../lib/paths.cjs';",
+		"new": "import sharedPaths from '../lib/paths.cjs';\nimport repoPaths from '../lib/repo-paths.cjs';"
+	},
+	{
+		"file": "tools/test/test-feature-read-sites.js",
+		"old": "const MANIFEST_PATH = shared('settings/data/features/manifest.toml');",
+		"new": "const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-feature-read-sites.js",
+		"old": "\t`\\n  Fix: add the feature to common/settings/data/features/manifest.toml and run \"npm run codegen\",`",
+		"new": "\t`\\n  Fix: add the feature to catalog/common/settings/manifest.toml and run \"npm run codegen\",`"
+	},
+	{
+		"file": "tools/test/test-feature-requirements.cjs",
+		"old": " * Every feature of common/settings/data/features/manifest.toml declares, per OS it",
+		"new": " * Every feature of catalog/common/settings/manifest.toml declares, per OS it"
+	},
+	{
+		"file": "tools/test/test-gate-scripts-are-wired.cjs",
+		"old": " * hotkey evaluator on the keystroke path. `common/settings/data/features/README.md`",
+		"new": " * hotkey evaluator on the keystroke path. `catalog/common/settings/README.md`"
+	},
+	{
+		"file": "tools/test/test-gesture-defaults-single-source.cjs",
+		"old": "\tconst raw = read('common/settings/data/features/manifest.toml').replace(",
+		"new": "\tconst raw = read('catalog/common/settings/manifest.toml').replace("
+	},
+	{
+		"file": "tools/test/test-gesture-defaults-single-source.cjs",
+		"old": "\tconst entries = parseToml(read('common/settings/data/features/manifest.toml')).features.gestures;",
+		"new": "\tconst entries = parseToml(read('catalog/common/settings/manifest.toml')).features.gestures;"
+	},
+	{
+		"file": "tools/test/test-gesture-slots-single-source.cjs",
+		"old": "\t\tconst source = read('common/settings/data/features/manifest.toml');",
+		"new": "\t\tconst source = read('catalog/common/settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-hotstring-catalogue-regressions.cjs",
+		"old": "} = require('../lib/hotstrings/hotstring-web-replay.cjs');",
+		"new": "} = require('../lib/hotstrings/hotstring-web-replay.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-hotstring-catalogue-regressions.cjs",
+		"old": "const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-hotstring-english-words.cjs",
+		"old": "\tconst file = repoPaths.abs('ergoptia.shared', 'settings/data/features/manifest.toml');",
+		"new": "\tconst file = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-hotstring-language-packs.cjs",
+		"old": "const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-hotstring-language-packs.cjs",
+		"old": "const { parse } = require('smol-toml');",
+		"new": "const { parse } = require('smol-toml');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-hotstrings-restore-recommended-ticks.cjs",
+		"old": "const MANIFEST = repoPaths.abs('ergoptia.shared', 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-impact-classes.cjs",
+		"old": "} = require('../ci/scope/impact-classes.cjs');",
+		"new": "} = require('../ci/scope/impact-classes.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-impact-classes.cjs",
+		"old": "\t\tsharedRel('settings/data/features/phone_parity.toml'),\n\t\tsharedRel('settings/data/features/linux_evidence.json')",
+		"new": "\t\trepoPaths.rel('ergoptia.catalog', 'settings/phone_parity.toml'),\n\t\trepoPaths.rel('ergoptia.catalog', 'settings/linux_evidence.json')"
+	},
+	{
+		"file": "tools/test/test-impact-classes.cjs",
+		"old": "\tleaves(sharedRel('settings/data/features/manifest.toml'));",
+		"new": "\tleaves(repoPaths.rel('ergoptia.catalog', 'settings/manifest.toml'));"
+	},
+	{
+		"file": "tools/test/test-key-combination-defaults-parity.cjs",
+		"old": "const paths = require('../lib/paths.cjs');",
+		"new": "const paths = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-key-combination-defaults-parity.cjs",
+		"old": "\t\t\t.readFileSync(paths.shared('settings/data/features/manifest.toml'), 'utf8')",
+		"new": "\t\t\t.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-keyboard-slot-recommended-bindings.cjs",
+		"old": "\tread('common/settings/data/features/manifest.toml').replace(",
+		"new": "\tread('catalog/common/settings/manifest.toml').replace("
+	},
+	{
+		"file": "tools/test/test-layout-capability-contract.cjs",
+		"old": "const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');",
+		"new": "const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-layout-capability-contract.cjs",
+		"old": "\t\tfs.readFileSync(path.join(SHARED, 'menu', 'data', 'menu.toml'), 'utf8')",
+		"new": "\t\tfs.readFileSync(repoPaths.abs('ergoptia.catalog', 'menu/menu.toml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-layout-capability-contract.cjs",
+		"old": "\t\tfs.readFileSync(\n\t\t\tpath.join(SHARED, 'settings', 'data', 'features', 'platform_parity.toml'),\n\t\t\t'utf8'\n\t\t)",
+		"new": "\t\tfs.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/platform_parity.toml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-layout-supersession-declared.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath } = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-layout-supersession-declared.cjs",
+		"old": "const SOURCE = appPath('common', 'settings', 'data', 'features', 'manifest.toml');\nconst SCHEMA = appPath('common', 'settings', 'data', 'features', 'manifest.schema.json');",
+		"new": "const SOURCE = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');\nconst SCHEMA = repoPaths.abs('ergoptia.schema', 'manifest.schema.json');"
+	},
+	{
+		"file": "tools/test/test-layouts-registry.cjs",
+		"old": "\t\t\tfs.readFileSync(path.join(shared, 'settings/data/features/manifest.toml'), 'utf8')",
+		"new": "\t\t\tfs.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-lib-configuration-scopes.cjs",
+		"old": "\tfs.readFileSync(\n\t\trepoPaths.abs('ergoptia.shared', 'settings/data/features/manifest.schema.json'),\n\t\t'utf8'\n\t)",
+		"new": "\tfs.readFileSync(repoPaths.abs('ergoptia.schema', 'manifest.schema.json'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-linux-feature-parity.cjs",
+		"old": "const EVIDENCE_PATH = path.join(\n\tROOT,\n\t'apps',\n\t'ergoptia',\n\t'catalog/common/settings/linux_evidence.json'\n);",
+		"new": "const EVIDENCE_PATH = repoPaths.abs('ergoptia.catalog', 'settings/linux_evidence.json');"
+	},
+	{
+		"file": "tools/test/test-linux-feature-parity.cjs",
+		"old": "\tpath.join(ROOT, 'apps', 'ergoptia', 'catalog/common/settings/manifest.toml'),",
+		"new": "\trepoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),"
+	},
+	{
+		"file": "tools/test/test-linux-package-options.cjs",
+		"old": "\tfs.existsSync(path.join(BUILD, 'common/settings/data/features/behaviors.json')),",
+		"new": "\tfs.existsSync(path.join(BUILD, 'catalog/common/settings/behaviors.json')),"
+	},
+	{
+		"file": "tools/test/test-logger-scalars-single-source.cjs",
+		"old": "\tconst manifest = toml.parse(read('common/settings/data/features/manifest.toml'));",
+		"new": "\tconst manifest = toml.parse(read('catalog/common/settings/manifest.toml'));"
+	},
+	{
+		"file": "tools/test/test-logger-scalars-single-source.cjs",
+		"old": "\t\terrors.push('common/settings/data/features/manifest.toml: script.log_level is not declared.');",
+		"new": "\t\terrors.push('catalog/common/settings/manifest.toml: script.log_level is not declared.');"
+	},
+	{
+		"file": "tools/test/test-macos-bundle-payload.cjs",
+		"old": "\t\t`${SHARED_ROOT}/settings/data/features/phone_parity.toml`,",
+		"new": "\t\t`${SHARED_ROOT}/settings/phone_parity.toml`,"
+	},
+	{
+		"file": "tools/test/test-magic-key-single-source.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath } = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-magic-key-single-source.cjs",
+		"old": "const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-manifest-equivalence.cjs",
+		"old": "const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');",
+		"new": "const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-manifest-equivalence.cjs",
+		"old": "const manifestSrc = fs.readFileSync(shared('settings/data/features/manifest.toml'), 'utf8');",
+		"new": "const manifestSrc = fs.readFileSync(\n\trepoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),\n\t'utf8'\n);"
+	},
+	{
+		"file": "tools/test/test-menu-category-coverage.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath } = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-menu-category-coverage.cjs",
+		"old": "\t\t\t\"shared('menu/data/startup_tray.toml')\",",
+		"new": "\t\t\t\"catalog('menu/startup_tray.toml')\","
+	},
+	{
+		"file": "tools/test/test-menu-manifest-keys-have-readers.cjs",
+		"old": "const { shortcutConstructionReaderEvidence } = require('../lib/menu/menu-row-availability.cjs');",
+		"new": "const { shortcutConstructionReaderEvidence } = require('../lib/menu/menu-row-availability.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-menu-manifest-keys-have-readers.cjs",
+		"old": "\tfs.readFileSync(appPath('common', 'menu', 'data', 'startup_tray.toml'), 'utf8')",
+		"new": "\tfs.readFileSync(repoPaths.abs('ergoptia.catalog', 'menu/startup_tray.toml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-menu-manifest-keys-have-readers.cjs",
+		"old": "\t\t\t.readFileSync(appPath('common', 'settings', 'data', 'features', 'manifest.toml'), 'utf8')",
+		"new": "\t\t\t.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "// feature paths declared in common/settings/data/features/manifest.toml, and every",
+		"new": "// feature paths declared in catalog/common/settings/manifest.toml, and every"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "const MANIFEST_PATH = resolve(SHARED, 'settings/data/features/manifest.toml');",
+		"new": "const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "const { MENU_SOURCE_PATH } = require('../lib/menu/menu-source.cjs');",
+		"new": "const { MENU_SOURCE_PATH } = require('../lib/menu/menu-source.cjs');\n// Both compiler inputs, in the catalog.\nconst CATALOG = repoPaths.abs('ergoptia.catalog');\nconst COMPILER_SOURCES = ['settings/manifest.toml', 'menu/menu.toml'];"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": " * @param {string} sharedDir The common/ tree to read.",
+		"new": " * @param {string} catalogDir The catalog to read."
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "function combinedCompilerSource(sharedDir = SHARED) {\n\treturn (\n\t\treadSourceFile(resolve(sharedDir, 'settings/data/features/manifest.toml')) +\n\t\t'\\n' +\n\t\treadSourceFile(resolve(sharedDir, 'menu/data/menu.toml'))\n\t);",
+		"new": "function combinedCompilerSource(catalogDir = CATALOG) {\n\treturn COMPILER_SOURCES.map((rel) => readSourceFile(resolve(catalogDir, rel))).join('\\n');"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "\tconst sharedDir = resolve(fixtureRoot, 'apps/ergoptia/src/common');\n\tfor (const rel of ['settings/data/features/manifest.toml', 'menu/data/menu.toml']) {\n\t\tfs.mkdirSync(dirname(resolve(sharedDir, rel)), { recursive: true });\n\t\tfs.writeFileSync(resolve(sharedDir, rel), text);",
+		"new": "\tconst catalogDir = resolve(fixtureRoot, repoPaths.rel('ergoptia.catalog'));\n\tfor (const rel of COMPILER_SOURCES) {\n\t\tfs.mkdirSync(dirname(resolve(catalogDir, rel)), { recursive: true });\n\t\tfs.writeFileSync(resolve(catalogDir, rel), text);"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "\t\treadSourceFile(resolve(SHARED, 'settings/data/features/manifest.schema.json'))",
+		"new": "\t\treadSourceFile(repoPaths.abs('ergoptia.schema', 'manifest.schema.json'))"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "\t\tconst en = path.join(fixture, repoPaths.rel('i18n', 'data/locales/en.json'));\n\t\tconst original = combinedCompilerSource(path.join(fixture, 'apps/ergoptia/src/common'));",
+		"new": "\t\tconst en = path.join(fixture, repoPaths.rel('i18n', 'data/locales/en.json'));\n\t\tconst original = combinedCompilerSource(path.join(fixture, repoPaths.rel('ergoptia.catalog')));"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "\t\tconst original = combinedCompilerSource(path.join(fixture, 'apps/ergoptia/src/common'));",
+		"new": "\t\tconst original = combinedCompilerSource(path.join(fixture, repoPaths.rel('ergoptia.catalog')));"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "\tconst policy = parseToml(readSourceFile(resolve(SHARED, 'menu/data/startup_tray.toml')));",
+		"new": "\tconst policy = parseToml(\n\t\treadSourceFile(repoPaths.abs('ergoptia.catalog', 'menu/startup_tray.toml'))\n\t);"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "\t\treadSourceFile(resolve(SHARED, 'menu/data/startup_tray.toml'))",
+		"new": "\t\treadSourceFile(repoPaths.abs('ergoptia.catalog', 'menu/startup_tray.toml'))"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "// The tray menu is defined in one findable file, common/menu/data/menu.toml.",
+		"new": "// The tray menu is defined in one findable file, catalog/common/menu/menu.toml."
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "\t\t'features/manifest.toml declares features only; [menu] tables belong in menu/data/menu.toml'",
+		"new": "\t\t'settings/manifest.toml declares features only; [menu] tables belong in menu/menu.toml'"
+	},
+	{
+		"file": "tools/test/test-menu-parity.cjs",
+		"old": "\t\t\t\"shared('menu/data/startup_tray.toml')\",",
+		"new": "\t\t\t\"catalog('menu/startup_tray.toml')\","
+	},
+	{
+		"file": "tools/test/test-menu-parity.cjs",
+		"old": "\tnativeLinuxAiParentPublication\n} = require('../lib/menu/menu-native-llm-parent-binding.cjs');",
+		"new": "\tnativeLinuxAiParentPublication\n} = require('../lib/menu/menu-native-llm-parent-binding.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-menu-rows-outside-renderer.cjs",
+		"old": "\t\t\t\t`common/settings/data/features/manifest.toml [menu.*] instead. Do NOT raise the baseline.\\n` +",
+		"new": "\t\t\t\t`catalog/common/settings/manifest.toml [menu.*] instead. Do NOT raise the baseline.\\n` +"
+	},
+	{
+		"file": "tools/test/test-menu-settings-help-review.cjs",
+		"old": "\nconst MENU_DATA = path.join(\n\t__dirname,\n\t'..',\n\t'..',\n\t'apps',\n\t'ergoptia',\n\t'src',\n\t'common',\n\t'menu',\n\t'data'\n);",
+		"new": ""
+	},
+	{
+		"file": "tools/test/test-menu-settings-help-review.cjs",
+		"old": "const menu = parse(fs.readFileSync(path.join(MENU_DATA, 'menu.toml'), 'utf8')).menu;",
+		"new": "const menu = parse(\n\tfs.readFileSync(repoPaths.abs('ergoptia.catalog', 'menu/menu.toml'), 'utf8')\n).menu;"
+	},
+	{
+		"file": "tools/test/test-menu-titles-single-key.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath } = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-menu-titles-single-key.cjs",
+		"old": "\tappPath('common', 'settings', 'data', 'features', 'manifest.toml'),",
+		"new": "\trepoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),"
+	},
+	{
+		"file": "tools/test/test-metrics-collection-controls.cjs",
+		"old": "const { REPO_ROOT: ROOT, shared, MENU_SOURCE_REL } = require('../lib/paths.cjs');",
+		"new": "const { REPO_ROOT: ROOT, shared, catalog, MENU_SOURCE_REL } = require('../lib/paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-metrics-collection-controls.cjs",
+		"old": "\t\tfs.readFileSync(\n\t\t\tshared(path.dirname(MENU_SOURCE_REL), '..', '_generated', 'menu_manifest.json'),\n\t\t\t'utf8'\n\t\t)",
+		"new": "\t\tfs.readFileSync(shared('menu/_generated/menu_manifest.json'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-metrics-collection-controls.cjs",
+		"old": "\tconst toml = fs.readFileSync(shared(MENU_SOURCE_REL), 'utf8');",
+		"new": "\tconst toml = fs.readFileSync(catalog(MENU_SOURCE_REL), 'utf8');"
+	},
+	{
+		"file": "tools/test/test-metrics-open-rows-wording.cjs",
+		"old": "const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');",
+		"new": "const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-metrics-open-rows-wording.cjs",
+		"old": "\tfs.readFileSync(path.join(shared, 'settings/data/features/manifest.toml'), 'utf8')",
+		"new": "\tfs.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-metrics-privacy-single-source.cjs",
+		"old": " * `common/settings/data/features/manifest.toml` under",
+		"new": " * `catalog/common/settings/manifest.toml` under"
+	},
+	{
+		"file": "tools/test/test-metrics-privacy-single-source.cjs",
+		"old": "const MANIFEST = P('apps', 'ergoptia', 'catalog/common/settings/manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-neutral-installation.cjs",
+		"old": "const paths = require('../lib/paths.cjs');",
+		"new": "const paths = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-neutral-installation.cjs",
+		"old": "\tconst source = fs.readFileSync(paths.shared('settings/data/features/manifest.toml'), 'utf8');",
+		"new": "\tconst source = fs.readFileSync(\n\t\trepoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),\n\t\t'utf8'\n\t);"
+	},
+	{
+		"file": "tools/test/test-number-row-full-capture.cjs",
+		"old": "\tread('common/settings/data/features/manifest.toml').replace(",
+		"new": "\tread('catalog/common/settings/manifest.toml').replace("
+	},
+	{
+		"file": "tools/test/test-onboarding-wizard-page.cjs",
+		"old": "\t\t.readFileSync(path.join(SHARED, 'settings/data/features/manifest.toml'), 'utf8')",
+		"new": "\t\t.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-onboarding-wizard-page.cjs",
+		"old": "\tconst manifestPath = path.join(SHARED, 'settings/data/features/manifest.toml');",
+		"new": "\tconst manifestPath = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-open-target-vectors-shared.cjs",
+		"old": "const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');",
+		"new": "const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-open-target-vectors-shared.cjs",
+		"old": "const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-platform-restrictions-explained.cjs",
+		"old": "const MANIFEST = path.join(ROOT, 'apps', 'ergoptia', 'catalog/common/settings/manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-reading-preferences-seed.cjs",
+		"old": "const manifest = parseToml(read('common/settings/data/features/manifest.toml'));",
+		"new": "const manifest = parseToml(read('catalog/common/settings/manifest.toml'));"
+	},
+	{
+		"file": "tools/test/test-reason-keys-are-readable.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath } = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-reason-keys-are-readable.cjs",
+		"old": "const SOURCE = appPath('common', 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const SOURCE = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-recommended-defaults-rule.cjs",
+		"old": "\tread('common/settings/data/features/manifest.toml').replace(",
+		"new": "\tread('catalog/common/settings/manifest.toml').replace("
+	},
+	{
+		"file": "tools/test/test-recommended-settings-agree.cjs",
+		"old": "const manifest = TOML.parse(read('common', 'settings', 'data', 'features', 'manifest.toml'));",
+		"new": "const manifest = TOML.parse(read('catalog', 'common', 'settings', 'manifest.toml'));"
+	},
+	{
+		"file": "tools/test/test-script-chords-three-os.cjs",
+		"old": "const manifestSource = read('common', 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const manifestSource = read('catalog', 'common', 'settings', 'manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-shortcut-inventory-matches-sources.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath, catalog } = require('../lib/paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-shortcut-inventory-matches-sources.cjs",
+		"old": "\tconst source = read(SHARED, 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "\tconst source = read(catalog('settings/manifest.toml'));"
+	},
+	{
+		"file": "tools/test/test-shortcut-layouts.cjs",
+		"old": "const { abs } = require('../lib/repo-paths.cjs');",
+		"new": "const { abs } = require('../lib/repo-paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-shortcut-layouts.cjs",
+		"old": "\tfs.readFileSync(shared('settings/data/features/manifest.toml'), 'utf8')",
+		"new": "\tfs.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/test-shortcut-sequences-corpus.cjs",
+		"old": "\tconst manifest = fs.readFileSync(shared('settings', 'data', 'features', 'manifest.toml'), 'utf8');",
+		"new": "\tconst manifest = fs.readFileSync(\n\t\trepoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),\n\t\t'utf8'\n\t);"
+	},
+	{
+		"file": "tools/test/test-tap-hold-key-catalog-single-source.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath } = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-tap-hold-key-catalog-single-source.cjs",
+		"old": "\tread(appPath('common/settings/data/features/manifest.toml')).replace(",
+		"new": "\tread(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')).replace("
+	},
+	{
+		"file": "tools/test/test-tap-keys-single-source.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath } = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-tap-keys-single-source.cjs",
+		"old": "const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-user-facing-runtime-names.cjs",
+		"old": "const MENU_TOML = paths.abs('ergoptia.shared', 'menu', 'data', 'menu.toml');",
+		"new": "const MENU_TOML = paths.abs('ergoptia.catalog', 'menu/menu.toml');"
+	},
+	{
+		"file": "tools/test/test-value-schema.cjs",
+		"old": "const { appPath } = require('../lib/paths.cjs');",
+		"new": "const { appPath } = require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-value-schema.cjs",
+		"old": "const MANIFEST_PATH = appPath('common', 'settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-verify-change-features.cjs",
+		"old": "const menuRow = `${APP}/common/menu/data/menu.toml`;",
+		"new": "const menuRow = rel('ergoptia.catalog', 'menu/menu.toml');"
+	},
+	{
+		"file": "tools/test/test-verify-change-features.cjs",
+		"old": "\t\t['common/menu/data/menu.toml', 'macos/menu/engine/probe.lua'],",
+		"new": "\t\t['../catalog/common/menu/menu.toml', 'macos/menu/engine/probe.lua'],"
+	},
+	{
+		"file": "tools/test/test-windows-bundle-manifest.cjs",
+		"old": "\t\t['add', `${SHARED_REL}/settings/data/features/phone_parity.toml`, 'a build-only feature table'],",
+		"new": "\t\t['add', `${SHARED_REL}/settings/phone_parity.toml`, 'a build-only feature table'],"
+	},
+	{
+		"file": "tools/test/test-windows-hotstring-preview-shows.cjs",
+		"old": "const { windowsSuite } = require('../lib/drivers/driver-tests.cjs');",
+		"new": "const { windowsSuite } = require('../lib/drivers/driver-tests.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-windows-hotstring-preview-shows.cjs",
+		"old": "const manifest = TOML.parse(\n\tread(appPath('common', 'settings', 'data', 'features', 'manifest.toml'))\n);",
+		"new": "const manifest = TOML.parse(read(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')));"
+	},
+	{
+		"file": "tools/test/test-windows-script-chords-follow-their-slot.cjs",
+		"old": "const { windowsSuite } = require('../lib/drivers/driver-tests.cjs');",
+		"new": "const { windowsSuite } = require('../lib/drivers/driver-tests.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-windows-script-chords-follow-their-slot.cjs",
+		"old": "\tread(appPath('common', 'settings', 'data', 'features', 'manifest.toml')).replace(",
+		"new": "\tread(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')).replace("
+	},
+	{
+		"file": "tools/test/tools-codegen/a-g/config-schema-metrics.test.cjs",
+		"old": "const { shared } = require('../../../lib/paths.cjs');",
+		"new": "const { shared } = require('../../../lib/paths.cjs');\nconst repoPaths = require('../../../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/tools-codegen/a-g/config-schema-metrics.test.cjs",
+		"old": "const MANIFEST = shared('settings', 'data', 'features', 'manifest.toml');",
+		"new": "const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/tools-codegen/h-l/hotstring-catalogue.test.cjs",
+		"old": "\t[`${SHARED}/settings/data/features/manifest.toml`]: BOM + MANIFEST,",
+		"new": "\t[`${repoPath('{ergoptia.catalog}')}/settings/manifest.toml`]: BOM + MANIFEST,"
+	},
+	{
+		"file": "tools/test/tools-codegen/h-l/hotstring-catalogue.test.cjs",
+		"old": "const MANIFEST_FILE = `${SHARED}/settings/data/features/manifest.toml`;",
+		"new": "const MANIFEST_FILE = `${repoPath('{ergoptia.catalog}')}/settings/manifest.toml`;"
+	},
+	{
+		"file": "tools/test/tools-codegen/h-l/hotstring-catalogue.test.cjs",
+		"old": "\tassert.ok(source.includes(`// ${SHARED}/settings/data/features/manifest.toml\\n`));",
+		"new": "\tassert.ok(source.includes(`// ${repoPath('{ergoptia.catalog}')}/settings/manifest.toml\\n`));"
+	},
+	{
+		"file": "tools/test/tools-codegen/helpers/feature-inventory-fixture.cjs",
+		"old": "const HIDDEN = `${repoPath('{ergoptia.shared}')}/menu/data/hidden_row_reasons.json`;",
+		"new": "const HIDDEN = `${repoPath('{ergoptia.catalog}')}/menu/hidden_row_reasons.json`;"
+	},
+	{
+		"file": "tools/test/tools-codegen/helpers/onboarding-fixture.cjs",
+		"old": "\ttoml(`${SHARED}/settings/data/features/manifest.toml`, data.manifest);",
+		"new": "\ttoml(`${repoPath('{ergoptia.catalog}')}/settings/manifest.toml`, data.manifest);"
+	},
+	{
+		"file": "tools/test/tools-codegen/m-s/menu-and-locale.test.cjs",
+		"old": "const SOURCE = `${repoPath('{ergoptia.shared}')}/menu/data/menu.toml`;",
+		"new": "const SOURCE = `${repoPath('{ergoptia.catalog}')}/menu/menu.toml`;"
+	},
+	{
+		"file": "tools/test/tools-codegen/m-s/menu-and-locale.test.cjs",
+		"old": "\tassert.ok(source.includes('--- Source: common/menu/data/menu.toml [menu.capabilities].\\n'));",
+		"new": "\tassert.ok(source.includes('--- Source: catalog/common/menu/menu.toml [menu.capabilities].\\n'));"
+	},
+	{
+		"file": "tools/test/tools-codegen/m-s/onboarding-catalogue.test.cjs",
+		"old": "\tconst rel = `${SHARED}/settings/data/features/manifest.toml`;",
+		"new": "\tconst rel = `${repoPath('{ergoptia.catalog}')}/settings/manifest.toml`;"
+	},
+	{
+		"file": "tools/test/tools-codegen/m-s/phone-parity.test.cjs",
+		"old": "const RULES = repoPaths.abs('ergoptia.shared', 'settings/data/features/phone_parity.toml');",
+		"new": "const RULES = repoPaths.abs('ergoptia.catalog', 'settings/phone_parity.toml');"
+	},
+	{
+		"file": "tools/test/tools-codegen/m-s/platform-parity.test.cjs",
+		"old": "\ttree.write(`${SHARED}/menu/data/hidden_row_reasons.json`, '{\"kind\":\"hidden\"}');",
+		"new": "\ttree.write(`${repoPath('{ergoptia.catalog}')}/menu/hidden_row_reasons.json`, '{\"kind\":\"hidden\"}');"
+	},
+	{
+		"file": "tools/test/tools-codegen/m-s/platform-parity.test.cjs",
+		"old": "\t\t`${SHARED}/settings/data/features/platform_parity.toml`,",
+		"new": "\t\t`${repoPath('{ergoptia.catalog}')}/settings/platform_parity.toml`,"
+	},
+	{
+		"file": "tools/test/tools-codegen/m-s/readme-ports-requirements.test.cjs",
+		"old": "const FEATURES = `${repoPath('{ergoptia.shared}')}/settings/data/features`;",
+		"new": "const FEATURES = `${repoPath('{ergoptia.catalog}')}/settings`;"
+	},
+	{
+		"files": "tools/build/linux/build-linux-driver.sh",
+		"pattern": "^\\t\"[_]shared/settings/data/features/manifest\\.schema\\.json\"\\n",
+		"new": ""
+	},
+	{
+		"files": "tools/build/linux/linux-bundle-manifest.json",
+		"pattern": "^\\t\\t\\t\\t\"[_]shared/settings/data/features/[a-z_]+\\.(?:json|toml)\",\\n",
+		"new": ""
+	},
+	{
+		"files": "tools/build/linux/linux-bundle-manifest.json",
+		"pattern": "Data validators, source-review declarations and the parity, evidence and requirement tables read by CI and the code generators only\\.",
+		"new": "Data validators read by CI only."
+	},
+	{
+		"file": "apps/ergoptia/README.md",
+		"old": "- `src/common/menu/data/menu.toml`: the menu, one declaration for the three",
+		"new": "- `catalog/common/menu/menu.toml`: the menu, one declaration for the three"
+	},
+	{
+		"file": "apps/ergoptia/README.md",
+		"old": "- A row of the menu: declare it in `src/common/menu/data/menu.toml`, then run",
+		"new": "- A row of the menu: declare it in `catalog/common/menu/menu.toml`, then run"
+	},
+	{
+		"file": "apps/ergoptia/README.md",
+		"old": "- `src/common/settings/data/`: every setting, its type and its default.",
+		"new": "- `catalog/common/settings/manifest.toml`: every setting, its type and its default."
+	},
+	{
+		"file": "apps/ergoptia/README.md",
+		"old": "declare it and its default in `src/common/settings/data/`. The three",
+		"new": "declare it and its default in `catalog/common/settings/`. The three"
+	},
+	{
+		"file": "tools/test/test-verify-change-features.cjs",
+		"old": "\tconst gates = selectGates(files.map((file) => `${APP}/${file}`));",
+		"new": "\tconst gates = selectGates(files.map((file) => path.posix.join(APP, file)));"
+	},
+	{
+		"file": "tools/test/lib/change-features.cjs",
+		"old": "// Infrastructure folders present in every tree",
+		"new": "// The menu and the settings the generators read: their folders are shared features too.\nconst CATALOG_ROOT = repoRel('ergoptia.catalog');\n// Every folder of a feature, with the tree that holds it.\nconst FEATURE_FOLDERS = [\n\t...FEATURE_ROOTS.map((root) => [root, `${APP_ROOT}/${root}/`]),\n\t['common', `${CATALOG_ROOT}/`]\n];\n// Infrastructure folders present in every tree"
+	},
+	{
+		"file": "tools/test/lib/change-features.cjs",
+		"old": "const MULTI_FEATURE_DATA = [`${APP_ROOT}/common/menu/data/`];",
+		"new": "const MULTI_FEATURE_DATA = [`${APP_ROOT}/common/menu/data/`, `${CATALOG_ROOT}/menu/`];"
+	},
+	{
+		"file": "tools/test/lib/change-features.cjs",
+		"old": "\tfor (const root of FEATURE_ROOTS) {\n\t\tconst prefix = `${APP_ROOT}/${root}/`;\n",
+		"new": "\tfor (const [root, prefix] of FEATURE_FOLDERS) {\n"
+	},
+	{
+		"file": "tools/test/lib/change-features.cjs",
+		"old": "\tfor (const root of FEATURE_ROOTS) {\n\t\tconst prefix = `${APP_ROOT}/${root}/${domain}/`;\n\t\tif (!file.startsWith(prefix)) continue;\n\t\tconst folders = file.slice(prefix.length)",
+		"new": "\tfor (const [, folder] of FEATURE_FOLDERS) {\n\t\tconst prefix = `${folder}${domain}/`;\n\t\tif (!file.startsWith(prefix)) continue;\n\t\tconst folders = file.slice(prefix.length)"
+	},
+	{
+		"file": "tools/test/lib/change-features.cjs",
+		"old": "\treturn file.startsWith(`${APP_ROOT}/common/`) && file.includes('/data/');",
+		"new": "\treturn (\n\t\tfile.startsWith(`${CATALOG_ROOT}/`) ||\n\t\t(file.startsWith(`${APP_ROOT}/common/`) && file.includes('/data/'))\n\t);"
+	},
+	{
+		"file": "tools/test/lib/change-features.cjs",
+		"old": "\tAPP_ROOT,\n\tFEATURE_ROOTS,",
+		"new": "\tAPP_ROOT,\n\tCATALOG_ROOT,\n\tFEATURE_ROOTS,"
+	},
+	{
+		"file": "tools/test/verify-change.cjs",
+		"old": "const SCOPE_TREES = [Features.APP_ROOT, 'tools', '.github'];",
+		"new": "const SCOPE_TREES = [Features.APP_ROOT, Features.CATALOG_ROOT, 'tools', '.github'];"
+	},
+	{
+		"file": "tools/ci/scope/impact-classes.cjs",
+		"old": "\t\t\t!file.startsWith(rel('ergoptia.docs') + '/') &&",
+		"new": "\t\t\t!file.startsWith(rel('ergoptia.docs') + '/') &&\n\t\t\t// Its menu and settings feed every driver: change-impact rates them as the shared tree.\n\t\t\t!file.startsWith(rel('ergoptia.catalog') + '/') &&"
+	},
+	{
+		"file": "tools/ci/scope/change-impact.cjs",
+		"old": "\tif (file.startsWith(APP + '/')) {\n\t\tconst features = Features.domainsOfFile(file, domains);",
+		"new": "\tif (file.startsWith(APP + '/') || file.startsWith(Features.CATALOG_ROOT + '/')) {\n\t\tconst features = Features.domainsOfFile(file, domains);"
+	},
+	{
+		"file": "tools/ci/scope/change-impact.cjs",
+		"old": "\t\treturn verdict(true, 'shared UI, data or locales');\n\t}\n",
+		"new": "\t\treturn verdict(true, 'shared UI, data or locales');\n\t}\n\tif (file.startsWith(Features.CATALOG_ROOT + '/'))\n\t\treturn verdict(true, 'shared UI, data or locales');\n"
+	},
+	{
+		"file": "apps/ergoptia/src/windows/tests/unit/settings/engine/persistence/test_features_manifest.ahk",
+		"old": ";      promises at ``common/settings/data/features/_migration_v1_to_v2.md``.",
+		"new": ";      promises (``settings-migration-v1-to-v2.md``, in the design documents)."
+	},
+	{
+		"files": "tools/test/test-menu-manifest.cjs",
+		"pattern": "^\\t\\tfs\\.cpSync\\(SHARED, path\\.join\\(fixture, 'apps/ergoptia/src/common'\\), \\{\\s*recursive: true\\s*\\}\\);",
+		"new": "\t\tfs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/common'), { recursive: true });\n\t\tfs.cpSync(CATALOG, path.join(fixture, repoPaths.rel('ergoptia.catalog')), { recursive: true });"
+	},
+	{
+		"file": "tools/test/lib/driver-test-readers.cjs",
+		"old": "\t\tif (file.endsWith('.md') || file.startsWith(`${Features.APP_ROOT}/`)) return [];",
+		"new": "\t\t// The catalog is judged as the shared tree: by the features its changed lines name.\n\t\tconst application = [Features.APP_ROOT, Features.CATALOG_ROOT];\n\t\tif (file.endsWith('.md') || application.some((root) => file.startsWith(`${root}/`))) return [];"
+	},
+	{
+		"file": "apps/ergoptia/docs/design/settings-migration-v1-to-v2.md",
+		"old": "](manifest.toml)",
+		"new": "](../../catalog/common/settings/manifest.toml)"
+	},
+	{
+		"file": "apps/ergoptia/docs/design/settings-migration-v1-to-v2.md",
+		"old": "](manifest.schema.json)",
+		"new": "](../../schema/manifest.schema.json)"
+	},
+	{
+		"file": "tools/test/test-feature-namespace-ratchet.cjs",
+		"old": "const path = require('path');",
+		"new": "const path = require('path');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/test-metrics-privacy-single-source.cjs",
+		"old": "const path = require('path');",
+		"new": "const path = require('path');\nconst repoPaths = require('../lib/repo-paths.cjs');"
+	},
+	{
+		"files": "tools/test/mutation/tools/build/menu-manifest-build.test.js",
+		"pattern": "'/shared/(menu|features)\\.toml'",
+		"new": "'/catalog/$1.toml'"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/menu-manifest-build.test.js",
+		"old": "\t_comment: `GENERATED by ${repoPaths.rel('tools.build', 'generators/build-menu-manifest.js')} from common/menu/data/menu.toml [menu.*]. Do not edit by hand — edit menu.toml and run \"npm run build:menu\" (or build:domain).`,",
+		"new": "\t_comment: `GENERATED by ${repoPaths.rel('tools.build', 'generators/build-menu-manifest.js')} from catalog/common/menu/menu.toml [menu.*]. Do not edit by hand — edit menu.toml and run \"npm run build:menu\" (or build:domain).`,"
+	},
+	{
+		"file": "apps/ergoptia/catalog/common/menu/README.md",
+		"old": "# menu (shared data)",
+		"new": "# menu (shared data)\n\nThe files the drivers read at run time stay in the application's shared `menu` folder: the\ngenerated ones in its `_generated/`, `row_order.json` and `section_header.json` in its `data/`."
+	},
+	{
+		"file": "packages/features/hotstrings/tests/web/unit/repo.js",
+		"old": "export const MANIFEST_PATH = repoPaths.abs(\n\t'ergoptia.shared',\n\t'settings',\n\t'data',\n\t'features',\n\t'manifest.toml'\n);",
+		"new": "export const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');"
+	},
+	{
+		"file": "tools/test/test-onboarding-page-parts.cjs",
+		"old": "const { shared, FEATURES_MANIFEST_REL }",
+		"new": "const { catalog, shared, FEATURES_MANIFEST_REL }"
+	},
+	{
+		"file": "tools/test/test-onboarding-page-parts.cjs",
+		"old": "shared(FEATURES_MANIFEST_REL)",
+		"new": "catalog(FEATURES_MANIFEST_REL)"
+	},
+	{
+		"file": "tools/test/test-tool-owned-readers.cjs",
+		"old": "const { shared, MENU_SOURCE_REL }",
+		"new": "const { catalog, MENU_SOURCE_REL }"
+	},
+	{
+		"file": "tools/test/test-tool-owned-readers.cjs",
+		"old": "shared(MENU_SOURCE_REL)",
+		"new": "catalog(MENU_SOURCE_REL)"
+	},
+	{
+		"file": "tools/test/test-repository-naming-readers.cjs",
+		"old": "paths.shared(rel)).isFile(), rel)",
+		"new": "paths.catalog(rel)).isFile(), rel)"
+	},
+	{
+		"file": ".agents/skills/verify-change/SKILL.md",
+		"old": "or a `menu/data/` line naming the feature",
+		"new": "or a `menu.toml` line naming the feature"
+	},
+	{
+		"file": "tools/test/tools-codegen/m-s/onboarding-catalogue.test.cjs",
+		"old": "const test = require('node:test');",
+		"new": "const test = require('node:test');\nconst { expand: repoPath } = require('#paths');"
+	},
+	{
+		"file": "tools/test/tools-codegen/m-s/onboarding-catalogue.test.cjs",
+		"old": "\tSHARED,\n",
+		"new": ""
+	}
+]

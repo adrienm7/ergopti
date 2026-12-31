@@ -1,0 +1,16 @@
+# Rows of split-folder.cjs: old path, new path. An exact row wins over a `*` row, and the first `*` row wins;
+# the `*` rows also place the files a branch adds at the old places.
+apps/ergoptia/src/common/menu/data/menu.toml	apps/ergoptia/catalog/common/menu/menu.toml
+apps/ergoptia/src/common/menu/data/startup_tray.toml	apps/ergoptia/catalog/common/menu/startup_tray.toml
+apps/ergoptia/src/common/menu/data/hidden_row_reasons.json	apps/ergoptia/catalog/common/menu/hidden_row_reasons.json
+apps/ergoptia/src/common/settings/data/features/README.md	apps/ergoptia/catalog/common/settings/README.md
+apps/ergoptia/src/common/settings/data/features/behaviors.json	apps/ergoptia/catalog/common/settings/behaviors.json
+apps/ergoptia/src/common/settings/data/features/linux_evidence.json	apps/ergoptia/catalog/common/settings/linux_evidence.json
+apps/ergoptia/src/common/settings/data/features/manifest.toml	apps/ergoptia/catalog/common/settings/manifest.toml
+apps/ergoptia/src/common/settings/data/features/phone_parity.toml	apps/ergoptia/catalog/common/settings/phone_parity.toml
+apps/ergoptia/src/common/settings/data/features/platform_parity.toml	apps/ergoptia/catalog/common/settings/platform_parity.toml
+apps/ergoptia/src/common/settings/data/features/requirements.toml	apps/ergoptia/catalog/common/settings/requirements.toml
+apps/ergoptia/src/common/settings/data/features/shortcuts.toml	apps/ergoptia/catalog/common/settings/shortcuts.toml
+apps/ergoptia/src/common/settings/data/features/manifest.schema.json	apps/ergoptia/schema/manifest.schema.json
+apps/ergoptia/src/common/settings/data/features/_migration_v1_to_v2.md	apps/ergoptia/docs/design/settings-migration-v1-to-v2.md
+apps/ergoptia/src/common/menu/data/README.md	apps/ergoptia/catalog/common/menu/README.md

@@ -114,6 +114,13 @@
 			"map": "application-generated.tsv",
 			"edits": "application-generated.edits.json",
 			"message": "refactor(common): keep the generated files of the application in _generated folders"
+		},
+		{
+			"id": "application-catalog",
+			"kind": "split",
+			"map": "application-catalog.tsv",
+			"edits": "application-catalog.edits.json",
+			"message": "refactor(common): keep the menu and the settings in the catalog of the application"
 		}
 	]
 }
