@@ -4315,11 +4315,18 @@ public class Clavier
 	};
 	/** Whether the field has answered, whether it keeps the size of the former screen, and whether it was asked twice. */
 	private boolean answered, outside, twice;
+	/** How the screen was turned when the field was asked. */
+	private int rotation;
+
+	private int rotation() {
+		return getWindow().getWindow().getWindowManager().getDefaultDisplay().getRotation();
+	}
 
 	/** Gives the field some time to say where it is. One that cannot say it is believed. */
 	private void locate() {
 		InputConnection c = field();
 		outside = false;
+		rotation = rotation();
 		answered = awaited();
 		hand.postDelayed(unseen, SEEN_MS);
 		if (answered && !tells(c)) stays("cannot say where it is");
@@ -4343,6 +4350,12 @@ public class Clavier
 
 	private final Runnable unseen = new Runnable() {
 		public void run() {
+			// The Home key, then the application again at once: the screen may turn back before Android tells us, and the field
+			// just opened would lose its keys for what the home screen answered.
+			if (rotation() != rotation) {
+				hand.postDelayed(unwanted, TURNED_MS);
+				return;
+			}
 			// A slow application has a second time to answer, or to take the new size.
 			if (!twice && (outside || !answered)) {
 				twice = true;

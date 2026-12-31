@@ -360,6 +360,32 @@ public class WindowsTest extends Options {
 		return c.closed;
 	}
 
+	/** The screen turns again before the keyboard has judged the first turn: the field that opens meanwhile has its time. */
+	@Test
+	public void aTurnDuringTheWaitOfAnother() throws Exception {
+		k = org.robolectric.Robolectric.buildService(Closing.class).create().get();
+		Closing c = (Closing) k;
+		k.onStartInput(k.i, false);
+		k.f = null;
+		k.onShowInputRequested(0, true);
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		org.robolectric.shadows.ShadowDisplay screen = org.robolectric.Shadows.shadowOf(
+			k.getWindow().getWindow().getWindowManager().getDefaultDisplay()
+		);
+		screen.setRotation(android.view.Surface.ROTATION_90);
+		ShadowLooper.idleMainLooper(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+		Assert.assertEquals("what the former screen said is of the former screen", 0, c.closed);
+		k.f = placed(true);
+		ShadowLooper.idleMainLooper(3, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("the field of the new one keeps its keys", 0, c.closed);
+		k.f = null;
+		k.onShowInputRequested(0, true);
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		screen.setRotation(android.view.Surface.ROTATION_0);
+		ShadowLooper.idleMainLooper(3, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("no field on the new one either", 1, c.closed);
+	}
+
 	/** A field that does not tell the text before its cursor; mute, it tells nothing at all, as one whose page is gone. */
 	private Fake silent(boolean mute) {
 		Fake f = new Fake(new View(k)) {
