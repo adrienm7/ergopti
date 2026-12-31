@@ -43,16 +43,20 @@ half. `next_word.json` beside each `context.txt` holds these figures, and
 counts, or that numbers the words of another `context.txt`. Trained on
 2026-12-30 on 4 cores of a server, 20,000 steps, about 75 minutes each:
 
-| Language | Words asked | First, counts → mixed | In three, counts → mixed | Size    | A word, median / 99 % |
-| -------- | ----------- | --------------------- | ------------------------ | ------- | --------------------- |
-| German   | 13,712      | 15.7 → 18.6 %         | 29.7 → 33.5 %            | 1.97 MB | 0.97 / 1.55 ms        |
-| English  | 13,914      | 19.3 → 20.4 %         | 33.5 → 35.7 %            | 1.61 MB | 0.79 / 1.31 ms        |
-| Spanish  | 12,805      | 17.7 → 19.1 %         | 30.2 → 31.7 %            | 1.61 MB | 0.96 / 1.77 ms        |
+| Language   | Words asked | First, counts → mixed | In three, counts → mixed | Size    | A word, median / 99 % |
+| ---------- | ----------- | --------------------- | ------------------------ | ------- | --------------------- |
+| German     | 13,712      | 15.7 → 18.6 %         | 29.7 → 33.5 %            | 1.97 MB | 0.97 / 1.55 ms        |
+| English    | 13,914      | 19.3 → 20.4 %         | 33.5 → 35.7 %            | 1.61 MB | 0.79 / 1.31 ms        |
+| Spanish    | 12,805      | 17.7 → 19.1 %         | 30.2 → 31.7 %            | 1.61 MB | 0.96 / 1.77 ms        |
+| Italian    | 10,708      | 21.7 → 23.0 %         | 37.9 → 38.8 %            | 1.61 MB | 0.90 / 1.34 ms        |
+| Portuguese | 14,337      | 19.3 → 20.7 %         | 34.1 → 35.7 %            | 1.61 MB | 0.99 / 1.48 ms        |
+| Dutch      | 12,556      | 17.8 → 21.3 %         | 29.4 → 33.6 %            | 1.61 MB | 0.81 / 1.29 ms        |
 
 The model alone finds the first word as often as the mixed one in German (18.9 %)
-and English (19.8 %), but fewer words in three; in Spanish it finds fewer than
-the counts (16.8 % and 29.6 %), and only mixed with them more. German gains most: its counts,
-learned from fewer sentences, are the weakest.
+and English (19.8 %), but fewer words in three. In Dutch it finds more than the
+mixed one (21.5 % and 34.7 %). In Spanish, Italian and Portuguese it finds fewer
+than the counts (16.8 % and 29.6 %, 19.6 % and 34.6 %, 18.8 % and 32.1 %), and
+only mixed with them more. German and Dutch gain most, from the weakest counts.
 
 The models stay in this repository: the npm package of the dictionary leaves
 them out (`files` of its `package.json`), and so do the phone language files,
