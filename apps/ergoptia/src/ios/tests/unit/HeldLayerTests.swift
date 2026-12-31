@@ -44,7 +44,10 @@ final class HeldLayerTests: XCTestCase {
 		for case .refused(let why, _)? in try XCTUnwrap(layers["advised"]).codes.map({ layers["advised"]?.deed($0) }) {
 			XCTAssertNotNil(rules.says(why), why)
 		}
-		XCTAssertNil(HeldLayer(nil, rules: rules, words: words).deed("KeyA"))
+		let none = HeldLayer(nil, rules: rules, words: words)
+		XCTAssertNil(none.deed("KeyA"))
+		XCTAssertEqual(none.says(rules.unknown), rules.says(rules.unknown))
+		XCTAssertEqual(none.name(.act("an action to come", repeats: false)), "an action to come")
 	}
 
 	/// What a key of the layer does must be an action the keyboard knows: another one stops the extension.

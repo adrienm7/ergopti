@@ -179,6 +179,94 @@ final class LayerTouchTests: XCTestCase {
 		XCTAssertFalse(layers.begin(thumb, try key("Space"), model.settings, 0))
 	}
 
+	/// A key that writes this text.
+	private func text(_ text: String) -> Key { Key(kind: .text, code: nil, text: text, x: 0, y: 0, width: 1) }
+
+	/// A key has the place the layers give it, whatever the keyboard draws there.
+	func testThePlaceOfAKey() throws {
+		let places: [(KeyKind, String?)] = [(.space, "Space"), (.tab, "Tab"), (.caps, "CapsLock"), (.alt, "AltRight"), (.back, nil), (.text, nil)]
+		for (kind, place) in places { XCTAssertEqual(LayerTouch<Int>.place(Key(kind: kind)), place) }
+		for (said, place) in [("7", "Digit7"), ("12", nil), ("é", nil)] {
+			XCTAssertEqual(LayerTouch<Int>.place(text(said)), place)
+		}
+		let tab = Key(kind: .tab), back = Key(kind: .back)
+		XCTAssertFalse(layers.begin(thumb, back, model.settings, 0))
+		XCTAssertFalse(layers.begin(thumb, try key("KeyJ"), model.settings, 0), "a key without a layer")
+		XCTAssertNil(layers.deed(tab, book.layer), "no layer is open")
+		try hold(0)
+		XCTAssertEqual(layers.covers(tab, book.layer), layers.deed(tab, book.layer) != nil)
+		XCTAssertTrue(layers.covers(text("7"), book.layer))
+		XCTAssertFalse(layers.covers(back, book.layer))
+		XCTAssertNil(layers.deed(back, book.layer))
+	}
+
+	/// Without a held key nothing happens, and the layer leaves at once when the keyboard goes.
+	func testNothingIsHeld() throws {
+		XCTAssertFalse(layers.isHeld)
+		XCTAssertEqual(layers.pass(0, book.layer), [])
+		XCTAssertFalse(layers.slide(0, book.layer).moves)
+		XCTAssertFalse(layers.land(other, try key("KeyJ"), 0, book.layer).isTaken)
+		XCTAssertEqual(layers.lift(other, 0, book.layer), [])
+		XCTAssertEqual(layers.stop(), [])
+		try hold(0)
+		XCTAssertTrue(layers.isHeld)
+		XCTAssertTrue(layers.has(thumb))
+		XCTAssertFalse(layers.has(other))
+		XCTAssertEqual(layers.stop(), [.shows])
+		XCTAssertFalse(layers.isNavigating)
+	}
+
+	/// The key of the signs leaves a layer that stays open: it would show nothing of its own under it.
+	func testTheKeyOfTheSignsLeavesTheLayer() throws {
+		XCTAssertTrue(layers.begin(thumb, try key("Space"), model.settings, 0))
+		try letGo(60)
+		try hold(200)
+		// A letter struck as the second press ends belongs to the layer: it is not written.
+		XCTAssertTrue(try land("KeyJ", 790))
+		try letGo(800)
+		XCTAssertEqual(field.before, " ")
+		XCTAssertEqual(layers.land(other, Key(kind: .back), 850, book.layer).steps, [.presses(other)], "Backspace does its own work")
+		let page = Key(kind: .page)
+		let (steps, isTaken) = layers.land(other, page, 900, book.layer)
+		XCTAssertTrue(isTaken)
+		XCTAssertEqual(steps, [.shows, .presses(other)])
+		XCTAssertEqual(layers.open, .none)
+	}
+
+	/// A key with none at the same distance of the other edge keeps its own work.
+	func testAKeyWithoutATwin() throws {
+		try open { $0["layerMirror"] = .flag(true) }
+		layers.follow(model.board, version: model.boardVersion)
+		try hold(0)
+		let digit = text("7")
+		XCTAssertEqual(layers.deed(digit, book.layer), book.layer.deed("Digit7"))
+	}
+
+	func testWhatAKeyPlays() {
+		XCTAssertEqual(deeds.play(nil), [])
+		XCTAssertEqual(deeds.play(.refused("phone", of: nil)), [])
+		XCTAssertEqual(deeds.play(.act(KeyboardModel.nothing, repeats: false)), [])
+		XCTAssertEqual(deeds.play(.count(3)), [])
+		XCTAssertEqual(deeds.play(.act("undo", repeats: false)), ["undo"], "what comes once does so whatever the count")
+		XCTAssertEqual(deeds.times, 1)
+	}
+
+	/// What selects has a ground and an edge of its own, an action without a sign its name, and an empty key nothing.
+	func testTheLooksOfADeed() throws {
+		let settings = try Fixtures.settings()
+		for isDark in [false, true] {
+			let palette = Palette(settings, isDark: isDark, needsStrongEdge: false)
+			let selects = DeedLook(palette, .act("selectword", repeats: false), book.signs, book.layer)
+			XCTAssertTrue(selects.selects)
+			XCTAssertNotEqual(selects.fill, palette.key)
+			XCTAssertGreaterThanOrEqual(palette.selection(on: selects.fill).contrast(with: selects.fill), Palette.signContrast)
+			XCTAssertEqual(DeedLook(palette, .act("an action to come", repeats: false), book.signs, book.layer).text, "an action to come")
+			let empty = DeedLook(palette, nil, book.signs, book.layer)
+			XCTAssertNil(empty.sign)
+			XCTAssertNil(empty.text)
+		}
+	}
+
 	/// Every action a key of the layer does, or cannot do on iOS, has a sign that can be drawn or a text, read well.
 	func testTheKeysOfTheLayerReadWell() throws {
 		let settings = try Fixtures.settings()
@@ -198,6 +286,7 @@ final class LayerTouchTests: XCTestCase {
 	}
 
 	func testASignIsReadOrRefused() {
+		XCTAssertThrowsError(try ActionSigns(json: Data(#"{"selects":[],"icons":[{"id":"undo","path":"X1"}]}"#.utf8)))
 		XCTAssertEqual(
 			SignPath("M1 2H5V-3.5Z")?.steps, [.move(SIMD2(1, 2)), .line(SIMD2(5, 2)), .line(SIMD2(5, -3.5)), .close])
 		XCTAssertEqual(SignPath("O6 7 2")?.steps, [.circle(center: SIMD2(6, 7), radius: 2)])

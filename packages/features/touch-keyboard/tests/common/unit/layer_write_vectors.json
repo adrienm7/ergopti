@@ -53,9 +53,9 @@
 		},
 		{
 			"name": "the layer of the held key comes first, the others stay",
-			"text": "[_meta]\nschema_version = 1\n[layers.app.linux]\n\"KeyA\" = \"tab\"\n[layers.nav.all]\n\"KeyA\" = \"enter\"",
+			"text": "[_meta]\nschema_version = 1\n[layers.app.linux]\n\"KeyA\" = \"tab\"\n[layers.zoom.linux]\n\"KeyA\" = \"tab\"\n[layers.nav.all]\n\"KeyA\" = \"enter\"",
 			"keys": {},
-			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n\n[layers.app.linux]\n\"KeyA\" = \"tab\"\n"
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n\n[layers.app.linux]\n\"KeyA\" = \"tab\"\n\n[layers.zoom.linux]\n\"KeyA\" = \"tab\"\n"
 		},
 		{
 			"name": "what is not understood stays",
@@ -85,6 +85,80 @@
 				"KeyA": "enter"
 			},
 			"gives": null
+		},
+		{
+			"name": "a text in single quotes that never ends is no layer file",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\n\"KeyA\" = 'enter\n",
+			"keys": {},
+			"gives": null
+		},
+		{
+			"name": "a text that never ends is no layer file",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\n\"KeyA\" = \"enter\n",
+			"keys": {},
+			"gives": null
+		},
+		{
+			"name": "a sign escaped by nothing is no layer file",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\n\"KeyA\" = \"enter\\\n",
+			"keys": {},
+			"gives": null
+		},
+		{
+			"name": "an escape no file has is no layer file",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\n\"KeyA\" = \"\\q\"\n",
+			"keys": {},
+			"gives": null
+		},
+		{
+			"name": "an escape too short is no layer file",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\n\"KeyA\" = \"\\u12\"\n",
+			"keys": {},
+			"gives": null
+		},
+		{
+			"name": "half of a pair of signs is no layer file",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\n\"KeyA\" = \"\\uD800\"\n",
+			"keys": {},
+			"gives": null
+		},
+		{
+			"name": "two values on a line is no layer file",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\n\"KeyA\" = 7 8\n",
+			"keys": {},
+			"gives": null
+		},
+		{
+			"name": "no value at all is no layer file",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\n\"KeyA\" = \n",
+			"keys": {},
+			"gives": null
+		},
+		{
+			"name": "a table named twice is no layer file",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\n[layers.nav.all]\n",
+			"keys": {},
+			"gives": null
+		},
+		{
+			"name": "every way to write a text is read",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\nKeyA = 'enter'\n\"KeyB\" = \"\\U00000065nter\"\n",
+			"keys": {},
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n\"KeyB\" = \"enter\"\n"
+		},
+		{
+			"name": "a number the file says of itself stays",
+			"phones": true,
+			"text": "[_meta]\nschema_version = 1\nweight = 1.5\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n",
+			"keys": {},
+			"gives": "[_meta]\nschema_version = 1\n\"weight\" = 1.5\n\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n"
+		},
+		{
+			"name": "a table inside what the file says of itself goes",
+			"phones": true,
+			"text": "[_meta]\nschema_version = 1\n[_meta.more]\nname = \"x\"\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n",
+			"keys": {},
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n"
 		}
 	]
 }

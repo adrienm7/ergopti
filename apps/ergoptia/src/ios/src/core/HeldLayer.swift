@@ -115,8 +115,7 @@ public struct HeldLayer {
 
 	/// The action of the computers that sends these keys.
 	private func named(_ chords: [String]) -> String? {
-		guard let system = words.platforms.firstIndex(of: rules.reads) else { return nil }
-		let sent = LayerFile.keys + chords.joined(separator: ",")
+		let system = words.place(rules.reads), sent = LayerFile.keys + chords.joined(separator: ",")
 		return words.actions.values.filter { $0.does[system] == sent }.map(\.id).min()
 	}
 

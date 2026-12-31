@@ -44,6 +44,29 @@ final class LayerFileTests: XCTestCase {
 		XCTAssertEqual(read.errors.sorted(), ["invalid_value_type|own|all|KeyB|", "invalid_value_type|own|all|KeyC|"])
 	}
 
+	/// What a layout holds may be of a kind no file has: it is refused, and not written when a key changes.
+	func testWhatALayoutHoldsBeyondAFile() throws {
+		let words = try LayerVocabulary(json: Data(Fixtures.text("layer_vocabulary.json").utf8))
+		let json = #"{"_meta":{"schema_version":1,"more":[1]},"layers":{"nav":{"all":{"KeyA":"enter","KeyB":true,"KeyC":null}}}}"#
+		let read = try LayerFile(json: Data(json.utf8), platform: "linux", words: words)
+		XCTAssertEqual(read.layers["nav"]?.keys.sorted(), ["KeyA"])
+		let written = read.changed("nav", [:], heading: [])
+		XCTAssertEqual(written, "\n[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n\"KeyB\" = true\n")
+	}
+
+	/// An action that one system does not have says so, with its reason.
+	func testAnActionOfAnotherSystem() throws {
+		let words = try LayerVocabulary(json: Data(Fixtures.text("layer_vocabulary.json").utf8))
+		let action = try XCTUnwrap(words.actions.values.first { $0.does[words.place("linux")].isEmpty })
+		let text = "[_meta]\nschema_version = 1\n[layers.nav.all]\nKeyA = \"\(action.id)\"\n"
+		XCTAssertEqual(LayerFile(text, platform: "linux", words: words).errors, ["unavailable_on_os|nav|all|KeyA|\(action.reason)"])
+	}
+
+	func testTheNameOfALayer() {
+		for name in ["nav", "a1_b"] { XCTAssertTrue(LayerFile.isName(name), name) }
+		for name in ["", "1a", "a-b", "aB", "é"] { XCTAssertFalse(LayerFile.isName(name), name) }
+	}
+
 	private struct Written: Decodable {
 		struct Case: Decodable {
 			let name, text: String

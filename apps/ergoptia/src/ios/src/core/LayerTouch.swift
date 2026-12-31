@@ -37,7 +37,8 @@ public struct LayerTouch<Finger: Hashable> {
 	/// When this key was last tapped, to tell the second press.
 	private var tapped: Int?
 	private var isMirrored = false
-	private var twins: (board: Int, places: [String: String])?
+	private var board: Int?
+	private var twins: [String: String] = [:]
 
 	public init() {}
 
@@ -85,22 +86,22 @@ public struct LayerTouch<Finger: Hashable> {
 		return layer.deed(seen(place))
 	}
 
-	private func seen(_ place: String) -> String { isMirrored ? twins?.places[place] ?? place : place }
+	private func seen(_ place: String) -> String { isMirrored ? twins[place] ?? place : place }
 
 	/// The keys on the screen, for a layer as in a mirror: each takes what the one at the same distance of the other edge
 	/// does, in the same row.
 	public mutating func follow(_ board: Board, version: Int) {
-		guard twins?.board != version else { return }
-		var places: [String: String] = [:]
+		guard self.board != version else { return }
+		self.board = version
+		twins = [:]
 		let keys = board.keys.filter { $0.kind == .character && $0.code != nil }
 		for key in keys {
 			let at = board.width - key.x - key.width / 2
 			let row = keys.filter { $0.y == key.y }
 			func distance(_ other: Key) -> Float { abs(other.x + other.width / 2 - at) }
 			guard let twin = row.min(by: { distance($0) < distance($1) }), distance(twin) < key.width else { continue }
-			places[key.code!] = twin.code
+			twins[key.code!] = twin.code
 		}
-		twins = (version, places)
 	}
 
 	// ======= Fingers =======
@@ -131,22 +132,20 @@ public struct LayerTouch<Finger: Hashable> {
 	/// The held key slides.
 	/// - Returns: What to do, and whether the slide still moves the cursor: not once the layer served.
 	public mutating func slide(_ now: Int, _ layer: HeldLayer) -> (steps: [Step], moves: Bool) {
-		guard hold != nil, !hasActed else { return ([], false) }
-		let steps = hold?.slide(now) ?? []
+		guard !hasActed, let steps = hold?.slide(now) else { return ([], false) }
 		return (does(steps, now, layer), true)
 	}
 
 	/// Another finger lands.
 	/// - Returns: What to do, and whether the layer takes this finger.
 	public mutating func land(_ finger: Finger, _ key: Key, _ now: Int, _ layer: HeldLayer) -> (steps: [Step], isTaken: Bool) {
-		guard hold != nil else {
+		guard let (steps, isTaken) = hold?.land(finger, now) else {
 			if open == .none { return ([], false) }
 			if isOpener(key) { return (close(), true) }
 			taken[finger] = key
 			return (does([.acts(finger)], now, layer), true)
 		}
 		taken[finger] = key
-		guard let (steps, isTaken) = hold?.land(finger, now) else { return ([], false) }
 		let done = does(steps, now, layer)
 		if !isTaken { forget() }
 		return (done, isTaken)
@@ -154,8 +153,7 @@ public struct LayerTouch<Finger: Hashable> {
 
 	/// A finger of the layer lifts, or the one of the key that is held.
 	public mutating func lift(_ finger: Finger, _ now: Int, _ layer: HeldLayer) -> [Step] {
-		if hold != nil, holder == finger {
-			let steps = hold?.end(now) ?? []
+		if holder == finger, let steps = hold?.end(now) {
 			let done = does(steps, now, layer)
 			forget()
 			return done
@@ -202,7 +200,7 @@ public struct LayerTouch<Finger: Hashable> {
 				if isLocked, open != .none { return [] }
 				isLocked = false
 				tapped = now
-				return holder.map { [.taps($0)] } ?? []
+				return [.taps(holder!)]
 			case .types(let finger): return isLocked ? [] : [.types(finger)]
 			}
 		}
