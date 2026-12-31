@@ -160,6 +160,40 @@ async function germanClasses(file) {
 }
 
 /**
+ * What the head templates of a Dutch noun tell: « de », « het » or « plural ».
+ * @param {object} entry A kaikki.org entry.
+ * @returns {Set<string>}
+ */
+function dutchGenders(entry) {
+	const genders = new Set();
+	for (const template of entry.head_templates || []) {
+		if (template.name !== 'nl-noun') continue;
+		for (const told of String(template.args?.['1'] || '').split(/[,/ ]+/)) {
+			if (['m', 'f', 'c'].includes(told)) genders.add('de');
+			else if (told === 'n') genders.add('het');
+			else if (told === 'p' || told === 'pl') genders.add('plural');
+		}
+	}
+	return genders;
+}
+
+/**
+ * The forms of a Dutch noun of one word, each with what it is: its plurals are plural, its diminutives take
+ * « het ».
+ * @param {object} entry A kaikki.org entry.
+ * @returns {Array<[string, string]>} [form, kind].
+ */
+function dutchForms(entry) {
+	const found = [];
+	for (const { form, tags = [] } of entry.forms || []) {
+		if (!form || form.includes(' ')) continue;
+		if (tags.includes('plural')) found.push([form, 'plural']);
+		else if (tags.includes('diminutive')) found.push([form, 'het']);
+	}
+	return found;
+}
+
+/**
  * The classes of the Dutch nouns: h for a singular whose every reading takes « het » (« het huis », « het huisje »).
  * A form the source also lists as another part of speech, or as a plural, has none.
  * @param {string} file The JSON lines of the Dutch words.
@@ -180,22 +214,10 @@ async function dutchClasses(file) {
 			for (const form of forms) other.add(form.toLowerCase());
 			continue;
 		}
-		const genders = new Set();
-		for (const template of entry.head_templates || []) {
-			if (template.name !== 'nl-noun') continue;
-			for (const told of String(template.args?.['1'] || '').split(/[,/ ]+/)) {
-				if (['m', 'f', 'c'].includes(told)) genders.add('de');
-				else if (told === 'n') genders.add('het');
-				else if (told === 'p' || told === 'pl') genders.add('plural');
-			}
-		}
+		const genders = dutchGenders(entry);
 		if (!entry.word || !genders.size) continue;
 		for (const gender of genders) add(entry.word, gender);
-		for (const { form, tags = [] } of entry.forms || []) {
-			if (!form || form.includes(' ')) continue;
-			if (tags.includes('plural')) add(form, 'plural');
-			else if (tags.includes('diminutive')) add(form, 'het');
-		}
+		for (const [form, kind] of dutchForms(entry)) add(form, kind);
 	}
 	const classes = new Map();
 	for (const [form, kind] of kinds) {

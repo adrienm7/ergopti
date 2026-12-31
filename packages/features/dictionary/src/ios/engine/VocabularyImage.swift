@@ -20,7 +20,6 @@ public enum VocabularyImage {
 	static let format: Int32 = 0x3356_5745
 	private static let dictionaryFormat = "1"
 	private static let contextFormat = "3"
-	private static let indexBase = 36
 	static let align = MemoryLayout<Int32>.size
 	/// Slots of the word table for each word: a power of two follows.
 	private static let slotsPerWord = 2
@@ -133,7 +132,7 @@ public enum VocabularyImage {
 			let bit = UInt8(1) << names.count
 			names.append(line[line.startIndex])
 			for word in line[(line.startIndex + 2)...].split(separator: space) {
-				guard let place = Int(text(word), radix: indexBase), place < count else {
+				guard let place = Int(text(word), radix: 36), place < count else {
 					throw WordDataError("a noun at « \(text(word)) » of \(count) words")
 				}
 				found[place] |= bit

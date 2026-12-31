@@ -69,28 +69,46 @@ local function agreement(vocabulary, form)
 	return { form = form, reason = M.REASON, is_sure = false }
 end
 
+--- The longest ending of the typed word that a rule of the article gives, or nil.
+local function typed_ending(language, article, typed)
+	local ending = nil
+	for _, rule in ipairs(language.endings) do
+		local is_longer = ending == nil or #rule.result > #ending
+		if rule.word == article and typed:sub(-#rule.result) == rule.result and is_longer then ending = rule.result end
+	end
+	return ending
+end
+
+--- The one ending the article and the noun ask for, or nil when they ask none or two.
+local function asked_ending(language, vocabulary, article, noun)
+	local asked = nil
+	for _, rule in ipairs(language.endings) do
+		if rule.word == article and vocabulary:is_noun(noun, rule.class) then
+			if asked ~= nil and asked ~= rule.result then return nil end
+			asked = rule.result
+		end
+	end
+	return asked
+end
+
+--- Whether a stem takes every ending of an adjective: « hab » lacks « habes », so « die haben » is no adjective.
+local function takes_every_form(language, vocabulary, start)
+	for _, form in ipairs(language.forms) do
+		if vocabulary:place_of(start .. form) < 0 then return false end
+	end
+	return true
+end
+
 --- The ending the noun asks of an adjective between it and its article.
 function Genders:adjective(language, vocabulary, context, typed, noun)
 	-- « Studenten, die schriftliche Aufgaben mögen »: after a comma or a noun, « die » starts what tells of it.
 	if context.first == Context.BREAK or is_noun(vocabulary, context.first) then return nil end
 	if language.left[typed] or is_noun(vocabulary, typed) then return nil end
-	local ending = nil
-	for _, rule in ipairs(language.endings) do
-		local is_longer = ending == nil or #rule.result > #ending
-		if rule.word == context.second and typed:sub(-#rule.result) == rule.result and is_longer then ending = rule.result end
-	end
+	local ending = typed_ending(language, context.second, typed)
 	if ending == nil or #typed - #ending < self.stem then return nil end
 	local start = typed:sub(1, #typed - #ending)
-	for _, form in ipairs(language.forms) do
-		if vocabulary:place_of(start .. form) < 0 then return nil end
-	end
-	local asked = nil
-	for _, rule in ipairs(language.endings) do
-		if rule.word == context.second and vocabulary:is_noun(noun, rule.class) then
-			if asked ~= nil and asked ~= rule.result then return nil end
-			asked = rule.result
-		end
-	end
+	if not takes_every_form(language, vocabulary, start) then return nil end
+	local asked = asked_ending(language, vocabulary, context.second, noun)
 	if asked == nil or asked == ending then return nil end
 	return agreement(vocabulary, start .. asked)
 end
