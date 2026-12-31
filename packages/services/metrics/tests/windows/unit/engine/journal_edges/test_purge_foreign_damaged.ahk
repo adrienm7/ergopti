@@ -66,7 +66,12 @@ _PGFD_Waiting(Home) {
 		AssertEqual(Mark . Whole, KL_LedgerPurge_Load(Map("ledger_purge", Mark . Whole)))
 		for Damaged in ["zzz|zzz", "2026-01-01 10:00:00.000|zzz", "zzz|2026-01-01 11:00:00.000"]
 			AssertEqual("?", KL_LedgerPurge_Load(Map("ledger_purge", Mark . Damaged)), "what waited since an earlier version: " . Mark . Damaged)
+		; A purge whose local time is damaged waits too: a stop does not forget it
+		Keystats.ledger_purge := Mark
+		KL_LedgerPurge_Ask("2026-01-01 10:00:00.000|zzz")
+		AssertEqual(Mark . "2026-01-01 10:00:00.000|", KL_LedgerPurge_Load(Map("ledger_purge", Keystats.ledger_purge)), "after a stop")
 	}
+	AssertEqual("?", KL_LedgerPurge_Load(Map("ledger_purge", Map("utc", Whole))), "what is no text is unknown")
 }
 Test("Damaged foreign purge: a request kept from an earlier version is checked (purge-foreign-damaged)", JournalHome_Run.Bind(_PGFD_Waiting))
 
