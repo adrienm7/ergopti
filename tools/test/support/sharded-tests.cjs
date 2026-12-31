@@ -41,7 +41,8 @@ function startShard(file, shard) {
 		let passed = 0;
 		child.on('message', (count) => (passed = count));
 		child.on('error', reject);
-		child.on('exit', (code, signal) =>
+		// « exit » may be told before the count sent just before it is read.
+		child.on('close', (code, signal) =>
 			code === 0 ? resolve(passed) : reject(new Error(`shard ${shard} ended: ${signal ?? code}`))
 		);
 	});

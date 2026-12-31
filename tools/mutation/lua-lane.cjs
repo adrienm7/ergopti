@@ -90,6 +90,13 @@ function outputTail() {
 }
 
 /**
+ * Resolves once what an ended command printed is read. Node may tell the end of a child
+ * first when several end together, and a process that left its group may hold the pipes
+ * open for ever: one look at them is enough, since nothing more can come from the child.
+ */
+const lastOutput = () => new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
+
+/**
  * Runs one command in its own process group and ends all it started on timeout.
  * @param {{timeoutMs: number, memoryKb?: number}} options Those of spawn too; memoryKb
  *   bounds the addresses each process may reserve.
@@ -125,7 +132,7 @@ function run(command, args, options) {
 			clearTimeout(timer);
 			// A child the test left behind would hold the output pipes open.
 			stop();
-			resolve({ status, timedOut, output: output.text() });
+			lastOutput().then(() => resolve({ status, timedOut, output: output.text() }));
 		});
 	});
 }
