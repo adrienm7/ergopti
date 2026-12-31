@@ -287,7 +287,7 @@
 					"act": "follow",
 					"answer": "",
 					"is_visible": false,
-					"log": ["query days:730 hours:30 applications:7 shortcuts:7"],
+					"log": ["query days:730 hours:30 applications:7 shortcuts:7 strokes:30"],
 					"now": 0
 				},
 				{ "act": "answer", "answer": "", "is_visible": false, "log": ["tell"], "now": 10 },
@@ -305,7 +305,7 @@
 					"is_visible": true,
 					"log": [
 						"write",
-						"query days:730 words:30 hours:30 applications:7 shortcuts:7",
+						"query days:730 words:30 hours:30 applications:7 shortcuts:7 strokes:30",
 						"show 2 at 1720,136,188,188 #1b2025 100"
 					]
 				},

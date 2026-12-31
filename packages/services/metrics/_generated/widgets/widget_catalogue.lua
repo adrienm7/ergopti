@@ -252,6 +252,23 @@ function M.kinds()
 	local tap_hold = { id = "tap_hold", form = "split", needs = "days", metrics = tap_hold_metrics, sizes = tap_hold_sizes, days = 7, hue = "teal",
 		private = false } --- @type Kind
 	Host.add(out, tap_hold)
+	local keys_heat_metrics = {} --- @type list<string>
+	Host.add(keys_heat_metrics, "keys")
+	local keys_heat_sizes = {} --- @type list<Size>
+	add_size(keys_heat_sizes, 4, 2)
+	add_size(keys_heat_sizes, 4, 4)
+	local keys_heat = { id = "keys_heat", form = "keyboard", needs = "strokes", metrics = keys_heat_metrics, sizes = keys_heat_sizes, days = 30, hue = "red",
+		private = false } --- @type Kind
+	Host.add(out, keys_heat)
+	local hands_metrics = {} --- @type list<string>
+	Host.add(hands_metrics, "keys")
+	local hands_sizes = {} --- @type list<Size>
+	add_size(hands_sizes, 2, 1)
+	add_size(hands_sizes, 2, 2)
+	add_size(hands_sizes, 4, 2)
+	local hands = { id = "hands", form = "hands", needs = "strokes", metrics = hands_metrics, sizes = hands_sizes, days = 30, hue = "blue",
+		private = false } --- @type Kind
+	Host.add(out, hands)
 	local words_metrics = {} --- @type list<string>
 	Host.add(words_metrics, "words")
 	local words_sizes = {} --- @type list<Size>
@@ -340,6 +357,64 @@ function M.ports()
 	Host.add(out, "language")
 	Host.add(out, "now_ms")
 	Host.add(out, "today")
+	return out
+end
+
+--- The keys that are counted: codes, finger, row, left edge, width (widget_keyboard.lua).
+--- @return list<string>
+function M.keys()
+	local out = {} --- @type list<string>
+	Host.add(out, "k10 s41 1 1 0 100")
+	Host.add(out, "k18 s2 1 1 100 100")
+	Host.add(out, "k19 s3 2 1 200 100")
+	Host.add(out, "k20 s4 3 1 300 100")
+	Host.add(out, "k21 s5 4 1 400 100")
+	Host.add(out, "k23 s6 4 1 500 100")
+	Host.add(out, "k22 s7 7 1 600 100")
+	Host.add(out, "k26 s8 7 1 700 100")
+	Host.add(out, "k28 s9 8 1 800 100")
+	Host.add(out, "k25 s10 9 1 900 100")
+	Host.add(out, "k29 s11 10 1 1000 100")
+	Host.add(out, "k27 s12 10 1 1100 100")
+	Host.add(out, "k24 s13 10 1 1200 100")
+	Host.add(out, "k51 s14 10 0 0 0")
+	Host.add(out, "k12 s16 1 2 150 100")
+	Host.add(out, "k13 s17 2 2 250 100")
+	Host.add(out, "k14 s18 3 2 350 100")
+	Host.add(out, "k15 s19 4 2 450 100")
+	Host.add(out, "k17 s20 4 2 550 100")
+	Host.add(out, "k16 s21 7 2 650 100")
+	Host.add(out, "k32 s22 7 2 750 100")
+	Host.add(out, "k34 s23 8 2 850 100")
+	Host.add(out, "k31 s24 9 2 950 100")
+	Host.add(out, "k35 s25 10 2 1050 100")
+	Host.add(out, "k33 s26 10 2 1150 100")
+	Host.add(out, "k30 s27 10 2 1250 100")
+	Host.add(out, "k42 s43 10 3 1275 100")
+	Host.add(out, "k0 s30 1 3 175 100")
+	Host.add(out, "k1 s31 2 3 275 100")
+	Host.add(out, "k2 s32 3 3 375 100")
+	Host.add(out, "k3 s33 4 3 475 100")
+	Host.add(out, "k5 s34 4 3 575 100")
+	Host.add(out, "k4 s35 7 3 675 100")
+	Host.add(out, "k38 s36 7 3 775 100")
+	Host.add(out, "k40 s37 8 3 875 100")
+	Host.add(out, "k37 s38 9 3 975 100")
+	Host.add(out, "k41 s39 10 3 1075 100")
+	Host.add(out, "k39 s40 10 3 1175 100")
+	Host.add(out, "k36 s28 10 0 0 0")
+	Host.add(out, "k50 s86 1 4 125 100")
+	Host.add(out, "k6 s44 2 4 225 100")
+	Host.add(out, "k7 s45 3 4 325 100")
+	Host.add(out, "k8 s46 4 4 425 100")
+	Host.add(out, "k9 s47 4 4 525 100")
+	Host.add(out, "k11 s48 4 4 625 100")
+	Host.add(out, "k45 s49 7 4 725 100")
+	Host.add(out, "k46 s50 7 4 825 100")
+	Host.add(out, "k43 s51 8 4 925 100")
+	Host.add(out, "k47 s52 9 4 1025 100")
+	Host.add(out, "k44 s53 10 4 1125 100")
+	Host.add(out, "k49 s57 6 5 375 625")
 	return out
 end
 

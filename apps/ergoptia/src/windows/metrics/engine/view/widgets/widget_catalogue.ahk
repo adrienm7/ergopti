@@ -201,6 +201,21 @@ WidgetCatalogue_Kinds() {
 	_WidgetCatalogue_AddSize(TapHoldSizes, 2, 1)
 	TapHold := { Id: "tap_hold", Form: "split", Needs: "days", Metrics: TapHoldMetrics, Sizes: TapHoldSizes, Days: 7, Hue: "teal", Private: false }
 	_WidgetHost_Add(Out, TapHold)
+	KeysHeatMetrics := []
+	_WidgetHost_Add(KeysHeatMetrics, "keys")
+	KeysHeatSizes := []
+	_WidgetCatalogue_AddSize(KeysHeatSizes, 4, 2)
+	_WidgetCatalogue_AddSize(KeysHeatSizes, 4, 4)
+	KeysHeat := { Id: "keys_heat", Form: "keyboard", Needs: "strokes", Metrics: KeysHeatMetrics, Sizes: KeysHeatSizes, Days: 30, Hue: "red", Private: false }
+	_WidgetHost_Add(Out, KeysHeat)
+	HandsMetrics := []
+	_WidgetHost_Add(HandsMetrics, "keys")
+	HandsSizes := []
+	_WidgetCatalogue_AddSize(HandsSizes, 2, 1)
+	_WidgetCatalogue_AddSize(HandsSizes, 2, 2)
+	_WidgetCatalogue_AddSize(HandsSizes, 4, 2)
+	Hands := { Id: "hands", Form: "hands", Needs: "strokes", Metrics: HandsMetrics, Sizes: HandsSizes, Days: 30, Hue: "blue", Private: false }
+	_WidgetHost_Add(Out, Hands)
 	WordsMetrics := []
 	_WidgetHost_Add(WordsMetrics, "words")
 	WordsSizes := []
@@ -298,6 +313,66 @@ WidgetCatalogue_Ports() {
 	_WidgetHost_Add(Out, "language")
 	_WidgetHost_Add(Out, "now_ms")
 	_WidgetHost_Add(Out, "today")
+	return Out
+}
+
+/**
+ * The keys that are counted: codes, finger, row, left edge, width (widget_keyboard.lua).
+ * @returns {Array}
+ */
+WidgetCatalogue_Keys() {
+	Out := []
+	_WidgetHost_Add(Out, "k10 s41 1 1 0 100")
+	_WidgetHost_Add(Out, "k18 s2 1 1 100 100")
+	_WidgetHost_Add(Out, "k19 s3 2 1 200 100")
+	_WidgetHost_Add(Out, "k20 s4 3 1 300 100")
+	_WidgetHost_Add(Out, "k21 s5 4 1 400 100")
+	_WidgetHost_Add(Out, "k23 s6 4 1 500 100")
+	_WidgetHost_Add(Out, "k22 s7 7 1 600 100")
+	_WidgetHost_Add(Out, "k26 s8 7 1 700 100")
+	_WidgetHost_Add(Out, "k28 s9 8 1 800 100")
+	_WidgetHost_Add(Out, "k25 s10 9 1 900 100")
+	_WidgetHost_Add(Out, "k29 s11 10 1 1000 100")
+	_WidgetHost_Add(Out, "k27 s12 10 1 1100 100")
+	_WidgetHost_Add(Out, "k24 s13 10 1 1200 100")
+	_WidgetHost_Add(Out, "k51 s14 10 0 0 0")
+	_WidgetHost_Add(Out, "k12 s16 1 2 150 100")
+	_WidgetHost_Add(Out, "k13 s17 2 2 250 100")
+	_WidgetHost_Add(Out, "k14 s18 3 2 350 100")
+	_WidgetHost_Add(Out, "k15 s19 4 2 450 100")
+	_WidgetHost_Add(Out, "k17 s20 4 2 550 100")
+	_WidgetHost_Add(Out, "k16 s21 7 2 650 100")
+	_WidgetHost_Add(Out, "k32 s22 7 2 750 100")
+	_WidgetHost_Add(Out, "k34 s23 8 2 850 100")
+	_WidgetHost_Add(Out, "k31 s24 9 2 950 100")
+	_WidgetHost_Add(Out, "k35 s25 10 2 1050 100")
+	_WidgetHost_Add(Out, "k33 s26 10 2 1150 100")
+	_WidgetHost_Add(Out, "k30 s27 10 2 1250 100")
+	_WidgetHost_Add(Out, "k42 s43 10 3 1275 100")
+	_WidgetHost_Add(Out, "k0 s30 1 3 175 100")
+	_WidgetHost_Add(Out, "k1 s31 2 3 275 100")
+	_WidgetHost_Add(Out, "k2 s32 3 3 375 100")
+	_WidgetHost_Add(Out, "k3 s33 4 3 475 100")
+	_WidgetHost_Add(Out, "k5 s34 4 3 575 100")
+	_WidgetHost_Add(Out, "k4 s35 7 3 675 100")
+	_WidgetHost_Add(Out, "k38 s36 7 3 775 100")
+	_WidgetHost_Add(Out, "k40 s37 8 3 875 100")
+	_WidgetHost_Add(Out, "k37 s38 9 3 975 100")
+	_WidgetHost_Add(Out, "k41 s39 10 3 1075 100")
+	_WidgetHost_Add(Out, "k39 s40 10 3 1175 100")
+	_WidgetHost_Add(Out, "k36 s28 10 0 0 0")
+	_WidgetHost_Add(Out, "k50 s86 1 4 125 100")
+	_WidgetHost_Add(Out, "k6 s44 2 4 225 100")
+	_WidgetHost_Add(Out, "k7 s45 3 4 325 100")
+	_WidgetHost_Add(Out, "k8 s46 4 4 425 100")
+	_WidgetHost_Add(Out, "k9 s47 4 4 525 100")
+	_WidgetHost_Add(Out, "k11 s48 4 4 625 100")
+	_WidgetHost_Add(Out, "k45 s49 7 4 725 100")
+	_WidgetHost_Add(Out, "k46 s50 7 4 825 100")
+	_WidgetHost_Add(Out, "k43 s51 8 4 925 100")
+	_WidgetHost_Add(Out, "k47 s52 9 4 1025 100")
+	_WidgetHost_Add(Out, "k44 s53 10 4 1125 100")
+	_WidgetHost_Add(Out, "k49 s57 6 5 375 625")
 	return Out
 }
 

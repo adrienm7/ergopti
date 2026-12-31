@@ -37,6 +37,15 @@ const CATALOGUE = repoPaths.abs('metrics', 'catalog', 'common', 'widgets.toml');
 const OUT = repoPaths.abs('metrics', '_generated', 'widgets');
 /** The page script that owns the list of the languages written from right to left. */
 const PAGE_LOCALE = repoPaths.abs('ergoptia.shared', 'ui', 'page_locale.js');
+/** Where each key stands and what each system calls it, and the finger it falls under. */
+const KEYS = repoPaths.abs('ergoptia.shared', 'layouts', 'data', 'keycodes', 'physical_keys.json');
+const FINGERS = repoPaths.abs('ergoptia.shared', 'layouts', 'data', 'keycodes', 'azerty.json');
+/** The fingers from the left of the keyboard: the names of the file are mirrored, l_ is on its right. */
+const FINGER_ORDER = 'r_pinky r_ring r_mid r_idx r_thumb l_thumb l_idx l_mid l_ring l_pinky'.split(
+	' '
+);
+/** The keys that write no character by themselves and yet are counted, and the finger they take. */
+const UNDRAWN = ['Backspace', 'Enter'];
 const GENERATOR = path.basename(__filename);
 const CATALOGUE_MODULE = 'widget_catalogue';
 const BOM = '\ufeff';
@@ -46,10 +55,10 @@ const ROLES = 'ground ink muted track wash soft series vivid heat1 heat2 heat3 h
 	' '
 );
 const FORMS =
-	'figure goal run bars curve calendar hours records ranking split dial best share origin compare weekdays dashboard'.split(
+	'figure goal run bars curve calendar hours records ranking split dial best share origin compare weekdays dashboard keyboard hands'.split(
 		' '
 	);
-const NEEDS = 'days hours applications shortcuts words live'.split(' ');
+const NEEDS = 'days hours applications shortcuts words strokes live'.split(' ');
 /** Each Lua module, after those it uses, and the prefix it takes. */
 const MODULES = [
 	{
@@ -66,6 +75,11 @@ const MODULES = [
 	{ name: 'widget_words', title: 'Desktop Widgets, Their Words', prefix: 'WidgetWords' },
 	{ name: 'widget_charts', title: 'Desktop Widgets, Those That Tell Days', prefix: 'WidgetCharts' },
 	{ name: 'widget_sums', title: 'Desktop Widgets, Those That Sum Up', prefix: 'WidgetSums' },
+	{
+		name: 'widget_keyboard',
+		title: 'Desktop Widgets, Those That Show The Keys',
+		prefix: 'WidgetKeyboard'
+	},
 	{ name: 'widget_drawing', title: 'Desktop Widgets, Their Drawing', prefix: 'WidgetDrawing' },
 	{ name: 'widget_places', title: 'Desktop Widgets, Their Places', prefix: 'WidgetPlaces' },
 	{ name: 'widget_facts', title: 'Desktop Widgets, What Is Read For Them', prefix: 'WidgetFacts' },
@@ -145,6 +159,28 @@ function kindLines({ id, form, needs, metrics, sizes, days, hue, private: isPriv
 		`\t\tprivate = ${isPrivate} } --- @type Kind`,
 		`\tHost.add(out, ${id})`
 	];
+}
+
+/**
+ * The keys that are counted, one text each: its codes, its finger, then its row, its left
+ * edge and its width in hundredths of a key, all 0 for a key no widget draws.
+ * @returns {string[]}
+ */
+function keyTexts() {
+	const { keys } = JSON.parse(fs.readFileSync(KEYS, 'utf8'));
+	const fingers = new Map(
+		JSON.parse(fs.readFileSync(FINGERS, 'utf8')).keys.map(({ kc, finger }) => [kc, finger])
+	);
+	return Object.entries(keys).flatMap(([code, key]) => {
+		const place = key.geometry?.iso;
+		const isDrawn = key.group === 'alphanumeric' && place && (!key.ahk_send || code === 'Space');
+		if (!isDrawn && !UNDRAWN.includes(code)) return [];
+		const mac = key.macos_iso?.hs ?? key.hs;
+		const finger = FINGER_ORDER.indexOf(fingers.get(mac)) + 1;
+		if (finger === 0) throw new Error(`azerty.json gives ${code} no finger`);
+		const { row, col, width } = isDrawn ? place : { row: 0, col: 0, width: 0 };
+		return [`k${mac} s${key.evdev} ${finger} ${row} ${col * PERCENT} ${width * PERCENT}`];
+	});
 }
 
 /** The languages written from right to left, as the pages know them. */
@@ -229,6 +265,12 @@ const offerLines = ({ widget, periods, limits, desk }, hues) => [
 	...list('The opacities of the ground, in percent.', 'integer', 'opacities', limits.opacities),
 	...list('The colors, by name.', 'string', 'hues', quoted(hues)),
 	...list('What a system gives the desk of the widgets.', 'string', 'ports', quoted(desk.ports)),
+	...list(
+		'The keys that are counted: codes, finger, row, left edge, width (widget_keyboard.lua).',
+		'string',
+		'keys',
+		quoted(keyTexts())
+	),
 	...Object.entries(LIMITS).flatMap(([name, text]) =>
 		luaFunction(text, [], 'integer', `function M.${name}`, [`\treturn ${limits[name]}`])
 	)

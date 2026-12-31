@@ -301,6 +301,12 @@ WidgetDrawing_Title(Ask) {
 	if Ask.Form == "dashboard" {
 		return WidgetWords_Period(1)
 	}
+	if Ask.Form == "keyboard" {
+		return _WidgetHost_Text("widgets.keyboard")
+	}
+	if Ask.Form == "hands" {
+		return _WidgetHost_Text("widgets.hands")
+	}
 	return WidgetWords_Name(Ask.Metric)
 }
 
@@ -324,6 +330,10 @@ _WidgetDrawing_DrawSummary(Drawing, Ask, Facts) {
 		WidgetSums_Weekdays(Drawing, Ask, Facts)
 	} else if Ask.Form == "dashboard" {
 		WidgetSums_Dashboard(Drawing, Ask, Facts)
+	} else if Ask.Form == "keyboard" {
+		WidgetKeyboard_Keyboard(Drawing, Ask, Facts)
+	} else if Ask.Form == "hands" {
+		WidgetKeyboard_Hands(Drawing, Ask, Facts)
 	} else {
 		return false
 	}

@@ -168,6 +168,15 @@ KeystatsQuery(Name, Params := Map()) {
 			["slot", "most", "i"],
 			["literal", "`;"]
 		],
+		"widget.strokes", [
+			["literal", "SELECT code AS name, SUM(c) AS count FROM ( SELECT 's' || scancode AS code, date, c FROM ngram_scancodes UNION ALL SELECT 'k' || keycode, date, c FROM ngram_keycodes WHERE NOT EXISTS (SELECT 1 FROM ngram_scancodes) ) WHERE date <= "],
+			["slot", "today", "s"],
+			["literal", " AND date > date("],
+			["slot", "today", "s"],
+			["literal", ", '-' || "],
+			["slot", "days", "i"],
+			["literal", " || ' days') GROUP BY code HAVING SUM(c) > 0 ORDER BY code`;"]
+		],
 		"widget.words", [
 			["literal", "SELECT token AS name, SUM(c) AS count FROM ngram_words WHERE date <= "],
 			["slot", "today", "s"],

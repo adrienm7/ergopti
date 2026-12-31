@@ -243,6 +243,24 @@ days = 7
 hue = "teal"
 
 [[widget]]
+id = "keys_heat"
+form = "keyboard"
+needs = "strokes"
+metrics = ["keys"]
+sizes = [[4, 2], [4, 4]]
+days = 30
+hue = "red"
+
+[[widget]]
+id = "hands"
+form = "hands"
+needs = "strokes"
+metrics = ["keys"]
+sizes = [[2, 1], [2, 2], [4, 2]]
+days = 30
+hue = "blue"
+
+[[widget]]
 id = "words"
 form = "ranking"
 needs = "words"

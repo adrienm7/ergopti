@@ -586,6 +586,7 @@ const GENERATORS = [
 			'{metrics}/_generated/widgets/widget_words.ahk',
 			'{metrics}/_generated/widgets/widget_charts.ahk',
 			'{metrics}/_generated/widgets/widget_sums.ahk',
+			'{metrics}/_generated/widgets/widget_keyboard.ahk',
 			'{metrics}/_generated/widgets/widget_drawing.ahk',
 			'{metrics}/_generated/widgets/widget_places.ahk',
 			'{metrics}/_generated/widgets/widget_facts.ahk',

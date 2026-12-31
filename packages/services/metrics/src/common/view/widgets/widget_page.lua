@@ -27,7 +27,7 @@ local MARKS = "••••••"
 local MARKED = 5
 -- The drawings that show a period, and those that show a goal of the day: the others
 -- have no such setting.
-local OF_DAYS = "figure bars curve hours ranking split best share origin compare weekdays"
+local OF_DAYS = "figure bars curve hours ranking split best share origin compare weekdays keyboard hands"
 local OF_GOAL = "goal run bars records dial dashboard"
 
 --- @param parts list<string>

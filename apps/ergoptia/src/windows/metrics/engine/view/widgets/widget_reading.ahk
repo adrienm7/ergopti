@@ -22,7 +22,7 @@ WidgetReading_Statement(Need, Today) {
 	Params := Map("today", Today, "days", Need.Days)
 	if Need.What == "days"
 		Params["pause_ms"] := WidgetCatalogue_PauseMs()
-	else if Need.What != "hours"
+	else if Need.What != "hours" && Need.What != "strokes"
 		Params["most"] := WidgetCatalogue_Ranks()
 	if Need.What == "words"
 		Params["shortest"] := WidgetCatalogue_ShortestWord()

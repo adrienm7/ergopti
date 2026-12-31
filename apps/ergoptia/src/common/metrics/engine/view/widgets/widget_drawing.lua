@@ -19,6 +19,7 @@ local Shapes = require("metrics.engine.view.widgets.widget_shapes")
 local Words = require("metrics.engine.view.widgets.widget_words")
 local Charts = require("metrics.engine.view.widgets.widget_charts")
 local Sums = require("metrics.engine.view.widgets.widget_sums")
+local Keyboard = require("metrics.engine.view.widgets.widget_keyboard")
 
 local M = {}
 
@@ -267,6 +268,8 @@ function M.title(ask)
 	if ask.form == "compare" then return Host.text("widgets.compare") end
 	if ask.form == "weekdays" then return Host.text("widgets.weekdays") end
 	if ask.form == "dashboard" then return Words.period(1) end
+	if ask.form == "keyboard" then return Host.text("widgets.keyboard") end
+	if ask.form == "hands" then return Host.text("widgets.hands") end
 	return Words.name(ask.metric)
 end
 
@@ -288,6 +291,10 @@ local function draw_summary(drawing, ask, facts)
 		Sums.weekdays(drawing, ask, facts)
 	elseif ask.form == "dashboard" then
 		Sums.dashboard(drawing, ask, facts)
+	elseif ask.form == "keyboard" then
+		Keyboard.keyboard(drawing, ask, facts)
+	elseif ask.form == "hands" then
+		Keyboard.hands(drawing, ask, facts)
 	else
 		return false
 	end

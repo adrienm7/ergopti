@@ -14,7 +14,7 @@
 global WIDGETPAGE_COMMA := ","
 global WIDGETPAGE_MARKS := "••••••"
 global WIDGETPAGE_MARKED := 5
-global WIDGETPAGE_OF_DAYS := "figure bars curve hours ranking split best share origin compare weekdays"
+global WIDGETPAGE_OF_DAYS := "figure bars curve hours ranking split best share origin compare weekdays keyboard hands"
 global WIDGETPAGE_OF_GOAL := "goal run bars records dial dashboard"
 
 /**

@@ -56,6 +56,7 @@ end
 --- A key as the text it stands for, with the names it fills.
 local function text_of(document)
 	return function(key)
+		if key:sub(1, #PREFIX) ~= PREFIX then return (key:match("[^.]+$")) end
 		local id = key:sub(#PREFIX + 1)
 		if id == "thousand" then return "1 000" end
 		local names = document.texts[id]
@@ -74,7 +75,7 @@ end
 local function stats_of(document)
 	local stats = Facts.nothing()
 	stats.state, stats.weekday, stats.live = "ok", document.weekday, document.live
-	for _, need in ipairs({ { "days", 1 }, { "hours", 30 }, { "applications", 7 }, { "shortcuts", 7 }, { "words", 30 } }) do
+	for _, need in ipairs({ { "days", 1 }, { "hours", 30 }, { "applications", 7 }, { "shortcuts", 7 }, { "words", 30 }, { "strokes", 30 } }) do
 		Facts.take(stats, { what = need[1], days = need[2] }, document.rows[need[1]])
 	end
 	return stats

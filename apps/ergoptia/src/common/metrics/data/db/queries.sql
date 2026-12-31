@@ -267,6 +267,18 @@ WHERE date <= {{s today}} AND date > date({{s today}}, '-' || {{i days}} || ' da
 GROUP BY token
 ORDER BY count DESC, token LIMIT {{i most}};
 
+-- name: widget.strokes
+-- doc: How often each physical key was pressed. A scan code comes as s30 and a macOS
+-- doc: keycode as k0; where scan codes are kept, the keycodes beside them are those of
+-- doc: Windows and name other keys.
+SELECT code AS name, SUM(c) AS count FROM (
+  SELECT 's' || scancode AS code, date, c FROM ngram_scancodes
+  UNION ALL SELECT 'k' || keycode, date, c FROM ngram_keycodes WHERE NOT EXISTS (SELECT 1 FROM ngram_scancodes)
+)
+WHERE date <= {{s today}} AND date > date({{s today}}, '-' || {{i days}} || ' days')
+GROUP BY code HAVING SUM(c) > 0
+ORDER BY code;
+
 -- name: widget.words
 -- doc: The words typed the most often, read only when a widget the user added shows them.
 SELECT {{text token AS name}}, SUM(c) AS count FROM ngram_words

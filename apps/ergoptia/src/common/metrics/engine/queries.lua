@@ -484,6 +484,31 @@ local QUERIES = {
 			},
 		},
 	},
+	["widget.strokes"] = {
+		params = { "today", "days" },
+		slots = { { "today", "s", false }, { "days", "i", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"SELECT code AS name, SUM(c) AS count FROM ( SELECT 's' || scancode AS code, date, c FROM ngram_scancodes UNION ALL SELECT 'k' || keycode, date, c FROM ngram_keycodes WHERE NOT EXISTS (SELECT 1 FROM ngram_scancodes) ) WHERE date <= ",
+				{ slot = "today", kind = "s", nullable = false },
+				" AND date > date(",
+				{ slot = "today", kind = "s", nullable = false },
+				", '-' || ",
+				{ slot = "days", kind = "i", nullable = false },
+				" || ' days') GROUP BY code HAVING SUM(c) > 0 ORDER BY code;",
+			},
+			cli_json = {
+				"SELECT code AS name, SUM(c) AS count FROM ( SELECT 's' || scancode AS code, date, c FROM ngram_scancodes UNION ALL SELECT 'k' || keycode, date, c FROM ngram_keycodes WHERE NOT EXISTS (SELECT 1 FROM ngram_scancodes) ) WHERE date <= ",
+				{ slot = "today", kind = "s", nullable = false },
+				" AND date > date(",
+				{ slot = "today", kind = "s", nullable = false },
+				", '-' || ",
+				{ slot = "days", kind = "i", nullable = false },
+				" || ' days') GROUP BY code HAVING SUM(c) > 0 ORDER BY code;",
+			},
+		},
+	},
 	["widget.words"] = {
 		params = { "today", "days", "shortest", "most" },
 		slots = { { "today", "s", false }, { "days", "i", false }, { "shortest", "i", false }, { "most", "i", false } },

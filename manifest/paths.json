@@ -702,6 +702,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_keyboard.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_keyboard.ahk"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_drawing.ahk",
 			"from": ["{metrics}/_generated/widgets/widget_drawing.ahk"],
 			"generated": true

@@ -257,6 +257,16 @@ check('the queries of the widgets add up what a day holds', () => {
 		{ name: 'Notes', count: 100 }
 	]);
 	assert.deepEqual(read('widget.shortcuts', { most: 5 }), [{ name: 'cmd+c', count: 9 }]);
+	// A Mac keeps its keycodes alone; Windows keeps its own beside the scan codes, which
+	// would light other keys.
+	store.exec(
+		"INSERT INTO ngram_keycodes (device_id, date, app, keycode, c) VALUES ('a', '2026-12-31', 'Code', 0, 4), ('a', '2026-12-30', 'Notes', 0, 2)"
+	);
+	assert.deepEqual(read('widget.strokes', {}), [{ name: 'k0', count: 6 }]);
+	store.exec(
+		"INSERT INTO ngram_scancodes (device_id, date, app, scancode, c) VALUES ('a', '2026-12-31', 'Code', 30, 5)"
+	);
+	assert.deepEqual(read('widget.strokes', {}), [{ name: 's30', count: 5 }]);
 	store.close();
 });
 

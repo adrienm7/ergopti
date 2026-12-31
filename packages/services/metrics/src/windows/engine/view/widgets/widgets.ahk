@@ -16,6 +16,7 @@
 #Include widget_words.ahk
 #Include widget_charts.ahk
 #Include widget_sums.ahk
+#Include widget_keyboard.ahk
 #Include widget_drawing.ahk
 #Include widget_places.ahk
 #Include widget_facts.ahk

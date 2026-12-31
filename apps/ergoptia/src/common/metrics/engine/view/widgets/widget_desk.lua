@@ -71,6 +71,7 @@ local QUERIES = {
 	applications = "widget.applications",
 	shortcuts = "widget.shortcuts",
 	words = "widget.words",
+	strokes = "widget.strokes",
 }
 
 --- The query of a read.
@@ -80,7 +81,7 @@ local QUERIES = {
 function M.statement(need, today)
 	local params = { today = today, days = need.days }
 	if need.what == "days" then params.pause_ms = Catalogue.pause_ms() end
-	if need.what ~= "days" and need.what ~= "hours" then params.most = Catalogue.ranks() end
+	if need.what == "applications" or need.what == "shortcuts" or need.what == "words" then params.most = Catalogue.ranks() end
 	if need.what == "words" then params.shortest = Catalogue.shortest_word() end
 	return Facts.statement(need.what, Queries.render(QUERIES[need.what], "native", params))
 end

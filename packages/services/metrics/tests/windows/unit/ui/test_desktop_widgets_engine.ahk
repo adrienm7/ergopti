@@ -12,6 +12,8 @@
 #Requires AutoHotkey v2.0
 
 _WidgetEngineTest_Text(Texts, Key) {
+	if InStr(Key, "widgets.") != 1
+		return RegExReplace(Key, "^.*\.")
 	Id := SubStr(Key, StrLen("widgets.") + 1)
 	if Id == "thousand"
 		return "1 000"
@@ -29,7 +31,7 @@ _WidgetEngineTest_Screens(List) {
 _WidgetEngineTest_Stats(Document) {
 	Stats := WidgetFacts_Nothing()
 	Stats.State := "ok", Stats.Weekday := Document["weekday"], Stats.Live := Document["live"]
-	for What, Days in Map("days", 1, "hours", 30, "applications", 7, "shortcuts", 7, "words", 30)
+	for What, Days in Map("days", 1, "hours", 30, "applications", 7, "shortcuts", 7, "words", 30, "strokes", 30)
 		WidgetFacts_Take(Stats, { What: What, Days: Days }, Document["rows"][What])
 	return Stats
 }

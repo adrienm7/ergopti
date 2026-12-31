@@ -173,7 +173,10 @@ _WidgetDeskTest_Session() {
 	Added := Read(Session.Handle(Map("action", "add", "session", Session.Token, "field", "speed"))["reply"])
 	AssertEqual("added", Added["notice"])
 	AssertEqual(1, Added["widgets"].Length)
-	World.Asked.Done.Call([[], [], [], []])
+	Answers := []
+	loop World.Asked.Count
+		Answers.Push([])
+	World.Asked.Done.Call(Answers)
 	AssertEqual(1, Pushed.Length)
 	AssertEqual("ok", Read(Pushed[1])["state"])
 	AssertTrue(Session.Handle(Map("action", "cancel", "session", ""))["close"])
