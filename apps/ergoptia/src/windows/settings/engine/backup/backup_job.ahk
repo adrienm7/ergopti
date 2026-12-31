@@ -137,17 +137,22 @@ _Backup_KeyOf(Text) {
 }
 
 ; Brings an opened backup back.
-; @returns {Map|String} computers (added, kept) and words (what BringWords answered, "" when
+; @param WithCode {Boolean|String} Whether its personal code comes too, "" when nobody was asked.
+; @returns {Map|String} asks_code alone when nothing changed because someone must answer about
+;   its code, or computers (added, kept) and words (what BringWords answered, "" when
 ;   the file holds none), or "" with a reason.
-Backup_Restore(MetricsDir, Opened, Ports, &Reason := "") {
-	return _KL_Transfer_WithWork(_Backup_RestoreIn.Bind(MetricsDir, Opened, Ports), &Reason)
+Backup_Restore(MetricsDir, Opened, Ports, &Reason := "", WithCode := "") {
+	return _KL_Transfer_WithWork(_Backup_RestoreIn.Bind(MetricsDir, Opened, Ports, WithCode), &Reason)
 }
 
-_Backup_RestoreIn(MetricsDir, Opened, Ports, Work) {
+_Backup_RestoreIn(MetricsDir, Opened, Ports, WithCode, Work) {
 	if !Ports.WordsReady()
 		_KL_Transfer_Refuse("words-not-ready")
 	Note := Opened["note"]
 	KL_Transfer_Unpack(Work, Opened["path"], Opened["start"], Note)
+	; The question waits outside: nothing stays unpacked while someone thinks
+	if WithCode == "" && Ports.HoldsCode(_BackupJob_Settings(Work))
+		return Map("asks_code", true)
 	Computers := Map("added", 0, "kept", 0), Words := ""
 	if DirExist(Work . "\files\by_device") {
 		Transfer := Note.Has("folder_key")
@@ -163,7 +168,7 @@ _Backup_RestoreIn(MetricsDir, Opened, Ports, Work) {
 		if Words.Refusal != ""
 			_KL_Transfer_Refuse(Words.Refusal)
 	}
-	if !Ports.RestoreSettings(_BackupJob_Settings(Work), Note["system"])
+	if !Ports.RestoreSettings(_BackupJob_Settings(Work), Note["system"], WithCode)
 		_KL_Transfer_Refuse("settings-failed")
 	LoggerSuccess("Backup", "Backup restored: {1} computer(s) added.", Computers["added"])
 	return Map("computers", Computers, "words", Words)

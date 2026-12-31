@@ -157,6 +157,46 @@ _UpdBkf_Travel(Folder, Rules) {
 Test("Settings backup: another computer receives what it can use, and nothing else (config-travel)",
 	() => _UpdBkf_With(_UpdBkf_Travel))
 
+; What bringing a copy in answers and leaves, with this answer about its code.
+_UpdBkf_Bring(Folder, Work, Rules, Incoming, Current, WithCode) {
+	Result := 0
+	for Path, Text in Map(Work . "\config.toml", Incoming, Folder . "\config.toml", Current, Folder . "\mine.ahk", "mine")
+		_UpdBkf_Write(Path, Text)
+	UpdaterLog_Of(() => _UpdBkf_Replacing(Folder, () => Result := ConfigBackup_BringIn(Folder, Work, Rules, , WithCode)))
+	return Result["reason"] . "|" . FileRead(Folder . "\config.toml", "UTF-8") . "|" . FileRead(Folder . "\mine.ahk", "UTF-8")
+}
+
+_UpdBkf_Code(Folder, Rules) {
+	SplitPath(Folder, , &Root), Work := Root . "\work"
+	On := "[hotstrings.dynamic.user_code]`nenabled = true`n", Off := StrReplace(On, "true", "false")
+	_UpdBkf_Write(Work . "\config.toml", On), _UpdBkf_Write(Work . "\mine.ahk", "mine"), _UpdBkf_Write(Folder . "\mine.ahk", "mine")
+	AssertFalse(ConfigBackup_HoldsCode(Folder, Work, Rules), "the very code that is here asks nothing")
+	AssertEqual("|" . On . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""))
+	_UpdBkf_Write(Work . "\mine.ahk", "other")
+	AssertTrue(ConfigBackup_HoldsCode(Folder, Work, Rules))
+	AssertEqual("asks-code|" . Off . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""), "nothing changes without an answer")
+	_UpdBkf_Write(Work . "\sub\new.LUA", "x")
+	AssertEqual("|" . Off . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, false), "a switch that was off stays off")
+	AssertFalse(FileExist(Folder . "\sub\new.LUA"))
+	AssertEqual("|" . On . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, On, false), "a switch that was on stays on")
+	AssertEqual("|a = 1`n|mine", _UpdBkf_Bring(Folder, Work, Rules, "a = 1`n", Off, false), "settings without the switch come whole")
+	for Spelling in ["hotstrings.dynamic.user_code.enabled = true`n", "[hotstrings]`ndynamic.user_code.enabled = 1`n",
+		"[hotstrings.dynamic]`nuser_code = { enabled = true }`n", '["hotstrings".dynamic.user_code]`n"enabled" = "true"`n'] {
+		Answer := _UpdBkf_Bring(Folder, Work, Rules, Spelling, Off, false)
+		if SubStr(Answer, 1, 1) == "|" {
+			Kept := _ConfigBackup_Spelled(TOML_ParseDocument(FileRead(Folder . "\config.toml", "UTF-8")), ["hotstrings", "dynamic", "user_code", "enabled"])
+			AssertTrue(Kept.Length == 1 && _ConfigBackup_IsOn(Kept[1].Value, false), Spelling . Answer)
+		} else
+			AssertEqual("code-switch|" . Off . "|mine", Answer, Spelling)
+	}
+	for Refused in ["[Hotstrings.dynamic.user_code]`nenabled = true`n", "[hotstrings`n"]
+		AssertEqual("code-switch|" . Off . "|mine", _UpdBkf_Bring(Folder, Work, Rules, Refused, Off, false), Refused)
+	AssertEqual("|" . On . "|other", _UpdBkf_Bring(Folder, Work, Rules, On, Off, true), "with the code, everything comes")
+	AssertEqual("x", FileRead(Folder . "\sub\new.LUA", "UTF-8"))
+}
+Test("Settings backup: the code of someone else comes only when asked for (config-travel)",
+	() => _UpdBkf_With(_UpdBkf_Code))
+
 _UpdBkf_Empty(Folder, Rules) {
 	Record := ConfigBackup_Create(Folder, "pre_install", , , Rules, _UpdBkf_Clock())
 	AssertEqual(0, Record["files"].Length)

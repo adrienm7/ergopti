@@ -94,6 +94,20 @@ KL_TransferFiles_Tar(Folder, Arguments) {
 		throw Error("tar.exe exited with code " . ExitCode)
 }
 
+; What tar prints of an archive, a line an entry: it writes a line break inside a name as an escape.
+; @param Option {String} -tf for the names alone, -tvf for what each entry is too.
+; @param Archive {String} A file of Folder.
+; @param Into {String} The file of Folder that receives it.
+KL_TransferFiles_List(Folder, Option, Archive, Into) {
+	; cmd takes away the outer quotes of what follows /c
+	Command := ShellRunner_SystemProgramCommand("tar.exe", Option . " " . Archive) . " > " . Into
+	ExitCode := RunWait(ShellRunner_SystemProgramCommand("cmd.exe", '/c "' . Command . '"'), Folder, "Hide")
+	if ExitCode != 0
+		throw Error("tar.exe could not list the archive: code " . ExitCode)
+	; Bytes: the code page of the names says nothing of their separators
+	return StrSplit(RTrim(FileRead(Folder . "\" . Into, "CP28591"), "`r`n"), "`n", "`r")
+}
+
 ; Removes a folder and what it holds. Another program (an antivirus, the exiting
 ; tar) may still hold it for a moment, so a refusal is tried again for a second.
 KL_TransferFiles_RemoveFolder(Folder) {

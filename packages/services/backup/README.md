@@ -25,6 +25,20 @@ the statistics travel through the steps of the metrics package.
 The password chosen for a file and the recovery code of the statistics each open it.
 Nobody can open it without one of them.
 
+## A file from somebody else
+
+A backup can hold `.ahk` and `.lua` files, which the program runs. A restore therefore:
+
+- reads the list of the archive before it unpacks it, and refuses an entry that leaves its
+  folder or that is a link;
+- asks before it brings code that is not already there, byte for byte. Without an answer
+  `restore` changes nothing and answers `asks_code`;
+- without the code, leaves off the switches of `config.toml` that run it, unless they were
+  already on here.
+
+The kinds of files and the switches are in `config_backup.personal_code` of
+`packages/services/updater/catalog/common/defaults.json`.
+
 ## Data
 
 `catalog/common/backup.json` holds the constants of the format: they are already on

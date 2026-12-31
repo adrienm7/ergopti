@@ -135,8 +135,11 @@ helpers.describe("vault and backup host: the engine and the vault", function()
 			local refused, why = pcall(ports.copy_out, "/work")
 			helpers.assert_eq(refused, false)
 			helpers.assert_true(why:find("configuration backup is unavailable", 1, true) ~= nil, why)
-			world.settings = { copy_out = function(folder) return "out " .. folder end, bring_in = function(folder) return "in " .. folder end }
-			helpers.assert_eq({ ports.copy_out("/work"), ports.bring_in("/work") }, { "out /work", "in /work" })
+			world.settings = { copy_out = function(folder) return "out " .. folder end, 
+				holds_code = function(folder) return "code of " .. folder end,
+				bring_in = function(folder, with_code) return "in " .. folder .. " " .. tostring(with_code) end }
+			helpers.assert_eq({ ports.copy_out("/work"), ports.holds_code("/work"), ports.bring_in("/work", false) },
+				{ "out /work", "code of /work", "in /work false" })
 			helpers.assert_eq({ ports.app_version(), ports.cipher(), ports.system }, { "3.2.1", { "cipher" }, "linux" })
 		end)
 	end)

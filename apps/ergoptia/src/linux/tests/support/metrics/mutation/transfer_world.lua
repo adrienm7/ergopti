@@ -39,6 +39,7 @@ local function dialog_stubs(world)
 	end
 	return {
 		["core.ui.ui.async_dialog"] = { confirm = keep("confirm"), confirm_secret = keep("confirm_secret"),
+			choose_among = keep("choose_among"),
 			message = keep("message"), choose_path = keep("choose_path") },
 		["core.ui.ui.text_prompt"] = { ask_async = keep("ask") },
 		["core.i18n.engine.i18n"] = { get = function(key) return "tr:" .. key end },

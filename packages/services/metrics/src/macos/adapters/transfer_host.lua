@@ -164,6 +164,9 @@ local function dialogs(changed)
 		ask = function(title, question, on_answer) on_answer(ask(title, question, false)) end,
 		ask_secret = function(title, question, on_answer) on_answer(ask(title, question, true)) end,
 		choose = function(title, body, yes, no, on_answer) on_answer(choose(title, body, yes, no)) end,
+		choose_among = function(title, body, choices, cancel, on_answer)
+			on_answer(Dialog.choose(title, body, choices, cancel, text("common.ok")))
+		end,
 		inform = inform,
 		busy = function(title, body) require("core.ui.engine.notifications").notify(title, body, "info") end,
 		restart = function(title, body, on_refused)
@@ -210,7 +213,8 @@ local function build(changed)
 		old_openssl = true,
 		cipher = function() return require("metrics.engine.privacy.vault").cipher() end,
 		copy_out = function(folder) return settings().copy_out(folder) end,
-		bring_in = function(folder) return settings().bring_in(folder) end,
+		holds_code = function(folder) return settings().holds_code(folder) end,
+		bring_in = function(folder, with_code) return settings().bring_in(folder, with_code) end,
 		list = function(folder)
 			local status = FileSystem.directory_status(folder)
 			if status ~= "present" then return {}, status == "absent" end

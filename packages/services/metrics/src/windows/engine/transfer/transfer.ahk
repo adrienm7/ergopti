@@ -240,6 +240,21 @@ KL_Transfer_Publish(Work, Path, Header) {
 	}
 }
 
+; Refuses an archive that would write outside the folder it is unpacked in, or that holds
+; anything but files and folders. It is asked before anything is unpacked.
+_KL_Transfer_RequireInside(Work) {
+	for Entry in KL_TransferFiles_List(Work, "-tf", "files.tar.gz", "entries.txt") {
+		Path := "\" . StrReplace(Entry, "/", "\") . "\"
+		if SubStr(Path, 1, 2) == "\\" || SubStr(Path, 3, 1) == ":" || InStr(Path, "\..\")
+			_KL_Transfer_Refuse("damaged")
+	}
+	for Entry in KL_TransferFiles_List(Work, "-tvf", "files.tar.gz", "entries.txt") {
+		Kind := SubStr(Entry, 1, 1)
+		if !(Kind == "-" || Kind == "d")
+			_KL_Transfer_Refuse("damaged")
+	}
+}
+
 ; Proves a file's payload whole, then decrypts it into Work\files.
 ; @param Start {Integer} Bytes before the payload.
 ; @param Note {Map} password, sha256 and bytes of the payload.
@@ -248,6 +263,7 @@ KL_Transfer_Unpack(Work, Path, Start, Note) {
 		|| KL_Vault_Hex(CryptoSha256File(Path, Start, KL_TRANSFER_SLICE_BYTES)) != Note["sha256"]
 		_KL_Transfer_Refuse("damaged")
 	_KL_Transfer_Decrypt(Path, Start, Work . "\files.tar.gz", Note["password"])
+	_KL_Transfer_RequireInside(Work)
 	DirCreate(Work . "\files")
 	KL_TransferFiles_Tar(Work, "-xzf files.tar.gz -C files")
 }

@@ -42,8 +42,13 @@ local function computer(root)
 		if machine.no_settings then return false, "settings-failed" end
 		return capture("mkdir -p " .. quote(folder .. "/config")) and write(folder .. "/config/config.toml", SETTINGS)
 	end
-	function ports.restore_settings(folder, system)
+	function ports.holds_code(folder)
+		if machine.code == "unreadable" then return nil, "settings-failed" end
+		return machine.code == true and read(folder .. "/config/config.toml") ~= nil
+	end
+	function ports.restore_settings(folder, system, with_code)
 		machine.order[#machine.order + 1] = "settings"
+		machine.with_code = with_code
 		machine.settings, machine.system = read(folder .. "/config/config.toml"), system
 		return true
 	end
@@ -108,6 +113,32 @@ local function restored(root, path, secret, prepare)
 	helpers.assert_true(opened ~= nil, tostring(reason))
 	helpers.assert_nil(new.settings, "opening changes nothing")
 	return new, assert(outcome(new.jobs.restore, opened)), opened
+end
+
+--- One entry of a tar archive.
+local function tar_entry(name, kind, content, link)
+	local head = name .. ("\0"):rep(100 - #name) .. "0000644\0" .. "0000000\0" .. "0000000\0"
+		.. string.format("%011o\0", #content) .. "00000000000\0"
+	local tail = kind .. link .. ("\0"):rep(100 - #link) .. "ustar\00000" .. ("\0"):rep(247)
+	local sum = 8 * 32
+	for char in (head .. tail):gmatch(".") do sum = sum + char:byte() end
+	return head .. string.format("%06o\0 ", sum) .. tail .. content .. ("\0"):rep(-#content % 512)
+end
+
+--- A backup file whose archive holds these entries beside the settings.
+local function forged(root, name, entries)
+	local machine = computer(root .. "/forger " .. name)
+	local archive, script = root .. "/archive " .. name, root .. "/tar " .. name
+	write(archive, tar_entry("settings/config/config.toml", "0", SETTINGS, "") .. entries .. ("\0"):rep(1024))
+	-- Called as: tar -C <folder> -cf <archive> <names>
+	write(script, "#!/bin/sh\ncp " .. quote(archive) .. " \"$4\"\n")
+	assert(capture("chmod 700 " .. quote(script)))
+	local tool = machine.ports.tool
+	function machine.ports.tool(asked) return asked == "tar" and quote(script) or tool(asked) end
+	machine.words = ""
+	local path = root .. "/file " .. name
+	assert(outcome(machine.jobs.save, { path = path, password = PASSWORD }))
+	return path
 end
 
 local function round_trip_cases()
@@ -231,6 +262,52 @@ local function full_disk_cases()
 	end)
 end
 
+local function code_cases()
+	it("brings nothing back before someone answered about the code", function(root)
+		local _, _, path = saved(root, { password = PASSWORD, statistics = true })
+		for name, with_code in pairs({ without = false, with = true }) do
+			local new = computer(root .. "/" .. name)
+			new.code = true
+			local opened = assert(outcome(new.jobs.open, path, PASSWORD))
+			helpers.assert_eq(assert(outcome(new.jobs.restore, opened)), { asks_code = true })
+			helpers.assert_eq(#new.order, 0)
+			helpers.assert_eq(new.keyring.state(), "absent")
+			helpers.assert_eq((select(2, capture("ls " .. quote(new.root .. "/work")))), "", "nothing waits in clear")
+			assert(outcome(function(on_done) new.jobs.restore(opened, on_done, with_code) end))
+			helpers.assert_eq(new.with_code, with_code)
+			helpers.assert_eq(new.settings, SETTINGS)
+		end
+		local new = computer(root .. "/unreadable")
+		new.code = "unreadable"
+		local _, reason = outcome(new.jobs.restore, assert(outcome(new.jobs.open, path, PASSWORD)))
+		helpers.assert_eq(reason, "settings-failed")
+		helpers.assert_eq(#new.order, 0)
+	end)
+
+	it("refuses an archive that leaves its folder or holds a link", function(root)
+		assert(capture("mkdir -p " .. quote(root)))
+		local fine = restored(root .. "/fine", forged(root, "fine", tar_entry("settings/config/a..b.toml", "0", "x", "")), PASSWORD)
+		helpers.assert_eq(fine.settings, SETTINGS)
+		local outside = root .. "/outside.toml"
+		for name, entries in pairs({
+			parent = tar_entry("../outside.toml", "0", "x", ""),
+			climbing = tar_entry("settings/../../outside.toml", "0", "x", ""),
+			ending = tar_entry("settings/..", "5", "", ""),
+			absolute = tar_entry("/outside.toml", "0", "x", ""),
+			link = tar_entry("settings/config/link.toml", "2", "", outside),
+			["hard link"] = tar_entry("settings/config/hard.toml", "1", "", "settings/config/config.toml"),
+		}) do
+			local path = forged(root, name, entries)
+			local new = computer(root .. "/" .. name)
+			local result, reason = outcome(new.jobs.restore, assert(outcome(new.jobs.open, path, PASSWORD)))
+			helpers.assert_nil(result, name)
+			helpers.assert_eq(reason, "unpack-failed", name)
+			helpers.assert_eq(#new.order, 0, name)
+		end
+		helpers.assert_nil(read(outside))
+	end)
+end
+
 local function refusal_cases()
 	it("changes nothing from a file that is damaged, cut or not one", function(root)
 		local _, _, path = saved(root, { password = PASSWORD, statistics = true })
@@ -308,6 +385,7 @@ function M.register(test_helpers, test_env)
 		round_trip_cases()
 		vector_cases()
 		full_disk_cases()
+		code_cases()
 		refusal_cases()
 	end)
 end

@@ -65,11 +65,25 @@ payload=$1/payload
 @tail@ -c "+$3" "$2" >"$payload" || exit 1
 ]] .. DESCRIBE
 
+-- Before anything is unpacked: names that stay in the folder, files and folders only.
+-- tar writes a line break inside a name as an escape, so a line is an entry.
+local INSPECT = [[
+LC_ALL=C @tar@ -tf "$1/files.tar" >"$1/names" || exit 1
+LC_ALL=C @tar@ -tvf "$1/files.tar" >"$1/kinds" || exit 1
+while IFS= read -r name; do
+	case "/$name/" in //*|*/../*) echo "an entry leaves the folder" >&2; exit 1 ;; esac
+done <"$1/names"
+while IFS= read -r kind; do
+	case "$kind" in -*|d*) ;; *) echo "an entry is neither a file nor a folder" >&2; exit 1 ;; esac
+done <"$1/kinds"
+]]
+
 --- Arguments: work folder. Prints one device folder name a line.
 local UNPACK_SCRIPT = [[
 set -u
 ]] .. OPENSSL_ENC .. [[ -d -pass "file:$1/password" -in "$1/payload" -out "$1/files.tar.gz" || exit 1
 @gzip@ -df "$1/files.tar.gz" || exit 1
+]] .. INSPECT .. [[
 @mkdir@ "$1/files" || exit 1
 @tar@ -C "$1/files" -xf "$1/files.tar" || exit 1
 @rm@ -f "$1/files.tar" "$1/payload"

@@ -30,6 +30,7 @@
 
 local M = {}
 local NativePath = require("core.fs.engine.native_path")
+local PersonalCode = require("updater.engine.config_backup.personal_code")
 
 M.SCHEMA_VERSION = 1
 
@@ -63,7 +64,7 @@ end
 
 --- Validates the `config_backup` block of the shared updater defaults.
 --- @param defaults table Decoded defaults.json.
---- @return table|nil rules { folder, manifest, kinds, extensions, excluded, device_files }
+--- @return table|nil rules { folder, manifest, kinds, extensions, excluded, device_files, personal_code }
 --- @return string|nil error Why the block is unusable.
 function M.rules(defaults)
 	local block = type(defaults) == "table" and defaults.config_backup or nil
@@ -104,6 +105,8 @@ function M.rules(defaults)
 		if not name(file) then return nil, "config_backup has an invalid device file" end
 		device_files[file] = true
 	end
+	local code, unsaid = PersonalCode.rules(block.personal_code, extensions, name)
+	if not code then return nil, unsaid end
 	return {
 		folder = block.folder,
 		manifest = block.manifest,
@@ -111,6 +114,7 @@ function M.rules(defaults)
 		extensions = extensions,
 		excluded = excluded,
 		device_files = device_files,
+		personal_code = code,
 	}, nil
 end
 
@@ -146,18 +150,6 @@ end
 
 M._contained = contained
 
---- Whether a file name ends with one of the rules' extensions.
---- @param rules table
---- @param name string
---- @return boolean
-local function included(rules, name)
-	local lower = name:lower()
-	for _, extension in ipairs(rules.extensions) do
-		if #lower > #extension and lower:sub(-#extension) == extension then return true end
-	end
-	return false
-end
-
 --- Only compare identities represented exactly on every supported Lua runtime.
 local function valid_identity(identity)
 	local function component(value)
@@ -192,7 +184,7 @@ end
 ---   json = { encode(value) -> string, decode(text) -> value|nil, err },
 ---   clock = function() -> { stamp = "YYYYMMDD-HHMMSS", iso = "YYYY-MM-DDTHH:MM:SSZ" },
 ---   logger, log }
---- @return table owner { create, latest, restore, copy_out, bring_in, folder }
+--- @return table owner { create, latest, restore, copy_out, holds_code, bring_in, folder }
 function M.new(options)
 	assert(type(options) == "table" and type(options.rules) == "table", "config_backup needs its rules")
 	assert(type(options.roots) == "table" and #options.roots > 0, "config_backup needs its roots")
@@ -283,7 +275,7 @@ function M.new(options)
 					end
 					if not excluded then pending[#pending + 1] = path end
 				elseif entry.kind == "file" then
-					if included(rules, name) then files[#files + 1] = { root = root.id, path = path } end
+					if PersonalCode.ends_with(rules.extensions, name) then files[#files + 1] = { root = root.id, path = path } end
 				else
 					skipped[#skipped + 1] = path
 				end
@@ -653,13 +645,28 @@ function M.new(options)
 		return #files, nil
 	end
 
+	--- A file of the configuration of this computer, as text.
+	local function here(path) return (io_port.read(join(roots[1].dir, path))) end
+
+	--- Whether a configuration to bring in has personal code that is not already here.
+	--- @param source string
+	--- @return boolean|nil holds
+	--- @return string|nil error
+	function owner.holds_code(source)
+		local files, err = travelling(source)
+		if not files then return nil, err end
+		return PersonalCode.holds(rules.personal_code, files, function(path) return io_port.read(join(source, path)) end, here)
+	end
+
 	--- Replaces the configuration by what copy_out() gave, here or on another computer. The
 	--- current one is backed up first; a file the copy does not hold stays.
 	--- @param source string
+	--- @param with_code boolean|nil Whether its personal code comes too. Without an answer,
+	---   code that is not already here refuses the whole.
 	--- @return boolean restored
-	--- @return string|nil reason "missing", "backup" or "write"
+	--- @return string|nil reason "missing", "asks-code", "code-switch", "backup" or "write"
 	--- @return table|nil pre_restore The backup of the replaced configuration.
-	function owner.bring_in(source)
+	function owner.bring_in(source, with_code)
 		Logger.start(LOG, "Bringing in a saved configuration…")
 		local files, err = travelling(source)
 		local copies = {}
@@ -671,6 +678,12 @@ function M.new(options)
 			Logger.error(LOG, "Saved configuration refused: %s.", tostring(err or "it holds no file"))
 			return false, "missing", nil
 		end
+		local admitted, kept, detail = PersonalCode.admit(rules.personal_code, files, copies, here, with_code)
+		if not admitted then
+			Logger.error(LOG, "Saved configuration refused: %s.", detail)
+			return false, kept, nil
+		end
+		files, copies = admitted, kept
 		local pre, pre_err = owner.create("pre_restore", {})
 		if not pre then
 			Logger.error(LOG, "Saved configuration refused: the current one could not be backed up (%s).", tostring(pre_err))

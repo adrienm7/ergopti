@@ -30,6 +30,22 @@ Les mots appris sont réunis par le dictionnaire, et les statistiques voyagent p
 Le mot de passe choisi pour un fichier et le code de secours des statistiques l’ouvrent chacun. Sans l’un des
 deux, personne ne peut l’ouvrir.
 
+## Un fichier qui vient de quelqu’un d’autre
+
+<!-- translates: 7d1f4ea3155a -->
+
+Une sauvegarde peut contenir des fichiers `.ahk` et `.lua`, que le programme exécute. Une restauration :
+
+- lit donc la liste de l’archive avant de l’ouvrir, et refuse une entrée qui sort de son
+  dossier ou qui est un lien ;
+- pose une question avant d’apporter du code qui n’est pas déjà là, à l’octet près. Sans
+  réponse, `restore` ne change rien et renvoie `asks_code` ;
+- sans le code, laisse éteints les réglages de `config.toml` qui l’exécutent, sauf s’ils
+  étaient déjà allumés ici.
+
+Les sortes de fichiers et ces réglages sont dans `config_backup.personal_code` de
+`packages/services/updater/catalog/common/defaults.json`.
+
 ## Données
 
 <!-- translates: e5d98c8acab0 -->

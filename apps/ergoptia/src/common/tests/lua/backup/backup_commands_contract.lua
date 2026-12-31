@@ -28,6 +28,9 @@ local function world(changes, answers)
 		app_name = "App",
 		ask_secret = function(_, question, on_answer) on_answer(answer("secret", (question:gsub("{.-}", "")))) end,
 		choose = function(_, body, _, _, on_answer) on_answer(answer("choose", body) == true) end,
+		choose_among = function(_, body, choices, cancel, on_answer)
+			on_answer(answer("among", body, choices[1], choices[2], cancel))
+		end,
 		choose_save = function(_, name, on_answer) on_answer(answer("save", name)) end,
 		choose_open = function(_, on_answer) on_answer(answer("open")) end,
 		choose_folder = function(_, on_answer) on_answer(answer("folder")) end,
@@ -50,7 +53,10 @@ local function world(changes, answers)
 				on_done({ bytes = 3 * 1024 ^ 2 })
 			end,
 			open = function(path, secret, on_done) say("opening", path, secret) on_done({ note = NOTE }) end,
-			restore = function(_, on_done) say("restoring") on_done({ words = { added = 7 } }) end,
+			restore = function(_, on_done, with_code)
+				say("restoring", tostring(with_code))
+				on_done({ words = { added = 7 } })
+			end,
 		},
 		changed = function() say("changed") end,
 		copy_job = {
@@ -176,6 +182,30 @@ local function restore_cases(helpers)
 	end)
 end
 
+local function code_cases(helpers)
+	helpers.it("(backup-commands) asks before code runs here, and leaves it out by default", function()
+		for _, case in ipairs({ { 1, "false" }, { 2, "true" }, { "closed" } }) do
+			local jobs = {}
+			local asked = 0
+			local commands, said = world({ jobs = { restore = function(_, on_done, with_code)
+				asked = asked + 1
+				jobs[asked] = tostring(with_code)
+				if with_code == nil then return on_done({ asks_code = true }) end
+				on_done({ words = { added = 0 } })
+			end } }, { "/in/a", "s", true, case[1] })
+			commands.restore()
+			helpers.assert_eq(jobs, { "nil", case[2] })
+			local question = was_said(said, "among")
+			for _, part in ipairs({ "asks_code", "without_code", "with_code", "common.cancel" }) do
+				helpers.assert_contains(question, part)
+			end
+			helpers.assert_true(question:find("without_code", 1, true) < question:find("|with_code", 1, true), "the first is the default")
+			helpers.assert_eq(was_said(said, "restart") ~= nil, case[2] ~= nil)
+			helpers.assert_nil(was_said(said, "refuse"))
+		end
+	end)
+end
+
 local function copy_cases(helpers)
 	helpers.it("(backup-commands) shows a code before the folder of the daily copy", function()
 		local commands, said = world(nil, { "/copy" })
@@ -237,6 +267,7 @@ function M.register(helpers)
 	helpers.describe("the backup commands", function()
 		save_cases(helpers)
 		restore_cases(helpers)
+		code_cases(helpers)
 		copy_cases(helpers)
 	end)
 end

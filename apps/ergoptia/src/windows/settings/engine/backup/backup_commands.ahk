@@ -199,14 +199,21 @@ BackupMenu_Restore() {
 }
 
 ; Brings an opened file in, then starts the program again with its settings.
-_BackupMenu_Bring(Opened, Accepted) {
+; @param WithCode {Boolean|String} The answer about its personal code, "" while nobody was asked.
+_BackupMenu_Bring(Opened, Accepted, WithCode := "") {
 	if !Accepted
 		return false
 	Title := _BackupMenu_Text("restore_title"), Driver := BackupDriver()
 	KL_VaultMenu_Port("busy", Title, _BackupMenu_Text("restoring"))
-	Result := Backup_Restore(_BackupMenu_MetricsDir(), Opened, Driver, &Reason)
+	Result := Backup_Restore(_BackupMenu_MetricsDir(), Opened, Driver, &Reason, WithCode)
 	if !(Result is Map)
 		return _BackupMenu_Refuse("restore_title", Reason, "restore_failed")
+	if Result.Has("asks_code") {
+		KL_VaultMenu_Port("choose_among", Title, _BackupMenu_Text("asks_code"),
+			[_BackupMenu_Text("without_code"), _BackupMenu_Text("with_code")], t("common.cancel"),
+			(Choice) => _BackupMenu_Bring(Opened, Choice > 0, Choice == 2))
+		return true
+	}
 	; The old settings cannot be written meanwhile: ConfigRestore_Run holds them until the restart
 	KL_VaultMenu_Port("inform", Title,
 		_BackupMenu_Text("restored", Map("words", IsObject(Result["words"]) ? Result["words"].Added : 0)))
@@ -295,9 +302,14 @@ class BackupDriver {
 		return ConfigBackup_CopyOut(_ConfigDir, Folder)
 	}
 
-	RestoreSettings(Folder, System) {
+	HoldsCode(Folder) {
 		global _ConfigDir
-		return ConfigRestore_Run(() => ConfigBackup_BringIn(_ConfigDir, Folder), (*) => 0, ObjBindMethod(this, "_Keep"))
+		return ConfigBackup_HoldsCode(_ConfigDir, Folder)
+	}
+
+	RestoreSettings(Folder, System, WithCode) {
+		global _ConfigDir
+		return ConfigRestore_Run(() => ConfigBackup_BringIn(_ConfigDir, Folder, , , WithCode), (*) => 0, ObjBindMethod(this, "_Keep"))
 	}
 
 	_Keep(Reload) {

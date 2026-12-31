@@ -9,7 +9,7 @@
 
 local M = {}
 
-local DIALOGS = { "opened", "changed", "remind", "confirm", "show_code", "copy", "ask", "ask_secret", "choose", "inform",
+local DIALOGS = { "opened", "changed", "remind", "confirm", "show_code", "copy", "ask", "ask_secret", "choose", "choose_among", "inform",
 	"refuse", "warn", "busy", "restart", "choose_save", "choose_open", "choose_folder" }
 
 local function nothing() end
@@ -39,7 +39,7 @@ function M.host(env, files, names)
 		clock = function() return 100000 end, now = function() return "2026-01-01T00:00:00Z" end,
 		date = function() return "2026-01-01" end, now_ms = function() return 0 end,
 		is_sealed = always, is_sealing = function() return false end,
-		copy_out = function() return 1 end, bring_in = always,
+		copy_out = function() return 1 end, holds_code = never, bring_in = always,
 		wanted = always, reload = nothing, read_mark = never, write_mark = always, keyring = never,
 	}, seen
 end

@@ -135,16 +135,28 @@ local function contents(ports, note)
 	return table.concat(lines, "\n") .. "\n\n" .. sentence(ports, "replaces")
 end
 
+local bring
+
+--- Asks whether the personal code of the file may run here. It stays out by default.
+local function ask_code(ports, opened)
+	ports.choose_among(sentence(ports, "restore_title"), sentence(ports, "asks_code"),
+		{ sentence(ports, "without_code"), sentence(ports, "with_code") }, ports.text("common.cancel"), function(choice)
+			if choice then bring(ports, opened, choice == 2) end
+		end)
+end
+
 --- Brings an opened file in, then starts the program again with its settings.
-local function bring(ports, opened)
+--- @param with_code boolean|nil The answer about its code, nil while nobody was asked.
+bring = function(ports, opened, with_code)
 	ports.busy(sentence(ports, "restore_title"), sentence(ports, "restoring"))
 	ports.jobs.restore(opened, function(result, reason)
 		if not result then return refuse(ports, "restore_title", reason, "restore_failed") end
+		if result.asks_code then return ask_code(ports, opened) end
 		if (opened.note.computers or 0) > 0 then ports.opened() end
 		ports.restart(sentence(ports, "restore_title"), sentence(ports, "restored", { words = result.words.added or 0 }), function()
 			refuse(ports, "restore_title", "restart-refused", "restart_failed")
 		end)
-	end)
+	end, with_code)
 end
 
 --- « Restore… »
@@ -222,6 +234,8 @@ end
 ---   text = function(key) -> string, app_name = string,
 ---   ask_secret = function(title, question, on_answer(text|nil)): a masked entry,
 ---   choose = function(title, body, yes, no, on_answer(boolean)): closing it answers no,
+---   choose_among = function(title, body, { first, second }, cancel, on_answer(1|2|nil)): the first is
+---     the default,
 ---   choose_save = function(title, name, on_answer(path|nil)), choose_open and choose_folder without the name,
 ---   inform, refuse, busy = function(title, body): busy waits for no one,
 ---   restart = function(title, body, on_refused): says so, then starts the program again,
@@ -235,7 +249,7 @@ end
 ---   today = function() -> "YYYY-MM-DD", changed = function(): the menu must be read again, log = function(message) }
 --- @return table commands { save, restore, keep_copy, keeps_copy, offer_copy }
 function M.new(ports)
-	for _, name in ipairs({ "text", "ask_secret", "choose", "choose_save", "choose_open", "choose_folder", "inform", "refuse",
+	for _, name in ipairs({ "text", "ask_secret", "choose", "choose_among", "choose_save", "choose_open", "choose_folder", "inform", "refuse",
 		"busy", "restart", "words_ready", "statistics_bytes", "vault_state", "is_sealed", "provision", "opened", "with_code",
 		"today", "changed", "log" }) do
 		assert(type(ports[name]) == "function", "the backup commands need the port " .. name)

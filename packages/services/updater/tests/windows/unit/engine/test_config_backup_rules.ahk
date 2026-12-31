@@ -22,7 +22,8 @@
 ; ============================
 
 _UpdBkr_Block() => Map("folder", "saves", "manifest", "list.json", "kinds", Map("pre_install", "before", "pre_restore", "undo"),
-	"include_extensions", [".TOML", ".json"], "exclude_dirs", ["saves", "Counts"])
+	"include_extensions", [".TOML", ".json"], "exclude_dirs", ["saves", "Counts"],
+	"personal_code", Map("extensions", [".json"], "settings_file", "a.toml", "switches", ["x.on"]))
 
 ; What reading the rules says after one change, "" when they are admitted.
 _UpdBkr_Refusal(Change) {
@@ -48,6 +49,10 @@ _UpdBkr_Rules() {
 	NoKind := "config_backup needs two distinct kind prefixes", NoExtension := "config_backup lists no extension"
 	BadExtension := "config_backup has an invalid extension", BadFolder := "config_backup has an invalid excluded folder"
 	NoOwn := "config_backup must exclude its own folder"
+	NoCode := "config_backup does not say what personal code is"
+	AssertEqual(".json a.toml x.on", Rules["code_extensions"][1] . " " . Rules["settings_file"] . " " . Rules["code_switches"][1])
+	AssertEqual(ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED, Shared["code_switches"][1], "the switch that runs the person's code")
+	AssertEqual("config.toml .ahk .lua", Shared["settings_file"] . " " . Shared["code_extensions"][1] . " " . Shared["code_extensions"][2])
 	Rows := [
 		[(Block, All) => 0, ""],
 		[(Block, All) => All.Delete("config_backup"), NoBlock],
@@ -74,7 +79,13 @@ _UpdBkr_Rules() {
 		[(Block, All) => Block["exclude_dirs"].Push(7), BadFolder],
 		[(Block, All) => Block["exclude_dirs"].RemoveAt(1), NoOwn],
 		[(Block, All) => Block.Delete("exclude_dirs"), NoOwn],
-		[(Block, All) => Block["exclude_dirs"] := "saves", NoOwn]]
+		[(Block, All) => Block["exclude_dirs"] := "saves", NoOwn],
+		[(Block, All) => Block.Delete("personal_code"), NoCode],
+		[(Block, All) => Block["personal_code"].Delete("extensions"), NoCode],
+		[(Block, All) => Block["personal_code"]["extensions"] := [], NoCode],
+		[(Block, All) => Block["personal_code"].Delete("switches"), NoCode],
+		[(Block, All) => Block["personal_code"]["settings_file"] := "a/b", NoCode],
+		[(Block, All) => Block["personal_code"]["extensions"] := [".sh"], "config_backup copies no file of a code extension"]]
 	for Index, Row in Rows
 		AssertEqual(Row[2], _UpdBkr_Refusal(Row[1]), "row " . Index)
 	Refusal := ""
@@ -101,9 +112,9 @@ _UpdBkr_Paths() {
 		AssertEqual(Root, _ConfigBackup_Root(Dir), "the folder " . Dir)
 	Rules := Map("extensions", [".toml", ".json"])
 	for Name in ["a.toml", "a.TOML", "a.b.json"]
-		AssertTrue(_ConfigBackup_Included(Rules, Name), "saved: " . Name)
+		AssertTrue(_ConfigBackup_EndsWith(Rules["extensions"], Name), "saved: " . Name)
 	for Name in ["", ".toml", ".json", "a.tomlx", "atoml", "a.exe"]
-		AssertEqual(false, _ConfigBackup_Included(Rules, Name), "left out: " . Name)
+		AssertEqual(false, _ConfigBackup_EndsWith(Rules["extensions"], Name), "left out: " . Name)
 }
 Test("Backup rules: a path never leaves the settings folder (config-backup-rules)", _UpdBkr_Paths)
 

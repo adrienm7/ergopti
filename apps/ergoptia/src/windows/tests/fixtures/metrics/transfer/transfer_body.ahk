@@ -129,7 +129,7 @@ Case_Restore() {
 	Put(Folder . "\.own.importing\left", "from a stop")
 	Opened := Backup_Open(Path, SECRET, &Reason)
 	Same("1 1 7 ", Restored(Folder, Opened))
-	Same("run tar.exe|-xzf files.tar.gz -C files Hide, words ergoptique, settings to " . HOME . "\config\ a = 1", Calls(), "the settings come last")
+	Same("run tar.exe|-xzf files.tar.gz -C files Hide, words ergoptique, settings to " . HOME . "\config\ a = 1 code:", Calls(), "the settings come last")
 	Same("success Keystats Statistics imported: 1 computer(s) added, 1 already there., success Backup Backup restored: 1 computer(s) added.", Logs())
 	Same("-- own`n -- mine`n", Read(Folder . "\by_device\own\data.sql") . " " . Read(Folder . "\by_device\second\data.sql"))
 	Same('{"device_id":"own","host_signature":"transferred:host"}`n', Read(Folder . "\by_device\own\device.json"))
@@ -143,6 +143,29 @@ Case_Restore() {
 	Same("newer", Restored(Folder, Opened))
 	Child.answers.Delete("words refusal"), Child.answers["settings"] := false
 	Same("settings-failed", Restored(Folder, Opened))
+}
+
+; An archive says where it writes and what before anything of it is written.
+Case_Escaping() {
+	From := Old(), Path := HOME . "\out.backup"
+	Saved(From.folder, Path)
+	Folder := Computer("new"), Opened := Backup_Open(Path, SECRET)
+	Refused(Answer, Value, Reason := "damaged") {
+		Calls(), Child.answers[Answer] := Value
+		Same(Reason . "  ", Restored(Folder, Opened) . " " . Below(Folder) . " " . Calls(), Value)
+		Child.answers.Delete(Answer)
+	}
+	for Entry in ["../a", "a/../../b", "a/..", "..\a", "a\..\b", "/a", "\a", "\\pc\a", "C:\a", "c:a"]
+		Refused("entries", "a/`n" . Entry)
+	for Kind in ["lrwx a -> /b", "hrw- a link to b", "prw- a", "crw- a"]
+		Refused("kinds", "drwx a/`n" . Kind)
+	Refused("listing", 1, "failed")
+	Child.answers["code"] := true
+	Back := Backup_Restore(Folder, Opened, BackupDriver(), &Reason)
+	Same("1 1  run tar.exe|-xzf files.tar.gz -C files Hide", Back.Count . " " . Back["asks_code"] . " " . Below(Folder) . " " . Calls(), "nothing changes before the answer about the code")
+	Same("", Below(HOME . "\local"), "nothing stays unpacked while someone thinks")
+	Child.answers.Delete("code")
+	Same("2 0 7 ", Restored(Folder, Opened))
 }
 
 ; What a restore of these files answers, and what it leaves.
@@ -233,4 +256,4 @@ Case_Payload() {
 	Same("32 16", Derived[1].Size . " " . Derived[2].Size)
 }
 
-Child_RunCases(Reset, Case_Save, Case_SaveRefused, Case_Devices, Case_Restore, Case_RestoreOther, Case_RestoreRefused, Case_Payload)
+Child_RunCases(Reset, Case_Save, Case_SaveRefused, Case_Devices, Case_Restore, Case_Escaping, Case_RestoreOther, Case_RestoreRefused, Case_Payload)

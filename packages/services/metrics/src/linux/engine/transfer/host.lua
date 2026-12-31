@@ -136,6 +136,7 @@ local function dialogs(changed)
 		ask = function(title, question, on_answer) TextPrompt.ask_async(title, question, "", false, nil, on_answer) end,
 		ask_secret = function(title, question, on_answer) TextPrompt.ask_async(title, question, "", true, nil, on_answer) end,
 		choose = Dialog.confirm,
+		choose_among = Dialog.choose_among,
 		inform = function(title, body) Dialog.message("info", title, body) end,
 		busy = function(title, body) notify(title, body, "info") end,
 		-- The daemon starts again once the message is closed: a restart could take it away
@@ -177,7 +178,8 @@ local function build(changed)
 		old_openssl = false,
 		cipher = function() return require("metrics.engine.privacy.vault").cipher() end,
 		copy_out = function(folder) return settings().copy_out(folder) end,
-		bring_in = function(folder) return settings().bring_in(folder) end,
+		holds_code = function(folder) return settings().holds_code(folder) end,
+		bring_in = function(folder, with_code) return settings().bring_in(folder, with_code) end,
 		list = function(folder)
 			local names, entries = {}, ledger_ports.list(folder)
 			for _, entry in ipairs(entries or {}) do names[#names + 1] = entry.name end

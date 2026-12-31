@@ -40,6 +40,8 @@ AtMenu(Name, Answers := Map()) {
 		Ports[Port] := Called.Bind(Port)
 	Ports["ask_secret"] := (Title, Question) => (Called("ask_secret"), Child.answers["secrets"].RemoveAt(1))
 	Ports["choose"] := (Title, Body, Yes, No, OnAnswer) => (Called("choose", Yes, No), Child.lastBody := Body, OnAnswer.Call(Child.answers.Get("yes", true)))
+	Ports["choose_among"] := (Title, Body, Choices, Cancel, OnAnswer) =>
+		(Called("choose_among", Body, Choices[1], Choices[2], Cancel), OnAnswer.Call(Child.answers.Get("among", 0)))
 	KLVaultMenu.ports := Ports
 	for Port, Answer in Answers
 		Child.answers[Port] := Answer
@@ -86,6 +88,15 @@ Case_FromOneToAnother() {
 	BackupMenu_Restore()
 	Text := Calls()
 	Same("reload, refuse " . BRING . " dialog.backup.restart_failed", SubStr(Text, InStr(Text, "reload")))
+	; The code of the file comes only when the person says so
+	Child.answers["code"] := true
+	for Row in [[0, ""], [1, "code:0"], [2, "code:1"]] {
+		Child.answers["secrets"] := [PASSWORD], Child.answers["among"] := Row[1]
+		BackupMenu_Restore()
+		Text := Calls(), Settings := InStr(Text, "settings to")
+		Same(true, InStr(Text, "choose_among dialog.backup.asks_code dialog.backup.without_code dialog.backup.with_code common.cancel") > 0, Text)
+		Same(Row[2] != "", Settings > 0 && InStr(Text, Row[2]) > 0, Text)
+	}
 }
 
 Case_SaveRefused() {

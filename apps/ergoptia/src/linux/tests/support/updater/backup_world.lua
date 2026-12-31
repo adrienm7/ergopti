@@ -18,7 +18,8 @@ M.ISO, M.STAMP = "2026-03-04T05:06:07Z", "20260304-050607"
 function M.defaults(change)
 	local block = { folder = "backups", manifest = "manifest.json",
 		kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
-		include_extensions = { ".toml", ".JSON" }, exclude_dirs = { "backups", "metrics" } }
+		include_extensions = { ".toml", ".JSON", ".lua" }, exclude_dirs = { "backups", "metrics" },
+		personal_code = { extensions = { ".lua" }, settings_file = "a.toml", switches = { "x.on" } } }
 	if change then change(block) end
 	return { config_backup = block }
 end

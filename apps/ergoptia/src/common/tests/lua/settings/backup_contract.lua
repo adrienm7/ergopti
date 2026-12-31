@@ -169,6 +169,8 @@ function M.register(helpers, env)
 		return table.concat(out, ",")
 	end
 
+	require("tests.lua.settings.backup_code_contract").register(helpers, fixture)
+
 	helpers.describe("shared configuration backup (config_backup)", function()
 		helpers.it("backs up the filesystem root when it is the configuration directory", function()
 			local owner, fs = fixture({ roots = {

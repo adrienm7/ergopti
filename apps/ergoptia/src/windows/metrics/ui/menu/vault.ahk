@@ -35,6 +35,10 @@ class KLVaultMenu {
 			"ask_secret", _KL_VaultMenu_AskSecret,
 			"choose", (Title, Body, Yes, No, OnAnswer) =>
 				ChoiceQuestion_AskAmong(Title, Body, [Yes, No], (Label) => OnAnswer.Call(Label == Yes)),
+			; OnAnswer receives 1 or 2, or 0 for neither; the first is the default
+			"choose_among", (Title, Body, Choices, Cancel, OnAnswer) =>
+				ChoiceQuestion_AskAmong(Title, Body, [Choices[1], Choices[2], Cancel],
+					(Label) => OnAnswer.Call(Label == Choices[1] ? 1 : Label == Choices[2] ? 2 : 0)),
 			"busy", (Title, Body) => NotifierSend(Body, Map("title", Title, "level", "info")),
 			"choose_save", (Title, Name) => Ui_FileSelect("S16", A_MyDocuments . "\" . Name, Title, _KL_VaultMenu_Filter(Title)),
 			"choose_open", (Title) => Ui_FileSelect(3, A_MyDocuments, Title, _KL_VaultMenu_Filter(Title)),

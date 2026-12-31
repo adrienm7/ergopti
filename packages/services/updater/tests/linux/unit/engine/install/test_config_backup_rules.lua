@@ -22,12 +22,12 @@ helpers.describe("configuration backup rules", function()
 		local rules = assert(Core.rules(World.defaults()))
 		helpers.assert_eq(rules, { folder = "backups", manifest = "manifest.json",
 			kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
-			extensions = { ".toml", ".json" }, excluded = { backups = true, metrics = true }, device_files = {} })
+			extensions = { ".toml", ".json", ".lua" }, excluded = { backups = true, metrics = true }, device_files = {},
+			personal_code = { extensions = { ".lua" }, settings_file = "a.toml", switches = { "x.on" } } })
 		helpers.assert_eq(Core.SCHEMA_VERSION, 1)
 	end)
 
 	helpers.it("(backup-rules) leaves out the files of this computer that sit among the settings", function()
-		local Json = require("core.text.engine.json")
 		local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
 		local rules = assert(Core.rules(Json.decode(handle:read("*a"))))
 		handle:close()
@@ -79,6 +79,26 @@ helpers.describe("configuration backup rules", function()
 		for _, path in ipairs({ "", "/a", "a\\b", "a\0b", "a//b", "a/", "./a", "a/.", "..", "a/../b", 7 }) do
 			helpers.assert_eq(Core._contained(path), false, tostring(path))
 		end
+	end)
+end)
+
+helpers.describe("configuration backup rules: personal code", function()
+	helpers.it("(backup-rules) refuses a block that does not say what personal code is", function()
+		local unsaid = "config_backup does not say what personal code is"
+		refused(function(b) b.personal_code = nil end, unsaid)
+		refused(function(b) b.personal_code.extensions = nil end, unsaid)
+		refused(function(b) b.personal_code.extensions = {} end, unsaid)
+		refused(function(b) b.personal_code.switches = nil end, unsaid)
+		refused(function(b) b.personal_code.settings_file = "a/b.toml" end, unsaid)
+		refused(function(b) b.personal_code.extensions = { ".sh" } end, "config_backup copies no file of a code extension")
+	end)
+
+	helpers.it("(backup-rules) names the switch that runs the person's code", function()
+		local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
+		local rules = assert(Core.rules(Json.decode(handle:read("*a"))))
+		handle:close()
+		helpers.assert_eq(rules.personal_code, { extensions = { ".ahk", ".lua" }, settings_file = "config.toml",
+			switches = { require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED } })
 	end)
 end)
 

@@ -87,7 +87,7 @@ local function copy_cases()
 	helpers.it("(vault-transfer) refuses to be built without one of its ports", function()
 		for _, name in ipairs({ "keyring", "tool", "run", "work_folder", "remove_work", "make_folder", "write", "metrics_dir",
 			"log", "list", "size", "read_state", "write_state", "clock", "is_sealed", "is_sealing", "date", "now", "copy_out",
-			"bring_in", "wanted", "reload", "read_mark", "write_mark", "now_ms", "cipher", "app_version" }) do
+			"holds_code", "bring_in", "wanted", "reload", "read_mark", "write_mark", "now_ms", "cipher", "app_version" }) do
 			local host = host_of({}, {})
 			host[name] = nil
 			local ok, failure = pcall(Service.new, host)

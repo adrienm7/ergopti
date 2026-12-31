@@ -12,8 +12,8 @@ local M = {}
 
 local HOST_PORTS = {
 	"keyring", "tool", "run", "work_folder", "remove_work", "make_folder", "write", "metrics_dir", "log", "list", "size",
-	"read_state", "write_state", "clock", "is_sealed", "is_sealing", "date", "now", "copy_out", "bring_in", "wanted", "reload",
-	"read_mark", "write_mark", "now_ms", "cipher", "app_version",
+	"read_state", "write_state", "clock", "is_sealed", "is_sealing", "date", "now", "copy_out", "holds_code", "bring_in", "wanted",
+	"reload", "read_mark", "write_mark", "now_ms", "cipher", "app_version",
 }
 
 local NAME_BYTES = require("metrics.engine.privacy.vault_data").backup.name_bytes
@@ -51,7 +51,8 @@ end
 ---   dialogs = the dialogs of vault_commands.lua and of backup_commands.lua, with `remind` and
 ---     warn = function(title, body): tells without waiting for the user, as nobody asked for it now,
 ---   wanted, reload, read_mark, write_mark, now_ms = the ports of vault_keeper.lua,
----   copy_out = function(folder) -> count|nil, reason, bring_in = function(folder) -> boolean, reason: the settings,
+---   copy_out = function(folder) -> count|nil, reason, holds_code = function(folder) -> boolean|nil, reason,
+---   bring_in = function(folder, with_code) -> boolean, reason: the settings,
 ---     as updater/engine/config_backup/core.lua gives them,
 ---   list = function(folder) -> table, listed: the names in a folder, none when it does not exist, and
 ---   listed false when it exists but the disk refused to list it,
@@ -95,7 +96,8 @@ function M.new(host)
 		remove_work = host.remove_work, make_folder = host.make_folder, write = host.write, read = FileHead.read,
 		metrics_dir = host.metrics_dir, json = host.json, log = host.log, devices = devices, cipher = host.cipher,
 		system = host.system, app_version = host.app_version, old_openssl = host.old_openssl, now = host.now,
-		save_settings = host.copy_out, restore_settings = host.bring_in,
+		save_settings = host.copy_out, holds_code = host.holds_code,
+		restore_settings = function(folder, _, with_code) return host.bring_in(folder, with_code) end,
 		words_ready = function() return learned().is_ready() end,
 		words = function() return learned().text() end,
 		bring_words = function(text)

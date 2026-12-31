@@ -106,6 +106,10 @@ local function replace_dialogs(machine)
 			end
 			return first
 		end,
+		choose = function(_, body, choices, cancel)
+			machine.shown[#machine.shown + 1] = table.concat({ body, choices[1], choices[2], cancel }, "|")
+			return machine.answers.among
+		end,
 		text_prompt = function(_, _, _, ok, _, hidden)
 			return ok, hidden and machine.answers.secret or machine.answers.code
 		end,
@@ -138,7 +142,11 @@ local function replace_app(machine)
 				write(folder .. "/config.toml", machine.settings)
 				return true
 			end,
-			bring_in = function(folder) machine.settings = read(folder .. "/config.toml") return true end,
+			holds_code = function() return machine.code_held == true end,
+			bring_in = function(folder, with_code)
+				machine.settings, machine.with_code = read(folder .. "/config.toml"), with_code
+				return true
+			end,
 		}
 	end }
 	package.loaded["dictionary.engine.learned_owner"] = {
@@ -175,7 +183,7 @@ end
 --- Runs a case as that Mac, everything native replaced.
 local function as(machine, body)
 	-- Loaded before the file ports are replaced: they read the shared tree
-	for _, name in ipairs({ "metrics.engine.transfer.backup_job", "metrics.engine.view.vault_commands",
+	for _, name in ipairs({ "core.timing.engine.timings", "metrics.engine.transfer.backup_job", "metrics.engine.view.vault_commands",
 		"settings.engine.backup.backup_job", "settings.engine.backup.backup_commands" }) do require(name) end
 	local saved, getenv, attributes = {}, os.getenv, hs.fs.attributes
 	for _, name in ipairs(MODULES) do saved[name] = package.loaded[name] end
@@ -268,7 +276,13 @@ helpers.describe("vault and backup host (vault-transfer-macos)", function()
 			as(new, function(Host)
 				new.enabled = false
 				new.answers.path, new.answers.secret = root .. "/file", "a long password"
+				new.code_held = true
 				Host.service().saves.restore()
+				helpers.assert_eq(new.shown[#new.shown], "dialog.backup.asks_code|dialog.backup.without_code|dialog.backup.with_code|common.cancel")
+				helpers.assert_eq({ new.settings, new.words, new.restarted }, { "", {} }, "a canceled question changes nothing")
+				new.answers.among = 1
+				Host.service().saves.restore()
+				helpers.assert_eq(new.with_code, false)
 				helpers.assert_eq(new.shown[#new.shown], "dialog.backup.restored 1")
 				helpers.assert_eq(new.restarted, "config_restore")
 				helpers.assert_eq({ new.settings, new.words }, { "a = 1\n", { "ergoptique" } })

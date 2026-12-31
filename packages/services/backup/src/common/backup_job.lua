@@ -10,6 +10,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Nothing changes here before the file proved whole and every part of it could
 ---    be read. The settings come last: the program starts again after them.
+---    Code that is not here yet comes only when someone said so.
 --- 2. The slow derivation of a password runs in a child too, so the keyboard keeps
 ---    answering. Its input is a digest in a private file, never an argument.
 --- 3. The openssl of macOS before 13 has no PBKDF2: perl, which every macOS ships,
@@ -236,15 +237,29 @@ local function restore_statistics(ports, opened, work, names, on_done)
 	Steps.install(ports, work, names, transfer, on_done)
 end
 
-local function restore(ports, opened, work, finish)
+--- Whether someone must first say if code that is not here yet may run on this computer.
+--- @param with_code boolean|nil Their answer.
+--- @return boolean|nil asks, string|nil reason
+local function asks_code(ports, settings, with_code)
+	if with_code ~= nil then return false end
+	return ports.holds_code(settings)
+end
+
+--- @param with_code boolean|nil Whether personal code comes too; nil when nobody was asked.
+local function restore(ports, opened, with_code, work, finish)
 	if not ports.words_ready() then return finish(nil, "words-not-ready") end
 	Steps.unpack(ports, work, opened.path, opened.size, opened.note, function(names, reason)
 		if not names then return finish(nil, reason) end
+		local settings_folder = work .. "/files/" .. Data.archive.settings
+		local asks, asks_reason = asks_code(ports, settings_folder, with_code)
+		if asks == nil then return finish(nil, asks_reason or "settings-failed") end
+		-- The question waits outside: nothing stays unpacked while someone thinks
+		if asks then return finish({ asks_code = true }) end
 		restore_statistics(ports, opened, work, names, function(computers, statistics_reason)
 			if not computers then return finish(nil, statistics_reason) end
 			local words, words_reason = restore_words(ports, opened, work)
 			if not words then return finish(nil, words_reason) end
-			local settings, settings_reason = ports.restore_settings(work .. "/files/" .. Data.archive.settings, opened.note.system)
+			local settings, settings_reason = ports.restore_settings(settings_folder, opened.note.system, with_code)
 			if not settings then return finish(nil, settings_reason or "settings-failed") end
 			finish({ computers = computers, words = words })
 		end)
@@ -276,13 +291,14 @@ end
 ---   system = string, app_version = function() -> string, now = function() -> string: UTC, ISO 8601,
 ---   make_folder = function(path) -> boolean,
 ---   save_settings = function(folder) -> boolean, reason: copies them into a new folder,
----   restore_settings = function(folder, system) -> boolean, reason: from the system that made them,
+---   holds_code = function(folder) -> boolean|nil, reason: whether they bring code that is not here,
+---   restore_settings = function(folder, system, with_code) -> boolean, reason: from the system that made them,
 ---   words_ready = function() -> boolean, words = function() -> string|nil, reason: "" when none,
 ---   bring_words = function(text) -> table|nil, reason }
 --- @return table jobs { save, open, restore }
 function M.new(ports)
 	for _, name in ipairs({ "keyring", "tool", "run", "work_folder", "remove_work", "write", "read", "metrics_dir",
-		"devices", "log", "now", "make_folder", "save_settings", "restore_settings", "words_ready", "words",
+		"devices", "log", "now", "make_folder", "save_settings", "holds_code", "restore_settings", "words_ready", "words",
 		"bring_words", "cipher", "app_version" }) do
 		assert(type(ports[name]) == "function", "a backup job needs the port " .. name)
 	end
@@ -303,9 +319,11 @@ function M.new(ports)
 			Steps.with_work(ports, on_done, function(work, finish) open(ports, path, secret, work, finish) end)
 		end,
 		--- @param opened table From open().
-		--- @param on_done function ({ computers = { added, kept }, words }) or (nil, reason).
-		restore = function(opened, on_done)
-			Steps.with_work(ports, on_done, function(work, finish) restore(ports, opened, work, finish) end)
+		--- @param on_done function ({ computers = { added, kept }, words }), ({ asks_code = true })
+		---   when nothing changed because someone must answer about its code, or (nil, reason).
+		--- @param with_code boolean|nil That answer: whether personal code comes too.
+		restore = function(opened, on_done, with_code)
+			Steps.with_work(ports, on_done, function(work, finish) restore(ports, opened, with_code, work, finish) end)
 		end,
 	}
 end
