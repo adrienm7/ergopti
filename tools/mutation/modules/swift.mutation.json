@@ -716,7 +716,7 @@
 			"source": "guard let text = String(data: data, encoding: .utf8), text.hasSuffix(\"\\n\"), !text.contains(\"\\0\") else { return nil }",
 			"original": "\"\\0\"",
 			"replacement": "\"\"",
-			"reason": "The changed question is whether the text contains the empty text. Foundation searches for nothing there and answers no, and a text that holds a NUL is refused all the same: every part is then compared whole with a text without NUL."
+			"reason": "The changed question is whether the text contains the empty text. Foundation's `contains`, the one chosen here, answers no for an empty text. A text that holds a NUL is refused all the same with nil: the ending taken off is exactly one line feed, and every part must then be a fixed text without NUL or a number made only of ASCII digits."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeCoreProvisionOwner.swift",
@@ -1496,22 +1496,6 @@
 			"original": "<=",
 			"replacement": "<",
 			"reason": "A slice that starts at the end of the data can only have the size 0, which is below the 32 bytes that `thin` asks for: it is refused all the same."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallOwner.swift",
-			"source": "guard SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess, let code,",
-			"original": "SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "Security gives a code object only with the answer errSecSuccess: after a refusal `code` is still nil, and `let code`, next in the same guard, refuses it with the same answer."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallOwner.swift",
-			"source": "guard SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess, let code,",
-			"original": "SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "Security gives a code object only with the answer errSecSuccess: after a refusal `code` is still nil, and `let code`, next in the same guard, refuses it with the same answer."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallWorker.swift",
@@ -3870,7 +3854,7 @@
 			"source": "guard !child.isEmpty, child != \".\", child != \"..\", !child.contains(\"/\"), !child.contains(\"\\0\") else { throw OwnedRuntimeInstallFailure.traced(.source) }",
 			"original": "\"\\0\"",
 			"replacement": "\"\"",
-			"reason": "The changed question is whether a name contains the empty text. Foundation searches for nothing there and answers no, and no name of a folder holds a NUL: no name is refused either way."
+			"reason": "The changed question is whether a name contains the empty text. Foundation's `contains`, the one chosen here, answers no for an empty text, and no name the system lists in a folder holds a NUL: this condition refuses no name either way."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedVirtualHIDDaemonReportWorker.swift",
