@@ -53,6 +53,17 @@ local function unreadable_version_cases(helpers)
 		helpers.assert_eq(box.files[box.path], "[_meta]\nx = a[\nschema_version = 2\n[b]\n]\nschema_version = 0\n")
 	end)
 
+	helpers.it("still refuses a plan that calls the stamp invalid without saying more", function()
+		-- Both readers agree on every text today: only a plan that parts from them comes here.
+		local plan = Engine.plan
+		Engine.plan = function() return { outcome = "invalid", version = 1, detail = nil } end
+		local box = sandbox(new_path(), "[_meta]\nschema_version = 1\n")
+		local ran, refused = pcall(Fixture.assert_refused, helpers, box, run(box), "invalid",
+			"[_meta] schema_version is not a positive integer", { from = 1 })
+		Engine.plan = plan
+		if not ran then error(refused, 0) end
+	end)
+
 	helpers.it("refuses an old stamp the chain no longer reaches", function()
 		local squashed = registry_of(OPS, { current_version = 4, unstamped_version = 1, oldest_version = 3 })
 		local box = sandbox(new_path(), "[_meta]\nschema_version = 2\n")
@@ -74,7 +85,9 @@ local function unreadable_version_cases(helpers)
 		local box = sandbox(new_path(), "[a]\nold = 1\n")
 		Fixture.assert_refused(helpers, box, run(box, { registry = only }), "invalid", "canonical schema metadata is not current", { to = 1 })
 	end)
+end
 
+local function named_reason_cases(helpers)
 	helpers.it("gives the reason a file cannot be read or decoded", function()
 		local function reading(read, detail)
 			local box = sandbox(new_path(), SOURCE)
@@ -179,6 +192,7 @@ end
 return function(helpers)
 	helpers.describe("migration run: a file it refuses", function()
 		unreadable_version_cases(helpers)
+		named_reason_cases(helpers)
 		effect_failure_cases(helpers)
 		session_cases(helpers)
 	end)

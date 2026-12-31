@@ -4177,6 +4177,7 @@
 	"mlx.launcher_failed": "Spuštění MLX selhalo",
 	"mlx.launcher_failed_body": "Spouštěč selhal (kód %d).",
 	"mlx.model_deleted": "Odstraněno (MLX)",
+	"mlx.model_delete_failed": "Smazání MLX se nezdařilo",
 	"mlx.model_incompatible": "Model %s není kompatibilní s mlx-lm. Zvolte jiný model.",
 	"mlx.model_incompatible_title": "Nekompatibilní model MLX",
 	"mlx.model_installed": "Model MLX nainstalován",

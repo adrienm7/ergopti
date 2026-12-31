@@ -4207,10 +4207,10 @@ local function main()
 		onDesync = function()
 			_undoable = nil
 			_last_offered = nil
+			-- Lost input means the text around the caret is a guess, even if a window below cannot close.
+			engine:reset(false, nil, nil, "gone")
 			if tooltip_preview then tooltip_preview.hide() end
 			if prediction_engine then prediction_engine.cancel() end
-			-- Lost input means the text around the caret is a guess.
-			engine:reset(false, nil, nil, "gone")
 		end,
 		-- How long each key was held. The release is seen only inside the hook,
 		-- which is why the measurement lives there and the accounting here.
@@ -4247,14 +4247,15 @@ local function main()
 			if keyboard_hook.start(hook_start_options) ~= true or not keyboard_hook.isRunning() then
 				return false, "start refused"
 			end
-			if publish_reacquired_capture() ~= true then
+			local published, accepted = pcall(publish_reacquired_capture)
+			if not published or accepted ~= true then
 				keyboard_hook.emergency_stop("capture publication refused after a restart")
-				return false, "capture publication refused"
+				return false, "capture publication refused" .. (published and "" or ": " .. tostring(accepted))
 			end
-			-- Keys typed while the hook was down reached the desktop unseen.
-			hook_start_options.onDesync()
 			return true
 		end,
+		-- Keys typed while the hook was down reached the desktop unseen.
+		restored = hook_start_options.onDesync,
 	})
 	-- start() recreates capture and seeds CapsLock from the acquired keyboard.
 	-- Publish the selected inverse on that exact state before any input is pumped.

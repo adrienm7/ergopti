@@ -1341,9 +1341,7 @@ end
 local function render(source, scan, before, after)
 	local lines = scan.lines
 	local eol = "\n"
-	for _, line in ipairs(lines) do
-		if line.eol ~= "" then eol = line.eol break end
-	end
+	for _, line in ipairs(lines) do if line.eol ~= "" then eol = line.eol break end end
 	local bom = lines[1] ~= nil and lines[1].text:sub(1, 3) == BOM
 
 	local dropped, replaced, placed = {}, {}, {}
@@ -1360,7 +1358,10 @@ local function render(source, scan, before, after)
 				placed[record.section][record.key] = true
 				if now ~= before.sections[record.section][record.key] then
 					local indent = lines[record.first].text:match("^(%s*)") or ""
+					-- A comment explains the value that leaves; the one beside the version names the key, so it stays.
+					local stamped = record.section == M.META_SECTION and record.key == M.VERSION_KEY
 					replaced[record.first] = indent .. record.key .. " = " .. value_text(now)
+						.. (stamped and RecordScanner.trailing_comment(lines, record.first, record.last) or "")
 					for index = record.first + 1, record.last do dropped[index] = true end
 				end
 			end

@@ -26,6 +26,7 @@ local function recorded(state, body)
 			end
 		end
 		package.loaded["core.logger.engine.logger"] = logger
+		package.loaded["ai.ui.menu.panels.save_notice"] = nil
 		package.loaded["ai.ui.menu.panels.agent_panel"] = nil
 		local Panel = require("ai.ui.menu.panels.agent_panel")
 		local mgr = { apply_setting_transaction = function(options)
@@ -53,7 +54,11 @@ helpers.describe("AI agent menu diagnostics", function()
 	helpers.it("reports a refused setting under the panel", function()
 		recorded(base_state(), function(build, world, lines)
 			world.refuse_write = true
+			local notices = {}
+			package.loaded["core.ui.engine.notifications"].notify = function(...) notices[#notices + 1] = { ... }; return true end
 			helpers.assert_eq(row_of(build, "🧠", "Cerebras").fn(), false)
+			helpers.assert_eq(notices, { { world.i18n.get("common.error_title"),
+				world.i18n.get("dialog.bulk_toggle.save_failed"), "error" } }, "the user is told")
 			helpers.assert_eq(lines, { "warn menu_llm.agent_panel: Agent setting 'llm_agent_system2' was not applied." })
 		end)
 	end)
@@ -124,6 +129,16 @@ helpers.describe("AI agent menu diagnostics", function()
 end)
 
 helpers.describe("AI agent menu diagnostics, part 2", function()
+	helpers.it("names the notice that could not be shown", function()
+		recorded(base_state(), function(build, world)
+			world.refuse_write = true
+			local reports = {}
+			package.loaded["core.logger.engine.logger"].callback = function(name, label) reports[#reports + 1] = { name, label } end
+			helpers.assert_eq(row_of(build, "🧠", "Cerebras").fn(), false)
+			helpers.assert_eq(reports, { { "menu_llm.save_notice", "Notice of a choice that was not saved" } })
+		end)
+	end)
+
 	helpers.it("warns about nothing once the server says the model is installed", function()
 		recorded(base_state(), function(build, world, lines)
 			helpers.assert_eq(row_of(build, "🧠", "Local").fn(), true)

@@ -3153,6 +3153,14 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
+			"source": "if plan.release and not record.owners.has(plan.key) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Only a release comes here, and it types nothing: the caller leaves at the next test, where a key that is not pressed ends, whether the delivery was refused or gave no text."
+		},
+		{
+			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "if _capture_session == tx.session then",
 			"original": "_capture_session == tx.session",
 			"replacement": "true",

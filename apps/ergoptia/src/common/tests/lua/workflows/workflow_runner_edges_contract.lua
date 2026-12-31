@@ -174,16 +174,6 @@ local function register_late(helpers, catalogue)
 		helpers.assert_eq(runner.is_running("wf_a"), true)
 	end)
 
-	helpers.it("workflows: a driver without the cancel and highlight ports still stops", function()
-		local runner, world = harness(catalogue, { cancel = false, on_step = false })
-		runner.start(workflow("wf_a", { notify() }))
-		world.timers[1].fn()
-		helpers.assert_eq(world.ends[1].outcome.reason, "timeout")
-		runner.start(workflow("wf_a", { notify() }))
-		helpers.assert_eq(runner.abort("wf_a"), true)
-		helpers.assert_eq(world.ends[2].outcome.op, "aborted")
-	end)
-
 	helpers.it("workflows: each step is announced with its workflow before it is performed", function()
 		local order = {}
 		local runner = harness(catalogue, {
@@ -258,6 +248,92 @@ local function register_reentrant(helpers, catalogue)
 		local runner, world = harness(catalogue)
 		runner.start(workflow("wf_a", { notify() }))
 		helpers.assert_eq(world.tags, { "workflows" })
+	end)
+end
+
+--- Registers the checks of the optional ports.
+--- @param helpers table Driver test API.
+--- @param catalogue table
+local function register_optional(helpers, catalogue)
+	helpers.it("workflows: a driver without the cancel and highlight ports still stops", function()
+		local runner, world = harness(catalogue, { cancel = false, on_step = false })
+		runner.start(workflow("wf_a", { notify() }))
+		world.timers[1].fn()
+		helpers.assert_eq(world.ends[1].outcome.reason, "timeout")
+		runner.start(workflow("wf_a", { notify() }))
+		helpers.assert_eq(runner.abort("wf_a"), true)
+		helpers.assert_eq(world.ends[2].outcome.op, "aborted")
+		for _, line in ipairs(world.lines) do helpers.assert_nil(line:find("error:", 1, true), line) end
+	end)
+
+	helpers.it("workflows: an effect that stops as asked is no error", function()
+		local runner, world = harness(catalogue)
+		runner.start(workflow("wf_a", { notify() }))
+		runner.abort("wf_a")
+		helpers.assert_eq(world.cancelled, { "1" })
+		for _, line in ipairs(world.lines) do helpers.assert_nil(line:find("error:", 1, true), line) end
+	end)
+end
+
+--- Registers the checks of a port that raises.
+--- @param helpers table Driver test API.
+--- @param catalogue table
+local function register_raising(helpers, catalogue)
+	helpers.it("workflows: a port that raises fails its step and frees the workflow", function()
+		for _, name in ipairs({ "after", "on_step", "perform" }) do
+			local raises = true
+			local overrides = { [name] = function(_, done)
+				if raises then error("port down", 0) end
+				if name == "perform" then done({ ok = true }) end
+				return function() end
+			end }
+			local runner, world = harness(catalogue, overrides)
+			helpers.assert_eq(runner.start(workflow("wf_a", { notify(), notify() })), true, name)
+			helpers.assert_eq(runner.is_running("wf_a"), false, name)
+			helpers.assert_eq(#world.ends, 1, name)
+			helpers.assert_eq(world.ends[1].outcome.op, "failed", name)
+			helpers.assert_eq(world.ends[1].outcome.reason, "step_failed", name)
+			helpers.assert_eq(world.ends[1].outcome.path, "1", name)
+			helpers.assert_true(logged(world.lines, "error: Workflow wf_a raised at step 1: port down."),
+				table.concat(world.lines, "\n"))
+			raises = false
+			helpers.assert_eq(runner.start(workflow("wf_a", { notify() })), true, name .. ": it starts again")
+		end
+	end)
+
+	helpers.it("workflows: a port that raises releases the deadline of its step", function()
+		local runner, world = harness(catalogue, { perform = function() error("port down", 0) end })
+		runner.start(workflow("wf_a", { notify() }))
+		helpers.assert_eq(world.timers[1].cancels, 1)
+	end)
+
+	helpers.it("workflows: a port that raises after its answer does not fail the next step", function()
+		local performed = 0
+		local runner, world = harness(catalogue, { perform = function(_, done)
+			performed = performed + 1
+			done({ ok = true })
+			if performed == 1 then error("port down", 0) end
+		end })
+		runner.start(workflow("wf_a", { notify(), notify() }))
+		helpers.assert_eq(performed, 2)
+		helpers.assert_eq(#world.ends, 1)
+		helpers.assert_eq(world.ends[1].outcome.op, "done")
+	end)
+
+	helpers.it("workflows: a cancel that raises stops neither the deadline nor an abort", function()
+		for _, stop in ipairs({ { how = "timeout", op = "failed" }, { how = "abort", op = "aborted" } }) do
+			local runner, world = harness(catalogue, { cancel = function() error("cancel down", 0) end })
+			runner.start(workflow("wf_a", { notify() }))
+			if stop.how == "timeout" then world.timers[1].fn() else
+				helpers.assert_eq(runner.abort("wf_a"), true)
+			end
+			helpers.assert_eq(runner.is_running("wf_a"), false, stop.how)
+			helpers.assert_eq(#world.ends, 1, stop.how)
+			helpers.assert_eq(world.ends[1].outcome.op, stop.op)
+			helpers.assert_true(logged(world.lines,
+				"error: The pending effect of workflow wf_a could not be stopped: cancel down."),
+				table.concat(world.lines, "\n"))
+		end
 	end)
 end
 
@@ -366,6 +442,8 @@ function M.register(helpers, shared_path)
 		register_log(helpers, catalogue)
 		register_late(helpers, catalogue)
 		register_reentrant(helpers, catalogue)
+		register_optional(helpers, catalogue)
+		register_raising(helpers, catalogue)
 		register_control(helpers, catalogue)
 		register_ports(helpers, catalogue)
 	end)
