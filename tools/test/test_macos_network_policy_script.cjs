@@ -480,6 +480,14 @@ apply_system_network ${mode} && echo admitted ${facts} || echo $? ${facts}`,
 				assert.equal(run.stdout, '78 verified,unavailable\n');
 			}
 			const direct = admit({ ERGOPTI_PROXY_OVERRIDE: 'direct' }, '');
+			const trusted = mac.call(
+				'apply_system_network\necho "$UV_SYSTEM_CERTS ${SSL_CERT_FILE:-none} $NO_PROXY"',
+				{
+					ERGOPTI_PROXY_OVERRIDE: 'direct',
+					SSL_CERT_FILE: '/a/bundle.pem'
+				}
+			);
+			assert.equal(trusted.stdout, '1 none *\n', 'a direct route keeps the system trust');
 			assert.match(direct.stdout, /^admitted /);
 			host.write('scutil-refuses', '');
 			const closed = mac.call(

@@ -118,6 +118,13 @@ function keepsFormer(mac) {
 }
 
 /**
+ * What a download does that is still writing when its owner is told to stop: it
+ * notes whether its folder is there to the end.
+ */
+const endsLate = (host, folder, signal) =>
+	`folder=${folder}; kill -${signal} $PPID; /bin/sleep 0.4; [ -d "$folder" ] && echo 'late|whole' >> ${quote(host.log)} || echo 'late|gone' >> ${quote(host.log)}`;
+
+/**
  * The launcher of the application, which downloads natively: it reads its order
  * on stdin and serves the file of that name.
  */
@@ -128,6 +135,7 @@ function launcherOn(host, mac) {
 		`#!/bin/sh
 printf 'launcher|%s|%s\\n' "$1" "$2" >> ${quote(host.log)}
 [ ! -e ${quote(mac.at('launcher-refuses'))} ] || exit 1
+if [ -e ${quote(mac.at('launcher-signals'))} ]; then ${endsLate(host, '$(dirname "$(/usr/bin/sed \'s/.*"output":"\\([^"]*\\)".*/\\1/\')")', `$(cat ${quote(mac.at('launcher-signals'))})`)}; exit 1; fi
 [ ! -e ${quote(mac.at('launcher-interrupts'))} ] || kill -INT $PPID
 exec ${quote(host.python)} -c '
 import json, shutil, sys
@@ -761,6 +769,7 @@ MANAGED_PYTHON_DOWNLOADS_BASENAME=downloads.json
 				const refused = mac.install(native);
 				assert.equal(refused.status, 1, `${spoil}: ${refused.stderr}`);
 				assert.match(refused.stderr, /Échec du téléchargement de Python 3\.11 via uv\./);
+				assert.doesNotMatch(refused.stderr, /release\.sh: No such file/);
 				assert.deepEqual(mac.markers(refused), ['PYTHON_INSTALLING']);
 				if (emptied) assert.deepEqual(mac.left(), []);
 				for (const name of mac.left())
@@ -782,12 +791,21 @@ MANAGED_PYTHON_DOWNLOADS_BASENAME=downloads.json
 			fs.rmSync(mac.at('launcher-refuses'));
 			refuses(() => host.write('launcher-interrupts', ''), 6);
 			fs.rmSync(mac.at('launcher-interrupts'));
+			for (const signal of ['TERM', 'HUP']) {
+				refuses(() => host.write('launcher-signals', signal), 6);
+				assert.deepEqual(host.calls('late'), Array(6).fill(['whole']), signal);
+			}
+			fs.rmSync(mac.at('launcher-signals'));
 			host.write('stat-refuses', '*/ergopti-native-python.*');
 			refuses(() => {}, 6, false);
 			assert.deepEqual(host.calls('launcher'), [], 'a folder nothing can identify stays empty');
 			fs.rmSync(mac.at('stat-refuses'));
 			const refuse = host.refusing('mktemp');
 			refuses(() => refuse('*native-python*'), 6);
+			assert.equal(
+				host.calls('stat').some((call) => call.at(-1) === ''),
+				false
+			);
 			refuse('');
 			refuses(() => host.write('uv-python-find-fails', '99'), 6);
 			refuses(() => host.write('uv-finds', '/nowhere/python\n'), 6);
@@ -814,6 +832,11 @@ MANAGED_PYTHON_DOWNLOADS_BASENAME=downloads.json
 			const none = mac.install(relay);
 			assert.equal(none.status, 1);
 			assert.match(none.stderr, impossible);
+			assert.equal(
+				host.calls('stat').some((call) => call.at(-1) === ''),
+				false,
+				'no folder, nothing to identify'
+			);
 			assert.equal(host.calls('sleep').length, 5);
 			refuse('');
 			host.double('rm', `case "$*" in *ergopti-uv.*) exit 1 ;; esac\nexec /bin/rm "$@"`);
@@ -951,6 +974,72 @@ kill -INT $PPID`
 			assert.match(run.stderr, /attempt 1\/6 failed \(code 130\)/);
 			assert.equal(fs.existsSync(mac.own), false);
 			assert.deepEqual(mac.left(), []);
+		}
+	],
+	[
+		'interrupted while it cleans up, it finishes and keeps the status of what failed',
+		(host) => {
+			const mac = prepare(host);
+			host.write('uv-sync-fails', '99');
+			mac.interruptedBy('*.bootstrap.*');
+			const run = mac.install();
+			assert.equal(run.status, 1, run.stderr);
+			assert.deepEqual(mac.beside(mac.venv), []);
+		}
+	],
+	[
+		'a fetch that is stopped keeps its folder until the download has ended',
+		(host) => {
+			const mac = prepare(host, { uv: false });
+			mac.pin();
+			for (const signal of ['TERM', 'HUP']) {
+				host.double(
+					'curl',
+					`while [ "$#" -gt 2 ]; do [ "$1" != -o ] || out=$2; shift; done
+${endsLate(host, '$(dirname "$out")', signal)}`
+				);
+				host.forget();
+				assert.equal(mac.install({ HTTPS_PROXY: RELAY }).status, 1);
+				assert.deepEqual(host.calls('late'), Array(6).fill(['whole']), signal);
+				assert.deepEqual(mac.left(), []);
+			}
+			host.double('curl', 'exit 22');
+			mac.interruptedBy('*ergopti-uv.*');
+			const run = mac.install({ HTTPS_PROXY: RELAY });
+			assert.match(run.stderr, /attempt 1\/6 failed \(code 1\)/, 'the cleanup keeps the status');
+		}
+	],
+	[
+		'a folder whose name looks like a kind of program changes nothing',
+		(host) => {
+			const mac = prepare(host, { uv: false });
+			mac.uv('brew/uv');
+			const run = mac.install({ ...APPLICATION, HOME: host.folder('Mach-O home') });
+			assert.equal(run.status, 0, run.stderr);
+			assert.doesNotMatch(run.stderr, /another processor/);
+		}
+	],
+	[
+		'what took the name and the number of the folder uv was fetched into stays',
+		(host) => {
+			const mac = prepare(host, { uv: false });
+			mac.pin();
+			host.write('stat-reuses', '');
+			for (const [index, change] of ['echo theirs > "$folder"', 'ln -s / "$folder"'].entries()) {
+				host.double(
+					'curl',
+					`while [ "$#" -gt 2 ]; do [ "$1" != -o ] || out=$2; shift; done
+folder=$(dirname "$out")
+rmdir "$folder" && ${change}
+exit 22`
+				);
+				const run = mac.install({ HTTPS_PROXY: RELAY });
+				assert.equal(run.status, 1);
+				assert.match(run.stderr, /Refusing to remove an unverified MLX bootstrap workspace: /);
+				assert.equal(mac.left().length, 6, change);
+				fs.renameSync(host.temporary, path.join(host.root, `kept-${index}`));
+				host.folder('tmp');
+			}
 		}
 	]
 ]);

@@ -19,28 +19,6 @@
 	"equivalents": [
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-managed-pyobjc.sh",
-			"source": "if [ -n \"$PYOBJC_WORK\" ] && [ -d \"$PYOBJC_WORK\" ] && [ ! -L \"$PYOBJC_WORK\" ] && [ -O \"$PYOBJC_WORK\" ]; then",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "An empty name is no folder either: the three tests that follow fail on it, so an empty PYOBJC_WORK is left alone with or without its own test."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-managed-pyobjc.sh",
-			"source": "if [ -n \"$PYOBJC_WORK\" ] && [ -d \"$PYOBJC_WORK\" ] && [ ! -L \"$PYOBJC_WORK\" ] && [ -O \"$PYOBJC_WORK\" ]; then",
-			"original": "[ -d \"$PYOBJC_WORK\" ]",
-			"replacement": "true",
-			"reason": "Where the folder does not exist, the ownership test that follows is false: nothing is removed either way."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-managed-pyobjc.sh",
-			"source": "*) exit 78 ;;",
-			"original": "exit 78",
-			"replacement": "exit 0",
-			"reason": "The lines read here are written by the manifest reader just above, which only ever starts one with wheel or import."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-managed-pyobjc.sh",
 			"source": "case \"$interpreter\" in \"$ROOT/python/\"*) ;; *) exit 78 ;; esac",
 			"original": "exit 78",
 			"replacement": "exit 0",
@@ -111,53 +89,31 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "trap - EXIT INT TERM HUP",
-			"original": "trap - EXIT INT TERM HUP",
-			"replacement": ":",
-			"occurrence": 1,
-			"reason": "This runs as the EXIT trap, which the shell does not start again on the exit that ends it; the owned folder is removed only once either way."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "if [ -n \"$identity\" ] && [ \"$current\" = \"$identity\" ] && [ -d \"$work\" ] && [ ! -L \"$work\" ]; then",
-			"original": "[ -d \"$work\" ]",
-			"replacement": "true",
-			"reason": "The device and inode just matched those of the folder mktemp made, so the path is that folder."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "if [ -n \"$identity\" ] && [ \"$current\" = \"$identity\" ] && [ -d \"$work\" ] && [ ! -L \"$work\" ]; then",
-			"original": "[ ! -L \"$work\" ]",
-			"replacement": "true",
-			"reason": "stat -f reads the link itself: a link has another inode than the folder mktemp made, and the test before refused it."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
 			"source": "log_error \"Could not remove the owned MLX bootstrap workspace: $work\" || true",
 			"original": " || true",
 			"replacement": "",
-			"reason": "The whole attempt runs inside the condition of retry_network, outside errexit: a message nobody can read does not stop the cleanup."
+			"reason": "It only counts when stderr cannot be written: the cleanup then ends with 1 in place of another failure, which retry_network treats alike and could only name on that stderr."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
 			"source": "log_error \"Could not remove the owned MLX bootstrap workspace: $work\" || true",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The whole attempt runs inside the condition of retry_network, outside errexit: the next line runs whatever this one answers."
+			"reason": "A command that fails before the end of an && list never triggers errexit, so the next line runs as with ||."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
 			"source": "log_error \"Refusing to remove an unverified MLX bootstrap workspace: $work\" || true",
 			"original": " || true",
 			"replacement": "",
-			"reason": "The whole attempt runs inside the condition of retry_network, outside errexit: a message nobody can read does not stop the cleanup."
+			"reason": "It only counts when stderr cannot be written: the cleanup then ends with 1 in place of another failure, which retry_network treats alike and could only name on that stderr."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
 			"source": "log_error \"Refusing to remove an unverified MLX bootstrap workspace: $work\" || true",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The whole attempt runs inside the condition of retry_network, outside errexit: the next line runs whatever this one answers."
+			"reason": "A command that fails before the end of an && list never triggers errexit, so the next line runs as with ||."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
@@ -166,29 +122,6 @@
 			"replacement": ":",
 			"occurrence": 2,
 			"reason": "A subshell starts without the traps of its parent, so there is none to take away."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "trap 'exit 143' TERM",
-			"original": "trap 'exit 143' TERM",
-			"replacement": ":",
-			"occurrence": 1,
-			"reason": "Without it SIGTERM ends the subshell itself: bash runs the EXIT trap first and the parent reads the same 143."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "trap 'exit 129' HUP",
-			"original": "trap 'exit 129' HUP",
-			"replacement": ":",
-			"occurrence": 1,
-			"reason": "Without it SIGHUP ends the subshell itself: bash runs the EXIT trap first and the parent reads the same 129."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "work=\"$(mktemp -d \"${TMPDIR:-/tmp}/ergopti-uv.XXXXXX\")\" || return 1",
-			"original": " || return 1",
-			"replacement": "",
-			"reason": "Without a folder, the identity asked on the next line cannot be read, and that line returns the same 1 before anything is fetched."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
@@ -206,55 +139,11 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "[ -f \"$SCRIPT_DIR/managed-python-release.sh\" ] || return 78",
-			"original": "[ -f \"$SCRIPT_DIR/managed-python-release.sh\" ]",
-			"replacement": "true",
-			"reason": "Sourcing the missing file on the next line fails and returns the same 78."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "[ -f \"$SCRIPT_DIR/managed-python-release.sh\" ] || return 78",
-			"original": "[ -f \"$SCRIPT_DIR/managed-python-release.sh\" ] || return 78",
-			"replacement": ":",
-			"reason": "Sourcing the missing file two lines below fails and returns the same 78."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "[ -f \"$SCRIPT_DIR/managed-python-release.sh\" ] || return 78",
-			"original": " || return 78",
-			"replacement": "",
-			"reason": "Called inside the condition of retry_network, outside errexit, the function goes on to source the missing file, which returns the same 78."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
 			"source": "trap - EXIT INT TERM HUP",
 			"original": "trap - EXIT INT TERM HUP",
 			"replacement": ":",
 			"occurrence": 3,
 			"reason": "A subshell starts without the traps of its parent, so there is none to take away."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "trap 'exit 143' TERM",
-			"original": "trap 'exit 143' TERM",
-			"replacement": ":",
-			"occurrence": 2,
-			"reason": "Without it SIGTERM ends the subshell itself: bash runs the EXIT trap first and the parent reads the same 143."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "trap 'exit 129' HUP",
-			"original": "trap 'exit 129' HUP",
-			"replacement": ":",
-			"occurrence": 2,
-			"reason": "Without it SIGHUP ends the subshell itself: bash runs the EXIT trap first and the parent reads the same 129."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "work=\"$(mktemp -d \"${TMPDIR:-/tmp}/ergopti-native-python.XXXXXX\")\" || exit 1",
-			"original": " || exit 1",
-			"replacement": "",
-			"reason": "Without a folder, the identity asked on the next line cannot be read, and that line exits with the same 1 before anything is fetched."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
@@ -295,13 +184,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "if [ -e \"$VENV_DIR/bin/python\" ] && lacks_native_slice \"$VENV_DIR/bin/python\"; then",
-			"original": "[ -e \"$VENV_DIR/bin/python\" ]",
-			"replacement": "true",
-			"reason": "Where there is no Python, file cannot describe it and lacks_native_slice answers no: the condition is false either way."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
 			"source": "if [ \"$VENV_NOT_NATIVE\" = \"0\" ] && [ -x \"$VENV_DIR/bin/python\" ] && [ -f \"$SYNC_HASH_FILE\" ]; then",
 			"original": "[ -f \"$SYNC_HASH_FILE\" ]",
 			"replacement": "true",
@@ -314,14 +196,6 @@
 			"replacement": "",
 			"occurrence": 3,
 			"reason": "What is left passes a word the function does not read; it still returns 78, on which errexit ends the script."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "trap - EXIT INT TERM HUP",
-			"original": "trap - EXIT INT TERM HUP",
-			"replacement": ":",
-			"occurrence": 4,
-			"reason": "This runs as the EXIT trap, which the shell does not start again on the exit that ends it."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
@@ -445,14 +319,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
-			"source": "trap - EXIT INT TERM HUP",
-			"original": "trap - EXIT INT TERM HUP",
-			"replacement": ":",
-			"occurrence": 1,
-			"reason": "This runs as the EXIT trap, which the shell does not start again on the exit that ends it."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
 			"source": "if [ -e \"$ROLLBACK_VENV\" ]; then",
 			"original": "[ -e \"$ROLLBACK_VENV\" ]",
 			"replacement": "true",
@@ -505,13 +371,6 @@
 			"file": "{ergoptia.macos}/ai/engine/ensure-ollama-deps.sh",
 			"source": "set -eu",
 			"original": "-eu",
-			"replacement": "-u",
-			"reason": "Every command of the script stands in a condition or ends it, so errexit has nothing to stop."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-ollama-deps.sh",
-			"source": "set -eu",
-			"original": "-eu",
 			"replacement": "-e",
 			"reason": "The only expansions that could be unset have a default, so nounset has nothing to catch."
 		},
@@ -527,30 +386,8 @@
 			"source": "NATIVE_BOOTSTRAP_SAVED_TRAPS=\"\"",
 			"original": "NATIVE_BOOTSTRAP_SAVED_TRAPS=\"\"",
 			"replacement": ":",
-			"occurrence": 1,
-			"reason": "The value is only read by the function that restores the handlers, which runs after the bootstrap stored them."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/native_python_bootstrap.sh",
-			"source": "NATIVE_BOOTSTRAP_SAVED_TRAPS=\"\"",
-			"original": "NATIVE_BOOTSTRAP_SAVED_TRAPS=\"\"",
-			"replacement": ":",
 			"occurrence": 2,
-			"reason": "The bootstrap stores the handlers again before each new restoration, so the value left here is never read."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/native_python_bootstrap.sh",
-			"source": "[ -f \"$SCRIPT_DIR/managed-python-release.sh\" ] || return 78",
-			"original": "[ -f \"$SCRIPT_DIR/managed-python-release.sh\" ]",
-			"replacement": "true",
-			"reason": "Sourcing the missing file on the lines below fails and returns the same 78."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/native_python_bootstrap.sh",
-			"source": "[ -f \"$SCRIPT_DIR/managed-python-release.sh\" ] || return 78",
-			"original": "[ -f \"$SCRIPT_DIR/managed-python-release.sh\" ] || return 78",
-			"replacement": ":",
-			"reason": "Sourcing the missing file on the lines below fails and returns the same 78."
+			"reason": "No installer sets a handler for these signals: the text stored is empty, or ignores again what was ignored already, and restoring it twice changes nothing."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/native_python_bootstrap.sh",
@@ -558,20 +395,6 @@
 			"original": "[ -d \"$directory\" ]",
 			"replacement": "true",
 			"reason": "mkdir -p just succeeded on each of these paths and the test before says none is a link, so each is a folder."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/native_python_bootstrap.sh",
-			"source": "if [ -f \"$root/uv.whl\" ] && [ ! -L \"$root/uv.whl\" ]; then",
-			"original": "[ -f \"$root/uv.whl\" ]",
-			"replacement": "true",
-			"reason": "Without the file its digest cannot be computed and is stored empty, as the other branch does."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/native_python_bootstrap.sh",
-			"source": "if [ -f \"$uv_path\" ] && [ ! -L \"$uv_path\" ]; then",
-			"original": "[ -f \"$uv_path\" ]",
-			"replacement": "true",
-			"reason": "Without the file its digest cannot be computed and is stored empty, as the other branch does."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
@@ -587,13 +410,6 @@
 			"replacement": "return 0",
 			"occurrence": 2,
 			"reason": "The loop returns from inside on its last attempt: nothing reaches this line."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
-			"source": "if [ \"$code\" -lt 32 ]; then",
-			"original": "-lt",
-			"replacement": "-le",
-			"reason": "It only adds the space, written as \\u0020, which every JSON reader reads as the same space."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
@@ -674,20 +490,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
-			"source": "set -euo pipefail",
-			"original": "-euo pipefail",
-			"replacement": "-eu",
-			"reason": "The pipelines whose first command may fail are guarded, and the others start with printf, tr or a here-document that do not."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
-			"source": "PWA_MODE=\"${7:-0}\"        # 1 = clone is a WKWebView PWA pointing at OPEN_ARG (URL)",
-			"original": "0",
-			"replacement": "",
-			"reason": "Neither 0 nor nothing is the 1 it is compared with, and the log that would show it is an argument after this one."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
 			"source": "log_signal_status=$?",
 			"original": "log_signal_status=$?",
 			"replacement": ":",
@@ -713,14 +515,6 @@
 			"original": "exit 1",
 			"replacement": "exit 0",
 			"reason": "kill -l prints a number for a signal it knows, and it knows XFSZ: this branch is never taken."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
-			"source": "[[ -n \"$SRC_ICON_FILE\" && \"${SRC_ICON_FILE##*.}\" != \"icns\" ]] && SRC_ICON_FILE=\"${SRC_ICON_FILE}.icns\"",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "It only turns an empty name into .icns, which names no icon of the bundle: the search below runs as for no name."
 		},
 		{
 			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
@@ -777,13 +571,6 @@
 			"original": "||",
 			"replacement": "&&",
 			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
-			"source": "cp \"$TINTED_PNG\" \"$ICONSET/icon_512x512@2x.png\" 2>/dev/null || true",
-			"original": " || true",
-			"replacement": "",
-			"reason": "The script stops earlier when there is no tinted picture, and it made the folder: this copy does not fail."
 		},
 		{
 			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
@@ -913,13 +700,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh",
-			"source": "elif [[ ! -d \"$DEST\" || -L \"$DEST\" ]]; then",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "A link or a file has another inode than the folder that was made: the identity test below says the same sentence and refuses too."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh",
 			"source": "echo \"Error: reserved bundle ownership changed; refusing cleanup: $DEST\" >&2 || cleanup_failed=1",
 			"original": "||",
 			"replacement": "&&",
@@ -942,25 +722,11 @@
 			"reason": "The next line sets the same flag whether the sentence could be written or not."
 		},
 		{
-			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh",
-			"source": "{ :; } 2>/dev/null 3>&1 || return 1",
-			"original": " || return 1",
-			"replacement": "",
-			"reason": "Both callers run under errexit, which ends them on the failed redirection with the same status 1."
-		},
-		{
 			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh",
 			"source": "iv=${iv%%[!0-9A-Fa-f]*}",
 			"original": "iv=${iv%%[!0-9A-Fa-f]*}",
 			"replacement": ":",
 			"reason": "The iv is the last line OpenSSL prints and the substitution drops its end of line, so nothing follows the digits."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh",
-			"source": "total=$(wc -c <\"$1\") || return 1",
-			"original": " || return 1",
-			"replacement": "",
-			"reason": "The size then counts as 0 and head is asked for a negative count, which macOS refuses: the tag of nothing does not match either."
 		},
 		{
 			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh",
@@ -981,7 +747,7 @@
 			"source": "stage=",
 			"original": "stage=",
 			"replacement": ":",
-			"reason": "The next command that can wait assigns it, and an interrupted substitution stores an empty name before the trap runs."
+			"reason": "No command runs between the traps and the assignment that names the stage, and an interrupted substitution stores an empty name first: only a signal within these microseconds could tell."
 		},
 		{
 			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh",
@@ -1018,6 +784,27 @@
 			"original": "||",
 			"replacement": "&&",
 			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "UV_BIN=\"\"",
+			"original": "UV_BIN=\"\"",
+			"replacement": ":",
+			"reason": "The next line assigns it in every case, and nothing reads it in between."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if [ -e \"$ROLLBACK_VENV\" ]; then",
+			"original": "[ -e \"$ROLLBACK_VENV\" ]",
+			"replacement": "true",
+			"reason": "Without that folder, the move fails and is ignored, or the removal of nothing succeeds: no file changes."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
+			"source": "[ -n \"$stage\" ] || return 1",
+			"original": "[ -n \"$stage\" ] || return 1",
+			"replacement": ":",
+			"reason": "An empty stage equals none of the listed ones, so the loop ends on the same status 1."
 		}
 	]
 }

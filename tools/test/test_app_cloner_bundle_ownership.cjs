@@ -48,6 +48,8 @@ if refused == "once":
         open(sys.argv[0] + ".once", "w").close()
         sys.exit(6)
 elif refused: sys.exit(6)
+# A volume may give the number of a removed folder to what takes its name.
+if os.environ.get("STAT_REUSES"): print("1:2"); sys.exit(0)
 seen = os.lstat(sys.argv[3])
 print(f"{seen.st_dev}:{seen.st_ino}")
 `
@@ -192,6 +194,33 @@ runScenarios('bundle ownership', [
 				assert.deepEqual([ended.status, ended.stdout], [status, ''], signal);
 				assert.equal(fs.existsSync(mac.wanted), false);
 			}
+		}
+	),
+	...inEachShell('a path nobody can receive is a failure, without another word', (mac, run) => {
+		const ended = run('{ write_bundle_receipt /made.app || echo "no $?" >&2; } >&-');
+		assert.match(ended.stderr, /^no 1$/m);
+		assert.doesNotMatch(ended.stderr, /\bcat\b/, 'nothing is written to a closed output');
+	}),
+	...inEachShell(
+		'a file or a link that got the number of the bundle is still not removed',
+		(mac, run, host) => {
+			for (const [index, change] of ['echo theirs > "$DEST"', 'ln -s /nowhere "$DEST"'].entries()) {
+				const ended = run(`${RESERVE}rmdir "$DEST"\n${change}\nexit 0`, { STAT_REUSES: '1' });
+				assert.equal(ended.status, 1);
+				assert.equal(ended.stderr, `Error: ${CHANGED}: ${mac.wanted}\n`);
+				fs.renameSync(mac.wanted, path.join(host.root, `kept-${index}`));
+			}
+		}
+	),
+	...inEachShell(
+		'stopped before the bundle was identified, the cleanup says it left it',
+		(mac, run) => {
+			const ended = run(
+				`reserve_bundle_directory() { mkdir "$1"; echo "$1"; kill -TERM $$; }\n${RESERVE}`
+			);
+			assert.equal(ended.status, 143);
+			assert.equal(ended.stderr, `Error: ${CHANGED}: ${mac.wanted}\n`);
+			assert.ok(fs.existsSync(mac.wanted));
 		}
 	)
 ]);

@@ -307,7 +307,7 @@ runScenarios('native Python', [
 				'uv.whl'
 			]);
 			assert.deepEqual(mac.left(), []);
-			assert.doesNotMatch(run.stderr, /command not found|ERROR/);
+			assert.doesNotMatch(run.stderr, /command not found|ERROR|No such file/);
 			assert.equal(mac.install({ TMPDIR: undefined }).status, 0, 'the system folder serves too');
 		}
 	],
@@ -394,7 +394,9 @@ runScenarios('native Python', [
 			host.write(path.join(mac.folder, 'managed-python-release.sh'), 'return 78\n');
 			assert.equal(mac.install().status, 78);
 			fs.rmSync(path.join(mac.folder, 'managed-python-release.sh'));
-			assert.equal(mac.install().status, 78);
+			const without = mac.install();
+			assert.equal(without.status, 78);
+			assert.doesNotMatch(without.stderr, /No such file/, 'it was looked for first');
 			assert.deepEqual(mac.fetched(), []);
 			assert.equal(fs.existsSync(mac.prefix), false, 'nothing was created');
 		}
@@ -573,6 +575,7 @@ runScenarios('native Python', [
 				{ import_check: ['os; evil'] },
 				{ wheels: [] },
 				{ import_check: [] },
+				{ wheels: [], import_check: [] },
 				{ wheels: [{ ...mac.wheels[0], size: 0 }] }
 			]) {
 				mac.declare(changes);
@@ -738,6 +741,18 @@ cp ${quote(mac.served)}/"$(basename "$2")" "$out"`
 			const [link] = mac.left();
 			assert.equal(fs.readlinkSync(path.join(host.temporary, link)), outside);
 			assert.deepEqual(fs.readdirSync(outside), ['theirs']);
+			// Nor is a file that took its name.
+			host.double(
+				'curl',
+				`while [ "$#" -gt 2 ]; do [ "$1" != -o ] || out=$2; shift; done
+case "$2" in
+	*/${name}) mv "$(dirname "$out")" ${quote(mac.at('moved-too'))}; echo theirs > "$(dirname "$out")"; exit 22 ;;
+esac
+cp ${quote(mac.served)}/"$(basename "$2")" "$out"`
+			);
+			fs.renameSync(path.join(host.temporary, link), mac.at('link'));
+			assert.equal(mac.install().status, 22);
+			assert.equal(fs.readFileSync(path.join(host.temporary, mac.left()[0]), 'utf8'), 'theirs\n');
 		}
 	],
 	[
@@ -806,6 +821,10 @@ ${lines}`,
 				gone.stderr,
 				/WARNING: workspace \/nowhere\/work is no longer owned; left in place\./
 			);
+			const file = host.write('a-file', 'theirs');
+			const taken = call(`NATIVE_BOOTSTRAP_WORK=${quote(file)}\nnative_bootstrap_release_work`);
+			assert.match(taken.stderr, /is no longer owned; left in place\./);
+			assert.equal(fs.readFileSync(file, 'utf8'), 'theirs');
 			const early = call('native_bootstrap_interrupted TERM');
 			assert.equal(early.signal, 'SIGTERM');
 			assert.match(early.stderr, /stage unknown interrupted by SIGTERM; releasing its workspace\./);
@@ -814,6 +833,7 @@ ${lines}`,
 			assert.equal(former.signal, 'SIGTERM', former.stderr);
 			const own = call("trap 'echo mine; exit 3' TERM\nbootstrap\nkill -TERM $$");
 			assert.deepEqual([own.stdout, own.status], ['ready\nmine\n', 3], 'its own handler is back');
+			assert.doesNotMatch(own.stderr, /interrupted by/, 'the bootstrap is over');
 			for (const [name, pattern, stage] of [
 				['mktemp', '*', undefined],
 				['chmod', '700*', undefined],

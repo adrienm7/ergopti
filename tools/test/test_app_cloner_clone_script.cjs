@@ -730,8 +730,12 @@ runScenarios('app cloner script', [
 			for (const [icon, pictures, other, shade] of cases) {
 				const mac = prepare(host, { icon, pictures });
 				if (other) host.write('Source.app/Contents/Resources/zz_other.icns', other);
+				host.double('find', 'exec /usr/bin/find "$@"');
+				host.forget();
 				const run = mac.clone({ mode: 'custom' });
 				assert.equal(run.status, 0, run.stdout + run.stderr);
+				const named = icon && icon !== 'absent' && pictures;
+				assert.equal(host.calls('find').length, named ? 0 : 1, 'a named icon is not searched');
 				assert.deepEqual(mac.final(), SHADES[shade], `${icon} with ${pictures}`);
 				const said = /^No \.icns found/m.test(fs.readFileSync(mac.log, 'utf8'));
 				assert.equal(said, shade === 'finder');
@@ -905,6 +909,26 @@ runScenarios('app cloner script', [
 			}
 			const run = mac.clone(web, { BUDDY_REFUSES: 'NSAppTransportSecurity' });
 			assert.equal(run.status, 0, run.stdout + run.stderr);
+		}
+	],
+	[
+		'a log says the mode it was not told, and a copy that fails costs one size only',
+		(host) => {
+			const mac = prepare(host);
+			assert.equal(mac.clone({ web: '' }).status, 0);
+			assert.match(fs.readFileSync(mac.log, 'utf8'), /PWA=0$/m);
+			host.refusing('cp')('*/tinted.png *.iconset/*');
+			const run = mac.clone({ name: 'Small' });
+			assert.equal(run.status, 0, run.stdout + run.stderr);
+		}
+	],
+	[
+		'a name that cannot be read stops the clone before anything is made',
+		(host) => {
+			const mac = prepare(host);
+			host.double('tr', 'exit 1');
+			assert.notEqual(mac.clone().status, 0);
+			assert.equal(fs.existsSync(mac.applications), false);
 		}
 	]
 ]);

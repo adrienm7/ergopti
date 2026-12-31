@@ -252,7 +252,11 @@ runScenarios('Encryptor refusal', [
 			refuses(mac, mac.encrypt, 1, said('the container does not verify'));
 			host.write('digests-allowed', '6');
 			host.write('sizes-allowed', '1');
-			refuses(mac, mac.encrypt, 1, said('the container does not verify'));
+			const unread = mac.encrypt();
+			assert.deepEqual(
+				[unread.status, unread.stderr],
+				[1, `${said('the container does not verify')}\n`]
+			);
 			host.write('digests-allowed', '6');
 			host.write('sizes-allowed', '2');
 			assert.equal(mac.encrypt().status, 0);

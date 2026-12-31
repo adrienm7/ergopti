@@ -496,5 +496,16 @@ runScenarios('MTPLX installer', [
 				'former'
 			);
 		}
+	],
+	[
+		'interrupted while it cleans up, it finishes and keeps the status of what failed',
+		(host) => {
+			const mac = prepare(host);
+			host.write('uv-sync-fails', '99');
+			mac.interruptedBy('*.bootstrap.*');
+			const run = mac.install();
+			assert.equal(run.status, 1, run.stderr);
+			assert.deepEqual(mac.beside(mac.venv), []);
+		}
 	]
 ]);

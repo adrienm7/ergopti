@@ -120,6 +120,13 @@ runScenarios('runtime pins', [
 				none.stderr,
 				'[OLLAMA-DEPS] ERROR: No resolved Ollama executable; this script never downloads one.\n'
 			);
+			const unheard = host.run(bashExecutable(), [
+				'-c',
+				'exec "$0" "$1" 2>&-',
+				'/bin/bash',
+				script
+			]);
+			assert.equal(unheard.status, 1, 'it stops on what it cannot say');
 			for (const target of [closed, '/nowhere/ollama']) {
 				const refused = check([target]);
 				assert.equal(refused.status, 1);
