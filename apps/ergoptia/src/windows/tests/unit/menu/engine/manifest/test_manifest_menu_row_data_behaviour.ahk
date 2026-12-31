@@ -282,24 +282,6 @@ _MMRD_Toggle(Root) {
 Test("manifest rows: a category switch carries its state, command and reason",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRD_Toggle))
 
-_MMRD_AppendToggle(Root) {
-	Root["m"] := [Map("type", "toggle", "id", "sw", "i18n", "k.title", "checked_when", ["on"]),
-		Map("type", "command", "id", "cmd", "i18n", "k.a")]
-	Target := Menu(), Commands := Map("sw", (*) => 0, "cmd", (*) => 0), Getters := Map("on", () => 1)
-	try {
-		AssertEqual(1, MenuRenderer_AppendToggle(Target, "m", "sw", Commands, Getters))
-		AssertEqual("Title/c|", _MMFX_Native(Target))
-		AssertEqual(0, MenuRenderer_AppendToggle(Target, "m", "cmd", Commands, Getters), "a command is no switch")
-		AssertEqual(0, MenuRenderer_AppendToggle(Target, "m", "none", Commands, Getters))
-		AssertEqual(1, MenuRenderer_AppendCommand(Target, "m", "cmd", Commands))
-		AssertEqual(0, MenuRenderer_AppendCommand(Target, "m", "sw", Commands, Getters), "a switch is no command")
-		AssertEqual(0, MenuRenderer_AppendCommand(Target, "m", "cmd", Map()), "a command without its owner")
-		AssertEqual("Title/c|Aye|", _MMFX_Native(Target), "a refusal draws nothing")
-	} finally MenuDispatcher_PruneMenu(Target)
-}
-Test("manifest rows: a declared switch or command joins a caller's menu by its own type",
-	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRD_AppendToggle))
-
 _MMRD_Command(Root) {
 	global _MenuItemRefGreyedReasons
 	Item := Map("type", "check", "id", "ck", "i18n", "k.title", "checked_when", ["on"], "disabled_when", ["ready"])

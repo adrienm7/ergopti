@@ -165,13 +165,8 @@ Test("manifest entries: every entry nothing can draw is named in the log",
 
 _MMEN_Refusals(Root) {
 	Item := Map("type", "group", "id", "g", "i18n", "k.a"), Root["m"] := [Item]
-	Message := ""
-	try MenuRenderer_Build("m", "Cat", Map(), Map("g", () => false), , , , , Map("g", 0))
-	catch as Failure
-		Message := Failure.Message
-	AssertEqual("Declared native group 'g' was refused.", Message)
 	AssertEqual(0, TrayMenuItemCount(MenuRenderer_Build("m", "Cat", Map(), Map("g", () => false))),
-		"without a graying fact the group is just left out")
+		"the group is just left out")
 }
-Test("manifest entries: a refused group registration fails the build",
+Test("manifest entries: a group whose builder refuses is left out",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMEN_Refusals))

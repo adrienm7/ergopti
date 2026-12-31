@@ -28,37 +28,19 @@
 _TMN_Api() {
 	static Api := Map("GetMenuItemCount", "ptr int", "GetMenuState", "ptr uint uint uint",
 		"GetMenuStringW", "ptr uint ptr int uint int", "GetSubMenu", "ptr int ptr",
-		"GetMenuItemID", "ptr int uint", "IsMenu", "ptr int", "EndMenu", "int")
+		"GetMenuItemID", "ptr int uint", "EndMenu", "int")
 	return Api
 }
 
 ; Every menu call Body makes. Answers is a map of function name to
 ; Answer(Values, Nth), which may return { Value } to answer instead of Windows.
-; @param Kept {Boolean} Whether the calls go through the function the frame receipt
-;   retains, which refuses to run once that function carries a recorder of its own.
 ; @returns {Object} { Lines, Faults } The calls as text, and what their signature lacks.
-_TMN_Recorded(Body, Answers := Map(), Kept := false) {
+_TMN_Recorded(Body, Answers := Map()) {
 	Told := { Lines: [], Faults: [] }, Counts := Map(), Targets := Map()
 	for Name in _TMN_Api()
 		Targets[Name] := _MSC_Target("user32", Name)
-	if !Kept {
-		_MSC_Recorded(DllCall, Body, Asked)
-		return Told
-	}
-	Original := Func.Prototype.GetOwnPropDesc("Call")
-	Native := Original.Call
-	Func.Prototype.DefineProp("Call", { Call: Relay })
-	try Body()
-	finally Func.Prototype.DefineProp("Call", Original)
+	_MSC_Recorded(DllCall, Body, Asked)
 	return Told
-	Relay(Self, Args*) {
-		if Self == DllCall && Args.Length {
-			Faked := Asked(Args)
-			if IsObject(Faked)
-				return Faked.Value
-		}
-		return Native(Self, Args*)
-	}
 	Asked(Args) {
 		for Name, Types in _TMN_Api() {
 			if !_MSC_Is(Args, Targets[Name])
@@ -137,29 +119,6 @@ _TMN_EachReadAsksItsRow() {
 }
 Test("tray menu native calls: each read asks Windows about its own row (menu-native-calls)", _TMN_EachReadAsksItsRow)
 
-_TMN_TheReceiptAsksEveryRow() {
-	P := _TMA_Probe()
-	H := P.Parent.Handle
-	Expected := "IsMenu " . H . " | GetMenuItemCount " . H
-	for Length in [5, 0, 3] {
-		At := A_Index - 1
-		Expected .= Format(" | GetMenuState {1} {2} 1024 | GetMenuStringW {1} {2} 0 0 1024"
-			. " | GetMenuStringW {1} {2} text {3} 1024 | GetMenuItemID {1} {2} | GetSubMenu {1} {2}", H, At, Length + 1)
-	}
-	Told := _TMN_Recorded(() => TrayMenuFrameNative("capture", P.Parent), , true)
-	AssertEqual("", _TMN_Joined(Told.Faults), "a capture keeps Windows' own signatures")
-	AssertEqual(Expected . " | GetMenuItemCount " . H, _TMN_Joined(Told.Lines), "the rows, then their count again")
-	Told := _TMN_Recorded(() => TrayMenuFrameNative("count", false, H), , true)
-	AssertEqual("", _TMN_Joined(Told.Faults))
-	AssertEqual("GetMenuItemCount " . H, _TMN_Joined(Told.Lines))
-	Told := _TMN_Recorded(() => TrayMenuFrameNative("ids", P.Parent, H), , true)
-	AssertEqual("", _TMN_Joined(Told.Faults))
-	AssertEqual(Format("GetMenuItemCount {1} | GetMenuItemID {1} 0 | GetMenuItemID {1} 1 | GetMenuItemID {1} 2", H),
-		_TMN_Joined(Told.Lines))
-}
-Test("tray menu native calls: the frame receipt asks every row, then counts again (menu-native-calls)",
-	_TMN_TheReceiptAsksEveryRow)
-
 
 
 
@@ -171,9 +130,9 @@ Test("tray menu native calls: the frame receipt asks every row, then counts agai
 ; ==================================
 
 ; What Body answers, or the error it raises, with these answers of Windows.
-_TMN_With(Answers, Body, Kept := false) {
+_TMN_With(Answers, Body) {
 	Result := { Value: "", Err: 0 }
-	_TMN_Recorded(Run, Answers, Kept)
+	_TMN_Recorded(Run, Answers)
 	return Result
 	Run() {
 		try Result.Value := Body()
@@ -181,26 +140,6 @@ _TMN_With(Answers, Body, Kept := false) {
 			Result.Err := Raised
 	}
 }
-
-_TMN_CaptureRefusesWhatWindowsRefuses() {
-	P := _TMA_Probe()
-	Capture := () => TrayMenuFrameNative("capture", P.Parent)
-	AssertTrue(_TMN_With(Map(), Capture, true).Value is Array, "control: the menu is captured")
-	for Refusal in [["a handle that is no menu", "IsMenu", (*) => { Value: 0 }],
-			["a menu that cannot be counted", "GetMenuItemCount", (*) => { Value: -1 }],
-			["a row whose state cannot be read", "GetMenuState", (Values, *) => Values[2] == 1 ? { Value: 0xFFFFFFFF } : 0],
-			["a caption cut between its two reads", "GetMenuStringW", (Values, Nth) => Nth == 2 ? { Value: 4 } : 0],
-			["a row gone at the last count", "GetMenuItemCount", (Values, Nth) => Nth == 2 ? { Value: 2 } : 0]] {
-		Result := _TMN_With(Map(Refusal[2], Refusal[3]), Capture, true)
-		AssertEqual(0, Result.Err, Refusal[1] . " is answered, not raised")
-		AssertTrue(Result.Value is Integer && Result.Value == 0, Refusal[1] . " is not captured")
-	}
-	Empty := Menu()
-	Receipt := TrayMenuFrameNative("capture", Empty)
-	AssertTrue(Receipt is Array && Receipt[2].Length == 0, "an empty menu is captured with no row")
-}
-Test("tray menu native calls: a capture refuses what Windows refuses or changed (menu-native-calls)",
-	_TMN_CaptureRefusesWhatWindowsRefuses)
 
 ; A row removed between the two reads: Windows answers 0 and writes nothing.
 _TMN_AnUnwrittenCaptionIsEmpty() {
@@ -210,27 +149,22 @@ _TMN_AnUnwrittenCaptionIsEmpty() {
 	Second := Map("GetMenuStringW", (Values, Nth) => Nth == 2 ? { Value: 0 } : 0)
 	AssertEqual("", _TMN_With(Second, () => TrayMenuHandleItemCaption(H, 0)).Value)
 	AssertEqual("", _TMN_With(Map("GetMenuStringW", Gone), () => TrayMenuItemCaption(P.Parent, 0)).Value)
-	Receipt := _TMN_With(Map("GetMenuStringW", Gone), () => TrayMenuFrameNative("capture", P.Parent), true).Value
-	AssertEqual("", Receipt[2][1][1], "a caption nobody wrote is no text")
 }
 Test("tray menu native calls: a caption Windows did not write is empty (menu-native-calls)",
 	_TMN_AnUnwrittenCaptionIsEmpty)
 
 _TMN_OtherReadsSayTheRefusal() {
 	P := _TMA_Probe()
-	H := P.Parent.Handle
 	Result := _TMN_With(Map("GetMenuStringW", (Values, Nth) => Nth == 2 ? { Value: 4 } : 0),
 		() => TrayMenuItemCaption(P.Parent, 0))
 	AssertTrue(Result.Err is Error, "a caption that changed while it was read is refused")
 	AssertEqual("Native menu caption changed while reading", Result.Err.Message)
-	Result := _TMN_With(Map("GetMenuItemCount", (*) => { Value: -1 }), () => TrayMenuFrameNative("ids", P.Parent, H), true)
-	AssertEqual(0, Result.Value.Length, "a menu that cannot be counted lists no id")
 	for Answered, Expected in Map(0, false, 1, true) {
 		Result := _TMN_With(Map("EndMenu", ((Value, *) => { Value: Value }).Bind(Answered)), TrayMenuCancelNavigation)
 		AssertEqual(Expected, Result.Value, "canceling the navigation answers what Windows did")
 	}
 }
-Test("tray menu native calls: a changed caption, a lost count and a cancel say so (menu-native-calls)",
+Test("tray menu native calls: a changed caption and a cancel say so (menu-native-calls)",
 	_TMN_OtherReadsSayTheRefusal)
 
 

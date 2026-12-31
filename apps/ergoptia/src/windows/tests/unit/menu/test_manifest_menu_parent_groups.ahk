@@ -209,7 +209,6 @@ Test("Windows profile parent: current captured dispatch refuses missing parent b
 
 
 Test("generic group: declared reason/readiness retains the actual native child", _GDR_NativeProjection)
-Test("generic group: caller disabled state remains effective", _GDR_CallerDisabled)
 Test("generic group: final getter source withdrawal refuses publication", _GDR_SourceWithdrawal)
 Test("generic group: final getter callback replacement refuses publication", _GDR_GetterWithdrawal)
 Test("generic group: final getter builder replacement refuses publication", _GDR_BuilderWithdrawal)
@@ -263,25 +262,6 @@ _GDR_CheckProjection(Key, Root, Child, Calls) {
 _GDR_ReadReady(Reads, Ready) {
 	Reads["count"] += 1
 	return Ready
-}
-
-_GDR_CallerDisabled() {
-	_GDR_WithReasonedGroup(_GDR_CheckCallerDisabled)
-}
-
-_GDR_CheckCallerDisabled(Key, Root, Child, Calls) {
-	Parent := Menu()
-	try {
-		AssertTrue(_MR_RenderGroup(Parent, Root[Key][1], "", Map("parent", () => Child), Key,
-			Map("ready", () => true), true))
-		AssertEqual(t("menu.llm.title"), _MUR_LabelAt(Parent, 0))
-		State := DllCall("GetMenuState", "ptr", Parent.Handle, "uint", 0, "uint", 0x400, "uint")
-		AssertTrue((State & 3) != 0)
-		AssertEqual(Child.Handle, DllCall("GetSubMenu", "ptr", Parent.Handle, "int", 0, "ptr"))
-	} finally {
-		Parent.Delete()
-		MenuDispatcher_PruneMenu(Parent)
-	}
 }
 
 _GDR_SourceWithdrawal() {

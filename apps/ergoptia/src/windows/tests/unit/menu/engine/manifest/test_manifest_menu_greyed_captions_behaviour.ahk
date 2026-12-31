@@ -23,9 +23,8 @@
 
 ; Draws the single command row of menu m and returns the native menu as text.
 _MMGC_Drawn(Getters, Commands := unset) {
-	Target := Menu()
-	Count := MenuRenderer_AppendCommand(Target, "m", "c", IsSet(Commands) ? Commands : Map("c", (*) => 0), Getters)
-	Text := Count . ":" . _MMFX_Native(Target)
+	Target := MenuRenderer_Build("m", "Cat", Map(), , , IsSet(Commands) ? Commands : Map("c", (*) => 0), Getters)
+	Text := TrayMenuItemCount(Target) . ":" . _MMFX_Native(Target)
 	MenuDispatcher_PruneMenu(Target)
 	return Text
 }
@@ -154,13 +153,12 @@ _MMGC_ReasonedParent(Root) {
 	Root["m"] := [Item]
 	Child := Menu(), Child.Add("inside", (*) => 0)
 	Builders := Map("g", () => Child)
-	Draw(Getters, Disabled := unset) {
+	Draw(Getters) {
 		Target := Menu()
-		Drawn := _MR_RenderGroup(Target, Item, "Cat", Builders, "m", Getters, Disabled?)
+		Drawn := _MR_RenderGroup(Target, Item, "Cat", Builders, "m", Getters)
 		return (Drawn ? "drawn " : "refused ") . _MMFX_Native(Target)
 	}
 	AssertEqual("drawn Title/s|", Draw(Map("ready", () => 1)))
-	AssertEqual("drawn Title/g/s|", Draw(Map("ready", () => 1), 1), "a graying fact disables the ready parent")
 	Changes() {
 		Item["extra"] := 1
 		return 1

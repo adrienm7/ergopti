@@ -2,11 +2,11 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 2190,
-		"total": 21437,
-		"number_constant": 2795,
-		"word_list": 1040,
-		"text": 15956,
-		"regex": 1646
+		"total": 21425,
+		"number_constant": 2794,
+		"word_list": 1036,
+		"text": 15952,
+		"regex": 1643
 	},
 	"files": {
 		"apps/ergoptia/src/android/src/keyboard/Actions.java": {
@@ -4161,7 +4161,7 @@
 			"word_list": 3
 		},
 		"apps/ergoptia/src/windows/diagnostics/engine/field_run/input_probe.ahk": {
-			"number_constant": 6,
+			"number_constant": 5,
 			"text": 5,
 			"word_list": 1
 		},
@@ -4770,8 +4770,7 @@
 		},
 		"apps/ergoptia/src/windows/menu/engine/dispatcher.ahk": {
 			"number_constant": 3,
-			"regex": 1,
-			"text": 6
+			"text": 5
 		},
 		"apps/ergoptia/src/windows/menu/engine/helpers.ahk": {
 			"regex": 4
@@ -4782,16 +4781,15 @@
 		"apps/ergoptia/src/windows/menu/engine/manifest_menu.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 5,
-			"word_list": 8
+			"text": 2,
+			"word_list": 5
 		},
 		"apps/ergoptia/src/windows/menu/engine/manifest_reader.ahk": {
 			"text": 2
 		},
 		"apps/ergoptia/src/windows/menu/engine/population.ahk": {
 			"number_constant": 4,
-			"text": 8,
-			"word_list": 1
+			"text": 8
 		},
 		"apps/ergoptia/src/windows/menu/engine/row_entries.ahk": {
 			"regex": 1
@@ -4935,7 +4933,7 @@
 		},
 		"apps/ergoptia/src/windows/metrics/engine/privacy/ledger_purge.ahk": {
 			"number_constant": 1,
-			"regex": 5,
+			"regex": 4,
 			"text": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/privacy/text_cipher.ahk": {
@@ -7749,7 +7747,7 @@
 		},
 		"packages/services/metrics/src/windows/engine/privacy/ledger_purge.ahk": {
 			"number_constant": 1,
-			"regex": 5,
+			"regex": 4,
 			"text": 1
 		},
 		"packages/services/metrics/src/windows/engine/privacy/text_cipher.ahk": {

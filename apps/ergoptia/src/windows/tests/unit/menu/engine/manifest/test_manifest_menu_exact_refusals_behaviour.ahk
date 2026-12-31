@@ -57,16 +57,14 @@ _MMER_EntryOwners(Root) {
 	Item := Map("type", "group", "id", "g", "i18n", "k.a", "caption_count_policy", Map())
 	Root["m"] := [Item]
 	Asked := {N: 0}, Builders := Map("g", () => (Asked.N += 1, Menu()))
-	AssertEqual("no refusal", _MMPC_Message(() => MenuRenderer_Build("m", "Cat", Map(), Builders, , , , , Map("g", 1))),
-		"a malformed count drops the row before its graying is applied")
+	AssertEqual("no refusal", _MMPC_Message(() => MenuRenderer_Build("m", "Cat", Map(), Builders)),
+		"a malformed count drops the row")
 	AssertEqual(0, Asked.N)
 	Root["m"] := [Map("type", "command", "id", "c", "i18n", "k.title")]
 	Commands := Map("c", (*) => 0)
 	Draw() => _MMFX_Native(MenuRenderer_Build("m", "Cat", Map(), , , Commands))
 	AssertEqual("Title|", Draw())
 	_MMXC_Rewrapped(_MR_RenderCommand, () => AssertEqual("", Draw(), "a rewrapped command owner draws nothing"))
-	_MMXC_Rewrapped(_MR_RenderCommand, () => AssertEqual("0",
-		String(MenuRenderer_AppendCommand(Menu(), "m", "c", Commands))))
 	Numbered := Map("type", "command", "id", "n", "i18n", "k.numbered", "caption_format", "numbered", "caption_getter", "n")
 	Root["m"] := [Numbered]
 	AssertEqual("", _MMFX_Native(MenuRenderer_Build("m", "Cat", Map())), "a number without any port is not drawn")
@@ -82,9 +80,6 @@ _MMER_Commands(Root) {
 	Item.Delete("label_prefix")
 	Text := _MMDG_Lines(() => Answer := MenuRenderer_CommandRow("m", "c", Map()))
 	AssertContains(Text, "Missing declaration or command for 'm.c'.")
-	Text := _MMDG_Lines(() => Answer := MenuRenderer_AppendToggle(Menu(), "m", "c", Commands, Map()))
-	AssertEqual("0", String(Answer))
-	AssertContains(Text, "No toggle 'c' in 'm'")
 	Text := _MMDG_Lines(() => _MR_RenderRows(Menu(), [Map("menu", [])], "x", 1))
 	AssertContains(Text, "List 'x' row '?' hangs its subtree on 'menu'")
 	Choice := _MMRD_ChoiceItem(), Choice["custom_command"] := "free", Root["m"] := [Choice]

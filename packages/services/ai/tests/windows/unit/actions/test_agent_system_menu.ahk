@@ -520,7 +520,7 @@ _LAG_AgentAppsCommandCustody() {
 	_Body(Corpus, Fx, Lines, Sent) {
 		_LAG_WithModelCaptionLocale("fr", _Read.Bind(Corpus, Fx))
 		_Read(Corpus, Fx) {
-			for Fault in ["before getter Call", "before callback Call", "before current Call", "before renderer Call", "before ambiguity",
+			for Fault in ["before getter Call", "before callback Call", "before current Call", "before ambiguity",
 				"after getter Call", "after callback Call", "after current Call", "after foreign getter",
 				"after foreign callback", "after declaration", "after declaration Has", "after ambiguity", "integer count", "control count"]
 				_LAG_AgentAppsCommandFault(Fault, Corpus)
@@ -555,8 +555,6 @@ _LAG_AgentAppsCommandFault(Fault, Corpus) {
 			Poison(Action)
 		else if InStr(Fault, "current Call", true)
 			Poison(_MR_NumberedCommandCurrent)
-		else if Fault == "before renderer Call"
-			Poison(_MR_RenderCommand)
 		else if InStr(Fault, "ambiguity", true)
 			Rows.Push(Item.Clone())
 		else if Fault == "after foreign getter"
@@ -600,7 +598,7 @@ _LAG_AgentAppsCommandFault(Fault, Corpus) {
 		BeforeRead := InStr(Fault, "before ", true) == 1
 		if BeforeRead
 			Withdraw()
-		Added := MenuRenderer_AppendCommand(Native, "agent_menu", "agent_disabled_apps", Commands, Getters)
+		Added := DrawDeclaredCommand(Native, "agent_menu", "agent_disabled_apps", Commands, Getters)
 		RestoreAuthorities()
 		AssertEqual(0, Added, Fault . ": the genuine central command refuses before its first native leaf write")
 		AssertEqual(BeforeRead ? 0 : 1, Calls["count"], "withdrawal has the exact actual native-count boundary")
@@ -612,7 +610,7 @@ _LAG_AgentAppsCommandFault(Fault, Corpus) {
 			_LAG_AgentAppsAssertDescriptor(PoisonedOwner, DescriptorName, HadCall, SavedCall)
 		AssertTrue(_MR_FindItemById("agent_menu", "agent_disabled_apps") == Item,
 			"the same sole Windows-visible shared command owns exact repair")
-		AssertEqual(1, MenuRenderer_AppendCommand(Native, "agent_menu", "agent_disabled_apps", Commands,
+		AssertEqual(1, DrawDeclaredCommand(Native, "agent_menu", "agent_disabled_apps", Commands,
 			Map("agent_disabled_apps_count", NativeCount)), "exact repair enters the same actual command receiver")
 		AssertEqual(2, TrayMenuItemCount(Native))
 		AssertEqual(Corpus["locales"]["fr"]["apps"]["2"], _CTC_LabelAt(Native, 1))

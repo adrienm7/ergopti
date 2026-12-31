@@ -60,10 +60,8 @@ _MMBD_Target(Root) {
 	AssertThrows(() => MenuRenderer_Build("m", "Cat", Map(), , , Commands, , Target), "a filled target is refused")
 	AssertThrows(() => MenuRenderer_Build("m", "Cat", Map(), , , Commands, , "menu"))
 	AssertEqual("Title|", _MMFX_Native(Target))
-	for Facts in ["text", Map("g", 2), Map("g", "1"), Map("", 1), Map(5, 1)]
-		AssertThrows(((Commands, Target, Value) => MenuRenderer_Build("m", "Cat", Map(), , , Commands, , , Value)).Bind(Commands, Target, Facts), "greying is an explicit fact")
 }
-Test("manifest build: a supplied target must be empty and its greying explicit",
+Test("manifest build: a supplied target must be an empty menu",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMBD_Target))
 
 _MMBD_Platform(Root) {
@@ -187,16 +185,14 @@ _MMBD_Groups(Root) {
 	Item := Map("type", "group", "id", "g", "i18n", "k.amp"), Root["m"] := [Item]
 	Child := Menu(), Child.Add("inside", (*) => 0), Built := {N: 0}
 	Builders := Map("g", () => (Built.N += 1, Child)), Getters := Map("on", () => 1)
-	Draw(Disabled := unset) {
+	Draw() {
 		Target := Menu()
-		Drawn := _MR_RenderGroup(Target, Item, "Cat", Builders, "m", Getters, Disabled?)
+		Drawn := _MR_RenderGroup(Target, Item, "Cat", Builders, "m", Getters)
 		return (Drawn ? "drawn " : "refused ") . _MMFX_Native(Target)
 	}
 	AssertEqual("drawn R&D/s|", Draw())
 	Item["checked_when"] := ["on"]
 	AssertEqual("drawn R&D/c/s|", Draw())
-	AssertEqual("drawn R&D/g/c/s|", Draw(1))
-	AssertEqual("drawn R&D/c/s|", Draw(0))
 	Getters["on"] := () => 0
 	AssertEqual("drawn R&D/s|", Draw())
 	Item.Delete("checked_when")
@@ -223,30 +219,6 @@ _MMBD_Groups(Root) {
 }
 Test("manifest build: a declared parent draws its built child",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMBD_Groups))
-
-_MMBD_AppendGroup(Root) {
-	Good := Map("type", "group", "id", "g", "i18n", "k.b"), Root["m"] := [Good]
-	Child := Menu(), Child.Add("inside", (*) => 0)
-	Target := Menu(), Builders := Map("g", () => Child)
-	AssertTrue(MenuRenderer_AppendGroup(Target, "m", "g", Builders))
-	AssertEqual("Bee/s|", _MMFX_Native(Target))
-	AssertTrue(MenuRenderer_AppendGroup(Target, "m", "g", Builders, 1))
-	AssertEqual("Bee/g/s|", _MMFX_Native(Target), "the same parent is updated in place")
-	Target := Menu()
-	for Case_ in [["menu", "g", Builders, 0], [Target, "g", "b", 0], [Target, "g", Builders, 2], [Target, "g", Builders, "1"],
-			[Target, "z", Builders, 0], [Target, "g", Map(), 0], [Target, "g", Map("g", Child), 0]]
-		AssertFalse(MenuRenderer_AppendGroup(Case_[1], "m", Case_[2], Case_[3], Case_[4]))
-	for Field, Value in Map("type", "list", "i18n", "", "platforms", ["hs"]) {
-		Bad := Good.Clone(), Bad[Field] := Value, Root["m"] := [Bad]
-		AssertFalse(MenuRenderer_AppendGroup(Target, "m", "g", Builders), "refused for its " . Field)
-	}
-	Root["m"] := [Good, Good.Clone()]
-	AssertFalse(MenuRenderer_AppendGroup(Target, "m", "g", Builders))
-	Hidden := Good.Clone(), Hidden["platforms"] := ["hs"], Root["m"] := [Hidden, Good]
-	AssertTrue(MenuRenderer_AppendGroup(Target, "m", "g", Builders), "another platform's twin does not count")
-}
-Test("manifest build: one declared parent joins a caller's menu",
-	() => _MMFX_With(Map(), _MMFX_Strings(), _MMBD_AppendGroup))
 
 
 

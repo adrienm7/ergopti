@@ -43,7 +43,7 @@ _USR_Draw(Installed) {
 	Clicks := [0]
 	Target := Menu()
 	try {
-		Drawn := MenuRenderer_AppendCommand(Target, "about_menu", "uninstall",
+		Drawn := DrawDeclaredCommand(Target, "about_menu", "uninstall",
 			Map("uninstall", (*) => Clicks[1] += 1), Map("installed_build", () => Installed))
 		AssertEqual(1, Drawn, "the uninstall row is drawn")
 		AssertEqual(1, TrayMenuItemCount(Target), "one row, nothing else")

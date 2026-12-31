@@ -4,8 +4,8 @@
 ; MODULE: Tray Menu Adapter Refusal Tests
 ; DESCRIPTION:
 ; What tray/adapters/menu.ahk says and answers when it refuses: the logged lines,
-; the failure of a row count, the native menu navigation port, and the frame
-; receipt whose intrinsics stop holding between two of its own checks.
+; the failure of a row count, the native menu navigation port, and the native
+; intrinsics that stop holding between two checks of one reading.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -137,31 +137,14 @@ Test("tray menu adapter: canceling navigation answers what Windows answers (menu
 
 
 
-; ======================================
-; ======================================
-; ======= 3/ Frame receipt races =======
-; ======================================
-; ======================================
-
-class _MWT_DerivedMenu extends Menu {
-}
-
-_MWT_DerivedMenuIsNotCaptured() {
-	Derived := _MWT_DerivedMenu()
-	Derived.Add("row", (*) => 0)
-	AssertFalse(TrayMenuFrameNative("capture", Derived), "only a plain native menu is captured")
-	Handle := Derived.Handle
-	for Operation in ["ids", "release"] {
-		Err := _MWT_Thrown(TrayMenuFrameNative.Bind(Operation, Derived, Handle))
-		AssertTrue(Err is Error, Operation . " refuses a derived menu")
-	}
-	AssertEqual(1, TrayMenuItemCount(Derived), "the refused release deleted nothing")
-}
-Test("tray menu adapter: a derived menu is no native menu to the frame receipt (menu-frame)",
-	_MWT_DerivedMenuIsNotCaptured)
+; ====================================
+; ====================================
+; ======= 3/ Native intrinsics =======
+; ====================================
+; ====================================
 
 ; Runs Body while OnCheck(N) is asked at the start of the Nth intrinsic check the
-; frame receipt makes; answering false makes that check fail.
+; reading makes; answering false makes that check fail.
 _MWT_WithIntrinsicChecks(OnCheck, Body) {
 	Original := Object.Prototype.GetOwnPropDesc("HasOwnProp")
 	Seen := { N: 0 }
@@ -180,99 +163,40 @@ _MWT_WithIntrinsicChecks(OnCheck, Body) {
 	return Seen.N
 }
 
-_MWT_Probe() {
-	M := Menu()
-	M.Add("first", (*) => 0)
-	M.Add("second", (*) => 0)
-	return M
-}
-
-; Runs one operation with the Kth check failing and returns what it answered.
-_MWT_FailingAt(K, Operation, Target, Handle := 0) {
-	Result := { Value: "", Error: 0 }
-	Call() {
-		try Result.Value := TrayMenuFrameNative(Operation, Target, Handle)
-		catch Error as Err
-			Result.Error := Err
-	}
-	_MWT_WithIntrinsicChecks((N) => N != K, Call)
-	return Result
-}
-
-; Fails each of the Checks intrinsic checks of one operation in turn.
-_MWT_EveryCheckRefuses(Operation, M, Checks) {
-	Answer := { Value: 0 }
-	Total := _MWT_WithIntrinsicChecks((N) => true, () => Answer.Value := TrayMenuFrameNative(Operation, M))
-	AssertTrue(Answer.Value, "control: " . Operation . " succeeds")
-	AssertEqual(Checks, Total, Operation . " checks before each step that relies on the intrinsics")
-	loop Total {
-		Result := _MWT_FailingAt(A_Index, Operation, M)
-		AssertEqual(0, Result.Error, Operation . " answers, it does not raise")
-		AssertTrue(Result.Value is Integer && Result.Value == 0,
-			Format("{1} is refused when check {2} of {3} fails", Operation, A_Index, Total))
-	}
-}
-
+; The reading checks its intrinsics at entry, after the class and after the name.
 _MWT_AnyLostCheckRefuses() {
-	M := _MWT_Probe()
-	; Current: at entry, after the class, after the name. Capture: at entry, after the
-	; handle, before each of the two rows, after the rows and with the last count.
-	for Operation, Checks in Map("current", 3, "capture", 6)
-		_MWT_EveryCheckRefuses(Operation, M, Checks)
-}
-Test("tray menu adapter: capture and current refuse whenever an intrinsic check fails (menu-frame)",
-	_MWT_AnyLostCheckRefuses)
-
-_MWT_RowAddedDuringCaptureRefuses() {
-	M := _MWT_Probe()
-	Total := _MWT_WithIntrinsicChecks((N) => true, () => TrayMenuFrameNative("capture", M))
-	Result := { Value: "" }
-	Grow(N) {
-		if N == Total
-			M.Add("late", (*) => 0)
-		return true
+	Answer := { Value: 0, Error: 0 }
+	Read() {
+		Answer.Value := "", Answer.Error := 0
+		try Answer.Value := TrayMenuIntrinsicsCurrent()
+		catch Error as Err
+			Answer.Error := Err
 	}
-	_MWT_WithIntrinsicChecks(Grow, () => Result.Value := TrayMenuFrameNative("capture", M))
-	AssertEqual(3, TrayMenuItemCount(M), "setup: the row arrived during the capture")
-	AssertTrue(Result.Value is Integer && Result.Value == 0, "rows that no longer match the menu are not handed out")
-}
-Test("tray menu adapter: a row added while the rows are read voids the capture (menu-frame)",
-	_MWT_RowAddedDuringCaptureRefuses)
-
-_MWT_LostEnumerationNamesTheStage() {
-	M := _MWT_Probe()
-	Handle := M.Handle
-	Total := _MWT_WithIntrinsicChecks((N) => true, () => TrayMenuFrameNative("ids", M, Handle))
-	AssertEqual(5, Total, "control: entry, admission, one check per row and a last one")
-	Messages := ["Owned native menu operation lost its retained intrinsics",
-		"Owned native menu retirement lost its captured handle",
-		"Owned native menu enumeration lost its retained intrinsics",
-		"Owned native menu enumeration lost its retained intrinsics",
-		"Owned native menu enumeration lost its retained intrinsics"]
+	Total := _MWT_WithIntrinsicChecks((N) => true, Read)
+	AssertTrue(Answer.Value, "control: the untouched intrinsics are current")
+	AssertEqual(3, Total, "one check before each step that relies on the intrinsics")
 	loop Total {
-		Result := _MWT_FailingAt(A_Index, "ids", M, Handle)
-		AssertTrue(Result.Error is Error, "check " . A_Index . " stops the listing")
-		AssertEqual(Messages[A_Index], Result.Error.Message)
+		_MWT_WithIntrinsicChecks(((Lost, N) => N != Lost).Bind(A_Index), Read)
+		AssertEqual(0, Answer.Error, "the reading answers, it does not raise")
+		AssertTrue(Answer.Value is Integer && Answer.Value == 0,
+			Format("not current when check {1} of {2} fails", A_Index, Total))
 	}
 }
-Test("tray menu adapter: a lost check stops the id listing and names the stage (menu-frame)",
-	_MWT_LostEnumerationNamesTheStage)
+Test("tray menu adapter: the intrinsics are refused whenever one check fails (menu-intrinsics)",
+	_MWT_AnyLostCheckRefuses)
 
 ; An intrinsic that is still a function, but no longer a plain one, or a Func
 ; property that gained an accessor, is not the retained intrinsic.
 _MWT_ReshapedIntrinsicsAreNotCurrent() {
-	M := _MWT_Probe()
-	AssertTrue(TrayMenuFrameNative("current"), "control")
+	AssertTrue(TrayMenuIntrinsicsCurrent(), "control")
 	Base := ObjGetBase(DllCall)
 	ObjSetBase(DllCall, Closure.Prototype)
-	try {
-		AssertFalse(TrayMenuFrameNative("current"), "a function with another base")
-		AssertFalse(TrayMenuFrameNative("capture", M))
-	} finally ObjSetBase(DllCall, Base)
+	try AssertFalse(TrayMenuIntrinsicsCurrent(), "a function with another base")
+	finally ObjSetBase(DllCall, Base)
 	for Name in ["Name", "IsBuiltIn"] {
 		Original := Func.Prototype.GetOwnPropDesc(Name)
 		Func.Prototype.DefineProp(Name, { Get: Original.Get, Set: (*) => 0 })
-		try AssertFalse(TrayMenuFrameNative("current"), Name . " gained a setter")
+		try AssertFalse(TrayMenuIntrinsicsCurrent(), Name . " gained a setter")
 		finally {
 			Func.Prototype.DeleteProp(Name)
 			Func.Prototype.DefineProp(Name, Original)
@@ -283,12 +207,12 @@ _MWT_ReshapedIntrinsicsAreNotCurrent() {
 		Original := Func.Prototype.GetOwnPropDesc(Name)
 		Func.Prototype.DeleteProp(Name)
 		Func.Prototype.DefineProp(Name, { Get: ((Value, *) => Value).Bind(Same) })
-		try AssertFalse(TrayMenuFrameNative("current"), Name . " answers the same through another getter")
+		try AssertFalse(TrayMenuIntrinsicsCurrent(), Name . " answers the same through another getter")
 		finally {
 			Func.Prototype.DeleteProp(Name)
 			Func.Prototype.DefineProp(Name, Original)
 		}
 	}
-	AssertTrue(TrayMenuFrameNative("current"), "the repaired intrinsics are current again")
+	AssertTrue(TrayMenuIntrinsicsCurrent(), "the repaired intrinsics are current again")
 }
-Test("tray menu adapter: a reshaped intrinsic is not current (menu-frame)", _MWT_ReshapedIntrinsicsAreNotCurrent)
+Test("tray menu adapter: a reshaped intrinsic is not current (menu-intrinsics)", _MWT_ReshapedIntrinsicsAreNotCurrent)

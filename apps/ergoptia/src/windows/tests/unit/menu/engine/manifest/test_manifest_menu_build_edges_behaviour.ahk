@@ -36,11 +36,6 @@ _MMBE_Bare(Root) {
 	AssertEqual("", _MMFX_Native(Built))
 	AssertContains(Text, "No provider for list item 'rows' in 'm'")
 	AssertContains(Text, "No handler for action item 'act' in 'm'")
-	Thrown := ""
-	try MenuRenderer_Build("m", "Cat", Map(), , , , , , Map("g", 2))
-	catch as Failure
-		Thrown := Failure.Message
-	AssertContains(Thrown, "requires an explicit Boolean fact.")
 }
 Test("build edges: a build without owners draws nothing and says why", () => _MMBE_With(_MMBE_Bare))
 

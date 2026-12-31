@@ -278,6 +278,14 @@
 			"source": "if ProbeToken",
 			"original": "ProbeToken",
 			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "Every caller names its menu by a text, and MenuDeferred_ProbeStep returns at once on a zero token, so timing the prologue outside a deferred build only joins two texts nobody reads."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if ProbeToken",
+			"original": "ProbeToken",
+			"replacement": "(true)",
 			"occurrence": 3,
 			"reason": "MenuDeferred_ProbeStep returns at once on a zero token, so timing the render of a list outside a deferred build does nothing."
 		},
@@ -358,13 +366,6 @@
 			"original": "||",
 			"replacement": "&&",
 			"reason": "The values are a dense list built by the renderer and its receipts, so an argument past the length is also an absent index and the two questions have one answer."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if (Item == false or _MR_Get(Item, \"type\") != \"toggle\") {",
-			"original": "false",
-			"replacement": "true",
-			"reason": "An absent row is false, whose type _MR_Get reads as the empty string, so the second half of the same condition refuses it with the same log line."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -806,13 +807,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "return _MR_RenderGroup(TargetMenu, Selected, \"LLM\", GroupBuilders, ManifestKey, \"\", Disabled)",
-			"original": "\"LLM\"",
-			"replacement": "\"\"",
-			"reason": "The category is only handed to _MR_BuildBuiltinGroup, which never reads that parameter, and only for a group without a builder, which the refusal above excludes."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "Label := _MR_Get(Item, \"caption_source\") == \"native\" ? \"\" : t(I18nKey)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -958,13 +952,6 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "The format is tried on two texts to count its slots; the formatted probe is discarded, so the second text is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "return _MR_RenderGroup(TargetMenu, Selected, \"LLM\", GroupBuilders, ManifestKey, \"\", Disabled)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "State readers that are no Map answer nothing in either spelling: every reader of them asks `is Map` first and the text itself is never shown."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1503,11 +1490,19 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset, GroupDisabled := unset) {",
+			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset) {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
 			"reason": "An omitted value that is no Map finds no builder: every reader of the builders asks `GroupBuilders is Map` first or snapshots a plain text."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An omitted value that is no Map finds no provider: the one place that reads the providers asks `ListProviders is Map` first, and reports the list without a provider in the same words."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1703,7 +1698,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "_MR_RenderGroup(ResultMenu, Item, CategoryName, GroupBuilders, ManifestKey := \"\", StateGetters := \"\", Disabled := unset) {",
+			"source": "_MR_RenderGroup(ResultMenu, Item, CategoryName, GroupBuilders, ManifestKey := \"\", StateGetters := \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
