@@ -109,6 +109,8 @@
 	],
 	"unread": ["{docs.audits}/**", "{docs.plans}/**", "{corpus.languages}/**"],
 	"namers": [
+		"{tools.test}/tools-codegen/a-g/arrange-search.test.cjs",
+		"{tools.test}/tools-codegen/a-g/boards-build.test.cjs",
 		"{site.lib}/server/legal.server.js",
 		"{tools.test}/lib/mutation-tap-hold-engine.cjs",
 		"{tools.test}/mutation/tools/fixes/gate-base.test.js",
