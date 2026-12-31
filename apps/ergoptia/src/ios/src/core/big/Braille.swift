@@ -63,7 +63,7 @@ final class Braille: Way {
 		let cell = waiting
 		waiting = 0
 		if cell == 0 { return }
-		if let words, line?.takesWords == true { return adds(cell, words) }
+		if let words, let line, line.takesWords { return adds(cell, words, line) }
 		if !half.isEmpty {
 			let sign = half + [cell]
 			let text = code.pairs[sign]
@@ -109,10 +109,10 @@ final class Braille: Way {
 	}
 
 	/// One more cell of a word.
-	private func adds(_ cell: Cell, _ words: BrailleWords) {
+	private func adds(_ cell: Cell, _ words: BrailleWords, _ line: WayLine) {
 		// The cursor moved, or the application changed its text: the cells were those of another word.
-		if line?.before.hasSuffix(shown) != true { drops() }
-		if cells.isEmpty { shift = line?.shift ?? .off }
+		if !line.before.hasSuffix(shown) { drops() }
+		if cells.isEmpty { shift = line.shift }
 		cells.append(cell)
 		shows(words)
 	}

@@ -782,4 +782,40 @@ public class WordsTest extends Bench {
 		Store.prefs(k).edit().putBoolean(Autofills.ON, false).commit();
 		Assert.assertNull(k.onCreateInlineSuggestionsRequest(new android.os.Bundle()));
 	}
+
+	/** A long press learns one word that nobody has yet, once the words of the user are read. */
+	@Test
+	public void whatALongPressMayLearn() throws Exception {
+		start(1170);
+		ready();
+		Assert.assertTrue(learnable("zorblax"));
+		Assert.assertFalse("two words", learnable("zorblax plouf"));
+		Names n = new Names();
+		n.add("Zorblax");
+		((Names.Reader) f(k, "named")).ended(null, n);
+		Assert.assertFalse("a contact", learnable("Zorblax"));
+		Object read = f(k, "learnedWords");
+		// Only the drawing does not wait for them: a key does.
+		org.robolectric.util.ReflectionHelpers.setField(k, "showing", true);
+		org.robolectric.util.ReflectionHelpers.setField(
+			k,
+			"learnedWords",
+			new java.util.concurrent.FutureTask<Learned>(() -> null)
+		);
+		try {
+			Assert.assertFalse("not read yet", learnable("plouf"));
+		} finally {
+			// The keyboard waits for them when it goes.
+			org.robolectric.util.ReflectionHelpers.setField(k, "learnedWords", read);
+			org.robolectric.util.ReflectionHelpers.setField(k, "showing", false);
+		}
+	}
+
+	private boolean learnable(String word) {
+		return org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+			k,
+			"learnable",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, word)
+		);
+	}
 }

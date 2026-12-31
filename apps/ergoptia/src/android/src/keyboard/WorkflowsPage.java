@@ -244,8 +244,8 @@ final class WorkflowsPage {
 
 	/** A combination by the names of the lists; one a computer wrote with other keys stays as it is. */
 	private static String combo(String c) {
-		int last = c.lastIndexOf(PLUS);
-		if (last < 0) return c;
+		// The key may be « + » itself.
+		int last = c.lastIndexOf(PLUS, c.length() - 2);
 		String under = Workflows.named(Shared.Workflows.UNDER_ID, Shared.Workflows.UNDER_NAME, c.substring(0, last));
 		return under + " + " + Workflows.named(Shared.Workflows.KEYS_ID, Shared.Workflows.KEYS_NAME, c.substring(last + 1));
 	}

@@ -167,10 +167,10 @@
 			"person": {
 				"repaired": 0,
 				"wrong": 0,
-				"repaired_next": 82.7,
-				"wrong_next": 2.6,
-				"repaired_beyond": 82.7,
-				"wrong_beyond": 2.6
+				"repaired_next": 83.1,
+				"wrong_next": 2.3,
+				"repaired_beyond": 83.1,
+				"wrong_beyond": 2.3
 			},
 			"agreement": {
 				"repaired": 0,
@@ -372,10 +372,10 @@
 			"person": {
 				"repaired": 0,
 				"wrong": 0,
-				"repaired_next": 80.3,
-				"wrong_next": 5.9,
-				"repaired_beyond": 80.3,
-				"wrong_beyond": 5.9
+				"repaired_next": 83.9,
+				"wrong_next": 2.3,
+				"repaired_beyond": 83.9,
+				"wrong_beyond": 2.3
 			},
 			"agreement": {
 				"repaired": 0,

@@ -115,6 +115,47 @@ final class AimsTests: XCTestCase {
 		XCTAssertFalse(model.aims!.hasLearned)
 	}
 
+	/// Without the areas a key is where it is drawn, and a corrected word teaches nothing.
+	func testTheKeysStayWhereTheyAreDrawn() throws {
+		let model = try model {
+			$0["aims"] = .flag(false)
+			$0["correct"] = .text("auto")
+		}
+		for letter in "la mai" { try touch(model, letter) }
+		try touch(model, "s", 0.6)
+		for letter in "on " { try touch(model, letter) }
+		XCTAssertEqual(field.before, "la maison ")
+		start(model)
+		try touch(model, "e", 0.6)
+		XCTAssertNotEqual(field.before, "e")
+	}
+
+	/// The touches of a word are kept while its keyboard stays in its place, and are those of its letters alone.
+	func testTheTouchesOfTheWord() throws {
+		let aims = try Aims(kept: nil)
+		func key(_ code: String, _ x: Float) -> Key { Key(kind: .character, code: code, text: nil, x: x, y: 0, width: 1) }
+		let keys = ["a": key("KeyA", 0), "b": key("KeyB", 1), "c": key("KeyC", 2)]
+		func typed(_ text: String) { for letter in text { aims.touch(keys[String(letter)] ?? key("Comma", 3), String(letter), x: 1, y: 0.5) } }
+		aims.move(to: "here")
+		aims.start(learns: true)
+		typed("a")
+		aims.move(to: "here")
+		XCTAssertEqual(aims.touches, 0, "the same place: the word goes on")
+		aims.move(to: "there")
+		aims.move(to: "here")
+		XCTAssertEqual(aims.touches, 1, "another place: the word is over")
+		// The sign that ended it is no letter of it.
+		typed("a,")
+		aims.mend("a", into: "b", keys: keys)
+		XCTAssertEqual(aims.spot("KeyB")?.count, 1)
+		// Letters that nobody touched here, as those of a drawn word, prove nothing for the keys beside.
+		typed("ca")
+		aims.mend("ba", into: "bb", keys: keys)
+		XCTAssertEqual(aims.spot("KeyB")?.count, 1)
+		aims.mend("a", into: "b", keys: keys)
+		XCTAssertEqual(aims.spot("KeyB")?.count, 1, "no touch waits")
+	}
+
 	/// An erased letter is no proof, and a corrected one is a proof for the key that was meant.
 	func testLearnsWhatWasMeant() throws {
 		let model = try model { $0["correct"] = .text("auto") }

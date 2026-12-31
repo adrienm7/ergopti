@@ -194,10 +194,16 @@ enum Store {
 		}
 	}
 
-	/// A layout as its file has it.
+	/// A layout as its file has it; the usual one in place of an imported one whose file is gone or damaged.
 	static func layout(_ id: String) throws -> Layout {
-		let json = isOwn(id) ? try Data(contentsOf: ownLayouts.appendingPathComponent("\(id).json")) : try data("layouts/\(id).json")
-		return try Layout(id: id, json: json)
+		if isOwn(id) {
+			if let own = kept(ownLayouts.appendingPathComponent("\(id).json"), movesAside: !isKeyboard, { try Layout(id: id, json: $0) }) {
+				return own
+			}
+			log.error("the imported layout cannot be read, the usual one stands in for it")
+			return try layout(Settings.usualLayout)
+		}
+		return try Layout(id: id, json: data("layouts/\(id).json"))
 	}
 
 	static func remove(layout id: String) throws {

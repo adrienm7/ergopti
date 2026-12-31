@@ -120,7 +120,7 @@ public final class KeySearch {
 	}
 
 	/// The letter without its accent; one that folds into two stands for its first.
-	private func plain(_ letter: UInt16) -> UInt16 { letters.fold([letter]).first.map(UInt16.init) ?? letter }
+	private func plain(_ letter: UInt16) -> UInt16 { UInt16(letters.fold([letter])[0]) }
 
 	// ======= Words =======
 
@@ -209,5 +209,5 @@ public final class KeySearch {
 	}
 
 	/// Whether « l’ » can stand before a word: it begins with a vowel, or with the h that hides one.
-	private func isElided(_ word: Units) -> Bool { word.first.map { KeySearch.elided.contains(UInt8(truncatingIfNeeded: plain($0))) } ?? false }
+	private func isElided(_ word: Units) -> Bool { KeySearch.elided.contains(letters.fold(word)[0]) }
 }

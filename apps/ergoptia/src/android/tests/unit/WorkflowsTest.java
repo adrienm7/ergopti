@@ -4,12 +4,9 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.text.InputType;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.ListView;
 import java.util.ArrayList;
 import java.util.List;
@@ -208,37 +205,6 @@ public class WorkflowsTest extends Fingers {
 	}
 
 	// ----- The settings -----
-
-	private void choose(String line) {
-		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-		Assert.assertTrue(line, d.isShowing());
-		ListView l = d.getListView();
-		List<String> all = new ArrayList<>();
-		for (int i = 0; i < l.getAdapter().getCount(); i++) {
-			all.add(l.getAdapter().getItem(i).toString());
-			if (!line.equals(l.getAdapter().getItem(i))) continue;
-			l.performItemClick(l.getAdapter().getView(i, null, l), i, i);
-			settle();
-			return;
-		}
-		Assert.fail("no line " + line + " in " + all);
-	}
-
-	private static EditText field(View v) {
-		if (v instanceof EditText) return (EditText) v;
-		if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
-			EditText t = field(((ViewGroup) v).getChildAt(i));
-			if (t != null) return t;
-		}
-		return null;
-	}
-
-	private void answer(String text) {
-		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-		field(d.getWindow().getDecorView()).setText(text);
-		d.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
-		settle();
-	}
 
 	@Test
 	public void oneIsMadeFromShortLists() throws Exception {

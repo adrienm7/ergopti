@@ -16,12 +16,12 @@ public enum TipWidths {
 		if first.reduce(0, +) <= room { return nil }
 		// The short ones keep their width, and the long ones share what is left.
 		var left = room
-		for (i, width) in first.enumerated() {
+		for (i, width) in first.dropLast().enumerated() {
 			let share = left / Double(first.count - i)
 			if width > share { return share }
 			left -= width
 		}
-		return nil
+		return left
 	}
 
 	/// The width of each offer.

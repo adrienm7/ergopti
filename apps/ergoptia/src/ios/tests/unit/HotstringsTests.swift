@@ -99,4 +99,19 @@ final class HotstringsTests: XCTestCase {
 			XCTAssertEqual(edits, vector.expect_expansions, vector.id)
 		}
 	}
+
+	/// A chain ends with the first final text, whichever link it is.
+	func testAFinalTextEndsAChain() {
+		let texts = ["ab", "cd", "ef", "gh"]
+		for last in 0..<3 {
+			let hotstrings = Hotstrings()
+			hotstrings.links = 4
+			for i in 0..<3 {
+				hotstrings.add(texts[i], texts[i + 1], i == last ? [.wordStart, .final] : [.wordStart], priority: 0)
+			}
+			let edit = hotstrings.press("ab", " ")
+			XCTAssertEqual(edit?.insert, texts[last + 1] + " ")
+			XCTAssertEqual(edit?.restore, "ab ")
+		}
+	}
 }

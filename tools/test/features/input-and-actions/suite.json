@@ -1917,7 +1917,7 @@
 		},
 		{
 			"id": "word-settings-single-source",
-			"ordinal": 1489,
+			"ordinal": 1490,
 			"name": "the word settings of the computers have the ids, the answers and the defaults of the phone, and the Lua and AutoHotkey readings of them name the same ends of a word",
 			"cmd": "node",
 			"args": ["tools/test/test-word-settings-single-source.cjs"],

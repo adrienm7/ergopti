@@ -17,8 +17,7 @@ public struct BrailleCode: Sendable {
 	}
 
 	fileprivate struct Base: Decodable {
-		let letters, digits, pairs: [Sign]
-		let opens: [Sign]?
+		let letters, digits, pairs, opens: [Sign]
 		let capital, number, letter: String
 	}
 
@@ -32,9 +31,9 @@ public struct BrailleCode: Sendable {
 		}
 
 		struct Apostrophe: Decodable {
-			let elided: Bool?
-			let after: [String]?
-			let short: [Sign]?
+			let elided: Bool
+			let after: [String]
+			let short: [Sign]
 		}
 
 		let opens, words, closes: [Sign]
@@ -42,9 +41,8 @@ public struct BrailleCode: Sendable {
 		let endings: [Ending]
 		let prefixes: [String]
 		let apostrophe: Apostrophe
-		let plural: String?
-		let emphasis: String?
-		let spelledNames: Bool?
+		let plural, emphasis: String
+		let spelledNames: Bool
 	}
 
 	/// What must stand at the left of a group of letters.
@@ -115,13 +113,13 @@ public struct BrailleCode: Sendable {
 	///   - file: Gives a file of the codes by its name.
 	init(_ id: String, file: (String) throws -> Data) throws {
 		let decoder = JSONDecoder()
-		let base = try decoder.decode(Base.self, from: file(id.split(separator: BrailleCode.more).first.map(String.init) ?? id))
+		let base = try decoder.decode(Base.self, from: file(String(id.prefix { $0 != BrailleCode.more })))
 		let more = id.contains(BrailleCode.more) ? try decoder.decode(More.self, from: file(id)) : nil
 		letters = try BrailleCode.single(base.letters)
 		digits = try BrailleCode.single(base.digits)
 		let pairs = try BrailleCode.several(base.pairs)
 		self.pairs = pairs
-		opens = try BrailleCode.single(more?.opens ?? base.opens ?? [])
+		opens = try BrailleCode.single(more?.opens ?? base.opens)
 		(capital, number, letter) = try (BrailleCode.cell(base.capital), BrailleCode.cell(base.number), BrailleCode.cell(base.letter))
 		contractions = try more.map { try Contractions($0, pairs: pairs) }
 	}
@@ -146,11 +144,11 @@ public struct BrailleCode: Sendable {
 	fileprivate static func cells(_ dots: String) throws -> [Cell] { try dots.split(separator: " ").map { try cell(String($0)) } }
 
 	private static func single(_ signs: [Sign]) throws -> [Cell: String] {
-		Dictionary(try signs.map { (try cell($0.dots), $0.text) }, uniquingKeysWith: { $1 })
+		Dictionary(uniqueKeysWithValues: try signs.map { (try cell($0.dots), $0.text) })
 	}
 
 	fileprivate static func several(_ signs: [Sign]) throws -> [[Cell]: String] {
-		Dictionary(try signs.map { (try cells($0.dots), $0.text) }, uniquingKeysWith: { $1 })
+		Dictionary(uniqueKeysWithValues: try signs.map { (try cells($0.dots), $0.text) })
 	}
 
 	/// « 1 2 5 ».
@@ -184,11 +182,11 @@ extension BrailleCode.Contractions {
 		closes = try file.closes.map { (try BrailleCode.cells($0.dots), $0.text) }
 		endings = try file.endings.map { .init(cells: try BrailleCode.cells($0.dots), after: $0.after, text: $0.text) }
 		prefixes = Set(try file.prefixes.flatMap(BrailleCode.cells))
-		(plural, spelledNames) = (file.plural ?? "", file.spelledNames ?? false)
-		emphasis = try file.emphasis.map(BrailleCode.cells)?.first
-		isElided = file.apostrophe.elided ?? false
-		shorts = try BrailleCode.several(file.apostrophe.short ?? [])
-		owns = try (file.apostrophe.after ?? []).map { own in
+		(plural, spelledNames) = (file.plural, file.spelledNames)
+		emphasis = try BrailleCode.cells(file.emphasis).first
+		isElided = file.apostrophe.elided
+		shorts = try BrailleCode.several(file.apostrophe.short)
+		owns = try file.apostrophe.after.map { own in
 			let parts = own.split(separator: "'", omittingEmptySubsequences: false).map(String.init)
 			guard parts.count == 2 else { throw KeyboardDataError("braille: « \(own) » has no apostrophe") }
 			return (parts[0], parts[1])

@@ -20,7 +20,8 @@ final class BrailleWords {
 
 	private let code: BrailleCode
 	private let more: BrailleCode.Contractions
-	private weak var known: KnownWords?
+	/// Those of the line these cells go to, which holds this reader.
+	private unowned let known: KnownWords
 	/// Whether the words may be asked: not before they are read.
 	private var isReady = false
 	/// What the cells of a part mean: its several readings ask it again and again.
@@ -40,14 +41,14 @@ final class BrailleWords {
 
 	private static func isLetters(_ text: String) -> Bool { !text.isEmpty && text.allSatisfy(\.isLetter) }
 
-	private func likely(_ text: String?) -> Int { isReady ? text.flatMap { known?.likely(Casing.lower($0)) } ?? 0 : 0 }
+	private func likely(_ text: String?) -> Int { isReady ? text.map { known.likely(Casing.lower($0)) } ?? 0 : 0 }
 
 	/// The likelier of two texts, the first when neither is a word.
 	private func likelier(_ best: String?, _ text: String?) -> String? { likely(text) > likely(best) ? text : best }
 
 	/// The text of the cells between two spaces, or nil when they have none.
 	func read(_ cells: [BrailleCode.Cell]) -> String? {
-		isReady = known?.isReady ?? false
+		isReady = known.isReady
 		parts.removeAll(keepingCapacity: true)
 		return part(cells)
 	}

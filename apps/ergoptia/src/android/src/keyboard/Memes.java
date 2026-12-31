@@ -140,7 +140,7 @@ final class Memes {
 		File part = new File(folder(c), "coming.part");
 		try {
 			if (l.size() >= MOST) throw new IOException(MOST + " images au plus");
-			ClipPictures.copy(in, part, HEAVIEST, "image de plus de 16 Mo");
+			ClipPictures.copy(in, part, HEAVIEST);
 			String end = ClipPictures.end(part);
 			Bitmap b = end == null ? null : ClipPictures.small(part, SIDE);
 			if (b == null) throw new IOException("ce fichier n’est pas une image");

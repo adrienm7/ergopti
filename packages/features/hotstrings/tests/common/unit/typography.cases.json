@@ -1,5 +1,5 @@
 {
-	"_comment": "Typography while typing (design page typography.md), replayed by the Lua, AutoHotkey and TypeScript engines. `typed` is sent one character at a time to an engine whose buffer keeps the last 256 characters. Three characters are commands: ⏸ a pause (hold the buffer, then empty it at a known start), ⎋ the caret moved elsewhere (empty the buffer at an unknown start), ⌫ Backspace (undoes the edit just made when it is undoable, else deletes one character). `settings` replaces the defaults: French, every kind on. `neutral`: French typing leaves each text as it is. `correct`: so it does with text that already is typographic.",
+	"_comment": "Typography while typing (design page typography.md), replayed by the Lua, AutoHotkey and TypeScript engines. `typed` is sent one character at a time to an engine whose buffer keeps the last 256 characters. Three characters are commands: ⏸ a pause (hold the buffer, then empty it at a known start), ⎋ the caret moved elsewhere (empty the buffer at an unknown start), ⌫ Backspace (undoes the edit just made when it is undoable, else deletes one character). `settings` replaces the defaults: French, every kind on. `neutral`: French typing leaves each text as it is. `correct`: so it does with text that already is typographic. Android and iOS have the spaces alone: they replay the vectors whose settings say so, and both lists.",
 	"vectors": [
 		{
 			"name": "the maintainer’s example",
@@ -566,6 +566,402 @@
 			"name": "braces opened before what the context holds",
 			"typed": "{ mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \"a\": l'x }\nl'eau",
 			"screen": "{ mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \"a\": l'x }\nl’eau"
+		},
+		{
+			"name": "spaces alone: signs after a typed space",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "Oui ! Non ? Si ; et : voilà",
+			"screen": "Oui ! Non ? Si ; et : voilà"
+		},
+		{
+			"name": "spaces alone: signs glued to the word",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "Oui! Non? Si; et: voilà",
+			"screen": "Oui ! Non ? Si ; et : voilà"
+		},
+		{
+			"name": "spaces alone: several signs take one space",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "Quoi ?! Non!!! Si ? ?",
+			"screen": "Quoi ?! Non !!! Si ? ?"
+		},
+		{
+			"name": "spaces alone: no space at a line start",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "? oui",
+			"screen": "? oui"
+		},
+		{
+			"name": "spaces alone: a no-break space typed after a guillemet is not doubled",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "« mot » fin",
+			"screen": "« mot » fin"
+		},
+		{
+			"name": "spaces alone: a no-break space of either width is accepted before a sign",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "mot ? mot : fin",
+			"screen": "mot ? mot : fin"
+		},
+		{
+			"name": "spaces alone: a sign taken back later",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "foo?.bar et a !== b",
+			"screen": "foo?.bar et a !== b"
+		},
+		{
+			"name": "spaces alone: a sign given back after a pause stays",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "Tu viens ⏸?⌫ Oui ?",
+			"screen": "Tu viens ? Oui ?"
+		},
+		{
+			"name": "spaces alone: Backspace gives a space back",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "Non ?⌫ Oui ?",
+			"screen": "Non ? Oui ?"
+		},
+		{
+			"name": "spaces alone: a glued sign given back is not converted by its space",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "Non?⌫ Oui",
+			"screen": "Non? Oui"
+		},
+		{
+			"name": "spaces alone: guillemets typed with their spaces",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "un « mot » la",
+			"screen": "un « mot » la"
+		},
+		{
+			"name": "spaces alone: guillemets glued to the word",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "un «mot» la",
+			"screen": "un « mot » la"
+		},
+		{
+			"name": "spaces alone: a smiley takes the space back",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "oui :) non:) fin ;) ici",
+			"screen": "oui :) non:) fin ;) ici"
+		},
+		{
+			"name": "spaces alone: a number takes its space once a space follows the colon",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "à 12:30 et étape 1: deux",
+			"screen": "à 12:30 et étape 1 : deux"
+		},
+		{
+			"name": "spaces alone: an address and a letter before a colon",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "voir https://x.fr/a?b et D: ou a@b.fr;",
+			"screen": "voir https://x.fr/a?b et D: ou a@b.fr;"
+		},
+		{
+			"name": "spaces alone: a sign that ends a line",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "oui?\nnon!\n",
+			"screen": "oui ?\nnon !\n"
+		},
+		{
+			"name": "spaces alone: nothing in a call nor between braces",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "print(a ? b) et { c: d ; e } f ?",
+			"screen": "print(a ? b) et { c: d ; e } f ?"
+		},
+		{
+			"name": "spaces alone: two spaces before a sign stay",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "oui  ?",
+			"screen": "oui  ?"
+		},
+		{
+			"name": "spaces alone: the caret comes back after a sign",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "oui ?⎋v",
+			"screen": "oui ?v"
+		},
+		{
+			"name": "spaces alone: the same sign elsewhere than where it was given back",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "oui ?⌫ oui ? non ?",
+			"screen": "oui ? oui ? non ?"
+		},
+		{
+			"name": "spaces alone: a space after a no-break space that opens no quotation stays",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "un  mot",
+			"screen": "un  mot"
+		},
+		{
+			"name": "spaces alone: a closing quote that nothing precedes stays",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "» oui\n» non",
+			"screen": "» oui\n» non"
+		},
+		{
+			"name": "spaces alone: a call that ends keeps its signs",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "voir f(x)? et (oui)!",
+			"screen": "voir f(x)? et (oui) !"
+		},
+		{
+			"name": "spaces alone: a sign given back at the end of a long text",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "Une phrase assez longue pour que la place soit connue ?⌫ ici ?",
+			"screen": "Une phrase assez longue pour que la place soit connue ? ici ?"
+		},
+		{
+			"name": "spaces alone: another sign where one was given back",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "oui ?⌫⌫⌫!",
+			"screen": "oui !"
+		},
+		{
+			"name": "spaces alone: a no-break space that begins the text",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "  oui",
+			"screen": "  oui"
+		},
+		{
+			"name": "spaces alone: periods that make no name of a file",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "(etc.)? .env? a.b?",
+			"screen": "(etc.) ? .env ? a.b?"
+		},
+		{
+			"name": "spaces alone: a call whose name ends with an underscore",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "f_(a ? b",
+			"screen": "f_(a ? b"
+		},
+		{
+			"name": "spaces alone: nothing in a fence",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "```\na ?\n```\nb ?",
+			"screen": "```\na ?\n```\nb ?"
+		},
+		{
+			"name": "spaces alone: nothing in a formula",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "=a ?\nb ?",
+			"screen": "=a ?\nb ?"
+		},
+		{
+			"name": "spaces alone: a sign after a sign and a space",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "quoi ? !",
+			"screen": "quoi ? !"
+		},
+		{
+			"name": "spaces alone: a number, a space and a colon",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "5 : oui",
+			"screen": "5 : oui"
+		},
+		{
+			"name": "spaces alone: a period and a comma take none",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "oui . non ,",
+			"screen": "oui . non ,"
 		}
 	],
 	"neutral": [

@@ -333,7 +333,7 @@ final class Learned {
 			!prefs().getBoolean(NEXT, Shared.Defaults.LEARN_NEXT)
 		) return r;
 		String w = last(before.trim());
-		if (w.isEmpty() || !before.trim().endsWith(w)) return r;
+		if (w.isEmpty()) return r;
 		return offered(LearnedCore.following(core, limits(), letters, w, Integer.MAX_VALUE), max);
 	}
 

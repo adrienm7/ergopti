@@ -22,6 +22,7 @@ import { pathToFileURL } from 'node:url';
 
 import { stringify } from 'smol-toml';
 
+import products from '#products';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 
@@ -119,6 +120,10 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
 	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
+	box.plant(
+		`${products.name('app', 'slug')}.shared/tests/corpus/keylayout/edge_cases.json`,
+		'edges'
+	);
 	for (const id of ['ergopti', 'ergol', 'optimot'])
 		box.plant(`layouts.registry/${id}/${id}.keylayout`, `keys of ${id}`);
 	box.plant('dictionary.package/catalog/common/charset.txt', 'abc');
@@ -228,14 +233,9 @@ test('all that the keyboard carries is written, and what an earlier build left i
 test('the tests get the cases of every system and the shared data', async (t) => {
 	const { box } = await made(t, { argv: [] });
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
-		...[
-			'cascade.cases.json',
-			'case.json',
-			'ergol.keylayout',
-			'ergopti.keylayout',
-			'learned_vectors.json'
-		],
-		...['live_wpm_produced_text_vectors.json', 'optimot.keylayout']
+		...['cascade.cases.json', 'case.json', 'edge_cases.json', 'ergol.keylayout'],
+		...['ergopti.keylayout', 'learned_vectors.json', 'live_wpm_produced_text_vectors.json'],
+		'optimot.keylayout'
 	]);
 	for (const name of ['cases', 'braille', 'braille-likely'])
 		assert.equal(box.read(`${OUT}/${name}.tsv`), name);

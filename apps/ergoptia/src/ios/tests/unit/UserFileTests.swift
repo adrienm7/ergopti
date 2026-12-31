@@ -40,6 +40,23 @@ final class UserFileTests: XCTestCase {
 		}
 	}
 
+	/// A folder that lets nothing move keeps the damaged file where it is; one that is gone holds none.
+	func testWhatCannotMoveStays() throws {
+		XCTAssertThrowsError(try UserFile.text(Data([0xFF, 0xFE, 0xFD])))
+		XCTAssertEqual(try UserFile.text(Data("é".utf8)), "é")
+		XCTAssertEqual(UserFile.aside(folder.appendingPathComponent("none/learned.tsv")), [])
+		try write("{")
+		var said: [URL?] = []
+		XCTAssertNil(
+			UserFile.read(file, failed: { said.append($1) }) { _ in
+				// Something else took it away while it was read: there is nothing left to move.
+				try FileManager.default.removeItem(at: self.file)
+				throw KeyboardDataError("damaged")
+			} as Data?)
+		XCTAssertEqual(said, [nil])
+		XCTAssertEqual(UserFile.aside(file), [])
+	}
+
 	/// Settings, choices, addresses and touches cut short give the usual ones.
 	func testEveryOtherFileGivesTheUsualOne() throws {
 		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))

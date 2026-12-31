@@ -40,6 +40,8 @@ struct Conjugations {
 		let reason: Reason
 		/// Whether nothing else can be meant: « il faut que tu fais », « je pense que tu a ».
 		let isSure: Bool
+		/// Whether a pronoun asks it of a form that only verbs have: « il ai », but not « she aid » nor « une fois parent ».
+		let isFirm: Bool
 	}
 
 	/// The forms one person may take, as a line of context.toml writes them.
@@ -248,7 +250,7 @@ struct Conjugations {
 		let opens = older == Context.start || language.opensAfter.contains(older)
 		let isSure = mood == .second || (at == 0 && opens && !isNoun && !isHeard && found.isWritten)
 		let reason: Reason = mood == .second ? .called : isNoun ? .noun : isSure || isHeard ? .opened : .conjugated
-		return .wrong(Agreement(form: form, reason: reason, isSure: isSure))
+		return .wrong(Agreement(form: form, reason: reason, isSure: isSure, isFirm: isSure || (!isNoun && !isHeard && found.isWritten)))
 	}
 
 	/// How many words before the typed one its subject is, 0 for the previous one, and its person.

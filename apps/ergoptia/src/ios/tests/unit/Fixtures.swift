@@ -41,14 +41,15 @@ enum Fixtures {
 
 	/// A keyboard with its own settings, a few of them changed.
 	static func model(
-		_ field: Field, _ words: WordService?, families: [String] = ["french_magickey"], pause: Pause = NoPause(), touches: Data? = nil,
-		_ change: (inout Settings) -> Void = { _ in }
+		_ field: Field, _ words: WordService?, families: [String] = ["french_magickey"], hotstrings own: Hotstrings? = nil, pause: Pause = NoPause(),
+		touches: Data? = nil, _ change: (inout Settings) -> Void = { _ in }
 	) throws -> KeyboardModel {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
 		change(&settings)
 		let typist = Typist(
-			layout: try layout(settings.layout, braille: settings.text("brailleCode")), hotstrings: try hotstrings(families),
-			spaces: try spaces(), rules: try rules(), words: words, target: field)
+			layout: try layout(settings.layout, braille: settings.text("brailleCode")), hotstrings: try own ?? hotstrings(families),
+			spaces: try spaces(), rules: try rules(),
+			words: words, target: field)
 		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
 		return try KeyboardModel(
 			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field, pause: pause, touches: touches)

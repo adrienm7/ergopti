@@ -565,7 +565,7 @@
 		},
 		"frenchSpace": {
 			"label": "No-break space before ? ! : ;",
-			"help": "In place of the space typed, in French. In a text message, one that has any can count double"
+			"help": "In French, even when the sign is typed against the word: “Oui?” becomes “Oui ?”. In a text message, one that has any can count double"
 		},
 		"unitSpace": {
 			"label": "No-break space before a unit",

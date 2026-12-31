@@ -376,6 +376,17 @@ public class SystemBackupTest {
 		for (String f : l) Assert.assertFalse(f, f.startsWith("captures/") || f.equals("layouts/notes.txt"));
 	}
 
+	/** The list of the copies names no encrypted picture; one that did would leave it on the phone. */
+	@Test
+	public void anEncryptedPictureStays() throws Exception {
+		used();
+		put("captures/" + Sealed.NAME + "1.png", new byte[9]);
+		ClipFile.write(Clips.file(c), java.util.Arrays.asList(clip(1, "", Sealed.NAME + "1.png")));
+		List<String> l = backup(SEALED, LIMIT);
+		Assert.assertTrue("" + l, l.contains("presse-papiers.json"));
+		for (String f : l) Assert.assertFalse(f, f.contains(Sealed.NAME));
+	}
+
 	/** One picture with words is too heavy, the words still go. */
 	@Test
 	public void aPictureThatDoesNotFitStays() throws Exception {
