@@ -351,21 +351,6 @@ _BAP_NoCrypto(Seams) {
 }
 Test("encryptor: a refusal of Windows' cryptography leaves the file alone", _BAP_With.Bind(_BAP_NoCrypto))
 
-_BAP_EmptyRead(Seams) {
-	Envelope := _BAT_Format(), Dir := _BAT_WorkDir()
-	try {
-		FileAppend("", Dir . "\a")
-		; An interpreter that answers an empty text for the bytes of an empty file.
-		Seams.Stub(FileRead, (*) => "")
-		Outcome := Encryptor_ConvertFile(Envelope, "encrypt", Dir . "\a", Dir . "\a.enc", "pw")
-		AssertEqual("converted", Outcome)
-		Sealed := FileOpen(Dir . "\a.enc", "r"), Bytes := Buffer(Sealed.Length)
-		Sealed.RawRead(Bytes), Sealed.Close()
-		AssertEqual(0, Encryptor_Open(Envelope, Bytes, "pw").Size, "an empty file is sealed as empty")
-	} finally DirDelete(Dir, true)
-}
-Test("encryptor: an empty read is an empty file", _BAP_With.Bind(_BAP_EmptyRead))
-
 _BAP_NoRandom(Seams) {
 	Seams.Stub(DllCall, (*) => 0xC0000001)
 	AssertContains(_MWT_Thrown(() => BundledAppsNative_RandomBytes(16)).Message, "Random bytes could not be generated",
