@@ -263,7 +263,12 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	// ======= Drawing =======
 
-	override func draw(_ rect: CGRect) { Pace.measure(.drawing) { drawKeys(in: rect) } }
+	override func draw(_ rect: CGRect) {
+		Pace.measure(.drawing) {
+			guard let trace else { return drawKeys(in: rect) }
+			trace.draws(turn: 1 / Double(window?.screen.maximumFramesPerSecond ?? 60)) { drawKeys(in: rect) }
+		}
+	}
 
 	private func drawKeys(in rect: CGRect) {
 		for key in model.board.keys where frame(key).insetBy(dx: -look.space, dy: -look.lines).intersects(rect) { drawMoving(key) }
@@ -706,6 +711,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		for touch in touches {
 			let point = touch.location(in: self)
 			guard let key = key(at: point) else { continue }
+			log(touch, key, point)
 			if model.big != nil, fingers.land(touch, key, point) {
 				delegate?.keyboardViewFeels(self, .key)
 				continue
@@ -748,6 +754,49 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		}
 		let (x, y) = position(point)
 		return model.key(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:], ratio: Float(unit.height / unit.width), time: touched)
+	}
+
+	// ======= The detailed logs =======
+
+	/// The fingers the detailed logs follow, from their landing to their lifting: a key may write before.
+	private var logged: [UITouch: Trace.Touch] = [:]
+	private var trace: Trace? { model.typist.trace }
+
+	/// Begins to follow a finger that has just landed on a key, with the keys it may have meant.
+	private func log(_ touch: UITouch, _ key: Key, _ point: CGPoint) {
+		guard let trace else { return }
+		let (unit, ground) = (unit, ground)
+		let frame = [bounds.width, bounds.height, ground.minX, 0, unit.width, unit.height].map(Double.init)
+		let screen = Double(superview?.safeAreaLayoutGuide.layoutFrame.width ?? bounds.width)
+		let board = trace.board(model.boardName(Stand(model.settings, screen: screen).side), frame: frame) { [model] in model.board.keys.map { ($0, model.sign($0)) } }
+		let (x, y) = position(point)
+		let chances = model.chances(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:], ratio: Float(unit.height / unit.width), time: touched)
+		guard let kept = trace.lands(touch.timestamp, on: key, level: model.levelNumber, board: board, chances: chances) else { return }
+		logged[touch] = kept
+		went(touch, nil)
+	}
+
+	/// Keeps every place where a finger was since the last time, those between two pictures included.
+	private func went(_ touch: UITouch, _ event: UIEvent?) {
+		guard let kept = logged[touch] else { return }
+		for each in event?.coalescedTouches(for: touch) ?? [touch] {
+			let place = each.location(in: self)
+			let pressure = each.maximumPossibleForce > 0 ? each.force / each.maximumPossibleForce : 0
+			kept.went(each.timestamp, x: Double(place.x), y: Double(place.y), pressure: Double(pressure), size: Double(each.majorRadius))
+		}
+	}
+
+	/// Does the work of a key: what it writes is told with its finger.
+	func acts(_ touch: UITouch, _ did: Trace.Did, _ work: () -> Void) {
+		guard let trace, let kept = logged[touch] else { return work() }
+		kept.did = did
+		trace.acts(kept, work)
+	}
+
+	private func lifts(_ touch: UITouch) {
+		went(touch, nil)
+		guard let kept = logged.removeValue(forKey: touch) else { return }
+		trace?.lifts(kept, touch.timestamp)
 	}
 
 	// ======= Several fingers =======
@@ -838,6 +887,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
+			went(touch, event)
 			if fingers.move(touch, event) { continue }
 			guard let press = presses[touch] else { continue }
 			let point = touch.location(in: self)
@@ -887,7 +937,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private func slideCursor(_ touch: UITouch, _ press: Press, _ point: CGPoint) {
 		let steps = Int((point.x - press.start.x) / KeyboardView.cursorStep)
 		guard steps != press.movedCursor else { return }
-		delegate?.keyboardView(self, movesCursorBy: steps - press.movedCursor)
+		acts(touch, .slide) { delegate?.keyboardView(self, movesCursorBy: steps - press.movedCursor) }
 		presses[touch]?.movedCursor = steps
 		presses[touch]?.isSpent = true
 	}
@@ -898,7 +948,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		// The key repeated while it was held: from now on the finger says what goes.
 		timers.removeValue(forKey: touch)?.invalidate()
 		presses[touch]?.erasedWords = words
-		delegate?.keyboardView(self, erasesWords: words)
+		acts(touch, .slide) { delegate?.keyboardView(self, erasesWords: words) }
 		delegate?.keyboardViewFeels(self, .opened)
 	}
 
@@ -915,6 +965,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+		// Told once the key wrote, as on Android.
+		defer { for touch in touches { lifts(touch) } }
 		for touch in touches {
 			if fingers.lift(touch) { continue }
 			guard group.contains(touch) else {
@@ -928,6 +980,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+		defer { for touch in touches { lifts(touch) } }
 		if touches.contains(where: group.contains) {
 			for touch in order { forget(touch) }
 			group.clear()
@@ -949,7 +1002,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		if let press = presses[touch], !press.isSpent {
 			if press.draws, let trace = press.trace {
 				presses[touch]?.isSpent = true
-				delegate?.keyboardView(self, drew: trace.map(position), ratio: Float(unit.height / unit.width))
+				acts(touch, .drawn) { delegate?.keyboardView(self, drew: trace.map(position), ratio: Float(unit.height / unit.width)) }
 			} else {
 				write(touch)
 			}
@@ -961,10 +1014,14 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		guard let press = presses[touch] else { return }
 		presses[touch]?.isSpent = true
 		if !press.signs.isEmpty {
-			Pace.measure(.key) { delegate?.keyboardView(self, picked: press.signs[press.chosen]) }
+			Pace.measure(.key) { acts(touch, .hold) { delegate?.keyboardView(self, picked: press.signs[press.chosen]) } }
 			return
 		}
-		Pace.measure(.key) { delegate?.keyboardView(self, pressed: press.key, on: press.level, touch: position(press.start)) }
+		Pace.measure(.key) {
+			acts(touch, press.level == nil ? .key : .slide) {
+				delegate?.keyboardView(self, pressed: press.key, on: press.level, touch: position(press.start))
+			}
+		}
 	}
 
 	private func forget(_ touch: UITouch) {

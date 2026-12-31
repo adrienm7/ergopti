@@ -71,6 +71,11 @@ final class AppModel: ObservableObject {
 				try Store.save(settings)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
+			_ = Log.begins
+			let detailed = settings.flag(Settings.detailedLogs)
+			settings.boundLogs(Date())
+			// They ended by themselves: the switch says so, here and in the keyboard.
+			if detailed != settings.flag(Settings.detailedLogs) { try Store.save(settings) }
 			Store.followBackups(settings)
 			previous = Store.previous(catalog)
 			self.settings = settings
@@ -82,7 +87,7 @@ final class AppModel: ObservableObject {
 				problem = Texts.Settings.damaged
 			}
 		} catch {
-			fatalError("the app cannot read its data: \(error)")
+			Log.fatal("app", "The app cannot read its data.", error)
 		}
 	}
 

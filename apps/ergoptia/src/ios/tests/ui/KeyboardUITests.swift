@@ -466,6 +466,21 @@ final class KeyboardUITests: XCTestCase {
 		_ = open("try")
 	}
 
+	/// The keyboard hands its logs to the app without full access, which only a real field shows.
+	func testHandsItsLogs() {
+		launch("\"detailedLogs\": true")
+		_ = open("try")
+		press("KeyT", "KeyC")
+		openSettings("logs")
+		XCTAssertTrue(app.descendants(matching: .any)["logs-on"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "no sign that they are on")
+		picture("logs")
+		app.buttons["logs-send"].firstMatch.tap()
+		let share = app.buttons["logs-share"].firstMatch
+		let came = share.waitForExistence(timeout: KeyboardUITests.patience)
+		picture("logs-asked")
+		XCTAssertTrue(came, "the keyboard gave no logs")
+	}
+
 	/// A profile says what it changes before it does, then the settings of before come back.
 	func testTriesAProfile() {
 		openSettings("backup")

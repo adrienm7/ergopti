@@ -70,7 +70,10 @@ struct SettingsPageView: View {
 	private func control(_ row: SettingsCatalog.Row) -> some View {
 		switch row.type {
 		case .switch:
-			Toggle(row.label, isOn: .init(get: { model.settings.flag(id(row)) }, set: { model.settings[id(row)] = .flag($0) }))
+			Toggle(row.label, isOn: .init(get: { model.settings.flag(id(row)) }, set: { isOn in
+				model.settings[id(row)] = .flag(isOn)
+				if row.id == Settings.detailedLogs { model.settings.boundLogs(Date()) }
+			}))
 		case .choice:
 			// A menu cuts long names: those get a page, and the row shows the one chosen under its title, whole.
 			if (row.names ?? []).contains(where: { $0.count > SettingsPageView.longestInMenu }) {
@@ -139,6 +142,7 @@ struct SettingsPageView: View {
 		case "slot:learned": WordsRow(title: row.label)
 		case "slot:addresses": AddressesRow(title: row.label)
 		case "slot:stats": StatisticsRow(title: row.label)
+		case "slot:logs": LogsRows()
 		default: preconditionFailure("nothing draws \(row.id)")
 		}
 	}

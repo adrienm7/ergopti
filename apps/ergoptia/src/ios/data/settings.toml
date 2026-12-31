@@ -334,6 +334,15 @@ rows = [
 	{ id = "systemBackup", type = "switch", default = true, label = "Inclure dans les sauvegardes d’iOS", help = "Réglages, mots appris, adresses, statistiques, appuis et copies reviennent alors sur un nouvel appareil, jamais les copies privées. Dans iCloud, Apple garde aussi les clés de la sauvegarde, sauf avec la protection avancée des données" },
 ]
 
+[[pages]]
+id = "logs"
+title = "Journaux"
+symbol = "doc.text.magnifyingglass"
+rows = [
+	{ id = "detailedLogs" },
+	{ id = "slot:logs", label = "Envoyer ou effacer les logs" },
+]
+
 # What the shared pages have and these do not, each with its reason. The build
 # stops at a shared row or slot named in neither place, and at a name the shared
 # pages no longer have. A slot, which only code can draw, is « slot:name ».
@@ -417,7 +426,6 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 
 [skipped.later]
 # Possible, and not written yet.
-"slot:logs" = "the logs of the keyboard: Android has them first"
 wordsGerman = "the country of German, which has no dictionary here yet"
 
 [skipped.after_2_0]

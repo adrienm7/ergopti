@@ -2857,8 +2857,7 @@
 						"label": "Logs détaillés",
 						"help": "Chaque appui, le texte tapé, les mots proposés et corrigés. Jamais dans un mot de passe ni un champ privé. S’éteint seul après 7 jours",
 						"default": false,
-						"redraws": true,
-						"platforms": ["android"]
+						"redraws": true
 					},
 					{
 						"type": "slot",

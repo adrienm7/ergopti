@@ -37,12 +37,12 @@ enum Store {
 		var others = Bundle.main.object(forInfoDictionaryKey: SharedGroup.toldKey) as? [String] ?? []
 		// An app of the App Store carries no profile.
 		if let profile = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") {
-			do { others += try SharedGroup.groups(profile: Data(contentsOf: profile)) } catch { log.error("no group read: \(error)") }
+			do { others += try SharedGroup.groups(profile: Data(contentsOf: profile)) } catch { Log.error("group", "The profile gives no group.", error) }
 		}
 		for name in SharedGroup.names(declared: declared, others: others) {
 			if let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) { return folder }
 		}
-		log.error("no group among \(others): the keyboard keeps its first settings")
+		Log.warn("group", "The app and the keyboard share no folder: the keyboard keeps its first settings.")
 		return nil
 	}()
 
@@ -86,6 +86,18 @@ enum Store {
 		return folder
 	}()
 
+	// ======= Logs =======
+
+	/// What the app asks the keyboard to hand over.
+	private static var orderFile: URL { shared.appendingPathComponent("logs-order.json") }
+
+	static func save(_ order: Parcel.Order?) throws {
+		if let order { return try JSONEncoder().encode(order).write(to: orderFile, options: .atomic) }
+		if FileManager.default.fileExists(atPath: orderFile.path) { try FileManager.default.removeItem(at: orderFile) }
+	}
+
+	static func order() -> Parcel.Order? { json(orderFile, Parcel.Order.self, movesAside: false) }
+
 	static func text(_ path: String) throws -> String {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
 	}
@@ -100,8 +112,7 @@ enum Store {
 	static func kept<Content>(_ file: URL, movesAside: Bool = true, _ parse: (Data) throws -> Content) -> Content? {
 		UserFile.read(file, movesAside: movesAside, failed: { error, place in
 			// The error may quote what the user typed: iOS hides it in the log of a phone.
-			let name = file.lastPathComponent
-			log.error("\(name, privacy: .public) cannot be read, now \(place?.lastPathComponent ?? "where it was", privacy: .public): \(error)")
+			Log.error("files", "\(file.lastPathComponent) cannot be read, now \(place?.lastPathComponent ?? "where it was").", error)
 		}, parse)
 	}
 
@@ -147,7 +158,7 @@ enum Store {
 		for (folder, place) in folders {
 			var (place, values) = (place, URLResourceValues())
 			values.isExcludedFromBackup = !folder.isTaken(isWanted)
-			do { try place.setResourceValues(values) } catch { log.error("iOS was not told what to back up: \(error)") }
+			do { try place.setResourceValues(values) } catch { Log.error("backup", "iOS was not told what to back up.", error) }
 			#if DEBUG
 				let read = try? URL(fileURLWithPath: place.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
 				let (taken, asked) = (read != true, folder.isTaken(isWanted))
@@ -189,7 +200,7 @@ enum Store {
 	/// The layout to type with: that of the settings, or the usual one when its file is damaged or gone.
 	static func typed(_ settings: Settings) throws -> Layout {
 		do { return try layout(settings.layout, settings) } catch {
-			log.error("the layout \(settings.layout, privacy: .public) cannot be read: \(error)")
+			Log.error("layouts", "The layout cannot be read, the usual one takes its place.", error)
 			return try layout(Settings.usualLayout)
 		}
 	}
@@ -288,7 +299,7 @@ enum Store {
 	/// Forgets a file written before the user asked to, and its damaged versions.
 	static func forget(_ file: URL, asked: Date?) {
 		guard let asked else { return }
-		do { try UserFile.forget(file, writtenBy: asked) } catch { log.error("\(file.lastPathComponent, privacy: .public) is not forgotten: \(error)") }
+		do { try UserFile.forget(file, writtenBy: asked) } catch { Log.error("files", "\(file.lastPathComponent) is not forgotten.", error) }
 	}
 
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }

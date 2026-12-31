@@ -47,6 +47,11 @@ const SPEED_CASES = repoPaths.abs(
 	'metrics',
 	'tests/common/unit/live_wpm_produced_text_vectors.json'
 );
+/** The files and the lines of the logs, on both phones. */
+const LOG_CASES = repoPaths.abs(
+	'packages',
+	'features/touch-keyboard/tests/common/unit/log_vectors.json'
+);
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
 /** The characters that decide of the space after a hotstring, which every system reads. */
@@ -459,7 +464,7 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES])
+	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, LOG_CASES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }

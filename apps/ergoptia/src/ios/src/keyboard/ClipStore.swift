@@ -48,7 +48,7 @@ enum ClipStore {
 	static func forgetDamaged(_ end: Date?) {
 		guard let end else { return }
 		for file in [plainFile, privateFile] {
-			do { try UserFile.forgetAside(file, writtenBy: end) } catch { Store.log.error("a damaged list is not forgotten: \(error)") }
+			do { try UserFile.forgetAside(file, writtenBy: end) } catch { Log.error("clips", "A damaged list is not forgotten.", error) }
 		}
 	}
 

@@ -1423,7 +1423,7 @@ Un petit outil verrouille un fichier avec un mot de passe, et le rouvre. Un fich
 | [L’application en 21 langues](#interface-languages) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Lecteurs d’écran](#phone-screen-reader) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Le clavier revient sur un nouveau téléphone](#phone-system-backup) | Non | Non | Non | Oui | Oui |
-| [Des journaux pour comprendre ce qui ne va pas](#phone-logs) | Non | Non | Non | Oui | Pas encore |
+| [Des journaux pour comprendre ce qui ne va pas](#phone-logs) | Non | Non | Non | Oui | Oui |
 | [Une pause en un raccourci](#pause-everything) | Oui | Oui | Oui | Non | Non |
 | [Des fenêtres plus faciles à lire](#readable-windows) | Oui | Oui | Oui | Non | Non |
 | [Une batterie faible](#low-battery) | Non | Non | Non | Oui | Oui |

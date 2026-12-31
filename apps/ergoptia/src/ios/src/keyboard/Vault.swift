@@ -27,7 +27,7 @@ enum Vault {
 		let data = key.withUnsafeBytes { Data($0) }
 		let item = place.merging([kSecValueData: data, kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]) { $1 }
 		let status = SecItemAdd(item as CFDictionary, nil)
-		if status != errSecSuccess { Store.log.error("no key for the private copies: \(status)") }
+		if status != errSecSuccess { Log.error("clips", "No key for the private copies, status \(status).") }
 		return status == errSecSuccess ? key : nil
 	}()
 

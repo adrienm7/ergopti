@@ -18,7 +18,7 @@ final class Beeps {
 			player.currentTime = 0
 			player.play()
 		} catch {
-			Store.log.error("no sound of \(milliseconds) ms: \(error)")
+			Log.error("sounds", "No sound of \(milliseconds) ms.", error)
 		}
 	}
 

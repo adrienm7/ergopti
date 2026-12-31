@@ -213,6 +213,10 @@ public struct Settings: Sendable {
 		var forgottenTouches: Date?
 		/// The same for the typing statistics.
 		var forgottenStatistics: Date?
+		/// The same for the logs.
+		var forgottenLogs: Date?
+		/// When the detailed logs end by themselves; nil while they are off.
+		var detailedUntil: Date?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
 		var turns: [String: Int]?
 		/// The layouts used last, the last one first.
@@ -344,6 +348,12 @@ public struct Settings: Sendable {
 	func usual(_ id: String) -> Int {
 		guard case .number(let number) = rows[id]?.default else { preconditionFailure("\(id) is no number") }
 		return number
+	}
+
+	/// What the user changed among the switches, the choices and the sliders, for the logs: the others may hold their words.
+	var told: [(id: String, value: SettingsCatalog.Value)] {
+		saved.values.filter { id, _ in rows[id].map { [.switch, .choice, .slider].contains($0.type) } ?? false }
+			.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
 	}
 
 	/// Whether the user gave this setting a value.
@@ -495,12 +505,39 @@ public struct Settings: Sendable {
 		set { saved.forgottenStatistics = newValue }
 	}
 
+	/// The same for the logs.
+	public var forgottenLogs: Date? {
+		get { saved.forgottenLogs }
+		set { saved.forgottenLogs = newValue }
+	}
+
+	/// The setting of the detailed logs.
+	public static let detailedLogs = "detailedLogs"
+
+	/// When the detailed logs end, or nil when they are off or over.
+	public func detailedUntil(_ now: Date) -> Date? {
+		guard flag(Settings.detailedLogs), let until = saved.detailedUntil, until > now else { return nil }
+		return until
+	}
+
+	/// Ties the detailed logs to their last day: they begin when they are turned on, and end once it has passed.
+	public mutating func boundLogs(_ now: Date) {
+		if !flag(Settings.detailedLogs) { return saved.detailedUntil = nil }
+		let end = now.addingTimeInterval(Double(Tuning.Logs.detailedDays) * 86_400)
+		// A clock put back would leave them on for longer than was said.
+		saved.detailedUntil = min(saved.detailedUntil ?? end, end)
+		if detailedUntil(now) == nil {
+			restore(Settings.detailedLogs)
+			saved.detailedUntil = nil
+		}
+	}
+
 	/// Takes all the choices of other settings. What was forgotten stays so, and nothing chosen over the keys comes back.
 	public mutating func replace(by other: Settings) {
 		let now = saved
 		saved = other.saved
 		(saved.forgotten, saved.forgottenAddresses, saved.forgottenCopies) = (now.forgotten, now.forgottenAddresses, now.forgottenCopies)
-		(saved.forgottenStatistics, saved.forgottenTouches) = (now.forgottenStatistics, now.forgottenTouches)
+		(saved.forgottenStatistics, saved.forgottenTouches, saved.forgottenLogs) = (now.forgottenStatistics, now.forgottenTouches, now.forgottenLogs)
 		saved.turns = now.turns
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
@@ -509,7 +546,8 @@ public struct Settings: Sendable {
 	public mutating func reset() {
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
-			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns)
+			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, forgottenLogs: saved.forgottenLogs,
+			turns: saved.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

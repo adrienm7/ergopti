@@ -1423,7 +1423,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | [The app in 21 languages](#interface-languages) | Yes | Yes | Yes | Not yet | Not yet |
 | [Screen readers](#phone-screen-reader) | In another form | In another form | In another form | Yes | Yes |
 | [The keyboard comes back on a new phone](#phone-system-backup) | No | No | No | Yes | Yes |
-| [Logs that tell what went wrong](#phone-logs) | No | No | No | Yes | Not yet |
+| [Logs that tell what went wrong](#phone-logs) | No | No | No | Yes | Yes |
 | [Pause it with one shortcut](#pause-everything) | Yes | Yes | Yes | No | No |
 | [Windows easier to read](#readable-windows) | Yes | Yes | Yes | No | No |
 | [A low battery](#low-battery) | No | No | No | Yes | Yes |

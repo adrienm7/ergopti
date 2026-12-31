@@ -185,6 +185,10 @@ final class BigFingers {
 	private func write(_ touch: UITouch) {
 		order.removeAll { $0 === touch }
 		guard let finger = fingers.removeValue(forKey: touch) else { return }
+		view.acts(touch, finger.letters.isEmpty ? .key : .hold) { write(finger) }
+	}
+
+	private func write(_ finger: Finger) {
 		let key = finger.key
 		if key.kind == .space {
 			if !finger.hasMoved { view.delegate?.keyboardView(view, pressed: key, on: nil, touch: nil) }

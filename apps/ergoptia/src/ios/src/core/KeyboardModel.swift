@@ -987,11 +987,26 @@ public final class KeyboardModel {
 		let spread = reach(at: time)
 		if near.kind != .character || spread == 0 || likely.isEmpty { return near }
 		if fromCenter(near) < KeyboardModel.heart * KeyboardModel.heart { return near }
-		func chance(_ key: Key) -> Float {
-			guard let value = value(key), value.count == 1, value.first!.isLetter else { return KeyboardModel.sign }
-			return KeyboardModel.rare + (likely[Casing.lower(value)] ?? 0)
+		return scores(atX: x, y: y, likely: likely, ratio: ratio, spread: spread).max { $0.score < $1.score }?.key ?? near
+	}
+
+	/// How likely each letter is under a finger: the logarithm of its chance, but for what all of them share.
+	private func scores(atX x: Float, y: Float, likely: [String: Float], ratio: Float, spread: Float) -> [(key: Key, score: Float)] {
+		board.keys.filter { $0.kind == .character }.map { key in
+			let aim = aim(key)
+			let dx = x - key.x - key.width / 2 - aim.x
+			let dy = (y - key.y - key.height / 2 - aim.y) * ratio
+			let value = value(key)
+			let isLetter = value.map { $0.count == 1 && $0.first!.isLetter } ?? false
+			let chance = isLetter ? KeyboardModel.rare + (likely[Casing.lower(value!)] ?? 0) : KeyboardModel.sign
+			return (key, log(chance) - (dx * dx + dy * dy) / (2 * spread * spread))
 		}
-		func score(_ key: Key) -> Float { log(chance(key)) - fromCenter(key) / (2 * spread * spread) }
-		return board.keys.filter { $0.kind == .character }.max { score($0) < score($1) } ?? near
+	}
+
+	/// The letters a finger may have meant, for the detailed logs; none where the keys do not guess.
+	public func chances(atX x: Float, y: Float, likely: [String: Float], ratio: Float, time: Double) -> [(key: String, chance: Double)] {
+		let spread = reach(at: time)
+		guard spread > 0, page == .letters, big == nil else { return [] }
+		return scores(atX: x, y: y, likely: likely, ratio: ratio, spread: spread).map { ($0.key.traced, Double($0.score)) }
 	}
 }
