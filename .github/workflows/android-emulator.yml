@@ -109,6 +109,25 @@ jobs:
           name: android-emulator-apps
           path: ${{ runner.temp }}/apps
 
+      # The server closed an archive before its end once. What it does not have is not asked again
+      - name: Download the system of the phone
+        env:
+          PAUSE_SECONDS: '20'
+        run: |
+          set -euo pipefail
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          said="$RUNNER_TEMP/sdkmanager.txt"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          for try in 1 2 3; do
+            if "$sdkmanager" --install platform-tools emulator "$IMAGE" 2> "$said" > /dev/null; then exit 0; fi
+            cat "$said" >&2
+            if grep -q 'Failed to find package' "$said"; then break; fi
+            echo "::warning::The system of the phone was not downloaded (try $try of 3); the keyboard was not tried yet."
+            if [ "$try" -lt 3 ]; then sleep "$PAUSE_SECONDS"; fi
+          done
+          echo '::error::The system of the phone could not be downloaded: the keyboard was not tried.'
+          exit 1
+
       - name: Install the emulated phone
         run: |
           set -euo pipefail
@@ -118,11 +137,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
-          yes | "$tools/sdkmanager" --licenses > /dev/null || true
-          "$tools/sdkmanager" --install platform-tools emulator "$IMAGE" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
-          echo no | "$tools/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
           # Before Android 12 no command plugs a keyboard: the phone has one of its own
           if [ "$API" -lt 31 ]; then echo 'hw.keyboard=yes' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"; fi
 
