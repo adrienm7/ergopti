@@ -37,6 +37,7 @@ RegistryLimitsCount(Section, Key) {
 		"system_install_output_bytes", 262144,
 		"ledger_verify_step_bytes", 524288,
 		"ledger_import_step_bytes", 262144,
+		"ledger_read_tail_bytes", 6144,
 		"ledger_rewrite_block_bytes", 65536,
 		"ledger_rewrite_checkpoint_bytes", 4194304,
 		"ledger_rewrite_tail_bytes", 256,
