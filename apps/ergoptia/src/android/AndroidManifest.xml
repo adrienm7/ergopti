@@ -35,6 +35,12 @@
       <intent-filter><action android:name="android.service.textservice.SpellCheckerService"/></intent-filter>
       <meta-data android:name="android.view.textservice.scs" android:resource="@xml/speller"/>
     </service>
+    <activity android:name="keyboard.Notepad" android:exported="false" android:theme="@style/Over" android:excludeFromRecents="true" android:taskAffinity="" android:configChanges="keyboard|keyboardHidden"/>
+    <!-- What a touch on a widget asks, the day that changes and the language of the phone; then each widget (build-apk.cjs). -->
+    <receiver android:name="keyboard.Widget" android:exported="false">
+      <intent-filter><action android:name="android.intent.action.LOCALE_CHANGED"/></intent-filter>
+    </receiver>
+{widgets}
     <!-- Android calls it when a sensitive copy has had its time. -->
     <receiver android:name="keyboard.Forget" android:exported="false"/>
     <!-- Layouts for Android's own settings of a physical keyboard: only its list is read, by Android. -->

@@ -38,6 +38,7 @@ const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
 const systemLayouts = require('./make-system-layouts.cjs');
+const widgets = require('./make-widgets.cjs');
 const { ANDROID, OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
 
@@ -105,7 +106,8 @@ function resources() {
 		application_id: `${manifest.reverse_dns.current}.clavier`,
 		version_code: String(VERSION.code),
 		version_name: VERSION_NAME,
-		app_label: manifest.products.app.current.display
+		app_label: manifest.products.app.current.display,
+		widgets: widgets.receivers()
 	};
 	const text = fs
 		.readFileSync(path.join(ANDROID, 'AndroidManifest.xml'), 'utf8')
@@ -116,7 +118,7 @@ function resources() {
 	fs.writeFileSync(path.join(OUT, 'AndroidManifest.xml'), text);
 	fs.cpSync(path.join(ANDROID, 'res'), path.join(OUT, 'res'), { recursive: true });
 	icon();
-	for (const [file, text] of systemLayouts.files()) resource(file, text);
+	for (const [file, text] of [...systemLayouts.files(), ...widgets.files()]) resource(file, text);
 }
 
 /** Writes one file of the resources. */
@@ -222,9 +224,13 @@ function main() {
 		...['-G', `out/${STARTED}`]
 	]);
 	fs.writeFileSync(path.join(OUT, 'gen', 'keyboard', 'Shared.java'), sharedClass());
+	fs.mkdirSync(widgets.CLASSES, { recursive: true });
+	for (const [file, text] of widgets.classes())
+		fs.writeFileSync(path.join(widgets.CLASSES, file), text);
 	const sources = [
 		path.join(ANDROID, SOURCES),
 		path.join(OUT, 'gen', 'keyboard'),
+		widgets.CLASSES,
 		...ENGINES
 	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
 	run('javac', [

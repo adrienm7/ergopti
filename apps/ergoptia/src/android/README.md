@@ -58,9 +58,16 @@ has none.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means
   per key, stays on the device and in its backups, and learns nothing in a password. `AimsPicture` shows it in the settings.
-- `Stats`: the typing statistics, on until turned off: five numbers per day in the file `typing`, as the computers count
-  them, never the text, on the device and in its backups only; nothing in a password or private field. `StatsPage` shows and
-  erases them.
+- `Stats`: the typing statistics, on until turned off: eight numbers per day in the file `typing`, the five the computers
+  count and what hotstrings, suggestions and corrections saved, and the same per hour for 30 days in `typingHours`; never
+  the text, on the device only (the days also go in its backups); nothing in a password or private field. `StatsPage` shows
+  and erases them.
+- `Widgets`: the widgets of the home screen, from `widgets.json` of the touch-keyboard package. `make-widgets.cjs` gives each
+  its receiver, its names and its sizes at build time. `Figures` computes what they show, held to the shared cases;
+  `Items` says what those without a number hold; `Faces` draws every one, with `Face` for its shapes and `Tones` for its
+  colors, for the launcher, the page of the app and the picker alike. Nothing wakes the phone: they are drawn when the
+  keyboard closes, when a choice changes, and after midnight once the phone is awake. `Tally` counts the keys, the
+  languages and the applications only while a widget shows them, and erases them with the last one; no backup takes them.
 - `Names`: the names of the contacts and of the applications as known words, each off until asked for; they are read into
   memory, written nowhere, and never learned.
 - `Glide`: which word a finger drew over the keys, on any layout; `Drawn` holds its words and listens to the text before

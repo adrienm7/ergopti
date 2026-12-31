@@ -97,6 +97,7 @@ final class Dictee implements RecognitionListener {
 		start(engine(c));
 	}
 
+	static final String NONE = "Aucune dictée sur ce téléphone";
 	private String engine;
 
 	private void start(String e) {
@@ -106,7 +107,7 @@ final class Dictee implements RecognitionListener {
 			return;
 		}
 		if (e.equals(SYSTEM) && !SpeechRecognizer.isRecognitionAvailable(c)) {
-			host.fix("Aucune dictée sur ce téléphone");
+			host.fix(NONE);
 			return;
 		}
 		stop();

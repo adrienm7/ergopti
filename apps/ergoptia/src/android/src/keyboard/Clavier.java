@@ -78,6 +78,10 @@ public class Clavier
 	private Clips clips;
 	private Typed typed;
 	private Stats stats;
+	/** The totals that some widgets show, only counted for them. */
+	private Tally tally;
+	/** What wrote more than its key since `notes`: a hotstring, the completion or a correction. */
+	private int by;
 	/** Whether the keys of this field are counted, wherever they do not write in a page of ours; and shown in the bar. */
 	private boolean counted, gauged;
 	/** How many characters were written and removed since a key or a suggestion began its work. */
@@ -111,6 +115,7 @@ public class Clavier
 		clips = Clips.starting(this, this);
 		typed = new Typed(this);
 		stats = new Stats(this);
+		tally = new Tally(this);
 		clips.then = new Runnable() {
 			public void run() {
 				captured();
@@ -1014,6 +1019,22 @@ public class Clavier
 	/** Begins to note what a key or a suggestion writes; `counts` ends it. */
 	private void notes() {
 		made = gone = 0;
+		by = Stats.CORRECTION;
+	}
+
+	/** Counts the key, the language and the application of what is typed, for the widgets that show them. */
+	private void tally(String v) {
+		if (!tally.counts() || !listens()) return;
+		if (tally.keys()) {
+			Layout on = pressed();
+			String code = on.code(v);
+			if (code != null) tally.key(on.id, code);
+		}
+		if (tally.languages()) {
+			String language = words.language(before());
+			tally.language(language == null ? layout.lang : language);
+		}
+		tally.app(app);
 	}
 
 	/**
@@ -1025,7 +1046,7 @@ public class Clavier
 		long now = now();
 		int own = key ? 1 : 0;
 		if (key) stats.key(false, now);
-		if (made != own || gone != 0) stats.wrote(made, gone + own, now);
+		if (made != own || gone != 0) stats.wrote(made, gone + own, by, now);
 		speed();
 	}
 
@@ -1033,6 +1054,23 @@ public class Clavier
 	long now() {
 		return System.currentTimeMillis();
 	}
+
+	/** What the widgets show may have changed; drawn once the keyboard is gone, and never without one. */
+	private final Runnable widgets = new Runnable() {
+		public void run() {
+			Widgets.draw(
+				Clavier.this,
+				"days",
+				"hours",
+				Tally.KEYS,
+				Tally.LANGUAGES,
+				Tally.APPS,
+				"clips",
+				"learned",
+				"emojis"
+			);
+		}
+	};
 
 	private static final int STOPPED_MS = Shared.Tuning.TYPIST_STOPPED_MS;
 	/** Puts the speed back to 0 once the user stops. */
@@ -1078,6 +1116,8 @@ public class Clavier
 		if (view != null) view.aims.save();
 		hand.removeCallbacks(slowed);
 		stats.save();
+		tally.save();
+		if (Widgets.any(this)) hand.post(widgets);
 		clips.tidy();
 		captures.stop();
 		if (dictee.on()) dictee.stop();
@@ -1468,12 +1508,18 @@ public class Clavier
 			String spelled = spelling(b, ch, e);
 			// The word was given back: its hotstring would write it again.
 			if (spelled != null && refused.contains(e.trigger)) e = null;
-			if (e == null && accept(b, ch)) return true;
+			if (e == null && accept(b, ch)) {
+				by = Stats.COMPLETION;
+				return true;
+			}
 			if (e == null) teach(b, ch);
 			boolean guessed = guessing() && guess.live();
 			if ((e == null || spelled != null) && !guessed && !ch.equals(LINE) && correct(b, ch)) return true;
 			if (e == null) count(b, ch);
-			else written = e.insert.trim();
+			else {
+				written = e.insert.trim();
+				by = Stats.HOTSTRING;
+			}
 			if (e != null) {
 				if (ch.equals(Hotstrings.MAGIC)) apart(
 					e.remove,
@@ -1732,6 +1778,7 @@ public class Clavier
 			pressed(false);
 			return;
 		}
+		tally(v);
 		notes();
 		for (int i = 0; i < v.length(); ) {
 			int n = Character.charCount(v.codePointAt(i));
@@ -1789,6 +1836,7 @@ public class Clavier
 		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
 			Hotstrings.Edit e = quiet() ? null : hot().match(before(), "\n");
 			if (e != null) {
+				by = Stats.HOTSTRING;
 				String s = e.insert;
 				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
 			} else {
@@ -4328,6 +4376,7 @@ public class Clavier
 	@Override
 	public void takes(Tip t) {
 		notes();
+		by = Stats.COMPLETION;
 		t.run();
 		counts(false);
 	}

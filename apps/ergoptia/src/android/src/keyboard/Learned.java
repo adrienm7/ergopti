@@ -96,6 +96,11 @@ final class Learned {
 		);
 	}
 
+	/** How many words are kept, read from the file. */
+	static int size(Context c) {
+		return new Learned(c).all().size();
+	}
+
 	/** Waits for the last version of the file. */
 	private static void settle() {
 		// A reading on that very thread comes after what was written before it, and would wait for ever for what comes next.

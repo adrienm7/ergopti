@@ -72,6 +72,8 @@ const INPUTS = Object.freeze(
 		// The times of the statistics, how long a workflow may wait, and what one may hold.
 		'{ergoptia.shared}/core/timing/data/constants.toml',
 		'{workflows}/catalog/common/steps.json',
+		// Which finger types each key, for the widget of the hands.
+		'{analyzer}/catalog/common/analysis_model.json',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',
@@ -98,7 +100,7 @@ const INPUTS = Object.freeze(
 		'{workflows}/tests/common/unit/',
 		'{actions}/catalog/common/send_keys.json',
 		'{ergoptia.shared}/tests/corpus/action_parameters/send_input_vectors.json',
-		'{i18n.package}/locales/fr.json',
+		'{i18n.package}/locales/',
 		'{ergoptia.shared}/core/timing/data/constants.toml',
 		'{ergoptia.shared}/layouts/data/keycodes/key_names.json',
 		'{tap_hold.package}/_generated/',

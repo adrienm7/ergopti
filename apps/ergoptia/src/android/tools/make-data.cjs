@@ -118,6 +118,8 @@ const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants
 /** The rules of the file of words, which own how it begins and the most times a line may count. */
 const FILE_RULES = repoPaths.abs('dictionary.package', 'src', 'common/engine/learned_share.lua');
 const FRENCH = repoPaths.abs('i18n.package', 'locales/fr.json');
+/** Which finger types each key, which the analyzer owns. */
+const FINGERS = repoPaths.abs('analyzer', 'catalog/common/analysis_model.json');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 /** What a file of learned words changed, or why nothing did: the sentences of every system. */
 const IMPORT_TEXT = 'learned_words.import';
@@ -241,6 +243,22 @@ function statistics() {
 	return { periods, figures, timings };
 }
 
+/** The widgets of the home screen that this system has; the reasons of the others stay in their file. */
+function widgets() {
+	const { widgets: all, absent, ...rest } = readJson(touch('widgets.json'));
+	const here = ({ platforms }) => platforms.includes('android');
+	const shown = (list) => list.filter(here).map(({ platforms, ...item }) => item);
+	return { ...rest, widgets: shown(all), tips: shown(rest.tips) };
+}
+
+/** The finger of each key, for the usual typing with ten of them. */
+const fingers = () => ({
+	keys: Object.entries(readJson(FINGERS).fingerings.standard).map(([code, finger]) => ({
+		code,
+		finger
+	}))
+});
+
 const rowsOf = (pages) =>
 	Object.values(pages).flatMap((sections) => sections.flatMap(({ rows }) => rows));
 
@@ -319,7 +337,9 @@ function sharedClass() {
 			WrapSymbols: wrapSymbols(),
 			Defaults: defaultsTable(settingsPages().declared),
 			Tuning: tuning(),
-			Texts: texts()
+			Texts: texts(),
+			Widgets: widgets(),
+			Fingers: fingers()
 		}
 	);
 }

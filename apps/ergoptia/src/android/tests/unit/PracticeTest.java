@@ -135,8 +135,25 @@ public class PracticeTest extends Bench {
 	}
 
 	@Test
-	public void aUsualLayoutHasNoTraining() {
-		assertTrue(open(Shared.Defaults.LAYOUT).isFinishing());
+	public void aUsualLayoutHasTheWordsOfTheDay() throws Exception {
+		Practice p = open(Shared.Defaults.LAYOUT);
+		assertFalse(p.isFinishing());
+		java.lang.reflect.Field f = Practice.class.getDeclaredField("words");
+		f.setAccessible(true);
+		List<?> asked = (List<?>) f.get(p);
+		// The very words the widget of the exercise shows that day, all of them.
+		Layout l = Store.layout(p);
+		assertEquals(Practice.today(l, Figures.of(p, System.currentTimeMillis()).today), asked);
+		for (int day = 0; day < Shared.Practice.WORDS.length; day++) for (String word : Practice.today(l, day))
+			assertFalse("no key writes the hyphen of " + word, word.contains("-"));
+		assertEquals(Shared.Widgets.LIMITS_EXERCISE_WORDS, asked.size());
+	}
+
+	@Test
+	public void anotherAlphabetIsAskedItsOwnLetters() {
+		Practice p = open("jcuken");
+		assertFalse(p.isFinishing());
+		assertTrue(Practice.today(Store.layout(p), 0).isEmpty());
 	}
 
 	/** The bar offers it once, when the text is empty. */

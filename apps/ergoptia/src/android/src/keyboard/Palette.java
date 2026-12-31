@@ -371,7 +371,7 @@ final class Palette {
 	}
 
 	/** A darker shade stays vivid, where black alone would turn orange into brown. */
-	private static int shade(int color, int to, float t) {
+	static int shade(int color, int to, float t) {
 		if (to == WHITE) return mix(color, to, t);
 		float[] h = new float[3];
 		Color.colorToHSV(color, h);

@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * How much was typed each day, as the computers count it (the metrics service): five numbers for each day, in a
- * file of their own that no exported copy of the settings takes. It hears that a key was pressed and how many
+ * How much was typed each day, as the computers count it (the metrics service): eight numbers for each day and,
+ * for the last weeks, for each hour, in files of their own that no exported copy of the settings takes. It hears that a key was pressed and how many
  * characters were written, never which ones, nor in which application.
  */
 final class Stats {
@@ -18,10 +18,20 @@ final class Stats {
 	static final String ON = "stats",
 		BAR = "statsBar",
 		/** The file of the numbers, apart from the settings. */
-		FILE = "typing";
+		FILE = "typing",
+		/** The file of the hours, which no backup takes. */
+		HOURS = "typingHours";
+	/** What wrote more than was typed. */
+	static final int HOTSTRING = 0,
+		COMPLETION = 1,
+		CORRECTION = 2;
 	/** The characters of a word: the canon of metrics.lua and metrics_wpm.js, which wpm_vectors.json holds. */
 	static final double WORD = Shared.Tuning.STATS_WORD_LENGTH;
 	private static final double MINUTE_MS = java.util.concurrent.TimeUnit.MINUTES.toMillis(1);
+	private static final long HOUR_MS = java.util.concurrent.TimeUnit.HOURS.toMillis(1);
+
+	/** How many numbers an earlier version wrote for a day. */
+	private static final int OLD = 5;
 
 	/** What one day, or several, add up to. */
 	static final class Day {
@@ -32,6 +42,8 @@ final class Stats {
 		long time;
 		/** The characters a hotstring, a correction or a suggestion wrote, and those they took the place of. */
 		int produced, replaced;
+		/** What a hotstring, the completion and a correction each saved; a day of an earlier version does not tell. */
+		final int[] saved = new int[3];
 
 		void add(Day d) {
 			keys += d.keys;
@@ -39,20 +51,42 @@ final class Stats {
 			time += d.time;
 			produced += d.produced;
 			replaced += d.replaced;
+			for (int i = 0; i < saved.length; i++) saved[i] += d.saved[i];
 		}
 
 		void clear() {
 			keys = errors = produced = replaced = 0;
 			time = 0;
+			Arrays.fill(saved, 0);
+		}
+
+		private void key(boolean erases, long delay) {
+			keys++;
+			if (erases) errors++;
+			time += delay;
+		}
+
+		private void wrote(int count, int over, int by) {
+			produced += count;
+			replaced += over;
+			saved[by] += count - over;
+		}
+
+		/** The characters the keyboard saved. */
+		int gain() {
+			return Math.max(0, produced - replaced);
 		}
 
 		/** The words per minute, with the text the keyboard wrote by itself. */
 		double speed() {
-			return Stats.speed(keys + Math.max(0, produced - replaced), time, WORD);
+			return Stats.speed(keys + gain(), time, WORD);
 		}
 
 		String write() {
-			return keys + "," + errors + "," + time + "," + produced + "," + replaced;
+			StringBuilder b = new StringBuilder().append(keys).append(',').append(errors).append(',').append(time);
+			b.append(',').append(produced).append(',').append(replaced);
+			for (int n : saved) b.append(',').append(n);
+			return b.toString();
 		}
 
 		static Day read(String s) {
@@ -63,6 +97,7 @@ final class Stats {
 			d.time = Long.parseLong(f[2]);
 			d.produced = Integer.parseInt(f[3]);
 			d.replaced = Integer.parseInt(f[4]);
+			for (int i = 0; i < d.saved.length && OLD + i < f.length; i++) d.saved[i] = Integer.parseInt(f[OLD + i]);
 			return d;
 		}
 	}
@@ -82,7 +117,7 @@ final class Stats {
 	}
 
 	/** The days of the file, those older than the longest period shown erased. */
-	private static TreeMap<String, Day> days(Context c, long now) {
+	static TreeMap<String, Day> days(Context c, long now) {
 		if (known != null) return known;
 		known = new TreeMap<String, Day>();
 		int longest = 0;
@@ -97,7 +132,7 @@ final class Stats {
 	}
 
 	/** The dates are those of the computers, whatever the calendar of the phone. */
-	private static GregorianCalendar midnight(long now) {
+	static GregorianCalendar midnight(long now) {
 		GregorianCalendar d = new GregorianCalendar();
 		d.setTimeInMillis(now);
 		d.set(GregorianCalendar.HOUR_OF_DAY, 0);
@@ -124,6 +159,41 @@ final class Stats {
 		return name(d);
 	}
 
+	/** The hours of each day, those too old erased; null until a widget or a key asks for them. */
+	private static TreeMap<String, Day[]> hours;
+	private static final int HOURS_OF_DAY = 24;
+
+	static TreeMap<String, Day[]> hours(Context c, long now) {
+		if (hours != null) return hours;
+		hours = new TreeMap<String, Day[]>();
+		SharedPreferences p = c.getSharedPreferences(HOURS, Context.MODE_PRIVATE);
+		String first = first(Shared.Widgets.LIMITS_HOURS_DAYS, now);
+		SharedPreferences.Editor old = null;
+		for (Map.Entry<String, ?> e : p.getAll().entrySet()) {
+			if (e.getKey().compareTo(first) < 0) {
+				old = (old == null ? p.edit() : old).remove(e.getKey());
+				continue;
+			}
+			Day[] of = new Day[HOURS_OF_DAY];
+			for (String hour : ((String) e.getValue()).split(";")) {
+				int cut = hour.indexOf(':');
+				of[Integer.parseInt(hour.substring(0, cut))] = Day.read(hour.substring(cut + 1));
+			}
+			hours.put(e.getKey(), of);
+		}
+		if (old != null) old.apply();
+		return hours;
+	}
+
+	private static String write(Day[] of) {
+		StringBuilder b = new StringBuilder();
+		for (int i = 0; i < of.length; i++) if (of[i] != null) b.append(b.length() == 0 ? "" : ";")
+			.append(i)
+			.append(':')
+			.append(of[i].write());
+		return b.toString();
+	}
+
 	/** What the last days add up to, today included. */
 	static Day sum(Context c, int days, long now) {
 		Day all = new Day();
@@ -135,7 +205,10 @@ final class Stats {
 	static void forget(Context c) {
 		// The days stay, empty: the open keyboard holds the one of today.
 		if (known != null) for (Day d : known.values()) d.clear();
+		if (hours != null) for (Day[] of : hours.values()) for (Day d : of) if (d != null) d.clear();
 		file(c).edit().clear().apply();
+		c.getSharedPreferences(HOURS, Context.MODE_PRIVATE).edit().clear().apply();
+		Tally.forget(c);
 	}
 
 	// ----- The keys -----
@@ -148,6 +221,10 @@ final class Stats {
 	private Day day;
 	private String date;
 	private long from, to;
+	/** The hours of today, the one that runs and when it ends. */
+	private Day[] parts;
+	private Day hour;
+	private long until;
 	private boolean dirty;
 	/** When characters were written lately and how many each time, the oldest first, for the speed of the moment. */
 	private long[] times = new long[ROOM];
@@ -184,30 +261,44 @@ final class Stats {
 		to = d.getTimeInMillis();
 		day = days(c, now).get(date);
 		if (day == null) known.put(date, (day = new Day()));
+		parts = hours(c, now).get(date);
+		if (parts == null) hours.put(date, (parts = new Day[HOURS_OF_DAY]));
+		until = 0;
 		return day;
+	}
+
+	/** The hour that runs, of the day `today` has just found. */
+	private Day hour(long now) {
+		if (now < until && now >= until - HOUR_MS) return hour;
+		GregorianCalendar d = new GregorianCalendar();
+		d.setTimeInMillis(now);
+		int i = d.get(GregorianCalendar.HOUR_OF_DAY);
+		until = now + HOUR_MS - (d.get(GregorianCalendar.MINUTE) * (long) MINUTE_MS + (now % (long) MINUTE_MS));
+		if (parts[i] == null) parts[i] = new Day();
+		return (hour = parts[i]);
 	}
 
 	/** A key was pressed that writes a character, or erases. */
 	void key(boolean erases, long now) {
 		if (!listens) return;
 		Day d = today(now);
-		d.keys++;
-		if (erases) d.errors++;
 		// A clock set back tells nothing of the time between two keys, and what was written « later » is of no moment.
 		if (now < previous) size = 0;
 		long delay = previous == 0 ? 0 : Math.max(0, now - previous);
-		if (delay <= Shared.Statistics.TIMINGS_PAUSE) d.time += delay;
+		if (delay > Shared.Statistics.TIMINGS_PAUSE) delay = 0;
+		d.key(erases, delay);
+		hour(now).key(erases, delay);
 		previous = now;
 		dirty = true;
 		if (!erases) record(1, now);
 	}
 
 	/** The keyboard wrote characters by itself in the place of others, the key that asked for it included. */
-	void wrote(int count, int over, long now) {
+	void wrote(int count, int over, int by, long now) {
 		if (!listens || (count == 0 && over == 0)) return;
 		Day d = today(now);
-		d.produced += count;
-		d.replaced += over;
+		d.wrote(count, over, by);
+		hour(now).wrote(count, over, by);
 		dirty = true;
 		for (int left = over; left > 0 && size > 0; ) {
 			int taken = Math.min(left, counts[size - 1]);
@@ -252,12 +343,16 @@ final class Stats {
 	/** Writes the day, on another thread. */
 	void save() {
 		// Nothing left: the numbers were erased meanwhile.
-		if (dirty && (day.keys > 0 || day.produced > 0)) file(c).edit().putString(date, day.write()).apply();
+		if (dirty && (day.keys > 0 || day.produced > 0)) {
+			file(c).edit().putString(date, day.write()).apply();
+			c.getSharedPreferences(HOURS, Context.MODE_PRIVATE).edit().putString(date, write(parts)).apply();
+		}
 		dirty = false;
 	}
 
 	/** Forgets what was read, for the tests alone: another start of the application. */
 	static void restart() {
 		known = null;
+		hours = null;
 	}
 }

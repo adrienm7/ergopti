@@ -20,6 +20,7 @@ import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
 import wordFiles from './word-files.cjs';
+import widgets from './make-widgets.cjs';
 import workflows from './workflow-texts.cjs';
 import products from '#products';
 import { createRequire } from 'node:module';
@@ -420,6 +421,7 @@ for (const folder of ['braille', 'hotstrings', 'layouts', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
 downloads();
 rules();
+fs.writeFileSync(path.join(ASSETS, 'widgets'), widgets.assets());
 scores();
 pen();
 braille();
