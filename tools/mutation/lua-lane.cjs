@@ -23,7 +23,8 @@
  * 4. Only tests/unit counts: a meta test reads the source text, so it would
  *    kill a mutant without ever running the code.
  * 5. The file a run stopped in kills only once confirmed, run alone
- *    (confirm.cjs). Otherwise the files after it judge.
+ *    (confirm.cjs). Otherwise the files after it judge, or each one alone when
+ *    nothing told where the run stopped.
  * ==============================================================================
  */
 
@@ -64,6 +65,8 @@ const MEMORY_KB = 1536 * 1024;
 const STATEMENT_LINES = 40;
 
 const MOST_OUTPUT = 200000;
+// What an ended command printed is read at once, unless a process it left holds its output open.
+const DRAIN_MS = 1000;
 const LOADING = />>> Loading (\S+)/g;
 const LOADING_LINE = />>> Loading \S+\n/g;
 
@@ -126,10 +129,21 @@ function run(command, args, options) {
 			clearTimeout(timer);
 			reject(error);
 		});
-		child.on('exit', (status) => {
+		let status = null;
+		let drain = null;
+		child.on('exit', (code) => {
 			clearTimeout(timer);
+			status = code;
 			// A child the test left behind would hold the output pipes open.
 			stop();
+			drain = setTimeout(() => {
+				child.stdout.destroy();
+				child.stderr.destroy();
+			}, DRAIN_MS);
+		});
+		// The command can end before its last words are read: the run ends with its output.
+		child.on('close', () => {
+			clearTimeout(drain);
 			resolve({ status, timedOut, output: output.text() });
 		});
 	});
@@ -233,6 +247,9 @@ function constructorsAround(tokens, offset) {
 
 /** One driver's unit suite, in the sandboxes. */
 class LuaLane {
+	// Several test files share a run: see « --rejudge-survivors ».
+	inRuns = true;
+
 	constructor({ driver, files, roots, cache, repo = REPO_ROOT }) {
 		Object.assign(this, DRIVERS[driver], { driver, roots, cache, repo });
 		this.base = path.dirname(roots[0]);
@@ -416,6 +433,15 @@ class LuaLane {
 		);
 	}
 
+	/** The files of a run whose end proved nothing that have not judged yet, in runs of their own. */
+	left(chunk, killer) {
+		const after = killer ? chunk.slice(chunk.indexOf(killer) + 1) : [];
+		if (after.length > 0) return [after];
+		// Nobody knows where it stops, with a mutant or without: each file is asked alone.
+		const isBlind = !killer && chunk.length > 1 && this.confirmations.refused(chunk.join(', '));
+		return isBlind ? chunk.map((file) => [file]) : [];
+	}
+
 	/**
 	 * Runs a mutant already written to the worker's sandbox. It survives only
 	 * when no file killed it, whatever their order.
@@ -435,9 +461,7 @@ class LuaLane {
 				if (killer) this.order.record(source, killer, line);
 				return { state: confirmed, tests: suspects };
 			}
-			// The run ended there: what follows has not judged yet.
-			const rest = killer ? chunk.slice(chunk.indexOf(killer) + 1) : [];
-			if (rest.length > 0) runs.unshift(rest);
+			runs.unshift(...this.left(chunk, killer));
 		}
 		return { state: 'survived', tests: testFiles };
 	}
