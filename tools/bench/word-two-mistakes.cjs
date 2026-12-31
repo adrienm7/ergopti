@@ -16,8 +16,9 @@
  *    machine runs twice as slowly for seconds at a time, and the median of the
  *    rounds keeps that out; the pauses of the collector come back at the same
  *    questions in every round, so they stay in, as a user meets them.
- * 2. Lua 5.4 collects with the pacing of the macOS driver (collector_pacing.lua),
- *    read from the driver itself; LuaJIT with its own, as the Linux driver does.
+ * 2. Each interpreter runs as its driver sets it up, read from the driver itself:
+ *    Lua 5.4 collects with the pacing of macOS (collector_pacing.lua), LuaJIT
+ *    interprets the engine as Linux has it (word_interpreted.lua).
  * 3. No budget in milliseconds: a hosted runner varies more than a change.
  *    `--against=<checkout>` measures another tree's engine on the same questions,
  *    the rounds of both alternating, which is the only sound comparison.
@@ -41,8 +42,6 @@ const { farQuestions } = require('../test/lib/word-questions.cjs');
 const { LUA_ENGINES, luaCommand } = require('../test/lib/word-replay-lua.cjs');
 
 const TIMED_REPLAY = path.join(__dirname, 'word-two-mistakes.lua');
-/** The interpreters of the computers: Lua 5.4 paced as the macOS driver paces it, LuaJIT as Linux runs it. */
-const PACED = new Set(['Lua 5.4']);
 const PERCENTILE = 0.99;
 
 /** The value at a share of sorted numbers, the nearest rank. */
@@ -52,7 +51,8 @@ const sortedOf = (values) => values.slice().sort((a, b) => a - b);
 /**
  * What one tree is made of, for its engine to be run.
  * @param {string} root The checkout.
- * @returns {{root: string, args: string[], pacing: string}} Its replay and folders, and the pacing of its macOS driver.
+ * @returns {{root: string, args: string[], setups: Record<string, string>}} Its replay and folders, and what each
+ *     interpreter's driver sets up: the collector pacing of macOS, the interpreted engine of Linux.
  */
 function treeOf(root) {
 	const inside = (key, ...parts) => path.join(root, repoPaths.rel(key), ...parts);
@@ -66,14 +66,23 @@ function treeOf(root) {
 			inside('ergoptia.shared'),
 			inside('dictionary.package', 'catalog')
 		],
-		pacing: path.join(
-			root,
-			repoPaths.rel('ergoptia.macos'),
-			'core',
-			'lifecycle',
-			'engine',
-			'collector_pacing.lua'
-		)
+		setups: {
+			'Lua 5.4': path.join(
+				root,
+				repoPaths.rel('ergoptia.macos'),
+				'core',
+				'lifecycle',
+				'engine',
+				'collector_pacing.lua'
+			),
+			LuaJIT: path.join(
+				root,
+				repoPaths.rel('ergoptia.linux'),
+				'dictionary',
+				'engine',
+				'word_interpreted.lua'
+			)
+		}
 	};
 }
 
@@ -103,15 +112,15 @@ function questions() {
 /**
  * One round: a new interpreter loads every language and answers every question once.
  * @param {string} command The interpreter.
- * @param {boolean} paced Whether the collector is paced as the macOS driver paces it.
- * @param {{args: string[], pacing: string}} tree The tree whose engine answers.
+ * @param {string|null} setup What the driver sets up (a key of `setups`), or null for the interpreter as it is.
+ * @param {{args: string[], setups: Record<string, string>}} tree The tree whose engine answers.
  * @param {{lines: string[], names: string[]}} asked The questions.
  * @returns {{micros: number[], answers: string[]}} The time of each timed line, and every answer.
  */
-function round(command, paced, tree, asked) {
+function round(command, setup, tree, asked) {
 	const result = spawnSync(
 		command,
-		[TIMED_REPLAY, paced ? tree.pacing : '-', ...tree.args, ...asked.names],
+		[TIMED_REPLAY, setup === null ? '-' : tree.setups[setup], ...tree.args, ...asked.names],
 		{ encoding: 'utf8', input: `${asked.lines.join('\n')}\n`, maxBuffer: 1 << 28 }
 	);
 	if (result.status !== 0) throw new Error(`${command}: ${result.stderr || result.error}`);
@@ -126,7 +135,7 @@ function round(command, paced, tree, asked) {
 /**
  * Times every question in rounds, the trees alternating, and gives each word its median over the rounds.
  * @param {object} measure What to measure.
- * @param {{command: string, paced: boolean}} measure.interpreter The interpreter.
+ * @param {{command: string, name: string}} measure.interpreter The interpreter, set up as its driver does.
  * @param {object[]} measure.trees The trees.
  * @param {object} measure.asked The questions.
  * @param {number} measure.rounds How many rounds.
@@ -138,7 +147,7 @@ function measureAll({ interpreter, trees, asked, rounds }) {
 	const answers = trees.map(() => null);
 	for (let i = 0; i < rounds; i++)
 		trees.forEach((tree, t) => {
-			const done = round(interpreter.command, interpreter.paced, tree, asked);
+			const done = round(interpreter.command, interpreter.name, tree, asked);
 			done.micros.forEach((micros, line) => samples[t][line].push(micros / 1000));
 			answers[t] ??= done.answers;
 		});
@@ -189,7 +198,7 @@ function main() {
 	const asked = questions();
 	const record = {};
 	for (const engine of LUA_ENGINES) {
-		const interpreter = { name: engine.name, paced: PACED.has(engine.name) };
+		const interpreter = { name: engine.name };
 		const command = luaCommand(engine);
 		if (!command) {
 			console.log(`${interpreter.name}: not installed here, not measured.`);
@@ -220,4 +229,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { figuresOf, PACED, questions, round, treeOf };
+module.exports = { figuresOf, questions, round, treeOf };

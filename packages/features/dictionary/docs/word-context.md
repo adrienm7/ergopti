@@ -102,9 +102,11 @@ How to read it:
   On 2026-12-30, on 4 cores of an Intel Xeon at 2.1 GHz under Linux, Lua 5.4.6 paced as the macOS
   driver paces it took 0.86 ms in the middle and 2.27 ms 99 times out of 100 (1.42 ms in English,
   1.90 in German, 2.04 to 2.09 in Portuguese, Italian and French, 2.52 in Spanish, 2.68 in Dutch).
-  LuaJIT 2.1, as the Linux driver runs it, took 1.05 and 3.48 ms: its compiler slows this code,
-  and with it turned off (`luajit -joff`) the same words took about 0.6 and 1.9 ms. A real Mac is
-  to be measured.
+  LuaJIT 2.1 took 1.05 and 3.48 ms with its compiler: a trace made for one word is seldom taken
+  by the next. The Linux driver has it interpret the engine's modules alone
+  (`dictionary/engine/word_interpreted.lua`), and the bench runs LuaJIT so: on 2026-12-31, 0.61
+  and 1.91 ms (1.36 ms in German to 2.39 in Portuguese and 2.61 in Dutch), Lua 5.4 0.86 and
+  2.25 ms. A real Mac is to be measured.
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.

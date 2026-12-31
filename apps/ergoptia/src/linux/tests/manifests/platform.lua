@@ -216,6 +216,7 @@ return {
 	"tests.unit.dictionary.test_dictionary_layer",
 	"tests.unit.dictionary.test_dictionary_settings",
 	"tests.unit.dictionary.test_dictionary_daemon",
+	"tests.unit.dictionary.test_word_interpreted",
 	"tests.unit.onboarding.test_startup",
 	"tests.unit.onboarding.test_import_request",
 }

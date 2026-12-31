@@ -17,6 +17,8 @@
   kleiner Katze » is « mit der kleinen Katze ».
 - In German, « ihr » is a subject: « ihr habe recht » is « ihr habt recht », while « mit ihr reden » stays.
 - In Spanish, « tú » after « más que » or « menos que » is no subject: « nadie más que tú puede » stays.
+- On Linux, the word engine runs interpreted: 99 words in 100 with two mistakes are answered in 1.91 ms instead of
+  3.48 ms on a server, the compiled traces of a word being seldom of use to the next one.
 - In Spanish and Portuguese, a verb typed without its accent takes its subject's person: « yo esta aquí » is « yo
   estoy aquí », « eu esta aqui » is « eu estou aqui », no longer « yo esto aquí ».
 - In Italian, a noun takes the number « lo », « la », « le » or « gli » gives it where they can only be articles: « con
