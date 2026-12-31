@@ -607,6 +607,7 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_dictionary.ahk"] := true
 		Names["unit/dictionary/test_dictionary_answer_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_decision_gaps.ahk"] := true
+		Names["unit/dictionary/test_dictionary_edges.ahk"] := true
 		Names["unit/dictionary/test_dictionary_gate_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_gaps.ahk"] := true
@@ -2706,6 +2707,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_answer_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_decision_gaps.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_edges.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_gate_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_gaps.ahk
