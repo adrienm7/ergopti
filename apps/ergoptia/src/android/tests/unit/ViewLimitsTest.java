@@ -49,6 +49,7 @@ public class ViewLimitsTest extends KeysBench {
 		{ "down", "act linedown" },
 		{ "wordleft", "act wordleft" },
 		{ "wordright", "act wordright" },
+		{ "nextkeyboard", "act nextkeyboard" },
 	};
 
 	@Test
