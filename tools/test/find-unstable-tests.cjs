@@ -44,9 +44,13 @@ const LISTED = 40;
 
 const AHK_ELAPSED = String.raw`(?:TickElapsed(?:64)?\([^()]*\)|A_TickCount - [\w.]+\)?(?: & 0xFFFFFFFF\))?)`;
 
-/** Whether an AutoHotkey line waits for a condition, and not for time alone. */
+/**
+ * Whether an AutoHotkey line waits for a condition, and not for time alone. The line may
+ * be quoted: a helper that a test writes ends by its own clock as badly as a test does.
+ */
 const waitsForCondition = (line) =>
-	/^\s*(?:while|until|&&|\|\||or\b|and\b)/i.test(line) && /&&|\|\||\band\b|\bor\b/i.test(line);
+	/^\s*(?:\.\s*)?['"]?\s*(?:while|until|&&|\|\||or\b|and\b)/i.test(line) &&
+	/&&|\|\||\band\b|\bor\b/i.test(line);
 
 // A wait of a minute ends only on a real hang.
 const HANG_BOUND_MS = 60000;
