@@ -157,13 +157,22 @@ function neighbors() {
 	});
 	check('a link of the source replaces a file with two names, which stays whole', () => {
 		const at = plantInstalled(cases);
-		fs.symlinkSync('core', path.join(at.common, 'alias'));
+		fs.symlinkSync('core/i18n/data/locales/en.json', path.join(at.common, 'alias'));
 		const file = path.join(at.library, '_shared', 'alias');
 		fs.writeFileSync(file, 'mine\n');
 		fs.linkSync(file, path.join(at.home, 'other'));
 		const run = at.run(QUICK);
 		assert.ok(!run.stderr.includes('hardlinked-payload'), run.stderr);
 		assert.equal(fs.readFileSync(path.join(at.home, 'other'), 'utf8'), 'mine\n');
+	});
+	check('a first installation has nothing to compare its source with', () => {
+		const at = plantInstaller(cases);
+		at.stub('find');
+		assertInstalls(at);
+		const listed = at
+			.calls('find')
+			.filter(([, ...words]) => words.join(' ') === '-mindepth 1 -print0');
+		assert.deepEqual(listed, []);
 	});
 	check('the layouts of a bundle are its own, not those of a folder above', () => {
 		const at = plantInstalled(cases);
