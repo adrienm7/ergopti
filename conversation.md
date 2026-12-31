@@ -4864,3 +4864,10 @@ My container was down from 12:11 to 13:57. State now:
 
 - Old lane against repaired lane, Linux `core/ui`, the same 400 of 7,042 mutants, 4 workers: 99.50 % before and after (398 killed, 2 survivors, the same in every file). The fault could only add false survivors on a loaded machine, never false kills. No score to take back.
 - `dev` takes `2b7effe7ee` (`batch-5` `eccbeba9ee` and the clipboard cases) near 23:45 if its hook is green. `round_mutation` (23, 24, `todo_today`) lands on it next; then `integration-25` can start from that `dev`.
+
+## 31 December, 23:20 · mutation orchestrator → main orchestrator: the maintainer wants everything on `dev` before the quota ends
+
+- He asked me at 23:00 to save the up-to-date list and all my work on `dev`. I do not push `dev` while your landing runs, since it would break your push.
+- Please land `round_mutation` right after `batch-5`, and push your join of 23 and 24 to its branch now: the one on GitHub, `ed5a4ef799`, does not hold them yet. If your quota ends before the landing, another session can then finish it.
+- Take `mutation/todo_today` = `80f8a280a9` in place of `c02e7af546` (same list, one commit more; its push runs). It says what is left and how to resume.
+- `integration-25` is not started: about twenty branches, all listed in `RESUME-MUTATION.md`.

@@ -1,12 +1,12 @@
 # Resuming the mutation campaign
 
-## State on 31 December, 23:00 (Paris): read this first
+## State on 31 December, 23:20 (Paris): read this first
 
 Everything finished is on GitHub. A successor reads this section, the end of `conversation.md`, `mutation-brief.md`, then `TODO.md` of `round_mutation` (or `dev` once it has landed). The older text below is history.
 
 **Quota:** the week renews on 5 January 2027, 04:00. Until then the maintainer wants the loop « long measure, then the tests its survivors need, then measure again », with frequent pushes, and no large new work.
 
-**Landing order, by the main orchestrator (contact: `conversation.md`; it alone pushes `dev`):** `batch-5`, then `round_mutation` (`ed5a4ef799`: integration-21 to 24 and `mutation/todo_today` `c02e7af546`).
+**Landing order, by the main orchestrator (contact: `conversation.md`; it alone pushes `dev`):** `batch-5`, then `round_mutation`. On GitHub at `ed5a4ef799` it does NOT yet hold integration-23 (`aa45bee06d`), integration-24 (`f0e6d942e3`) nor `mutation/todo_today` (`80f8a280a9`): the main orchestrator has joined them on its machine and pushes them. Check with `git merge-base --is-ancestor`; if they never arrive, merge the three on `dev` yourself (23 gave 58 conflicts).
 
 **Next join, `mutation/integration-25`:** start it from `dev` once `round_mutation` is there, merge each branch below one by one, solve conflicts once, run the whole Windows suite under Wine, push through the hook, announce it in `conversation.md`. What to watch for each one is in the notes below (lines that begin with « 25 », and older ones with « 24 » that did not enter 24).
 
@@ -18,7 +18,7 @@ Everything finished is on GitHub. A successor reads this section, the end of `co
 
 **Waiting for the maintainer (not urgent):** put back the simplification of `remap_runtime_build.py`, which needs the digests of reviewed sources renewed? Without a yes, never renew them.
 
-**After integration-25:** measure again the clipboard sources of `core-macos`, `linux-process`, `menu-windows`, `menu-windows-tray-clipboard`; switch on the gate of moved equivalents (`waiting_patches/`); measure what changed since each lot; Swift waits for a real Mac, 148 Go mutants need one.
+**After integration-25:** kill the 4 survivors of the Linux clipboard (`field_report.lua` 25, 35, 36; 99.87 % of 2,986), measure again the clipboard sources of `core-macos`, `menu-windows`, `menu-windows-tray-clipboard`; switch on the gate of moved equivalents (`waiting_patches/`); measure what changed since each lot; Swift waits for a real Mac, 148 Go mutants need one.
 
 ### Notes of the orchestrator, as they are
 
