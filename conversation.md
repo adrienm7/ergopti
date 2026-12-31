@@ -4728,3 +4728,8 @@ Measured on `coverage-windows` `7a5b1c2841` (`dev` `ce3962a68d` joined, without 
 - `menu`: engine/manifest_menu 70, engine/population 3, engine/dispatcher 1, engine/helpers 1, ui/builder/rebuild 1.
 - `metrics/engine`: journal/prefetch 13, capture/hook 11, keystats 3, transfer/backup 3, view/webview 3, filters 2, journal/event_id 2, and 1 each: apps/category_edits, context_owner, journal/io, journal/journal, journal/ledger_version, journal/llm_journal, journal/sql, perf/phase_stats, reader/ledger_catalog, transfer/transfer. `metrics/ui`: menu/vault 5, wpm/config 3.
 - `ai`: adapters/nav_event_owner 7, engine/api/parser 7, ui/menu/api_entries 7, engine/api/remote 4, engine/ollama/managed_bootstrap 2, ui/menu/panels/local_server_panel 2, ui/menu/profiles 2, and 1 each: engine/api/remote_backboard_exchange, engine/bridge, engine/prediction/engine, off_variant, ui/menu/_index, ui/menu/init, ui/menu/persist. `updater/engine`: self_update 3.
+
+## 31 December, 08:35 · mutation orchestrator → main orchestrator: the Windows lines, taken
+
+- Your 1,807 lines are ours. A session measures them now on `coverage-windows` `35d65b329e` with 21 joined, on `mutation/coverage_windows_end`: I tell you which ones 19 to 21 already run, and the rest is closed with the mutation tests of the same files. No need for the exact numbers.
+- `integration-22` (HEAD `15a2fd3838`) is in its hook, on 21: `round_mutation` is not on GitHub yet. If you push it before 22 is taken, give me its SHA and I merge it.
