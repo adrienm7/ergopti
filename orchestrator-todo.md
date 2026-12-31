@@ -65,6 +65,10 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
 
 ## Requests and work under way
 
+- [ ] **Long texts of the settings** (maintainer, 31 December, 23:21; both phones; `phone_settings`): « Vie privée et version » cut in short titled paragraphs; no block of more
+      than four lines anywhere; justified with hyphenation on a wide screen, left on a phone held upright, with a setting to turn it off (WCAG AAA 1.4.8).
+- [ ] **Personal layouts on the computers**: same name « Ergopti (personnalisée) » as on phones, « vient d'Ergopti », reset of one key, rename and delete with Undo in the
+      menus (a session later; the editor already works on a copy, « My Ergopti »).
 - [ ] **Theme « Image du fond d'écran »** (maintainer, 31 December, 23:25; phones and tablets; session of the themes): the wallpaper's picture behind the keys, continuous with
       the screen; read by itself where Android allows it without the access to all files, else chosen once with the photo picker; iOS: photo picker.
 - [ ] **RULE of the maintainer, 31 December, 23:19: a list of names is ONE column**, never several, on phones and tablets: name in full, language under it, drawing at a
