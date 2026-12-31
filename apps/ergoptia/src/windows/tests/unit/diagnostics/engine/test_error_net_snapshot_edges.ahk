@@ -127,6 +127,30 @@ _ENSE_Machine() {
 Test("error net: the cheap snapshot carries the uptime, screen and log tail (error-net-snapshot)",
 	_LEX_Isolated.Bind(_ENSE_Machine))
 
+; A thrown value can carry an object, or a part that refuses to be read. That part is
+; left blank: the report was lost whole for it.
+_ENSE_UnreadableParts() {
+	Parts := Map("Message", "error_msg", "Extra", "error_extra", "What", "error_what", "Line", "error_line",
+		"File", "error_file", "Stack", "stack_trace")
+	for Name, Field in Parts {
+		Whole := ValueError("m", "Site"), Whole.Extra := "x"
+		Expected := _CrashReport_CheapSnapshot(Whole)
+		for Kind, Value in Map("an object", { Value: Map() }, "a refusal", { Get: (*) => _ENSE_Refuse() }) {
+			Err := ValueError("m", "Site"), Err.Extra := "x"
+			Err.File := Whole.File, Err.Line := Whole.Line, Err.Stack := Whole.Stack
+			Err.DefineProp(Name, Value)
+			Snapshot := _CrashReport_CheapSnapshot(Err)
+			for , Other in Parts
+				AssertEqual(Other == Field ? "" : Expected[Other], Snapshot[Other], Name . " is " . Kind . ": " . Other)
+			AssertTrue(_CrashReport_ToWorkerJson(Snapshot) != "", "and the report can be sent")
+		}
+	}
+}
+_ENSE_Refuse() {
+	throw Error("not readable")
+}
+Test("error net: a part of the error that cannot be read costs only itself (error-net-unreadable-part)", _ENSE_UnreadableParts)
+
 _ENSE_BootLocale() {
 	AssertTrue(I18nGetLocale() != "")
 	AssertEqual(I18nGetLocale(), DiagSnapshot_Collect(1)["locale"])

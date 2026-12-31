@@ -396,6 +396,17 @@ _CrashReport_CheapAdapterState() {
 		"failed", _CrashReport_JoinArr(Failed))
 }
 
+; One part of a thrown value, as text. A part that is no text or refuses to be read
+; is left blank: it must never cost the report of the crash.
+; @param Exc {Any} The thrown value.
+; @param Name {String} Its property.
+; @returns {String}
+_CrashReport_ErrorPart(Exc, Name) {
+	Text := ""
+	try Text := Exc.HasProp(Name) ? String(Exc.%Name%) : ""
+	return Text
+}
+
 _CrashReport_CheapSnapshot(Exc) {
 	global _ConfigDir, _HealthCheckStartMs, _HealthCheckWarnCount, _HealthCheckErrCount
 
@@ -433,12 +444,12 @@ _CrashReport_CheapSnapshot(Exc) {
 		"version", Version, "driver", "autohotkey",
 		"timestamp", _CrashReport_IsoTimestamp(),
 		"error_type", Type(Exc),
-		"error_msg", Exc.HasProp("Message") ? Exc.Message : "",
-		"error_extra", Exc.HasProp("Extra") ? String(Exc.Extra) : "",
-		"error_what", Exc.HasProp("What") ? String(Exc.What) : "",
-		"error_file", Exc.HasProp("File") ? String(Exc.File) : "",
-		"error_line", Exc.HasProp("Line") ? String(Exc.Line) : "",
-		"stack_trace", Exc.HasProp("Stack") ? Exc.Stack : "",
+		"error_msg", _CrashReport_ErrorPart(Exc, "Message"),
+		"error_extra", _CrashReport_ErrorPart(Exc, "Extra"),
+		"error_what", _CrashReport_ErrorPart(Exc, "What"),
+		"error_file", _CrashReport_ErrorPart(Exc, "File"),
+		"error_line", _CrashReport_ErrorPart(Exc, "Line"),
+		"stack_trace", _CrashReport_ErrorPart(Exc, "Stack"),
 		"os_version", A_OSVersion, "os_build", "",
 		"os_arch", A_Is64bitOS ? "64 bits" : "32 bits",
 		"hs_version", A_AhkVersion,
