@@ -168,6 +168,7 @@ ErrorDialog_SetEnabled(Args*) => Called("ErrorDialog_SetEnabled", Args*)
 ErrorDialog_IsEnabled(Args*) => Called("ErrorDialog_IsEnabled", Args*)
 LoggerSetLevel(Args*) => Called("LoggerSetLevel", Args*)
 TouchpadRegistryRestore(Args*) => Called("TouchpadRegistryRestore", Args*)
+WidgetDesk_SetAside(Args*) => Called("WidgetDesk_SetAside", Args*)
 _MI_StageApps(Args*) => Called("_MI_StageApps", Args*)
 MenuDispatcher_PruneMenu(Args*) => Called("MenuDispatcher_PruneMenu", Args*)
 I18nBuildLanguageMenu(Args*) => Called("I18nBuildLanguageMenu", Args*)
@@ -225,7 +226,8 @@ MenuRenderer_ChoiceRow(MenuKey, Id, Commands, Getters) => Map("label", MenuKey, 
 MenuRenderer_CommandRow(MenuKey, Id, Commands, Getters := 0) => Rows.Has(Id) ? Rows[Id]
 	: Map("label", MenuKey . "/" . Id, "action", Commands[Id], "getters", Getters)
 ConfigGlobalScopeApply(Mode, Options) => Called("apply", Mode, Options.Get("layers_config_dir", "-"),
-	HasMethod(Options.Get("touchpad_restore", 0), "Call") ? Options["touchpad_restore"].Name : "-")
+	HasMethod(Options.Get("touchpad_restore", 0), "Call") ? Options["touchpad_restore"].Name : "-",
+	HasMethod(Options.Get("widgets_set_aside", 0), "Call") ? Options["widgets_set_aside"].Name : "-")
 
 ; The declared parent of a feature row: it keeps what it is given and answers the row to stage.
 MenuRenderer_GroupReceiver(MenuKey, Id) {
@@ -563,8 +565,8 @@ Case_Configuration() {
 	Expect("configuration_menu menu", _MI_BuildConfigurationMenu(), "the Configuration submenu is built")
 	Expect("build configuration_menu Configuration - - - none", Calls(), "from its commands and states alone")
 	_MI_GlobalScopeCommands()[MenuCommand.SCOPE_CLEAR].Call()
-	Expect("apply clear C:\Config TouchpadRegistryRestore", Child.calls[Child.calls.Length],
-		"a clear knows the configuration folder and gives the touchpad back")
+	Expect("apply clear C:\Config TouchpadRegistryRestore WidgetDesk_SetAside", Child.calls[Child.calls.Length],
+		"a clear knows the configuration folder and gives the touchpad back, and the widgets are set aside")
 }
 
 Case_About() {

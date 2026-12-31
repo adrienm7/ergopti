@@ -194,6 +194,7 @@ global _DG_BUILDER_TITLES := Map(
 	"llm",             'LLM_Menu_TrayTitle()',
 	"agent",           't("menu.agent.title")',
 	"metrics",         't("menu.metrics.title")',
+	"widgets",         'MenuRenderer_GroupReceiver("top_level", "widgets")',
 	"shortcuts",       'MenuRenderer_GroupReceiver("top_level", "shortcuts")',
 	"tap_holds",       'MenuRenderer_GroupReceiver("top_level", "tap_holds")',
 	"gestures",        'MenuRenderer_GroupReceiver("top_level", "gestures")',
@@ -216,7 +217,7 @@ _DG_EveryBuilderStagesItsOwnRow() {
 		if (Id == "llm")
 			Body .= _StripFullLineComments(_DriverFuncBody("LLM_Menu_Init"))
 		Assert(Body != "", "the '" . Id . "' builder " . Builder.Name . " must be readable")
-		if Id == "keyboard_layout" || Id == "hotstrings" || Id == "shortcuts" || Id == "tap_holds" || Id == "gestures" {
+		if Id == "keyboard_layout" || Id == "hotstrings" || Id == "widgets" || Id == "shortcuts" || Id == "tap_holds" || Id == "gestures" {
 			AssertTrue(_DG_DeclaredBuilderSourceValid(Id, Body, _DriverFuncBody("_MI_StageDeclaredFeature")),
 				"the '" . Id . "' builder must retain its canonical title receiver and exact native child stage")
 		} else {
@@ -468,6 +469,14 @@ _DG_DeclaredBuilderExpected(Id) {
 			'GesturesMenu := BuildGesturesMenu()',
 			'_MI_StageDeclaredFeature(Receiver, GesturesMenu, Map("gestures_enabled", () => Features["gestures"]["enabled"]), true)',
 			'}'])
+	if Id == "widgets"
+		return _DG_SourceJoin([
+			'_MI_StageWidgets() {',
+			'Receiver := MenuRenderer_GroupReceiver("top_level", "widgets")',
+			'if !Receiver',
+			'throw Error("The declared widgets feature parent was refused before native construction.")',
+			'_MI_StageDeclaredFeature(Receiver, BuildWidgetsMenu(), Map(), true)',
+			'}'])
 	if Id != "shortcuts" && Id != "tap_holds"
 		return ""
 	Category := Id == "shortcuts" ? "Shortcuts" : "TapHolds"
@@ -512,7 +521,7 @@ _DG_DeclaredSourceCounterfactuals() {
 		Count += 1
 	}
 	AssertEqual(9, Count)
-	for Id in ["keyboard_layout", "hotstrings", "shortcuts", "tap_holds", "gestures"] {
+	for Id in ["keyboard_layout", "hotstrings", "shortcuts", "tap_holds", "gestures", "widgets"] {
 		Builder := _MI_TopLevelBuilders()[Id]
 		Body := _DriverFuncBody(Builder.Name)
 		AssertTrue(_DG_DeclaredBuilderSourceValid(Id, Body, Stage))
@@ -706,7 +715,7 @@ _DG_DeclaredFeatureRowsStayExecutable() {
 	Builders := _MI_TopLevelBuilders()
 	Children := Map("keyboard_layout", "LayoutMenu", "hotstrings", "HotstringsMenu",
 		"shortcuts", 'SubMenus["Shortcuts"]', "tap_holds", 'SubMenus["TapHolds"]',
-		"gestures", "GesturesMenu")
+		"gestures", "GesturesMenu", "widgets", "BuildWidgetsMenu()")
 	Checked := 0
 	for Id, Child in Children {
 		Checked += 1
@@ -722,7 +731,7 @@ _DG_DeclaredFeatureRowsStayExecutable() {
 		AssertFalse(_DG_HasExecutableRowMarker("Note := '" . Marker . "'", Marker), "source-looking data is not a row builder")
 		AssertFalse(_DG_HasExecutableRowMarker("Wrong" . Marker, Marker), "a suffix callee does not acquire the exact producer")
 	}
-	AssertEqual(5, Checked, "all five declared feature parents must exercise their negative controls")
+	AssertEqual(6, Checked, "all six declared feature parents must exercise their negative controls")
 }
 Test("menu drift gate (AHK): declared feature rows preserve executable group and child identity (declared-root-row-oracle)",
 	_DG_DeclaredFeatureRowsStayExecutable)
