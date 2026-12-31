@@ -57,6 +57,16 @@ local function register_inline_additions(helpers)
 			{ "in place of the last one removed", "a={ x=1 }\n", { del("a", "x"), set("a", "z", 5) }, "a={z = 5}\n" },
 		})
 	end)
+
+	-- A sort whose order is not strict only shows from four members on: it raises on
+	-- one runtime and misplaces a member on the other.
+	it("batch shapes add four members in key order, whatever order they are given in", function()
+		for _, given in ipairs({ "bdce", "cbed", "ebcd", "edcb" }) do
+			local rows = {}
+			for key in given:gmatch(".") do rows[#rows + 1] = set("a", key, 1) end
+			check(helpers, Writer, { { "given as " .. given, "a={}\n", rows, "a={b = 1,c = 1,d = 1,e = 1}\n" } })
+		end
+	end)
 end
 
 local function register_headers(helpers)
