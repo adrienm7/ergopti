@@ -25,7 +25,7 @@ if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-control
     ) = sys.argv[2:12]
     if (
         receiver_path != "tools/diagnostics/number_row_native_causal.py"
-        or receiver_sha != "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a"
+        or receiver_sha != "537d01c0b90e24776264e0ea46c98e5d01166ef94fd051c8d54bf2ea980e9227"
     ):
         raise SystemExit("exact reviewed composition receiver required")
     if (
@@ -109,7 +109,7 @@ if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != h
     raise SystemExit("actual CI source commit refused")
 for path, expected in [
     (recipe_path, "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471"),
-    (receiver_path, "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a"),
+    (receiver_path, "537d01c0b90e24776264e0ea46c98e5d01166ef94fd051c8d54bf2ea980e9227"),
     (
         "tools/diagnostics/keyboard_geometry_xctest_receipt.py",
         "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",

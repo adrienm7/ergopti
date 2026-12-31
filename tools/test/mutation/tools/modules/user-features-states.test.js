@@ -60,10 +60,16 @@ test('a phone row kept for another phone is not on Android, one that names none 
 });
 
 test('iOS says why it lacks a setting, but not of one it has under another name', () => {
-	const skipped = { elsewhere: { moved: '' }, later: { late: '' }, system: { refused: '' } };
+	const skipped = {
+		elsewhere: { moved: '' },
+		later: { late: '' },
+		after_2_0: { next: '' },
+		system: { refused: '' }
+	};
 	const ios = (...ids) =>
 		derivedState({ covers: { phone: ids } }, 'ios', { ...NONE, ios: { ...NONE.ios, skipped } });
 	assert.deepEqual(ios('late'), { state: 'planned' });
+	assert.deepEqual(ios('next'), { state: 'planned' });
 	assert.deepEqual(ios('refused'), { state: 'impossible' });
 	assert.equal(ios('moved', 'late', 'refused'), null);
 	assert.equal(ios('gone'), null);

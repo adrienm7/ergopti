@@ -45,11 +45,6 @@
 	},
 	"real_windows": [
 		{
-			"file": "entry script",
-			"lines": 5,
-			"reason": "only the compiled program resolves LocalAppData there: the suite runs the source"
-		},
-		{
 			"file": "windows/core/lifecycle/engine/bundle.ahk",
 			"lines": 2,
 			"reason": "a linked bundle folder: Wine makes no link, so its test runs on Windows only"
