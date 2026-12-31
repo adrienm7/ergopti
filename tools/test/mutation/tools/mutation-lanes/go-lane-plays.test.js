@@ -343,6 +343,30 @@ test('a test behind one that is red by itself judges all the same', { skip }, ()
 	})
 );
 
+test('a test that is always red is asked once, and its lane says tests share a run', { skip }, () =>
+	play(async ({ open, mutants, ran, replan }) => {
+		const lane = await open();
+		assert.equal(lane.inRuns, true, 'what an earlier tool let live there is judged again');
+		replan((plan) => {
+			plan.tests.TestFast.red = Array.from({ length: 40 }, (_, index) => index + 1);
+		});
+		const { log } = console;
+		console.log = () => {};
+		try {
+			ran();
+			const verdict = await lane.judgeMutant(0, mutants[0], [FAST]);
+			assert.deepEqual(verdict, { state: 'survived', tests: [FAST] });
+			// Red twice with the mutant, then twice without.
+			assert.deepEqual(
+				ran().map(({ active }) => active),
+				['1', '1', undefined, undefined]
+			);
+		} finally {
+			console.log = log;
+		}
+	})
+);
+
 test('a test has ten times its usual time under a mutant, ten seconds at least', { skip }, () =>
 	play(async ({ open, mutants, each }) => {
 		const lane = await open();
