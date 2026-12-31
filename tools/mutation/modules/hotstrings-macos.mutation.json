@@ -5502,7 +5502,7 @@
 			"original": "_source_snapshot = nil",
 			"replacement": "do end",
 			"occurrence": 1,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
@@ -5510,7 +5510,7 @@
 			"original": "_source_snapshot = nil",
 			"replacement": "do end",
 			"occurrence": 2,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
@@ -5518,7 +5518,7 @@
 			"original": "_source_snapshot = nil",
 			"replacement": "do end",
 			"occurrence": 3,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
@@ -5526,7 +5526,7 @@
 			"original": "_source_snapshot = nil",
 			"replacement": "do end",
 			"occurrence": 4,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
@@ -5534,7 +5534,7 @@
 			"original": "_source_snapshot = nil",
 			"replacement": "do end",
 			"occurrence": 5,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
