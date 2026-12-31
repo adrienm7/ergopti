@@ -42,6 +42,59 @@ Do not start these again. Each leaves the list once it is on `dev`.
 - [ ] **Clean up GitHub at the end:** archive each session whose work is on `dev`; only `main`, `dev`, `gh-pages`,
       `sparkle-appcasts` and `coordination` stay. (orchestrator, then [TODO-branches.md](TODO-branches.md))
 
+## Asked by the maintainer on 31 December 2026
+
+All for 2.0 unless said otherwise. Each has a branch and a full brief in `phone-feature-briefs.md` on the branch
+`coordination`, enough to start again from nothing. « Phones » means Android and iOS, with the same ids, texts and rules
+from the shared catalog.
+
+- [ ] **Keyboard modes on phones** (`phone_modes`): Standard, one hand, thumbs, floating, behind one « Mode » button with
+      a picture of each; kept for each posture. A true floating window is impossible on an iPhone: a small keyboard left,
+      center or right instead, and the row says why.
+- [ ] **Easy resizing on phones** (`phone_modes`): handles drawn on the keyboard, and buttons + and − beside them.
+- [ ] **Digits on the first row of letters** (`phone_modes`): an option, not the default; the digit small above the
+      letter, a slide up writes it. The signs above the two other rows are an option of their own.
+- [ ] **Several keyboards, each with its languages** (`phone_keyboards`): AZERTY for French and German, QWERTY for
+      English, as the user decides; a slide or a button changes; corrections, words and dictation follow.
+- [ ] **Sounds and vibrations by event on phones** (`phone_feedback`): key, correction, accepted word, magic key,
+      hotstring, change of keyboard and more. Strength, rhythm (two short, one long, or drawn by the user) and sound
+      style (typewriter and many others) all adjustable, with many ready-made ones.
+- [ ] **Many themes on phones** (`phone_themes`, on `ios-boards-rest`): at least one hundred, sorted by category, on a real
+      small keyboard each; drawn by our own code or free of rights, never copied from a competitor.
+- [ ] **Home-screen widgets, as many and as pretty as possible** (`phone_widgets_android`, which owns the shared model,
+      and `phone_widgets_ios`, lock screen included): speed of the day, metrics, goals, layout, shortcuts.
+- [ ] **Notifications and live typing speed on phones** (`phone_notifications`): the number in Android's status bar while
+      typing; useful notifications, all off at installation.
+- [ ] **Desktop widgets on Windows, macOS and Linux** (`computer_widgets`): the same ones as the phones.
+- [ ] **The most features in common on the five systems, both ways** (`common_features`): every gap checked in the code,
+      then built in lots; key sounds on computers are the first example.
+- [ ] **At least every feature and setting of every competitor** (`common_features`): a table line by line, SwiftKey's
+      « Typing » and « Layout & keys » pages first. Refused: advertising, a required account, texts sent to a server.
+- [ ] **Settings of the phone applications that anyone finds** (`phone_settings`): few sections with obvious
+      names, the common settings first, a search that knows the competitors' words, the keyboard always in view, and the
+      number of touches counted for real questions.
+- [ ] **Settings of the phones in a `config.toml` written as on the computers** (`phone_settings`): only what the user
+      changed is in it, so an untouched setting follows a new default after an update; « Valeur d'origine » for a
+      setting, a page or everything, as on the computers.
+- [ ] **Every setting apart by situation on phones** (`phone_settings`, with `phone_modes`): narrow screen, wide screen
+      (unfolded or tablet), upright or on its side, physical keyboard; changed by itself; the width where « wide » begins
+      is a setting; good defaults for each. SwiftKey's page « Clavier physique » is the least of it.
+- [ ] **Backspace held goes to whole words sooner** (`phone_settings`): on by default today, but it starts so late that
+      the maintainer never saw it; its delay becomes a setting.
+- [ ] **One search that understands synonyms and paraphrases** (`common_search`, to start): a package of its own, used by
+      the settings of the phones, then by those of the computers and by the site, and usable by other projects. Word
+      vectors prepared at build time are kept only if they find more on real questions; no AI model in the application.
+- [ ] **The phone applications in the 21 languages** (`phone_translations`, on `phone-language-files`): French only
+      today; the last pass comes once the features above are written.
+- [ ] **Personal hotstrings from a computer to a phone and back, and the « final result » mark on phones**
+      (`android-typing-rest`).
+- [ ] **The demonstration extension ships in no application** and becomes the example of a page « Create an extension »,
+      in French and English (`leftovers-rest`).
+- [ ] **Our own copy of the German and Dutch noun lists** outside the Git tree, with their authors and license, refreshed
+      by one command before a release (`words-languages-rest`).
+- [ ] **After 2.0:** Japanese, whose letters are converted rather than corrected, written once in the common Rust engine;
+      the menu of a user's own extension on Windows.
+
 ## Remaining code work
 
 Eleven themes, one session each, in the order advised. Two themes share no folder. The rename
