@@ -48,6 +48,24 @@ this page is kept. « Killed before » includes the few that ran out of time. No
 The new tests hold, in the archive installer: one refusal of the source just before a step ends
 the installation instead of skipping that step; a cleanup refused at a withdrawal is tried again.
 
+## Equivalents judged again on the macOS lane (31 December)
+
+Until `d06cc7883d` the tool could leave a survivor without all its tests judged, so every listed
+equivalent was judged again there, with the tests its configuration selects.
+
+| Configuration       | Judged | Held  | Reached by no macOS test |
+| ------------------- | ------ | ----- | ------------------------ |
+| `ai-macos-models`   | 1,175  | 1,175 | 0                        |
+| `ai-common-policy`  | 101    | 101   | 0                        |
+| `ai-common-servers` | 244    | 123   | 121                      |
+
+- The 121 are in code only Linux runs; the whole macOS suite does not reach them either.
+- 32 entries of `manager_ollama.lua` had the wrong `occurrence`: `9bc5dd89a2` removed three `return`
+  lines above the places they name. 20 then named a change a test kills, 12 another equivalent. Each
+  was judged at the place its reason describes, holds there, and has its number corrected.
+- **Trap:** a source edit that adds or removes a line of the same text moves the `occurrence` of every
+  entry after it, and an entry that lands on another survivor still looks right.
+
 ## Scores of the models
 
 | File                       | Killed | Timeout | Equivalent |
