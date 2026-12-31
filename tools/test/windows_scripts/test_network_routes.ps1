@@ -74,7 +74,10 @@ Test-Case 'the environment is read in its order, for its scheme, less its bypass
 	Assert-Equal (Find-Route 'https://a.example/' @('https_proxy=one:1', 'no_proxy=b.example', 'NO_PROXY=a.example')) (& $Relay 'one') 'the first bypass that is written'
 	Assert-Equal @([Net1]::Asked) @() 'Windows is not asked'
 	Assert-Equal (Find-Route 'https://a.example/' @{ https_proxy = 7 }) 'refused dotnet invalid_configuration unknown'
-	foreach ($Table in @{ https_proxy = 'socks5://a:1' }, @{ https_proxy = 'a:1'; no_proxy = 7 }, @{ https_proxy = 'a:1'; no_proxy = '*.x' }) { Assert-Equal (Find-Route 'https://a.example/' $Table) 'refused wininet invalid_configuration unknown' }
+	foreach ($Table in @{ https_proxy = 'socks5://a:1' }, @{ https_proxy = 'a:1'; no_proxy = 7 }) { Assert-Equal (Find-Route 'https://a.example/' $Table) 'refused wininet invalid_configuration unknown' }
+	# The entry that made every download fail: curl, and the readers of the other systems, ignore it.
+	Assert-Equal (Find-Route 'https://a.example/' @{ https_proxy = 'one:1'; no_proxy = '[::1]' }) (& $Relay 'one')
+	Assert-Equal (Find-Route 'https://a.example/' @{ https_proxy = 'one:1'; no_proxy = '[::1],a.example' }) 'environment_bypass direct  none'
 	$env:https_proxy = 'mine:1'
 	try { $Answer = Resolve-ErgoptiNativeNetworkRoutes 'https://a.example/' 60000 { throw 'never' } $null $PolicyFile $DefaultsFile } finally { $env:https_proxy = $null }
 	Assert-Equal $Answer.Routes[0].Endpoint 'http://mine:1/' 'that of the process, when no other is given'
