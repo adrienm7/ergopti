@@ -165,7 +165,8 @@ local function focus_reader(world)
 			world.checks = world.checks + 1
 			local held = handles.focus
 			during("during_check")
-			if desktop.focused ~= held then return nil, false end
+			-- A field may keep saying it has the focus for a while after it lost it.
+			if desktop.focused ~= held and not held.lingers then return nil, false end
 			return describe(held), true
 		end,
 		_release_native_watch_focus = function(handles)

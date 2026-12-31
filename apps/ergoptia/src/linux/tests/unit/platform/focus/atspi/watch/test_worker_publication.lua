@@ -216,6 +216,47 @@ helpers.describe("resident focus worker: answers", function()
 		end)
 	end)
 
+	-- A real Chromium 159: its sign-in window has the focus while the field of the page
+	-- still says it does, so a password was told as the ordinary field of the page.
+	helpers.it("never asks the old field once another one took the focus (chrome-sign-in-password-2026-12-31)", function()
+		during_run(function(world, before)
+			world.desktop.field.lingers = true
+			world.event(FOCUSED, second_field(world), 1)
+			world.advance(0)
+			helpers.assert_eq({ world.last().role, world.checks }, { 40, 0 })
+			helpers.assert_eq(world.kinds(before)[1], "unknown", "withdrawn before any question")
+		end)
+	end)
+
+	helpers.it("looks once more after two fields said they have the focus, and no more than once", function()
+		during_run(function(world, before)
+			world.event(FOCUSED, second_field(world), 1)
+			local found = world.desktop.focused
+			world.desktop.focused = nil
+			world.advance(0)
+			helpers.assert_eq({ world.kinds(before), world.scans }, { { "unknown", "unknown" }, 2 })
+			world.advance(BEAT * 3)
+			helpers.assert_eq(world.scans, 3)
+			-- The same with no field held.
+			world.event(FOCUSED, found, 1)
+			world.advance(0)
+			helpers.assert_eq(world.scans, 4)
+			world.desktop.focused = found
+			world.advance(BEAT)
+			helpers.assert_eq({ world.last().path, world.scans }, { "/field/two", 5 })
+		end)
+	end)
+
+	helpers.it("still asks the held field after an event that takes no focus", function()
+		during_run(function(world)
+			world.event(FOCUSED, {}, 0)
+			world.advance(0)
+			world.event(FOCUSED, world.desktop.field, 1)
+			world.advance(0)
+			helpers.assert_eq({ world.checks, world.scans }, { 2, 1 })
+		end)
+	end)
+
 	helpers.it("drops a check a focus change overtook, and answers for the new field", function()
 		during_run(function(world, before)
 			world.during_check = function() world.event(FOCUSED, second_field(world)) end

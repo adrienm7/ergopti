@@ -141,6 +141,11 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		function(number) emit("pasted", nil, nil, nil, number) end)
 	local needs_scan = true
 	local focus_generation, publishing = 0, false
+	-- Another object said it took the focus: the held field is not asked whether it still
+	-- has it. Chrome moves the focus from a page to its own window in two steps, and the
+	-- page's field answers yes until the second, while a password is already typed.
+	-- For the same reason an answer that found two fields is asked once more, later.
+	local focus_moved, settling = false, false
 	--- Sends the active window's new title with the field it holds. An oversized
 	--- one is not cut, which could lose the words that tell a private window: the
 	--- receipt is withdrawn instead.
@@ -165,6 +170,11 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		end
 	end
 	local function sample(generation, captured_request)
+		if focus_moved then
+			focus_moved, settling = false, true
+			Focus._release_native_watch_focus(handles)
+			handles = nil
+		end
 		if handles then
 			local snapshot, conclusive = Focus._check_native_watch_focus(handles)
 			with_selection(snapshot, conclusive, handles, captured_request)
@@ -199,6 +209,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		needs_scan = false
 		-- "absent": the focused window is on no application of the bus, a fact
 		-- the daemon reports, unlike a walk that failed or found two fields.
+		settling = settling and conclusive ~= true and absent ~= true
 		if conclusive == true then emit("snapshot", snapshot) elseif absent == true then emit("absent") else emit("unknown") end
 	end
 	local function publish()
@@ -322,6 +333,8 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				-- control a scan is already pending.
 				if kind == "object:property-change:accessible-role"
 					and (not handles or handles.focus ~= native.source) then return end
+				if kind == "object:state-changed:focused" and tonumber(native.detail1) == 1
+					and (not handles or handles.focus ~= native.source) then focus_moved = true end
 				focus_generation = focus_generation + 1
 				paste_watch.forget()
 				emit("unknown"); schedule()
@@ -376,8 +389,8 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				local bus = atspi.atspi_get_a11y_bus()
 				assert(tonumber(ffi.C.getppid()) == parent_pid and bus ~= nil
 					and dbus.dbus_connection_get_is_connected(bus) ~= 0, "focus listener authority ended")
-				if dirty then
-					dirty = false
+				if dirty or settling then
+					dirty, settling = false, false
 					publish_and_locate()
 				else
 					emit("heartbeat")
