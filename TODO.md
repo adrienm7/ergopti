@@ -104,6 +104,13 @@ from the shared catalog.
 - [ ] **The highest accessibility, and the font of the keys** (`phone_accessibility`): AAA checked by machine on every screen
       and theme of the phones, a spoken name on every button, targets large enough, themes for color-blind people, and the
       keys written in our font, Atkinson Hyperlegible, a font for dyslexia, any font of the system or a file of the user.
+- [ ] **A bin on the clipboard page of the phones** that empties it in one touch, pinned copies kept, with « Annuler ».
+- [ ] **Handwriting on phones** (`phone_handwriting`): a writing area in place of the letters, for a pen or a finger, whose
+      ink becomes text on the device itself, in the 21 languages. The engine that reads it is studied first.
+- [ ] **What the keyboard opens on**: the letters at first, or dictation, handwriting or another panel, by application and
+      when a pen is used; a setting, and a long press on the button of a panel.
+- [ ] **The settings decided on 31 December**: names of applications on at first, contacts proposed once by the setup, copied
+      texts kept without limit of time, no reassuring sentence in the settings: the privacy page says it.
 - [ ] **Usability before protection by default, everywhere**: the keyboard already reads all that is typed, so a useful
       local feature is on at first, without a warning or a question; the privacy page alone says the facts. Password
       fields stay apart, and nothing leaves the device without the user's choice. List the settings that are off out of
