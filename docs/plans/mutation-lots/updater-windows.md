@@ -1,6 +1,6 @@
 # Mutation lot updater-windows: handover
 
-Branch `mutation/updater-windows`, last merged with `dev` at `94b0bf23eb`. Scope:
+Branch `mutation/updater-windows-fin`, on `dev` at `acfc93334a`. Scope:
 `packages/services/updater/src/windows`, what `apps/ergoptia/src/windows/updater`
 holds that is not a mounted copy, and `apps/ergoptia/src/windows/core/process`.
 19 files. Lane `windows` (AutoHotkey under Wine), configurations
@@ -11,49 +11,50 @@ holds that is not a mounted copy, and `apps/ergoptia/src/windows/core/process`.
 
 ```
 node tools/mutation/run.cjs tools/mutation/modules/updater-windows.mutation.json \
-  --file=<path of the source> --check-equivalents --workers=2 --report=<file.json>
+  --file=<path of the source> --check-equivalents --rejudge-unnamed --workers=4 \
+  --report=<file.json>
 ```
 
 Without `--check-equivalents` the recorded equivalents are left out. No budget
 for a final verdict.
 
-The branch holds the AutoHotkey tool of `f5e61313e7`. Two later repairs of
-`mutation/tool-ahk` were used here without being committed, and are needed for
-any pace on `shell_runner`:
+## State on 29 December
 
-```
-git fetch origin mutation/tool-ahk
-git restore --source=f534da20ba tools/mutation/ahk-compose.cjs
-git restore --source=a5b4968b31 tools/mutation/ahk-batch.cjs \
-  tools/mutation/ahk-fitness.cjs tools/mutation/ahk-steps.cjs
-```
-
-## State
-
-- Every file was measured at least once, but not all to the end: see the table.
-- `updater-windows.survivors.tsv` names each mutant that is not closed by a
-  final run: `survived` (open), `new-test-not-rerun`, `killed-by-later-test`
-  (planted by hand, the new test seen red), `equivalent-recorded` (reason now in
-  the configuration), `not-judged`, `timeout-to-check` and
-  `timeout-alive-by-hand`.
+Final runs of this branch, before the pause change below: `self_update`
+(3,604 mutants, no survivor), `core` (3,600, one survivor since killed),
+`update_check` (883, none), `session` (205, none), `release_install` (542, two
+survivors whose code is gone), Versions window `changelog/init` (1,217, one
+survivor recorded as an equivalent). The 81 timeouts of these files were planted
+one by one with 200 s to answer: each test fails or never ends, none passes.
 
 ## To do
 
-1. `core.ahk` line 1819, `return false` to `true`: the answer of the paused
-   install refusal when its message cannot be shown. No test covers it.
-2. The 70 timeouts of `self_update`. The tool counts a timeout as a kill, and a
-   loaded machine can cause one. Planted by hand, one by one, against the tests
-   that name their function: 13 fail a test, 6 hang (stopped after
-   240 s), 0 stay alive, 51 not done. Those left are in the table of
-   survivors. A constant has no function: run all of `unit/updater` for it.
-3. `shell_runner`: run it to its end with the two repairs above. With them, near
-   one mutant per minute on 4 loaded cores, about 6 hours; without, 8 in an hour.
-4. Run `update_check`, `release_install`, `session`, `lifecycle` and the Versions
-   window (`changelog/init.ahk`) once more with `--check-equivalents`: tests and
-   reasons were added after their last run.
-5. `self_update` and `core` have more recorded equivalents (174 and 128) than the
-   final runs count (141 and 115): the others were counted as killed, none as a
-   timeout. Plant one and see its test fail before dropping its entry.
+1. Measure again the files the pause change edited: `core`, `self_update`,
+   `update_check`, `asset_signature`, `release_install`, `changelog`.
+2. `lifecycle`, then `shell_runner` to its end.
+3. A last run of the others: `curl_capture`, `download_window/init`,
+   `config_backup`, `schedule`, `channels`, `minimum_system`, `uia_worker`,
+   `program_providers`, `system_programs`.
+4. A second reader for each equivalent recorded since: `changelog/init` line 190.
+
+`updater-windows.survivors.tsv` still describes the runs before this branch; it
+is written again with the last measures.
+
+## An update during a pause
+
+Decision of the maintainer: what the user asks for during a pause is done, on the
+three systems. On Windows since `feat(updater): install during a pause`: an
+install starts, goes on when a pause begins, and the new version starts paused.
+
+To try on a real machine: an install during a pause from the menu row, the check
+window, the Versions window and the prompt; a pause in the middle of a download;
+the new version coming back paused, and the chord that resumes; a manual check
+during a pause; an install that fails during a pause.
+
+Known limits, read in the code and not tried: a failure during a pause is told in
+a message box, since the window with Retry waits for the resume; the progress
+window (`UpdateDownloadProgressWindow`, AI lot) holds its percentage and its
+Cancel until the resume.
 
 ## Decisions taken
 

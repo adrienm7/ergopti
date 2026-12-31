@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Diagnostics snapshot logic Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/healthcheck_snapshot_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/healthcheck_snapshot_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

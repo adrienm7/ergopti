@@ -10,7 +10,7 @@
 --- FEATURES & RATIONALE:
 --- 1. The ledger first: the cache is rebuilt from it, so a cleaned cache over an
 ---    old ledger would get the names back. It is copied and replaced in one move
----    (_shared/metrics/engine/journal/ledger_rewrite.lua).
+---    (common/metrics/engine/journal/ledger_rewrite.lua).
 --- 2. Each database changes in one transaction, and the cache's also records the
 ---    end of the cleanup: a failure or a quit anywhere leaves no record, so the
 ---    next start runs it again. A file that is already clean stays as it is.

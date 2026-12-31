@@ -93,6 +93,7 @@ local OWNED_MODULES = {
 	"core.text.engine.toml_codec.basic_string",
 	"core.text.engine.toml_codec.bom",
 	"core.text.engine.toml_codec.codec",
+	"core.text.engine.toml_codec.damaged_line",
 	"core.text.engine.toml_codec.key_path",
 	"core.text.engine.toml_codec.leaf_rows",
 	"core.text.engine.toml_codec.record_scanner",

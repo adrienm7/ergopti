@@ -10,7 +10,7 @@
  * lost, none is kept twice, and every vector is well formed.
  *
  * FEATURES & RATIONALE:
- * 1. The ledger (_shared/tests/corpus/contract_conversion_ledger.json) lists, per
+ * 1. The ledger (common/tests/corpus/contract_conversion_ledger.json) lists, per
  *    source contract, each removed case and the vector ids that now hold it. A
  *    vector missing from the ledger, a listed vector missing from the corpus, or
  *    a vector listed twice fails.
@@ -34,7 +34,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const CORPUS = path.join(SHARED, 'tests', 'corpus');
 // The family contracts: in each folder, the Lua files whose names match. The
 // ledger names each contract by its repository path.
@@ -208,14 +208,14 @@ const LUA_COUNTS = {
 	},
 	toml_inline_scalar(corpus) {
 		return replayerCounts(
-			'apps/ergoptia/src/_shared/tests/lua/settings/toml_inline_scalar_vectors_contract.lua',
+			'apps/ergoptia/src/common/tests/lua/settings/toml_inline_scalar_vectors_contract.lua',
 			corpus.vectors.length,
 			'inline scalar'
 		);
 	},
 	toml_hotstring_reader(corpus) {
 		return replayerCounts(
-			'apps/ergoptia/src/_shared/tests/lua/settings/toml_hotstring_reader_vectors_contract.lua',
+			'apps/ergoptia/src/common/tests/lua/settings/toml_hotstring_reader_vectors_contract.lua',
 			corpus.vectors.length,
 			'hotstring reader'
 		);
@@ -237,7 +237,7 @@ const LUA_COUNTS = {
 	menu_numbered_caption(corpus) {
 		const match = fs
 			.readFileSync(
-				path.join(ROOT, 'apps/ergoptia/src/_shared/tests/lua/menu/numbered_caption_contract.lua'),
+				path.join(ROOT, 'apps/ergoptia/src/common/tests/lua/menu/numbered_caption_contract.lua'),
 				'utf8'
 			)
 			.match(
@@ -253,7 +253,7 @@ const LUA_COUNTS = {
 	config_scope_plan(corpus) {
 		const match = fs
 			.readFileSync(
-				path.join(ROOT, 'apps/ergoptia/src/_shared/tests/lua/settings/scope_plan_contract.lua'),
+				path.join(ROOT, 'apps/ergoptia/src/common/tests/lua/settings/scope_plan_contract.lua'),
 				'utf8'
 			)
 			.match(

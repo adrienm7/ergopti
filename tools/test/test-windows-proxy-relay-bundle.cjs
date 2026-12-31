@@ -23,7 +23,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const VENDOR = path.join(ROOT, 'apps/ergoptia/src/windows/vendor');
-const MODULE = path.join(ROOT, 'apps/ergoptia/src/_shared/core/network/native/go/native_http');
+const MODULE = path.join(ROOT, 'apps/ergoptia/src/common/core/network/native/go/native_http');
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 const manifest = JSON.parse(fs.readFileSync(path.join(VENDOR, 'ergopti-proxy-relay.json'), 'utf8'));

@@ -17,6 +17,11 @@ many guards here are meta-tests rather than behavioral ones
 (`tests/meta/boot/test_lua_sources_compile.lua` exists because a stray `end` in
 `init.lua` shipped with CI green).
 
+## This folder holds adapters only
+
+`src/macos` (app and packages) holds only what calls Hammerspoon and macOS.
+Data, rule tables, defaults, texts and engines go shared: skill `shared-first`.
+
 ## An unpinned `hs.task` is collected, SIGTERMed, and never calls back
 
 An `hs.task` held only by a local is garbage-collected the moment the enclosing
@@ -188,7 +193,7 @@ shutdown, to `shutdown_all_resources`. Guards: `tests/meta/shutdown/`
   `/bin/sh -c`, never `-l`/`-i`. Rule and guards: skill `cross-driver-parity`
   ("Commands are named by absolute paths on every OS"). A test fake rewrites
   the absolute path in a copy, never a folder prepended to PATH; the runners
-  poison PATH (`_shared/tests/lua/core/runner_poisoned_path.lua`).
+  poison PATH (`common/tests/lua/core/runner_poisoned_path.lua`).
 - **A discarded `hs.timer.doAfter` handle never fires.** Hammerspoon
   collects it first, silently. Use `core.events.timer_scheduler` (in
   `init.lua`, `schedule_boot_deferral`) or keep the handle in an owner. Guard:
@@ -196,7 +201,7 @@ shutdown, to `shutdown_all_resources`. Guards: `tests/meta/shutdown/`
 - **`string.format("%q", path)` is not shell quoting.** `%q` escapes for a _Lua_
   literal and leaves `$`, backticks and `!` live for `/bin/sh`. Every driver path
   is user-configurable. Use `text_utils.shell_quote`
-  (`_shared/core/text/engine/utils_core.lua`). Guard:
+  (`common/core/text/engine/utils_core.lua`). Guard:
   `tests/meta/shell_quoting/test_shell_quoting_not_lua_q.lua` (it found 41 sites in 15 files).
 - **`%` in a gsub REPLACEMENT raises.** Any outside-world value (app name, magic
   key, URL fragment, release tag) used as a gsub replacement must go through

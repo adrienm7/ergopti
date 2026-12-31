@@ -162,6 +162,9 @@ _PFF_Source(Home) {
 	Receipt := KLPF_CaptureForegroundProjection(Home.Root)
 	FileAppend("-- more`n", Home.Ledger, "UTF-8-RAW")
 	AssertEqual(1, KLPF_ForegroundProjectionSourceCurrent(Receipt), "a ledger may grow")
+	Tail := Receipt.Source.Delete("tail")
+	AssertEqual(0, KLPF_ForegroundProjectionSourceCurrent(Receipt), "what cannot be compared proves nothing")
+	Receipt.Source["tail"] := Tail
 	Receipt := KLPF_CaptureForegroundProjection(Home.Root)
 	FileSetTime("20200101000000", Home.Ledger, "M")
 	AssertEqual(0, KLPF_ForegroundProjectionSourceCurrent(Receipt), "but not be written over")

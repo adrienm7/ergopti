@@ -13,8 +13,8 @@
 --- ==============================================================================
 
 local root = assert(arg[1], "usage: bench_sqlite_store_boot.lua <linux driver root> [boots]")
-package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. root .. "/../_shared/?.lua;" .. root
-	.. "/../_shared/?/init.lua;" .. package.path
+package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. root .. "/../common/?.lua;" .. root
+	.. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
 assert(rawget(_G, "jit"), "the persistent child needs LuaJIT")

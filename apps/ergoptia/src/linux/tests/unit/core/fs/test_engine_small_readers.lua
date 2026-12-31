@@ -26,22 +26,15 @@ local function with_file(content, body)
 	if not ok then error(failure, 0) end
 end
 
---- Open descriptors of this process.
-local function open_descriptors()
-	local count = 0
-	for fd = 0, 255 do
-		if require("luv").fs_fstat(fd) then count = count + 1 end
-	end
-	return count
-end
+local Held = require("tests.support.core.fs.held_descriptors")
 
 helpers.describe("whole file (engine-whole-file)", function()
 	helpers.it("tells an absent file from one it cannot read", function()
 		with_file("abc\r\n\0def", function(path)
-			local before = open_descriptors()
+			local before = Held.take()
 			helpers.assert_eq(WholeFile.read(path), "abc\r\n\0def")
 			helpers.assert_eq(WholeFile.read_shipped(path, "owner"), "abc\r\n\0def")
-			helpers.assert_eq(open_descriptors(), before, "every handle is closed")
+			helpers.assert_eq(Held.since(before), {}, "every handle is closed")
 		end)
 		with_file("", function(path) helpers.assert_eq(WholeFile.read(path), "") end)
 		helpers.assert_nil(WholeFile.read("/nonexistent-dir/a"))
@@ -58,6 +51,63 @@ helpers.describe("whole file (engine-whole-file)", function()
 		helpers.assert_contains(refusal("/nonexistent-dir/a"), "owner: cannot read /nonexistent-dir/a: ")
 		helpers.assert_contains(refusal("/"), "owner: cannot read /: ")
 		with_file("", function(path) helpers.assert_eq(refusal(path), "owner: " .. path .. " is empty") end)
+	end)
+end)
+
+--- Runs body while every open gives this answer.
+local function with_open(answer, body)
+	local original = io.open
+	io.open = answer
+	local ok, failure = pcall(body)
+	io.open = original
+	if not ok then error(failure, 0) end
+end
+
+--- A stream whose read and close give these answers.
+local function stream(read, close)
+	return function() return { read = read, close = close or function() return true end } end
+end
+
+--- The exact message a call raises.
+local function raised(...)
+	local ok, reason = pcall(...)
+	helpers.assert_eq(ok, false)
+	return reason
+end
+
+helpers.describe("whole file: what the disk refuses (engine-whole-file)", function()
+	local function shipped() return WholeFile.read_shipped("/a", "owner") end
+
+	helpers.it("raises the system's own words for a file that is there but closed to it", function()
+		with_open(function() return nil, "/a: Permission denied", 13 end, function()
+			helpers.assert_eq(raised(WholeFile.read, "/a"), "/a: Permission denied")
+			helpers.assert_eq(raised(shipped), "owner: cannot read /a: /a: Permission denied")
+		end)
+	end)
+
+	helpers.it("says why a shipped file stops being read or closed", function()
+		local function content() return "abc" end
+		for _, case in ipairs({
+			{ function() return nil, "disk error" end, nil, "owner: cannot read /a: disk error" },
+			{ function() error("gone", 0) end, nil, "owner: cannot read /a: gone" },
+			{ content, function() return nil, "disk full" end, "owner: cannot close /a: disk full" },
+			{ content, function() error("gone", 0) end, "owner: cannot close /a: gone" },
+			{ content, function() return false end, "owner: cannot close /a: false" },
+		}) do
+			with_open(stream(case[1], case[2]), function() helpers.assert_eq(raised(shipped), case[3]) end)
+		end
+	end)
+end)
+
+helpers.describe("file head: why there is no text (engine-file-head)", function()
+	helpers.it("tells an absent file from an unreadable one", function()
+		for _, case in ipairs({
+			{ function() return nil, "none", 2 end, "absent" }, { function() return nil, "denied", 13 end, "unreadable" },
+			{ function() return nil, "denied", 3 end, "unreadable" },
+			{ stream(function() return nil, "disk error" end), "unreadable" },
+		}) do
+			with_open(case[1], function() helpers.assert_eq({ select("#", FileHead.read("/a")), FileHead.read("/a") }, { 2, nil, case[2] }) end)
+		end
 	end)
 end)
 
@@ -88,13 +138,9 @@ helpers.describe("file head (engine-file-head)", function()
 
 	helpers.it("closes the file it opened", function()
 		with_file("x", function(path)
-			collectgarbage()
-			collectgarbage("stop")
-			local before = open_descriptors()
+			local before = Held.take()
 			for _ = 1, 5 do FileHead.read(path, 1) end
-			local after = open_descriptors()
-			collectgarbage("restart")
-			helpers.assert_eq(after, before)
+			helpers.assert_eq(Held.since(before), {})
 		end)
 	end)
 end)
@@ -170,8 +216,8 @@ helpers.describe("shared JSON: revalidating reader (engine-shared-json)", functi
 		local resolve, read = source(files)
 		local read_json = SharedJson.revalidating(resolve, read)
 		local good = read_json("a.json")
-		for bytes, message in pairs({ ["{"] = "_shared/a.json is not valid JSON",
-			["4"] = "_shared/a.json is not valid JSON" }) do
+		for bytes, message in pairs({ ["{"] = "common/a.json is not valid JSON",
+			["4"] = "common/a.json is not valid JSON" }) do
 			files["/shared/a.json"] = bytes
 			local value, why = read_json("a.json")
 			helpers.assert_nil(value)
@@ -180,7 +226,7 @@ helpers.describe("shared JSON: revalidating reader (engine-shared-json)", functi
 		files["/shared/a.json"] = nil
 		local value, why = read_json("a.json")
 		helpers.assert_nil(value)
-		helpers.assert_eq(why, "_shared/a.json is unreadable")
+		helpers.assert_eq(why, "common/a.json is unreadable")
 		files["/shared/a.json"] = '{"v":1}'
 		helpers.assert_true(read_json("a.json") == good)
 	end)
@@ -190,7 +236,7 @@ helpers.describe("shared JSON: revalidating reader (engine-shared-json)", functi
 		local read_json = SharedJson.revalidating(function() return nil end, function() reads = reads + 1; return "{}" end)
 		local value, why = read_json("a.json")
 		helpers.assert_nil(value)
-		helpers.assert_eq(why, "_shared/a.json is unreadable")
+		helpers.assert_eq(why, "common/a.json is unreadable")
 		helpers.assert_eq(reads, 0)
 	end)
 end)

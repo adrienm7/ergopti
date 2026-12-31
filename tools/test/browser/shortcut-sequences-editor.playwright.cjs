@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shortcut Sequence Editor In A Browser
  * DESCRIPTION:
- * Drives the shipped editor page (_shared/ui/shortcut_sequences_editor) in
+ * Drives the shipped editor page (common/ui/shortcut_sequences_editor) in
  * Chromium with a recording host: what is pressed or composed becomes the
  * message the host binds, a conflict is named before the picker opens, a key
  * whose taps belong to a tap-hold is said, and every control works from the

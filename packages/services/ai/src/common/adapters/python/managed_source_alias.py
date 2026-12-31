@@ -1,4 +1,4 @@
-# _shared/ai/adapters/python/managed_source_alias.py
+# common/ai/adapters/python/managed_source_alias.py
 """Retained filesystem authority for one source-bound optional runtime alias."""
 
 import hashlib

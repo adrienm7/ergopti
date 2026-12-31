@@ -338,7 +338,7 @@ end)
 
 helpers.describe("AppImage target and staged file", function()
 	helpers.it("(appimage-refusal-words) every refusal names a sentence the user can read", function()
-		local handle = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/en.json", "rb"))
+		local handle = assert(io.open(helpers.driver_root() .. "/../common/core/i18n/data/locales/en.json", "rb"))
 		local texts = Json.decode(handle:read("*a"))
 		handle:close()
 		for reason, key in pairs(Fake.Module.REFUSAL_KEYS) do

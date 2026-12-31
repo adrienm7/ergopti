@@ -6,7 +6,7 @@
 ; Pure case conversions behind the selection case actions (selection_uppercase,
 ; selection_lowercase, selection_titlecase and the uppercase_selection /
 ; titlecase_selection toggles). No side effect, so the unit suite replays the
-; shared corpus _shared/tests/corpus/text_case/vectors.json against them.
+; shared corpus common/tests/corpus/text_case/vectors.json against them.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Operating-system mappings: StrUpper / StrLower convert every accented

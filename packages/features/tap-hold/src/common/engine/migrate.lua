@@ -1,10 +1,10 @@
---- _shared/tap_hold/engine/migrate.lua
+--- common/tap_hold/engine/migrate.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Hold File Migration (shared)
 --- DESCRIPTION:
 --- Versions a user's tap_hold.toml. It reads ``[_meta] schema_version``, runs the
---- steps of _shared/tap_hold/data/migrations.toml from the file's version to the
+--- steps of common/tap_hold/data/migrations.toml from the file's version to the
 --- current one on the decoded document, and stamps the result. It performs no
 --- I/O on the user file: the driver reads it, backs it up and publishes it.
 ---
@@ -36,7 +36,7 @@ M.VERSION_KEY = "schema_version"
 local OPS = { drop_retired_values = true, delete = true }
 
 -- The driver columns a legacy import may name, and the closed set of
--- translations (_shared/tap_hold/data/migrations.toml section 2).
+-- translations (common/tap_hold/data/migrations.toml section 2).
 local KNOWN_PLATFORMS = { ahk = true, hs = true, linux = true }
 -- Each translation names the fields its entry carries besides source and translate.
 local TRANSLATIONS = {
@@ -150,7 +150,7 @@ function M.parse_legacy_imports(declared)
 end
 
 --- Reads and validates the registry file.
---- @param path string Absolute path of _shared/tap_hold/data/migrations.toml.
+--- @param path string Absolute path of common/tap_hold/data/migrations.toml.
 --- @param read_file function(path) -> string|nil, the driver's file reader.
 --- @return table registry See M.parse_registry.
 function M.load_registry(path, read_file)

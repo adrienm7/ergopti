@@ -42,7 +42,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const DATA = appPath('_shared');
+const DATA = appPath('common');
 const FILM_LOADER = fs.readFileSync(
 	repoPaths.abs('video', 'src', 'node', 'scripts', 'driver-facts.mjs'),
 	'utf8'
@@ -156,7 +156,7 @@ for (const driver of ['macos', 'linux', 'windows']) {
 		if (hits.length >= 2) {
 			errors.push(
 				`${rel} spells out locale native names (${hits.join(', ')}). They come from ` +
-					'_shared/core/i18n/data/locale_names.json through _generated/locale_table.*; a hand-written ' +
+					'common/core/i18n/data/locale_names.json through _generated/locale_table.*; a hand-written ' +
 					'copy is how the Linux table came to hold 16 of 21.'
 			);
 		}

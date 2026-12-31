@@ -172,8 +172,24 @@ _LOCH_Complete(State, Code, Output, ErrorText) {
 	State.Calls += 1
 }
 
+; What a child would load of Owner: its text and that of the files it includes.
+_LOCH_Loaded(Owner) {
+	SplitPath(Owner, , &Folder)
+	Text := FileRead(Owner, "UTF-8"), Loaded := Text
+	for Line in StrSplit(Text, "`n", "`r") {
+		if !RegExMatch(Line, "^#Include ([^*<%].*)$", &Found)
+			continue
+		Path := Found[1] ~= "^\w:" ? Found[1] : Folder . "\" . Found[1]
+		if FileExist(Path)
+			Loaded .= "`n" . FileRead(Path, "UTF-8")
+	}
+	return Loaded
+}
+
 /**
- * Runs one production module with a fixture's stand-ins in a private child, once.
+ * Runs one production module with a fixture's stand-ins in a private child, once
+ * for all its cases. The report is kept while the module stays the same: a
+ * report of another version would answer for code that never ran.
  * @param {String} Symbol A function of the production module, its file below the driver, or a full path.
  * @param {String} Body The fixture below tests\fixtures\ai.
  * @param {String} Leading Source placed before the module.
@@ -182,10 +198,11 @@ _LOCH_Complete(State, Code, Output, ErrorText) {
 _LOCH_Report(Symbol, Body, Leading := "") {
 	global _DriverDir
 	static Reports := Map()
-	if Reports.Has(Body)
-		return Reports[Body]
 	; The AI-off port repeats the runtime's names, so the census leaves it out: it is named by its file.
 	Owner := Symbol ~= "^\w:\\" ? Symbol : Symbol ~= "\.ahk$" ? _DriverDir . "\" . Symbol : _DriverProductionFileForSymbol(Symbol)
+	Loaded := Owner != "" ? _LOCH_Loaded(Owner) : ""
+	if Reports.Has(Body) && StrCompare(Reports[Body]["loaded"], Loaded, true) == 0
+		return Reports[Body]["report"]
 	Fixtures := _DriverDir . "\tests\fixtures\ai\"
 	AssertTrue(Owner != "" && FileExist(Fixtures . Body) != "", "the child needs its module and fixture: " . Body)
 	Source := "#Requires AutoHotkey v2.0`n#NoTrayIcon`n#SingleInstance Off`n#Warn All, Off`n" . Leading
@@ -219,9 +236,29 @@ _LOCH_Report(Symbol, Body, Leading := "") {
 	for Line in StrSplit(State.Output, "`n", "`r")
 		if RegExMatch(Line, "^(PASS|FAIL) (\S+)(?: :: (.*))?$", &Match)
 			Report[Match[2]] := Match[1] == "PASS" ? "" : "failed: " . Match[3]
-	Reports[Body] := Report
+	Reports[Body] := Map("loaded", Loaded, "report", Report)
 	return Report
 }
+
+; A module changed between two cases runs again, and says what it does now.
+_LOCH_KeepsNoOldReport() {
+	Folder := A_Temp . "\ai_graph_again_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)
+	FSCreateDirectoryExclusiveStrict(Folder)
+	try {
+		Module := Folder . "\graph.ahk", Part := Folder . "\part.ahk"
+		FileAppend("#Include part.ahk`nAiGraph_IsOff() => PartAnswer()`n", Module, "UTF-8")
+		Told := []
+		for Answer in ["true", "true", "false"] {
+			if FileExist(Part)
+				FileDelete(Part)
+			FileAppend("PartAnswer() => " . Answer . "`n", Part, "UTF-8")
+			Told.Push(_LOCH_Report(Module, "ai_graph_start_body.ahk"))
+		}
+		AssertEqual(ObjPtr(Told[1]), ObjPtr(Told[2]), "the same files run once")
+		AssertFalse(ObjPtr(Told[2]) == ObjPtr(Told[3]), "an included file that changed runs again")
+	} finally DirDelete(Folder, true)
+}
+Test("private child cases: a report never outlives the files it ran", _LOCH_KeepsNoOldReport)
 
 /** The child ran this case to its end without a failure. */
 _LOCH_Verdict(Name, Symbol, Body, Leading := "") {

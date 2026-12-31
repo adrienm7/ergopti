@@ -21,15 +21,16 @@
 'use strict';
 
 const { seeded } = require('../../lib/seeded-random.cjs');
+const { anneal, shuffle } = require('./annealing.cjs');
 const { mistakes, REPAIR } = require('./slide-errors.cjs');
-const { DIRECTIONS, shared } = require('./thumb-model.cjs');
+const { shared } = require('./thumb-model.cjs');
 
 const SPACE = ' ';
+/** Where the first search starts; each other one follows. */
+const SEED = 6;
 const RESTARTS = 6;
-const STEPS = 60000;
-/** The temperatures, in ms for one character: the first takes nearly any swap, the last only gains. */
-const HOT = 3;
-const COLD = 0.002;
+/** The temperatures are in ms for one character: the first takes nearly any swap, the last only gains. */
+const SCHEDULE = { steps: 60000, hot: 3, cold: 0.002 };
 /** The search reads the most frequent threes: 96 to 98 % of what is written; the figure given counts them all. */
 const READ = 3000;
 /** The touches this frequent, as a share of what is written, have no slide around them. */
@@ -38,8 +39,6 @@ const FREQUENT = 0.035;
 const MOST = 3;
 /** What each slide too many costs, in ms for one character: more than any arrangement could save. */
 const TOO_MANY = 20;
-/** No character: a space is -1 in a three. */
-const NOBODY = -2;
 
 /**
  * A board to fill.
@@ -48,7 +47,6 @@ const NOBODY = -2;
  * @property {import('./thumb-model.cjs').Slot[]} spaces The space of the left thumb, then of the right; or one alone.
  * @property {[string, number][]} trigrams What is written, with its share.
  * @property {string[]} characters What must have a place.
- * @property {number} [most] The most slides of a key, when it is not MOST.
  */
 
 /** The space the free thumb presses after a letter: MacKenzie and Soukoreff 2002. */
@@ -92,19 +90,15 @@ const speed = (milliseconds) => 60000 / 5 / milliseconds;
 
 /** The time of each three slots, once for all of them: a swap then only reads. */
 function timesOf(slots) {
-	const many = slots.length;
-	const times = new Float32Array(many ** 3);
-	for (let a = 0; a < many; a++)
-		for (let b = 0; b < many; b++)
-			for (let c = 0; c < many; c++)
-				times[(a * many + b) * many + c] = shared(slots[a], slots[b], slots[c]);
-	return times;
+	return Float32Array.from(
+		slots.flatMap((a) => slots.flatMap((b) => slots.map((c) => shared(a, b, c))))
+	);
 }
 
 /** The characters on their slots, and what they cost there. */
 class Placing {
-	constructor({ slots, spaces, trigrams, characters, most = MOST }, random) {
-		Object.assign(this, { slots, most, free: slots.length, count: characters.length });
+	constructor({ slots, spaces, trigrams, characters }, random) {
+		Object.assign(this, { slots, free: slots.length, count: characters.length });
 		this.all = [...slots, ...spaces];
 		this.oneSpace = spaces.length === 1;
 		this.times = timesOf(this.all);
@@ -124,7 +118,6 @@ class Placing {
 			slots.map((_, i) => i),
 			(i) => slots[i].key
 		);
-		this.slides = new Array(DIRECTIONS.length);
 		this.pending = [];
 		this.shuffle(random);
 		this.costs = this.threes.map((three) => this.cost(three));
@@ -133,13 +126,10 @@ class Placing {
 	/** Characters first, then nothing: every slot holds one of them. */
 	shuffle(random) {
 		const at = Int32Array.from({ length: this.free }, (_, i) => i);
-		for (let i = this.free - 1; i > 0; i--) {
-			const j = Math.floor(random() * (i + 1));
-			[at[i], at[j]] = [at[j], at[i]];
-		}
+		shuffle(at, random);
 		this.at = at;
 		this.held = new Int32Array(this.free);
-		for (let i = 0; i < this.free; i++) this.held[at[i]] = i;
+		at.forEach((slot, one) => (this.held[slot] = one));
 	}
 
 	spaceFor(slot) {
@@ -158,11 +148,11 @@ class Placing {
 
 	/** What the slides of a key cost: the mistakes they bring, and being too many. */
 	crowd(key) {
-		const { held, often, slides, slots } = this;
+		const { held, often, slots } = this;
+		const slides = [];
 		let tap = 0;
 		let used = 0;
 		let number = 0;
-		slides.fill(0);
 		for (const i of this.keyed.get(key)) {
 			if (held[i] >= this.count) continue;
 			const { direction } = slots[i];
@@ -173,7 +163,7 @@ class Placing {
 				number++;
 			}
 		}
-		const limit = tap >= FREQUENT ? 0 : this.most;
+		const limit = tap >= FREQUENT ? 0 : MOST;
 		return REPAIR * mistakes(tap, slides, used) + TOO_MANY * Math.max(0, number - limit);
 	}
 
@@ -192,7 +182,7 @@ class Placing {
 		held[at[two]] = two;
 	}
 
-	/** Counts again the threes of a character, those of another one aside, and returns what they add. */
+	/** Counts again the threes of a character, those of another one aside if any, and returns what they add. */
 	recount(character, aside) {
 		let change = 0;
 		for (const i of this.touching[character]) {
@@ -209,12 +199,12 @@ class Placing {
 	swap(one, two) {
 		const { at, slots } = this;
 		const [from, to] = [slots[at[one]].key, slots[at[two]].key];
-		const crowded = () => this.crowd(from) + (from === to ? 0 : this.crowd(to));
+		const crowded = () => (from === to ? this.crowd(from) : this.crowd(from) + this.crowd(to));
 		const before = crowded();
 		this.exchange(one, two);
 		let change = crowded() - before;
 		this.pending.length = 0;
-		change += this.recount(one, NOBODY);
+		change += this.recount(one);
 		if (two < this.count) change += this.recount(two, one);
 		return change;
 	}
@@ -231,40 +221,33 @@ function descend(problem, random) {
 	const { count, free } = placing;
 	let now = placing.total();
 	let best = { value: Infinity };
-	for (let step = 0; step < STEPS; step++) {
-		const heat = HOT * (COLD / HOT) ** (step / STEPS);
+	anneal(SCHEDULE, random, (takes) => {
 		const one = Math.floor(random() * count);
 		const two = Math.floor(random() * free);
-		if (one === two) continue;
 		const change = placing.swap(one, two);
-		if (change > 0 && random() >= Math.exp(-change / heat)) {
+		if (!takes(change)) {
 			placing.exchange(one, two);
-			continue;
+			return;
 		}
 		now += change;
 		placing.keep();
 		if (now < best.value - 1e-9) best = { value: now, at: placing.at.slice(0, count) };
-	}
+	});
 	return best;
 }
 
 /**
  * The best places found.
  * @param {Problem} problem The board to fill.
- * @param {number} [seed] Where the search starts.
- * @returns {{places: Map<string, object>, time: number}} The slot of each character, and the mean time of one.
+ * @returns {{places: Map<string, object>}} The slot of each character.
  */
-function arrange(problem, seed = 1) {
+function arrange(problem) {
 	let best = { value: Infinity };
 	for (let i = 0; i < RESTARTS; i++) {
-		const found = descend(problem, seeded(seed * RESTARTS + i));
+		const found = descend(problem, seeded(SEED + i));
 		if (found.value < best.value) best = found;
 	}
-	const places = new Map(problem.characters.map((c, i) => [c, problem.slots[best.at[i]]]));
-	return {
-		places,
-		time: score(problem.trigrams, (c) => places.get(c), problem.spaces)
-	};
+	return { places: new Map(problem.characters.map((c, i) => [c, problem.slots[best.at[i]]])) };
 }
 
 module.exports = { arrange, frequencyOf, score, speed };

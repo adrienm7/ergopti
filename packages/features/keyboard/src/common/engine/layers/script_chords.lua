@@ -1,10 +1,10 @@
---- _shared/keyboard/engine/layers/script_chords.lua
+--- common/keyboard/engine/layers/script_chords.lua
 
 --- ==============================================================================
 --- MODULE: Script-Management Chords (shared rules)
 --- DESCRIPTION:
 --- The rule the macOS and Linux drivers apply to the four script-management
---- chords of _shared/shortcuts/data/actions/script_chords.json (AltGr, or the right
+--- chords of common/shortcuts/data/actions/script_chords.json (AltGr, or the right
 --- Option key on macOS, with Enter, Backspace, Delete or Escape). Windows
 --- applies the same rule in settings/engine/io.ahk (ScriptShortcutSlotRunsAction);
 --- tools/test/test-script-chords-three-os.cjs pins the three drivers together.
@@ -20,8 +20,8 @@
 --- 4. The tray shows, beside « Suspendre », « Recharger » and « Quitter », the
 ---    chord of the first slot (catalogue order, the Shortcuts submenu's order)
 ---    whose chord runs that action (M.hint_slot). Windows mirrors it in
----    _shared/keyboard/engine/layers/script_chord_hint.ahk; both replay
----    _shared/tests/corpus/shortcuts/script_chord_hint_vectors.json.
+---    common/keyboard/engine/layers/script_chord_hint.ahk; both replay
+---    common/tests/corpus/shortcuts/script_chord_hint_vectors.json.
 --- ==============================================================================
 
 local M = {}

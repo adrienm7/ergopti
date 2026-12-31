@@ -37,12 +37,12 @@ const APP_ROOT = path.posix.dirname(
 );
 // The shared tree first, then each driver tree: a domain is a feature when it
 // exists in at least two of them.
-const FEATURE_ROOTS = ['_shared', 'windows', 'macos', 'linux'];
+const FEATURE_ROOTS = ['common', 'windows', 'macos', 'linux'];
 // Infrastructure folders present in every tree that are not product features.
 const NON_FEATURE_FOLDERS = new Set(['_generated', 'tests', 'vendor']);
 // Shared data files listing rows of many features; their changed lines name the
 // features they touch (a tap-hold row in menu.toml selects the tap-hold tests).
-const MULTI_FEATURE_DATA = [`${APP_ROOT}/_shared/menu/data/`];
+const MULTI_FEATURE_DATA = [`${APP_ROOT}/common/menu/data/`];
 
 // ==================================================
 // ==================================================
@@ -111,7 +111,7 @@ function domainsOfFile(file, domains) {
 		if (!file.startsWith(prefix)) continue;
 		const rest = file.slice(prefix.length).split('/');
 		// A shared corpus folder is the cross-driver contract of its feature.
-		if (root === '_shared' && rest[0] === 'tests' && rest[1] === 'corpus' && rest.length > 3)
+		if (root === 'common' && rest[0] === 'tests' && rest[1] === 'corpus' && rest.length > 3)
 			return domains.filter((domain) => namesDomain(tokens(rest[2]), domain));
 		if (rest.length < 2 || !domains.includes(rest[0])) return [];
 		return [rest[0]];
@@ -212,7 +212,7 @@ function driverTestHelpers(trackedFiles, driver) {
  * @returns {boolean} Whether it sits in a data folder of a shared feature.
  */
 function isSharedData(file) {
-	return file.startsWith(`${APP_ROOT}/_shared/`) && file.includes('/data/');
+	return file.startsWith(`${APP_ROOT}/common/`) && file.includes('/data/');
 }
 
 // Layer folders inside a feature; the folder after them does not narrow it.

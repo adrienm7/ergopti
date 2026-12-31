@@ -1665,7 +1665,8 @@ helpers.describe("actual Main retains WebView shutdown acknowledgments", functio
 		modules["core.logger.engine.bootstrap_log"] = { append = function(reason) error("isolated Main must not refuse startup: " .. tostring(reason)) end }
 		modules["core.lifecycle.engine.compat.utf8"] = { install = function() return false end }
 		-- Main reserves WebKit's collector signal before anything else it loads.
-		modules["core.lifecycle.engine.shutdown.signal_handlers"] = { reserve_webkit_gc_signal = function() return true end }
+		modules["core.lifecycle.engine.shutdown.signal_handlers"] = {
+			reserve_webkit_gc_signal = function() return true end, survive_closed_pipes = function() end }
 		-- Main restores the session's environment for host programs before it
 		-- can start one; the isolated Main runs without a launcher record, so,
 		-- like the real owner, it installs nothing, and only once.

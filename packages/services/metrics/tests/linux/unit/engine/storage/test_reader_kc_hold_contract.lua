@@ -54,7 +54,7 @@ end
 
 helpers.describe("linux-sqlite-kc-hold-contract", function()
 	-- The native row carries the column aliases of the shared catalogue query
-	-- manifest.kc_hold (_shared/metrics/data/db/queries.sql), which the Reader renders.
+	-- manifest.kc_hold (common/metrics/data/db/queries.sql), which the Reader renders.
 	local source = { s = 1500, c = 5, mx = 600, t = 3, h = 2 }
 	for _, item in ipairs({ { "s", 1500 }, { "n", 5 }, { "m", 600 }, { "tap", 3 }, { "hold", 2 } }) do
 		helpers.it("linux-sqlite-kc-hold-contract: projects native " .. item[1] .. " with the exact canonical value", function()

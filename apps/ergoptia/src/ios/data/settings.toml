@@ -200,6 +200,7 @@ rows = [
 	{ id = "sums" },
 	{ id = "correct" },
 	{ id = "correctSend" },
+	{ id = "grammar" },
 	{ id = "wordsBold" },
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },

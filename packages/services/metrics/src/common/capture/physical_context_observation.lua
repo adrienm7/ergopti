@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_context_observation.lua
+--- common/metrics/engine/capture/physical_context_observation.lua
 
 --- Owns bounded writer receipts, without retained permission history or capture.
 local M = {}

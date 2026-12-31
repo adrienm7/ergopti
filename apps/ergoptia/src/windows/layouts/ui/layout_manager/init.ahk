@@ -3,14 +3,14 @@
 ; ==============================================================================
 ; MODULE: Layout Manager WebView2 Host
 ; DESCRIPTION:
-; Hosts the shared layout manager page (_shared/ui/layout_manager) on Windows
+; Hosts the shared layout manager page (common/ui/layout_manager) on Windows
 ; through WebView2: the « Install or remove layouts… » row of the layout submenu
 ; opens it, and it lists, installs, updates, uninstalls and selects the
 ; layouts of the registry through layouts/engine/keylayout/catalogue.ahk.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The same rules as the macOS and Linux hosts
-;    (_shared/layouts/engine/manager_bridge.lua): an allowlist of actions, each
+;    (common/layouts/engine/manager_bridge.lua): an allowlist of actions, each
 ;    checked against the catalogue or the installed layouts before it runs,
 ;    and one page state for the three drivers.
 ; 2. Selecting a layout writes [layout] emulated_layout (the Ergopti layouts
@@ -252,7 +252,7 @@ LayoutManager_PageState(LocalDir := unset, Registry := 0) {
 
 /**
  * What the page offers beside install and select (the shape every host
- * declares, _shared/layouts/engine/manager_bridge.lua). « Install for all
+ * declares, common/layouts/engine/manager_bridge.lua). « Install for all
  * users » registers the layout's Windows DLLs, which the page builds from the
  * layout source the driver ships beside it: it is offered for every Windows
  * layout of the shipped catalogue that has one, the others are greyed. That

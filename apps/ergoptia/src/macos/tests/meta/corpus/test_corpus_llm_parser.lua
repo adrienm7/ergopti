@@ -4,7 +4,7 @@
 --- MODULE: LLM Parser Corpus Consumer (Hammerspoon)
 --- DESCRIPTION:
 --- Loads the shared cross-driver corpus from
---- _shared/tests/corpus/llm/parser_test_vectors.json and validates the
+--- common/tests/corpus/llm/parser_test_vectors.json and validates the
 --- Hammerspoon LLM response parsers against every vector scoped to this driver.
 ---
 --- COVERAGE:

@@ -167,12 +167,14 @@ _UVO_Rejections(State, Browser) {
 _UVO_Test("each window logs its own refused message", _UVO_Rejections)
 
 _UVO_FormerWindow(State, Browser) {
-	global _CLW_WindowEpoch, UPDATER_REQUEST_ORIGIN_MANUAL
+	global _CLW_WindowEpoch, UPDATER_REQUEST_ORIGIN_MANUAL, UPDATER_ASYNC_POLL_MS
 	State["http"].Arrives := false
 	; Two openings: the first window of a process has no former one, and the number
 	; before its own means « whatever window is open ».
 	_UVW_Open(Browser)
 	Changelog_Close()
+	; The closed window's last look at its load stops it again: it comes before the next one.
+	TestTimersDue(UPDATER_ASYNC_POLL_MS + 1)
 	State["http"].Aborted := false
 	_UVW_Open(Browser)
 	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)

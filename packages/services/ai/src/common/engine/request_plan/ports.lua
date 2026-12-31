@@ -1,4 +1,4 @@
--- _shared/ai/engine/request_plan/ports.lua
+-- common/ai/engine/request_plan/ports.lua
 
 --- ==============================================================================
 --- MODULE: LLM Request Plan — Ports

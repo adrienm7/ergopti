@@ -1,6 +1,6 @@
 ﻿; _generated/game_keys_names.ahk
-; AUTO-GENERATED from _shared/layouts/data/game_keys.json and the
-; layout.game_keys enum of _shared/settings/data/config_schema/config.schema.json.
+; AUTO-GENERATED from common/layouts/data/game_keys.json and the
+; layout.game_keys enum of common/settings/data/config_schema/config.schema.json.
 ; DO NOT EDIT BY HAND — run `npm run codegen:game-keys` to refresh.
 #Requires AutoHotkey v2.0
 

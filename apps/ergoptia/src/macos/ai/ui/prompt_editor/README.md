@@ -12,4 +12,4 @@ WKWebView-based LLM prompt-profile editor. The shared frontend renders the `{con
 
 ## Shared frontend
 
-`_shared/ui/prompt_editor/` — HTML/CSS/JS shared with the Windows driver.
+`common/ui/prompt_editor/` — HTML/CSS/JS shared with the Windows driver.

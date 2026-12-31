@@ -45,4 +45,17 @@ helpers.describe("a queued AppImage swap", function()
 			end)
 		end)
 	end
+
+	helpers.it("refuses a second install of the same file", function()
+		with_queued_swap(function(h, m, swap)
+			local answers = {}
+			helpers.assert_eq(m.install_release_archive_async(World.STAGED.path, World.STAGED.tag,
+				function(installed) answers[#answers + 1] = installed end, function() return true end), false)
+			helpers.assert_eq(m.get_state(), "installing")
+			swap()
+			helpers.assert_eq(h.count("commit"), 1)
+			helpers.assert_eq(m.get_state(), "idle")
+			helpers.assert_eq(#answers, 0, "the refused request is told by its return value alone")
+		end)
+	end)
 end)

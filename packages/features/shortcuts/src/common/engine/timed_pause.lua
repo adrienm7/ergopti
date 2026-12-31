@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/timed_pause.lua
+--- common/shortcuts/engine/timed_pause.lua
 
 --- ==============================================================================
 --- MODULE: Timed Pause (Shared)

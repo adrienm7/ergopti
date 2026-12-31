@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The Linux owner of the offline autocorrection and word completion of
 --- {ergoptia.docs}/design/dictionary-autocorrect.md. The decisions are the shared
---- engine's (_shared/dictionary/engine/); this module owns when it is loaded,
+--- engine's (common/dictionary/engine/); this module owns when it is loaded,
 --- when it is asked and what its answers become in the daemon: a correction is
 --- an autocorrection hotstring result the daemon commits like any other, a
 --- completion is a local suggestion in the prediction overlay that Tab accepts.
@@ -71,7 +71,7 @@ local _offer = nil
 --- Initialises the layer. The dictionaries are not read here: apply_settings()
 --- schedules them when a switch is on.
 --- @param ports table {
----   data_dir = "<_shared>/dictionary/data", dictionary = the shared engine module,
+---   data_dir = "<common>/dictionary/data", dictionary = the shared engine module,
 ---   decode_toml = function(text) -> table, settings = dictionary/engine/dictionary_settings,
 ---   typed_languages = function(app) -> codes typed in that application,
 ---   typed_language_lists = function() -> every typed list (global and per application),
@@ -81,7 +81,7 @@ local _offer = nil
 ---   blocks_text = function() -> boolean, inject = function(erase, text, destination) -> delivery,
 ---   record_completion = function(typed, output, erase, category) ledgers an accepted completion,
 ---   engine = the hotstring engine, dry_run = boolean,
----   words = _shared/dictionary/engine/word_owner (the word engine shared with the phones) }
+---   words = common/dictionary/engine/word_owner (the word engine shared with the phones) }
 function M.init(ports)
 	if _ports ~= nil then error("the dictionary layer is already initialized", 2) end
 	if type(ports) ~= "table" then error("the dictionary layer needs its ports", 2) end
@@ -311,7 +311,7 @@ local function correction_result(ctx, typed, output, erase, category, section, d
 		consume_terminator = false,
 		replay_terminator  = ctx.terminator,
 		final_result       = false,
-		-- The category and section of _shared/dictionary/data/constants.toml [ledger].
+		-- The category and section of common/dictionary/data/constants.toml [ledger].
 		group              = category,
 		section            = section,
 		is_private         = false,

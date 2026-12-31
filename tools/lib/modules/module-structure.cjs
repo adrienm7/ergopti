@@ -49,6 +49,9 @@ const ROOT_DIRS = Object.freeze([
 
 /** The files a module root may hold. */
 const ROOT_FILES = Object.freeze([
+	// The module's Rust crate, as cargo reads it from its root alone.
+	'Cargo.lock',
+	'Cargo.toml',
 	'CHANGELOG.md',
 	// The module's Swift targets, which the Swift tools read from its root alone.
 	'Package.swift',

@@ -22,7 +22,7 @@
 ---    group and one index each) are in flight together, each on its own HTTP
 ---    owner, so Ollama decodes them on its parallel slots over the shared cached
 ---    prompt prefix instead of three full latencies in a row
----    (_shared/ai/data/inference.json candidates). Any other request still
+---    (common/ai/data/inference.json candidates). Any other request still
 ---    replaces what is in flight, and cancel() terminates every request, each
 ---    curl process included, so the server stops every sequence.
 --- ==============================================================================
@@ -90,7 +90,7 @@ local json_encode = bridge_mod.json_encode
 -- =========================================
 
 --- Reads a shared JSON file from the cross-driver tree.
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table|nil
 local function read_shared_json(relative)
 	local ok_paths, Paths = pcall(require, "core.fs.engine.paths")

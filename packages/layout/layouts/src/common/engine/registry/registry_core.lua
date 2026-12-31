@@ -1,4 +1,4 @@
---- _shared/layouts/engine/registry/registry_core.lua
+--- common/layouts/engine/registry/registry_core.lua
 
 --- ==============================================================================
 --- MODULE: Layout Registry Client (Shared)
@@ -15,8 +15,8 @@
 ---    table and tests replay a download without a network. The index itself is
 ---    fetched and decoded by the catalogue (../composer/catalogue.lua).
 --- 2. One location: folder, branch, URL template, bounds and local folder come
----    from _shared/layouts/data/defaults.json, owner and repo from
----    _shared/updater/data/defaults.json.
+---    from common/layouts/data/defaults.json, owner and repo from
+---    common/updater/data/defaults.json.
 --- 3. Fail fast: every failure names its reason, and a layout is handed back
 ---    only once its size and checksum match the index it was downloaded with.
 --- ==============================================================================
@@ -54,8 +54,8 @@ local function positive_integer(value)
 end
 
 --- Validates the shared defaults and returns the registry settings.
---- @param layout_defaults table Decoded _shared/layouts/data/defaults.json.
---- @param updater_defaults table Decoded _shared/updater/data/defaults.json.
+--- @param layout_defaults table Decoded common/layouts/data/defaults.json.
+--- @param updater_defaults table Decoded common/updater/data/defaults.json.
 --- @param installed_channel string|nil Installed build owner channel; nil for standalone default resolution.
 --- @return table|nil settings { owner, repo, folder, index_file, branch, url_template, timeout_ms,
 ---   max_file_bytes, local_folder, installed_file, etag_file, session_selection_file, ergopti_family }

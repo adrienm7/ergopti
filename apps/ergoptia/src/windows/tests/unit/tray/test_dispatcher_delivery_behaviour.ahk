@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -143,11 +145,12 @@ Test("menu_dispatcher behaviour: only a registered menu selection arms a retry",
 
 _DPD_WmRetry() {
 	global _MenuDispatchClickSequences, _DPD_Runs, _MenuDispatchBypassedClicks
-	_OnMenuCommandWmCommand(40200, 0, 0x111, 0)
-	AssertEqual(1, _MenuDispatchClickSequences[40200])
-	AssertEqual(0, _DPD_Runs.Length, "AutoHotkey is given time to deliver the click itself")
-	_OnMenuCommandWmCommand(40200, 0, 0x111, 0)
-	AssertEqual(2, _MenuDispatchClickSequences[40200], "each click advances the row's sequence")
+	; Both clicks come before the retry of the first one.
+	TestTimersHeld(() => (_OnMenuCommandWmCommand(40200, 0, 0x111, 0),
+		AssertEqual(1, _MenuDispatchClickSequences[40200]),
+		AssertEqual(0, _DPD_Runs.Length, "AutoHotkey is given time to deliver the click itself"),
+		_OnMenuCommandWmCommand(40200, 0, 0x111, 0),
+		AssertEqual(2, _MenuDispatchClickSequences[40200], "each click advances the row's sequence")))
 	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while _DPD_Runs.Length == 0 && A_TickCount < Deadline
 		Sleep(10)
@@ -159,8 +162,7 @@ Test("menu_dispatcher behaviour: an undelivered click is run by its retry, once"
 
 _DPD_WmDelivered() {
 	global _DPD_Runs, _MenuDispatchLastFire
-	_OnMenuCommandWmCommand(40200, 0, 0x111, 0)
-	_MenuDispatchLastFire[40200] := 99
+	TestTimersHeld(() => (_OnMenuCommandWmCommand(40200, 0, 0x111, 0), _MenuDispatchLastFire[40200] := 99))
 	Sleep(300) ; host-bound: a run that must not happen can only be observed over a window
 	AssertEqual(0, _DPD_Runs.Length, "a click AutoHotkey delivered is not run again")
 }

@@ -18,7 +18,7 @@
 _KEP_Run(Body, Home) {
 	global _Stub_AppendLogRows, _Stub_AppendLogAccept, _Stub_AppendLogHook, _SharedDir
 	Saved := [_Stub_AppendLogRows, _Stub_AppendLogAccept, _Stub_AppendLogHook, _SharedDir, KLMaintenance.purge_generation]
-	_SharedDir := A_ScriptDir . "\..\..\_shared"
+	_SharedDir := A_ScriptDir . "\..\..\common"
 	Device := Home.Root . "\by_device\" . Keystats.device_id
 	DirCreate(Device)
 	Keystats.data_sql_path := Device . "\data.sql"
@@ -41,7 +41,7 @@ _KEP_Typed(Id, Timestamp) {
 
 _KEP_Count(Home) {
 	Db := KLR_BuildDatabase(Home.Root)
-	AssertTrue(Db != 0, "the statistics can be read")
+	AssertTrue(Db != 0, "the statistics can be read; the log says: " . ArrayJoin(Home.Lines, " / "))
 	return SQLite_Query(Db, "SELECT COUNT(*) AS n FROM events_shortcut;")[1]["n"]
 }
 

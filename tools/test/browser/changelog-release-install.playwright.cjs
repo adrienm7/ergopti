@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Versions Page One-Click Install (real Chromium and WebKit)
  * DESCRIPTION:
- * Loads the shared Versions page (_shared/ui/changelog/index.html) in headless
+ * Loads the shared Versions page (common/ui/changelog/index.html) in headless
  * Chromium and WebKit through Playwright, as a Linux-hosted window with a recording bridge,
  * lists a fixture release list and checks the install buttons and the message
  * a click posts. It complements tools/test/test-changelog-release-install.cjs,
@@ -31,7 +31,7 @@ const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const PAGE = path.join(SHARED, 'ui', 'changelog', 'index.html');
 const EN = fillCatalogue(
 	JSON.parse(

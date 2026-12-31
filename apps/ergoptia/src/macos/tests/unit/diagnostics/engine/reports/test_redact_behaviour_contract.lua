@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Diagnostics Redaction Behaviour Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/redact_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/redact_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

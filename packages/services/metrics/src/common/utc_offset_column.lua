@@ -1,11 +1,11 @@
---- _shared/metrics/engine/utc_offset_column.lua
+--- common/metrics/engine/utc_offset_column.lua
 
 --- ==============================================================================
 --- MODULE: Raw Rows' UTC Offset Column — Store Migration
 --- DESCRIPTION:
 --- Every raw events_* table carries utc_offset_min, the local UTC offset in
 --- force when its row was recorded (maintainer decision KMD-1 of 11 November
---- 2026, _shared/metrics/data/db/schema.sql). A fresh store gets it from schema.sql; a
+--- 2026, common/metrics/data/db/schema.sql). A fresh store gets it from schema.sql; a
 --- store created before has the tables without it, which CREATE TABLE IF NOT
 --- EXISTS leaves alone, so each driver adds it on open with these statements.
 --- The column comes last in both shapes, so a migrated table and a fresh one
@@ -39,7 +39,7 @@ function M.missing_query()
 		.. M.COLUMN .. "') ORDER BY m.name;"
 end
 
---- The purge triggers of _shared/metrics/data/db/purge_schema.sql, which read the column:
+--- The purge triggers of common/metrics/data/db/purge_schema.sql, which read the column:
 --- a store created before keeps its older triggers (CREATE TRIGGER IF NOT
 --- EXISTS), so the migration drops them and purge_schema.sql, run after it on
 --- the same open, creates the current ones.

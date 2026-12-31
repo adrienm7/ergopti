@@ -17,7 +17,7 @@
 #Requires AutoHotkey v2.0
 
 _CTLR_Read(Relative) {
-	return JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\" . Relative, "UTF-8"))
+	return JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\" . Relative, "UTF-8"))
 }
 
 ; An owner holding what the vector stored, resolved over the shipped catalogue.

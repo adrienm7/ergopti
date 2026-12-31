@@ -44,7 +44,7 @@
 ; ======================================================================
 
 _LPRD_CorpusPath() {
-	return A_ScriptDir . "\..\..\_shared\tests\corpus\llm\process_prediction_vectors.json"
+	return A_ScriptDir . "\..\..\common\tests\corpus\llm\process_prediction_vectors.json"
 }
 
 _LPRD_EveryEraseBearingVectorNamesItsErasure() {

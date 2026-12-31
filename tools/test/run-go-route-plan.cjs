@@ -5,7 +5,7 @@
  * MODULE: Go Route Plan Twin Gate
  * DESCRIPTION:
  * Runs the standalone Go twin of the shared per-origin route plan
- * (_shared/core/network/native/go/route_plan) against route_plan_vectors.json, offline and with
+ * (common/core/network/native/go/route_plan) against route_plan_vectors.json, offline and with
  * the installed toolchain only. A missing toolchain or a run in which a
  * required test did not pass is a failure: "no test files" is never green.
  * ==============================================================================
@@ -22,7 +22,7 @@ const MODULE = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'core',
 	'network',
 	'native',

@@ -172,7 +172,8 @@ _HotstringFiles_Sections() {
 		"file adopted, selected", "1 raw 0 counts {}" . P.Ended . " authorize(C:\own.toml,source) S<Loading extension TOML '*C:\own.toml'…> enabled(two) resolve(label,two) own(two) add(0,?,'z','2',{Category='owned',FinalResult=0,Group='owned.two',IsRepeat=0,PersonalSource=source,Priority=71,Section='two'" . P.Own . " OK<Extension TOML '*C:\own.toml': 1 entry(ies) loaded.>",
 		"file adopted without a source", "raised Error The explicit personal-file activation owner is unavailable. |",
 		"file adopted by another", "raised Error The explicit personal-file activation owner is unavailable. |",
-		"file adoption refused", "raised Error The explicit personal-file activation owner is unavailable. | authorize(C:\own.toml,source)"]
+		"file adoption refused", "raised Error The explicit personal-file activation owner is unavailable. | authorize(C:\own.toml,source)",
+		"file adopted with comments", "0 raw 0 counts {}" . P.Ended . " authorize(C:\own.toml,source) S<Loading extension TOML '*C:\own.toml'…> OK<Extension TOML '*C:\own.toml': 0 entry(ies) loaded.>"]
 }
 
 ; The counts, and what a read keeps when the file changes during it.
@@ -212,6 +213,8 @@ _HotstringFiles_Counts() {
 		"group, emptied meanwhile", "'1 0' raw 0 counts {}" . P.Ended . " +toml.group_config_parse" . P.Read,
 		"admitted count, emptied meanwhile", "9 raw 0 counts {}" . P.Ended . " counts(V:\shared\cat.toml)",
 		"locked read, emptied meanwhile", "'' raw 0 counts {}" . P.Ended . P.Read,
+		"count, removed meanwhile", "0 raw 0 counts {}" . P.Ended . " counts(V:\shared\cat.toml)" . P.Read . " +toml.section_count_scan",
+		"group, removed meanwhile", "'0 0' raw 0 counts {}" . P.Ended . " +toml.group_config_parse" . P.Read,
 		"count, its map renewed meanwhile", "7 raw 1 counts {}" . P.Ended . " counts(V:\shared\cat.toml)" . P.Read . " +toml.section_count_scan",
 		"group, its map renewed meanwhile", "'1 0' raw 1 counts {}" . P.Ended . " +toml.group_config_parse" . P.Read,
 		"read twice", "'119,119' raw 1 counts {}" . P.Ended . " +toml.file_read read(C:\bound.toml,UTF-8) +toml.file_cache_hit!",
@@ -231,6 +234,7 @@ _HotstringFiles_Metadata() {
 	P := HotstringFilesPiece
 	return ["log name of cat", "'cat' raw 0 counts {}" . P.Ended,
 		"log name of Pack", "'*Pack' raw 0 counts {}" . P.Ended,
+		"log name of beside", "'*beside' raw 0 counts {}" . P.Ended,
 		"log name of personal", "'*personal' raw 0 counts {}" . P.Ended,
 		"log name of missing", "'*missing' raw 0 counts {}" . P.Ended,
 		"log name of nothing", "'' raw 0 counts {}" . P.Ended,

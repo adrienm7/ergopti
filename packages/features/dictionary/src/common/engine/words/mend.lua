@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/mend.lua
+--- common/dictionary/engine/words/mend.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, A Sign For A Letter (Shared)

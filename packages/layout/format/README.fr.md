@@ -11,7 +11,7 @@ source en `.keylayout`.
 
 ## Rôle
 
-<!-- translates: bfc39adbb757 -->
+<!-- translates: feb282a17789 -->
 
 Une source de disposition Ergopti est un document TOML qui décrit une disposition de clavier, avec ses
 tap-holds, ses hotstrings et ses touches magique et de répétition. Ce paquet en fournit la spécification,
@@ -22,7 +22,7 @@ Le modèle que le chargeur exécute (`composer_model.js`, `source_model.js`, `so
 `source_emulation.js`, `target_compiler.js`, `target_export.js`) appartient au paquet de l’éditeur,
 `@ergopti/editor` (`packages/layout/editor/src/common/layout_composer/`, sauf `target_export.js`, qui est
 dans `src/web/layout_composer/`). Les pages et les bundles de l’application le chargent encore depuis
-`_shared/ui/layout_composer/`, un montage de ces dossiers dans l’application (plan de restructuration,
+`common/ui/layout_composer/`, un montage de ces dossiers dans l’application (plan de restructuration,
 section 9.12).
 
 ## API publique

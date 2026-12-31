@@ -4,7 +4,7 @@
 --- MODULE: The ★ Key's Ctrl Slot
 --- DESCRIPTION:
 --- Projects a measured macOS input source into the shared ★ key slot policy
---- (_shared/shortcuts/engine/star_slot_core.lua): Ctrl+★ (secondary_star) binds
+--- (common/shortcuts/engine/star_slot_core.lua): Ctrl+★ (secondary_star) binds
 --- the key that types ★ at its base level, and only such a key, whatever the
 --- configured magic key. Native proof, physical acquisition and cleanup remain
 --- owned across source, assignment, pause and preference changes; displayed

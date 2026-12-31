@@ -4,7 +4,7 @@
 ; MODULE: Locale Resolution Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Loads the cross-driver locale resolution corpus from
-; _shared/tests/corpus/locale/resolution_vectors.json and replays each
+; common/tests/corpus/locale/resolution_vectors.json and replays each
 ; vector through the AHK t() function (populating _I18nCache / fallback
 ; caches directly), then asserts the resolved string matches the expected
 ; golden value.
@@ -28,7 +28,7 @@
 ; ===================================================
 
 _LclCorpus_LoadCorpus() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\locale\resolution_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\locale\resolution_vectors.json"
 	if !FileExist(Path) {
 		return ""
 	}
@@ -189,7 +189,7 @@ _LclCorpus_RunVector(Vec) {
 _LclCorpus_TestAllVectors() {
 	Data := _LclCorpus_LoadCorpus()
 	if (Data = "") {
-		AssertTrue(false, "Corpus file not found at _shared/tests/corpus/locale/resolution_vectors.json")
+		AssertTrue(false, "Corpus file not found at common/tests/corpus/locale/resolution_vectors.json")
 		return
 	}
 	if !Data.Has("vectors") {

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Ledger Row Format
 ; DESCRIPTION:
-; The Windows mirror of _shared/metrics/engine/journal/row_format.lua: the one
+; The Windows mirror of common/metrics/engine/journal/row_format.lua: the one
 ; rule that cuts the typing ledger into events_typing rows. Its constants come
 ; from the shared catalog through windows/_generated/ledger_rows.ahk, and its
 ; test replays the corpus the macOS and Linux suites replay.

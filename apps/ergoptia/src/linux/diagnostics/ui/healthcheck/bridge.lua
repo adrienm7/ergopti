@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: Diagnostics Window (Linux)
 --- DESCRIPTION:
---- Serves the shared diagnostics page (_shared/ui/healthcheck/): the version 2
---- snapshot of _shared/diagnostics/data/schema.json, the asynchronous
+--- Serves the shared diagnostics page (common/ui/healthcheck/): the version 2
+--- snapshot of common/diagnostics/data/schema.json, the asynchronous
 --- probes that complete it, and the actions the page asks for (copy, save,
 --- report on GitHub, open a folder, refresh, close).
 --- Bridge name: "healthcheck"

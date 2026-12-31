@@ -5,7 +5,7 @@
  * MODULE: Config Migration Registry Gate
  * DESCRIPTION:
  * Pins the versioned config.toml contract shared by the three drivers: the
- * shipped registry (_shared/settings/data/config_schema/migrations.toml) is contiguous
+ * shipped registry (common/settings/data/config_schema/migrations.toml) is contiguous
  * and uses only the closed op set, every corpus case is well formed and listed,
  * and an independent reference interpreter replays the corpus so an
  * expected.toml cannot silently describe behaviour no interpreter has.
@@ -22,13 +22,13 @@
  *    disjoint; a move into its own subtree is refused likewise.
  * 3. Replay. The reference interpreter below is a third implementation of the
  *    op semantics (after windows/settings/engine/migration/migrate.ahk and
- *    _shared/settings/engine/migration/migrate.lua). It decides every case's outcome, compares
+ *    common/settings/engine/migration/migrate.lua). It decides every case's outcome, compares
  *    the migrated model with expected.toml and replays the steps on their own
  *    output, which must change nothing.
  * 4. Coverage floors. Every op kind, every outcome and every driver appears in
  *    the corpus, so a new op cannot ship without a case the three interpreters
  *    replay.
- * 5. Registry defects. The control of _shared/tests/corpus/
+ * 5. Registry defects. The control of common/tests/corpus/
  *    config_migration_registries must pass this validator and every defect
  *    listed there must fail it; the Windows and Lua loaders replay the same
  *    files, so no registry can be valid on one driver and refused on another.
@@ -942,7 +942,7 @@ const migrationContext = { modifier_chords: modifierChords, assignable_actions: 
 
 // The ops whose section the native interpreters read through a respelled
 // path: an inline table on the way to one becomes headers before the steps run
-// (_shared/settings/engine/migration/respell.lua, migrate_respell.ahk), as
+// (common/settings/engine/migration/respell.lua, migrate_respell.ahk), as
 // flatten() reads it here.
 const RESPELLED_SOURCE_OPS = new Set([
 	'rename',
@@ -1343,7 +1343,7 @@ const luaEngine = readSource(shared('settings/engine/migration/migrate.lua'));
 if (!luaEngine.includes(`M.REGISTRY_PATH = "${REGISTRY_RELATIVE}"`)) {
 	fail(
 		'wiring',
-		`_shared/settings/engine/migration/migrate.lua must name the registry as "${REGISTRY_RELATIVE}"`
+		`common/settings/engine/migration/migrate.lua must name the registry as "${REGISTRY_RELATIVE}"`
 	);
 }
 // The Lua engine still keeps its own table, so it is compared field by field
@@ -1360,7 +1360,7 @@ for (const name of new Set([...Object.keys(OPS), ...Object.keys(luaOps)])) {
 	if (JSON.stringify(OPS[name]) !== JSON.stringify(luaOps[name])) {
 		fail(
 			'wiring',
-			`_shared/settings/engine/migration/migrate.lua OPS.${name} differs from the registry's op set`
+			`common/settings/engine/migration/migrate.lua OPS.${name} differs from the registry's op set`
 		);
 	}
 }

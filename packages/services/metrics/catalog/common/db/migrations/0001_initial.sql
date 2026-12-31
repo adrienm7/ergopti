@@ -1,4 +1,4 @@
--- _shared/schema/migrations/0001_initial.sql
+-- common/schema/migrations/0001_initial.sql
 --
 -- Migration 0001: bootstrap from empty database to schema version 1.
 -- Applied when meta.schema_version is missing or NULL.

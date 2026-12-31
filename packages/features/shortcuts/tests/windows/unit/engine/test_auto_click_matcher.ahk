@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Auto-Click Matcher and Policy (Windows ports)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/keep_awake/auto_click_match_vectors.json and
+; Replays common/tests/corpus/keep_awake/auto_click_match_vectors.json and
 ; auto_click_policy_vectors.json, which the macOS and Linux suites replay
-; through _shared/shortcuts/engine/keep_awake/auto_click_*.lua, through the AutoHotkey
+; through common/shortcuts/engine/keep_awake/auto_click_*.lua, through the AutoHotkey
 ; ports shortcuts/engine/auto_click_matcher.ahk and auto_click_policy.ahk.
 ;
 ; ROOT CAUSE ENCODED:
@@ -26,7 +26,7 @@
 ; ============================================
 ; ============================================
 
-; @returns {Map} One decoded corpus under _shared/tests/corpus/keep_awake.
+; @returns {Map} One decoded corpus under common/tests/corpus/keep_awake.
 _TACM_Corpus(Name) {
 	global _SharedDir
 	AssertTrue(IsSet(_SharedDir), "the harness must expose _SharedDir")

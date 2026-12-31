@@ -8,14 +8,14 @@
 ; (diagnostics/engine/field_run/field_run.ahk SubmitInApp; the session is started on
 ; demand on the installed folder when no clone opened one), so the run is the
 ; field report's own, with no clone and no collector: the same steps,
-; verdicts and result files. The shared progress window (_shared/ui/field_report/,
+; verdicts and result files. The shared progress window (common/ui/field_report/,
 ; FieldReportWindow below) shows each step as it goes; when the run ends it
 ; holds the report, opens its folder in Explorer, copies it and opens the
 ; GitHub issue form, and one evidence line goes to the log.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The report reads as the macOS and Linux one
-;    (_shared/diagnostics/engine/field_check/field_report.lua): the verdict
+;    (common/diagnostics/engine/field_check/field_report.lua): the verdict
 ;    counts, each step's verdict with the TODO-tests field points it decides
 ;    (diagnostics/data/field_todo_coverage.json), the steps not run here with
 ;    their reason and points, the Tests rows a person runs separately, and the
@@ -45,7 +45,7 @@
 ;    opening each one to share a run): report.json, built from the accepted,
 ;    result and done files the session wrote, and report.txt, the text « Copy
 ;    the report » copies, both named by the shared protocol's report section
-;    (as _shared/diagnostics/engine/field_check/field_report.lua writes them on
+;    (as common/diagnostics/engine/field_check/field_report.lua writes them on
 ;    macOS and Linux). « Show in Explorer » selects report.json, and the window
 ;    shows under each step that did not pass its own report lines.
 ; ==============================================================================

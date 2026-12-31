@@ -24,7 +24,7 @@
  * 3. Self-test: the shapes that shipped (a missing require, a local function
  *    called above its declaration) are flagged; locals, upvalues, base and
  *    host globals, and an assigned global are not.
- * 4. Production: every Lua file of macos/, linux/ and _shared outside the
+ * 4. Production: every Lua file of macos/, linux/ and common outside the
  *    test folders, every hit listed at once.
  * ==============================================================================
  */
@@ -38,7 +38,7 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const TREES = ['macos', 'linux', '_shared'];
+const TREES = ['macos', 'linux', 'common'];
 // Test folders stub host globals on purpose; only shipped Lua is read.
 const TEST_FOLDER = /(^|\/)tests?(\/|$)/;
 // luac lists a bounded number of files per call to stay under argv limits.

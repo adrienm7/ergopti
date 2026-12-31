@@ -45,7 +45,10 @@ _TSWO_Quoting() {
 Test("updater swap: a path with spaces, quotes or final backslashes stays one argument", _TSWO_Quoting)
 
 _TSWO_Started() {
-	SwapStand_With(Check)
+	Asked := []
+	; Every event is signaled below: 50 ms later the driver itself would read them as a
+	; worker that answered, and leave, which ended the run on a busy host.
+	SwapStand_With(Check, [[_Updater_ArmSwapHandshakePoll, (Id) => Asked.Push(Id)]])
 	Check(Install, Stand) {
 		global _UpdaterExitIntent, _UpdaterExitInvocation, UPDATER_SWAP_PROBATION_MS, UPDATER_SWAP_BOOT_READY_TIMEOUT_MS
 		global UPDATER_SWAP_RESTORE_ATTEMPTS, UPDATER_SWAP_RESTORE_RETRY_MS
@@ -53,6 +56,8 @@ _TSWO_Started() {
 		Log := UpdaterLog_Of(() => SwapStand_Started(Install))
 		Owner := _UpdaterSwapOwner
 		AssertContains(Log, "[INFO] [Updater] Swap worker transaction " . Owner["Id"] . " launched; awaiting readiness")
+		AssertEqual(1, Asked.Length, "the worker's answer is waited for")
+		AssertEqual(Owner["Id"], Asked[1])
 		AssertFalse(IsObject(_UpdaterExitIntent) || IsObject(_UpdaterExitInvocation), "an older exit has no part in this swap")
 		AssertEqual(0x08000004, Stand.Flags, "no console appears and nothing runs before it is owned")
 		Words := _TSWO_Split(Stand.Command)
@@ -68,7 +73,8 @@ _TSWO_Started() {
 			Given.Push(Words[File + A_Index])
 		Wanted := [Install.Folder . "\swap.ps1", Owner["ReadyName"], Owner["CommitName"], Owner["AckName"], Owner["FinalExitName"], 0,
 			Install.Folder . "\new.exe", Install.Folder . "\App.exe", UPDATER_SWAP_PROBATION_MS, UPDATER_SWAP_BOOT_READY_TIMEOUT_MS,
-			UPDATER_SWAP_RESTORE_ATTEMPTS, UPDATER_SWAP_RESTORE_RETRY_MS, Install.Folder . "\swap.ps1.log"]
+			UPDATER_SWAP_RESTORE_ATTEMPTS, UPDATER_SWAP_RESTORE_RETRY_MS, Install.Folder . "\swap.ps1.log",
+			10, 500]
 		AssertEqual(Wanted.Length, Given.Length)
 		for Index, Value in Wanted
 			if Index != 6
@@ -112,6 +118,8 @@ _TSWO_Delays() {
 	AssertEqual("10000 10000", UPDATER_SWAP_READY_TIMEOUT_MS . " " . UPDATER_SWAP_ACK_TIMEOUT_MS, "ten seconds to answer")
 	AssertEqual("60000 750", UPDATER_SWAP_BOOT_READY_TIMEOUT_MS . " " . UPDATER_SWAP_PROBATION_MS, "a minute to start the new version")
 	AssertEqual("3 100", UPDATER_SWAP_RESTORE_ATTEMPTS . " " . UPDATER_SWAP_RESTORE_RETRY_MS, "three tries to restore the old one")
+	Swap := UpdateExecutableSwapData()
+	AssertEqual("10 500", Swap["replace_attempts"] . " " . Swap["replace_retry_ms"], "under five seconds for a scan to end")
 	AssertEqual("50 100", UPDATER_SWAP_MAX_EXIT_RETRIES . " " . UPDATER_SWAP_EXIT_RETRY_MS, "five seconds for the driver to leave")
 	AssertEqual("250 1000", UPDATER_RECOVERY_HANDOFF_RETRY_MS . " " . UPDATER_RECOVERY_CLEANUP_INITIAL_MS)
 	AssertEqual(7000, UPDATER_STAGING_ENV_MAX_CHARS, "a value cmd.exe still carries whole")

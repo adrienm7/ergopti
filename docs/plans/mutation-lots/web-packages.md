@@ -63,42 +63,42 @@ The first command traces the checks the lot's configuration lists (about two min
 
 ### State per file
 
-| File                                             | Mutants | Judged | Score | Survived | Not executed | Checks |
-| ------------------------------------------------ | ------: | -----: | ----: | -------: | -----------: | -----: |
-| `kbd-dll/reader.cjs`                             |     947 |     12 |  83 % |        2 |            0 |      8 |
-| `kbd-dll/pe-writer.cjs`                          |     890 |     12 | 100 % |        0 |            0 |      9 |
-| `kbd-dll/source.cjs`                             |     643 |     12 |  67 % |        4 |            0 |     16 |
-| `_shared/core/network/data/pac_helpers.js`       |     630 |     12 |  58 % |        5 |            0 |      2 |
-| `kbd-dll/emit-c.cjs`                             |     526 |     12 |  75 % |        3 |            0 |      9 |
-| `kbd-dll/installer.cjs`                          |     482 |     12 |  42 % |        7 |            0 |      4 |
-| `keyboard-web/src/web/caps_word.js`              |     401 |     60 |  85 % |        9 |            0 |      7 |
-| `_shared/core/ui/data/tooltip/caret.js`          |     389 |     12 |  92 % |        1 |            0 |      1 |
-| `tap-hold/src/web/events.js`                     |     314 |     12 |  75 % |        3 |            0 |      6 |
-| `kbd-dll/constants.cjs`                          |     267 |     12 |  92 % |        1 |            0 |     16 |
-| `_shared/core/ui/data/tooltip/tint.js`           |     254 |     12 |   0 % |       12 |            0 |      2 |
-| `android/tools/build-apk.cjs`                    |     234 |     12 |   0 % |       12 |            0 |      1 |
-| `android/tools/make-assets.mjs`                  |     218 |     12 |   0 % |       12 |            0 |      1 |
-| `tap-hold/src/web/bindings.js`                   |     214 |     12 |  58 % |        5 |            0 |      4 |
-| `tap-hold/src/web/one_shot.js`                   |     201 |     12 |  25 % |        9 |            0 |      6 |
-| `tap-hold/src/web/taps.js`                       |     171 |     12 |  42 % |        7 |            0 |      4 |
-| `_shared/core/text/data/domain/PromptBuilder.js` |     143 |     12 |  33 % |        8 |            0 |      5 |
-| `tap-hold/src/web/output.js`                     |     136 |     12 |  58 % |        5 |            0 |      4 |
-| `keyboard-web/src/web/nav_layer.js`              |     127 |     59 |  71 % |       17 |            0 |      7 |
-| `keyboard-web/src/web/caps_word_session.js`      |     110 |     12 |  83 % |        2 |            0 |      7 |
-| `keyboard-web/src/web/repeat_key.js`             |      81 |     12 |  83 % |        2 |            0 |      7 |
-| `kbd-dll/build.cjs`                              |      70 |     12 |  67 % |        4 |            0 |      4 |
-| `kbd-dll/layout-ini.cjs`                         |      47 |     12 |  67 % |        4 |            0 |      5 |
-| `kbd-dll/shortcut-keys.cjs`                      |      39 |     12 |  83 % |        2 |            0 |     16 |
-| `tap-hold/src/web/strokes.js`                    |      32 |     12 |  83 % |        2 |            0 |      6 |
-| `keyboard-web/src/web/freeze.js`                 |      11 |     11 |  91 % |        1 |            0 |      5 |
+| File                                            | Mutants | Judged | Score | Survived | Not executed | Checks |
+| ----------------------------------------------- | ------: | -----: | ----: | -------: | -----------: | -----: |
+| `kbd-dll/reader.cjs`                            |     947 |     12 |  83 % |        2 |            0 |      8 |
+| `kbd-dll/pe-writer.cjs`                         |     890 |     12 | 100 % |        0 |            0 |      9 |
+| `kbd-dll/source.cjs`                            |     643 |     12 |  67 % |        4 |            0 |     16 |
+| `common/core/network/data/pac_helpers.js`       |     630 |     12 |  58 % |        5 |            0 |      2 |
+| `kbd-dll/emit-c.cjs`                            |     526 |     12 |  75 % |        3 |            0 |      9 |
+| `kbd-dll/installer.cjs`                         |     482 |     12 |  42 % |        7 |            0 |      4 |
+| `keyboard-web/src/web/caps_word.js`             |     401 |     60 |  85 % |        9 |            0 |      7 |
+| `common/core/ui/data/tooltip/caret.js`          |     389 |     12 |  92 % |        1 |            0 |      1 |
+| `tap-hold/src/web/events.js`                    |     314 |     12 |  75 % |        3 |            0 |      6 |
+| `kbd-dll/constants.cjs`                         |     267 |     12 |  92 % |        1 |            0 |     16 |
+| `common/core/ui/data/tooltip/tint.js`           |     254 |     12 |   0 % |       12 |            0 |      2 |
+| `android/tools/build-apk.cjs`                   |     234 |     12 |   0 % |       12 |            0 |      1 |
+| `android/tools/make-assets.mjs`                 |     218 |     12 |   0 % |       12 |            0 |      1 |
+| `tap-hold/src/web/bindings.js`                  |     214 |     12 |  58 % |        5 |            0 |      4 |
+| `tap-hold/src/web/one_shot.js`                  |     201 |     12 |  25 % |        9 |            0 |      6 |
+| `tap-hold/src/web/taps.js`                      |     171 |     12 |  42 % |        7 |            0 |      4 |
+| `common/core/text/data/domain/PromptBuilder.js` |     143 |     12 |  33 % |        8 |            0 |      5 |
+| `tap-hold/src/web/output.js`                    |     136 |     12 |  58 % |        5 |            0 |      4 |
+| `keyboard-web/src/web/nav_layer.js`             |     127 |     59 |  71 % |       17 |            0 |      7 |
+| `keyboard-web/src/web/caps_word_session.js`     |     110 |     12 |  83 % |        2 |            0 |      7 |
+| `keyboard-web/src/web/repeat_key.js`            |      81 |     12 |  83 % |        2 |            0 |      7 |
+| `kbd-dll/build.cjs`                             |      70 |     12 |  67 % |        4 |            0 |      4 |
+| `kbd-dll/layout-ini.cjs`                        |      47 |     12 |  67 % |        4 |            0 |      5 |
+| `kbd-dll/shortcut-keys.cjs`                     |      39 |     12 |  83 % |        2 |            0 |     16 |
+| `tap-hold/src/web/strokes.js`                   |      32 |     12 |  83 % |        2 |            0 |      6 |
+| `keyboard-web/src/web/freeze.js`                |      11 |     11 |  91 % |        1 |            0 |      5 |
 
-Paths are below `apps/ergoptia/src/_shared/ui/` unless they start with another folder.
+Paths are below `apps/ergoptia/src/common/ui/` unless they start with another folder.
 
 ### Files no check loads
 
 Every mutant of these survives by construction: write their tests from the behaviors of the tasks below (the browser suite was not counted).
 
-- `_shared/core/text/data/domain/ProfileSelector.js` (176 mutants)
+- `common/core/text/data/domain/ProfileSelector.js` (176 mutants)
 
 ### Tasks for up to six agents
 

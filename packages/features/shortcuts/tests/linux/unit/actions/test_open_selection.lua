@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: copy_selected_path opens what the selection names (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/shortcuts/open_target_vectors.json, which the
---- macOS and Windows suites replay too, through _shared/shortcuts/engine with
+--- Replays common/tests/corpus/shortcuts/open_target_vectors.json, which the
+--- macOS and Windows suites replay too, through common/shortcuts/engine with
 --- the corpus's POSIX environment, then drives the real gesture dispatcher
 --- with a recorded primary selection and a recording desktop opener.
 ---
@@ -18,7 +18,7 @@ local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 local OpenTarget = require("shortcuts.engine.open_target")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/shortcuts/open_target_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/shortcuts/open_target_vectors.json"
 
 --- @return table The decoded corpus.
 local function read_corpus()

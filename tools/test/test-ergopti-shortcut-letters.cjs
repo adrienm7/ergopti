@@ -5,7 +5,7 @@
  * MODULE: Ergopti Shortcut Letters Gate
  * DESCRIPTION:
  * Pins the one source of the letters an emulated Ergopti layout gives the
- * chords of its accented keys (_shared/layouts/data/ergopti_shortcut_letters.json,
+ * chords of its accented keys (common/layouts/data/ergopti_shortcut_letters.json,
  * maintainer decision of 2026-12-14) against the drivers and the layout files.
  *
  * FEATURES & RATIONALE:

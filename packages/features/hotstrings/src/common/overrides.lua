@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/overrides.lua
+--- common/hotstrings/engine/overrides.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Override Parser (Shared)

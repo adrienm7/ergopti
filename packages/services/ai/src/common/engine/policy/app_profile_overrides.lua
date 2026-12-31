@@ -1,4 +1,4 @@
---- _shared/ai/engine/policy/app_profile_overrides.lua
+--- common/ai/engine/policy/app_profile_overrides.lua
 
 --- ==============================================================================
 --- MODULE: Per-Application Profile Overrides (Shared Lua)
@@ -8,7 +8,7 @@
 --- profile instead of the menu's. Windows ships it (llm_bridge, prediction_exec
 --- _LLM_Engine_ResolveProfileIdForApp); macOS and Linux share this module so the
 --- rule, the stored text and the vectors are written once
---- (_shared/tests/corpus/llm/app_profile_overrides_vectors.json).
+--- (common/tests/corpus/llm/app_profile_overrides_vectors.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. The application key is the lower-cased process or application identifier

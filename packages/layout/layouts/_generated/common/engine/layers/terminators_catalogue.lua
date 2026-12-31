@@ -1,5 +1,5 @@
---- _shared/layouts/engine/layers/terminators_catalogue.lua
---- AUTO-GENERATED from _shared/core/text/data/domain/Terminators.spec.js.
+--- common/layouts/engine/layers/terminators_catalogue.lua
+--- AUTO-GENERATED from common/core/text/data/domain/Terminators.spec.js.
 --- DO NOT EDIT BY HAND — run `npm run codegen:terminators` to refresh.
 
 --- ==============================================================================

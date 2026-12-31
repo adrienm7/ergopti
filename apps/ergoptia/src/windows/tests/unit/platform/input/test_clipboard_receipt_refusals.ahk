@@ -246,5 +246,6 @@ _MWR_PortMapNamesEveryOperation() {
 	for Name, Fn in Expected
 		AssertTrue(ADAPTER_CLIPBOARD.Has(Name) && ADAPTER_CLIPBOARD[Name] == Fn, "the port's " . Name)
 	AssertEqual(Expected.Count, ADAPTER_CLIPBOARD.Count)
+	AssertEqual(CB_GetSequenceNumber(), ADAPTER_CLIPBOARD["sequence_number"].Call(), "and the port answers")
 }
 Test("clipboard receipts: the port map names every operation (clipboard-receipts)", _MWR_PortMapNamesEveryOperation)

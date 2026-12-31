@@ -159,7 +159,7 @@ _SIPRT_ChildSource() {
 	AssertEqual(1, Restores, "The exact canonical restore may receive only a passive fire observer")
 	Code := StrReplace(Code, "SetTimer(RestoreCallback, -SEND_INSTANT_PASTE_DELAY_MS)",
 		"_SIPR_ObserveRestoreTimer(RestoreCallback, -SEND_INSTANT_PASTE_DELAY_MS)", true, &Timers)
-	AssertEqual(1, Timers, "The real restore timer registration must delegate unchanged")
+	AssertEqual(2, Timers, "The real restore timer, armed before the paste and restarted after it, must delegate unchanged")
 	OldInclude := "#Include " . _DriverDir . "\tests\fixtures\hotstrings\sendinstant_clipboard_owner_body.ahk`n"
 	NewInclude := "#Include " . _DriverDir . "\tests\fixtures\hotstrings\sendinstant_post_receipt_owner_body.ahk`n"
 	Code := StrReplace(Code, OldInclude, NewInclude, true, &Fixtures)

@@ -644,7 +644,7 @@ class HostReachability(unittest.TestCase):
 
     def test_every_declared_host_gets_one_head_in_key_order(self):
         hosts = json.loads(
-            (ROOT / "apps/ergoptia/src/_shared/core/text/data/identifiers.json").read_text()
+            (ROOT / "apps/ergoptia/src/common/core/text/data/identifiers.json").read_text()
         )["hosts"]
         lines, requests = self.run_hosts({})
         paths = {"ollama_registry": "v2/"}

@@ -1,4 +1,4 @@
--- _shared/layouts/engine/layout/number_row_native.lua
+-- common/layouts/engine/layout/number_row_native.lua
 -- Native level selection never turns an action or a dead state into text.
 
 local Policy = require("layouts.engine.layout.number_row_policy")

@@ -10,7 +10,7 @@
  * same one-shot Shift, had none of them and shifted the key instead.
  *
  * WHAT IS CHECKED:
- * `_shared/tap_hold/data/one_shot_shift.json` declares the results; the Windows
+ * `common/tap_hold/data/one_shot_shift.json` declares the results; the Windows
  * one-shot takes its results from the shared reader in
  * tap_hold_loader.ahk and spells none itself; the Linux tap-hold manager reads
  * the same file and its engine spells none either.
@@ -25,7 +25,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const DATA = appPath('_shared', 'tap_hold', 'data', 'one_shot_shift.json');
+const DATA = appPath('common', 'tap_hold', 'data', 'one_shot_shift.json');
 const AHK_ONE_SHOT = appPath('windows', 'keyboard', 'engine', 'one_shot_shift.ahk');
 const AHK_LOADER = appPath('windows', 'tap_hold', 'engine', 'loader.ahk');
 const LINUX_MANAGER = appPath('linux', 'tap_hold', 'engine', 'manager.lua');
@@ -96,13 +96,13 @@ if (body.includes('TapHoldOneShotEndKeys(')) {
 }
 if (!fs.readFileSync(AHK_LOADER, 'utf8').includes('one_shot_shift.json')) {
 	errors.push(
-		'windows/tap_hold/engine/loader.ahk does not read _shared/tap_hold/data/one_shot_shift.json.'
+		'windows/tap_hold/engine/loader.ahk does not read common/tap_hold/data/one_shot_shift.json.'
 	);
 }
 
 if (!fs.readFileSync(LINUX_MANAGER, 'utf8').includes('tap_hold/data/one_shot_shift.json')) {
 	errors.push(
-		'linux/tap_hold/engine/manager.lua does not read _shared/tap_hold/data/one_shot_shift.json.'
+		'linux/tap_hold/engine/manager.lua does not read common/tap_hold/data/one_shot_shift.json.'
 	);
 }
 if (!fs.readFileSync(MACOS_ADAPTER, 'utf8').includes('tap_hold/data/one_shot_shift.json')) {

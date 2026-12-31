@@ -6,7 +6,7 @@
 --- Lets tools/dev/field-report/collect-linux-field-report.sh ask the running daemon to run
 --- its Debug field checks with no window and write one JSON result per step,
 --- so a maintainer's field report needs no click. The protocol is the one
---- every driver shares, _shared/diagnostics/data/field_run_protocol.json (macOS was first,
+--- every driver shares, common/diagnostics/data/field_run_protocol.json (macOS was first,
 --- macos/diagnostics/engine/field_run/field_run.lua): file names, verdicts, refusal reasons, the
 --- identifier rules, the folders and the keys each document carries are read
 --- from it, never repeated here. diagnostics/data/field_run_steps.json, the Linux steps file
@@ -139,7 +139,7 @@ end
 
 --- Builds the Linux declaration from the shared protocol and the Linux steps.
 --- A malformed or unsupported declaration stops the caller.
---- @param protocol table Decoded _shared/diagnostics/data/field_run_protocol.json.
+--- @param protocol table Decoded common/diagnostics/data/field_run_protocol.json.
 --- @param linux table Decoded diagnostics/data/field_run_steps.json.
 --- @return table spec The protocol's names and rules, the steps, step_by_id and matchers.
 function M.declaration(protocol, linux)
@@ -261,7 +261,7 @@ function M.read_declaration(path)
 end
 
 --- Reads and builds the declaration from the shared tree and the driver tree.
---- @param shared_root string Absolute _shared folder.
+--- @param shared_root string Absolute common folder.
 --- @param driver_root string Absolute Linux driver folder.
 --- @return table spec
 function M.load(shared_root, driver_root)

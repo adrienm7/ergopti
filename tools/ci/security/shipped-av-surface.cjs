@@ -285,7 +285,7 @@ function linuxFiles(root) {
 		.replace(/\\\n/g, ' ');
 	const variables = {
 		LINUX_SRC: 'apps/ergoptia/src/linux',
-		SHARED_SRC: 'apps/ergoptia/src/_shared',
+		SHARED_SRC: 'apps/ergoptia/src/common',
 		REPO_ROOT: ''
 	};
 	for (const [name, value] of Object.entries(variables)) {

@@ -6,10 +6,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const script = path.resolve(
-	__dirname,
-	'../../apps/ergoptia/src/_shared/ui/prompt_editor/script.js'
-);
+const script = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/prompt_editor/script.js');
 const source = fs.readFileSync(script, 'utf8');
 const marker = source.indexOf('// ======= 3/ Events Wiring');
 assert(marker > 0);

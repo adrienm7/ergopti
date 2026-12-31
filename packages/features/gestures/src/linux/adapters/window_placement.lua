@@ -4,7 +4,7 @@
 --- MODULE: Window Placement (Linux, X11)
 --- DESCRIPTION:
 --- Puts the active window in a half or a quarter of its screen, or at its
---- centre. The zones are the shared ones (_shared/shortcuts/engine/actions/window_zones.lua).
+--- center. The zones are the shared ones (common/shortcuts/engine/actions/window_zones.lua).
 ---
 --- WHY X11 ONLY:
 --- No Wayland protocol lets one application move another one's window. The

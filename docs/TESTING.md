@@ -113,7 +113,7 @@ of the `test:js` feature lots; the release waits for all of them.
 `Common / Unit tests (Hotstring TOML formatting)`.
 Run it after touching any hotstring `.toml`.
 
-**Adding a feature flag?** Edit only `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,
+**Adding a feature flag?** Edit only `apps/ergoptia/src/common/settings/data/features/manifest.toml`,
 then `npm run codegen`, then commit the regenerated `_generated/` files. If you
 read it in AHK as `Features["<section>"]["<id>"]`,
 `test:feature-read-sites` proves the path is backed by the manifest — a mismatch
@@ -196,6 +196,26 @@ tools/test/run-linux-distro-unit.sh alpine integration
 ```
 
 ---
+
+## Lua coverage
+
+```bash
+npm run coverage:lua -- --report=/tmp/lua.json          # every Lua test; 33 min on four cores
+npm run coverage:lua -- --driver=linux --tests=/tmp/files.txt --file=typed_sum   # a few tests
+```
+
+`tools/coverage/lua/run.cjs` runs both Lua suites, their end-to-end corpora and
+the JS checks that start shipped Lua, under a line hook, and says which lines and
+functions of the macOS, Linux and shared code none of them runs. A shared line
+counts as run when the tests of either driver run it. Two files hold what is
+known:
+
+- `tools/coverage/lua/ledger.json`: how many lines and functions of each file no
+  test runs. `--check` refuses one more; `--shrink` writes what a new test won.
+- `tools/coverage/lua/reasons.json`: why a block stays unrun. A reason closes
+  nothing: its lines stay counted. `--check` refuses one whose line now runs.
+
+A complete CI run measures it in the job « Lua coverage ».
 
 ## Regression-test discipline
 

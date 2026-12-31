@@ -70,14 +70,8 @@ _KL_JsonNormalizeNull(Value) {
 				return Value
 		if (ObjPtr(Value) == ObjPtr(JSON_NULL))
 				return ""
-		if Value is Map {
-				for Key, Item in Value
-						Value[Key] := _KL_JsonNormalizeNull(Item)
-				return Value
-		}
-		if Value is Array {
-				for Index, Item in Value
-						Value[Index] := _KL_JsonNormalizeNull(Item)
-		}
+		; The parser answers no other object than a Map or an Array.
+		for Key, Item in Value
+				Value[Key] := _KL_JsonNormalizeNull(Item)
 		return Value
 }

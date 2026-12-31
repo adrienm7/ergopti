@@ -60,7 +60,7 @@ _MEE_RuntimeReceipt(Rig) {
 	_Body(Timers) {
 		AssertEqual(false, Rig.Flow._RuntimeRetired(Target))
 		AssertEqual(1, Timers.Length)
-		AssertTrue(Timers[1][2] < 0, "the receipt is retired once, on a later turn")
+		AssertEqual(-1, Timers[1][2], "the receipt is retired once, on the next turn")
 		Timers[1][1].Call()
 		AssertEqual("inspect retire_runtime", Rig.Actions())
 		Rig.Finish(Map("ok", true))
@@ -211,6 +211,27 @@ _MEE_FailureInterrupted(Rig, Native) {
 	AssertEqual(0, Rig.Failures.Length, "one canceled from its window is told to nobody else")
 }
 Test("managed end edges: a cancellation stops the telling of a failure", _NBW_With.Bind(_MEE_FailureInterrupted))
+
+; The log can take longer to write than one poll lasts, and the poll then runs inside it.
+_MEE_FailurePolled(Rig) {
+	Rig.Runtime.Owned := true
+	Polls := 0
+	LoggerSetTestSink((Line) => InStr(Line, "Managed bootstrap failed") ? (Polls += 1, Rig.Flow._Tick()) : 0)
+	AssertEqual(false, Rig.Flow._Fail("fixture"))
+	AssertEqual(1, Polls)
+	AssertEqual(1, Rig.Failures.Length, "a poll during the log takes the failure from nobody")
+	AssertEqual(1, Rig.Runtime.Stops, "the failure ends the flow once")
+	AssertTrue(Rig.Flow.Cancelled)
+	Rig.Flow.Cancelled := false, Rig.Flow.Failed := false
+	Rig.Flow.OnFailed := (*) => _MEE_Throw()
+	AssertThrows(() => Rig.Flow._Fail("fixture"))
+	AssertTrue(Rig.Flow.Cancelled, "a listener that raises leaves no failed flow behind")
+}
+_MEE_Throw() {
+	throw Error("listener fixture")
+}
+Test("managed end edges: a poll during the log of a failure leaves it told (failure-poll-race)",
+	_NBF_With.Bind(_MEE_FailurePolled))
 
 _MEE_FailureWithoutWindow(Rig, Native) {
 	Rig.Flow.Silent := true

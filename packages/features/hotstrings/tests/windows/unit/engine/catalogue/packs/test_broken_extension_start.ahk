@@ -77,7 +77,8 @@ _BXS_Extensions() {
 		Found := _EXP_WithPorts(Map(TOML_UnreadableFile, (_This, Path) => InStr(Path, "worse.toml") > 0), () => _BXS_Start(Folder, Told))
 		AssertExact("bracket « bracket »`ntoml_files ext:bracket:words words 1 | near, near, 1`ngood « good »`ntoml_files ext:good:words words 1 | near, near, 1`n", _EXP_ScanText(Found), "every extension that can be read is there")
 		Skipped := " is skipped, the other extensions still load: "
-		AssertExact("'packs\good\hotstrings\worse.toml' cannot be read and" . Skipped . "Extension hotstring read did not commit."
+		AssertExact("Line(s) 2 of a hotstring file cannot be read and are left out; the others load."
+			. "`n'packs\good\hotstrings\worse.toml' cannot be read and" . Skipped . "Extension hotstring read did not commit."
 			. "`n'packs\lost' cannot be read and" . Skipped . "Bound extension hotstring file is missing."
 			. "`n'packs\named' cannot be read and" . Skipped . "Extension name must be a string."
 			. "`n'an extension folder' cannot be read and" . Skipped . "Invalid extension pack root.", _HUI_Join(Told, "`n"), "and the log names the others")

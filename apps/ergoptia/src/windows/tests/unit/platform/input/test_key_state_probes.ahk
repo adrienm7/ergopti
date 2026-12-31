@@ -193,6 +193,10 @@ _INKS_ShiftRefused(Vk, Sc, Hkl, Shift, Caps) {
 	return Shift ? 0 : {Count: 1, Text: "a"}
 }
 
+_KSLC_Same(Value, *) {
+	return Value
+}
+
 _INKS_NativeLevelRefusals() {
 	Reads := []
 	for Hkl in [0, "x", 1.5]
@@ -205,9 +209,10 @@ _INKS_NativeLevelRefusals() {
 	TooLong := KS_NativeKeyLevel(0x31, 0x02, 1, false, false,
 		_INKS_Read.Bind(Reads, 17, Sixteen . "q"))
 	Assert(TooLong is Integer && TooLong == 0, "a refusal is the integer 0")
-	Inherited := {Base: {Count: 1, Text: "a"}}
-	Refused := KS_NativeKeyLevel(0x31, 0x02, 1, false, false, (*) => Inherited)
-	Assert(Refused is Integer && Refused == 0, "only the observation's own values count")
+	for Inherited in [{Base: {Count: 1, Text: "a"}}, {Base: {Count: 1}, Text: "a"}, {Base: {Text: "a"}, Count: 1}] {
+		Refused := KS_NativeKeyLevel(0x31, 0x02, 1, false, false, _KSLC_Same.Bind(Inherited))
+		Assert(Refused is Integer && Refused == 0, "only the observation's own values count, row " . A_Index)
+	}
 	AssertEqual(0, KS_NativeNumberRowLevels(1, false, _INKS_ShiftRefused, (*) => 0x31),
 		"one unreadable level refuses the whole row")
 }

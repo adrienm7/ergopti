@@ -190,6 +190,17 @@ helpers.describe("wrap selection: pause", function()
 		end)
 	end)
 
+	helpers.it("tries the restore again when it is refused once as the grace ends", function()
+		World.run(nil, function(world)
+			completed(world)
+			helpers.assert_eq(world.text.pause_text_actions(), false)
+			world.plan.restore = { "false" }
+			world.fire()
+			assert_restored(world)
+			helpers.assert_eq(world.text.resume_text_actions(), true)
+		end)
+	end)
+
 	helpers.it("restores at once when the grace already elapsed", function()
 		World.run(nil, function(world)
 			completed(world)

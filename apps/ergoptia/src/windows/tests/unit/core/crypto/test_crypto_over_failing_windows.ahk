@@ -79,6 +79,7 @@ _CFW_Ciphers() {
 		["seal whole", "bytes 32"], ["seal nothing", "bytes 32"], ["open whole", "bytes 32"],
 		["seal BCryptOpenAlgorithmProvider1", "<>", "CryptoAesCbc failed: BCryptOpenAlgorithmProvider(AES) failed"],
 		["seal BCryptSetProperty1", "<>", "CryptoAesCbc failed: BCryptSetProperty(CBC) failed"],
+		["seal BCryptGetProperty1", "<>", "CryptoAesCbc failed: BCryptGetProperty(ObjectLength) failed"],
 		["seal BCryptGenerateSymmetricKey1", "<>", "CryptoAesCbc failed: BCryptGenerateSymmetricKey failed"],
 		["seal BCryptEncrypt1", "<>", "CryptoAesCbc failed: BCryptEncrypt sizing failed"],
 		["seal BCryptEncrypt2", "<>", "CryptoAesCbc failed: BCryptEncrypt failed"],

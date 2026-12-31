@@ -20,7 +20,7 @@ global _PGFL_WORD := "zqprivatezq"
 _PGFL_Run(Body, Home) {
 	global _Stub_AppendLogHook, _Stub_AppendLogAccept, _SharedDir
 	Saved := [_Stub_AppendLogHook, _Stub_AppendLogAccept, _SharedDir, KLMaintenance.purge_generation, Keystats.metrics_dir]
-	_SharedDir := A_ScriptDir . "\..\..\_shared"
+	_SharedDir := A_ScriptDir . "\..\..\common"
 	_PGFL_Device(Home, Keystats.device_id)
 	Keystats.metrics_dir := Home.Root . "\"
 	KLR_ResetCache()

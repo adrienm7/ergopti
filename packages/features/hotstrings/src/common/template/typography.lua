@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/typography.lua
+--- common/hotstrings/engine/template/typography.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Typography

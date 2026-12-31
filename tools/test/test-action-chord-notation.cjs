@@ -49,7 +49,7 @@ const REGISTRY = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'shortcuts',
 	'data',
 	'actions',

@@ -209,7 +209,7 @@ moment de générer les INSERT statements.
 
 The ledger row rule (row format 2) is one catalog for the three drivers:
 `packages/services/metrics/catalog/common/ledger_rows.json`, generated into
-`_shared/metrics/engine/journal/row_format_data.lua` and
+`common/metrics/engine/journal/row_format_data.lua` and
 `windows/_generated/ledger_rows.ahk`. An `events_typing` row closes after a
 boundary marker (Enter, Tab, Esc, the arrows, Home, End, Page Up, Page Down,
 Delete, F1-F12), when it holds 256 keystrokes, when the typing context changes,
@@ -220,7 +220,7 @@ neither does the Windows 200 ms flush tick nor the Linux 5 s tick. Each
 keystroke is `[token, delay_ms, meta]`, and `meta` holds only `s` (1 on a
 synthetic keystroke), `st`, `kc`, `sk` and `erase`; a row of format 1 also
 carries `c`, `ss`, `r`, `m`, `d`, `dk` and `cp`, which no reader uses. The
-corpus `_shared/tests/corpus/keystats/ledger_row_vectors.json` pins the rule on
+corpus `common/tests/corpus/keystats/ledger_row_vectors.json` pins the rule on
 the three drivers and bounds a row's `events_json` to 30 bytes a keystroke.
 
 Constantes ingest / cache :
@@ -314,7 +314,7 @@ packages/services/metrics/src/windows/engine/
   context_tracker.ahk; foreground app, window title, password field
   log_writer.ahk     ; append_log → today.log (UTF-8 JSONL)
   ingest.ahk         ; today.log → data.sql (texte) + db.sqlite (mirror)
-  schema.ahk         ; chargement DDL et migrations depuis _shared/metrics/data/db/
+  schema.ahk         ; chargement DDL et migrations depuis common/metrics/data/db/
   watchers.ahk       ; WTS / power / wifi / audio / app focus
   sensors.ahk        ; mouse poll, system load, battery
   device_id.ahk      ; UUID + host_signature + fork-on-mismatch (§16)
@@ -330,7 +330,7 @@ Lib SQLite côté AHK : `Class_SQLite.ahk` ou wrapper maison sur
 ## 12. Plan d’architecture UI partagée
 
 ```
-apps/ergoptia/src/_shared/
+apps/ergoptia/src/common/
   data/
     db/
       schema.sql             ; DDL canonique de db.sqlite (§14)
@@ -341,7 +341,7 @@ apps/ergoptia/src/_shared/
     metrics_typing/          ; idem
 ```
 
-Côté HS, `ui/metrics_apps/init.lua` charge le HTML depuis `_shared/`.
+Côté HS, `ui/metrics_apps/init.lua` charge le HTML depuis `common/`.
 Côté AHK (séance 4), launcher WebView2 charge la même page. Pas de
 réécriture d’UI, juste un launcher différent par OS.
 
@@ -376,7 +376,7 @@ réécriture d’UI, juste un launcher différent par OS.
 
 ## 14. Schéma SQLite — DDL canonique
 
-Fichier de référence : `_shared/metrics/data/db/schema.sql`. Bit-identique entre
+Fichier de référence : `common/metrics/data/db/schema.sql`. Bit-identique entre
 les drivers (`schema_version` empêche les divergences).
 
 ```sql
@@ -1124,18 +1124,18 @@ avant le premier démarrage s'il veut une mise au propre absolue.
 
 Séance 2 (extraction UI partagée + branchement HS) :
 
-- `apps/ergoptia/src/_shared/metrics/data/db/schema.sql` — DDL canonique.
-- `apps/ergoptia/src/_shared/metrics/data/db/migrations/0001_initial.sql`.
-- `apps/ergoptia/src/_shared/ui/metrics_apps/{index.html,*.js,style.css}`.
-- `apps/ergoptia/src/_shared/ui/metrics_typing/{index.html,*.js,style.css,README.md}`.
-- `apps/ergoptia/src/_shared/scripts/data_sql_parser.lua` — utilitaire
+- `apps/ergoptia/src/common/metrics/data/db/schema.sql` — DDL canonique.
+- `apps/ergoptia/src/common/metrics/data/db/migrations/0001_initial.sql`.
+- `apps/ergoptia/src/common/ui/metrics_apps/{index.html,*.js,style.css}`.
+- `apps/ergoptia/src/common/ui/metrics_typing/{index.html,*.js,style.css,README.md}`.
+- `apps/ergoptia/src/common/scripts/data_sql_parser.lua` — utilitaire
   partagé pour parser les batches data.sql (utilisé par le replay HS,
   servira aussi côté AHK).
 - Mise à jour de `packages/services/metrics/src/macos/engine/journal/log_manager.lua`
   pour écrire `today.log` (JSONL) + `data.sql` (texte append-only) +
   `db.sqlite` dans tmpdir, au lieu de .log + .idx + manifest.json.
 - Mise à jour de `apps/ergoptia/src/macos/ui/metrics_*/init.lua`
-  pour pointer vers `_shared/ui/`.
+  pour pointer vers `common/ui/`.
 
 Séance 3 (port AHK keystats) :
 

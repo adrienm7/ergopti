@@ -4,7 +4,7 @@
 ; MODULE: Typography While Typing — Windows port
 ; DESCRIPTION:
 ; The Windows port answers every vector of
-; _shared/tests/corpus/hotstrings/typography_vectors.json with the shipped data,
+; common/tests/corpus/hotstrings/typography_vectors.json with the shipped data,
 ; as the shared Lua engine and the browser port do.
 ; ==============================================================================
 
@@ -60,7 +60,7 @@ _TypographyReplay(Data, Typed, Changes, Trace := []) {
 }
 
 _TypographyJson(RelativePath) {
-	return JsonParse(FileRead(A_ScriptDir . "\..\..\_shared" . RelativePath, "UTF-8"))
+	return JsonParse(FileRead(A_ScriptDir . "\..\..\common" . RelativePath, "UTF-8"))
 }
 
 TestTypography_Vectors() {

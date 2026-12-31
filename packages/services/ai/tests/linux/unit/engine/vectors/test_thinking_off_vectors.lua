@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Thinking-Off Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/thinking_off_vectors.json through the
---- shared resolver (_shared/ai/engine/policy/thinking_off.lua) under the Linux runtime
+--- Replays common/tests/corpus/llm/thinking_off_vectors.json through the
+--- shared resolver (common/ai/engine/policy/thinking_off.lua) under the Linux runtime
 --- (LuaJIT in CI), as the macOS suite and the AutoHotkey port do: glob matching, the deep merge, the
 --- shipped rules of every provider and the refusal of a malformed list.
 ---
@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 
 local ThinkingOff = require("ai.engine.policy.thinking_off")
 

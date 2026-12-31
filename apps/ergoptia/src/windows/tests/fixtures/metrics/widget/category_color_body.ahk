@@ -37,6 +37,7 @@ Case_Owner() {
 	for Answer in [{Color: "AA0001"}, {Color: "AA0002"}] {
 		Child.answers["resolve"] := Answer
 		Same(Answer.Color, _WPMWidget_ReadTomlColor(Name))
+		Same("resolve " . Name . " ", Calls(), "the whole category is asked for, not one of its sections")
 	}
 	for Answer in ["", 0, {}, {Color: ""}] {
 		Child.answers["resolve"] := Answer
@@ -68,8 +69,9 @@ Case_Lines() {
 		_WPMWidget_ReadTomlColor(Name)
 	Same(Said("'name " . Name . "' → raw='555555' default='0000FF'"), Logs(), "the file is read once")
 	Name := Fresh(), Written("[_meta]`n")
-	_WPMWidget_ReadTomlColor(Name)
-	Same(Said("no color key found for 'name " . Name . "'"), Logs())
+	loop 2
+		Same("", _WPMWidget_ReadTomlColor(Name))
+	Same(Said("no color key found for 'name " . Name . "'"), Logs(), "nor is one without a color read again")
 	FileDelete(TOML), Name := Fresh()
 	_WPMWidget_ReadTomlColor(Name)
 	Same(Said("file not found for 'name " . Name . "': " . TOML), Logs())

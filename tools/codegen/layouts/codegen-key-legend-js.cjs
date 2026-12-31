@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Key Legend Formatter Codegen
  * DESCRIPTION:
- * Generates `_shared/ui/_generated/key_legend.js`, the site's key legend
+ * Generates `common/ui/_generated/key_legend.js`, the site's key legend
  * formatter (apps/site/src/web/lib/keyboard/keyLegend.js) as a classic script defining
  * `KEY_LEGEND`, so the layout editor and the Comparer, which the app hosts
  * inline as classic scripts, format legends with the site's own code.
@@ -44,7 +44,7 @@ function buildSource() {
 	if (names.length === 0) throw new Error(`${SOURCE_PATH} exports nothing`);
 	const body = text.replace(EXPORT, '$1 $2').replace(/\n$/, '');
 	return [
-		'// _shared/ui/_generated/key_legend.js',
+		'// common/ui/_generated/key_legend.js',
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',

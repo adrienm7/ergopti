@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layer-File Schema Corpus (JS Replay)
  * DESCRIPTION:
- * Replays _shared/tests/corpus/keymap_layers/vectors.json through the JS
+ * Replays common/tests/corpus/keymap_layers/vectors.json through the JS
  * reference loader (tools/lib/layouts/keymap-layers.cjs). The same vectors run through
  * the shared Lua loader in the macOS and Linux suites and through the AHK
  * loader in the Windows suite, so the four implementations of the layer-file

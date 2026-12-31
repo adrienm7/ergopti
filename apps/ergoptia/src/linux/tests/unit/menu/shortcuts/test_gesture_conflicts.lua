@@ -86,7 +86,7 @@ end)
 --- @param relative string Shared-tree source path.
 --- @return table
 local function status_json(relative)
-	local file = assert(io.open(h.driver_root() .. "/../_shared/" .. relative, "rb"))
+	local file = assert(io.open(h.driver_root() .. "/../common/" .. relative, "rb"))
 	local parsed = require("core.text.engine.json").decode(file:read("*a"))
 	file:close()
 	return parsed

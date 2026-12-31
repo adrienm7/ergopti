@@ -187,6 +187,20 @@ helpers.describe("curl client: cancelling with a refused close", function()
 		helpers.assert_true(operation:is_settled())
 	end)
 
+	helpers.it("curl-refused-close: an unfinished foreign close keeps a plain body until its retry", function()
+		local client, state = Ports.client()
+		local results, refused = {}, {}
+		helpers.assert_true(send(client, "post", results))
+		state.handles[2].closing = true
+		state.timer.callback()
+		helpers.assert_eq(#results, 0)
+		helpers.assert_eq(send(client, "get", refused), false)
+		helpers.assert_eq(refused, { failed("previous request cleanup pending") })
+		state.handles[2].closing = false
+		state.exit(0, 15)
+		helpers.assert_eq(results, { failed("timeout") })
+	end)
+
 	helpers.it("curl-refused-close: a close that schedules nothing is refused, whatever it answered", function()
 		-- Handle 4 is the timer that polls the cleanup: it must stay usable.
 		for index = 1, 4 do

@@ -60,7 +60,7 @@ local LOG            = "llm.api_mlx"
 -- mlx-lm 0.18→0.21 series; discover() overrides them at runtime
 -- whenever a probe finds a different working route.
 -- The base URL is injected by api_mlx via M.init() (derived from MLX_HOST/MLX_PORT,
--- loaded from _shared/ai/data/mlx_server.json) and refreshed via M.set_base_url()
+-- loaded from common/ai/data/mlx_server.json) and refreshed via M.set_base_url()
 -- when the user changes the port. discover() overrides the routes at runtime.
 local _base_url             = nil
 local _completions_endpoint = nil

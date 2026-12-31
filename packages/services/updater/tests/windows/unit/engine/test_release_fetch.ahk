@@ -41,7 +41,7 @@ _UpdaterTest_VersionVectorParity() {
 	; cross-driver vector table (also driven by the JS and macOS suites) so the
 	; three hand-ported semver impls cannot drift. The fail-closed non-semver
 	; fallback (expect 0) is the case that had drifted before D-1.
-	VectorsPath := A_ScriptDir . "\..\..\_shared\updater\data\version_vectors.json"
+	VectorsPath := A_ScriptDir . "\..\..\common\updater\data\version_vectors.json"
 	AssertTrue(FileExist(VectorsPath) != "", "version vectors must exist at: " . VectorsPath)
 	Data := JsonParse(FileRead(VectorsPath, "UTF-8"))
 	Vectors := Data["vectors"]
@@ -210,12 +210,12 @@ _UpdaterTest_ManualUrlAllowlistPrecedesRunner() {
 
 	Runs := []
 	RunFn := (Url) => Runs.Push(Url)
-	Result := _Updater_OpenManualUrl(() => "audit-canary://noop", , false, 0, RunFn)
+	Result := _Updater_OpenManualUrl(() => "audit-canary://noop", , false, RunFn)
 	AssertFalse(Result,
 		"a rejected bridge URL must report failure")
 	AssertEqual(0, Runs.Length,
 		"the native runner must remain unreachable for a rejected URL")
-	Result := _Updater_OpenManualUrl(() => RepoRoot . "/releases", , false, 0, RunFn)
+	Result := _Updater_OpenManualUrl(() => RepoRoot . "/releases", , false, RunFn)
 	AssertTrue(Result,
 		"an allowlisted repository URL must still open")
 	AssertEqual(1, Runs.Length,

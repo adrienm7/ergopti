@@ -152,7 +152,7 @@ published, so the app still recognizes the variant on a computer that has it.
 
 The informations pages publish no numeric score [1][2][4]. The values below
 come from the repository's own analyzer golden file
-(`apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`),
+(`apps/ergoptia/src/common/tests/corpus/layout_analysis/library_golden.json`),
 recorded by `tools/test/test-layout-analysis-engine.cjs`; both corpora are in
 the repository [12].
 
@@ -231,7 +231,7 @@ the analyzers miss [4].
     `apps/site/src/web/routes/ergopti/benchmarks/corpus.svelte` (local file,
     read 2026-12-21)
 12. Ergopti repository,
-    `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`
+    `apps/ergoptia/src/common/tests/corpus/layout_analysis/library_golden.json`
     (local file, read 2026-12-21)
 13. Présentation — Ergo-L — https://ergol.org/presentation/ (accessed
     2026-12-21)

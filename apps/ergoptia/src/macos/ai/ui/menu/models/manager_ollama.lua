@@ -187,33 +187,6 @@ function M.new(deps, presets, ram_getter)
 		return false
 	end
 
-	local function cancel_task(task_key)
-		local t = deps.active_tasks and deps.active_tasks[task_key]
-		if not t then return true end
-		if type(t.terminate) ~= "function" then
-			Logger.error(LOG, "Cannot cancel task '%s': terminate() is unavailable.", tostring(task_key))
-			return false
-		end
-		local ok, result = Logger.callback(LOG, "Cancel task " .. tostring(task_key), function()
-			return t:terminate()
-		end)
-		if not ok or result == false or result == nil then
-			Logger.error(LOG, "Cancellation of task '%s' was refused: %s.",
-				tostring(task_key), tostring(result))
-			return false
-		end
-		-- Native hs.task:terminate() returns the task userdata when SIGTERM was
-		-- accepted. That is a signal request, not process settlement; the exact slot
-		-- stays owned until its completion callback clears it.
-		return true
-	end
-
-	local function cancel_pull_and_upgrade()
-		local pull_ok = cancel_task("ollama_pull")
-		local upgrade_ok = cancel_task("ollama_upgrade")
-		return pull_ok == true and upgrade_ok == true
-	end
-
 	local function maintenance_admitted()
 		if maintenance_registered ~= true then return false end
 		if maintenance_pause_owned == true then return false end
@@ -302,7 +275,7 @@ function M.new(deps, presets, ram_getter)
 			model = title,
 			terminal_cmd = terminal_cmd,
 			on_abort = deps.mark_download_aborted,
-			on_cancel = cancel_cb or cancel_pull_and_upgrade,
+			on_cancel = cancel_cb,
 			on_retry_start = deps.clear_download_abort,
 			on_retry = retry_cb,
 		})

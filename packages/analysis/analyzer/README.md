@@ -112,7 +112,7 @@ npm run test:layout-analysis-engine
 ```
 
 The engine's tests and their hand-computed vectors still live under
-`tools/test/` and the app's `_shared/tests/corpus/layout_analysis/`; the
+`tools/test/` and the app's `common/tests/corpus/layout_analysis/`; the
 comparer page has `npm run test:layout-comparer-page`. They need only Node
 on every platform.
 

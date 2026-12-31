@@ -362,9 +362,15 @@ _HS_ENTRY_RE = re.compile(r'^"((?:[^"\\]|\\.)*)"\s*=\s*(\{.*\})(\s+#.*)?$')
 _HS_ORDER_DIRECTIVE = "# format_toml: preserve-rule-order"
 
 
+def _toml_lines(content: str) -> list[str]:
+    """The lines TOML reads: splitlines() would also cut at U+2028, U+2029 and
+    U+0085, which a comment, a trigger or an output may hold."""
+    return content.split("\n")
+
+
 def _hs_preserves_rule_order(content: str) -> bool:
     """Admit the tooling directive only in the comment preamble, before TOML."""
-    for line in content.splitlines():
+    for line in _toml_lines(content):
         stripped = line.strip()
         if stripped == _HS_ORDER_DIRECTIVE:
             return True
@@ -391,7 +397,7 @@ def _hs_parse_ordered(content: str) -> list[str]:
 
     lines: list[str] = []
     in_rules = False
-    for number, line in enumerate(content.splitlines(), start=1):
+    for number, line in enumerate(_toml_lines(content), start=1):
         stripped = line.strip()
         header = _HS_ARRAY_RE.fullmatch(stripped)
         if header:
@@ -455,7 +461,7 @@ def _hs_parse(content: str) -> dict:
     if _hs_preserves_rule_order(content):
         return {"ordered_lines": _hs_parse_ordered(content)}
 
-    lines = content.splitlines()
+    lines = _toml_lines(content)
     meta_lines: list[str] = []
     sections: dict[str, list[tuple[str, str]]] = {}
     comments: dict[tuple[str, str | None], list[str]] = {}

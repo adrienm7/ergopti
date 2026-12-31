@@ -15,6 +15,8 @@
  *    could fail.
  * 3. JaCoCo watched the keyboard's package alone: every line of the word engine
  *    counted as untested, whatever ran it.
+ * 4. A run cut by a full disk left a record JaCoCo then added to: every later report stopped
+ *    on it, until someone deleted the file by hand.
  * ==============================================================================
  */
 
@@ -35,7 +37,7 @@ const products = require('../lib/product/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
-const { byClass, ending, fallen, measured, raised, readQueue } = require(
+const { byClass, dropRecords, ending, fallen, measured, raised, readQueue } = require(
 	path.join(TOOLS, 'run-tests.cjs')
 );
 const Lint = require(path.join(TOOLS, 'lint-app.cjs'));
@@ -55,6 +57,32 @@ function checkBudgets() {
 	assert.equal(Bench.over(rows(1000, 4), budgets).length, 1, 'one question more');
 	assert.equal(Bench.over(rows(1000, 3).slice(1), budgets).length, 1, 'nothing measured it');
 	assert.deepEqual(Bench.tightened(rows(1050, 2), budgets).most, { memory: 1000, questions: 2 });
+}
+
+/**
+ * The budgets are held with the Java they were counted with. Each job took Java 17 and the
+ * budgets came from Java 21: the same drawn word made 3.4 KiB for one and 3.0 for the other.
+ */
+function checkJava() {
+	const said = (version) => `Picked up _JAVA_OPTIONS: -Xmx1g\nopenjdk version "${version}" 2026\n`;
+	assert.equal(Bench.javaOf(said('21.0.13.1')), 21);
+	assert.equal(Bench.javaOf(said('17')), 17);
+	assert.throws(() => Bench.javaOf('java: not found'), /no version of Java/);
+	assert.doesNotThrow(() => Bench.refuseOtherJava({ java: 21 }, 21));
+	assert.throws(() => Bench.refuseOtherJava({ java: 21 }, 17), /with Java 21; this one is 17/);
+	const { java } = JSON.parse(fs.readFileSync(Bench.BUDGETS, 'utf8'));
+	const pinned = [
+		['actions', 'build-android', 'action.yml'],
+		['workflows', 'android-emulator.yml']
+	].flatMap((parts) =>
+		[
+			...fs
+				.readFileSync(path.join(repoPaths.abs('github'), ...parts), 'utf8')
+				.matchAll(/java-version: '(\d+)'/g)
+		].map((found) => Number(found[1]))
+	);
+	assert.deepEqual(pinned, [java, java], 'the jobs take the Java of the budgets');
+	assert.ok(Android.unavailable('/none').includes(`openjdk-${java}-`), 'and so does a computer');
 }
 
 /** The app's files run its job and no desktop lane; the data it reads runs its job too. */
@@ -302,6 +330,7 @@ function checkEngineCheck() {
 }
 
 checkBudgets();
+checkJava();
 /** The figures of the coverage: an inner class counts with its file, and R is not ours. */
 function checkCoverage() {
 	const csv = [
@@ -383,7 +412,26 @@ function checkQueue() {
 	}
 }
 
+/** A run reads its own records alone, and deletes nothing else. */
+function checkRecords() {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-android-records-'));
+	try {
+		const kept = ['coverage.csv', 'coverage-notes.exec', 'raw.apk'];
+		const records = ['coverage-engine.exec', 'coverage-suites-1.exec', 'coverage-suites-12.exec'];
+		for (const name of [...kept, ...records]) fs.writeFileSync(path.join(folder, name), 'cut');
+		dropRecords(folder);
+		assert.deepEqual(fs.readdirSync(folder).sort(), kept.sort());
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
+	const body = runner.slice(runner.indexOf('async function runSuites('));
+	const dropped = body.indexOf('dropRecords(OUT)');
+	assert.ok(dropped > 0 && dropped < body.indexOf('beside('), 'dropped before a suite writes one');
+}
+
 checkCoverage();
+checkRecords();
 checkQueue();
 checkScope();
 checkPlan();

@@ -83,7 +83,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 - [ ] <!-- field-point: offline_update_check --> **Offline update check is a calm notice (maintainer report 2026-12-18):** (1) Cut the network (airplane mode or unplug), then tray › « Rechercher les mises à jour »: the window shows « Pas de connexion Internet » and « Impossible de vérifier les mises à jour sans connexion Internet. Réessayez une fois connecté. », with neither « Signaler » nor « Ouvrir le journal du jour », and no second network-failure window opens. (2) `Ergoptia_errors_<date>.log` gains no line; the day's log has one INFO line « One-click check: offline, GitHub unreachable (network cause unreachable (winhttp_direct_host_unreachable)) ». (3) Leave the network off past a background check: no balloon, no dialog. (4) Behind the company proxy with the proxy unreachable: the proxy sentence shows, still without Report. (5) Reconnect and check again: the normal answer.
 - [ ] <!-- field-point: one_folder_name --> **App-named folders (1.2.1, maintainer decision 2026-12-16)**
-      ([rules](apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `%LOCALAPPDATA%\Ergopti`, start 1.2.1:
+      ([rules](apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `%LOCALAPPDATA%\Ergopti`, start 1.2.1:
       the configuration, logs, cache and `ollama` are in `%LOCALAPPDATA%\Ergoptia`, `%LOCALAPPDATA%\Ergopti` is gone
       (or holds only `app_cloner`, the clones' profiles, whose shortcuts still open), a name an older `ergopti_plus`
       folder also held keeps the `Ergopti` copy (the other is under `Ergoptia\before-folder-migration\`), and the log
@@ -293,7 +293,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       image save should no longer delay the window. The replay of each touched app-day stays whole by design
       (`apps/ergoptia/docs/memory/windows-ahk.md`, « project-metrics-projection-is-restored-not-rebuilt »).
 - [ ] <!-- field-point: klc_kana_roya --> KLC with Kana and Roya columns (direct KLC compiler): the `export-klc` of
-      `apps/ergoptia/src/_shared/tests/corpus/layouts/source/direct_levels.toml` (`npm run layout-source`) writes
+      `apps/ergoptia/src/common/tests/corpus/layouts/source/direct_levels.toml` (`npm run layout-source`) writes
       shift states 8, 9, 16 and 17 with F12 on `VK_KANA` and Caps Lock on `VK_OEM_FJ_ROYA`. Check that MSKLC's
       `kbdutool` builds it (MSKLC is not installed on the PC yet), and that with the DLL installed F12+B types « ka »
       and Caps Lock+A types ←.
@@ -502,6 +502,11 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 ### Gestures, metrics and UI
 
+- [ ] <!-- field-point: held_click_elevated --> **A held click in front of an elevated window, to check on a real PC** (2026-12-27). Hold a click with a gesture,
+      put an elevated window in front, pause the driver, then read `GetAsyncKeyState(VK_LBUTTON)`. `Click` returns
+      nothing, so a button-up that Windows drops in silence may count as released: `GestureReleaseLeftClick`
+      (`packages/features/gestures/src/windows/engine/click.ahk`) then forgets a button that is still down. If it reads
+      down, the release must check the button and keep its owner, as it does when `Click` raises.
 - [ ] <!-- field-point: incremental_swipes --> **Windows incremental swipes (raw touchpad reader):** on a Precision Touchpad, after « Configurer
       automatiquement » so the slots are routed to Ergopti: 1. The log at start has
       `Touchpad raw reports registered`, and at the first touch `Touchpad <handle>: N finger(s), X x Y units per mm`
@@ -529,13 +534,27 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: metrics_export_purge --> Metrics export and purge (`KL_RunMetricsMaintenance`): only source contracts check that path.
 - [ ] <!-- field-point: wpm_tray_readout --> WPM notification-area readout: tick Metrics > « WPM in menu bar », type: a second icon shows the number (source
       color after a hotstring, neutral otherwise), hides when typing stops and on pause; restart Explorer: it comes
-      back; quit: it leaves; at 125 % and 200 % the number stays legible.
+      back; quit: it leaves, and so does the icon of Ergopti; at 100, 125, 150 and 200 %, on a light and on a dark
+      taskbar, the number stays sharp and centered.
 - [ ] <!-- field-point: wpm_widget_position --> WPM widget: drag it, restart, and check it comes back where it was (the old split position keys are no longer
-      read, so it starts once at its default).
+      read, so it starts once at its default); the pill and the graph each keep their own place. On a 200 % screen then a
+      100 % one, the graph stays the same, sharp, its label whole and centered. Edit it in graph mode, enlarge it to the end,
+      turn the graph off: the pill stands where the bottom-right corner of the graph was.
+- [ ] <!-- field-point: metrics_vault_files --> **Files of the statistics vault:** transfer the statistics to a file that exists: Windows asks before
+      it replaces it, and opens in Documents. Import a name that does not exist: it is refused. Keep a copy: a new folder
+      can be made in the dialog.
+- [ ] <!-- field-point: metrics_passwords_kept_out --> **Passwords stay out of the statistics** ([steps](docs/plans/mutation-lots/metrics-windows-ingest.md)):
+      type a rare word in the password field of Edge, Chrome and Firefox, of a credential window and of a WPF or UWP
+      application, once by going from the user name with Tab and typing at once: it is nowhere in `today.log` or `data.sql`,
+      while a word typed next in an ordinary field is counted. Then lock `data.sql` in another program, type, free it: an
+      error in the log, and every event stored once.
 - [ ] <!-- field-point: typing_widget_bursts --> Typing-speed widget bursts (TWD-2, 2026-11-16): with the widget on, type a sentence in Notepad: it shows; an
       arrow, F5, Ctrl+C, Ctrl alone, Alt alone, Win alone, a click, a one-pixel mouse move or a wheel turn hides it at
       once; Shift and AltGr (alone, held, together; AltGr's own LCtrl is no lone Ctrl), Backspace, Enter and Tab keep
-      it; an AltGr character counts as typed text.
+      it; an AltGr character counts as typed text. Then, while typing without a stop: switch the metrics off, then hide
+      the widget from its own row (it goes at once, without a flash, and stays away until it is switched on again); pause
+      (the widget and the number near the clock both go, then come back); resize it in pill and in graph mode (never empty,
+      no error in the log).
 - [ ] <!-- field-point: brightness_retired_shortcuts --> Brightness joined source; retired Metrics shortcuts across a three-OS full save and an installed upgrade (63,
       71).
 - [ ] <!-- field-point: window_toggles_no_webview2 --> Ten window-toggle actions, also without WebView2 (native fallbacks): no orphan WebView2 process.
@@ -812,6 +831,54 @@ Account and tester actions (maintainer, from the PC):
 - [ ] <!-- field-point: optimot_download --> **Optimot, a layout the app only downloads:** « Autres… » grays Optimot and says to install it first; the
       layout manager shows its author and license, then downloads it; « Utiliser » then types it, its dead keys and its
       locked modes included.
+
+### Seen by the mutation campaign (2026-12-30)
+
+- [ ] <!-- field-point: mutation_home_row_lock --> **Home row over a lock or a sleep:** hold a home row modifier, lock
+      the session or put the computer to sleep, let go, then type the password: no modifier stays held.
+- [ ] <!-- field-point: mutation_damaged_file --> **Damaged personal hotstring file:** break one line of the personal
+      file, then of an additional file: the notice names the line left out, at the start and at a reload, and the
+      other lines still expand. An additional file with a section `[[Équipe d'été]]` loads.
+- [ ] <!-- field-point: mutation_refused_api_key --> **An API key the provider refuses:** enter a false key: it shows
+      neither in the message nor in the log.
+- [ ] <!-- field-point: mutation_start_pause --> **Pause in the second after a start:** pause at once after a start:
+      the start still finishes ([page](docs/plans/mutation-lots/entry-points.md)).
+- [ ] <!-- field-point: mutation_uninstall_question --> **Uninstall and take-over questions asked again:** make the
+      uninstall question fail, then click « Uninstall » again: it comes back. Make the take-over question fail during
+      a boot: the next boot asks again. Run `test_bundle_workspace_sweep.ahk` with each of the four linked-folder
+      changes of `bundle.ahk` its page lists: it turns red (Wine never reports a link).
+- [ ] <!-- field-point: mutation_native_answers --> **What Windows answers and Wine does not:** a text in an old code
+      page (`native_text.ahk`, `lpDefaultChar`); the answers of `GetFileInformationByHandleEx` and `GetMenuStringW`;
+      the page background before Windows build 19041; `test_notice_banner_window.ahk` and `test_choice_question.ahk`
+      on a screen at 125 % ([page](docs/plans/mutation-lots/core-windows-ui.md)).
+- [ ] <!-- field-point: mutation_diagnostic_tools --> **Two diagnostic tools:** `notepad-callers.ps1 -Interactive` on
+      the real Notepad, and `ahk-line-sampler.ahk` in front of a running test suite.
+- [ ] <!-- field-point: mutation_restore_settings --> **Settings put back with an older version:** install another
+      version from the Versions window, change a setting, restore: the former settings return and the replaced ones
+      are in a `pre-restore` backup. Again with `config.toml` held open by another program: the restore says it failed
+      and names the folder of the replaced settings ([page](docs/plans/mutation-lots/updater-windows-b.md)).
+- [ ] <!-- field-point: mutation_menu_look --> **The Windows menu:** grayed rows, their reasons and the ticks in both
+      themes; submenus that fill while the menu is open; the touchpad row on a precision touchpad (a click configures
+      it, a refusal shows its dialog); every row of a published tray opens, the languages complete after the start, a
+      toggle made during a pause shows at once ([page](docs/plans/mutation-lots/menu-windows-engine.md)).
+- [ ] <!-- field-point: mutation_go_helpers --> **Go helpers built for Windows:** run
+      `tools/mutation/modules/go.mutation.json` there: the mutants of `run_windows`, `sspi_windows` and
+      `network_bootstrap_unsupported` cannot be judged on Linux.
+- [ ] <!-- field-point: mutation_metrics_reader --> **Statistics over unusual folders:** an empty volume mounted as
+      the `by_device` folder (empty store, no error); a network folder lost while its ledgers are listed (refused, the
+      last good dashboard stays); two dashboards opened at once over a store larger than 32 MiB without a saved image
+      (the second waits, then shows it).
+- [ ] <!-- field-point: mutation_metrics_rest --> **Statistics, the checks of the lot page:** the 15 checks of the
+      [page](docs/plans/mutation-lots/metrics-windows-rest.md).
+- [ ] <!-- field-point: mutation_metrics_sessions --> **Statistics over a lock, a sleep and a pause:** lock then unlock,
+      sleep then wake, and read the times in the statistics; type at the very moment an idle session closes: no error in
+      the log; pause Ergopti while the session is locked, unlock, resume: no locked time is counted
+      ([page](docs/plans/mutation-lots/metrics-windows-system.md)).
+- [ ] <!-- field-point: mutation_request_in_pause --> **A request allowed during a pause:** start a download the pause
+      allows (`SetAllowWhileSuspended`), pause: it goes to its end.
+- [ ] <!-- field-point: mutation_root_temp_file --> **A temporary file at the root of a drive:**
+      `_TOML_ReapStaleTemps("name.toml", 0)` leaves an abandoned `\name.toml.4294967295-1.tmp` at the root of the
+      drive.
 
 ## Layout matrix: features still to add (code work)
 

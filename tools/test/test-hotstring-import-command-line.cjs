@@ -13,7 +13,7 @@
  *    path per OS follows app_dirs.toml, and undo restores the backup only
  *    while the file is still the one the import wrote.
  * 2. Installed tools: the command line finds the same tools as the drivers'
- *    windows over _shared/tests/corpus/import_detection/cases.json.
+ *    windows over common/tests/corpus/import_detection/cases.json.
  * 3. One file, two reports: an AutoHotkey script with hotstrings and remaps
  *    gets both, in the shared library and on the command line.
  *

@@ -1,4 +1,4 @@
---- _shared/core/i18n/engine/core.lua
+--- common/core/i18n/engine/core.lua
 
 --- ==============================================================================
 --- MODULE: Locale Core (shared)
@@ -257,7 +257,7 @@ function M.current_locale()
 end
 
 --- Sets the provider that shows the magic key in a translated string: the
---- shared display rule (_shared/hotstrings/engine/magic_key_rules.lua), which
+--- shared display rule (common/hotstrings/engine/magic_key_rules.lua), which
 --- keeps the ★ of a literal marker key.
 --- @param fn function (text, key) -> string.
 function M.set_display_provider(fn)

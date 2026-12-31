@@ -8,7 +8,7 @@
 ; mode the text is erased so that the trigger has to be typed. The rule is
 ; opportunity.ahk's; the policy (one reminder per trigger and pause, an undone
 ; erase keeps the text) is the one of
-; _shared/hotstrings/engine/matcher/reminder.lua.
+; common/hotstrings/engine/matcher/reminder.lua.
 ;
 ; FEATURES & RATIONALE:
 ; 1. What is typed by hand is what extends the buffer this module last saw: an

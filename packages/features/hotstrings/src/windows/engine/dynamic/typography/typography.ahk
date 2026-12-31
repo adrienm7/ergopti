@@ -5,12 +5,12 @@
 ; DESCRIPTION:
 ; The rules of design page typography.md: given the text before the caret and the
 ; character just typed, the edit that makes them typographic. A port of
-; _shared/hotstrings/engine/dynamic/typography/init.lua, held to it by
-; _shared/tests/corpus/hotstrings/typography_vectors.json.
+; common/hotstrings/engine/dynamic/typography/init.lua, held to it by
+; common/tests/corpus/hotstrings/typography_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure: no I/O and no logging. The data is the parsed
-;    _shared/hotstrings/data/typography.json, the settings are the caller's.
+;    common/hotstrings/data/typography.json, the settings are the caller's.
 ; 2. A character outside the few the rules concern costs one lookup.
 ; 3. A sign converted from a typed space stays provisional: the next character
 ;    confirms it or gives the typed text back.

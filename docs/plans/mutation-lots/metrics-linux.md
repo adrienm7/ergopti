@@ -144,7 +144,7 @@ purge behavior just because no test reaches it (parent's rule).
   newest own tombstone is kept; a refused replacement answers "not finished" and
   is retried at the next start. The shared rule is `M.ledger_survivors` in
   `common/maintenance.lua`, with its vectors in
-  `_shared/tests/corpus/keystats/purge_rewrite_vectors.json`. Linux regenerates
+  `common/tests/corpus/keystats/purge_rewrite_vectors.json`. Linux regenerates
   from the store and does not call the rule.
 - The F24 release mask is excluded from statistics by its origin, not by its code.
 - Each shipped bug has its own `fix` commit with its test seen red.
@@ -174,7 +174,7 @@ Done (commit `fix(metrics): rewrite the safety copy's ledger after a purge`):
   at an unplugged drive's mount point is not taken for the copy.
 - Shared text `dialog.metrics.backup_purge_pending` (21 locales), shown by
   `transfer_service.lua`.
-- Shared cases `_shared/tests/lua/metrics/backup_refresh_contract.lua`, run by
+- Shared cases `common/tests/lua/metrics/backup_refresh_contract.lua`, run by
   the Linux and macOS suites.
 - Linux: `ledger.lua` calls `after_purge` once its regenerated `data.sql` covers
   a new purge, before recording it.
@@ -198,7 +198,7 @@ Left:
 - `ledger_rebuild` writes back no key-hold or shortcut n-gram rows for another
   device; not checked whether the raw rows carry them, or what the other drivers
   do.
-- `_shared/layouts/data/keycodes/azerty.json` gives `a` the right little finger:
+- `common/layouts/data/keycodes/azerty.json` gives `a` the right little finger:
   the hands look mirrored.
 - macOS and Windows: no start-up cleanup of `transfer-*` work folders was found
   (read only). Purge reset of word counts and trigger memory lives in the shared

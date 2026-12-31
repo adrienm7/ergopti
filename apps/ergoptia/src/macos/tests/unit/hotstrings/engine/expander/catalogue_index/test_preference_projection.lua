@@ -61,6 +61,19 @@ helpers.describe("saved hotstring preferences", function()
 		end)
 	end)
 
+	helpers.it("switches many groups off in name order, whatever order the table keeps them", function()
+		local names = { "kilo", "alpha", "juliet", "bravo", "india", "charlie", "hotel", "delta", "golf", "echo" }
+		local enabled, expected = {}, {}
+		for _, name in ipairs(names) do enabled[name] = false end
+		local sorted = { table.unpack(names) }
+		table.sort(sorted)
+		for _, name in ipairs(sorted) do expected[#expected + 1] = "disable_group " .. name end
+		with_desired(names, want(enabled), function(w, s)
+			helpers.assert_eq(apply(w), true)
+			helpers.assert_eq(s.switched, expected)
+		end)
+	end)
+
 	for label, case in pairs({
 		["a group cannot be switched off"] = { false, "disable_group", false },
 		["a group cannot be switched on"] = { true, "enable_group", false },

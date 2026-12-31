@@ -4,7 +4,7 @@
 --- MODULE: App Category Store Corpus Consumer (macOS)
 --- DESCRIPTION:
 --- Replays the shared app category store vectors
---- (_shared/tests/corpus/metrics/app_category_store_vectors.json) through the
+--- (common/tests/corpus/metrics/app_category_store_vectors.json) through the
 --- shared codec with Hammerspoon's JSON library. The Linux suite replays the
 --- same vectors with its own.
 --- ==============================================================================

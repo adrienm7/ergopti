@@ -1,4 +1,4 @@
-# _shared/ai/adapters/python/managed_operation_receipt.py
+# common/ai/adapters/python/managed_operation_receipt.py
 """Retain an existing private caller receipt through bounded publication."""
 
 import json

@@ -36,7 +36,7 @@ const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia', 'src', 'windows');
 const REPOSITORY_ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_ROOT = path.resolve(REPOSITORY_ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED_ROOT = path.resolve(REPOSITORY_ROOT, 'apps', 'ergoptia', 'src', 'common');
 const FIXER = path.join(REPOSITORY_ROOT, 'tools', 'deploy', 'fix-ahk-encoding.cjs');
 const HOOK = path.join(REPOSITORY_ROOT, '.husky', 'pre-commit');
 

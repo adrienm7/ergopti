@@ -267,3 +267,53 @@ helpers.describe("restorable pre-install backup", function()
 		helpers.assert_eq(kind, "pre_install")
 	end)
 end)
+
+helpers.describe("questions a failed operation still asks", function()
+	helpers.it("(versions-failure) numbers the first operation and the first failure of a start 1", function()
+		local name = "updater.engine.release_install"
+		local restore = helpers.keep_loaded({ name })
+		package.loaded[name] = nil
+		local Fresh = require(name)
+		restore()
+		local w
+		w = World.world({ failure_contract = function() return World.contract(w) end })
+		Fresh.new(w.ports).install("v2", "main")
+		w.done(nil, "network", "timed out", World.RECEIPT)
+		helpers.assert_eq({ w.last().operation, w.last().failure_epoch }, { 1, 1 })
+	end)
+
+	helpers.it("(versions-failure) reads no action for a click that is not its own", function()
+		local alive = true
+		local w = failed({ failure_current = function() return alive end })
+		local operation, epoch = w.last().operation, w.last().failure_epoch
+		w.asked = nil
+		helpers.assert_eq(w.session.failure_action(operation, epoch + 1, "settings"), false)
+		helpers.assert_eq(w.session.failure_action(operation, epoch, 7), false)
+		alive = false
+		helpers.assert_eq(w.session.failure_action(operation, epoch, "settings"), false)
+		helpers.assert_nil(w.asked)
+		alive = true
+		helpers.assert_eq(w.session.failure_action(operation, epoch, "settings"), true)
+	end)
+
+	helpers.it("(versions-failure) asks an operation another failure replaced nothing more", function()
+		local w, operations, asked = nil, 0, {}
+		w = World.world({
+			failure_owner = function() operations = operations + 1; return operations end,
+			failure_current = function(owner) asked[#asked + 1] = owner; return true end,
+			failure_action = function() w.acted = true; return true end,
+			failure_contract = function()
+				local contract = World.contract(w)
+				contract.actions = function()
+					w.run("v3", nil, "network", "timed out", World.RECEIPT)
+					asked = {}
+					return { { id = "settings" } }
+				end
+				return contract
+			end,
+		})
+		w.run("v2", nil, "network", "timed out", World.RECEIPT)
+		helpers.assert_eq(w.session.failure_action(w.last().operation, w.last().failure_epoch, "settings"), false)
+		helpers.assert_eq({ operations, asked, w.acted }, { 2, {} })
+	end)
+end)

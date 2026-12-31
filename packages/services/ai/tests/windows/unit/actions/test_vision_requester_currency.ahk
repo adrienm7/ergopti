@@ -153,6 +153,9 @@ _LVRC_RemoteText() {
 		AssertTrue(Sent[4] is Float, "the temperature travels as a decimal")
 		for Index, Value in Map(5, OnSuccess, 6, OnFail, 11, Current)
 			AssertEqual(ObjPtr(Value), ObjPtr(Sent[Index]), "argument " . Index)
+		_LLM_Engine["temperature"] := "-0.0"
+		_LVRC_Is(true, LLM_Vision_SendText("System.", "User.", 64, OnSuccess, OnFail, Current), "it is sent")
+		AssertEqual("0.0", String(Posts[2][4]), "a zero temperature travels without a sign")
 	}
 }
 Test("screen requester: a text request carries its prompt, budget and requester", _LVRC_RemoteText)

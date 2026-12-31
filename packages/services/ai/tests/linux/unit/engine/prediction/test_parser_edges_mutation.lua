@@ -13,7 +13,7 @@ local Report = require("tests.support.ai.engine.parser_report")
 
 local PARSER, DIFF = "ai.engine.api.parser_core", "ai.engine.api.parser_diff"
 local LOGGER = "core.logger.engine.shim"
-local JSON = "core.text.engine.json"
+local TABLES = "ai.engine.tables_data"
 
 local Parser, outcome = Report.new()
 
@@ -118,13 +118,13 @@ end)
 helpers.describe("parser resource policy", function()
 	--- Runs a body with a parser whose shared policy allows a small grid.
 	local function with_grid(cells, body)
-		local saved = package.loaded[JSON]
-		package.loaded[JSON] = {
-			decode = function() return { max_operand_bytes = 64, max_grid_cells = cells, max_repeated_words = 8 } end,
+		local saved = package.loaded[TABLES]
+		package.loaded[TABLES] = {
+			parser_limits = function() return { max_operand_bytes = 64, max_grid_cells = cells, max_repeated_words = 8 } end,
 		}
 		local parser = logging_parser()
 		local ok, err = pcall(body, parser)
-		package.loaded[JSON] = saved
+		package.loaded[TABLES] = saved
 		if not ok then error(err, 0) end
 	end
 

@@ -1,4 +1,4 @@
---- _shared/keyboard/engine/caps_word_auto_off.lua
+--- common/keyboard/engine/caps_word_auto_off.lua
 
 --- ==============================================================================
 --- MODULE: CapsWord Auto-Off Policy (shared)
@@ -20,8 +20,8 @@
 --- 3. Fail Fast: compile() refuses a malformed value, an unknown delimiter or
 ---    an undeclared or missing pointer kind instead of guessing; asking about a
 ---    key or kind the settings never declared raises.
---- The AHK port is _shared/settings/data/features/caps_word_auto_off_policy.ahk; both
---- replay _shared/tests/corpus/caps_word/auto_off_vectors.json.
+--- The AHK port is common/settings/data/features/caps_word_auto_off_policy.ahk; both
+--- replay common/tests/corpus/caps_word/auto_off_vectors.json.
 --- ==============================================================================
 
 local M = {}

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Owns the [shortcuts.caps_word] settings on macOS: their menu-state keys,
 --- their manifest defaults and the compiled shared policy
---- (_shared/keyboard/engine/caps_word_auto_off.lua) that keyboard/engine/runtime/watchers.lua asks
+--- (common/keyboard/engine/caps_word_auto_off.lua) that keyboard/engine/runtime/watchers.lua asks
 --- for every keystroke and pointer event while CapsWord is on.
 ---
 --- FEATURES & RATIONALE:

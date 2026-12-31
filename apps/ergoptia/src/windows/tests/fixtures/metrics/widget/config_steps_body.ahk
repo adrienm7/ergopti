@@ -142,7 +142,7 @@ Case_MissingTiming() {
 Case_NoCanon() {
 	Child.answers["canon"] := Map()
 	Same(false, WPMWidget_LoadSharedConst())
-	Same("error WPMWidget _shared/metrics/data/wpm_widget/constants.toml not found — the widget stays off.", Logs())
+	Same("error WPMWidget common/metrics/data/wpm_widget/constants.toml not found — the widget stays off.", Logs())
 	WPMWidget.visible := true
 	WPMWidget_LoadConfig(Map("metrics wpm_widget_visible", true))
 	Same(false, WPMWidget.visible, "a widget without its canon stays off")

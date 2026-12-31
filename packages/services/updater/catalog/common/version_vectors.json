@@ -1,5 +1,5 @@
 {
-	"_comment": "Cross-driver semver comparison vectors (D-1 parity gate). compare(a, b) MUST return `expect` (1 = a>b, -1 = a<b, 0 = equal-or-incomparable) in EVERY driver: JS compareVersions (_shared/updater/data/version.js), AHK _Updater_CompareVersions (windows/lib/updater/core.ahk), macOS compare_versions (macos/lib/updater.lua). Non-semver tags are FAIL-CLOSED (expect 0): an ambiguous tag like '10' vs '9' must never order, so it can neither trigger nor suppress an update by accident. The three test suites read THIS file so the impls cannot drift.",
+	"_comment": "Cross-driver semver comparison vectors (D-1 parity gate). compare(a, b) MUST return `expect` (1 = a>b, -1 = a<b, 0 = equal-or-incomparable) in EVERY driver: JS compareVersions (common/updater/data/version.js), AHK _Updater_CompareVersions (windows/lib/updater/core.ahk), macOS compare_versions (macos/lib/updater.lua). Non-semver tags are FAIL-CLOSED (expect 0): an ambiguous tag like '10' vs '9' must never order, so it can neither trigger nor suppress an update by accident. The three test suites read THIS file so the impls cannot drift.",
 	"vectors": [
 		{
 			"id": "major_after_oldest_supported",

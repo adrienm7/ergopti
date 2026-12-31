@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Metrics Heatmap Scancode-Translation Guard
  * DESCRIPTION:
- * Executes the real _shared/ui/metrics_typing/heatmap_win.js and asserts that
+ * Executes the real common/ui/metrics_typing/heatmap_win.js and asserts that
  * both payload shapes the dashboard feeds it end up keyed by Hammerspoon
  * keycodes — the numbering the heatmap geometry is built on.
  *

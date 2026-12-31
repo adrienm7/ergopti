@@ -13,8 +13,8 @@ final class BarChoicesTests: XCTestCase {
 
 	func testTheUsualButtonsAreThoseOfAndroid() throws {
 		let bar = try choices()
-		XCTAssertEqual(bar.buttons(isWide: false, hasEmojis: false, needsGlobe: false), [.layouts, .emoji, .stand, .clips])
-		XCTAssertEqual(bar.buttons(isWide: true, hasEmojis: true, needsGlobe: true), [.layouts, .stand, .clips, .hands, .globe])
+		XCTAssertEqual(bar.buttons(isWide: false, hasEmojis: false, needsGlobe: false), [.emoji, .stand, .clips, .layouts], "the name of the layout ends the bar")
+		XCTAssertEqual(bar.buttons(isWide: true, hasEmojis: true, needsGlobe: true), [.stand, .clips, .hands, .globe, .layouts])
 		XCTAssertTrue(bar.hasHide)
 		XCTAssertFalse(bar.stays)
 	}

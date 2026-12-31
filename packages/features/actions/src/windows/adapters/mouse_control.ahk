@@ -4,7 +4,7 @@
 ; MODULE: MouseControl Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the MouseControl port contract defined in
-; apps/ergoptia/src/_shared/core/ports/MouseControl.spec.js. Wraps AHK v2's
+; apps/ergoptia/src/common/core/ports/MouseControl.spec.js. Wraps AHK v2's
 ; MouseMove, MouseGetPos, MonitorGetCount, and MonitorGet built-ins behind
 ; four canonical functions so domain modules can read and write the cursor
 ; position and query monitor geometry without coupling to AHK-specific APIs.
@@ -132,7 +132,7 @@ MCGetMonitorBounds(N) {
 }
 
 ; Port dispatch map (ADAPTER_MOUSE_CONTROL) — the single-source-of-truth contract
-; surface, verified against _shared/core/ports/contracts.json by
+; surface, verified against common/core/ports/contracts.json by
 ; tools/test/test-port-compliance.cjs.
 global ADAPTER_MOUSE_CONTROL := Map(
     "getMonitorBounds", MCGetMonitorBounds,

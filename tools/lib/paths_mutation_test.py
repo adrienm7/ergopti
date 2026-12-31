@@ -26,7 +26,7 @@ MANIFEST = json.loads((ROOT / "manifest" / "paths.json").read_text(encoding="utf
 class SharedTreePaths(unittest.TestCase):
     def test_the_root_holds_the_manifest_and_the_shared_tree_exists(self):
         self.assertEqual(owner.REPO_ROOT, ROOT)
-        self.assertTrue(owner.SHARED_REL.endswith("/_shared"))
+        self.assertTrue(owner.SHARED_REL.endswith("/common"))
         self.assertNotIn("\\", owner.SHARED_REL)
         self.assertEqual(owner.SHARED_DIR, ROOT / owner.SHARED_REL)
 

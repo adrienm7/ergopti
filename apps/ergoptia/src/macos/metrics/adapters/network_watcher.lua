@@ -8,7 +8,7 @@
 --- vpn_connected / vpn_disconnected with the same `adapter` sentinel.
 ---
 --- FEATURES & RATIONALE:
---- 1. Same kinds, reducer and sampler as Linux: _shared/metrics/engine/
+--- 1. Same kinds, reducer and sampler as Linux: common/metrics/engine/
 ---    network_transitions.lua; this module only supplies the macOS probes.
 --- 2. Nothing blocks the run loop and nothing needs a permission: the system
 ---    resolver answers the Windows NCSI host's reachability by callback, and

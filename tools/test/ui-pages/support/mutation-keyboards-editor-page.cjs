@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keyboards Editor Page Harness
  * DESCRIPTION:
- * Runs the keyboards editor (_shared/ui/keyboards_editor/) outside a browser:
+ * Runs the keyboards editor (common/ui/keyboards_editor/) outside a browser:
  * its real index.html, key names, word and key modules in one vm context, a
  * recording host, and a drawing double that keeps what it was asked to draw.
  * ==============================================================================
@@ -31,7 +31,7 @@ const PAGE_SCRIPTS = [
 	'keyboards_editor/script.js'
 ];
 
-/** @param {string} name A file of _shared/ui. @returns {string} Its text. */
+/** @param {string} name A file of common/ui. @returns {string} Its text. */
 const readUi = (name) => fs.readFileSync(shared('ui', ...name.split('/')), 'utf8');
 
 /** The texts that carry values; every other key reads as itself. */

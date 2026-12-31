@@ -7,11 +7,11 @@
 ; says which one wins and why, in one compact line logged once per load.
 ;
 ; FEATURES & RATIONALE:
-; 1. The AutoHotkey port of _shared/hotstrings/engine/matcher/collisions.lua:
+; 1. The AutoHotkey port of common/hotstrings/engine/matcher/collisions.lua:
 ;    an override is one case-folded trigger and completion kind registered by
 ;    several sections with different outputs; a mask is an identity entry
 ;    (arrê > arrê) hiding a shorter, lower-ranked entry ending its trigger. Both
-;    replay _shared/tests/corpus/hotstrings/collision_report_vectors.json.
+;    replay common/tests/corpus/hotstrings/collision_report_vectors.json.
 ; 2. One order: trigger length, then effective priority, then registration
 ;    order (project-hotstring-collision-order); the reason names the deciding
 ;    step, a personal entry outranking a bundled one being its own reason.

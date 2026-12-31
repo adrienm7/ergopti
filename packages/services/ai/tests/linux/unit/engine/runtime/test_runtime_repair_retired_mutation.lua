@@ -14,7 +14,7 @@ local World = require("tests.support.ai.engine.runtime.repair_world")
 local world = World.world
 
 --- @param hold boolean Whether the service stays open when canceled.
---- @return number asked Runtime checks made after a settlement listener stopped the app.
+--- @return number asked Runtime and service checks made after a settlement listener stopped the app.
 --- @return table w
 local function stopped_at_settlement(hold)
 	local w = world()
@@ -23,6 +23,9 @@ local function stopped_at_settlement(hold)
 	w.runtime.current = function()
 		if counting then asked = asked + 1 end
 		return true
+	end
+	w.on_is_running = function()
+		if counting then asked = asked + 1 end
 	end
 	w:start()
 	w.request:on_settled(function()
@@ -69,5 +72,54 @@ helpers.describe("runtime repair retired applications", function()
 		w:start()
 		w:ready()
 		helpers.assert_eq(asked, 0)
+	end)
+end)
+
+helpers.describe("runtime repair applications stopped by their own identity check", function()
+	helpers.it("no longer asks whether the service runs once that check stopped the application", function()
+		local w = world()
+		w.hold.service = true
+		w:running()
+		local receipt = w.controller:capture_response()
+		local asked = 0
+		w.on_is_current = function() w.controller:stop_app() end
+		w.on_is_running = function() asked = asked + 1 end
+		helpers.assert_eq(w.controller:response_current(receipt, World.ORIGIN), false)
+		helpers.assert_eq(asked, 0)
+	end)
+end)
+
+helpers.describe("runtime repair verdict told during a cancellation", function()
+	-- The observer hears the verdict before the budget is revoked
+	helpers.it("asks no source for a repair whose cancellation is being told", function()
+		local w = world()
+		w.hold.probe = true
+		w:start()
+		local current = w.seen.probe[3]
+		local answer, asked = nil, 0
+		w.request:on_result(function()
+			w.on_current = function() asked = asked + 1 end
+			answer = current()
+			w.on_current = nil
+		end)
+		w.request:cancel()
+		helpers.assert_eq(answer, false)
+		helpers.assert_eq(asked, 0)
+	end)
+
+	helpers.it("captures no proof for a writer whose repair is being canceled", function()
+		local w = world()
+		w.restored = true
+		local answer, captures = nil, 0
+		w.on_capture = function() captures = captures + 1 end
+		w.publish = function(accept)
+			w.request:on_result(function() answer = accept(w.proof) end)
+			w.request:cancel()
+			return true
+		end
+		w:start()
+		w:ready()
+		helpers.assert_eq(answer, false)
+		helpers.assert_eq(captures, 0)
 	end)
 end)

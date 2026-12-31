@@ -1,4 +1,4 @@
--- _shared/ai/engine/request_plan/info_bar.lua
+-- common/ai/engine/request_plan/info_bar.lua
 
 --- ==============================================================================
 --- MODULE: LLM Request Plan — Info Bar
@@ -18,7 +18,7 @@
 ---    model; Linux still names the prompt) and `position` (Linux cycles
 ---    candidates and shows i/n; macOS lists them all and passes none).
 ---
---- Pinned by _shared/tests/corpus/llm/request_plan_info_bar_vectors.json.
+--- Pinned by common/tests/corpus/llm/request_plan_info_bar_vectors.json.
 --- ==============================================================================
 
 local TextUtils = require("core.text.engine.utils_core")

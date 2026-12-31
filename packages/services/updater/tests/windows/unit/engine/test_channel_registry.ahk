@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Update Channel Registry Tests
 ; DESCRIPTION:
-; Replays the shared _shared/updater/data/channel_vectors.json (and
-; _shared/tests/corpus/updater/platform_pick_vectors.json) through the
+; Replays the shared common/updater/data/channel_vectors.json (and
+; common/tests/corpus/updater/platform_pick_vectors.json) through the
 ; AHK port (updater/engine/channels.ahk) over the generated registry data. The
 ; JavaScript matcher and the Lua port replay the same file, so the three
 ; interpreters cannot disagree on which channel owns a release tag, which
@@ -14,7 +14,7 @@
 ; ==============================================================================
 
 _UpdChanTest_Vectors() {
-	Path := A_ScriptDir . "\..\..\_shared\updater\data\channel_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\updater\data\channel_vectors.json"
 	AssertTrue(FileExist(Path) != "", "channel vectors must exist at: " . Path)
 	return JsonParse(FileRead(Path, "UTF-8"))
 }
@@ -82,7 +82,7 @@ _UpdChanTest_PickVectors() {
 Test("Update channels: a channel's latest release is picked by semver (shared vectors)", _UpdChanTest_PickVectors)
 
 _UpdChanTest_PlatformPickVectors() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\updater\platform_pick_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\updater\platform_pick_vectors.json"
 	AssertTrue(FileExist(Path) != "", "platform pick vectors must exist at: " . Path)
 	Vectors := JsonParse(FileRead(Path, "UTF-8"))["vectors"]
 	AssertTrue(Vectors.Length >= 8, "platform pick vectors: >=8 expected")
@@ -133,7 +133,7 @@ Test("Update channels: other channels newer than the installed build are listed 
 ; A macOS v1.1.5 was told dev had v1.1.6-dev.3, a Windows-only release, in the
 ; update-check window's other-channel list (newer-elsewhere-platform).
 _UpdChanTest_PlatformNewerElsewhereVectors() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\updater\platform_pick_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\updater\platform_pick_vectors.json"
 	AssertTrue(FileExist(Path) != "", "platform pick vectors must exist at: " . Path)
 	Vectors := JsonParse(FileRead(Path, "UTF-8"))["newer_elsewhere"]
 	AssertTrue(Vectors.Length >= 4, "platform newer_elsewhere vectors: >=4 expected, got " . Vectors.Length)

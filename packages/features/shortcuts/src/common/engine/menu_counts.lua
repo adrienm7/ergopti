@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/menu_counts.lua
+--- common/shortcuts/engine/menu_counts.lua
 
 --- ==============================================================================
 --- MODULE: Shortcuts Menu Counts (Shared)

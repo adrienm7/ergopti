@@ -44,6 +44,16 @@ local function fixture(body)
 end
 
 helpers.describe("native personal file adoption", function()
+	helpers.it("admits a file with a damaged line and a section name TOML refuses bare", function()
+		for _, name in ipairs({ "Équipe d'été", "with spaces", ".probe", "a..b" }) do
+			fixture(function(Adoption, records, paths)
+				local file = assert(io.open(paths[1], "w"))
+				assert(file:write("[_meta]\ndelay = 1\n[[" .. name .. ']] # mine\n"a" = { output = "b" }\nbroken\n')); assert(file:close())
+				local staged = assert(Adoption.stage(records, {}, paths[3]))
+				helpers.assert_eq({ staged[1].admitted, staged[1].exclusive, staged[1].reason }, { true, true, nil }, name)
+			end)
+		end
+	end)
 	helpers.it("projects only the ambiguous metadata field as unavailable without changing gate admission", function()
 		local Metadata = require("hotstrings.engine.catalogue.personal_metadata")
 		local source = '[_meta]\nDelay = 0.4 # case-distinct field\ncolor = "#aabbcc"\n[probe]\n"entry" = "Source"\n'

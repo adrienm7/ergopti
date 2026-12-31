@@ -7,7 +7,7 @@
 ; stored as the user's own and an extension pack's as an extension: no name the user
 ; chose leaves the sealed columns. Twin of the shared
 ; metrics/engine/privacy/hotstring_family.lua; both replay
-; _shared/tests/corpus/metrics/hotstring_usage_vectors.json.
+; common/tests/corpus/metrics/hotstring_usage_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

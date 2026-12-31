@@ -6,7 +6,7 @@
 ; Keeps the files the unified layout editor saves from the layout manager
 ; window: the Ergopti layout source (TOML) and the exports the page produced
 ; from it (.keylayout, layers.toml), in one folder of the configuration folder.
-; The Windows twin of _shared/layouts/engine/composer/source_store.lua (macOS and Linux):
+; The Windows twin of common/layouts/engine/composer/source_store.lua (macOS and Linux):
 ; the same bounds, codes and last-source pointer, replayed by the same cases.
 ;
 ; FEATURES & RATIONALE:
@@ -23,7 +23,7 @@
 ;    Downloads folder under the name the page chose, or « name (2).ext » and so
 ;    on when it is taken, so nothing there is ever replaced.
 ; 6. Ergopti Studio's personal layouts (StudioStore_*): the Windows twin of
-;    _shared/layouts/engine/composer/studio_store.lua, one JSON file of the same
+;    common/layouts/engine/composer/studio_store.lua, one JSON file of the same
 ;    folder mapping each id to the page's JSON text, stored as given; an
 ;    unreadable store refuses every operation and is never replaced. The
 ;    fingering profile and the editor's workspace (its tabs and unsaved edits)
@@ -67,7 +67,7 @@ global SOURCE_STORE_EXPORT_NAME := "D)^[A-Za-z0-9][A-Za-z0-9_.-]*\.([a-z]+)$"
 
 /**
  * Validates the [source] table of the shared layout defaults.
- * @param {Map} LayoutDefaults - Decoded _shared/layouts/data/defaults.json.
+ * @param {Map} LayoutDefaults - Decoded common/layouts/data/defaults.json.
  * @returns {Map} folder, last_file, max_file_bytes, max_name_length, nav_file (the navigation export,
  *   never reopened as a source), compiled_suffix, compiled_format and compiled_version (the file
  *   beside each saved source holding what the page compiled from it),
@@ -644,7 +644,7 @@ SourceStore_Export(Settings, Payload, Ports := 0) {
 
 /**
  * Validates the studio table of the shared layout defaults.
- * @param {Map} LayoutDefaults - Decoded _shared/layouts/data/defaults.json.
+ * @param {Map} LayoutDefaults - Decoded common/layouts/data/defaults.json.
  * @returns {Map} folder, file, id_pattern, id_max_length, max_layouts,
  *   max_layout_bytes, corpus_folder, corpus_prefix, corpus_id_pattern,
  *   max_corpus_bytes, profile_file, max_profile_bytes, workspace_file,
@@ -861,7 +861,7 @@ StudioStore_Remove(Settings, ConfigDir, Payload, Ports := 0) {
  * The generated tables of one built-in corpus, as the JavaScript the Studio
  * page runs (the page's relative corpus URLs name the comparer's folder).
  * @param {Map} Settings - From StudioStore_Settings.
- * @param {String} SharedDir - The _shared folder, without a trailing backslash.
+ * @param {String} SharedDir - The common folder, without a trailing backslash.
  * @param {Map} Payload - { id }.
  * @param {Map} Ports - As SourceStore_Open.
  * @returns {Map} ok and text, or ok false, code and detail.
@@ -888,12 +888,12 @@ StudioStore_Corpus(Settings, SharedDir, Payload, Ports := 0) {
 
 /**
  * The generic Windows layout installer the editor puts in a Windows package,
- * read from its own file of the app (setup_stub_file under _shared) and handed
+ * read from its own file of the app (setup_stub_file under common) and handed
  * to the page as base64; the page checks it against the size and SHA-256 its
  * build recorded (_generated/kbd_setup_stub.js). No script carries its bytes:
  * antivirus heuristics flag an executable encoded in JavaScript.
  * @param {Map} Settings - From StudioStore_Settings.
- * @param {String} SharedDir - The _shared folder, without a trailing backslash.
+ * @param {String} SharedDir - The common folder, without a trailing backslash.
  * @param {Map} Ports - "exists", "size" (Path) and "read_bytes" (Path); the disk by default.
  * @returns {Map} ok and data (base64), or ok false, code and detail.
  */

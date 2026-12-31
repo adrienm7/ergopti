@@ -188,7 +188,7 @@ test('running it writes the page script and the host data, then leaves them alon
 	assert.deepEqual(JSON.parse(JSON.stringify(window.ONBOARDING_CATALOGUE)), plain);
 	assert.ok(tree.read(host).endsWith('}\n'));
 	assert.deepEqual(JSON.parse(tree.read(host)), plain);
-	assert.match(tree.read(page), /^\/\/ _shared\/ui\/_generated\/onboarding_catalogue\.js\n/);
+	assert.match(tree.read(page), /^\/\/ common\/ui\/_generated\/onboarding_catalogue\.js\n/);
 	const second = tree.run(SCRIPT);
 	assert.equal(second.stdout.match(/^unchanged /gm).length, 2);
 });

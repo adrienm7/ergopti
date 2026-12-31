@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Word Downloads (macOS)
 --- DESCRIPTION:
---- The effects _shared/dictionary/engine/word_files.lua asks for on a Mac, and
+--- The effects common/dictionary/engine/word_files.lua asks for on a Mac, and
 --- the ports of the word engine shared with the phones: the launcher's native
 --- HTTP worker (the system proxy route and trust), hs.hash for the SHA-256;
 --- the file is unpacked in Lua. The words go to the Caches folder (macOS may purge it:

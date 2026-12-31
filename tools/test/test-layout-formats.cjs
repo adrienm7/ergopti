@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout File Formats Gate
  * DESCRIPTION:
- * _shared/ui/layout_analysis/layout_formats.js reads the layout files people
+ * common/ui/layout_analysis/layout_formats.js reads the layout files people
  * have (KLA JSON, Kalamine TOML and JSON, XKB symbols, KLC, .keylayout, DOF,
  * cmini, genkey, plain rows) and writes Ergopti sources, KLA JSON, Kalamine
  * TOML, DOF, genkey and cmini.
@@ -697,7 +697,7 @@ for (const [name, result] of [
 const kbeFiles = [
 	path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', 'bepo', 'kbdedit'),
 	repoPaths.abs('layouts.windows_installers'),
-	repoPaths.abs('layouts', 'docs', 'history', 'windows', '0_old')
+	path.join(__dirname, 'fixtures', 'kbdedit')
 ].flatMap((dir) =>
 	fs
 		.readdirSync(dir)

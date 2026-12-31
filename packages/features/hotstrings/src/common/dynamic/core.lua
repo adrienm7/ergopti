@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/dynamic/core.lua
+--- common/hotstrings/engine/dynamic/core.lua
 
 --- ==============================================================================
 --- MODULE: Dynamic Hotstrings Rules Engine (shared)

@@ -78,6 +78,20 @@ helpers.describe("the personal information rows", function()
 		end)
 	end)
 
+	helpers.it("open nothing from a row whose menu declaration changed since it was drawn", function()
+		with_information("Details", function(desk, ctx, rows)
+			local row = Rows.get(rows(), EDIT)
+			local renderer = package.loaded["menu.engine.manifest_menu"]
+			package.loaded["menu.engine.manifest_menu"] = {}
+			local clicked = table.pack(pcall(Rows.click, row))
+			package.loaded["menu.engine.manifest_menu"] = renderer
+			helpers.assert_eq(clicked, { true, false, n = 2 })
+			helpers.assert_eq(#desk.deferred, 0, "no opening is scheduled")
+			Desk.drain(desk)
+			helpers.assert_eq(ctx.personal_info.calls, {})
+		end)
+	end)
+
 	helpers.it("are left out without an owner for them", function()
 		with_information("Details", function(_, ctx, rows)
 			ctx.personal_info = nil

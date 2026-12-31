@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/critical_double.ahk
+
 class ChosenInstall {
 	; What each port answers; an Error is thrown instead.
 	Busy := false, Blocked := "", Asset := {}, Starts := true, Page := 0
@@ -73,18 +75,15 @@ class ChosenInstall {
 ; Runs Fn while each critical section that ends must have begun: the interpreter
 ; would otherwise let another install in between a check and what it decides.
 ChosenInstall_Undivided(Fn) {
-	Native := Func.Prototype.Call
 	Ended := 0
-	Answer(This, Asked) {
+	Answer(Native, This, Asked) {
 		if Asked != "On" {
 			AssertTrue(A_IsCritical, "a section ends that had not begun")
 			Ended += 1
 		}
 		return Native.Call(This, Asked)
 	}
-	Critical.DefineProp("Call", {Call: Answer})
-	try Fn.Call()
-	finally Critical.DeleteProp("Call")
+	CriticalDouble_During(Answer, Fn)
 	AssertTrue(Ended > 0)
 }
 

@@ -246,3 +246,50 @@ helpers.describe("archive transfer cleanup retry", function()
 		helpers.assert_eq(retries, 2, "the next call may retry again")
 	end)
 end)
+
+helpers.describe("archive transfer canceled by its own source probe", function()
+	helpers.it("(transfer-late-cancel) ends at the artifact's next signal, not by asking again", function()
+		local canceling, missed = false, false
+		local h
+		h = World.start({ hooks = {
+			current = function()
+				if canceling then
+					canceling, missed = false, true
+					h.operation:request_cancel()
+				end
+				return true
+			end,
+			artifact_settled = function()
+				if not missed then return true end
+				missed = false
+				h.artifact_listener()
+				return false
+			end,
+		} })
+		h.children.checksum.ack()
+		canceling = true
+		h.children.checksum.reply({ ok = true, body = World.BODY })
+		helpers.assert_eq(h.operation:is_settled(), false)
+		h.artifact_listener()
+		helpers.assert_eq(h.operation:is_settled(), true)
+	end)
+end)
+
+helpers.describe("archive transfer ended by its owner", function()
+	helpers.it("(transfer-cancel) stops the running request on a plain cancel", function()
+		local h = watched()
+		helpers.assert_eq(h.operation:cancel(), false)
+		helpers.assert_eq({ h.children.checksum.cancels, #h.retired }, { 1, 1 })
+		h.children.checksum.ack()
+		over(h)
+	end)
+
+	helpers.it("(transfer-answer) ends at once when the answer comes after the consent is gone", function()
+		local h = watched()
+		h.children.checksum.ack()
+		h.hooks.current = function() return false end
+		h.children.checksum.reply({ ok = true, body = World.BODY })
+		helpers.assert_eq({ h.requests.archive, h.bound, #h.callbacks }, { nil, nil, 0 })
+		over(h)
+	end)
+end)

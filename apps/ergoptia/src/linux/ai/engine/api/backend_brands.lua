@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: AI Backend Brands (Linux)
 --- DESCRIPTION:
---- Reads _shared/ai/data/backends.json, the file the macOS and Windows
+--- Reads common/ai/data/backends.json, the file the macOS and Windows
 --- drivers and the model selector page read, for the brand and emoji of every
 --- AI backend: the tray's model button reads "<emoji> <model>".
 ---

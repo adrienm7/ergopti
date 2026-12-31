@@ -30,6 +30,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const PayloadExclusions = require('../lib/host/payload-exclusions.cjs');
+const { isContributorTable } = require('./lib/contributor-tables.cjs');
 
 const COPIER = repoPaths.abs('tools.build', 'copy-tracked-tree.cjs');
 const MANIFEST = repoPaths.abs('tools.build', 'linux-bundle-manifest.json');
@@ -125,6 +126,11 @@ assert.equal(
 	[...kept.keys()].find((target) => target.split('/').includes('tests')),
 	undefined,
 	'no test tree may ship in a Linux package'
+);
+assert.deepEqual(
+	[...kept.keys()].filter(isContributorTable),
+	[],
+	'the contributors’ tables stay out'
 );
 assert.ok(kept.has('_shared/ui/vendor/LICENSES.md'), 'the vendored licence notices must ship');
 

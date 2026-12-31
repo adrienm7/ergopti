@@ -350,12 +350,12 @@ try:
         staged_manifest = installed / "macos/ai/engine/managed-pyobjc.json"
         staged_manifest.parent.mkdir(parents=True)
         shutil.copyfile(Path(launcher_path).parents[4] / "ai/engine/managed-pyobjc.json", staged_manifest)
-        staged_locales = installed / "_shared/core/i18n/data/locales"
+        staged_locales = installed / "common/core/i18n/data/locales"
         staged_locales.mkdir(parents=True)
         for name in ("en.json", "fr.json"):
             shutil.copyfile(locales / name, staged_locales / name)
         # The locale texts name the products through the generated identifiers.
-        staged_identifiers = installed / "_shared/core/text/data/identifiers.py"
+        staged_identifiers = installed / "common/core/text/data/identifiers.py"
         staged_identifiers.parent.mkdir(parents=True)
         shutil.copyfile(locales.parents[2] / "text/data/identifiers.py", staged_identifiers)
         staged = launch(staged_launcher)

@@ -4,7 +4,7 @@
 --- MODULE: Update-Check Schedule Vectors (macOS)
 --- DESCRIPTION:
 --- Holds the macOS driver to the shared update-check schedule contract
---- (_shared/tests/lua/updater/schedule_contract.lua).
+--- (common/tests/lua/updater/schedule_contract.lua).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

@@ -60,7 +60,7 @@ _SFD_SecureApps_HasEntries() {
 }
 Test("SFD_SecureApps: Count > 0", _SFD_SecureApps_HasEntries)
 
-; ADD-1: the list is the `windows` names of _shared/data/secure_apps.json,
+; ADD-1: the list is the `windows` names of common/data/secure_apps.json,
 ; compared without case, and a secure application's window is secure whatever
 ; field has focus; an unreadable list makes every application secure.
 _SFD_SecureApps_Shared() {

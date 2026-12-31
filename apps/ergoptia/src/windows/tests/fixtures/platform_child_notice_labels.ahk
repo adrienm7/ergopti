@@ -12,7 +12,7 @@
 #Include %A_LineFile%\..\..\..\platform\system\app_identity.ahk
 
 ; The values the registry holds, and whether a write is kept.
-global Stored := Map(), Keeps := false, Attributes := "A"
+global Stored := Map(), Keeps := false, Vanishes := false, Attributes := "A"
 
 LoggerInfo(Owner, Text, A*) {
 }
@@ -28,8 +28,10 @@ RegRead(Key, Name, Default := "") {
 	return Stored.Get(Name, Default)
 }
 RegWrite(Value, Type, Key, Name) {
-	global Stored, Keeps
+	global Stored, Keeps, Vanishes
 	Out("write " . Type . " " . Name)
+	if Vanishes
+		return
 	Stored[Name] := Keeps ? Value : "lost"
 }
 FileExist(*) => Attributes
@@ -47,8 +49,11 @@ Ask(Call) {
 }
 
 Readback() {
-	global Keeps, Attributes
+	global Keeps, Attributes, Vanishes
 	Icon := "C:\fixture\logo.ico"
+	Vanishes := true
+	Ask(() => AppIdentity_Register("fr.example.app", "Name", Icon, "root"))
+	Vanishes := false
 	Ask(() => AppIdentity_Register("fr.example.app", "Name", Icon, "root"))
 	Keeps := true
 	Ask(() => AppIdentity_Register("fr.example.app", "Name", Icon, "root"))

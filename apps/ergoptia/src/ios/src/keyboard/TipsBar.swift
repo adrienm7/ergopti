@@ -11,7 +11,7 @@ final class TipsBar: UIView {
 	private static let textSize: CGFloat = 16
 	/// Hiding the keyboard is asked for blindly, from any page: its button is wider and never moves.
 	private static let hideWidth: CGFloat = 54
-	/// The width at the right of the bar, over the button that hides, whose edge belongs to the keys.
+	/// The width at the left of the bar, over the button that hides, whose edge belongs to the keys.
 	var lentWidth: CGFloat { choices.hasHide ? TipsBar.hideWidth + TipsBar.inset : 0 }
 	/// The arrow that brings the buttons back over the offers, narrow since the offers need the room.
 	private static let arrowWidth: CGFloat = 34
@@ -51,12 +51,12 @@ final class TipsBar: UIView {
 	private let always = UIStackView()
 	private lazy var alwaysWidth = always.widthAnchor.constraint(equalToConstant: 0)
 	private var shown: [Tip]?
-	/// At the far left while there are offers: it shows the buttons in their place, then the offers again.
+	/// Beside the button that hides while there are offers: it shows the buttons in their place, then the offers again.
 	private let arrow = UIStackView()
 	private lazy var arrowPlace = arrow.widthAnchor.constraint(equalToConstant: 0)
 	/// Whether the buttons were asked for over these offers.
 	private var showsButtons = false
-	/// At the far right, whatever the bar shows.
+	/// At the far left, whatever the bar shows; the name of the layout ends the bar, as on Android.
 	private let hide = UIView()
 	/// The width of each offer, set once the bar has its own.
 	private var widths: [NSLayoutConstraint] = []
@@ -92,13 +92,14 @@ final class TipsBar: UIView {
 		let content = scroll.contentLayoutGuide
 		let frame = scroll.frameLayoutGuide
 		NSLayoutConstraint.activate([
-			arrow.leadingAnchor.constraint(equalTo: leadingAnchor), arrowPlace, arrow.bottomAnchor.constraint(equalTo: bottomAnchor),
+			arrow.leadingAnchor.constraint(equalTo: hide.trailingAnchor), arrowPlace, arrow.bottomAnchor.constraint(equalTo: bottomAnchor),
 			arrow.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset),
 			scroll.leadingAnchor.constraint(equalTo: arrow.trailingAnchor), scroll.trailingAnchor.constraint(equalTo: always.leadingAnchor),
-			alwaysWidth, always.trailingAnchor.constraint(equalTo: hide.leadingAnchor), always.bottomAnchor.constraint(equalTo: bottomAnchor),
+			alwaysWidth, always.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -TipsBar.inset),
+			always.bottomAnchor.constraint(equalTo: bottomAnchor),
 			always.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset),
 			hide.widthAnchor.constraint(equalToConstant: choices.hasHide ? TipsBar.hideWidth : 0),
-			hide.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -TipsBar.inset),
+			hide.leadingAnchor.constraint(equalTo: leadingAnchor, constant: TipsBar.inset),
 			hide.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset), hide.bottomAnchor.constraint(equalTo: bottomAnchor),
 			scroll.topAnchor.constraint(equalTo: topAnchor), scroll.bottomAnchor.constraint(equalTo: bottomAnchor),
 			stackStart, stackFill,
@@ -128,17 +129,11 @@ final class TipsBar: UIView {
 		fill(buttons.map { button($0) }, hasArrow: !tips.isEmpty)
 	}
 
-	/// The left end: the arrow, or the name of the layout beside the offers when the buttons stay.
-	private func fillStart(hasArrow: Bool, hasName: Bool) {
-		arrow.isHidden = !hasArrow && !hasName
+	/// The arrow beside the button that hides, while there are offers.
+	private func fillStart(hasArrow: Bool) {
+		arrow.isHidden = !hasArrow
 		for view in arrow.arrangedSubviews { view.removeFromSuperview() }
-		if hasName {
-			let name = button(.layouts)
-			arrow.addArrangedSubview(name)
-			arrowPlace.constant = min(name.intrinsicContentSize.width + 2 * TipsBar.inset, bounds.width * TipsBar.nameShare)
-		} else {
-			arrowPlace.constant = hasArrow ? TipsBar.arrowWidth : 0
-		}
+		arrowPlace.constant = hasArrow ? TipsBar.arrowWidth : 0
 		if !hasArrow { return }
 		var configuration = UIButton.Configuration.plain()
 		configuration.image = UIImage(systemName: showsButtons ? "chevron.left" : "chevron.right")
@@ -191,14 +186,23 @@ final class TipsBar: UIView {
 	/// The offer that was held stays.
 	var onKeep: (() -> Void)?
 
-	/// The right end beside the offers: the way to the emojis, and the buttons that stay.
+	/// The right end beside the offers: the way to the emojis, the buttons that stay, and the name of the layout last.
 	private func fillAlways(_ kinds: [KeyKind]) {
 		always.isHidden = kinds.isEmpty
-		// Without a width of its own, the empty place of the button took a third of the bar.
-		alwaysWidth.constant = TipsBar.target * CGFloat(kinds.count)
-		always.distribution = .fillEqually
+		always.distribution = .fill
 		for view in always.arrangedSubviews { view.removeFromSuperview() }
-		for kind in kinds { always.addArrangedSubview(button(kind, isShort: true)) }
+		var width: CGFloat = 0
+		for kind in kinds {
+			let isName = kind == .layouts
+			let button = button(kind, isShort: !isName)
+			let side = isName
+				? min(button.intrinsicContentSize.width + 2 * TipsBar.inset, bounds.width * TipsBar.nameShare) : TipsBar.target
+			button.widthAnchor.constraint(equalToConstant: side).isActive = true
+			width += side
+			always.addArrangedSubview(button)
+		}
+		// Without a width of its own, the empty place of the button took a third of the bar.
+		alwaysWidth.constant = width
 	}
 
 	private func fillHide() {
@@ -218,7 +222,7 @@ final class TipsBar: UIView {
 	/// A finger just past Enter, or past the last digit, still means that key: it does not hide the keyboard.
 	override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
 		let edge = isBelow ? point.y : bounds.height - point.y
-		let isLent = isBesideKeys && edge < KeyboardView.reach && point.x > bounds.width - lentWidth
+		let isLent = isBesideKeys && edge < KeyboardView.reach && point.x < lentWidth
 		return !isLent && super.point(inside: point, with: event)
 	}
 
@@ -250,9 +254,10 @@ final class TipsBar: UIView {
 	}
 
 	private func fill(_ views: [UIView], isOffered: Bool = false, hasArrow: Bool = false) {
-		fillStart(hasArrow: hasArrow, hasName: isOffered && choices.stays && choices.hasName)
+		fillStart(hasArrow: hasArrow)
 		let emojis: [KeyKind] = isOffered && choices.keepsEmojis && !keysHaveEmojis ? [.emoji] : []
-		fillAlways(emojis + (isOffered && choices.stays ? choices.ends(needsGlobe: hasGlobe) : []))
+		let name: [KeyKind] = choices.hasName ? [.layouts] : []
+		fillAlways(emojis + (isOffered && choices.stays ? choices.ends(needsGlobe: hasGlobe) + name : []))
 		// The buttons share the bar, as on Android; an offer takes the room of its word.
 		stack.distribution = isOffered ? .fill : .fillEqually
 		for view in stack.arrangedSubviews { view.removeFromSuperview() }

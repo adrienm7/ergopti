@@ -96,10 +96,13 @@ ActivateLayer(Owner := 0) {
 	try {
 		if A_IsSuspended || (IsObject(Owner) && (!TapHoldOwnerCurrent(Owner) || Owner.Closed))
 			return false
+		if IsObject(Owner) && !Owner.Held {
+			; A pair's second key can hold the layer its first key already holds.
+			Owner.LayerBelow := LayerEnabled ? _TH_LayerOwner : 0
+			Owner.Held := true
+		}
 		LayerEnabled := true
 		_TH_LayerOwner := Owner
-		if IsObject(Owner)
-			Owner.Held := true
 		A_MaxHotkeysPerInterval := NAV_LAYER_MAX_HOTKEYS_PER_INTERVAL
 		ResetNumberOfRepetitions()
 	} finally Critical(PreviousCritical)
@@ -118,9 +121,22 @@ DisableLayer(Owner := 0) {
 				return false
 			if Owner.Closed
 				return Owner.ReleaseOk
-			if _TH_LayerOwner != Owner
+			if _TH_LayerOwner != Owner {
+				; Released under a key that still holds the layer: that key must
+				; not give it back to this one.
+				if Owner.Held
+					Owner.Held := false, Owner.Closed := true
 				return false
+			}
 			Owner.Held := false, Owner.Closed := true, Owner.ReleaseOk := true
+			Below := Owner.LayerBelow
+			while IsObject(Below) && (Below.Closed || !TapHoldOwnerCurrent(Below))
+				Below := Below.LayerBelow
+			if IsObject(Below) {
+				; The key that held the layer first still does, as on Linux and macOS.
+				_TH_LayerOwner := Below
+				return true
+			}
 		}
 		LayerEnabled := false
 		_TH_LayerOwner := 0

@@ -16,7 +16,7 @@ package.loaded["core.i18n.engine.i18n"] = { get = function(k) return k end, t = 
 local Export = helpers.load_with_stubs("metrics.engine.reader.export")
 
 local function fixture()
-	local handle = assert(io.open(helpers.driver_root() .. "../_shared/tests/fixtures/keystats/linux_ledger.sql", "rb"))
+	local handle = assert(io.open(helpers.driver_root() .. "../common/tests/fixtures/keystats/linux_ledger.sql", "rb"))
 	local text = handle:read("*a")
 	handle:close()
 	return text

@@ -8,9 +8,9 @@
  * its KeyboardEvent.code, with the modifiers held, it answers what the app
  * does with it (leave it to the OS, type a text in its place, or send a
  * shortcut chord's character). The browser twin of
- * _shared/layouts/engine/composer/keylayout_emulation.lua (macOS, Linux) and
+ * common/layouts/engine/composer/keylayout_emulation.lua (macOS, Linux) and
  * of the Windows AutoHotkey emulation; the three and this module replay the
- * same keystroke corpus (_shared/tests/corpus/layouts/keylayout_vectors.json
+ * same keystroke corpus (common/tests/corpus/layouts/keylayout_vectors.json
  * and emulation_vectors.json), so a physical key types the same thing on every
  * OS and on the site.
  *

@@ -73,7 +73,7 @@ assert.equal(command, 'luajit');
 assert.deepEqual(arguments_, ['tests/hardware/layouts/run_xkb_source_qualification.lua']);
 assert.equal(options.cwd, path.join(root, 'apps/ergoptia/src/linux'));
 assert(
-	options.env.LUA_PATH.includes('../_shared/?.lua'),
+	options.env.LUA_PATH.includes('../common/?.lua'),
 	'the native fixture loads the real shared driver modules'
 );
 assert.equal(
@@ -86,7 +86,7 @@ for (const file of [
 	'apps/ergoptia/src/linux/layouts/adapters/xkb_source_probe.lua',
 	'apps/ergoptia/src/linux/hotstrings/engine/magic_key_source.lua',
 	'apps/ergoptia/src/linux/tests/hardware/layouts/run_xkb_source_qualification.lua',
-	'apps/ergoptia/src/_shared/shortcuts/engine/magic_editor_core.lua'
+	'apps/ergoptia/src/common/shortcuts/engine/magic_editor_core.lua'
 ])
 	assert(
 		selectGates([file]).has('linux-xkb-source'),
@@ -131,7 +131,7 @@ for (const file of [
 
 assert.equal(GATE_COMMANDS['linux-runtime-native'].npm, 'test:linux:runtime-native');
 for (const file of [
-	'apps/ergoptia/src/_shared/core/lifecycle/engine/native_worker_owner.lua',
+	'apps/ergoptia/src/common/core/lifecycle/engine/native_worker_owner.lua',
 	repoPaths.rel('ai', 'engine/policy/process_port.lua'),
 	repoPaths.rel('ai', 'engine/policy/finite_process_port.lua'),
 	repoPaths.rel('ai', 'engine/policy/process_limits.lua'),
@@ -219,10 +219,10 @@ assert.deepEqual(
 	'tool changes must retain the full JS gate, which already covers report style'
 );
 for (const file of [
-	'apps/ergoptia/src/_shared/shortcuts/data/magic_editor.ahk',
-	'apps/ergoptia/src/_shared/hotstrings/data/catalogue/scope_overrides.ahk',
+	'apps/ergoptia/src/common/shortcuts/data/magic_editor.ahk',
+	'apps/ergoptia/src/common/hotstrings/data/catalogue/scope_overrides.ahk',
 	repoPaths.rel('ai', 'data/local_model_policy.ahk'),
-	'apps/ergoptia/src/_shared/modules/future/owner.ahk'
+	'apps/ergoptia/src/common/modules/future/owner.ahk'
 ]) {
 	const gates = selectGates([file]);
 	for (const gate of ['ahk-encoding', 'ahk-suite', 'ahk-parse', 'ahk-e2e'])
@@ -277,7 +277,7 @@ for (const file of [
 assert.equal(GATE_COMMANDS['ahk-loop-capture'].npm, 'test:ahk-loop-capture');
 assert.equal(GATE_COMMANDS['ahk-loop-capture'].coveredBy, 'js');
 for (const files of [
-	['apps/ergoptia/src/_shared/modules/future/owner.ahk'],
+	['apps/ergoptia/src/common/modules/future/owner.ahk'],
 	['apps/ergoptia/src/windows/tests/unit/ai/menu/test_regressions.ahk', 'tools/test/probe.cjs']
 ]) {
 	const gates = selectGates(files);

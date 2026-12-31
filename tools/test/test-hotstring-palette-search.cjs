@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Hotstring Palette Search Tests
  * DESCRIPTION:
- * Replays _shared/tests/corpus/hotstring_palette/search_vectors.json against
- * the search the three hosts show (_shared/ui/hotstring_palette/search.js),
+ * Replays common/tests/corpus/hotstring_palette/search_vectors.json against
+ * the search the three hosts show (common/ui/hotstring_palette/search.js),
  * loaded as the page loads it: a classic script in its own vm context. It pins
  * the accent folding, the trigger found by its word, the exact trigger first
  * and the host's order otherwise, the « #category » filter and pills, the

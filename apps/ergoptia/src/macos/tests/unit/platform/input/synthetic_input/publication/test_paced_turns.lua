@@ -10,6 +10,7 @@
 local helpers = require("tests.helpers")
 local Publication = require("tests.support.platform.synthetic_input_publication_fixture")
 local Errors = require("diagnostics.engine.adapter_errors")
+local Native = require("tests.support.core.synthetic_input_fixture")
 
 local PACE = Publication.PACE_SEC
 local with_world = Publication.with_world
@@ -115,6 +116,30 @@ helpers.describe("a refused paced post keeps its exact ordinal", function()
 			helpers.assert_eq(world.refusals, 2 * budget)
 			helpers.assert_eq(world:logged("warn"), 2, "one warning per refused ordinal, not per attempt")
 			helpers.assert_eq(world:posted(), "delete:down delete:up X:down X:up")
+		end)
+	end)
+
+	helpers.it("knows a posted key-down again when only its key-up failed after a text that was taken back", function()
+		with_world(nil, function(world)
+			local api = world.api
+			api.enter_callback()
+			local tx = api.begin("unit.publication", "replacement")
+			local _, batch = api.emit_key_stroke({}, "delete", 0, tx)
+			helpers.assert_eq((api.keyStrokes(batch, "a\xff")), false, "a text that is no UTF-8")
+			api.emit_key_stroke({}, "X", 0, tx)
+			local owner = api.prepare_collected_paced(tx, 1, Publication.PACE_US, { id = "terminal" })
+			api.seal(tx)
+			api.authorize_collected_paced(owner)
+			api.commit_collected_paced(owner)
+			api.leave_callback(true)
+			refuse_phase(world, false, math.huge, "X")
+			world:settle()
+			helpers.assert_eq(world:posted(), "delete:down delete:up X:down")
+			for index, event in ipairs(world.posted_events) do
+				local mark = api.lookup_tag(event:getProperty(Native.USER_DATA))
+				helpers.assert_eq({ mark.owner, mark.enriched }, { "unit.publication", true }, "posted key " .. index)
+			end
+			helpers.assert_eq(api.stats().records, 3, "the key-up that was never posted is forgotten")
 		end)
 	end)
 

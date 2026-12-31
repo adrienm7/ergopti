@@ -507,7 +507,7 @@ _RPP_NativeScript(ProviderId, Context, RequiredCommand := "") {
 		while !FileExist(Output) && A_TickCount < Deadline
 			Sleep(10)
 		Assert(FileExist(Output) != "", "actual independently authored script records its own argv")
-		AssertEqual(Expected, FSReadUtf8Exact(Output), "native provider CLI preserves every independent literal UTF-8 byte vector")
+		AssertEqual(Expected, TestAwaitChildReceiptUtf8(Output, () => false), "native provider CLI preserves every independent literal UTF-8 byte vector")
 		AssertEqual(SRTOW_WAIT_TIMEOUT, _SRTOW_ExactProcessWait(ProcessObserver), "receipt alone cannot retire the gated actual child")
 		FileAppend("release", Gate, "UTF-8-RAW")
 		_RPA_WaitSettled()
@@ -626,7 +626,7 @@ _RPPCS_RunExact(Context, Record, Script, Marker, Index) {
 	while !FileExist(Output) && A_TickCount < Deadline
 		Sleep(10)
 	Assert(FileExist(Output) != "", "SETUP: the actual private script publishes its own receipt")
-	AssertEqual(Marker, FSReadUtf8Exact(Output), "SETUP: final canonical execution distinguishes the exact case-sensitive script")
+	AssertEqual(Marker, TestAwaitChildReceiptUtf8(Output, () => false), "SETUP: final canonical execution distinguishes the exact case-sensitive script")
 	AssertEqual(SRTOW_WAIT_TIMEOUT, _SRTOW_ExactProcessWait(Record["process"]), "SETUP: the exact process remains gated before retirement")
 	AssertTrue(FSWriteCreateDurable(Gate, "release"), "SETUP: release is created only in the owned private fixture")
 	_RPA_WaitSettled()

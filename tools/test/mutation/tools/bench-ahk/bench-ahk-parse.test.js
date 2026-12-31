@@ -28,8 +28,8 @@ const INCLUDED = {
 	ai: [
 		'#Include ai/a.ahk',
 		'#Include  *i ai/b.ahk',
-		'#Include ../_shared/ai/c.ahk',
-		'#Include ..\\_shared\\ai\\d.ahk',
+		'#Include ../common/ai/c.ahk',
+		'#Include ..\\common\\ai\\d.ahk',
 		'#Include _generated/prompt_builder.ahk',
 		'#Include _generated/llm_profiles_data.ahk',
 		'#Include core/ui/ui/tooltip/tooltip_llm.ahk',

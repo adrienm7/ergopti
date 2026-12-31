@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Shared Timings Reader Tests (Linux)
 --- DESCRIPTION:
---- Pins the shared timings reader (_shared/core/timing/engine/timings_core.lua) that
+--- Pins the shared timings reader (common/core/timing/engine/timings_core.lua) that
 --- core/timing/engine/timings.lua binds: an unreachable shared tree, an unreadable or empty
 --- registry, a missing section and a non-numeric key all raise naming the
 --- cause, and the seconds and count helpers read the same value as the
@@ -44,9 +44,9 @@ helpers.describe("shared timings reader (Linux)", function()
 
 	helpers.it("raises for an unreachable shared tree", function()
 		helpers.assert_contains(raised(function() Timings.new(ports({ shared_path = function() return nil end })) end),
-			"the _shared/ tree is unreachable")
+			"the common/ tree is unreachable")
 		helpers.assert_contains(raised(function() Timings.new(ports({ shared_path = function() return "" end })) end),
-			"the _shared/ tree is unreachable")
+			"the common/ tree is unreachable")
 	end)
 
 	helpers.it("raises for an empty or unreadable registry", function()

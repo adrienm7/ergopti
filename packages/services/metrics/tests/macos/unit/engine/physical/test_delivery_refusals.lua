@@ -165,7 +165,8 @@ helpers.describe("physical delivery opening, baseline and ports", function()
 		local versioned = new()
 		frame = Frames.new("epoch", "7").opened
 		frame.version = 2
-		helpers.assert_eq(pcall(versioned.open, frame), false)
+		local versions_ok, refusal = pcall(versioned.open, frame)
+		helpers.assert_eq({ versions_ok, refusal.code }, { false, "unsupported_opening_version" })
 		local receiver = new({ admit = function() return "" end })
 		helpers.assert_eq(pcall(receiver.open, Frames.new("epoch", "7").opened), false)
 		receiver = started()
@@ -258,5 +259,26 @@ helpers.describe("physical delivery hold clock", function()
 		local receiver, _, releases = held(function() return 1 end, function() return {} end)
 		refused(receiver, batch({ row(1, 41), row(2, 41, 0) }), "interval is unavailable")
 		helpers.assert_eq(releases, {})
+	end)
+end)
+
+helpers.describe("the presses that could not be attributed", function()
+	helpers.it("are listed by reason for one key, however many reasons it had", function()
+		for count = 1, 12 do
+			local asked, reasons = 0, {}
+			local receiver = started({ keycode = function()
+				asked = asked + 1
+				-- The order of arrival mixes the reasons
+				return nil, string.format("reason %02d", asked * 5 % 13)
+			end })
+			for index = 1, count do
+				receiver.deliver(batch({ row(2 * index - 1, 53), row(2 * index, 53, 0) }))
+				reasons[index] = string.format("reason %02d", index * 5 % 13)
+			end
+			table.sort(reasons)
+			local listed = {}
+			for index, tally in ipairs(receiver.uncounted()) do listed[index] = tally.reason end
+			helpers.assert_eq(listed, reasons, count .. " reasons")
+		end
 	end)
 end)

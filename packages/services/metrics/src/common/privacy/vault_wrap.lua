@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/vault_wrap.lua
+--- common/metrics/engine/privacy/vault_wrap.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Key Wrapping (Shared)

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Config Migration Tests
 ; DESCRIPTION:
-; Replays the shared corpus (_shared/tests/corpus/config_migrations) through
+; Replays the shared corpus (common/tests/corpus/config_migrations) through
 ; the Windows interpreter twice: as a pure plan, which must read as every
 ; expected.toml and change nothing when replayed on its own output, and as the
 ; boot transaction on a temporary config.toml, which must back the file up

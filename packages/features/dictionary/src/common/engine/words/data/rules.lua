@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/data/rules.lua
+--- common/dictionary/engine/words/data/rules.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Rules (Shared)

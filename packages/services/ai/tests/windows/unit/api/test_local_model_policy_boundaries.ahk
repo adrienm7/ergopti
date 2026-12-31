@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Local Model Presence Boundaries
 ; DESCRIPTION:
-; Calls _shared/ai/data/local_model_policy.ahk at the edges its callers rely
+; Calls common/ai/data/local_model_policy.ahk at the edges its callers rely
 ; on: what counts as an installed name, which list and error receipts are
 ; readable, and when a missing model is offered.
 ;

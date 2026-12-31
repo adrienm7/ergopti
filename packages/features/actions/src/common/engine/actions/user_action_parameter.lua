@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/actions/user_action_parameter.lua
+--- common/shortcuts/engine/actions/user_action_parameter.lua
 
 --- ==============================================================================
 --- MODULE: User Action Parameters
@@ -10,7 +10,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One rule, pinned by
----    _shared/tests/corpus/action_parameters/user_action_vectors.json, which
+---    common/tests/corpus/action_parameters/user_action_vectors.json, which
 ---    both Lua suites replay through their gesture validators.
 --- 2. Versioned JSON with a closed key set for the two kinds that carry options
 ---    (command, apple_shortcut): an unknown key or option is refused instead of

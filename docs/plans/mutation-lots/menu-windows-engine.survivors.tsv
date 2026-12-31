@@ -1,0 +1,477 @@
+file	line	operator	original	replacement	occurrence
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	223	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	223	condition	FrameDataOwner != MenuRenderer_AppendFrameData || FrameSnapshotOwner != _MR_ReasonedGroupSnapshot || Object.Prototype.HasOwnProp.Call(FrameDataOwner, "Call") || Object.Prototype.HasOwnProp.Call(FrameSnapshotOwner, "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	224	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	224	string	"Call"	""	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	225	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	225	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	226	string	"Declared frame DATA owner is unavailable"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	230	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	241	condition	ProbeToken	(true)	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	309	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	309	condition	ItemType != "list" || FrameDataOwner != MenuRenderer_AppendFrameData || Object.Prototype.HasOwnProp.Call(FrameDataOwner, "Call") || !_MR_ReasonedGroupCurrent(FrameBindings) || !_MR_ReasonedGroupCurrent(HandlersReceipt) || !_MR_ReasonedGroupCurrent(ProvidersReceipt) || (DynamicHandlers is Map && DynamicHandlers.Has(Id)) || ListProviders.Has(Id)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	310	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	310	string	"Call"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	311	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	312	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	312	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	313	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	313	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	314	string	"Declared frame DATA registration was withdrawn"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	317	string	"Declared frame DATA was refused before publication"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	319	comparison	>	<=	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	319	comparison	>	>=	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	319	condition	Added > 0	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	319	condition	Added > 0	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	319	number	0	1	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	320	assignment	PendingSep := false	(removed)	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	320	boolean	false	true	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3379	condition	NativeMethods.Count == 0	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3384	boolean	false	true	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3384	boolean	false	true	4
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3384	number	0	1	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3385	assignment	PrimaryError := false	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3385	boolean	false	true	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3403	number	0	1	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3403	number	1	2	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3403	sign	-	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3403	string	""	"mutated"	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3403	string	""	"mutated"	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3403	string	""	"mutated"	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3404	number	1	2	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3404	number	1	2	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3404	sign	-	(removed)	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3404	sign	-	(removed)	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3404	string	""	"mutated"	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3408	string	"On"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3410	condition	Guard.OwnersAt == Guard.Foreign	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3411	statement	PerfCount("menu.frame_owner_skip")	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3411	string	"menu.frame_owner_skip"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3414	statement	PerfCount("menu.frame_owner_check")	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3414	string	"menu.frame_owner_check"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3417	assignment	Guard.OwnersAt := Guard.Foreign	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3441	condition	Pair[1] != Pair[2]	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3441	number	1	2	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3442	boolean	false	true	288
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3443	condition	Pair[1] != NativeConstructor && Object.Prototype.HasOwnProp.Call(Pair[1], "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3443	number	1	2	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3443	number	1	2	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3443	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3444	boolean	false	true	289
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3446	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3446	condition	!ConstructorOwner.Call(NativeConstructor) || !NativePortOwner.Call("current")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3447	boolean	false	true	290
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3453	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3458	condition	!Object.Prototype.HasOwnProp.Call(Menu.Prototype, "Handle") || Object.Prototype.GetOwnPropDesc.Call(Menu.Prototype, "Handle").Get != NativeHandleGetter || Object.Prototype.HasOwnProp.Call(NativeHandleGetter, "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3459	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3460	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3460	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3461	boolean	false	true	294
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3462	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3462	condition	!(TargetMenu is Menu) || ObjGetBase(TargetMenu) != Menu.Prototype	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3463	boolean	false	true	295
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	string	"Check"	""	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	string	"Delete"	""	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	string	"Disable"	""	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	string	"Enable"	""	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	string	"Handle"	""	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	string	"Uncheck"	""	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3468	condition	!Object.Prototype.HasOwnProp.Call(Menu.Prototype, Name) || Object.Prototype.GetOwnPropDesc.Call(Menu.Prototype, Name).Call != Method || Object.Prototype.HasOwnProp.Call(Method, "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3469	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3470	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3470	string	"Call"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3471	boolean	false	true	297
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3476	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3476	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3476	condition	!OwnersLive() || Type(ManifestKey) != "String" || ManifestKey == "" || Type(EntryId) != "String" || EntryId == ""	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3476	string	""	"mutated"	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3477	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3477	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3477	string	""	"mutated"	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3480	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3481	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3481	comparison	||	&&	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3485	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3485	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3488	condition	!ReceiptAdmissionOwner.Call(Receipt)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3492	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3492	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3492	comparison	||	&&	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3492	string	""	"mutated"	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3492	string	""	"mutated"	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3493	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3496	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3496	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3496	condition	!OwnersLive() || !(Root is Map) || ObjGetBase(Root) != Map.Prototype	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3497	number	0	1	32
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3497	return	0	""	32
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3499	number	0	1	33
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3499	return	0	""	33
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3501	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3502	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3506	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3506	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3506	condition	!OwnersLive() || !DefinitionReceipt || !FrameReceipt	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3507	number	0	1	35
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3507	return	0	""	35
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3508	boolean	false	true	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3510	string	""	"mutated"	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3514	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3514	string	""	"mutated"	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3516	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3519	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3519	condition	!OwnersLive() || !Destination	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3520	number	0	1	37
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3520	return	0	""	37
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3523	condition	ObjGetBase(Population) != MenuPopulation.Prototype || Object.Prototype.HasOwnProp.Call(Population, "Fill") || !Object.Prototype.HasOwnProp.Call(Population, "Pending")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3524	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3524	string	"Fill"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3525	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3526	number	0	1	38
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3526	return	0	""	38
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3528	condition	!PendingDesc.HasOwnProp("Value")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3529	number	0	1	39
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3529	return	0	""	39
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3532	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3532	condition	!PendingReceipt || !(Pending is Map)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3533	number	0	1	40
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3533	return	0	""	40
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3536	assignment	Guard.PendingKey := 0	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3536	number	0	1	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3538	condition	Object.Prototype.HasOwnProp.Call(FillOwner, "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3538	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3539	number	0	1	41
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3539	return	0	""	41
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3543	number	0	1	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3543	number	0	1	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3543	string	":"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3544	condition	Guard.SourceKey == Guard.Foreign	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3545	comparison	==	!==	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3545	condition	StageKey == Guard.StageKey	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3545	condition	StageKey == Guard.StageKey	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3546	statement	PerfCount("menu.frame_source_skip")	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3546	string	"menu.frame_source_skip"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3549	statement	PerfCount("menu.frame_stage_check")	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3549	string	"menu.frame_stage_check"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3550	condition	!SourceStageCheck()	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3551	boolean	false	true	298
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3552	assignment	Guard.StageKey := StageKey	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3555	statement	PerfCount("menu.frame_source_check")	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3555	string	"menu.frame_source_check"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3558	assignment	Guard.SourceKey := Guard.Foreign, Guard.StageKey := StageKey	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3564	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3564	condition	Type(Child) != "Integer" || Child != 0	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3565	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3565	condition	!(Child is Menu) || ObjGetBase(Child) != Menu.Prototype	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3566	boolean	false	true	300
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	string	"Add"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	string	"Check"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	string	"Delete"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	string	"Disable"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	string	"Enable"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	string	"Handle"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	string	"SetIcon"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	string	"Uncheck"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3568	condition	Object.Prototype.HasOwnProp.Call(Child, Name)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3569	boolean	false	true	301
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3571	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3571	condition	TargetMenu.Handle != Handle || _MenuPopulationBuilding != Population	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3572	boolean	false	true	302
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3573	condition	!(Population is MenuPopulation)	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3575	condition	ObjGetBase(Pending) != Map.Prototype || Pending.Count != PendingReceipt["entries"].Count + (PendingEntry ? 1 : 0)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3576	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3577	boolean	false	true	303
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3578	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3579	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3582	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3582	condition	!OwnersLive() || Object.Prototype.HasOwnProp.Call(Provider, "Call") || !CurrentOwner.Call(BindingReceipt)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3582	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3583	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3586	condition	!CurrentOwner.Call(RegistrationsReceipt)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3587	boolean	false	true	305
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3593	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3598	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3598	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3598	condition	!OwnersLive() || CurrentRoot != Root || ObjGetBase(Root) != Map.Prototype	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3599	boolean	false	true	308
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3602	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3603	comparison	||	&&	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3605	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3605	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3605	string	""	"mutated"	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3606	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3606	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3606	comparison	||	&&	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3607	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3610	condition	Object.Prototype.HasOwnProp.Call(Population, "Fill") || Object.Prototype.GetOwnPropDesc.Call(MenuPopulation.Prototype, "Fill").Call != FillOwner || Object.Prototype.HasOwnProp.Call(FillOwner, "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3610	string	"Fill"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3611	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3612	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3612	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3613	boolean	false	true	311
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3615	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3615	condition	!NowPending.HasOwnProp("Value") || NowPending.Value != Pending	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3616	boolean	false	true	312
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3618	condition	PendingKey != Guard.PendingKey	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3619	statement	PerfCount("menu.frame_pending_walk")	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3619	string	"menu.frame_pending_walk"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3623	statement	PerfStage_End("Menu.frame.pending_walk", _perfWalk, Pending.Count)	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3623	string	"Menu.frame.pending_walk"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3624	assignment	Guard.PendingKey := PendingKey	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3626	string	"menu.frame_pending_skip"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3631	condition	!SourceLive()	(false)	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3633	condition	Guard.DestinationAt == Guard.Foreign	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3634	statement	PerfCount("menu.frame_destination_skip")	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3634	string	"menu.frame_destination_skip"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3637	statement	PerfCount("menu.frame_destination_check")	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3637	string	"menu.frame_destination_check"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3639	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3641	assignment	Guard.DestinationAt := Guard.Foreign	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3645	number	0	1	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3645	number	1	2	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3645	string	":"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3646	comparison	==	!==	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3646	condition	DataKey == Guard.DataKey	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3646	condition	DataKey == Guard.DataKey	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3648	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3648	condition	!CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data) || (IsSet(RowsReceipt) && !CurrentOwner.Call(RowsReceipt))	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3649	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3650	boolean	false	true	316
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3651	assignment	Guard.DataKey := DataKey	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3654	condition	!DestinationLive()	(false)	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3657	comparison	+=	-=	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3657	number	1	2	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3658	condition	!DestinationLive()	(false)	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3667	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3667	condition	!DataReceipt || !DestinationLive()	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3668	number	0	1	47
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3668	return	0	""	47
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3670	assignment	Guard.DataKey := Guard.Foreign . ":0"	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3670	string	":0"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3672	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3672	condition	!DestinationLive() || !DataLive() || !AdmissionOwner.Call(Rows, 1, Map()) || Rows.Length != Frame.Length || !Rows[Rows.Length].Has("items") || Rows[Rows.Length]["items"] != Data	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3673	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3673	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3673	number	1	2	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3674	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3674	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3675	number	0	1	48
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3675	return	0	""	48
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3677	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3677	condition	!RowsReceipt || !DestinationLive()	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3678	number	0	1	49
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3678	return	0	""	49
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3680	statement	LeafCallbacks.Push(Leaf["action"])	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3683	condition	!DestinationLive()	(false)	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3684	number	0	1	50
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3684	return	0	""	50
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3686	number	2	3	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3687	comparison	!=	=	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3687	condition	FillOwner != _MenuPopulationLoadedFill	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3687	condition	FillOwner != _MenuPopulationLoadedFill	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3688	comparison	+=	-=	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3688	number	1	2	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3689	assignment	PendingEntry := PendingOwner.Call(Pending, Child, ChildHandle)	(removed)	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3691	number	0	1	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3691	number	2	3	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3692	condition	RenderedRows != Data.Length	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3693	number	0	1	51
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3693	return	0	""	51
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3694	statement	NormalizeOwner.Call(Child)	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3696	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3696	condition	!DestinationLive() || !DataLive()	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3697	number	0	1	52
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3697	return	0	""	52
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3699	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3699	condition	!DestinationLive() || !StageOwner.Call(StageReceipt, Data, Population is MenuPopulation)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3700	number	0	1	53
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3700	return	0	""	53
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3701	assignment	Guard.StagedAt := Guard.Foreign	(removed)	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3703	boolean	false	true	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3703	number	0	1	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3706	comparison	+=	-=	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3709	assignment	OldChild := AliasOwner.Call(NativeRow[4]), OldParentFlags := NativeRow[3]	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3709	number	3	4	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3709	number	4	5	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3712	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3712	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3712	condition	CaptionMatches > 1 || !DestinationLive() || !DataLive()	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3712	number	1	2	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3713	number	0	1	55
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3713	return	0	""	55
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3717	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3717	condition	!SourceLive() || !DataLive()	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3718	boolean	false	true	317
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3719	comparison	==	!==	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3719	condition	Guard.StagedAt == Guard.Foreign	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3719	condition	Guard.StagedAt == Guard.Foreign	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3721	assignment	NowStage := DestinationOwner.Call(Child)	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3722	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3722	condition	!SourceLive() || !StageOwner.Call(NowStage, Data, Population is MenuPopulation) || !ImageOwner.Call(StageReceipt, NowStage)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3722	condition	!SourceLive() || !StageOwner.Call(NowStage, Data, Population is MenuPopulation) || !ImageOwner.Call(StageReceipt, NowStage)	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3722	negation	!	(removed)	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3722	negation	!	(removed)	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3723	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3723	negation	!	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3724	boolean	false	true	318
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3725	assignment	Guard.StagedAt := Guard.Foreign	(removed)	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3726	boolean	true	false	42
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3728	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3728	condition	!PublicationLive() || !DestinationLive()	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3729	number	0	1	56
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3729	return	0	""	56
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3736	assignment	PrimaryError := Failure	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3743	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3743	comparison	==	!==	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3743	condition	Pending is Map && ObjGetBase(Pending) == Map.Prototype	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3743	condition	Pending is Map && ObjGetBase(Pending) == Map.Prototype	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3744	assignment	PendingEntry := PendingOwner.Call(Pending, Child, ChildHandle)	(removed)	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3746	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3746	condition	PendingEntry && Map.Prototype.Has.Call(Pending, ChildHandle) && Map.Prototype.Get.Call(Pending, ChildHandle) == PendingEntry	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3746	condition	PendingEntry && Map.Prototype.Has.Call(Pending, ChildHandle) && Map.Prototype.Get.Call(Pending, ChildHandle) == PendingEntry	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3747	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3747	comparison	==	!==	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3753	condition	Object.Prototype.HasOwnProp.Call(ReleaseOwner, "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3753	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3754	string	"Owned DATA stage cleanup owner was withdrawn"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3758	condition	!CleanupError	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3758	condition	!CleanupError	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3758	negation	!	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3761	string	"Additional child cleanup failure: "	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3767	condition	CleanupError	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3768	condition	PrimaryError	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3768	condition	PrimaryError	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3771	assignment	Detail := Object.Prototype.HasOwnProp.Call(PrimaryError, "Extra") ? PrimaryError.Extra : ""	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3771	string	""	"mutated"	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3771	string	"Extra"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3772	assignment	PrimaryError.Extra := Detail . "; DATA frame cleanup failed: " . CleanupError.Message	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3772	string	"; DATA frame cleanup failed: "	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3784	number	1	2	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3786	string	"entry"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3806	condition	Item.Get("type", "") != "---"	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3806	string	""	"mutated"	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3808	string	"platforms"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3808	string	"unavailable"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3810	string	""	"mutated"	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3810	string	""	"mutated"	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3811	boolean	false	true	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	boolean	true	false	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	boolean	true	false	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	boolean	true	false	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	boolean	true	false	4
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	boolean	true	false	5
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	string	"platforms"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3828	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3828	condition	NativePortOwner != TrayMenuFrameNative || Object.Prototype.HasOwnProp.Call(NativePortOwner, "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3828	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3829	boolean	false	true	328
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3831	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3831	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3831	condition	!Native || NativePortOwner != TrayMenuFrameNative || Object.Prototype.HasOwnProp.Call(NativePortOwner, "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3831	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3832	boolean	false	true	329
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3837	boolean	false	true	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3837	boolean	false	true	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3858	condition	Object.Prototype.HasOwnProp.Call(NativePortOwner, "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3858	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3859	string	"Owned DATA stage cleanup lost its native cohort"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3861	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3862	string	"Owned DATA stage cleanup lost a retained dispatch registry"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3864	string	"Owned DATA stage cleanup registry is no longer plain"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3866	boolean	false	true	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3866	number	3	4	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3869	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3869	condition	!Map.Prototype.Has.Call(Registries[1], Id) || !Map.Prototype.Has.Call(Registries[2], Id)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3869	number	1	2	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3882	condition	!Object.Prototype.HasOwnProp.Call(NativePortOwner, "Call") && NativePortOwner.Call("count", Child, Handle) <= 0	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3882	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3883	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3883	number	0	1	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3886	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3886	condition	!Map.Prototype.Has.Call(Registries[1], Id) || !Map.Prototype.Has.Call(Registries[2], Id) || Map.Prototype.Get.Call(Registries[1], Id) != Registration[2] || Map.Prototype.Get.Call(Registries[2], Id) != Registration[3]	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3886	number	1	2	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3887	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3888	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3890	number	4	5	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3894	condition	Map.Prototype.Has.Call(Registries[3], Handle) && OwnerReceipt is Object && Map.Prototype.Get.Call(Registries[3], Handle) == OwnerReceipt && Object.Prototype.HasOwnProp.Call(Child, MENU_DISPATCH_OWNER_PROPERTY)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3894	condition	Map.Prototype.Has.Call(Registries[3], Handle) && OwnerReceipt is Object && Map.Prototype.Get.Call(Registries[3], Handle) == OwnerReceipt && Object.Prototype.HasOwnProp.Call(Child, MENU_DISPATCH_OWNER_PROPERTY)	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3894	number	3	4	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3895	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3896	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3896	comparison	==	!==	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3897	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3899	condition	Object.Prototype.HasOwnProp.Call(ReceiptDescriptor, "Value") && ReceiptDescriptor.Value == OwnerReceipt	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3899	condition	Object.Prototype.HasOwnProp.Call(ReceiptDescriptor, "Value") && ReceiptDescriptor.Value == OwnerReceipt	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3899	string	"Value"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3900	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3900	comparison	==	!==	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	comparison	==	!==	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	comparison	==	!==	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	condition	_MenuDispatchCallbacks == Registries[1] && _MenuDispatchTokens == Registries[2] && _MenuDispatchOwnerHandles == Registries[3] && _MenuDispatchLastFire == Registries[4] && _MenuDispatchClickSequences == Registries[5] && PruneOwner == MenuDispatcher_PruneMenu && !Object.Prototype.HasOwnProp.Call(PruneOwner, "Call") && !Object.Prototype.HasOwnProp.Call(Child, "Handle")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	condition	_MenuDispatchCallbacks == Registries[1] && _MenuDispatchTokens == Registries[2] && _MenuDispatchOwnerHandles == Registries[3] && _MenuDispatchLastFire == Registries[4] && _MenuDispatchClickSequences == Registries[5] && PruneOwner == MenuDispatcher_PruneMenu && !Object.Prototype.HasOwnProp.Call(PruneOwner, "Call") && !Object.Prototype.HasOwnProp.Call(Child, "Handle")	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	number	1	2	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	number	2	3	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3905	comparison	&&	||	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3905	comparison	&&	||	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3905	comparison	==	!==	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3905	comparison	==	!==	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3905	number	3	4	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3905	number	4	5	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3906	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3906	comparison	==	!==	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3907	comparison	&&	||	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3907	comparison	&&	||	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3907	comparison	==	!==	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3907	negation	!	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3907	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3908	comparison	&&	||	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3908	negation	!	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3908	string	"Handle"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3915	comparison	||	&&	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3918	boolean	false	true	333
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3923	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3923	condition	!IsObject(Entry) || ObjGetBase(Entry) != Object.Prototype || !Object.Prototype.HasOwnProp.Call(Entry, "MenuObj")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3924	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3925	boolean	false	true	335
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3936	comparison	||	&&	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3939	boolean	false	true	337
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3940	number	0	1	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3953	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3953	condition	!Receipt || !_MR_FrameReceiptCallablesCurrent(Receipt)	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3954	boolean	false	true	340
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3956	comparison	+=	-=	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3969	comparison	>	<=	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3969	comparison	>	>=	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3969	condition	Containers > 0	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3969	condition	Containers > 0	(true)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3969	number	0	1	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3970	string	"menu.frame_pending_open_rows"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3986	condition	ObjGetBase(Pending) != Map.Prototype	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3987	boolean	false	true	343
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3989	boolean	false	true	344
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3997	condition	ObjGetBase(Entry) != Object.Prototype	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	3998	boolean	false	true	347
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4052	comparison	||	&&	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4058	condition	Seen.Has(Identity)	(false)	4
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4059	boolean	true	false	49
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4060	assignment	Seen[Identity] := true	(removed)	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4060	boolean	true	false	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4061	condition	!Receipt.Has("value")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4068	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4106	comparison	||	&&	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4106	condition	!(Current is Func) || Object.Prototype.HasOwnProp.Call(Current, "Call")	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4106	string	"Call"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4107	string	"Declared DATA publication lost its current source"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4111	string	"Call"	""	1
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4114	string	"Call"	""	2
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4117	string	"Call"	""	3
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4120	string	"Call"	""	4
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4129	number	0x8	9	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4129	statement	NativeMethods[(OldFlags & 0x8) ? "Check" : "Uncheck"].Call(Target, Label)	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4130	statement	NativeMethods[(OldFlags & 0x3) ? "Disable" : "Enable"].Call(Target, Label)	(removed)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4133	condition	Count < StartCount	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4134	string	"Declared DATA publication removed a previous destination row"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4137	condition	!_MR_FrameNativeImageEqual(Before, _MR_FrameDestinationSnapshot(Target))	(false)	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4138	string	"Declared DATA frame rollback did not restore its destination"	""	
+{ergoptia.windows}/menu/engine/manifest_menu.ahk	4141	string	"DATA publication rollback failed: "	""	

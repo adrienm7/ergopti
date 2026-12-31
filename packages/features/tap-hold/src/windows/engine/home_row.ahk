@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: Home Row Modifiers — The Decision Machine
 ; DESCRIPTION:
-; The port of _shared/tap_hold/engine/home_row.lua, method by method; its header
+; The port of common/tap_hold/engine/home_row.lua, method by method; its header
 ; holds the rules. Every key event goes in with its time; the same events leave,
 ; in the same order, with the modifiers between them. Both replay
-; _shared/tests/corpus/home_row/vectors.json
+; common/tests/corpus/home_row/vectors.json
 ; (tests/meta/keyboard/tap_hold/test_corpus_home_row.ahk).
 ;
 ; FEATURES & RATIONALE:

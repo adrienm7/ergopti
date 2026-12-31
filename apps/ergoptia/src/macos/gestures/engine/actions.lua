@@ -30,6 +30,7 @@ local Clipboard     = require("clipboard.adapters.clipboard")
 local ClipboardBorrowers = require("clipboard.borrowers")
 local TerminationCoordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
 local Click         = require("gestures.engine.actions_click")
+local SearchTimers  = require("gestures.adapters.search_timers")
 local Sticky        = require("gestures.engine.sticky_modifiers")
 local AuxOwner      = require("gestures.engine.actions_aux_owner")
 local ScreenshotSave = require("shortcuts.engine.actions.screenshot_save")
@@ -110,7 +111,7 @@ end
 
 --- The dedicated script-control tap survives global PAUSE, but only the
 --- script-management actions of the shared chord catalogue (paused_actions of
---- _shared/shortcuts/data/actions/script_chords.json) may bypass feature admission.
+--- common/shortcuts/data/actions/script_chords.json) may bypass feature admission.
 --- Arbitrary catalogue actions assigned to the same chords remain fenced
 --- normally.
 --- @param name string Action identifier.
@@ -862,7 +863,7 @@ sg("cmd_shift_tab",     switch_to_least_recent_application)
 --
 -- 27 registrations used to be written out here, each spelling a key and its
 -- modifiers into its own closure. They now come from
--- _shared/shortcuts/data/actions/actions.toml via _generated/gesture_emit_actions.lua.
+-- common/shortcuts/data/actions/actions.toml via _generated/gesture_emit_actions.lua.
 --
 -- These are macOS values, not shared ones: of the 24 actions both drivers
 -- implement as a bare keystroke, 15 differ. macOS moves by word with Option
@@ -1334,7 +1335,7 @@ end)
 -- built-in profile gets its action without a hand-written registration here.
 local BUILTIN_PROMPT_PROFILES = ProfileSelector.load_built_in_profiles()
 if #BUILTIN_PROMPT_PROFILES == 0 then
-	error("gestures/actions: _shared/ai/data/profiles.json holds no built-in profile — "
+	error("gestures/actions: common/ai/data/profiles.json holds no built-in profile — "
 		.. "the llm_predict_* actions cannot be registered.")
 end
 for _, profile in ipairs(BUILTIN_PROMPT_PROFILES) do
@@ -1560,7 +1561,7 @@ sg("open_app", function(binding)
 	return System.open_app(value, current_action_parent())
 end)
 -- The user's own command line, file or folder, Apple shortcut and workflow:
--- each value is decoded by _shared/user_action_parameter and never logged.
+-- each value is decoded by common/user_action_parameter and never logged.
 local USER_ACTIONS = {
 	run_command = function(fields, parent)
 		return require("gestures.engine.user_actions").run_command(fields, parent,
@@ -1721,10 +1722,7 @@ local _search_result_receipt = nil
 local _search_capture_generation = 0
 local _search_recovery_only = false
 local _search_capture_authorized = false
-local _search_capture_timer = nil
-local _search_restore_retry_timer = nil
-local _search_capture_timer_parent = nil
-local _search_restore_retry_timer_parent = nil
+local _search_timers = SearchTimers.new(Logger, LOG)
 local _search_deferred_retry_armed = false
 local _search_mutation_depth = 0
 local _search_cleanup_requested = false
@@ -1738,62 +1736,12 @@ local function search_capture_is_current(parent, generation)
 		and aux_admission_open(parent)
 end
 
---- Returns the exact timer currently owned by one search slot.
---- @param slot string `capture` or `restore`.
---- @return table|userdata|nil handle
-local function get_search_timer(slot)
-	if slot == "capture" then return _search_capture_timer end
-	return _search_restore_retry_timer
-end
-
-local function get_search_timer_parent(slot)
-	return slot == "capture"
-		and _search_capture_timer_parent or _search_restore_retry_timer_parent
-end
-
---- Publishes one exact timer into its search slot.
---- @param slot string `capture` or `restore`.
---- @param handle table|userdata|nil Native timer handle.
-local function set_search_timer(slot, handle, parent)
-	if slot == "capture" then
-		_search_capture_timer = handle
-		_search_capture_timer_parent = handle and parent or nil
-	else
-		_search_restore_retry_timer = handle
-		_search_restore_retry_timer_parent = handle and parent or nil
-	end
-end
-
---- Stops one exact timer without clearing a refused cleanup capability.
---- @param slot string `capture` or `restore`.
---- @return boolean settled
-local function stop_search_timer(slot, parent)
-	local handle = get_search_timer(slot)
-	if handle == nil then return true end
-	if parent ~= nil and get_search_timer_parent(slot) ~= parent then return true end
-	local ok_method, stop_method = pcall(function() return handle.stop end)
-	if not ok_method or type(stop_method) ~= "function" then
-		Logger.error(LOG, "search_web %s timer has no readable stop method.", slot)
-		return false
-	end
-	local ok_stop, stop_result = xpcall(function()
-		return stop_method(handle)
-	end, debug.traceback)
-	if not ok_stop or stop_result == nil or stop_result == false then
-		Logger.error(LOG, "search_web %s timer stop refused; exact handle retained: %s.",
-			slot, tostring(stop_result))
-		return false
-	end
-	if get_search_timer(slot) == handle then set_search_timer(slot, nil, nil) end
-	return true
-end
-
 local function release_search_clipboard(generation)
 	if generation ~= _search_capture_generation then return end
 	if _search_dispatch and _search_dispatch.pending then return false, "search transaction retirement pending" end
 	local parent = _search_parent
-	local capture_stopped = stop_search_timer("capture", parent)
-	local restore_stopped = stop_search_timer("restore", parent)
+	local capture_stopped = _search_timers:stop("capture", parent)
+	local restore_stopped = _search_timers:stop("restore", parent)
 	if not capture_stopped or not restore_stopped then
 		return false, "search timer cleanup pending"
 	end
@@ -1871,49 +1819,23 @@ local function restore_search_clipboard(generation)
 	return settled, detail, outcome
 end
 
+--- Arms one search timer that acts only while its search still wants it.
 local function arm_search_timer(slot, delay, label, generation, parent, callback)
-	if stop_search_timer(slot, parent) ~= true then
-		return false, "predecessor timer cleanup pending"
-	end
-	local handle = nil
-	local installing = true
-	local callback_ran = false
-	local ok_timer, timer_or_error = pcall(hs.timer.doAfter, delay, function()
-		callback_ran = true
-		if installing then return end
-		if get_search_timer(slot) ~= handle then return end
-		if get_search_timer_parent(slot) ~= parent then return end
-		-- Delivery is exact terminal proof for this one-shot even after the
-		-- logical search generation has been revoked. Retire the native slot
-		-- before applying the business fence so a later PAUSE retry does not
-		-- signal an already-terminal handle again.
-		set_search_timer(slot, nil, nil)
-		if generation ~= _search_capture_generation then return end
-		if slot == "capture" and not search_capture_is_current(parent, generation) then return end
-		local ok_callback, callback_error = xpcall(callback, debug.traceback)
-		if not ok_callback then
-			Logger.error(LOG, "search_web %s callback failed: %s.", label, tostring(callback_error))
-			_search_recovery_only = true
-		end
-	end)
-	installing = false
-	handle = ok_timer and timer_or_error or nil
-	if handle ~= nil and handle ~= false then set_search_timer(slot, handle, parent) end
-	if not ok_timer or timer_or_error == nil or timer_or_error == false or callback_ran then
-		stop_search_timer(slot, parent)
-		return false, ok_timer and (callback_ran and "timer fired during installation"
-			or "hs.timer.doAfter returned no handle") or timer_or_error
-	end
-	if slot == "capture" and not search_capture_is_current(parent, generation) then
-		stop_search_timer(slot, parent)
-		return false, "search capture superseded during timer acquisition"
-	end
-	return true
+	return _search_timers:arm({
+		slot = slot, parent = parent, delay = delay, label = label, callback = callback,
+		is_current = function()
+			if slot == "capture" then return search_capture_is_current(parent, generation) end
+			return generation == _search_capture_generation
+		end,
+		on_raised = function()
+			if generation == _search_capture_generation then _search_recovery_only = true end
+		end,
+	})
 end
 
 local queue_search_restore_retry
 queue_search_restore_retry = function(generation)
-	if _search_restore_retry_timer or _search_deferred_retry_armed then return true end
+	if _search_timers:holds("restore") or _search_deferred_retry_armed then return true end
 	local function attempt_restore()
 			local restored, restore_error = restore_search_clipboard(generation)
 			if restored or generation ~= _search_capture_generation then return end
@@ -1971,9 +1893,14 @@ local function start_search_dispatch(generation, parent, callback)
 	local function failed(detail)
 		if not owns_dispatch() then return end
 		_search_capture_authorized = false
-		stop_search_timer("capture", parent)
+		_search_timers:stop("capture", parent)
 		local restored, restore_error = restore_search_clipboard(generation)
-		if not restored then _search_recovery_only = true; queue_search_restore_retry(generation) end
+		-- A pause inside that stop has already ended this search: the flag would then
+		-- make the next one look failed, and a second gesture would cancel it
+		if not restored and generation == _search_capture_generation then
+			_search_recovery_only = true
+			queue_search_restore_retry(generation)
+		end
 		Logger.error(LOG, "search_web copy transaction failed: %s (restore=%s).", tostring(detail), tostring(restore_error))
 	end
 	local function arm(delay)
@@ -2031,8 +1958,8 @@ local function cleanup_search_capture(parent)
 	local scope_id = type(parent) == "string" and parent ~= ""
 		and parent or GESTURE_ACTION_PARENT
 	if not _search_capture_in_flight or _search_parent ~= scope_id then
-		local capture_stopped = stop_search_timer("capture", scope_id)
-		local restore_stopped = stop_search_timer("restore", scope_id)
+		local capture_stopped = _search_timers:stop("capture", scope_id)
+		local restore_stopped = _search_timers:stop("restore", scope_id)
 		return capture_stopped == true and restore_stopped == true
 	end
 	-- Fence browser publication before crossing fallible timer/clipboard cleanup.
@@ -2149,7 +2076,7 @@ sg("search_web", function(binding)
 		local restored, restore_error, restore_outcome = restore_search_clipboard(my_generation)
 		if restore_outcome == "revoked" then return end
 		if not restored then
-			_search_recovery_only = true
+			if my_generation == _search_capture_generation then _search_recovery_only = true end
 			Logger.error(LOG, "search_web clipboard restore refused; ownership retained: %s.",
 				tostring(restore_error))
 			if not search_capture_is_current(parent, my_generation) then return end
@@ -2189,7 +2116,7 @@ sg("search_web", function(binding)
 	if not search_capture_is_current(parent, my_generation) then
 		if _search_capture_in_flight and _search_parent == parent
 			and _search_capture_generation == my_generation then
-			stop_search_timer("capture", parent) -- Never the timer of a successor
+			_search_timers:stop("capture", parent) -- Never the timer of a successor
 			_search_capture_authorized = false
 			local restored, restore_error = restore_search_clipboard(my_generation)
 			if not restored then
@@ -2490,7 +2417,7 @@ sg("open_console",                        function() return require("diagnostics
 
 local _modifier_chords_json = Paths.shared("shortcuts/data/actions/modifier_chords.json")
 
--- The macOS action catalogue, generated from _shared/shortcuts/data/actions/actions.toml
+-- The macOS action catalogue, generated from common/shortcuts/data/actions/actions.toml
 -- by tools/codegen/actions/codegen-action-catalogue.cjs and already filtered to this
 -- platform: picker order, heading levels and locale keys, per-action metadata
 -- and the Karabiner aliases. It replaces a hand-written line reader that only
@@ -2561,7 +2488,7 @@ function M.get_action_parameter_spec(action)
 end
 
 --- The built-in wrap pairs in catalogue order, from the text module that loads
---- _shared/keyboard/data/wrap_symbols/wrap_symbols.json.
+--- common/keyboard/data/wrap_symbols/wrap_symbols.json.
 --- @return table Array of { left, right }.
 local function wrap_pair_list()
 	local ok, Text = pcall(require, "shortcuts.engine.actions.text")
@@ -2584,7 +2511,7 @@ end
 local SEND_KEYS_PATH = Paths.shared("shortcuts/data/actions/send_keys.json")
 local _send_vocabulary = nil
 
---- The decoded _shared/shortcuts/data/actions/send_keys.json. A missing or malformed
+--- The decoded common/shortcuts/data/actions/send_keys.json. A missing or malformed
 --- file raises: every send_* binding would otherwise refuse its value with no
 --- explanation.
 --- @return table

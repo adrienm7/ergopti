@@ -89,7 +89,9 @@
 				"{tools.test}/test-layout-source-emulation.cjs",
 				"{tools.test}/test-linux-menu-parts.cjs",
 				"{tools.test}/test-log-vocabulary-scan.cjs",
-				"{tools.test}/test-logger-lifecycle-pairing.cjs"
+				"{tools.test}/test-logger-lifecycle-pairing.cjs",
+				"{tools.test}/test-key-use.cjs",
+				"{tools.test}/test-format-versions.cjs"
 			]
 		}
 	],
@@ -107,27 +109,6 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without a name the bytes are read and written in the same encoding."
-		},
-		{
-			"file": "{tools.lib}/product/app-metadata.cjs",
-			"source": "const identifiers = JSON.parse(fs.readFileSync(IDENTIFIERS, 'utf8'));",
-			"original": "'utf8'",
-			"replacement": "''",
-			"reason": "Without a name the bytes are read and written in the same encoding."
-		},
-		{
-			"file": "{tools.lib}/product/app-metadata.cjs",
-			"source": "stdio: ['ignore', 'pipe', 'pipe']",
-			"original": "'ignore'",
-			"replacement": "''",
-			"reason": "Without a word the stream is a pipe, and git reads no answer."
-		},
-		{
-			"file": "{tools.lib}/product/app-metadata.cjs",
-			"source": "stdio: ['ignore', 'pipe', 'pipe']",
-			"original": "'pipe'",
-			"replacement": "''",
-			"reason": "Without a word the stream is a pipe, and git reads no answer."
 		},
 		{
 			"file": "{tools.lib}/product/app-metadata.cjs",
@@ -169,7 +150,16 @@
 			"source": "maxBuffer: 64 * 1024 * 1024",
 			"original": "1024",
 			"replacement": "1025",
-			"reason": "The bound is far above the text it reads."
+			"occurrence": 1,
+			"reason": "The first of the two factors of 1024 in the ceiling of Git's answer: 64 MiB of commit subjects would be needed to tell it from a slightly larger one."
+		},
+		{
+			"file": "{tools.lib}/modules/commit-scopes.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The second of the two factors of 1024 in the ceiling of Git's answer: 64 MiB of commit subjects would be needed to tell it from a slightly larger one."
 		},
 		{
 			"file": "{tools.lib}/site/competitors/competitors-site.cjs",
@@ -183,7 +173,16 @@
 			"source": ".sort(([a], [b]) => (a < b ? -1 : 1))",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+			"occurrence": 1,
+			"reason": "The answer for a product id that comes first: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.lib}/site/competitors/competitors-site.cjs",
+			"source": ".sort(([a], [b]) => (a < b ? -1 : 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The answer for a product id that comes after: sort() reads the sign alone, and 2 has the sign of 1."
 		},
 		{
 			"file": "{tools.lib}/site/competitors/competitors-translation.cjs",
@@ -218,7 +217,8 @@
 			"source": "for (let i = 0; i < code.length; i++) {",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "There is no token past the last one, and every reading of it says so."
+			"occurrence": 1,
+			"reason": "The one more turn reads the token after the last, which is absent, so it is no « local » and the turn is skipped."
 		},
 		{
 			"file": "{tools.lib}/drivers/config-key-tokens.cjs",
@@ -246,7 +246,16 @@
 			"source": "const d = (a[i] ?? -1) - (b[i] ?? -1);",
 			"original": "1",
 			"replacement": "2",
-			"reason": "No rank is negative: any negative number sorts a missing part first."
+			"occurrence": 1,
+			"reason": "The stand-in for a part the first rank lacks: the ranks are positions in the manifest, never negative, so -2 sorts it before any part as -1 does."
+		},
+		{
+			"file": "{tools.lib}/features/config-template-projection.cjs",
+			"source": "const d = (a[i] ?? -1) - (b[i] ?? -1);",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The stand-in for a part the second rank lacks: the ranks are positions in the manifest, never negative, so -2 sorts it before any part as -1 does."
 		},
 		{
 			"file": "{tools.lib}/features/config-template-projection.cjs",
@@ -274,7 +283,16 @@
 			"source": "(a, b) => compareRank(a[1].rank, b[1].rank) || (a[0] < b[0] ? -1 : 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+			"occurrence": 3,
+			"reason": "The answer for a header that comes first at equal ranks: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.lib}/features/config-template-projection.cjs",
+			"source": "(a, b) => compareRank(a[1].rank, b[1].rank) || (a[0] < b[0] ? -1 : 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The answer for a header that comes after at equal ranks: sort() reads the sign alone, and 2 has the sign of 1."
 		},
 		{
 			"file": "{tools.lib}/layouts/analysis/corpus-table-pack.cjs",
@@ -442,7 +460,16 @@
 			"source": "vm.runInContext(fs.readFileSync(path.join(UI, relative), 'utf8'), context, {",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "Without a name the bytes are read and written in the same encoding."
+			"occurrence": 1,
+			"reason": "load() then hands the script over as bytes, which vm turns into the same text: a buffer is read as utf8."
+		},
+		{
+			"file": "{tools.lib}/hotstrings/hotstring-import.cjs",
+			"source": "vm.runInContext(fs.readFileSync(path.join(UI, relative), 'utf8'), context, {",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "loadAll() then hands the script over as bytes, which vm turns into the same text: a buffer is read as utf8."
 		},
 		{
 			"file": "{tools.lib}/hotstrings/hotstring-import.cjs",
@@ -456,7 +483,16 @@
 			"source": ".sort((a, b) => (a.name < b.name ? -1 : 1))) {",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+			"occurrence": 1,
+			"reason": "The answer for a file name that comes first: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.lib}/hotstrings/hotstring-import.cjs",
+			"source": ".sort((a, b) => (a.name < b.name ? -1 : 1))) {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The answer for a file name that comes after: sort() reads the sign alone, and 2 has the sign of 1."
 		},
 		{
 			"file": "{tools.lib}/hotstrings/hotstring-template-locales.cjs",
@@ -715,7 +751,16 @@
 			"source": "maxBuffer: 16 * 1024 * 1024",
 			"original": "1024",
 			"replacement": "1025",
-			"reason": "The bound is far above the text it reads."
+			"occurrence": 1,
+			"reason": "The first of the two factors of 1024 in the ceiling of the exporter's answer: 16 MiB of one layout would be needed to tell it from a slightly larger one."
+		},
+		{
+			"file": "{tools.lib}/layouts/layout-source-xkb.cjs",
+			"source": "maxBuffer: 16 * 1024 * 1024",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The second of the two factors of 1024 in the ceiling of the exporter's answer: 16 MiB of one layout would be needed to tell it from a slightly larger one."
 		},
 		{
 			"file": "{tools.lib}/layouts/layout-source-xkb.cjs",
@@ -782,13 +827,6 @@
 		},
 		{
 			"file": "{tools.lib}/menu/linux-menu-parts.cjs",
-			"source": "for (let at = 0; at < t.length; at++) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A Lua file never starts with a text."
-		},
-		{
-			"file": "{tools.lib}/menu/linux-menu-parts.cjs",
 			"source": "const tokens = scriptTokens(chunk, '.lua');",
 			"original": "'.lua'",
 			"replacement": "''",
@@ -834,14 +872,8 @@
 			"source": "for (let i = open; i < text.length && i < open + 4000; i++) {",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "The character on the bound can only close the span, and the span holds the same literals."
-		},
-		{
-			"file": "{tools.lib}/drivers/log-vocabulary-scan.cjs",
-			"source": "for (let i = open; i < text.length && i < open + 4000; i++) {",
-			"original": "4000",
-			"replacement": "4001",
-			"reason": "The character on the bound can only close the span, and the span holds the same literals."
+			"occurrence": 1,
+			"reason": "The one more turn reads the character after the last, which is absent: it is no quote and no bracket, so the span is the same."
 		},
 		{
 			"file": "{tools.lib}/drivers/log-vocabulary-scan.cjs",
@@ -946,7 +978,16 @@
 			"source": "return files.sort((a, b) => (a.dir < b.dir ? -1 : 1));",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+			"occurrence": 1,
+			"reason": "The answer for a module folder that comes first: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.lib}/site/competitors/competitors.cjs",
+			"source": "return files.sort((a, b) => (a.dir < b.dir ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The answer for a module folder that comes after: sort() reads the sign alone, and 2 has the sign of 1."
 		},
 		{
 			"file": "{tools.lib}/site/competitors/competitors-translation.cjs",
@@ -960,7 +1001,16 @@
 			"source": "return Object.fromEntries(shown.sort(([a], [b]) => (a < b ? -1 : 1)));",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+			"occurrence": 1,
+			"reason": "The answer for a source text that comes first: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.lib}/site/competitors/competitors-translation.cjs",
+			"source": "return Object.fromEntries(shown.sort(([a], [b]) => (a < b ? -1 : 1)));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The answer for a source text that comes after: sort() reads the sign alone, and 2 has the sign of 1."
 		},
 		{
 			"file": "{tools.lib}/site/competitors/competitors-readme.cjs",
@@ -968,6 +1018,73 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The two marks never start at the same character."
+		},
+		{
+			"file": "{tools.lib}/drivers/log-vocabulary-scan.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024,",
+			"original": "64",
+			"replacement": "65",
+			"reason": "A ceiling of one more MiB would need 64 MiB of tracked driver paths to be told from the present one."
+		},
+		{
+			"file": "{tools.lib}/drivers/log-vocabulary-scan.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024,",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "A larger first factor of 1024 in the ceiling would need 64 MiB of tracked driver paths to be told from the present one."
+		},
+		{
+			"file": "{tools.lib}/drivers/log-vocabulary-scan.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024,",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "A larger second factor of 1024 in the ceiling would need 64 MiB of tracked driver paths to be told from the present one."
+		},
+		{
+			"file": "{tools.lib}/text/locale-set.cjs",
+			"source": "const order = JSON.parse(fs.readFileSync(ORDER_FILE, 'utf8')).order;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a buffer as the same text."
+		},
+		{
+			"file": "{tools.lib}/modules/format-versions.cjs",
+			"source": "const tables = values.filter(isTable).filter((table) => Object.keys(table).length > 0);",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty table then joins the others: it has no key, so it gives no field and never says that the keys of the list `data_keys` are data."
+		},
+		{
+			"file": "{tools.lib}/modules/format-versions.cjs",
+			"source": "if (tables.length === 0) return;",
+			"original": "tables.length === 0",
+			"replacement": "false",
+			"reason": "Without a table the rest of the function groups no key and visits nothing, whatever the list `data_keys` holds."
+		},
+		{
+			"file": "{tools.lib}/modules/format-versions.cjs",
+			"source": "return Object.fromEntries(Object.entries(shape).sort(([a], [b]) => (a < b ? -1 : 1)));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two paths of one shape are never equal."
+		},
+		{
+			"file": "{tools.lib}/modules/format-versions.cjs",
+			"source": "return Object.fromEntries(Object.entries(shape).sort(([a], [b]) => (a < b ? -1 : 1)));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The answer for a path that comes first: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.lib}/modules/format-versions.cjs",
+			"source": "return Object.fromEntries(Object.entries(shape).sort(([a], [b]) => (a < b ? -1 : 1)));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The answer for a path that comes after: sort() reads the sign alone, and 2 has the sign of 1."
 		}
 	]
 }

@@ -113,7 +113,7 @@ While the system's key store has not answered yet, the rows wait in memory for a
 
 **How the stored rows are sealed.** In the background, in small slices that never block typing. A stop at any moment resumes or starts over; a sealed value is never sealed twice, and each new envelope is opened again before the old form is dropped. The ledger is rewritten beside itself, read back whole and flushed before it replaces the old one. Only the rows of this device are converted: another computer's rows are that computer's to seal.
 
-**Proof of the update.** `_shared/tests/corpus/keystats/released_files` holds files the released 1.2.0 wrote on each system: never encrypted, encrypted from the start, and stopped inside its own conversion. `test_released_files_update` (Linux, macOS and Windows) stops the update after every step and reads every text back. What was sealed is looked for in clear in every file after every stop, stages included.
+**Proof of the update.** `common/tests/corpus/keystats/released_files` holds files the released 1.2.0 wrote on each system: never encrypted, encrypted from the start, and stopped inside its own conversion. `test_released_files_update` (Linux, macOS and Windows) stops the update after every step and reads every text back. What was sealed is looked for in clear in every file after every stop, stages included.
 
 **Version 1.** A former option sealed the typed rows under a key derived from the machine's identifier (hardware UUID, `/etc/machine-id`, `MachineGuid`), which any program on the machine can derive too. It is read, to seal those rows again, and written only for `metrics.never_clear`, under a random IV. A version 1 value of another machine is kept as it is.
 
@@ -179,7 +179,7 @@ The header comment in `keystats.ahk` section 13 referenced a `TODO_UIA` note tha
 
 ## 6. Test Coverage
 
-- **Corpus:** `apps/ergoptia/src/_shared/tests/corpus/security/keystats_no_persist_vectors.json` — 10 vectors covering SEC-001 to SEC-010.
+- **Corpus:** `apps/ergoptia/src/common/tests/corpus/security/keystats_no_persist_vectors.json` — 10 vectors covering SEC-001 to SEC-010.
 - **HS unit tests:** `packages/services/metrics/tests/macos/unit/engine/lifecycle/test_privacy.lua` — 12 test cases directly derived from the corpus vectors, covering: secure field guard (3 cases), system auth guard (2 cases), private browsing guard (1 case), normal-field baseline (1 case), buffer flush on field transition (1 case), and filter toggle integrity (3 cases).
 
 ---

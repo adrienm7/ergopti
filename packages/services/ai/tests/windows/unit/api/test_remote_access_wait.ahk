@@ -12,6 +12,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -242,6 +244,27 @@ _LRAW_WaitBudgetBoundary() {
 }
 Test("remote access wait: the request's budget counts to its last millisecond", _LRAW_WaitBudgetBoundary)
 
+; Runs Body with one millisecond left to every request.
+; @returns {Array} The period of each deadline armed or stopped.
+_LRAW_LastMillisecond(Body) {
+	Periods := []
+	_LTSO_With([[_HTTP_CurlRemaining, (Self, *) => 1],
+		[TimerSetCallback, (Self, Callback, Period) => Periods.Push(Period)]], Body)
+	return Periods
+}
+
+_LRAW_WaitShortestDeadline() {
+	_LRAW_WithRegistry(_Body)
+	_Body(Registry) {
+		Heard := _LRAW_Heard()
+		Reservation := _LRAW_Reserve(Registry, 0, 400)
+		Periods := _LRAW_LastMillisecond(() => _LRAW_WaitPlain(Reservation, Heard))
+		AssertEqual("-1|0", _LMCT_Joined(Periods), "armed for the time left, then stopped by the token")
+		AssertEqual(1, Heard.Dispatched, "and the request is sent")
+	}
+}
+Test("remote access wait: a deadline is armed for the one millisecond left", _LRAW_WaitShortestDeadline)
+
 _LRAW_WaitRefusesUnarmableDelay() {
 	_LRAW_WithRegistry(_Body)
 	_Body(Registry) {
@@ -414,9 +437,9 @@ _LRAW_StopDeadline() {
 	Fired := []
 	Deadline := (*) => Fired.Push(1)
 	Reservation := Map("access_deadline", Deadline)
-	SetTimer(Deadline, -20)
 	try {
-		AssertEqual(true, _LLMRemote_StopAccessDeadline(Reservation), "an armed deadline is stopped")
+		TestTimersHeld(() => (SetTimer(Deadline, -20),
+			AssertEqual(true, _LLMRemote_StopAccessDeadline(Reservation), "an armed deadline is stopped")))
 		AssertFalse(Reservation.Has("access_deadline"), "and forgotten")
 		AssertEqual(false, _LLMRemote_StopAccessDeadline(Reservation), "a second stop has nothing to do")
 		_LRAW_Elapse(80)

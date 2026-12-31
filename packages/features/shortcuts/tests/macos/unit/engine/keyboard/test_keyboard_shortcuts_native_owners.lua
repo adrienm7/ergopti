@@ -111,7 +111,7 @@ helpers.describe("keyboard shortcuts: the physical-key hook, continued", functio
 			helpers.assert_nil(subject.physical_slot_descriptor("secondary_a"))
 			helpers.assert_nil(subject.physical_slot_descriptor(nil))
 			local hs_code = require("core.text.engine.json")
-			local file = assert(io.open("../_shared/layouts/data/keycodes/physical_keys.json", "rb"))
+			local file = assert(io.open("../common/layouts/data/keycodes/physical_keys.json", "rb"))
 			local keycode = hs_code.decode(file:read("*a")).keys.KeyQ.hs
 			file:close()
 			helpers.assert_eq(subject.physical_code(keycode), "KeyQ")

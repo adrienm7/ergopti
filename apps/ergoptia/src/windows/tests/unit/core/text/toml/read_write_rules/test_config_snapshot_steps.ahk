@@ -30,7 +30,9 @@ class ConfigSnapshotPiece {
 _ConfigSnapshot_Decoded() {
 	P := ConfigSnapshotPiece
 	return ["decode ", "{} rows" . P.NoArrays,
+		"a new process", "0 0 |",
 		"decode a = 1", "{={a=1}} rows |a=1/1/1" . P.NoArrays,
+		"decode extra = {x = 1}", "{extra={x=1}} rows extra|x=1/1/1" . P.NoArrays,
 		'decode [ui]¶theme = "dark" # c¶size = 4', "{ui={size=4,theme='dark'}} rows ui|theme='dark'/'dark'/" . '"' . "dark" . '"' . " ui|size=4/4/4" . P.NoArrays,
 		"decode ui.size = 4", "{ui={size=4}} rows ui|size=4/4/4" . P.NoArrays,
 		"decode ui = {size = 4, more = {x = 1}}", "{ui={more={x=1},size=4}} rows ui|more={x=1}/{x=1}/{x = 1}/{x='1'} ui|size=4/4/4" . P.NoArrays,
@@ -74,6 +76,8 @@ _ConfigSnapshot_Decoded() {
 _ConfigSnapshot_Read() {
 	P := ConfigSnapshotPiece
 	return ["parse", P.Kept . " | kept cached text | " . P.Whole . " forget!",
+		"parse during another read", "0 | kept cached text | " . P.Whole . " forget!",
+		"parse without a cache of texts", P.Kept . " | kept cached | " . P.Whole,
 		"parse a missing file", "{} | kept cached text | config.snapshot_read admit exists toml.document_parse still(0,0) toml.document_parse forget!",
 		"parse a missing file nobody admits", "{} | boot failed | config.snapshot_read admit exists toml.document_parse still(0,0) E<Configuration at 'C:\3.toml'" . P.Refused("The configuration absence lost its native source admission"),
 		"parse without admission, Integer 0", "{} | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\4.toml'" . P.Refused(P.NoWitness),
@@ -112,6 +116,7 @@ _ConfigSnapshot_Read() {
 		"read again after no text", "0 | cached | " . P.Whole,
 		"read again after another text", "0 | cached text | " . P.Whole,
 		"read again after another case of text", "0 | cached text | " . P.Whole,
+		"read again after a text cut by a NUL", "0 | cached text | " . P.Whole,
 		"read again, the file changed", "0 | cached text | config.snapshot_read still(20,1) admit exists read toml.document_parse still(20,1) toml.document_parse",
 		"read again, the journal raising", "0 | cached text | config.snapshot_read still(20,1) admit exists read toml.document_parse still(20,1) toml.document_parse",
 		"read with ConfigTomlDecodeSnapshot replaced", P.Replaced,
@@ -157,7 +162,8 @@ _ConfigSnapshot_Shared() {
 		"source after another file", "0 | kept cached text |",
 		"source after another cache", "0 | kept cached text |",
 		"source after no cache", "0 | kept text |",
-		"source after another text", "0 | kept cached text |"]
+		"source after another text", "0 | kept cached text |",
+		"source after a damaged text", "0 | kept cached text |"]
 }
 
 ; Which values are the same, and who read.
@@ -208,7 +214,9 @@ _ConfigSnapshot_Same() {
 		"same as (a:[2])", " (a:[2]) |",
 		"made twice", "1000100 |",
 		"readers counted", "{a=3,b=2}{} | |",
-		"foreign settings", "{category_enabled={autocorrection='FeatureState',distances_reduction='FeatureState',magic_key='FeatureState',rolls='FeatureState',sfbs_reduction='FeatureState'},gestures={auto_configure_on_next_start='Gestures'},hotstrings={terminator_consume='TerminatorRecords',terminator_states='TerminatorRecords',terminators='TerminatorRecords'},llm={api_entry_id='LLMMenu',ollama_port='LLMMenu'},llm.navigation={nav_modifiers='LLMMenu'},llm.trigger={disabled_apps='LLMMenu'},personal_editor={close_on_add='PersonalEditor',compact_view='PersonalEditor',default_section='PersonalEditor'}} | |"]
+		"foreign settings", "{category_enabled={autocorrection='FeatureState',distances_reduction='FeatureState',magic_key='FeatureState',rolls='FeatureState',sfbs_reduction='FeatureState'},gestures={auto_configure_on_next_start='Gestures'},hotstrings={terminator_consume='TerminatorRecords',terminator_states='TerminatorRecords',terminators='TerminatorRecords'},llm={api_entry_id='LLMMenu',ollama_port='LLMMenu'},llm.navigation={nav_modifiers='LLMMenu'},llm.trigger={disabled_apps='LLMMenu'},personal_editor={close_on_add='PersonalEditor',compact_view='PersonalEditor',default_section='PersonalEditor'}} | |",
+		"read again after a refusal under another spelling", "0 | cached text | " . P.Unadmitted . " " . P.Whole,
+		"two values for one place", "refused Configuration paths alias one native cache slot | |"]
 }
 
 _ConfigSnapshot_All() {

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: WPM Widget Canon Tests
 ; DESCRIPTION:
-; The widget's look comes from _shared/metrics/data/wpm_widget/constants.toml, the
+; The widget's look comes from common/metrics/data/wpm_widget/constants.toml, the
 ; canon macOS and Linux draw from too, and its colors follow the same rules:
 ; the AI's text paints it in the AI color — pill and curve alike — neutral
 ; categories never color it, and a group without a usable color takes the

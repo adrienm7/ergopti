@@ -84,6 +84,20 @@ _RDE_ProxyTimer() {
 }
 Test("remote edge: a proxy resolution has one deadline, held by its request", _RDE_ProxyTimer)
 
+_RDE_ShortestProxyTimer() {
+	_LRC_Run(_Body)
+	_Body(Fx) {
+		Fx.Selection := 0
+		Entry := _LRC_Reserve(Fx, , 1)
+		Armed := []
+		_LTSO_With([[SetTimer, (Self, Fn, Period) => Armed.Push(Period)]],
+			() => _LLMRemote_DispatchCurl(201, _LRL_Resolved(), "https://fx.invalid/v1/raw", "{}", Entry["on_success"],
+				Entry["on_fail"], 1, Fx.Port, Entry, 0))
+		AssertEqual("-1", _LMCT_Joined(Armed), "one deadline, no longer than the budget")
+	}
+}
+Test("remote edge: a proxy resolution never outlives a budget of one millisecond", _RDE_ShortestProxyTimer)
+
 ; One millisecond left is time left: the route is resolved again, or its artifacts blamed.
 _RDE_LastMillisecond() {
 	for Cleaned in [true, false]

@@ -553,7 +553,7 @@ jobs:
           - platform-metrics
     env:
       # Python-owned native children also resolve the production shared modules.
-      LUA_PATH: './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+      LUA_PATH: './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
       # The shard this matrix row runs; the evidence record reads it.
       LINUX_E2E_SHARD: ${{ matrix.shard }}
 
@@ -663,7 +663,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_process_groups.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_process_groups.lua
         timeout-minutes: 1
 
       - name: Reject real ENOSPC write and buffered-close failures
@@ -671,7 +671,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_file_write_failures.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_file_write_failures.lua
         timeout-minutes: 1
 
       - name: Install prerequisites for Derive encryption keys from the actual D-Bus machine ID
@@ -697,7 +697,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_openssl_exit_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_openssl_exit_receipts.lua
         timeout-minutes: 2
 
       - name: Reject unsuccessful native process supervision receipts
@@ -705,7 +705,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_process_supervision_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_process_supervision_receipts.lua
         timeout-minutes: 1
 
       - name: Refuse incomplete native diagnostics exports
@@ -713,7 +713,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_diagnostics_save_receipts.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/run_diagnostics_save_receipts.py
         timeout-minutes: 1
 
       - name: Preserve current SQLite device schema and its native readers
@@ -721,7 +721,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_device_schema_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_device_schema_receipts.lua
         timeout-minutes: 1
 
       - name: Preserve native SQLite device registration and refused transactions
@@ -729,7 +729,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_device_registration_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_device_registration_receipts.lua
         timeout-minutes: 1
 
       - name: Preserve SQLite event IDs across native collectors and invalid cursors
@@ -737,8 +737,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_event_id_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_event_id_cursor_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_event_id_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_event_id_cursor_receipts.lua
         timeout-minutes: 2
 
       - name: Preserve literal SQLite filesystem paths through native CLI arguments
@@ -746,8 +746,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_filesystem_paths.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_filesystem_paths.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_filesystem_paths.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_filesystem_paths.lua
           python3 tests/hardware/core/test_sqlite_file_admission.py
         timeout-minutes: 1
 
@@ -756,7 +756,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_write_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_write_receipts.lua
         timeout-minutes: 1
 
       - name: Reject failed native SQLite migration and dashboard rows
@@ -764,7 +764,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_read_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_read_receipts.lua
         timeout-minutes: 1
 
       - name: Preserve actual SQLite metric literals and application filters
@@ -772,7 +772,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_literal_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_literal_receipts.lua
         timeout-minutes: 1
 
       - name: Preserve native decrypted migration values and foreign ownership
@@ -780,8 +780,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_text_migration_literal_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_text_migration_exact_ids.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_text_migration_literal_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_text_migration_exact_ids.lua
         timeout-minutes: 1
 
       - name: Isolate SQLite from an actual disposable user's personal init
@@ -802,11 +802,11 @@ jobs:
           # the caller's login home must not be changed for another account.
           sudo mkdir -p "$profile_home/source"
           sudo cp -a . "$profile_home/source/linux"
-          sudo cp -a ../_shared "$profile_home/source/_shared"
+          sudo cp -a ../common "$profile_home/source/common"
           sudo install -m 600 tests/hardware/fixtures/sqlite_profile.conf "$profile_home/.sqliterc"
           sudo chown -R "$profile_user:$profile_user" "$profile_home"
           sudo chmod -R u+rwX,go-rwx "$profile_home"
-          sudo runuser -u "$profile_user" -- sh -ec 'cd "$1"; exec env TMPDIR="$2" LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_init_receipts.lua' sh "$profile_home/source/linux" "$profile_home"
+          sudo runuser -u "$profile_user" -- sh -ec 'cd "$1"; exec env TMPDIR="$2" LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_init_receipts.lua' sh "$profile_home/source/linux" "$profile_home"
         timeout-minutes: 1
 
       - name: Keep native shell capture failures free of caller text
@@ -814,7 +814,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_shell_capture_error_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_shell_capture_error_receipts.lua
         timeout-minutes: 1
 
       - name: Refuse truncated native process names and arguments
@@ -822,7 +822,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_spawn_nul_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_spawn_nul_receipts.lua
         timeout-minutes: 1
 
       - name: Check native path existence without opening readable streams
@@ -830,7 +830,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_file_exists_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_file_exists_receipts.lua
         timeout-minutes: 1
 
       - name: Read the X11 clipboard owner's timestamp through libX11 under Xvfb
@@ -838,7 +838,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_x11_selection_stamp.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_x11_selection_stamp.lua
         timeout-minutes: 1
 
       - name: Delete files using native permission and symlink receipts
@@ -846,7 +846,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_file_delete_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_file_delete_receipts.lua
         timeout-minutes: 1
 
       - name: Refuse truncated native paths and retain literal filenames
@@ -854,7 +854,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_file_path_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_file_path_receipts.lua
         timeout-minutes: 1
 
       - name: Retain native timer ownership across garbage collection
@@ -862,7 +862,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_timer_gc_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_timer_gc_receipts.lua
         timeout-minutes: 1
 
       - name: Preserve process baselines after native snapshot refusal
@@ -870,7 +870,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_process_snapshot_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_process_snapshot_receipts.lua
         timeout-minutes: 1
 
       - name: Retire native logger channels after failed writes or flushes
@@ -878,7 +878,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_logger_write_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_logger_write_receipts.lua
         timeout-minutes: 1
 
       - name: Stop the native event loop without retiring foreign resources
@@ -886,7 +886,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_event_loop_stop_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_event_loop_stop_receipts.lua
         timeout-minutes: 1
 
       - name: Retain native event-loop ownership during callback reentry
@@ -894,8 +894,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_event_loop_reentry.lua"
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_event_loop_reentry.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_event_loop_reentry.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_event_loop_reentry.lua"
         timeout-minutes: 1
 
       - name: Refuse non-finite native timer and deferred durations
@@ -903,8 +903,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_timer_finite_admission.lua"
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_timer_finite_admission.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_timer_finite_admission.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_timer_finite_admission.lua"
         timeout-minutes: 1
 
       - name: Refuse non-finite native event-loop periods before allocation
@@ -912,8 +912,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_event_loop_periodic_admission.lua"
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_event_loop_periodic_admission.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_event_loop_periodic_admission.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_event_loop_periodic_admission.lua"
         timeout-minutes: 1
 
       - name: Isolate actual callback error objects without invoking their formatters
@@ -923,8 +923,8 @@ jobs:
           set -euo pipefail
           for callback_source in after every idle periodic "registered idle" deferred; do
             for callback_failure in object string; do
-              env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_callback_error_description.lua" "$callback_source" "$callback_failure"
-              env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_callback_error_description.lua" "$callback_source" "$callback_failure"
+              env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_callback_error_description.lua" "$callback_source" "$callback_failure"
+              env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_callback_error_description.lua" "$callback_source" "$callback_failure"
             done
           done
         timeout-minutes: 1
@@ -934,8 +934,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" node tests/hardware/core/run_sqlite_kc_hold_consumers.cjs
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_READER_TEST_LUA=lua5.4 node tests/hardware/core/run_sqlite_kc_hold_consumers.cjs
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" node tests/hardware/core/run_sqlite_kc_hold_consumers.cjs
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" ERGOPTI_READER_TEST_LUA=lua5.4 node tests/hardware/core/run_sqlite_kc_hold_consumers.cjs
         timeout-minutes: 1
 
       - name: Refuse malformed release pages through existing strict JSON admission
@@ -963,12 +963,12 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_ngram_extra_sources.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_ngram_extra_sources.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_ngram_source_controls.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_ngram_source_controls.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_collector_sources.py luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_collector_sources.py lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_ngram_extra_sources.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_ngram_extra_sources.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_ngram_source_controls.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_ngram_source_controls.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_collector_sources.py luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_collector_sources.py lua5.4
         timeout-minutes: 1
 
       - name: Preserve pending synthetic source labels in native live projections
@@ -976,8 +976,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_live_source_projection.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_live_source_projection.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_live_source_projection.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_live_source_projection.lua
         timeout-minutes: 1
 
       - name: Accumulate arbitrary ngram source keys across native SQLite conflicts
@@ -985,7 +985,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           for ERGOPTI_SOURCE_RUNTIME in luajit lua5.4; do
             ERGOPTI_SOURCE_PROOF=$(mktemp -d)
             "$ERGOPTI_SOURCE_RUNTIME" tests/hardware/core/run_sqlite_ngram_source_maps.lua "$ERGOPTI_SOURCE_PROOF"
@@ -998,8 +998,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_source_key_encoding.py luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_source_key_encoding.py lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_source_key_encoding.py luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_source_key_encoding.py lua5.4
         timeout-minutes: 1
 
       - name: Roll back refused ngram groups and trigger effects in native SQLite
@@ -1007,8 +1007,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_group_fail.py luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_group_fail.py lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_group_fail.py luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_group_fail.py lua5.4
         timeout-minutes: 1
 
       - name: Preserve cumulative system-day metrics across native restarts
@@ -1016,7 +1016,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;"
+          export LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;"
           for ERGOPTI_SYSTEM_RUNTIME in luajit lua5.4; do
             ERGOPTI_SYSTEM_PROFILE=$(mktemp -d)
             export XDG_CONFIG_HOME="$ERGOPTI_SYSTEM_PROFILE/xdg/config"
@@ -1035,7 +1035,7 @@ jobs:
         run: |
           set -euo pipefail
           set -o pipefail
-          export LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;"
+          export LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;"
           for ERGOPTI_BACKSPACE_RUNTIME in luajit lua5.4; do
             ERGOPTI_BACKSPACE_LOG=$(mktemp)
             "$ERGOPTI_BACKSPACE_RUNTIME" tests/hardware/core/run_sqlite_backspace_unigrams.lua | tee "$ERGOPTI_BACKSPACE_LOG"
@@ -1050,8 +1050,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_unicode_metrics.py luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_unicode_metrics.py lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_unicode_metrics.py luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_unicode_metrics.py lua5.4
         timeout-minutes: 1
 
       - name: Propagate native fallback wait refusal and retain healthy recovery
@@ -1059,8 +1059,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_event_loop_sleep_receipts.lua"
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_event_loop_sleep_receipts.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_event_loop_sleep_receipts.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_event_loop_sleep_receipts.lua"
         timeout-minutes: 1
 
       - name: Keep manual correction markers out of canonical character totals
@@ -1068,8 +1068,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_manual_marker_chars.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_manual_marker_chars.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_manual_marker_chars.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_manual_marker_chars.lua
         timeout-minutes: 1
 
       - name: Preserve hourly manual corrections and cumulative error histograms
@@ -1077,8 +1077,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_hourly_manual_errors.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_hourly_manual_errors.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_hourly_manual_errors.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_hourly_manual_errors.lua
         timeout-minutes: 1
 
       - name: Project directed application transitions with independent native SQL controls
@@ -1086,10 +1086,10 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_switch_projection.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_switch_projection.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_switch_sql_oracles.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_switch_sql_oracles.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_switch_projection.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_switch_projection.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_switch_sql_oracles.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_switch_sql_oracles.lua
         timeout-minutes: 1
 
       - name: Publish native layout counts in the canonical shared manifest field
@@ -1097,8 +1097,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_layouts_seen.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_layouts_seen.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_layouts_seen.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_layouts_seen.lua
         timeout-minutes: 1
 
       - name: Recover same-revision native reads without caching a refused manifest
@@ -1106,10 +1106,10 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_manifest_completion.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_manifest_completion.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_completion_public_cache.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_completion_public_cache.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_manifest_completion.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_manifest_completion.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_completion_public_cache.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_completion_public_cache.lua
         timeout-minutes: 1
 
       - name: Roll back refused raw batches before the public flush retry
@@ -1117,16 +1117,16 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_raw_batch_transactions.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_raw_batch_transactions.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_owned_flush_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_owned_flush_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_cipher_flush_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_cipher_flush_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_owned_parent_death.py --lua luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_owned_parent_death.py --lua lua5.4
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_raw_coherence.py --lua luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_raw_coherence.py --lua lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_raw_batch_transactions.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_raw_batch_transactions.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_owned_flush_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_owned_flush_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_cipher_flush_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_cipher_flush_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_owned_parent_death.py --lua luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_owned_parent_death.py --lua lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_raw_coherence.py --lua luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/core/run_sqlite_raw_coherence.py --lua lua5.4
         timeout-minutes: 1
 
       - name: Preserve absent SQL scalars at the native Reader boundary
@@ -1134,8 +1134,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_null_boundary.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_null_boundary.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_null_boundary.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_null_boundary.lua
         timeout-minutes: 1
 
       - name: Preserve native n-gram text through SQLite JSON projection
@@ -1143,8 +1143,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_ngram_text_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_ngram_text_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_ngram_text_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_ngram_text_receipts.lua
         timeout-minutes: 1
 
       - name: Keep native event dates on the real local calendar day
@@ -1152,9 +1152,9 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env TZ=OWN-24 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_local_days_real_clock.lua
-          env TZ=OWN-24 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_local_days_real_clock.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_local_event_days.lua
+          env TZ=OWN-24 LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_local_days_real_clock.lua
+          env TZ=OWN-24 LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_local_days_real_clock.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_local_event_days.lua
         timeout-minutes: 1
 
       - name: Preserve fractional WPM through native collector and SQLite writes
@@ -1162,8 +1162,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_wpm_fraction.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_wpm_fraction.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_wpm_fraction.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_wpm_fraction.lua
         timeout-minutes: 1
 
       - name: Preserve supplied histogram key bytes in real SQLite
@@ -1171,8 +1171,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_burst_histogram_keys.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_burst_histogram_keys.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_burst_histogram_keys.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_burst_histogram_keys.lua
         timeout-minutes: 1
 
       - name: Roll back native category and score edits after SQLite refusal
@@ -1180,8 +1180,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_category_edit_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_category_edit_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_category_edit_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_category_edit_receipts.lua
         timeout-minutes: 1
 
       - name: Read actual canonical XKB symbol lists outside quoted metadata
@@ -1189,7 +1189,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_quoted_symbol_lists.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_quoted_symbol_lists.lua
         timeout-minutes: 1
 
       - name: Parse actual canonical XKB keys without quoted declaration collisions
@@ -1197,7 +1197,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_quoted_key_definitions.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_quoted_key_definitions.lua
         timeout-minutes: 1
 
       - name: Parse actual canonical XKB blocks without quoted metadata collisions
@@ -1205,7 +1205,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_quoted_blocks.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_quoted_blocks.lua
         timeout-minutes: 1
 
       - name: Preserve UTF-8 boundaries in native provider error diagnostics
@@ -1240,8 +1240,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_meta_values.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_meta_values.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_meta_values.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_meta_values.lua
         timeout-minutes: 1
 
       - name: Dispatch provider requests through verified IPv4 and IPv6 TLS
@@ -1258,7 +1258,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_file_watch_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_file_watch_receipts.lua
         timeout-minutes: 1
 
       - name: Hash real files across path boundaries and permission failures
@@ -1266,7 +1266,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_file_digest_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_file_digest_receipts.lua
         timeout-minutes: 1
 
       - name: Hash independent byte vectors through real OpenSSL
@@ -1274,7 +1274,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_crypto_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_crypto_receipts.lua
         timeout-minutes: 1
 
       - name: Refuse failed native SHA-256 fallback output
@@ -1282,7 +1282,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_crypto_cli_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" lua5.4 tests/hardware/run_crypto_cli_receipts.lua
         timeout-minutes: 1
 
       - name: Split native SQLite history at calendar-day boundaries
@@ -1290,7 +1290,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_calendar_split.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_sqlite_calendar_split.lua
         timeout-minutes: 1
 
       - name: Preserve empty native HTTP fields and existing metadata validation
@@ -1298,8 +1298,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_http_empty_headers.py
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_http_empty_headers.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/run_http_empty_headers.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_http_empty_headers.py
         timeout-minutes: 1
 
       - name: Preserve asset identity in native release metadata
@@ -1307,8 +1307,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_asset_metadata.py
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/updater/run_updater_asset_metadata.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_asset_metadata.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/updater/run_updater_asset_metadata.py
         timeout-minutes: 1
 
       - name: Decode native release notes exactly once
@@ -1316,8 +1316,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_notes.py
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/updater/run_updater_release_notes.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_notes.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/updater/run_updater_release_notes.py
         timeout-minutes: 1
 
       - name: Decode native release tags from the selected JSON object
@@ -1325,8 +1325,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_tags.py
-          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_tags.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_tags.py
+          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_tags.py
         timeout-minutes: 1
 
       - name: Decode native release publication times at their JSON field
@@ -1334,8 +1334,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_times.py
-          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_times.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_times.py
+          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_times.py
         timeout-minutes: 1
 
       - name: Decode the selected release object's own prerelease Boolean
@@ -1343,8 +1343,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_flags.py
-          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_flags.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_flags.py
+          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_flags.py
         timeout-minutes: 1
 
       - name: Reject nested arrays instead of offering their release objects
@@ -1352,8 +1352,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_array_admission.py
-          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_array_admission.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_array_admission.py
+          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_array_admission.py
         timeout-minutes: 1
 
       - name: Reject interrupted conditional release responses before cache reuse
@@ -1361,8 +1361,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_conditional_receipts.py
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/updater/run_updater_conditional_receipts.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" python3 tests/hardware/updater/run_updater_conditional_receipts.py
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/updater/run_updater_conditional_receipts.py
         timeout-minutes: 1
 
       - name: Refuse truncated native curl config URLs
@@ -1370,7 +1370,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_http_url_nul_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_http_url_nul_receipts.lua
         timeout-minutes: 1
 
       - name: Keep caller HTTP credentials at their original native origin
@@ -1378,7 +1378,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_http_redirect_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_http_redirect_receipts.lua
         timeout-minutes: 1
 
       - name: Preserve native POST redirect method and body semantics
@@ -1398,7 +1398,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_shell_command_nul_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_shell_command_nul_receipts.lua
         timeout-minutes: 1
 
       - name: Preflight HTTP replacements before retiring their native owner
@@ -1406,7 +1406,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_http_preflight_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_http_preflight_receipts.lua
         timeout-minutes: 1
 
       - name: Refuse header injection before native HTTP owner replacement
@@ -1414,7 +1414,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_http_header_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_http_header_receipts.lua
         timeout-minutes: 1
 
       - name: Deliver large literal POST bodies through native anonymous pipes
@@ -1438,7 +1438,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_http_body_cleanup_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_http_body_cleanup_receipts.lua
         timeout-minutes: 1
 
       - name: Send literal at-prefixed HTTP bodies without native file loading
@@ -1446,7 +1446,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_http_literal_body_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_http_literal_body_receipts.lua
         timeout-minutes: 1
 
       - name: Refuse non-HTTP native file and protocol transports
@@ -1454,7 +1454,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_http_transport_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_http_transport_receipts.lua
         timeout-minutes: 1
 
       - name: Isolate native HTTP policy from inherited personal curl config
@@ -1594,7 +1594,7 @@ jobs:
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
         working-directory: apps/ergoptia/src/linux
         env:
-          LUA_PATH: './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          LUA_PATH: './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
         run: luajit tests/hardware/run_http_body_limit_receipts.lua
         timeout-minutes: 1
 
@@ -1603,7 +1603,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_http_literal_url_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_http_literal_url_receipts.lua
         timeout-minutes: 1
 
       - name: Retire native HTTP and digest process owners
@@ -1611,7 +1611,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_cli_exit_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_cli_exit_receipts.lua
         timeout-minutes: 1
 
       - name: Preserve JSON stores after native read refusals
@@ -1619,7 +1619,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_storage_read_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_storage_read_receipts.lua
         timeout-minutes: 1
 
       # The only step in this workflow that touches a real kernel input path.
@@ -1654,7 +1654,7 @@ jobs:
         # variables the runner sudoers happens to preserve.
         run: |
           set -euo pipefail
-          sudo env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_uinput_roundtrip.lua
+          sudo env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/core/run_uinput_roundtrip.lua
         timeout-minutes: 2
 
       # The property the whole Linux milestone is named after: keystrokes arriving
@@ -1668,7 +1668,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          sudo env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_grab_race.lua
+          sudo env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/run_grab_race.lua
         timeout-minutes: 2
 
       - name: Install prerequisites for Resolve real system keymaps
@@ -1691,7 +1691,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_resolution.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/layouts/run_resolution.lua
         timeout-minutes: 3
 
       - name: Preserve native localectl layout and variant alignment
@@ -1699,7 +1699,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_localectl_variants.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_localectl_variants.lua
         timeout-minutes: 1
 
       - name: Refuse malformed UTF-8 inverse plans before and after layout load
@@ -1707,8 +1707,8 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_plan_utf8.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_plan_utf8_missing_map.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_plan_utf8.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_plan_utf8_missing_map.lua
         timeout-minutes: 1
 
       - name: Install prerequisites for Qualify actual X11 physical shortcut sources
@@ -1726,7 +1726,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_source_qualification.lua | tee "$RUNNER_TEMP/linux-xkb-source.log"
+          env LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_source_qualification.lua | tee "$RUNNER_TEMP/linux-xkb-source.log"
         timeout-minutes: 3
 
       # The XI2 cookie prerequisites install in their own step, so a slow mirror
@@ -1809,7 +1809,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
 
           echo "--- X11 (Xvfb) ---"
           xvfb-run -a luajit tests/hardware/run_display_server.lua
@@ -1894,7 +1894,7 @@ jobs:
         run: |
           set -euo pipefail
           # Absolute roots: the configuration writer proves its sibling modules by path.
-          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_rows_live.lua
+          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../common/?.lua;$PWD/../common/?/init.lua;;" luajit tests/hardware/layouts/run_rows_live.lua
         timeout-minutes: 3
 
       # The unified editor's « Install and use » end to end on an owned Xvfb: the
@@ -1908,7 +1908,7 @@ jobs:
           set -euo pipefail
           payload="$RUNNER_TEMP/layout-source-install-payload.json"
           node ../../../../tools/layout-source.cjs install-payload ../../../../packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml linux "$payload"
-          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_source_live.lua "$payload"
+          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../common/?.lua;$PWD/../common/?/init.lua;;" luajit tests/hardware/layouts/run_source_live.lua "$payload"
         timeout-minutes: 3
 
       # The Reload as a daemon restart between real processes: the published request
@@ -1920,7 +1920,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;" luajit "$PWD/tests/hardware/run_reload_restart_live.lua"
+          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../common/?.lua;$PWD/../common/?/init.lua;;" luajit "$PWD/tests/hardware/run_reload_restart_live.lua"
         timeout-minutes: 3
 
       # The field report's no-click checks between real processes: a host of the
@@ -1932,7 +1932,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;" luajit "$PWD/tests/hardware/run_field_run_live.lua"
+          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../common/?.lua;$PWD/../common/?/init.lua;;" luajit "$PWD/tests/hardware/run_field_run_live.lua"
         timeout-minutes: 6
 
       - name: Install prerequisites for The tray binding names libraries and symbols that exist
@@ -1956,7 +1956,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          env LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit tests/hardware/menu/run_tray_symbols.lua
+          env LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;' luajit tests/hardware/menu/run_tray_symbols.lua
         timeout-minutes: 4
 
       - name: Install prerequisites for The tray icon registers with a StatusNotifier host
@@ -1982,7 +1982,7 @@ jobs:
         run: |
           set -euo pipefail
           dbus-run-session -- python3 tests/hardware/core/test_startup_desktop.py
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           dbus-run-session -- bash -c '
             ready="$(mktemp -u)"
             export ERGOPTI_TRAY_CLICK_FILE="$(mktemp -u)"
@@ -2094,7 +2094,7 @@ jobs:
           set -euo pipefail
           scratch="$(mktemp -d /tmp/ergopti-managed-python-XXXXXX)"
           XDG_DATA_HOME="$scratch/data" XDG_CONFIG_HOME="$scratch/config" XDG_STATE_HOME="$scratch/state" \
-              LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' \
+              LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;' \
               luajit tests/hardware/core/run_managed_python_live.lua
           rm -rf -- "$scratch"
         timeout-minutes: 15
@@ -2299,7 +2299,7 @@ jobs:
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
         run: |
           set -euo pipefail
-          (cd apps/ergoptia/src/linux && LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" xvfb-run -a luajit tests/hardware/clipboard/run_owner.lua x11)
+          (cd apps/ergoptia/src/linux && LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" xvfb-run -a luajit tests/hardware/clipboard/run_owner.lua x11)
         timeout-minutes: 5
 
       - name: Install prerequisites for Update to the newest release and restart
@@ -2511,13 +2511,13 @@ jobs:
           curl -fsSL https://ollama.com/install.sh | sh
           # The Linux client asks only Ergopti's own port (defaults.json); a
           # daemon the installer may start on the stock port is left alone.
-          port="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["llm_ollama_owned_port"])' apps/ergoptia/src/_shared/ai/data/defaults.json)"
+          port="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["llm_ollama_owned_port"])' apps/ergoptia/src/common/ai/data/defaults.json)"
           (OLLAMA_HOST="127.0.0.1:$port" ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &) || true
           for _ in $(seq 1 60); do curl -sf "http://127.0.0.1:$port/api/tags" >/dev/null && break; sleep 1; done
           OLLAMA_HOST="127.0.0.1:$port" ollama pull qwen2.5:0.5b
           cd apps/ergoptia/src/linux
           HOME="$(mktemp -d)" XDG_CONFIG_HOME= \
-            LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' \
+            LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;' \
             luajit tests/hardware/ai/run_ollama_live.lua qwen2.5:0.5b
         timeout-minutes: 12
 
@@ -2569,7 +2569,7 @@ jobs:
           set -euo pipefail
           sudo modprobe uinput || true
           sudo chmod 0666 /dev/uinput
-          env LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit tests/hardware/gestures/run_touchpad_capability.lua
+          env LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;' luajit tests/hardware/gestures/run_touchpad_capability.lua
         timeout-minutes: 4
 
       # test_mt_decoder feeds the decoder a table written by hand from the
@@ -2597,7 +2597,7 @@ jobs:
           # new uinput device belongs to root:input at 0660, and the runner's user
           # is in neither. Creating the device needs only /dev/uinput; READING it
           # back needs the node, which is the half this harness exists for.
-          sudo env LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit tests/hardware/gestures/run_roundtrip.lua
+          sudo env LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;' luajit tests/hardware/gestures/run_roundtrip.lua
         timeout-minutes: 4
 
       # Both hotstrings bridges were changed from RETURNING their payload to
@@ -2636,7 +2636,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           python3 tests/hardware/core/test_screen_capture_resize.py
           xvfb-run -a luajit tests/hardware/core/run_screen_path_receipts.lua
         timeout-minutes: 2
@@ -2658,7 +2658,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua;;'
           export LUA_CPATH='/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;'
           dbus-run-session -- xvfb-run -a luajit tests/hardware/ai/run_model_pull_receipts.lua
         timeout-minutes: 2
@@ -2676,7 +2676,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           ERGOPTI_TEST_PRIVATE_DBUS=1 dbus-run-session -- xvfb-run -a luajit tests/hardware/run_notification_text_receipts.lua
         timeout-minutes: 2
 
@@ -2705,7 +2705,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           # lua-lgi installs for the distro's Lua, not for LuaJIT, so the module
           # path has to be widened rather than assumed. Reported, not guessed at:
           # the harness exits 2 when lgi is unreachable and the step says so.
@@ -2742,7 +2742,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
           xvfb-run -a luajit tests/hardware/core/run_webview_roundtrip.lua
@@ -2767,7 +2767,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;"
+          export LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../common/?.lua;$PWD/../common/?/init.lua;;"
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
           xvfb-run -a -s "-noreset" luajit tests/hardware/layouts/run_editor_webview.lua ../../../../packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml
@@ -2781,7 +2781,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
           xvfb-run -a luajit tests/hardware/run_webkit_gc_signal.lua
@@ -2792,7 +2792,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
           timeout 180s dbus-run-session -- xvfb-run -a luajit tests/hardware/run_typing_none_webkit.lua
@@ -2809,7 +2809,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
           timeout 180s xvfb-run -a luajit tests/hardware/run_editor_receiving_webkit.lua
@@ -2825,7 +2825,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
           timeout 180s dbus-run-session -- xvfb-run -a luajit tests/hardware/run_diagnostics_receiving_webkit.lua
@@ -2867,7 +2867,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
           xvfb-run -a luajit tests/hardware/run_changelog_live.lua
@@ -2891,7 +2891,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
           home="$(mktemp -d)"
@@ -2922,7 +2922,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
           home="$(mktemp -d)"
@@ -2946,7 +2946,7 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
           set +e
@@ -3322,7 +3322,7 @@ jobs:
             FAIL=1
           fi
           # The driver root and the shared tree must be SIBLINGS: core/fs/engine/paths.lua
-          # resolves _shared as ../_shared from the driver root and probes it, so a
+          # resolves common as ../common from the driver root and probes it, so a
           # layout that nests them differently boots to "shared tree not found".
           for path in "$HOME/.local/lib/ergopti/linux/ergopti_hotstrings.lua" \
                       "$HOME/.local/lib/ergopti/_shared/core/i18n/data/locales/en.json"; do

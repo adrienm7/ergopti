@@ -1,4 +1,4 @@
-﻿; _shared/ai/data/api_url_template.ahk
+﻿; common/ai/data/api_url_template.ahk
 
 ; ==============================================================================
 ; MODULE: API URL Template
@@ -8,8 +8,8 @@
 ; "https://{resource}.openai.azure.com/openai/v1", the add-entry form asks one
 ; value per placeholder, and the filled address becomes the entry's BaseUrl. An
 ; optional_address block keeps a working address and offers one optional field.
-; Port of _shared/ai/engine/api/url_template.lua; both replay
-; _shared/tests/corpus/llm/api_url_template_vectors.json.
+; Port of common/ai/engine/api/url_template.lua; both replay
+; common/tests/corpus/llm/api_url_template_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

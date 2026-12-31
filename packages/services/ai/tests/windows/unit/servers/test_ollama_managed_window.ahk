@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -77,7 +79,10 @@ class _NBW_Native {
 	}
 }
 
-_NBW_With(Body, Model := "", Silent := false) {
+; The check a retry starts comes by a timer: none runs before the case has put the epoch back.
+_NBW_With(Body, Model := "", Silent := false) => TestTimersHeld(() => _NBW_WithRig(Body, Model, Silent))
+
+_NBW_WithRig(Body, Model, Silent) {
 	Rig := _NBF_Rig(Model, Silent)
 	Native := 0
 	try {
@@ -115,6 +120,10 @@ _NBW_FirstStep(Rig, Native) {
 	Flow._Ui("ollama.pull_error.disk_full", "qwen3:0.6b")
 	AssertEqual("setStep(" . StrReplace(t("ollama.pull_error.disk_full"), "%s", "qwen3:0.6b") . ")`n", Native.Shown(),
 		"the next one only changes its text")
+	Flow._Ui("ollama.pull_error.disk_full")
+	AssertEqual("setStep(" . StrReplace(t("ollama.pull_error.disk_full"), "%s", "") . ")`n", Native.Shown(),
+		"a step that names no model leaves its place empty")
+	AssertEqual(StrReplace(t("ollama.model_pull_done"), "%s", ""), Flow._Message("ollama.model_pull_done"), "so does any message")
 	; Its retry button replaces the check in progress, then checks again with the window.
 	Before := _LLM_Deps_Epoch
 	Native.OnRetry.Call()
@@ -168,7 +177,7 @@ _NBW_Retry() {
 		AssertEqual(true, _LLM_Deps_Checking)
 	} finally Rig.Close()
 }
-Test("managed window: a retry needs the current flow, no owner and no pause", _NBW_Retry)
+Test("managed window: a retry needs the current flow, no owner and no pause", () => TestTimersHeld(_NBW_Retry))
 
 _NBW_InstallShown(Rig, Native) {
 	Flow := Rig.Flow
@@ -292,6 +301,8 @@ _NBW_MenuWindow(Rig, Native) {
 	AssertEqual("done(1," . StrReplace(t("ollama.model_pull_done"), "%s", "qwen3:0.6b") . ")`n", Native.Shown())
 	AssertEqual(true, Flow._MenuPullWindow("fail", Operation, "why"))
 	AssertEqual("setError(why)`n", Native.Shown())
+	AssertEqual(true, Flow._MenuPullWindow("fail", Operation))
+	AssertEqual("setError()`n", Native.Shown(), "a failure without words adds none")
 	AssertEqual("Unknown menu pull window action: hide", _NFP_Caught(() => Flow._MenuPullWindow("hide", Operation), "an unknown action").Message)
 	Native.OnCancel.Call()
 	AssertEqual(1, Native.Closes, "its cancel only hides the window")

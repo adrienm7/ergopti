@@ -96,7 +96,7 @@ for (const slot of ['swipe_3_left', 'swipe_3_right']) {
 // gestures.sensitivities header justifies from the trackpad's size, and the
 // first step is the swipe minimum: a short swipe runs one action, a normal one
 // one, a long sweep more (maintainer, 2026-12-03).
-const timingsGestures = parseToml(read('_shared/core/timing/data/constants.toml')).gestures || {};
+const timingsGestures = parseToml(read('common/core/timing/data/constants.toml')).gestures || {};
 const FAMILY_STEP = { horizontal: 25, vertical: 20, diagonal: 25 };
 if (timingsGestures.incremental_first_step_mm !== timingsGestures.swipe_minimum_mm)
 	errors.push(
@@ -154,7 +154,7 @@ for (const rel of [
  * @returns {object[]} Entries with a `path_prefix` field.
  */
 function manifestList() {
-	const raw = read('_shared/settings/data/features/manifest.toml').replace(
+	const raw = read('common/settings/data/features/manifest.toml').replace(
 		/^\[\[features\.([^\]]+)\]\]\r?$/gm,
 		(_m, prefix) => `[[entries]]\npath_prefix = "${prefix}"`
 	);
@@ -349,7 +349,7 @@ for (const [slot, action] of manifestDefaults('linux')) {
 		);
 }
 const linuxDefaults = (() => {
-	const entries = parseToml(read('_shared/settings/data/features/manifest.toml')).features.gestures;
+	const entries = parseToml(read('common/settings/data/features/manifest.toml')).features.gestures;
 	return entries.filter((entry) => (entry.platforms || []).includes('linux'));
 })();
 for (const entry of linuxDefaults) {
@@ -378,7 +378,7 @@ const SWIPE_MINIMUMS = {
 	pair_scroll_travel_mm: 10.0,
 	touchpad_fallback_units_per_mm: 12
 };
-const registryGestures = parseToml(read('_shared/core/timing/data/constants.toml')).gestures || {};
+const registryGestures = parseToml(read('common/core/timing/data/constants.toml')).gestures || {};
 for (const [key, value] of Object.entries(SWIPE_MINIMUMS))
 	if (registryGestures[key] !== value)
 		errors.push(
@@ -394,7 +394,7 @@ const gestureSources = (dir) =>
 				.map((name) => path.join(dir, name))
 		: [];
 for (const rel of [
-	...gestureSources('_shared/gestures/engine'),
+	...gestureSources('common/gestures/engine'),
 	...gestureSources('macos/gestures'),
 	...gestureSources('linux/gestures'),
 	...gestureSources('windows/gestures')

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Local OpenAI-Compatible Servers
 --- DESCRIPTION:
---- The local servers of _shared/ai/data/local_servers.json (oMLX,
+--- The local servers of common/ai/data/local_servers.json (oMLX,
 --- LM Studio, llama.cpp / LocalAI, Jan) that the user installed and runs,
 --- which of them answer right now, and the models each one serves.
 ---

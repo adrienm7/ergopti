@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Import Tool Detection Tests
 ; DESCRIPTION:
-; Replays the Windows cases of _shared/tests/corpus/import_detection/cases.json
+; Replays the Windows cases of common/tests/corpus/import_detection/cases.json
 ; over the shipped catalogue, as the shared Lua module does for macOS and Linux,
 ; then checks the payload the pages receive and that a failed look-up only
 ; loses the list.

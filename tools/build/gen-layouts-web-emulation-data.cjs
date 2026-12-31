@@ -11,7 +11,7 @@
  * features manifest and the registry's layout list.
  *
  * WHY THIS FILE HAS TO EXIST:
- * The drivers read these tables from _shared/layouts/data and the features
+ * The drivers read these tables from common/layouts/data and the features
  * manifest (TOML), which a page cannot load. Copying them into the web
  * adapter would leave two hand-kept copies; generating them keeps one source,
  * and the generator drift gate (npm run gen:check) fails on a stale copy.
