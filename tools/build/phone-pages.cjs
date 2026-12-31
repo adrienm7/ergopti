@@ -29,11 +29,21 @@ const products = require('#products');
 const repoPaths = require('#paths');
 
 /**
- * The pages, by the name each application opens it with. index: its document. beside: the folder its other files are
- * found from when they are not next to it, that of the page on the computers. texts: how the names of the texts it builds
+ * The pages, by the name each application opens it with. index: its document. beside: the folders its other files are
+ * found from when they are not next to it, that of the page on the computers first. texts: how the names of the texts it builds
  * begin.
  */
-const PAGES = Object.freeze({});
+const PAGES = Object.freeze({
+	// The Lab: brings a layout into the keyboard from any of its formats, and changes one.
+	layout: {
+		index: repoPaths.abs('lab', 'src', 'web', 'layout_phone', 'index.html'),
+		beside: [
+			repoPaths.abs('lab.ui', 'layout_phone'),
+			repoPaths.abs('packages', 'features', 'touch-keyboard', 'src', 'common', 'engine')
+		],
+		texts: ['edit_history.step.', 'layout_analysis.formats.', 'layout_editor.fill.level.']
+	}
+});
 
 const LOCALES = repoPaths.abs('i18n.package', 'locales');
 /** What every page starts with: the frame's own side. */
@@ -45,10 +55,9 @@ const STYLE = /[ \t]*<link\s+rel="stylesheet"\s+href="([^"]+)"\s*\/?>\n?/g;
 const NOTICE = /\/\*!.*?\*\//gs;
 const read = (file) => fs.readFileSync(file, 'utf8');
 
-/** Where a file the document names is: next to it, else where the computers have the page. */
-function found({ index, beside }, name) {
-	const file = [path.dirname(index), beside]
-		.filter(Boolean)
+/** Where a file the document names is: next to it, else in the folders of `beside`. */
+function found({ index, beside = [] }, name) {
+	const file = [path.dirname(index), ...[beside].flat()]
 		.map((folder) => path.resolve(folder, name))
 		.find((candidate) => fs.existsSync(candidate));
 	if (!file) throw new Error(`${index}: no ${name}`);
@@ -97,7 +106,7 @@ async function script(files) {
 
 /**
  * Writes one page.
- * @param {{index: string, beside?: string, texts?: string[]}} page - The page, as in PAGES.
+ * @param {{index: string, beside?: string | string[], texts?: string[]}} page - The page, as in PAGES.
  * @param {string} out - The folder it goes to.
  */
 async function build(page, out) {
@@ -121,4 +130,4 @@ async function buildAll(out) {
 	for (const [name, page] of Object.entries(PAGES)) await build(page, path.join(out, name));
 }
 
-module.exports = Object.freeze({ PAGES, build, buildAll });
+module.exports = Object.freeze({ PAGES, build, buildAll, found });

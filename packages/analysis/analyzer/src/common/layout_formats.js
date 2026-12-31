@@ -2668,6 +2668,37 @@ var LAYOUT_FORMATS = (function () {
 	}
 
 	/**
+	 * What fromTextLevels leaves out of a source: a layer no text level reaches,
+	 * and on the others each key that types no character of its own (a magic or
+	 * repeat key, an action, another key). The shortcut letters are no loss: a
+	 * level of text has no place for them.
+	 * @param {object} doc - A structured source.
+	 * @returns {{what: string, detail: string}[]} The losses, as the readers write them.
+	 */
+	function textLevelLosses(doc) {
+		const unmapped = new Map();
+		const lose = (what, detail) => unmapped.set(`${what} ${detail}`, { what, detail });
+		const levels = TEXT_LEVEL_SELECTORS.map((selector) =>
+			selector === '' ? [] : selector.split('+')
+		);
+		for (const layer of doc.layers || []) {
+			const keys = Object.entries(layer.keys);
+			const shortcuts = layer.required.length === 1 && layer.required[0] === 'meta';
+			if (shortcuts || keys.length === 0) continue;
+			if (!levels.some((held) => answers(layer, held))) {
+				lose('layer', layer.id);
+				continue;
+			}
+			for (const [code, mapping] of keys) {
+				if (typeof mapping.magic === 'string' || typeof mapping.repeat === 'number')
+					lose('rule', code);
+				else if (mapping.action !== undefined || mapping.key !== undefined) lose('special', code);
+			}
+		}
+		return Array.from(unmapped.values());
+	}
+
+	/**
 	 * A source's repeat and magic keys as the analysis reads them
 	 * (LAYOUT_ANALYSIS.layoutFromRows: context and magic), on the levels of the
 	 * layout read from it: a level of its own by its layer's id (fromSource), else
@@ -3427,6 +3458,7 @@ var LAYOUT_FORMATS = (function () {
 		sourceHoldSets,
 		fromSource,
 		fromTextLevels,
+		textLevelLosses,
 		withTapHolds,
 		contextFromSource,
 		levelLabels,

@@ -213,10 +213,10 @@ function assetsSandbox({ offered, presets, families, data }) {
 	plant(`${BUILD_ID}/site-library-ranking.cjs`, RANKING);
 	plant(`${BUILD_ID}/phone-pages.cjs`, PHONE_PAGES);
 	// The real one: what it writes is checked on the layouts the tool packs.
-	const script = 'src/common/engine/phone_layout.js';
+	const script = ['touch-keyboard', 'src', 'common', 'engine', 'phone_layout.js'];
 	plant(
-		`${FEATURES}/touch-keyboard/${script}`,
-		fs.readFileSync(repoPaths.abs('packages', 'features/touch-keyboard', script), 'utf8')
+		[FEATURES, ...script].join('/'),
+		fs.readFileSync(repoPaths.abs('packages', 'features', ...script), 'utf8')
 	);
 	plant(`${CODEGEN_ID}/touch-keyboard/pen-net.cjs`, PEN_NET);
 	plant(`${CODEGEN_ID}/touch-keyboard/pen-shapes.cjs`, PEN_SHAPES);

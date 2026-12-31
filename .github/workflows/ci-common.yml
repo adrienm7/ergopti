@@ -370,6 +370,9 @@ jobs:
       - name: Test the pages of the phone applications
         run: npm run test:browser:phone-pages
 
+      - name: Test the Lab's page in the phone applications
+        run: npm run test:browser:layout-phone
+
       - name: Test the typing trainer
         run: npm run test:browser:ergotype
 

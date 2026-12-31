@@ -53,6 +53,8 @@ const CALLED = {
 const NAMED = [
 	'named.quoted',
 	'named.back',
+	// Named by the Lab's page in the phone applications alone.
+	'phone.lab',
 	'family.one',
 	'built.day_2',
 	'option.fast',
@@ -108,6 +110,7 @@ function plantCheckout(catalogueExtra = {}, baseline = []) {
 		'"named.quoted" `named.back` \'family.\' "menu.about.frequency."\n`built.day_${name}`\n'
 	);
 	plant(path.join(repoPaths.abs('site'), 'a.svelte'), '<select data-i18n-option-prefix="option">');
+	plant(path.join(repoPaths.abs('lab', 'src'), 'a.js'), "t('phone.lab')");
 	plant(path.join(repoPaths.abs('packages'), 'a.json'), '{}');
 	plant(BASELINE, json(baseline));
 }

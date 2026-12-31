@@ -285,10 +285,11 @@ function findUnusedKeys(available, root = REPO_ROOT) {
 	const prefixes = new Set();
 	const notReaders = new Set(NOT_READERS.map((file) => at(root, file)));
 	const literal = /["'`]([A-Za-z0-9_.-]+)["'`]/g;
-	// The drivers and tools, the site and the packages it renders with: each
-	// reads the shared catalogue.
+	// The drivers and tools, the site and the packages it renders with, the Lab's
+	// page in the phone applications: each reads the shared catalogue.
 	const roots = [
 		repoPaths.abs('ergoptia', 'src'),
+		repoPaths.abs('lab', 'src'),
 		...['tools', 'site', 'packages'].map((id) => repoPaths.abs(id))
 	];
 	for (const tree of roots) {

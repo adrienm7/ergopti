@@ -7,7 +7,7 @@
  * The page's side of the frame that WebPage.java and WebPage.swift are the other
  * side of. A page says what it wants with APP_PAGE.send() and hears the
  * application through APP_PAGE.on(); each message is one JSON text with the
- * version of the contract (docs/app_pages.md, app_pages.json).
+ * version of the contract (app_pages.md, app_pages.json).
  *
  * FEATURES & RATIONALE:
  * 1. First script of the page: i18n.js finds the language and the texts here.
@@ -39,7 +39,7 @@ var APP_PAGE = (function () {
 
 	/**
 	 * Tells the application something.
-	 * @param {string} name - What: a name of the frame (docs/app_pages.md) or of the page.
+	 * @param {string} name - What: a name of the frame (app_pages.md) or of the page.
 	 * @param {object} [data] - What goes with it.
 	 */
 	function send(name, data) {

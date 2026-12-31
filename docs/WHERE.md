@@ -270,6 +270,7 @@ The layout workshop of the app window and of the site's /lab page. It assembles 
 
 - The module: [`apps/lab`](../apps/lab)
 - Change the Lab's layout editor page: [`apps/lab/src/web/layout_editor/editor_page.js`](../apps/lab/src/web/layout_editor/editor_page.js)
+- Change the Lab's page in the phone applications: [`apps/lab/src/web/layout_phone/phone_page.js`](../apps/lab/src/web/layout_phone/phone_page.js)
 - Change the try-a-layout page: [`apps/lab/src/web/layout_try/try_page.js`](../apps/lab/src/web/layout_try/try_page.js)
 - Change how the try page scores what the user types: [`apps/lab/src/common/layout_try/typing.js`](../apps/lab/src/common/layout_try/typing.js)
 

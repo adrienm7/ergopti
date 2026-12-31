@@ -74,5 +74,31 @@ var PHONE_LAYOUT = (function () {
 		};
 	}
 
-	return Object.freeze({ DEAD, from });
+	/** One text as a cell of the library. */
+	function cell(text) {
+		if (text === null || text === undefined || text === '') return null;
+		return text.startsWith(DEAD) ? { dead: text.slice(DEAD.length) } : text;
+	}
+
+	/**
+	 * A layout of the phones as the library writes one: from()'s reverse.
+	 * @param {{name: string, language?: string, rows: object, dead?: object}} layout - As the phones keep it.
+	 * @returns {object} The layout, in the library's shape.
+	 */
+	function to(layout) {
+		const rows = {};
+		for (const [code, levels] of Object.entries(layout.rows))
+			rows[code] = Array.from({ length: LEVELS }, (_, level) => cell(levels[level]));
+		const dead = {};
+		for (const [name, table] of Object.entries(layout.dead || {})) {
+			dead[name] = {};
+			for (const [typed, made] of Object.entries(table)) {
+				const key = typed.startsWith(DEAD) ? DEAD_TYPED + typed.slice(DEAD.length) : typed;
+				dead[name][key] = cell(made);
+			}
+		}
+		return { id: layout.name, name: layout.name, language: layout.language || '', rows, dead };
+	}
+
+	return Object.freeze({ DEAD, from, to });
 })();

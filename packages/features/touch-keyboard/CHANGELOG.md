@@ -4,6 +4,7 @@
 
 ## 0.1.0
 
+- `PHONE_LAYOUT.to` gives a layout of the phones back in the shape of the library.
 - How a page of the computers opens in the phone applications: what it may load, and the messages of both sides.
 - The rules of several keyboards for one user, each a layout with its languages, and the language a family of hotstrings writes.
 - `searchEmoji` ranks as the phone keyboards do: whole words first, then the emojis most people write.

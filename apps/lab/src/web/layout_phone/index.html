@@ -1,0 +1,39 @@
+<!-- apps/lab/src/web/layout_phone/index.html -->
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="color-scheme" content="light dark" />
+		<title data-i18n="layout_phone.title"></title>
+		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
+		<link rel="stylesheet" href="style.css" />
+		<script src="../page_locale.js"></script>
+		<script src="../i18n.js"></script>
+		<script src="../layout_composer/_generated/composer_data.js"></script>
+		<script src="../layout_composer/composer_model.js"></script>
+		<script src="../layout_composer/reference_layouts.js"></script>
+		<script src="../layout_composer/source_model.js"></script>
+		<script src="../layout_editor/toml_prelude.js"></script>
+		<script src="../vendor/smol-toml.js"></script>
+		<script src="../layout_editor/source_io.js"></script>
+		<script src="../edit_history.js"></script>
+		<script src="../layout_editor/editor_model.js"></script>
+		<script src="../layout_analysis/_generated/scancodes.js"></script>
+		<script src="../layout_analysis/layout_formats.js"></script>
+		<script src="phone_layout.js"></script>
+		<script src="phone_desk.js"></script>
+		<script src="phone_parts.js"></script>
+		<script src="phone_board.js"></script>
+		<script src="phone_sheets.js"></script>
+		<script src="phone_page.js"></script>
+	</head>
+	<body>
+		<main class="lp">
+			<h1 id="lp-title" tabindex="-1"></h1>
+			<p id="lp-status" class="lp-status" role="status"></p>
+			<div id="lp-view"></div>
+		</main>
+	</body>
+</html>
