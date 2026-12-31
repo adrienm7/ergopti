@@ -53,12 +53,13 @@ Test-Case 'a request is read in the encoding it says, and refused when it is not
 		$Run = Start-Collector
 		Assert-Equal @($Run.said, $Run.code) @('', 0) $Encoding.WebName
 	}
-	New-Session @{ receiver_title = 'MARK' }; $File = "$($World.Session)/request.json"
-	$Bytes = [System.IO.File]::ReadAllBytes($File)
-	$At = [System.Text.Encoding]::Latin1.GetString($Bytes).IndexOf('MARK', [System.StringComparison]::Ordinal)
-	$Bytes[$At] = 0xFF
-	[System.IO.File]::WriteAllBytes($File, $Bytes)
-	Assert-Equal @(((Start-Collector).said -ne ''), @([Host]::Told)) @($true, @()) 'and no window is shown'
+	foreach ($Mark in @(), @(0xEF, 0xBB, 0xBF)) {
+		New-Session @{ receiver_title = 'MARK' }; $File = "$($World.Session)/request.json"
+		$Bytes = [System.IO.File]::ReadAllBytes($File)
+		$Bytes[[System.Text.Encoding]::Latin1.GetString($Bytes).IndexOf('MARK', [System.StringComparison]::Ordinal)] = 0xFF
+		[System.IO.File]::WriteAllBytes($File, [byte[]]($Mark + $Bytes))
+		Assert-Equal @(((Start-Collector).said -ne ''), @([Host]::Told)) @($true, @()) "and no window is shown, after a mark of $($Mark.Count) bytes"
+	}
 }
 
 Test-Case 'the app is told that the collection has begun' {

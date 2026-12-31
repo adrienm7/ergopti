@@ -23,7 +23,8 @@ if (!(Test-Path -LiteralPath $taskRoot -PathType Container)) { throw 'Missing ow
 if ((Get-Item -LiteralPath $taskRoot).Attributes -band [IO.FileAttributes]::ReparsePoint) {
 	throw 'Reparse session refused.'
 }
-$taskEncoding = [Text.UTF8Encoding]::new($false, $true)
+# With its mark: a reader that meets one its encoding does not name falls back to a lenient UTF-8.
+$taskEncoding = [Text.UTF8Encoding]::new($true, $true)
 # Framework assemblies are loaded by strong name: loading them through the
 # type compiler cmdlet counts toward the antivirus surface of the exe
 # (tools/ci/security/windows-exe-av-surface.json) although nothing is compiled.
