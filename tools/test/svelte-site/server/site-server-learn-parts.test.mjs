@@ -92,7 +92,7 @@ test('each figure and demo line is drawn once, with a name of its own', async ()
 
 test('a file line shows the file as it is, and only alone on its line', async () => {
 	const body = '::file{name="x"}\n\nText ::file{name="y"} kept\n';
-	const { readPage } = await load([file('en/articles/a.md', page('title: A', body))]);
+	const { readPage } = await load([file('en/articles/a.md', page('title: A\nsources: []', body))]);
 	const { html } = readPage('en', 'articles', 'a');
 	assert.ok(html.startsWith('<figure><pre>x {{data:two}} ::demo</pre></figure>'), html);
 	assert.match(html, /Text ::file\{name=.*\} kept/);
