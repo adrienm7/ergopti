@@ -24,7 +24,7 @@ const {
 	networkProcesses,
 	networkProcessFate
 } = require('./browser/site-page-failures.cjs');
-const { reachFormer } = require('./browser/site-structure.playwright.cjs');
+const { reachFormer } = require('./browser/site-former-address.cjs');
 
 const TARGET = 'http://site.test/dev/help#faq';
 const TIMEOUT = 'page.goto: Timeout 15000ms exceeded.';
