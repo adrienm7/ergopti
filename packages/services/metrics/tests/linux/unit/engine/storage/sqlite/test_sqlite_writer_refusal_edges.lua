@@ -237,3 +237,25 @@ helpers.describe("metrics writer: a call with nothing to start", function()
 		end)
 	end)
 end)
+
+helpers.describe("metrics writer: an open that raises", function()
+	for _, port in ipairs({
+		{ "metrics.engine.journal.open_probe", "read", "the probe" },
+		{ "core.fs.adapters.file_system", "read_with_status", "the packaged media data" },
+	}) do
+		helpers.it("leaves no store half open when " .. port[3] .. " raises, and opens at the next try", function()
+			Store.with({ open = false }, function(writer, db)
+				local called
+				replaced(require(port[1]), port[2], function()
+					return function() error("no process left") end
+				end, function() called = pcall(writer.open_db, db) end)
+				helpers.assert_eq(called, false, "the failure is still told")
+				helpers.assert_eq(writer.is_available(), false)
+				helpers.assert_eq(writer.get_db_path(), nil)
+				helpers.assert_eq(writer.media_available(), false)
+				helpers.assert_eq(writer.open_db(db), true)
+				helpers.assert_eq(writer.media_available(), true)
+			end)
+		end)
+	end
+end)

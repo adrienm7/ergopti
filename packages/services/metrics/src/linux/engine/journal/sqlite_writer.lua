@@ -857,7 +857,13 @@ local function _open_db(db_path, opts)
 end
 
 function M.open_db(db_path, opts)
-	local opened, failure = _open_db(db_path, opts)
+	local called, opened, failure = pcall(_open_db, db_path, opts)
+	if not called then
+		-- A port that raised leaves the store unadmitted, as a refused step does.
+		_media_policy, _bootstrapped, _db_path = nil, false, nil
+		SqliteChild.close()
+		error(opened, 0)
+	end
 	-- A refused open leaves no store, so no child may keep one open.
 	if not opened and _db_path == nil then SqliteChild.close() end
 	return opened, failure
