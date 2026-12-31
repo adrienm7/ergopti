@@ -60,9 +60,23 @@
 		"pipe": {
 			"kind": "device",
 			"why": "The pipe breaks when the application that receives the picture goes away while it reads."
+		},
+		"checked-json": {
+			"kind": "unreachable",
+			"why": "org.json makes every caller foresee a wrong key or a wrong number: this object was made here, or the rules of the workflows accepted it before."
+		},
+		"refused-read": {
+			"kind": "unreachable",
+			"why": "Android has just put this file in the folder of the application, which can read all its files: no test here can lock one of them."
 		}
 	},
 	"files": {
+		"ActionPick.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
+			}
+		],
 		"Board.java": [
 			{
 				"at": "for (Key k : keys)",
@@ -164,6 +178,10 @@
 				"at": "return (writes() && physical.key(Event.Type.UP, e)) || super.onKeyUp(code, e);",
 				"missed": 1,
 				"why": "android-answer"
+			},
+			{
+				"at": "} catch (org.json.JSONException e) { throw new IllegalStateException(e);",
+				"why": "shipped"
 			}
 		],
 		"ClipCell.java": [
@@ -318,13 +336,6 @@
 				"why": "moving-picture"
 			}
 		],
-		"Glide.java": [
-			{
-				"at": "if (deep == LONGEST) return;",
-				"missed": 1,
-				"why": "shipped-data"
-			}
-		],
 		"Held.java": [
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(name, e);",
@@ -437,6 +448,10 @@
 			{
 				"at": "else if (!file(c, m).delete() | !small(c, m).delete()) Log.w(\"Clavier\", \"picture not deleted\");",
 				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "} catch (IOException e) { Log.w(\"Clavier\", \"pictures without words not saved\", e);",
 				"why": "refused-write"
 			}
 		],
@@ -628,6 +643,31 @@
 				"why": "shipped"
 			}
 		],
+		"SystemBackup.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IOException(\"settings\", e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "if (!settings.delete()) Log.w(\"Clavier\", \"settings of the backup not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "} catch (IOException e) { Log.e(\"Clavier\", \"settings of the backup unreadable\", e);",
+				"why": "refused-read"
+			},
+			{
+				"at": "if (!came.delete()) Log.w(\"Clavier\", \"settings of the backup not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "if (!e.commit()) Log.e(\"Clavier\", \"settings of the backup not kept\");",
+				"missed": 1,
+				"why": "refused-write"
+			}
+		],
 		"SystemLayouts.java": [
 			{
 				"at": "public void onReceive(Context c, Intent i) {}",
@@ -654,8 +694,26 @@
 		],
 		"Workflows.java": [
 			{
-				"at": "} catch (JSONException e) { throw new IllegalStateException(KEY, e);",
+				"at": "} catch (IOException | JSONException e) { throw new IllegalStateException(e);",
 				"why": "shipped"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
+			}
+		],
+		"WorkflowsPage.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
 			}
 		],
 		"Worn.java": [

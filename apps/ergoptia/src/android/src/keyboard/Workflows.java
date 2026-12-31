@@ -298,8 +298,7 @@ final class Workflows implements Runner.Host {
 	public String copied() {
 		ClipData d = board().getPrimaryClip();
 		if (d == null || d.getItemCount() == 0) return "";
-		CharSequence s = d.getItemAt(0).coerceToText(k);
-		return s == null ? "" : s.toString();
+		return d.getItemAt(0).coerceToText(k).toString();
 	}
 
 	private ClipboardManager board() {
@@ -385,7 +384,7 @@ final class Workflows implements Runner.Host {
 
 	/** The key of Android a combination names; unknown for a sign that has no key of its own on every keyboard. */
 	static int code(String key) {
-		if (key.length() == 1) {
+		if (key.codePointCount(0, key.length()) == 1) {
 			char c = key.charAt(0);
 			if (c >= 'a' && c <= 'z') return KeyEvent.KEYCODE_A + c - 'a';
 			if (c >= '0' && c <= '9') return KeyEvent.KEYCODE_0 + c - '0';

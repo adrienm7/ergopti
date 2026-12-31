@@ -2184,7 +2184,7 @@ final class KeyboardView extends View {
 					recalled = e.left != null && prefs().getBoolean("tipInput", Shared.Defaults.TIP_INPUT),
 					signed = named && !(magic && recalled),
 					lit = named && light;
-				int starFill = star.bare ? colors.special : star.fill,
+				int starFill = star.fill,
 					signFill = magic ? starFill : light ? colors.enter : colors.special,
 					signInk = magic ? star.ink : Palette.readable(colors.ink, signFill, Palette.TEXT),
 					back = lit ? signFill : colors.key,

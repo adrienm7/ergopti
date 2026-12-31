@@ -106,6 +106,7 @@ public class SystemBackupTest {
 
 	private void used() throws Exception {
 		p.edit()
+			.putLong("moment", 5)
 			.putString("theme", "dark")
 			.putInt("round", 11)
 			.putBoolean("stats", false)
@@ -118,6 +119,7 @@ public class SystemBackupTest {
 		c.getSharedPreferences(Stats.FILE, 0).edit().putString("2026-12-29", "100,2,60000,120,10").commit();
 		c.getSharedPreferences(Aims.FILE, 0).edit().putString("azerty", "4;q:4:0.1:-0.05").commit();
 		put("layouts/own-mine.json", "{}");
+		put("layouts/notes.txt", "no layout");
 		Learned l = new Learned(c);
 		l.add("Zorblax", 4);
 		l.save();
@@ -351,5 +353,49 @@ public class SystemBackupTest {
 			"android:dataExtractionRules=\"@xml/transfer\"",
 		})
 			Assert.assertTrue(s, m.contains(s));
+	}
+
+	/** A phone where nothing was typed, copied or chosen has its settings to give, and nothing else. */
+	@Test
+	public void anUnusedPhoneGivesItsSettings() throws Exception {
+		Assert.assertEquals(Arrays.asList("sauvegarde.json"), backup(SEALED, LIMIT));
+	}
+
+	/** A list of copies nobody can read goes as it is; the pictures it named cannot follow. */
+	@Test
+	public void anUnreadableListLeavesItsPictures() throws Exception {
+		used();
+		put("presse-papiers.json", "?");
+		List<String> l = backup(SEALED, LIMIT);
+		Assert.assertTrue(l.toString(), l.contains("presse-papiers.json"));
+		Assert.assertFalse(l.toString(), l.contains("captures/image-2.png"));
+	}
+
+	/** A picture the vault seals never goes, even where a list names it. */
+	@Test
+	public void aSealedPictureNeverGoes() throws Exception {
+		used();
+		String sealed = Sealed.NAME + "4.png";
+		ClipFile.write(Clips.file(c), Arrays.asList(clip(3, "", sealed), clip(2, "", "image-2.png")));
+		List<String> l = backup(SEALED, LIMIT);
+		Assert.assertTrue(l.toString(), l.contains("captures/image-2.png"));
+		Assert.assertFalse(l.toString(), l.contains("captures/" + sealed));
+	}
+
+	/** Files came without the settings: what is there stays. */
+	@Test
+	public void aRestoreWithoutSettings() throws Exception {
+		p.edit().putString("theme", "dark").commit();
+		agent.onRestoreFinished();
+		Assert.assertEquals("dark", p.getString("theme", ""));
+	}
+
+	/** Android asks for whole files alone; the older way is refused, and a limit that fell is only told. */
+	@Test
+	public void whatAndroidMayStillAsk() throws Exception {
+		Assert.assertThrows(UnsupportedOperationException.class, () -> agent.onBackup(null, null, null));
+		Assert.assertThrows(UnsupportedOperationException.class, () -> agent.onRestore(null, 1, null));
+		agent.onQuotaExceeded(30, 20);
+		Assert.assertTrue(Transport.TAKEN.isEmpty());
 	}
 }

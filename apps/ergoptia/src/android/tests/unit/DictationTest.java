@@ -403,4 +403,29 @@ public class DictationTest extends Bench {
 			Assert.assertFalse(v.listening);
 		}
 	}
+
+	/** An engine already stopped still answers: nothing it says is written. */
+	@Test
+	public void nothingFromAnEngineAlreadyStopped() {
+		listen();
+		says("un");
+		RecognitionListener late = ear();
+		k.onFinishInputView(true);
+		k.onFinishInput();
+		ShadowLooper.idleMainLooper();
+		late.onSegmentResults(SpeechTest.said("deux"));
+		late.onEndOfSegmentedSession();
+		ShadowLooper.idleMainLooper();
+		eq("Un");
+	}
+
+	/** An engine whose service fails on the long session is asked for an ordinary one too. */
+	@Test
+	public void aLongSessionThatBreaksTheEngine() {
+		listen();
+		SpeechTest.ear().triggerOnError(SpeechRecognizer.ERROR_SERVER);
+		ShadowLooper.idleMainLooper();
+		Assert.assertTrue(v.listening);
+		Assert.assertFalse(isLong(SpeechTest.ear().getLastRecognizerIntent()));
+	}
 }

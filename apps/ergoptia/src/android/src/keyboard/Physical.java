@@ -372,7 +372,7 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 			Layout l = k.layout();
 			String v = l.at(Places.code(name, shape, l), 0);
 			letter = v == null || Layout.isDead(v) ? null : Modifiers.key(v);
-			if (letter == null && !name.equals("space")) return null;
+			if (letter == null) return null;
 		}
 		return Strikes.step(letter == null ? key : letter[0], state);
 	}

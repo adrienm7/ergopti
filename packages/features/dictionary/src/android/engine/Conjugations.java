@@ -284,7 +284,7 @@ final class Conjugations {
 		if (!isElidedRight(language, context.second, agreeing)) return null;
 		boolean isNoun = language.personOf(context.back(at)) < 0;
 		boolean opens = context.back(at + 1).equals(Context.START) || language.opensAfter.contains(context.back(at + 1));
-		boolean isSure = mood == Moods.SECOND || (at == 0 && opens && !isNoun && !isHeard && found.isWritten);
+		boolean isSure = mood == Moods.SECOND || (at == 0 && opens && !isHeard && found.isWritten);
 		String reason = mood == Moods.SECOND ? CALLED : isNoun ? NOUN : isSure || isHeard ? OPENED : CONJUGATED;
 		return new Agreement(agreeing, reason, isSure, isSure || (!isNoun && !isHeard && found.isWritten));
 	}
@@ -303,7 +303,7 @@ final class Conjugations {
 			String other = vocabulary.word(vocabulary.placeAtFold(i));
 			List<Line> whole = language.verbs.get(other);
 			// « ich wüssten » is no « wussten »: an accent typed is meant.
-			if (other.equals(typed) || whole == null || !letters.keepsAccents(typed, other)) continue;
+			if (whole == null || !letters.keepsAccents(typed, other)) continue;
 			Forms found = new Forms();
 			for (Line line : whole) found.add(line, person, mood, other, "");
 			// « lui e » is « è », that the accent alone writes.

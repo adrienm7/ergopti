@@ -76,4 +76,39 @@ public class VerbEdgesTest {
 		Context at = Tiny.place("le garçon prends");
 		assertNull(corrected(engine("\"il le un", "\"iel le un"), at, "la"));
 	}
+
+	/** Verbs whose forms differ by an accent alone: one that is right as it is, or that would take away an accent, says nothing. */
+	@Test
+	public void theAccentsOfAVerb() throws Exception {
+		WordEngine e = engine(
+			"conjugation_verbs = [",
+			"conjugation_verbs = [\"zza parlé zzb zzc zzd zze / zza parlé zzb zzc zzd zze\", " +
+				"\"zzf zzg zzh acheté zzi zzj / zzf zzg zzh acheté zzi zzj\", "
+		);
+		assertEquals("parles", corrected(e, Tiny.place("tu parle"), "fort"));
+		assertEquals("achètes", corrected(e, Tiny.place("tu achète"), "du"));
+	}
+
+	/** What opens a sentence makes a correction sure; a verb that no line writes, or a word before the subject, does not. */
+	@Test
+	public void howSureACorrectionIs() throws Exception {
+		WordEngine e = engine("", "");
+		for (String s : new String[] {
+			"vous mangé",
+			"mais vous mangez",
+			"et nous mangez",
+			"chat nous mangez",
+			"nous le mangez",
+		})
+			corrected(e, Tiny.place(s), "la");
+		assertEquals("mangeons", corrected(e, Tiny.place("nous mangez"), "la"));
+	}
+
+	/** A plural article before a noun without its « s », and a language that tells no gender. */
+	@Test
+	public void theGenderOfANoun() throws Exception {
+		assertEquals("parlent", corrected(engine("", ""), Tiny.place("les ampoule parle"), "fort"));
+		WordEngine none = engine("noun_genders = [", "noun_genders = []\nunused = [");
+		assertEquals("parlent", corrected(none, Tiny.place("les filles parle"), "fort"));
+	}
 }

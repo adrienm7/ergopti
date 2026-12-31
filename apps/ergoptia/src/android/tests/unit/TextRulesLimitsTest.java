@@ -31,6 +31,7 @@ public class TextRulesLimitsTest {
 		String apart = Apart.FRENCH;
 		Assert.assertEquals('\u00a0', Extras.tie("«", " ", apart));
 		Assert.assertEquals(0, Extras.tie("", " ", apart));
+		Assert.assertEquals("a sign of no list is parted by nothing", 0, Extras.tie("un ", "%", "%"));
 		Assert.assertEquals(0, Extras.tie("oui", " ", apart));
 		Assert.assertEquals('\u202f', Extras.tie("oui ", "?", apart));
 		Assert.assertEquals('\u202f', Extras.tie("oui ", ";", apart));
