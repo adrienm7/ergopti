@@ -934,6 +934,7 @@
 						},
 						"emoji.json": true,
 						"hotstrings.json": true,
+						"keyboards.json": true,
 						"look.json": true,
 						"settings": {
 							"choices.json": true,

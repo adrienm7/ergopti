@@ -366,6 +366,7 @@ homeOpposite = "see physical"
 speller = "iOS has its own spell checker, and lets no application add one"
 "slot:speller" = "see speller"
 appColor = "iOS tells a keyboard nothing of the application it writes in"
+keyboardByApp = "see appColor"
 nameApps = "iOS tells no application which others are installed"
 vibrateKind = "see vibrate"
 vibrateForce = "see vibrate"
@@ -417,6 +418,7 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 
 [skipped.later]
 # Possible, and not written yet.
+keyboardTold = "the list of keyboards, whose rules the core has already"
 wordsGerman = "the country of German, which has no dictionary here yet"
 
 [skipped.after_2_0]

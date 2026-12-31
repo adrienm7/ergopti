@@ -731,6 +731,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-keyboards",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/keyboards.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-look",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/look.json"],
 			"version": 1
