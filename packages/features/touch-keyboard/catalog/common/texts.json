@@ -2,6 +2,8 @@
 	"_comment": "The French texts both phone keyboards show outside of the settings rows (pages.json) and of the lists of the other files. A word in braces is replaced by the code: « {word} ». Android compiles this file into Shared.Texts (make-data.cjs) and iOS into Texts (codegen-phone-constants-swift.cjs).",
 	"keyboard": {
 		"leftAlone": "Texte laissé tel quel",
+		"capsWordOn": "CapsWord activé",
+		"capsWordOff": "CapsWord terminé",
 		"nothingRead": "Aucun mot reconnu",
 		"deleteWord": "Effacer le mot",
 		"moreRows": "Montrer la suite",

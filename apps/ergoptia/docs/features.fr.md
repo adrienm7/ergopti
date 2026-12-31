@@ -291,7 +291,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Une espace après ★](#space-after-star) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [« qu » en une touche](#write-qu) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des majuscules changées d’un coup](#change-case) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Un mot en capitales sur le téléphone](#phone-caps-word) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
+| [Un mot en capitales sur le téléphone](#phone-caps-word) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Majuscules et points](#automatic-capitals) | Non | Non | Non | Oui | Oui |
 | [Les noms connus](#known-names) | Non | Non | Non | Oui | Oui |
 | [Adresses e-mail](#email-addresses) | Non | Non | Non | Oui | Oui |
@@ -547,6 +547,8 @@ Réglages : Majuscule change la casse du mot · Agir sur le texte sélectionné
 ### Un mot en capitales sur le téléphone
 
 Majuscule, puis ★, écrit le mot en capitales, puis s’arrête de lui-même. Une espace, une virgule, un point ou une pause de dix secondes y met fin. Un geste peut aussi le lancer.
+
+- iOS : Aucun geste ne le lance.
 
 Réglages : Majuscule puis ★ : CapsWord
 
@@ -808,7 +810,7 @@ Réglages : Anglais · Français · Allemand
 | [Des flèches sous les doigts](#navigation-layer) | Oui | Oui | Oui | Sous une autre forme | Non |
 | [Une touche, deux rôles](#tap-hold-keys) | Oui | Oui | Oui | Sous une autre forme | Non |
 | [Ctrl et Maj sous les lettres](#home-row-modifiers) | Oui | Oui | Oui | Sous une autre forme | Non |
-| [Un mot en capitales](#caps-word) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
+| [Un mot en capitales](#caps-word) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Deux touches à la fois](#key-combinations) | Oui | Oui | Oui | Non | Non |
 | [Les touches au bout de la rangée des chiffres](#number-row-keys) | Oui | Oui | Oui | Non | Non |
 | [Un dessin de ce que fait chaque touche](#keyboard-map) | Oui | Oui | Oui | Non | Non |

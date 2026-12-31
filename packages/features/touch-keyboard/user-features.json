@@ -531,7 +531,13 @@
 					"see": "caps-word"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "No gesture starts it.",
+						"fr": "Aucun geste ne le lance."
+					}
+				}
 			},
 			"text": {
 				"en": {

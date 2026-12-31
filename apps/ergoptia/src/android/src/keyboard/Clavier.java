@@ -284,7 +284,7 @@ public class Clavier
 		if (view.capsWord == on) return;
 		view.capsWord = on;
 		view.invalidate();
-		view.announceForAccessibility(on ? "CapsWord activé" : "CapsWord terminé");
+		view.announceForAccessibility(on ? Shared.Texts.KEYBOARD_CAPS_WORD_ON : Shared.Texts.KEYBOARD_CAPS_WORD_OFF);
 	}
 
 	/** The hotstrings, waited for when a word needs them while they are still being read. */

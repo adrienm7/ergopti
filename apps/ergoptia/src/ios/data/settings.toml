@@ -185,6 +185,7 @@ rows = [
 	{ id = "caps" },
 	{ id = "listCase" },
 	{ id = "shiftCase" },
+	{ id = "capsWord" },
 	{ id = "point" },
 	{ id = "undo", help = "Juste après une hotstring ou une correction" },
 	{ id = "glideWords" },

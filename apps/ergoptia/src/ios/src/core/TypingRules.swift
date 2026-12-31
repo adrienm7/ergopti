@@ -17,6 +17,8 @@ public struct TypingRules: Decodable, Sendable {
 	}
 
 	private let spelled: Spelled
+	/// What ends a word in capitals.
+	let capsWord: CapsWord.Rules
 	/// How the changes of a selected text are called.
 	let selection: Selection.Texts
 	/// What may follow the number of an item.

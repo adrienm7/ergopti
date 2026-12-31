@@ -526,9 +526,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		fit()
 		fitHeight()
 		keys.ready(model.page == .letters && model.typist.isStarReady)
+		sayCapsWord()
 		if let text = saying { bar.say(text) }
 		saying = nil
 		if model.big?.scan != nil { model.offered = bar.inSight }
+	}
+
+	/// Tells that the word begins to come in capitals; its end leaves the bar to what it offers, and only a screen reader says it.
+	private func sayCapsWord() {
+		guard model.isCapsWord != wasCapsWord else { return }
+		wasCapsWord = model.isCapsWord
+		if wasCapsWord { saying = Texts.Keyboard.capsWordOn }
+		UIAccessibility.post(notification: .announcement, argument: wasCapsWord ? Texts.Keyboard.capsWordOn : Texts.Keyboard.capsWordOff)
 	}
 
 	/// The light of the writing with one button moved.
@@ -563,6 +572,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	/// What the bar says until the next key.
 	private var saying: String?
+	/// Whether CapsWord held at the last key.
+	private var wasCapsWord = false
 
 	/// The keys, then the keyboard, as high as the settings and the screen as it is held let them be.
 	private func fitHeight() {
@@ -615,7 +626,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	func keyboardView(_ view: KeyboardView, picked sign: String) {
 		let before = model.heldUses
-		model.pick(sign)
+		model.pick(sign, time: view.moment)
 		if model.heldUses != before {
 			do { try Store.save(model.heldUses) } catch { Store.log.error("the signs used most are not kept: \(error)") }
 		}

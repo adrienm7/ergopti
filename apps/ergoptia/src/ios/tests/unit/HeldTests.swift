@@ -27,7 +27,7 @@ final class HeldTests: XCTestCase {
 		XCTAssertEqual(signs.filter { "éèêë".contains($0) }.count, 4, "\(signs)")
 		XCTAssertEqual(signs[1], "E", "a finger that does not move writes the capital, as on Android")
 		XCTAssertEqual(Set(signs).count, signs.count)
-		model.pick("ê")
+		model.pick("ê", time: 0)
 		XCTAssertEqual(field.before, "ê")
 	}
 
@@ -54,16 +54,16 @@ final class HeldTests: XCTestCase {
 		let plain = try model()
 		let key = try key("o", plain)
 		let signs = plain.signs(over: key)
-		plain.pick(signs[2])
+		plain.pick(signs[2], time: 0)
 		XCTAssertEqual(plain.heldUses, HeldUses(), "off: nothing is counted")
 		let used = try model { $0["heldByUse"] = .flag(true) }
-		used.pick(signs[2])
+		used.pick(signs[2], time: 0)
 		XCTAssertEqual(used.signs(over: key)[1], signs[2])
 		let quiet = try model {
 			$0["heldByUse"] = .flag(true)
 			$0["learn"] = .flag(false)
 		}
-		quiet.pick(signs[1])
+		quiet.pick(signs[1], time: 0)
 		XCTAssertEqual(quiet.heldUses, HeldUses(), "nothing is counted by who wants nothing learned")
 	}
 

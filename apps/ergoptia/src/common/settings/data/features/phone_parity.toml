@@ -395,11 +395,11 @@ ios = { status = "could", reason = "The selection could be kept as a dated note 
 
 [rules."shortcuts.caps_word"]
 android = { status = "have", evidence = "android/CapsWord.java#Shared.CapsWord.ENDS" }
-ios = { status = "could", reason = "CapsWord (capitals to the end of the word) is not on the touch keyboard yet." }
+ios = { status = "have", evidence = "ios/core/CapsWord.swift#rules.ends" }
 
 [rules."shortcuts.caps_word.keys.navigation"]
 android = { status = "partial", evidence = "android/Clavier.java#capsWord.stop()", reason = "A new field ends CapsWord; the arrows of the keyboard leave it on until a delimiter or the pause." }
-ios = { status = "could", reason = "The arrow keys of the touch keyboard could end CapsWord." }
+ios = { status = "partial", evidence = "ios/core/KeyboardModel.swift#capsWord.stop()", reason = "A new field ends CapsWord; the arrows of the keyboard leave it on until a delimiter or the pause." }
 
 [rules."shortcuts.caps_word.keys.shortcut"]
 android = { status = "could", reason = "CapsWord holds for a physical keyboard too, and a shortcut there leaves it on: no setting ends it." }
@@ -841,11 +841,11 @@ ios = { status = "cannot", reason = "A keyboard extension sends no key event to 
 
 [rules."sg_actions.caps_word"]
 android = { status = "have", evidence = "android/CapsWord.java#Shared.CapsWord.ENDS" }
-ios = { status = "could", reason = "CapsWord (capitals to the end of the word) is not on the touch keyboard yet." }
+ios = { status = "have", evidence = "ios/core/CapsWord.swift#rules.ends" }
 
 [rules."sg_actions.capsword"]
 android = { status = "have", evidence = "android/CapsWord.java#Shared.CapsWord.ENDS" }
-ios = { status = "could", reason = "CapsWord (capitals to the end of the word) is not on the touch keyboard yet." }
+ios = { status = "have", evidence = "ios/core/CapsWord.swift#rules.ends" }
 
 [rules."sg_actions.uppercase_selection"]
 android = { status = "have", evidence = "android/Selected.java#casing" }

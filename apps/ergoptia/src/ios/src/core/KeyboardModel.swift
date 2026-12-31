@@ -83,6 +83,9 @@ public final class KeyboardModel {
 	public private(set) var page = Page.letters
 	public private(set) var shift = LayerState.off
 	public private(set) var altgr = LayerState.off
+	private var capsWord: CapsWord
+	/// Whether the word comes in capitals: Shift shows it, as it shows a locked Shift. A pause ends it at the next key.
+	public private(set) var isCapsWord = false
 	public private(set) var field = FieldKind.text
 	public private(set) var manners = FieldManners()
 	/// Where the fingers fall, for who lets the keys follow them.
@@ -132,6 +135,7 @@ public final class KeyboardModel {
 		self.typist = typist
 		self.boards = boards
 		self.target = target
+		capsWord = CapsWord(typist.rules.capsWord)
 		eraser = Eraser(settings)
 		board = Board.signs()
 		configure()
@@ -332,6 +336,8 @@ public final class KeyboardModel {
 		if case .numbers = field { aims?.start(learns: false) } else { aims?.start(learns: true) }
 		follow()
 		(shift, altgr) = (.off, .off)
+		capsWord.stop()
+		isCapsWord = false
 		place()
 		capitalize()
 	}
@@ -457,9 +463,10 @@ public final class KeyboardModel {
 	public func drawn(_ sign: String) -> String { typist.layout.drawn(sign) }
 
 	/// Writes a sign that a long press offered.
-	public func pick(_ sign: String) {
+	/// - Parameter time: In seconds, as for a key.
+	public func pick(_ sign: String, time: Double) {
 		if settings.flag("heldByUse"), settings.flag("learn") { heldUses.use(sign) }
-		typist.type(sign)
+		type(sign, at: time)
 		used()
 	}
 
@@ -611,14 +618,19 @@ public final class KeyboardModel {
 			// Only what the key writes alone or with Shift says where the finger aimed.
 			let isOwn = [[], .shift].contains(level ?? self.level)
 			if isOwn, let touch, typist.deadKey == nil { aims?.touch(key, value, x: touch.x, y: touch.y) }
-			typist.type(value, touch: isOwn ? touch.map(scaled) : nil, time: time)
+			if startsCapsWord(value, at: time) { return nil }
+			type(value, touch: isOwn ? touch.map(scaled) : nil, isPaced: true, at: time)
 			if KeyboardModel.apostrophes.contains(value) { leaveSigns() }
 		case .space:
-			typist.type(typist.layout.value("Space", level ?? self.level) ?? " ")
+			type(typist.layout.value("Space", level ?? self.level) ?? " ", at: time)
 			leaveSigns()
-		case .star: typist.type(Hotstrings.magic)
-		case .tab: typist.type("\t")
-		case .enter: typist.enter()
+		case .star:
+			if startsCapsWord(Hotstrings.magic, at: time) { return nil }
+			type(Hotstrings.magic, at: time)
+		case .tab: type("\t", at: time)
+		case .enter:
+			_ = cased("\n", at: time)
+			typist.enter()
 		case .back:
 			let before = target?.before.count
 			typist.back(edge: edge(key, touch))
@@ -680,6 +692,30 @@ public final class KeyboardModel {
 		}
 		used()
 		return nil
+	}
+
+	/// Writes what a key gives, in capitals while CapsWord holds.
+	/// - Parameter isPaced: Whether its time tells how the word is typed.
+	private func type(_ text: String, touch: (x: Float, y: Float)? = nil, isPaced: Bool = false, at time: Double) {
+		typist.type(text, touch: touch, time: isPaced ? time : nil) { cased($0, at: time) }
+	}
+
+	private func cased(_ text: String, at time: Double) -> String {
+		defer { isCapsWord = capsWord.isOn(at: time) }
+		return capsWord.apply(text, at: time)
+	}
+
+	/// Shift asked for, then the star: the word comes in capitals, or no longer does.
+	/// - Returns: Whether the star was typed for that.
+	private func startsCapsWord(_ value: String, at time: Double) -> Bool {
+		guard value == Hotstrings.magic, typist.deadKey == nil, settings.flag("capsWord"), held?.kind == .shift || (shift == .once && isShiftAsked)
+		else { return false }
+		if held?.kind == .shift { held!.isUsed = true } else { shift = .off }
+		// This Shift is spent: the next one is no second press of it.
+		shiftPressed = nil
+		capsWord.toggle(at: time)
+		isCapsWord = capsWord.isOn(at: time)
+		return true
 	}
 
 	/// The characters up to the end of the next word.
@@ -778,8 +814,8 @@ public final class KeyboardModel {
 	/// Whether a key shows its layer as open.
 	public func isActive(_ key: Key) -> Bool {
 		switch key.kind {
-		case .shift: return shift.isOn
-		case .caps: return shift == .locked
+		case .shift: return shift.isOn || isCapsWord
+		case .caps: return shift == .locked || isCapsWord
 		case .alt: return altgr.isOn
 		default: return false
 		}
@@ -798,9 +834,12 @@ public final class KeyboardModel {
 	/// How far from its key a touch still counts on a board of big keys, in points.
 	private static let bigReach = Float(Tuning.Keyboard.bigReach)
 
+	/// When a key was last pressed: a letter that signals made comes from there.
+	private var pressed = 0.0
+
 	/// Writes a letter that signals made, as a capital under Shift.
 	private func write(made text: String) {
-		typist.type(shift.isOn ? Casing.upper(text) : text)
+		type(shift.isOn ? Casing.upper(text) : text, at: pressed)
 		used()
 	}
 
@@ -835,13 +874,17 @@ public final class KeyboardModel {
 		case .looped(let loop): value = value.map { Loops.ended($0, loop) }
 		case .lifted: value = value.map(Loops.lifted)
 		}
-		guard let value else { return }
-		if !Signal.isOne(value) { big.end() }
+		pressed = time
+		guard var value else { return }
+		if !Signal.isOne(value) {
+			big.end()
+			if typist.deadKey == nil, Layout.deadKey(value) == nil { value = cased(value, at: time) }
+		}
 		switch big.takes(value, time: time) {
 		case .signal: return
 		// The word may change with each key: it counts for one letter, as on Android.
 		case .letter: typist.counter?.key()
-		case .nothing: typist.type(value, touch: touch)
+		case .nothing: type(value, touch: touch, at: time)
 		}
 		used()
 	}

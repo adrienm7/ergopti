@@ -80,6 +80,45 @@ public class CapsWordTest extends Bench {
 		Assert.assertEquals("É", c.apply("é"));
 	}
 
+	/** The delimiters and the pause that are the computers' until the user changes them there, on their own cases. */
+	@Test
+	public void everyCaseOfTheComputers() throws Exception {
+		org.json.JSONObject file = new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(
+					java.nio.file.Paths.get(System.getProperty("ergopti.corpus"), "caps_word", "auto_off_vectors.json")
+				),
+				"UTF-8"
+			)
+		);
+		org.json.JSONArray texts = file.getJSONArray("text");
+		int used = 0;
+		for (int i = 0; i < texts.length(); i++) {
+			org.json.JSONObject t = texts.getJSONObject(i);
+			if (t.getJSONArray("terminators").length() != 8) continue;
+			CapsWord c = new CapsWord();
+			c.toggle();
+			c.apply(t.getString("text"));
+			Assert.assertEquals(t.toString(), !t.getBoolean("expected"), c.on());
+			used++;
+		}
+		Assert.assertTrue("the shipped delimiters have their cases", used > 10);
+		org.json.JSONArray pauses = file.getJSONArray("idle");
+		int waited = 0;
+		for (int i = 0; i < pauses.length(); i++) {
+			org.json.JSONObject t = pauses.getJSONObject(i);
+			if (t.getInt("idle") != Shared.CapsWord.IDLE_SECONDS) continue;
+			CapsWord c = new CapsWord();
+			c.toggle();
+			android.os.SystemClock.setCurrentTimeMillis(
+				android.os.SystemClock.uptimeMillis() + t.getLong("now") - t.getLong("last")
+			);
+			Assert.assertEquals(t.toString(), !t.getBoolean("expected"), c.on());
+			waited++;
+		}
+		Assert.assertEquals(2, waited);
+	}
+
 	@Test
 	public void deletionsUpToAnEndOfTheLine() throws Exception {
 		start(1080);

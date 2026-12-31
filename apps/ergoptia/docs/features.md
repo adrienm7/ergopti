@@ -291,7 +291,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [A space after ★](#space-after-star) | In another form | In another form | In another form | Yes | Yes |
 | [“qu” from one key](#write-qu) | In another form | In another form | In another form | Yes | Yes |
 | [Capitals changed at once](#change-case) | In another form | In another form | In another form | Yes | Yes |
-| [A word in capitals on the phone](#phone-caps-word) | In another form | In another form | In another form | Yes | Not yet |
+| [A word in capitals on the phone](#phone-caps-word) | In another form | In another form | In another form | Yes | Yes |
 | [Capitals and periods](#automatic-capitals) | No | No | No | Yes | Yes |
 | [Names it knows](#known-names) | No | No | No | Yes | Yes |
 | [E-mail addresses](#email-addresses) | No | No | No | Yes | Yes |
@@ -547,6 +547,8 @@ Settings: Shift changes the case of the word · Act on the selected text
 ### A word in capitals on the phone
 
 Shift, then ★, writes the word in capitals, then stops by itself. A space, a comma, a period or a pause of ten seconds ends it. A gesture can start it too.
+
+- iOS: No gesture starts it.
 
 Settings: Shift then ★: CapsWord
 
@@ -808,7 +810,7 @@ Settings: English · French · German
 | [Arrows under the fingers](#navigation-layer) | Yes | Yes | Yes | In another form | No |
 | [One key, two jobs](#tap-hold-keys) | Yes | Yes | Yes | In another form | No |
 | [Ctrl and Shift under the letters](#home-row-modifiers) | Yes | Yes | Yes | In another form | No |
-| [One word in capitals](#caps-word) | Yes | Yes | Yes | In another form | Not yet |
+| [One word in capitals](#caps-word) | Yes | Yes | Yes | In another form | In another form |
 | [Two keys at once](#key-combinations) | Yes | Yes | Yes | No | No |
 | [Keys at the ends of the number row](#number-row-keys) | Yes | Yes | Yes | No | No |
 | [A drawing of what each key does](#keyboard-map) | Yes | Yes | Yes | No | No |

@@ -13,7 +13,7 @@ final class CapsWord {
 	private long at;
 
 	boolean on() {
-		if (on && SystemClock.uptimeMillis() - at > Shared.CapsWord.IDLE_SECONDS * 1000L) on = false;
+		if (on && SystemClock.uptimeMillis() - at >= Shared.CapsWord.IDLE_SECONDS * 1000L) on = false;
 		return on;
 	}
 

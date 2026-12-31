@@ -7,6 +7,8 @@
 public enum Texts {
 	public enum Keyboard {
 		public static let leftAlone: String = "Texte laissé tel quel"
+		public static let capsWordOn: String = "CapsWord activé"
+		public static let capsWordOff: String = "CapsWord terminé"
 		public static let nothingRead: String = "Aucun mot reconnu"
 		public static let deleteWord: String = "Effacer le mot"
 		public static let moreRows: String = "Montrer la suite"

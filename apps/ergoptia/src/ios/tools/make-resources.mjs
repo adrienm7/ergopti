@@ -425,6 +425,10 @@ function checkedPages() {
 	return pages;
 }
 
+/** One of these files as the keyboard reads it: the word in capitals is a rule of typing too. */
+const carried = (name) =>
+	name === 'typing' ? { ...common(name), capsWord: common('caps_word') } : common(name);
+
 /** Writes the settings and what the tests compare them with; gives how many there are. */
 function settings() {
 	const pages = checkedPages();
@@ -448,7 +452,7 @@ function settings() {
 	const { families } = common('hotstrings');
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
 	for (const name of TEXTS)
-		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(common(name)));
+		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(carried(name)));
 	fs.writeFileSync(path.join(RESOURCES, 'statistics.json'), JSON.stringify(makeData.statistics()));
 	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
 	// The tests hold the colors and the rows of keys of the code to these.

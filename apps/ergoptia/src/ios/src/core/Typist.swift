@@ -440,7 +440,8 @@ public final class Typist {
 	/// - Parameters:
 	///   - touch: Where the finger fell, in key widths, when it says something of the letter meant.
 	///   - time: When, in seconds; nil for what no finger typed.
-	public func type(_ value: String, touch: (x: Float, y: Float)? = nil, time: Double? = nil) {
+	///   - cased: What is written instead of a text, once a dead key had its letter.
+	public func type(_ value: String, touch: (x: Float, y: Float)? = nil, time: Double? = nil, cased: (String) -> String = { $0 }) {
 		// What ends the word still asks how its letters came.
 		let isPaced = time != nil && deadKey == nil && value.unicodeScalars.count == 1 && value.unicodeScalars.first!.isLetter
 		if isPaced { pace = pace.suffix(rules.mostPaced - 1) + [time!] }
@@ -457,6 +458,7 @@ public final class Typist {
 			deadKey = name
 			return
 		}
+		value = cased(value)
 		if wrap(with: value) {
 			counter?.key()
 			return

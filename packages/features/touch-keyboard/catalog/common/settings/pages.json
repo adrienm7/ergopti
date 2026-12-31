@@ -47,8 +47,7 @@
 						"id": "capsWord",
 						"label": "Majuscule puis ★ : CapsWord",
 						"help": "Le mot vient en capitales jusqu’à une espace, une virgule, un point ou une pause de 10 s",
-						"default": true,
-						"platforms": ["android"]
+						"default": true
 					}
 				]
 			},

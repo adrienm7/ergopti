@@ -59,7 +59,9 @@
 				"android": {
 					"see": "phone-caps-word"
 				},
-				"ios": "planned"
+				"ios": {
+					"see": "phone-caps-word"
+				}
 			},
 			"text": {
 				"en": {

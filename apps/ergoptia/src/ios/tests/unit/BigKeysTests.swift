@@ -205,6 +205,32 @@ final class BigKeysTests: XCTestCase {
 		XCTAssertEqual(field.before, "Tt")
 	}
 
+	/// What a touch writes comes in capitals until the word ends, and so does the letter that only a silence makes.
+	func testAWordInCapitalsHoldsForBigKeys() throws {
+		var field = Field()
+		var model = try model("board-morse-two", field)
+		try press(model, .shift)
+		try press(model, .star)
+		for _ in 1...2 {
+			stroke(model, try key(model, writing: "-"))
+			clock.pass(900)
+		}
+		XCTAssertEqual(field.before, "TT")
+		time += 60
+		stroke(model, try key(model, writing: "-"))
+		clock.pass(900)
+		XCTAssertEqual(field.before, "TTt", "the pause ended it")
+		field = Field()
+		// The words of keys with several letters are found as before.
+		model = try self.model("board-twelve", field, Fixtures.words())
+		try press(model, .shift)
+		try press(model, .star)
+		try type(model, "bonjour")
+		try press(model, .space)
+		try type(model, "la")
+		XCTAssertEqual(field.before, "BONJOUR la")
+	}
+
 	func testPointsPressedTogetherAreOneLetter() throws {
 		let field = Field()
 		let model = try model("board-braille", field)

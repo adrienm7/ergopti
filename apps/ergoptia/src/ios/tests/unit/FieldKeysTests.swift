@@ -72,7 +72,7 @@ final class FieldKeysTests: XCTestCase {
 		let slash = try XCTUnwrap(model.board.keys.first { $0.text == "/" })
 		XCTAssertEqual(model.signs(over: slash), [])
 		XCTAssertEqual(model.signs(over: Key(kind: .space)), [])
-		model.pick(".fr")
+		model.pick(".fr", time: 0)
 		XCTAssertEqual(field.before, ".fr")
 	}
 

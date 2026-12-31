@@ -5506,10 +5506,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "No gesture starts it.",
+						"fr": "Aucun geste ne le lance."
+					}
 				}
 			},
 			"on": {
@@ -5527,7 +5530,8 @@
 						"fr": "Majuscule puis ★ : CapsWord"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -8268,9 +8272,9 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "other",
 					"reason": null,
-					"see": null,
+					"see": "phone-caps-word",
 					"note": null
 				}
 			},
