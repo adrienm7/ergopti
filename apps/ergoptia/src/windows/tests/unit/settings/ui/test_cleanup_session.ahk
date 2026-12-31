@@ -232,6 +232,31 @@ _CUS_CloseWhileBuilding() {
 }
 Test("cleanup window: a close during the native build hides and keeps the owner", _CUS_CloseWhileBuilding)
 
+class _CUS_StuckGui {
+	Hide() {
+		throw Error("the window is gone")
+	}
+}
+
+_CUS_CloseWhileStuck() {
+	Previous := ConfigCleanupWindow.Current
+	Host := _CUS_Host([])
+	try {
+		ConfigCleanupWindow.Current := Host
+		Host.Building := true
+		Host.Gui := _CUS_StuckGui()
+		Lines := CoreCapturedLog(() => Host.Close())
+		AssertEqual(1, CoreCapturedLogCount(Lines, "WARNING", "could not be hidden: the window is gone."),
+			"the refusal is told once, with its reason")
+		AssertTrue(Host.Session.Closed, "and the session still ends")
+		AssertEqual(Host, ConfigCleanupWindow.Current, "the build still has to release it")
+	} finally {
+		Host.Gui := 0
+		ConfigCleanupWindow.Current := Previous
+	}
+}
+Test("cleanup window: a window that cannot be hidden is logged and still closes", _CUS_CloseWhileStuck)
+
 _CUS_CloseOtherOwner() {
 	Previous := ConfigCleanupWindow.Current
 	Host := _CUS_Host([]), Successor := _CUS_Host([])

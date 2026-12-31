@@ -183,6 +183,7 @@ _A4RouteScript() {
 		"quit", ActivateExitApp, "spy", WindowSpy, "console", ConsoleWindow_Open, "open", GestureOpenIfExists,
 		"shortcuts", GestureEditPersonalShortcuts, "info", LoggerInfo, "instant", GestureScreenshotInstant,
 		"chatgpt", GestureOpenChatGpt, "color", GesturePickColor, "palette", HotstringPalette_Open,
+		"emoji", EmojiPicker_Open,
 		"activity", ToggleActivitySimulation, "downloads", OpenDownloads, "search", Search,
 		"teleport", GestureTeleportMouse, "caps", ToggleCapsLock, "ocr", OcrCaptureAction,
 		"plain", GesturePastePlain, "shell", GestureRunShellTarget, "predict", LLM_Menu_TriggerPrediction,
@@ -211,6 +212,7 @@ _A4RouteScript() {
 		"open_chatgpt", "chatgpt",
 		"pick_color", "color",
 		"hotstring_palette", "palette",
+		"emoji_picker", "emoji",
 		"activity_simulation", "activity"), Calls)
 	_A4Routes(Map(
 		"open_downloads", "downloads",
