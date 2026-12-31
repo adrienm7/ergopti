@@ -30,11 +30,20 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 
 const START = 'Start it';
 
+/** What a phone within reach answers. */
+function told(line, starts, isOwner) {
+	if (line.startsWith('logcat')) return 'the log';
+	// Android 8 tells its properties of the start to the owner alone
+	if (line.includes('getprop')) return isOwner ? starts : '';
+	return line.includes('boot_count') ? starts : '12-30 18:54:38.000';
+}
+
 /** Plays one break of the link; prints what adb was asked and what the run says. */
 function play(how) {
 	const asked = [];
 	let cut = false;
 	let starts = 1;
+	let isOwner = false;
 	const fail = (stderr) => ({ status: 1, stdout: Buffer.from(''), stderr });
 	const say = (text) => ({ status: 0, stdout: Buffer.from(text), stderr: '' });
 	mock.method(programs, 'spawnSync', (_program, args) => {
@@ -53,8 +62,8 @@ function play(how) {
 			return fail('');
 		}
 		if (cut) return fail('adb: device offline');
-		if (args[0] === 'logcat') return say('the log');
-		return say(line.includes('getprop') ? String(starts) : '12-30 18:54:38.000');
+		isOwner ||= args[0] === 'root';
+		return say(told(line, how === 'silent' ? 'null' : String(starts), isOwner));
 	});
 	const Phone = require(repoPaths.abs('ergoptia.android', 'tools', 'phone.cjs'));
 	const printed = [];
@@ -64,6 +73,7 @@ function play(how) {
 	try {
 		const logged = Phone.listen();
 		if (how === 'types') Phone.tap({ x: 1, y: 2 });
+		if (how === 'owner') Phone.adb(['root']);
 		result.log = logged();
 	} catch (error) {
 		result.error = error.message;
@@ -90,6 +100,12 @@ function checkLink() {
 	assert.match(broken.printed[0], /^::warning::.*link to the emulated phone is cut/);
 	assert.match(played('gone').error, /went away and did not come back/);
 	assert.match(played('restarts').error, /started again by itself/);
+	assert.match(played('silent').error, /does not say how often it started/);
+	assert.equal(
+		played('owner').log,
+		'the log',
+		'to become the owner of a phone starts nothing again'
+	);
 	const typed = played('types');
 	assert.match(typed.error, /no fault of the keyboard.*shell input tap 1 2/);
 	assert.equal(times(typed, 'shell input'), 1, 'what types is never tried again');
