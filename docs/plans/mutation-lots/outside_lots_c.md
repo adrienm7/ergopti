@@ -18,12 +18,6 @@ The shipped C of Linux and Windows, never measured before. Branch `mutation/outs
 
 A binary built on Linux is never committed.
 
-## Repairs waiting for a build of the navigation DLL
-
-[outside_lots_c_dll.patch](outside_lots_c_dll.patch) holds three commits: five repairs of `nav_event_owner.c`,
-one of `tray_icon_worker.c`, their tests and their equivalents. The score of 100 % is measured with them.
-`git am` applies them; the DLL and its manifest, built from them, go in the same push. Then this section and the patch go.
-
 ## Known limits
 
 - `lua_export` and the line hook are judged with Ubuntu's Lua 5.4, not the pinned archive of the release.

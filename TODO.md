@@ -429,9 +429,8 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         offer drawn after its last answer and the retry of a model download ([ai-linux](docs/plans/mutation-lots/ai-linux.md)).
   - [ ] **Linux without its tap-hold engine:** the daemon stops when `TapHold.init` refuses; keep the menu and the typing features
         and say so, as macOS does.
-  - [ ] **Two Windows programs older than their source:** rebuild `ergopti_nav_owner.dll` with
-        [its six repairs](docs/plans/mutation-lots/outside_lots_c_dll.patch) (`bench.yml`, input `native_patch`; it waits for the maintainer),
-        then remove the patch; replace `ergopti_network_pac.exe` by the one the Windows CI builds, then check that it matches its source.
+  - [ ] **A Windows program older than its source:** replace `ergopti_network_pac.exe` by the one the Windows CI builds,
+        then check that it matches its source.
   - [ ] **The AI menu on Windows:** with the AI off, its gray rows give no reason (`RowDisabled` of `menu_main.ahk`; Linux
         and macOS leave the graying to the shared rule, which says why); check there the reply of a provider that
         comes twice, and the notice of an application's prompt or an excluded application that is not saved.
