@@ -1,5 +1,5 @@
 {
-	"_comment": "The logs of the phone keyboards: what a line holds, which fields it may come from and which files stay. Java writes them (LogsTest), Swift and the reader (tools/diagnostics) follow the same cases. Everything here is invented. The levels, the pairs and the lines that repeat have their cases in the logger's own vectors.",
+	"_comment": "The logs of the phone keyboards: what a line holds, which fields it may come from and which files stay. Java writes them (LogsTest), Swift and the reader (phone-trace-report.cjs) follow the same cases. Everything here is invented. The levels, the pairs and the lines that repeat have their cases in the logger's own vectors.",
 	"schema": 1,
 	"fields": {
 		"_comment": "Whether the detailed logs may keep what is typed. learns: the application did not ask to keep nothing. secret: a password, or a locked screen. plain: ordinary sentences, neither an address, a site nor a field without suggestions. numbers: a code, an amount, a telephone. ours: a search in a page of the keyboard.",

@@ -3,7 +3,7 @@
 import Foundation
 
 /// One line of a file of logs: an object of JSON whose fields keep the order they are given in, the kind first. Android
-/// writes the same ones (packages/features/touch-keyboard/docs/logs.md).
+/// writes the same ones (logs.md of the touch-keyboard package).
 public struct LogLine: Sendable {
 	private var text: String
 

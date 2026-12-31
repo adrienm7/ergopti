@@ -15,7 +15,7 @@
  *    alone, and « --no-words » leaves every word out of it. « --html » writes a
  *    page to read in a browser, never inside this public repository.
  *
- * USAGE: node tools/diagnostics/phone-trace-report.cjs FILE [--languages=fr,en] [--top=15] [--no-words]
+ * USAGE: node phone-trace-report.cjs FILE [--languages=fr,en] [--top=15] [--no-words]
  *        [--json | --html=PAGE.html]
  * ==============================================================================
  */
@@ -279,57 +279,38 @@ const counted = (rows) => rows.map(({ name, count }) => [name, count]);
 const spreads = ({ count, p50, p95, p99, worst }) => [count, p50, p95, p99, worst];
 const SPREAD = ['count', 'median', '95 %', '99 %', 'worst'];
 
-/**
- * The parts of the report, for a reader.
- * @param {object} report What reportOf gave.
- * @param {{top?: number, hasWords?: boolean}} [options] How many lines a list has, and whether words are shown.
- * @returns {object[]} Each with its title, and its lines or its table.
- */
-function partsOf(report, { top = DEFAULT_TOP, hasWords = true } = {}) {
-	const { header, counts, per100, frames, memory, confusion, offsets, corrections } = report;
+/** How fast the keyboard was, and what went wrong. */
+const speedOf = ({ log, opening, times, slowest, frames, memory, touches }, top) => [
+	table('Warnings and errors', ['line', 'count'], counted(log.slice(0, top))),
+	table(
+		'Opening, in ms',
+		['step', ...SPREAD],
+		opening.map((row) => [row.name, ...spreads(row)])
+	),
+	table(
+		'Times by day, in ms',
+		['day', 'step', ...SPREAD],
+		times.map((row) => [row.day, row.name, ...spreads(row)])
+	),
+	table(
+		'Slowest keys, in ms',
+		['when', 'key', 'late', 'text', 'words'],
+		slowest.map((row) => [row.at, row.key, row.late, row.text, row.words])
+	),
+	{
+		title: 'Drawing',
+		lines: [
+			`Frames: ${frames.count} drawn, ${frames.slow} late, worst ${number(frames.worst)} ms`,
+			`Memory at most: ${memory.java} kB Java, ${memory.native} kB native`
+		]
+	},
+	table('Touches', ['what they did', 'count'], counted(touches))
+];
+
+/** How much was typed, and how many mistakes. */
+function typingOf({ counts, per100, corrections, fields }) {
 	const kept = corrections.kept.reduce((sum, { count }) => sum + count, 0);
-	const place = (row) => [row.count, row.x, row.y, row.spreadX, row.spreadY];
-	const PLACE = ['count', 'right', 'down', 'spread x', 'spread y'];
-	const words = hasWords
-		? [
-				table('Corrections kept', ['correction', 'count'], counted(corrections.kept.slice(0, top))),
-				table(
-					'Corrections refused',
-					['correction', 'count'],
-					counted(corrections.refused.slice(0, top))
-				),
-				table('Words no dictionary knows', ['word', 'count'], counted(report.unknown.slice(0, top)))
-			]
-		: [{ title: `Words no dictionary knows: ${report.unknown.length}`, lines: [] }];
 	return [
-		{
-			title: `${header.system} ${header.release}, ${header.device}, version ${header.version}, ${header.made}`,
-			lines: [`Settings changed: ${JSON.stringify(header.settings)}`]
-		},
-		table('Warnings and errors', ['line', 'count'], counted(report.log.slice(0, top))),
-		table(
-			'Opening, in ms',
-			['step', ...SPREAD],
-			report.opening.map((row) => [row.name, ...spreads(row)])
-		),
-		table(
-			'Times by day, in ms',
-			['day', 'step', ...SPREAD],
-			report.times.map((row) => [row.day, row.name, ...spreads(row)])
-		),
-		table(
-			'Slowest keys, in ms',
-			['when', 'key', 'late', 'text', 'words'],
-			report.slowest.map((row) => [row.at, row.key, row.late, row.text, row.words])
-		),
-		{
-			title: 'Drawing',
-			lines: [
-				`Frames: ${frames.count} drawn, ${frames.slow} late, worst ${number(frames.worst)} ms`,
-				`Memory at most: ${memory.java} kB Java, ${memory.native} kB native`
-			]
-		},
-		table('Touches', ['what they did', 'count'], counted(report.touches)),
 		{
 			title: 'Typing',
 			lines: [
@@ -342,8 +323,17 @@ function partsOf(report, { top = DEFAULT_TOP, hasWords = true } = {}) {
 		table(
 			'Fingers beside their key, by kind of field and what Enter does there',
 			['field', 'letters', 'beside', '%'],
-			report.fields.map(({ name, count, slips, rate }) => [name, count, slips, 100 * rate])
-		),
+			fields.map(({ name, count, slips, rate }) => [name, count, slips, 100 * rate])
+		)
+	];
+}
+
+/** Which keys were missed, and where the fingers fall. */
+function fingersOf({ confusion, offsets }, top) {
+	const place = (row) => [row.count, row.x, row.y, row.spreadX, row.spreadY];
+	const PLACE = ['count', 'right', 'down', 'spread x', 'spread y'];
+	const missed = confusion.keys.filter((key) => key.missed > 0).slice(0, top);
+	return [
 		table(
 			'Keys hit for another (meant → hit)',
 			['keys', 'count'],
@@ -352,10 +342,7 @@ function partsOf(report, { top = DEFAULT_TOP, hasWords = true } = {}) {
 		table(
 			'Letters missed the most',
 			['letter', 'count', 'missed', '%'],
-			confusion.keys
-				.filter(({ missed }) => missed > 0)
-				.slice(0, top)
-				.map(({ letter, count, missed, rate }) => [letter, count, missed, 100 * rate])
+			missed.map((key) => [key.letter, key.count, key.missed, 100 * key.rate])
 		),
 		table(
 			'Where fingers fall, by hand, in % of a key from its middle',
@@ -366,8 +353,35 @@ function partsOf(report, { top = DEFAULT_TOP, hasWords = true } = {}) {
 			'Where fingers fall, by key, in % of a key from its middle',
 			['board', 'letter', ...PLACE],
 			offsets.keys.map((row) => [row.board, row.letter, ...place(row)])
-		),
-		...words
+		)
+	];
+}
+
+const wordsOf = ({ corrections, unknown }, top) => [
+	table('Corrections kept', ['correction', 'count'], counted(corrections.kept.slice(0, top))),
+	table('Corrections refused', ['correction', 'count'], counted(corrections.refused.slice(0, top))),
+	table('Words no dictionary knows', ['word', 'count'], counted(unknown.slice(0, top)))
+];
+
+/**
+ * The parts of the report, for a reader.
+ * @param {object} report What reportOf gave.
+ * @param {{top?: number, hasWords?: boolean}} [options] How many lines a list has, and whether words are shown.
+ * @returns {object[]} Each with its title, and its lines or its table.
+ */
+function partsOf(report, { top = DEFAULT_TOP, hasWords = true } = {}) {
+	const { system, release, device, version, made, settings } = report.header;
+	return [
+		{
+			title: `${system} ${release}, ${device}, version ${version}, ${made}`,
+			lines: [`Settings changed: ${JSON.stringify(settings)}`]
+		},
+		...speedOf(report, top),
+		...typingOf(report),
+		...fingersOf(report, top),
+		...(hasWords
+			? wordsOf(report, top)
+			: [{ title: `Words no dictionary knows: ${report.unknown.length}`, lines: [] }])
 	];
 }
 

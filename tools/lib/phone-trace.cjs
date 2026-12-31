@@ -5,7 +5,7 @@
  * MODULE: Traces of the Phone Keyboards
  * DESCRIPTION:
  * Reads a file of logs that a phone keyboard sent (Ergopti-logs_….jsonl.gz: a
- * line of JSON each, docs in packages/features/touch-keyboard/docs/logs.md) and
+ * line of JSON each, docs in logs.md of the touch-keyboard package) and
  * replays it: which touch wrote which letter, what became of it, and so which
  * key each finger aimed at.
  *

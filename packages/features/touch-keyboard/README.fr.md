@@ -32,7 +32,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: 1589ed8db504 -->
+<!-- translates: ceb9ca34a1a1 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -61,6 +61,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
   dans `board-designs.cjs`.
 - `morse.json`, `braille*.json`, `chords.json` et `loops.json` : ces codes, pour les claviers qui écrivent avec eux
   ([comment](docs/ways.md)).
+- Les logs des deux téléphones, ce qu’ils contiennent et comment on les lit : [leur format](docs/logs.md).
 - `pen.json` : les poids qui lisent une lettre dessinée au doigt, et combien ils en lisent ; `train-pen.cjs` l’écrit.
 - `statistics.json` : les périodes et les chiffres de la page des statistiques de frappe ; les durées qui décident d’une
   pause sont celles des ordinateurs.

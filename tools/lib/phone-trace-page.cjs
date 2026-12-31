@@ -5,7 +5,7 @@
  * MODULE: Page of the Logs of a Phone Keyboard
  * DESCRIPTION:
  * Makes one page of HTML from the parts of the report on a phone keyboard
- * (tools/diagnostics/phone-trace-report.cjs), to read in a browser.
+ * (phone-trace-report.cjs), to read in a browser.
  *
  * FEATURES & RATIONALE:
  * 1. The page holds what somebody typed: it asks nothing of the network, and
