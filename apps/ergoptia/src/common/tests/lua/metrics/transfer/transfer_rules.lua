@@ -1,10 +1,10 @@
 --- common/tests/lua/metrics/transfer/transfer_rules.lua
 
 --- ==============================================================================
---- MODULE: Statistics Transfer Rules
+--- MODULE: Statistics Vault and Copy Rules
 --- DESCRIPTION:
---- Registers the contracts of the statistics transfer, of the daily copy and of
---- the vault commands around them, the same for both Lua drivers.
+--- Registers the contracts of the daily copy, of the vault commands and of the
+--- service that joins them, the same for both Lua drivers.
 --- ==============================================================================
 
 local M = {}
@@ -14,7 +14,7 @@ local M = {}
 --- @param aes table { encrypt, decrypt } The driver's AES.
 function M.register(helpers, aes)
 	local json = { json = require("core.text.engine.json") }
-	require("tests.lua.metrics.transfer.transfer_ports_contract").register(helpers, json)
+	require("tests.lua.metrics.backup_refresh_contract").register(helpers, json)
 	require("tests.lua.metrics.transfer.backup_ports_contract").register(helpers, json)
 	require("tests.lua.metrics.transfer.transfer_service_contract").register(helpers, json)
 	require("tests.lua.metrics.transfer.unreadable_sources_contract").register(helpers, json)

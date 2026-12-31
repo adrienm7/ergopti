@@ -1,9 +1,9 @@
 ﻿; tests/unit/metrics/engine/privacy/test_transfer_steps.ahk
 
 ; ==============================================================================
-; MODULE: Statistics Transfer Step Tests
+; MODULE: Backup Step Tests
 ; DESCRIPTION:
-; The transfer to another computer and the daily copy, step by step, in processes
+; The backup file, brought to another computer, and the daily copy, step by step, in processes
 ; whose archiver is a double, so that every step runs without the system's tar.
 ; ==============================================================================
 

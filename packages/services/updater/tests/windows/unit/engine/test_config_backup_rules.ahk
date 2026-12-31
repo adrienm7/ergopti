@@ -21,8 +21,9 @@
 ; ============================
 ; ============================
 
-_UpdBkr_Block() => Map("folder", "saves", "manifest", "list.json", "kinds", Map("pre_install", "before", "pre_restore", "undo"),
-	"include_extensions", [".TOML", ".json"], "exclude_dirs", ["saves", "Counts"])
+_UpdBkr_Block() => Map("folder", "saves", "manifest", "list.json", "unfinished", "cut.json", "kinds", Map("pre_install", "before", "pre_restore", "undo"),
+	"include_extensions", [".TOML", ".json"], "exclude_dirs", ["saves", "Counts"],
+	"personal_code", Map("extensions", Map("windows", [".json"], "linux", [".toml"]), "files", ["w.toml"], "settings_file", "a.toml", "switches", ["x.on"]))
 
 ; What reading the rules says after one change, "" when they are admitted.
 _UpdBkr_Refusal(Change) {
@@ -48,12 +49,19 @@ _UpdBkr_Rules() {
 	NoKind := "config_backup needs two distinct kind prefixes", NoExtension := "config_backup lists no extension"
 	BadExtension := "config_backup has an invalid extension", BadFolder := "config_backup has an invalid excluded folder"
 	NoOwn := "config_backup must exclude its own folder"
+	NoCode := "config_backup does not say what personal code is"
+	AssertEqual(".json .toml w.toml a.toml x.on", Rules["code_extensions"]["windows"][1] . " " . Rules["code_extensions"]["linux"][1] . " " . Rules["code_files"][1] . " " . Rules["settings_file"] . " " . Rules["code_switches"][1])
+	AssertEqual(ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED, Shared["code_switches"][1], "the switch that runs the person's code")
+	AssertEqual("workflows.json workflow_approvals.json", Shared["code_files"][1] . " " . Shared["code_files"][2])
+	AssertEqual("config.toml .ahk 1 3", Shared["settings_file"] . " " . Shared["code_extensions"]["windows"][1] . " " . Shared["code_extensions"]["windows"].Length . " " . Shared["code_extensions"].Count)
 	Rows := [
 		[(Block, All) => 0, ""],
 		[(Block, All) => All.Delete("config_backup"), NoBlock],
 		[(Block, All) => All["config_backup"] := [], NoBlock],
 		[(Block, All) => Block.Delete("folder"), NoName],
 		[(Block, All) => Block["folder"] := "a\b", NoName],
+		[(Block, All) => Block.Delete("unfinished"), "config_backup does not name the file of an unfinished restore"],
+		[(Block, All) => Block["unfinished"] := "a/b", "config_backup does not name the file of an unfinished restore"],
 		[(Block, All) => Block.Delete("manifest"), NoName],
 		[(Block, All) => Block["manifest"] := "", NoName],
 		[(Block, All) => Block.Delete("kinds"), NoKind],
@@ -74,7 +82,17 @@ _UpdBkr_Rules() {
 		[(Block, All) => Block["exclude_dirs"].Push(7), BadFolder],
 		[(Block, All) => Block["exclude_dirs"].RemoveAt(1), NoOwn],
 		[(Block, All) => Block.Delete("exclude_dirs"), NoOwn],
-		[(Block, All) => Block["exclude_dirs"] := "saves", NoOwn]]
+		[(Block, All) => Block["exclude_dirs"] := "saves", NoOwn],
+		[(Block, All) => Block.Delete("personal_code"), NoCode],
+		[(Block, All) => Block["personal_code"].Delete("extensions"), NoCode],
+		[(Block, All) => Block["personal_code"]["extensions"] := [], NoCode],
+		[(Block, All) => Block["personal_code"]["extensions"]["windows"] := [], NoCode],
+		[(Block, All) => Block["personal_code"].Delete("switches"), NoCode],
+		[(Block, All) => Block["personal_code"]["settings_file"] := "a/b", NoCode],
+		[(Block, All) => Block["personal_code"].Delete("files"), NoCode],
+		[(Block, All) => Block["personal_code"]["files"] := ["a/w.toml"], "config_backup copies no such file of personal code"],
+		[(Block, All) => Block["personal_code"]["files"] := ["w.sh"], "config_backup copies no such file of personal code"],
+		[(Block, All) => Block["personal_code"]["extensions"]["linux"] := [".sh"], "config_backup copies no file of a code extension"]]
 	for Index, Row in Rows
 		AssertEqual(Row[2], _UpdBkr_Refusal(Row[1]), "row " . Index)
 	Refusal := ""
@@ -101,9 +119,9 @@ _UpdBkr_Paths() {
 		AssertEqual(Root, _ConfigBackup_Root(Dir), "the folder " . Dir)
 	Rules := Map("extensions", [".toml", ".json"])
 	for Name in ["a.toml", "a.TOML", "a.b.json"]
-		AssertTrue(_ConfigBackup_Included(Rules, Name), "saved: " . Name)
+		AssertTrue(_ConfigBackup_EndsWith(Rules["extensions"], Name), "saved: " . Name)
 	for Name in ["", ".toml", ".json", "a.tomlx", "atoml", "a.exe"]
-		AssertEqual(false, _ConfigBackup_Included(Rules, Name), "left out: " . Name)
+		AssertEqual(false, _ConfigBackup_EndsWith(Rules["extensions"], Name), "left out: " . Name)
 }
 Test("Backup rules: a path never leaves the settings folder (config-backup-rules)", _UpdBkr_Paths)
 

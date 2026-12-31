@@ -71,10 +71,7 @@ return function(options, callback)
 		package.loaded["metrics.ui.wpm.menubar"] = readout("menubar", world)
 		package.loaded["metrics.ui.wpm.widget"] = readout("widget", world)
 		package.loaded["metrics.ui.metrics_apps"] = { show = function() world.apps_shown = true end }
-		local commands = {}
-		for _, name in ipairs({ "show_code", "transfer", "import", "backup" }) do
-			commands[name] = function() world.vault = name end
-		end
+		local commands = { show_code = function() world.vault = "show_code" end }
 		package.loaded["metrics.adapters.transfer_host"] = {
 			set_on_changed = function(fn) world.on_vault_change = fn end,
 			service = function() return { commands = commands } end,

@@ -93,6 +93,7 @@ return {
 		["dictionary.package"] = "packages/features/dictionary",
 		["apps.package"] = "packages/features/apps",
 		["clipboard.package"] = "packages/services/clipboard",
+		["backup.package"] = "packages/services/backup",
 		["workflows"] = "packages/features/workflows",
 		["actions"] = "packages/features/actions",
 		["gestures"] = "packages/features/gestures",

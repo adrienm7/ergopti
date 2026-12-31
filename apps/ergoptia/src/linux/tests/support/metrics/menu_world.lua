@@ -73,11 +73,7 @@ function M.with(spec, body)
 	local transfer = {
 		set_on_changed = function(fn) menu.vault_changed = fn end,
 		service = function()
-			local commands = {}
-			for _, name in ipairs({ "show_code", "transfer", "import", "backup" }) do
-				commands[name] = function() calls[#calls + 1] = { "vault." .. name } end
-			end
-			return { commands = commands }
+			return { commands = { show_code = function() calls[#calls + 1] = { "vault.show_code" } end } }
 		end,
 		notice_rows = function(render)
 			menu.notice_render = render
