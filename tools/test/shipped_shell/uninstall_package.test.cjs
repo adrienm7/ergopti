@@ -164,6 +164,15 @@ function packageEntries() {
 		assert.equal(at.spawn(['--yes']).status, 1);
 		assert.ok(fs.existsSync(at.entry));
 	});
+	check('a login entry whose command cannot be spelled is told, and stays', () => {
+		const at = plantOwned('dpkg');
+		const run = at.spawn(['--yes'], {
+			'BASH_FUNC_printf%%':
+				'() { [ "${FUNCNAME[1]:-}" != ergopti_desktop_exec ] || return 7; builtin printf "$@"; }'
+		});
+		assert.equal(run.status, 1);
+		assert.ok(fs.existsSync(at.entry));
+	});
 	check('a login entry that cannot be compared is told', () => {
 		const at = plantOwned('dpkg');
 		at.stub('sha256sum');

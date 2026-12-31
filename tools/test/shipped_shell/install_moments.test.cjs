@@ -37,8 +37,8 @@ const NO_SERVICE = ['--no-service'];
 const PARENT = () => `${text('install.native_bin_parent_unavailable')}\n`;
 
 /** A word of the shell that fails once, inside one function of the script. */
-const failing = (word, inside, when = 'true') => ({
-	[`BASH_FUNC_${word}%%`]: `() { if [ "\${FUNCNAME[1]:-}" = ${inside} ] && ${when}; then return 1; fi; ${word === 'sha256sum' ? 'command' : 'builtin'} ${word} "$@"; }`
+const failing = (word, inside, when = 'true', status = 1) => ({
+	[`BASH_FUNC_${word}%%`]: `() { if [ "\${FUNCNAME[1]:-}" = ${inside} ] && ${when}; then return ${status}; fi; ${word === 'sha256sum' ? 'command' : 'builtin'} ${word} "$@"; }`
 });
 
 /** Folders that are something else after the step that made them. */
@@ -184,6 +184,21 @@ function endings() {
 		const run = at.run(NO_SERVICE, failing('cd', '_prepare_source_network_runtime'));
 		assert.deepEqual([run.status, run.stderr], [1, '']);
 		assert.deepEqual(at.asked(), []);
+	});
+	check('a checkout whose folder is not read in time stops with the same status', () => {
+		const at = plantFedoraCheckout(cases);
+		// What `read` answers when TMOUT ends it.
+		const late = failing('read', '_prepare_source_network_runtime', 'true', 142);
+		const run = at.run(NO_SERVICE, late);
+		assert.deepEqual([run.status, run.stderr], [1, '']);
+		assert.deepEqual(at.asked(), []);
+	});
+	check('the command is listed even when its former name is gone meanwhile', () => {
+		const at = plantInstaller(cases);
+		at.stub('setup_permissions', `rm -- ${quote(at.former)}`);
+		assert.equal(at.run(NO_SERVICE).status, 0);
+		assert.equal(at.rows()['@command'], digestOf(at.command));
+		assert.ok(!('@wrapper' in at.rows()));
 	});
 	check('a dangling stamp of the source is not written through', () => {
 		const at = plantInstaller(cases, { checkout: true });
