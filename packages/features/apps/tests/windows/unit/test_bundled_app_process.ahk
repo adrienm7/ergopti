@@ -68,10 +68,10 @@ TestBundledAppProcess_WrongPassword() {
 	Pid := BundledAppsNative_Start(Command["executable"], Command["args"])
 	try {
 		Asked := WindowTitle(AppText("apps.encryptor.title_decrypt")) . " ahk_pid " . Pid
-		AssertTrue(WinWait(Asked, , 20) != 0, "the app asks for the password")
+		AssertTrue(WinWait(Asked, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0, "the app asks for the password")
 		ControlSetText("wrong", "Edit1", Asked)
 		ControlSend("{Enter}", "Edit1", Asked)
-		AssertTrue(WinWaitClose(Asked, AppText("apps.encryptor.prompt_password"), 20) != 0)
+		AssertTrue(WinWaitClose(Asked, AppText("apps.encryptor.prompt_password"), TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0)
 		Seen := _ABP_FirstWindow(Pid)
 		AssertContains(Seen.text, AppText("apps.encryptor.err_decrypt_failed"))
 		ProcessWaitClose(Pid, 20) ; host-bound: the app ends once its message is read
