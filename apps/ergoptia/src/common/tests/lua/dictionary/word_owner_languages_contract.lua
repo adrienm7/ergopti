@@ -62,7 +62,7 @@ local function with_owner(Recorder, body)
 			decode_json = function() return { layouts = {}, board = {}, languages = {} } end,
 			defer = function(fn) state.turns[#state.turns + 1] = fn end,
 			now_ms = function() return 0 end, keyboard = function() return nil end, key_text = function() return nil end,
-			changed = function() end, locales = function() return {} end, files = function() return files end,
+			changed = function() end, statistics = function() return { follow = function() end, check = function() end, touched = function() end } end, locales = function() return {} end, files = function() return files end,
 		})
 		body(owner, state)
 	end)

@@ -99,6 +99,7 @@ local function owner_world()
 		keyboard = function() return nil end,
 		key_text = function() return nil end,
 		changed = function() end,
+		statistics = function() return { follow = function() end, check = function() end, touched = function() end } end,
 		locales = function() return {} end,
 		files = function(arrived)
 			world.arrived = arrived
