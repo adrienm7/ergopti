@@ -369,7 +369,6 @@
 		"test:rename-app-names": "node ./tools/test/test-rename-app-names.cjs",
 		"test:hyphens": "node ./tools/test/test-hyphens.cjs",
 		"test:underscore-names": "node ./tools/test/test-underscore-names.cjs",
-		"test:rename-shared-to-common": "node ./tools/test/test-rename-shared-to-common.cjs",
 		"test:module-roots": "node ./tools/test/test-module-roots.cjs",
 		"test:rename-folder": "node ./tools/test/test-rename-folder.cjs",
 		"test:new-module": "node ./tools/test/test-new-module.cjs",
