@@ -7,10 +7,10 @@ import XCTest
 final class TypistTests: XCTestCase {
 	private let field = Field()
 
-	private func typist(_ layout: String = "ergopti", learned: String = "") throws -> Typist {
+	private func typist(_ layout: String = "ergopti", learned: String = "", in field: Field? = nil) throws -> Typist {
 		Typist(
 			layout: try Fixtures.layout(layout), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
-			spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: try Fixtures.words(learned: learned), target: field)
+			spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: try Fixtures.words(learned: learned), target: field ?? self.field)
 	}
 
 	private func type(_ text: String, _ typist: Typist) { for c in text { typist.type(String(c)) } }
@@ -23,6 +23,12 @@ final class TypistTests: XCTestCase {
 			typist.back()
 			XCTAssertEqual(field.before, left, "the space, then the hotstring, then one character")
 		}
+	}
+
+	/// The field goes away with its page, before the keyboard does.
+	func testWithoutAFieldTheOnlyLanguageStays() throws {
+		let typist = try typist(in: Field())
+		XCTAssertEqual(typist.language(), "fr")
 	}
 
 	func testAWordIsCorrectedThenKeptOnceTakenBack() throws {

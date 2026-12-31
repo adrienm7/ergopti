@@ -48,6 +48,10 @@ final class GivenTests: XCTestCase {
 		XCTAssertTrue(tally.hasChanged)
 		XCTAssertNil(tally.keys)
 		XCTAssertEqual(tally.languages, ["fr": 1])
+		var keys = Tally([.keys], most: 100)
+		keys.language("fr")
+		XCTAssertFalse(keys.hasChanged)
+		XCTAssertNil(keys.languages)
 	}
 
 	func testTheTotalsAreHalvedBeyondTheirMost() {

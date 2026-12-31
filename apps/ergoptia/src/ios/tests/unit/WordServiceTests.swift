@@ -33,6 +33,14 @@ final class WordServiceTests: XCTestCase {
 		XCTAssertNil(words.correct("Ma regle", next: .word("xqzt")))
 	}
 
+	func testTheLanguageOfATextIsTold() throws {
+		XCTAssertEqual(try Fixtures.words(offered: ["fr"]).written("anything"), "fr", "who writes one language writes it")
+		let both = try Fixtures.words(offered: ["fr", "en"])
+		XCTAssertEqual(both.written("je suis dans la maison "), "fr")
+		XCTAssertEqual(both.written("this is what they would have "), "en")
+		XCTAssertNil(both.written(""))
+	}
+
 	func testNothingIsAskedForNothing() throws {
 		let words = try Fixtures.words()
 		XCTAssertEqual(words.suggest("je ", max: 0), [])

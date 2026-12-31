@@ -99,6 +99,8 @@ public struct WidgetFaces: Sendable {
 		case .fresh: break
 		}
 		if row.counts.isEmpty { return nil }
+		// The keys are counted by layout.
+		if row.reads.contains(.keys), world.worn == nil { return .unopened }
 		let tally = world.given?.tally
 		return (row.id == "languages" ? tally?.languages == nil : tally?.keys == nil) ? .counting : nil
 	}

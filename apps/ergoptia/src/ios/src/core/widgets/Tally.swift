@@ -28,8 +28,6 @@ public struct Tally: Codable, Equatable, Sendable {
 	/// Those of the example.
 	init(keys: [String: [String: Int]], languages: [String: Int], most: Int) { (self.keys, self.languages, self.most) = (keys, languages, most) }
 
-	public var kinds: Set<Kind> { Set([keys.map { _ in .keys }, languages.map { _ in .languages }].compactMap { $0 }) }
-
 	var countsLanguages: Bool { languages != nil }
 
 	private func added(_ name: String, to list: [String: Int]) -> [String: Int] {

@@ -40,7 +40,7 @@ public struct Figures: Sendable {
 	/// Rounds, a half going up.
 	static func half(_ value: Double) -> Int { Int((value + 0.5).rounded(.down)) }
 
-	private func back(_ count: Int) -> Day { days.indices.contains(count) ? days[count] ?? Day() : Day() }
+	private func back(_ count: Int) -> Day { days[count] ?? Day() }
 
 	private func sum(_ count: Int, after skipped: Int = 0) -> Day { (skipped..<skipped + count).map(back).reduce(Day(), +) }
 
@@ -166,8 +166,9 @@ public struct Figures: Sendable {
 				speed: speed(now), words: words, percent: 100 * words / choice.goal, goal: choice.goal, accuracy: accuracy(now),
 				streak: streak(nil).now, saved: now.gain))
 		case "weekdays": return weekdays()
-		case "year": return squares(choice.goal)
-		default: preconditionFailure("\(choice.widget) shows no number")
+		default:
+			precondition(choice.widget == "year", "\(choice.widget) shows no number")
+			return squares(choice.goal)
 		}
 	}
 
@@ -316,9 +317,8 @@ enum DayNumber {
 	/// - Parameter name: « 2026-12-31 ».
 	static func of(_ name: String) -> Int {
 		let parts = name.split(separator: "-").compactMap { Int($0) }
-		guard parts.count == 3, let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else {
-			preconditionFailure("no date \(name)")
-		}
+		precondition(parts.count == 3, "no date \(name)")
+		let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))!
 		return Int(date.timeIntervalSince1970 / day)
 	}
 

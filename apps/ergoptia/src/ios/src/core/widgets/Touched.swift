@@ -23,11 +23,14 @@ public enum Touched {
 	/// - Parameter saved: The settings as the app wrote them, nil before the first change.
 	/// - Returns: The same after a touch, or nil when it changes no setting.
 	public static func settings(_ saved: Data?, after link: WidgetLink) throws -> Data? {
-		var file = try saved.map { try JSONSerialization.jsonObject(with: $0) as? [String: Any] ?? [:] } ?? [Name.values: [:], Name.families: [:]]
+		let read = try saved.map { try JSONSerialization.jsonObject(with: $0) } ?? [Name.values: [String: Any](), Name.families: [String: Any]()]
+		// Read as empty, a damaged file would lose every choice of the user at the first touch.
+		guard var file = read as? [String: Any], var values = file[Name.values] as? [String: Any] else {
+			throw KeyboardDataError("the settings hold no values")
+		}
 		var turns = file[Name.turns] as? [String: Int] ?? [:]
 		switch link {
 		case .wear(let theme):
-			var values = file[Name.values] as? [String: Any] ?? [:]
 			values[Name.theme] = theme
 			values[Name.accent] = nil
 			file[Name.values] = values

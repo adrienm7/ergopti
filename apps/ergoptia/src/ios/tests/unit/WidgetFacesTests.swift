@@ -165,6 +165,192 @@ final class WidgetFacesTests: XCTestCase {
 		}
 	}
 
+	/// A world with these days alone, each by how long ago it was.
+	private func typed(_ days: [Int: Statistics.Day], _ change: (inout WidgetWorld) -> Void = { _ in }) throws -> WidgetWorld {
+		var world = try example()
+		var statistics = Statistics()
+		for (back, day) in days { statistics.days[Statistics.name(of: now - Double(back) * 86_400)] = day }
+		world.told = .fresh(statistics)
+		change(&world)
+		return world
+	}
+
+	private func day(keys: Int = 1000, time: Int = 300_000) -> Statistics.Day {
+		var day = Statistics.Day()
+		(day.keys, day.time) = (keys, time)
+		return day
+	}
+
+	/// Someone who comes back after weeks: what is of this week is not known, and the rest still is.
+	func testAWeekWithoutTypingIsNoNumber() throws {
+		let faces = try faces(typed([20: day(), 100: day()]))
+		for widget in ["accuracy", "compare", "number", "speed_day"] {
+			let page = faces.page(WidgetChoice(widget), .small)
+			XCTAssertTrue(page.isSilent, widget)
+			XCTAssertFalse(page.spoken.contains(where: \.isNumber), page.spoken)
+		}
+		var week = WidgetChoice("saved")
+		week.period = 7
+		XCTAssertTrue(faces.page(week, .small).isSilent)
+		week = WidgetChoice("speed_trend")
+		week.period = 7
+		XCTAssertTrue(faces.page(week, .small).isSilent)
+		XCTAssertTrue(faces.page(WidgetChoice("speed_trend"), .large).spoken.contains("7 days : –, 30 days : 40, One year : 40"))
+		XCTAssertTrue(faces.page(WidgetChoice("dashboard"), .medium).spoken.contains("– words per minute"))
+		XCTAssertTrue(try self.faces(typed([100: day()])).page(WidgetChoice("weekdays"), .small).isSilent)
+	}
+
+	/// Keys without a time have no speed: the texts say so, and the other numbers stay.
+	func testKeysWithoutATimeHaveNoSpeed() throws {
+		let faces = try faces(typed([0: day(time: 0), 8: day(time: 0)]))
+		let compared = faces.page(WidgetChoice("compare"), .medium)
+		XCTAssertTrue(compared.spoken.contains("Speed : –"), compared.spoken)
+		let records = faces.page(WidgetChoice("records"), .medium)
+		XCTAssertTrue(records.spoken.contains("– WPM"), records.spoken)
+	}
+
+	/// The first hour of a day is one point: one name stands under it.
+	func testASingleHourHasOneName() throws {
+		let world = try typed([0: day()]) { world in
+			guard case .fresh(var statistics) = world.told else { return }
+			statistics.hours["2026-12-31"] = [9: day()]
+			world.told = .fresh(statistics)
+		}
+		guard case .line(let points, let first, let last)? = try faces(world).page(WidgetChoice("speed_day"), .small).blocks.last else {
+			return XCTFail("no line")
+		}
+		XCTAssertEqual(points, [1])
+		XCTAssertFalse(first.isEmpty)
+		XCTAssertEqual(last, "")
+	}
+
+	/// In the middle of a month, the year also holds days of the same month a year ago, which have no place among twelve.
+	func testAYearHasTwelveMonthsWheneverItEnds() throws {
+		let catalog = try Fixtures.widgets()
+		var statistics = Statistics()
+		statistics.days = ["2025-12-20": day(), "2026-12-15": day()]
+		var year = WidgetChoice("speed_trend")
+		year.period = 365
+		guard case .trend(let trend)? = Figures(statistics, today: "2026-12-15", weekStart: 1, catalog: catalog).answer(year) else {
+			return XCTFail("no trend")
+		}
+		XCTAssertEqual(trend.series, [Int?](repeating: nil, count: 11) + [40])
+	}
+
+	func testAReachedGoalSaysSo() throws {
+		var goal = WidgetChoice("goal")
+		goal.goal = 100
+		XCTAssertTrue(try texts(faces(example()).page(goal, .medium)).contains("The goal is reached"))
+	}
+
+	func testTheLanguagesBeyondTheFirstOnesAreTold() throws {
+		var world = try example()
+		world.given = Given(
+			tally: Tally(keys: [:], languages: ["fr": 50, "en": 30, "es": 10, "de": 6, "zz": 4], most: 1000), clips: [], emojis: [], learned: 0)
+		let faces = try faces(world)
+		XCTAssertTrue(faces.page(WidgetChoice("languages"), .small).spoken.contains("Others 10%"))
+		XCTAssertEqual(faces.page(WidgetChoice("clips"), .small).spoken, "Pinned clips, No pinned clip")
+	}
+
+	/// The keys are counted by layout: before the app was opened, nobody knows which one.
+	func testTheKeysWaitForTheirLayout() throws {
+		var world = try example()
+		world.worn = nil
+		for widget in ["keys_heat", "hands"] {
+			XCTAssertTrue(try faces(world).page(WidgetChoice(widget), .medium).spoken.contains("Open the app once"), widget)
+		}
+	}
+
+	/// A layout of another alphabet has none of the letters nor of the words, and every family may be off.
+	func testWhatALayoutCannotTeachIsNotAsked() throws {
+		var world = try example()
+		let worn = try worn()
+		let tones = worn.tones(.light, isDark: false)
+		world.worn = Worn(
+			typed: "own", layouts: [.init(id: "own", name: "Own", keys: [:], letters: [], words: [])], day: tones, night: tones, hasNight: false,
+			light: tones, dark: tones, themes: worn.themes, theme: "custom", hotstrings: [])
+		let faces = try faces(world)
+		for widget in ["find_key", "exercise", "hotstring"] { XCTAssertTrue(faces.page(WidgetChoice(widget), .small).isSilent, widget) }
+		XCTAssertEqual(world.worn?.exercise(now, catalog: try Fixtures.widgets()), [])
+		XCTAssertEqual(world.worn?.layout.text("KeyA"), "")
+		// From colors of one's own, the first theme comes next; and nothing calls them those of the phone.
+		XCTAssertEqual(world.worn?.next, .wear(worn.themes[0].id))
+		XCTAssertEqual(faces.page(WidgetChoice("next_theme"), .bar).spoken, "Next theme")
+	}
+
+	func testTheThemeOfThePhoneIsNamed() throws {
+		var world = try example()
+		world.worn = try worn { $0["theme"] = .text("system") }
+		XCTAssertTrue(try faces(world).page(WidgetChoice("next_theme"), .bar).spoken.contains("like the phone"))
+	}
+
+	func testTheLayoutsUsedStandSideBySide() throws {
+		var world = try example()
+		world.worn = try worn { settings in for layout in ["azerty", "ergopti"] { settings.layout = layout } }
+		guard case .tiles(let tiles, let columns)? = try faces(world).page(WidgetChoice("layouts"), .small).blocks.first else { return XCTFail("no tiles") }
+		XCTAssertEqual(columns, 2)
+		XCTAssertEqual(tiles.filter(\.isOn).map(\.link), [.type("ergopti")])
+		XCTAssertEqual(tiles.count, 2)
+	}
+
+	/// Where a tile does its own work, the whole widget must not take the touch.
+	func testOnlyTilesAreTouchedInside() throws {
+		let faces = try faces(example())
+		XCTAssertTrue(faces.page(WidgetChoice("symbols"), .small).isTouchedInside)
+		XCTAssertFalse(faces.page(WidgetChoice("goal"), .small).isTouchedInside)
+	}
+
+	func testTheExampleNeedsNoSettings() throws {
+		let world = WidgetWorld.example(nil, note: "", clips: [], now: now, catalog: try Fixtures.widgets())
+		XCTAssertFalse(try faces(world).page(WidgetChoice("goal"), .small).isSilent)
+	}
+
+	/// The app says which widgets start a count when they are added.
+	func testWhatCountsIsSaid() throws {
+		XCTAssertEqual(Set(try Fixtures.widgets().rows.filter(\.isCounted).map(\.id)), ["keys_heat", "hands", "languages"])
+	}
+
+	func testTheMostUsedKeyKeepsItsLetterReadable() throws {
+		let (worn, catalog) = (try worn(), try Fixtures.widgets())
+		XCTAssertEqual(try faces(example()).look.marks.line, catalog.look.marks.line)
+		XCTAssertGreaterThan(catalog.tinted.heat, catalog.tinted.tile)
+		XCTAssertNil(try faces(WidgetWorld(told: .never, worn: nil, given: nil, note: nil, now: now)).tones(WidgetChoice("goal"), isDark: false))
+		for theme in worn.themes {
+			let own = try XCTUnwrap(worn.after(.wear(theme.id)))
+			var world = try example()
+			world.worn = own
+			for color in WidgetChoice.Color.allCases {
+				for isDark in [false, true] {
+					var choice = WidgetChoice("keys_heat")
+					choice.color = color
+					let tones = try XCTUnwrap(faces(world).tones(choice, isDark: isDark))
+					XCTAssertEqual(tones.heat(nil), tones.warm)
+					XCTAssertEqual(tones.heat(0), tones.tile)
+					for share in [0.1, 0.5, 1] {
+						let fill = tones.heat(share)
+						XCTAssertGreaterThanOrEqual(WidgetTones.on(fill).contrast(with: fill), 7, "\(theme.id) \(color) \(isDark) \(share)")
+					}
+				}
+			}
+		}
+	}
+
+	/// On a middle gray no text reaches the contrast wanted: it is written in the farthest color, and nothing shows through.
+	func testOnAMiddleGrayTheFarthestColorIsTaken() throws {
+		let gray = try XCTUnwrap(Tone(hex: "777777"))
+		let theme = ThemeTones(top: gray, back: gray, key: gray, ink: gray, accent: gray)
+		let tones = WidgetTones(theme, transparency: 100, catalog: try Fixtures.widgets())
+		XCTAssertEqual([tones.ink, tones.dim, tones.accentText], [.black, .black, .black])
+		XCTAssertEqual(tones.opacity, 100)
+	}
+
+	func testAColorOfItsOwnFollowsThePhoneOrNot() throws {
+		let worn = try worn()
+		let (light, dark) = (worn.tones(.light, isDark: true), worn.tones(.dark, isDark: false))
+		XCTAssertNotEqual(light, dark)
+		XCTAssertEqual([worn.tones(.system, isDark: false), worn.tones(.system, isDark: true)], [light, dark])
+	}
+
 	func testALineStartsUnderItsLowestValue() {
 		XCTAssertEqual(WidgetFace.line([10, nil, 14]), [0.2, nil, 1])
 		XCTAssertEqual(WidgetFace.line([7]), [1])
@@ -192,5 +378,8 @@ final class WidgetFacesTests: XCTestCase {
 		XCTAssertEqual(english.hour(15).replacingOccurrences(of: "\u{202f}", with: " "), "3 PM")
 		XCTAssertEqual(french.day("2026-01-02"), "2 janvier")
 		XCTAssertEqual(english.signed(-12, isPercent: true), "−12%")
+		XCTAssertEqual(try say("en", country: "GB").hour(15), "15:00", "a number alone is no hour")
+		XCTAssertEqual(english.language("zzz"), "Zzz", "a language nobody has a name for")
+		XCTAssertThrowsError(try WidgetSay(strings: Data("(1)".utf8), locale: Locale(identifier: "en")))
 	}
 }

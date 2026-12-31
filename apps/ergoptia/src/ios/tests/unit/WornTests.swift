@@ -52,7 +52,8 @@ final class WornTests: XCTestCase {
 	func testATouchBeforeAnySettingIsWritten() throws {
 		XCTAssertEqual(try settings(XCTUnwrap(Touched.settings(nil, after: .wear("rose")))).text("theme"), "rose")
 		XCTAssertNil(try Touched.settings(nil, after: .copy("a")))
-		XCTAssertThrowsError(try Touched.settings(Data("{".utf8), after: .wear("rose")))
+		// Read as empty, a damaged file would lose the choices of the user.
+		for damaged in ["{", "[]", "{}"] { XCTAssertThrowsError(try Touched.settings(Data(damaged.utf8), after: .wear("rose")), damaged) }
 	}
 
 	/// The widgets show the choice at once, and find the same when the app or the keyboard writes it again.

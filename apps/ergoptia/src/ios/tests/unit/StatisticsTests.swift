@@ -293,6 +293,17 @@ final class StatisticsTests: XCTestCase {
 		XCTAssertEqual([today(counter).keys, today(counter).errors, today(counter).produced], [7, 1, 0])
 	}
 
+	/// Another number of helpers would give each its neighbor's keys.
+	func testADayWithAnotherNumberOfHelpersIsRefused() {
+		func day(_ saved: String) throws -> Statistics.Day {
+			try JSONDecoder().decode(
+				Statistics.Day.self, from: Data("{\"keys\":1,\"errors\":0,\"time\":1,\"produced\":0,\"replaced\":0\(saved)}".utf8))
+		}
+		XCTAssertEqual(try day("").saved, [0, 0, 0])
+		XCTAssertEqual(try day(",\"saved\":[1,2,3]").saved, [1, 2, 3])
+		XCTAssertThrowsError(try day(",\"saved\":[1,2]"))
+	}
+
 	/// What the user copied or saved is no typing.
 	func testATextKeptIsNoTyping() throws {
 		let field = Field()

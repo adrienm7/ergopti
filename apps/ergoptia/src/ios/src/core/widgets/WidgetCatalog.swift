@@ -153,9 +153,4 @@ public struct WidgetCatalog: Decodable, Sendable {
 		guard let row = rows.first(where: { $0.id == id }) else { preconditionFailure("no widget \(id)") }
 		return row
 	}
-
-	/// What must be counted for these widgets.
-	public func counted(for ids: Set<String>) -> Set<Tally.Kind> {
-		Set(rows.filter { ids.contains($0.id) }.compactMap { Tally.Kind(rawValue: $0.counts) })
-	}
 }

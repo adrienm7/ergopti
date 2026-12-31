@@ -64,7 +64,7 @@ struct WidgetFace {
 
 	/// Each value of a list from 0 to 1, the largest being 1.
 	private func scaled(_ values: [Int?], from least: Double = 0) -> [Double?] {
-		let most = Double(max(1, values.compactMap { $0 }.max() ?? 1))
+		let most = Double(values.compactMap { $0 }.reduce(1, max))
 		return values.map { value in value.map { $0 <= 0 ? 0 : least + (1 - least) * Double($0) / most } }
 	}
 
@@ -229,7 +229,7 @@ struct WidgetFace {
 		let wrong = say("text.corrected", ["count": n(accuracy.erased)])
 		said(wrong)
 		// From just under the worst day: otherwise every bar would look the same, and the number says how high they are.
-		let low = accuracy.series.compactMap { $0 }.min() ?? 0
+		let low = accuracy.series.compactMap { $0 }.reduce(accuracy.accuracy, min)
 		let bars = scaled(accuracy.series.map { $0.map { $0 - low + 1 } }, from: 0.35)
 		return (head(period(DayNumber.week)), [.beside(
 			told + [.text(wrong, .small, .dim)], [.bars(bars, labels: lately(accuracy.first), now: accuracy.today)])])
@@ -341,11 +341,12 @@ struct WidgetFace {
 		let rows = catalog.keyRows.all.map { $0.filter { layout.keys[$0] != nil } }
 		let starts = catalog.look.stagger
 		return .keys(WidgetPage.Keys(
-			rows: rows.map { $0.map(cap) }, starts: starts, width: zip(rows, starts).map { Double($0.count) + $1 }.max() ?? 1))
+			rows: rows.map { $0.map(cap) }, starts: starts, width: zip(rows, starts).map { Double($0.count) + $1 }.reduce(1, max)))
 	}
 
 	private mutating func heat(_ heat: Answer.Heat) -> Shown {
-		guard let layout = faces.world.worn?.layout else { return silent(.unopened) }
+		// Without a layout this widget says why (`silence`).
+		let layout = faces.world.worn!.layout
 		let picture = keys(layout) { .init(text: layout.text($0), heat: Double(heat.heat[$0] ?? 0) / 1000) }
 		let top = heat.top.map { WidgetPage.Part(name: layout.text($0.code), value: say.permille($0.share), share: Int(($0.share + 5) / 10)) }
 		spoken += top.prefix(catalog.limits.spokenKeys).map { "\($0.name) \($0.value)" }
@@ -438,8 +439,9 @@ struct WidgetFace {
 		case "hotstring": return hotstring(worn)
 		case "themes": return themes(worn)
 		case "layouts": return layouts(worn)
-		case "next_theme": return nextTheme(worn)
-		default: preconditionFailure("nothing fills \(row.id)")
+		default:
+			precondition(row.id == "next_theme", "nothing fills \(row.id)")
+			return nextTheme(worn)
 		}
 	}
 
@@ -495,7 +497,7 @@ struct WidgetFace {
 
 	/// How many tiles a size holds, and in how many columns.
 	private func room(_ count: Int) -> (count: Int, columns: Int) {
-		let (columns, rows) = size == .small ? (3, 3) : size == .medium ? (6, 2) : (6, 4)
+		let (columns, rows) = size == .small ? (3, 3) : (6, 2)
 		return (min(count, columns * rows), columns)
 	}
 
@@ -565,7 +567,8 @@ struct WidgetFace {
 
 	private mutating func nextTheme(_ worn: Worn) -> Shown {
 		let isOurs = worn.themes.contains { $0.id == worn.theme }
-		let name = isOurs ? say.theme(worn.theme) : say("option.color_system")
+		// The widgets have no name for the others, those the user made among them.
+		let name = isOurs ? say.theme(worn.theme) : worn.theme == "system" ? say("option.color_system") : ""
 		said(name)
 		return (nil, [.badge(symbol: WidgetSign.of(row.icon), name: size == .circle ? "" : say("name.\(row.id)"), about: size == .circle ? "" : name, .accent)])
 	}

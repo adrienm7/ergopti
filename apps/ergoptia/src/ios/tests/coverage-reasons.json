@@ -208,9 +208,49 @@
 				"why": "caller"
 			}
 		],
-		"Braille.swift": [
+		"ForWidgets.swift": [
 			{
-				"at": "guard let dots = BrailleCode.cell(of: signal) else { preconditionFailure(\"« \\(signal) » is no dot\") }",
+				"at": "guard let typed = layouts.first else { preconditionFailure(\"no layout to show\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"Figures.swift": [
+			{
+				"at": "precondition(choice.widget == \"year\", \"\\(choice.widget) shows no number\")",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "precondition(parts.count == 3, \"no date \\(name)\")",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"WidgetCatalog.swift": [
+			{
+				"at": "guard let row = rows.first(where: { $0.id == id }) else { preconditionFailure(\"no widget \\(id)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"WidgetFace.swift": [
+			{
+				"at": "precondition(row.id == \"next_theme\", \"nothing fills \\(row.id)\")",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"WidgetSay.swift": [
+			{
+				"at": "guard let text = texts[name] else { preconditionFailure(\"no text \\(name)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"WidgetSign.swift": [
+			{
+				"at": "guard let sign = all[icon] else { preconditionFailure(\"no symbol for \\(icon)\") }",
 				"missed": 1,
 				"why": "caller"
 			}
