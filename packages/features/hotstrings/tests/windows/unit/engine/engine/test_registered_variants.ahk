@@ -51,7 +51,7 @@ _HRV_Shown(Register) {
 _HRV_Capitals() {
 	for Row in [
 			; A star entry is one, conformed to the capitals typed when it fires.
-			["*", "Ab★", "xY", "ab★>xY"], ["*", "a b★", "x", "a_b★>x | a~b★>x | a b★>x"], ["*", "", "x", ""],
+			["*", "Ab★", "xY", "ab★>xY"], ["*", "a b★", "x", "a_b★>x | a~b★>x | a b★>x"], ["*", "", "x", ""], ["", "", "x", ""],
 			; Without the star, the lower-case, upper-case and title forms.
 			["", "ab", "xy z", "ab>xy z | AB>XY Z | Ab>Xy z"], ["", "AB", "PowerPoint", "ab>PowerPoint | AB>POWERPOINT | Ab>PowerPoint"],
 			["", "é", "x", "é>x | É>X"], ["", "a★", "xy", "a★>xy | A★>Xy"], ["", "1b", "x", "1b>x | 1B>X"],

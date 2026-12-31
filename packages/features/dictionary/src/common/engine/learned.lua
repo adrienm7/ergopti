@@ -320,8 +320,6 @@ end
 --- @param word string
 local function drop_pair(memory, before, word)
 	local after = memory.pairs[before]
-	if after == nil then return end
-	if after[word] == nil then return end
 	after[word] = nil
 	memory.pair_count = memory.pair_count - 1
 	if #Host.values(after) == 0 then memory.pairs[before] = nil end

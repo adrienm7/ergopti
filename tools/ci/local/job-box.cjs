@@ -161,6 +161,13 @@ class Box {
 		Object.assign(this, { name, user, folder });
 		const print = (text) => docker(['exec', '-u', user, name, 'sh', '-c', `printf %s "${text}"`]);
 		this.home = isHosted ? print('$HOME') : path.join(folder, 'home');
+		/** The private folder a login gives an account; a job's own image has none. */
+		this.runtime = isHosted ? `/run/user/${runnerUid()}` : null;
+		if (this.runtime)
+			docker([
+				...['exec', '-u', 'root', name, 'install', '--directory', '--mode=700'],
+				...[`--owner=${user}`, `--group=${user}`, this.runtime]
+			]);
 		/** The PATH a step starts with. */
 		this.path = print('$PATH');
 	}

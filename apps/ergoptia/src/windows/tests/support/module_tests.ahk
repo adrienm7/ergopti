@@ -809,6 +809,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/test_terminator_records.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_terminators.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_typed_word.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/test_user_extension_folder.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_word_expander_commands.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_typography.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_typography_layer.ahk"] := true
@@ -1884,6 +1885,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/sequences/test_sequences_watch_pause.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_async_job.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_counted_nul.ahk"] := true
+		Names["unit/shortcuts/engine/take_note/test_pause_during_lookup.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_document_owner.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_probe_decisions.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_pause_lifecycle_owner.ahk"] := true
@@ -1934,6 +1936,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_physical_press_altgr.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_shortcut_delivery.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_slots_model.ahk"] := true
+		Names["unit/shortcuts/engine/test_program_provider_policy.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_providers.ahk"] := true
 		Names["unit/shortcuts/engine/test_restore_row.ahk"] := true
 		Names["unit/shortcuts/engine/test_run_program_actions.ahk"] := true
@@ -2921,6 +2924,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_terminator_records.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_terminators.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_typed_word.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_user_extension_folder.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_word_expander_commands.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_typography.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_typography_layer.ahk
@@ -3996,6 +4000,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_watch_pause.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_async_job.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_counted_nul.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_pause_during_lookup.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_document_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_probe_decisions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_pause_lifecycle_owner.ahk
@@ -4046,6 +4051,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_press_altgr.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_shortcut_delivery.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_slots_model.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_provider_policy.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_providers.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_restore_row.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_run_program_actions.ahk

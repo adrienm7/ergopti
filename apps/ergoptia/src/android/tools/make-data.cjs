@@ -112,9 +112,45 @@ const touch = (...file) =>
 	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', ...file);
 /** The signs that wrap a selection, which the computers own. */
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
+/** What the space before a sign of French follows, which the computers own. */
+const TYPOGRAPHY = repoPaths.abs('ergoptia.shared', 'hotstrings/data/typography.json');
 /** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
+const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants.toml');
+/** The rules of the file of words, which own how it begins and the most times a line may count. */
+const FILE_RULES = repoPaths.abs('dictionary.package', 'src', 'common/engine/learned_share.lua');
+const FRENCH = repoPaths.abs('i18n.package', 'locales/fr.json');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
+/** What a file of learned words changed, or why nothing did: the sentences of every system. */
+const IMPORT_TEXT = 'learned_words.import';
+const camel = (id) => id.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+/** A constant the rules of the file of words own. */
+function fileRule(name) {
+	const found = new RegExp(`^local ${name} = (.+)$`, 'm').exec(fs.readFileSync(FILE_RULES, 'utf8'));
+	if (!found) throw new Error(`${FILE_RULES}: no ${name}`);
+	return JSON.parse(found[1]);
+}
+
+/** The numbers of the learned words every system shares, and what a file of them is. */
+function learnedWords() {
+	const { learned } = parse(fs.readFileSync(DICTIONARY, 'utf8'));
+	const numbers = Object.entries(learned).filter(([, value]) => typeof value === 'number');
+	return {
+		...Object.fromEntries(numbers.map(([id, value]) => [camel(id), value])),
+		exportFile: learned.export_file,
+		fileHeader: fileRule('HEADER'),
+		fileVersion: fileRule('VERSION'),
+		mostTimes: fileRule('MOST_TIMES')
+	};
+}
+
+/** The sentences about a file of learned words, each by its short name. */
+const importTexts = () =>
+	Object.fromEntries(
+		Object.entries(readJson(FRENCH))
+			.filter(([id]) => id.startsWith(IMPORT_TEXT) && id !== IMPORT_TEXT)
+			.map(([id, text]) => [camel(id.slice(IMPORT_TEXT.lastIndexOf('.') + 1)), text])
+	);
 
 /** What the result of a sum reads on every system. */
 const SUMS = repoPaths.abs('hotstrings.catalog', 'common', 'typed_sum.json');
@@ -192,6 +228,7 @@ function tuning() {
 	const { rule } = readJson(SUMS);
 	return {
 		...data,
+		learned: learnedWords(),
 		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
 		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word },
 		sums: {
@@ -199,7 +236,34 @@ function tuning() {
 			exponentDigits: rule.exponent_digits,
 			mostPower: rule.most_power,
 			mostFactorial: rule.most_factorial
-		}
+		},
+		typography: { ...data.typography, ...signSpaces() }
+	};
+}
+
+/** What the space before a sign of French follows, as the computers read it (typography.json). */
+function signSpaces() {
+	const { languages, code, ...data } = readJson(TYPOGRAPHY);
+	const french = languages.fr;
+	return {
+		quotes: french.quote_open + french.quote_close,
+		quoteSpace: french.quote_space,
+		signSpaces: Object.entries(french.sign_spaces).map(([sign, space]) => sign + space),
+		afterSign: Object.entries(data.after_sign).map(([sign, next]) => sign + next),
+		noBreak: data.no_break,
+		beforeSpacedSign: data.before_spaced_sign,
+		beforeGluedSign: data.before_glued_sign,
+		wordChars: code.word_chars,
+		lineMarkers: code.line_markers,
+		urlSchemes: code.url_schemes
+	};
+}
+
+/** The texts of the phones, with those that the page of the learned words shows on every system. */
+function texts() {
+	return {
+		...readJson(touch('texts.json')),
+		learned: importTexts()
 	};
 }
 
@@ -295,9 +359,9 @@ function sharedClass() {
 			SumNames: sumNames(),
 			Defaults: defaultsTable(settingsPages().declared),
 			Tuning: tuning(),
-			Texts: readJson(touch('texts.json'))
+			Texts: texts()
 		}
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics, sumNames, tuning });
+module.exports = Object.freeze({ settingsPages, sharedClass, statistics, sumNames, texts, tuning });

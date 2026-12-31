@@ -467,7 +467,7 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the device (and, on a phone, in its backups), and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.
+A word typed several times is offered from then on. Everything stays on the device (and, on a phone, in its backups), and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. The same file goes from a computer to a phone and back, and its words join those already there. On Android, it can also be corrected.
 
 For example: After typing a street name twice, its first letters are enough.
 
@@ -488,12 +488,12 @@ Settings: Keep the sensitive copies for · Keep what is copied in a private wind
 
 ### Dictation
 
-What is said aloud is written. On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.
+What is said aloud is written. On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, until a silence whose length can be set. It writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.
 
 - Linux: Linux desktops come with no dictation that a program can start.
 - iOS: iOS keeps the microphone from every added keyboard. Its own dictation stays.
 
-Settings: Language · Go on after a pause · Signs said aloud · Orders said aloud · Sound at the start
+Settings: Language · Go on after a pause · Stop after a silence · Signs said aloud · Orders said aloud · Sound at the start
 
 <a id="gif-search"></a>
 
@@ -712,7 +712,7 @@ For example: recieve becomes “receive”.
 
 ### Typography
 
-Quotation marks, apostrophes, dashes and no-break spaces are written as in a book. The rules follow the language chosen, French or English for example, and each has its own switch.
+Quotation marks, apostrophes, dashes and no-break spaces are written as in a book. The rules follow the language chosen, French, French of Canada or English for example, and each has its own switch.
 
 For example: Three dots become “…”.
 

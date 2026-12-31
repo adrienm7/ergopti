@@ -94,6 +94,11 @@ function refuseLambdas(classes) {
 		);
 }
 
+/** Compiles sources for the Java that R8 reads. */
+function compile(rest) {
+	run('javac', ['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8', ...rest]);
+}
+
 /** The manifest and the strings, with the names and the version of the manifests. */
 function resources() {
 	const values = {

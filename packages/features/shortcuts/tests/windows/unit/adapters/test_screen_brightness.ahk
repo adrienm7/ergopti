@@ -31,6 +31,13 @@ _SBT_Corpus() {
 }
 Test("screen brightness: independent native percentage and refusal corpus", _SBT_Corpus)
 
+_SBT_ImpossibleReading() {
+	for Before in [-1, 101, "50", 50.0]
+		AssertThrows(BrightnessTarget.Bind(_SBT_Data(), "brightness_up", Before), "a reading no screen gives sets nothing")
+	AssertEqual(100, BrightnessTarget(_SBT_Data(), "brightness_up", 100), "control: the brightest reading is one")
+}
+Test("screen brightness: an impossible reading sets nothing", _SBT_ImpossibleReading)
+
 class _SBT_Process {
 	__New() {
 		this.starts := 0

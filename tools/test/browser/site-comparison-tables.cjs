@@ -13,8 +13,9 @@
  *
  * ROOT CAUSE ENCODED:
  * The maintainer saw, on 2026-12-29, a table without our app, whose names stood lower
- * than the rest of their row. On 2026-12-31 the taller font of a CI machine put the names
- * that took the focus under the head: the room above them was a fixed one.
+ * than the rest of their row. On 2026-12-31 the names that took the focus went under the
+ * head on the CI machines: their browsers ignored the margin of the name in a focus. The
+ * room is the padding of the box since then.
  * ==============================================================================
  */
 
@@ -114,6 +115,9 @@ async function exerciseWideWords(page, route) {
 	await style.evaluate((element) => element.remove());
 }
 
+/** Two frames: before the first one, Chromium 143 still places a note without the scroll. */
+const drawn = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+
 /** Every « Partly » of ours says why, in a note that fits the screen and closes with Escape. */
 async function exerciseReasons(page, route) {
 	const asks = page.locator(`${BOX} .ours .ask`);
@@ -126,6 +130,7 @@ async function exerciseReasons(page, route) {
 		await ask.focus();
 		await page.keyboard.press('Enter');
 		assert.match((await note.innerText()).trim(), /\w/, `${route}: the note says why`);
+		await page.evaluate(drawn);
 		const box = await note.evaluate((element) => {
 			const { left, top, right, bottom } = element.getBoundingClientRect();
 			return { left, top, right: innerWidth - right, bottom: innerHeight - bottom };

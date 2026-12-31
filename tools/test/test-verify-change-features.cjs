@@ -28,6 +28,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { expand: repoExpand, rel } = require('#paths');
 const { keptPath } = require('../lib/drivers/driver-tests.cjs');
+const { checkDeclaredSettings } = require('./lib/declared-settings-check.cjs');
 const Features = require('./lib/change-features.cjs');
 
 const APP = Features.APP_ROOT;
@@ -223,6 +224,7 @@ for (const [gate, driver] of Object.entries(DRIVER_OF)) {
 		`--all keeps the complete ${driver} suite`
 	);
 }
+checkDeclaredSettings({ check, selectGates, runnable: runnableCount });
 // The recommended navigation layer belongs to layouts, and the Linux tap-hold
 // manager's tests read it through two helpers: its change once reached dev with
 // six of them red, unseen before CI (2026-12-23).

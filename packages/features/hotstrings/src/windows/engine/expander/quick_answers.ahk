@@ -803,6 +803,9 @@ QuickAnswers_Prepared(Language, Kind := "units") {
 	if _QuickPrepared.Has(Asked)
 		return _QuickPrepared[Asked]
 	Words := _Quick_Words()["languages"]
+	; « fr-CA » asks as « fr » does.
+	if !Words.Has(Language)
+		Language := StrSplit(Language, "-")[1]
 	Codes := (Language == English || !Words.Has(Language)) ? [English] : [Language, English]
 	Languages := []
 	for Code in Codes

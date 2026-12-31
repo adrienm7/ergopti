@@ -393,3 +393,153 @@ _OBW_Refit(Epoch) {
 	} finally Host.Destroy()
 }
 Test('onboarding host: only a live visible web view follows the window', _OBW_WithHost.Bind(_OBW_Refit))
+
+
+
+
+
+; =====================================
+; =====================================
+; ======= 4/ Opening the window =======
+; =====================================
+; =====================================
+
+; Opens the wizard with WebView2 said present and its window replaced by a fake;
+; Extra answers for other functions. Returns what the opening did.
+_OBW_Open(Extra := Map(), Shown := (*) => 0, Added := (*) => 0) {
+	Seen := { result: "", threw: "", lines: "", destroyed: 0, made: 0 }
+	Window := { Add: (This, *) => (Added.Call(), { Hwnd: 0 }), OnEvent: (*) => 0, Show: (*) => Shown.Call(), Destroy: (*) => Seen.destroyed += 1 }
+	Answers := Map("WebView_RequireAvailable", (*) => true, "WebView_DressWindow", (*) => 0, "Gui_Create", (*) => (Seen.made += 1, Window))
+	for Name, Answer in Extra
+		Answers[Name] := Answer
+	Seen.lines := CoreCapturedLog(() => _LMDB_Watching(Answers, Work))
+	Work(Log) {
+		try Seen.result := _Onboarding_TryWeb()
+		catch as Err
+			Seen.threw := Err.Message
+	}
+	return Seen
+}
+_OBW_Supersede(*) {
+	global _OnbWeb_SessionEpoch
+	_OnbWeb_SessionEpoch += 1
+}
+
+_OBW_OpenTwice(Epoch) {
+	global _ob_gui, _OnbWeb_SessionEpoch
+	_ob_gui := { Hwnd: 77 }, Presented := []
+	Seen := _OBW_Open(Map("WMPresentWindow", (Window, *) => Presented.Push(Window.Hwnd)))
+	AssertTrue(Seen.result)
+	AssertEqual("1 77 0", Presented.Length . " " . Presented[1] . " " . Seen.made, "the open wizard comes forward, no second one is made")
+	AssertEqual(Epoch, _OnbWeb_SessionEpoch, "the page already shown stays the current one")
+	; The other click opened its window between the two looks.
+	_ob_gui := 0
+	Late(Value) {
+		global _ob_gui
+		_ob_gui := { Hwnd: 78 }
+		return (Func.Prototype.Call)(Critical, Value)
+	}
+	Seen := _OBW_Open(Map("Critical", Late))
+	AssertEqual("1 0", Seen.result . " " . Seen.made)
+	AssertEqual(Epoch, _OnbWeb_SessionEpoch)
+}
+Test('onboarding host: a second opening brings the first window forward', _OBW_WithHost.Bind(_OBW_OpenTwice))
+
+_OBW_OpenRefused(Epoch) {
+	global _ob_gui
+	Seen := _OBW_Open(Map("_OnbWeb_Geometry", (*) => _OGW_Raise("no size")))
+	AssertEqual("0 0", Seen.result . " " . Seen.made)
+	AssertEqual(1, CoreCapturedLogCount(Seen.lines, "[ERROR] [Onboarding]", "The wizard cannot be sized from apps.manifest.json: no size"))
+	; Closed or replaced while Windows builds it: the window made for nothing goes away.
+	Seen := _OBW_Open(, , _OBW_Supersede)
+	AssertEqual("0 1", Seen.result . " " . Seen.destroyed)
+	AssertEqual(0, _ob_gui)
+	Seen := _OBW_Open(, () => _OGW_Raise("no screen"))
+	AssertEqual("no screen 1", Seen.threw . " " . Seen.destroyed, "a window that cannot be shown is closed and said")
+	AssertEqual(0, _ob_gui, "so the next opening makes a new one")
+	Seen := _OBW_Open(, () => (_OBW_Supersede(), _OGW_Raise("no screen")))
+	AssertEqual("0  0", Seen.result . " " . Seen.threw . " " . Seen.destroyed, "a window already replaced belongs to its successor")
+}
+Test('onboarding host: a window that cannot open leaves nothing behind', _OBW_WithHost.Bind(_OBW_OpenRefused))
+
+
+
+
+
+; =====================================
+; =====================================
+; ======= 5/ Superseded answers =======
+; =====================================
+; =====================================
+
+_OBW_Choices(Epoch) {
+	Saved := [], Armed := []
+	Answers := Map("ReadingPrefs_Set", (Key, Value) => (Saved.Push(Key . "=" . Value), true), "SetTimer", (Fn, Period, *) => Armed.Push(Period))
+	for Key, PageName in ReadingPrefs_Names() {
+		Message := '{"action":"setReadingPreference","name":"' . PageName . '","value":"large"}'
+		_LMDB_Watching(Answers, (Log) => (_OBW_Post(Epoch, Message),
+			_OBW_Post(Epoch, '{"action":"registerGesturesAuto"}')))
+		AssertEqual(Key . "=large", Saved[1], "the reader's choice is saved as the menu saves it")
+		AssertEqual(1, Armed.Length, "the elevation prompt never opens inside the page's own call")
+		AssertEqual(-1, Armed[1])
+		return
+	}
+}
+Test('onboarding bridge: a reading choice is saved and a gesture click runs after the call', _OBW_WithHost.Bind(_OBW_Choices))
+
+_OBW_SilentPage(Epoch) {
+	global _OnbWeb_Ready, _OnbWeb_Queue
+	Sent := []
+	Lines := CoreCapturedLog(() => _LMDB_Watching(Map("_OnbWeb_InjectInitData", (Session) => Sent.Push(Session)), (Log) => _OnbWeb_SafetyFlush()))
+	AssertEqual("1 " . Epoch, Sent.Length . " " . Sent[1], "a page that never says it is ready is filled anyway")
+	AssertEqual(1, CoreCapturedLogCount(Lines, "[WARNING] [Onboarding]", "did not signal ready"))
+	AssertTrue(_OnbWeb_Ready)
+	_LMDB_Watching(Map("_OnbWeb_InjectInitData", (Session) => Sent.Push(Session)), (Log) => (_OnbWeb_SafetyFlush(), _OnbWeb_SafetyFlush(Epoch + 1)))
+	AssertEqual(1, Sent.Length, "a ready page is left alone")
+	_OnbWeb_RunScript(Epoch, "x()")
+	_OnbWeb_RunScript(Epoch + 1, "x()")
+}
+Test('onboarding host: a page that stays silent is filled once', _OBW_WithHost.Bind(_OBW_SilentPage))
+
+; The window is closed or reopened while each step reads or writes: its answer is for nobody.
+_OBW_ClosedMeanwhile(Epoch) {
+	global _OnbWeb_SessionEpoch, _OnbWeb_Queue, _ob_gui
+	_ob_gui := { Destroy: (*) => _OGW_Raise("the new window was closed") }
+	Told := [], Ignore := (*) => Told.Push(1), Read := (*) => (Told.Push(1), Map())
+	Catalogue := Map("OnboardingCatalogue", (*) => (_OBW_Supersede(), Map()))
+	Committed := Map("_Onboarding_Commit", (*) => Told.Push(1), "_Onboarding_ShowError", (*) => Told.Push(1))
+	for Row in [["the values of the first page", Catalogue, () => _OnbWeb_InjectInitData(, Read, Ignore)],
+		["the values of another folder", Catalogue, () => _OnbWeb_LoadExistingConfig("C:\x", 1, , Read)],
+		["the reason logged", Map("LoggerError", _OBW_Supersede), () => _OnbWeb_OpenFailed("why", _OnbWeb_SessionEpoch, Ignore)],
+		["the reason read", Map(), () => _OnbWeb_OpenFailed("why", _OnbWeb_SessionEpoch, _OBW_Supersede)],
+		["the answers checked", _OBW_And(Committed, "_OnbWeb_FinishPlan", (*) => (_OBW_Supersede(), Map())), () => _OnbWeb_Finish(Map())],
+		["the answers refused", _OBW_And(Committed, "_OnbWeb_FinishPlan", (*) => "why", "LoggerError", _OBW_Supersede), () => _OnbWeb_Finish(Map())],
+		["the answers accepted", _OBW_And(Committed, "_OnbWeb_FinishPlan", (*) => Map("rows", [], "tap_hold_keys", []), "LoggerInfo", _OBW_Supersede),
+			() => _OnbWeb_Finish(Map())],
+	] {
+		Answer := "", Work := Row[3]
+		_LMDB_Watching(Row[2], (Log) => Answer := Work.Call())
+		AssertEqual(0, Answer, Row[1])
+		AssertEqual(0, Told.Length, Row[1])
+	}
+	AssertEqual(0, _OnbWeb_Queue.Length, "nothing is sent to the page that took its place")
+}
+_OBW_And(Base, Pairs*) {
+	All := Base.Clone()
+	All.Set(Pairs*)
+	return All
+}
+Test('onboarding host: a window closed meanwhile gets no late answer', _OBW_WithHost.Bind(_OBW_ClosedMeanwhile))
+
+_OBW_BrokenCatalogue(Epoch) {
+	global _OnbWeb_Queue
+	Broken := Map("OnboardingCatalogue", (*) => _OGW_Raise("no catalogue"))
+	Lines := CoreCapturedLog(() => _LMDB_Watching(Broken, (Log) => AssertFalse(_OnbWeb_LoadExistingConfig("C:\x", 1))))
+	AssertEqual(1, CoreCapturedLogCount(Lines, "[ERROR] [Onboarding]", "loadExistingConfig refused: no catalogue"))
+	Answers := Map("locale", "en", "config_dir", "", "operations", [], "import_now", TOML_Bool(false))
+	_LMDB_Watching(Broken, (Log) => AssertEqual("the onboarding catalogue is unavailable: no catalogue", _OnbWeb_FinishPlan(Answers)))
+	_LMDB_Watching(Map("OnboardingAnswerRows", (*) => [], "OnboardingTapHoldKeys", (*) => "an unknown key"), (Log) =>
+		AssertEqual("an unknown key", _OnbWeb_FinishPlan(Answers)))
+	AssertEqual(0, _OnbWeb_Queue.Length)
+}
+Test('onboarding host: a catalogue that cannot be read refuses the answers', _OBW_WithHost.Bind(_OBW_BrokenCatalogue))

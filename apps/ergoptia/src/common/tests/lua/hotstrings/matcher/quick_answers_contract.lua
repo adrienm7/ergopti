@@ -124,6 +124,7 @@ local function run_units(helpers)
 
 		helpers.it("a language without words is read in English", function()
 			helpers.assert_eq(QuickAnswers.of("10 km to miles =", false, QuickAnswers.prepare(SumData.read, "xx", "units")), "6.21371 mi")
+			helpers.assert_eq(QuickAnswers.of("combien font 10 km en m =", false, QuickAnswers.prepare(SumData.read, "fr-CA", "units")), "10000 m")
 		end)
 	end)
 end

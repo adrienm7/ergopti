@@ -20,6 +20,7 @@ local PersonalFileMenu = require("menu.engine.personal_files")
 local RowEntries = require("menu.engine.rows.row_entries")
 local Languages = require("hotstrings.engine.languages")
 local LocaleTable = require("_generated.locale_table")
+local LocaleVariants = require("_generated.locale_variants")
 local MagicKey = require("hotstrings.engine.magic_key")
 local MagicFrame = require("menu.engine.frames.magic_frame")
 local PersonalInfoSource = require("menu.engine.frames.personal_info_source")
@@ -1118,7 +1119,8 @@ local function _manifest_hotstring_rows(ctx, config)
 		local TypographySettings = require("hotstrings.engine.dynamic.typography.typography_settings")
 		return {
 			t = i18n_safe, settings = TypographySettings.current(), languages = TypographySettings.languages(),
-			label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
+			label = function(code) return Languages.label(code, LocaleTable, LocaleVariants) end,
+			name = function(code) return Languages.name(code, LocaleTable, LocaleVariants) end,
 			set = function(name, value) return language_changed(TypographySettings.set(name, value)) end,
 		}
 	end

@@ -2106,7 +2106,8 @@ family = "setting"
 type = "boolean"
 description_key = "menu.hotstrings.typography.dashes"
 
-# Whose rules apply: the quotes, and whether a sign takes a no-break space.
+# Whose rules apply: the quotes, and whether a sign takes a no-break space. Every interface
+# language, each followed by its variants of locale_names.json.
 [[features.hotstrings.typography]]
 id = "language"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
@@ -2114,7 +2115,7 @@ default = "fr"
 recommended = "fr"
 family = "setting"
 type = "string"
-enum_values = ["da", "de", "en", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr", "cs", "ru", "uk", "he", "ar", "hi", "zh", "ja", "ko"]
+enum_values = ["da", "de", "en", "es", "fr", "fr-CA", "it", "nl", "no", "pl", "pt", "sv", "tr", "cs", "ru", "uk", "he", "ar", "hi", "zh", "ja", "ko"]
 description_key = "menu.hotstrings.typography.language"
 
 

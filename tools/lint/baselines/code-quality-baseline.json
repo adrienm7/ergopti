@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4054,
-		"total": 17363,
-		"complex_function": 2975,
-		"dead_export": 364,
+		"files": 4053,
+		"total": 17359,
+		"complex_function": 2974,
+		"dead_export": 362,
 		"long_function": 4856,
 		"duplicate_block": 3277,
-		"long_file": 5584,
+		"long_file": 5583,
 		"import_cycle": 307
 	},
 	"files": {
@@ -13545,7 +13545,7 @@
 			"long_function": 1
 		},
 		"tools/test/ci-pipeline.cjs": {
-			"long_file": 2,
+			"long_file": 1,
 			"long_function": 1
 		},
 		"tools/test/compiled-upgrade-contract.cjs": {
@@ -13839,10 +13839,6 @@
 		},
 		"tools/test/run-windows-replay-route-core.cjs": {
 			"duplicate_block": 1
-		},
-		"tools/test/screen-reader/phrases.cjs": {
-			"complex_function": 1,
-			"dead_export": 2
 		},
 		"tools/test/screen-reader/readers.cjs": {
 			"dead_export": 1

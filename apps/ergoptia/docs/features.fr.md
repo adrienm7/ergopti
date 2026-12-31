@@ -467,7 +467,7 @@ Réglages : Entourer avec un signe · Parenthèses et crochets · Guillemets et 
 
 ### Des mots appris
 
-Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil (et, sur téléphone, dans ses sauvegardes), et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.
+Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil (et, sur téléphone, dans ses sauvegardes), et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Le même fichier passe d’un ordinateur à un téléphone et inversement, et ses mots s’ajoutent à ceux déjà là. Sur Android, elle se corrige aussi.
 
 Par exemple : Après deux fois le nom d’une rue, ses premières lettres suffisent.
 
@@ -488,12 +488,12 @@ Réglages : Garder les copies sensibles pendant · Garder ce qui est copié dans
 
 ### Dictée
 
-Ce qui est dit à voix haute s’écrit. Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.
+Ce qui est dit à voix haute s’écrit. Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, jusqu’à un silence dont la durée se règle. Elle écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.
 
 - Linux : Les bureaux Linux n’ont pas de dictée qu’un programme puisse lancer.
 - iOS : iOS refuse le micro à tout clavier ajouté. Sa propre dictée reste.
 
-Réglages : Langue · Continuer après une pause · Signes dits à voix haute · Ordres à voix haute · Son au départ
+Réglages : Langue · Continuer après une pause · Arrêter après un silence · Signes dits à voix haute · Ordres à voix haute · Son au départ
 
 <a id="gif-search"></a>
 
@@ -712,7 +712,7 @@ Par exemple : recieve devient « receive ».
 
 ### Typographie
 
-Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre. Les règles suivent la langue choisie, et chacune a son interrupteur.
+Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre. Les règles suivent la langue choisie, comme le français de France ou du Canada, et chacune a son interrupteur.
 
 Par exemple : Trois points deviennent « … ».
 

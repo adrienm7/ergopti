@@ -150,3 +150,9 @@ _NIW_DigitEdges() {
 	}
 }
 Test("notify icon layout edges: exact fits, thin ink, shrunk fonts and refused measures", _NIW_DigitEdges)
+
+_NIW_MissingLibrary() {
+	PlatformChildExpect("notify_icon.ahk", "missing", "OSError 126", "OSError 126", "Error The native DLL lacks ErgoptiTrayIcon_Hide",
+		"found 6", "found 6")
+}
+Test("notify icon worker: a missing DLL or export is named, and asked again", _NIW_MissingLibrary)

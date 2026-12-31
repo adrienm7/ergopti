@@ -4,7 +4,7 @@
 --- MODULE: The Demo Extension's Menu Entries
 --- DESCRIPTION:
 --- Runs extensions/ergopti-demo/shortcuts/menu.lua in the sandbox a driver gives
---- an extension (add_item, t, ext_name, hs) and clicks each entry it adds.
+--- an extension (add_item, ext_name and, on macOS, hs) and clicks each entry.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -12,16 +12,25 @@ local helpers = require("tests.helpers")
 local NAME = "Demo pack"
 
 --- Runs the extension's menu and returns its entries and what the clicks did.
-local function entries()
+--- @param system string "macos" or "linux", whose own windows and browser answer.
+local function entries(system)
 	local added, calls = {}, {}
+	local function record(name)
+		return function(...) calls[#calls + 1] = { name, (...), select(2, ...) } end
+	end
 	local sandbox = setmetatable({
 		add_item = function(item) added[#added + 1] = item end,
-		t = function(key) return "text:" .. key end,
 		ext_name = NAME,
-		hs = {
-			dialog = { alert = function(...) calls[#calls + 1] = { "alert", ... } end },
-			urlevent = { openURL = function(url) calls[#calls + 1] = { "open", url } end },
-		},
+		hs = system == "macos" and {
+			dialog = { blockAlert = record("alert") },
+			urlevent = { openURL = record("open") },
+		} or false,
+		require = function(name)
+			assert(system == "linux", "only Linux loads the driver's modules")
+			if name == "core.ui.ui.async_dialog" then return { message = record("message") } end
+			assert(name == "apps.adapters.desktop_opener", name)
+			return { open = function(address) calls[#calls + 1] = { "open", address } end }
+		end,
 	}, { __index = _G })
 	local path = helpers.driver_root() .. "/../extensions/ergopti-demo/shortcuts/menu.lua"
 	local chunk
@@ -36,32 +45,31 @@ local function entries()
 end
 
 helpers.describe("the demo extension's shortcut menu", function()
-	helpers.it("adds two windows, a separator, then the page, and nothing before a click", function()
-		local added, calls = entries()
-		local titles = {}
-		for index, item in ipairs(added) do titles[index] = item.title end
-		helpers.assert_eq(titles, {
-			"text:ext.demo.open_demo_gui", "text:ext.demo.show_info", "-", "text:ext.demo.visit_docs",
-		})
-		helpers.assert_nil(added[3].fn, "the separator runs nothing")
-		helpers.assert_eq(calls, {})
+	helpers.it("adds a message, a separator, then the website, and nothing before a click", function()
+		for _, system in ipairs({ "macos", "linux" }) do
+			local added, calls = entries(system)
+			local titles = {}
+			for index, item in ipairs(added) do titles[index] = item.title end
+			helpers.assert_eq(titles, { "Say hello", "-", "Open the website" })
+			helpers.assert_nil(added[2].fn, "the separator runs nothing")
+			helpers.assert_eq(calls, {})
+		end
 	end)
 
-	helpers.it("opens the demo window under the extension's name", function()
-		local added, calls = entries()
+	helpers.it("says hello under the extension's name", function()
+		local added, calls = entries("macos")
 		added[1].fn()
-		helpers.assert_eq(calls, { { "alert", NAME, "text:ext.demo.gui_message", "OK" } })
+		helpers.assert_eq(calls, { { "alert", NAME, "Hello from Demo pack!", "OK" } })
+		added, calls = entries("linux")
+		added[1].fn()
+		helpers.assert_eq(calls, { { "message", "info", NAME, "Hello from Demo pack!" } })
 	end)
 
-	helpers.it("shows the extension's name and version", function()
-		local added, calls = entries()
-		added[2].fn()
-		helpers.assert_eq(calls, { { "alert", "Info", "Extension : Demo pack\nVersion : 1.0.0", "OK" } })
-	end)
-
-	helpers.it("opens the project page", function()
-		local added, calls = entries()
-		added[4].fn()
-		helpers.assert_eq(calls, { { "open", "https://github.com/adrienm7/ergopti" } })
+	helpers.it("opens the website", function()
+		for _, system in ipairs({ "macos", "linux" }) do
+			local added, calls = entries(system)
+			added[3].fn()
+			helpers.assert_eq(calls, { { "open", "https://ergopti.fr" } })
+		end
 	end)
 end)

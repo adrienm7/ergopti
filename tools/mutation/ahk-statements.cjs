@@ -208,8 +208,9 @@ function recordPlaces(source, places, first, include) {
 function recorderScript(folder) {
 	return [
 		`class ${RECORDER} {`,
-		// Two desktops give their processes the same numbers: chance tells their logs apart.
-		`\tstatic Seen := Map(), Log := "${folder}\\" . ProcessExist() . "-" . Random(1, 2 ** 62) . ".txt"`,
+		// Two desktops give their windows the same numbers: chance tells their logs apart. A
+		// variable, since a fixture can answer any call before the recorder has started.
+		`\tstatic Seen := Map(), Log := "${folder}\\" . A_ScriptHwnd . "-" . Random(1, 2 ** 62) . ".txt"`,
 		'\tstatic At(CoverageId) {',
 		'\t\tif this.Seen.Has(CoverageId)',
 		'\t\t\treturn',

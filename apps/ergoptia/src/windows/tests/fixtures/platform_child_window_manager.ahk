@@ -175,6 +175,12 @@ Lookups() {
 	Ask(() => WMGetFocused())
 }
 
+; Windows gives a list with an entry that is already gone.
+ClosedInList() {
+	Set("WinGetList", [31, , 32])
+	Ask(() => WMGetList())
+}
+
 Handles() {
 	for Exists in [1, 0] {
 		Set("IsWindow", Exists), Set("IsWindowVisible", Exists)
@@ -320,5 +326,6 @@ Ports() {
 		Out(Name . " " . Method.Name)
 }
 
-ChildMain(Map("ports", Ports, "lookups", Lookups, "handles", Handles, "fit", Fit, "cloaked", Cloaked, "boundary", Boundary,
+ChildMain(Map("ports", Ports, "lookups", Lookups, "closedinlist", ClosedInList,
+	"handles", Handles, "fit", Fit, "cloaked", Cloaked, "boundary", Boundary,
 	"foreground", Foreground, "present", Present))

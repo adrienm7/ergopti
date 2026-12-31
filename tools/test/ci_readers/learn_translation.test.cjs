@@ -103,11 +103,11 @@ test('the values, the demos, the code, the headings and the tables are the same'
 	const demo = '::demo{name="a"}';
 	const figure = '::figure{name="b"}';
 	accepts(`${demo}\n${figure}`, `${demo}\n${figure}`);
-	refuses(`${demo}\n${figure}`, demo, differ('demos and figures', `« ${figure} » is lost`));
+	refuses(`${demo}\n${figure}`, demo, differ('demos, figures and files', `« ${figure} » is lost`));
 	refuses(
 		figure,
 		`${demo}\n${figure}`,
-		differ('demos and figures', `« ${demo} » is not in the English page`)
+		differ('demos, figures and files', `« ${demo} » is not in the English page`)
 	);
 	const code = '```\na\n## b\n```';
 	accepts(code, code);
@@ -157,7 +157,7 @@ test('the figures of what is written for machines are not read', () => {
 	refuses(
 		'::demo{name="1"}',
 		'::demo{name="2"}',
-		'demos and figures differ from the English page: « ::demo{name="1"} » is lost'
+		'demos, figures and files differ from the English page: « ::demo{name="1"} » is lost'
 	);
 	refuses(
 		'[a](term:a1)',

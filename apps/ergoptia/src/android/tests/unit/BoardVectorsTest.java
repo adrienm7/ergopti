@@ -244,6 +244,7 @@ public class BoardVectorsTest {
 			else if (step.equals("<")) said.append(w.back() ? "" : "←");
 			else if (step.equals("!")) w.end();
 			else if (step.equals("?")) w.clear();
+			else if (step.equals("v") || step.equals("^")) w.touched(step.equals("v"));
 			else if (step.startsWith("likely ")) {
 				likely.clear();
 				for (String one : step.substring(7).split(" ")) likely.put(one.charAt(0), Float.parseFloat(one.substring(1)));

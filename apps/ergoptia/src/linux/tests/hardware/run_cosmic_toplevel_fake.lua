@@ -183,6 +183,18 @@ local buffer = ""
 -- requests for handles not yet seen.
 local cosmic_of = {}
 local requested = 0
+-- The round trips answered only once the open windows are told: a compositor
+-- tells them when the client binds the list, before it answers what follows.
+local windows_told = false
+local owed_syncs = {}
+
+local function answer_sync(callback)
+	send(message(callback, 0, u32(1)))
+	send(message(1, 1, u32(callback))) -- wl_display.delete_id
+end
+
+--- Whether the worker has bound all it reads the windows from.
+local function is_bound() return info_id ~= nil and (list_id ~= nil or not plan.list) end
 
 local function read_string(body, at)
 	local length = read_u32(body, at)
@@ -217,8 +229,11 @@ local function serve(timeout_ms)
 				end
 			elseif object == 1 and opcode == 0 then -- wl_display.sync
 				local callback = read_u32(body, 1)
-				send(message(callback, 0, u32(1)))
-				send(message(1, 1, u32(callback))) -- wl_display.delete_id
+				if is_bound() and not windows_told then
+					owed_syncs[#owed_syncs + 1] = callback
+				else
+					answer_sync(callback)
+				end
 			elseif object == registry_id and opcode == 0 then -- wl_registry.bind
 				local name = read_u32(body, 1)
 				local interface, after = read_string(body, 5)
@@ -318,12 +333,14 @@ end
 -- The bind, then the windows of the first batch before the worker's last round trip.
 for _ = 1, 40 do
 	serve(50)
-	if info_id and (list_id or not plan.list) then break end
+	if is_bound() then break end
 end
 if not info_id then fail("the worker never bound " .. Worker.INFO_INTERFACE) end
 if plan.list and not list_id then fail("the worker never bound " .. Worker.LIST_INTERFACE) end
 local editor = announce("notes.txt — Text Editor", "com.system76.CosmicEdit", { Worker.STATE_ACTIVATED })
 local terminal = announce("~ — Terminal", "com.system76.CosmicTerm", {})
+windows_told = true
+for _, callback in ipairs(owed_syncs) do answer_sync(callback) end
 
 local seen = expect_lines(2, "readiness and the first focus")
 local receipts = 0

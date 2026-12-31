@@ -66,3 +66,41 @@ Test("gestures: a paused touchpad-restart poll keeps its job until the resume (g
 	_WRPP_Case.Bind("restart"))
 Test("onboarding: a paused gesture auto-config poll keeps its job until the resume (onboarding-gesture-async)",
 	_WRPP_Case.Bind("onboarding"))
+
+; Another poll completes the job between the checks of this one and its claim.
+_WRPP_Overtaken(Kind) {
+	global _GestureRestartJob, _OnboardingGestureJob
+	IsRestart := Kind = "restart"
+	Saved := IsRestart ? _GestureRestartJob : _OnboardingGestureJob
+	Poll := IsRestart ? _GestureRestartPoll : _Onboarding_PollGestureAuto
+	Epoch := Saved["epoch"] + 1000, Calls := [], Claims := 0
+	Result := A_Temp . "\ergopti_wrpp_late_" . Kind . "_" . Random(1000, 9999) . ".result"
+	Job := Map("epoch", Epoch, "pid", 0x7FFFFFF0, "script", Result . ".ps1", "result", Result,
+		"done", (Ok) => Calls.Push(Ok), "starting", false)
+	FileAppend("0", Result, "UTF-8-RAW")
+	Overtake(This, Claimed, Epoch, &Done) {
+		Claims += 1
+		Claimed["pid"] := 0
+		return (Func.Prototype.Call)(GestureWorkerClaim, Claimed, Epoch, &Done)
+	}
+	try {
+		if IsRestart
+			_GestureRestartJob := Job
+		else
+			_OnboardingGestureJob := Job
+		StandIns_Run([GestureWorkerClaim, {call: Overtake}], () => Poll.Call(Epoch))
+		AssertEqual(1, Claims, "the poll reached its claim")
+		AssertEqual(0, Calls.Length, "the job another poll completed is not announced again")
+		AssertTrue(FileExist(Result) != "", "its files are left to the poll that owns them")
+	} finally {
+		if IsRestart
+			_GestureRestartJob := Saved
+		else
+			_OnboardingGestureJob := Saved
+		try FileDelete(Result)
+	}
+}
+Test("gestures: a touchpad-restart poll overtaken by another says nothing (gesture-worker-claimed-once)",
+	_WRPP_Overtaken.Bind("restart"))
+Test("onboarding: a gesture setup poll overtaken by another says nothing (gesture-worker-claimed-once)",
+	_WRPP_Overtaken.Bind("onboarding"))

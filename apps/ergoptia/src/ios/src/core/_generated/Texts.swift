@@ -117,7 +117,7 @@ public enum Texts {
 
 	public enum Words {
 		public static let needsAccess: String = "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet."
-		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite. Cette liste n’est envoyée à personne ; les sauvegardes d’iOS peuvent la contenir."
+		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite. Cette liste n’est envoyée à personne ; les sauvegardes de l’appareil peuvent la contenir."
 		public static let off: String = "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus."
 		public static let damaged: String = "La liste était abîmée : elle est gardée à part, et le clavier apprend de nouveau. Tout oublier l’efface aussi."
 		public static let damagedNow: String = "Mots appris abîmés : gardés à part, le clavier apprend de nouveau"
@@ -140,9 +140,6 @@ public enum Texts {
 		public static let export: String = "Exporter les mots"
 		public static let read: String = "Ajouter les mots d’un fichier"
 		public static let readHint: String = "Un mot par ligne, suivi du nombre de fois où il a été écrit. Les mots déjà connus restent."
-		public static let readNone: String = "Aucun mot à ajouter dans ce fichier"
-		public static let oneLeft: String = ", 1 ligne laissée"
-		public static let left: String = ", {count} lignes laissées"
 		public static let daysAgo: String = ", il y a {days} jours"
 		public static let written: String = "Écrit {times} fois{when}"
 		public static let notYet: String = ". Pas encore proposé"
@@ -235,5 +232,19 @@ public enum Texts {
 		public static let none: String = "Aucune hotstring"
 		public static let others: String = "… et {count} autres"
 		public static let offered: String = "{key} écrit {text}"
+	}
+
+	public enum Learned {
+		public static let importedAdded: String = "Mots ajoutés : {count}"
+		public static let importedRaised: String = "Mots tapés plus souvent : {count}"
+		public static let importedNever: String = "Mots à ne jamais proposer : {count}"
+		public static let importedKnown: String = "Mots déjà présents : {count}"
+		public static let importedFull: String = "Mots sans place : {count}"
+		public static let importedRefused: String = "Lignes qui ne sont pas des mots : {count}"
+		public static let importFailed: String = "Le fichier n’a pas pu être lu."
+		public static let importTooBig: String = "Ce fichier est trop gros : rien n’est importé."
+		public static let importNotText: String = "Ce fichier n’est pas du texte simple : rien n’est importé."
+		public static let importNewer: String = "Ce fichier vient d’une version plus récente du programme : rien n’est importé."
+		public static let importEmpty: String = "Aucun mot n’a été trouvé dans ce fichier."
 	}
 }

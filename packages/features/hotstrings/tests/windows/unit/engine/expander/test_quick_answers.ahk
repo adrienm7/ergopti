@@ -124,6 +124,7 @@ TestQuickAnswer_Variant() {
 
 TestQuickAnswer_UnknownLanguage() {
 	AssertEqual("6.21371 mi", _QuickAnswer_Asked(QuickAnswers_Of, "xx", "10 km to miles ="))
+	AssertEqual("10000 m", _QuickAnswer_Asked(QuickAnswers_Of, "fr-CA", "combien font 10 km en m ="), "a variant reads its language")
 }
 
 Test("(quick-answers) the shared cases", TestQuickAnswer_Cases)

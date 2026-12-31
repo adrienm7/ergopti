@@ -91,6 +91,8 @@ end
 function M.prepare(read_json, language, kind)
 	local data = read_json(FOLDER .. "words.json")
 	local words = data.languages
+	-- « fr-CA » asks as « fr » does.
+	if words[language] == nil then language = language:match("^%a+") or language end
 	local codes = (language == ENGLISH or words[language] == nil) and { ENGLISH } or { language, ENGLISH }
 	local lexicon = Lexicon.new(read_json(FOLD_PATH).fold)
 	local languages = {}

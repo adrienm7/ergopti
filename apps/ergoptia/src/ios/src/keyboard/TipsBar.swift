@@ -156,7 +156,7 @@ final class TipsBar: UIView {
 	/// Tells VoiceOver of a hotstring, once it has said the letter just typed.
 	private func announce(_ tip: Tip?) {
 		guard let tip, UIAccessibility.isVoiceOverRunning else { return }
-		let text = NSAttributedString(string: tip.spoken(star: Look.name(.star)), attributes: [.accessibilitySpeechQueueAnnouncement: true])
+		let text = NSAttributedString(string: tip.spoken(star: KeySign.name(.star)), attributes: [.accessibilitySpeechQueueAnnouncement: true])
 		UIAccessibility.post(notification: .announcement, argument: text)
 	}
 

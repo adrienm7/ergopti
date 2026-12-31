@@ -30,9 +30,10 @@ enum Selection {
 	}
 
 	private static func trimmed(_ text: String.UnicodeScalarView.SubSequence) -> String.UnicodeScalarView.SubSequence {
-		let start = text.drop(while: \.isWhitespace)
-		let end = start.lastIndex { !$0.isWhitespace }.map(start.index(after:)) ?? start.startIndex
-		return start[..<end]
+		guard let start = text.firstIndex(where: { !$0.isWhitespace }), let end = text.lastIndex(where: { !$0.isWhitespace }) else {
+			return text.prefix(0)
+		}
+		return text[start...end]
 	}
 
 	/// Puts a text between guillemets, or takes them away.

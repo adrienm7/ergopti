@@ -143,3 +143,13 @@ _OBI_LayerTargetRefuses(World) {
 }
 Test('onboarding finish: an unreadable recommended layer yields a reason, not a target',
 	_OBF_WithWorld.Bind(_OBI_LayerTargetRefuses))
+
+; The layer file cannot be prepared: the keys and the answers are saved, and it is said.
+_OBI_LayerTargetLost(World) {
+	_LMDB_Watching(Map("_Onboarding_NavLayerTarget", (*) => "why", "_Onboarding_NavLayerPath", (*) => World.folder . "\layers.toml"),
+		(Log) => _OBF_Commit("", ["caps_lock"]))
+	_OBF_AssertDialog(World, "onboarding.error.nav_layer_import", "the layer is missing")
+	AssertTrue(FileExist(World.folder . "\tap_hold.toml"))
+	AssertFalse(FileExist(World.folder . "\layers.toml"))
+}
+Test('onboarding finish: a layer file that cannot be prepared is said, the rest is saved', _OBF_WithWorld.Bind(_OBI_LayerTargetLost))

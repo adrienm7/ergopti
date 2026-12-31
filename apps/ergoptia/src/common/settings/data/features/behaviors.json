@@ -15,7 +15,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "fbed1468b7589f9e87bf8aa7e54ff228ec73127e22a262cb2d1bac42feaadafc"
+			"sha256": "f48ff7ee49b49aa2b86756d43a468025605f1336481129b24d8267a11c6a1a6b"
 		},
 		{
 			"id": "windows-undo",

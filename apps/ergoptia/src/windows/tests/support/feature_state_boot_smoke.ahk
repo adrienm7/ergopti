@@ -15,6 +15,8 @@
 SetWorkingDir(A_ScriptDir)
 #Warn All, StdOut
 #Warn VarUnset, Off
+; As in the entry of the driver: these warnings came before, and hid, what a failed child said.
+#Warn LocalSameAsGlobal, Off
 
 ; Initialization failures must fail the headless harness instead of opening a
 ; modal dialog before the fixture's own exception boundary is reached.
