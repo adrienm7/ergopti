@@ -457,24 +457,6 @@ function namespaceCurrent(unit, allowedManifest, sandboxCalls) {
 		}
 		return null;
 	};
-	// A grouped canonical root is only a bare name and balanced parentheses.
-	// No conditional expression, function result or alias receives root credit.
-	const groupedRootEnd = (start, names) => {
-		let at = start,
-			groups = 0;
-		while (symbol(at, '(')) {
-			groups++;
-			at++;
-		}
-		if (t[at]?.kind !== 'identifier' || !names.has(t[at].value)) return null;
-		at++;
-		while (groups > 0) {
-			if (!symbol(at, ')')) return null;
-			groups--;
-			at++;
-		}
-		return at;
-	};
 	const lvalueEnd = (start) => {
 		let at = start,
 			assignable = false;
@@ -612,8 +594,11 @@ function namespaceCurrent(unit, allowedManifest, sandboxCalls) {
 		)
 			continue;
 		if (['.', ':'].includes(t[at - 1]?.value) && t[at - 2]?.value !== '_G') continue;
-		let target = at;
-		while (symbol(target - 1, '(') && groupedRootEnd(target - 1, new Set([t[at].value])) !== null) {
+		// A grouped root is only a bare name and balanced parentheses: no conditional
+		// expression, function result or alias is one.
+		let target = at,
+			closing = at + 1;
+		while (symbol(target - 1, '(') && symbol(closing, ')')) {
 			const prefix = t[target - 2];
 			// Do not mistake a function's argument parentheses for a grouped root.
 			if (
@@ -623,6 +608,7 @@ function namespaceCurrent(unit, allowedManifest, sandboxCalls) {
 			)
 				break;
 			target--;
+			closing++;
 		}
 		if (assignmentAfter(target) && !allowedManifest.has(at)) return false;
 	}

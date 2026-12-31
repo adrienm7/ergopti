@@ -35,8 +35,8 @@ function aliases() {
 
 /** Bundles every island. */
 async function main() {
-	const { build } = await import('vite');
-	const { svelte } = await import('@sveltejs/vite-plugin-svelte');
+	const { build } = require('vite');
+	const { svelte } = require('@sveltejs/vite-plugin-svelte');
 	for (const name of ISLANDS)
 		await build({
 			configFile: false,

@@ -91,16 +91,11 @@ for (let codepoint = 0; codepoint <= 0x10ffff; codepoint++) {
 	if (/^\p{Lt}$/u.test(character)) titlecaseByLower.set(character.toLowerCase(), character);
 }
 
-function uppercaseFirstCodepoint(text) {
-	const characters = [...text];
-	if (characters.length === 0) return text;
-	return characters[0].toUpperCase() + characters.slice(1).join('');
-}
-
 function titlecaseCharacter(character) {
 	const dedicated = titlecaseByLower.get(character.toLowerCase());
 	if (dedicated) return dedicated;
-	return uppercaseFirstCodepoint(character.toUpperCase().toLowerCase());
+	const [first, ...rest] = character.toUpperCase().toLowerCase();
+	return first.toUpperCase() + rest.join('');
 }
 
 const upper = [];
