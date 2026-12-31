@@ -878,7 +878,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		}
 		let copied = hasFullAccess ? clips.all.first { $0.picture == nil && $0.isSensitive != true }?.text : nil
 		let first = text ?? OwnDraft.first(selected: target.selected ?? "", before: target.before, copied: copied ?? "")
-		let form = OwnForm(OwnDraft(model.settings.hotstrings, output: first), look: look)
+		let form = OwnForm(OwnDraft(model.settings.hotstrings, output: first), width: keys.bounds.width, look: look)
 		form.onAdd = { [weak self, weak form] entry, replaced in
 			guard let self, let form else { return }
 			keep(entry, inPlaceOf: replaced)

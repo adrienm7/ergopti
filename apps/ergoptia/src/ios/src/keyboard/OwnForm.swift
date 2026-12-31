@@ -15,13 +15,15 @@ final class OwnForm: PageView {
 	private let add = UIButton(type: .system)
 	private let verdict = UILabel()
 	private let proposals = UIStackView()
-	/// Whether the screen is too low for four rows: the two fields then share one.
-	private let isLow = UIScreen.main.bounds.height < CGFloat(Tuning.Own.low)
+	private let shape: OwnShape
+	private let offered = UIScrollView()
 	/// The field the keys write in.
 	private var live: SearchText?
 
-	init(_ draft: OwnDraft, look: Look) {
+	/// - Parameter width: that of the keys, narrow for one hand.
+	init(_ draft: OwnDraft, width: CGFloat, look: Look) {
 		self.draft = draft
+		shape = OwnShape(high: UIScreen.main.bounds.height, wide: width)
 		super.init(look: look, hint: "", isSearched: false)
 		output.set(draft.output)
 		for (field, button, id) in [(trigger, name, "own-form-trigger"), (output, text, "own-form-output")] {
@@ -32,11 +34,12 @@ final class OwnForm: PageView {
 			button.addAction(UIAction { [weak self] _ in self?.write(in: field) }, for: .touchUpInside)
 			field.onChange = { [weak self] _ in self?.changed() }
 		}
-		text.contentVerticalAlignment = isLow ? .center : .top
+		text.contentVerticalAlignment = shape.isBeside ? .center : .top
 		trigger.onEnter = { [weak self] in
 			guard let self else { return }
 			write(in: output)
 		}
+		verdict.isHidden = shape.takesTurns
 		verdict.font = .systemFont(ofSize: 14)
 		verdict.textColor = UIColor(look.palette.inkOnBack)
 		verdict.adjustsFontSizeToFitWidth = true
@@ -53,8 +56,7 @@ final class OwnForm: PageView {
 	required init?(coder: NSCoder) { fatalError("no storyboard here") }
 
 	override var searchHeight: CGFloat {
-		let rows: CGFloat = isLow ? 2 : 3
-		return PageView.gap + rows * (PageView.target + PageView.gap) + (isLow ? 0 : CGFloat(Tuning.Own.textHeight) + PageView.gap)
+		PageView.gap + CGFloat(shape.rows) * (PageView.target + PageView.gap) + (shape.isBeside ? 0 : CGFloat(Tuning.Own.textHeight) + PageView.gap)
 	}
 
 	/// Lets the keys write where something is still missing: the text first when there is none.
@@ -79,7 +81,6 @@ final class OwnForm: PageView {
 			guard let self else { return }
 			host?.pageSearches(self, nil)
 		}
-		let offered = UIScrollView()
 		offered.showsHorizontalScrollIndicator = false
 		proposals.translatesAutoresizingMaskIntoConstraints = false
 		offered.addSubview(proposals)
@@ -89,20 +90,20 @@ final class OwnForm: PageView {
 			proposals.topAnchor.constraint(equalTo: content.topAnchor), proposals.bottomAnchor.constraint(equalTo: content.bottomAnchor),
 			proposals.heightAnchor.constraint(equalTo: frame.heightAnchor)
 		])
-		let rows = isLow
-			? [row([cancel, name, star, text, add]), row([offered, verdict])]
-			: [row([cancel, verdict, add]), row([name, star]), row([offered]), text]
+		let isSingle = shape.rows == 2
+		let fields = shape.isBeside ? [name, star, text] : [name, star]
+		var rows = isSingle
+			? [row([cancel] + fields + [add]), row([offered, verdict])]
+			: [row([cancel, shape.takesTurns ? UIView() : verdict, add]), row(fields), row(shape.takesTurns ? [offered, verdict] : [offered])]
+		if !shape.isBeside { rows.append(text) }
 		let column = UIStackView(arrangedSubviews: rows)
 		column.axis = .vertical
 		column.spacing = PageView.gap
 		column.isLayoutMarginsRelativeArrangement = true
 		column.directionalLayoutMargins = .init(
 			top: PageView.gap, leading: PageView.gap, bottom: PageView.gap, trailing: PageView.gap)
-		if isLow {
-			for (one, other, times) in [(text, name, 2), (verdict, offered, 1)] as [(UIView, UIView, CGFloat)] {
-				soft(one.widthAnchor.constraint(equalTo: other.widthAnchor, multiplier: times))
-			}
-		}
+		if shape.isBeside { soft(text.widthAnchor.constraint(equalTo: name.widthAnchor, multiplier: isSingle ? 2 : 1)) }
+		if isSingle { soft(verdict.widthAnchor.constraint(equalTo: offered.widthAnchor)) }
 		fillBody(column)
 	}
 
@@ -146,9 +147,9 @@ final class OwnForm: PageView {
 
 	private func changed() {
 		(draft.trigger, draft.output) = (trigger.text, output.text)
-		show(trigger, isLow ? Texts.Own.triggerShort : Texts.Own.trigger, on: name)
+		show(trigger, shape.isBeside || shape.takesTurns ? Texts.Own.triggerShort : Texts.Own.trigger, on: name)
 		show(output, Texts.Own.output, on: text)
-		text.titleLabel?.numberOfLines = isLow ? 1 : 3
+		text.titleLabel?.numberOfLines = shape.isBeside ? 1 : 3
 		say(draft.verdict)
 		let isTaken = !draft.replaced.isEmpty
 		show(isTaken ? Texts.Own.replaceOne : Texts.Own.addOne, isTaken ? Texts.Own.replaceOne : Texts.Own.add, on: add)
@@ -173,6 +174,7 @@ final class OwnForm: PageView {
 	private func say(_ text: String) {
 		guard verdict.text ?? "" != text else { return }
 		verdict.text = text
+		if shape.takesTurns { (offered.isHidden, verdict.isHidden) = (!text.isEmpty, text.isEmpty) }
 		if !text.isEmpty { UIAccessibility.post(notification: .announcement, argument: text) }
 	}
 

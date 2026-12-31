@@ -12,11 +12,31 @@ final class OwnDraftTests: XCTestCase {
 
 	private struct Cases: Decodable {
 		struct Case: Decodable { let selected, before, copied, text: String }
+		struct Shape: Decodable {
+			let high, wide: Double
+			let rows: Int
+			let isBeside, takesTurns: Bool
+		}
 		let cases: [Case]
+		let shapes: [Shape]
+
+		static func read() throws -> Cases {
+			try JSONDecoder().decode(Cases.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases/own_form_vectors.json")))
+		}
+	}
+
+	func testHowItStands() throws {
+		let all = try Cases.read().shapes
+		XCTAssertGreaterThan(all.count, 5)
+		for item in all {
+			let shape = OwnShape(high: item.high, wide: item.wide)
+			XCTAssertEqual(shape.rows, item.rows, "\(item)")
+			XCTAssertEqual([shape.isBeside, shape.takesTurns], [item.isBeside, item.takesTurns], "\(item)")
+		}
 	}
 
 	func testWhatItStartsWith() throws {
-		let all = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases/own_form_vectors.json"))).cases
+		let all = try Cases.read().cases
 		XCTAssertGreaterThan(all.count, 5)
 		for item in all {
 			XCTAssertEqual(OwnDraft.first(selected: item.selected, before: item.before, copied: item.copied), item.text, "\(item)")

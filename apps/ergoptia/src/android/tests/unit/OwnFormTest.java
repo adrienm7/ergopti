@@ -91,17 +91,36 @@ public class OwnFormTest extends Bench {
 		eq("anticonstitutionnellement ");
 	}
 
-	/** The same as the other phone (own_form_vectors.json). */
-	@Test
-	public void whatItStartsWith() throws Exception {
-		org.json.JSONArray cases = new org.json.JSONObject(
+	/** The cases both phones replay. */
+	private static org.json.JSONArray vectors(String name) throws Exception {
+		return new org.json.JSONObject(
 			new String(
 				java.nio.file.Files.readAllBytes(
 					java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "own_form_vectors.json")
 				),
 				"UTF-8"
 			)
-		).getJSONArray("cases");
+		).getJSONArray(name);
+	}
+
+	@Test
+	public void howItStands() throws Exception {
+		org.json.JSONArray cases = vectors("shapes");
+		Assert.assertTrue(cases.length() > 5);
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject x = cases.getJSONObject(i);
+			OwnForm.Shape s = new OwnForm.Shape(x.getInt("high"), x.getInt("wide"));
+			Assert.assertEquals(
+				x.toString(),
+				x.getInt("rows") + " " + x.getBoolean("isBeside") + " " + x.getBoolean("takesTurns"),
+				s.rows + " " + s.beside + " " + s.turns
+			);
+		}
+	}
+
+	@Test
+	public void whatItStartsWith() throws Exception {
+		org.json.JSONArray cases = vectors("cases");
 		Assert.assertTrue(cases.length() > 5);
 		for (int i = 0; i < cases.length(); i++) {
 			org.json.JSONObject x = cases.getJSONObject(i);
@@ -283,5 +302,51 @@ public class OwnFormTest extends Bench {
 		write("bs★");
 		press(Shared.Texts.OWN_ADD_ONE);
 		Assert.assertEquals("bs★=bonsoir3", kept());
+	}
+
+	/** Types over narrow keys: every part keeps its place, and what the form says takes that of the proposals. */
+	private void narrow(String name, int wide) throws Exception {
+		start(wide * 3);
+		Store.prefs(k).edit().putString("mine", "[]").commit();
+		ready();
+		k.f.commitText("bonsoir", 1);
+		form();
+		Assert.assertTrue(said(), said().contains("bn★"));
+		shot(fr, name);
+		write("bs★");
+		lay();
+		shot(fr, name + "_typed");
+		TextView free = text(Shared.Texts.OWN_FREE),
+			one = text("bn★");
+		Assert.assertTrue(seen(free) && free.getWidth() > 0);
+		Assert.assertFalse(seen(one));
+		for (TextView t : texts(shown()))
+			if (seen(t)) Assert.assertTrue(t.getText() + ": " + t.getWidth(), t.getWidth() >= 48 * 3);
+		press(Shared.Texts.OWN_ADD_ONE);
+		Assert.assertEquals("bs★=bonsoir3", kept());
+	}
+
+	/** Whether a part of the form shows; the test has no window. */
+	private boolean seen(View v) {
+		for (View p = v; p != shown(); p = (View) p.getParent()) if (p.getVisibility() != View.VISIBLE) return false;
+		return true;
+	}
+
+	private TextView text(String said) {
+		for (TextView t : texts(shown())) if (said.contentEquals(t.getText())) return t;
+		throw new AssertionError(said + " is not in " + said());
+	}
+
+	/** For one hand, the keys are as narrow as the user made them. */
+	@Test
+	public void forOneHand() throws Exception {
+		narrow("own_form_hand", Stand.LEAST);
+	}
+
+	/** Floating over a phone on its side: low and narrow at once. */
+	@Test
+	@Config(qualifiers = "w860dp-h390dp-land-notnight-480dpi")
+	public void floatingOnItsSide() throws Exception {
+		narrow("own_form_float", 300);
 	}
 }

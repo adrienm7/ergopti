@@ -32,17 +32,34 @@ final class OwnForm extends Page {
 	private final Field name, text;
 	private final TextView add, verdict;
 	private final LinearLayout proposals;
-	/** Whether the screen is too low for four rows: the two fields then share one. */
-	private final boolean low;
+	private final HorizontalScrollView offered;
+	private final Shape shape;
 	/** The field the keys write in. */
 	private PageInput live;
+
+	/** How the form stands on a screen so high, with keys so wide, in dp. */
+	static final class Shape {
+
+		/** Whether the text to write stands beside the abbreviation: the screen is too low for a row of its own. */
+		final boolean beside;
+		/** Whether what the form says takes the place of the proposals once something is typed. */
+		final boolean turns;
+		/** The rows of buttons. */
+		final int rows;
+
+		Shape(float high, float wide) {
+			beside = high < Shared.Tuning.OWN_LOW;
+			turns = wide < Shared.Tuning.OWN_NARROW;
+			rows = beside && wide >= Shared.Tuning.OWN_WIDE ? 2 : 3;
+		}
+	}
 
 	/** @param from What the hotstring writes, or nothing yet. */
 	OwnForm(Context c, final Host host, Palette colors, int width, List<Exchange.Entry> all, String from) {
 		super(c, colors, width);
 		this.host = host;
 		this.all = all;
-		low = getResources().getConfiguration().screenHeightDp < Shared.Tuning.OWN_LOW;
+		shape = new Shape(getResources().getConfiguration().screenHeightDp, width / dp);
 		final Runnable changed = new Runnable() {
 			public void run() {
 				changed();
@@ -50,7 +67,7 @@ final class OwnForm extends Page {
 		};
 		trigger = new PageInput(this, changed);
 		output = new PageInput(this, changed);
-		name = field(trigger, low ? Shared.Texts.OWN_TRIGGER_SHORT : Shared.Texts.OWN_TRIGGER);
+		name = field(trigger, shape.beside || shape.turns ? Shared.Texts.OWN_TRIGGER_SHORT : Shared.Texts.OWN_TRIGGER);
 		text = field(output, Shared.Texts.OWN_OUTPUT);
 		TextView star = button(
 			Hotstrings.MAGIC,
@@ -88,29 +105,26 @@ final class OwnForm extends Page {
 		verdict.setTextColor(colors.contrastOnBack());
 		verdict.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
 		proposals = row();
-		HorizontalScrollView offered = new HorizontalScrollView(c);
+		offered = new HorizontalScrollView(c);
 		offered.setHorizontalScrollBarEnabled(false);
 		offered.addView(proposals);
+		boolean single = shape.rows == 2;
 		LinearLayout top = row(),
-			fields = low ? top : row(),
+			fields = single ? top : row(),
 			said = row();
 		top.addView(cancel);
-		if (!low) top.addView(verdict, new LayoutParams(0, -1, 1));
+		if (!single) top.addView(shape.turns ? new View(c) : verdict, new LayoutParams(0, -1, 1));
 		fields.addView(name, new LayoutParams(0, -1, 1));
 		fields.addView(star);
-		if (low) fields.addView(text, new LayoutParams(0, -1, 2));
+		if (shape.beside) fields.addView(text, new LayoutParams(0, -1, single ? 2 : 1));
 		top.addView(add);
 		int row = (int) (TOUCH * dp);
 		addView(top, new LayoutParams(-1, row));
-		if (low) {
-			said.addView(offered, new LayoutParams(0, -1, 1));
-			said.addView(verdict, new LayoutParams(0, -1, 1));
-			addView(said, new LayoutParams(-1, row));
-		} else {
-			addView(fields, new LayoutParams(-1, row));
-			addView(offered, new LayoutParams(-1, row));
-			addView(text, new LayoutParams(-1, 0, 1));
-		}
+		if (!single) addView(fields, new LayoutParams(-1, row));
+		said.addView(offered, new LayoutParams(0, -1, 1));
+		if (single || shape.turns) said.addView(verdict, new LayoutParams(0, -1, 1));
+		addView(said, new LayoutParams(-1, row));
+		if (!shape.beside) addView(text, new LayoutParams(-1, 0, 1));
 		output.set(from);
 	}
 
@@ -175,10 +189,17 @@ final class OwnForm extends Page {
 		String typed = trigger.toString().trim();
 		Triggers.Met met = ADVICE.met(new Exchange.Entry(typed, output.toString()), all);
 		boolean taken = !met.taken.isEmpty();
-		verdict.setText(verdict(typed, met));
+		say(verdict(typed, met));
 		add.setText(taken ? Shared.Texts.OWN_REPLACE_ONE : Shared.Texts.OWN_ADD_ONE);
 		add.setContentDescription(taken ? Shared.Texts.OWN_REPLACE_ONE : Shared.Texts.OWN_ADD);
 		propose();
+	}
+
+	private void say(String text) {
+		verdict.setText(text);
+		if (!shape.turns) return;
+		offered.setVisibility(text.isEmpty() ? VISIBLE : GONE);
+		verdict.setVisibility(text.isEmpty() ? GONE : VISIBLE);
 	}
 
 	private static String verdict(String typed, Triggers.Met met) {
@@ -213,15 +234,15 @@ final class OwnForm extends Page {
 		Exchange.Entry e = entry();
 		if (e != null) host.keep(e, ADVICE.met(e, all).taken);
 		else {
-			verdict.setText(Shared.Texts.OWN_NEEDS_BOTH);
 			live = null;
 			write(trigger.toString().trim().isEmpty() ? trigger : output);
+			say(Shared.Texts.OWN_NEEDS_BOTH);
 		}
 	}
 
 	@Override
 	int height() {
-		return gap + line(TOUCH) * (low ? 2 : 3) + (low ? 0 : line(Shared.Tuning.OWN_TEXT_HEIGHT));
+		return gap + line(TOUCH) * shape.rows + (shape.beside ? 0 : line(Shared.Tuning.OWN_TEXT_HEIGHT));
 	}
 
 	/** Enter goes from the abbreviation to the text, where it begins a line. */

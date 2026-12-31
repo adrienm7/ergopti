@@ -2,6 +2,22 @@
 
 import ErgoptiHotstrings
 
+/// How the form that adds a hotstring stands on a screen so high, with keys so wide, in points.
+public struct OwnShape {
+	/// Whether the text to write stands beside the abbreviation: the screen is too low for a row of its own.
+	public let isBeside: Bool
+	/// Whether what the form says takes the place of the proposals once something is typed.
+	public let takesTurns: Bool
+	/// The rows of buttons.
+	public let rows: Int
+
+	public init(high: Double, wide: Double) {
+		isBeside = high < Double(Tuning.Own.low)
+		takesTurns = wide < Double(Tuning.Own.narrow)
+		rows = isBeside && wide >= Double(Tuning.Own.wide) ? 2 : 3
+	}
+}
+
 /// A hotstring being written over the keys: what the form says of it.
 public struct OwnDraft {
 	private static let advice = Triggers(

@@ -1,5 +1,5 @@
 {
-	"_comment": "What the form over the keys starts with, for every phone keyboard: the text selected, else the last word before the cursor without the signs around it, else what was copied last.",
+	"_comment": "What the form over the keys starts with, for every phone keyboard: the text selected, else the last word before the cursor without the signs around it, else what was copied last. shapes: how it stands on a screen so high with keys so wide, in dp or points: its rows of buttons, whether the text to write stands beside the abbreviation, and whether what it says takes the place of the proposals.",
 	"cases": [
 		{
 			"selected": " 12 rue des Lilas\n",
@@ -20,5 +20,16 @@
 		{ "selected": "", "before": "le 𝕏2 ", "copied": "", "text": "𝕏2" },
 		{ "selected": "", "before": " … 😀 ", "copied": "bien à toi\n", "text": "bien à toi" },
 		{ "selected": "  ", "before": "", "copied": "", "text": "" }
+	],
+	"shapes": [
+		{ "high": 860, "wide": 390, "rows": 3, "isBeside": false, "takesTurns": false },
+		{ "high": 860, "wide": 360, "rows": 3, "isBeside": false, "takesTurns": false },
+		{ "high": 860, "wide": 359, "rows": 3, "isBeside": false, "takesTurns": true },
+		{ "high": 860, "wide": 264, "rows": 3, "isBeside": false, "takesTurns": true },
+		{ "high": 480, "wide": 860, "rows": 3, "isBeside": false, "takesTurns": false },
+		{ "high": 479, "wide": 860, "rows": 2, "isBeside": true, "takesTurns": false },
+		{ "high": 390, "wide": 560, "rows": 2, "isBeside": true, "takesTurns": false },
+		{ "high": 390, "wide": 559, "rows": 3, "isBeside": true, "takesTurns": false },
+		{ "high": 390, "wide": 300, "rows": 3, "isBeside": true, "takesTurns": true }
 	]
 }

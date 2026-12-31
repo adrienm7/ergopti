@@ -27,6 +27,8 @@
 	},
 	"own": {
 		"low": 480,
+		"wide": 560,
+		"narrow": 360,
 		"textHeight": 72
 	},
 	"big": {

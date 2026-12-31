@@ -37,6 +37,8 @@ public enum Tuning {
 
 	public enum Own {
 		public static let low: Int = 480
+		public static let wide: Int = 560
+		public static let narrow: Int = 360
 		public static let textHeight: Int = 72
 	}
 
