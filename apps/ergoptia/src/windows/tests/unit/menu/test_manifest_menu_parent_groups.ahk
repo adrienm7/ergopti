@@ -51,7 +51,7 @@ _WPF_CheckCaptions(Root) {
 		Child := Menu(), Target := Menu()
 		try {
 			Child.Add("Original native profile", (*) => Calls["count"] += 1)
-			Rows := _LLM_Menu_ProfileParentRows(Child, Subject["subject"], false)
+			Rows := _LLM_Menu_ProfileParentRows(Child, Subject["subject"])
 			AssertTrue(Rows is Array, "the actual native profile parent provider returns data")
 			AssertEqual(1, Rows.Length, "the completed parent brings no boundary: the test row follows it")
 			AssertEqual(Subject["expected"], Rows[1]["label"], "the frozen old translated caption stays exact")
@@ -72,17 +72,17 @@ _WPF_CheckCaptions(Root) {
 	}
 }
 
-_WPF_Disabled() {
-	_WPF_WithState(_WPF_CheckDisabled)
+_WPF_EmptyChild() {
+	_WPF_WithState(_WPF_CheckEmptyChild)
 }
 
-_WPF_CheckDisabled(Root) {
+_WPF_CheckEmptyChild(Root) {
 	Child := Menu()
 	try {
-		Rows := _LLM_Menu_ProfileParentRows(Child, "Native profile", true)
+		Rows := _LLM_Menu_ProfileParentRows(Child, "Native profile")
 		AssertTrue(Rows is Array)
-		AssertTrue(Rows[1].Get("disabled", false), "off state greys the completed native parent")
-		AssertTrue(Rows[1]["submenu"] == Child, "disabled state retains even an empty original Menu")
+		AssertFalse(Rows[1].Get("disabled", false), "the renderer grays the parent of an AI that is off")
+		AssertTrue(Rows[1]["submenu"] == Child, "even an empty original Menu is retained")
 	} finally Child.Delete()
 }
 
@@ -95,13 +95,13 @@ _WPF_CheckWithdrawn(Root) {
 	Parent := Root[Key], OriginalFrame := Root[Frame]
 	try {
 		Root.Delete(Key)
-		AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Native profile", false), "withdrawn parent refuses whole provider")
+		AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Native profile"), "withdrawn parent refuses whole provider")
 		Root[Key] := Parent
 		Root.Delete(Frame)
-		AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Native profile", false), "withdrawn frame refuses whole provider")
+		AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Native profile"), "withdrawn frame refuses whole provider")
 		Root[Frame] := OriginalFrame
-		AssertFalse(_LLM_Menu_ProfileParentRows(Map(), "Native profile", false), "a copied public Map is not the original Menu child")
-		AssertTrue(_LLM_Menu_ProfileParentRows(Child, "Native profile", false) is Array, "exact repaired source restores provider")
+		AssertFalse(_LLM_Menu_ProfileParentRows(Map(), "Native profile"), "a copied public Map is not the original Menu child")
+		AssertTrue(_LLM_Menu_ProfileParentRows(Child, "Native profile") is Array, "exact repaired source restores provider")
 	} finally Child.Delete()
 }
 
@@ -121,7 +121,7 @@ _WPF_CheckProductionRefusal(Root) {
 		_LLM_Menu := Map()
 		_LLM_Menu_Handle := Target
 		Root.Delete("llm_profile_parent_frame_ahk")
-		try _LLM_Menu_EmitRow(_LLM_Menu_Handle, "llm_profile", false)
+		try _LLM_Menu_EmitRow(_LLM_Menu_Handle, "llm_profile")
 		catch as Err
 			Failure := Err.Message
 		AssertEqual("Declared profile parent frame was refused.", Failure,
@@ -136,7 +136,7 @@ _WPF_CheckProductionRefusal(Root) {
 }
 
 Test("Windows profile parent: all 21 frozen captions retain actual native child", _WPF_Captions)
-Test("Windows profile parent: disabled and empty original Menu identity remain exact", _WPF_Disabled)
+Test("Windows profile parent: an empty original Menu keeps its identity", _WPF_EmptyChild)
 Test("Windows profile parent: source withdrawal and fake native identity refuse completely", _WPF_Withdrawn)
 Test("Windows profile parent: actual original entry admits frame before profile data reads", _WPF_ProductionRefusal)
 
@@ -158,7 +158,7 @@ _WPF_CheckProductionParentRefusal(Root) {
 		AssertFalse(_LLM_Menu.Has("profile_id"), "missing profile datum is armed before the actual original entry")
 		AssertTrue(Root.Has("llm_profile_parent_frame_ahk"), "the complete frame remains present")
 		Root.Delete("llm_profile_parent_ahk")
-		try _LLM_Menu_EmitRow(_LLM_Menu_Handle, "llm_profile", false)
+		try _LLM_Menu_EmitRow(_LLM_Menu_Handle, "llm_profile")
 		catch as Err
 			Failure := Err.Message
 		AssertEqual("Declared profile parent frame was refused.", Failure,

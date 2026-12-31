@@ -487,7 +487,7 @@ _MNU_ProfileParentRows() {
 			return Result
 		}
 		Child := Menu()
-		Rows := _LLM_Menu_ProfileParentRows(Child, "Cap", false)
+		Rows := _LLM_Menu_ProfileParentRows(Child, "Cap")
 		AssertTrue(Rows is Array && Rows.Length == 1 && Rows[1] == C.Parent)
 		AssertEqual("llm_profile_parent_ahk", C.Group[1])
 		AssertEqual("llm_profile_parent", C.Group[2])
@@ -495,32 +495,30 @@ _MNU_ProfileParentRows() {
 		AssertEqual("Cap", C.Group[4]["llm_profile_parent_caption"].Call())
 		AssertTrue(C.Group[4]["llm_profile_parent_ready"].Call())
 		AssertEqual("llm_profile_parent_frame_ahk", C.Frame[1])
-		_LLM_Menu_ProfileParentRows(Child, "Cap", true)
-		AssertFalse(C.Group[4]["llm_profile_parent_ready"].Call(), "a disabled parent is not ready")
 
 		Saved := C.Parent
 		C.Parent := false
 		C.Frame := []
-		AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Cap", false), "refused parent")
+		AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Cap"), "refused parent")
 		AssertEqual(0, C.Frame.Length, "no frame for a refused parent")
 		C.Parent := Saved
 		for Bad in [false, [], [1, 2]] {
 			C.Rows := Bad
-			AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Cap", false), "frame shape")
+			AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Cap"), "frame shape")
 		}
 		C.Rows := "parent"
 		; A declaration reloaded while the frame is built is refused.
 		for Key in ["llm_profile_parent_ahk", "llm_profile_parent_frame_ahk"] {
 			C.Root := Root.Clone()
 			C.Mutate := _Swap.Bind(Key)
-			AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Cap", false), Key . " changed")
+			AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Cap"), Key . " changed")
 		}
 		_Swap(Key) {
 			C.Root[Key] := ["new"]
 		}
 		C.Root := Root
 		C.Mutate := () => C.Root := Root.Clone()
-		AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Cap", false), "the manifest was replaced")
+		AssertFalse(_LLM_Menu_ProfileParentRows(Child, "Cap"), "the manifest was replaced")
 	}
 }
 Test("menu mutation: the profile parent frame refuses any withdrawn declaration", _MNU_ProfileParentRows)

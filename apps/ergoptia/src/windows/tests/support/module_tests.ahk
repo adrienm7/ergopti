@@ -552,6 +552,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/menu/test_menu_main_build.ahk"] := true
 		Names["unit/ai/ui_mutation/menu/test_menu_main_scope.ahk"] := true
 		Names["unit/ai/ui_mutation/menu/test_menu_main_state.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_off_reason.ahk"] := true
 		Names["unit/ai/ui_mutation/menu/test_state_at_load.ahk"] := true
 		Names["unit/ai/ui_mutation/profile_kill/test_profile_refusals.ahk"] := true
 		Names["unit/ai/ui_mutation/profile_kill/test_profkill_hotkeys.ahk"] := true
@@ -2598,6 +2599,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_menu_main_build.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_menu_main_scope.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_menu_main_state.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_off_reason.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_state_at_load.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profile_kill/test_profile_refusals.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profile_kill/test_profkill_hotkeys.ahk
