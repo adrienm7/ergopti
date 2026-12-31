@@ -1603,32 +1603,33 @@ _LNTR_ReceiveActualChild(CaseName := "positive") {
 	; cannot turn the byte-preservation assertion into a cached source comparison.
 	AdapterPath := _DriverProductionFileForSymbol("_LLM_NavEventOwnerNativeEnsureLoaded")
 	AdapterInput := FileRead(AdapterPath, "UTF-8")
-	; Preserve original framework and include graph, including A_ScriptDir data.
+	; Preserve original framework and include graph, including A_ScriptDir data: a
+	; script read from the standard input takes the working folder for its own. No
+	; runner is written among the tests, where a stopped run would leave it.
 	if StrSplit(Canonical, "SetTimer(_WatchdogFire, -_SUITE_TIMEOUT_MS)").Length != 2
 		throw Error("The canonical child watchdog preimage changed.")
 	Canonical := StrReplace(Canonical, "SetTimer(_WatchdogFire, -_SUITE_TIMEOUT_MS)",
 		"; Owned native child: no forced exit is a receiving receipt.")
 	Id := DllCall("Kernel32\GetCurrentProcessId", "UInt") . "_" . A_TickCount . "_" . Random(1, 0x7FFFFFFF)
-	ChildName := ".ergopti_native_retirement_child_" . Id . ".ahk"
-	ChildPath := TestsRoot . "\" . ChildName
 	ReceiptRoot := A_Temp . "\ergopti_native_retirement_" . Id
+	AssertFalse(FileExist(ReceiptRoot), "never reuse or replace another task's runner")
 	DirCreate(ReceiptRoot)
+	ChildPath := ReceiptRoot . "\child.ahk"
 	TapPath := ReceiptRoot . "\child.tap", OutPath := ReceiptRoot . "\child.log", ErrPath := ReceiptRoot . "\child.err"
 	SavedKind := EnvGet("ERGOPTI_NATIVE_RETIREMENT_CHILD_KIND")
 	SavedCase := EnvGet("ERGOPTI_GENUINE_NEGATIVE_CASE")
 	SavedReceipt := EnvGet("ERGOPTI_AHK_RESULTS_FILE")
-	AssertFalse(FileExist(ChildPath), "never reuse or replace another task's runner")
 	try {
-		FileAppend(Canonical, ChildPath, "UTF-8")
+		; The standard input is UTF-8 already: a byte order mark would be read as code.
+		FileAppend(Canonical, ChildPath, "UTF-8-RAW")
 		EnvSet("ERGOPTI_NATIVE_RETIREMENT_CHILD_KIND", Kind)
 		EnvSet("ERGOPTI_GENUINE_NEGATIVE_CASE", CaseName)
 		EnvSet("ERGOPTI_AHK_RESULTS_FILE", TapPath)
 		; A hidden shell only redirects stdout/stderr and waits for the exact child.
 		; It performs no filesystem deletion/move or sibling process control.
 		Quote := Chr(34)
-		ChildCommand := Quote . A_AhkPath . Quote . " /ErrorStdOut=UTF-8 " . Quote . ChildPath . Quote
-			. " --only=" . Quote . SelectedName . Quote
-			. " 1>" . Quote . OutPath . Quote . " 2>" . Quote . ErrPath . Quote
+		ChildCommand := Quote . A_AhkPath . Quote . " /ErrorStdOut=UTF-8 * --only=" . Quote . SelectedName . Quote
+			. " <" . Quote . ChildPath . Quote . " 1>" . Quote . OutPath . Quote . " 2>" . Quote . ErrPath . Quote
 		Command := Quote . A_ComSpec . Quote . " /D /C " . Quote . ChildCommand . Quote
 		Code := RunWait(Command, TestsRoot, "Hide")
 		AssertEqual(0, Code, "the actual child must exit naturally without timeout or termination")
@@ -1646,13 +1647,9 @@ _LNTR_ReceiveActualChild(CaseName := "positive") {
 		EnvSet("ERGOPTI_NATIVE_RETIREMENT_CHILD_KIND", SavedKind)
 		EnvSet("ERGOPTI_GENUINE_NEGATIVE_CASE", SavedCase)
 		EnvSet("ERGOPTI_AHK_RESULTS_FILE", SavedReceipt)
-		; ChildPath is constructed from the actual testsRoot and one owned basename.
-		SplitPath(ChildPath, &ActualName, &ActualDirectory)
-		if ActualDirectory != TestsRoot || ActualName != ChildName
-			throw Error("Refuse child cleanup outside the exact owned ephemeral runner.")
-		if FileExist(ChildPath)
-			FileDelete(ChildPath)
 	}
+	; The receipts of a refused child stay for the diagnosis.
+	DirDelete(ReceiptRoot, true)
 	AssertEqual(ParentModule, _LLM_NavEventOwnerModule)
 	AssertTrue(ParentExports == _LLM_NavEventOwnerExports)
 	AssertEqual(ParentEpoch, _LLM_NavEventOwnerRuntimeEpoch)
@@ -1674,12 +1671,18 @@ _LNTR_ReceiptMatches(Text, Pattern) {
 ; processes select only their child case; the parent never loads real native
 ; issuance into its fake-port fixtures and never resets resident private statics.
 _LNTR_NativeRetirementChildKind := EnvGet("ERGOPTI_NATIVE_RETIREMENT_CHILD_KIND")
+; A child stopped with its parent runs no cleanup: its runner is never a file of the tests.
+_LNTR_ChildLeavesNoRunner(Body) {
+	AssertEqual("*", A_ScriptFullPath, "the child reads its runner from its parent")
+	Body.Call()
+}
 if _LNTR_NativeRetirementChildKind == "positive" {
-	Test("native-retirement-genuine-child: actual registration and full-owner retirement", _LNTR_GenuineChildCase)
+	Test("native-retirement-genuine-child: actual registration and full-owner retirement",
+		_LNTR_ChildLeavesNoRunner.Bind(_LNTR_GenuineChildCase))
 } else if _LNTR_NativeRetirementChildKind == "negative" {
 	_LNTR_NativeRetirementChildCase := EnvGet("ERGOPTI_GENUINE_NEGATIVE_CASE")
 	Test("native-retirement-genuine-negative: " . _LNTR_NativeRetirementChildCase,
-		_LNTR_GenuineNegativeCase.Bind(_LNTR_NativeRetirementChildCase))
+		_LNTR_ChildLeavesNoRunner.Bind(_LNTR_GenuineNegativeCase.Bind(_LNTR_NativeRetirementChildCase)))
 } else {
 	Test("terminal-native-retirement: actual same-owner C Stop in a distinct child", _LNTR_ReceiveActualChild)
 	for CaseName in ["custom-true", "custom-map", "module-zero", "module-load", "exports-clone",
