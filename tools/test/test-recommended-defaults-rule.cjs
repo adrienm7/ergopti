@@ -23,6 +23,8 @@
  *   4. llm.trigger.debounce_ms is declared once: no per-platform override, the
  *      default and recommended equal _shared defaults.json, and every driver's
  *      generated config template carries that value.
+ *      Every other AI setting defaults.json shares has that one value in the
+ *      manifest too: Windows and macOS read the first file, Linux the second.
  *   5. The macOS backend recommendation stays MLX, and the Backend submenu
  *      shows its reason (backend_mlx_suffix, naming Apple Silicon).
  * ==============================================================================
@@ -453,6 +455,36 @@ for (const driver of ['windows', 'macos', 'linux']) {
 		defaults.llm_debounce_ms,
 		`${driver} config template debounce_ms`
 	);
+}
+
+// 4b. The shared AI defaults that Windows and macOS read from defaults.json are
+// those Linux reads from the manifest. A key without a manifest entry is named
+// here, so a new one cannot escape the comparison in silence.
+const RENAMED_AI_DEFAULTS = {
+	llm_active_profile: 'llm.profiles.active',
+	llm_disable_url_bars: 'llm.trigger.url_bar_filter_enabled',
+	llm_disable_password_fields: 'llm.trigger.secure_filter_enabled'
+};
+const AI_DEFAULTS_WITHOUT_SETTING = [
+	'llm_test_prediction_temperature',
+	'llm_ollama_port',
+	'llm_ollama_owned_port',
+	'llm_ollama_keep_alive'
+];
+for (const [key, value] of Object.entries(defaults)) {
+	if (key.startsWith('_') || AI_DEFAULTS_WITHOUT_SETTING.includes(key)) continue;
+	const matches = entries.filter((entry) =>
+		RENAMED_AI_DEFAULTS[key]
+			? `${entry.path_prefix}.${entry.id}` === RENAMED_AI_DEFAULTS[key]
+			: /^llm(\.|$)/.test(entry.path_prefix) && `llm_${entry.id}` === key
+	);
+	assert.equal(matches.length, 1, `${key} of defaults.json has one manifest entry`);
+	assert.equal(
+		matches[0].default_per_platform,
+		undefined,
+		`${key} has one default for all drivers`
+	);
+	assert.deepEqual(matches[0].default, value, `${key}: the manifest and defaults.json agree`);
 }
 
 // 5. MLX on macOS, with its reason.

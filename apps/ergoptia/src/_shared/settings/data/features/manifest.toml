@@ -2293,9 +2293,7 @@ type = "number"
 description_key = "menu.llm.trigger.debounce_ms"
 
 # The one minimum time between two automatic AI requests, whatever the backend
-# (explicit requests are never held by it). macOS and Linux read it; the Windows
-# driver still applies the fixed per-backend values of inference.json, so the
-# entry is not declared there (reason_key).
+# (explicit requests are never held by it). Every driver reads it.
 [[features.llm.trigger]]
 id = "min_request_interval_ms"
 requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
