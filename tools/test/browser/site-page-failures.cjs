@@ -19,6 +19,9 @@ const path = require('node:path');
 /** What WebKit says of a module it could not import, whatever the cause. */
 const WEBKIT_MODULE_ERROR = 'TypeError: Importing a module script failed.';
 
+/** What WebKit says when it ends a request by an error of its own, whatever the cause. */
+const INTERNAL_ERROR = 'WebKit encountered an internal error';
+
 /** Why a request of WebKit has no answer when its page was left. */
 const WEBKIT_CANCELED = 'Load request cancelled';
 
@@ -69,6 +72,23 @@ function cutByLeaving(error, origin, unanswered) {
 	return path !== undefined && unanswered.some((request) => request.startsWith(origin + path));
 }
 
+/**
+ * Leaves out what WebKit wrote in the console of an opening it gave up, once the same address
+ * was opened again and reached (run 52898002862). One line goes per opening given up: the
+ * same words for another address, or once more than it was reopened, stay an error.
+ * @param {string[]} errors - What recordFailures wrote.
+ * @param {string[]} reopened - The addresses WebKit gave up and that were then reached.
+ * @returns {string[]} The errors left.
+ */
+function forgetReopened(errors, reopened) {
+	const left = [...errors];
+	for (const address of reopened) {
+		const said = left.indexOf(`Failed to load resource: ${INTERNAL_ERROR} (${address})`);
+		if (said !== -1) left.splice(said, 1);
+	}
+	return left;
+}
+
 /** The address and the reason of an entry recordFailures wrote. */
 function splitUnanswered(request) {
 	const end = request.indexOf(' ');
@@ -113,6 +133,8 @@ function networkProcessFate(before, after) {
 }
 
 module.exports = {
+	INTERNAL_ERROR,
+	forgetReopened,
 	networkProcesses,
 	networkProcessFate,
 	cutByLeaving,

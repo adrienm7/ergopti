@@ -35,7 +35,9 @@ const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
 const { exerciseMotion } = require('./site-motion.cjs');
 const {
+	INTERNAL_ERROR,
 	cutByLeaving,
+	forgetReopened,
 	networkProcessFate,
 	networkProcesses,
 	recordFailures
@@ -111,7 +113,6 @@ const OPENINGS = 3;
 // WebKit also ends an opening by an error of its own before the site answers anything, at a
 // different address each time (runs 52691673546, 52704415990, 52713343754). It may still show
 // the page after saying so, hence this wait.
-const INTERNAL_ERROR = 'WebKit encountered an internal error';
 const SHOWN_AFTER_ERROR_MS = 5000;
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
@@ -131,9 +132,11 @@ function browserName(page) {
  * the server's slash redirect, the inline replacement, or a resource the
  * parser waited on before reaching it.
  * @param {import('playwright').Page} page Fresh page, before its first navigation.
+ * @param {string[]} givenUp Receives the address of each navigation WebKit ended by an
+ *   error of its own.
  * @returns {{report: function(): string}} Readable trace, pending requests last.
  */
-function traceHops(page) {
+function traceHops(page, givenUp) {
 	const start = Date.now();
 	const lines = [];
 	const pending = new Set();
@@ -149,7 +152,9 @@ function traceHops(page) {
 	page.on('requestfinished', (request) => pending.delete(request));
 	page.on('requestfailed', (request) => {
 		pending.delete(request);
-		note('failed ' + request.url() + ' ' + request.failure().errorText);
+		const reason = request.failure().errorText;
+		note('failed ' + request.url() + ' ' + reason);
+		if (request.isNavigationRequest() && reason === INTERNAL_ERROR) givenUp.push(request.url());
 	});
 	page.on('framenavigated', (frame) => {
 		if (frame === page.mainFrame()) note('committed ' + frame.url());
@@ -197,13 +202,14 @@ async function holdUntilForwarded(page, formerPath) {
  * @param {string} origin Address of the server.
  * @param {string} basePath Base path of the site.
  * @param {{from: string, target: string}} address The former address, and where it must land.
+ * @param {string[]} givenUp Receives the navigations WebKit ended by an error of its own.
  * @returns {Promise<string>} Empty once its page stands on the target; the hops when the
  *   browser never showed one page of the site.
  * @throws {AssertionError} When a page of the site was shown and led elsewhere.
  */
-async function openFormer(context, origin, basePath, { from, target }) {
+async function openFormer(context, origin, basePath, { from, target }, givenUp) {
 	const fresh = await context.newPage();
-	const hops = traceHops(fresh);
+	const hops = traceHops(fresh, givenUp);
 	const serving = networkProcesses();
 	try {
 		await holdUntilForwarded(fresh, basePath + from.split(/[?#]/)[0]);
@@ -240,20 +246,29 @@ async function openFormer(context, origin, basePath, { from, target }) {
 	}
 }
 
-/** Opens a former address until the browser shows a page, which must then be its target. */
+/**
+ * Opens a former address until the browser shows a page, which must then be its target.
+ * @returns {Promise<string[]>} The navigations WebKit ended by an error of its own before the
+ *   target was reached: it also writes each in the console, for forgetReopened().
+ */
 async function reachFormer(context, origin, basePath, address) {
 	const stuck = [];
+	const givenUp = [];
 	while (stuck.length < OPENINGS) {
-		const hops = await openFormer(context, origin, basePath, address);
-		if (hops === '') return;
+		const hops = await openFormer(context, origin, basePath, address, givenUp);
+		if (hops === '') return givenUp;
 		console.log(`Former address ${address.from} opened again, hops:\n${hops}`);
 		stuck.push(hops);
 	}
 	assert.fail(`Former address ${address.from} never opened, hops:\n${stuck.join('\n')}`);
 }
 
-/** Every former address lands on its new page, anchors included. */
+/**
+ * Every former address lands on its new page, anchors included.
+ * @returns {Promise<string[]>} The navigations WebKit gave up and that were then reached.
+ */
 async function exerciseRedirects(page, origin, basePath) {
+	const reopened = [];
 	for (const [from, to] of REDIRECTS) {
 		const target = origin + basePath + to;
 		// The meta refresh is for visitors without JavaScript: outside a
@@ -274,8 +289,9 @@ async function exerciseRedirects(page, origin, basePath) {
 			/rel=["']?modulepreload|__sveltekit_|type=["']?module/i,
 			'Former address ' + from + ' boots no client app'
 		);
-		await reachFormer(page.context(), origin, basePath, { from, target });
+		reopened.push(...(await reachFormer(page.context(), origin, basePath, { from, target })));
 	}
+	return reopened;
 }
 
 /** Phone: the pages in a narrow window. */
@@ -290,7 +306,10 @@ async function exercisePhone(page, origin, basePath) {
 	}
 }
 
-/** The whole structure check, in one browser page. */
+/**
+ * The whole structure check, in one browser page.
+ * @returns {Promise<string[]>} See exerciseRedirects().
+ */
 async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseHome(page, origin, basePath);
 	await newPages.exerciseNewPages(page, origin, basePath);
@@ -308,8 +327,9 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await exerciseMotion(page, origin, basePath);
 	await exerciseKeyboardBoard(page, origin, basePath, visit);
 	await exerciseLab(page, origin, basePath);
-	await exerciseRedirects(page, origin, basePath);
+	const reopened = await exerciseRedirects(page, origin, basePath);
 	await exercisePhone(page, origin, basePath);
+	return reopened;
 }
 
 /**
@@ -387,6 +407,7 @@ async function runEngine(engine, site, basePath) {
 		const origin = 'http://127.0.0.1:' + server.address().port;
 		const errors = [];
 		const unanswered = [];
+		let reopened = [];
 		await smoke.withBrowser(engine, async (browser) => {
 			const context = await browser.newContext({
 				serviceWorkers: 'block',
@@ -414,12 +435,14 @@ async function runEngine(engine, site, basePath) {
 					return route.abort();
 				});
 				const page = await context.newPage();
-				await exerciseSiteStructure(page, origin, basePath);
+				reopened = await exerciseSiteStructure(page, origin, basePath);
 			} finally {
 				await context.close();
 			}
 		});
-		const failures = errors.filter((error) => !cutByLeaving(error, origin, unanswered));
+		const failures = forgetReopened(errors, reopened).filter(
+			(error) => !cutByLeaving(error, origin, unanswered)
+		);
 		assert.deepEqual(
 			failures,
 			[],

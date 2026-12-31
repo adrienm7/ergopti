@@ -17,7 +17,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { networkProcesses, networkProcessFate } = require('./browser/site-page-failures.cjs');
+const {
+	INTERNAL_ERROR,
+	forgetReopened,
+	networkProcesses,
+	networkProcessFate
+} = require('./browser/site-page-failures.cjs');
 const { reachFormer } = require('./browser/site-structure.playwright.cjs');
 
 const TARGET = 'http://site.test/dev/help#faq';
@@ -29,12 +34,16 @@ function browserOf(...openings) {
 	const browser = { browserType: () => ({ name: () => 'webkit' }) };
 	context.browser = () => browser;
 	context.newPage = async () => {
-		const { at, says } = openings[context.opened++];
+		const { at, says, failed = [] } = openings[context.opened++];
+		const onFailed = [];
 		return {
-			on() {},
+			on: (event, listener) => {
+				if (event === 'requestfailed') onFailed.push(listener);
+			},
 			context: () => context,
 			route: async () => {},
 			goto: async () => {
+				for (const request of failed) for (const listener of onFailed) listener(request);
 				if (says) throw new Error(says);
 			},
 			evaluate: async () => at.shift() ?? 'about:blank',
@@ -46,6 +55,11 @@ function browserOf(...openings) {
 }
 const reach = (context) =>
 	reachFormer(context, 'http://site.test', '/dev', { from: '/old#faq', target: TARGET });
+const failedRequest = (url, reason, navigation) => ({
+	url: () => url,
+	failure: () => ({ errorText: reason }),
+	isNavigationRequest: () => navigation
+});
 const stuck = () => ({ at: [], says: TIMEOUT });
 
 async function main() {
@@ -67,6 +81,23 @@ async function main() {
 	const again = browserOf(refused, { at: [TARGET] });
 	await reach(again);
 	assert.equal(again.opened, 2, 'an opening WebKit gave up is made again');
+
+	// WebKit also writes the opening it gave up in the console (run 52898002862): the walk
+	// forgets that line, once, because the same address was then reached.
+	const old = 'http://site.test/dev/old/';
+	const said = (address) => `Failed to load resource: ${INTERNAL_ERROR} (${address})`;
+	const failed = [
+		failedRequest(old, INTERNAL_ERROR, true),
+		failedRequest('http://site.test/dev/a.css', INTERNAL_ERROR, false),
+		failedRequest('http://site.test/dev/lost/', 'The network connection was lost.', true)
+	];
+	const reopened = await reach(browserOf({ ...refused, failed }, { at: [TARGET] }));
+	assert.deepEqual(reopened, [old], 'only the navigation WebKit gave up');
+	assert.deepEqual(await reach(browserOf({ at: [TARGET] })), []);
+	assert.deepEqual(forgetReopened([said(old)], reopened), []);
+	const kept = [said(old), said('http://site.test/dev/help/'), `${old} HTTP 404`];
+	assert.deepEqual(forgetReopened([said(old), ...kept], reopened), kept, 'one line per opening');
+	assert.deepEqual(forgetReopened([said(old)], []), [said(old)], 'never opened again');
 
 	const never = browserOf(stuck(), stuck(), stuck());
 	await assert.rejects(reach(never), /Former address \/old#faq never opened[^]*Timeout 15000ms/);
