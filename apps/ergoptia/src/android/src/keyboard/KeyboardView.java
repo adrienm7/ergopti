@@ -852,7 +852,7 @@ final class KeyboardView extends View {
 		android.graphics.Rect p = new android.graphics.Rect();
 		r.roundOut(p);
 		// A button of the bar is touched over the whole height of the bar.
-		if (r.top == barTop + Shared.Tuning.BAR_OVER * dp && r.bottom == barTop + bar - Shared.Tuning.BAR_UNDER * dp) {
+		if (r.top == barTop + Shared.Tuning.BAR_OVER * dp) {
 			p.top = (int) barTop;
 			p.bottom = (int) (barTop + bar);
 		}
@@ -3026,7 +3026,7 @@ final class KeyboardView extends View {
 		for (Finger o : fingers.values()) if (o.draws) drew(o);
 		Board.Key under = onBar(y) ? null : find(x, y),
 			next = big() == null ? null : under;
-		if (under != null && under.kind != Board.SHIFT && !steady.lands(name(under), moment())) return;
+		if (under != null && under.kind != Board.SHIFT && !lands(under)) return;
 		boolean overlaps = next != null && (next.kind == Board.CHAR || next.kind == Board.SPACE);
 		// The letter another finger still holds is written first and changes the suggestions: the one that was seen is kept.
 		String offer = offered(x, y);
@@ -3222,9 +3222,11 @@ final class KeyboardView extends View {
 	}
 
 	private static boolean types(Finger f) {
-		return (
-			!f.done && f.pick == null && (f.key.kind == Board.CHAR || f.key.kind == Board.TEXT || f.key.kind == Board.SPACE)
-		);
+		return !f.done && f.pick == null && writes(f.key.kind);
+	}
+
+	private static boolean writes(int kind) {
+		return kind == Board.CHAR || kind == Board.TEXT || kind == Board.SPACE;
 	}
 
 	/** Adds a finger that lands with the others; the keys wait until the gesture is known. */
@@ -3720,8 +3722,8 @@ final class KeyboardView extends View {
 		else if (line.contains(f)) lineUp(f);
 		else {
 			long now = moment();
-			if (steady.lifts(name(f.key), now, now - f.at0) || f.done || f.inside || f.pick != null) fire(f);
-			else if (f.hold != null) hand.removeCallbacks(f.hold);
+			if (lifts(f.key, now, now - f.at0) || f.done || f.inside || f.pick != null) fire(f);
+			else hand.removeCallbacks(f.hold);
 		}
 		rests();
 	}
@@ -3738,6 +3740,15 @@ final class KeyboardView extends View {
 		return k.kind + " " + k.code;
 	}
 
+	/** Whether the touch counts. Most hands ask for nothing: their touches then make no name. */
+	private boolean lands(Board.Key k) {
+		return steady.idle() || steady.lands(name(k), moment());
+	}
+
+	private boolean lifts(Board.Key k, long now, long stayed) {
+		return steady.idle() || steady.lifts(name(k), now, stayed);
+	}
+
 	private Feel.Touch felt(Board.Key k) {
 		return bumped && (code(k, "KeyF") || code(k, "KeyJ")) ? Feel.Touch.BUMP : Feel.Touch.of(k.kind);
 	}
@@ -3750,15 +3761,13 @@ final class KeyboardView extends View {
 	/** The finger goes from key to key; between them, the last one stays. */
 	private void seek(Finger f, float x, float y) {
 		Board.Key k = find(x, y);
-		if (k == null || k == f.key || (k.kind != Board.SPACE && k.kind != Board.CHAR && k.kind != Board.TEXT)) return;
+		if (k == null || k == f.key || !writes(k.kind)) return;
 		f.key = k;
 		f.sx = f.x = x;
 		f.sy = f.y = y;
-		f.at0 = SystemClock.uptimeMillis();
-		if (f.hold != null) {
-			hand.removeCallbacks(f.hold);
-			hand.postDelayed(f.hold, prefs().getInt("hold", Shared.Defaults.HOLD));
-		}
+		f.at0 = moment();
+		hand.removeCallbacks(f.hold);
+		hand.postDelayed(f.hold, prefs().getInt("hold", Shared.Defaults.HOLD));
 		heard(f);
 		invalidate();
 	}

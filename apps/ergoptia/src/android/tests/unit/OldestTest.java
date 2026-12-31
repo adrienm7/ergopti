@@ -99,4 +99,19 @@ public class OldestTest extends Bench {
 				);
 			}
 	}
+
+	/** The fonts of the phone and the dialogs cannot be found there; the page is written in the chosen font all the same. */
+	@Test
+	public void theFontOfThePages() throws Exception {
+		start(1170);
+		Assert.assertTrue(Fonts.phone().isEmpty());
+		Store.prefs(k).edit().putString("font", "lexend").putBoolean(PageFont.ON, true).commit();
+		android.app.Activity a = page();
+		android.widget.TextView t = new android.widget.TextView(a);
+		t.setTypeface(android.graphics.Typeface.MONOSPACE);
+		((ViewGroup) a.getWindow().getDecorView()).addView(t);
+		org.robolectric.util.ReflectionHelpers.<PageFont>getField(a, "pageFont").onWindowFocusChanged(false);
+		a.getWindow().getDecorView().getViewTreeObserver().dispatchOnGlobalLayout();
+		Assert.assertNotEquals(android.graphics.Typeface.MONOSPACE, t.getTypeface());
+	}
 }

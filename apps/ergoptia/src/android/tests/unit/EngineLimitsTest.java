@@ -203,5 +203,8 @@ public class EngineLimitsTest {
 		Assert.assertEquals("parle", corrected(e, new Context("il", "me", "parles"), "fort"));
 		Assert.assertNull(corrected(e, new Context("", "me", "parle"), "fort"));
 		Assert.assertEquals("bonjour", e.join(new Context("", "bon", "jour"), "tout", NORMAL).text);
+		// A word in capitals, or none at all, is no half of another.
+		Assert.assertNull(e.join(new Context("", "bon", "JOUR"), "tout", NORMAL));
+		Assert.assertNull(e.join(new Context("", "bon", ""), "tout", NORMAL));
 	}
 }

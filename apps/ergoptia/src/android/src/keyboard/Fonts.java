@@ -31,7 +31,7 @@ final class Fonts {
 		/** The font of a file the user gave. */
 		OWN = "file";
 	/** What comes before the path of a font of the phone. */
-	private static final String PHONE = "phone:";
+	static final String PHONE = "phone:";
 	/** Where the fonts of the app are among its files. */
 	private static final String FOLDER = "fonts/";
 	/** The letters that a font of the phone must have to be offered: an alphabet of its own leaves the keys as they are. */
@@ -144,7 +144,6 @@ final class Fonts {
 		Paint p = new Paint();
 		p.setTypeface(t);
 		PositionedGlyphs drawn = TextRunShaper.shapeTextRun(LATIN, 0, LATIN.length(), 0, LATIN.length(), 0, 0, false, p);
-		if (drawn.glyphCount() == 0) return false;
 		// The font of a file the app opened names no file itself; one of Android's own does.
 		File by = drawn.getFont(0).getFile();
 		return by == null || by.equals(file);

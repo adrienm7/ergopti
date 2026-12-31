@@ -203,7 +203,7 @@
 		],
 		"EmojiStyle.java": [
 			{
-				"at": "if (!colored(part) || opened(part) == null) throw new IOException(",
+				"at": "if (!colored(part) || Fonts.of(part) == null) throw new IOException(",
 				"missed": 1,
 				"why": "android-answer"
 			}
@@ -233,6 +233,18 @@
 				"at": "if (player == null || video == null || player.getVideoWidth() == 0 || getWidth() == 0) return;",
 				"missed": 1,
 				"why": "moving-picture"
+			}
+		],
+		"Fonts.java": [
+			{
+				"at": "if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true;",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "return by == null || by.equals(file);",
+				"missed": 2,
+				"why": "android-answer"
 			}
 		],
 		"Gifs.java": [
@@ -372,6 +384,11 @@
 			}
 		],
 		"Reglages.java": [
+			{
+				"at": "if (!picker.equals(\"fonts\")) throw new IllegalArgumentException(\"picker \" + picker);",
+				"missed": 1,
+				"why": "closed-list"
+			},
 			{
 				"at": "if (all != null) chosen = Speller.chosen(all.getCurrentSpellCheckerInfo(), getPackageName());",
 				"missed": 1,

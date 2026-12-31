@@ -40,6 +40,11 @@ final class Steady {
 		return stayed >= least;
 	}
 
+	/** Whether every touch counts. */
+	boolean idle() {
+		return gap == 0 && least == 0;
+	}
+
 	/** Whether each touch is judged by how long it stays: none is then taken for another's. */
 	boolean slow() {
 		return least > 0;

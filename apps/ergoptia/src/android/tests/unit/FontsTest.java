@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.*;
 import android.content.res.Configuration;
 import android.graphics.*;
+import android.graphics.fonts.*;
 import android.net.Uri;
 import android.view.*;
 import android.widget.*;
@@ -227,5 +228,132 @@ public class FontsTest extends Options {
 		p.edit().putInt("letterSpace", 20).commit();
 		settle();
 		Assert.assertEquals(.2f, paint.getLetterSpacing(), .001f);
+	}
+
+	/** The fonts of the phone of these tests: Android gives its own list on a real one. */
+	@Implements(SystemFonts.class)
+	public static class Phone {
+
+		static final Set<Font> ALL = new LinkedHashSet<>();
+
+		@Implementation
+		protected static Set<Font> getAvailableFonts() {
+			return ALL;
+		}
+	}
+
+	private File font(String as, String of) throws Exception {
+		File f = new File(k.getFilesDir(), as);
+		try (InputStream in = k.getAssets().open("fonts/" + of + ".ttf"); OutputStream out = new FileOutputStream(f)) {
+			out.write(in.readAllBytes());
+		}
+		return f;
+	}
+
+	/** Only the upright letters of the usual weight are offered, once each, and the one that is touched is taken. */
+	@Test
+	@Config(shadows = FontsTest.Phone.class)
+	public void aFontOfThePhone() throws Exception {
+		open(1170);
+		Phone.ALL.clear();
+		Assert.assertTrue(Fonts.phone().isEmpty());
+		File lexend = font("MyLexend-Regular.ttf", "lexend"),
+			broken = font("Broken-Regular.ttf", "lexend");
+		Phone.ALL.add(new Font.Builder(lexend).setWeight(400).setSlant(FontStyle.FONT_SLANT_UPRIGHT).build());
+		Phone.ALL.add(new Font.Builder(lexend).setWeight(700).setSlant(FontStyle.FONT_SLANT_UPRIGHT).build());
+		Phone.ALL.add(new Font.Builder(lexend).setWeight(400).setSlant(FontStyle.FONT_SLANT_ITALIC).build());
+		Phone.ALL.add(
+			new Font.Builder(font("My-Lexend.ttf", "luciole")).setWeight(400).setSlant(FontStyle.FONT_SLANT_UPRIGHT).build()
+		);
+		Phone.ALL.add(new Font.Builder(broken).setWeight(400).setSlant(FontStyle.FONT_SLANT_UPRIGHT).build());
+		Phone.ALL.add(new Font.Builder(k.getAssets(), "fonts/lexend.ttf").setWeight(400).setSlant(0).build());
+		try (OutputStream out = new FileOutputStream(broken)) {
+			out.write("no font".getBytes());
+		}
+		Assert.assertEquals(Collections.singletonMap("My Lexend", Fonts.PHONE + lexend.getPath()), Fonts.phone());
+		a = page();
+		p.edit().putBoolean("heavy", true).commit();
+		press(Reglages.STYLE, "Police des touches");
+		dialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+		settle(a);
+		ListView all = list(dialog().getWindow().getDecorView());
+		Assert.assertEquals(1, all.getCount());
+		Assert.assertNotNull(all.getItemAtPosition(0));
+		all.performItemClick(null, 0, 0);
+		settle(a);
+		Assert.assertEquals(Fonts.PHONE + lexend.getPath(), p.getString("font", ""));
+		Assert.assertEquals(
+			wide(Fonts.family(k, "lexend"), "Voix ambiguë"),
+			wide(Fonts.family(k, p.getString("font", "")), "Voix ambiguë"),
+			.01f
+		);
+		Assert.assertEquals("My Lexend", Fonts.called(k, p.getString("font", ""), new String[0], new String[0]));
+		Assert.assertEquals(
+			"a choice that left",
+			"first",
+			Fonts.called(k, "gone", new String[] { "a" }, new String[] { "first" })
+		);
+	}
+
+	/** Where the font of the user cannot be written, the page says so and the keys keep theirs. */
+	@Test
+	public void aFontThatCannotBeKept() throws Exception {
+		open(1170);
+		File taken = new File(k.getFilesDir(), "keys-own.ttf");
+		Assert.assertTrue(new File(taken, "in").mkdirs());
+		try (InputStream in = k.getAssets().open("fonts/lexend.ttf")) {
+			Fonts.keep(k, in);
+			Assert.fail("kept");
+		} catch (IOException e) {
+			Assert.assertEquals("fichier non enregistré", e.getMessage());
+		}
+		Assert.assertFalse(p.contains("font"));
+	}
+
+	@Test
+	public void lighterTexts() throws Exception {
+		open(1170);
+		k.getResources().getConfiguration().fontWeightAdjustment = -50;
+		Assert.assertFalse(Fonts.bold(k));
+	}
+
+	/** A dialog is written as its page, bold where it was, and a sample of a font keeps its own. */
+	@Test
+	public void theFontOfTheDialogs() throws Exception {
+		open(1170);
+		p.edit().putString("font", "lexend").putBoolean("heavy", false).putBoolean(PageFont.ON, true).commit();
+		a = page();
+		PageFont seen = org.robolectric.util.ReflectionHelpers.getField(a, "pageFont");
+		TextView plain = new TextView(a),
+			none = new TextView(a),
+			bold = new TextView(a),
+			medium = new TextView(a),
+			own = new TextView(a);
+		plain.setTypeface(Typeface.DEFAULT);
+		none.setTypeface(null);
+		bold.setTypeface(Typeface.DEFAULT_BOLD);
+		medium.setTypeface(Fonts.medium());
+		own.setTypeface(Typeface.MONOSPACE);
+		own.setTag(PageFont.OWN);
+		LinearLayout l = new LinearLayout(a);
+		for (TextView t : new TextView[] { plain, none, bold, medium, own }) l.addView(t);
+		l.addView(new View(a));
+		android.app.AlertDialog d = new android.app.AlertDialog.Builder(a).setView(l).show();
+		seen.onWindowFocusChanged(true);
+		settle(a);
+		Assert.assertEquals("a page in front looks for no dialog", Typeface.DEFAULT, plain.getTypeface());
+		seen.onWindowFocusChanged(false);
+		seen.onWindowFocusChanged(false);
+		settle(a);
+		Typeface face = Fonts.family(k, "lexend");
+		Assert.assertEquals(Typeface.create(face, Typeface.NORMAL), plain.getTypeface());
+		Assert.assertEquals(Typeface.create(face, Typeface.NORMAL), none.getTypeface());
+		Assert.assertEquals(Typeface.create(face, Typeface.BOLD), bold.getTypeface());
+		Assert.assertEquals(Typeface.create(face, Typeface.BOLD), medium.getTypeface());
+		Assert.assertEquals(Typeface.MONOSPACE, own.getTypeface());
+		p.edit().putBoolean("heavy", true).commit();
+		settle(a);
+		Assert.assertEquals(Typeface.create(face, Typeface.BOLD), plain.getTypeface());
+		d.dismiss();
 	}
 }
