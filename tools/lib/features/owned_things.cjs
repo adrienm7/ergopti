@@ -80,24 +80,25 @@ function menuEntries(menu) {
 
 /**
  * The pages of the Android application, by the name of their number, with the title they show.
- * @returns {Map<string, string | undefined>} The titles the code writes itself; one that
- *   comes from the shared texts is undefined here.
+ * @param {string} source The code that declares them.
+ * @param {Record<string, object>} texts The shared texts of the phones, by group.
+ * @returns {Map<string, string | undefined>} The titles, undefined for one that comes from
+ *   neither the code nor these texts.
  */
-function phonePanels() {
-	const source = fs.readFileSync(
-		repoPaths.abs('ergoptia.android', 'src', 'keyboard', 'Reglages.java'),
-		'utf8'
+function phonePanels(source, texts) {
+	const constant = (group, name) => `${group}_${name.replace(/[A-Z]/g, '_$&')}`.toUpperCase();
+	const shared = new Map(
+		Object.entries(texts).flatMap(([group, words]) =>
+			Object.entries(words).map(([name, text]) => [constant(group, name), text])
+		)
 	);
+	const titleOf = (code = '') =>
+		/"([^"]+)"/.exec(code)?.[1] ?? shared.get(/Shared\.Texts\.(\w+)/.exec(code)?.[1]);
 	// The numbers are one declaration, from the menu to its semicolon.
 	const declared = /static final int MENU = -1,([^;]*);/.exec(source)[1];
 	const numbers = [...declared.matchAll(/([A-Z]+) = (\d+)/g)];
 	const titles = /String\[\] PAGES = \{([^}]*)\}/.exec(source)[1].split(/,\n/);
-	return new Map(
-		numbers.map(([, name, number]) => [
-			name.toLowerCase(),
-			/"([^"]+)"/.exec(titles[number] ?? '')?.[1]
-		])
-	);
+	return new Map(numbers.map(([, name, number]) => [name.toLowerCase(), titleOf(titles[number])]));
 }
 
 /** The files where a module lists its widgets, and how each gives them. */
@@ -153,7 +154,10 @@ function readOwnedThings(modules) {
 		)
 	);
 	const locale = readJson(repoPaths.abs('i18n.package', 'locales', 'en.json'));
-	const panels = phonePanels();
+	const panels = phonePanels(
+		fs.readFileSync(repoPaths.abs('ergoptia.android', 'src', 'keyboard', 'Reglages.java'), 'utf8'),
+		readJson(repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/texts.json'))
+	);
 	return {
 		windows: [apps.apps, apps.native_windows, apps.native_presentations].flatMap(Object.keys),
 		menu: menuEntries(menu),
@@ -276,6 +280,7 @@ module.exports = Object.freeze({
 	isThing,
 	menuEntries,
 	ownershipProblems,
+	phonePanels,
 	readOwnedThings,
 	widgetKinds
 });

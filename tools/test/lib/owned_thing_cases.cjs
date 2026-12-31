@@ -16,13 +16,48 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { widgetKinds } = require('../../lib/features/owned_things.cjs');
+const { phonePanels, widgetKinds } = require('../../lib/features/owned_things.cjs');
+
+/** How the lists are read: the titles of the pages of a phone, and both lists of widgets. */
+function readerCases() {
+	// The title of a page is in the code, or in the texts both phones share.
+	const pages = `static final int MENU = -1, SIZE = 0, WIDGETS = 1, FLOWS = 2;
+		String[] PAGES = {
+			"Taille",
+			Shared.Texts.WIDGETS_PAGE_TITLE,
+			Shared.Workflows.TITLE,
+		};`;
+	assert.deepEqual(Object.fromEntries(phonePanels(pages, { widgets: { pageTitle: 'Widgets' } })), {
+		size: 'Taille',
+		widgets: 'Widgets',
+		flows: undefined
+	});
+	// Both forms of the list a module may keep, each kind named with its module.
+	const planting = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-widgets-'));
+	try {
+		const lists = {
+			'packages/phone/catalog/common/widgets.json': '{"widgets":[{"id":"speed"}]}',
+			'packages/desk/catalog/common/widgets.toml': '[[widget]]\nid = "speed"\n'
+		};
+		for (const [file, text] of Object.entries(lists)) {
+			fs.mkdirSync(path.dirname(path.join(planting, file)), { recursive: true });
+			fs.writeFileSync(path.join(planting, file), text);
+		}
+		assert.deepEqual(widgetKinds(['packages/phone', 'packages/desk', 'packages/none'], planting), [
+			'phone/speed',
+			'desk/speed'
+		]);
+	} finally {
+		fs.rmSync(planting, { recursive: true, force: true });
+	}
+}
 
 /**
  * Runs every case.
  * @param {{planted: Function, refuses: Function}} tools How the test changes a copy.
  */
 function ownedThingCases({ planted, refuses }) {
+	readerCases();
 	refuses(
 		'a new window',
 		({ sources }) => sources.owned.windows.push('lamps'),
@@ -74,24 +109,6 @@ function ownedThingCases({ planted, refuses }) {
 		({ sources }) => sources.owned.widgets.push('lamps/clock'),
 		/« widget:lamps\/clock » is in no feature/
 	);
-	// Both forms of the list a module may keep, each kind named with its module.
-	const planting = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-widgets-'));
-	try {
-		const lists = {
-			'packages/phone/catalog/common/widgets.json': '{"widgets":[{"id":"speed"}]}',
-			'packages/desk/catalog/common/widgets.toml': '[[widget]]\nid = "speed"\n'
-		};
-		for (const [file, text] of Object.entries(lists)) {
-			fs.mkdirSync(path.dirname(path.join(planting, file)), { recursive: true });
-			fs.writeFileSync(path.join(planting, file), text);
-		}
-		assert.deepEqual(widgetKinds(['packages/phone', 'packages/desk', 'packages/none'], planting), [
-			'phone/speed',
-			'desk/speed'
-		]);
-	} finally {
-		fs.rmSync(planting, { recursive: true, force: true });
-	}
 	refuses(
 		'a group of notifications that is gone',
 		({ sources }) =>
