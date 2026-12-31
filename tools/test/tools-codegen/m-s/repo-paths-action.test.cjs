@@ -169,6 +169,6 @@ test('the pipeline loader still refuses an action whose steps it cannot show', (
 	);
 	assert.throws(
 		() => pipelineOf(t, [calls('a')], { a: nested, inner: nested }).files(),
-		/inlines one level only/
+		/actions\/inner\/action\.yml runs itself/
 	);
 });
