@@ -14782,7 +14782,7 @@
 					"default": false,
 					"recommended": false,
 					"active_by_default": false,
-					"label": "Add a space after a ★ expansion",
+					"label": "Space after the ★ key",
 					"label_key": "menu.hotstrings.magic_key_space_enabled",
 					"platforms": {
 						"windows": {
@@ -14815,7 +14815,7 @@
 					"default": false,
 					"recommended": false,
 					"active_by_default": false,
-					"label": "Write the result of a sum after =",
+					"label": "Result of a sum",
 					"label_key": "menu.hotstrings.typed_sums_enabled",
 					"platforms": {
 						"windows": {
@@ -15081,7 +15081,7 @@
 					"default": 3,
 					"recommended": 3,
 					"active_by_default": false,
-					"label": "Chained hotstrings (an expansion can trigger the next one)",
+					"label": "Hotstrings in a chain",
 					"label_key": "menu.hotstrings.cascade_max_arrows",
 					"platforms": {
 						"windows": {
@@ -19293,7 +19293,7 @@
 						"off"
 					],
 					"active_by_default": false,
-					"label": "Typos and accents",
+					"label": "Automatic correction of mistakes",
 					"label_key": "menu.hotstrings.dictionary.correct",
 					"platforms": {
 						"windows": {
@@ -19326,7 +19326,7 @@
 					"default": true,
 					"recommended": true,
 					"active_by_default": false,
-					"label": "Correct grammar and conjugation too",
+					"label": "Grammar and verb forms",
 					"label_key": "menu.hotstrings.dictionary.grammar",
 					"platforms": {
 						"windows": {
@@ -19359,7 +19359,7 @@
 					"default": true,
 					"recommended": true,
 					"active_by_default": false,
-					"label": "Correct the last word before sending (Enter, Tab)",
+					"label": "Correct the last word before it is sent",
 					"label_key": "menu.hotstrings.dictionary.correct_send",
 					"platforms": {
 						"windows": {
@@ -19496,7 +19496,7 @@
 					"default": true,
 					"recommended": true,
 					"active_by_default": false,
-					"label": "Learn the words typed",
+					"label": "Learn my words",
 					"label_key": "menu.hotstrings.dictionary.learn",
 					"platforms": {
 						"windows": {
@@ -19529,7 +19529,7 @@
 					"default": 2,
 					"recommended": 2,
 					"active_by_default": false,
-					"label": "Suggest a new word after typing it",
+					"label": "Offer a word after",
 					"label_key": "menu.hotstrings.dictionary.learn_times",
 					"platforms": {
 						"windows": {
@@ -24530,7 +24530,7 @@
 					"default": 300,
 					"recommended": 300,
 					"active_by_default": false,
-					"label": "Time allowed between the two presses of a double tap",
+					"label": "Between two quick presses, at most",
 					"label_key": "menu.shortcuts.sequences.double_tap_window",
 					"platforms": {
 						"windows": {
@@ -24563,7 +24563,7 @@
 					"default": 1500,
 					"recommended": 1500,
 					"active_by_default": false,
-					"label": "Time to press the next key of a sequence",
+					"label": "Wait for the next key",
 					"label_key": "menu.shortcuts.sequences.step_timeout",
 					"platforms": {
 						"windows": {
@@ -24784,7 +24784,7 @@
 					"default": 30,
 					"recommended": 30,
 					"active_by_default": false,
-					"label": "Keep the copies for",
+					"label": "Keep the copied texts",
 					"label_key": "menu.clipboard_history.days",
 					"platforms": {
 						"windows": {
@@ -24814,7 +24814,7 @@
 					"default": 1000,
 					"recommended": 1000,
 					"active_by_default": false,
-					"label": "Number of copies kept",
+					"label": "Number of texts kept",
 					"label_key": "menu.clipboard_history.most",
 					"platforms": {
 						"windows": {
@@ -24844,7 +24844,7 @@
 					"default": 100000,
 					"recommended": 100000,
 					"active_by_default": false,
-					"label": "Longest text kept",
+					"label": "Longest text",
 					"label_key": "menu.clipboard_history.longest",
 					"platforms": {
 						"windows": {
@@ -24874,7 +24874,7 @@
 					"default": 4000000,
 					"recommended": 4000000,
 					"active_by_default": false,
-					"label": "All the texts together",
+					"label": "Total length of the texts",
 					"label_key": "menu.clipboard_history.heaviest",
 					"platforms": {
 						"windows": {
@@ -24904,7 +24904,7 @@
 					"default": 60,
 					"recommended": 60,
 					"active_by_default": false,
-					"label": "Keep the codes received for",
+					"label": "Time a copied code is kept",
 					"label_key": "menu.clipboard_history.code_minutes",
 					"platforms": {
 						"windows": {
@@ -24934,7 +24934,7 @@
 					"default": 60,
 					"recommended": 60,
 					"active_by_default": false,
-					"label": "Keep the sensitive copies for",
+					"label": "Keep the sensitive copies",
 					"label_key": "menu.clipboard_history.sensitive_minutes",
 					"platforms": {
 						"windows": {
@@ -24964,7 +24964,7 @@
 					"default": true,
 					"recommended": true,
 					"active_by_default": false,
-					"label": "Keep what is copied in a private window (as a sensitive copy)",
+					"label": "Also keep private windows",
 					"label_key": "menu.clipboard_history.private_windows",
 					"platforms": {
 						"windows": {
@@ -25054,7 +25054,7 @@
 					"default": 7,
 					"recommended": 7,
 					"active_by_default": false,
-					"label": "Keep the pictures for",
+					"label": "Time the pictures are kept",
 					"label_key": "menu.clipboard_history.pictures_days",
 					"platforms": {
 						"windows": {
@@ -25084,7 +25084,7 @@
 					"default": 16,
 					"recommended": 16,
 					"active_by_default": false,
-					"label": "Heaviest picture kept",
+					"label": "Size of a picture",
 					"label_key": "menu.clipboard_history.picture_megabytes",
 					"platforms": {
 						"windows": {
@@ -25114,7 +25114,7 @@
 					"default": 256,
 					"recommended": 256,
 					"active_by_default": false,
-					"label": "All the pictures together",
+					"label": "Room for all the pictures",
 					"label_key": "menu.clipboard_history.pictures_megabytes",
 					"platforms": {
 						"windows": {
@@ -25144,7 +25144,7 @@
 					"default": false,
 					"recommended": false,
 					"active_by_default": false,
-					"label": "Paste the links without their trackers",
+					"label": "Links without trackers",
 					"label_key": "menu.clipboard_history.clean_links",
 					"platforms": {
 						"windows": {

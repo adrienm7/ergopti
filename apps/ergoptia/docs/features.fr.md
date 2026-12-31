@@ -308,7 +308,7 @@ Par exemple : cdt★ écrit « cordialement ».
 
 Coupée au départ.
 
-Réglages : Touche magique · Délai d’expansion · Hotstrings en chaîne (une expansion peut déclencher la suivante) · Ajouter une espace après une expansion par ★
+Réglages : Touche magique · Délai d’expansion · Hotstrings en chaîne · Espace après la touche ★
 
 <a id="personal-hotstrings"></a>
 
@@ -358,7 +358,7 @@ Active au départ.
 
 - iOS : Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas.
 
-Réglages : Garder un historique de ce qui est copié, ici ou sur un appareil qui partage ce presse-papiers · Garder les copies pendant · Nombre de copies gardées · Texte le plus long gardé · Tous les textes ensemble · Garder les codes reçus pendant · Garder les images copiées · Nombre d’images gardées · Garder les images pendant · Image la plus lourde gardée · Toutes les images ensemble · Coller les liens sans leurs traceurs · Garder les textes copiés · Présentation des copies · Coller sans mise en forme · Copier enlève la sélection · Nombre de textes gardés · Durée des codes copiés · Texte le plus long · Longueur totale des textes · Proposer une partie de la copie · Liens sans traceurs · Copies collées ensemble · Garder les images copiées · Nombre d’images gardées · Durée des images gardées · Taille d’une image · Place de toutes les images
+Réglages : Garder un historique de ce qui est copié, ici ou sur un appareil qui partage ce presse-papiers · Garder les textes copiés · Nombre de textes gardés · Texte le plus long · Longueur totale des textes · Durée des codes copiés · Garder les images copiées · Nombre d’images gardées · Durée des images gardées · Taille d’une image · Place de toutes les images · Liens sans traceurs · Garder les textes copiés · Présentation des copies · Coller sans mise en forme · Copier enlève la sélection · Nombre de textes gardés · Durée des codes copiés · Texte le plus long · Longueur totale des textes · Proposer une partie de la copie · Liens sans traceurs · Copies collées ensemble · Garder les images copiées · Nombre d’images gardées · Durée des images gardées · Taille d’une image · Place de toutes les images
 
 <a id="live-hotstrings"></a>
 
@@ -408,7 +408,7 @@ Après le signe égal, le résultat vient tout seul. La barre du téléphone le 
 
 Par exemple : 12,5 × 4 = donne 50.
 
-Réglages : Écrire le résultat d’un calcul après « = » · Résultat d’un calcul
+Réglages : Résultat d’un calcul · Résultat d’un calcul
 
 <a id="phone-wrap"></a>
 
@@ -443,7 +443,7 @@ Un mot de passe copié reste une heure dans l’historique, chiffré, puis dispa
 - Windows, macOS, Linux : Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé.
 - iOS : Seulement les copies qu’un gestionnaire de mots de passe signale comme privées. Elles sont effacées à la première ouverture du clavier après leur heure.
 
-Réglages : Garder les copies sensibles pendant · Garder ce qui est copié dans une fenêtre privée (comme copie sensible) · Garder les copies sensibles · Les proposer dans la barre · Les masquer · Garder aussi les fenêtres privées · Retenir les mots de passe tapés
+Réglages : Garder les copies sensibles · Garder aussi les fenêtres privées · Garder les copies sensibles · Les proposer dans la barre · Les masquer · Garder aussi les fenêtres privées · Retenir les mots de passe tapés
 
 <a id="dictation"></a>
 
@@ -628,7 +628,7 @@ Par exemple : bonjuor devient « bonjour ».
 
 Active au départ.
 
-Réglages : Fautes de frappe et accents · Corriger le dernier mot avant l’envoi (Entrée, Tab) · Corriger aussi la grammaire et la conjugaison · Proposer la fin des mots (Tab) · Apprendre les mots tapés · Proposer un mot nouveau après l’avoir tapé · Proposer aussi le mot suivant · Audace · Masquer les gros mots · Langues du dictionnaire · Applications sans dictionnaire
+Réglages : Correction automatique des fautes · Corriger le dernier mot avant l’envoi · Grammaire et conjugaison · Proposer la fin des mots (Tab) · Apprendre mes mots · Proposer un mot après · Proposer aussi le mot suivant · Audace · Masquer les gros mots · Langues du dictionnaire · Applications sans dictionnaire
 
 <a id="french-corrections"></a>
 
@@ -1011,7 +1011,7 @@ Active au départ.
 
 - iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
 
-Réglages : Délai permis entre les deux appuis d’un double appui · Délai pour appuyer sur la touche suivante d’une séquence · Touche meneuse (leader) · Quand une séquence reçoit une touche inconnue · Lister les touches suivantes possibles pendant qu’une séquence attend · Délai avant d’afficher les touches suivantes possibles
+Réglages : Entre deux appuis rapides, au plus · Attendre la touche suivante · Touche meneuse (leader) · Quand une séquence reçoit une touche inconnue · Lister les touches suivantes possibles pendant qu’une séquence attend · Délai avant d’afficher les touches suivantes possibles
 
 <a id="keep-awake"></a>
 

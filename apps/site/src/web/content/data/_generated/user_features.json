@@ -2613,8 +2613,8 @@
 				{
 					"id": "hotstrings.cascade_max_arrows",
 					"name": {
-						"en": "Chained hotstrings (an expansion can trigger the next one)",
-						"fr": "Hotstrings en chaîne (une expansion peut déclencher la suivante)"
+						"en": "Hotstrings in a chain",
+						"fr": "Hotstrings en chaîne"
 					},
 					"systems": [
 						"windows",
@@ -2625,8 +2625,8 @@
 				{
 					"id": "hotstrings.magic_key_space_enabled",
 					"name": {
-						"en": "Add a space after a ★ expansion",
-						"fr": "Ajouter une espace après une expansion par ★"
+						"en": "Space after the ★ key",
+						"fr": "Espace après la touche ★"
 					},
 					"systems": [
 						"windows",
@@ -3247,8 +3247,8 @@
 				{
 					"id": "clipboard.days",
 					"name": {
-						"en": "Keep the copies for",
-						"fr": "Garder les copies pendant"
+						"en": "Keep the copied texts",
+						"fr": "Garder les textes copiés"
 					},
 					"systems": [
 						"windows",
@@ -3259,8 +3259,8 @@
 				{
 					"id": "clipboard.most",
 					"name": {
-						"en": "Number of copies kept",
-						"fr": "Nombre de copies gardées"
+						"en": "Number of texts kept",
+						"fr": "Nombre de textes gardés"
 					},
 					"systems": [
 						"windows",
@@ -3271,8 +3271,8 @@
 				{
 					"id": "clipboard.longest",
 					"name": {
-						"en": "Longest text kept",
-						"fr": "Texte le plus long gardé"
+						"en": "Longest text",
+						"fr": "Texte le plus long"
 					},
 					"systems": [
 						"windows",
@@ -3283,8 +3283,8 @@
 				{
 					"id": "clipboard.heaviest",
 					"name": {
-						"en": "All the texts together",
-						"fr": "Tous les textes ensemble"
+						"en": "Total length of the texts",
+						"fr": "Longueur totale des textes"
 					},
 					"systems": [
 						"windows",
@@ -3295,8 +3295,8 @@
 				{
 					"id": "clipboard.code_minutes",
 					"name": {
-						"en": "Keep the codes received for",
-						"fr": "Garder les codes reçus pendant"
+						"en": "Time a copied code is kept",
+						"fr": "Durée des codes copiés"
 					},
 					"systems": [
 						"windows",
@@ -3331,8 +3331,8 @@
 				{
 					"id": "clipboard.pictures_days",
 					"name": {
-						"en": "Keep the pictures for",
-						"fr": "Garder les images pendant"
+						"en": "Time the pictures are kept",
+						"fr": "Durée des images gardées"
 					},
 					"systems": [
 						"windows",
@@ -3343,8 +3343,8 @@
 				{
 					"id": "clipboard.picture_megabytes",
 					"name": {
-						"en": "Heaviest picture kept",
-						"fr": "Image la plus lourde gardée"
+						"en": "Size of a picture",
+						"fr": "Taille d’une image"
 					},
 					"systems": [
 						"windows",
@@ -3355,8 +3355,8 @@
 				{
 					"id": "clipboard.pictures_megabytes",
 					"name": {
-						"en": "All the pictures together",
-						"fr": "Toutes les images ensemble"
+						"en": "Room for all the pictures",
+						"fr": "Place de toutes les images"
 					},
 					"systems": [
 						"windows",
@@ -3367,8 +3367,8 @@
 				{
 					"id": "clipboard.clean_links",
 					"name": {
-						"en": "Paste the links without their trackers",
-						"fr": "Coller les liens sans leurs traceurs"
+						"en": "Links without trackers",
+						"fr": "Liens sans traceurs"
 					},
 					"systems": [
 						"windows",
@@ -3499,7 +3499,7 @@
 				{
 					"id": "clipPictures",
 					"name": {
-						"en": "Keep the pictures copied",
+						"en": "Keep the copied pictures",
 						"fr": "Garder les images copiées"
 					},
 					"systems": [
@@ -4107,8 +4107,8 @@
 				{
 					"id": "hotstrings.typed_sums_enabled",
 					"name": {
-						"en": "Write the result of a sum after =",
-						"fr": "Écrire le résultat d’un calcul après « = »"
+						"en": "Result of a sum",
+						"fr": "Résultat d’un calcul"
 					},
 					"systems": [
 						"windows",
@@ -4421,7 +4421,7 @@
 				{
 					"id": "learnNext",
 					"name": {
-						"en": "Also offer the next word",
+						"en": "Suggest the next word too",
 						"fr": "Proposer aussi le mot suivant"
 					},
 					"systems": [
@@ -4538,8 +4538,8 @@
 				{
 					"id": "clipboard.sensitive_minutes",
 					"name": {
-						"en": "Keep the sensitive copies for",
-						"fr": "Garder les copies sensibles pendant"
+						"en": "Keep the sensitive copies",
+						"fr": "Garder les copies sensibles"
 					},
 					"systems": [
 						"windows",
@@ -4550,8 +4550,8 @@
 				{
 					"id": "clipboard.private_windows",
 					"name": {
-						"en": "Keep what is copied in a private window (as a sensitive copy)",
-						"fr": "Garder ce qui est copié dans une fenêtre privée (comme copie sensible)"
+						"en": "Also keep private windows",
+						"fr": "Garder aussi les fenêtres privées"
 					},
 					"systems": [
 						"windows",
@@ -6341,8 +6341,8 @@
 				{
 					"id": "hotstrings.dictionary.correct",
 					"name": {
-						"en": "Typos and accents",
-						"fr": "Fautes de frappe et accents"
+						"en": "Automatic correction of mistakes",
+						"fr": "Correction automatique des fautes"
 					},
 					"systems": [
 						"windows",
@@ -6353,8 +6353,8 @@
 				{
 					"id": "hotstrings.dictionary.correct_send",
 					"name": {
-						"en": "Correct the last word before sending (Enter, Tab)",
-						"fr": "Corriger le dernier mot avant l’envoi (Entrée, Tab)"
+						"en": "Correct the last word before it is sent",
+						"fr": "Corriger le dernier mot avant l’envoi"
 					},
 					"systems": [
 						"windows",
@@ -6365,8 +6365,8 @@
 				{
 					"id": "hotstrings.dictionary.grammar",
 					"name": {
-						"en": "Correct grammar and conjugation too",
-						"fr": "Corriger aussi la grammaire et la conjugaison"
+						"en": "Grammar and verb forms",
+						"fr": "Grammaire et conjugaison"
 					},
 					"systems": [
 						"windows",
@@ -6389,8 +6389,8 @@
 				{
 					"id": "hotstrings.dictionary.learn",
 					"name": {
-						"en": "Learn the words typed",
-						"fr": "Apprendre les mots tapés"
+						"en": "Learn my words",
+						"fr": "Apprendre mes mots"
 					},
 					"systems": [
 						"windows",
@@ -6401,8 +6401,8 @@
 				{
 					"id": "hotstrings.dictionary.learn_times",
 					"name": {
-						"en": "Suggest a new word after typing it",
-						"fr": "Proposer un mot nouveau après l’avoir tapé"
+						"en": "Offer a word after",
+						"fr": "Proposer un mot après"
 					},
 					"systems": [
 						"windows",
@@ -6646,7 +6646,7 @@
 				{
 					"id": "correct",
 					"name": {
-						"en": "Typing mistakes and accents",
+						"en": "Automatic correction of mistakes",
 						"fr": "Correction automatique des fautes"
 					},
 					"systems": [
@@ -10229,8 +10229,8 @@
 				{
 					"id": "shortcuts.sequence_settings.double_tap_window_ms",
 					"name": {
-						"en": "Time allowed between the two presses of a double tap",
-						"fr": "Délai permis entre les deux appuis d’un double appui"
+						"en": "Between two quick presses, at most",
+						"fr": "Entre deux appuis rapides, au plus"
 					},
 					"systems": [
 						"windows",
@@ -10241,8 +10241,8 @@
 				{
 					"id": "shortcuts.sequence_settings.next_key_timeout_ms",
 					"name": {
-						"en": "Time to press the next key of a sequence",
-						"fr": "Délai pour appuyer sur la touche suivante d’une séquence"
+						"en": "Wait for the next key",
+						"fr": "Attendre la touche suivante"
 					},
 					"systems": [
 						"windows",

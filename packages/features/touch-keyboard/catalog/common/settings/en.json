@@ -219,7 +219,7 @@
 			"label": "Corners of the suggestions"
 		},
 		"correct": {
-			"label": "Typing mistakes and accents",
+			"label": "Automatic correction of mistakes",
 			"help": "Backspace right after gives back what was typed"
 		},
 		"grammar": {
@@ -241,7 +241,7 @@
 			"label": "Offer a word after"
 		},
 		"learnNext": {
-			"label": "Also offer the next word",
+			"label": "Suggest the next word too",
 			"help": "From what usually follows"
 		},
 		"learnTake": {
@@ -635,7 +635,7 @@
 			"help": "Can also be changed while choosing several copies"
 		},
 		"clipPictures": {
-			"label": "Keep the pictures copied",
+			"label": "Keep the copied pictures",
 			"help": "Those other applications copy, on the phone only. A tap gives them back to a field that takes pictures"
 		},
 		"clipPicturesMost": {

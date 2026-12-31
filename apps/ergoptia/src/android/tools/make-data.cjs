@@ -323,7 +323,12 @@ function defaultsTable(declared) {
 /** The names of the settings in config.toml, and the version the computers stamp on theirs. */
 function configNames({ declared }) {
 	// Why a setting starts apart from the computers is for who reads the file, not for the phone.
-	const { own, differs: _differs, ...names } = readJson(touch('settings', 'config.json'));
+	const {
+		own,
+		differs: _differs,
+		named: _named,
+		...names
+	} = readJson(touch('settings', 'config.json'));
 	const { registry } = parse(fs.readFileSync(MIGRATIONS, 'utf8'));
 	// A setting that follows another one until it is chosen says something even with the value it has by itself.
 	const isUsual = ({ id, follows }) => !follows && !own.includes(id);

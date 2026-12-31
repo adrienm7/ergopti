@@ -25,6 +25,10 @@ const { parse } = rootRequire('smol-toml');
 const SETTINGS = repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/settings');
 const read = (name) => JSON.parse(fs.readFileSync(path.join(SETTINGS, name), 'utf8'));
 const config = read('config.json');
+const english = read('en.json');
+const [french, words] = ['fr', 'en'].map((locale) =>
+	JSON.parse(fs.readFileSync(repoPaths.abs('i18n.package', `locales/${locale}.json`), 'utf8'))
+);
 const lists = read('choices.json');
 const { pages, stored } = read('pages.json');
 const rows = new Map(
@@ -92,6 +96,25 @@ test('a shared setting starts the same on a phone and on a computer, or says why
 		}
 		assert.ok(differs.length > 20, `${id} says why`);
 		assert.notDeepEqual([rows.get(id).default], usual, `${id} no longer differs from ${dotted}`);
+	}
+});
+
+test('a shared setting has the same words on a phone and on a computer, or says why not', () => {
+	const shared = new Set(config.desktop.map(({ id }) => id));
+	for (const id of Object.keys(config.named)) assert.ok(shared.has(id), `${id} is not shared`);
+	for (const { id, path: dotted } of config.desktop) {
+		const { row: feature } = onComputers(dotted);
+		const row = rows.get(id);
+		// A switch of a whole family has no words of its own in the menus of the computers.
+		if (!feature || !row || !(feature.description_key in french)) continue;
+		const phone = [row.label, english.rows[id].label];
+		const computer = [french, words].map((locale) => locale[feature.description_key]);
+		if (config.named[id] === undefined) {
+			assert.deepEqual(phone, computer, `${id} and ${dotted} are named apart: say why`);
+			continue;
+		}
+		assert.ok(config.named[id].length > 20, `${id} says why`);
+		assert.notDeepEqual(phone, computer, `${id} is no longer named apart from ${dotted}`);
 	}
 });
 

@@ -308,7 +308,7 @@ For example: asap★ writes “as soon as possible”.
 
 Off until it is turned on.
 
-Settings: Magic key · Expansion delay · Chained hotstrings (an expansion can trigger the next one) · Add a space after a ★ expansion
+Settings: Magic key · Expansion delay · Hotstrings in a chain · Space after the ★ key
 
 <a id="personal-hotstrings"></a>
 
@@ -358,7 +358,7 @@ On at the start.
 
 - iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.
 
-Settings: Keep a history of what is copied, here or on a device that shares this clipboard · Keep the copies for · Number of copies kept · Longest text kept · All the texts together · Keep the codes received for · Keep the copied pictures · Number of pictures kept · Keep the pictures for · Heaviest picture kept · All the pictures together · Paste the links without their trackers · Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
+Settings: Keep a history of what is copied, here or on a device that shares this clipboard · Keep the copied texts · Number of texts kept · Longest text · Total length of the texts · Time a copied code is kept · Keep the copied pictures · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures · Links without trackers · Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the copied pictures · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
 
 <a id="live-hotstrings"></a>
 
@@ -408,7 +408,7 @@ After an equals sign, the result comes by itself. The bar of the phone offers it
 
 For example: 12.5 × 4 = gives 50.
 
-Settings: Write the result of a sum after = · Result of a sum
+Settings: Result of a sum · Result of a sum
 
 <a id="phone-wrap"></a>
 
@@ -432,7 +432,7 @@ A word typed several times is offered from then on. Everything stays on the devi
 
 For example: After typing a street name twice, its first letters are enough.
 
-Settings: Learn my words · Offer a word after · Also offer the next word · Accept the first suggestion with
+Settings: Learn my words · Offer a word after · Suggest the next word too · Accept the first suggestion with
 
 <a id="sensitive-copies"></a>
 
@@ -443,7 +443,7 @@ A copied password stays in the history for one hour, encrypted, then goes away. 
 - Windows, macOS, Linux: What is copied in a password field or a private window. What a password manager copies is never kept.
 - iOS: Only the copies a password manager marks as private. They are erased the next time the keyboard opens after their hour.
 
-Settings: Keep the sensitive copies for · Keep what is copied in a private window (as a sensitive copy) · Keep the sensitive copies · Offer them in the bar · Hide them · Also keep private windows · Keep the passwords typed
+Settings: Keep the sensitive copies · Also keep private windows · Keep the sensitive copies · Offer them in the bar · Hide them · Also keep private windows · Keep the passwords typed
 
 <a id="dictation"></a>
 
@@ -628,7 +628,7 @@ For example: bonjuor becomes “bonjour”.
 
 On at the start.
 
-Settings: Typos and accents · Correct the last word before sending (Enter, Tab) · Correct grammar and conjugation too · Suggest word completions (Tab) · Learn the words typed · Suggest a new word after typing it · Suggest the next word too · Boldness · Hide coarse words · Dictionary languages · Applications without the dictionary
+Settings: Automatic correction of mistakes · Correct the last word before it is sent · Grammar and verb forms · Suggest word completions (Tab) · Learn my words · Offer a word after · Suggest the next word too · Boldness · Hide coarse words · Dictionary languages · Applications without the dictionary
 
 <a id="french-corrections"></a>
 
@@ -651,7 +651,7 @@ On at the start.
 - Android: In seven languages.
 - iOS: French and English only.
 
-Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · Correct in French · Correct in English · I write in French · I write in English
+Settings: Automatic correction of mistakes · Grammar and verb forms · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · Correct in French · Correct in English · I write in French · I write in English
 
 <a id="brand-capitals"></a>
 
@@ -1011,7 +1011,7 @@ On at the start.
 
 - iOS: A phone lets no keyboard act on its other applications.
 
-Settings: Time allowed between the two presses of a double tap · Time to press the next key of a sequence · Leader key · When a sequence gets a key it does not know · List the possible next keys while a sequence waits · Delay before the possible next keys are listed
+Settings: Between two quick presses, at most · Wait for the next key · Leader key · When a sequence gets a key it does not know · List the possible next keys while a sequence waits · Delay before the possible next keys are listed
 
 <a id="keep-awake"></a>
 
