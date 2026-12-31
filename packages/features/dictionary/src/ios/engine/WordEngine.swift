@@ -882,13 +882,13 @@ public final class WordEngine {
 		guard let alone, let lower = letters.toLower(Units(alone.text.utf16)) else { return alone ?? agreed }
 		// « on es voit » is « les », that stands before the verb.
 		if languages.contains(where: { conjugations.isBetween($0, lower) }) { return alone }
-		let tellsMore = alone.kind == .accent ? !isMixed(context.typed, lower) : agreed.isFirm
+		let tellsMore = alone.kind == .accent ? !isMixed(typed, lower) : agreed.isFirm
 		return agreed.isSure || tellsMore || Units(agreed.text.utf16) == lower ? agreed : alone
 	}
 
 	/// Whether the language names two words as mixed up: « a » and « à » tell nothing of a person.
 	private func isMixed(_ typed: Units, _ other: Units) -> Bool {
-		letters.toLower(typed).map { typed in languages.contains { homophones.mixed($0, typed).contains(other) } } ?? false
+		languages.contains { homophones.mixed($0, typed).contains(other) }
 	}
 
 	private func margin(_ reason: Conjugations.Reason) -> Margin {

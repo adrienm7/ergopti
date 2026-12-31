@@ -165,7 +165,7 @@ final class Memes {
 			return m;
 		} finally {
 			in.close();
-			if (part.exists() && !part.delete()) Log.w("Clavier", "part of a picture not deleted");
+			Store.drop(part);
 		}
 	}
 
@@ -179,8 +179,12 @@ final class Memes {
 	static synchronized void remove(Context c, String file) throws IOException {
 		List<Meme> left = new ArrayList<Meme>();
 		for (Meme m : all(c)) {
-			if (!m.file.equals(file)) left.add(m);
-			else if (!file(c, m).delete() | !small(c, m).delete()) Log.w("Clavier", "picture not deleted");
+			if (!m.file.equals(file)) {
+				left.add(m);
+				continue;
+			}
+			Store.drop(file(c, m));
+			Store.drop(small(c, m));
 		}
 		if (left.isEmpty()) Damaged.forget(list(c));
 		save(c, left);

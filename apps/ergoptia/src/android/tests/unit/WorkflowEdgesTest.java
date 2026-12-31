@@ -460,19 +460,20 @@ public class WorkflowEdgesTest extends Fingers {
 		Assert.assertEquals("wf_1", Workflows.all(k).getJSONObject(0).getString("id"));
 	}
 
-	/** A second touch on « Supprimer », before the page is drawn again, takes nothing more and ends. */
-	@Test(timeout = 60000)
-	public void deletedTwice() throws Exception {
-		JSONArray from = new JSONArray("[{'id':'wf_1'},{'id':'wf_2'}]");
-		JSONObject what = from.getJSONObject(0);
-		for (int i = 0; i < 2; i++) {
-			org.robolectric.util.ReflectionHelpers.callStaticMethod(
-				WorkflowsPage.class,
-				"remove",
-				org.robolectric.util.ReflectionHelpers.ClassParameter.from(JSONArray.class, from),
-				org.robolectric.util.ReflectionHelpers.ClassParameter.from(JSONObject.class, what)
-			);
-			Assert.assertEquals("[{\"id\":\"wf_2\"}]", from.toString());
-		}
+	/** Two quick taps: Android had the second one waiting when the first one took the page away. */
+	@Test
+	public void twoTapsDeleteOne() throws Exception {
+		open();
+		stored(
+			"{'id':'wf_1','name':'Un','origin':'local','steps':[]}",
+			"{'id':'wf_2','name':'Deux','origin':'local','steps':[]}"
+		);
+		listed();
+		row(all, "Un");
+		View button = says(all, Shared.Texts.WORKFLOWS_DELETE);
+		for (int i = 0; i < 2; i++) button.post(() -> button.performClick());
+		settle();
+		Assert.assertEquals(1, Workflows.all(k).length());
+		Assert.assertEquals("wf_2", Workflows.all(k).getJSONObject(0).getString("id"));
 	}
 }

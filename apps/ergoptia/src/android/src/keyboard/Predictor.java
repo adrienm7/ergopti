@@ -245,7 +245,7 @@ final class Predictor {
 			}
 			if (!part.renameTo(to)) throw new IOException(to + " not written");
 		} finally {
-			if (part.exists() && !part.delete()) Log.w("Clavier", part + " not deleted");
+			Store.drop(part);
 		}
 	}
 

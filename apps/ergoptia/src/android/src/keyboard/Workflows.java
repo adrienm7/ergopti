@@ -11,7 +11,6 @@ import ergopti.workflows.Fields;
 import ergopti.workflows.Model;
 import ergopti.workflows.Run;
 import ergopti.workflows.Runner;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -53,12 +52,7 @@ final class Workflows implements Runner.Host {
 	/** The rules of the shared data, read once. */
 	static JSONObject rules(Context c) {
 		JSONObject r = rules;
-		if (r == null) try {
-			rules = r = new JSONObject(Store.asset(c, "workflows.json"));
-		} catch (IOException | JSONException e) {
-			// The build wrote it: a phone that cannot read it cannot read the app.
-			throw new IllegalStateException(e);
-		}
+		if (r == null) rules = r = Store.data(c, "workflows.json");
 		return r;
 	}
 
