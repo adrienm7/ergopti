@@ -393,6 +393,44 @@ function systemBus(work) {
 	}
 }
 
+/** A container a step started ends with its job, as on the machine GitHub throws away. */
+function strayContainers(work) {
+	const tools = path.join(work, 'planted-strays');
+	const calls = path.join(work, 'stray-calls');
+	const folder = path.join(work, 'strays');
+	fs.mkdirSync(tools);
+	fs.writeFileSync(
+		path.join(tools, 'docker'),
+		`#!/bin/sh
+printf '%s\\n' "$*" >> '${calls}'
+case "$1" in
+	ps) echo inside; echo beside ;;
+	inspect) echo 'inside ["${folder}/work"]'; echo 'beside ["${folder}-other/work"]' ;;
+	*) echo ergopti ;;
+esac
+`,
+		{ mode: 0o755 }
+	);
+	const kept = { PATH: process.env.PATH, authority: process.env.NODE_EXTRA_CA_CERTS };
+	process.env.PATH = `${tools}${path.delimiter}${kept.PATH}`;
+	delete process.env.NODE_EXTRA_CA_CERTS;
+	try {
+		openBox({
+			id: 'j',
+			run: 'r',
+			runner: 'ubuntu-latest',
+			container: null,
+			folder,
+			mounts: []
+		}).stop();
+		const removed = fs.readFileSync(calls, 'utf8').match(/^rm --force --volumes \w+$/gm);
+		assert.deepEqual(removed, ['rm --force --volumes inside']);
+	} finally {
+		process.env.PATH = kept.PATH;
+		if (kept.authority) process.env.NODE_EXTRA_CA_CERTS = kept.authority;
+	}
+}
+
 /** What the hosted runner has and a job uses without installing it. */
 function runnerTools() {
 	const image = fs.readFileSync(
@@ -445,7 +483,10 @@ async function main() {
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-local-'));
 	try {
 		runnerTools();
-		if (fs.existsSync('/var/run/docker.sock')) systemBus(work);
+		if (fs.existsSync('/var/run/docker.sock')) {
+			systemBus(work);
+			strayContainers(work);
+		}
 		artifacts(work);
 		await steps(work);
 	} finally {

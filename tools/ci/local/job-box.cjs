@@ -109,6 +109,28 @@ function runnerImage(label) {
 }
 
 /**
+ * Removes the containers the steps of a job left running: one that outlives a step stopped at
+ * its time limit takes the processors from every job after it. They are known by what they
+ * mount, a file of the job's folder.
+ * @param {string} folder The job's folder on this host.
+ */
+function removeStrays(folder) {
+	const running = docker(['ps', '--quiet']).split('\n').filter(Boolean);
+	if (!running.length) return;
+	const format =
+		'{{.Id}} [{{range $at, $one := .Mounts}}{{if $at}},{{end}}{{json $one.Source}}{{end}}]';
+	// One may end by itself meanwhile: Docker then tells the others and fails.
+	const { stdout } = spawnSync('docker', ['inspect', '--format', format, ...running], {
+		encoding: 'utf8'
+	});
+	for (const line of stdout.split('\n').filter(Boolean)) {
+		const [, id, sources] = /^(\S+) (.*)$/.exec(line);
+		if (JSON.parse(sources).some((source) => source.startsWith(`${folder}${path.sep}`)))
+			spawnSync('docker', ['rm', '--force', '--volumes', id]);
+	}
+}
+
+/**
  * Starts the container of a job.
  * @param {object} job
  * @param {string} job.id The job, for the container's name.
@@ -211,6 +233,7 @@ function openBox({ id, run, runner, container, folder, mounts }) {
 		},
 		stop() {
 			docker(['rm', '--force', '--volumes', name]);
+			removeStrays(folder);
 		}
 	};
 	return box;
