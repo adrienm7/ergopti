@@ -228,7 +228,7 @@ local function register_download()
 					end
 					if accepts == "raises" then operation.on_settled = function() error("gone", 0) end end
 					helpers.assert_eq(fetched(ports, world, operation),
-						{ { n = 2, false, "its end could not be followed" } }, tostring(accepts))
+						{ { n = 2, false, "unfollowed transfer" } }, tostring(accepts))
 					helpers.assert_eq(canceled, 1, tostring(accepts))
 				end
 			end

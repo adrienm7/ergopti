@@ -51,7 +51,7 @@ local function fetch(timeout_ms)
 			-- Nobody would hear its end: told now, or no other language would ever come. What it
 			-- still writes is a name no one else takes, checked against the release before any use.
 			pcall(operation.cancel, operation)
-			done(false, "its end could not be followed")
+			done(false, "unfollowed transfer")
 			return
 		end
 		settled()

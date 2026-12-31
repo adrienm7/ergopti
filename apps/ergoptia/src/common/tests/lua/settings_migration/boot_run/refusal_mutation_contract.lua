@@ -85,7 +85,9 @@ local function unreadable_version_cases(helpers)
 		local box = sandbox(new_path(), "[a]\nold = 1\n")
 		Fixture.assert_refused(helpers, box, run(box, { registry = only }), "invalid", "canonical schema metadata is not current", { to = 1 })
 	end)
+end
 
+local function named_reason_cases(helpers)
 	helpers.it("gives the reason a file cannot be read or decoded", function()
 		local function reading(read, detail)
 			local box = sandbox(new_path(), SOURCE)
@@ -190,6 +192,7 @@ end
 return function(helpers)
 	helpers.describe("migration run: a file it refuses", function()
 		unreadable_version_cases(helpers)
+		named_reason_cases(helpers)
 		effect_failure_cases(helpers)
 		session_cases(helpers)
 	end)
