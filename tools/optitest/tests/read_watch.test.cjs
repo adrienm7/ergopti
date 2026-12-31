@@ -31,6 +31,15 @@ const WATCH = path.join(TOOL, 'src', 'read_watch.cjs');
 
 const folder = (t) => temporaryFolder(t, 'watch');
 
+/**
+ * This process's environment without the watch of a suite that runs this test. Two watches
+ * in one process write two lists, or one when they end in the same millisecond.
+ */
+function unwatched() {
+	const { NODE_OPTIONS: _outer, ...environment } = process.env;
+	return environment;
+}
+
 test('a watched process keeps its own environment and options', () => {
 	const posix = WATCH.split(path.sep).join('/');
 	const environment = watchedEnvironment('here', ['one', 'two'], {
@@ -68,7 +77,7 @@ function watched(t, script, environment = {}) {
 		cwd: root,
 		encoding: 'utf8',
 		env: {
-			...process.env,
+			...unwatched(),
 			[FOLDER_VARIABLE]: lists,
 			[ROOTS_VARIABLE]: ['/nowhere', root].join(path.delimiter),
 			...environment
@@ -160,7 +169,7 @@ test('a watched run lists what Node and its Node children read, not the tool its
 		// The tool's folder is a root too: its own modules must stay out all the same.
 		const child = spawnSync(process.execPath, ['-e', script], {
 			cwd: root,
-			env: watchedEnvironment(lists, [root, TOOL]),
+			env: watchedEnvironment(lists, [root, TOOL], unwatched()),
 			encoding: 'utf8'
 		});
 		assert.equal(child.status, 0, child.stderr);
