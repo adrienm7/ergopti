@@ -22,7 +22,10 @@ local function starting(change, body)
 	local Manager = helpers.load_module("tap_hold.engine.manager")
 	local errors, shim = {}, package.loaded["core.logger.engine.shim"]
 	local logger = helpers.make_logger_stub()
-	logger.error = function(_, format, ...) errors[#errors + 1] = string.format(format, ...) end
+	logger.error = function(module, format, ...)
+		helpers.assert_eq(module, "tap_hold.engine.start", "each line names the part that wrote it")
+		errors[#errors + 1] = string.format(format, ...)
+	end
 	package.loaded["core.logger.engine.shim"] = logger
 	local Start = helpers.load_module("tap_hold.engine.start")
 	package.loaded["core.logger.engine.shim"] = shim
