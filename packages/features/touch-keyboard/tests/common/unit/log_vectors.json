@@ -60,6 +60,74 @@
 			}
 		]
 	},
+	"words": {
+		"_comment": "The word that each text and each Backspace belongs to, so that a letter typed again finds the first touch. A step is erase and its word, or a text: how many characters it replaces, itself, its word. 0: unknown. forget: another field.",
+		"cases": [
+			{
+				"id": "a_space_ends_a_word",
+				"steps": [
+					["write", 0, "a", 1],
+					["write", 0, "b", 1],
+					["write", 0, " ", 1],
+					["write", 0, "c", 2]
+				]
+			},
+			{
+				"id": "a_letter_typed_again",
+				"steps": [
+					["write", 0, "ab", 1],
+					["erase", 1],
+					["write", 0, "c", 1]
+				]
+			},
+			{
+				"id": "a_whole_word_typed_again",
+				"steps": [
+					["write", 0, "le ", 1],
+					["write", 0, "ab", 2],
+					["erase", 2],
+					["erase", 2],
+					["write", 0, "cd", 2]
+				]
+			},
+			{
+				"id": "back_through_a_space",
+				"steps": [
+					["write", 0, "ab ", 1],
+					["write", 0, "c", 2],
+					["erase", 2],
+					["erase", 1],
+					["erase", 1],
+					["write", 0, "d", 1],
+					["write", 0, " ", 1],
+					["write", 0, "e", 2]
+				]
+			},
+			{
+				"id": "a_shorter_word_leaves_no_trace_of_the_longer",
+				"steps": [
+					["write", 0, "les", 1],
+					["erase", 1],
+					["erase", 1],
+					["write", 0, " ", 1],
+					["write", 0, "a", 2]
+				]
+			},
+			{
+				"id": "a_correction_is_the_word_it_corrects",
+				"steps": [
+					["write", 0, "teh ", 1],
+					["write", 4, "the ", 1],
+					["write", 0, "a", 2],
+					["write", 1, "l’eau", 2]
+				]
+			},
+			{
+				"id": "another_field_knows_nothing",
+				"steps": [["write", 0, "a", 1], ["forget"], ["erase", 0], ["write", 0, "b", 2]]
+			}
+		]
+	},
 	"files": {
 		"_comment": "Each kind keeps so many days and so many bytes (tuning.json logs), in parts of an eighth of its room. next: the file that takes these bytes. gone: what is erased today, by its place in the list.",
 		"next": [

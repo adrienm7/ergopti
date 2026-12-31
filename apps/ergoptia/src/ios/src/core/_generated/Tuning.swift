@@ -386,6 +386,7 @@ public enum Tuning {
 		public static let boardMs: Int = 3600000
 		public static let path: Int = 64
 		public static let near: Int = 4
+		public static let wordChars: Int = 64
 		public static let frames: Int = 40
 		public static let idleMs: Int = 2000
 		public static let exits: Int = 8

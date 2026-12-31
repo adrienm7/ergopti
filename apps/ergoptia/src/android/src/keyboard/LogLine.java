@@ -30,6 +30,11 @@ abstract class LogLine {
 		return s.append('\n').toString();
 	}
 
+	/** How the logs call a value: its name, in small letters. */
+	static String id(Enum<?> e) {
+		return e.name().toLowerCase(java.util.Locale.ROOT);
+	}
+
 	/** A number with so many decimals at most: a place on the screen needs no more, and a file of them is half as long. */
 	static void rounded(JsonWriter j, double v, int decimals) throws IOException {
 		double by = Math.pow(10, decimals),

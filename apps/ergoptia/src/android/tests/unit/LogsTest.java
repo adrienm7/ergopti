@@ -161,6 +161,89 @@ public class LogsTest extends Bench {
 	}
 
 	@Test
+	public void eachCharacterHasItsWordAsInTheSharedCases() throws Exception {
+		JSONArray all = shared().getJSONObject("words").getJSONArray("cases");
+		Assert.assertTrue(all.length() > 5);
+		for (int i = 0; i < all.length(); i++) {
+			WordIds words = new WordIds();
+			JSONArray steps = all.getJSONObject(i).getJSONArray("steps");
+			for (int s = 0; s < steps.length(); s++) {
+				JSONArray step = steps.getJSONArray(s);
+				String at = all.getJSONObject(i).getString("id") + ", step " + s;
+				if (step.getString(0).equals("forget")) words.forget();
+				else if (step.getString(0).equals("erase")) Assert.assertEquals(at, step.getInt(1), words.erase());
+				else Assert.assertEquals(at, step.getInt(3), words.write(step.getInt(1), step.getString(2)));
+			}
+		}
+		// It holds the text near the cursor alone.
+		WordIds words = new WordIds();
+		for (int i = 0; i < Shared.Tuning.LOGS_WORD_CHARS; i++) words.write(0, "a ");
+		for (int i = 0; i < Shared.Tuning.LOGS_WORD_CHARS; i++) Assert.assertTrue(words.erase() > 1);
+		Assert.assertEquals(0, words.erase());
+	}
+
+	private static EditorInfo info(int type, int options) {
+		EditorInfo a = new EditorInfo();
+		a.inputType = InputType.TYPE_CLASS_TEXT | type;
+		a.imeOptions = options;
+		return a;
+	}
+
+	@Test
+	public void aFieldSaysWhatItTakesAndWhatEnterDoes() throws Exception {
+		int[] types = {
+				0,
+				InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE,
+				InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE,
+				InputType.TYPE_TEXT_VARIATION_EMAIL_SUBJECT,
+				InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT,
+				InputType.TYPE_TEXT_VARIATION_FILTER,
+				InputType.TYPE_TEXT_VARIATION_PERSON_NAME,
+				InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS,
+			},
+			options = {
+				EditorInfo.IME_ACTION_NONE,
+				EditorInfo.IME_ACTION_SEARCH,
+				EditorInfo.IME_ACTION_SEND,
+				EditorInfo.IME_ACTION_GO,
+				EditorInfo.IME_ACTION_NEXT,
+				EditorInfo.IME_ACTION_PREVIOUS,
+				EditorInfo.IME_ACTION_DONE,
+			};
+		StringBuilder told = new StringBuilder();
+		for (int type : types) told.append(LogLine.id(Trace.Kind.of(info(type, 0)))).append(' ');
+		for (int option : options) told.append(LogLine.id(Trace.Ends.of(info(0, option)))).append(' ');
+		told.append(LogLine.id(Trace.Kind.of(info(0, EditorInfo.IME_ACTION_SEARCH))));
+		Assert.assertEquals(
+			"text message message subject web filter person person line search send open next previous done search",
+			told.toString()
+		);
+		detailed();
+		Trace.now.field(true, info(InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE, EditorInfo.IME_ACTION_SEND));
+		List<JSONObject> all = of("session");
+		JSONObject last = all.get(all.size() - 1);
+		Assert.assertEquals("message send", last.getString("field") + " " + last.getString("enter"));
+		Trace.now.field(true, info(InputType.TYPE_TEXT_VARIATION_PERSON_NAME, 0));
+		Trace.now.erases();
+		Assert.assertEquals("the name of somebody", all.size(), of("session").size());
+		Assert.assertTrue(of("erase").isEmpty());
+	}
+
+	/** What is typed again in the place of a letter tells that it is the same word. */
+	@Test
+	public void aLetterTypedAgainHasTheWordOfTheFirst() throws Exception {
+		detailed();
+		v.shift = 0;
+		chars("ab");
+		k.back();
+		chars("c");
+		List<JSONObject> writes = of("write");
+		int word = of("erase").get(0).getInt("word");
+		Assert.assertTrue(word > 0);
+		for (JSONObject o : writes) Assert.assertEquals("" + o, word, o.getInt("word"));
+	}
+
+	@Test
 	public void theFieldsThatAreKeptAreThoseOfTheSharedCases() throws Exception {
 		JSONArray all = shared().getJSONObject("fields").getJSONArray("cases");
 		Assert.assertTrue(all.length() > 5);
@@ -867,7 +950,7 @@ public class LogsTest extends Bench {
 			LogsPage.sign(),
 			LogsPage.sign().matches("Logs détaillés activés.* jusqu’au \\p{L}+ \\d+ \\p{L}+\\.")
 		);
-		Trace.now.field(true);
+		Trace.now.field(true, info(0, 0));
 		Trace.now.erases();
 		Logger.now().saveAll();
 		a.show(Reglages.LOGS);

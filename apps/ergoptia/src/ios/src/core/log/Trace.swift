@@ -82,6 +82,7 @@ public final class Trace {
 	private var board = ""
 	private var boardAt = 0
 	private var offered = ""
+	private var words = WordIds()
 	/// The touch whose key does its work now.
 	private var acting: Touch?
 	private var began = 0.0
@@ -118,10 +119,13 @@ public final class Trace {
 		if case .numbers = field { isNumbers = true }
 		isOpen = Trace.takes(learns: true, isSecret: isSecret, isPlain: field == .text && !manners.isCode, isNumbers: isNumbers, isOurs: field == .search)
 		(acting, offered) = (nil, "")
+		words.forget()
 		guard isKept else { return }
 		var line = moment("session")
 		line.add("at", LogFiles.stamp(now))
 		line.add("run", run)
+		line.add("field", manners.isSearch ? "search" : "text")
+		line.add("enter", manners.enter.rawValue)
 		add(line)
 	}
 
@@ -205,6 +209,7 @@ public final class Trace {
 		guard isKept, gone > 0 || !text.isEmpty else { return }
 		var line = moment("write")
 		if let acting { line.add("touch", acting.number) }
+		if by.tells { tell(words.write(gone, text), &line) } else { words.forget() }
 		Trace.write(&line, by, gone: gone, text)
 		add(line)
 	}
@@ -230,7 +235,15 @@ public final class Trace {
 	}
 
 	/// One character erased.
-	func erases() { if isKept { add(moment("erase")) } }
+	func erases() {
+		guard isKept else { return }
+		var line = moment("erase")
+		tell(words.erase(), &line)
+		add(line)
+	}
+
+	/// The word it belongs to, when it is known.
+	private func tell(_ word: Int, _ line: inout LogLine) { if word > 0 { line.add("word", word) } }
 
 	// ======= What it costs =======
 

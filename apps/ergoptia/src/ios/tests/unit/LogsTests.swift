@@ -52,6 +52,36 @@ final class LogsTests: XCTestCase {
 		}
 	}
 
+	func testWordOfEachCharacter() throws {
+		for one in try cases("words") {
+			var words = WordIds()
+			for (at, step) in try XCTUnwrap(one["steps"] as? [[Any]]).enumerated() {
+				let kind = step[0] as! String
+				if kind == "forget" {
+					words.forget()
+					continue
+				}
+				let found = kind == "erase" ? words.erase() : words.write((step[1] as! NSNumber).intValue, step[2] as! String)
+				XCTAssertEqual(found, (step.last as! NSNumber).intValue, "\(one["id"]!), step \(at)")
+			}
+		}
+		var words = WordIds()
+		for _ in 0..<Tuning.Logs.wordChars { _ = words.write(0, "a ") }
+		for _ in 0..<Tuning.Logs.wordChars { XCTAssertGreaterThan(words.erase(), 1) }
+		XCTAssertEqual(words.erase(), 0, "too far from the cursor")
+	}
+
+	/// What is typed again in the place of a letter tells that it is the same word.
+	func testALetterTypedAgain() throws {
+		let model = try model()
+		for letter in "ab" { model.typist.type(String(letter)) }
+		model.typist.back()
+		model.typist.type("c")
+		XCTAssertEqual(try (told("write") + told("erase")).map { $0["word"] as? Int }, [1, 1, 1, 1])
+		let session = try XCTUnwrap(told("session").first)
+		XCTAssertEqual("\(session["field"]!) \(session["enter"]!)", "text line")
+	}
+
 	func testFilesThatTurn() throws {
 		func parts(_ one: Object) throws -> [LogFiles.Part] {
 			try XCTUnwrap(one["files"] as? [[Any]]).map { LogFiles.Part(name: $0[0] as! String, size: ($0[1] as! NSNumber).intValue) }

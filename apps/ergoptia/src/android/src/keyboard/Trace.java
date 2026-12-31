@@ -2,7 +2,9 @@ package keyboard;
 
 import android.os.Debug;
 import android.os.SystemClock;
+import android.text.InputType;
 import android.util.JsonWriter;
+import android.view.inputmethod.EditorInfo;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,7 +37,7 @@ final class Trace {
 		}
 
 		String id() {
-			return name().toLowerCase(java.util.Locale.ROOT);
+			return LogLine.id(this);
 		}
 	}
 
@@ -49,7 +51,7 @@ final class Trace {
 		NONE;
 
 		String id() {
-			return name().toLowerCase(java.util.Locale.ROOT);
+			return LogLine.id(this);
 		}
 	}
 
@@ -62,6 +64,69 @@ final class Trace {
 		KB = 1024,
 		/** The nanoseconds of a microsecond. */
 		US = 1000;
+
+	/** What a field takes, as its own flags say it. */
+	enum Kind {
+		TEXT,
+		MESSAGE,
+		SUBJECT,
+		WEB,
+		FILTER,
+		SEARCH,
+		/** A name or the address of somebody: nothing of it is kept. */
+		PERSON;
+
+		static Kind of(EditorInfo a) {
+			switch (a.inputType & InputType.TYPE_MASK_VARIATION) {
+				case InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE:
+				case InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE:
+					return MESSAGE;
+				case InputType.TYPE_TEXT_VARIATION_EMAIL_SUBJECT:
+					return SUBJECT;
+				case InputType.TYPE_TEXT_VARIATION_PERSON_NAME:
+				case InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS:
+					return PERSON;
+				case InputType.TYPE_TEXT_VARIATION_FILTER:
+					return FILTER;
+				default:
+					return Enter.action(a) == EditorInfo.IME_ACTION_SEARCH
+						? SEARCH
+						: (a.inputType & InputType.TYPE_MASK_VARIATION) == InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
+							? WEB
+							: TEXT;
+			}
+		}
+	}
+
+	/** What Enter does there. */
+	enum Ends {
+		LINE,
+		SEARCH,
+		SEND,
+		OPEN,
+		NEXT,
+		PREVIOUS,
+		DONE;
+
+		static Ends of(EditorInfo a) {
+			switch (Enter.action(a)) {
+				case EditorInfo.IME_ACTION_SEARCH:
+					return SEARCH;
+				case EditorInfo.IME_ACTION_SEND:
+					return SEND;
+				case EditorInfo.IME_ACTION_GO:
+					return OPEN;
+				case EditorInfo.IME_ACTION_NEXT:
+					return NEXT;
+				case EditorInfo.IME_ACTION_PREVIOUS:
+					return PREVIOUS;
+				case EditorInfo.IME_ACTION_DONE:
+					return DONE;
+				default:
+					return LINE;
+			}
+		}
+	}
 
 	/** One finger, from its landing to its lifting. */
 	static final class Touch {
@@ -115,6 +180,7 @@ final class Trace {
 	private String board = "";
 	private long boardAt;
 	private String offered = "";
+	private final WordIds words = new WordIds();
 	/** The touch whose key does its work now, or null. */
 	private Touch acting;
 	/** The frames drawn since the keys came on the screen. */
@@ -127,13 +193,16 @@ final class Trace {
 	}
 
 	/** A field begins; it ties the clock of the touches, which stops while the phone sleeps, to the calendar. */
-	private void session() {
+	private void session(EditorInfo a) {
 		final long ms = SystemClock.uptimeMillis();
-		final String at = Logger.stamp(System.currentTimeMillis());
+		final String at = Logger.stamp(System.currentTimeMillis()),
+			field = LogLine.id(Kind.of(a)),
+			enter = LogLine.id(Ends.of(a));
 		add(
 			new LogLine("session") {
 				void fields(JsonWriter j) throws IOException {
 					j.name("ms").value(ms).name("at").value(at).name("run").value(run);
+					j.name("field").value(field).name("enter").value(enter);
 				}
 			}
 		);
@@ -147,8 +216,9 @@ final class Trace {
 	// ----- The field -----
 
 	/** Another field: whether what is typed there may be kept. */
-	void field(boolean open) {
-		this.open = open;
+	void field(boolean open, EditorInfo a) {
+		this.open = open && Kind.of(a) != Kind.PERSON;
+		words.forget();
 		offered = "";
 		acting = null;
 		if (over(System.currentTimeMillis())) {
@@ -156,7 +226,7 @@ final class Trace {
 			logger.expires();
 			return;
 		}
-		if (open) session();
+		if (this.open) session(a);
 	}
 
 	/** The field is left: nothing is kept until the next one is known. */
@@ -324,16 +394,24 @@ final class Trace {
 	/** A text written before the cursor, in the place of so many characters. */
 	void writes(final By by, final int gone, final String text) {
 		if (!open()) return;
-		final int touch = acting == null ? 0 : acting.number;
+		final int touch = acting == null ? 0 : acting.number,
+			word = by.tells() ? words.write(gone, text) : 0;
+		if (!by.tells()) words.forget();
 		add(
 			new Moment("write") {
 				void fields(JsonWriter j) throws IOException {
 					super.fields(j);
 					if (touch > 0) j.name("touch").value(touch);
+					word(j, word);
 					write(j, by, gone, text);
 				}
 			}
 		);
+	}
+
+	/** The word it belongs to, when it is known. */
+	private static void word(JsonWriter j, int word) throws IOException {
+		if (word > 0) j.name("word").value(word);
 	}
 
 	static void write(JsonWriter j, By by, int gone, String text) throws IOException {
@@ -396,7 +474,16 @@ final class Trace {
 
 	/** One character erased. */
 	void erases() {
-		if (open()) add(new Moment("erase"));
+		if (!open()) return;
+		final int word = words.erase();
+		add(
+			new Moment("erase") {
+				void fields(JsonWriter j) throws IOException {
+					super.fields(j);
+					word(j, word);
+				}
+			}
+		);
 	}
 
 	// ----- How long it takes -----

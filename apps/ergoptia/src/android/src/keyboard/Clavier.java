@@ -950,7 +950,7 @@ public class Clavier
 		view.field(FieldKeys.of(a));
 		numbers = Pad.of(a.inputType) != null;
 		Trace t = Trace.now;
-		if (t != null) t.field(Trace.takes(learns, secret, plain, numbers, typing != null));
+		if (t != null) t.field(Trace.takes(learns, secret, plain, numbers, typing != null), a);
 		drawable();
 		others = null;
 		speed();

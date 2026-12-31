@@ -351,6 +351,7 @@
 		"boardMs": 3600000,
 		"path": 64,
 		"near": 4,
+		"wordChars": 64,
 		"frames": 40,
 		"idleMs": 2000,
 		"exits": 8,
