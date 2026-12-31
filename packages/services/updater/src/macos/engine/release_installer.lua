@@ -52,6 +52,8 @@ local stage_sequence = 0
 
 -- The executable inside the app bundle the launcher runs from.
 local EXECUTABLE_SUFFIX = "/Contents/MacOS/Ergoptia"
+-- Where every published build keeps its macOS driver, below its resources.
+local PUBLISHED_MACOS = require("core.text.engine.repo_paths").published_macos
 -- The app folder name inside the release archive.
 local APP_NAME = Identifiers.app.bundle
 
@@ -183,7 +185,7 @@ M.SWAP_SCRIPT = table.concat({
 	'	echo "Installed."',
 	'	# A build carrying its boot reporter is checked; an older one is only opened. Every build keeps it at the',
 	'	# first path (add-macos-published-update-probes.sh); v1.0.10 to v1.1.5 had the second one',
-	'	published="$app/Contents/Resources/' .. require("core.text.engine.repo_paths").published_macos .. '"',
+	'	published="$app/Contents/Resources/' .. PUBLISHED_MACOS .. '"',
 	'	if [ ! -f "$published/updater/engine/boot_ready.lua" ] && [ ! -f "$published/infra/updater_boot_ready.lua" ]; then',
 	'		/usr/bin/open -- "$app" || { echo "The installed app could not be opened."; exit 7; }',
 	'		exit 0',

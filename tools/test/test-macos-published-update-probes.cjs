@@ -195,7 +195,7 @@ try {
 	);
 	assert.match(
 		installer,
-		/published="\$app\/Contents\/Resources\/' \.\. require\("core\.text\.engine\.repo_paths"\)\.published_macos \.\. '"'/,
+		/published="\$app\/Contents\/Resources\/' \.\. PUBLISHED_MACOS \.\. '"'/,
 		'the current swap script must look below the published folder'
 	);
 	const [, folder] = /^\tpublished_macos = "([^"]+)",$/m.exec(
