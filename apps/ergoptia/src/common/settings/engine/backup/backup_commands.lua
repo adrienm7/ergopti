@@ -137,9 +137,18 @@ end
 
 local bring
 
+--- What the file would run here.
+--- @param found table { code = boolean, launchers = number of keys that start a program }
+local function code_question(ports, found)
+	local count = { n = found.launchers }
+	if not found.code then return sentence(ports, "asks_launchers", count) end
+	local question = sentence(ports, "asks_code")
+	return found.launchers == 0 and question or question .. "\n\n" .. sentence(ports, "also_launchers", count)
+end
+
 --- Asks whether the personal code of the file may run here. It stays out by default.
-local function ask_code(ports, opened)
-	ports.choose_among(sentence(ports, "restore_title"), sentence(ports, "asks_code"),
+local function ask_code(ports, opened, found)
+	ports.choose_among(sentence(ports, "restore_title"), code_question(ports, found),
 		{ sentence(ports, "without_code"), sentence(ports, "with_code") }, ports.text("common.cancel"), function(choice)
 			if choice then bring(ports, opened, choice == 2) end
 		end)
@@ -151,7 +160,7 @@ bring = function(ports, opened, with_code)
 	ports.busy(sentence(ports, "restore_title"), sentence(ports, "restoring"))
 	ports.jobs.restore(opened, function(result, reason)
 		if not result then return refuse(ports, "restore_title", reason, "restore_failed") end
-		if result.asks_code then return ask_code(ports, opened) end
+		if result.asks_code then return ask_code(ports, opened, result.asks_code) end
 		if (opened.note.computers or 0) > 0 then ports.opened() end
 		ports.restart(sentence(ports, "restore_title"), sentence(ports, "restored", { words = result.words.added or 0 }), function()
 			refuse(ports, "restore_title", "restart-refused", "restart_failed")

@@ -23,7 +23,7 @@
 
 _UpdBkr_Block() => Map("folder", "saves", "manifest", "list.json", "kinds", Map("pre_install", "before", "pre_restore", "undo"),
 	"include_extensions", [".TOML", ".json"], "exclude_dirs", ["saves", "Counts"],
-	"personal_code", Map("extensions", [".json"], "settings_file", "a.toml", "switches", ["x.on"]))
+	"personal_code", Map("extensions", [".json"], "files", ["w.toml"], "settings_file", "a.toml", "switches", ["x.on"]))
 
 ; What reading the rules says after one change, "" when they are admitted.
 _UpdBkr_Refusal(Change) {
@@ -50,8 +50,9 @@ _UpdBkr_Rules() {
 	BadExtension := "config_backup has an invalid extension", BadFolder := "config_backup has an invalid excluded folder"
 	NoOwn := "config_backup must exclude its own folder"
 	NoCode := "config_backup does not say what personal code is"
-	AssertEqual(".json a.toml x.on", Rules["code_extensions"][1] . " " . Rules["settings_file"] . " " . Rules["code_switches"][1])
+	AssertEqual(".json w.toml a.toml x.on", Rules["code_extensions"][1] . " " . Rules["code_files"][1] . " " . Rules["settings_file"] . " " . Rules["code_switches"][1])
 	AssertEqual(ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED, Shared["code_switches"][1], "the switch that runs the person's code")
+	AssertEqual("workflows.json workflow_approvals.json", Shared["code_files"][1] . " " . Shared["code_files"][2])
 	AssertEqual("config.toml .ahk .lua", Shared["settings_file"] . " " . Shared["code_extensions"][1] . " " . Shared["code_extensions"][2])
 	Rows := [
 		[(Block, All) => 0, ""],
@@ -85,6 +86,9 @@ _UpdBkr_Rules() {
 		[(Block, All) => Block["personal_code"]["extensions"] := [], NoCode],
 		[(Block, All) => Block["personal_code"].Delete("switches"), NoCode],
 		[(Block, All) => Block["personal_code"]["settings_file"] := "a/b", NoCode],
+		[(Block, All) => Block["personal_code"].Delete("files"), NoCode],
+		[(Block, All) => Block["personal_code"]["files"] := ["a/w.toml"], "config_backup copies no such file of personal code"],
+		[(Block, All) => Block["personal_code"]["files"] := ["w.sh"], "config_backup copies no such file of personal code"],
 		[(Block, All) => Block["personal_code"]["extensions"] := [".sh"], "config_backup copies no file of a code extension"]]
 	for Index, Row in Rows
 		AssertEqual(Row[2], _UpdBkr_Refusal(Row[1]), "row " . Index)

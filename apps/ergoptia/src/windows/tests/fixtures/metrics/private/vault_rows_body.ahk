@@ -89,12 +89,13 @@ Case_FromOneToAnother() {
 	Text := Calls()
 	Same("reload, refuse " . BRING . " dialog.backup.restart_failed", SubStr(Text, InStr(Text, "reload")))
 	; The code of the file comes only when the person says so
-	Child.answers["code"] := true
-	for Row in [[0, ""], [1, "code:0"], [2, "code:1"]] {
+	CODE := "dialog.backup.asks_code", KEYS := "dialog.backup.asks_launchers", MORE := "`n`ndialog.backup.also_launchers"
+	for Row in [[0, "", true, 0, CODE], [1, "code:0", true, 3, CODE . MORE], [2, "code:1", false, 2, KEYS]] {
+		Child.answers["code"] := Map("code", Row[3], "launchers", Row[4])
 		Child.answers["secrets"] := [PASSWORD], Child.answers["among"] := Row[1]
 		BackupMenu_Restore()
 		Text := Calls(), Settings := InStr(Text, "settings to")
-		Same(true, InStr(Text, "choose_among dialog.backup.asks_code dialog.backup.without_code dialog.backup.with_code common.cancel") > 0, Text)
+		Same(true, InStr(Text, "choose_among " . Row[5] . " dialog.backup.without_code dialog.backup.with_code common.cancel") > 0, Text)
 		Same(Row[2] != "", Settings > 0 && InStr(Text, Row[2]) > 0, Text)
 	}
 }

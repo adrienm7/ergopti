@@ -239,7 +239,8 @@ end
 
 --- Whether someone must first say if code that is not here yet may run on this computer.
 --- @param with_code boolean|nil Their answer.
---- @return boolean|nil asks, string|nil reason
+--- @return table|boolean|nil asks { code, launchers } of what it holds, false for no question,
+---   string|nil reason
 local function asks_code(ports, settings, with_code)
 	if with_code ~= nil then return false end
 	return ports.holds_code(settings)
@@ -254,7 +255,7 @@ local function restore(ports, opened, with_code, work, finish)
 		local asks, asks_reason = asks_code(ports, settings_folder, with_code)
 		if asks == nil then return finish(nil, asks_reason or "settings-failed") end
 		-- The question waits outside: nothing stays unpacked while someone thinks
-		if asks then return finish({ asks_code = true }) end
+		if asks then return finish({ asks_code = asks }) end
 		restore_statistics(ports, opened, work, names, function(computers, statistics_reason)
 			if not computers then return finish(nil, statistics_reason) end
 			local words, words_reason = restore_words(ports, opened, work)
@@ -291,7 +292,8 @@ end
 ---   system = string, app_version = function() -> string, now = function() -> string: UTC, ISO 8601,
 ---   make_folder = function(path) -> boolean,
 ---   save_settings = function(folder) -> boolean, reason: copies them into a new folder,
----   holds_code = function(folder) -> boolean|nil, reason: whether they bring code that is not here,
+---   holds_code = function(folder) -> { code = boolean, launchers = count }|false|nil, reason: the code
+---     and the keys that start a program they bring and that are not here,
 ---   restore_settings = function(folder, system, with_code) -> boolean, reason: from the system that made them,
 ---   words_ready = function() -> boolean, words = function() -> string|nil, reason: "" when none,
 ---   bring_words = function(text) -> table|nil, reason }
@@ -319,7 +321,7 @@ function M.new(ports)
 			Steps.with_work(ports, on_done, function(work, finish) open(ports, path, secret, work, finish) end)
 		end,
 		--- @param opened table From open().
-		--- @param on_done function ({ computers = { added, kept }, words }), ({ asks_code = true })
+		--- @param on_done function ({ computers = { added, kept }, words }), ({ asks_code = { code, launchers } })
 		---   when nothing changed because someone must answer about its code, or (nil, reason).
 		--- @param with_code boolean|nil That answer: whether personal code comes too.
 		restore = function(opened, on_done, with_code)

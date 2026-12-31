@@ -31,6 +31,7 @@
 ;   engine/changelog.ahk   -- Menu actions, one-click update, changelog window.
 ;   engine/self_update.ahk -- Download, executable swap, background polling.
 ;   engine/config_backup.ahk -- Configuration backup and restore (Versions window).
+;   engine/config_backup_code.ahk -- What a saved configuration would run here, asked first.
 ;   engine/config_restore.ahk -- Replaces the configuration, then reloads.
 ;   engine/release_install.ahk -- One-click install of a chosen release.
 
@@ -43,6 +44,7 @@
 #Include engine/changelog.ahk
 #Include engine/self_update.ahk
 #Include engine/config_backup.ahk
+#Include engine/config_backup_code.ahk
 #Include engine/config_restore.ahk
 #Include engine/release_install.ahk
 #Include engine/asset_signature.ahk

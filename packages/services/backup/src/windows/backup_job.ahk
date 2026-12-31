@@ -138,8 +138,8 @@ _Backup_KeyOf(Text) {
 
 ; Brings an opened backup back.
 ; @param WithCode {Boolean|String} Whether its personal code comes too, "" when nobody was asked.
-; @returns {Map|String} asks_code alone when nothing changed because someone must answer about
-;   its code, or computers (added, kept) and words (what BringWords answered, "" when
+; @returns {Map|String} asks_code alone (code, launchers) when nothing changed because someone
+;   must answer about its code, or computers (added, kept) and words (what BringWords answered, "" when
 ;   the file holds none), or "" with a reason.
 Backup_Restore(MetricsDir, Opened, Ports, &Reason := "", WithCode := "") {
 	return _KL_Transfer_WithWork(_Backup_RestoreIn.Bind(MetricsDir, Opened, Ports, WithCode), &Reason)
@@ -151,8 +151,9 @@ _Backup_RestoreIn(MetricsDir, Opened, Ports, WithCode, Work) {
 	Note := Opened["note"]
 	KL_Transfer_Unpack(Work, Opened["path"], Opened["start"], Note)
 	; The question waits outside: nothing stays unpacked while someone thinks
-	if WithCode == "" && Ports.HoldsCode(_BackupJob_Settings(Work))
-		return Map("asks_code", true)
+	Found := WithCode == "" ? Ports.HoldsCode(_BackupJob_Settings(Work)) : ""
+	if Found is Map
+		return Map("asks_code", Found)
 	Computers := Map("added", 0, "kept", 0), Words := ""
 	if DirExist(Work . "\files\by_device") {
 		Transfer := Note.Has("folder_key")

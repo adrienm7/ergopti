@@ -18,7 +18,7 @@ class _BkJ_Ports {
 		FileAppend("[a]`nb = 1`n", Folder . "\config\config.toml", "UTF-8-RAW")
 		return true
 	}
-	HoldsCode(Folder) => false
+	HoldsCode(Folder) => ""
 	RestoreSettings(Folder, System, WithCode) {
 		this.Settings := _KLT_Text(Folder . "\config\config.toml"), this.System := System, this.Order .= "settings "
 		return true

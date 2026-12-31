@@ -166,14 +166,19 @@ _UpdBkf_Bring(Folder, Work, Rules, Incoming, Current, WithCode) {
 	return Result["reason"] . "|" . FileRead(Folder . "\config.toml", "UTF-8") . "|" . FileRead(Folder . "\mine.ahk", "UTF-8")
 }
 
+_UpdBkf_Found(Folder, Work, Rules) {
+	Found := ConfigBackup_HoldsCode(Folder, Work, Rules)
+	return Found is Map ? Found["code"] . " " . Found["launchers"] : ""
+}
+
 _UpdBkf_Code(Folder, Rules) {
 	SplitPath(Folder, , &Root), Work := Root . "\work"
 	On := "[hotstrings.dynamic.user_code]`nenabled = true`n", Off := StrReplace(On, "true", "false")
 	_UpdBkf_Write(Work . "\config.toml", On), _UpdBkf_Write(Work . "\mine.ahk", "mine"), _UpdBkf_Write(Folder . "\mine.ahk", "mine")
-	AssertFalse(ConfigBackup_HoldsCode(Folder, Work, Rules), "the very code that is here asks nothing")
+	AssertEqual("", ConfigBackup_HoldsCode(Folder, Work, Rules), "the very code that is here asks nothing")
 	AssertEqual("|" . On . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""))
 	_UpdBkf_Write(Work . "\mine.ahk", "other")
-	AssertTrue(ConfigBackup_HoldsCode(Folder, Work, Rules))
+	AssertEqual("1 0", _UpdBkf_Found(Folder, Work, Rules))
 	AssertEqual("asks-code|" . Off . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""), "nothing changes without an answer")
 	_UpdBkf_Write(Work . "\sub\new.LUA", "x")
 	AssertEqual("|" . Off . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, false), "a switch that was off stays off")
@@ -196,6 +201,37 @@ _UpdBkf_Code(Folder, Rules) {
 }
 Test("Settings backup: the code of someone else comes only when asked for (config-travel)",
 	() => _UpdBkf_With(_UpdBkf_Code))
+
+; A key bound to an action that starts a program, as each system stores its value.
+_UpdBkf_Launchers(Folder, Rules) {
+	SplitPath(Folder, , &Root), Work := Root . "\work"
+	Settings := Map(
+		'[action_parameters]`n"tap_key__a\u005F_run_command" = "theirs"`ntap_key__b__send_text = "kept"`n', 1,
+		'[gesture_parameters]`ntap_3__run_program = "theirs"`ntap_4__send_text = "kept"`n', 1,
+		'[gestures.action_parameters]`nkeyboard__cmd_a__open_path = "/theirs"`nkeyboard__cmd_b__open_url = "kept"`n', 1,
+		'[gestures]`naction_parameters = { a__open_app = "theirs", b__run_program = "theirs", c__send_text = "kept" }`n', 2)
+	for Text, Count in Settings {
+		_UpdBkf_Write(Work . "\config.toml", Text), _UpdBkf_Write(Folder . "\config.toml", "a = 1`n")
+		AssertEqual("0 " . Count, _UpdBkf_Found(Folder, Work, Rules), Text)
+		AssertEqual("asks-code|a = 1`n|mine", _UpdBkf_Bring(Folder, Work, Rules, Text, "a = 1`n", ""), "nothing changes without an answer")
+		Left := _UpdBkf_Bring(Folder, Work, Rules, Text, "a = 1`n", false)
+		AssertTrue(SubStr(Left, 1, 1) == "|" && !InStr(Left, "theirs") && InStr(Left, "kept"), Text . Left)
+		AssertEqual("|" . Text . "|mine", _UpdBkf_Bring(Folder, Work, Rules, Text, "a = 1`n", true))
+		AssertEqual("|" . Text . "|mine", _UpdBkf_Bring(Folder, Work, Rules, Text, Text, ""), "the very keys that are here ask nothing")
+	}
+	Mine := '[action_parameters]`na__run_program = "mine"`n'
+	Left := _UpdBkf_Bring(Folder, Work, Rules, Mine . 'b__open_path = "theirs"`n', Mine, false)
+	AssertTrue(InStr(Left, '"mine"') && !InStr(Left, "theirs"), Left)
+	AssertEqual("|a__run_programs = 1`nrun_program = 1`n|mine", _UpdBkf_Bring(Folder, Work, Rules, "a__run_programs = 1`nrun_program = 1`n", "", ""))
+	for _, Refused in ["[action_parameters`na__run_program = 1`n", '[[x]]`na__run_program = "theirs"`n']
+		AssertEqual("code-switch|" . Mine . "|mine", _UpdBkf_Bring(Folder, Work, Rules, Refused, Mine, false), Refused)
+	_UpdBkf_Write(Work . "\config.toml", ""), _UpdBkf_Write(Work . "\workflows.json", "{}")
+	AssertEqual("1 0", _UpdBkf_Found(Folder, Work, Rules), "a workflow can run a command")
+	_UpdBkf_Bring(Folder, Work, Rules, "", Mine, false)
+	AssertFalse(FileExist(Folder . "\workflows.json"))
+}
+Test("Settings backup: the keys that start a program come only when asked for (config-launch)",
+	() => _UpdBkf_With(_UpdBkf_Launchers))
 
 _UpdBkf_Empty(Folder, Rules) {
 	Record := ConfigBackup_Create(Folder, "pre_install", , , Rules, _UpdBkf_Clock())

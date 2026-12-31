@@ -8499,6 +8499,8 @@
 	"dialog.backup.has_statistics": "Estadísticas",
 	"dialog.backup.replaces": "Los ajustes actuales se reemplazan; se guarda una copia de ellos. Las palabras aprendidas y las estadísticas se añaden a las de este ordenador.",
 	"dialog.backup.asks_code": "Este archivo contiene código personal. Se ejecutará al reiniciar: conviene restaurarlo solo si el archivo viene de una fuente segura.",
+	"dialog.backup.also_launchers": "También contiene teclas o gestos que inician un programa: {n}.",
+	"dialog.backup.asks_launchers": "Este archivo contiene teclas o gestos que inician un programa: {n}. Conviene restaurarlos solo si el archivo viene de una fuente segura.",
 	"dialog.backup.without_code": "Restaurar sin el código",
 	"dialog.backup.with_code": "Restaurar con el código",
 	"dialog.backup.restoring": "Restauración en curso…",

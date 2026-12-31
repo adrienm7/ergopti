@@ -8499,6 +8499,8 @@
 	"dialog.backup.has_statistics": "Statistiky",
 	"dialog.backup.replaces": "Současná nastavení se nahradí; jejich kopie se uchová. Naučená slova a statistiky se přidají k těm na tomto počítači.",
 	"dialog.backup.asks_code": "Tento soubor obsahuje osobní kód. Spustí se při restartu: obnovujte ho, jen pokud soubor pochází z bezpečného zdroje.",
+	"dialog.backup.also_launchers": "Obsahuje také klávesy nebo gesta, která spouštějí program: {n}.",
+	"dialog.backup.asks_launchers": "Tento soubor obsahuje klávesy nebo gesta, která spouštějí program: {n}. Obnovujte je, jen pokud soubor pochází z bezpečného zdroje.",
 	"dialog.backup.without_code": "Obnovit bez kódu",
 	"dialog.backup.with_code": "Obnovit s kódem",
 	"dialog.backup.restoring": "Probíhá obnova…",

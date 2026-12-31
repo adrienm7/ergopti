@@ -198,6 +198,15 @@ BackupMenu_Restore() {
 	return true
 }
 
+; What the file would run here.
+; @param Found {Map} code (Boolean) and launchers, how many keys start a program.
+_BackupMenu_CodeQuestion(Found) {
+	Count := Map("n", Found["launchers"])
+	if !Found["code"]
+		return _BackupMenu_Text("asks_launchers", Count)
+	return _BackupMenu_Text("asks_code") . (Found["launchers"] ? "`n`n" . _BackupMenu_Text("also_launchers", Count) : "")
+}
+
 ; Brings an opened file in, then starts the program again with its settings.
 ; @param WithCode {Boolean|String} The answer about its personal code, "" while nobody was asked.
 _BackupMenu_Bring(Opened, Accepted, WithCode := "") {
@@ -209,7 +218,7 @@ _BackupMenu_Bring(Opened, Accepted, WithCode := "") {
 	if !(Result is Map)
 		return _BackupMenu_Refuse("restore_title", Reason, "restore_failed")
 	if Result.Has("asks_code") {
-		KL_VaultMenu_Port("choose_among", Title, _BackupMenu_Text("asks_code"),
+		KL_VaultMenu_Port("choose_among", Title, _BackupMenu_CodeQuestion(Result["asks_code"]),
 			[_BackupMenu_Text("without_code"), _BackupMenu_Text("with_code")], t("common.cancel"),
 			(Choice) => _BackupMenu_Bring(Opened, Choice > 0, Choice == 2))
 		return true

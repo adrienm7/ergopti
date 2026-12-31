@@ -1,4 +1,4 @@
---- common/tests/lua/settings/backup_code_contract.lua
+--- common/tests/lua/backup/backup_code_contract.lua
 
 --- The personal code of a configuration made on another computer: it comes in only when
 --- someone agreed, and its settings alone start no code here. Registered by
@@ -19,6 +19,9 @@ local function runs_code(fs)
 	return value == true
 end
 
+-- What the question speaks of when a file holds code
+local FOUND = { code = true, launchers = 0 }
+
 --- @param helpers table Test helpers of the driver suite.
 --- @param fixture function () -> owner, fs
 function M.register(helpers, fixture)
@@ -26,10 +29,12 @@ function M.register(helpers, fixture)
 		helpers.it("knows personal code that is not already here (config-code)", function()
 			for _, case in ipairs({
 				{ { ["config.toml"] = "" }, false },
-				{ { ["autohotkey/personal_shortcuts.ahk"] = "a" }, true },
-				{ { ["deep/er/Mine.LUA"] = "a" }, true },
+				{ { ["autohotkey/personal_shortcuts.ahk"] = "a" }, FOUND },
+				{ { ["deep/er/Mine.LUA"] = "a" }, FOUND },
 				{ { ["personal_dynamic_hotstrings.lua"] = "same" }, false },
-				{ { ["personal_dynamic_hotstrings.lua"] = "same\n" }, true },
+				{ { ["personal_dynamic_hotstrings.lua"] = "same\n" }, FOUND },
+				{ { ["workflows.json"] = "{}" }, FOUND },
+				{ { ["workflow_approvals.json"] = "{}" }, FOUND },
 				{ { ["backups/x/personal.lua"] = "never brought in" }, false },
 			}) do
 				local owner = brought(fixture, case[1], { ["personal_dynamic_hotstrings.lua"] = "same" })
@@ -78,6 +83,57 @@ function M.register(helpers, fixture)
 				owner, fs = brought(fixture, files, { ["config.toml"] = "[hotstrings.dynamic.user_code]\nenabled = true\n" })
 				assert(owner.bring_in("/work/settings", false))
 				helpers.assert_eq(fs.files["/cfg/config.toml"], text, name)
+			end
+		end)
+
+		-- A key bound to an action that starts a program, as each system stores its value
+		local LINUX = "[gestures]\ntap_3 = \"run_program\"\n[gesture_parameters]\ntap_3__run_program = \"theirs\"\ntap_4__send_text = \"kept\"\n"
+		local MACOS = "[gestures.action_parameters]\nkeyboard__cmd_a__open_path = \"/theirs\"\nkeyboard__cmd_b__open_url = \"kept\"\n"
+		local WINDOWS = "[action_parameters]\n\"tap_key__a\\u005F_run_command\" = \"theirs\"\ntap_key__b__send_text = \"kept\"\n"
+		local INLINE = "[gestures]\naction_parameters = { a__open_app = \"theirs\", b__run_apple_shortcut = \"theirs\", c__send_text = \"kept\" }\n"
+
+		helpers.it("counts the keys that start a program and are not already here (config-launch)", function()
+			for index, case in ipairs({ { LINUX, 1 }, { MACOS, 1 }, { WINDOWS, 1 }, { INLINE, 2 } }) do
+				local owner = brought(fixture, { ["config.toml"] = case[1] })
+				helpers.assert_eq(owner.holds_code("/work/settings"), { code = false, launchers = case[2] }, tostring(index))
+				helpers.assert_eq((select(2, owner.bring_in("/work/settings"))), "asks-code")
+				owner = brought(fixture, { ["config.toml"] = case[1] .. "[more]\na = 1\n" }, { ["config.toml"] = case[1] })
+				helpers.assert_eq(owner.holds_code("/work/settings"), false, "the very keys that are here ask nothing")
+			end
+			local owner = brought(fixture, { ["hammerspoon/config.toml"] = MACOS, ["config.toml"] = LINUX, ["mine.lua"] = "a" })
+			helpers.assert_eq(owner.holds_code("/work/settings"), { code = true, launchers = 2 }, "in every settings file")
+			owner = brought(fixture, { ["config.toml"] = "[a]\nb__run_programs = 1\nrun_program = 1\nc = \"x__run_program\"\n" })
+			helpers.assert_eq(owner.holds_code("/work/settings"), false, "only a value of such an action counts")
+		end)
+
+		helpers.it("leaves out the keys that start a program, and nothing else (config-launch)", function()
+			for index, text in ipairs({ LINUX, MACOS, WINDOWS, INLINE }) do
+				local owner, fs = brought(fixture, { ["config.toml"] = text })
+				local ok, reason = owner.bring_in("/work/settings", false)
+				helpers.assert_eq({ ok, reason }, { true }, tostring(index))
+				local left = fs.files["/cfg/config.toml"]
+				helpers.assert_nil(left:find("theirs", 1, true), left)
+				helpers.assert_contains(left, "kept")
+				helpers.assert_eq(owner.holds_code("/work/settings").launchers > 0, true, "what came in is not changed")
+				assert(owner.bring_in("/work/settings", true))
+				helpers.assert_eq(fs.files["/cfg/config.toml"], text)
+			end
+			local mine = LINUX:gsub("theirs", "mine")
+			local owner, fs = brought(fixture, { ["config.toml"] = mine .. "tap_5__open_path = \"/theirs\"\n" }, { ["config.toml"] = mine })
+			assert(owner.bring_in("/work/settings", false))
+			helpers.assert_contains(fs.files["/cfg/config.toml"], "\"mine\"")
+			helpers.assert_nil(fs.files["/cfg/config.toml"]:find("theirs", 1, true))
+		end)
+
+		helpers.it("refuses settings it cannot take such a key out of (config-launch)", function()
+			for name, text in pairs({ ["not TOML"] = "[gesture_parameters\na__run_program = 1\n",
+				["in a list"] = "[[x]]\na__run_program = \"theirs\"\n" }) do
+				local owner, fs = brought(fixture, { ["config.toml"] = text })
+				local before = fs.files["/cfg/config.toml"]
+				helpers.assert_eq(owner.holds_code("/work/settings"), { code = false, launchers = 1 }, name)
+				local ok, reason = owner.bring_in("/work/settings", false)
+				helpers.assert_eq({ ok, reason }, { false, "code-switch" }, name)
+				helpers.assert_eq(fs.files["/cfg/config.toml"], before, name)
 			end
 		end)
 

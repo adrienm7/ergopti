@@ -19,7 +19,7 @@ function M.defaults(change)
 	local block = { folder = "backups", manifest = "manifest.json",
 		kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
 		include_extensions = { ".toml", ".JSON", ".lua" }, exclude_dirs = { "backups", "metrics" },
-		personal_code = { extensions = { ".lua" }, settings_file = "a.toml", switches = { "x.on" } } }
+		personal_code = { extensions = { ".lua" }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } }
 	if change then change(block) end
 	return { config_backup = block }
 end

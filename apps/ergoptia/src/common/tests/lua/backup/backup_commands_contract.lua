@@ -184,21 +184,27 @@ end
 
 local function code_cases(helpers)
 	helpers.it("(backup-commands) asks before code runs here, and leaves it out by default", function()
-		for _, case in ipairs({ { 1, "false" }, { 2, "true" }, { "closed" } }) do
+		for _, case in ipairs({
+			{ 1, "false", { code = true, launchers = 0 }, "asks_code" },
+			{ 2, "true", { code = true, launchers = 3 }, "asks_code", "also_launchers{size}{file}3" },
+			{ "closed", nil, { code = false, launchers = 2 }, "asks_launchers{size}{file}2" },
+		}) do
 			local jobs = {}
 			local asked = 0
 			local commands, said = world({ jobs = { restore = function(_, on_done, with_code)
 				asked = asked + 1
 				jobs[asked] = tostring(with_code)
-				if with_code == nil then return on_done({ asks_code = true }) end
+				if with_code == nil then return on_done({ asks_code = case[3] }) end
 				on_done({ words = { added = 0 } })
 			end } }, { "/in/a", "s", true, case[1] })
 			commands.restore()
 			helpers.assert_eq(jobs, { "nil", case[2] })
 			local question = was_said(said, "among")
-			for _, part in ipairs({ "asks_code", "without_code", "with_code", "common.cancel" }) do
+			for _, part in ipairs({ case[4], case[5] or "", "without_code", "with_code", "common.cancel" }) do
 				helpers.assert_contains(question, part)
 			end
+			helpers.assert_eq(question:find("also_launchers", 1, true) ~= nil, case[5] ~= nil)
+			helpers.assert_eq(question:find("asks_code", 1, true) ~= nil, case[3].code)
 			helpers.assert_true(question:find("without_code", 1, true) < question:find("|with_code", 1, true), "the first is the default")
 			helpers.assert_eq(was_said(said, "restart") ~= nil, case[2] ~= nil)
 			helpers.assert_nil(was_said(said, "refuse"))

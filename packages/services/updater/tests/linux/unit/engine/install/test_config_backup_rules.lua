@@ -23,7 +23,7 @@ helpers.describe("configuration backup rules", function()
 		helpers.assert_eq(rules, { folder = "backups", manifest = "manifest.json",
 			kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
 			extensions = { ".toml", ".json", ".lua" }, excluded = { backups = true, metrics = true }, device_files = {},
-			personal_code = { extensions = { ".lua" }, settings_file = "a.toml", switches = { "x.on" } } })
+			personal_code = { extensions = { ".lua" }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } })
 		helpers.assert_eq(Core.SCHEMA_VERSION, 1)
 	end)
 
@@ -89,6 +89,9 @@ helpers.describe("configuration backup rules: personal code", function()
 		refused(function(b) b.personal_code.extensions = nil end, unsaid)
 		refused(function(b) b.personal_code.extensions = {} end, unsaid)
 		refused(function(b) b.personal_code.switches = nil end, unsaid)
+		refused(function(b) b.personal_code.files = nil end, unsaid)
+		refused(function(b) b.personal_code.files = { "a/w.json" } end, "config_backup copies no such file of personal code")
+		refused(function(b) b.personal_code.files = { "w.txt" } end, "config_backup copies no such file of personal code")
 		refused(function(b) b.personal_code.settings_file = "a/b.toml" end, unsaid)
 		refused(function(b) b.personal_code.extensions = { ".sh" } end, "config_backup copies no file of a code extension")
 	end)
@@ -97,7 +100,9 @@ helpers.describe("configuration backup rules: personal code", function()
 		local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
 		local rules = assert(Core.rules(Json.decode(handle:read("*a"))))
 		handle:close()
-		helpers.assert_eq(rules.personal_code, { extensions = { ".ahk", ".lua" }, settings_file = "config.toml",
+		local Workflows = require("shortcuts.engine.workflows.store")
+		helpers.assert_eq(rules.personal_code, { extensions = { ".ahk", ".lua" }, files = { Workflows.WORKFLOWS_FILE, Workflows.APPROVALS_FILE },
+			settings_file = "config.toml",
 			switches = { require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED } })
 	end)
 end)

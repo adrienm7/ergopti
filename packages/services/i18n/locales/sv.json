@@ -8499,6 +8499,8 @@
 	"dialog.backup.has_statistics": "Statistik",
 	"dialog.backup.replaces": "De nuvarande inställningarna ersätts; en kopia av dem sparas. De inlärda orden och statistiken läggs till det som finns på den här datorn.",
 	"dialog.backup.asks_code": "Den här filen innehåller personlig kod. Den körs vid omstarten: återställ den bara om filen kommer från en säker källa.",
+	"dialog.backup.also_launchers": "Den innehåller också tangenter eller gester som startar ett program: {n}.",
+	"dialog.backup.asks_launchers": "Den här filen innehåller tangenter eller gester som startar ett program: {n}. Återställ dem bara om filen kommer från en säker källa.",
 	"dialog.backup.without_code": "Återställ utan koden",
 	"dialog.backup.with_code": "Återställ med koden",
 	"dialog.backup.restoring": "Återställer…",

@@ -41,7 +41,7 @@ global CONFIG_BACKUP_SCHEMA_VERSION := 1
 ; Reads and validates the config_backup block of the shared updater defaults.
 ; @param Defaults {Map} Decoded defaults.json; read from the shared tree when omitted.
 ; @returns {Map} folder, manifest, kinds (Map), extensions (Array), excluded (Map), device_files (Map),
-;   code_extensions (Array), settings_file, code_switches (Array).
+;   code_extensions (Array), code_files (Array), settings_file, code_switches (Array).
 ; @throws {Error} When the block is missing or invalid.
 ConfigBackup_Rules(Defaults?) {
 	global _SharedDir
@@ -93,15 +93,18 @@ ConfigBackup_Rules(Defaults?) {
 		throw Error("config_backup must exclude its own folder")
 	Code := Block.Get("personal_code", "")
 	if !(Code is Map) || !(Code.Get("extensions", "") is Array) || !Code["extensions"].Length
-			|| !(Code.Get("switches", "") is Array) || !_ConfigBackup_IsName(Code.Get("settings_file", ""))
+			|| !(Code.Get("files", "") is Array) || !(Code.Get("switches", "") is Array) || !_ConfigBackup_IsName(Code.Get("settings_file", ""))
 		throw Error("config_backup does not say what personal code is")
 	for _, Extension in Code["extensions"]
 		if !_ConfigBackup_EndsWith(Extensions, "a" . Extension)
 			throw Error("config_backup copies no file of a code extension")
+	for _, Name in Code["files"]
+		if !_ConfigBackup_IsName(Name) || !_ConfigBackup_EndsWith(Extensions, Name)
+			throw Error("config_backup copies no such file of personal code")
 	return Map("folder", Block["folder"], "manifest", Block["manifest"],
 		"kinds", Map("pre_install", Kinds["pre_install"], "pre_restore", Kinds["pre_restore"]),
 		"extensions", Extensions, "excluded", Excluded, "device_files", DeviceFiles,
-		"code_extensions", Code["extensions"], "settings_file", Code["settings_file"], "code_switches", Code["switches"])
+		"code_extensions", Code["extensions"], "code_files", Code["files"], "settings_file", Code["settings_file"], "code_switches", Code["switches"])
 }
 
 _ConfigBackup_IsName(Value) {
@@ -485,89 +488,6 @@ ConfigBackup_CopyOut(ConfigDir, Destination, Rules := ConfigBackup_Rules()) {
 			throw Error("Configuration backup failed copying '" . Relative . "' to '" . Copy . "'.")
 	}
 	return Files.Length
-}
-
-; Whether a configuration to bring in has personal code that is not already here, byte for
-; byte: such code would run on this computer.
-ConfigBackup_HoldsCode(ConfigDir, Source, Rules := ConfigBackup_Rules()) {
-	for _, Relative in _ConfigBackup_Travelling(Source, Rules) {
-		if _ConfigBackup_EndsWith(Rules["code_extensions"], Relative)
-				&& !FSSameBytes(_ConfigBackup_Join(Source, Relative), _ConfigBackup_Join(ConfigDir, Relative))
-			return true
-	}
-	return false
-}
-
-; Every value of a document whose path is the switch in some letter case.
-; @returns {Array} Of {Path, Value}.
-_ConfigBackup_Spelled(Document, Parts) {
-	Nodes := [{Path: "", Value: Document}]
-	for _, Part in Parts {
-		Deeper := []
-		for _, Node in Nodes {
-			if !(Node.Value is Map)
-				continue
-			for Key, Value in Node.Value
-				if StrLower(Key) == StrLower(Part)
-					Deeper.Push({Path: Node.Path . "." . Key, Value: Value})
-		}
-		Nodes := Deeper
-	}
-	return Nodes
-}
-
-_ConfigBackup_IsOn(Value, State) {
-	return Value is TOML_Bool && Value.Value == State
-}
-
-; Turns off, in settings that come in, the switches that would run the code already here and
-; that were not on: who refuses the code of a file did not agree to that either. The mirror of
-; common/updater/engine/config_backup/personal_code.lua.
-; @param Incoming {String} The private copy of these settings, changed in place.
-; @throws {Error} When they cannot be held back.
-_ConfigBackup_HoldBack(Incoming, Current, Switches) {
-	Document := TOML_ParseDocument(FSReadStrict(Incoming)), Here := Map()
-	if FileExist(Current) {
-		try Here := TOML_ParseDocument(FSReadStrict(Current))
-		catch as Err
-			LoggerWarn("ConfigBackup", "The current settings are unreadable: {1}.", RTrim(Err.Message, "."))
-	}
-	Updates := [], Held := []
-	for _, Dotted in Switches {
-		Parts := TOML_ParseKeyPath(Dotted, true), Mine := _ConfigBackup_Spelled(Here, Parts)
-		if Mine.Length == 1 && _ConfigBackup_IsOn(Mine[1].Value, true)
-			continue
-		Held.Push(Parts)
-		for _, Found in _ConfigBackup_Spelled(Document, Parts) {
-			if !(Found.Path == "." . Dotted)
-				throw Error("a switch has another spelling")
-			if !_ConfigBackup_IsOn(Found.Value, false)
-				Updates.Push({Section: SubStr(Dotted, 1, InStr(Dotted, ".", , -1) - 1), Key: Parts[Parts.Length], Value: TOML_Bool(false)})
-		}
-	}
-	if !Updates.Length
-		return
-	if !TOML_BatchWrite(Incoming, Updates)
-		throw Error("a switch could not be turned off")
-	Document := TOML_ParseDocument(FSReadStrict(Incoming))
-	for _, Parts in Held
-		for _, Found in _ConfigBackup_Spelled(Document, Parts)
-			if !_ConfigBackup_IsOn(Found.Value, false)
-				throw Error("a switch stayed on")
-}
-
-; Takes the code out of what comes in, and the switches that would run the code here.
-; @returns {Array} The files that stay.
-_ConfigBackup_WithoutCode(ConfigDir, Source, Files, Rules) {
-	Kept := []
-	for _, Relative in Files {
-		if _ConfigBackup_EndsWith(Rules["code_extensions"], Relative)
-			continue
-		if StrLower(Relative) == Rules["settings_file"]
-			_ConfigBackup_HoldBack(_ConfigBackup_Join(Source, Relative), _ConfigBackup_Join(ConfigDir, Relative), Rules["code_switches"])
-		Kept.Push(Relative)
-	}
-	return Kept
 }
 
 ; Replaces the configuration by what ConfigBackup_CopyOut gave, here or on another computer.

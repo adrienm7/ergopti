@@ -32,19 +32,25 @@ deux, personne ne peut l’ouvrir.
 
 ## Un fichier qui vient de quelqu’un d’autre
 
-<!-- translates: 7d1f4ea3155a -->
+<!-- translates: 6f5829e707c5 -->
 
-Une sauvegarde peut contenir des fichiers `.ahk` et `.lua`, que le programme exécute. Une restauration :
+Une sauvegarde peut contenir des fichiers `.ahk` et `.lua`, que le programme exécute, des workflows,
+qui peuvent lancer une commande, et des touches liées à une action qui lance un programme.
+Une restauration :
 
 - lit donc la liste de l’archive avant de l’ouvrir, et refuse une entrée qui sort de son
   dossier ou qui est un lien ;
 - pose une question avant d’apporter du code qui n’est pas déjà là, à l’octet près. Sans
-  réponse, `restore` ne change rien et renvoie `asks_code` ;
+  réponse, `restore` ne change rien et renvoie `asks_code` (y a-t-il du code, et combien de
+  ces touches) ;
+- sans le code, retire de `config.toml` la valeur de ces touches : une telle touche ne lance
+  alors rien. Celle dont la valeur est déjà ici ne fait l’objet d’aucune question ;
 - sans le code, laisse éteints les réglages de `config.toml` qui l’exécutent, sauf s’ils
   étaient déjà allumés ici.
 
 Les sortes de fichiers et ces réglages sont dans `config_backup.personal_code` de
-`packages/services/updater/catalog/common/defaults.json`.
+`packages/services/updater/catalog/common/defaults.json`. Les actions qui lancent un programme
+sont celles marquées `launches` dans `packages/features/actions/catalog/common/actions.toml`.
 
 ## Données
 

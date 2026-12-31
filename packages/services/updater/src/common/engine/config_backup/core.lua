@@ -648,9 +648,9 @@ function M.new(options)
 	--- A file of the configuration of this computer, as text.
 	local function here(path) return (io_port.read(join(roots[1].dir, path))) end
 
-	--- Whether a configuration to bring in has personal code that is not already here.
+	--- What a configuration to bring in would run and that is not already here.
 	--- @param source string
-	--- @return boolean|nil holds
+	--- @return table|boolean|nil found As PersonalCode.holds().
 	--- @return string|nil error
 	function owner.holds_code(source)
 		local files, err = travelling(source)

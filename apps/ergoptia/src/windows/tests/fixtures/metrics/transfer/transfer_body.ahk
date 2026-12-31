@@ -160,9 +160,9 @@ Case_Escaping() {
 	for Kind in ["lrwx a -> /b", "hrw- a link to b", "prw- a", "crw- a"]
 		Refused("kinds", "drwx a/`n" . Kind)
 	Refused("listing", 1, "failed")
-	Child.answers["code"] := true
+	Child.answers["code"] := Map("code", true, "launchers", 2)
 	Back := Backup_Restore(Folder, Opened, BackupDriver(), &Reason)
-	Same("1 1  run tar.exe|-xzf files.tar.gz -C files Hide", Back.Count . " " . Back["asks_code"] . " " . Below(Folder) . " " . Calls(), "nothing changes before the answer about the code")
+	Same("1 2  run tar.exe|-xzf files.tar.gz -C files Hide", Back.Count . " " . Back["asks_code"]["launchers"] . " " . Below(Folder) . " " . Calls(), "nothing changes before the answer about the code")
 	Same("", Below(HOME . "\local"), "nothing stays unpacked while someone thinks")
 	Child.answers.Delete("code")
 	Same("2 0 7 ", Restored(Folder, Opened))

@@ -44,7 +44,7 @@ local function computer(root)
 	end
 	function ports.holds_code(folder)
 		if machine.code == "unreadable" then return nil, "settings-failed" end
-		return machine.code == true and read(folder .. "/config/config.toml") ~= nil
+		return read(folder .. "/config/config.toml") ~= nil and machine.code or false
 	end
 	function ports.restore_settings(folder, system, with_code)
 		machine.order[#machine.order + 1] = "settings"
@@ -267,9 +267,9 @@ local function code_cases()
 		local _, _, path = saved(root, { password = PASSWORD, statistics = true })
 		for name, with_code in pairs({ without = false, with = true }) do
 			local new = computer(root .. "/" .. name)
-			new.code = true
+			new.code = { code = true, launchers = 2 }
 			local opened = assert(outcome(new.jobs.open, path, PASSWORD))
-			helpers.assert_eq(assert(outcome(new.jobs.restore, opened)), { asks_code = true })
+			helpers.assert_eq(assert(outcome(new.jobs.restore, opened)), { asks_code = { code = true, launchers = 2 } })
 			helpers.assert_eq(#new.order, 0)
 			helpers.assert_eq(new.keyring.state(), "absent")
 			helpers.assert_eq((select(2, capture("ls " .. quote(new.root .. "/work")))), "", "nothing waits in clear")

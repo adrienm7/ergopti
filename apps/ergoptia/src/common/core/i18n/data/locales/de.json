@@ -8499,6 +8499,8 @@
 	"dialog.backup.has_statistics": "Statistiken",
 	"dialog.backup.replaces": "Die aktuellen Einstellungen werden ersetzt; eine Kopie davon bleibt erhalten. Die gelernten Wörter und die Statistiken kommen zu denen dieses Computers hinzu.",
 	"dialog.backup.asks_code": "Diese Datei enthält persönlichen Code. Er wird beim Neustart ausgeführt: nur wiederherstellen, wenn die Datei aus einer sicheren Quelle stammt.",
+	"dialog.backup.also_launchers": "Sie enthält auch Tasten oder Gesten, die ein Programm starten: {n}.",
+	"dialog.backup.asks_launchers": "Diese Datei enthält Tasten oder Gesten, die ein Programm starten: {n}. Nur wiederherstellen, wenn die Datei aus einer sicheren Quelle stammt.",
 	"dialog.backup.without_code": "Ohne den Code wiederherstellen",
 	"dialog.backup.with_code": "Mit dem Code wiederherstellen",
 	"dialog.backup.restoring": "Wiederherstellung läuft…",

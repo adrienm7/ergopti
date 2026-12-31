@@ -8499,6 +8499,8 @@
 	"dialog.backup.has_statistics": "Statistik",
 	"dialog.backup.replaces": "De nuværende indstillinger erstattes; en kopi af dem gemmes. De lærte ord og statistikken føjes til dem på denne computer.",
 	"dialog.backup.asks_code": "Denne fil indeholder personlig kode. Den kører ved genstart: gendan den kun, hvis filen kommer fra en sikker kilde.",
+	"dialog.backup.also_launchers": "Den indeholder også taster eller bevægelser, der starter et program: {n}.",
+	"dialog.backup.asks_launchers": "Denne fil indeholder taster eller bevægelser, der starter et program: {n}. Gendan dem kun, hvis filen kommer fra en sikker kilde.",
 	"dialog.backup.without_code": "Gendan uden koden",
 	"dialog.backup.with_code": "Gendan med koden",
 	"dialog.backup.restoring": "Gendanner…",
