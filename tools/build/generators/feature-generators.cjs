@@ -50,6 +50,12 @@ const FEATURE_GENERATORS = [
 			'{tools}/codegen/site/codegen-user-features.cjs'
 		],
 		outputs: outputPaths()
+	},
+	{
+		// The table of features between two marks of these pages, whose links follow the
+		// documentation written above.
+		script: 'codegen/site/codegen-user-feature-lists.cjs',
+		outputs: ['{ergoptia}/README.md', '{docs}/gallery.md']
 	}
 ];
 

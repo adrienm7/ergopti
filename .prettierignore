@@ -25,11 +25,11 @@ yarn.lock
 apps/ergoptia/src/common/core/ports/contracts.json
 apps/ergoptia/src/common/metrics/data/metrics_general_category_aliases.json
 apps/ergoptia/src/common/tests/corpus/keystats/roi_lowercase_vectors.json
-apps/ergoptia/src/common/tests/corpus/layouts/source/emulation.json
-apps/ergoptia/src/common/tests/corpus/layouts/source/source_emulation.json
-apps/ergoptia/src/common/tests/corpus/layouts/source/neo2_emulation.json
-apps/ergoptia/src/common/tests/corpus/layouts/source/ergopti_emulation.json
-apps/ergoptia/src/common/tests/corpus/layouts/source/context_emulation.json
+**/corpus/layouts/source/emulation.json
+**/corpus/layouts/source/source_emulation.json
+**/corpus/layouts/source/neo2_emulation.json
+**/corpus/layouts/source/ergopti_emulation.json
+**/corpus/layouts/source/context_emulation.json
 apps/ergoptia/src/common/core/network/native/go/native_http/managed_ollama_bootstrap.json
 apps/ergoptia/src/common/core/network/native/go/native_http/managed_ollama_environment.json
 apps/ergoptia/src/common/core/network/native/go/native_http/proxy_policy.json
@@ -336,6 +336,10 @@ docs/tooling/repo-paths.md
 **/docs/design/feature-requirements.md
 # Owned by codegen-platform-parity.cjs.
 **/docs/platform-parity-table.md
+**/docs/phone-parity-table.md
+# Formatted by codegen-user-feature-lists.cjs, which writes their table of features.
+apps/ergoptia/README.md
+docs/gallery.md
 **/docs/feature-inventory.md
 # Owned by codegen-user-features.cjs.
 **/docs/features.md
