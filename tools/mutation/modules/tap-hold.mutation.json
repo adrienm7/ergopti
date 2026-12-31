@@ -741,7 +741,7 @@
 		},
 		{
 			"file": "{packages}/features/tap-hold/src/macos/engine/deployed_tap.lua",
-			"source": "if remap.get_tap_holds_enabled() ~= true then return nil, nil end",
+			"source": "if remap == nil or remap.get_tap_holds_enabled() ~= true then return nil, nil end",
 			"original": "nil, nil",
 			"replacement": "nil",
 			"reason": "A missing second return value reads as nil, the same as a returned one."
