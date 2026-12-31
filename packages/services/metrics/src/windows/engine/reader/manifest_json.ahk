@@ -127,6 +127,7 @@ KLR_EncodedTimeSeries(db, FiveMinute, Where, NormalizeHistogram := unset) {
 				. (FiveMinute ? "" : ",'em',COALESCE(SUM(em),0)") . ") AS payload FROM " . Table
 				. Where . " GROUP BY date,app," . Key
 		Output := Map()
+		Times := FiveMinute ? Map() : KLR_AppHours(db, Where)
 		for Row in KLR_ProjectionQuery(db, Sql, "manifest", Field) {
 				Day := Row["date"]
 				App := Row["app"]
@@ -137,10 +138,22 @@ KLR_EncodedTimeSeries(db, FiveMinute, Where, NormalizeHistogram := unset) {
 						? Errors[Day][App].Get(Row["bin"], Map()) : Map()
 				Raw := Row["payload"]
 				Raw := SubStr(Raw, 1, StrLen(Raw) - 1) . ',"e_buckets":'
-						. KL_JsonEncode(Histogram) . "}"
+						. KL_JsonEncode(Histogram)
+				Hours := Times.Has(Day) ? Times[Day].Get(App, Map()) : Map()
+				Raw .= (Hours.Has(Row["bin"]) ? ',"time_ms":' . Hours.Delete(Row["bin"]) : "") . "}"
 				Output[Day][App] := Existing . (Existing != "" ? "," : "")
 						. KL_JsonEncode(String(Row["bin"])) . ":" . Raw
 		}
+		; An hour spent in front of an application without a key.
+		for Day, Apps in Times
+				for App, Hours in Apps
+						for Hour, Ms in Hours {
+								if !Output.Has(Day)
+										Output[Day] := Map()
+								Existing := Output[Day].Get(App, "")
+								Output[Day][App] := Existing . (Existing != "" ? "," : "") . KL_JsonEncode(String(Hour))
+										. ':{"c":0,"e":0,"es":0,"em":0,"e_buckets":{},"time_ms":' . Ms . "}"
+						}
 		for Day, Apps in Output
 				for App, Raw in Apps
 						Apps[App] := "{" . Raw . "}"

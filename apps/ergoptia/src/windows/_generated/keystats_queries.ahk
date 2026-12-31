@@ -77,6 +77,11 @@ KeystatsQuery(Name, Params := Map()) {
 			["param", "where"],
 			["literal", " GROUP BY date, app, hour, e_buckets_json`;"]
 		],
+		"manifest.app_hours", [
+			["literal", "SELECT date, app, strftime('%H', at / 1000, 'unixepoch') AS hour, SUM(MIN(until, at - at % 3600000 + 3600000) - at) AS time_ms FROM ( WITH RECURSIVE pieces(app, date, at, until) AS ( SELECT app, date, until - duration_ms, until FROM ( SELECT date, prev_app AS app, duration_ms, (strftime('%s', ts) + COALESCE(utc_offset_min, 0) * 60) * 1000 AS until FROM events_app_switch WHERE prev_app IS NOT NULL AND prev_app != '' AND duration_ms > 0 AND (utc_offset_min IS NOT NULL OR device_id NOT IN (SELECT device_id FROM devices WHERE os = 'linux')) )"],
+			["param", "where"],
+			["literal", " UNION ALL SELECT app, date, at - at % 3600000 + 3600000, until FROM pieces WHERE until > at - at % 3600000 + 3600000 ) SELECT app, date, at, until FROM pieces ) GROUP BY date, app, at / 3600000 % 24`;"]
+		],
 		"manifest.hourly_min5", [
 			["literal", "SELECT date, app, slot, SUM(c) AS c, SUM(e) AS e, SUM(es) AS es, e_buckets_json, COUNT(*) AS source_rows FROM agg_app_day_hourly_min5"],
 			["param", "where"],

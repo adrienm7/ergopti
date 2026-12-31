@@ -171,6 +171,56 @@ assert.equal(scale([60000], 'axis(0.5)'), '0,5 min');
 assert.equal(fresh.run('durationScale([]).axis(3)'), '3\u00a0min');
 console.log('ok an axis of durations is drawn in hours, or minutes under one hour');
 
+// The time of each hour, in minutes, an hour without any left out.
+const hoursOf = (app, day, now) => {
+	const times = structuredClone(
+		fresh.run(`hourTimesOf(${JSON.stringify(app)}, ${JSON.stringify(day)}, new Date(${now}))`)
+	);
+	return Object.fromEntries(
+		Object.entries(times)
+			.map(([hour, ms]) => [hour, ms / 60000])
+			.filter(([, minutes]) => minutes > 0)
+	);
+};
+const LATER = '2026, 0, 9, 10, 20';
+const TODAY = '2026, 0, 5, 10, 20';
+const minutes = (count) => count * 60000;
+const measured = {
+	'08': { time_ms: minutes(30), c: 1 },
+	'09': { c: 500 },
+	15: { time_ms: minutes(5) }
+};
+assert.deepEqual(
+	hoursOf({ app_time_ms: minutes(60), hourly: measured }, '2026-01-05', LATER),
+	{ '08': 30, 15: 5 },
+	'an hour typed in without time is no estimate once the hours are measured'
+);
+assert.deepEqual(
+	hoursOf(
+		{ app_time_ms: minutes(60), hourly: { '08': { c: 1 }, '09': { c: 3 } } },
+		'2026-01-05',
+		LATER
+	),
+	{ '08': 15, '09': 45 },
+	'a day before the hours were kept is shared by the characters'
+);
+assert.deepEqual(hoursOf({ app_time_ms: minutes(60) }, '2026-01-05', LATER), {});
+assert.deepEqual(
+	hoursOf(
+		{ app_time_ms: minutes(125), hourly: { '09': { time_ms: minutes(15) } } },
+		'2026-01-05',
+		TODAY
+	),
+	{ '08': 45, '09': 60, 10: 20 },
+	'the stay under way ends now and goes back over what is free'
+);
+assert.deepEqual(
+	hoursOf({ app_time_ms: minutes(900), hourly: {} }, '2026-01-05', '2026, 0, 5, 1, 10'),
+	{ '00': 60, '01': 10 },
+	'a stay never goes back before midnight'
+);
+console.log('ok the time of each hour is the measured one, today up to now');
+
 const date = (value) => fresh.call('formatDisplayDate', value);
 assert.equal(date('2026-01-05'), '05/01/2026');
 assert.equal(date('2026-12-31'), '31/12/2026');

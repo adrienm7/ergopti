@@ -81,6 +81,21 @@ INSERT INTO agg_app_day_hourly VALUES
 	('pc', '2026-10-01', 'Code', '14', 200, 4, 4, 0, '{"1000":4}'),
 	('mac', '2026-10-03', 'Mail', '11', 90, 2, 2, 0, '{}');
 
+-- A stay over three hours, one application left within an hour by two
+-- devices, a row written in local time, a stay up to midnight of a computer behind
+-- UTC, and what counts for nothing: a row without application or duration, and
+-- a Linux row that holds UTC without saying which hour that was.
+INSERT INTO devices (device_id, name, os, host_signature, created_at, updated_at) VALUES
+	('tux', 'tux', 'linux', '-', '2026-10-01', '2026-10-01');
+INSERT INTO events_app_switch (device_id, id, ts, date, prev_app, next_app, duration_ms, utc_offset_min) VALUES
+	('mac', 1, '2026-10-01 10:10:00.500', '2026-10-01', 'Code', 'Mail', 4800000, 120),
+	('pc', 1, '2026-10-01 11:30:00.000', '2026-10-01', 'Code', NULL, 600000, NULL),
+	('pc', 2, '2026-10-01 10:20:00.000', '2026-10-01', 'Code', 'Mail', 300000, 60),
+	('mac', 2, '2026-10-02 04:59:59.999', '2026-10-01', 'Wörd''s ' || char(0) || 'x', NULL, 120000, -300),
+	('mac', 3, '2026-10-01 12:00:00.000', '2026-10-01', NULL, 'Code', 500000, 120),
+	('mac', 4, '2026-10-01 12:00:00.000', '2026-10-01', 'Mail', 'Code', 0, 120),
+	('tux', 1, '2026-10-01 12:00:00.000', '2026-10-01', 'Code', 'Mail', 700000, NULL);
+
 INSERT INTO agg_app_day_hourly_min5 VALUES
 	('mac', '2026-10-01', 'Code', '09:05', 120, 3, 1, '{"1000":3}'),
 	('pc', '2026-10-01', 'Code', '09:05', 80, 3, 1, '{"1000":3}'),

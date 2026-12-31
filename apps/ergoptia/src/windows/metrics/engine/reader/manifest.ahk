@@ -39,6 +39,7 @@ KLR_ReadManifest(db, start_date := "", end_date := "", Now := unset) {
 				return manifest
 		where := KLR_DateFilter(start_date, end_date)
 		KLR__SumHourly(db, manifest, where)
+		KLR__SumAppHours(db, manifest, where)
 		KLR__SumHourlyMin5(db, manifest, where)
 		KLR_AddLiveForegroundTime(manifest, start_date, end_date, Now?)
 		return manifest
@@ -544,6 +545,31 @@ KLR__SumHourly(db, manifest, where) {
 				KLR_MergeJsonNumberMap(item["e_buckets"],
 						r["e_buckets_json"], "hourly error buckets", r["source_rows"])
 		}
+}
+
+; The time in front in each hour, which the switches alone hold.
+; @returns {Map} [day][application][hour] := milliseconds.
+KLR_AppHours(db, where) {
+		Times := Map()
+		for r in KLR_ProjectionQuery(db, KLR_ManifestSql("manifest.app_hours", where), "manifest", "app_hours") {
+				if !Times.Has(r["date"])
+						Times[r["date"]] := Map()
+				if !Times[r["date"]].Has(r["app"])
+						Times[r["date"]][r["app"]] := Map()
+				Times[r["date"]][r["app"]][r["hour"]] := r["time_ms"]
+		}
+		return Times
+}
+
+KLR__SumAppHours(db, manifest, where) {
+		for Day, Apps in KLR_AppHours(db, where)
+				for App, Hours in Apps
+						for Hour, Ms in Hours {
+								Bins := KLR_GetCell(manifest, Day, App)["hourly"]
+								if !Bins.Has(Hour)
+										Bins[Hour] := Map("c", 0, "e", 0, "em", 0, "es", 0, "e_buckets", Map())
+								Bins[Hour]["time_ms"] := Ms
+						}
 }
 
 KLR__SumHourlyMin5(db, manifest, where) {

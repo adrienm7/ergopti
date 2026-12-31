@@ -30,6 +30,7 @@ _KLQCat_ReaderQueries() {
 		"KLR__SumKcHold", "manifest.kc_hold",
 		"KLR__SumTitles", "manifest.titles",
 		"KLR__SumHourly", "manifest.hourly",
+		"KLR_AppHours", "manifest.app_hours",
 		"KLR__SumHourlyMin5", "manifest.hourly_min5")
 }
 

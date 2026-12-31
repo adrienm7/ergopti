@@ -372,18 +372,16 @@ function buildAggregatedData() {
 
 			// Project each admitted app/day once for the modal and the selected
 			// day's timeline. Never reread rejected days from the source manifest.
-			if (appData.hourly) {
-				const hourEntries = Object.entries(appData.hourly);
-				const totalChars = hourEntries.reduce((n, [, h]) => n + (Number(h.c) || 0), 0);
+			const hourTimes = Object.entries(hourTimesOf(appData, d.key)).map(([hour, ms]) => ({
+				hour,
+				ms: ms * _keptShare,
+				chars: Number(appData.hourly?.[hour]?.c) || 0
+			}));
+			if (hourTimes.length > 0) {
 				const appHours =
 					result.apps[appName].modal_hourly ||
 					(result.apps[appName].modal_hourly = Object.create(null));
-				for (const [hour, data] of hourEntries) {
-					let ms = (Number(data.time_ms) || 0) * _keptShare;
-					const chars = Number(data.c) || 0;
-					if (ms === 0 && totalChars > 0 && chars > 0) {
-						ms = (chars / totalChars) * _appMsEff;
-					}
+				for (const { hour, ms, chars } of hourTimes) {
 					const slot = appHours[hour] || (appHours[hour] = { time_ms: 0, chars: 0 });
 					slot.time_ms += ms;
 					slot.chars += chars;
@@ -582,36 +580,26 @@ function buildAggregatedData() {
 				});
 			}
 
-			// Per-hour rollup (manifest-wide): combines time_ms (proportionally
-			// distributed when missing) and chars typed in that hour.
+			// Per-hour rollup (manifest-wide).
 			// Resolved category is needed before the hourly loop for #21 score weighting.
 			const _hourCat = getAppCategory(appName, appData.category);
-			if (appData.hourly) {
-				let totalAppCharsForHourly = 0;
-				Object.values(appData.hourly).forEach((h) => (totalAppCharsForHourly += h.c || 0));
-				Object.entries(appData.hourly).forEach(([hour, hData]) => {
-					let hMs = (hData.time_ms || 0) * _keptShare;
-					if (hMs === 0 && totalAppCharsForHourly > 0 && hData.c > 0) {
-						hMs = (hData.c / totalAppCharsForHourly) * _appMsEff;
-					}
-					const slot =
-						r.by_hour[hour] || (r.by_hour[hour] = { time_ms: 0, chars: 0, score_x_ms: 0 });
-					slot.time_ms += hMs;
-					slot.chars += hData.c || 0;
-					slot.score_x_ms = (slot.score_x_ms || 0) + (_hourCat.score || 0) * hMs;
-					// Ribbon (#25) per-day per-hour per-category accumulation
-					const ribDay = r.ribbon[d.key] || (r.ribbon[d.key] = {});
-					const ribHour = ribDay[hour] || (ribDay[hour] = Object.create(null));
-					const ribCat = _hourCat.type || 'Général';
-					ribHour[ribCat] = (ribHour[ribCat] || 0) + hMs;
-					// Hour × weekday cell — same dow as the day this app/day row
-					// belongs to. Drives the heatmap.
-					const cell_key = `${hour}|${dow}`;
-					const cell =
-						r.hour_weekday[cell_key] || (r.hour_weekday[cell_key] = { time_ms: 0, chars: 0 });
-					cell.time_ms += hMs;
-					cell.chars += hData.c || 0;
-				});
+			for (const { hour, ms, chars } of hourTimes) {
+				const slot = r.by_hour[hour] || (r.by_hour[hour] = { time_ms: 0, chars: 0, score_x_ms: 0 });
+				slot.time_ms += ms;
+				slot.chars += chars;
+				slot.score_x_ms = (slot.score_x_ms || 0) + (_hourCat.score || 0) * ms;
+				// Ribbon (#25) per-day per-hour per-category accumulation
+				const ribDay = r.ribbon[d.key] || (r.ribbon[d.key] = {});
+				const ribHour = ribDay[hour] || (ribDay[hour] = Object.create(null));
+				const ribCat = _hourCat.type || 'Général';
+				ribHour[ribCat] = (ribHour[ribCat] || 0) + ms;
+				// Hour × weekday cell — same dow as the day this app/day row
+				// belongs to. Drives the heatmap.
+				const cell_key = `${hour}|${dow}`;
+				const cell =
+					r.hour_weekday[cell_key] || (r.hour_weekday[cell_key] = { time_ms: 0, chars: 0 });
+				cell.time_ms += ms;
+				cell.chars += chars;
 			}
 
 			// Day rollup
@@ -659,20 +647,9 @@ function buildAggregatedData() {
 			const catName = cat;
 
 			if (currentPeriod === 'day') {
-				if (appData.hourly) {
-					let totalAppChars = 0;
-					Object.values(appData.hourly).forEach((h) => (totalAppChars += h.c || 0));
-
-					Object.entries(appData.hourly).forEach(([hour, hData]) => {
-						if (!result.timeline[hour]) result.timeline[hour] = Object.create(null);
-
-						let hTimeMs = (hData.time_ms || 0) * _keptShare;
-						if (hTimeMs === 0 && totalAppChars > 0 && hData.c > 0) {
-							hTimeMs = (hData.c / totalAppChars) * _appMsEff;
-						}
-
-						result.timeline[hour][catName] = (result.timeline[hour][catName] || 0) + hTimeMs;
-					});
+				for (const { hour, ms } of hourTimes) {
+					if (!result.timeline[hour]) result.timeline[hour] = Object.create(null);
+					result.timeline[hour][catName] = (result.timeline[hour][catName] || 0) + ms;
 				}
 			} else {
 				if (!result.timeline[d.key]) result.timeline[d.key] = Object.create(null);

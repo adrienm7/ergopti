@@ -491,6 +491,10 @@ helpers.describe("sqlite reader: the daily aggregate tables", function()
 			if sql:find("FROM agg_app_day_hourly", 1, true) then
 				return '[{"date":"2026-08-06","app":"code","hour":"10","c":180,"e":4,"em":2,"es":1}]'
 			end
+			if sql:find("FROM events_app_switch", 1, true) and sql:find("AS hour", 1, true) then
+				return '[{"date":"2026-08-06","app_json":"\\"code\\"","hour":"10","time_ms":900},'
+					.. '{"date":"2026-08-06","app_json":"\\"code\\"","hour":"11","time_ms":70}]'
+			end
 			return ""
 		end, function(reader)
 			manifest = reader.read_manifest("/tmp/probe.sqlite", nil, nil, nil)
@@ -498,6 +502,8 @@ helpers.describe("sqlite reader: the daily aggregate tables", function()
 
 		local entry = manifest["2026-08-06"].code
 		helpers.assert_eq(entry.hourly["10"].c, 180)
+		helpers.assert_eq({ entry.hourly["10"].time_ms, entry.hourly["11"].time_ms, entry.hourly["11"].c }, { 900, 70, 0 },
+			"the time in front goes to its hour, typed in or not")
 		helpers.assert_eq(entry.hourly_min5["10:05"].c, 40,
 			"the two histograms are separate panels keyed differently, and reading "
 				.. "the fine one into the coarse map would silently halve the timeline")
@@ -880,7 +886,7 @@ helpers.describe("linux-sqlite-text-nul", function()
 	local function cli(sql)
 		if sql:find("media", 1, true) then return "[]" end
 		local row = { date = "2026-10-21", hour = 9, slot = 3, bucket_ms = 100, keycode = 30, scancode = 30,
-			c = 1, count = 1, chars = 1, ms = 5, td = 1, e = 0, source_rows = 1, token_json = '"a"' }
+			c = 1, count = 1, chars = 1, ms = 5, time_ms = 5, td = 1, e = 0, source_rows = 1, token_json = '"a"' }
 		for column, value in pairs(TEXT) do
 			if sql:find("json_quote(" .. column .. ") AS " .. column .. "_json", 1, true) then
 				row[column .. "_json"] = '"' .. value:gsub("%z", "\\u0000") .. '"'

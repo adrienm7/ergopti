@@ -64,6 +64,7 @@ local MANIFEST_ROWS = {
 		row({ hour = 9, c = 1, e = 2, em = 3, es = 4, e_buckets_json = '{"a":1}', source_rows = 2 }),
 		row({ hour = 9, c = 10, e = 20, em = 30, es = 40, e_buckets_json = '{"a":5}', source_rows = 1 }),
 	},
+	["<manifest.app_hours:>"] = { row({ hour = 9, time_ms = 50 }), row({ hour = 9, time_ms = 6 }), row({ hour = 11, time_ms = 7 }) },
 	["<manifest.hourly_min5:>"] = {
 		row({ slot = 3, c = 1, e = 2, es = 4, e_buckets_json = '{"a":1}', source_rows = 3 }),
 		row({ slot = 3, c = 10, e = 20, es = 40, e_buckets_json = '{"a":5}', source_rows = 1 }),
@@ -86,7 +87,8 @@ local APP_VALUES = {
 	focus_to_first_key_sum_ms = 4, focus_to_first_key_count = 5,
 	layouts_seen = { fr = 5 }, kc_hold = { ["12"] = { s = 1, n = 2, m = 3, tap = 4, hold = 5 } },
 	win_titles = { Notes = { c = 2, ms = 30 } },
-	hourly = { [9] = { c = 11, e = 22, em = 33, es = 44, e_buckets = { a = 7 } } },
+	hourly = { [9] = { c = 11, e = 22, em = 33, es = 44, e_buckets = { a = 7 }, time_ms = 56 },
+		[11] = { c = 0, e = 0, em = 0, es = 0, e_buckets = {}, time_ms = 7 } },
 	hourly_min5 = { [3] = { c = 11, e = 22, es = 44, e_buckets = { a = 8 } } },
 	time_buckets = { ["100"] = 11 }, credited_buckets = { ["100"] = 22 },
 	hs_input_time_buckets = { ["100"] = 33 }, hs_input_credited_buckets = { ["100"] = 44 },

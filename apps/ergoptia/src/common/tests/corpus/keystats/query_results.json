@@ -1567,6 +1567,116 @@
 				]
 			}
 		},
+		"manifest.app_hours": {
+			"all": {
+				"native": [
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "10",
+						"time_ms": 600000
+					},
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "11",
+						"time_ms": 4500000
+					},
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "12",
+						"time_ms": 600000
+					},
+					{
+						"app": "Wörd's ",
+						"date": "2026-10-01",
+						"hour": "23",
+						"time_ms": 120000
+					}
+				],
+				"cli_json": [
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "10",
+						"time_ms": 600000
+					},
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "11",
+						"time_ms": 4500000
+					},
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "12",
+						"time_ms": 600000
+					},
+					{
+						"app": "Wörd's \u0000x",
+						"date": "2026-10-01",
+						"hour": "23",
+						"time_ms": 120000
+					}
+				]
+			},
+			"day1": {
+				"native": [
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "10",
+						"time_ms": 600000
+					},
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "11",
+						"time_ms": 4500000
+					},
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "12",
+						"time_ms": 600000
+					},
+					{
+						"app": "Wörd's ",
+						"date": "2026-10-01",
+						"hour": "23",
+						"time_ms": 120000
+					}
+				],
+				"cli_json": [
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "10",
+						"time_ms": 600000
+					},
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "11",
+						"time_ms": 4500000
+					},
+					{
+						"app": "Code",
+						"date": "2026-10-01",
+						"hour": "12",
+						"time_ms": 600000
+					},
+					{
+						"app": "Wörd's \u0000x",
+						"date": "2026-10-01",
+						"hour": "23",
+						"time_ms": 120000
+					}
+				]
+			}
+		},
 		"manifest.hourly_min5": {
 			"all": {
 				"native": [

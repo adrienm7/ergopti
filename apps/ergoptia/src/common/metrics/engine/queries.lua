@@ -232,6 +232,23 @@ local QUERIES = {
 			},
 		},
 	},
+	["manifest.app_hours"] = {
+		params = { "where" },
+		slots = {  },
+		texts = { "app" },
+		templates = {
+			native = {
+				"SELECT date, app, strftime('%H', at / 1000, 'unixepoch') AS hour, SUM(MIN(until, at - at % 3600000 + 3600000) - at) AS time_ms FROM ( WITH RECURSIVE pieces(app, date, at, until) AS ( SELECT app, date, until - duration_ms, until FROM ( SELECT date, prev_app AS app, duration_ms, (strftime('%s', ts) + COALESCE(utc_offset_min, 0) * 60) * 1000 AS until FROM events_app_switch WHERE prev_app IS NOT NULL AND prev_app != '' AND duration_ms > 0 AND (utc_offset_min IS NOT NULL OR device_id NOT IN (SELECT device_id FROM devices WHERE os = 'linux')) )",
+				{ param = "where" },
+				" UNION ALL SELECT app, date, at - at % 3600000 + 3600000, until FROM pieces WHERE until > at - at % 3600000 + 3600000 ) SELECT app, date, at, until FROM pieces ) GROUP BY date, app, at / 3600000 % 24;",
+			},
+			cli_json = {
+				"SELECT date, json_quote(app) AS app_json, strftime('%H', at / 1000, 'unixepoch') AS hour, SUM(MIN(until, at - at % 3600000 + 3600000) - at) AS time_ms FROM ( WITH RECURSIVE pieces(app, date, at, until) AS ( SELECT app, date, until - duration_ms, until FROM ( SELECT date, prev_app AS app, duration_ms, (strftime('%s', ts) + COALESCE(utc_offset_min, 0) * 60) * 1000 AS until FROM events_app_switch WHERE prev_app IS NOT NULL AND prev_app != '' AND duration_ms > 0 AND (utc_offset_min IS NOT NULL OR device_id NOT IN (SELECT device_id FROM devices WHERE os = 'linux')) )",
+				{ param = "where" },
+				" UNION ALL SELECT app, date, at - at % 3600000 + 3600000, until FROM pieces WHERE until > at - at % 3600000 + 3600000 ) SELECT app, date, at, until FROM pieces ) GROUP BY date, app, at / 3600000 % 24;",
+			},
+		},
+	},
 	["manifest.hourly_min5"] = {
 		params = { "where" },
 		slots = {  },

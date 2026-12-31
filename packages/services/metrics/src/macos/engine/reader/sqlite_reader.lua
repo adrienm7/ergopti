@@ -452,6 +452,19 @@ local function _accumulate_manifest(db, manifest, start_date, end_date, pacer)
 		end
 	end, pacer)
 
+	-- The time in front in each hour, which the switches alone hold.
+	query("events_app_switch", function()
+		for r in _rows(db, manifest_sql("manifest.app_hours"), pacer) do
+			local a = _get(manifest, r.date, r.app)
+			local h = a.hourly[r.hour]
+			if not h then
+				h = { c = 0, e = 0, em = 0, es = 0, e_buckets = {} }
+				a.hourly[r.hour] = h
+			end
+			h.time_ms = (h.time_ms or 0) + r.time_ms
+		end
+	end, pacer)
+
 	-- agg_app_day_hourly_min5.
 	-- Same multi-device fix: GROUP BY slot, e_buckets_json; accumulate in Lua.
 	query("agg_app_day_hourly_min5", function()

@@ -60,6 +60,23 @@ _KME_Series(Db) {
 }
 Test("Encoded manifest: the devices of one hour are added together (manifest-encoding-series)", _KME_Run.Bind(_KME_Series))
 
+_KME_AppHours(Db) {
+	_KME_Hour(Db, "pc", "2026-03-04", "a.exe", "09", 5, 0, 0, 0, "{}")
+	for Row in [["09:20:00.000", "a.exe", 1800000], ["10:10:00.000", "b.exe", 600000], ["12:05:00.000", "a.exe", 600000]]
+		AssertTrue(SQLite_Exec(Db, "INSERT INTO events_app_switch (device_id,id,ts,date,prev_app,next_app,duration_ms) VALUES ('pc'," . A_Index
+			. ",'2026-03-04 " . Row[1] . "','2026-03-04','" . Row[2] . "','c.exe'," . Row[3] . ");"))
+	Empty := '"c":0,"e":0,"es":0,"em":0,"e_buckets":{},"time_ms":'
+	AssertEqual('{2026-03-04:{a.exe:{"09":{"c":5,"e":0,"es":0,"em":0,"e_buckets":{},"time_ms":1200000},"08":{' . Empty . '600000},"11":{'
+		. Empty . '300000},"12":{' . Empty . '300000}} b.exe:{"10":{' . Empty . '600000}}}}',
+		_WKB_Text(KLR_EncodedTimeSeries(Db, false, "")), "a stay is cut at the hours, typed in or not")
+	Read := KLR_ReadManifest(Db)["2026-03-04"]
+	for Expected in [["a.exe", "08", 600000, 0], ["a.exe", "09", 1200000, 5], ["a.exe", "12", 300000, 0], ["b.exe", "10", 600000, 0]] {
+		Bin := Read[Expected[1]]["hourly"][Expected[2]]
+		AssertEqual(Expected[3] . " " . Expected[4], Bin["time_ms"] . " " . Bin["c"], "the manifest in memory holds the same hours")
+	}
+}
+Test("Encoded manifest: the time in front goes to the hours it was spent in (manifest-app-hours)", _KME_Run.Bind(_KME_AppHours))
+
 _KME_RefusedHistogram(Db) {
 	_KME_Hour(Db, "pc", "2026-03-04", "a.exe", "09", 5, 2, 0, 2, '{"1000":2}')
 	_KME_Hour(Db, "mac", "2026-03-04", "a.exe", "09", 7, 3, 0, 3, "broken")

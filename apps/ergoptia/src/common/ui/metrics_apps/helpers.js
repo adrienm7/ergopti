@@ -189,6 +189,41 @@ const HOUR_MS = 3600000;
 // An axis divides then multiplies a duration: 7.3 h must not lose its last minute.
 const FLOAT_DUST = 1e-6;
 
+/**
+ * The time an application was in front in each hour of one day.
+ * A day written before the hours were kept shares its total by the characters typed. Today, the stay under way is in the
+ * total alone until it ends: it is what came last.
+ * @param {Object} app - One application of one day of the manifest.
+ * @param {string} dateKey - That day, YYYY-MM-DD.
+ * @param {Date} [now]
+ * @returns {Record<string, number>} Milliseconds by hour, « 00 » to « 23 ».
+ */
+function hourTimesOf(app, dateKey, now = new Date()) {
+	const times = Object.create(null);
+	const hours = Object.entries(app.hourly || {});
+	let known = 0;
+	let characters = 0;
+	for (const [hour, { time_ms, c }] of hours) {
+		times[hour] = Number(time_ms) || 0;
+		known += times[hour];
+		characters += Number(c) || 0;
+	}
+	const total = Number(app.app_time_ms) || 0;
+	if (dateKey === formatMetricsDateKey(metricsLocalDayOrdinal(now))) {
+		let left = total - known;
+		let room = now.getMinutes() * MINUTE_MS + now.getSeconds() * 1000;
+		for (let hour = now.getHours(); hour >= 0 && left > 0; hour--) {
+			const name = String(hour).padStart(2, '0');
+			const more = Math.min(left, Math.max(0, room - (times[name] || 0)));
+			if (more > 0) times[name] = (times[name] || 0) + more;
+			left -= more;
+			room = HOUR_MS;
+		}
+	} else if (known === 0 && characters > 0)
+		for (const [hour, { c }] of hours) times[hour] = ((Number(c) || 0) / characters) * total;
+	return times;
+}
+
 /** A duration to the minute, the finest a screen time is read at: 2 h 08, 7 min; under a minute, its seconds. */
 function formatDuration(ms) {
 	const value = Number(ms) || 0;

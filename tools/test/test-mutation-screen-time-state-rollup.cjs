@@ -90,7 +90,7 @@ const MANIFEST = {
 			category: 'Developer tools',
 			app_time_ms: 600000,
 			awake_ms: 120000,
-			hourly: { '09': { time_ms: 300000, c: 30 }, 10: { c: 10 } },
+			hourly: { '09': { time_ms: 300000, c: 30 }, 10: { time_ms: 150000, c: 10 } },
 			switches_to: { Mail: 3, Slack: 1 },
 			first_typed_min: '09:30',
 			last_typed_min: '17:00',

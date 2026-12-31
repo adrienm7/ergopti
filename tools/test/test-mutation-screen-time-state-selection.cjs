@@ -131,30 +131,32 @@ const HOURS = {
 		}),
 		B: app(1000, { hourly: { '08': { time_ms: 700 } } }),
 		C: app(2000),
-		D: { hourly: { '08': { time_ms: 500, c: 2 }, 12: { c: 9 } } }
+		D: { hourly: { '08': { time_ms: 500, c: 2 }, 12: { c: 9 } } },
+		// Kept before the hours were: shared out by the characters.
+		E: app(40000, { hourly: { '08': { c: 1 }, '09': { c: 3 } } })
 	}
 };
 const byHour = figures(HOURS, 'currentPeriod = "day"');
 assert.deepEqual(byHour.timeline, {
-	'08': { Général: 20000 + 700 + 500 },
-	'09': { Général: (3 / 4) * 50000 },
+	'08': { Général: 20000 + 700 + 500 + 10000 },
+	'09': { Général: 30000 },
 	10: { Général: 0 },
 	11: { Général: 0 },
 	// D has no screen time to share out, so its hour of characters stays at zero.
 	12: { Général: 0 }
 });
-assert.deepEqual(byHour.rich.by_hour['09'], { time_ms: 37500, chars: 3, score_x_ms: 0 });
-assert.deepEqual(byHour.apps.A.modal_hourly['09'], { time_ms: 37500, chars: 3 });
+assert.deepEqual(byHour.rich.by_hour['09'], { time_ms: 30000, chars: 6, score_x_ms: 0 });
+assert.deepEqual(byHour.apps.A.modal_hourly['09'], { time_ms: 0, chars: 3 });
 assert.deepEqual(byHour.apps.D.modal_hourly[12], { time_ms: 0, chars: 9 });
 assert.deepEqual(byHour.rich.by_hour[12], { time_ms: 0, chars: 9, score_x_ms: 0 });
 const weekly = figures(HOURS, 'currentPeriod = "week"');
-assert.deepEqual(weekly.timeline, { '2026-12-21': { Général: 50000 + 1000 + 2000 } });
+assert.deepEqual(weekly.timeline, { '2026-12-21': { Général: 50000 + 1000 + 2000 + 40000 } });
 console.log('ok a day is drawn by hour, sharing out an application with no hourly time');
 
 const awake = figures(HOURS, 'currentCountAwake = true; currentPeriod = "day"');
 assert.equal(awake.apps.A.time_ms, 100000);
-assert.equal(awake.rich.by_hour['08'].time_ms, 40000 + 700 + 500);
-assert.equal(awake.timeline['09'].Général, 75000);
+assert.equal(awake.rich.by_hour['08'].time_ms, 40000 + 700 + 500 + 10000);
+assert.equal(awake.timeline['09'].Général, 30000);
 const over = figures({ '2026-12-21': { A: app(1000, { awake_ms: 3000 }) } });
 assert.equal(over.apps.A.time_ms, 0, 'time kept awake never makes a negative screen time');
 const hoursOnly = figures({ '2026-12-21': { A: { hourly: { '08': { time_ms: 500 } } } } });

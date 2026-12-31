@@ -145,6 +145,30 @@ SELECT date, {{text app}}, hour,
 FROM agg_app_day_hourly{{where}}
 GROUP BY date, app, hour, e_buckets_json;
 
+-- name: manifest.app_hours
+-- doc: Time in front in each hour the clock showed: every stay of the switches is cut at
+-- doc: the hours. A stay past midnight keeps the date of its row, as its total does. A Linux
+-- doc: row older than the offsets held UTC, and no longer says in which hour it was lived.
+-- doc: The end of a stay is read to the second; its length keeps its milliseconds.
+SELECT date, {{text app}}, strftime('%H', at / 1000, 'unixepoch') AS hour,
+       SUM(MIN(until, at - at % 3600000 + 3600000) - at) AS time_ms
+FROM (
+  WITH RECURSIVE pieces(app, date, at, until) AS (
+    SELECT app, date, until - duration_ms, until
+    FROM (
+      SELECT date, prev_app AS app, duration_ms,
+             (strftime('%s', ts) + COALESCE(utc_offset_min, 0) * 60) * 1000 AS until
+      FROM events_app_switch
+      WHERE prev_app IS NOT NULL AND prev_app != '' AND duration_ms > 0
+        AND (utc_offset_min IS NOT NULL OR device_id NOT IN (SELECT device_id FROM devices WHERE os = 'linux'))
+    ){{where}}
+    UNION ALL
+    SELECT app, date, at - at % 3600000 + 3600000, until FROM pieces WHERE until > at - at % 3600000 + 3600000
+  )
+  SELECT app, date, at, until FROM pieces
+)
+GROUP BY date, app, at / 3600000 % 24;
+
 -- name: manifest.hourly_min5
 -- doc: Five-minute activity slots; grouped by the error-bucket blob.
 SELECT date, {{text app}}, slot,
