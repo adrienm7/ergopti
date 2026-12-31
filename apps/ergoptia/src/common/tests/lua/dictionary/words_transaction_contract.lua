@@ -92,6 +92,7 @@ local function owner_world()
 		shared_dir = "/shared",
 		read = function(path) return data[path:match("[^/]+$")] end,
 		write = function() return true end,
+		put_aside = function() error("no file of learned words is damaged here") end,
 		decode_json = function() return { layouts = {} } end,
 		defer = function(fn) world.later[#world.later + 1] = fn end,
 		now_ms = function() return 0 end,

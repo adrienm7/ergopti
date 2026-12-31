@@ -23,6 +23,7 @@ local function service_double(world)
 			return world[name]
 		end
 	end
+	function service.remember(_, saved) world.remembered = saved end
 	function service.learned() return { "a", "b" } end
 	function service.engine_now() return world.engine end
 	function service.save() return "learned words" end
@@ -50,6 +51,7 @@ local function new_owner()
 		shared_dir = "/shared", learned_path = LEARNED,
 		read = function(path) return world.files[assert(path, "a path to read")] end,
 		write = function(path, text) world.written[#world.written + 1] = { path, text }; return world.write_answer end,
+		put_aside = function(path) return path .. ".corrupt" end,
 		decode_json = function(text) return { layouts = { azerty = text .. " azerty", qwerty = text .. " qwerty" } } end,
 		defer = function(fn) world.deferred[#world.deferred + 1] = fn end,
 		now_ms = function() world.clock = world.clock + 7; return world.clock end,
@@ -104,7 +106,7 @@ end
 local function register_initialization(helpers)
 	local eq = helpers.assert_eq
 	helpers.it("needs each of its ports, and is started once", function()
-		for _, name in ipairs({ "read", "write", "decode_json", "defer", "now_ms", "files", "keyboard" }) do
+		for _, name in ipairs({ "read", "write", "put_aside", "decode_json", "defer", "now_ms", "files", "keyboard" }) do
 			local owner, world = new_owner()
 			world.ports[name] = nil
 			eq(Recorder.refusal_at_caller(function() owner.init(world.ports) end), "the words owner needs the " .. name .. " port")
@@ -130,16 +132,19 @@ local function register_initialization(helpers)
 	helpers.it("gives the engine its data, the keys of the layout and what typing taught", function()
 		local owner, world = new_owner()
 		owner.init(world.ports)
-		eq(world.given, { charset = "charset", rules = "rules", keys = { keys_of = "keyboards azerty" }, saved = "saved" })
+		eq(world.given, { charset = "charset", rules = "rules", keys = { keys_of = "keyboards azerty" } })
+		eq(world.remembered, "saved")
 		eq(world.lines, { "start dictionary.words Words in context initializing…", INITIALIZED })
 		owner, world = new_owner()
 		world.layout, world.ports.learned_path = "unheard of", nil
 		owner.init(world.ports)
 		eq(world.given, { charset = "charset", rules = "rules", keys = { keys_of = {} } })
+		eq(world.remembered, nil)
 		owner, world = new_owner()
 		world.layout, world.files[LEARNED] = nil, nil
 		owner.init(world.ports)
-		eq({ world.given.keys, world.given.saved }, { { keys_of = {} } })
+		eq(world.given.keys, { keys_of = {} })
+		eq(world.remembered, nil)
 	end)
 
 	helpers.it("weighs the keys of another layout once it is in use", function()
