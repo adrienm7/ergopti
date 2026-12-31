@@ -51,7 +51,7 @@ class Dialog extends Gui {
 }
 
 t(Key) => InStr(Key, "chooser_placeholder") || InStr(Key, "score_prompt") ? "[" . Key . " %s]" : "[" . Key . "]"
-KLWV_IsCurrent(Which, Epoch) => Which == "apps" && Epoch == Child.answers.Get("epoch", 3) && View.Open()
+KLWV_Current(Which, Epoch) => Which == "apps" && Epoch == Child.answers.Get("epoch", 3) && View.Open() ? KLWV.windows["apps"] : 0
 KLWV_ClaimFullBuild(Entry) => Called("claim")
 KLWV_OnFullBuildTerminal(Args*) => Called("built", Args*)
 KLPF_RequestBuild(Which, Root, Kind, Epoch, Callback) => (Child.answers["terminal"] := Callback, Called("build", Which, Root, Kind, Epoch))

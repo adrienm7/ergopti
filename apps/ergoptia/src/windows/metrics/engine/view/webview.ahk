@@ -530,16 +530,19 @@ KLWV_AbortOpen(gui, controller, udir) {
 				WebView_RetireProfile(udir)
 }
 
-KLWV_IsCurrent(which, Epoch := 0) {
+; The open dashboard a callback was made for. A caller keeps what this answers: a window
+; can close right after the look, and the table then holds it no more.
+; @returns {Map|Integer} Its entry, 0 when it is closed or another one took its place.
+KLWV_Current(which, Epoch := 0) {
 	; Nothing closes the window between two looks at the table
 	PreviousCritical := Critical("On")
 	try {
-		if !KLWV.windows.Has(which)
-			return false
-		entry := KLWV.windows[which]
-		return (Epoch = 0 || (entry.Has("epoch") && entry["epoch"] = Epoch))
+		entry := KLWV.windows.Get(which, 0)
+		return entry && (Epoch = 0 || (entry.Has("epoch") && entry["epoch"] = Epoch)) ? entry : 0
 	} finally Critical(PreviousCritical)
 }
+
+KLWV_IsCurrent(which, Epoch := 0) => KLWV_Current(which, Epoch) != 0
 
 KLWV_IsAlive(entry) {
 		if !(entry is Map) || !entry.Has("gui")
@@ -549,9 +552,9 @@ KLWV_IsAlive(entry) {
 }
 
 KLWV_Focus(which) {
-		if !KLWV.windows.Has(which)
-				return
-		WMPresentWindow(KLWV.windows[which]["gui"])
+		Entry := KLWV_Current(which)
+		if Entry
+				WMPresentWindow(Entry["gui"])
 }
 
 KLWV_Close(which) {
@@ -645,9 +648,9 @@ _KLWV_LogBridgeReceipt(which, msg, LogFn := LoggerTrace) {
 }
 
 KLWV_OnWebMessage(which, Epoch, sender, args) {
-	if !KLWV_IsCurrent(which, Epoch)
+	entry := KLWV_Current(which, Epoch)
+	if !entry
 		return
-	entry := KLWV.windows[which]
 	if !entry.Has("webview")
 		return
 	View := entry["webview"]
@@ -964,9 +967,9 @@ KLWV_ConsumeRangeStage(which, Epoch, Entry, Message) {
 }
 
 KLWV_QueueRangeTerminal(which, Epoch, request_id, status) {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		if entry.Has("pending_range_terminal")
 				&& entry["pending_range_terminal"]["request_id"] > request_id
 				return false
@@ -978,9 +981,9 @@ KLWV_QueueRangeTerminal(which, Epoch, request_id, status) {
 ; Runs one dashboard Export or Purge and answers the page that asked for it.
 KLWV_RunMaintenance(which, Epoch, Kind, MaintenanceId, MetricsDir) {
 		Result := KL_RunMetricsMaintenance(Kind, MetricsDir)
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		; Built by hand: the page requires a JSON boolean, which AHK has no type for.
 		msg := '{"type":"metrics_maintenance","maintenance_id":' . MaintenanceId
 				. ',"ok":' . (Result["ok"] ? "true" : "false")
@@ -1018,9 +1021,9 @@ KLWV_HistoryDeleted(MetricsDir) {
 ; one row per distinct hotstring, so the driver reads it itself: the page could not
 ; open the triggers a vault seals.
 KLWV_OnHotstringUsageTerminal(which, Epoch, RequestId, Status, Stage := "") {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		Usage := "null"
 		if Status = "ok" {
 				try Usage := KLR_OpenHotstringUsage(FSReadStrict(Stage))
@@ -1041,9 +1044,9 @@ KLWV_OnHotstringUsageTerminal(which, Epoch, RequestId, Status, Stage := "") {
 ; Tells the page how its Reset ended. It holds its range until then, and a
 ; failure returned silently: the page then waited for its watchdog (MET-19).
 KLWV_SendCacheReset(which, Epoch, ResetId, Ok) {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		; Built by hand: the page requires a JSON boolean, which AHK has no type for.
 		msg := '{"type":"cache_reset","reset_id":' . ResetId . ',"ok":' . (Ok ? "true" : "false") . '}'
 		try entry["webview"].PostWebMessageAsString(KLWV_PageMessage(entry, msg))
@@ -1055,12 +1058,12 @@ KLWV_SendCacheReset(which, Epoch, ResetId, Ok) {
 }
 
 KLWV_SendRangeTerminal(which, Epoch, request_id, status) {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
 		if A_IsSuspended
 				return KLWV_QueueRangeTerminal(which, Epoch, request_id, status)
 
-		entry := KLWV.windows[which]
 		; This is a WebView bridge envelope, not a keystats event. Assign its
 		; discriminator explicitly so the event-ingest inventory does not mistake
 		; the Map for a row destined for today.log/data.sql.
@@ -1242,10 +1245,10 @@ KLWV_InjectI18n(which, ExpectedEpoch := 0) {
 		global _SharedDir
 		try LoggerDebug("Keystats", "KLWV_InjectI18n: dashboard={1}, has_window={2}.",
 				which, KLWV.windows.Has(which) ? 1 : 0)
-		if !KLWV.windows.Has(which)
+		entry := KLWV_Current(which)
+		if !entry
 				return
 		if !ExpectedEpoch {
-				entry := KLWV.windows[which]
 				if !entry.Has("epoch")
 						return false
 				ExpectedEpoch := entry["epoch"]
@@ -1276,9 +1279,9 @@ KLWV_InjectI18n(which, ExpectedEpoch := 0) {
 ; to complete and wedge the AHK thread under live WebView2 traffic (see
 ; project_webview2_bridge_gotchas).
 KLWV_RunScript(which, js, locale_code, ExpectedEpoch := 0) {
-		if !KLWV_IsCurrent(which, ExpectedEpoch)
+		Entry := KLWV_Current(which, ExpectedEpoch)
+		if !Entry
 				return false
-		Entry := KLWV.windows[which]
 		return WebView_RunScriptAsync(Entry["webview"], KLWV_PageScript(Entry, js),
 				Format("Keystats.locale.{1}.{2}.epoch={3}", which, locale_code, ExpectedEpoch))
 }
@@ -1316,15 +1319,15 @@ KLWV_MonitorFromPoint(x, y) {
 ; before any bridge work (see KLWV_InjectI18n) and let the first-paint owner
 ; decide; a repeat of this or of the backstop timer is inert once painted.
 KLWV_OnNavigationCompleted(which, Epoch, *) {
-		if !KLWV_IsCurrent(which, Epoch)
+		Entry := KLWV_Current(which, Epoch)
+		if !Entry
 				return false
-		Entry := KLWV.windows[which]
 		HasNavigation := Entry.Has("navigation_url")
 		View := HasNavigation ? Entry["webview"] : 0
 		Controller := HasNavigation ? Entry["controller"] : 0
 		NavigationUrl := HasNavigation ? Entry["navigation_url"] : ""
 		if HasNavigation {
-				Source := View.Source
+				Source := _KLWV_PageSource(which, Entry, Epoch, View)
 				if !_KLWV_OwnsNavigation(which, Entry, Epoch, View, HasNavigation, NavigationUrl, Controller)
 						return false
 				if !(Source == NavigationUrl)
@@ -1337,6 +1340,16 @@ KLWV_OnNavigationCompleted(which, Epoch, *) {
 		if !_KLWV_OwnsNavigation(which, Entry, Epoch, View, HasNavigation, NavigationUrl, Controller)
 				return false
 		return KLWV_ArmFirstPaintTimer(KLWV_DelayedFirstPush.Bind(which, Epoch), -1)
+}
+
+; The address the page shows now, "" when its window closed: a closed page refuses the read.
+_KLWV_PageSource(which, Entry, Epoch, View) {
+	try return View.Source
+	catch as Err {
+		if _KLWV_OwnsDelivery(which, Entry, Epoch)
+			throw Err
+		return ""
+	}
 }
 
 ; A retained controller can serve another session after a Source getter yields.
@@ -1355,15 +1368,15 @@ _KLWV_OwnsNavigation(which, Entry, Epoch, View, HasNavigation, NavigationUrl, Co
 KLWV_DelayedFirstPush(which, Epoch, attempt := 0) {
 		try LoggerDebug("Keystats", "KLWV_DelayedFirstPush: dashboard={1}, has_window={2}.",
 				which, KLWV.windows.Has(which) ? 1 : 0)
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return
-		entry := KLWV.windows[which]
 		HasNavigation := entry.Has("navigation_url")
 		View := HasNavigation ? entry["webview"] : 0
 		Controller := HasNavigation ? entry["controller"] : 0
 		NavigationUrl := HasNavigation ? entry["navigation_url"] : ""
 		if HasNavigation {
-				Source := View.Source
+				Source := _KLWV_PageSource(which, Entry, Epoch, View)
 				if !_KLWV_OwnsNavigation(which, entry, Epoch, View, HasNavigation, NavigationUrl, Controller)
 						return false
 				if Source == NavigationUrl {
@@ -1437,9 +1450,9 @@ KLWV_ClaimFullBuild(entry) {
 }
 
 KLWV_DelayedFullBuild(which, Epoch, attempt := 0, RetryOwner := 0) {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		if RetryOwner {
 				if entry.Get("full_build_retry_owner", 0) != RetryOwner
 						|| RetryOwner["revision"] != entry.Get("ingest_revision", 0)
@@ -1507,7 +1520,9 @@ KLWV_OnFullBuildTerminal(which, Epoch, attempt, status, SnapshotPath := "", *) {
 ; @param SnapshotPath {String} Private stage of the partial read.
 ; @returns {Boolean} True when a retry was armed.
 KLWV_DeliverIncompleteFull(which, Epoch, attempt, SnapshotPath) {
-		entry := KLWV.windows[which]
+		entry := KLWV_Current(which, Epoch)
+		if !entry
+				return false
 		entry["full_build_done"] := false
 		if !KLWV_FirstPaintPush(which, Epoch, SnapshotPath)
 				return KLWV_ScheduleFullBuildRetry(which, Epoch, attempt, "push failed")
@@ -1519,9 +1534,9 @@ KLWV_DeliverIncompleteFull(which, Epoch, attempt, SnapshotPath) {
 KLWV_OnBuildTerminal(which, Epoch, status, SnapshotPath := "", *) {
 		KLWV_SettleRebuildProgress(which, Epoch, status)
 		try {
-				if !KLWV_IsCurrent(which, Epoch)
+				entry := KLWV_Current(which, Epoch)
+				if !entry
 						return false
-				entry := KLWV.windows[which]
 				if status = "full_required" {
 						entry["full_build_done"] := false
 						KLWV_MarkIngestDirty(which, Epoch, "full")
@@ -1557,9 +1572,9 @@ KLWV_OnBuildTerminal(which, Epoch, status, SnapshotPath := "", *) {
 }
 
 KLWV_QueueFirstPaintRetry(which, Epoch, attempt, fallback) {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		if entry.Has("pending_first_paint_retry") {
 				pending := entry["pending_first_paint_retry"]
 				if pending["fallback"] || (!fallback && pending["attempt"] > attempt)
@@ -1575,9 +1590,9 @@ KLWV_QueueFirstPaintRetry(which, Epoch, attempt, fallback) {
 KLWV_CommitPaint(which, Epoch, Full := false) {
 		PreviousCritical := Critical("On")
 		try {
-				if !KLWV_IsCurrent(which, Epoch)
+				entry := KLWV_Current(which, Epoch)
+				if !entry
 						return false
-				entry := KLWV.windows[which]
 				entry["first_paint_done"] := true
 				if Full {
 						if which = "typing" {
@@ -1643,9 +1658,9 @@ KLWV_IngestModePriority(mode) {
 ; A richer pending mode wins over a cheaper one, so a later manifest tick cannot
 ; downgrade live/full work already promised by an earlier ingest.
 KLWV_MarkIngestDirty(which, Epoch, mode := "live") {
-		if !KLWV_IsCurrent(which, Epoch) || !KLWV_IngestModePriority(mode)
+		entry := KLWV_Current(which, Epoch)
+		if !entry || !KLWV_IngestModePriority(mode)
 				return false
-		entry := KLWV.windows[which]
 		pending_mode := entry.Get("pending_ingest_mode", "")
 		if KLWV_IngestModePriority(mode) >= KLWV_IngestModePriority(pending_mode)
 				entry["pending_ingest_mode"] := mode
@@ -1663,9 +1678,9 @@ KLWV_ArmIngestDrainTimer(callback, period) {
 ; the drain one turn so job retirement happens first, then start at most one
 ; coalesced successor. The armed flag makes duplicate terminals/ticks harmless.
 KLWV_ScheduleIngestDrain(which, Epoch) {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		if entry.Get("pending_ingest_mode", "") = ""
 				return false
 		if entry.Get("ingest_drain_armed", false)
@@ -1681,9 +1696,9 @@ KLWV_ScheduleIngestDrain(which, Epoch) {
 }
 
 KLWV_DrainPendingIngest(which, Epoch) {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		entry["ingest_drain_armed"] := false
 		if A_IsSuspended
 				return false
@@ -1725,9 +1740,9 @@ KLWV_NextRetryAttempt(attempt, reason) {
 }
 
 KLWV_ScheduleFirstPaintRetry(which, Epoch, attempt, reason) {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		if entry.Has("first_paint_done") && entry["first_paint_done"]
 				return false
 		next_attempt := KLWV_NextRetryAttempt(attempt, reason)
@@ -1759,9 +1774,9 @@ KLWV_ScheduleFirstPaintRetry(which, Epoch, attempt, reason) {
 }
 
 KLWV_QueueFullBuildRetry(which, Epoch, attempt, RetryOwner := 0) {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		if entry.Has("full_build_done") && entry["full_build_done"]
 				return false
 		if !RetryOwner
@@ -1793,12 +1808,10 @@ KLWV_ArmOwnedFullBuildRetry(which, Epoch, Owner, Period) {
 						throw Error("Full metrics retry scheduler refused the timer.")
 				return true
 		} catch as Err {
-				if KLWV_IsCurrent(which, Epoch) {
-						entry := KLWV.windows[which]
-						if entry.Get("full_build_retry_owner", 0) = Owner {
-								entry.Delete("full_build_retry_owner")
-								entry["full_build_retry_exhausted"] := true
-						}
+				entry := KLWV_Current(which, Epoch)
+				if entry && entry.Get("full_build_retry_owner", 0) = Owner {
+						entry.Delete("full_build_retry_owner")
+						entry["full_build_retry_exhausted"] := true
 				}
 				try LoggerError("Keystats", "Could not arm full metrics retry for '{1}': {2}", which, Err.Message)
 				return false
@@ -1806,9 +1819,9 @@ KLWV_ArmOwnedFullBuildRetry(which, Epoch, Owner, Period) {
 }
 
 KLWV_ScheduleFullBuildRetry(which, Epoch, attempt, reason) {
-		if !KLWV_IsCurrent(which, Epoch)
+		entry := KLWV_Current(which, Epoch)
+		if !entry
 				return false
-		entry := KLWV.windows[which]
 		if entry.Has("full_build_done") && entry["full_build_done"]
 				return false
 		Revision := entry.Get("full_build_requested_revision", entry.Get("ingest_revision", 0))
@@ -1948,10 +1961,11 @@ KLWV_NotifyIngest(mode := "live") {
 ; ===========================================
 
 KLWV_ArmRebuildWatch(which, Epoch) {
-		if !KLWV_IsCurrent(which, Epoch)
+		Entry := KLWV_Current(which, Epoch)
+		if !Entry
 				return false
 		Tick := KLWV_RebuildWatchTick.Bind(which, Epoch)
-		KLWV.windows[which]["rebuild_watch"] := Tick
+		Entry["rebuild_watch"] := Tick
 		if IsObject(KLWV.rebuild_watch_timer_fn)
 				return KLWV.rebuild_watch_timer_fn.Call(Tick, KLWV.REBUILD_WATCH_MS)
 		SetTimer(Tick, KLWV.REBUILD_WATCH_MS)
@@ -1974,9 +1988,9 @@ KLWV_DisarmRebuildWatch(Entry) {
 ; dead worker.
 ; @returns {Boolean} Whether anything was delivered.
 KLWV_RebuildWatchTick(which, Epoch) {
-		if !KLWV_IsCurrent(which, Epoch) || A_IsSuspended
+		Entry := KLWV_Current(which, Epoch)
+		if !Entry || A_IsSuspended
 				return false
-		Entry := KLWV.windows[which]
 		Job := KLPFWorker.jobs.Get(which, 0)
 		if !(Job is Map) || !Job.Has("started_at")
 				return false
@@ -1996,9 +2010,9 @@ KLWV_RebuildWatchTick(which, Epoch) {
 ; @param status {String} Terminal status of the projection job.
 ; @returns {Boolean} Whether a final state was delivered.
 KLWV_SettleRebuildProgress(which, Epoch, status) {
-		if !KLWV_IsCurrent(which, Epoch)
+		Entry := KLWV_Current(which, Epoch)
+		if !Entry
 				return false
-		Entry := KLWV.windows[which]
 		if !Entry.Get("rebuild_shown", false) || status = "canceled" || status = "full_required"
 				return false
 		Entry["rebuild_shown"] := false
