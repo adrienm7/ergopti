@@ -1,6 +1,6 @@
 # Mutation lot swift (macOS launcher): handover
 
-One branch since 30 December: `mutation/swift-fin`. It holds dev `1eb866e5d9`, the
+One branch since 30 December: `mutation/swift-fin`. It holds dev `ce3962a68d` (joined on 31 December), the
 mutation lane (`mutation/swift-lane` `f6817ffd69`) and the launcher lot
 (`mutation/swift-end` `3ba3aa57e5`, which contains `mutation/swift`). The three
 former branches bring nothing more. **It does not go to dev before the Mac run
@@ -22,10 +22,10 @@ Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `42cc04943310d1fa6276d45d45c8c09336c10dc2`; the commit after
+The version to try is `3296a27f81d41c46e9fa43c86fdaf6f4b42d70b8`; the commit after
 it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 42cc04943310d1fa6276d45d45c8c09336c10dc2 && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 3296a27f81d41c46e9fa43c86fdaf6f4b42d70b8 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -420,10 +420,11 @@ reached by no test; most of these need a Mac).
 
 - `NumberRowSourceProbe.swift` and `ManagedHTTPWorker.swift` are pinned by hash or
   byte for byte; several Lua and Node checks read the launcher's sources.
-- `14087863f5` and `3b0f4b7f40` are launcher only. The same two rules are missing in
-  `ergopti_screen_vision_matcher.cs` (Windows), `auto_click_matcher.lua` and
-  `auto_click_matcher.ahk`: a display scale under 1 % divides by zero, a huge factor
-  is enlarged before it is measured. They belong to other lots.
+- `14087863f5` and `3b0f4b7f40` have their like for the Lua, AutoHotkey and C# matchers
+  in `af5fb7c1cd` (branch `unstable-tests-causes`). All four replay one list,
+  `auto_click_refusal_vectors.json`, which this branch holds too, unchanged.
+- A test that refuses `read` before the first woven call makes every mutant look alive:
+  the switch reads its file then. Make one harmless woven call first.
 - `requestRetirement` and `withBootstrapStageRemoval` have no caller in the product.
 - The report role is started by no menu. A menu that starts it must call
   `requestStop()` from its Cancel.
