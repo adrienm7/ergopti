@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { contrast } = require('../../lib/colors/oklch.cjs');
 
-const DESIGNS = ['tools', 'codegen', 'touch-keyboard', 'themes'];
+const DESIGNS = ['tools.codegen', 'touch-keyboard', 'themes'];
 const sceneText = require(repoPaths.abs(...DESIGNS, 'scene-text.cjs'));
 const { build } = require(repoPaths.abs(...DESIGNS, 'build-themes.cjs'));
 

@@ -356,14 +356,14 @@ const PICTURES = [
 		2363,
 		'Touche magique',
 		'Magic key',
-		'ergoptia',
+		'own',
 		'#143354',
 		'#f3f9ff',
 		'#8cc6ff',
 		{ effect: 'twinkle' }
 	],
-	['keycaps', 2394, 'Touches', 'Keycaps', 'ergoptia', '#ffffff', '#0f2236', '#0f5fae'],
-	['ribbon', 2425, 'Rubans', 'Ribbons', 'ergoptia', '#122c47', '#f3f9ff', '#ff9d85']
+	['keycaps', 2394, 'Touches', 'Keycaps', 'own', '#ffffff', '#0f2236', '#0f5fae'],
+	['ribbon', 2425, 'Rubans', 'Ribbons', 'own', '#122c47', '#f3f9ff', '#ff9d85']
 ];
 
 module.exports = { PICTURES };

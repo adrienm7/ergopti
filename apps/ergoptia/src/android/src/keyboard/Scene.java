@@ -14,8 +14,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The picture of a theme, which is a text and no image: each line draws one thing (docs/themes.md of the touch-keyboard
- * package says the format). It is drawn once at the size of the keyboard, then kept.
+ * The picture of a theme, which is a text and no image: each line draws one thing (its package tells the format in the
+ * page « themes »). It is drawn once at the size of the keyboard, then kept.
  */
 final class Scene {
 

@@ -20,7 +20,7 @@ const { PICTURES } = require('./theme-pictures.cjs');
 
 /** The groups in the order they are shown: id, French, English. */
 const GROUPS = [
-	['ergoptia', 'Ergoptia', 'Ergoptia'],
+	['own', 'Ergopti', 'Ergopti'],
 	['light', 'Clairs', 'Light'],
 	['deep', 'Sombres', 'Dark'],
 	['black', 'Noirs, pour les écrans AMOLED', 'Black, for AMOLED screens'],
@@ -45,7 +45,7 @@ const COLORS = [
 		'ergopti_day',
 		'Ergopti, jour',
 		'Ergopti, day',
-		'ergoptia',
+		'own',
 		'#f4f9ff',
 		'#dbe9f8',
 		'#ffffff',
@@ -73,7 +73,7 @@ const COLORS = [
 		'ergopti_night',
 		'Ergopti, nuit',
 		'Ergopti, night',
-		'ergoptia',
+		'own',
 		'#15324d',
 		'#0c1927',
 		'#203d59',
@@ -307,9 +307,9 @@ const COLORS = [
 		{ wears: ['look=bare'] }
 	],
 	[
-		'auto_ergoptia',
-		'Ergoptia, jour et nuit',
-		'Ergoptia, day and night',
+		'auto_own',
+		'Ergopti, jour et nuit',
+		'Ergopti, day and night',
 		'adaptive',
 		'#f4f9ff',
 		'#dbe9f8',

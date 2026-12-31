@@ -1,11 +1,11 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 1534,
-		"total": 14633,
+		"files": 1533,
+		"total": 14618,
 		"number_constant": 2013,
-		"word_list": 679,
-		"text": 10881,
+		"word_list": 677,
+		"text": 10868,
 		"regex": 1060
 	},
 	"files": {
@@ -384,12 +384,7 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/ThemeEditor.java": {
-			"number_constant": 1,
-			"text": 5,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/android/src/keyboard/ThemePages.java": {
-			"text": 4
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/ThemeText.java": {
 			"number_constant": 1
@@ -401,8 +396,7 @@
 			"regex": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/TryField.java": {
-			"number_constant": 2,
-			"text": 2
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Typed.java": {
 			"number_constant": 1
@@ -540,8 +534,7 @@
 			"text": 5
 		},
 		"apps/ergoptia/src/ios/src/app/PictureRow.swift": {
-			"number_constant": 1,
-			"text": 2
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/app/Readable.swift": {
 			"text": 2
