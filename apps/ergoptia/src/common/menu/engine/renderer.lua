@@ -410,13 +410,11 @@ function M.new(deps)
 			return _cache
 		end
 		local path = manifest_path() or ""
-		local ok_r, fh = pcall(WholeFile.open, path)
-		if not ok_r or not fh then
+		local ok_r, content = pcall(WholeFile.read, path)
+		if not ok_r or not content then
 			Logger.error(LOG, "Cannot open menu_manifest.json at '%s'.", path)
 			return nil
 		end
-		local content = fh:read("*a")
-		fh:close()
 		local ok_j, data = pcall(json_decode, content)
 		if not ok_j or type(data) ~= "table" then
 			Logger.error(LOG, "Failed to parse menu_manifest.json.")
