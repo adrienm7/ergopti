@@ -52,6 +52,9 @@ static LONG g_handles;
 static bool g_no_event, g_no_thread;
 /* The event the worker sleeps on, and the test's own view of the worker. */
 static HANDLE g_wake, g_worker;
+/* Windows may give a new thread the number of a closed one: here it always does. */
+#define THREAD_NUMBER ((HANDLE)(LONG_PTR)0x4444)
+static HANDLE g_thread;
 static HANDLE WINAPI made_event(LPSECURITY_ATTRIBUTES security, BOOL manual, BOOL set, LPCWSTR name)
 {
 	/* Set by hand, it would never let the worker sleep again; set at once, it wakes it for nothing. */
@@ -70,11 +73,12 @@ static HANDLE WINAPI made_thread(LPSECURITY_ATTRIBUTES security, SIZE_T stack, L
 	InterlockedIncrement(&g_handles);
 	HANDLE thread = CreateThread(security, stack, run, with, flags, id);
 	CHECK(DuplicateHandle(GetCurrentProcess(), thread, GetCurrentProcess(), &g_worker, 0, FALSE, DUPLICATE_SAME_ACCESS));
-	return thread;
+	g_thread = thread;
+	return THREAD_NUMBER;
 }
 static BOOL WINAPI closed(HANDLE handle)
 {
-	CHECK(CloseHandle(handle));
+	CHECK(CloseHandle(handle == THREAD_NUMBER ? g_thread : handle));
 	InterlockedDecrement(&g_handles);
 	return TRUE;
 }
@@ -110,7 +114,8 @@ static void (*g_meanwhile)(void);
 static DWORD WINAPI waiting(HANDLE handle, DWORD ms)
 {
 	if (handle != g_wake) {
-		const DWORD answer = WaitForSingleObject(handle, ms);
+		CHECK(handle == THREAD_NUMBER);
+		const DWORD answer = WaitForSingleObject(g_thread, ms);
 		void (*meanwhile)(void) = g_meanwhile;
 		g_meanwhile = NULL;
 		if (meanwhile != NULL) meanwhile();
@@ -295,6 +300,27 @@ static void stopped_twice_at_once(void)
 	CHECK(g_meanwhile == NULL && ErgoptiTrayIcon_Stop(0) == ERGOPTI_TRAY_NOT_STARTED);
 }
 
+/* Between the end of a worker and the closing of its handles, another thread stops it too
+ * and starts the next one: that one keeps its handles and its icon. */
+static void stop_and_start_again(void)
+{
+	stop_too();
+	CHECK(ErgoptiTrayIcon_Start(WINDOW, ID) == ERGOPTI_TRAY_OK);
+}
+static void started_again_meanwhile(void)
+{
+	begin();
+	g_meanwhile = stop_and_start_again;
+	CHECK(ErgoptiTrayIcon_Stop(PATIENCE_MS) == ERGOPTI_TRAY_OK);
+	CHECK(g_meanwhile == NULL && g_handles == 2);
+	CHECK(ErgoptiTrayIcon_Start(WINDOW, ID) == ERGOPTI_TRAY_ALREADY_STARTED);
+	CHECK(ErgoptiTrayIcon_Show(ICON(1), L"1") == ERGOPTI_TRAY_OK);
+	(void)heard(NIM_ADD);
+	CHECK(ErgoptiTrayIcon_Stop(PATIENCE_MS) == ERGOPTI_TRAY_OK);
+	(void)heard(NIM_DELETE);
+	CHECK(g_handles == 0 && g_freed[1] == 1);
+}
+
 /* A refusal is counted with its reason, and the icon still freed. */
 static void explorer_refuses(void)
 {
@@ -392,6 +418,7 @@ static const CCase tests[] = {
 		{"only the newest", only_the_newest},
 		{"woken for nothing", woken_for_nothing},
 		{"stopped twice at once", stopped_twice_at_once},
+		{"started again meanwhile", started_again_meanwhile},
 		{"explorer refuses", explorer_refuses},
 		{"it cannot start", it_cannot_start},
 		{"a long tip", a_long_tip},

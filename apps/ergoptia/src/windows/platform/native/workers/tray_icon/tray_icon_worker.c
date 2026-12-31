@@ -28,6 +28,9 @@ static CRITICAL_SECTION g_tray_lock;
 /* Guarded by g_tray_lock. */
 static HANDLE g_tray_thread;
 static HANDLE g_tray_wake;
+/* Which worker the handles belong to: Windows gives the number of a closed handle
+ * to a later one, so the number alone does not tell two workers apart. */
+static uint32_t g_tray_serial;
 static int g_tray_started;
 static int g_tray_stopping;
 static HWND g_tray_hwnd;
@@ -202,6 +205,7 @@ ERGOPTI_TRAY_API int32_t ERGOPTI_TRAY_CALL ErgoptiTrayIcon_Start(HWND hwnd, uint
 				status = ERGOPTI_TRAY_THREAD_FAILED;
 			} else {
 				g_tray_started = 1;
+				++g_tray_serial;
 			}
 		}
 	}
@@ -255,6 +259,7 @@ ERGOPTI_TRAY_API int32_t ERGOPTI_TRAY_CALL ErgoptiTrayIcon_Reset(void)
 ERGOPTI_TRAY_API int32_t ERGOPTI_TRAY_CALL ErgoptiTrayIcon_Stop(uint32_t timeout_ms)
 {
 	HANDLE thread;
+	uint32_t serial;
 	DWORD waited;
 	TrayLock();
 	if (!g_tray_started) {
@@ -268,13 +273,14 @@ ERGOPTI_TRAY_API int32_t ERGOPTI_TRAY_CALL ErgoptiTrayIcon_Stop(uint32_t timeout
 		SetEvent(g_tray_wake);
 	}
 	thread = g_tray_thread;
+	serial = g_tray_serial;
 	TrayUnlock();
 
 	/* A timed-out stop stays pending: a later Stop waits for the same exit. */
 	waited = WaitForSingleObject(thread, timeout_ms);
 	if (waited != WAIT_OBJECT_0) return ERGOPTI_TRAY_STOP_TIMEOUT;
 	TrayLock();
-	if (g_tray_thread == thread) {
+	if (g_tray_started && g_tray_serial == serial) {
 		CloseHandle(g_tray_thread);
 		CloseHandle(g_tray_wake);
 		g_tray_thread = NULL;
