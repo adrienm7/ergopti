@@ -255,6 +255,9 @@ tools/data/check-scans.json
 **/macos/keyboard/ui/
 **/linux/keyboard/ui/
 **/windows/keyboard/ui/
+**/macos/layouts/ui/
+**/linux/layouts/ui/
+**/windows/layouts/ui/
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/common/shortcuts/data/actions/
 **/common/tests/corpus/hotstrings/

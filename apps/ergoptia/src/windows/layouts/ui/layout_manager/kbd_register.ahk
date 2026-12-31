@@ -9,7 +9,7 @@
 ; it with *RunAs, the one UAC prompt of an install; Settings > Apps starts the
 ; uninstall through the entry it registered. Compiled releases reuse the main
 ; executable with --kbd-register, which Ergoptia.ahk dispatches before the
-; driver initialises. Keeping it on this small include graph avoids replaying
+; driver initializes. Keeping it on this small include graph avoids replaying
 ; the driver's boot in an administrator process.
 ; ==============================================================================
 

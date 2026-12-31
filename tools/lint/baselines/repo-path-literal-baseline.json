@@ -818,7 +818,7 @@
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
+		"packages/layout/layouts/src/macos/ui/layout_manager/init.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/menu/ui/builder/builder.lua": {
@@ -1067,16 +1067,16 @@
 		"packages/features/hotstrings/src/windows/ui/personal_toml_editor_webview.ahk": {
 			"slash": 3
 		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer.ahk": {
+		"packages/layout/layouts/src/windows/ui/layout_manager/composer.ahk": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {
+		"packages/layout/layouts/src/windows/ui/layout_manager/editor_window.ahk": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/init.ahk": {
+		"packages/layout/layouts/src/windows/ui/layout_manager/init.ahk": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register_core.ahk": {
+		"packages/layout/layouts/src/windows/ui/layout_manager/kbd_register_core.ahk": {
 			"slash": 2
 		},
 		"apps/ergoptia/src/windows/menu/engine/manifest.ahk": {

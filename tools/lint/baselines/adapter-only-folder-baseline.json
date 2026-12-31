@@ -1033,13 +1033,6 @@
 		"apps/ergoptia/src/linux/install/compile_bytecode.lua": {
 			"text": 8
 		},
-		"apps/ergoptia/src/linux/layouts/ui/layout_manager/bridge.lua": {
-			"text": 2,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/layouts/ui/menu/active_layout_rows.lua": {
-			"text": 2
-		},
 		"apps/ergoptia/src/linux/menu/ui/builder/rebuild_owner.lua": {
 			"number_constant": 1,
 			"text": 1
@@ -1826,12 +1819,6 @@
 			"number_constant": 1,
 			"text": 40
 		},
-		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/layouts/ui/menu/keyboard_layout.lua": {
-			"text": 2
-		},
 		"apps/ergoptia/src/macos/menu/engine/ui_restore.lua": {
 			"number_constant": 1,
 			"text": 7
@@ -2525,39 +2512,6 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/report.ahk": {
 			"regex": 13,
 			"text": 8,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer.ahk": {
-			"number_constant": 2,
-			"regex": 5,
-			"text": 49
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer_check.ahk": {
-			"number_constant": 1,
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {
-			"regex": 8,
-			"text": 15
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/init.ahk": {
-			"number_constant": 1,
-			"regex": 1,
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register_core.ahk": {
-			"regex": 5,
-			"text": 14,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/source_store.ahk": {
-			"regex": 17,
-			"text": 44,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/layouts/ui/menu/layout.ahk": {
-			"regex": 2,
-			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/menu/engine/dispatcher.ahk": {
@@ -4244,6 +4198,13 @@
 			"number_constant": 1,
 			"text": 6
 		},
+		"packages/layout/layouts/src/linux/ui/layout_manager/bridge.lua": {
+			"text": 2,
+			"word_list": 2
+		},
+		"packages/layout/layouts/src/linux/ui/menu/active_layout_rows.lua": {
+			"text": 2
+		},
 		"packages/layout/layouts/src/macos/adapters/installed_physical_source.lua": {
 			"text": 14
 		},
@@ -4282,6 +4243,12 @@
 		"packages/layout/layouts/src/macos/engine/registry/rows_build.lua": {
 			"number_constant": 1,
 			"text": 11
+		},
+		"packages/layout/layouts/src/macos/ui/layout_manager/init.lua": {
+			"text": 3
+		},
+		"packages/layout/layouts/src/macos/ui/menu/keyboard_layout.lua": {
+			"text": 2
 		},
 		"packages/layout/layouts/src/windows/adapters/keyboard_layout_switch.ahk": {
 			"number_constant": 5
@@ -4374,6 +4341,39 @@
 		},
 		"packages/layout/layouts/src/windows/engine/shortcut_layout.ahk": {
 			"text": 1
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/composer.ahk": {
+			"number_constant": 2,
+			"regex": 5,
+			"text": 49
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/composer_check.ahk": {
+			"number_constant": 1,
+			"regex": 2
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/editor_window.ahk": {
+			"regex": 8,
+			"text": 15
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/init.ahk": {
+			"number_constant": 1,
+			"regex": 1,
+			"text": 4
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/kbd_register_core.ahk": {
+			"regex": 5,
+			"text": 14,
+			"word_list": 1
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/source_store.ahk": {
+			"regex": 17,
+			"text": 44,
+			"word_list": 2
+		},
+		"packages/layout/layouts/src/windows/ui/menu/layout.ahk": {
+			"regex": 2,
+			"text": 1,
+			"word_list": 1
 		},
 		"packages/services/ai/src/linux/engine/agent/connectors.lua": {
 			"number_constant": 4,

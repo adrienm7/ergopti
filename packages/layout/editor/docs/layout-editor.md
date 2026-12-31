@@ -126,15 +126,15 @@ host platform; `LayoutSourceIO.emulationTable(doc, "windows")`). Bounds and file
 
 **Files and functions.**
 
-1. `windows/layouts/ui/layout_manager/init.ahk`: add `source_open`, `source_save`, `nav_save`, `composer_emulate` (and
+1. `packages/layout/layouts/src/windows/ui/layout_manager/init.ahk`: add `source_open`, `source_save`, `nav_save`, `composer_emulate` (and
    `source_pick` if WebView2's chooser is not enough) to `LAYMGR_ACTIONS`; the three flags in the `initData` that
    `LayoutManager_HandleMessage` pushes on `ready`; `LayoutManager_OpenEditor()` (retired on 2026-11-19 with its menu row) = `LayoutManager_Open()` then, once
    `ready` arrives (`_LayMgrWeb_OnNavigationCompleted` / the page's `ready`), the same answer as `source_open`. Then
    empty `windowsPending` in `tools/test/test-layout-manager-page.cjs`.
-2. `windows/layouts/ui/layout_manager/source_store.ahk` (new): the rules of `packages/layout/layouts/src/common/engine/composer/source_store.lua` (file
+2. `packages/layout/layouts/src/windows/ui/layout_manager/source_store.ahk` (new): the rules of `packages/layout/layouts/src/common/engine/composer/source_store.lua` (file
    name `^[a-z][a-z0-9_]*\.(toml|keylayout)$`, at most `max_name_length`, UTF-8 text at most `max_file_bytes`, folder
    `layout_sources\`, `last_file`), replaying its Lua tests' cases.
-3. `windows/layouts/ui/layout_manager/composer.ahk`: `LayoutComposer_Handle` gains the source form of `composer_save` and
+3. `packages/layout/layouts/src/windows/ui/layout_manager/composer.ahk`: `LayoutComposer_Handle` gains the source form of `composer_save` and
    `composer_emulate`. Both store the three files in `layout_composer\` and delete `composition.json`.
    - `composer_emulate` installs nothing: it writes `[layout] emulated_layout = "composed"` and
      `ergopti_base = true` (the leaves `_LayMgrWeb_SelectionOperations` already writes for a registry choice) and
@@ -147,7 +147,7 @@ host platform; `LayoutSourceIO.emulationTable(doc, "windows")`). Bounds and file
    `.keylayout` cannot hold (tap-holds, layer holds, multi-character outputs): an AHK port of
    `packages/layout/layouts/src/common/engine/composer/source_emulation.lua`, tested by replaying `common/tests/corpus/layouts/source/
 emulation_vectors.json` like `test-layout-source-emulation.cjs` does.
-5. `windows/layouts/ui/layout_manager/kbd_register.ahk` (new): the elevated helper below, `install <staging dir>` and
+5. `packages/layout/layouts/src/windows/ui/layout_manager/kbd_register.ahk` (new): the elevated helper below, `install <staging dir>` and
    `uninstall <dll>`.
 6. Menu (the row `open_layout_editor` left the layout menu on 2026-11-19: Ergopti Studio's top-level row opens the
    same window): in `common/menu/data/menu.toml` row `open_layout_editor`, drop `platforms`, `unavailable` and `reason_key`
@@ -399,7 +399,7 @@ input}`, the registries' `source_export_step`, `packages/layout/layouts/src/comm
   in this window ». The export test builds the
   files through the hosts' path under Lua 5.4 and checks they are the site's bytes. It hands each file's bytes (base64) to
   the host with `source_export`; the host's store (`composer/source_store.lua` on macOS and Linux,
-  `windows/layouts/ui/layout_manager/source_store.ahk`) writes them to the user's Downloads folder under the page's name,
+  `packages/layout/layouts/src/windows/ui/layout_manager/source_store.ahk`) writes them to the user's Downloads folder under the page's name,
   or « name (2).ext » when that name is taken, never over a file, and answers `exportResult` with the path. Decided
   by the agent on 2026-11-14, to review by the maintainer: the Downloads folder rather than a save dialog, because
   Hammerspoon and the WebKitGTK host have no save panel and the metrics export already lands there. Each report
