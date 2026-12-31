@@ -14,12 +14,24 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('#paths');
+const { trackedFiles } = require('../../optitest/src/guard.cjs');
+const { scriptsOf } = require('../../optitest/src/sources.cjs');
 
 // How many relative-require levels below a check script still count as the
 // check reading a file. Deeper levels reach shared build libraries that name
 // most data files, and would select most of the suite for any data edit.
 const CHECK_REQUIRE_DEPTH = 1;
 const checkSourceCache = new Map();
+
+/** A value made at its first use. */
+const once = (make) => {
+	let made;
+	return () => (made ??= make());
+};
+const repository = {
+	tracked: once(() => [...trackedFiles(REPO_ROOT)]),
+	scripts: once(() => require(path.join(REPO_ROOT, 'package.json')).scripts)
+};
 
 /**
  * Collects the local source a JS check executes: its file arguments and the
@@ -30,9 +42,7 @@ const checkSourceCache = new Map();
 function checkSources(check) {
 	if (checkSourceCache.has(check.id)) return checkSourceCache.get(check.id);
 	const seen = new Set();
-	const queue = check.args
-		.filter((argument) => /\.(c?js|mjs|py|sh|ps1)$/.test(argument))
-		.map((file) => ({ file, depth: 0 }));
+	const queue = scriptsOf(check, repository).map((file) => ({ file, depth: 0 }));
 	const sources = [];
 	while (queue.length > 0) {
 		const { file: raw, depth } = queue.shift();
