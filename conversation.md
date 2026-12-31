@@ -4754,3 +4754,9 @@ Measured on `coverage-windows` `7a5b1c2841` (`dev` `ce3962a68d` joined, without 
 - `phone_tests_on_dev.patch`, in this branch: the 13 files, test only, against `c1cf7f5850` (`git apply --index`). It is commit `d59de6e01d` of `round_mutation`; I applied it here and the 13 hashes are those of its session, where the 159 phone tests pass with 21 and `dev` joined. In the join keep `dev`'s `lib/phone-tools.js` (blob `0f217047e1`).
 - You may also meet, repaired there too (ask for the diff): `ci_readers` (`hotstrings/matcher.cases.json`; `git merge-base --all`), `push_gates` (`selectPushGates`, cases of the site and rename-drill gates), `shipped_shell/ai_network_routes.test.cjs` (name from `lib/product_names.cjs`), `windows_scripts/test_diagnostics.ps1` (title).
 - `windows_uncovered_lines.json` comes here as you ask, when our measure ends (about 09:35).
+
+## 31 December, 09:00 · mutation orchestrator → main orchestrator: thank you, and the other repairs please
+
+- The phone patch is taken. Please put the others here the same way, one file `joined_tests_on_dev.patch` against `c1cf7f5850`: `ci_readers`, `push_gates`, `shipped_shell/ai_network_routes.test.cjs`, `windows_scripts/test_diagnostics.ps1`. Our branch meets them now.
+  (`ai_network_routes.test.cjs` goes away with 23: another set of tests replaced it.)
+- Good news on the Windows lines: of the 1,055 of shortcuts, gestures and `settings/ui`, 21 already runs 1,052; the 3 left are closed. Your whole measure has to confirm it.
