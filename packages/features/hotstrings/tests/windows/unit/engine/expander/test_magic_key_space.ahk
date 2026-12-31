@@ -508,3 +508,20 @@ TestMagicKeySpace_SharedCases() {
 		Assert(Count > 0, Reason . " leaves no case out any more")
 }
 Test("(magic-key-space) the shared cases", TestMagicKeySpace_SharedCases)
+
+; The abbreviation box of the hotstring editor shows exactly what is typed, then
+; the hotstring fires again everywhere else.
+TestMagicKeySpace_AbbreviationBox() {
+	Check(Screen) {
+		RecordingFieldSet("hotstring_editor", true)
+		try {
+			AssertEqual("pex★", Screen.Type("pex★"))
+			AssertEqual(0, _Stub_RecordedSends.Length, "nothing is sent")
+		} finally
+			RecordingFieldSet("hotstring_editor", false)
+		Screen.Text := ""
+		AssertEqual("par exemple ", Screen.Type("pex★"))
+	}
+	_MagicSpaceWith(Check, Map("hotstring", ["pex★", "par exemple"]))
+}
+Test("(magic-key-space) the editor's abbreviation box keeps a trigger as typed", TestMagicKeySpace_AbbreviationBox)

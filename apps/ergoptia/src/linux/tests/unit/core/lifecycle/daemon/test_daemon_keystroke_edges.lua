@@ -435,3 +435,25 @@ helpers.describe("an accepted suggestion's retained field", function()
 		end)
 	end)
 end)
+
+helpers.describe("the abbreviation box of the hotstring editor", function()
+	helpers.it("shows exactly what is typed, then the hotstring fires again elsewhere", function()
+		local gate
+		local function kept()
+			local new = require("platform.input.capture_gate").new
+			package.loaded["platform.input.capture_gate"] = { new = function(options)
+				gate = new(options); return gate
+			end }
+		end
+		World.ready({ mappings = { mapping("pex" .. STAR, "par exemple") }, prepare = kept }, function(world)
+			gate.acquire("hotstring_editor", 1)
+			world.type("pex" .. STAR)
+			helpers.assert_eq(world.screen, "pex" .. STAR)
+			helpers.assert_eq(world.injected, {})
+			gate.release("hotstring_editor", 1)
+			world.screen = ""
+			world.type("pex" .. STAR)
+			helpers.assert_eq(world.screen, "par exemple")
+		end)
+	end)
+end)
