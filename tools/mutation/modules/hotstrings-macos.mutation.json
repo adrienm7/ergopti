@@ -8214,6 +8214,38 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "init: the epoch is only compared for equality with its captured value, and the two lines above install the first parsed override tree and source snapshot in place of the empty tree and of no snapshot, which the same owner check compares by identity, so a capture taken before can never match again, whether the epoch goes up by one, by two or down."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 4,
+			"reason": "set_override: the epoch is only compared for equality with its captured value, and the two lines above install the cloned override tree and a new source snapshot, which the same owner check compares by identity, so a capture taken before can never match again, whether the epoch goes up by one, by two or down."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 6,
+			"reason": "reload: the epoch is only compared for equality with its captured value, and the two lines above install the override tree and the source snapshot parsed again from the file, which the same owner check compares by identity, so a capture taken before can never match again, whether the epoch goes up by one, by two or down."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "clear_override: the epoch is only compared for equality with its captured value, and the two lines above install the cloned override tree and a new source snapshot, which the same owner check compares by identity, so a capture taken before can never match again, whether the epoch goes up by one, by two or down."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
 			"source": "and state.scope_owner == nil and state.scope_candidate == nil))",
 			"original": "and",
 			"replacement": "or",

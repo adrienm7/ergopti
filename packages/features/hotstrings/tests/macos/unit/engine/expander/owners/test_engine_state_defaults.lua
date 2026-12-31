@@ -17,6 +17,7 @@ helpers.describe("typing engine neutral defaults", function()
 		helpers.assert_eq(state.shortcut_resets_word, false)
 		helpers.assert_eq(state.tap_hold_resets_word, false)
 		helpers.assert_eq(state.backspace_restore_enabled, false)
+		helpers.assert_eq(state.typed_sums_enabled, false, "no sum is typed before the setting is read")
 	end)
 
 	helpers.it("guards a kept buffer for three tenths of a second by default", function()
