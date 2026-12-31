@@ -1431,7 +1431,7 @@
 				"heading": "{@app} pour Android.",
 				"lead": "Un clavier tactile avec sa propre disposition et ses abréviations.",
 				"steps": [
-					"Télécharger le fichier APK sur le téléphone, puis l’ouvrir. Toutes les langues sont dedans. S’il reste peu de place sur le téléphone, prendre dans la même version publiée le fichier qui finit par -light.apk : il est bien plus petit et télécharge les langues choisies.",
+					"Télécharger le fichier APK sur le téléphone, puis l’ouvrir. Toutes les langues sont dedans. S’il reste peu de place sur le téléphone, prendre dans la même version publiée le fichier qui finit par -light.apk. Il est bien plus petit et télécharge les langues choisies.",
 					"Android demande si le navigateur peut installer des applications : l’autoriser, puis choisir « Installer ».",
 					"Ouvrir {@app} et appuyer sur ses deux boutons, dans l’ordre. Le premier active le clavier, le second le choisit."
 				],

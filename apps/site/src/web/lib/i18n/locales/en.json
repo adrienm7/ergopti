@@ -1431,7 +1431,7 @@
 				"heading": "{@app} for Android.",
 				"lead": "A touch keyboard with your layout and your abbreviations.",
 				"steps": [
-					"Download the APK file on your phone, then open it. Every language is inside. If your phone has little room left, take the file ending in -light.apk in the same release: it is much smaller and downloads the languages you choose.",
+					"Download the APK file on your phone, then open it. Every language is inside. If your phone has little room left, take the file ending in -light.apk in the same release. It is much smaller and downloads the languages you choose.",
 					"Android asks whether your browser may install apps: allow it, then choose Install.",
 					"Open {@app} and press its two buttons, in order. The first turns the keyboard on, the second chooses it."
 				],

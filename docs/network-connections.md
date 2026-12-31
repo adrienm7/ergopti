@@ -22,7 +22,7 @@ certificate authority of the site, to check that its certificate was not revoked
 ## The phone keyboard
 
 The application everybody gets carries the words, the hotstrings and the layouts of
-every language, and on Android every style of emojis: it downloads nothing, and
+every language, and on Android every style of emojis. It downloads nothing, and
 never looks for anything by itself.
 
 **Files of the languages** (the light application only). It downloads from `github.com` the
