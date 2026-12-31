@@ -21,6 +21,23 @@ const { test } = require('node:test');
 const { linux } = require('../../support/native_run_world.cjs');
 const { PID, RUNNER, told } = require('../../support/managed_http_world.cjs');
 
+/** Keeps the watchers that are set, and how often each looks, until `back`; `stop` ends them. */
+function watchers() {
+	const { setInterval } = global;
+	const kept = [];
+	const looks = [];
+	global.setInterval = (...words) => {
+		kept.push(setInterval(...words));
+		looks.push(words[1]);
+		return kept.at(-1);
+	};
+	return {
+		looks,
+		back: () => (global.setInterval = setInterval),
+		stop: () => kept.forEach(clearInterval)
+	};
+}
+
 /** Owns one program that a double plays, at a time the case sets. */
 async function own(given = {}) {
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-owned-phase-'));
@@ -59,13 +76,14 @@ async function own(given = {}) {
 	// What stays held stays for good: each case has a runner of its own.
 	delete require.cache[RUNNER];
 	const { ownPhase, requestActiveCancellation, hasRetainedPhases } = require(RUNNER);
-	const { setInterval } = global;
-	const watchers = [];
-	global.setInterval = (...words) => {
-		watchers.push(setInterval(...words));
-		return watchers.at(-1);
-	};
-	Object.assign(world, { requestActiveCancellation, hasRetainedPhases });
+	const watching = watchers();
+	// Kept before the program starts: a case may replace it as it does.
+	const { closeSync } = fs;
+	Object.assign(world, {
+		looks: watching.looks,
+		requestActiveCancellation,
+		hasRetainedPhases
+	});
 	const answer = ownPhase({
 		command: 'program',
 		args: ['word'],
@@ -89,14 +107,13 @@ async function own(given = {}) {
 		},
 		...given.phase
 	});
-	const { closeSync } = fs;
-	global.setInterval = setInterval;
+	watching.back();
 	try {
 		await given.act?.(world, answer);
 		return { ...(await answer), world };
 	} finally {
 		fs.closeSync = closeSync;
-		watchers.forEach(clearInterval);
+		watching.stop();
 		assert.equal(hasRetainedPhases(), given.held === true, 'what is held is told');
 		fs.rmSync(work, { recursive: true, force: true });
 	}
@@ -357,6 +374,63 @@ linux('a sink that cannot be closed is a failure, and stays held', async () => {
 		}
 	});
 	assert.deepEqual(told(never), ended({ status: null, error: 'acquisition_refused' }));
+});
+
+linux('an output is looked at forty times a second, and never by a number given back', async () => {
+	const { fstatSync } = fs;
+	const looked = [];
+	const world = {};
+	const never = await own({
+		held: true,
+		phase: {
+			spawnChild(_command, _vector, { stdio }) {
+				[, world.first, world.last] = stdio;
+				const { closeSync } = fs;
+				fs.closeSync = (descriptor) => {
+					closeSync(descriptor);
+					if (descriptor === world.last) throw new Error('EIO');
+				};
+				throw new Error('no');
+			}
+		},
+		async act({ looks }) {
+			assert.deepEqual(looks, [25]);
+			fs.fstatSync = (descriptor, ...rest) => {
+				looked.push(descriptor);
+				return fstatSync(descriptor, ...rest);
+			};
+			try {
+				await watched();
+			} finally {
+				fs.fstatSync = fstatSync;
+			}
+		}
+	});
+	assert.equal(never.error, 'acquisition_refused');
+	// Both numbers were given back: another file may have them now.
+	for (const descriptor of [world.first, world.last]) assert.ok(!looked.includes(descriptor));
+});
+
+linux('a program has fifteen seconds to stop, unless told otherwise', async () => {
+	const { setTimeout: real } = global;
+	const waits = [];
+	const { error } = await own({
+		phase: { graceMs: undefined },
+		act(world) {
+			world.child.emit('spawn');
+			global.setTimeout = (act, time, ...rest) => {
+				waits.push(time);
+				return real(act, time, ...rest);
+			};
+			try {
+				world.requestActiveCancellation();
+			} finally {
+				global.setTimeout = real;
+			}
+			world.end(1);
+		}
+	});
+	assert.deepEqual([error, waits], ['caller_cancelled', [15000]]);
 });
 
 linux('a program whose time is no whole number is never started, and can be stopped', async () => {

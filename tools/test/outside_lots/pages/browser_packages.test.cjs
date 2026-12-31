@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { pathToFileURL } = require('node:url');
+const { fileURLToPath, pathToFileURL } = require('node:url');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { pageScripts, plain } = require('../support/page_scripts.cjs');
 
@@ -114,16 +114,21 @@ test('a catalog of hotstrings lists its sections and reads their rules', () =>
 
 test('the installed package reads the catalog beside it', () =>
 	hotstrings(async ({ root, write, licenses }) => {
+		// The place each file has in the repository: a copy anywhere else is not seen as this module.
+		const place = repoPaths.expand('{packages}/features/hotstrings');
 		const from = at('features/hotstrings/src');
-		for (const name of ['node/catalog.js', 'node/installed_catalog.js'])
-			write(`${SOURCES}/${name}`, fs.readFileSync(path.join(from, name), 'utf8'));
+		const copy = (name) =>
+			write(`${place}/${SOURCES}/${name}`, fs.readFileSync(path.join(from, name), 'utf8'));
+		for (const name of ['node/catalog.js', 'node/installed_catalog.js']) copy(name);
 		for (const name of fs.readdirSync(path.join(from, 'web')))
-			if (name.endsWith('.js'))
-				write(`${SOURCES}/web/${name}`, fs.readFileSync(path.join(from, 'web', name), 'utf8'));
-		write('package.json', { type: 'module' });
-		write(`${SOURCES}/node/smol-toml.cjs`, 'exports.parse = JSON.parse;');
-		write(`${SOURCES}/node/section_licenses.json`, { sections: licenses });
-		holds(await import(pathToFileURL(path.join(root, SOURCES, 'node/installed_catalog.js')).href));
+			if (name.endsWith('.js')) copy(`web/${name}`);
+		for (const name of ['common', 'languages'])
+			fs.renameSync(path.join(root, name), path.join(root, place, name));
+		write(`${place}/package.json`, { type: 'module' });
+		write(`${place}/${SOURCES}/node/smol-toml.cjs`, 'exports.parse = JSON.parse;');
+		write(`${place}/${SOURCES}/node/section_licenses.json`, { sections: licenses });
+		const installed = path.join(root, place, SOURCES, 'node/installed_catalog.js');
+		holds(await import(pathToFileURL(installed).href));
 	}));
 
 test('the names of the keys are read both ways, and nothing is guessed', async () => {
@@ -292,4 +297,26 @@ test('a layout is typed as its rows and its dead keys say', () => {
 	assert.deepEqual(plain(create({ id: 'bare', rows: { KeyA: ['a'] } }).press('KeyA')), typed('a'));
 	for (const odd of [undefined, { rows: {} }, { id: 'x' }, { id: 'x', rows: 'y' }])
 		assert.throws(() => create(odd), { message: 'layout try: a layout needs an id and its rows' });
+});
+
+test('a rule a table only inherits is no rule of the dead key', () => {
+	const file = repoPaths.abs('lab', SOURCES, 'common/layout_try/typing.js');
+	const { create } = pageScripts([file])('LAYOUT_TRY_TYPING');
+	const hat = Object.assign(Object.create({ a: 'â' }), { ' ': '^' });
+	const typist = create({ id: 'mine', rows: { D: [{ dead: 'hat' }], A: ['a'] }, dead: { hat } });
+	typist.press('D', {});
+	assert.equal(typist.press('A', {}).text, '^a');
+});
+
+test('the entry of the Optimot package names the file the registry holds', async () => {
+	const folder = 'layout/layout-optimot';
+	const entry = await import(pathToFileURL(at(folder, SOURCES, 'common/index.js')).href);
+	const registry = JSON.parse(
+		fs.readFileSync(at('layout/layouts/catalog/common/index.json'), 'utf8')
+	);
+	const { version, keycode_convention } = registry.layouts.find(({ id }) => id === 'optimot');
+	assert.deepEqual([entry.LAYOUT_VERSION, entry.KEYCODE_CONVENTION], [version, keycode_convention]);
+	const { include } = JSON.parse(fs.readFileSync(at(folder, 'package.json'), 'utf8')).publishConfig;
+	const file = path.relative(at(folder), fileURLToPath(entry.keylayoutUrl));
+	assert.match(include[file], /\.keylayout$/, 'the packer puts the file where the entry looks');
 });

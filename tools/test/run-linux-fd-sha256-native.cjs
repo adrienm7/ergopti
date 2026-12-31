@@ -126,8 +126,7 @@ function execute(command, args, options) {
 	try {
 		for (const filename of [stdout, stderr]) {
 			const fact = fs.lstatSync(filename);
-			if (!fact.isFile() || fact.isSymbolicLink() || fact.size > 65536)
-				throw new Error('Private receipt refused');
+			if (!fact.isFile() || fact.size > 65536) throw new Error('Private receipt refused');
 		}
 		return {
 			...result,
@@ -163,7 +162,6 @@ function copySourceFile(source, target, inventory, relative) {
 	if (!fact.isFile() || fact.isSymbolicLink()) throw new Error('Native source file refused.');
 	fs.mkdirSync(path.dirname(target), { recursive: true, mode: PRIVATE_DIRECTORY_MODE });
 	fs.copyFileSync(source, target, fs.constants.COPYFILE_EXCL);
-	fs.chmodSync(target, fact.mode & FILE_MODE_MASK);
 	const input = fs.readFileSync(source),
 		output = fs.readFileSync(target),
 		actual = fs.lstatSync(target);
@@ -180,8 +178,7 @@ function copySourceFile(source, target, inventory, relative) {
 /** Runtime modules retain their canonical generated projections in each source tree. */
 function copyLuaTree(source, target, inventory, relative) {
 	const fact = fs.lstatSync(source);
-	if (!fact.isDirectory() || fact.isSymbolicLink())
-		throw new Error('Native source directory refused.');
+	if (!fact.isDirectory()) throw new Error('Native source directory refused.');
 	fs.mkdirSync(target, { recursive: true, mode: fact.mode & FILE_MODE_MASK });
 	fs.chmodSync(target, fact.mode & FILE_MODE_MASK);
 	for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
@@ -355,9 +352,8 @@ if (require.main === module) {
 		}
 	} else if (process.argv.length === 4 && process.argv[2] === '--evidence') {
 		try {
-			const fact = fs.lstatSync(process.argv[3]);
-			if (!fact.isFile() || fact.isSymbolicLink() || fact.size > 65536)
-				throw new Error('Evidence refused');
+			// A pipe would be waited for; what a plain file holds is judged whole by readCount.
+			if (!fs.lstatSync(process.argv[3]).isFile()) throw new Error('Evidence refused');
 			console.log(readCount(fs.readFileSync(process.argv[3], 'utf8')));
 		} catch {
 			console.error('[FAIL] Native retained FD SHA-256: evidence receipt refused.');

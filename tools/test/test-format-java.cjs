@@ -97,6 +97,7 @@ async function run() {
 	try {
 		assert.equal(checkChanged(['app/src/A.java']), 1, 'A killed formatter is no success');
 	} finally {
+		fs.rmSync(dying);
 		if (options === undefined) delete process.env.NODE_OPTIONS;
 		else process.env.NODE_OPTIONS = options;
 	}

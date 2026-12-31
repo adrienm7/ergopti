@@ -241,7 +241,7 @@ function namespaceReceipt(result) {
 	);
 }
 function executable(name, env) {
-	if (typeof name !== 'string' || name === '' || /[\0\r\n]/.test(name)) refused();
+	if (/[\0\r\n]/.test(name)) refused();
 	const choices = path.isAbsolute(name)
 		? [name]
 		: (env.PATH || '/usr/bin:/bin')
@@ -290,7 +290,6 @@ async function run({
 	process.on('SIGINT', cancel);
 	process.on('SIGTERM', cancel);
 	try {
-		current();
 		if (family !== undefined && !Object.hasOwn(FIXTURES, family)) refused();
 		const families = family === undefined ? Object.keys(FIXTURES) : [family];
 		const head = environment.ERGOPTI_MANAGED_NATIVE_EXPECTED_HEAD;
@@ -340,7 +339,6 @@ async function run({
 			fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
 			fs.writeFileSync(target, bytes, { flag: 'wx', mode: 0o600 });
 			identities[relative] = hash(bytes);
-			if (hash(fs.readFileSync(path.join(root, relative))) !== identities[relative]) refused();
 		}
 		function sourceCurrent() {
 			current();
@@ -418,7 +416,6 @@ async function run({
 		}
 		const resolver = path.join(root, 'tools/lib/host/git-bash.cjs');
 		if (require.resolve('../lib/host/git-bash.cjs') !== resolver) refused();
-		sourceCurrent();
 		const { bashExecutable } = require('../lib/host/git-bash.cjs');
 		const bash = bashExecutable();
 		sourceCurrent();
@@ -446,7 +443,6 @@ async function run({
 				fs.accessSync(filename, fs.constants.X_OK);
 				if (hash(fs.readFileSync(filename)) !== expected) refused();
 			}
-			sourceCurrent();
 		}
 		const driver = path.join(clone, 'apps/ergoptia/src/linux');
 		const shared = path.join(clone, 'apps/ergoptia/src/common');
@@ -455,7 +451,6 @@ async function run({
 		const generated = path.join(outputDirectory, 'libergopti_archive_publication.so');
 		if (fs.existsSync(generated)) refused();
 		phase = 'canonical-native-build';
-		binariesCurrent();
 		await child(
 			bash,
 			[
@@ -484,7 +479,6 @@ async function run({
 				ordinary(captureExecutable.filename);
 				if (hash(fs.readFileSync(captureExecutable.filename)) !== captureExecutable.sha256)
 					refused();
-				current();
 			}
 			ordinary(generated);
 			if (
@@ -494,12 +488,19 @@ async function run({
 			)
 				refused();
 		}
+		/** The native modules each Lua loads: ours for LuaJIT, the lent provider for Lua 5.4. */
+		function runtimeEnvironment(abi, base) {
+			if (abi === 'lua5.4')
+				return { ...base, LUA_CPATH: lua54Provider.cpath, LUA_CPATH_5_4: lua54Provider.cpath };
+			const nativePath = environment.ERGOPTI_NATIVE_LUA_CPATH;
+			if (!nativePath) return { ...base };
+			if (typeof nativePath !== 'string' || /[\0\r\n]/.test(nativePath)) refused();
+			return { ...base, LUA_CPATH: nativePath };
+		}
 		phase = 'genuine-lua54-provider-preparation';
-		cohortCurrent();
 		const providerHelper = path.join(root, 'tools/test/prepare-linux-lua54-native-provider.cjs');
 		if (require.resolve('./prepare-linux-lua54-native-provider.cjs') !== providerHelper) refused();
 		const { prepareLua54Provider } = require('./prepare-linux-lua54-native-provider.cjs');
-		cohortCurrent();
 		lua54Provider = await prepareLua54Provider({
 			child,
 			current: cohortCurrent,
@@ -511,7 +512,6 @@ async function run({
 		});
 		cohortCurrent();
 		phase = 'native-capture-completion-build';
-		cohortCurrent();
 		const captureBinary = path.join(work, 'native-capture-completion');
 		await child(
 			compiler,
@@ -536,7 +536,6 @@ async function run({
 		if (!captureBytes.subarray(0, 4).equals(Buffer.from([127, 69, 76, 70]))) refused();
 		captureExecutable = { filename: captureBinary, sha256: hash(captureBytes) };
 		phase = 'actual-native-capture-completion';
-		cohortCurrent();
 		const captureEnvironment = { ...env, LD_LIBRARY_PATH: outputDirectory };
 		delete captureEnvironment.LD_PRELOAD;
 		delete captureEnvironment.LD_AUDIT;
@@ -544,7 +543,6 @@ async function run({
 		cohortCurrent();
 		if (!captureReceipt(capture)) refused();
 		phase = 'actual-native-namespace-cleanup';
-		cohortCurrent();
 		const namespace = await child(
 			'python3',
 			[
@@ -592,18 +590,8 @@ async function run({
 		});
 		for (const abi of ABIS) {
 			phase = 'actual-native-openssl-byte-input-' + abi;
-			cohortCurrent();
 			const runtime = interpreters[abi];
-			const cryptoEnvironment = { ...env };
-			if (abi === 'luajit' && environment.ERGOPTI_NATIVE_LUA_CPATH) {
-				const nativePath = environment.ERGOPTI_NATIVE_LUA_CPATH;
-				if (typeof nativePath !== 'string' || /[\0\r\n]/.test(nativePath)) refused();
-				cryptoEnvironment.LUA_CPATH = nativePath;
-			}
-			if (abi === 'lua5.4') {
-				cryptoEnvironment.LUA_CPATH = lua54Provider.cpath;
-				cryptoEnvironment.LUA_CPATH_5_4 = lua54Provider.cpath;
-			}
+			const cryptoEnvironment = runtimeEnvironment(abi, env);
 			const crypto = await child(
 				runtime.filename,
 				[path.join(driver, CRYPTO), path.join(driver, 'core/network/engine/openssl_digest.lua')],
@@ -633,22 +621,15 @@ async function run({
 			let familyPassed = true;
 			for (const abi of ABIS) {
 				phase = 'actual-' + selected + '-' + abi;
-				cohortCurrent();
 				const runtime = interpreters[abi];
 				const version = await child(runtime.filename, ['-v']);
 				const observed = version.stdout + version.stderr;
 				if (!(abi === 'luajit' ? /^LuaJIT / : /^Lua 5\.4\./).test(observed)) refused();
 				const fixture = path.join(driver, 'tests/hardware', FIXTURES[selected]);
-				const fixtureEnvironment = { ...env, ERGOPTI_HTTP_TEST_LUA: runtime.filename };
-				// The existing optional native Cpath belongs to LuaJIT's real provider ABI.
-				// Lua5.4 alone receives the admitted private native provider plus genuine defaults.
-				if (abi === 'luajit' && environment.ERGOPTI_NATIVE_LUA_CPATH) {
-					const nativePath = environment.ERGOPTI_NATIVE_LUA_CPATH;
-					if (typeof nativePath !== 'string' || /[\0\r\n]/.test(nativePath)) refused();
-					fixtureEnvironment.LUA_CPATH = nativePath;
-				}
-				if (abi === 'lua5.4') fixtureEnvironment.LUA_CPATH = lua54Provider.cpath;
-				if (abi === 'lua5.4') fixtureEnvironment.LUA_CPATH_5_4 = lua54Provider.cpath;
+				const fixtureEnvironment = {
+					...runtimeEnvironment(abi, env),
+					ERGOPTI_HTTP_TEST_LUA: runtime.filename
+				};
 				const result = await child(
 					'python3',
 					['-B', fixture],
@@ -686,8 +667,6 @@ async function run({
 			}
 			if (familyPassed) successReceipts.push(nativeLine(selected, head).trimEnd());
 		}
-		cohortCurrent();
-		current();
 		fs.writeFileSync(
 			path.join(work, 'QUALIFICATION.json'),
 			JSON.stringify(
@@ -720,12 +699,7 @@ async function run({
 		);
 		// A slow result write is not permission to publish after the original budget.
 		current();
-		for (const receipt of successReceipts) {
-			current();
-			log(receipt);
-			current();
-		}
-		current();
+		for (const receipt of successReceipts) log(receipt);
 		return failed ? 1 : 0;
 	} catch (reason) {
 		error(

@@ -514,11 +514,14 @@ function providerRegistration(source, producer, planner, text, entry) {
 	assert.match(producer, /lua54Provider\s*=\s*await\s+prepareLua54Provider\s*\(/);
 	assert.match(
 		producer,
-		/if\s*\(abi\s*===\s*'lua5\.4'\)\s*fixtureEnvironment\.LUA_CPATH\s*=\s*lua54Provider\.cpath/
+		/if\s*\(abi\s*===\s*'lua5\.4'\)\s*return\s*\{\s*\.\.\.base,\s*LUA_CPATH:\s*lua54Provider\.cpath,\s*LUA_CPATH_5_4:\s*lua54Provider\.cpath\s*\}/,
+		'Lua 5.4 alone receives the lent modules'
 	);
+	assert.match(producer, /const\s+nativePath\s*=\s*environment\.ERGOPTI_NATIVE_LUA_CPATH/);
 	assert.match(
 		producer,
-		/if\s*\(abi\s*===\s*'luajit'\s*&&\s*environment\.ERGOPTI_NATIVE_LUA_CPATH\)/
+		/fixtureEnvironment\s*=\s*\{\s*\.\.\.runtimeEnvironment\(abi,\s*env\)/,
+		'the fixtures receive the modules of their own Lua'
 	);
 	assert.match(entry, /cffi\s*!=\s*NULL\s*&&\s*ffi\s*!=\s*NULL\s*&&\s*cffi\s*==\s*ffi/);
 	for (const file of [
@@ -775,6 +778,8 @@ cpathControl('NUL versioned native path refused', () =>
 cpathControl('newline versioned native path refused', () =>
 	assert.throws(() => Provider.providerCpath('/private/provider/build', '/native/\n/?.so'))
 );
+// Lua 5.4 reads its own versioned variable first: the lent modules must be in it too.
+const VERSIONED_CPATH = /,\s*LUA_CPATH_5_4:\s*lua54Provider\.cpath(?=\s*\})/;
 function versionedCpathRegistration(helper, producer) {
 	assert.match(
 		helper,
@@ -782,19 +787,13 @@ function versionedCpathRegistration(helper, producer) {
 	);
 	assert.match(helper, /LUA_CPATH:\s*cpath/);
 	assert.match(helper, /LUA_CPATH_5_4:\s*cpath/);
-	assert.match(
-		producer,
-		/if\s*\(abi\s*===\s*'lua5\.4'\)\s*fixtureEnvironment\.LUA_CPATH_5_4\s*=\s*lua54Provider\.cpath/
-	);
+	assert.match(producer, VERSIONED_CPATH);
 }
 cpathControl('actual helper and fixture versioned admission is mandatory', () =>
 	versionedCpathRegistration(providerSource, launcher)
 );
 cpathControl('legacy-only fixture Cpath cannot satisfy versioned admission', () => {
-	const pattern =
-		/if\s*\(abi\s*===\s*'lua5\.4'\)\s*fixtureEnvironment\.LUA_CPATH_5_4\s*=\s*lua54Provider\.cpath\s*;/;
-	assert.ok(pattern.test(launcher));
-	const mutated = launcher.replace(pattern, '');
+	const mutated = launcher.replace(VERSIONED_CPATH, '');
 	assert.notEqual(mutated, launcher);
 	assert.throws(() => versionedCpathRegistration(providerSource, mutated));
 });
@@ -982,7 +981,7 @@ function cryptoRegistration(producer, planner) {
 		/path\.join\(\s*driver,\s*CRYPTO\),\s*path\.join\(\s*driver,\s*'core\/network\/engine\/openssl_digest\.lua'\)/
 	);
 	assert.match(producer, /if\s*\(!cryptoReceipt\(crypto\)\)\s*refused\(\)/);
-	assert.match(producer, /cryptoEnvironment\.LUA_CPATH_5_4\s*=\s*lua54Provider\.cpath/);
+	assert.match(producer, /cryptoEnvironment\s*=\s*runtimeEnvironment\(abi,\s*env\)/);
 	assert.match(producer, /fixture:\s*'openssl-byte-input',\s*abi,/);
 	assert.match(producer, /admitted_checks:\s*3,\s*skipped:\s*0,\s*physical_phase_closed:\s*true/);
 }

@@ -361,26 +361,79 @@ function fakeRun({ platform = 'linux', change = (result) => result } = {}) {
 	return { status, calls, lines, errors };
 }
 
+/**
+ * The controls of the manual diagnostics: each names the fixture it reads, so it is started
+ * from here, where the fixtures are known, and says how many of its tests ran.
+ */
+const DIAGNOSTIC_CONTROLS = [
+	[
+		'test-linux-runtime-acceptance-diagnostics.py',
+		15,
+		({ root, acceptance }) => ['--source', acceptance, '--repository', root]
+	],
+	[
+		'test-linux-runtime-boundary-diagnostics.py',
+		10,
+		({ acceptance, receipt }) => ['--source', acceptance, '--receipt', receipt]
+	],
+	[
+		'test-linux-runtime-checkpoint-flush.py',
+		7,
+		({ acceptance, temporary, receipt }) => [
+			...['--source', acceptance.replace(/\.py$/, '.lua'), '--diagnostics-source', acceptance],
+			...['--lua', 'lua', '--temporary-root', temporary, '--receipt', receipt]
+		]
+	],
+	[
+		'test-linux-window-visible-search-diagnostics.py',
+		13,
+		({ hardware, receipt }) => [
+			...['--source', path.join(hardware, 'core/run_window_switch_receipts.py')],
+			...['--receipt', receipt]
+		]
+	]
+];
+
 /** Runs the materialized controlled manual diagnostics on their Linux host contract. */
 function validateDiagnosticProjection(root) {
 	if (process.platform !== 'linux') {
 		console.log('[DEFERRED] Controlled manual Linux diagnostics require the Linux preflight host.');
 		return;
 	}
-	const fixture = path.join(root, 'tools/test/test-linux-runtime-acceptance-diagnostics.py');
-	assert(fs.existsSync(fixture), 'the controlled diagnostics must be a durable repository fixture');
-	const result = spawnSync(
-		'python3',
-		['--', fixture, '--source', path.join(root, MANUAL_FIXTURES[1]), '--repository', root],
-		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
-	);
+	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-diagnostic-controls-'));
+	const places = {
+		root,
+		temporary,
+		acceptance: path.join(root, MANUAL_FIXTURES[1]),
+		hardware: path.join(root, repoPaths.expand('{ergoptia.linux}/tests/hardware'))
+	};
+	try {
+		for (const [name, tests, words] of DIAGNOSTIC_CONTROLS)
+			runDiagnosticControl(
+				name,
+				tests,
+				words({ ...places, receipt: path.join(temporary, 'receipt.json') })
+			);
+	} finally {
+		fs.rmSync(temporary, { recursive: true, force: true });
+	}
+}
+
+/** Runs one control, whose every test must have run. */
+function runDiagnosticControl(name, tests, words) {
+	const control = path.join(__dirname, name);
+	assert(fs.existsSync(control), 'the controlled diagnostics must be a durable repository fixture');
+	const result = spawnSync('python3', ['--', control, ...words], {
+		encoding: 'utf8',
+		timeout: HANG_BOUND_MS
+	});
 	assert.ifError(result.error);
 	assert.equal(result.status, 0, result.stderr || result.stdout);
 	const receipt = result.stderr || '';
-	assert.equal((receipt.match(/^Ran 15 tests in /gm) || []).length, 1);
+	assert.equal((receipt.match(new RegExp(`^Ran ${tests} tests in `, 'gm')) || []).length, 1, name);
 	assert.equal((receipt.match(/^OK$/gm) || []).length, 1);
 	assert.doesNotMatch(receipt, /(?:skipped=|\bSKIP\b)/i);
-	console.log('PASS: Controlled manual Linux diagnostics: 15 tests.');
+	console.log(`PASS: Controlled manual Linux diagnostics: ${name}, ${tests} tests.`);
 }
 
 function main() {

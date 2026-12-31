@@ -110,7 +110,6 @@ async function run({
 		];
 		const identities = new Map();
 		for (const relative of inputs) {
-			current();
 			const bytes = regular(path.join(root, relative));
 			const target = path.join(snapshot, relative);
 			fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
@@ -191,11 +190,9 @@ async function run({
 				budgetMs: kind === 'snapshot' ? 60000 : 30000,
 				gateDeadline: deadline
 			});
-			current();
 			if (!receipt(kind, result)) throw new Error('Control or physical closure refused');
 		}
 		for (const [relative, expected] of identities) {
-			current();
 			if (
 				digest(regular(path.join(root, relative))) !== expected ||
 				digest(regular(path.join(snapshot, relative))) !== expected

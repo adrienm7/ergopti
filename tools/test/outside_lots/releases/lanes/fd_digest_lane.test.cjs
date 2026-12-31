@@ -44,6 +44,11 @@ const SUBJECT = 'PASS native retained FD SHA-256: 12 checks; 0 failed; 0 skipped
 const PATHS =
 	'PASS native retained FD SHA-256 standalone path controls: 3 paths; 0 failed; 0 skipped.\n';
 
+/** What follows the tests into the programs they start: the hook that measures them. */
+const MEASURING = Object.fromEntries(
+	Object.entries(process.env).filter(([name]) => /^(?:NODE_OPTIONS|ERGOPTI_MUTATION_)/.test(name))
+);
+
 /**
  * Runs the command with a small program in place of Python: it notes how it was
  * started, then does what the case says, given how often it ran.
@@ -73,6 +78,7 @@ const pass = () => process.stdout.write(fs.readFileSync(${JSON.stringify(at('pas
 			{
 				encoding: 'utf8',
 				env: {
+					...MEASURING,
 					PATH: process.env.PATH,
 					TMPDIR: at('work'),
 					PYTHON: at('python'),
@@ -439,4 +445,25 @@ fs.mkdirSync = (name, ...rest) => {
 		assert.deepEqual(controls[2], { refused: 'Error: ENOSPC' });
 	};
 	assert.deepEqual(command([], 'pass', { preload, act }), [1, '', STOPPED]);
+});
+
+linux('a record already there is not the one of the lane', () => {
+	const script =
+		"(time, pass, fs) => { pass(); if (time === 3) fs.writeFileSync('../controls.private.json', ''); }";
+	assert.deepEqual(command([], script), [
+		1,
+		'',
+		'[FAIL] Native retained FD SHA-256 path control namespace refused.\n'
+	]);
+});
+
+test('a lane that is only loaded starts nothing and says nothing', () => {
+	for (const lane of [RUNNER, require.resolve('../../../run-linux-runtime-native.cjs')]) {
+		const { status, stdout, stderr } = spawnSync(
+			process.execPath,
+			['--eval', `require(${JSON.stringify(lane)})`],
+			{ encoding: 'utf8', env: { PATH: '/nowhere' } }
+		);
+		assert.deepEqual([status, stdout, stderr], [0, '', ''], lane);
+	}
 });

@@ -48,6 +48,9 @@ function receipt(result, witness, reaped) {
 	);
 }
 
+/** What the gate ends with after a program that failed: its own status when it has a positive one. */
+const failureStatus = ({ status }) => Math.max(1, status);
+
 /** Executes one serial native gate; other hosts explicitly defer to Linux CI. */
 function run({
 	platform = process.platform,
@@ -101,7 +104,7 @@ function run({
 			error(
 				`[FAIL] Required actual ${abi}/luv admission: ${result.error?.message || result.stderr || `exit ${result.status}`}`
 			);
-			return result.status && result.status > 0 ? result.status : 1;
+			return failureStatus(result);
 		}
 	}
 	let failed = 0,
@@ -121,7 +124,7 @@ function run({
 			error(
 				`[FAIL] Native prerequisite ${path.basename(args[0])}: ${result.error?.message || `exit ${result.status}; incomplete receipt`}`
 			);
-			failed ||= result.status && result.status > 0 ? result.status : 1;
+			failed ||= failureStatus(result);
 		} else {
 			completed += count;
 			if (reaped === 2) ownedPostCompleted += count;

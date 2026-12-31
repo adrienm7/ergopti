@@ -173,6 +173,28 @@ async function whenTouched(how, matches, happens, act) {
 	}
 }
 
+/**
+ * Runs a case while a file of somebody else takes a name just before the run writes it.
+ * @param {(place: string) => boolean} matches The name; only its first writing is preceded.
+ */
+async function planting(matches, act) {
+	const { writeFileSync } = fs;
+	let planted = false;
+	fs.writeFileSync = (place, ...rest) => {
+		if (!planted && typeof place === 'string' && matches(place)) {
+			planted = true;
+			writeFileSync(place, 'planted');
+		}
+		return writeFileSync(place, ...rest);
+	};
+	try {
+		await act();
+	} finally {
+		fs.writeFileSync = writeFileSync;
+	}
+	if (!planted) throw new Error('nothing was planted');
+}
+
 /** Runs a case at the start of time; `late(end)` brings its very last instant. */
 async function atTheEnd(act) {
 	const { bigint } = process.hrtime;
@@ -225,6 +247,7 @@ module.exports = {
 	movedPlaces,
 	moving,
 	pipe,
+	planting,
 	program,
 	repo,
 	sha256,
