@@ -24,15 +24,13 @@
 
 local M = {}
 
-local ENGINE_MODULES = "dictionary.engine.words."
-
 local _applied = false
 
---- Whether a module is one of the word engine's.
+--- Whether a module is one of the word engine's, all under dictionary.engine.words.
 --- @param name string The module.
 --- @return boolean
 local function is_engine(name)
-	return name:sub(1, #ENGINE_MODULES) == ENGINE_MODULES
+	return name:find("^dictionary%.engine%.words%.") ~= nil
 end
 
 --- Has the modules of the word engine that are loaded from now on run interpreted.
