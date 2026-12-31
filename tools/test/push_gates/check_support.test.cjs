@@ -9,6 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { checkSources, checkSourceText } = require('../lib/check-sources.cjs');
+const { loadInventory } = require('../lib/change-features.cjs');
 const { onPlatform } = require('./helpers/host.cjs');
 const { plantedCheckout } = require('./helpers/planted_checkout.cjs');
 const Isolated = require('../lib/isolated-git-env.cjs');
@@ -48,6 +49,55 @@ test('the sources of a check are its scripts and the modules they load', (t) => 
 	for (const name of ['x.js', 'x.cjs', 'x.mjs', 'x.py', 'x.sh', 'x.ps1'])
 		assert.equal(checkSources({ id: `push-gates ${name}`, args: [name] }).length, 1, name);
 	assert.deepEqual(checkSources({ id: 'push-gates none', args: ['x.json', 'x.js.map'] }), []);
+});
+
+test('a check given as a pattern runs every script the pattern finds, in order', () => {
+	const folder = 'tools/test/push_gates';
+	const args = ['--test', `${folder}/check_s*.test.cjs`, 'x/nowhere/*.test.cjs', 'x/*.json'];
+	const own = checkSources({ id: 'push-gates pattern', args }).filter(({ depth }) => depth === 0);
+	assert.deepEqual(
+		own.map(({ file, source }) => [file, source]),
+		['check_scans.test.cjs', 'check_support.test.cjs'].map((name) => [
+			`${folder}/${name}`,
+			fs.readFileSync(path.join(REPO_ROOT, folder, name), 'utf8')
+		])
+	);
+});
+
+test('a check given as a script of the package runs what the script names', (t) => {
+	const scripts = {
+		one: 'node ./t/a.cjs --strict && npm run --silent two',
+		two: "node --test 't/b.cjs' t/c.py"
+	};
+	plantedCheckout(t, {
+		'package.json': JSON.stringify({ scripts }),
+		't/a.cjs': 'a',
+		't/b.cjs': 'b',
+		't/c.py': 'c'
+	});
+	const files = (id, args) =>
+		checkSources({ id: `push-gates ${id}`, cmd: 'npm', args }).map(({ file, source }) => [
+			file,
+			source
+		]);
+	const two = [
+		['t/b.cjs', 'b'],
+		['t/c.py', 'c']
+	];
+	assert.deepEqual(files('two', ['run', 'two']), two);
+	assert.deepEqual(files('one', ['run', '--silent', 'one']), [['t/a.cjs', 'a'], ...two]);
+	assert.deepEqual(files('other', ['test', 'two']), []);
+});
+
+test('every check of the suite has a source, which tells the record when it changes', () => {
+	const { checks } = loadInventory(REPO_ROOT);
+	assert.ok(checks.length > 1000, String(checks.length));
+	const isBlind = (check) =>
+		!checkSources(check).some(({ source, depth }) => depth === 0 && source !== '');
+	assert.deepEqual(
+		checks.filter(isBlind).map(({ id }) => id),
+		[]
+	);
 });
 
 /** The capability probes of a host, loaded anew: they remember their answer. */
