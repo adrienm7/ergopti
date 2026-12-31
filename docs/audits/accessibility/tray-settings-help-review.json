@@ -37,6 +37,10 @@
 			"verdict": "self_explained",
 			"why": "says what shows, where and when"
 		},
+		"configuration_menu.backup_copy": {
+			"verdict": "self_explained",
+			"why": "says what is kept, how often and where, under the « Backup » header"
+		},
 		"configuration_menu.confirm_quit": {
 			"verdict": "self_explained",
 			"why": "says what is asked and when, under the « Quitting » header"

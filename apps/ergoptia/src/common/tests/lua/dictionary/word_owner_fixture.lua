@@ -82,6 +82,7 @@ function M.new_owner()
 		keyboard = function() return world.layout end,
 		key_text = function(code) return code == "KeyA" and world.system_letter or nil end,
 		changed = function() end,
+		statistics = function() return { follow = function() end, check = function() end, touched = function() end } end,
 		locales = function() return {} end,
 		-- The words, then the next-word models, each with its own files.
 		files = function(arrived, kind)

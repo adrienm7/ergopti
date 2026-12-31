@@ -408,21 +408,6 @@
 		"apps/ergoptia/src/common/ui/version_order.js": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-phrases.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-symbols.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/extensions/ergopti-demo/manifest.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/extensions/ergopti-demo/shortcuts/menu.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/extensions/ergopti-demo/shortcuts/menu.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/linux/ai/ui/menu/llm.lua": {
 			"slash": 1
 		},
@@ -5018,7 +5003,7 @@
 			"hop": 1
 		},
 		"tools/test/test-extensions-path-resolves.cjs": {
-			"slash": 18
+			"slash": 16
 		},
 		"tools/test/test-fast-timer-inventory.cjs": {
 			"hop": 1,
@@ -6961,7 +6946,7 @@
 		"tools/test/test-windows-bundle-manifest.cjs": {
 			"hop": 1,
 			"piecewise": 2,
-			"slash": 22
+			"slash": 20
 		},
 		"tools/test/test-windows-bundle-stamp-encoding.cjs": {
 			"hop": 1,

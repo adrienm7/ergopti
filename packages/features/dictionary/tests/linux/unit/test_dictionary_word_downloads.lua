@@ -14,6 +14,7 @@ local Recorder = require("tests.lua.dictionary.recorder")
 local Words = require("tests.lua.dictionary.packed_words")
 
 local DOWNLOADS = "dictionary.engine.word_downloads"
+local Packed = require("dictionary.engine.words.packed")
 local WORD_FILES = "dictionary.engine.word_files"
 local HTTP = "core.network.adapters.http_client"
 local DIGEST = "core.fs.adapters.file_digest"
@@ -73,7 +74,7 @@ local function downloading(download, body)
 				[DOWNLOADS] = false, [WORD_FILES] = files_double(world), [HTTP] = client, [DIGEST] = digest_double(world),
 				[PATHS] = { data = function(name) return folder .. "/" .. name end },
 			}, function()
-				world.files = require(DOWNLOADS).files(Words.LISTED, "1.2.3")
+				world.files = require(DOWNLOADS).files(Words.LISTED, "1.2.3", nil, nil, nil, Packed.WORDS)
 				world.files:sync({ "fr" })
 				body(world)
 			end)
@@ -134,8 +135,8 @@ local function success_cases()
 
 	helpers.it("downloads nothing in a build that no release published", function()
 		Recorder.with_modules({ [WORD_FILES] = { new = function(deps) return deps end }, [DOWNLOADS] = false }, function()
-			helpers.assert_eq(require(DOWNLOADS).files(Words.LISTED, nil).offers, {})
-			helpers.assert_eq(require(DOWNLOADS).files(Words.LISTED, "1.2.3").offers[1].url, Words.URL)
+			helpers.assert_eq(require(DOWNLOADS).files(Words.LISTED, nil, nil, nil, nil, Packed.WORDS).offers, {})
+			helpers.assert_eq(require(DOWNLOADS).files(Words.LISTED, "1.2.3", nil, nil, nil, Packed.WORDS).offers[1].url, Words.URL)
 		end)
 	end)
 end

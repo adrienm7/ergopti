@@ -160,7 +160,10 @@ public class WordEdgesTest {
 	public void anApostropheInACapital() throws Exception {
 		Vocabulary german = Tiny.words(
 			Tiny.dictionary("60\tist", "is\tist", "").replace("@language fr", "@language de"),
-			wide(Tiny.context("60:ist", "^\t60:0", 0)).replace("@language fr", "@language de")
+			// The classes the German rules of the genders ask, so that the engine takes these words.
+			wide(Tiny.context("60:ist", "^\t60:0", 0))
+				.replace("@language fr", "@language de")
+				.replace("@nouns\n", "@nouns\nf\t0\np\t0\nm\t0\nn\t0\n")
 		);
 		WordEngine e = Tiny.engine(german, null, keys(""));
 		for (String s : new String[] { "das ist Andreas’", "das ist Zorblas’x", "das ist zorblas’x" })
@@ -178,7 +181,7 @@ public class WordEdgesTest {
 			{ words.replace("@frequent\n", ""), context, "frequent" },
 			{ words, context.replace("@words\n", ""), "words" },
 			{ words, context.replace("@pairs\n", ""), "pairs" },
-			{ words, context.substring(0, context.indexOf("@format 2") + 9), "" },
+			{ words, context.substring(0, context.indexOf("@format 3") + 9), "" },
 		};
 		for (String[] g : all)
 			try {

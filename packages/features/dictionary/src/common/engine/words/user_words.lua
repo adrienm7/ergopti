@@ -176,16 +176,24 @@ function UserWords:list()
 	return TableUtil.sorted_keys(self.words, less)
 end
 
---- What frequent use adds to a gain, or -1 when it is not learned yet.
-function UserWords:extra(entry)
-	if entry == nil or entry.times < self.min_times then return -1 end
+--- What frequent use adds to a gain, once a word was typed often enough.
+--- @param times integer
+--- @param min_times integer
+--- @return integer
+function M.extra_for(times, min_times)
 	local doublings = 0
-	local n = math.floor(entry.times / self.min_times)
+	local n = math.floor(times / min_times)
 	while n > 1 and doublings < MAX_DOUBLINGS do
 		doublings = doublings + 1
 		n = math.floor(n / 2)
 	end
 	return doublings * DOUBLING_GAIN
+end
+
+--- What frequent use adds to a gain, or -1 when it is not learned yet.
+function UserWords:extra(entry)
+	if entry == nil or entry.times < self.min_times then return -1 end
+	return M.extra_for(entry.times, self.min_times)
 end
 
 --- Whether a word was typed often enough to be one.

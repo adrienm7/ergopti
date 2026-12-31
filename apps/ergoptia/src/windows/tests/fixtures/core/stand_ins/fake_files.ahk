@@ -32,7 +32,15 @@ class FakeFile {
 	Close() => FakeWindows.Call("FileClose", ["Ptr", this.Handle])
 }
 class FakeFileCalls {
-	static FileOpen(Items, Refused) => Refused ? 0 : FakeFile(FakeWindows.Opened(Items[1]))
+	static FileOpen(Items, Refused) {
+		if Refused
+			return 0
+		Handle := FakeWindows.Opened(Items[1])
+		; Opening to write empties the file
+		if SubStr(Items[2], 1, 1) == "w"
+			FakeWindows.Bytes[Handle] := []
+		return FakeFile(Handle)
+	}
 	static FileText(Items, Refused) => 0
 	static FileRawRead(Items, Refused) {
 		Kept := FakeWindows.Bytes[Items[1]], Place := FakeWindows.Places[Items[1]], Count := Min(Items[3], Kept.Length - Place)

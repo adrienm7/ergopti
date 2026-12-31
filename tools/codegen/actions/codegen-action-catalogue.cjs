@@ -129,6 +129,7 @@ const SG_FIELDS = new Set([
 	'emit_linux',
 	'parameter',
 	'confirm',
+	'launches',
 	'is_header',
 	'requires_ahk',
 	'requires_hs',
@@ -243,6 +244,9 @@ function validateFamily(family, allowed, name) {
 		}
 		if (row.confirm !== undefined && typeof row.confirm !== 'boolean') {
 			throw new Error(`${where}: confirm must be a boolean`);
+		}
+		if (row.launches !== undefined && (row.launches !== true || !row.parameter)) {
+			throw new Error(`${where}: launches may only be true, on an action with a parameter`);
 		}
 		if (row.is_header !== undefined && row.is_header !== true) {
 			throw new Error(`${where}: is_header may only be true`);
@@ -386,6 +390,7 @@ function buildModel(data, platform) {
 			const entry = { family, labelKey: `${family}_actions.${id}` };
 			if (row.parameter) entry.parameter = row.parameter;
 			if (row.confirm === true) entry.confirm = true;
+			if (row.launches) entry.launches = true;
 			const req = row[`requires_${platform}`];
 			if (req) entry.requires = [...req];
 			actions[id] = entry;
@@ -609,6 +614,7 @@ function renderSharedLua(shared, refresh) {
 		const parts = [`family = ${luaQ(common.family)}`, `label_key = ${luaQ(common.labelKey)}`];
 		if (common.parameter) parts.push(`parameter = ${luaQ(common.parameter)}`);
 		if (common.confirm) parts.push('confirm = true');
+		if (common.launches) parts.push('launches = true');
 		parts.push(`platforms = ${luaList(platforms)}`);
 		const required = Object.keys(requires);
 		if (required.length)
@@ -728,6 +734,7 @@ function renderAhk(model, refresh) {
 			`Parameter: ${ahkQ(a.parameter || '')}`,
 			`Confirm: ${a.confirm ? 'true' : 'false'}`
 		];
+		if (a.launches) parts.push('Launches: true');
 		if (a.requires) parts.push(`Requires: [${a.requires.map(ahkQ).join(', ')}]`);
 		out.push(`\tActions[${ahkQ(id)}] := { ${parts.join(', ')} }`);
 	}

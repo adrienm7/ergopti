@@ -14,6 +14,7 @@ local Recorder = require("tests.lua.dictionary.recorder")
 local Words = require("tests.lua.dictionary.packed_words")
 
 local DOWNLOADS = "dictionary.engine.word_downloads"
+local Packed = require("dictionary.engine.words.packed")
 local WORKER = "core.network.adapters.managed_http_worker"
 local TIMERS = "core.events.timer_scheduler"
 local PATHS = "settings.engine.paths"
@@ -85,7 +86,7 @@ local function downloading(answers, body, adjust)
 		Recorder.with_modules(replaced, function()
 			with_real_folders(function()
 				world.ports = require(DOWNLOADS).ports(folder)
-				world.files = world.ports.files(function(code) world.arrived[#world.arrived + 1] = code end)
+				world.files = world.ports.files(function(code) world.arrived[#world.arrived + 1] = code end, Packed.WORDS)
 				world.files:sync({ "fr" })
 				body(world)
 			end)

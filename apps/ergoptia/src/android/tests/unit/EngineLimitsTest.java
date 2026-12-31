@@ -93,7 +93,7 @@ public class EngineLimitsTest {
 			Tiny.words(words, changed(context, "@language fr", "@language en"))
 		);
 		refused("word data of another format", () -> Tiny.words(changed(words, "@format 1", "@format 9"), context));
-		refused("word data of another format", () -> Tiny.words(words, changed(context, "@format 2", "@format 9")));
+		refused("word data of another format", () -> Tiny.words(words, changed(context, "@format 3", "@format 9")));
 		refused("word data without @language", () -> Tiny.words(changed(words, "@language fr", "@tongue fr"), context));
 		refused("3 classes for 1 words of fr", () ->
 			Tiny.words(words, changed(context, "@classes\n00", "@classes\n000000"))

@@ -123,7 +123,7 @@ helpers.describe("what the word engine shared with the phones is told", function
 		local layer, state = words_ready(function(s) s.typed_lists = { { "en" }, { "de", "fr" } } end)
 		layer.apply_settings("test")
 		helpers.assert_eq(state.words.calls, {
-			{ n = 2, "configure", { grammar = true, words_mild = false, learn_times = 2 } },
+			{ n = 2, "configure", { grammar = true, words_mild = false, learn_times = 2, completion = true } },
 			{ n = 4, "follow", { "fr" }, { { "en" }, { "de", "fr" } }, state.settings.next_word },
 		})
 		Recorder.take(state.words.calls)
@@ -320,7 +320,8 @@ local function fetched_with(operation, started)
 		[WORD_FILES] = { new = function(deps) return deps end, UNFOLLOWED = require(WORD_FILES).UNFOLLOWED },
 		["core.network.adapters.http_client"] = { download = function() return started, operation end },
 	}, function()
-		return require("dictionary.engine.word_downloads").files({ languages = {} }, nil, print, print, print)
+		return require("dictionary.engine.word_downloads").files({ languages = {} }, nil, print, print, print,
+			require("dictionary.engine.words.packed").WORDS)
 	end)
 	deps.fetch(OFFER.url, DIR .. "/x", OFFER.bytes, function(...) told[#told + 1] = { ... } end)
 	return told, cancelled

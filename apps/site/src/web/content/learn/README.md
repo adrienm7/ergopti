@@ -26,6 +26,7 @@ every rule of this page.
 - `demo-drawings.json`: what each demo draws at build time, by page and by language. A demo
   without an entry draws nothing yet.
 - `figures.json`: the keyboards a body may draw, with the options each one takes.
+- `files.json`: the files of the repository a body may show, by id.
 - `data-keys.json`: the values a body may show from generated data.
 - `statuses.json`: how each language writes a release status.
 - `planned.json`: slugs planned but not written yet; a link to one is valid
@@ -119,6 +120,8 @@ names it (« in December 2026 »), and never says « this year ».
 - Figures: a line `::figure{name="<id>" <option>="<value>"}` alone, with an id and the
   options of `figures.json`. The keyboard is drawn at build time, without a script, from the
   same table as the generated values.
+- Files: a line `::file{name="<id>"}` alone, with an id of `files.json`. The page prints
+  the file of the repository itself at build time: an example is never copied into a text.
 - Platforms: Ergoptia's maturity on an OS is never written in the text. A
   sentence that lists Linux with Windows and macOS follows « Linux » with
   `{{data:platforms.ergoptia.linux.badge}}`, the stage declared in

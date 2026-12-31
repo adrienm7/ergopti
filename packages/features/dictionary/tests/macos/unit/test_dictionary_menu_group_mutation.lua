@@ -46,13 +46,14 @@ local function with_rows(body)
 	local world = {
 		lines = lines, events = {}, saves = true, applies = true,
 		settings = { correct = "auto", correct_send = true, completion = false, learn = true, languages = { "fr" },
-			disabled_apps = { "com.example.Mail" } },
+			disabled_apps = { "com.example.Mail" }, next_word = { "fr" } },
 		waiting = { coming = {}, failed = {}, missing = {} },
 		front = { pid = 42, bundle_id = "com.example.Notes" }, front_name = "Notes",
 	}
 	world.ctx = {
 		state = { dictionary_correct = "auto", dictionary_correct_send = true, dictionary_completion = false,
-			dictionary_learn = true, dictionary_languages = { "fr" }, dictionary_disabled_apps = { "com.example.Mail" }, other = "untouched" },
+			dictionary_learn = true, dictionary_languages = { "fr" }, dictionary_disabled_apps = { "com.example.Mail" },
+			dictionary_next_word = { "fr" }, other = "untouched" },
 		save_prefs = function()
 			local saved = {}
 			for key, value in pairs(world.ctx.state) do saved[key] = value end
@@ -169,13 +170,14 @@ local function register_saved_row_cases()
 			with_rows(function(Rows, world)
 				helpers.assert_eq(case[1](world.drawn(Rows)), true)
 				local state = { dictionary_correct = "auto", dictionary_correct_send = true, dictionary_completion = false,
-					dictionary_learn = true, dictionary_languages = { "fr" }, dictionary_disabled_apps = { "com.example.Mail" }, other = "untouched" }
+					dictionary_learn = true, dictionary_languages = { "fr" }, dictionary_disabled_apps = { "com.example.Mail" },
+					dictionary_next_word = { "fr" }, other = "untouched" }
 				state["dictionary_" .. case[2]] = case[3]
 				helpers.assert_eq(world.ctx.state, state)
 				helpers.assert_eq(world.events, { { "save", state }, { "publish", {
 					correct = state.dictionary_correct, correct_send = state.dictionary_correct_send,
 					completion = state.dictionary_completion, learn = state.dictionary_learn,
-					languages = { "fr" }, disabled_apps = { "com.example.Mail" },
+					languages = { "fr" }, disabled_apps = { "com.example.Mail" }, next_word = { "fr" },
 				} }, { "redraw" } })
 				helpers.assert_eq(world.lines, { "info dictionary.menu_rows hotstrings.dictionary." .. case[2] .. " updated." })
 			end)
@@ -189,8 +191,13 @@ local function register_saved_row_cases()
 			helpers.assert_eq(world.ctx.state.dictionary_languages, { "en", "fr" })
 			helpers.assert_eq(rows[2].action(), true)
 			helpers.assert_eq(world.ctx.state.dictionary_disabled_apps, { "com.example.Mail", "com.example.Notes" })
-			helpers.assert_eq(world.events[5], { "publish", { correct = "auto", correct_send = true, completion = false, learn = true,
-				languages = { "en", "fr" }, disabled_apps = { "com.example.Mail", "com.example.Notes" } } })
+			local published = { correct = "auto", correct_send = true, completion = false, learn = true,
+				languages = { "en", "fr" }, disabled_apps = { "com.example.Mail", "com.example.Notes" }, next_word = { "fr" } }
+			helpers.assert_eq(world.events[5], { "publish", published })
+			helpers.assert_eq(Rows.next_word(world.ctx)[1].items[1].action(), true)
+			helpers.assert_eq(world.ctx.state.dictionary_next_word, {}, "the model of fr is no longer kept")
+			published.next_word = {}
+			helpers.assert_eq(world.events[8], { "publish", published })
 			helpers.assert_eq(world.lines, {
 				"info dictionary.menu_rows hotstrings.dictionary.languages updated.",
 				"info dictionary.menu_rows hotstrings.dictionary.disabled_apps updated.",

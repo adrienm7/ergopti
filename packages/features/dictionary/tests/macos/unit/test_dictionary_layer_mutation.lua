@@ -124,11 +124,12 @@ local function port_settings()
 		layer.configure({})
 		helpers.assert_eq(layer.settings(), world.defaults)
 		local given = { correct = "off", correct_send = false, grammar = false, completion = false, learn = false, learn_times = 7,
-			learn_next = false, words_bold = "eager", words_mild = true, languages = { "fr", "en" }, disabled_apps = { "a", "b" } }
+			learn_next = false, words_bold = "eager", words_mild = true, languages = { "fr", "en" }, disabled_apps = { "a", "b" },
+			next_word = {} }
 		layer.configure(given)
 		helpers.assert_eq(layer.settings(), given, "a published false wins over a default that is on")
 		helpers.assert_eq(world.lines[#world.lines], "debug dictionary.layer Settings: correct off, completion false, "
-			.. "languages fr,en, 2 disabled application(s).")
+			.. "languages fr,en, 2 disabled application(s), models .")
 	end)
 
 	helpers.it("refuses malformed settings with their reason and keeps those in force", function()
@@ -218,7 +219,7 @@ local function start_scheduling()
 			"start dictionary.layer Starting the dictionary layer…",
 			"success dictionary.layer Dictionary layer started.",
 		})
-		helpers.assert_eq(world.asked[1], { n = 2, "configure", { grammar = true, words_mild = false, learn_times = 2 } })
+		helpers.assert_eq(world.asked[1], { n = 2, "configure", { grammar = true, words_mild = false, learn_times = 2, completion = true } })
 		helpers.assert_eq(world.asked[2][1], "follow")
 		helpers.assert_eq(world.asked[2][2], { "fr" })
 		helpers.assert_eq(world.asked[2][3], { { "en" }, { "de" } }, "the languages typed everywhere, then in each application")

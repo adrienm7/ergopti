@@ -68,6 +68,7 @@ local function with_owner(Recorder, body)
 			defer = function(fn) state.turns[#state.turns + 1] = fn end,
 			now_ms = function() return 0 end, keyboard = function() return nil end, key_text = function() return nil end,
 			changed = function() end, locales = function() return {} end,
+			statistics = function() return { follow = function() end, check = function() end, touched = function() end } end,
 			files = function(_, kind) return kind == Packed.MODELS and models or files end,
 		})
 		body(owner, state)

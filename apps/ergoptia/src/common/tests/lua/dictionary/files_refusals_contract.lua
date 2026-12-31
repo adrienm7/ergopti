@@ -30,7 +30,7 @@ local function words_over(changes, body)
 	local offer = { code = "fr", url = Words.URL, bytes = #Words.PACKED, sha256 = "digest", name = Words.NAME }
 	local state = { lines = lines, fetches = 0, arrived = {} }
 	local deps = {
-		dir = "/words", offers = { offer }, list = function() return { "words-fr-0000000000000000.txt" } end,
+		dir = "/words", kind = require("dictionary.engine.words.packed").WORDS, offers = { offer }, list = function() return { "words-fr-0000000000000000.txt" } end,
 		ensure_dir = function() return true end, size = function() return #Words.PACKED end,
 		fetch = function(_, _, _, done) state.fetches = state.fetches + 1; done(true) end,
 		sha256 = function(_, done) done("digest") end, read = function() return Words.PACKED end,

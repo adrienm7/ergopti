@@ -117,6 +117,6 @@ final class Genders {
 	}
 
 	private static Conjugations.Agreement agreement(Vocabulary vocabulary, String form) {
-		return vocabulary.placeOf(form) < 0 ? null : new Conjugations.Agreement(form, REASON, false);
+		return vocabulary.placeOf(form) < 0 ? null : new Conjugations.Agreement(form, REASON, false, false);
 	}
 }

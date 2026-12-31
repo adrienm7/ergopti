@@ -110,9 +110,6 @@ KLUI_ToggleApps(*) => Called("apps-view")
 MF_StartFocusRefresh() => Called("focus-on")
 MF_StopFocusRefresh() => Called("focus-off")
 KL_VaultMenu_ShowNewCode(*) => Called("code")
-KL_VaultMenu_Transfer(*) => Called("transfer")
-KL_VaultMenu_Import(*) => Called("import")
-KL_VaultMenu_Backup(*) => Called("backup")
 KL_VaultMenu_NoticeRows() => Called("notice")
 ConfigScopeMenuCommands(Scope, Providers, Options) => (Called("scope", Scope, Providers, Options),
 	Map(MenuCommand.SCOPE_RESTORE, (*) => Called("restore"), MenuCommand.SCOPE_CLEAR, (*) => Called("clear")))
@@ -306,7 +303,6 @@ Case_Build() {
 		MenuCommand.FILTER_PRIVATE, "filter private_browsing, follow MetricsMenu 0",
 		MenuCommand.FILTER_SECURE, "filter secure_field, follow MetricsMenu 0",
 		MenuCommand.FILTER_SYSAUTH, "filter system_auth, follow MetricsMenu 0", MenuCommand.VAULT_SHOW_CODE, "code",
-		MenuCommand.VAULT_TRANSFER, "transfer", MenuCommand.VAULT_IMPORT, "import", MenuCommand.METRICS_BACKUP, "backup",
 		MenuCommand.EDIT_WPM_WIDGET, "edit 1, rebuild", MenuCommand.RESET_WPM_POSITION, "reset", MenuCommand.SHOW_TYPING, "typing",
 		MenuCommand.SHOW_APPS, "apps-view", MenuCommand.SCOPE_RESTORE, "restore",
 		MenuCommand.METRICS_TOGGLE, "ask dialog.metrics.disable_confirm dialog.metrics.title OKCancel Icon?")

@@ -419,9 +419,12 @@ local input_capture_gate = nil
 -- The error window: a logged ERROR can open it (the shared policy decides); a
 -- crash is announced by the crash reporter's immediate notification only.
 -- Installed before main() so the boot's own errors count; it opens nothing before the event loop runs.
+-- A restore of the settings a power cut stopped is undone before any of them is read.
+require("updater.engine.config_backup").recover()
 -- config.toml's [script] rows (locale, log level, error window) win over the
 -- saved values at start, as on Windows: adopted before any of them is read.
 require("settings.engine.scope.script_scope").adopt_configured()
+require("updater.engine.config_backup").tell_undone()
 local ErrorDialog = RuntimeGuard.optional_require("diagnostics.ui.error_dialog")
 if ErrorDialog and ErrorDialog.init() then Logger.set_error_observer(ErrorDialog.on_error) end
 
@@ -918,8 +921,11 @@ end
 --- that the successor claims (core/lifecycle/engine/driver_control.lua). The successor also
 --- inherits the live pause (core/lifecycle/engine/reload/restart_pause.lua): main() installs its
 --- script controller before any Reload trigger can fire.
+privacy_owners.restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end
+-- A restored backup replaces the settings every module read when it started
+require("metrics.engine.transfer.host").set_restart(privacy_owners.restart)
 local perform_reload, reload_in_flight, abandon_reload = require("core.lifecycle.engine.reload.restart").new({ gestures = gestures,
-	restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end,
+	restart = privacy_owners.restart,
 	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end,
 	announce = announce_reload })
 privacy_owners.reload_in_flight = reload_in_flight

@@ -51,13 +51,13 @@ final class Tiny {
 		StringBuilder classes = new StringBuilder();
 		for (int i = 0; i < count; i++) classes.append("00");
 		return (
-			"# Context\n@format 2\n@language fr\n@words\n" +
+			"# Context\n@format 3\n@language fr\n@words\n" +
 			words +
 			"\n@pairs\n" +
 			pairs +
 			"\n@triples\n@classes\n" +
 			classes +
-			"\n@grammar\n00000000\n@end\n"
+			"\n@grammar\n00000000\n@nouns\n@end\n"
 		);
 	}
 

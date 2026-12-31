@@ -55,9 +55,32 @@ VaultHome_Run(Body) {
 _VaultHome_Forget() {
 	KL_Vault_ResetForTest()
 	KLVaultKeeper.ports := Map(), KLVaultKeeper.next_attempt := 0, KLVaultKeeper.refused := ""
-	KLVaultKeeper.noted := 0, KLVaultKeeper.reminded := false
+	KLVaultKeeper.noted := 0
 	KLBackup.state := "", KLBackup.running := false, KLBackup.tried_at := 0
 	KLBackup.refreshed_at := 0, KLBackup.purges := 0, KLBackup.told := false
+	KLBackup.save := _KL_Backup_Save
+}
+
+; Writes the copy each day in place of the archive (KLBackup.save): the ledgers by device,
+; read and put in place as the real one, without the system's tar.
+VaultHome_SaveCopy(MetricsDir, Path) {
+	Ledgers := Map()
+	try {
+		for Device in KL_Transfer_Devices(MetricsDir)
+			Ledgers[Device["id"]] := FSReadStrict(Device["folder"] . "\data.sql")
+		FileAppend(KL_JsonEncode(Ledgers), Path . ".part", "UTF-8-RAW")
+		KL_TransferFiles_Publish(Path . ".part", Path)
+	} catch {
+		KL_TransferFiles_Discard(Path . ".part")
+		return "failed"
+	}
+	return ""
+}
+
+; What VaultHome_SaveCopy kept of a device in the chosen folder, "none" without a copy.
+VaultHome_Copied(Id, Folder := "") {
+	Path := (Folder == "" ? KL_Backup_Folder() : Folder) . "\" . _KL_Backup_State()["name"]
+	return FileExist(Path) ? JsonParse(VaultHome_Text(Path))[Id] : "none"
 }
 
 ; Starts the process again, as the device whose local folder is Name.

@@ -28,7 +28,8 @@ local new_owner, initialized, run_loop, calls_of = Fixture.new_owner, Fixture.in
 local function register_initialization(helpers)
 	local eq = helpers.assert_eq
 	helpers.it("needs each of its ports, and is started once", function()
-		for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard", "key_text", "changed", "locales" }) do
+		for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard", "key_text", "changed", "statistics",
+			"locales" }) do
 			local owner, world = new_owner()
 			world.ports[name] = nil
 			eq(Recorder.refusal_at_caller(function() owner.init(world.ports) end), "the words owner needs the " .. name .. " port")

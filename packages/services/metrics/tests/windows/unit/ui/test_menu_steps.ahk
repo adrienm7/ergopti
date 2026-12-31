@@ -11,7 +11,7 @@
 
 #Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
-Test("Menu steps: statistics leave and arrive through the vault rows (menu-steps)",
-	ChildCases_Run.Bind("private\vault_rows_body.ahk", 6))
+Test("Menu steps: a backup leaves and arrives through the menu (menu-steps)",
+	ChildCases_Run.Bind("private\vault_rows_body.ahk", 8))
 Test("Menu steps: a step that fails after a saved preference is said, and owns its window (menu-steps)",
 	ChildCases_Run.Bind("private\actions_steps_body.ahk", 7))

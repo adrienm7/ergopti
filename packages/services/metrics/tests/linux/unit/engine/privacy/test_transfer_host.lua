@@ -1,18 +1,20 @@
 --- tests/unit/metrics/engine/privacy/test_transfer_host.lua
 
 --- ==============================================================================
---- MODULE: Statistics Transfer Host (Linux)
+--- MODULE: Statistics Vault and Backup Host (Linux)
 --- DESCRIPTION:
---- Runs the real transfer service of this driver over a throw-away home: its
---- trusted programs, its children and its private files copy the statistics into
---- a chosen folder, then export and import them on a second home. The dialogs
---- alone are scripted.
+--- Runs the real backup service of this driver over a throw-away home: its trusted
+--- programs, its children and its private files write the encrypted copy into a chosen
+--- folder, then save a file and restore it on a second home. The dialogs and the
+--- learned words alone are scripted.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local uv = require("luv")
 local Shell = require("core.process.adapters.shell_runner")
 
+local WORDS_OWNER = "dictionary.engine.learned_owner"
+local PASSWORD = "a long password"
 local DEVICE = "f3c1a8e0-9b3d-4d2c-8a4f-2b6e1d9c0e3a"
 
 --- Waits for a child's answer on the loop the daemon would run.
@@ -35,6 +37,9 @@ local function at_home(root, body)
 			return rel and rel ~= "" and base .. "/" .. rel or base
 		end
 	end
+	-- The settings are read from the folder the driver resolves, never from the account's own
+	saved.get_config_dir = Paths.get_config_dir
+	Paths.get_config_dir = function() return root .. "/config" end
 	assert(Shell.exec_checked("mkdir -p " .. Shell.quote(root) .. "/config/metrics/by_device " .. Shell.quote(root) .. "/state "
 		.. Shell.quote(root) .. "/home"))
 	local Vault = require("metrics.engine.privacy.vault")
@@ -51,7 +56,13 @@ local function at_home(root, body)
 	Host._reset_for_test()
 	Host.attach({ vault_opened = function() end, is_vault_sealed = function() return true end,
 		is_enabled = function() return true end })
-	local ok, failure = pcall(body, Host, Vault)
+	local words, former = { brought = {} }, package.loaded[WORDS_OWNER]
+	package.loaded[WORDS_OWNER] = {
+		is_ready = function() return true end, text = function() return "ergoptique\n" end,
+		bring = function(text) words.brought[#words.brought + 1] = text return "", { added = 1 } end,
+	}
+	local ok, failure = pcall(body, Host, Vault, words)
+	package.loaded[WORDS_OWNER] = former
 	Host._reset_for_test()
 	Vault._reset_for_test()
 	Vault._set_store_for_test(nil, nil)
@@ -72,7 +83,14 @@ local function read(path)
 	return text
 end
 
-helpers.describe("statistics transfer host over an unreadable folder (vault-transfer-linux)", function()
+--- The names in a folder.
+local function names_in(folder)
+	local names, scan = {}, assert(uv.fs_scandir(folder))
+	for name in function() return uv.fs_scandir_next(scan) end do names[#names + 1] = name end
+	return names
+end
+
+helpers.describe("vault and backup host over an unreadable folder (vault-transfer-linux)", function()
 	helpers.it("(vault-transfer-linux) calls no copy complete while it cannot list the statistics", function()
 		local root = os.tmpname()
 		os.remove(root)
@@ -93,8 +111,32 @@ helpers.describe("statistics transfer host over an unreadable folder (vault-tran
 	end)
 end)
 
-helpers.describe("statistics transfer host (vault-transfer-linux)", function()
-	helpers.it("(vault-transfer-linux) copies, exports and imports with the driver's own programs", function()
+--- A purge while the copy's folder is away: the driver says it once, and nothing waits.
+local function warns_of_an_unreachable_copy(root, backup)
+	-- The copy cannot be reached: the warning opens beside the daemon
+	local Dialog = require("core.ui.ui.async_dialog")
+	local message, shown = Dialog.message, {}
+	Dialog.message = function(...) shown[#shown + 1] = { ... } end
+	assert(os.rename(root .. "/cloud", root .. "/away"))
+	local warned, warning = pcall(function()
+		helpers.assert_eq(backup.purged(DEVICE), true)
+		wait(function(done)
+			local timer = uv.new_timer()
+			timer:start(0, 5, function()
+				if #shown > 0 then timer:stop() timer:close() done() end
+			end)
+		end)
+	end)
+	Dialog.message = message
+	if not warned then error(warning, 0) end
+	local text = require("core.i18n.engine.i18n").get
+	helpers.assert_eq(shown, { { "warning", text("dialog.metrics.vault_title"),
+		text("dialog.metrics.backup_purge_pending") } })
+	assert(os.rename(root .. "/away", root .. "/cloud"))
+end
+
+helpers.describe("vault and backup host (vault-transfer-linux)", function()
+	helpers.it("(vault-transfer-linux) copies, saves and restores with the driver's own programs", function()
 		local root = os.tmpname()
 		os.remove(root)
 		root = root .. " é"
@@ -116,47 +158,46 @@ helpers.describe("statistics transfer host (vault-transfer-linux)", function()
 					.. Shell.quote(root .. "/old/config/hotstrings")))
 				write(folder .. "/data.sql", "sealed rows\n")
 				write(folder .. "/device.json", '{"device_id":"' .. DEVICE .. '","host_signature":"h"}')
-				write(root .. "/old/config/hotstrings/perso.toml", "a\n")
-				write(root .. "/old/config/hotstrings/notes.txt", "b\n")
+				write(root .. "/old/config/hotstrings/perso.toml", "a = 1\n")
+				write(root .. "/old/config/config.toml", "b = 2\n[gesture_parameters]\ntap_3__run_program = \"x\"\n")
+				write(root .. "/old/config/mine.lua", "code\n")
 				local backup = Host.service().backup
 				helpers.assert_true(backup.set_folder(root .. "/cloud"))
 				local result = wait(backup.now)[1]
 				helpers.assert_true(result.ok, tostring(result.reason))
-				helpers.assert_eq(result.copied,
-					{ "metrics/vault.key", "metrics/by_device/" .. DEVICE .. "/data.sql", "hotstrings/perso.toml" })
-				helpers.assert_eq(read(root .. "/cloud/metrics/vault.key"), read(root .. "/old/config/metrics/vault.key"))
-				-- The copy cannot be reached: the warning opens beside the daemon
-				local Dialog = require("core.ui.ui.async_dialog")
-				local message, shown = Dialog.message, {}
-				Dialog.message = function(...) shown[#shown + 1] = { ... } end
-				assert(os.rename(root .. "/cloud", root .. "/away"))
-				local warned, warning = pcall(function()
-					helpers.assert_eq(backup.purged(DEVICE), true)
-					wait(function(done)
-						local timer = uv.new_timer()
-						timer:start(0, 5, function()
-							if #shown > 0 then timer:stop() timer:close() done() end
-						end)
-					end)
-				end)
-				Dialog.message = message
-				if not warned then error(warning, 0) end
-				local text = require("core.i18n.engine.i18n").get
-				helpers.assert_eq(shown, { { "warning", text("dialog.metrics.vault_title"),
-					text("dialog.metrics.backup_purge_pending") } })
-				assert(os.rename(root .. "/away", root .. "/cloud"))
-				helpers.assert_eq(wait(function(done) jobs.export(root .. "/file", done) end)[1], 1)
+				local copy = names_in(root .. "/cloud")
+				helpers.assert_eq(#copy, 1, "one file, whatever is in it")
+				local bytes = read(root .. "/cloud/" .. copy[1])
+				for _, clear in ipairs({ "sealed rows", "ergoptique", DEVICE }) do
+					helpers.assert_nil(bytes:find(clear, 1, true), "nothing leaves in clear")
+				end
+				local opened = wait(function(done) jobs.open(root .. "/cloud/" .. copy[1], code, done) end)[1]
+				helpers.assert_eq({ opened.note.computers, opened.note.system }, { 1, "linux" }, "the recovery code opens it")
+				warns_of_an_unreachable_copy(root, backup)
+				local request = { path = root .. "/file", password = PASSWORD, statistics = true }
+				local saved = wait(function(done) jobs.save(request, done) end)
+				helpers.assert_eq(assert(saved[1], tostring(saved[2])).computers, 1)
 				local mode = uv.fs_stat(root .. "/old/state/metrics_backup.json").mode % 512
 				helpers.assert_eq(mode, 384, "the state file is private")
 			end)
-			at_home(root .. "/new", function(Host, Vault)
+			at_home(root .. "/new", function(Host, Vault, words)
 				Host.service()
-				local opened = assert(jobs.open(root .. "/file", code))
-				local answer = wait(function(done) jobs.import(opened, done) end)
+				local opened = wait(function(done) jobs.open(root .. "/file", PASSWORD, done) end)
+				local asked = wait(function(done) jobs.restore(assert(opened[1], tostring(opened[2])), done) end)
+				helpers.assert_eq(asked[1], { asks_code = { code = true, elsewhere = {}, launchers = 1 } }, tostring(asked[2]))
+				helpers.assert_eq(words.brought, {}, "nothing changes before the answer about the code")
+				local answer = wait(function(done) jobs.restore(assert(opened[1], tostring(opened[2])), done, false) end)
 				helpers.assert_true(answer[1] ~= nil, tostring(answer[2]))
-				helpers.assert_eq(answer[1].added, 1)
+				helpers.assert_eq(answer[1].computers, { added = 1, kept = 0 })
+				helpers.assert_eq(words.brought, { "ergoptique\n" })
 				helpers.assert_eq(Vault.keyring().state(), "unlocked")
-				helpers.assert_eq(read(root .. "/new/config/metrics/by_device/" .. DEVICE .. "/data.sql"), "sealed rows\n")
+				local config = root .. "/new/config/"
+				helpers.assert_eq(read(config .. "metrics/by_device/" .. DEVICE .. "/data.sql"), "sealed rows\n")
+				helpers.assert_eq({ read(config .. "config.toml"), read(config .. "hotstrings/perso.toml") }, { "b = 2\n[gesture_parameters]\n", "a = 1\n" })
+				helpers.assert_nil(io.open(config .. "mine.lua", "rb"), "the refused code stays out")
+				answer = wait(function(done) jobs.restore(opened[1], done, true) end)
+				helpers.assert_true(answer[1] ~= nil, tostring(answer[2]))
+				helpers.assert_eq(read(config .. "mine.lua"), "code\n")
 				helpers.assert_eq(uv.fs_scandir_next(assert(uv.fs_scandir(root .. "/new/cache"))), nil, "no work folder is left")
 			end)
 		end)

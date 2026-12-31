@@ -2593,8 +2593,9 @@ ledger_rewrite_tail_bytes = 256
 # AHK: metrics/engine/journal/ledger_version.ahk.
 ledger_head_bytes = 512
 
-# Longest header a statistics transfer file may have: a few vault lines.
-# Lua: common/metrics/engine/transfer/transfer_file.lua.
+# Longest header a backup file may have, and longest description of a computer in it.
+# Lua: common/settings/engine/backup/backup_file.lua, common/metrics/engine/transfer/transfer_file.lua.
+# AHK: settings/engine/backup/backup_file.ahk, settings/engine/backup/backup_job.ahk.
 transfer_header_bytes = 65536
 
 # Longest phase line the trusted network wrapper prints before its child runs

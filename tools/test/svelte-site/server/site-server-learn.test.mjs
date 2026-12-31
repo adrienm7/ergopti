@@ -55,6 +55,7 @@ const fakes = {
 	// Demos and figures have tests of their own: here a demo only takes its place.
 	'./learn-demos.server.js': { learnDemo: () => '' },
 	'./learn-figures.server.js': { learnFigure: () => '' },
+	'./learn-files.server.js': { learnFile: () => '' },
 	'./data.server.js': {
 		dataDigits: () => undefined,
 		dataValue: (key) => dataValues[key],

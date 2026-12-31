@@ -46,38 +46,42 @@ _KLVW_Defaults(Home, Seen) {
 	}
 	TestMsgBoxResponder(Respond)
 	try {
-		AssertTrue(_KL_VaultMenu_Port("confirm", "A title", "A question"))
+		AssertTrue(KL_VaultMenu_Port("confirm", "A title", "A question"))
 		AssertEqual("A question", Asked[1])
 		AssertContains(Asked[2], "A title")
 		AssertContains(Asked[3], "OKCancel")
 		AssertContains(Asked[3], "Default2", "Enter alone replaces nothing")
 		Answer := "Cancel"
-		AssertFalse(_KL_VaultMenu_Port("confirm", "A title", "A question"))
+		AssertFalse(KL_VaultMenu_Port("confirm", "A title", "A question"))
 		for Name, Icon in Map("inform", "Iconi", "refuse", "Icon!") {
-			_KL_VaultMenu_Port(Name, "A title", Name)
+			KL_VaultMenu_Port(Name, "A title", Name)
 			AssertEqual(Name . " " . Icon, Asked[1] . " " . Asked[3])
 			AssertContains(Asked[2], "A title")
 		}
 	} finally TestMsgBoxResponder("")
 	Reply := {Result: "OK", Value: "typed"}
-	TestInputBoxResponder((Prompt, Title, *) => (Asked := [Prompt, Title], Reply))
+	TestInputBoxResponder((Prompt, Title, Options, *) => (Asked := [Prompt, Title, Options], Reply))
 	try {
-		AssertEqual("typed", _KL_VaultMenu_Port("ask", "A title", "A question"))
+		AssertEqual("typed", KL_VaultMenu_Port("ask", "A title", "A question"))
 		AssertEqual("A question", Asked[1])
 		AssertContains(Asked[2], "A title")
 		Reply := {Result: "Cancel", Value: "typed"}
-		AssertEqual("", _KL_VaultMenu_Port("ask", "A title", "A question"), "a canceled text is no code")
+		AssertEqual("", KL_VaultMenu_Port("ask", "A title", "A question"), "a canceled text is no code")
+		AssertFalse(InStr(Asked[3], "Password"))
+		AssertEqual("", KL_VaultMenu_Port("ask_secret", "A title", "A question"), "nor a password")
+		AssertContains(Asked[3], "Password", "what is typed is hidden")
+		Reply := {Result: "OK", Value: " kept "}
+		AssertEqual(" kept ", KL_VaultMenu_Port("ask_secret", "A title", "A question"))
 	} finally TestInputBoxResponder("")
 	Armed := [], Timer := KLMigration.timer_fn, Pending := KLMigration.syncPending
 	try {
 		KLMigration.timer_fn := (Callback, Period) => (Armed.Push(Callback.Name . " " . Period), true)
-		_KL_VaultMenu_Port("opened")
+		KL_VaultMenu_Port("opened")
 		AssertEqual("KL_Mig_SyncToPosture -1", Armed[1])
 	} finally KLMigration.timer_fn := Timer, KLMigration.syncPending := Pending
-	for Name in ["show_code", "copy", "choose_save", "choose_open", "choose_folder", "changed"]
+	for Name in ["show_code", "copy", "choose", "busy", "choose_save", "choose_open", "choose_folder", "changed"]
 		AssertTrue(HasMethod(KLVaultMenu.Defaults()[Name], "Call"), Name)
-	AssertContains(_KL_VaultMenu_Filter(), "(*." . KL_TRANSFER_EXTENSION . ")")
-	AssertTrue(InStr(_KL_VaultMenu_Filter(), VaultRows_Text("transfer_file") . " ") == 1)
+	AssertEqual("Back up (*." . BACKUP_EXTENSION . ")", _KL_VaultMenu_Filter("Back up"))
 }
 Test("Vault rows: the dialogs ask what the row asks and read a cancel as one (vault-rows-dialogs)",
 	VaultRows_Run.Bind(_KLVW_Defaults))
@@ -89,18 +93,15 @@ _KLVW_CodeAnswered(Home, Seen) {
 	AssertEqual("closed", Answer("Close"))
 	AssertEqual("closed", Answer(""), "a closed window copies nothing")
 	AssertEqual("a{3}b", StrReplace(_KL_VaultMenu_Text("missing.a{3}b"), "dialog.metrics.missing."))
-	Filled := _KL_VaultMenu_Text("import_done", "one", "two")
-	AssertContains(Filled, "one")
-	AssertContains(Filled, "two")
-	AssertFalse(RegExMatch(Filled, "\{\d\}"))
+	AssertContains(_KL_VaultMenu_Text("vault_code", "one"), "one")
+	AssertFalse(RegExMatch(_KL_VaultMenu_Text("vault_code", "one"), "\{\d\}"))
 }
 Test("Vault rows: the code is copied only by its button (vault-rows-dialogs)", VaultRows_Run.Bind(_KLVW_CodeAnswered))
 
 _KLVW_Refusals(Home, Seen) {
 	for Reason, Sentence in Map("malformed", "vault_code_typo", "check-mismatch", "vault_code_typo", "wrong-code", "vault_code_wrong",
-		"not-a-transfer", "import_not_transfer", "damaged", "import_damaged", "nothing-to-transfer", "transfer_empty",
-		"write-failed", "import_failed") {
-		VaultRows_AssertRefused(Seen, _KL_VaultMenu_Refuse(Reason, "import_failed"), Sentence)
+		"write-failed", "vault_unavailable") {
+		VaultRows_AssertRefused(Seen, _KL_VaultMenu_Refuse(Reason, "vault_unavailable"), Sentence)
 		AssertEqual(1, JournalHome_Logged(Home, "[WARNING] [Keystats] Metrics vault command refused: " . Reason . "."))
 	}
 }
@@ -142,6 +143,7 @@ _KLVW_FirstCode(Home, Seen) {
 	AssertEqual("code", KL_VaultMenu_Notice(), "the reminder stays")
 	Seen.Answers["confirm"] := true
 	Shown[5].Call()
+	AssertEqual("confirm changed choose", VaultRows_Take(Seen), "and the copy each day is offered")
 	AssertEqual("", KL_VaultMenu_Notice(), "until a person says it is noted")
 	AssertFalse(_KLVW_LogHolds(Home, Code) || _KLVW_LogHolds(Home, SubStr(Code, 1, 9)), "no code is ever logged")
 }
@@ -171,20 +173,28 @@ Test("Vault rows: a noted code is replaced after a question only (vault-rows-cod
 
 _KLVW_CreateRefused(Home, Seen) {
 	VaultHome_Put(KL_VAULT_DeviceKeyPath, "damaged")
-	for Row in [KL_VaultMenu_ShowNewCode, KL_VaultMenu_Transfer, KL_VaultMenu_Backup]
+	Ran := 0, WithCode := () => KL_VaultMenu_WithCode(() => Ran += 1)
+	for Row in [KL_VaultMenu_ShowNewCode, WithCode]
 		VaultRows_AssertRefused(Seen, Row.Call(), "vault_clear")
 	MetricsFilters.never_clear := true
 	VaultRows_AssertRefused(Seen, KL_VaultMenu_ShowNewCode(), "vault_former")
 	FileDelete(KL_VAULT_DeviceKeyPath)
-	for Row in [KL_VaultMenu_Transfer, KL_VaultMenu_Backup] {
-		for Path in [KL_VAULT_FilePath, KL_VAULT_CopyPath]
-			if FileExist(Path)
-				FileDelete(Path)
-		_KL_Vault_Lock("absent")
-		AssertTrue(Row.Call())
-		AssertEqual("changed show_code", VaultRows_Take(Seen), "the vault and its code come first")
-		AssertEqual("unlocked", KL_VAULT_State)
-	}
+	_KL_Vault_Lock("absent")
+	AssertTrue(WithCode())
+	AssertEqual("changed show_code 0", VaultRows_Take(Seen) . " " . Ran, "the vault and its code come first")
+	AssertEqual("unlocked", KL_VAULT_State)
+	Seen.Args["show_code"][5].Call()
+	AssertEqual("confirm changed 1", VaultRows_Take(Seen) . " " . Ran, "then what needs them")
+	Seen.Answers["confirm"] := false
+	AssertTrue(WithCode())
+	Seen.Args["show_code"][5].Call()
+	AssertEqual("show_code confirm changed 2", VaultRows_Take(Seen) . " " . Ran, "nobody held the first code")
+	KL_VaultKeeper_Note()
+	AssertTrue(WithCode())
+	AssertEqual(" 3", VaultRows_Take(Seen) . " " . Ran, "a noted code is not shown again")
+	_KL_Vault_Lock("needs-recovery")
+	VaultRows_AssertRefused(Seen, WithCode(), "vault_needs_code")
+	AssertEqual(3, Ran)
 }
 Test("Vault rows: a row that needs a vault makes it first (vault-rows-code)", VaultRows_Run.Bind(_KLVW_CreateRefused))
 

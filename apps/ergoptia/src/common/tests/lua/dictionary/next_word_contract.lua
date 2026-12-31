@@ -172,6 +172,33 @@ local function engine_cases(helpers)
 		helpers.assert_eq(words:prepare_next(BEFORE), false, "no model to read with")
 		helpers.assert_eq(table.concat(words:suggest(BEFORE, STRENGTH, COUNT), " "), counts, "the counts")
 	end)
+	helpers.it("next word: the words the statistics counted are weighed by the model with the others", function()
+		local words = service()
+		helpers.assert_eq(words:add_model("fr", MODEL), true)
+		local typed = BEFORE .. "c"
+		words:prepare_next(typed)
+		local alone = table.concat(words:suggest(typed, STRENGTH, COUNT), " ")
+		words:count_day("2026-12-31", { { "chienne", 40 } })
+		local counted = table.concat(words:suggest(typed, STRENGTH, COUNT), " ")
+		-- The statistics add to the counts first; the model then weighs every word offered, theirs included.
+		local engine = words:engine_now()
+		local model = engine.next_word
+		engine:set_next_word(nil)
+		local candidates = {}
+		for i, offer in ipairs(engine:suggest(words:context_of(typed), STRENGTH, #DOCUMENT.words)) do
+			candidates[i] = { offer.text:lower(), 10 ^ (offer.score / 10) }
+		end
+		engine:set_next_word(model)
+		local expected = {}
+		for i, entry in ipairs(NextWord.weigh(model, { "^", "le" }, candidates)) do
+			if i <= COUNT then expected[i] = entry[1] end
+		end
+		helpers.assert_eq(counted, table.concat(expected, " "), "the gain of the statistics, then the model")
+		helpers.assert_true(candidates[1][1] == "chienne", "the statistics put chienne first in the counts")
+		helpers.assert_eq(counted:match("^%S+"), "chat", "the model weighs last: what the statistics raised stays under it")
+		helpers.assert_eq(alone, counted, "the model read the sentence: the same words, in its order")
+	end)
+
 	helpers.it("next word: a model needs the words of its language loaded", function()
 		local ok, failure = pcall(function() return service():add_model("en", MODEL) end)
 		helpers.assert_true(not ok and tostring(failure):find("whose words are not loaded", 1, true) ~= nil,

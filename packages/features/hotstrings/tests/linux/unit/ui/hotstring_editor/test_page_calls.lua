@@ -195,10 +195,10 @@ helpers.describe("hotstring editor statistics copy delivery", function()
 				return { backup = { now = function(on_done) done = on_done end } }
 			end }
 			w.send("metrics.backup_now")
-			done({ ok = true, folder = "/copies", copied = { "a.json" } })
+			done({ ok = true, folder = "/copies" })
 			local script = w.page.scripts[#w.page.scripts].script
 			local encoded = script:match("^if%(window%.metricsBackupResult%)metricsBackupResult%((.*)%)$")
-			helpers.assert_eq(Json.decode(encoded or "null"), { ok = true, folder = "/copies", copied = { "a.json" } })
+			helpers.assert_eq(Json.decode(encoded or "null"), { ok = true, folder = "/copies" })
 		end)
 	end)
 
@@ -210,7 +210,7 @@ helpers.describe("hotstring editor statistics copy delivery", function()
 			end }
 			helpers.assert_eq(w.send("metrics.backup_now"), nil)
 			w.manager.eval_js = nil
-			done({ ok = true, copied = {} })
+			done({ ok = true })
 			helpers.assert_true(w.logged("error bridge.hsEditor The statistics copy's result could not reach the hotstring editor."))
 		end)
 	end)
