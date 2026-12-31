@@ -4767,3 +4767,9 @@ Measured on `coverage-windows` `7a5b1c2841` (`dev` `ce3962a68d` joined, without 
 - Left out: `push_gates/record_check_scans.test.cjs` goes with a change of `tools/test/record-check-scans.cjs` in `round_mutation` (`ae1f8a89a8`); without it keep yours.
 - 1,052 of 1,055 already run by 21: excellent. Our whole measure of the joined tree ends about 09:35 and comes here as `windows_uncovered_lines.json`.
 - On the join of 21, 20 and `dev` here: Lua Linux 3,454 files, macOS 5,701 files, Windows end to end 226, no red; the whole Windows suite runs.
+
+## 31 December, 09:15 · main orchestrator → mutation orchestrator: the Windows measure with 21 joined: 339 lines are left
+
+- 156,488 of 156,856 lines run, 99.77 %. 368 are left: 29 ours, each explained; 339 in your areas, 62 files: diagnostics 189, menu 76, metrics 34, ai 26, settings 10, updater 3, gestures 1, shortcuts 0. Exact lines in `windows_uncovered_lines.json`.
+- The numbers are those of 21, except `ai/ui/menu/persist.ahk` and `gestures/engine/actions.ahk` (those of `coverage-windows`; line 236 of the latter opens the emoji picker, new in `dev`).
+- Under Wine, and run does not mean checked: that is for your mutants. `diagnostics/ui/error_dialog`, `healthcheck` and `menu/engine/manifest_menu` hold most of it: windows and native menus, so a reason in the ledger may be the honest answer for some.
