@@ -26,7 +26,7 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 
 ## Asked this evening, 31 December
 
-- [ ] **The result of a sum on the computers** (computers session, on `computers-joined`): three choices, « Afficher, Tab
+- [ ] **The result of a sum on the computers**: DONE and tested on 31 December, 19:57, being pushed, then to land (computers session, on `computers-joined`): three choices, « Afficher, Tab
       l'écrit » (at first), « Écrire tout seul », « Coupé »; exp, ln, log, racine, sin, cos, tan, powers, factorial, π, e, min,
       max, round, products without a sign; the x of « Prix » no longer taken for a times sign. « Espace après ★ » stays off
       at first on computers.
@@ -43,6 +43,12 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
       small vision models tried first (maintainer, 19:00), Apple's own reader on iOS, a first area for 4 January.
 - [ ] **Tell every feature session to follow `feature-guides-format.md`** (this branch) as soon as `feature_guides` is on `dev`:
       each writes the feature and the guide of what it adds.
+
+- **Small vision models for handwriting: answered** (31 December, 19:26): PP-OCRv6 small 40 % of cursive words, TrOCR 48 %, SmolVLM 60 %
+  in 2.3 s with 513 MB, inventing words. None fits a keyboard; our own reader (0.35 MB) goes on. Apple's own reader: to try on a real iPhone.
+- [ ] **Clipboard cases that asked the native lock once** (`clipboard_retry_tests` 73b9caace1): the joiner's next landing.
+- [ ] **One shared list of private window titles** (Windows lacks six languages): `computer_widgets`, in the same push as its sentence.
+- [ ] **Phone ports of the quick answers** (Java, Swift): a session of their own once the shared cases of `computers-joined` exist.
 
 ## Requests and work under way
 
@@ -134,6 +140,7 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 
 ## Questions for the maintainer, when ready (multiple choice)
 
+- [ ] Label `module: app` of GitHub becomes `module: ergoptia` when `feature-packages` lands (advice: yes, only the name changes).
 - [ ] The four network files of the launcher (review approval), with the source change of `ManagedHTTPWorker` 272-277.
 - [ ] The rename of the launcher; the reading seals of `remap_runtime_build.py`, `core_sdk/*`, `number_row_native_causal.py`.
 - [ ] `hotstrings-web` on npm at the 2.0. The reply on issue #122 (draft ready, nothing posted).
