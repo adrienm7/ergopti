@@ -66,6 +66,25 @@ helpers.describe("typography: a Backspace into the text the layer keeps", functi
 		helpers.assert_eq(edit and edit.erase, "?")
 	end)
 
+	helpers.it("keeps it once the Backspace erased all that was typed since", function()
+		local self = engine()
+		self:hold("l")
+		typed(self, "a", "")
+		self:erased("a", true)
+		local edit = typed(self, "'", "")
+		helpers.assert_eq(edit and edit.insert, "’")
+	end)
+
+	helpers.it("forgets it when the empty text is not that Backspace's doing", function()
+		for _, erasure in ipairs({ { "b", false }, { nil, true } }) do
+			local self = engine()
+			self:hold("ml")
+			typed(self, "a", "")
+			self:erased(erasure[1], erasure[2])
+			helpers.assert_nil(typed(self, "'", ""))
+		end
+	end)
+
 	helpers.it("closes the remembered quotation once its mark is erased", function()
 		local self = opened()
 		self:erased(nil)

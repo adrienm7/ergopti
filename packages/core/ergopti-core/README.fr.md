@@ -2,9 +2,9 @@
 
 # @ergopti/ergopti-core
 
-<!-- translates: f3dfb96aa21b -->
+<!-- translates: 9adcf1f9f23a -->
 
-L’unique implémentation de chaque moteur que partagent les systèmes, en Rust : les sommes d’abord, appelées par JNI, une bibliothèque statique, une DLL, un module Lua, LuaJIT FFI et WebAssembly.
+Les moteurs que partagent les systèmes, écrits une seule fois, en Rust.
 
 ## Rôle
 

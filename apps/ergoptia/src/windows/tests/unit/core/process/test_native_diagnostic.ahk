@@ -41,8 +41,8 @@ _NDG_Read(Library := {}, State := Map()) {
 		NumPut("UInt64", Take("Token", Token), "UInt", 11, "UInt", 12, "UInt", 13, "UInt", 14, "UInt", 15, Snapshot)
 		return Take("CaptureStatus", 0)
 	}
-	Usual := Map("_LLM_NavEventOwnerStarted", true, "_LLM_NavEventOwnerModule", 4040, "_LLM_TerminalOutputRecords", Map(),
-		"_LLM_TerminalOutputUnknown", 0, "_HSE_TerminalOwner", 0, "_HSE_TerminalReplayPending", 0)
+	Usual := Map("_LLM_NavEventOwnerStarted", true, "_LLM_NavEventOwnerModule", 4040,
+		"_HSE_TerminalOwner", 0, "_HSE_TerminalReplayPending", 0)
 	for Key in _NDG_Busy()
 		Usual[Key] := false
 	Usual["_LLM_NavEventOwnerPort"] := 0
@@ -89,17 +89,15 @@ _NDG_Drain() {
 	Row := _NDG_Read()[4]
 	AssertEqual("PASS native_readonly native_aggregate_drain_observed", Row["status"] . " " . Row["scope"] . " " . Row["reason"])
 	Values := Row["values"]
-	AssertEqual("0 1 0 0 0", Values["native_status"] . " " . Values["can_stop"] . " " . Values["record_count"] . " " . Values["pending_count"] . " " . Values["unknown_count"])
+	AssertEqual("0 1", Values["native_status"] . " " . Values["can_stop"])
 	AssertTrue(Row["duration_ms"] >= 0 && Row["duration_ms"] < A_TickCount)
 	AssertEqual(false, Row.Has("errors"))
-	Records := Map(1, Map("pending", true, "unknown", false), 2, Map("pending", true, "unknown", true), 3, Map("pending", false, "unknown", false))
-	Values := _NDG_Read({CanStop: 0}, Map("_LLM_TerminalOutputRecords", Records, "_LLM_TerminalOutputUnknown", {}))[4]["values"]
-	AssertEqual("0 3 2 2", Values["can_stop"] . " " . Values["record_count"] . " " . Values["pending_count"] . " " . Values["unknown_count"])
+	AssertEqual(0, _NDG_Read({CanStop: 0})[4]["values"]["can_stop"])
 	Row := _NDG_Read({StopStatus: 7})[4]
 	AssertEqual("FAIL native_query_refused 7 -1", Row["status"] . " " . Row["reason"] . " " . Row["values"]["native_status"] . " " . Row["values"]["can_stop"])
 	AssertEqual(7, Row["errors"][1]["native_status"])
 }
-Test("native diagnostic: what the library holds is counted", _NDG_Drain)
+Test("native diagnostic: the library says whether it can stop", _NDG_Drain)
 
 _NDG_Capture() {
 	Owner := Map("Id", 31), Pending := Map("Token", 32)

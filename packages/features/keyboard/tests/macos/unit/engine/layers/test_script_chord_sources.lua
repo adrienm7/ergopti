@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Script Chord Sources (macOS)
 --- DESCRIPTION:
---- The chords that pause, reload or quit Ergopti are built from two shipped
+--- The chords that pause, reload or quit the app are built from two shipped
 --- files: the chord catalogue and the physical-key registry. A driver without
 --- its emergency chords must not start as if it had them, so a file that is
 --- missing, half read or malformed raises and names itself.

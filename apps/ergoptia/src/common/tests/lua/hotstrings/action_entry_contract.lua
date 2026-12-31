@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Action Entry Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/action_entry_vectors.json on the
+--- Replays common/tests/corpus/hotstrings/action_entry.cases.json on the
 --- macOS and Linux runtimes: the action fields an entry carries or the refusal
 --- that skips it, the edit before the action with the trigger erased or kept
 --- as typed (end character included), and TOML lines through the shared reader
@@ -44,7 +44,7 @@ end
 --- @param helpers table Driver test API.
 --- @param shared_path function Driver resolver for a path under common/.
 function M.register(helpers, shared_path)
-	local file = assert(io.open(shared_path("tests/corpus/hotstrings/action_entry_vectors.json"), "rb"))
+	local file = assert(io.open(shared_path("tests/corpus/hotstrings/action_entry.cases.json"), "rb"))
 	local corpus = assert(Json.decode_lossless(assert(file:read("*a")))); assert(file:close())
 	assert(#corpus.fields >= 10 and #corpus.plans >= 8 and #corpus.matches >= 5 and #corpus.saves >= 4,
 		"the action entry corpus lost vectors")

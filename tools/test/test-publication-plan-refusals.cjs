@@ -198,6 +198,66 @@ function received() {
 	assert.throws(() => receive(manual, dispatch, failedCore), /Manual CI|core/);
 }
 
+/** The manual run of a branch that keeps to its changes: Linux alone, by its Unit rows. */
+function branchRuns() {
+	const branch = {
+		...scheduler,
+		GITHUB_EVENT_NAME: 'workflow_dispatch',
+		GITHUB_REF: 'refs/heads/work',
+		CI_SCOPE: 'changed'
+	};
+	const linuxAlone = {
+		...everything,
+		CI_PLAN_RELEASE: 'false',
+		CI_PLAN_LANE_WINDOWS: 'false',
+		CI_PLAN_TAIL_WINDOWS: 'false',
+		CI_PLAN_LANE_MACOS: 'false',
+		CI_PLAN_TAIL_MACOS: 'false',
+		CI_PLAN_TAIL_LINUX: 'false',
+		CI_PLAN_UNIT_ROWS_LINUX: 'scoped:core',
+		CI_PLAN_COMMON_SITE: 'false'
+	};
+	const record = create({ ...branch, ...linuxAlone });
+	const ended = (more = {}) => ({
+		...lanes('skipped'),
+		core: { result: 'success' },
+		linux: { result: 'success' },
+		...more
+	});
+	receive(record, branch, ended());
+	// What the plan ran must be green, and what it left out must not have run.
+	for (const [job, result] of [
+		['linux', 'failure'],
+		['linux', 'skipped'],
+		['core', 'failure'],
+		['windows', 'success'],
+		['complete', 'success']
+	])
+		assert.throws(() => receive(record, branch, ended({ [job]: { result } })), Error, job);
+	// The run that ends is the run that was planned.
+	assert.throws(
+		() => receive(record, { ...branch, CI_SCOPE: 'complete' }, ended()),
+		/Publication identity differs: scope/
+	);
+	// A system nobody chose stays out; one that was chosen may only be left out by its changes.
+	const chosen = { ...branch, CI_OS_SELECTION: 'windows' };
+	assert.throws(() => create({ ...chosen, ...linuxAlone }), { name: 'AssertionError' });
+	// The same plan is refused wherever it could pass for the proof of a release.
+	for (const more of [
+		{ CI_SCOPE: 'complete' },
+		{ GITHUB_REF: 'refs/heads/dev' },
+		{ GITHUB_REF: 'refs/heads/main' },
+		{ GITHUB_EVENT_NAME: 'push' },
+		{ CI_PLAN_RELEASE: 'true' }
+	])
+		assert.throws(
+			() => create({ ...branch, ...linuxAlone, ...more }),
+			{ name: 'AssertionError' },
+			JSON.stringify(more)
+		);
+	assert.throws(() => create({ ...branch, ...linuxAlone, CI_SCOPE: 'some' }), /Invalid manual CI/);
+}
+
 /** Variables whose plan image is exactly `bytes` bytes, mostly of bytes JSON escapes. */
 function environmentOfSize(bytes) {
 	const escaped = (length) => '\x01'.repeat(length);
@@ -278,5 +338,6 @@ identity();
 fields();
 releases();
 received();
+branchRuns();
 files();
 console.log('Publication plan refusals: passed.');

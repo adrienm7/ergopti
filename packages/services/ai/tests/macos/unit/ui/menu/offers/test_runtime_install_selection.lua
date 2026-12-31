@@ -39,6 +39,7 @@ local function with_router(scenario)
 		world.mlx_support = function() return true end
 
 		package.loaded["ai.engine.ollama.binary"] = {
+			has_installed_file = function() return world.installed_file == true end,
 			native_managed_install_dir = function() return world.target end,
 			resolve = function() return world.resolved end,
 			pinned_version = function() return "0.40.6" end,
@@ -153,7 +154,7 @@ helpers.describe("Ollama selection: without a question", function()
 			helpers.assert_eq(#world.installs, 1)
 			helpers.assert_true(rawequal(world.installs[1].done, done))
 			helpers.assert_eq(world.take_logs(TAG),
-				{ "info: Installing Ergopti's own Ollama 0.40.6: the install button was the user's choice." })
+				{ "info: Installing the app's own Ollama 0.40.6: the install button was the user's choice." })
 		end)
 		with_router(function(Offer, world)
 			Offer.select_ollama(done, { install_consented = "yes" })
@@ -411,6 +412,19 @@ helpers.describe("Backend dispatch and boot notice", function()
 				helpers.assert_eq(world.take_logs(TAG)[2],
 					"error: The missing mlx runtime notice was not posted: " .. case[2] .. ".")
 			end
+		end)
+	end)
+end)
+
+helpers.describe("Backend presence from files alone", function()
+	helpers.it("issue-122: reads Ollama's file alone when only files are asked", function()
+		with_router(function(Offer, world)
+			world.available = true
+			helpers.assert_eq(Offer.is_installed("ollama", true), false)
+			world.available, world.installed_file = false, true
+			helpers.assert_eq(Offer.is_installed("ollama", true), true)
+			helpers.assert_eq(Offer.is_installed("ollama", false), false)
+			helpers.assert_eq(Offer.is_installed("mlx", true), false, "MLX is always read from its files")
 		end)
 	end)
 end)

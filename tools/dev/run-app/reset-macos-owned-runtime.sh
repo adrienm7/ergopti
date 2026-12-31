@@ -4,7 +4,7 @@
 # ==============================================================================
 # MODULE: macOS unfinished owned runtime install reset (field reports)
 # DESCRIPTION:
-# Removes what a first install of Ergopti's own Karabiner runtime left behind
+# Removes what a first install of Ergoptia's own Karabiner runtime left behind
 # when it stopped before its services: the published Runtime folder, the
 # install journal and the stage folders of earlier attempts, all under
 # /Library/Application Support/Ergoptia. The installer helper never rolls

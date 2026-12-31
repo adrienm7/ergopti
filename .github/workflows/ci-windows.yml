@@ -92,7 +92,6 @@ jobs:
     #   meta: source-scanning meta tests of the whole driver
     #   llm-server-panel: local LLM server panel
     #   llm-servers: other local and managed LLM servers (sharing, Ollama)
-    #   llm-terminal: LLM terminal navigation owner
     #   llm: the rest of the LLM module (prediction, menus, API clients)
     #   config-transition: configuration version transitions
     #   config-scope-global: whole-configuration scope and its manifest

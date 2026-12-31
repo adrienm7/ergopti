@@ -52,7 +52,7 @@ helpers.describe("keyboard slot menu: the pickers", function()
 			helpers.assert_true(rawequal(world.editor_items, options.items))
 			helpers.assert_eq(#options.items, 4)
 			for field, value in pairs({ send_vocabulary = "v", parameter_strings = "s", prompt_choices = "p",
-				default_count = "d", vision_choices = "i", language_choices = "l", edit_current_label = "e" }) do
+				default_count = "d", vision_choices = "i", edit_current_label = "e" }) do
 				helpers.assert_eq(options[field], value, field)
 			end
 		end)

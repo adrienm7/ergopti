@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Owned Native Dialog Host
 --- DESCRIPTION:
---- Ergopti's own GTK 3 dialog program replaced the host's zenity and kdialog.
+--- The app's own GTK 3 dialog program replaced the host's zenity and kdialog.
 --- Its command line is the zenity subset the call sites wrote, so these cases
 --- pin the parse of every form a site uses, the refusals, the exit statuses a
 --- caller reads, and the resolver that starts it with the daemon's interpreter.

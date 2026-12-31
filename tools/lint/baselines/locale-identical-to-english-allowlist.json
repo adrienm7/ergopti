@@ -48,6 +48,10 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "fr", "no"]
 		},
+		"emoji_picker.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "fr", "pt"]
+		},
 		"keyboards_editor.name": {
 			"reason": "loanword-or-cognate",
 			"locales": ["de"]

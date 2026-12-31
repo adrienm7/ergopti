@@ -512,7 +512,7 @@ end)
 -- Owned-runtimes row "Ollama installers (legacy)": the stock download that
 -- once completed here as client provisioning is retired.
 helpers.describe("The stock Ollama download is retired", function()
-	helpers.it("(ollama-stock-retired) settles a check without Ergopti's runtime as missing, with no task", function()
+	helpers.it("(ollama-stock-retired) settles a check without the app's runtime as missing, with no task", function()
 		local fixture = load_fixture({})
 		local binary = package.loaded["ai.engine.ollama.binary"]
 		binary.resolve = function() return nil, "not installed", nil end

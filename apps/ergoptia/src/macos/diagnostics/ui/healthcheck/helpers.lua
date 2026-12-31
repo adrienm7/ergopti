@@ -33,7 +33,7 @@ local LOG = "healthcheck"
 -- The remap guardian states platform.remap.guardian_state() reports, as
 -- permission states: a guardian needing approval is a missing grant, one that
 -- is unavailable leaves every remap inert, and it is not used at all while
--- « Ergopti uses Karabiner » is off. Anything else reads as unknown.
+-- « The app uses Karabiner » is off. Anything else reads as unknown.
 local GUARDIAN_PERMISSION = {
 	ready             = "granted",
 	requires_approval = "missing",

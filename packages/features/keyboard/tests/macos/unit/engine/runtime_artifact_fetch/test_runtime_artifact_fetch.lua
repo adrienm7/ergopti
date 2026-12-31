@@ -4,14 +4,14 @@
 --- MODULE: Owned Runtime Artifact Fetch
 --- DESCRIPTION:
 --- Pins keyboard/adapters/runtime/artifact_fetch.lua with fake ports: the first
---- start downloads the pinned artifact into Ergopti's own folder and verifies
+--- start downloads the pinned artifact into the app's own folder and verifies
 --- its size, digest and members before extracting it; a later start with a
 --- matching receipt uses the kept payload without any command.
 ---
 --- ROOT CAUSE ENCODED: the owned runtime must be the pinned bytes and only
 --- those. A fetch that trusted a download before its digest, extracted a link
 --- or an absolute member, kept a payload whose receipt names another digest,
---- or wrote outside the Ergopti folder would run a runtime nobody pinned.
+--- or wrote outside the app's folder would run a runtime nobody pinned.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -176,7 +176,7 @@ helpers.describe("owned runtime artifact fetch: the first start", function()
 			helpers.assert_eq(#world.commands, 0, "untrusted version must not reach rm")
 		end
 	end)
-	helpers.it("downloads, verifies, extracts and keeps the pinned artifact in Ergopti's own folder", function()
+	helpers.it("downloads, verifies, extracts and keeps the pinned artifact in the app's own folder", function()
 		local fetcher, world = fake()
 		local result = ensure(fetcher, pin())
 		helpers.assert_true(result.ok, tostring(result.detail))

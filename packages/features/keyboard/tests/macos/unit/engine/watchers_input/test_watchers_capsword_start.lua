@@ -15,7 +15,7 @@ local CapsWord = require("tests.unit.keyboard.engine.watchers_input.capsword_wor
 local TAP_STARTED = "success: Trackpad CapsWord watcher started."
 local HOOKED = "success: Bare-touch CapsWord hook registered on gestures engine."
 local NO_GESTURES = "debug: No gestures engine: the trackpads are read at each CapsWord."
-local STOPPED = "debug: Trackpad CapsWord resources stopped with the Ergopti lease."
+local STOPPED = "debug: Trackpad CapsWord resources stopped with the app's lease."
 local SENTINELS = "hotstrings.engine.expander.control_sentinels"
 local LISTENER = "karabiner.capsword"
 

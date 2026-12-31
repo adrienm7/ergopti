@@ -11,72 +11,24 @@ import java.util.Map;
 final class Profiles {
 
 	/** An id, a name, what it is for, then « setting=value »; a name that ends with « * » is one setting for each mode. */
-	static final String[][] ALL = {
-		{
-			"simple",
-			"Simple",
-			"Peu de boutons et de signes, deux propositions",
-			"tips=2",
-			"tipsFill=false",
-			"cornerShift=false",
-			Dress.STAR + "=plain",
-			"emojiTips=false",
-			"tool" + 7 + "=false",
-			"tool" + 9 + "=false",
-			"tool" + 10 + "=false",
-		},
-		{
-			"complete",
-			"Complet",
-			"Tous les signes, tous les boutons, mots tracés du doigt",
-			"tips=5",
-			"cornerAlt=true",
-			"cornerBoth=true",
-			"barStay=true",
-			Drawn.ON + "=true",
-			"tool0=true",
-			"tool1=true",
-			"tool2=true",
-			"tool3=true",
-			"tool5=true",
-			"beyondFold=undo,up,down,delete",
-		},
-		{
-			"large",
-			"Grandes touches",
-			"Touches hautes, lettres grandes et grasses, appui long plus lent",
-			"height*=72",
-			"text=120",
-			"heavy=true",
-			"digitsFold=false",
-			"cornerShift=false",
-			"tips=2",
-			"barHeight=58",
-			"hold=450",
-			"reach=50",
-			Pad.HEIGHT + "=80",
-			Pad.TEXT + "=140",
-			"rowFold=shift,star,space:4,back,enter",
-		},
-		{
-			"developer",
-			"Développeur",
-			"Tab, Ctrl et Échap, signes d’AltGr visibles, rien n’est corrigé seul",
-			Modifiers.ROW + "*=true",
-			"cornerAlt=true",
-			"cornerBoth=true",
-			Clavier.CORRECT + "=offer",
-			"caps=false",
-			"point=false",
-			"plainPaste=true",
-			"lastFold=show",
-			"font=monospace",
-		},
-	};
+	static final String[][] ALL = all();
 	/** Where the settings of a profile begin in its line. */
 	private static final int FIRST = 3;
 
 	private Profiles() {}
+
+	private static String[][] all() {
+		String[][] r = new String[Shared.Profiles.PROFILES_ID.length][];
+		for (int i = 0; i < r.length; i++) {
+			String[] set = Shared.Profiles.PROFILES_SET[i];
+			r[i] = new String[FIRST + set.length];
+			r[i][0] = Shared.Profiles.PROFILES_ID[i];
+			r[i][1] = Shared.Profiles.PROFILES_NAME[i];
+			r[i][2] = Shared.Profiles.PROFILES_HELP[i];
+			System.arraycopy(set, 0, r[i], FIRST, set.length);
+		}
+		return r;
+	}
 
 	/** The settings once this profile took the place of any other. */
 	static Map<String, Object> over(Map<String, ?> now, String[] profile) {

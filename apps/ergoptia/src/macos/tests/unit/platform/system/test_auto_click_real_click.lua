@@ -94,7 +94,7 @@ helpers.describe("auto-click ports through the real click owner (macOS)", functi
 			helpers.assert_eq(ports.click(1, 2), true, "the click is sent")
 			for index, record in ipairs(posted) do
 				local metadata, status = Provenance.classify(record.event, "test.auto_click")
-				helpers.assert_eq(status, Provenance.STATUS_OWNED, "event " .. index .. " is Ergopti's own")
+				helpers.assert_eq(status, Provenance.STATUS_OWNED, "event " .. index .. " is the app's own")
 				helpers.assert_eq(metadata.owner, "shortcuts.keep_awake", "event " .. index .. " owner")
 			end
 		end)

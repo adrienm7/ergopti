@@ -1751,7 +1751,7 @@ end
 --- Starts the next native guardian observation for a retained regeneration or
 --- recovery. The launcher never registers the guardian, so the first
 --- observation of a lifecycle registers it; both callers are reached only with
---- « Ergopti uses Karabiner » on, which makes the switch the registration gate.
+--- « The app uses Karabiner » on, which makes the switch the registration gate.
 --- @param on_done function Callback fn(status, reason).
 --- @return table|nil handle Cancellation wrapper, or nil on rejection.
 --- @return string|nil error_message Stable launch failure detail.
@@ -2527,11 +2527,11 @@ local function run_lease_recovery_attempt(recovery, guardian_proven_ready)
 			return
 		end
 		if reason == "owned-runtime-not-admitted" then
-			-- Not a lease failure: nothing can regenerate before Ergopti's own
+			-- Not a lease failure: nothing can regenerate before the app's own
 			-- runtime is admitted, and its admission regenerates by itself
 			-- (M._owned.reconcile). Retrying ended in "auto-recovery exhausted",
 			-- an error that hid the owner's named reason (issue #106).
-			Logger.info(LOG, "Karabiner lease auto-recovery stopped: Ergopti's own Karabiner "
+			Logger.info(LOG, "Karabiner lease auto-recovery stopped: the app's own Karabiner "
 				.. "runtime is not admitted yet; its owner names why and regenerates once admitted.")
 			cancel_lease_recovery("owned-runtime-not-admitted")
 			return
@@ -3700,7 +3700,7 @@ end
 --- The remap guardian's state for the diagnostics permissions table, read
 --- from memory without any native observation or side effect.
 --- @return string state `ready`, `requires_approval`, `unavailable`,
----   `not_used` (« Ergopti uses Karabiner » is off) or `unknown` (not yet
+---   `not_used` (« The app uses Karabiner » is off) or `unknown` (not yet
 ---   observed in this lifecycle, or unreadable).
 function M.guardian_state()
 	if not _state then return GUARDIAN_STATE_UNKNOWN end
@@ -3724,9 +3724,9 @@ function M.lease_phase()
 	return phase
 end
 
---- Whether Ergopti's Karabiner rules are in force now, read from memory: the
+--- Whether the app's Karabiner rules are in force now, read from memory: the
 --- integration is on, no rule an older release left blocks the deploy, and the
---- engine this boot runs has them applied (Ergopti's own runtime ready, or the
+--- engine this boot runs has them applied (the app's own runtime ready, or the
 --- shared runtime's lease active). Only then does the physical right Command
 --- key act as the right Option key and run the script chords through their
 --- sentinels; otherwise script control takes the physical right Command key.
@@ -4327,7 +4327,7 @@ local function finish_bulk_settings_callback(transaction, ok, reason)
 end
 
 --- Settles a bulk transaction whose settings are persisted while their deploy
---- waits on a state only the user changes: « Ergopti uses Karabiner » off, or
+--- waits on a state only the user changes: « The app uses Karabiner » off, or
 --- a remap guardian that is not ready. That later deploy builds from the
 --- persisted settings, so nothing is left to compensate and no sibling edit,
 --- disable or reload may stay refused behind this transaction.
@@ -4670,7 +4670,7 @@ end
 ---        replaces only the exact bytes that verified backup holds.
 --- @param sibling table|nil Navigation-layer participant retained with this bulk owner.
 --- @return boolean accepted True when candidate regeneration was accepted, or
----   when the candidate persisted while « Ergopti uses Karabiner » is off.
+---   when the candidate persisted while « The app uses Karabiner » is off.
 local function apply_bulk_settings_transaction(label, mutate, on_done, overwrite_corrupt, backup_path, sibling, copy_source)
 	if not require_state(label) then
 		invoke_public_callback(label, on_done, false, "not-initialized", 0)
@@ -4815,7 +4815,7 @@ local function apply_bulk_settings_transaction(label, mutate, on_done, overwrite
 		return false
 	end
 
-	-- With « Ergopti uses Karabiner » off there is nothing to deploy and the
+	-- With « The app uses Karabiner » off there is nothing to deploy and the
 	-- regeneration would be refused, turning a plain edit into a compensation
 	-- that can never settle and that locks the switch. The next enable builds
 	-- its rules from the settings persisted here.
@@ -4823,11 +4823,11 @@ local function apply_bulk_settings_transaction(label, mutate, on_done, overwrite
 		settle_bulk_settings_saved_for_later(
 			transaction,
 			"persisted-integration-off",
-			"when Ergopti uses Karabiner again"
+			"when the app uses Karabiner again"
 		)
 		return true
 	end
-	-- Ergopti's own runtime not admitted yet (not installed, a user Karabiner
+	-- The app's own runtime not admitted yet (not installed, a user Karabiner
 	-- running, no network...): the regeneration would be refused before any
 	-- deploy, and Restore recommended reverted its saved edit behind a blocking
 	-- dialog. The admission's own regeneration builds from what is saved here.
@@ -4835,7 +4835,7 @@ local function apply_bulk_settings_transaction(label, mutate, on_done, overwrite
 		settle_bulk_settings_saved_for_later(
 			transaction,
 			"persisted-owned-runtime-not-admitted",
-			"when Ergopti's own Karabiner runtime is admitted"
+			"when the app's own Karabiner runtime is admitted"
 		)
 		return true
 	end
@@ -5363,7 +5363,7 @@ function M.set_tap_holds_enabled(value)
 	return committed
 end
 
---- Whether this boot runs Ergopti's own Karabiner runtime, for the menu rows
+--- Whether this boot runs the app's own Karabiner runtime, for the menu rows
 --- that only exist with it.
 --- @return boolean owned
 function M.owned_runtime_selected()
@@ -5432,7 +5432,7 @@ M.OWNED_REPAIR_REASONS = {
 	runtime_job_not_loaded = true,
 }
 
---- Installs Ergopti's own Karabiner runtime after the user confirmed it. The
+--- Installs the app's own Karabiner runtime after the user confirmed it. The
 --- caller then admits it again in place (M.readmit_owned_runtime), so the owner
 --- admits it or names the System Settings approval macOS may still wait for
 --- (ai/ui/owned_runtime_install.lua).
@@ -5490,7 +5490,7 @@ function M.repair_owned_runtime(on_done)
 	return true
 end
 
---- Whether Ergopti closed the user's own Karabiner-Elements and has not given
+--- Whether the app closed the user's own Karabiner-Elements and has not given
 --- it back yet, for the menu row that says so.
 --- @return boolean closed
 function M.user_karabiner_closed()
@@ -5498,7 +5498,7 @@ function M.user_karabiner_closed()
 	return require("diagnostics.adapters.runtime_owner_ports").marker().get() == true
 end
 
---- The user's consent to closing their own Karabiner while Ergopti runs.
+--- The user's consent to closing their own Karabiner while the app runs.
 --- @return boolean consent
 function M.get_close_other_instances()
 	if not require_state("get_close_other_instances") then return false end
@@ -5639,7 +5639,7 @@ end
 --- live to publish or deploy there; the next M.init() reads the file. The file
 --- is backed up first and the save replaces only those exact bytes; an unsafe
 --- file is refused, never replaced, a key holding the user's own setting
---- refuses the import, and « Ergopti uses Karabiner » is left as the file has it.
+--- refuses the import, and « The app uses Karabiner » is left as the file has it.
 --- While the running bridge still owes a settings save it is refused too: that
 --- later save would land on the moved folder's file and undo this one.
 --- @param request table `{ keys = { key id, ... }, path = string, backup_path = string }`.
@@ -6296,7 +6296,7 @@ function M.regenerate(
 	-- A raise here would leave the request unanswered and its context in the way of the next one.
 	local token_ok, lease_token = pcall(LeaseController.token)
 	if not token_ok or type(lease_token) ~= "string" then
-		Logger.error(LOG, "Karabiner generation refused — no exact Ergopti lease token is available: %s.",
+		Logger.error(LOG, "Karabiner generation refused — no exact app lease token is available: %s.",
 			tostring(lease_token))
 		return fail("token-unavailable")
 	end
@@ -6505,13 +6505,13 @@ function M.regenerate(
 		if ok ~= true then
 			if LeaseContract.is_superseded_by_stop(reason) then
 				-- The Stop's requester logged why it fenced this generation before READY.
-				Logger.info(LOG, "Ergopti Karabiner lease preparation superseded by its exact stop: %s.",
+				Logger.info(LOG, "The app's Karabiner lease preparation superseded by its exact stop: %s.",
 					tostring(reason))
 			elseif M._owned_user_block(reason) then
 				-- The owner names the fix in the Tap-Holds menu and its notice.
-				Logger.warn(LOG, "Ergopti Karabiner lease waits on the user: %s.", tostring(reason))
+				Logger.warn(LOG, "The app's Karabiner lease waits on the user: %s.", tostring(reason))
 			else
-				Logger.error(LOG, "Ergopti Karabiner lease preparation failed: %s.", tostring(reason))
+				Logger.error(LOG, "The app's Karabiner lease preparation failed: %s.", tostring(reason))
 			end
 			finish(false, reason or "activation-failed")
 			return
@@ -6575,9 +6575,9 @@ function M.regenerate(
 					return
 				end
 				if activation_reason == "ready-paused-by-user-intent" then
-					Logger.success(LOG, "Ergopti Karabiner lease remained PAUSED for the latest user intent.")
+					Logger.success(LOG, "The app's Karabiner lease remained PAUSED for the latest user intent.")
 				else
-					Logger.success(LOG, "Ergopti Karabiner lease activated after local input preparation.")
+					Logger.success(LOG, "The app's Karabiner lease activated after local input preparation.")
 				end
 				local pending_recovery = _lease_recovery
 				if not is_lease_failure_recovery and pending_recovery
@@ -6608,13 +6608,13 @@ function M.regenerate(
 		return start_lease(handle_start)
 	end, debug.traceback)
 	if not start_call_ok then
-		Logger.error(LOG, "Ergopti Karabiner lease preparation raised: %s.",
+		Logger.error(LOG, "The app's Karabiner lease preparation raised: %s.",
 			tostring(start_requested_or_err))
 		if not start_callback_fired then finish(false, "activation-request-raised") end
 		return false
 	end
 	if start_requested_or_err ~= true then
-		Logger.error(LOG, "Ergopti Karabiner lease preparation could not be requested.")
+		Logger.error(LOG, "The app's Karabiner lease preparation could not be requested.")
 		if not start_callback_fired then finish(false, "activation-request-rejected") end
 		return false
 	end
@@ -6636,7 +6636,7 @@ function M.stop_lease(on_done)
 	cancel_guardian_regeneration_wait("explicit-lease-stop-requested")
 	cancel_deferred_layout_regeneration("explicit-lease-stop-requested")
 	cancel_lease_recovery("explicit-lease-stop-requested")
-	Logger.start(LOG, "Stopping the exact Ergopti Karabiner lease by user request…")
+	Logger.start(LOG, "Stopping the exact app Karabiner lease by user request…")
 	local callback_fired = false
 	local callback_succeeded = false
 	local function finish_stop(stopped, reason)
@@ -6647,9 +6647,9 @@ function M.stop_lease(on_done)
 		callback_fired = true
 		callback_succeeded = stopped == true
 		if stopped == true then
-			Logger.success(LOG, "Exact Ergopti Karabiner lease stopped by user request.")
+			Logger.success(LOG, "Exact app Karabiner lease stopped by user request.")
 		else
-			Logger.error(LOG, "Exact Ergopti Karabiner lease stop failed: %s.", tostring(reason))
+			Logger.error(LOG, "Exact app Karabiner lease stop failed: %s.", tostring(reason))
 		end
 		invoke_public_callback("stop lease", on_done, stopped == true, reason)
 		replay_pending_layout_refresh()
@@ -6658,13 +6658,13 @@ function M.stop_lease(on_done)
 		return LeaseController.stop("menu_stop", finish_stop)
 	end, debug.traceback)
 	if not stop_ok then
-		Logger.error(LOG, "Exact Ergopti Karabiner lease stop raised: %s.",
+		Logger.error(LOG, "Exact app Karabiner lease stop raised: %s.",
 			tostring(accepted_or_err))
 		if not callback_fired then finish_stop(false, "stop-raised") end
 		return false
 	end
 	if accepted_or_err ~= true then
-		Logger.error(LOG, "Exact Ergopti Karabiner lease stop request was rejected.")
+		Logger.error(LOG, "Exact app Karabiner lease stop request was rejected.")
 		if not callback_fired then finish_stop(false, "stop-rejected") end
 		return false
 	end
@@ -6679,7 +6679,7 @@ end
 --- @param onboarding_gate table|nil Private exact-settlement continuation token.
 function M.pause(on_done, onboarding_gate)
 	if onboarding_gate == nil and M._owned.selected() and M._owned.paused ~= true then
-		-- Ergopti paused: its own runtime stops and a Karabiner it closed comes back.
+		-- The app paused: its own runtime stops and a Karabiner it closed comes back.
 		M._owned.paused = true
 		if M._owned.reconcile() ~= true then Logger.error(LOG, "Owned Karabiner runtime could not follow the pause.") end
 	end
@@ -6795,7 +6795,7 @@ end
 --- @param on_done function|nil Callback fn(ok, reason) after the full transaction.
 function M.resume(on_done)
 	if M._owned.selected() and M._owned.paused == true then
-		-- Ergopti resumes: its own runtime runs again and closes the user's Karabiner.
+		-- The app resumes: its own runtime runs again and closes the user's Karabiner.
 		M._owned.paused = false
 		if M._owned.reconcile() ~= true then Logger.error(LOG, "Owned Karabiner runtime could not follow the resume.") end
 	end
@@ -6898,7 +6898,7 @@ function M._owned.bind()
 	M._owned.activation = require("keyboard.adapters.runtime.activation").new(OwnerPorts.activation(Owner,
 		function() return _state ~= nil and _state.close_other_instances == true end,
 		function()
-			Logger.info(LOG, "Reloading so that Ergopti's own Karabiner runtime starts again.")
+			Logger.info(LOG, "Reloading so that the app's own Karabiner runtime starts again.")
 			hs.reload()
 		end))
 	Logger.success(LOG, "Owned Karabiner runtime bound.")
@@ -6929,7 +6929,7 @@ function M._owned.retire_shared_rules()
 end
 
 --- Applies the activation rule (keyboard/adapters/runtime/activation.lua): while
---- Ergopti runs and is not paused its own runtime is active and closes the
+--- the app runs and is not paused its own runtime is active and closes the
 --- user's Karabiner; paused, it stops and gives back a Karabiner it closed. Admission
 --- failure is reported by the owner with a named reason and leaves the bridge
 --- fail-closed: nothing falls back to the shared runtime. When admission
@@ -7030,7 +7030,7 @@ function M.init(file_system)
 		return false
 	end
 	if runtime == M._owned.paths.RUNTIME_OWNED then
-		Logger.info(LOG, "Ergopti's own Karabiner runtime is selected.")
+		Logger.info(LOG, "The app's own Karabiner runtime is selected.")
 		M._owned.shared_config = nil
 		if not (env_override and env_override ~= "") then
 			-- Still the shared path here: the migration cleans it once this boot is owned.
@@ -7184,7 +7184,7 @@ function M.init(file_system)
 	-- The switch is read before any lease or guardian work: off means no token,
 	-- no worker and no ErgoptiPlus rule left in the user's karabiner.json.
 	if not _state.enabled then
-		Logger.info(LOG, "Ergopti does not use Karabiner — no lease or guardian will be acquired.")
+		Logger.info(LOG, "The app does not use Karabiner — no lease or guardian will be acquired.")
 		remove_managed_rules("Karabiner integration off at startup")
 	end
 
@@ -7197,7 +7197,7 @@ function M.init(file_system)
 	end
 
 	-- Gesture probes and F17 sentinels are lease-owned resources. Starting them
-	-- here would intercept or mutate a personal Karabiner setup while Ergopti is
+	-- here would intercept or mutate a personal Karabiner setup while the app is
 	-- disabled/starting; READY starts them through start_lease_bound_inputs().
 
 	-- A quit ends this lifecycle before the watcher stops: a change seen in
@@ -7357,7 +7357,7 @@ local function stop_local_resources()
 			Logger.error(LOG, "Owned Karabiner runtime is still retained after teardown.")
 			all_stopped = false
 		else
-			-- Ours no longer runs. On a quit a Karabiner Ergopti closed is given
+			-- Ours no longer runs. On a quit a Karabiner the app closed is given
 			-- back; a reload brings ours straight back and must not hand the
 			-- keyboards to theirs in between. The marker survives a quit that ends
 			-- before this settles, and the next boot with Tap-Hold off restores it.
@@ -7467,7 +7467,7 @@ function M.revoke(reason, on_done)
 		)
 		return false
 	end
-	Logger.start(LOG, "Revoking the exact Ergopti Karabiner lease…")
+	Logger.start(LOG, "Revoking the exact app Karabiner lease…")
 	-- The native fence is asynchronous, but every already-queued wake/layout
 	-- callback must become stale immediately. Keep F17 consumers and the KC
 	-- classifier mounted until STOPPED; only reject *new* lifecycle work here.
@@ -7499,13 +7499,13 @@ function M.revoke(reason, on_done)
 		if callback_fired then return end
 		if not onboarding_done or not lease_done then return end
 		if onboarding_succeeded ~= true then
-			Logger.error(LOG, "Ergopti onboarding revocation failed: %s.",
+			Logger.error(LOG, "The app's onboarding revocation failed: %s.",
 				tostring(onboarding_detail))
 			settle_revoke(false, onboarding_detail or "onboarding-stop-incomplete")
 			return
 		end
 		if lease_succeeded ~= true then
-			Logger.error(LOG, "Ergopti Karabiner lease revocation failed: %s.",
+			Logger.error(LOG, "The app's Karabiner lease revocation failed: %s.",
 				tostring(lease_detail))
 			settle_revoke(false, lease_detail or "revocation-failed")
 			return
@@ -7541,16 +7541,16 @@ function M.revoke(reason, on_done)
 		end)
 	end, debug.traceback)
 	if not call_ok then
-		Logger.error(LOG, "Ergopti Karabiner lease revocation raised: %s.",
+		Logger.error(LOG, "The app's Karabiner lease revocation raised: %s.",
 			tostring(accepted_or_err))
 		lease_done = true
 		lease_detail = "revocation-raised"
 	elseif accepted_or_err ~= true then
-		Logger.error(LOG, "Ergopti Karabiner lease revocation was not accepted.")
+		Logger.error(LOG, "The app's Karabiner lease revocation was not accepted.")
 		lease_done = true
 		lease_detail = "revocation-rejected"
 	else
-		Logger.success(LOG, "Ergopti Karabiner lease revocation requested; stock Karabiner left untouched.")
+		Logger.success(LOG, "The app's Karabiner lease revocation requested; stock Karabiner left untouched.")
 	end
 	settle_join_if_ready()
 	if callback_fired then return callback_succeeded end

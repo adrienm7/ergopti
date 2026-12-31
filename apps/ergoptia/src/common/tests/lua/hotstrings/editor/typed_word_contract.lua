@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Last Word Typed Contract
 --- DESCRIPTION:
---- Replays typed_word_vectors.json for the macOS and Linux suites, against the
+--- Replays typed_word.cases.json for the macOS and Linux suites, against the
 --- shared memory with a plain buffer and against each driver's own buffer. The
 --- Windows suite replays the same corpus.
 --- ==============================================================================
@@ -98,7 +98,7 @@ end
 --- @param new_host function fn(cut) -> host, as M.plain_host; nil skips the vector.
 function M.replay(helpers, name, new_host)
 	local file = assert(io.open(
-		require("core.fs.engine.paths").shared("tests/corpus/hotstrings/typed_word_vectors.json"), "rb"))
+		require("core.fs.engine.paths").shared("tests/corpus/hotstrings/typed_word.cases.json"), "rb"))
 	local corpus = require("core.text.engine.json").decode(file:read("*a"))
 	file:close()
 

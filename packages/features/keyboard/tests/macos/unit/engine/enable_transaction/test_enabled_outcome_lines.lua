@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: What The Log Says Of A Switch That Did Not Change
 --- DESCRIPTION:
---- A caller without a callback learns the outcome of « Ergopti uses Karabiner »
+--- A caller without a callback learns the outcome of « The app uses Karabiner »
 --- from the log alone. It must name an enable another stop ended, say when a
 --- refused disable has its rules back, and report one failure once.
 --- ==============================================================================

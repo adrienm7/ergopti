@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The shared files ai/engine/prediction/selection_translation.lua reads: a
 --- broken install raises with the file and field at fault, each file is read
---- once until reset, and the binding choices follow the interface language.
+--- once until reset.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -32,14 +32,13 @@ helpers.describe("selection translation shared files", function()
 			helpers.assert_eq(#world.file_reads, 0)
 			Translation.config()
 			Translation.locale_names()
-			Translation.choices()
-			Translation.choices()
+			Translation.locale_names()
 			Translation.config()
 			helpers.assert_eq(table.concat(world.file_reads, "|"),
-				table.concat({ Fixture.FILES.config, Fixture.FILES.names, Fixture.FILES.order }, "|"))
+				table.concat({ Fixture.FILES.config, Fixture.FILES.names }, "|"))
 			Translation.reset()
-			Translation.choices()
-			helpers.assert_eq(#world.file_reads, 6)
+			Translation.is_valid("ui")
+			helpers.assert_eq(#world.file_reads, 4)
 		end)
 	end)
 
@@ -47,8 +46,7 @@ helpers.describe("selection translation shared files", function()
 		for key, path in pairs(Fixture.FILES) do
 			Fixture.with(function(Translation, world)
 				world.files[path] = false
-				local reader = key == "config" and Translation.config
-					or key == "names" and Translation.locale_names or Translation.choices
+				local reader = key == "config" and Translation.config or Translation.locale_names
 				raises("common/" .. path .. " is unreadable", reader)
 			end)
 		end
@@ -73,7 +71,7 @@ helpers.describe("selection translation shared files", function()
 	end)
 end)
 
-helpers.describe("selection translation limits, tables and choices", function()
+helpers.describe("selection translation limits and tables", function()
 	helpers.it("requires a positive token budget and a whole language byte limit", function()
 		for _, bad in ipairs({ 0, -1, "800" }) do
 			Fixture.with(function(Translation, world)
@@ -95,13 +93,10 @@ helpers.describe("selection translation limits, tables and choices", function()
 		end
 	end)
 
-	helpers.it("requires the locale tables", function()
+	helpers.it("requires the locale table", function()
 		Fixture.with(function(Translation, world)
 			world.files[Fixture.FILES.names] = '{"locales":"fr"}'
 			raises("locale_names.json holds no 'locales' table", Translation.locale_names)
-			world.files[Fixture.FILES.names] = nil
-			world.files[Fixture.FILES.order] = '{"order":"fr"}'
-			raises("locale_order.json holds no 'order' list", Translation.choices)
 		end)
 	end)
 
@@ -110,21 +105,6 @@ helpers.describe("selection translation limits, tables and choices", function()
 			helpers.assert_eq(Translation.is_valid("en"), true)
 			helpers.assert_eq(Translation.is_valid(""), false)
 			helpers.assert_eq(Translation.is_valid(string.rep("a", 257)), false)
-		end)
-	end)
-
-	helpers.it("offers the interface language first, under its native name", function()
-		Fixture.with(function(Translation, world)
-			local names = json.decode(Fixture.real(Fixture.FILES.names))
-			local order = json.decode(Fixture.real(Fixture.FILES.order))
-			local choices = Translation.choices()
-			helpers.assert_eq(choices[1].value, "ui")
-			helpers.assert_eq(choices[1].label, require("core.i18n.engine.i18n").format(
-				"llm.translate.ui_language", names.locales.fr.name))
-			helpers.assert_eq(#choices, #order.order + 1)
-			helpers.assert_eq(choices[2].value, order.order[1])
-			world.ui = "xx"
-			raises("interface locale 'xx' has no native name", Translation.choices)
 		end)
 	end)
 end)

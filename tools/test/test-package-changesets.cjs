@@ -21,6 +21,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { loadModules } = require('../lib/modules/modules.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { nearestMergeBase } = require('../lib/host/merge-bases.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 const Changesets = require('../ci/publishing/package-changesets.cjs');
 
@@ -79,12 +80,13 @@ assert.deepEqual(missing(['p/private/src/a.js']), []);
 
 // 2/ This branch.
 const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
-const base = spawnSync('git', ['merge-base', 'origin/dev', 'HEAD'], {
-	cwd: REPO_ROOT,
-	encoding: 'utf8'
-});
+const base = nearestMergeBase(
+	(args) => spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }).stdout,
+	'origin/dev',
+	'HEAD'
+);
 // A shallow checkout has no base: the pre-push hook, on a full one, checked the range.
-const range = base.status === 0 ? `${base.stdout.trim()}..HEAD` : undefined;
+const range = base === '' ? undefined : `${base}..HEAD`;
 assert.deepEqual(Changesets.check(range).problems, []);
 
 // 3/ The tool, on the real workspaces with their prepared packages published.

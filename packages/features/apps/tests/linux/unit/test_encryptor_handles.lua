@@ -10,30 +10,10 @@
 
 local helpers = require("tests.helpers")
 local Core = require("apps.encryptor_core")
+local Held = require("tests.support.core.fs.held_descriptors")
 local World = require("tests.support.apps.encryptor_fixture")
 
 local quote, read, scratch = World.quote, World.read, World.scratch
-
---- The number of descriptors this interpreter holds open.
-local function open_descriptors()
-	local count = 0
-	for _ in World.output_of(helpers.program("ls") .. " /proc/$PPID/fd"):gmatch("[^\n]+") do count = count + 1 end
-	return count
-end
-
---- Runs the body with the collector stopped, so only an explicit close frees a handle.
-local function descriptors_left_by(body)
-	collectgarbage("collect")
-	collectgarbage("stop")
-	local ok, before, after = pcall(function()
-		local held = open_descriptors()
-		body()
-		return held, open_descriptors()
-	end)
-	collectgarbage("restart")
-	if not ok then error(before, 0) end
-	return after - before
-end
 
 --- Runs the body while the answer of the Nth templated mktemp cannot be read.
 local function with_unreadable_stage(failing, body)
@@ -61,14 +41,17 @@ helpers.describe("Linux Encryptor handles and answers (encryptor-handles)", func
 		scratch(function(dir)
 			local format = World.cheap_format()
 			local results = {}
-			local left = descriptors_left_by(function()
+			local before = Held.take()
+			local ok, err = pcall(function()
 				Core.load_format()
 				results[1] = Core.convert(format, "encrypt", dir .. "/plain", dir .. "/sealed", "pw", "openssl")
 				results[2] = Core.convert(format, "decrypt", dir .. "/sealed", dir .. "/again", "pw", "openssl")
 			end)
+			local left = Held.since(before)
+			assert(ok, err)
 			helpers.assert_eq(results[1], true)
 			helpers.assert_eq(results[2], true)
-			helpers.assert_eq(left, 0)
+			helpers.assert_eq(left, {})
 		end)
 	end)
 

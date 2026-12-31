@@ -10,8 +10,8 @@
  * FEATURES & RATIONALE:
  * 1. A selector the test did not declare throws, so a script that asks for
  *    anything else fails instead of receiving an empty answer.
- * 2. The script is the file the site serves; only the `import(` keyword is
- *    routed to the test, which vm cannot do without an experimental flag.
+ * 2. The script is the file the site serves, word for word: what it imports
+ *    while it runs is asked of the test by a hook of Node's own loader.
  * 3. The pages load these files as modules, so they run in strict mode here.
  * ==============================================================================
  */
@@ -19,12 +19,39 @@
 'use strict';
 
 const fs = require('node:fs');
+const { registerHooks } = require('node:module');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const vm = require('node:vm');
 const { withMutant } = require('../../support/mutant-sandbox.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 
 const SCRIPTS = repoPaths.abs('site.assets', 'js');
+const RUN = '?page-run=';
+const IMPORTED = 'page-import:';
+/** What the page scripts take from the modules they import. */
+const TAKEN = ['open', 'options', 'search', 'start'];
+
+/** The page of each run, then what each import of a page answers. */
+const runs = [];
+const imports = [];
+globalThis.__pageImports = imports;
+
+registerHooks({
+	resolve(specifier, context, next) {
+		const [, number] = (context.parentURL ?? '').split(RUN);
+		if (number === undefined) return next(specifier, context);
+		// Every import asks the test again, as a page does after a failed one.
+		const url = IMPORTED + (imports.push(() => runs[number].__import(specifier)) - 1);
+		return { url, format: 'module', shortCircuit: true };
+	},
+	load(url, context, next) {
+		if (!url.startsWith(IMPORTED)) return next(url, context);
+		const answer = `await globalThis.__pageImports[${url.slice(IMPORTED.length)}]()`;
+		const source = `export const { ${TAKEN.join(', ')} } = (${answer}) ?? {};`;
+		return { source, format: 'module', shortCircuit: true };
+	}
+});
 
 /** One element of the stand-in page. */
 class Element {
@@ -134,7 +161,7 @@ async function settle() {
  */
 function run(name, globals = {}) {
 	const file = path.join(SCRIPTS, name);
-	const source = fs.readFileSync(file, 'utf8').replace(/\bimport\(/g, '__import(');
+	const source = fs.readFileSync(file, 'utf8');
 	const window = new Element('WINDOW');
 	const errors = [];
 	const sandbox = withMutant({
@@ -147,7 +174,8 @@ function run(name, globals = {}) {
 	sandbox.window ??= sandbox;
 	vm.createContext(sandbox);
 	const done = vm.runInContext(`(async () => { 'use strict';${source}\n})()`, sandbox, {
-		filename: file
+		filename: `${pathToFileURL(file).href}${RUN}${runs.push(sandbox) - 1}`,
+		importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER
 	});
 	return { sandbox, done, window, errors };
 }

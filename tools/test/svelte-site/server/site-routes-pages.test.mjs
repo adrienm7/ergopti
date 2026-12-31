@@ -98,10 +98,13 @@ test('the download page lists each system, the command for Linux alone', async (
 		});
 });
 
+const SYSTEM_PAGE = `${PAGES}/download/[system]/+page.server.js`;
+
 test('a system’s page has its file, its commands and on Linux its ways', async () => {
-	const { load, entries } = await loadRoute(`${PAGES}/download/[system]/+page.server.js`, {
+	const { load, entries } = await loadRoute(SYSTEM_PAGE, {
 		'#lib/server/downloads.server.js': downloads,
-		'#lib/server/android.server.js': { libraryHundreds: () => 800 }
+		[importOf(SYSTEM_PAGE, 'content/data/catalog/shown_features.json')]: { android: ['a', 'b'] },
+		'#lib/server/features.server.js': { shownFeatures: (...asked) => [asked] }
 	});
 	assert.deepEqual(
 		entries(),
@@ -150,20 +153,15 @@ test('a system’s page has its file, its commands and on Linux its ways', async
 	assert.equal(android.file.stage, 'android stage fr');
 	assert.equal(android.hasLayout, false);
 	assert.equal(android.methods, null);
-	const ids = [
-		'layouts',
-		'hotstrings',
-		'split',
-		'shapes',
-		'themes',
-		'copied',
-		'dictation',
-		'private'
-	];
-	assert.deepEqual(android.features, {
-		ids,
-		values: { count: 800, internet: 'fr:phone.privacy.internet' }
-	});
+	const promise = 'fr:download.systems.android.features.items.private';
+	assert.deepEqual(android.features, [
+		[['a', 'b'], 'android', 'fr'],
+		{
+			id: 'private',
+			name: `${promise}.title`,
+			summary: `${promise}.text{"internet":"fr:phone.privacy.internet"}`
+		}
+	]);
 	for (const system of ['beos', 'toString'])
 		assert.throws(() => load({ params: { system } }), { status: 404 });
 });

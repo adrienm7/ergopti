@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local CapsWord = require("tests.unit.keyboard.engine.watchers_input.capsword_world")
 
-local STOPPED = "debug: Trackpad CapsWord resources stopped with the Ergopti lease."
+local STOPPED = "debug: Trackpad CapsWord resources stopped with the app's lease."
 local LIGHT_DELAY = 0.15
 
 

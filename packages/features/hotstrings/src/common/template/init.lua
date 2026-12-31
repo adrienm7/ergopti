@@ -14,7 +14,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One grammar and one registry for macOS, Linux, Windows and the editor:
 ---    the JavaScript port (common/ui/hotstring_template.js) and the AutoHotkey
----    port replay `common/tests/corpus/hotstrings/template_vectors.json`.
+---    port replay `common/tests/corpus/hotstrings/template.cases.json`.
 --- 2. Providers are injected; the engine never reads the clipboard, the clock
 ---    or the filesystem, so it is testable without an operating system.
 --- 3. Async providers fit: `requirements` lists what to fetch, the driver

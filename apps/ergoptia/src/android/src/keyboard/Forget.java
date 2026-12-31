@@ -30,7 +30,7 @@ public final class Forget extends BroadcastReceiver {
 	/** What stays of a list; it plans the next time. */
 	static List<Clips.Clip> left(Context c, String vault, List<Clips.Clip> l) {
 		ClipLimits limits = new ClipLimits(c);
-		long now = System.currentTimeMillis(),
+		long now = ClipTimes.now(),
 			next = Long.MAX_VALUE;
 		List<Clips.Clip> left = new ArrayList<Clips.Clip>();
 		for (Clips.Clip k : l) {

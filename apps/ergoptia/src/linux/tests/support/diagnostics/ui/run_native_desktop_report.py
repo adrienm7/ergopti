@@ -101,7 +101,7 @@ def main():
                 "GLib.idle_add(ready)\nGtk.main()\n"
             )
             (apps / "ergopti-owned-handler.desktop").write_text(
-                "[Desktop Entry]\nType=Application\nName=Ergopti owned GTK handler\n"
+                "[Desktop Entry]\nType=Application\nName=App-owned GTK handler\n"
                 "Exec=/usr/bin/python3 "
                 + str(handler)
                 + " %f\nMimeType=text/plain;\nNoDisplay=true\n"

@@ -103,18 +103,6 @@ _PESO_WordTailIsTheCurrentWord() {
 		"a buffer ending on a boundary has no current word")
 }
 
-_PESO_NearMissMeasuresTheWord() {
-	Body := _DriverFuncBody("_CheckNearMiss")
-	Assert(Body != "", "_CheckNearMiss() must exist in the driver source")
-	Assert(InStr(Body, "_PrefixWordTail") > 0,
-		"the near-miss scan must compare the current WORD. The star-fire path re-seeds the preview from HSE_Buffer, so the buffer it receives can hold several words plus a just-inserted replacement — and since every trigger is a single word, a whole-buffer comparison can never match again after the first star fire of a sentence")
-	Assert(InStr(Body, "StrLower(Buf)") == 0,
-		"the scan must not key off the raw buffer any more — that is the comparison that went permanently blind")
-}
-
-
-
-
 ; ==================================================================
 ; ==================================================================
 ; ======= 3/ The dead code is gone and stays gone ==================
@@ -180,25 +168,13 @@ _PESO_PersonalSnapshotCrossesEveryBoundary() {
 ; base that produced the pixels, not merely ask the same callable again.
 _PESO_VisibleDynamicValueCrossesIntoDispatch() {
 	Dispatch := _StripFullLineComments(_DriverFuncBody("HSE_DispatchMatch"))
-	Claim := _StripFullLineComments(_DriverFuncBody("HotstringPrefixWatcherClaimVisibleDecision"))
-	Publish := _StripFullLineComments(_DriverFuncBody("HotstringPrefixWatcherPublishVisibleDecisions"))
-	Current := _StripFullLineComments(_DriverFuncBody("_PrefixFireDecisionStillCurrent"))
-	Assert(Dispatch != "" and Claim != "" and Publish != "" and Current != "",
-		"dispatch and both visible-decision ownership boundaries must exist")
+	Assert(Dispatch != "", "the dispatch must exist")
 	Shown := { ResolvedBase: "now" }
 	Claimed := _HUI_With([[HotstringPrefixWatcherClaimVisibleDecision, (Spec, EndChar, Buffer) => Spec . EndChar . Buffer == "s.b" ? Shown : 0]], () => _HSE_ClaimVisibleDecision("s", ".", "b"))
 	Assert(InStr(Dispatch, "VisibleDecision := _HSE_ClaimVisibleDecision(Spec, EndChar, MatchedBuffer)") > 0
 		and Claimed == Shown
 		and InStr(Dispatch, "VisibleDecision.ResolvedBase") > 0,
 		"dispatch must claim and reuse the exact dynamic base that produced the visible row")
-	Assert(InStr(Claim, "SpecIdentity") > 0
-		and InStr(Claim, "_PrefixFireDecisionStillCurrent") > 0,
-		"a visible value may be claimed only by the exact Spec after the shared currency gate")
-	Assert(InStr(Current, "BufferAfterCompletion") > 0
-		and InStr(Current, "RegistryGeneration") > 0,
-		"the shared currency gate must bind the decision to its completed buffer and registry generation")
-	Assert(InStr(Publish, "_PrefixFireDecisionStillCurrent") > 0,
-		"publication must reject a decision that became stale before pixels committed")
 }
 
 
@@ -206,8 +182,6 @@ Test("meta preview-engine-single-owner: the complete preview decision has one ow
 	_PESO_CanonicalDecisionOwnsEveryPreviewRule)
 Test("meta preview-engine-single-owner: the word tail is the current word",
 	_PESO_WordTailIsTheCurrentWord)
-Test("meta preview-engine-single-owner: the near-miss scan measures the word",
-	_PESO_NearMissMeasuresTheWord)
 Test("meta preview-engine-single-owner: the dead code is removed",
 	_PESO_DeadCodeIsRemoved)
 Test("meta preview-engine-single-owner: post-fire LLM scheduling survives",

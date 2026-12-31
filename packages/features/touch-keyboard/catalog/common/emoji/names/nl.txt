@@ -1,0 +1,1924 @@
+# 6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+boeman
+kobold
+spook
+buitenaards wezen
+
+robot
+
+
+
+
+
+
+
+
+
+
+
+
+liefdesbrief
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+slaapsymbool
+
+
+
+
+Vulcaanse groet
+
+
+
+
+
+
+OK-handgebaar
+
+
+
+gekruiste vingers
+
+ik-hou-van-je-gebaar
+
+bel me-gebaar
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+selfie
+
+armprothese
+
+
+
+
+
+neus
+brein
+
+
+tand
+bot
+
+
+tong
+mond
+
+baby
+kind
+
+
+volwassene
+
+man
+persoon: baard
+man: baard
+vrouw: baard
+man: rood haar
+man: krullend haar
+man: wit haar
+man: kaal
+
+vrouw: rood haar
+volwassene: rood haar
+vrouw: krullend haar
+volwassene: krullend haar
+vrouw: wit haar
+volwassene: wit haar
+vrouw: kaal
+volwassene: kaal
+
+
+
+
+
+
+
+
+
+
+
+persoon die nee-gebaar maakt
+man die nee-gebaar maakt
+vrouw die nee-gebaar maakt
+persoon die OK-gebaar maakt
+man die OK-gebaar maakt
+vrouw die OK-gebaar maakt
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+student
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+mannelijke technoloog
+technologe
+zanger
+
+
+kunstenaar
+
+
+piloot
+
+
+astronaut
+
+
+
+
+
+
+
+
+detective
+
+
+wachter
+
+
+ninja
+
+
+
+persoon met kroon
+prins
+prinses
+persoon met tulband
+
+
+man met Chinees petje
+
+
+
+
+persoon met sluier
+
+
+
+
+
+
+
+
+
+baby-engel
+
+
+kersttransgender
+
+
+
+
+
+
+magiër
+mannelijke magiër
+vrouwelijke magiër
+
+
+vrouwelijk elfje
+vampier
+
+
+
+
+sirene
+elf
+
+vrouwelijke elf
+geest in de fles
+
+
+zombie
+
+
+trol
+harig wezen
+
+
+
+
+
+
+
+
+
+voetganger: naar rechts gericht
+wandelende vrouw: naar rechts gericht
+wandelende man: naar rechts gericht
+
+
+
+
+
+
+knielende persoon: naar rechts gericht
+knielende vrouw: naar rechts gericht
+knielende man: naar rechts gericht
+
+persoon met taststok: naar rechts gericht
+
+man met taststok: naar rechts gericht
+
+vrouw met taststok: naar rechts gericht
+
+persoon in elektrische rolstoel: naar rechts gericht
+
+man in elektrische rolstoel: naar rechts gericht
+
+vrouw in elektrische rolstoel: naar rechts gericht
+
+persoon in rolstoel: naar rechts gericht
+
+man in rolstoel: naar rechts gericht
+
+vrouw in rolstoel: naar rechts gericht
+
+
+
+hardloper: naar rechts gericht
+rennende vrouw: naar rechts gericht
+rennende man: naar rechts gericht
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skiër
+snowboarder
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+fietsende persoon
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+man die jongleert
+
+
+
+
+
+
+
+
+
+
+
+kus: vrouw, man
+kus: man, man
+kus: vrouw, vrouw
+
+stel met hart: vrouw, man
+stel met hart: man, man
+stel met hart: vrouw, vrouw
+gezin: man, vrouw, jongen
+gezin: man, vrouw, meisje
+gezin: man, vrouw, meisje, jongen
+gezin: man, vrouw, jongen, jongen
+gezin: man, vrouw, meisje, meisje
+gezin: man, man, jongen
+gezin: man, man, meisje
+gezin: man, man, meisje, jongen
+gezin: man, man, jongen, jongen
+gezin: man, man, meisje, meisje
+gezin: vrouw, vrouw, jongen
+gezin: vrouw, vrouw, meisje
+gezin: vrouw, vrouw, meisje, jongen
+gezin: vrouw, vrouw, jongen, jongen
+gezin: vrouw, vrouw, meisje, meisje
+gezin: man, jongen
+gezin: man, jongen, jongen
+gezin: man, meisje
+gezin: man, meisje, jongen
+gezin: man, meisje, meisje
+gezin: vrouw, jongen
+gezin: vrouw, jongen, jongen
+gezin: vrouw, meisje
+gezin: vrouw, meisje, jongen
+gezin: vrouw, meisje, meisje
+
+
+
+
+gezin
+gezin: volwassene, volwassene, kind
+gezin: volwassene, volwassene, kind, kind
+gezin: volwassene, kind
+gezin: volwassene, kind, kind
+
+
+
+
+gorilla
+orang-oetang
+
+
+
+
+poedel
+wolf
+
+
+
+kat
+
+
+
+tijger
+luipaard
+
+eland
+ezel
+
+
+zebra
+hert
+bizon
+
+
+
+koe
+
+
+
+
+ram
+
+geit
+dromedaris
+
+lama
+giraffe
+olifant
+mammoet
+neushoorn
+nijlpaard
+
+
+rat
+hamster
+
+
+
+bever
+
+
+
+
+koala
+panda
+
+otter
+
+kangoeroe
+
+
+
+kip
+haan
+
+
+
+vogel
+pinguïn
+
+
+eend
+zwaan
+
+dodo
+
+flamingo
+
+
+vleugel
+
+gans
+feniks
+kikker
+krokodil
+schildpad
+
+
+
+draak
+sauropode
+T-Rex
+
+
+dolfijn
+orka
+zeehond
+
+
+
+
+octopus
+
+koraal
+kwal
+
+
+
+inktvis
+oester
+slak
+
+
+
+
+
+
+
+krekel
+
+
+
+schorpioen
+mug
+vlieg
+worm
+microbe
+boeket
+
+
+lotus
+rozet
+roos
+
+hibiscus
+
+bloesem
+
+
+
+
+
+
+
+cactus
+
+
+
+
+
+
+
+
+
+
+
+druiven
+meloen
+
+mandarijn
+
+limoen
+banaan
+ananas
+mango
+
+
+peer
+
+
+
+
+kiwi
+tomaat
+olijf
+kokosnoot
+avocado
+aubergine
+aardappel
+
+maïskolf
+
+paprika
+komkommer
+
+
+broccoli
+
+
+pinda’s
+
+
+
+
+
+
+
+croissant
+stokbrood
+
+pretzel
+bagel
+pannenkoeken
+wafel
+
+vlees met bot
+
+vlees
+bacon
+hamburger
+
+pizzapunt
+hotdog
+boterham
+taco
+burrito
+tamale
+
+falafel
+ei
+
+
+
+fondue
+
+
+popcorn
+boter
+zout
+blikvoedsel
+bentobox
+
+
+
+
+
+spaghetti
+
+oden
+sushi
+
+
+
+dango
+knoedel
+
+
+
+
+
+donut
+koekje
+
+
+cupcake
+taart
+
+snoep
+
+
+
+babyflesje
+
+
+
+
+sake
+
+
+cocktailglas
+tropisch drankje
+
+
+
+
+
+
+bubbelthee
+
+maté
+
+chopsticks
+
+
+
+
+
+amfora
+wereldbol met Europa-Afrika
+wereldbol met Noord- en Zuid-Amerika
+wereldbol met Azië-Australië
+
+
+kaart van Japan
+kompas
+
+berg
+
+vulkaan
+berg Fuji
+kamperen
+
+woestijn
+
+nationaal park
+stadion
+
+
+
+
+
+hut
+huizen
+vervallen huis
+huis
+
+
+Japans postkantoor
+
+ziekenhuis
+bank
+hotel
+love-hotel
+
+school
+
+fabriek
+Japans kasteel
+
+
+Tokio-toren
+
+
+
+hindoetempel
+synagoge
+shinto-tempel
+kaäba
+
+tent
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+circustent
+locomotief
+
+
+
+trein
+metro
+
+
+tram
+monorail
+
+
+bus
+
+trolleybus
+minibus
+ambulance
+
+
+
+taxi
+
+auto
+
+SUV
+pick-up
+
+
+tractor
+
+motor
+scooter
+
+
+
+fiets
+step
+skateboard
+
+
+
+
+
+
+
+
+horizontaal verkeerslicht
+
+
+
+vuurtoren
+anker
+
+
+kano
+
+
+veerboot
+motorboot
+
+vliegtuig
+
+
+
+parachute
+
+helikopter
+
+
+kabelbaan
+satelliet
+
+
+
+bagage
+
+
+
+
+stopwatch
+
+
+
+half één
+één uur
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+thermometer
+zon
+
+
+
+
+
+
+melkweg
+
+
+
+
+
+
+
+
+
+tornado
+
+
+cycloon
+
+
+
+
+
+
+
+
+
+komeet
+meteoor
+
+druppel
+golf
+
+
+
+
+rotje
+
+
+
+
+
+
+Japanse poppen
+
+
+
+
+
+ingepakt cadeau
+
+
+ticket
+
+
+sportmedaille
+
+
+
+
+honkbal
+softbal
+basketbal
+volleybal
+american football
+rugby
+tennis
+frisbee
+bowlen
+cricket
+
+
+lacrosse
+pingpong
+badminton
+
+
+
+
+
+
+
+
+ski’s
+
+
+
+jojo
+
+
+
+kristallen bol
+
+videogame
+joystick
+fruitautomaat
+dobbelsteen
+
+
+piñata
+
+
+
+
+
+
+
+Jokerkaart
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+T-shirt
+spijkerbroek
+
+
+
+
+jurk
+kimono
+sari
+
+slip
+korte broek
+bikini
+
+
+
+
+tasje
+
+
+
+
+
+
+
+
+
+
+
+
+kroon
+
+
+
+
+
+
+
+lippenstift
+ring
+
+
+
+
+
+
+megafoon
+
+bel
+
+
+muzieknoot
+
+
+
+
+microfoon
+
+radio
+saxofoon
+trompet
+trombone
+accordeon
+gitaar
+piano
+viool
+banjo
+trommel
+
+sambaballen
+fluit
+harp
+
+
+telefoon
+
+pager
+fax
+
+
+
+laptop
+
+printer
+toetsenbord
+computermuis
+trackball
+harddisk
+floppydisk
+optische schijf
+dvd
+abacus
+
+
+
+
+tv
+camera
+
+videocamera
+
+
+
+kaars
+
+
+
+diya-lamp
+
+
+
+groen boek
+
+
+
+
+
+
+
+
+
+
+
+
+label
+
+
+
+yenbiljet
+dollarbiljet
+eurobiljet
+
+
+
+kassabon
+
+envelop
+e-mail
+
+
+
+postvak in
+
+
+
+
+
+
+
+
+
+
+pen
+kwast
+
+memo
+
+
+
+
+
+kalender
+
+
+
+
+
+
+staafdiagram
+
+punaise
+
+paperclip
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+hamer
+
+
+
+
+
+gekruiste zwaarden
+bom
+boemerang
+
+schild
+
+
+
+
+
+
+
+
+schakels
+
+
+haak
+
+magneet
+ladder
+
+distilleerkolf
+
+petrischaal
+DNA
+microscoop
+telescoop
+
+
+
+
+
+kruk
+stethoscoop
+röntgenfoto
+deur
+
+spiegel
+
+bed
+
+
+toilet
+
+douche
+
+
+
+
+
+
+mand
+
+
+
+
+
+spons
+
+
+sigaret
+
+grafsteen
+urn
+Nazar-amulet
+hamsa
+moai-beeld
+
+
+
+
+
+
+
+
+toiletten
+
+wc
+
+douane
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BACK-pijl
+END-pijl
+ON!-pijl
+SOON-pijl
+TOP-pijl
+
+atoomsymbool
+om-symbool
+
+
+yin en yang
+christelijk kruis
+russisch kruis
+
+
+menora
+
+khanda
+ram (sterrenbeeld)
+stier (sterrenbeeld)
+tweelingen (sterrenbeeld)
+kreeft (sterrenbeeld)
+leeuw (sterrenbeeld)
+maagd (sterrenbeeld)
+weegschaal (sterrenbeeld)
+schorpioen (sterrenbeeld)
+boogschutter (sterrenbeeld)
+steenbok (sterrenbeeld)
+waterman (sterrenbeeld)
+vissen (sterrenbeeld)
+slangendrager (sterrenbeeld)
+
+
+knop voor één herhalen
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+knop voor filmen
+
+
+
+draadloos
+
+
+
+
+transgendersymbool
+
+plus
+min
+
+
+oneindig
+
+
+
+
+
+
+
+
+
+
+recycling-symbool
+fleur de lis
+drietand-symbool
+
+Japans symbool voor beginner
+
+
+
+
+
+
+
+
+
+
+
+
+copyright
+
+
+Gespat
+toets: #
+toets: *
+toets: 0
+toets: 1
+toets: 2
+toets: 3
+toets: 4
+toets: 5
+toets: 6
+toets: 7
+toets: 8
+toets: 9
+toets: 10
+
+kleine letters
+cijfers
+symbolen
+Latijns alfabet
+bloedgroep A
+bloedgroep AB
+bloedgroep B
+CL-knop
+COOL-knop
+FREE-knop
+
+ID-knop
+M in cirkel
+NEW-knop
+NG-knop
+bloedgroep O
+OK-knop
+P-knop
+SOS-knop
+UP!-knop
+VS-knop
+Japans teken voor ‘hier’
+Japans teken voor ‘dienstenheffing’
+Japans teken voor ‘maandelijks bedrag’
+Japans teken voor ‘niet gratis’
+Japans teken voor ‘gereserveerd’
+Japans teken voor ‘koopje’
+Japans teken voor ‘korting’
+Japans teken voor ‘gratis’
+Japans teken voor ‘verboden’
+Japans teken voor ‘acceptabel’
+Japans teken voor ‘toepassing’
+Japans teken voor ‘voldoende (cijfer)‘
+Japans teken voor ‘plaats vrij’
+Japans teken voor ‘gefeliciteerd’
+Japans teken voor ‘geheim’
+Japans teken voor ‘geopend’
+Japans teken voor ‘vol, geen plaats’
+
+
+
+groene cirkel
+blauwe cirkel
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+vlag: Ascension
+vlag: Andorra
+vlag: Verenigde Arabische Emiraten
+vlag: Afghanistan
+vlag: Antigua en Barbuda
+vlag: Anguilla
+vlag: Albanië
+vlag: Armenië
+vlag: Angola
+vlag: Antarctica
+vlag: Argentinië
+vlag: Amerikaans-Samoa
+vlag: Oostenrijk
+vlag: Australië
+vlag: Aruba
+vlag: Åland
+vlag: Azerbeidzjan
+vlag: Bosnië en Herzegovina
+vlag: Barbados
+vlag: Bangladesh
+vlag: België
+vlag: Burkina Faso
+vlag: Bulgarije
+vlag: Bahrein
+vlag: Burundi
+vlag: Benin
+vlag: Saint-Barthélemy
+vlag: Bermuda
+vlag: Brunei
+vlag: Bolivia
+vlag: Caribisch Nederland
+vlag: Brazilië
+vlag: Bahama’s
+vlag: Bhutan
+vlag: Bouveteiland
+vlag: Botswana
+vlag: Belarus
+vlag: Belize
+vlag: Canada
+vlag: Cocoseilanden
+vlag: Congo-Kinshasa
+vlag: Centraal-Afrikaanse Republiek
+vlag: Congo-Brazzaville
+vlag: Zwitserland
+vlag: Ivoorkust
+vlag: Cookeilanden
+vlag: Chili
+vlag: Kameroen
+vlag: China
+vlag: Colombia
+vlag: Clipperton
+vlag: Sark
+vlag: Costa Rica
+vlag: Cuba
+vlag: Kaapverdië
+vlag: Curaçao
+vlag: Christmaseiland
+vlag: Cyprus
+vlag: Tsjechië
+vlag: Duitsland
+vlag: Diego Garcia
+vlag: Djibouti
+vlag: Denemarken
+vlag: Dominica
+vlag: Dominicaanse Republiek
+vlag: Algerije
+vlag: Ceuta en Melilla
+vlag: Ecuador
+vlag: Estland
+vlag: Egypte
+vlag: Westelijke Sahara
+vlag: Eritrea
+vlag: Spanje
+vlag: Ethiopië
+vlag: Europese Unie
+vlag: Finland
+vlag: Fiji
+vlag: Falklandeilanden
+vlag: Micronesia
+vlag: Faeröer
+vlag: Frankrijk
+vlag: Gabon
+vlag: Verenigd Koninkrijk
+vlag: Grenada
+vlag: Georgië
+vlag: Frans-Guyana
+vlag: Guernsey
+vlag: Ghana
+vlag: Gibraltar
+vlag: Groenland
+vlag: Gambia
+vlag: Guinee
+vlag: Guadeloupe
+vlag: Equatoriaal-Guinea
+vlag: Griekenland
+vlag: Zuid-Georgia en Zuidelijke Sandwicheilanden
+vlag: Guatemala
+vlag: Guam
+vlag: Guinee-Bissau
+vlag: Guyana
+vlag: Hongkong SAR van China
+vlag: Heard en McDonaldeilanden
+vlag: Honduras
+vlag: Kroatië
+vlag: Haïti
+vlag: Hongarije
+vlag: Canarische Eilanden
+vlag: Indonesië
+vlag: Ierland
+vlag: Israël
+vlag: Isle of Man
+vlag: India
+vlag: Brits Indische Oceaanterritorium
+vlag: Irak
+vlag: Iran
+vlag: IJsland
+vlag: Italië
+vlag: Jersey
+vlag: Jamaica
+vlag: Jordanië
+vlag: Japan
+vlag: Kenia
+vlag: Kirgizië
+vlag: Cambodja
+vlag: Kiribati
+vlag: Comoren
+vlag: Saint Kitts en Nevis
+vlag: Noord-Korea
+vlag: Zuid-Korea
+vlag: Koeweit
+vlag: Kaaimaneilanden
+vlag: Kazachstan
+vlag: Laos
+vlag: Libanon
+vlag: Saint Lucia
+vlag: Liechtenstein
+vlag: Sri Lanka
+vlag: Liberia
+vlag: Lesotho
+vlag: Litouwen
+vlag: Luxemburg
+vlag: Letland
+vlag: Libië
+vlag: Marokko
+vlag: Monaco
+vlag: Moldavië
+vlag: Montenegro
+vlag: Saint-Martin
+vlag: Madagaskar
+vlag: Marshalleilanden
+vlag: Noord-Macedonië
+vlag: Mali
+vlag: Myanmar (Birma)
+vlag: Mongolië
+vlag: Macau SAR van China
+vlag: Noordelijke Marianen
+vlag: Martinique
+vlag: Mauritanië
+vlag: Montserrat
+vlag: Malta
+vlag: Mauritius
+vlag: Maldiven
+vlag: Malawi
+vlag: Mexico
+vlag: Maleisië
+vlag: Mozambique
+vlag: Namibië
+vlag: Nieuw-Caledonië
+vlag: Niger
+vlag: Norfolk
+vlag: Nigeria
+vlag: Nicaragua
+vlag: Nederland
+vlag: Noorwegen
+vlag: Nepal
+vlag: Nauru
+vlag: Niue
+vlag: Nieuw-Zeeland
+vlag: Oman
+vlag: Panama
+vlag: Peru
+vlag: Frans-Polynesië
+vlag: Papoea-Nieuw-Guinea
+vlag: Filipijnen
+vlag: Pakistan
+vlag: Polen
+vlag: Saint-Pierre en Miquelon
+vlag: Pitcairneilanden
+vlag: Puerto Rico
+vlag: Palestijnse gebieden
+vlag: Portugal
+vlag: Palau
+vlag: Paraguay
+vlag: Qatar
+vlag: Réunion
+vlag: Roemenië
+vlag: Servië
+vlag: Rusland
+vlag: Rwanda
+vlag: Saoedi-Arabië
+vlag: Salomonseilanden
+vlag: Seychellen
+vlag: Soedan
+vlag: Zweden
+vlag: Singapore
+vlag: Sint-Helena
+vlag: Slovenië
+vlag: Spitsbergen en Jan Mayen
+vlag: Slowakije
+vlag: Sierra Leone
+vlag: San Marino
+vlag: Senegal
+vlag: Somalië
+vlag: Suriname
+vlag: Zuid-Soedan
+vlag: Sao Tomé en Principe
+vlag: El Salvador
+vlag: Sint-Maarten
+vlag: Syrië
+vlag: Eswatini
+vlag: Tristan da Cunha
+vlag: Turks- en Caicoseilanden
+vlag: Tsjaad
+vlag: Franse Gebieden in de zuidelijke Indische Oceaan
+vlag: Togo
+vlag: Thailand
+vlag: Tadzjikistan
+vlag: Tokelau
+vlag: Oost-Timor
+vlag: Turkmenistan
+vlag: Tunesië
+vlag: Tonga
+vlag: Turkije
+vlag: Trinidad en Tobago
+vlag: Tuvalu
+vlag: Taiwan
+vlag: Tanzania
+vlag: Oekraïne
+vlag: Oeganda
+vlag: Kleine afgelegen eilanden van de Verenigde Staten
+vlag: Verenigde Naties
+vlag: Verenigde Staten
+vlag: Uruguay
+vlag: Oezbekistan
+vlag: Vaticaanstad
+vlag: Saint Vincent en de Grenadines
+vlag: Venezuela
+vlag: Britse Maagdeneilanden
+vlag: Amerikaanse Maagdeneilanden
+vlag: Vietnam
+vlag: Vanuatu
+vlag: Wallis en Futuna
+vlag: Samoa
+vlag: Kosovo
+vlag: Jemen
+vlag: Mayotte
+vlag: Zuid-Afrika
+vlag: Zambia
+vlag: Zimbabwe
+vlag: Engeland
+vlag: Schotland
+vlag: Wales

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Owned Karabiner Runtime Owner
 --- DESCRIPTION:
---- The one Lua owner of the Ergopti background Karabiner runtime (ADR 011,
+--- The one Lua owner of the app's background Karabiner runtime (ADR 011,
 --- HS-274): it decides whether the runtime may run on this Mac, requests the
 --- user side of the runtime after the owned configuration exists, restarts it
 --- only on explicit request, and stops it. Dormant: nothing requires this module
@@ -182,13 +182,13 @@ end
 --- A second binding is refused so that two owners can never run one runtime.
 --- Port contracts, all asynchronous results delivered once:
 ---   fs.exists(path) -> boolean; fs.expand(path) -> absolute path;
----   launchd.loaded(label, fn(loaded|nil)) reads, never changes, a job;
+---   launchd.loaded(label, fn(loaded|nil, running|nil)) reads, never changes, a job;
 ---   system_extensions.listing(fn(text|nil)) is the `systemextensionsctl list` output;
 ---   coexistence.detect(fn(count|nil)) counts other active Karabiner processes and
 ---     coexistence.close(fn(ok)) (optional) asks them to quit;
 ---   artifact.pinned() -> table { virtual_hid_version, capture = start options|nil } or nil, reason;
 ---   artifact.fetch(fn(ok, payload|reason, explanation)) (optional) downloads and verifies the
----     pinned artifact into Ergopti's own folder the first time, then reuses it;
+---     pinned artifact into the app's own folder the first time, then reuses it;
 ---   artifact.installed_matches(payload, fn(matches|nil)) (optional) compares the installed
 ---     runtime with that verified payload;
 ---   capture.start(options) -> boolean accepted; capture.stop(fn) -> settled boolean, fn(true)
@@ -337,21 +337,23 @@ local function check_coexistence(attempt)
 	end)
 end
 
---- Checks that both privileged jobs are loaded, in order.
+--- Checks that both privileged jobs are loaded, in order, and that the Core runs:
+--- a Mac restart loads that job without starting it (runtimes up to .11).
 --- @param attempt table Current attempt.
 local function check_jobs(attempt)
 	local labels = { KePaths.OWNED.VIRTUAL_HID_LABEL, KePaths.OWNED.CORE_LABEL }
 	local function check(index)
 		if index > #labels then return check_coexistence(attempt) end
-		ports.launchd.loaded(labels[index], function(loaded)
+		ports.launchd.loaded(labels[index], function(loaded, running)
 			if run ~= attempt then return end
 			if loaded == nil then
 				return settle_start(attempt, STATE.FAILED, REASON.LAUNCHD_UNREADABLE,
 					"launchd could not be queried for " .. labels[index] .. ".")
 			end
-			if loaded ~= true then
-				return settle_start(attempt, STATE.UNAVAILABLE, REASON.JOB_NOT_LOADED,
-					"The launchd job " .. labels[index] .. " is not loaded; reinstall the owned runtime.")
+			local stopped = running == false and labels[index] == KePaths.OWNED.CORE_LABEL
+			if loaded ~= true or stopped then
+				return settle_start(attempt, STATE.UNAVAILABLE, REASON.JOB_NOT_LOADED, "The service repair brings back the launchd job "
+					.. labels[index] .. (stopped and " (stopped)." or " (not loaded)."))
 			end
 			check(index + 1)
 		end)

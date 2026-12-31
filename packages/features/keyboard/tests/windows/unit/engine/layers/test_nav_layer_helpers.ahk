@@ -446,12 +446,14 @@ Test("tap-hold layer: a key struck under a pair's layer hold cancels its tap (pa
 Test("tap-hold layer: a pair's lone layer-hold tap stays a tap (pair-layer-hold-activity)",
 	_NL_PairLayerTapCancelledByLayerKey.Bind(false))
 
-; The pair's own layer hold hands the activity tracker to its owner.
+; The pair's own layer hold tells its owner what was used under it: the tracker,
+; the key history and the first key let go (replayed by test_pair_owner_corpus.ahk).
 _NL_PairLayerPortAsksTheTracker() {
-	Body := _DriverFuncBody("_KeyCombinationPorts")
-	Assert(Body != "", "_KeyCombinationPorts must be found before its wiring is read")
-	Assert(RegExMatch(Body, "s)TapHoldOwnImmediateLayer\(.*TapHoldShouldCancelTap\)"),
-		"the pair's own_layer port passes TapHoldShouldCancelTap")
+	Assert(_KeyCombinationPorts()["own_layer"] == _KeyCombinationOwnLayer,
+		"the pair's own_layer port is _KeyCombinationOwnLayer")
+	Body := _DriverFuncBody("_KeyCombinationOwnLayer")
+	Assert(RegExMatch(Body, 's)TapHoldOwnImmediateLayer\(.*ObjBindMethod\(Watch, "CancelTap"\)\)'),
+		"which passes what cancels the pair's tap")
 }
 Test("key combinations: the pair's layer hold port asks the activity tracker (pair-layer-hold-activity)",
 	_NL_PairLayerPortAsksTheTracker)

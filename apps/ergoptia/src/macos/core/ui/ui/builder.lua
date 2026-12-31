@@ -527,7 +527,7 @@ end
 --- Presents a webview window: teleports it to the current space, raises it and
 --- gives it focus. This is the driver's one "present window" helper, used when a
 --- window opens and when an open window is requested again. It never changes the
---- window level: an Ergopti window is focused, never kept above other apps.
+--- window level: an app window is focused, never kept above other apps.
 --- @param wv userdata The hs.webview object.
 --- @param is_new boolean When true the window is being shown for the first time — skip hide/show to avoid a
 ---   flicker where the window appears briefly hidden before the HTML finishes loading.
@@ -1050,7 +1050,7 @@ function M.show_webview(opts)
 	end
 	if title_live and (not title_received or not title_live()) then return abandon_required_mutation() end
 	
-	-- The chrome every Ergopti window shares comes from one function, so no
+	-- The chrome every app window shares comes from one function, so no
 	-- window can be built with only part of it.
 	for _, step in ipairs(M.window_chrome_steps(wv, opts)) do
 		if not apply_webview_mutation(step.apply) then return abandon_required_mutation() end
@@ -1185,11 +1185,11 @@ function M.show_webview(opts)
 	return wv
 end
 
---- The window chrome every Ergopti webview window gets: a native title bar and
+--- The window chrome every app webview window gets: a native title bar and
 --- close button, the drop shadow that gives it a visible edge over a white page
 --- (Hammerspoon webviews have none by default), the normal window level, and no
 --- white flash before a dark page (core/ui/adapters/first_paint.lua).
---- An Ergopti window is raised and focused when it opens (force_focus), never
+--- An app window is raised and focused when it opens (force_focus), never
 --- kept above other apps: at the floating level the diagnostics window stayed
 --- over every window the user opened afterwards. The level step runs after the
 --- style because a utility panel mask can make an NSPanel float on its own.

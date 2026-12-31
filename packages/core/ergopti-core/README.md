@@ -2,7 +2,7 @@
 
 # @ergopti/ergopti-core
 
-The one implementation of every engine the systems share, in Rust: the sums first, called by JNI, a static library, a DLL, a Lua module, LuaJIT FFI and WebAssembly.
+The engines the systems share, written once, in Rust.
 
 ## Purpose
 

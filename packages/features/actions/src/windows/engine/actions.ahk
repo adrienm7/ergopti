@@ -232,6 +232,9 @@ global GESTURE_ACTIONS := Map(
 		"hotstring_palette", {
 				Fn: (*) => HotstringPalette_Open(),
 		},
+		"emoji_picker", {
+				Fn: (*) => EmojiPicker_Open(),
+		},
 		"activity_simulation", {
 				Fn: (*) => (
 						IsSet(ToggleActivitySimulation) ? ToggleActivitySimulation() : LoggerWarn("gestures", "Activity Simulation is disabled in shortcuts config.")

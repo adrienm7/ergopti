@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shortcut Sequence Generator Behaviour
  * DESCRIPTION:
- * The three engines and pages must receive one grammar, and a grammar that
+ * The four engines and pages must receive one grammar, and a grammar that
  * would misparse a trigger id or name an impossible chord must be refused. The
  * generator writes on load, so it runs as a copy in a temp tree; its Lua and
  * page outputs are executed, not read as text.
@@ -28,6 +28,7 @@ const ROLES = `${DATA}/actions/slot_roles.json`;
 const TAPS = `${SHARED_REL}/tap_hold/data/shared_file.toml`;
 const LUA = `${repoPath('{shortcuts}')}/_generated/common/sequences/sequences_data.lua`;
 const AHK = `${TREES_REL}/windows/_generated/shortcut_sequences.ahk`;
+const JAVA = `${repoPath('{shortcuts}')}/_generated/android/engine/SequenceData.java`;
 const JS = `${SHARED_REL}/ui/_generated/shortcut_sequences_data.js`;
 
 // =================================
@@ -168,6 +169,24 @@ test('the AHK table holds escaped values and ordered maps, with a BOM', (t) => {
 		'\t\tOsReserved: Map("windows", ["meta_l", "ctrl_shift_period"], "macos", [], "linux", ["meta_quote"])'
 	])
 		assert.ok(lines.includes(line), line);
+});
+
+test('the Java class of the phone holds the same grammar as the page', (t) => {
+	const tree = generate(t);
+	const java = tree.read(JAVA);
+	const page = pageData(tree);
+	const value = (name) => {
+		const found = java.match(new RegExp(`final \\S+ ${name} = ([\\s\\S]*?);\\n`));
+		assert.ok(found, name);
+		const list = found[1].match(/^Arrays\.asList\(([\s\S]*)\)$/);
+		return JSON.parse(list ? `[${list[1]}]` : found[1]);
+	};
+	assert.equal(value('SEPARATOR'), page.separator);
+	assert.deepEqual(value('TAPS'), page.tap_kinds);
+	assert.equal(value('MOST_TAPS'), page.max_taps);
+	assert.deepEqual(value('RELEASED'), page.release_keys);
+	assert.deepEqual(value('KEYS'), ['l', 'period', 'quote', 'sc029']);
+	assert.equal(value('MOST_STEPS'), page.max_steps);
 });
 
 // =================================

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Recording Field Claim (Windows)
 ; DESCRIPTION:
-; Ergopti's own windows and fields type like any other application: the layout
+; The app's own windows and fields type like any other application: the layout
 ; emulation and the hotstrings stay on in them. The one exception is a field
 ; that records a trigger, a key or a shortcut (the hotstring editor's trigger
 ; field): while it has the focus it receives the raw keys (maintainer decision

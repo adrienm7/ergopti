@@ -17,7 +17,7 @@
 ---    (configuration, data, cache, state), which every toolkit honours, so its
 ---    settings are still its own.
 --- 3. The clone is a plain desktop entry and a POSIX sh launcher under the
----    user's data folder: it runs without Ergopti, and removing the two files
+---    user's data folder: it runs without the app, and removing the two files
 ---    and the profile folder removes it.
 --- 4. Pure where it can be: parsing, family detection and the generated texts
 ---    take their filesystem through ports, so the tests drive them directly.
@@ -309,7 +309,7 @@ function M.plan(request)
 		end
 	end
 
-	local lines = { "#!/bin/sh", "# Ergopti App Cloner launcher, generated for one clone; edit through App Cloner.",
+	local lines = { "#!/bin/sh", "# App Cloner launcher, generated for one clone; edit through App Cloner.",
 		"# Source: " .. (request.source_path or "?"):gsub("[\r\n]", " ") }
 	if is_own_program(program, words) then lines[#lines + 1] = "export ERGOPTI_APP_CLONE=" .. quote(id) end
 	if family == "native" then

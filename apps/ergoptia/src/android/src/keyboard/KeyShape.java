@@ -15,7 +15,7 @@ final class KeyShape {
 		CUT = "cut",
 		ARCH = "arch";
 	/** How far the curve of a squircle reaches along each side, for each unit of its corner. */
-	private static final float REACH = 1.8f;
+	private static final float REACH = Shared.Tuning.SHAPE_REACH;
 	/** The share of the height that the wide corners of a leaf and of an arch take, whatever the setting of the corners. */
 	private static final float WIDE = .42f;
 	private static final int CORNERS = 8;

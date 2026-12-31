@@ -137,3 +137,38 @@ _PDP_PausedRebuildDefers() {
 	}
 }
 Test("prefix deferred work: a paused index rebuild defers to the resume (F19)", _PDP_PausedRebuildDefers)
+
+; A character can arrive in the middle of a rebuild: it must find the whole old
+; index, never an empty or half-filled one.
+_PDP_RebuildKeepsAnsweringUntilItIsReady() {
+	global _PrefixInputHook, _PrefixIndex, _TriggerSet
+	Saved := [_PrefixInputHook, _PrefixIndex, _TriggerSet]
+	Meanwhile := []
+	Index := Map("ab", ["abc"])
+	Triggers := Map("abc", true)
+	Look(*) {
+		Meanwhile.Push(_PrefixIndex == Index && _TriggerSet == Triggers && Index.Count == 1 && Triggers.Count == 1)
+	}
+	try {
+		_PrefixInputHook := {}
+		_PrefixIndex := Index
+		_TriggerSet := Triggers
+		_NearMissEnds.DefineProp("Call", { Call: Look })
+		_RegisterCategoryTriggersFromCache.DefineProp("Call", { Call: Look })
+		_RegisterCategoryTriggers.DefineProp("Call", { Call: Look })
+		HotstringPrefixWatcherRebuildIndex()
+		AssertTrue(Meanwhile.Length > 1, "the rebuild must be observed from its first category to its end")
+		for Step, Intact in Meanwhile
+			AssertTrue(Intact, "step " . Step . " must still answer from the old index")
+		AssertTrue(_PrefixIndex != Index && _TriggerSet != Triggers, "the new index replaces it at the end")
+	} finally {
+		_NearMissEnds.DeleteProp("Call")
+		_RegisterCategoryTriggersFromCache.DeleteProp("Call")
+		_RegisterCategoryTriggers.DeleteProp("Call")
+		_PrefixInputHook := Saved[1]
+		_PrefixIndex := Saved[2]
+		_TriggerSet := Saved[3]
+	}
+}
+Test("prefix deferred work: a rebuild answers from the old index until the new one is ready",
+	_PDP_RebuildKeepsAnsweringUntilItIsReady)

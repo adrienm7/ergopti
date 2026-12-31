@@ -21,7 +21,7 @@ import traceback
 import uuid
 
 BASE_PATH = Path(__file__).resolve().parents[1] / "diagnostics/hs274_native_build.py"
-BASE_SHA256 = "bebd311d6299529a54f7fc414f1353074ad798ca07ee7494eeb14f2f8fbd9277"
+BASE_SHA256 = "26d2627008933e95ad3a778f288644679bc65f18cbdb6a611a2b7c6f49966d36"
 PROVIDER_SHA256 = "58b7d57ce76029cf50f05961973faa7f7f278ff0171ced27dd5ceb0da33b2536"
 
 
@@ -2004,7 +2004,7 @@ class _SigningSink(_PreparationSink):
 
 
 PRODUCTION_RELATIVE = "tools/build/owned_runtime_product_build.py"
-PRODUCTION_SHA256 = "043d7cd18277a6b35b869ad1d5209569ef87288ef25a9eded9067df4b40e603c"
+PRODUCTION_SHA256 = "5b7476ded919b88b2c2feed657c41d10d6c0cd18b352edfaffe8f99128f5fba7"
 
 
 @dataclass(frozen=True, slots=True)

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Results (AutoHotkey port)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/template_results_vectors.json: which
+; Replays common/tests/corpus/hotstrings/template_results.cases.json: which
 ; entries with several results load, what a draw takes after the last one, and
 ; what the list shows of a result before it is chosen, as the Lua engine and the
 ; JavaScript port do.
@@ -15,7 +15,7 @@ _TSR_Corpus() {
 	static Corpus := ""
 	global _SharedDir
 	if !IsObject(Corpus)
-		Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\template_results_vectors.json", "UTF-8"))
+		Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\template_results.cases.json", "UTF-8"))
 	return Corpus
 }
 

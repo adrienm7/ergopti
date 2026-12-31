@@ -32,7 +32,7 @@ ManifestFeatures() => []
 PerfCount(Name, Count := 1) => 0
 UnescapeTomlString(Text) => TOML_UnescapeBasicStringContents(Text)
 TomlCoerceValue(Raw) => TOML_CoerceValue(Raw)
-HotstringsLanguageCategories() => [Map("categories", [Map("v2", "french")]), Map("categories", [Map("v2", "greek"), Map("v2", "latin")])]
+HotstringsUndeclaredCategoryGates() => ["french", "greek", "latin"]
 GestureSlotIds() => Story.Said.Get("slots", ["left", "right"])
 GestureBindingId(Kind, Slot) => Kind . "__" . Slot
 KeyboardSlotCatalogueIds() => Story.Said.Get("keys", ["ctrl_a"])

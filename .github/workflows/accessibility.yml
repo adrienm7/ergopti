@@ -60,9 +60,45 @@ jobs:
           path: ${{ runner.temp }}/screen-reader-dry.json
           if-no-files-found: warn
 
+  # The site every reader walks, built once: each of the 24 machines spent about five
+  # minutes building the same one, eight of them the Macs a run waits for (2026-12-29).
+  site:
+    name: 'Build the site'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The site dates its pages from the Git history and refuses a shallow clone.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build the site
+        # The stable site's identity: the build refuses a CI build without one.
+        env:
+          ERGOPTI_SITE_TARGET: main
+          BASE_PATH: ''
+          ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
+        run: npm run build
+
+      - name: Hand the site to the readers
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-reader-site
+          path: build/
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+
   nvda:
     name: 'NVDA (Windows, part ${{ matrix.part }})'
-    needs: [dry]
+    needs: [dry, site]
     strategy:
       fail-fast: false
       matrix:
@@ -71,9 +107,6 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-        with:
-          # The site dates its pages from the Git history and refuses a shallow clone.
-          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -125,14 +158,11 @@ jobs:
         shell: pwsh
         run: npx --no-install playwright install chromium
 
-      - name: Build the site
-        # The stable site's identity: the build refuses a CI build without one.
-        env:
-          ERGOPTI_SITE_TARGET: main
-          BASE_PATH: ''
-          ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
-        shell: pwsh
-        run: npm run build
+      - name: Receive the built site
+        uses: actions/download-artifact@v4
+        with:
+          name: screen-reader-site
+          path: build
 
       - name: Walk with NVDA
         shell: pwsh
@@ -152,7 +182,7 @@ jobs:
 
   voiceover:
     name: 'VoiceOver (macOS, part ${{ matrix.part }})'
-    needs: [dry]
+    needs: [dry, site]
     strategy:
       fail-fast: false
       matrix:
@@ -163,9 +193,6 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-        with:
-          # The site dates its pages from the Git history and refuses a shallow clone.
-          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -194,13 +221,11 @@ jobs:
       - name: Install Chromium
         run: npx --no-install playwright install chromium
 
-      - name: Build the site
-        # The stable site's identity: the build refuses a CI build without one.
-        env:
-          ERGOPTI_SITE_TARGET: main
-          BASE_PATH: ''
-          ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
-        run: npm run build
+      - name: Receive the built site
+        uses: actions/download-artifact@v4
+        with:
+          name: screen-reader-site
+          path: build
 
       - name: Walk with VoiceOver
         run: node tools/test/screen-reader/run.cjs --reader=voiceover --site=build --part=${{ matrix.part }}/8 --report="$RUNNER_TEMP/screen-reader-voiceover.json"
@@ -216,7 +241,7 @@ jobs:
 
   orca:
     name: 'Orca (Linux, part ${{ matrix.part }})'
-    needs: [dry]
+    needs: [dry, site]
     strategy:
       fail-fast: false
       matrix:
@@ -229,9 +254,6 @@ jobs:
       GNOME_ACCESSIBILITY: '1'
     steps:
       - uses: actions/checkout@v4
-        with:
-          # The site dates its pages from the Git history and refuses a shallow clone.
-          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -268,13 +290,11 @@ jobs:
           python3 -m compileall -q "$HOME/.cache/guidepup/orca"
           npx --no-install playwright install firefox
 
-      - name: Build the site
-        # The stable site's identity: the build refuses a CI build without one.
-        env:
-          ERGOPTI_SITE_TARGET: main
-          BASE_PATH: ''
-          ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
-        run: npm run build
+      - name: Receive the built site
+        uses: actions/download-artifact@v4
+        with:
+          name: screen-reader-site
+          path: build
 
       - name: Walk with Orca
         run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- node tools/test/screen-reader/run.cjs --reader=orca --site=build --part=${{ matrix.part }}/8 --report="$RUNNER_TEMP/screen-reader-orca.json"

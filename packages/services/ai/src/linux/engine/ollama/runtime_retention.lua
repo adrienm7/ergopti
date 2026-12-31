@@ -9,7 +9,7 @@
 --- leave about 1.4 GB on disk.
 ---
 --- FEATURES & RATIONALE:
---- 1. Only Ergopti's own release folders are candidates: a direct child of the
+--- 1. Only the app's own release folders are candidates: a direct child of the
 ---    resolver's runtimes/ollama folder named <version>-<asset>-<sha256>, a real
 ---    folder (never a link) owned by the user. The pinned release, which the
 ---    running daemon uses, is never one.

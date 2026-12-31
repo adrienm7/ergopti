@@ -118,7 +118,7 @@ local function old_tab_action(world)
 	world.settings.tap_hold_config = { tab = { tap = "cmd_tab", hold = "layer" } }
 end
 
---- Settings of a Mac that never ran Ergopti.
+--- Settings of a Mac that never ran the app.
 --- @param world table
 local function first_launch(world) world.settings_status = "absent" end
 

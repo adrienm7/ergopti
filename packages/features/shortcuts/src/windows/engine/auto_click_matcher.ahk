@@ -393,6 +393,9 @@ AutoClickFind(Image, Template, Options, &Reason := "") {
 	Reason := ""
 	Cache := { Variants: Map(), Sum: "", Sq: "" }
 	Best := "", Uniform := false
+	; A scale the coarse pass cannot see only condemns the template when no
+	; other scale could be searched.
+	Blind := false, Searched := false
 	Known := Options.Has("display_scales") ? Options["display_scales"] : ""
 	Attempts := []
 	if Options.Has("capture_scale") && Options.Has("display_scale") && IsObject(Known) {
@@ -420,20 +423,26 @@ AutoClickFind(Image, Template, Options, &Reason := "") {
 			Uniform := true
 			continue
 		}
-		Match := AutoClickFindAtScale(Image, Prepared, Threshold, Options, Cache)
+		Match := AutoClickFindAtScale(Image, Prepared, Threshold, Options, Cache, &Unseen)
+		if Unseen
+			Blind := true
+		else
+			Searched := true
 		if IsObject(Match) && (!IsObject(Best) || Match.Score > Best.Score) {
 			Match.Scale := Factor
 			Best := Match
 		}
 	}
-	if !IsObject(Best) && Uniform
+	if !IsObject(Best) && (Uniform || (Blind && !Searched))
 		Reason := "template_uniform"
 	return Best
 }
 
 ; Coarse-to-fine search of one prepared template at its own size.
+; @param Unseen {VarRef} Set to true when the coarse pass sees a uniform template.
 ; @returns {Object|String} The match or "".
-AutoClickFindAtScale(Image, Prepared, Threshold, Options, Cache) {
+AutoClickFindAtScale(Image, Prepared, Threshold, Options, Cache, &Unseen := false) {
+	Unseen := false
 	Tpl := Prepared.Image
 	Tw := Tpl.Width, Th := Tpl.Height
 	Levels := 0, Factor := 1, Small := Tpl
@@ -447,8 +456,10 @@ AutoClickFindAtScale(Image, Prepared, Threshold, Options, Cache) {
 		Candidates.Push({ X0: 0, Y0: 0, X1: MaxX, Y1: MaxY })
 	} else {
 		CoarsePrepared := _AutoClickPrepare(Small)
-		if !IsObject(CoarsePrepared)
+		if !IsObject(CoarsePrepared) {
+			Unseen := true
 			return ""
+		}
 		Key := Levels . ":" . Small.Width . ":" . Small.Height
 		if !Cache.Variants.Has(Key)
 			Cache.Variants[Key] := _AutoClickPhaseVariants(Image, Levels, Small.Width, Small.Height)

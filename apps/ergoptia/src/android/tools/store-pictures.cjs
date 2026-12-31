@@ -22,7 +22,7 @@ const repoPaths = require('#paths');
 const { manifest } = require('#products');
 
 const OUT = repoPaths.abs('ergoptia.android', 'out', 'store');
-const LOGO = repoPaths.abs('site_img', 'logo', 'logo_simple_square.svg');
+const { LOGO } = require(repoPaths.abs('tools.lib', 'app-logo.cjs'));
 const FONT = {
 	font: 'Atkinson Hyperlegible',
 	fontfile: repoPaths.abs(

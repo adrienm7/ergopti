@@ -225,17 +225,6 @@ function checkSerializationBinding(source) {
 		[...EXISTING, ...DIAGNOSTIC, ...SERIALIZATION, ...OWNED_CAPTURE, ...HOOK_ORDER].sort(),
 		'The real loader must require all original, diagnostic and serializer exports exactly once.'
 	);
-	const binding = source.custodyAdapter.match(
-		/_LLM_TerminalOutputNativeSerialize\(([^)]*)\)\s*\{([^{}]+)\}/
-	);
-	assert(binding && binding[2].trim(), 'The actual AHK serializer helper body must exist.');
-	assert.equal(normalize(binding[1]), 'Owner, Key, Attempt, Packets, Count');
-	assert(
-		normalize(binding[2]).includes(
-			`return DllCall(_LLM_NavEventOwnerNativeExport("${name}"), "UInt64", Owner, "Ptr", Key, "UInt64", Attempt, "Ptr", Packets, "UInt", 2048, "Ptr", Count, "Int")`
-		),
-		'The actual AHK binding must preserve all six arguments and exact return width.'
-	);
 }
 
 /** Pins additive capture widths and the separate production-inclusion test owner. */
@@ -476,7 +465,6 @@ const source = {
 	cmake: read(NATIVE + 'CMakeLists.txt'),
 	ownedTest: read(NATIVE + 'terminal_capture_owned_test.c'),
 	adapter: read('apps/ergoptia/src/windows/ai/adapters/nav_event_owner.ahk'),
-	custodyAdapter: read('apps/ergoptia/src/windows/core/ui/adapters/terminal_output_custody.ahk'),
 	builder: read('tools/build/build_windows_nav_owner.ps1'),
 	runner: read('tools/test/run-nav-event-owner-portable.cjs'),
 	harness: read('apps/ergoptia/src/windows/tests/hardware/group7_hook_trace.ahk'),
@@ -644,26 +632,6 @@ const serializationMutations = [
 				'"ErgoptiNav_SerializeTerminalOutputAttempt",',
 				'"ErgoptiNav_SerializeTerminalOutputAttempt", "ErgoptiNav_ForeignSerializer",'
 			)
-	],
-	[
-		'custodyAdapter',
-		(text) =>
-			text.replace(
-				'_LLM_TerminalOutputNativeSerialize(Owner, Key, Attempt, Packets, Count) {',
-				'_LLM_TerminalOutputMissingSerialize(Owner, Key, Attempt, Packets, Count) {'
-			)
-	],
-	[
-		'custodyAdapter',
-		(text) =>
-			text.replace(
-				'"UInt64", Attempt, "Ptr", Packets, "UInt", 2048,',
-				'"UInt", Attempt, "Ptr", Packets, "UInt", 2048,'
-			)
-	],
-	[
-		'custodyAdapter',
-		(text) => text.replace('"Ptr", Packets, "UInt", 2048,', '"Ptr", Packets, "UShort", 2048,')
 	],
 	[
 		'c',

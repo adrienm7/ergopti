@@ -25,7 +25,7 @@ and checks that both Lua suites and the AutoHotkey suite replay both.
 
 ## The file
 
-`workflows.json` in the Ergopti config folder (`Ergopti` on macOS and
+`workflows.json` in the Ergoptia config folder (`Ergopti` on macOS and
 Windows, `ergopti` on Linux):
 
 ```json

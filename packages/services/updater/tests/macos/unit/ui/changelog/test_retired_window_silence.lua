@@ -69,7 +69,7 @@ helpers.describe("changelog after its window retired", function()
 			env.json.encode = encode
 			helpers.assert_true(ok, tostring(err))
 			env.expect("error", "A Versions page message could not be encoded.", 0)
-			env.expect("warn", "was not installed: Ergopti did not restart")
+			env.expect("warn", "was not installed: the app did not restart")
 		end)
 	end)
 

@@ -96,7 +96,7 @@ local function with_install(ports, options)
 	return world
 end
 
-helpers.describe("field run: the owned runtime's first install with no click of Ergopti's", function()
+helpers.describe("field run: the owned runtime's first install with no click of the app's", function()
 	-- The field run needed a person to find the install row; the admin prompt is now the only human step.
 	helpers.it("installs a missing runtime, opens the driver pane once and waits for the approval", function()
 		local ports = mac({ state = "unavailable", reason = "runtime_not_installed" })
@@ -172,7 +172,7 @@ helpers.describe("field run: the install check waits for the owner to settle (ow
 	end)
 end)
 
-helpers.describe("field run: Ergopti runs, so its runtime closes the user's Karabiner", function()
+helpers.describe("field run: the app runs, so its runtime closes the user's Karabiner", function()
 	helpers.it("passes a verified, ready runtime holding the user's Karabiner closed", function()
 		local steps, result = run("owned_start", (mac({ marker = true, others = 0 })))
 		helpers.assert_true(result.passed)
@@ -181,7 +181,7 @@ helpers.describe("field run: Ergopti runs, so its runtime closes the user's Kara
 		helpers.assert_eq(steps.user_karabiner_closed.state, "pass")
 	end)
 
-	helpers.it("fails a user Karabiner left running beside a running Ergopti", function()
+	helpers.it("fails a user Karabiner left running beside a running app", function()
 		local steps, result = run("owned_start", (mac({ marker = false, others = 1 })))
 		helpers.assert_true(not result.passed)
 		helpers.assert_eq(steps.user_karabiner_closed.state, "fail")
@@ -211,7 +211,7 @@ helpers.describe("field run: Ergopti runs, so its runtime closes the user's Kara
 	end)
 end)
 
-helpers.describe("field run: Ergopti paused gives the user's Karabiner back", function()
+helpers.describe("field run: the app paused gives the user's Karabiner back", function()
 	helpers.it("pauses, stops ours, restores theirs and queues the resume for after the run", function()
 		local ports, world = mac({ marker = true, others = 0 })
 		local steps, result = run("owned_pause", ports)

@@ -37,10 +37,18 @@ function selectLanes(event, selection = 'all') {
 	return Object.fromEntries(['windows', 'macos', 'linux'].map((os) => [os, selected.includes(os)]));
 }
 
-/** Rejects missing, failed or unexpectedly skipped selected work. */
-function verifyManualJobs(event, selection, jobs) {
+/**
+ * Rejects missing, failed or unexpectedly skipped selected work.
+ * @param {string} event
+ * @param {string} selection The manual OS choice.
+ * @param {object} jobs The needs context.
+ * @param {string[]} [leftOut] Systems the validated plan left out, since no
+ *   change of the branch reaches them: they must be skipped, not chosen.
+ */
+function verifyManualJobs(event, selection, jobs, leftOut = []) {
 	if (event !== 'workflow_dispatch') throw new Error('Manual CI verdict requires dispatch');
 	const lanes = selectLanes(event, selection);
+	for (const os of leftOut) lanes[os] = false;
 	const expected = ['validate', 'core', 'windows', 'macos', 'linux'];
 	if (
 		!jobs ||

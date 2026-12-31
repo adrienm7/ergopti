@@ -26,8 +26,22 @@ public struct AutomaticSpace: Decodable, Sendable {
 		case spacedSigns = "spaced_signs"
 	}
 
+	/// How a text parts its signs from the words before them.
+	enum Spacing {
+		/// No sign has a space before it.
+		case none
+		/// « Oui ! », as in France.
+		case french
+		/// « Oui! », but « Oui : », as in Canada.
+		case canadian
+	}
+
 	private let blanks, goesOn, sticks, noBreak, spacedSigns, quote: Signs
 	private static let newLine: Unicode.Scalar = "\n"
+	/// The signs before which Canada leaves a space.
+	private static let canadian = Set(":»".unicodeScalars)
+	/// The signs that are the eyes of a face, and those that end it.
+	private static let (eyes, faces) = (Set(":;".unicodeScalars), Set(")(-DP".unicodeScalars))
 
 	public init(json: Data) throws { self = try JSONDecoder().decode(AutomaticSpace.self, from: json) }
 
@@ -38,15 +52,27 @@ public struct AutomaticSpace: Decodable, Sendable {
 	func follows(_ line: String, before after: String) -> Bool {
 		guard let last = line.unicodeScalars.last, !blanks.has(last), !goesOn.has(last) else { return false }
 		guard let next = after.unicodeScalars.first, next != AutomaticSpace.newLine else { return true }
-		return !blanks.has(next) && !spacedSigns.has(next) && !isTakenBack(by: next, line, inFrench: true)
+		return !blanks.has(next) && !spacedSigns.has(next) && !isTakenBack(by: next, line, spacing: .french)
 	}
 
 	/// Whether the next key takes the space back: it sticks to the word, ends the line, or brings a space of its own.
 	/// - Parameters:
 	///   - line: The line up to the space.
-	///   - inFrench: Whether French is written, which leaves a space before « ! ».
-	func isTakenBack(by key: Unicode.Scalar, _ line: String, inFrench: Bool) -> Bool {
+	///   - spacing: How the language of the text parts its signs from the words.
+	func isTakenBack(by key: Unicode.Scalar, _ line: String, spacing: Spacing) -> Bool {
 		if quote.has(key) { return !line.unicodeScalars.filter(quote.has).count.isMultiple(of: 2) }
-		return key == AutomaticSpace.newLine || sticks.has(key) || noBreak.has(key) || (!inFrench && spacedSigns.has(key))
+		if key == AutomaticSpace.newLine || sticks.has(key) || noBreak.has(key) { return true }
+		guard spacedSigns.has(key) else { return false }
+		switch spacing {
+		case .none: return true
+		case .french: return false
+		case .canadian: return !AutomaticSpace.canadian.contains(key)
+		}
 	}
+
+	/// Whether a sign that took the space may turn out to be the eyes of a face.
+	func isEyes(_ key: Unicode.Scalar) -> Bool { AutomaticSpace.eyes.contains(key) }
+
+	/// Whether this key makes a face of the eyes before it.
+	func endsFace(_ key: Unicode.Scalar) -> Bool { AutomaticSpace.faces.contains(key) }
 }

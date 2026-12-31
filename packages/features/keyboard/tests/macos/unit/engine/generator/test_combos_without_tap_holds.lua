@@ -522,6 +522,27 @@ helpers.with_fresh_modules({
 				helpers.assert_eq(seen.left_control, false, "left Control held as itself is the keyboard's modifier")
 			end)
 
+		helpers.it("judges a pair's tap on its second key's own threshold, else on the global one (pair-tap-threshold)",
+			function()
+				for _, tap_holds in ipairs({ true, false }) do
+					for _, own in ipairs({ 350, false }) do
+						local state = state_with(tap_holds, true, "lcmd_tab", { combo = "none", tap = "escape", hold = "ctrl" })
+						state.tap_hold_config.tab = { tap = "none", hold = "none", timeout_ms = own or nil }
+						state.tap_hold_config.left_command = { tap = "none", hold = "none", timeout_ms = 450 }
+						local limits = {}
+						for _, rule in ipairs(rules_of(state)) do
+							for _, manipulator in ipairs((rule.description or ""):find("[var-based]", 1, true) and rule.manipulators or {}) do
+								limits[#limits + 1] = manipulator.parameters["basic.to_if_alone_timeout_milliseconds"]
+							end
+						end
+						helpers.assert_true(#limits > 0, "the pair has a rule")
+						for _, limit in ipairs(limits) do
+							helpers.assert_eq(limit, own or state.tap_hold_timeout_ms, "Tap-Holds on: " .. tostring(tap_holds))
+						end
+					end
+				end
+			end)
+
 		helpers.it("the combinations switched off generate no combination rule (combos-without-tap-holds)",
 			function()
 				for _, tap_holds in ipairs({ true, false }) do

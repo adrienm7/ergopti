@@ -89,7 +89,7 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 	}
 
 	private var most: [Emojis.Emoji] {
-		let columns = max(1, Int((UIScreen.main.bounds.width - 2 * PageView.gap) / EmojiPage.side))
+		let columns = max(1, Int((screen.width - 2 * PageView.gap) / EmojiPage.side))
 		return emojis.mostUsed(uses, usual: texts.usual, max: EmojiPage.mostRows * columns)
 	}
 

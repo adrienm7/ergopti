@@ -1,5 +1,5 @@
 {
-	"_comment": "The OCR language of each Ergopti interface locale, per engine: tesseract traineddata names on Linux, BCP 47 tags for Windows.Media.Ocr and the macOS Vision framework. The screen vision service asks for the interface language and English, kept to the languages the engine has; Linux falls back to every installed tesseract language when neither is installed.",
+	"_comment": "The OCR language of each app interface locale, per engine: tesseract traineddata names on Linux, BCP 47 tags for Windows.Media.Ocr and the macOS Vision framework. The screen vision service asks for the interface language and English, kept to the languages the engine has; Linux falls back to every installed tesseract language when neither is installed.",
 	"fallback": "en",
 	"languages": {
 		"ar": {

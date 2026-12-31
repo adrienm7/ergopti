@@ -65,6 +65,15 @@ def require(condition, code, message):
         raise NativeBuildError(code, message)
 
 
+def _canonical_directory(path):
+    """Tell whether a path is an existing directory that nothing redirects."""
+    try:
+        return path.is_absolute() and path.resolve(strict=True) == path and path.is_dir()
+    except OSError:
+        # A missing directory is refused like a redirected one, never raised raw.
+        return False
+
+
 def validate_budget(value):
     """Admit only a finite integer calibration within the fixed XCTest envelope."""
     require(
@@ -713,7 +722,7 @@ def stage_diagnostics(source, destination):
     source, destination = Path(source), Path(destination)
     owner = validate_owner_root(destination.parent)
     require(
-        source.is_absolute() and source.resolve(strict=True) == source and source.is_dir(),
+        _canonical_directory(source),
         "unsafe_path",
         "Diagnostic source directory is not ordinary and canonical",
     )
@@ -988,10 +997,7 @@ def run_phase(name, args, cwd, owner, deadline):
         "Phase name is not an ordinary evidence basename",
     )
     require(
-        cwd.is_absolute()
-        and cwd.resolve(strict=True) == cwd
-        and cwd.is_dir()
-        and (cwd == owner or owner in cwd.parents),
+        _canonical_directory(cwd) and (cwd == owner or owner in cwd.parents),
         "unsafe_path",
         "Phase working directory escapes ownership",
     )
@@ -1113,10 +1119,7 @@ def begin_phase(name, args, cwd, owner, deadline, register):
         "Phase name is not an ordinary evidence basename",
     )
     require(
-        cwd.is_absolute()
-        and cwd.resolve(strict=True) == cwd
-        and cwd.is_dir()
-        and (cwd == owner or owner in cwd.parents),
+        _canonical_directory(cwd) and (cwd == owner or owner in cwd.parents),
         "unsafe_path",
         "Phase working directory escapes ownership",
     )

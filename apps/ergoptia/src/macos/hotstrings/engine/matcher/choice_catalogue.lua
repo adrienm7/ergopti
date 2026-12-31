@@ -45,6 +45,23 @@ function M.publish(lookup)
 	return true
 end
 
+--- The lookup of what boot loaded.
+--- @param get_sections function get_sections(id) -> array of { name }, nil when no such category loaded.
+--- @param build_sections table Set of the categories whose sections are the build's own.
+--- @param is_unjudged function is_unjudged(id) -> boolean, for an absence that may be temporary.
+--- @return function lookup For `publish`.
+function M.loaded(get_sections, build_sections, is_unjudged)
+	return function(id)
+		if is_unjudged(id) then return { unjudged = true } end
+		local sections = get_sections(id)
+		if sections == nil then return nil end
+		if not build_sections[id] then return { sections = nil } end
+		local names = {}
+		for _, section in ipairs(sections) do names[section.name] = true end
+		return { sections = names }
+	end
+end
+
 --- Whether an explicit choice names a category or section the catalogue proves retired.
 --- @param id string Category id.
 --- @param section string|nil Section name, for a section choice.

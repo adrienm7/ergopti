@@ -4,7 +4,7 @@
 --- MODULE: Automatic Space Contract (shared)
 --- DESCRIPTION:
 --- Replays the shared cases of the space after the magic key through a Lua
---- driver's real key path (automatic_space_vectors.json). The phone keyboard and
+--- driver's real key path (automatic_space.cases.json). The phone keyboard and
 --- the Windows driver (test_magic_key_space_vectors.ahk) replay the same file.
 ---
 --- FEATURES & RATIONALE:
@@ -40,7 +40,7 @@ end
 ---   world { type(char), space(), enter(), backspace(), left(), right() }, each
 ---   answering the text before the cursor.
 return function(helpers, json, shared_root, with_world)
-	local handle = assert(io.open(shared_root .. "/tests/corpus/hotstrings/automatic_space_vectors.json", "rb"))
+	local handle = assert(io.open(shared_root .. "/tests/corpus/hotstrings/automatic_space.cases.json", "rb"))
 	local corpus = json.decode(handle:read("*a"))
 	handle:close()
 

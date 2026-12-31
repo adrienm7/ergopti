@@ -4,12 +4,12 @@
 --- MODULE: Hotstrings Config Resolve Corpus Consumer (Hammerspoon)
 --- DESCRIPTION:
 --- Loads the shared cross-driver corpus from
---- common/tests/corpus/hotstrings/config_resolve_vectors.json and validates
+--- common/tests/corpus/hotstrings/config_resolve.cases.json and validates
 --- the macOS resolution cascade (hotstrings.engine.catalogue.config's
 --- M.resolve) against it — proving delay/color/show_tooltip/priority precedence
 --- (user_section > user_category > toml_section > toml_category) matches the
 --- AHK driver bit for bit. The base expansion delay the overrides are offsets of
---- has its own corpus, base_delay_vectors.json, replayed at the end of this file.
+--- has its own corpus, base_delay.cases.json, replayed at the end of this file.
 ---
 --- The AHK half lives in
 --- windows/tests/meta/test_corpus_hotstrings_config_resolve.ahk.
@@ -21,7 +21,7 @@ local helpers = require("tests.helpers")
 package.loaded["core.logger.engine.logger"] = nil
 helpers.load_with_stubs("core.logger.engine.logger")
 
-local corpus_path = helpers.shared("tests/corpus/hotstrings/config_resolve_vectors.json")
+local corpus_path = helpers.shared("tests/corpus/hotstrings/config_resolve.cases.json")
 
 local function read_corpus()
 	local fh = io.open(corpus_path, "r")
@@ -168,8 +168,8 @@ end)
 -- ============================================
 
 helpers.describe("hotstrings base delay corpus (macOS): every vector stores and resolves as the other drivers do", function()
-	helpers.it("replays base_delay_vectors.json through the public setters", function()
-		local handle = assert(io.open(helpers.shared("tests/corpus/hotstrings/base_delay_vectors.json"), "r"))
+	helpers.it("replays base_delay.cases.json through the public setters", function()
+		local handle = assert(io.open(helpers.shared("tests/corpus/hotstrings/base_delay.cases.json"), "r"))
 		local corpus = hs.json.decode(handle:read("*a"))
 		handle:close()
 		helpers.assert_true(#corpus.vectors > 0, "a corpus with no vectors proves nothing")

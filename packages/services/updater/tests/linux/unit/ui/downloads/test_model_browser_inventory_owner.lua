@@ -590,7 +590,7 @@ helpers.describe("model browser inventory document", function()
 
 	-- model-selector-install-button: the Ollama group's install button follows
 	-- the runtime, MLX cannot run here, and the click runs the AI enable that
-	-- offers Ergopti's own Ollama download.
+	-- offers the app's own Ollama download.
 	helpers.it("(model-selector-install-button) Install Ollama follows the runtime and runs the AI enable", function()
 		-- The API rows are another owner's (test_model_selector_api_listing);
 		-- the real one would load the HTTP stack this fixture does not provide.
