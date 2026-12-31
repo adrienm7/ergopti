@@ -1,0 +1,20 @@
+{
+	"schema": 1,
+	"guides": {
+		"screen-time": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:metrics_toggle}: the time is counted from then on.",
+						"fr": "Activer {menu:metrics_toggle} : le temps est compté à partir de là."
+					},
+					{
+						"en": "Open {menu:show_apps}.",
+						"fr": "Ouvrir {menu:show_apps}."
+					}
+				]
+			},
+			"related": ["typing-statistics"]
+		}
+	}
+}

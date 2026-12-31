@@ -1,0 +1,23 @@
+{
+	"schema": 1,
+	"guides": {
+		"offline-dictionary": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {setting:hotstrings.dictionary.correct}, and choose between correcting and only suggesting.",
+						"fr": "Ouvrir {setting:hotstrings.dictionary.correct}, et choisir entre corriger et seulement proposer."
+					},
+					{
+						"en": "To get the end of the words, turn on {setting:hotstrings.dictionary.completion}.",
+						"fr": "Pour obtenir la fin des mots, activer {setting:hotstrings.dictionary.completion}."
+					},
+					{
+						"en": "Press Tab to accept the word offered.",
+						"fr": "Appuyer sur Tab pour accepter le mot proposé."
+					}
+				]
+			}
+		}
+	}
+}

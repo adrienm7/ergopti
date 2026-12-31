@@ -64,6 +64,40 @@
 					}
 				]
 			}
+		},
+		"readable-windows": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Choose the font in {setting:script.reading_font}.",
+						"fr": "Choisir la police dans {setting:script.reading_font}."
+					},
+					{
+						"en": "Choose the space between the letters in {setting:script.reading_spacing}.",
+						"fr": "Choisir l’espace entre les lettres dans {setting:script.reading_spacing}."
+					}
+				]
+			}
+		},
+		"error-reports": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:report_bug}: the report opens in the browser.",
+						"fr": "Ouvrir {menu:report_bug} : le rapport s’ouvre dans le navigateur."
+					},
+					{
+						"en": "Read it, then send it.",
+						"fr": "Le relire, puis l’envoyer."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{menu:healthcheck} says what does not work on this computer.",
+					"fr": "{menu:healthcheck} dit ce qui ne marche pas sur cet ordinateur."
+				}
+			]
 		}
 	}
 }

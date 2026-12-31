@@ -18,6 +18,101 @@
 					}
 				]
 			}
+		},
+		"text-expansion": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:hotstrings_toggle}.",
+						"fr": "Activer {menu:hotstrings_toggle}."
+					},
+					{
+						"en": "In the same menu, choose the lists of words to use.",
+						"fr": "Dans le même menu, choisir les listes de mots à utiliser."
+					},
+					{
+						"en": "Type an abbreviation of one of them: its text takes its place.",
+						"fr": "Taper une abréviation de l’une d’elles : son texte prend sa place."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{menu:hotstring_palette_open} finds an abbreviation by a word.",
+					"fr": "{menu:hotstring_palette_open} trouve une abréviation par un mot."
+				}
+			],
+			"related": ["hotstring-search", "personal-hotstrings", "expansion-undo"]
+		},
+		"expansion-undo": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:backspace_restore}.",
+						"fr": "Activer {menu:backspace_restore}."
+					},
+					{
+						"en": "Press Backspace right after an expansion: what was typed comes back.",
+						"fr": "Appuyer sur Retour arrière juste après une expansion : ce qui était tapé revient."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{setting:hotstrings.backspace_restore_window_ms} sets the time left to do it.",
+					"fr": "{setting:hotstrings.backspace_restore_window_ms} règle le temps laissé pour le faire."
+				}
+			]
+		},
+		"hotstring-reminder": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {setting:hotstrings.reminder_mode}, and choose when the reminder shows.",
+						"fr": "Ouvrir {setting:hotstrings.reminder_mode}, et choisir quand le rappel s’affiche."
+					},
+					{
+						"en": "Type a text that has an abbreviation: a message recalls it.",
+						"fr": "Taper un texte qui a une abréviation : un message la rappelle."
+					}
+				]
+			},
+			"related": ["text-expansion"]
+		},
+		"word-start": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Choose what starts a new word, such as {menu:click_resets_word}.",
+						"fr": "Choisir ce qui commence un nouveau mot, comme {menu:click_resets_word}."
+					},
+					{
+						"en": "Set {setting:hotstrings.idle_reset_seconds}.",
+						"fr": "Régler {setting:hotstrings.idle_reset_seconds}."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{menu:word_expanders_restore} brings the advised choices back.",
+					"fr": "{menu:word_expanders_restore} remet les choix conseillés."
+				}
+			],
+			"related": ["text-expansion"]
+		},
+		"typography": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {setting:hotstrings.typography.active}.",
+						"fr": "Activer {setting:hotstrings.typography.active}."
+					},
+					{
+						"en": "In the same menu, keep only the signs to correct.",
+						"fr": "Dans le même menu, ne garder que les signes à corriger."
+					}
+				]
+			}
 		}
 	}
 }

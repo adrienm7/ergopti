@@ -20,6 +20,50 @@
 					"fr": "Les clics automatiques sont à part : {menu:keep_awake_auto_click}."
 				}
 			]
+		},
+		"keyboard-shortcuts": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:shortcuts_toggle}.",
+						"fr": "Activer {menu:shortcuts_toggle}."
+					},
+					{
+						"en": "In the same menu, choose a shortcut.",
+						"fr": "Dans le même menu, choisir un raccourci."
+					},
+					{
+						"en": "Search for its action, then choose it.",
+						"fr": "Chercher son action, puis la choisir."
+					}
+				]
+			},
+			"related": ["key-combinations"]
+		},
+		"shortcut-sequences": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:shortcut_sequences_open}.",
+						"fr": "Ouvrir {menu:shortcut_sequences_open}."
+					},
+					{
+						"en": "Choose {text:shortcut_sequences.editor.record}: one key several times, or several keys one after the other.",
+						"fr": "Choisir {text:shortcut_sequences.editor.record} : une seule touche plusieurs fois, ou plusieurs l’une après l’autre."
+					},
+					{
+						"en": "Choose their action with {text:shortcut_sequences.editor.choose}.",
+						"fr": "Choisir leur action avec {text:shortcut_sequences.editor.choose}."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "Escape cancels a sequence that waits for its next key.",
+					"fr": "Échap annule une suite qui attend sa prochaine touche."
+				}
+			],
+			"related": ["keyboard-shortcuts"]
 		}
 	}
 }

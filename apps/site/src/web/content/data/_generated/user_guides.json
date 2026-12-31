@@ -1,6 +1,172 @@
 {
 	"generator": "tools/codegen/site/codegen-user-features.cjs",
 	"guides": {
+		"ai-exclusions": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Check “Artificial Intelligence > AI Triggering > Disable in password fields”.",
+							"fr": "Cocher « Intelligence Artificielle > Déclenchement de l’IA > Désactiver dans les champs mot de passe »."
+						},
+						{
+							"en": "For address bars, check “Artificial Intelligence > AI Triggering > Disable in browser address bars”.",
+							"fr": "Pour les barres d’adresse, cocher « Intelligence Artificielle > Déclenchement de l’IA > Désactiver dans les barres d’adresse des navigateurs »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"ai-suggestions"
+			]
+		},
+		"ai-suggestions": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Artificial Intelligence > Enable AI”: a model must be downloaded the first time.",
+							"fr": "Activer « Intelligence Artificielle > Activer l’IA » : un modèle est à télécharger la première fois."
+						},
+						{
+							"en": "Check that it answers with “Artificial Intelligence > Test a prediction”.",
+							"fr": "Vérifier qu’il répond avec « Intelligence Artificielle > Tester une prédiction »."
+						},
+						{
+							"en": "Type, then pause: the next words are offered.",
+							"fr": "Taper, puis faire une pause : les mots suivants sont proposés."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "Typing on ignores the suggestion.",
+						"fr": "Continuer à taper ignore la proposition."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"ai-exclusions",
+				"local-models"
+			]
+		},
+		"caps-word": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Give the action “CapsWord (capitals to the end of the word)” to a key, a shortcut or a gesture.",
+							"fr": "Donner l’action « CapsWord (majuscules jusqu’à la fin du mot) » à une touche, un raccourci ou un geste."
+						},
+						{
+							"en": "Press it, then type: the next word is in capitals.",
+							"fr": "L’utiliser, puis taper : le mot suivant est en majuscules."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Shortcuts > Caps Word > Deactivate after a pause” stops it after a while.",
+						"fr": "« Raccourcis > Caps Word > Désactiver après une pause » l’arrête après un moment."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"keyboard-shortcuts",
+				"tap-hold-keys"
+			]
+		},
+		"error-reports": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Debug > Report a bug”: the report opens in the browser.",
+							"fr": "Ouvrir « Débogage > Signaler un bug » : le rapport s’ouvre dans le navigateur."
+						},
+						{
+							"en": "Read it, then send it.",
+							"fr": "Le relire, puis l’envoyer."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Debug > System diagnostics” says what does not work on this computer.",
+						"fr": "« Débogage > Diagnostic système » dit ce qui ne marche pas sur cet ordinateur."
+					},
+					"systems": null
+				}
+			],
+			"related": []
+		},
+		"expansion-undo": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Hotstrings > Hotstring settings > Backspace undoes the last expansion”.",
+							"fr": "Activer « Hotstrings > Paramètres hotstrings > Retour arrière annule la dernière expansion »."
+						},
+						{
+							"en": "Press Backspace right after an expansion: what was typed comes back.",
+							"fr": "Appuyer sur Retour arrière juste après une expansion : ce qui était tapé revient."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Hotstrings > Hotstring settings > Backspace undo window” sets the time left to do it.",
+						"fr": "« Hotstrings > Paramètres hotstrings > Délai d’annulation par Retour arrière » règle le temps laissé pour le faire."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"text-expansion"
+			]
+		},
 		"guided-setup": {
 			"ways": [
 				{
@@ -103,6 +269,32 @@
 				"tap-hold-keys"
 			]
 		},
+		"hotstring-reminder": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Hotstrings > Hotstring settings > Reminder when you type a hotstring’s text by hand”, and choose when the reminder shows.",
+							"fr": "Ouvrir « Hotstrings > Paramètres hotstrings > Rappel quand le texte d’un hotstring est tapé à la main », et choisir quand le rappel s’affiche."
+						},
+						{
+							"en": "Type a text that has an abbreviation: a message recalls it.",
+							"fr": "Taper un texte qui a une abréviation : un message la rappelle."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"text-expansion"
+			]
+		},
 		"hotstring-search": {
 			"ways": [
 				{
@@ -129,7 +321,9 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [
+				"text-expansion"
+			]
 		},
 		"keep-awake": {
 			"ways": [
@@ -163,6 +357,40 @@
 			],
 			"related": []
 		},
+		"key-combinations": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Shortcuts > Key combinations > Enable key combinations”.",
+							"fr": "Activer « Raccourcis > Combinaisons de touches > Activer les combinaisons de touches »."
+						},
+						{
+							"en": "In the same menu, choose two keys, then their action.",
+							"fr": "Dans le même menu, choisir deux touches, puis leur action."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "With “Shortcuts > Key combinations > Symmetric shortcuts (key order independent)”, the order of the two keys does not matter.",
+						"fr": "Avec « Raccourcis > Combinaisons de touches > Raccourcis symétriques (ordre des touches indifférent) », l’ordre des deux touches ne compte pas."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"keyboard-shortcuts"
+			]
+		},
 		"keyboard-map": {
 			"ways": [
 				{
@@ -187,6 +415,73 @@
 			"tips": [],
 			"related": [
 				"keyboard-shortcuts",
+				"tap-hold-keys"
+			]
+		},
+		"keyboard-shortcuts": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Shortcuts > Enable shortcuts”.",
+							"fr": "Activer « Raccourcis > Activer les raccourcis »."
+						},
+						{
+							"en": "In the same menu, choose a shortcut.",
+							"fr": "Dans le même menu, choisir un raccourci."
+						},
+						{
+							"en": "Search for its action, then choose it.",
+							"fr": "Chercher son action, puis la choisir."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"caps-word",
+				"key-combinations",
+				"keyboard-map",
+				"shortcut-sequences",
+				"workflows"
+			]
+		},
+		"keys-per-keyboard": {
+			"ways": [
+				{
+					"systems": [
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Tap-Holds > Keys of one keyboard”.",
+							"fr": "Ouvrir « Tap-Holds > Touches d’un seul clavier »."
+						},
+						{
+							"en": "Connect the keyboard, then choose it in “Connected keyboard to add”.",
+							"fr": "Brancher le clavier, puis le choisir dans « Clavier branché à ajouter »."
+						},
+						{
+							"en": "Choose a key with “Press the key”, or on the drawing.",
+							"fr": "Choisir une touche avec « Appuyer sur la touche », ou sur le dessin."
+						},
+						{
+							"en": "Choose what this key does on this keyboard.",
+							"fr": "Choisir ce que fait cette touche sur ce clavier."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
 				"tap-hold-keys"
 			]
 		},
@@ -254,6 +549,34 @@
 				"tap-hold-keys"
 			]
 		},
+		"offline-dictionary": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Hotstrings > Dictionary > Typos and accents”, and choose between correcting and only suggesting.",
+							"fr": "Ouvrir « Hotstrings > Dictionnaire > Fautes de frappe et accents », et choisir entre corriger et seulement proposer."
+						},
+						{
+							"en": "To get the end of the words, turn on “Hotstrings > Dictionary > Suggest word completions (Tab)”.",
+							"fr": "Pour obtenir la fin des mots, activer « Hotstrings > Dictionnaire > Proposer la fin des mots (Tab) »."
+						},
+						{
+							"en": "Press Tab to accept the word offered.",
+							"fr": "Appuyer sur Tab pour accepter le mot proposé."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"pause-everything": {
 			"ways": [
 				{
@@ -281,6 +604,108 @@
 			"limits": [],
 			"tips": [],
 			"related": []
+		},
+		"readable-windows": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos"
+					],
+					"steps": [
+						{
+							"en": "Choose the font in “Configuration > Font of the windows and menus”.",
+							"fr": "Choisir la police dans « Configuration > Police des fenêtres et menus »."
+						},
+						{
+							"en": "Choose the space between the letters in “Configuration > Text spacing of the windows”.",
+							"fr": "Choisir l’espace entre les lettres dans « Configuration > Espacement du texte des fenêtres »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Choose the font in “Configuration > Font of the windows (menus follow the desktop theme)”.",
+							"fr": "Choisir la police dans « Configuration > Police des fenêtres (les menus suivent le thème du bureau) »."
+						},
+						{
+							"en": "Choose the space between the letters in “Configuration > Text spacing of the windows”.",
+							"fr": "Choisir l’espace entre les lettres dans « Configuration > Espacement du texte des fenêtres »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"screen-time": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Metrics > Enable metrics”: the time is counted from then on.",
+							"fr": "Activer « Métriques > Activer les métriques » : le temps est compté à partir de là."
+						},
+						{
+							"en": "Open “Metrics > Dashboard of time per application”.",
+							"fr": "Ouvrir « Métriques > Tableau de bord du temps sur les applications »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"typing-statistics"
+			]
+		},
+		"shortcut-sequences": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Shortcuts > Double taps and sequences”.",
+							"fr": "Ouvrir « Raccourcis > Doubles appuis et séquences »."
+						},
+						{
+							"en": "Choose “Press the keys”: one key several times, or several keys one after the other.",
+							"fr": "Choisir « Appuyer sur les touches » : une seule touche plusieurs fois, ou plusieurs l’une après l’autre."
+						},
+						{
+							"en": "Choose their action with “Choose the action”.",
+							"fr": "Choisir leur action avec « Choisir l’action »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "Escape cancels a sequence that waits for its next key.",
+						"fr": "Échap annule une suite qui attend sa prochaine touche."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"keyboard-shortcuts"
+			]
 		},
 		"tap-hold-keys": {
 			"ways": [
@@ -317,9 +742,53 @@
 				}
 			],
 			"related": [
+				"caps-word",
 				"home-row-modifiers",
 				"keyboard-map",
+				"keys-per-keyboard",
 				"navigation-layer"
+			]
+		},
+		"text-expansion": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Hotstrings > Enable hotstrings”.",
+							"fr": "Activer « Hotstrings > Activer les hotstrings »."
+						},
+						{
+							"en": "In the same menu, choose the lists of words to use.",
+							"fr": "Dans le même menu, choisir les listes de mots à utiliser."
+						},
+						{
+							"en": "Type an abbreviation of one of them: its text takes its place.",
+							"fr": "Taper une abréviation de l’une d’elles : son texte prend sa place."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Hotstrings > Search hotstrings” finds an abbreviation by a word.",
+						"fr": "« Hotstrings > Rechercher un hotstring » trouve une abréviation par un mot."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"expansion-undo",
+				"hotstring-reminder",
+				"hotstring-search",
+				"personal-hotstrings",
+				"word-start"
 			]
 		},
 		"touchpad-gestures": {
@@ -423,6 +892,96 @@
 			],
 			"related": [
 				"layout-emulation"
+			]
+		},
+		"typography": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Hotstrings > Typography while typing > Correct the typography while typing (also in code typed outside an editor)”.",
+							"fr": "Activer « Hotstrings > Typographie à la frappe > Corriger la typographie à la frappe (y compris du code tapé hors d’un éditeur) »."
+						},
+						{
+							"en": "In the same menu, keep only the signs to correct.",
+							"fr": "Dans le même menu, ne garder que les signes à corriger."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"updates": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Check for updates” in the menu of versions to look at once.",
+							"fr": "Ouvrir « Vérifier les mises à jour » dans le menu des versions pour chercher tout de suite."
+						},
+						{
+							"en": "Accept the new version, if there is one.",
+							"fr": "Accepter la nouvelle version, s’il y en a une."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Versions / Updates > Releases” tells what each version brought.",
+						"fr": "« Versions / Mises à jour > Versions » dit ce que chaque version a apporté."
+					},
+					"systems": null
+				}
+			],
+			"related": []
+		},
+		"word-start": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Choose what starts a new word, such as “Hotstrings > Hotstring settings > A mouse click starts a new word”.",
+							"fr": "Choisir ce qui commence un nouveau mot, comme « Hotstrings > Paramètres hotstrings > Un clic de souris commence un nouveau mot »."
+						},
+						{
+							"en": "Set “Hotstrings > Hotstring settings > New word after a pause”.",
+							"fr": "Régler « Hotstrings > Paramètres hotstrings > Nouveau mot après une pause »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Hotstrings > Hotstring settings > Restore recommended values” brings the advised choices back.",
+						"fr": "« Hotstrings > Paramètres hotstrings > Restaurer les valeurs conseillées » remet les choix conseillés."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"text-expansion"
 			]
 		},
 		"workflows": {

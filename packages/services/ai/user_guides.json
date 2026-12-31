@@ -1,0 +1,44 @@
+{
+	"schema": 1,
+	"guides": {
+		"ai-suggestions": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:llm_toggle}: a model must be downloaded the first time.",
+						"fr": "Activer {menu:llm_toggle} : un modèle est à télécharger la première fois."
+					},
+					{
+						"en": "Check that it answers with {menu:llm_test_prediction}.",
+						"fr": "Vérifier qu’il répond avec {menu:llm_test_prediction}."
+					},
+					{
+						"en": "Type, then pause: the next words are offered.",
+						"fr": "Taper, puis faire une pause : les mots suivants sont proposés."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "Typing on ignores the suggestion.",
+					"fr": "Continuer à taper ignore la proposition."
+				}
+			],
+			"related": ["ai-exclusions", "local-models"]
+		},
+		"ai-exclusions": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Check {menu:llm_secure_field_filter}.",
+						"fr": "Cocher {menu:llm_secure_field_filter}."
+					},
+					{
+						"en": "For address bars, check {menu:llm_url_bar_filter}.",
+						"fr": "Pour les barres d’adresse, cocher {menu:llm_url_bar_filter}."
+					}
+				]
+			}
+		}
+	}
+}

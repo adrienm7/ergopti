@@ -1,0 +1,25 @@
+{
+	"schema": 1,
+	"guides": {
+		"updates": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {text:menu.about.check_for_updates} in the menu of versions to look at once.",
+						"fr": "Ouvrir {text:menu.about.check_for_updates} dans le menu des versions pour chercher tout de suite."
+					},
+					{
+						"en": "Accept the new version, if there is one.",
+						"fr": "Accepter la nouvelle version, s’il y en a une."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{menu:about_changelog} tells what each version brought.",
+					"fr": "{menu:about_changelog} dit ce que chaque version a apporté."
+				}
+			]
+		}
+	}
+}

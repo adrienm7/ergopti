@@ -30,6 +30,70 @@
 				]
 			},
 			"related": ["tap-hold-keys"]
+		},
+		"caps-word": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Give the action {text:sg_actions.caps_word} to a key, a shortcut or a gesture.",
+						"fr": "Donner l’action {text:sg_actions.caps_word} à une touche, un raccourci ou un geste."
+					},
+					{
+						"en": "Press it, then type: the next word is in capitals.",
+						"fr": "L’utiliser, puis taper : le mot suivant est en majuscules."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{setting:shortcuts.caps_word.idle_timeout_seconds} stops it after a while.",
+					"fr": "{setting:shortcuts.caps_word.idle_timeout_seconds} l’arrête après un moment."
+				}
+			],
+			"related": ["keyboard-shortcuts", "tap-hold-keys"]
+		},
+		"key-combinations": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:key_combinations_toggle}.",
+						"fr": "Activer {menu:key_combinations_toggle}."
+					},
+					{
+						"en": "In the same menu, choose two keys, then their action.",
+						"fr": "Dans le même menu, choisir deux touches, puis leur action."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "With {menu:combo_symmetric}, the order of the two keys does not matter.",
+					"fr": "Avec {menu:combo_symmetric}, l’ordre des deux touches ne compte pas."
+				}
+			]
+		},
+		"keys-per-keyboard": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:keyboards_editor_open}.",
+						"fr": "Ouvrir {menu:keyboards_editor_open}."
+					},
+					{
+						"en": "Connect the keyboard, then choose it in {text:keyboards_editor.add}.",
+						"fr": "Brancher le clavier, puis le choisir dans {text:keyboards_editor.add}."
+					},
+					{
+						"en": "Choose a key with {text:keyboards_editor.press}, or on the drawing.",
+						"fr": "Choisir une touche avec {text:keyboards_editor.press}, ou sur le dessin."
+					},
+					{
+						"en": "Choose what this key does on this keyboard.",
+						"fr": "Choisir ce que fait cette touche sur ce clavier."
+					}
+				]
+			},
+			"related": ["tap-hold-keys"]
 		}
 	}
 }
