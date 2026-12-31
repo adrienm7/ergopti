@@ -112,6 +112,7 @@ const french = (sources) =>
 		.guides[TRIED].systems.linux.steps[0].fr;
 const { locales } = all.sources;
 const RENAMED = 'Rester éveillé';
+const now = french(all.sources);
 const renamed = {
 	...all.sources,
 	locales: {
@@ -119,12 +120,12 @@ const renamed = {
 		fr: Object.fromEntries(
 			Object.entries(locales.fr).map(([key, text]) => [
 				key,
-				french(all.sources).includes(text) && key.includes('keep_awake') ? RENAMED : text
+				now.includes(text) && key.includes('keep_awake') ? RENAMED : text
 			])
 		)
 	}
 };
-assert.ok(!french(all.sources).includes(RENAMED));
+assert.ok(!now.includes(RENAMED));
 assert.ok(french(renamed).endsWith(`> ${RENAMED} ».`), french(renamed));
 
 // What several systems share is said once, and names them only when some do not say it.
