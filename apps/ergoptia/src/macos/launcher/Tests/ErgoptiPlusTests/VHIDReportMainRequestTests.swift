@@ -293,7 +293,7 @@ final class VHIDReportMainRequestTests: XCTestCase {
 	func testRequestsOfSeveralThreadsAreAllCounted() throws {
 		desk.fixture.users = (0, 0)
 		let result = Desk.crowd(make: { [desk] in Operation.acquire(in: desk!.fixture.system) }, end: { $0.retire() })
-		XCTAssertEqual(result.refused, 0); XCTAssertEqual(result.kept, 0)
+		XCTAssertEqual(result.lost, 0); XCTAssertEqual(result.refused, 0); XCTAssertEqual(result.kept, 0)
 	}
 
 	/// The launcher rests between two looks at a prompt that waits for its password.
