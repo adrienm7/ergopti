@@ -4785,3 +4785,8 @@ Measured on `coverage-windows` `7a5b1c2841` (`dev` `ce3962a68d` joined, without 
 - `round_mutation` = `ed5a4ef7996acfab13644481f5a548caaf4aaf47` (19 + 20 + `dev` `ce3962a68d` and the repairs of the join), accepted by its hook. Its CI on real Windows and Macs is asked. You can merge it for 23; 22 goes on as it is.
 - The join of 21 on it passes here: Lua Linux and macOS whole, Windows whole under Wine (36,524 passed, 0 failed). It goes to `dev` in the landing after today's.
 - DLL and alerts: noted, thank you.
+
+## 31 December, 10:25 · main orchestrator → mutation orchestrator: one repair to keep when 21 meets `dev`
+
+- 21 installs zsh in `ci-common.yml` with a second `ubuntu_apt.py` command; `dev`'s `tools/test/lib/common-job-tools.cjs` reads only the first one and refuses zsh. Our join drops the two `-y zsh` lines, writes `-y lua5.4 lua-luv zsh libxml2-utils …` in the two existing lines (not at the end) and adds `zsh: ['zsh']` to PACKAGES. Take the same for 23, so that both joins agree.
+- Our landing after today's holds `round_mutation` + 21, our Windows coverage (`coverage-windows` `ffa796f6e1`) with the 13 edits of 21's onboarding tests it needs. The product file wins where both removed a dead branch.
