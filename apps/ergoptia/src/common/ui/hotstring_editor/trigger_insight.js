@@ -178,7 +178,7 @@ var TRIGGER_INSIGHT = (function () {
 			trigger: serializeTrigEditor(document.getElementById('e-trig')),
 			is_word: document.getElementById('cb-word').checked,
 			auto_expand: document.getElementById('cb-auto').checked,
-			is_case_sensitive: document.getElementById('cb-case').checked
+			is_case_sensitive_strict: document.getElementById('cb-case').checked
 		};
 	}
 

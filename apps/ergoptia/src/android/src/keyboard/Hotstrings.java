@@ -1,5 +1,6 @@
 package keyboard;
 
+import ergopti.hotstrings.Triggers;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -22,7 +23,6 @@ final class Hotstrings {
 	private static final String SHIFTED = "?:;";
 	private static final String[] STANDS_FOR = { "'", ",.", "," };
 	private static final String SIGNS = "',.";
-	private static final String QUOTES = "“”«\u00a0\u202f‘’‚„‹「『»›";
 
 	static final class Entry {
 
@@ -148,13 +148,6 @@ final class Hotstrings {
 		return upper(s.substring(0, n)) + s.substring(n);
 	}
 
-	static boolean wordChar(int c) {
-		if (QUOTES.indexOf(c) >= 0) return false;
-		return (
-			c > 127 || c == '@' || c == '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
-		);
-	}
-
 	/** The entry that the end of a text completes, among those of a priority above `over`. */
 	private Hit best(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends, int over) {
 		Hit plain = typed(text, from, ends, over),
@@ -242,7 +235,7 @@ final class Hotstrings {
 			String piece = read.substring(size - n);
 			for (Entry e : l) {
 				if ((e.flags & (STRICT | FOLD)) != 0 || e.priority <= over) continue;
-				if ((e.flags & WORD) != 0 && at > 0 && wordChar(text.codePointBefore(at))) continue;
+				if ((e.flags & WORD) != 0 && at > 0 && Triggers.isInWord(text.codePointBefore(at))) continue;
 				Hit h = new Hit();
 				if (signs.nextSetBit(0) == n - 1 && piece.equals(e.lower)) h.out = title(e.output);
 				else if (signsOf(piece) <= MAX_SHIFTED_SIGNS && piece.equals(upper(e.lower))) h.out = upper(e.output);
@@ -280,7 +273,7 @@ final class Hotstrings {
 			String typed = text.substring(at);
 			for (Entry e : l) {
 				if (e.priority <= over) continue;
-				if ((e.flags & WORD) != 0 && at > 0 && wordChar(text.codePointBefore(at))) continue;
+				if ((e.flags & WORD) != 0 && at > 0 && Triggers.isInWord(text.codePointBefore(at))) continue;
 				String out = null;
 				if ((e.flags & STRICT) != 0) {
 					if (typed.equals(e.trigger)) out = e.output;

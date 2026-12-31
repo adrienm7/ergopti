@@ -1,0 +1,873 @@
+{
+	"$schema": "https://ergopti.com/schema/corpus/hotstrings.v1.json",
+	"description": "What an abbreviation meets in the user's hotstrings, and the ones proposed for a text. The editor of the computers (hotstring_trigger_conflicts.js), Android (Triggers.java) and iOS (Triggers.swift) give exactly these answers.",
+	"field_semantics": {
+		"ends": "The characters that end a word in every case.",
+		"limits": "The fewest and the most signs of a proposal, the most proposals, and how many words give the initials; the same as in the catalog of the phones.",
+		"analyses": "candidate: the abbreviation being written. others: the hotstrings that are on. flags adds 1 word start, 2 without waiting for the end, 4 output as written, 8 exact case. taken, shorter, longer: places in others, absent when empty; taken has the same abbreviation, shorter appears before the candidate is whole, longer replaces it when the typing goes on.",
+		"proposals": "output: the text to write. suffix: the magic key, or nothing. flags: how the new hotstring goes. triggers: the abbreviations, those that are free first."
+	},
+	"ends": " \t\r\n,;.!?:",
+	"limits": {
+		"shortest": 2,
+		"longest": 5,
+		"most": 5,
+		"words": 4
+	},
+	"analyses": [
+		{
+			"id": "free",
+			"candidate": {
+				"trigger": "abc",
+				"flags": 1
+			},
+			"others": [
+				{
+					"trigger": "xyz",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"id": "empty_candidate",
+			"candidate": {
+				"trigger": "",
+				"flags": 1
+			},
+			"others": [
+				{
+					"trigger": "a",
+					"flags": 2
+				}
+			]
+		},
+		{
+			"id": "empty_other",
+			"candidate": {
+				"trigger": "abc",
+				"flags": 1
+			},
+			"others": [
+				{
+					"trigger": "",
+					"flags": 2
+				}
+			]
+		},
+		{
+			"id": "taken_same",
+			"candidate": {
+				"trigger": "adr",
+				"flags": 1
+			},
+			"others": [
+				{
+					"trigger": "adr",
+					"flags": 1
+				}
+			],
+			"taken": [0]
+		},
+		{
+			"id": "taken_other_case",
+			"candidate": {
+				"trigger": "Adr",
+				"flags": 1
+			},
+			"others": [
+				{
+					"trigger": "adr",
+					"flags": 1
+				}
+			],
+			"taken": [0]
+		},
+		{
+			"id": "taken_one_keeps_its_case",
+			"candidate": {
+				"trigger": "Adr",
+				"flags": 9
+			},
+			"others": [
+				{
+					"trigger": "adr",
+					"flags": 1
+				}
+			],
+			"taken": [0]
+		},
+		{
+			"id": "taken_written_as_is",
+			"candidate": {
+				"trigger": "Adr",
+				"flags": 5
+			},
+			"others": [
+				{
+					"trigger": "adr",
+					"flags": 5
+				}
+			],
+			"taken": [0]
+		},
+		{
+			"id": "free_both_keep_their_case",
+			"candidate": {
+				"trigger": "Adr",
+				"flags": 9
+			},
+			"others": [
+				{
+					"trigger": "adr",
+					"flags": 9
+				}
+			]
+		},
+		{
+			"id": "taken_both_keep_the_same_case",
+			"candidate": {
+				"trigger": "Adr",
+				"flags": 9
+			},
+			"others": [
+				{
+					"trigger": "Adr",
+					"flags": 9
+				}
+			],
+			"taken": [0]
+		},
+		{
+			"id": "taken_sigma",
+			"candidate": {
+				"trigger": "ΟΔΟΣ",
+				"flags": 1
+			},
+			"others": [
+				{
+					"trigger": "οδοσ",
+					"flags": 1
+				}
+			],
+			"taken": [0]
+		},
+		{
+			"id": "taken_final_sigma",
+			"candidate": {
+				"trigger": "οδος",
+				"flags": 1
+			},
+			"others": [
+				{
+					"trigger": "οδοσ",
+					"flags": 1
+				}
+			],
+			"taken": [0]
+		},
+		{
+			"id": "taken_ignores_how_it_fires",
+			"candidate": {
+				"trigger": "adr",
+				"flags": 3
+			},
+			"others": [
+				{
+					"trigger": "adr",
+					"flags": 0
+				}
+			],
+			"taken": [0]
+		},
+		{
+			"id": "shorter_at_once",
+			"candidate": {
+				"trigger": ",date",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": ",d",
+					"flags": 2
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "longer_at_once",
+			"candidate": {
+				"trigger": ",d",
+				"flags": 2
+			},
+			"others": [
+				{
+					"trigger": ",date",
+					"flags": 0
+				}
+			],
+			"longer": [0]
+		},
+		{
+			"id": "apart_waits_for_an_end",
+			"candidate": {
+				"trigger": ",date",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": ",d",
+					"flags": 0
+				}
+			]
+		},
+		{
+			"id": "shorter_end_inside",
+			"candidate": {
+				"trigger": "ab.cd",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "ab",
+					"flags": 0
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "apart_end_last_at_once",
+			"candidate": {
+				"trigger": "ab.",
+				"flags": 2
+			},
+			"others": [
+				{
+					"trigger": "ab",
+					"flags": 0
+				}
+			]
+		},
+		{
+			"id": "shorter_end_last",
+			"candidate": {
+				"trigger": "ab.",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "ab",
+					"flags": 0
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "shorter_suffix_of_one_that_waits",
+			"candidate": {
+				"trigger": "btw",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "tw",
+					"flags": 2
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "apart_suffix_at_once",
+			"candidate": {
+				"trigger": "btw",
+				"flags": 2
+			},
+			"others": [
+				{
+					"trigger": "tw",
+					"flags": 2
+				}
+			]
+		},
+		{
+			"id": "apart_inside_a_word",
+			"candidate": {
+				"trigger": "btwx",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "tw",
+					"flags": 3
+				}
+			]
+		},
+		{
+			"id": "shorter_after_a_comma",
+			"candidate": {
+				"trigger": ",twx",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "tw",
+					"flags": 3
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "shorter_after_an_apostrophe",
+			"candidate": {
+				"trigger": "d’twx",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "tw",
+					"flags": 3
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "shorter_after_a_narrow_space",
+			"candidate": {
+				"trigger": "a twx",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "tw",
+					"flags": 3
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "apart_after_at",
+			"candidate": {
+				"trigger": "@twx",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "tw",
+					"flags": 3
+				}
+			]
+		},
+		{
+			"id": "apart_after_underscore",
+			"candidate": {
+				"trigger": "_twx",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "tw",
+					"flags": 3
+				}
+			]
+		},
+		{
+			"id": "apart_after_accent",
+			"candidate": {
+				"trigger": "étwx",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "tw",
+					"flags": 3
+				}
+			]
+		},
+		{
+			"id": "apart_after_magic",
+			"candidate": {
+				"trigger": "★twx",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "tw",
+					"flags": 3
+				}
+			]
+		},
+		{
+			"id": "shorter_other_case",
+			"candidate": {
+				"trigger": "ABcd",
+				"flags": 2
+			},
+			"others": [
+				{
+					"trigger": "ab",
+					"flags": 2
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "apart_keeps_its_case",
+			"candidate": {
+				"trigger": "ABC",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "ab",
+					"flags": 10
+				}
+			]
+		},
+		{
+			"id": "shorter_keeps_its_case",
+			"candidate": {
+				"trigger": "ABC",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "AB",
+					"flags": 10
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "shorter_magic",
+			"candidate": {
+				"trigger": "é★x",
+				"flags": 0
+			},
+			"others": [
+				{
+					"trigger": "é★",
+					"flags": 2
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "shorter_picture",
+			"candidate": {
+				"trigger": "a😀bz",
+				"flags": 2
+			},
+			"others": [
+				{
+					"trigger": "😀b",
+					"flags": 2
+				}
+			],
+			"shorter": [0]
+		},
+		{
+			"id": "apart_picture_last",
+			"candidate": {
+				"trigger": "😀x",
+				"flags": 2
+			},
+			"others": [
+				{
+					"trigger": "x",
+					"flags": 3
+				}
+			]
+		},
+		{
+			"id": "each_in_one_list",
+			"candidate": {
+				"trigger": ",date",
+				"flags": 2
+			},
+			"others": [
+				{
+					"trigger": ",d",
+					"flags": 2
+				},
+				{
+					"trigger": ",DATE",
+					"flags": 0
+				},
+				{
+					"trigger": ",dates",
+					"flags": 2
+				},
+				{
+					"trigger": "zz",
+					"flags": 2
+				},
+				{
+					"trigger": ",da",
+					"flags": 2
+				}
+			],
+			"taken": [1],
+			"shorter": [0, 4],
+			"longer": [2]
+		}
+	],
+	"proposals": [
+		{
+			"id": "phrase",
+			"output": "Hello World",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": [
+				{
+					"trigger": "hw",
+					"free": true
+				},
+				{
+					"trigger": "hl",
+					"free": true
+				},
+				{
+					"trigger": "he",
+					"free": true
+				},
+				{
+					"trigger": "hll",
+					"free": true
+				},
+				{
+					"trigger": "hel",
+					"free": true
+				}
+			]
+		},
+		{
+			"id": "phrase_magic",
+			"output": "Je te rappelle dès que possible",
+			"suffix": "★",
+			"flags": 3,
+			"others": [],
+			"triggers": [
+				{
+					"trigger": "je★",
+					"free": true
+				},
+				{
+					"trigger": "jtrd★",
+					"free": true
+				},
+				{
+					"trigger": "jete★",
+					"free": true
+				}
+			]
+		},
+		{
+			"id": "taken_go_last",
+			"output": "Hello World",
+			"suffix": "",
+			"flags": 1,
+			"others": [
+				{
+					"trigger": "hw",
+					"flags": 1
+				},
+				{
+					"trigger": "hl",
+					"flags": 1
+				},
+				{
+					"trigger": "he",
+					"flags": 1
+				},
+				{
+					"trigger": "hll",
+					"flags": 1
+				},
+				{
+					"trigger": "hel",
+					"flags": 1
+				}
+			],
+			"triggers": [
+				{
+					"trigger": "hell",
+					"free": true
+				},
+				{
+					"trigger": "hewo",
+					"free": true
+				},
+				{
+					"trigger": "hello",
+					"free": true
+				},
+				{
+					"trigger": "hw",
+					"free": false
+				},
+				{
+					"trigger": "hl",
+					"free": false
+				}
+			]
+		},
+		{
+			"id": "magic_taken",
+			"output": "Hello World",
+			"suffix": "★",
+			"flags": 3,
+			"others": [
+				{
+					"trigger": "hw★",
+					"flags": 3
+				}
+			],
+			"triggers": [
+				{
+					"trigger": "hl★",
+					"free": true
+				},
+				{
+					"trigger": "he★",
+					"free": true
+				},
+				{
+					"trigger": "hll★",
+					"free": true
+				},
+				{
+					"trigger": "hel★",
+					"free": true
+				},
+				{
+					"trigger": "hell★",
+					"free": true
+				}
+			]
+		},
+		{
+			"id": "magic_apart",
+			"output": "Hello World",
+			"suffix": "★",
+			"flags": 3,
+			"others": [
+				{
+					"trigger": "hw",
+					"flags": 1
+				}
+			],
+			"triggers": [
+				{
+					"trigger": "hw★",
+					"free": true
+				},
+				{
+					"trigger": "hl★",
+					"free": true
+				},
+				{
+					"trigger": "he★",
+					"free": true
+				},
+				{
+					"trigger": "hll★",
+					"free": true
+				},
+				{
+					"trigger": "hel★",
+					"free": true
+				}
+			]
+		},
+		{
+			"id": "only_one_taken",
+			"output": "ab",
+			"suffix": "",
+			"flags": 1,
+			"others": [
+				{
+					"trigger": "ab",
+					"flags": 1
+				}
+			],
+			"triggers": [
+				{
+					"trigger": "ab",
+					"free": false
+				}
+			]
+		},
+		{
+			"id": "other_case_taken",
+			"output": "ab",
+			"suffix": "",
+			"flags": 1,
+			"others": [
+				{
+					"trigger": "AB",
+					"flags": 5
+				}
+			],
+			"triggers": [
+				{
+					"trigger": "ab",
+					"free": false
+				}
+			]
+		},
+		{
+			"id": "accents",
+			"output": "Éléphant",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": [
+				{
+					"trigger": "el",
+					"free": true
+				},
+				{
+					"trigger": "elp",
+					"free": true
+				},
+				{
+					"trigger": "ele",
+					"free": true
+				},
+				{
+					"trigger": "elph",
+					"free": true
+				},
+				{
+					"trigger": "elep",
+					"free": true
+				}
+			]
+		},
+		{
+			"id": "digits",
+			"output": "n° 42",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": [
+				{
+					"trigger": "n4",
+					"free": true
+				},
+				{
+					"trigger": "n42",
+					"free": true
+				}
+			]
+		},
+		{
+			"id": "outside_the_alphabet",
+			"output": "straße",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": [
+				{
+					"trigger": "st",
+					"free": true
+				},
+				{
+					"trigger": "str",
+					"free": true
+				},
+				{
+					"trigger": "stra",
+					"free": true
+				},
+				{
+					"trigger": "strae",
+					"free": true
+				}
+			]
+		},
+		{
+			"id": "accent_apart",
+			"output": "ét̀",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": [
+				{
+					"trigger": "et",
+					"free": true
+				}
+			]
+		},
+		{
+			"id": "nothing_to_read",
+			"output": " !? ",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": []
+		},
+		{
+			"id": "empty",
+			"output": "",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": []
+		},
+		{
+			"id": "one_letter",
+			"output": "a",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": []
+		},
+		{
+			"id": "four_first_words",
+			"output": "a b c d e",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": [
+				{
+					"trigger": "ab",
+					"free": true
+				},
+				{
+					"trigger": "abcd",
+					"free": true
+				}
+			]
+		},
+		{
+			"id": "small_number",
+			"output": "a²b cd",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": [
+				{
+					"trigger": "ac",
+					"free": true
+				},
+				{
+					"trigger": "ab",
+					"free": true
+				},
+				{
+					"trigger": "abcd",
+					"free": true
+				}
+			]
+		},
+		{
+			"id": "another_alphabet",
+			"output": "Привет мир",
+			"suffix": "",
+			"flags": 1,
+			"others": [],
+			"triggers": []
+		}
+	]
+}

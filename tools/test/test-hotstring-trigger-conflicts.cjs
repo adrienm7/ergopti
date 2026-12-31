@@ -75,21 +75,22 @@ isApart(entry('btw', auto), entry('tw', auto));
 
 // A word entry fires only at a word start: "tw" (word) does not cut "btw".
 isApart(entry('btwx'), entry('tw', { auto_expand: true, is_word: true }));
-// After a non-letter inside the trigger it may.
-isOver(entry('@twx'), entry('tw', { auto_expand: true, is_word: true }));
+// After a sign that opens a word it may; « @ » opens none, as in the engines.
+isOver(entry(',twx'), entry('tw', { auto_expand: true, is_word: true }));
+isApart(entry('@twx'), entry('tw', { auto_expand: true, is_word: true }));
 
 // Taken: same trigger, case folded unless both entries keep the case.
 assert.equal(C.analyse(entry('Adr'), [entry('adr')], OPTIONS).verdict, C.VERDICT.taken);
 assert.equal(
 	C.analyse(
-		entry('Adr', { is_case_sensitive: true }),
-		[entry('adr', { is_case_sensitive: true })],
+		entry('Adr', { is_case_sensitive_strict: true }),
+		[entry('adr', { is_case_sensitive_strict: true })],
 		OPTIONS
 	).verdict,
 	C.VERDICT.free
 );
 // A case-sensitive « at once » entry only fires on its exact case.
-isApart(entry('ABC'), entry('ab', { auto_expand: true, is_case_sensitive: true }));
+isApart(entry('ABC'), entry('ab', { auto_expand: true, is_case_sensitive_strict: true }));
 
 // Code points: « é★ » is two characters, not three units.
 isOver(entry('é★x'), entry('é★', auto));
@@ -113,7 +114,7 @@ isOver(entry('é★x'), entry('é★', auto));
 	assert.equal(lost.get(second).by, first);
 	assert.equal(lost.get(capital).by, first);
 	// Two entries that both keep their case are two triggers.
-	const strict = { is_case_sensitive: true };
+	const strict = { is_case_sensitive_strict: true };
 	assert.equal(C.losses([entry('adr', strict), entry('Adr', strict)]).size, 0);
 }
 
@@ -137,6 +138,38 @@ isOver(entry('é★x'), entry('é★', auto));
 	const accents = C.suggest('Évidemment', {}, [], OPTIONS).map((s) => s.trigger);
 	assert.ok(accents.includes('ev'), 'accents are dropped: ' + accents.join(','));
 	assert.equal(C.suggest('   ', {}, [], OPTIONS).length, 0);
+}
+
+// The answers the Android and iOS keyboards give, on the same cases and limits.
+{
+	const cases = JSON.parse(
+		fs.readFileSync(shared('tests', 'corpus', 'hotstrings', 'trigger_advice.cases.json'), 'utf8')
+	);
+	const names = ['is_word', 'auto_expand', 'is_case_sensitive', 'is_case_sensitive_strict'];
+	const at = ({ trigger, flags }) =>
+		entry(trigger, Object.fromEntries(names.map((name, i) => [name, (flags & (1 << i)) !== 0])));
+	const plain = (value) => JSON.parse(JSON.stringify(value));
+	const options = { terminators: Array.from(cases.ends) };
+	assert.deepEqual(plain(C.LIMITS), cases.limits);
+	assert.ok(cases.analyses.length > 25 && cases.proposals.length > 10);
+	for (const { id, candidate, others, ...expected } of cases.analyses) {
+		const all = others.map(at);
+		const said = C.analyse(at(candidate), all, options);
+		for (const list of ['taken', 'shorter', 'longer'])
+			assert.deepEqual(
+				Array.from(said[list], (other) => all.indexOf(other)),
+				expected[list] ?? [],
+				`${id}: ${list}`
+			);
+	}
+	for (const { id, output, suffix, flags, others, triggers } of cases.proposals) {
+		const said = C.suggest(output, at({ flags }), others.map(at), { ...options, suffix });
+		assert.deepEqual(
+			plain(said).map(({ trigger, verdict }) => ({ trigger, free: verdict === C.VERDICT.free })),
+			triggers,
+			id
+		);
+	}
 }
 
 // The end characters are required: nothing is guessed.

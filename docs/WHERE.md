@@ -204,6 +204,7 @@ The shared hotstring engine the macOS and Linux drivers run (matching, cascades,
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
 - Change what an Android phone takes from the personal hotstrings of a computer: [`packages/features/hotstrings/src/android/engine`](../packages/features/hotstrings/src/android/engine)
 - Change the same on iOS, whose answers must stay those of Android: [`packages/features/hotstrings/src/ios/engine`](../packages/features/hotstrings/src/ios/engine)
+- Change what an abbreviation meets, or those proposed for a text, for the phones and the editor page: [`packages/features/hotstrings/tests/common/unit/trigger_advice.cases.json`](../packages/features/hotstrings/tests/common/unit/trigger_advice.cases.json)
 - Add a case of a file both phones and the computers read: [`packages/features/hotstrings/tests/common/unit/phone_exchange.cases.json`](../packages/features/hotstrings/tests/common/unit/phone_exchange.cases.json)
 - Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/matcher.cases.json`](../packages/features/hotstrings/tests/common/unit/matcher.cases.json)
 - Change how the browser maps the shipped catalog onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)

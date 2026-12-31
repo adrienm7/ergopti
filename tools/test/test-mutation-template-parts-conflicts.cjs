@@ -18,7 +18,9 @@ const { loadScript } = require('./lib/mutation-template-parts-load.cjs');
 const CONFLICTS = loadScript('hotstring_trigger_conflicts.js', 'HOTSTRING_TRIGGER_CONFLICTS');
 const { VERDICT, analyse, losses, suggest } = CONFLICTS;
 const options = { terminators: [' ', '.', ','] };
-assert.ok(Object.isFrozen(CONFLICTS) && Object.isFrozen(VERDICT));
+assert.ok(
+	Object.isFrozen(CONFLICTS) && Object.isFrozen(CONFLICTS.LIMITS) && Object.isFrozen(VERDICT)
+);
 assert.deepStrictEqual({ ...VERDICT }, { free: 'free', taken: 'taken' });
 
 const at = (trigger, more = {}) => ({ trigger, ...more });
@@ -39,14 +41,23 @@ function relation(candidate, other) {
 function same() {
 	assert.strictEqual(relation(at('abc'), at('abc')), 'taken');
 	assert.strictEqual(relation(at('ABC'), at('abc')), 'taken');
-	assert.strictEqual(relation(at('Ab', { is_case_sensitive: true }), at('ab')), 'taken');
-	assert.strictEqual(relation(at('Ab'), at('ab', { is_case_sensitive: true })), 'taken');
+	assert.strictEqual(relation(at('Ab', { is_case_sensitive_strict: true }), at('ab')), 'taken');
+	const kept = { is_case_sensitive: true };
+	assert.strictEqual(relation(at('Ab', kept), at('ab', kept)), 'taken', 'any case fires it');
+	assert.strictEqual(relation(at('ΟΔΟΣ'), at('οδοσ')), 'taken', 'as typed, one letter at a time');
+	assert.strictEqual(relation(at('Ab'), at('ab', { is_case_sensitive_strict: true })), 'taken');
 	assert.strictEqual(
-		relation(at('Ab', { is_case_sensitive: true }), at('ab', { is_case_sensitive: true })),
+		relation(
+			at('Ab', { is_case_sensitive_strict: true }),
+			at('ab', { is_case_sensitive_strict: true })
+		),
 		'none'
 	);
 	assert.strictEqual(
-		relation(at('ab', { is_case_sensitive: true }), at('ab', { is_case_sensitive: true })),
+		relation(
+			at('ab', { is_case_sensitive_strict: true }),
+			at('ab', { is_case_sensitive_strict: true })
+		),
 		'taken'
 	);
 }
@@ -74,13 +85,28 @@ function boundaries() {
 	assert.strictEqual(relation(auto('abcd'), word('bc')), 'none');
 	assert.strictEqual(relation(auto('1bcd'), word('bc')), 'none');
 	assert.strictEqual(relation(auto('ébcd'), word('bc')), 'none');
-	assert.strictEqual(relation(auto(',bcd'), word('bc')), 'shorter');
+	for (const open of ['@', '_', '★', 'Z', '\u007f'])
+		assert.strictEqual(
+			relation(auto(open + 'bcd'), word('bc')),
+			open === '\u007f' ? 'shorter' : 'none'
+		);
+	for (const open of [',', '’', '«', '\u202f'])
+		assert.strictEqual(relation(auto(open + 'bcd'), word('bc')), 'shorter');
 	assert.strictEqual(relation(auto('bcd'), word('bc')), 'shorter');
 	assert.strictEqual(relation(auto('abcd'), word('bc', { is_word: false })), 'shorter');
 	assert.strictEqual(relation(auto('ABcd'), auto('ab')), 'shorter');
-	assert.strictEqual(relation(auto('ABcd'), auto('ab', { is_case_sensitive: true })), 'none');
-	assert.strictEqual(relation(auto('abcd'), auto('AB', { is_case_sensitive: true })), 'none');
-	assert.strictEqual(relation(auto('ABcd'), auto('AB', { is_case_sensitive: true })), 'shorter');
+	assert.strictEqual(
+		relation(auto('ABcd'), auto('ab', { is_case_sensitive_strict: true })),
+		'none'
+	);
+	assert.strictEqual(
+		relation(auto('abcd'), auto('AB', { is_case_sensitive_strict: true })),
+		'none'
+	);
+	assert.strictEqual(
+		relation(auto('ABcd'), auto('AB', { is_case_sensitive_strict: true })),
+		'shorter'
+	);
 	assert.strictEqual(relation(auto('★😀x'), auto('★😀')), 'shorter');
 	assert.strictEqual(relation(auto('😀x'), word('x')), 'none', 'x only ends the candidate');
 	assert.strictEqual(relation(auto('a😀bz'), auto('😀b')), 'shorter');
@@ -120,8 +146,8 @@ function lists() {
 /** The later duplicates of a library are lost to the first. */
 function lost() {
 	assert.strictEqual(losses(undefined).size, 0);
-	const first = at('AB', { is_case_sensitive: true });
-	const other = at('ab', { is_case_sensitive: true });
+	const first = at('AB', { is_case_sensitive_strict: true });
+	const other = at('ab', { is_case_sensitive_strict: true });
 	const later = at('Ab');
 	const again = at('ab');
 	const entries = [null, {}, first, other, later, again, at('abc'), at('a')];
@@ -129,7 +155,7 @@ function lost() {
 	assert.deepStrictEqual([...result.keys()], [later, again]);
 	assert.strictEqual(result.get(later).by, first);
 	assert.strictEqual(result.get(again).by, first, 'the first one in the file wins');
-	const twin = at('ab', { is_case_sensitive: true });
+	const twin = at('ab', { is_case_sensitive_strict: true });
 	assert.strictEqual(losses([first, other, twin]).get(twin).by, other);
 }
 
@@ -174,12 +200,12 @@ function rating() {
 		starred.map((entry) => entry.trigger),
 		['hl★', 'he★', 'hll★', 'hel★', 'hell★']
 	);
-	const flags = { is_case_sensitive: true };
-	const upper = [at('HW', { is_case_sensitive: true })];
+	const flags = { is_case_sensitive_strict: true };
+	const upper = [at('HW', { is_case_sensitive_strict: true })];
 	assert.strictEqual(triggers('Hello World', flags, upper)[0].verdict, 'free');
 	assert.strictEqual(triggers('Hello World', flags, upper)[0].trigger, 'hw');
 	assert.strictEqual(names('Hello World', {}, upper)[0], 'hl');
-	assert.deepStrictEqual(flags, { is_case_sensitive: true });
+	assert.deepStrictEqual(flags, { is_case_sensitive_strict: true });
 }
 
 same();

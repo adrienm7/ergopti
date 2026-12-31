@@ -222,6 +222,7 @@ function tuning() {
 		learned: learnedWords(),
 		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
 		exchange: exchange(),
+		proposals: readJson(touch('hotstrings.json')).proposals,
 		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word },
 		typography: { ...data.typography, ...signSpaces() }
 	};

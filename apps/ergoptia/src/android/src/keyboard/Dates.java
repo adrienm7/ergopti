@@ -1,5 +1,6 @@
 package keyboard;
 
+import ergopti.hotstrings.Triggers;
 import java.util.Calendar;
 
 /**
@@ -24,7 +25,7 @@ final class Dates {
 			int at = before.length() - t.length();
 			if (!tail.endsWith(t) || (best != null && best.length() >= t.length())) continue;
 			// A trigger ends a word that it begins too: « update★ » writes no date.
-			if (at > 0 && Hotstrings.wordChar(before.codePointBefore(at))) continue;
+			if (at > 0 && Triggers.isInWord(before.codePointBefore(at))) continue;
 			best = t;
 			format = Shared.Dates.RULES_FORMAT[i];
 		}

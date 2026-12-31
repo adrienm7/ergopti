@@ -1,5 +1,6 @@
 // apps/ergoptia/src/ios/src/core/Hotstrings.swift
 
+import ErgoptiHotstrings
 import Foundation
 
 /// The hotstring rules of the Ergopti engine (matcher.ts of the browser
@@ -50,7 +51,8 @@ public final class Hotstrings {
 	public static let magic = "★"
 	/// Above every shipped one: what the user wrote wins.
 	public static let ownPriority = Tuning.Hotstrings.ownPriority
-	private static let ends = Set(" \t\n\r★,;.!?:".unicodeScalars.map(String.init))
+	static let endings = " \t\n\r★,;.!?:"
+	private static let ends = Set(endings.unicodeScalars.map(String.init))
 	/// What the French Shift level types for a sign, with either no-break space (utils_core.lua UPPER_TRIGGERS).
 	private static let shifted: [Unicode.Scalar: [String]] = [
 		"'": ["\u{202F}?", "\u{00A0}?"],
@@ -59,7 +61,6 @@ public final class Hotstrings {
 	]
 	/// Beyond this many signs, those of a trigger are taken as they are only (utils_core.lua trig_upper).
 	private static let mostShiftedSigns = Tuning.Hotstrings.maxShiftedSigns
-	private static let quotes = Set("“”«\u{00A0}\u{202F}‘’‚„‹「『»›".unicodeScalars)
 	/// The fewest letters that call for suggestions.
 	private static let shortest = Tuning.Hotstrings.shortest
 
@@ -192,12 +193,6 @@ public final class Hotstrings {
 		lower.unicodeScalars.contains("ς") ? lower.replacing("ς", with: "σ") : lower
 	}
 
-	private static func isInWord(_ c: Unicode.Scalar) -> Bool {
-		if quotes.contains(c) { return false }
-		return c.value > 127 || c == "@" || c == "_" || ("0"..."9").contains(c) || ("a"..."z").contains(c)
-			|| ("A"..."Z").contains(c)
-	}
-
 	/// The entry that the end of a text completes, among those of a priority above `floor`.
 	private func best(_ text: String, in table: [String: [Int]], over floor: Int = .min) -> Hit? {
 		let scalars = text.unicodeScalars
@@ -216,7 +211,7 @@ public final class Hotstrings {
 			guard let candidates = table[Hotstrings.key(Casing.lower(typed))] else { continue }
 			let before = at > scalars.startIndex ? scalars[scalars.index(before: at)] : nil
 			for entry in candidates.map({ entry(at: $0) }) where entry.priority > floor {
-				if entry.flags.contains(.wordStart), let before, Hotstrings.isInWord(before) { continue }
+				if entry.flags.contains(.wordStart), let before, Triggers.isInWord(before) { continue }
 				if let output = Hotstrings.output(entry, whole: typed) {
 					return Hit(entry: entry, output: output, typed: typed)
 				}

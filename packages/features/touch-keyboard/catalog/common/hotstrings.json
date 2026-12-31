@@ -78,5 +78,11 @@
 		"file": "hotstrings-telephone.toml",
 		"codeDigits": 6,
 		"mostPriority": 100
+	},
+	"proposals": {
+		"shortest": 2,
+		"longest": 5,
+		"most": 5,
+		"words": 4
 	}
 }

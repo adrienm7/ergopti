@@ -17,8 +17,10 @@
  * 1. Same firing rules as the three engines: an `auto_expand` entry fires as
  *    soon as the typed text ends with its trigger; any other entry fires when
  *    an end character follows its trigger. A `word` entry needs a word start
- *    before it (the start of the typed trigger, or a character that is not a
- *    letter or digit). A case-insensitive entry matches any case.
+ *    before it (the start of the typed trigger, or a character that opens a word,
+ *    as is_hotstring_word_char of utils_core.lua says). Only an entry marked
+ *    is_case_sensitive_strict keeps its case: is_case_sensitive alone keeps the
+ *    case of what is written, and any case fires it.
  * 2. The end characters are injected: the editor passes the generated default
  *    list (common/ui/_generated/terminators.js), the tests their own. Nothing
  *    is guessed here.
@@ -26,6 +28,8 @@
  *    the same objects, so the page can name them and point at them.
  * 4. Code points, not UTF-16 units: « é » or « ★ » is one character, as the
  *    engines count them.
+ * 5. The Android and iOS keyboards port this file (Triggers.java, Triggers.swift);
+ *    the three replay trigger_advice.cases.json, limits included.
  * ==============================================================================
  */
 
@@ -38,12 +42,11 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	// ======= 1/ Constants =======
 	// ============================
 
-	const WORD_CHAR = /[\p{L}\p{N}]/u;
+	const WORD_CHAR = /[@\w]|[^\0-\x7F]/u;
+	const OPENS_WORD = '“”«\u00a0\u202f‘’‚„‹「『»›';
+	const FINAL_SIGMA = /ς/g;
 	const COMBINING_MARKS = /\p{M}/gu;
-	const SUGGESTION_MIN = 2;
-	const SUGGESTION_MAX = 5;
-	const SUGGESTION_COUNT = 5;
-	const INITIALS_WORDS = 4;
+	const LIMITS = Object.freeze({ shortest: 2, longest: 5, most: 5, words: 4 });
 	const VERDICT = Object.freeze({ free: 'free', taken: 'taken' });
 
 	// ============================
@@ -66,7 +69,7 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	 * @returns {string} The folded text.
 	 */
 	function fold(text, caseSensitive) {
-		return caseSensitive ? text : text.toLowerCase();
+		return caseSensitive ? text : text.toLowerCase().replace(FINAL_SIGMA, 'σ');
 	}
 
 	/**
@@ -74,12 +77,19 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	 * lowering a whole word would turn its last « Σ » into « ς ».
 	 * @param {string} text - The text to fold.
 	 * @param {boolean} caseSensitive - True keeps the case.
-	 * @returns {string} The folded text.
+	 * @returns {string[]} One folded text per code point.
 	 */
 	function foldTyped(text, caseSensitive) {
-		return chars(text)
-			.map((character) => fold(character, caseSensitive))
-			.join('');
+		return chars(text).map((character) => fold(character, caseSensitive));
+	}
+
+	/**
+	 * Tells whether an entry fires only in the case it is written in.
+	 * @param {Object} entry - A hotstring entry.
+	 * @returns {boolean} True when the case counts.
+	 */
+	function keepsCase(entry) {
+		return entry.is_case_sensitive_strict === true;
 	}
 
 	/**
@@ -112,14 +122,15 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	 * @returns {boolean} True when the trigger ends the text at an admitted start.
 	 */
 	function endsWithTrigger(entry, typed) {
-		const trigger = chars(foldTyped(entry.trigger, entry.is_case_sensitive === true));
+		const trigger = foldTyped(entry.trigger, keepsCase(entry));
 		const start = typed.length - trigger.length;
 		if (start < 0) return false;
 		for (let i = 0; i < trigger.length; i++) {
-			if (fold(typed[start + i], entry.is_case_sensitive === true) !== trigger[i]) return false;
+			if (fold(typed[start + i], keepsCase(entry)) !== trigger[i]) return false;
 		}
 		if (entry.is_word !== true || start === 0) return true;
-		return !WORD_CHAR.test(typed[start - 1]);
+		const before = typed[start - 1];
+		return OPENS_WORD.includes(before) || !WORD_CHAR.test(before);
 	}
 
 	/**
@@ -131,9 +142,8 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	 * @returns {boolean} True when `other` fires before `target`.
 	 */
 	function firesWithin(other, target, ends) {
-		const caseSensitive = other.is_case_sensitive === true;
-		const typedText = foldTyped(target.trigger, caseSensitive);
-		if (!typedText.includes(foldTyped(other.trigger, caseSensitive))) return false;
+		const folded = (entry) => foldTyped(entry.trigger, keepsCase(other)).join('');
+		if (!folded(target).includes(folded(other))) return false;
 		const typed = chars(target.trigger);
 		// An « at once » target fires on its last character, so only a strict
 		// prefix can fire before it; any other target waits for an end character,
@@ -161,8 +171,8 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	 * @returns {boolean} True when either one would fire on the other's trigger.
 	 */
 	function sameTrigger(a, b) {
-		const caseSensitive = a.is_case_sensitive === true && b.is_case_sensitive === true;
-		return fold(a.trigger, caseSensitive) === fold(b.trigger, caseSensitive);
+		const folded = (entry) => foldTyped(entry.trigger, keepsCase(a) && keepsCase(b)).join('');
+		return folded(a) === folded(b);
 	}
 
 	// ============================
@@ -171,7 +181,7 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 
 	/**
 	 * Says how a candidate trigger stands against the other entries.
-	 * @param {Object} candidate - { trigger, is_word, auto_expand, is_case_sensitive }.
+	 * @param {Object} candidate - { trigger, is_word, auto_expand, is_case_sensitive_strict }.
 	 * @param {Object[]} others - The other enabled entries (the edited one excluded).
 	 * @param {Object} options - { terminators: string[] }.
 	 * @returns {{verdict: string, taken: Object[], shorter: Object[], longer: Object[]}}
@@ -201,7 +211,7 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	function indexByTrigger(list) {
 		const index = new Map();
 		list.forEach((e, i) => {
-			const key = e.trigger.toLowerCase();
+			const key = foldTyped(e.trigger, false).join('');
 			if (!index.has(key)) index.set(key, []);
 			index.get(key).push(i);
 		});
@@ -224,7 +234,7 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 			// Of two equal triggers the first one in the file wins, as the
 			// loaders keep the first row.
 			const winner = index
-				.get(target.trigger.toLowerCase())
+				.get(foldTyped(target.trigger, false).join(''))
 				.find((oi) => oi < ti && sameTrigger(target, list[oi]));
 			if (winner !== undefined) lost.set(target, { by: list[winner] });
 		});
@@ -261,18 +271,18 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 		if (!words.length) return [];
 		const out = [];
 		const add = (c) => {
-			if (c.length >= SUGGESTION_MIN && c.length <= SUGGESTION_MAX && out.indexOf(c) === -1)
+			if (c.length >= LIMITS.shortest && c.length <= LIMITS.longest && out.indexOf(c) === -1)
 				out.push(c);
 		};
 		const initials = words
-			.slice(0, INITIALS_WORDS)
+			.slice(0, LIMITS.words)
 			.map((w) => w[0])
 			.join('');
 		add(initials);
 		const first = words[0];
 		const consonants = first[0] + first.slice(1).replace(/[aeiouy]/g, '');
-		for (let n = SUGGESTION_MIN; n <= SUGGESTION_MAX; n++) add(consonants.slice(0, n));
-		for (let n = SUGGESTION_MIN; n <= SUGGESTION_MAX; n++) add(first.slice(0, n));
+		for (let n = LIMITS.shortest; n <= LIMITS.longest; n++) add(consonants.slice(0, n));
+		for (let n = LIMITS.shortest; n <= LIMITS.longest; n++) add(first.slice(0, n));
 		if (words.length > 1) add(first.slice(0, 2) + words[1].slice(0, 2));
 		return out.sort((a, b) => a.length - b.length);
 	}
@@ -282,11 +292,11 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	 * ones first.
 	 * @param {string} output - The replacement text.
 	 * @param {Object} flags - The flags the new entry will have
-	 *   ({ is_word, auto_expand, is_case_sensitive }).
+	 *   ({ is_word, auto_expand, is_case_sensitive_strict }).
 	 * @param {Object[]} others - The other enabled entries.
 	 * @param {Object} options - { terminators: string[], suffix?: string } where
 	 *   `suffix` (the magic key) is appended to every candidate.
-	 * @returns {{trigger: string, verdict: string}[]} At most SUGGESTION_COUNT.
+	 * @returns {{trigger: string, verdict: string}[]} At most LIMITS.most.
 	 */
 	function suggest(output, flags, others, options) {
 		terminatorSet(options);
@@ -297,10 +307,10 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 		});
 		const free = rated.filter((r) => r.verdict === VERDICT.free);
 		const busy = rated.filter((r) => r.verdict !== VERDICT.free);
-		return free.concat(busy).slice(0, SUGGESTION_COUNT);
+		return free.concat(busy).slice(0, LIMITS.most);
 	}
 
-	return Object.freeze({ VERDICT, analyse, losses, suggest });
+	return Object.freeze({ LIMITS, VERDICT, analyse, losses, suggest });
 })();
 
 // Node tests require the module; the page reads the global.

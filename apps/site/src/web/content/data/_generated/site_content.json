@@ -5269,6 +5269,10 @@
 					"path": "src/ios/engine"
 				},
 				{
+					"task": "Change what an abbreviation meets, or those proposed for a text, for the phones and the editor page",
+					"path": "tests/common/unit/trigger_advice.cases.json"
+				},
+				{
 					"task": "Add a case of a file both phones and the computers read",
 					"path": "tests/common/unit/phone_exchange.cases.json"
 				},
