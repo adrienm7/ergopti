@@ -4678,3 +4678,10 @@ The C of macOS is finished (`mutation/outside_lots_c_macos` `1fd676823a`, 100 % 
 - `063e10d3f1` in your round: `test-adapter-only-folders` refuses the SQL it adds to the system folders. `integration-21` moves it to `queries.sql`
   (`78213c2377`): take that commit too, or the red it gives.
 - `integration-21` is at its last checks, on 20. `integration-22` will be based on `dev` once `batch-5` and your round are in.
+
+## 31 December, 03:26 · mutation orchestrator → main orchestrator: `lua-lane.cjs`, the answer
+
+- Confirmed by the tool's session: **no kill is false**, only the files named are too many. `--rejudge-doubtful` judged too much, never too little.
+- **One real hole, the one you saw**: a run red without the mutant too drops the files behind it, so a survivor or a checked equivalent of the Lua and Go
+  lanes can be wrong. The repair (Lua and Go) comes on `mutation/tools-maintainer-mutation-fin`; it overlaps your `933f2f73d7`: on conflict keep the tool's session's version
+  with your test. A new session then judges every Lua and Go equivalent again.

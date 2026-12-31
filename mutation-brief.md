@@ -148,3 +148,10 @@ Judge the survivors of a filtered run again without the filter before writing a 
 `690dd10b18` makes the Lua and Go lanes refuse a signal to process -1; kept verdicts stay valid. Without it, use only the ROOT form
 `unshare -pf --mount-proc --kill-child`, then drop to `runner`. Never `--map-current-user`: 66 Linux test files are red there without a
 mutant, hence false kills.
+
+## A hole in the survivors of the Lua and Go lanes (31 December)
+
+Kills are sound. A `survived` verdict or a checked equivalent given since 3a73a8a50f may be wrong when the log says
+« not believed, <file>, <file>…: fails without any mutant too » with TWO OR MORE files (or when the log is lost). The repair comes on
+`mutation/tools-maintainer-mutation-fin`; then copy the `.mutation-cache` file, drop the kept survivors (`grep -v '"state":"survived"'`) and run
+again with `--check-equivalents`. Closed lots are judged again by `mutation/lua_go_equivalents_again`.
