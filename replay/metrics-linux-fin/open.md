@@ -1,6 +1,6 @@
 # metrics-linux-fin: what the measures left open
 
-Code measured: `d03c065f9b`. 17 files, {"killed":5052,"equivalent":135,"survived":28,"timeout":3}.
+Code measured: `d03c065f9b`. 18 files, {"killed":5085,"equivalent":135,"survived":28,"timeout":5}.
 A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 
 - `packages/services/metrics/src/common/capture/physical_lifecycle_observation.lua` line 177, occurrence 1: `rawequal(binding, candidate)` -> `true`: survived (older code: 23c61e35ff or before)
