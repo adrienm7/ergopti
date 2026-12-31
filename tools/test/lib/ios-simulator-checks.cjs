@@ -267,6 +267,10 @@ function checkParts() {
 			assert.ok(Math.max(...shares.map((s) => s.length)) - shares.at(-1).length <= 1);
 		}
 	}
+	// Ten tests of the iPad had not ended after 90 minutes of a slow Intel Mac (run 52884016559).
+	const slowest = intel.map(readPart).filter(({ device }) => device === 'ipad');
+	for (const part of slowest)
+		assert.ok(shareOf(tests, part).length <= 8, `${part.name} ends within the time of its job`);
 	for (const name of ['', 'watch', 'iphone-0-of-3', 'iphone-4-of-3', 'iphone-1', 'figures-1-of-2'])
 		assert.throws(() => readPart(name), /^Error: no part « /, name);
 }

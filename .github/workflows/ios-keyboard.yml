@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.what == 'figures' && '["figures"]' || inputs.machine == 'intel' && '["iphone-1-of-3","iphone-2-of-3","iphone-3-of-3","ipad-1-of-3","ipad-2-of-3","ipad-3-of-3","figures"]' || '["iphone","ipad","figures"]') }}
+        part: ${{ fromJSON(inputs.what == 'figures' && '["figures"]' || inputs.machine == 'intel' && '["iphone-1-of-3","iphone-2-of-3","iphone-3-of-3","ipad-1-of-4","ipad-2-of-4","ipad-3-of-4","ipad-4-of-4","figures"]' || '["iphone","ipad","figures"]') }}
     # A part is meant to take under an hour. Past it, each step ends at its own limit first, and leaves its log.
     timeout-minutes: 90
     steps:
