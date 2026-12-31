@@ -45,7 +45,8 @@ final class SmallRulesTests: XCTestCase {
 	/// One hand: the keyboard stands at its side, never over the buttons beside it.
 	func testAKeyboardForOneHandStandsAtItsSide() throws {
 		func panel(_ side: String, _ screen: Double) throws -> (left: Double, width: Double) {
-			Stand(try settings { $0["standFold"] = .text(side) }, screen: screen).panel(in: screen)
+			let posture = Posture.upright
+			return Stand(try settings { $0[KeyboardMode.setting + posture.end] = .text(side) }, posture).panel(in: screen)
 		}
 		XCTAssertEqual(try panel("full", 400).width, 400)
 		let (left, right) = (try panel("left", 400), try panel("right", 400))

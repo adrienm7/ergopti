@@ -64,6 +64,47 @@ final class ModesTests: XCTestCase {
 		}
 	}
 
+	/// What the pages of settings show and change: the setting of the posture, and what they say of it.
+	func testEachPostureHasItsSettingsAndItsHelp() throws {
+		for posture in Posture.allCases {
+			XCTAssertFalse(posture.help.isEmpty)
+			let stand = Stand(try Fixtures.settings(), posture)
+			XCTAssertEqual(stand.modeId, "stand" + posture.end)
+			XCTAssertEqual(stand.placeId, "floatX" + posture.end)
+			XCTAssertEqual(stand.share, 1, "only a small keyboard is lower")
+		}
+		XCTAssertEqual(Mode.narrow.posture(isUnfolded: true), .upright)
+		for mode in [Mode.split, .whole] {
+			XCTAssertEqual(mode.posture(isUnfolded: false), .lying)
+			XCTAssertEqual(mode.posture(isUnfolded: true), .unfolded)
+		}
+		let row = try XCTUnwrap(SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8)).row("standWidth"))
+		XCTAssertEqual(Settings.name(row, .whole, isUnfolded: true), "standWidthOpen")
+	}
+
+	/// What the fingers learned on the halves of a narrow screen is of no use on a whole keyboard.
+	func testWhatTheFingersLearnedIsKeptByPlace() throws {
+		var settings = try Fixtures.settings()
+		for (mode, narrow, wide) in [("standard", "full", "full"), ("thumbs", "thumbs", "full"), ("right", "right", "right")] {
+			settings["standFold"] = .text(mode)
+			XCTAssertEqual(Stand(settings, .upright).place, narrow)
+			settings["stand" + Posture.unfolded.end] = .text(mode)
+			XCTAssertEqual(Stand(settings, .unfolded).place, wide)
+		}
+	}
+
+	/// A wide screen shows two halves or a whole keyboard as its mode says, else as the switch of before the modes.
+	func testTheScreenTellsWhichSizesItShows() throws {
+		let tablet = Screen(width: 820, height: 1180)
+		var settings = try Fixtures.settings()
+		XCTAssertEqual(phone.mode(settings), .narrow)
+		for (mode, isSplit, shown) in [("standard", true, Mode.whole), ("thumbs", false, .split), ("left", true, .split), ("left", false, .whole)] {
+			settings["split"] = .flag(isSplit)
+			settings["stand" + Posture.unfolded.end] = .text(mode)
+			XCTAssertEqual(tablet.mode(settings), shown, "\(mode), \(isSplit)")
+		}
+	}
+
 	func testHalvesPartOnlyWhereTheirKeysStayLarge() throws {
 		for item in try cases().gaps {
 			XCTAssertEqual(KeyboardMode.gap(cut: item.cut, width: item.width, columns: item.columns), item.gap, accuracy: 0.001, item.name)
@@ -135,6 +176,9 @@ final class ModesTests: XCTestCase {
 		XCTAssertTrue(model.parts(in: 390))
 		XCTAssertFalse(model.parts(in: 280))
 		XCTAssertTrue(model.parts(in: 700))
+		let big = try Fixtures.model(Field(), nil) { $0.layout = "board-ergopti" }
+		XCTAssertNotNil(big.bigKeys)
+		XCTAssertFalse(big.parts(in: 390), "big keys have no halves on a phone")
 		model.setWidth(386, centerMargin: 0)
 		XCTAssertEqual(model.board.width, whole.width)
 		model.setWide(false, isCut: true)
@@ -170,6 +214,35 @@ final class ModesTests: XCTestCase {
 	}
 
 	// ======= Handles =======
+
+	/// The names the handles say, and what a press of + does, which adds as much above as − takes away.
+	func testAPressSizesAsAFingerDoes() throws {
+		var resizing = resizing(try Fixtures.settings(), phone)
+		for handle in Handle.allCases {
+			XCTAssertFalse(handle.name.isEmpty)
+			let before = resizing.value(handle)
+			resizing.step(handle, isMore: false, in: room(phone))
+			XCTAssertNotEqual(resizing.value(handle), before, handle.rawValue)
+			resizing.step(handle, isMore: true, in: room(phone))
+			XCTAssertEqual(resizing.value(handle), before, handle.rawValue)
+		}
+		XCTAssertEqual(resizing.value(.left), "100 %")
+		XCTAssertEqual(resizing.value(.bottom), "4")
+	}
+
+	/// A wide screen has more room: the sizes of the first day of its narrower keyboards are their own.
+	func testResettingOnAWideScreen() throws {
+		let tablet = Screen(width: 820, height: 1180)
+		var settings = try Fixtures.settings()
+		for (mode, width) in [("left", ModeData.Sizes.sideWide), ("float", ModeData.Sizes.floatWide)] {
+			settings["stand" + Posture.unfolded.end] = .text(mode)
+			var resizing = resizing(settings, tablet, .whole)
+			resizing.drag(.right, by: -50, in: room(tablet))
+			XCTAssertNotEqual(resizing.value(.right), "\(width)")
+			resizing.reset()
+			XCTAssertEqual(resizing.value(.right), "\(width)")
+		}
+	}
 
 	/// Nothing is kept until the user is done; what is tried is what is then kept.
 	func testTheHandlesTryBeforeTheyKeep() throws {

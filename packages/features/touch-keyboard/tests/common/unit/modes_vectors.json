@@ -281,6 +281,24 @@
 			"room": 1000,
 			"from": [54, 55, 0, 4, 4],
 			"to": [54, 75, 0, 4, 4]
+		},
+		{
+			"name": "the right edge goes back out as the left one does",
+			"handle": "right",
+			"by": 200,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 84, 1, 4, 4],
+			"to": [54, 99, 2, 0, 4]
+		},
+		{
+			"name": "the right gap moves the left one too",
+			"handle": "right",
+			"by": 100,
+			"rows": 5,
+			"room": 1000,
+			"from": [54, 55, 0, 4, 4],
+			"to": [54, 75, 0, 4, 4]
 		}
 	],
 	"_widths": "The width of a keyboard for one hand or of a small one, whose limits are those of the setting.",
