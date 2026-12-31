@@ -87,6 +87,7 @@
 				"{tools}/mutation/modules/svelte-site/app/paths.js",
 				"{tools.maintainer}/new-locale-key.cjs",
 				"{tools}/mutation/lanes.cjs",
+				"{tools}/mutation/lane-options.cjs",
 				"{tools}/social-preview/markup.cjs",
 				"{tools}/mutation/python-mutants.cjs",
 				"{tools}/site-seo/lib/statistics.js",

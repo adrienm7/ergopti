@@ -421,8 +421,10 @@ reached by no test; most of these need a Mac).
 - `NumberRowSourceProbe.swift` and `ManagedHTTPWorker.swift` are pinned by hash or
   byte for byte; several Lua and Node checks read the launcher's sources.
 - `14087863f5` and `3b0f4b7f40` have their like for the Lua, AutoHotkey and C# matchers
-  in `af5fb7c1cd` (branch `unstable-tests-causes`). All four replay one list,
-  `auto_click_refusal_vectors.json`, which this branch holds too, unchanged.
+  in `af5fb7c1cd` (branch `unstable-tests-causes`), which replay one list,
+  `auto_click_refusal_vectors.json`. The launcher answers it alike (tried here on
+  31 December). Its replay joins the suite once that branch is on dev: the list may
+  not come before the replays of Windows and Linux.
 - A test that refuses `read` before the first woven call makes every mutant look alive:
   the switch reads its file then. Make one harmless woven call first.
 - `requestRetirement` and `withBootstrapStageRemoval` have no caller in the product.
