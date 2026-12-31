@@ -6,6 +6,11 @@
 			"mutate": ["{ergoptia.windows}/core/lifecycle/**/*.ahk"],
 			"tests": [
 				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{ai.package}/tests/windows/unit/prediction/bridge/test_bridge_initial_state.ahk",
+				"{ai.package}/tests/windows/unit/tooltip/*.ahk",
+				"{gestures}/tests/windows/unit/engine/test_restart_result_zero_is_success.ahk",
+				"{hotstrings}/tests/windows/unit/engine/engine/test_marker_substituted_in_replacement.ahk",
+				"{keyboard.package}/tests/windows/unit/engine/keys/test_timings_config.ahk",
 				"!{ergoptia.windows}/tests/unit/core/process/**"
 			]
 		}
