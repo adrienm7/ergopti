@@ -5,6 +5,14 @@
 
 /// The texts both phone keyboards show; `with` fills a word in braces.
 public enum Texts {
+	public enum Opening {
+		public static let always: String = "Toujours commencer ici"
+		public static let soon: String = "La dictée va commencer"
+		public static let chosen: String = "Le clavier s’ouvrira ici"
+		public static let no: String = "Laisser comme avant"
+		public static let here: String = "À l’ouverture, afficher"
+	}
+
 	public enum Keyboard {
 		public static let leftAlone: String = "Texte laissé tel quel"
 		public static let nothingRead: String = "Aucun mot reconnu"

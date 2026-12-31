@@ -127,6 +127,12 @@ public enum Tuning {
 		public static let circle: Double = 0.4477
 	}
 
+	public enum Opening {
+		public static let touchMs: Int = 1000
+		public static let againMs: Int = 5000
+		public static let readMs: Int = 2500
+	}
+
 	public enum Keyboard {
 		public static let round: Int = 6
 		public static let trace: Int = 128

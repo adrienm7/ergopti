@@ -258,6 +258,8 @@ final class Known {
 		ENDS.put(PerApp.CORRECT, one(with(Clavier.CORRECTS, PerApp.SAME)));
 		ENDS.put(PerApp.TIPS, one(PerApp.ONS));
 		ENDS.put(PerApp.HOT, one(PerApp.ONS));
+		ENDS.put(PerApp.OPEN, one(with(Shared.Choices.OPENING_ID, PerApp.SAME)));
+		put(one(Shared.Choices.OPENING_ID), Opens.LAST);
 		BEGINNINGS.put(Turns.KEY, TURNED);
 		BEGINNINGS.put(Held.KEYS, NAMED);
 		put(or(Roles.TAPS), names(false));

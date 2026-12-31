@@ -16031,6 +16031,111 @@
 			}
 		},
 		{
+			"id": "phone-opening",
+			"module": "packages/features/touch-keyboard",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.51.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": {
+						"en": "iOS gives a keyboard no microphone, so without the dictation.",
+						"fr": "iOS ne donne pas le micro à un clavier, donc sans la dictée."
+					}
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "openWith",
+					"name": {
+						"en": "Show",
+						"fr": "Afficher"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "What the keyboard opens with",
+					"summary": "The dictation, the emojis or the clipboard can come first, in the place of the letters.",
+					"details": "This happens when a text is touched, and never in a password, a code, a number or a web address. One application can have its own choice on Android. The first key stops the dictation, and loses nothing of what was said.",
+					"keywords": [
+						"opening",
+						"dictation",
+						"emoji",
+						"clipboard"
+					]
+				},
+				"fr": {
+					"name": "Ce que le clavier montre en s’ouvrant",
+					"summary": "La dictée, les emojis ou le presse-papiers peuvent venir en premier, à la place des lettres.",
+					"details": "Cela arrive quand un texte est touché, et jamais dans un mot de passe, un code, un nombre ou une adresse de site. Une application peut avoir son propre choix sur Android. La première touche arrête la dictée, et rien de ce qui a été dit n’est perdu.",
+					"keywords": [
+						"ouverture",
+						"dictée",
+						"emoji",
+						"presse-papiers"
+					]
+				}
+			}
+		},
+		{
 			"id": "spoken-keys",
 			"module": "packages/features/touch-keyboard",
 			"category": "comfort",
@@ -16834,6 +16939,12 @@
 		{
 			"family": "android",
 			"versions": [
+				{
+					"version": "0.51.0",
+					"features": [
+						"phone-opening"
+					]
+				},
 				{
 					"version": "0.50.0",
 					"features": [

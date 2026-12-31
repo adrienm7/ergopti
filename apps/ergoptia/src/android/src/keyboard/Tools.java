@@ -13,6 +13,13 @@ final class Tools {
 	private static String read = "";
 	private static int[] order = USUAL;
 
+	/** The panel this button opens, among those the keyboard may start with; null for none. */
+	static String panel(int tool) {
+		if (tool == KeyboardView.VOICE_TOOL) return Opens.DICTATION;
+		if (tool == KeyboardView.EMOJI_TOOL) return Opens.EMOJIS;
+		return tool == KeyboardView.CLIPS_TOOL ? Opens.CLIPS : null;
+	}
+
 	private Tools() {}
 
 	/** The buttons from left to right. Asked at every drawing of the bar: the text is read again only when it changed. */

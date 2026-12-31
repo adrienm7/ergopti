@@ -177,6 +177,7 @@ accessibilityLabel
 accessibilityTraits
 addGestureRecognizer
 addSubview
+addTarget
 advanceToNextInputMode
 alpha
 backgroundColor
@@ -226,6 +227,7 @@ screen
 separatorStyle
 setEditing
 setNeedsDisplay
+state
 textDocumentProxy
 topAnchor
 trailingAnchor

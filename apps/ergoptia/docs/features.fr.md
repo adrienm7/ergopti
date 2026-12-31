@@ -1428,6 +1428,7 @@ Un petit outil verrouille un fichier avec un mot de passe, et le rouvre. Un fich
 | [Des fenêtres plus faciles à lire](#readable-windows) | Oui | Oui | Oui | Non | Non |
 | [Une batterie faible](#low-battery) | Non | Non | Non | Oui | Oui |
 | [Codes et mots de passe dans la barre](#password-offers) | Non | Non | Non | Oui | Impossible |
+| [Ce que le clavier montre en s’ouvrant](#phone-opening) | Non | Non | Non | Oui | Oui |
 | [Des réglages pour un lecteur d’écran](#spoken-keys) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Sous une autre forme |
 | [Une copie des réglages](#phone-backup) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des réglages trouvés par un mot](#phone-settings-search) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
@@ -1505,6 +1506,17 @@ Ce que propose le gestionnaire de mots de passe du téléphone s’affiche dans 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
 - iOS : iOS propose lui-même les mots de passe, au-dessus du clavier.
 
+<a id="phone-opening"></a>
+
+### Ce que le clavier montre en s’ouvrant
+
+La dictée, les emojis ou le presse-papiers peuvent venir en premier, à la place des lettres. Cela arrive quand un texte est touché, et jamais dans un mot de passe, un code, un nombre ou une adresse de site. Une application peut avoir son propre choix sur Android. La première touche arrête la dictée, et rien de ce qui a été dit n’est perdu.
+
+- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- iOS : iOS ne donne pas le micro à un clavier, donc sans la dictée.
+
+Réglages : Afficher
+
 <a id="spoken-keys"></a>
 
 ### Des réglages pour un lecteur d’écran
@@ -1578,6 +1590,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
+- **0.51.0**: [Ce que le clavier montre en s’ouvrant](#phone-opening)
 - **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)

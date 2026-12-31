@@ -53,6 +53,8 @@ final class TipsBar: UIView {
 	/// An offer was held, and the user answered.
 	var onAnswer: ((Typist.Answer, Tip) -> Void)?
 	var onButton: ((KeyKind) -> Void)?
+	/// The button of a panel was held: the one to begin with from now on, or nil when the user leaves it as it was.
+	var onStart: ((Opens?) -> Void)?
 	private let scroll = UIScrollView()
 	private let stack = UIStackView()
 	/// Beside the offers, so that they never hide the way to the emojis.
@@ -380,7 +382,38 @@ final class TipsBar: UIView {
 		if kind == .layouts { button.accessibilityValue = layoutName }
 		if kind == .quiet { button.accessibilityValue = isOn ? "Activé" : "Désactivé" }
 		button.accessibilityIdentifier = "bar-\(kind.rawValue)"
+		if let panel = Opens(kind) { button.addGestureRecognizer(PanelHold { [weak self] in self?.ask(toStartWith: panel) }) }
 		return button
+	}
+
+	/// The button of a panel was held: it opens nothing, and says so once.
+	private final class PanelHold: UILongPressGestureRecognizer {
+		private let action: () -> Void
+
+		init(_ action: @escaping () -> Void) {
+			self.action = action
+			super.init(target: nil, action: nil)
+			addTarget(self, action: #selector(held))
+		}
+
+		@objc private func held() { if state == .began { action() } }
+	}
+
+	/// Asks whether the keyboard always begins with this panel, in the place of the offers, until the next key.
+	private func ask(toStartWith panel: Opens) {
+		shown = nil
+		func button(_ title: String?, _ symbol: String?, _ name: String, _ id: String, _ chosen: Opens?) -> UIButton {
+			var configuration = UIButton.Configuration.plain()
+			(configuration.title, configuration.image) = (title, symbol.flatMap { UIImage(systemName: $0) })
+			configuration.baseForegroundColor = UIColor(look.palette.dress(.hide).ink)
+			let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in self?.onStart?(chosen) })
+			(button.accessibilityLabel, button.accessibilityIdentifier) = (name, id)
+			return button
+		}
+		fill([
+			button(Texts.Opening.always, nil, Texts.Opening.always, "start-always", panel),
+			button(nil, "xmark", Texts.Opening.no, "start-no", nil)
+		])
 	}
 
 	private func offer(_ tip: Tip) -> UIView {

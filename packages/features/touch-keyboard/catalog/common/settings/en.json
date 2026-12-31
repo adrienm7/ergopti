@@ -627,6 +627,10 @@
 			"label": "Offer the last copy for",
 			"help": "It stays in the bar, even once the keyboard was closed and opened again, until it is used"
 		},
+		"openWith": {
+			"label": "Show",
+			"help": "When a text is touched. A long press on a button of the bar chooses it too"
+		},
 		"clipParts": {
 			"label": "Offer a part of the copy",
 			"help": "A link, address, telephone, code, date or amount found in the copied text, to paste alone from the bar"

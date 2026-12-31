@@ -32,8 +32,13 @@ final class ClipTips {
 	}
 
 	/** The cross beside a copy offered whole. */
-	static Tip refuse(final Runnable then) {
-		Tip t = new Tip("", Shared.Texts.CLIPS_REFUSE, null) {
+	static Tip refuse(Runnable then) {
+		return cross(Shared.Texts.CLIPS_REFUSE, then);
+	}
+
+	/** A cross after the words, which a screen reader calls by this name. */
+	static Tip cross(String name, final Runnable then) {
+		Tip t = new Tip("", name, null) {
 			public void run() {
 				then.run();
 			}

@@ -1428,6 +1428,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | [Windows easier to read](#readable-windows) | Yes | Yes | Yes | No | No |
 | [A low battery](#low-battery) | No | No | No | Yes | Yes |
 | [Codes and passwords in the bar](#password-offers) | No | No | No | Yes | Not possible |
+| [What the keyboard opens with](#phone-opening) | No | No | No | Yes | Yes |
 | [Settings for a screen reader](#spoken-keys) | In another form | In another form | In another form | Yes | In another form |
 | [A copy of the settings](#phone-backup) | In another form | In another form | In another form | Yes | Yes |
 | [Settings found by a word](#phone-settings-search) | In another form | In another form | In another form | Yes | Yes |
@@ -1505,6 +1506,17 @@ What the password manager of the phone offers shows in the bar. The keyboard onl
 - Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: iOS offers the passwords itself, above the keyboard.
 
+<a id="phone-opening"></a>
+
+### What the keyboard opens with
+
+The dictation, the emojis or the clipboard can come first, in the place of the letters. This happens when a text is touched, and never in a password, a code, a number or a web address. One application can have its own choice on Android. The first key stops the dictation, and loses nothing of what was said.
+
+- Windows, macOS, Linux: Only in the phone keyboard for now.
+- iOS: iOS gives a keyboard no microphone, so without the dictation.
+
+Settings: Show
+
 <a id="spoken-keys"></a>
 
 ### Settings for a screen reader
@@ -1578,6 +1590,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
+- **0.51.0**: [What the keyboard opens with](#phone-opening)
 - **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)

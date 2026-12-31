@@ -2920,6 +2920,50 @@
 			}
 		},
 		{
+			"id": "phone-opening",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.51.0"
+			},
+			"covers": {
+				"phone": ["openWith", "slot:openingMicrophone"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "iOS gives a keyboard no microphone, so without the dictation.",
+						"fr": "iOS ne donne pas le micro à un clavier, donc sans la dictée."
+					}
+				}
+			},
+			"text": {
+				"en": {
+					"name": "What the keyboard opens with",
+					"summary": "The dictation, the emojis or the clipboard can come first, in the place of the letters.",
+					"details": "This happens when a text is touched, and never in a password, a code, a number or a web address. One application can have its own choice on Android. The first key stops the dictation, and loses nothing of what was said.",
+					"keywords": ["opening", "dictation", "emoji", "clipboard"]
+				},
+				"fr": {
+					"name": "Ce que le clavier montre en s’ouvrant",
+					"summary": "La dictée, les emojis ou le presse-papiers peuvent venir en premier, à la place des lettres.",
+					"details": "Cela arrive quand un texte est touché, et jamais dans un mot de passe, un code, un nombre ou une adresse de site. Une application peut avoir son propre choix sur Android. La première touche arrête la dictée, et rien de ce qui a été dit n’est perdu.",
+					"keywords": ["ouverture", "dictée", "emoji", "presse-papiers"]
+				}
+			}
+		},
+		{
 			"id": "phone-screen-reader",
 			"category": "comfort",
 			"importance": 2,

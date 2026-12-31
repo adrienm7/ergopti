@@ -1,0 +1,102 @@
+{
+	"_comment": "Whether a panel opens in the place of the letters when the keyboard comes. chosen is the setting, last the panel used last. untouched says that the application opened the keyboard by itself, other that the field takes no ordinary sentence (a password, a code, a number, an address, the search of our own settings), keyboard that a hardware one is there, again that the user comes back to the same field within seconds, busy that something else holds the microphone, refused that the keyboard may not listen. opens is what is shown.",
+	"cases": [
+		{
+			"chosen": "letters",
+			"opens": "letters"
+		},
+		{
+			"chosen": "dictation",
+			"opens": "dictation"
+		},
+		{
+			"chosen": "emojis",
+			"opens": "emojis"
+		},
+		{
+			"chosen": "clips",
+			"opens": "clips"
+		},
+		{
+			"chosen": "last",
+			"last": "emojis",
+			"opens": "emojis"
+		},
+		{
+			"chosen": "last",
+			"last": "letters",
+			"opens": "letters"
+		},
+		{
+			"chosen": "last",
+			"last": "dictation",
+			"opens": "dictation"
+		},
+		{
+			"chosen": "last",
+			"last": "dictation",
+			"busy": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "dictation",
+			"untouched": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "clips",
+			"untouched": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "dictation",
+			"other": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "clips",
+			"other": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "dictation",
+			"keyboard": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "clips",
+			"keyboard": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "dictation",
+			"again": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "clips",
+			"again": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "dictation",
+			"busy": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "dictation",
+			"refused": true,
+			"opens": "letters"
+		},
+		{
+			"chosen": "emojis",
+			"busy": true,
+			"opens": "emojis"
+		},
+		{
+			"chosen": "emojis",
+			"refused": true,
+			"opens": "emojis"
+		}
+	]
+}

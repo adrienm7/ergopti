@@ -181,6 +181,7 @@ id = "typing"
 title = "Frappe"
 symbol = "hand.tap"
 rows = [
+	{ id = "openWith", without = ["dictation"] },
 	{ id = "momentary" },
 	{ id = "caps" },
 	{ id = "listCase" },
@@ -305,7 +306,7 @@ rows = [
 	{ id = "clipLongest" },
 	{ id = "clipWeight" },
 	{ id = "clipStyle" },
-	{ id = "offerMinutes" },
+	{ id = "offerMinutes", help = "iOS ne montre à un clavier que ce qui est copié : une capture d’écran doit l’être aussi. Une image reste dans la page du presse-papiers" },
 	{ id = "clipParts" },
 	{ id = "clipClean", help = "Retire d’un lien ce qui sert seulement à suivre, comme « utm_source » ou « fbclid »" },
 	{ id = "clipJoin", byKeys = true },
@@ -382,6 +383,7 @@ palm = "iOS tells a palm itself"
 signsBelow = "iOS puts its own globe under the keys"
 "slot:autofill" = "iOS fills passwords itself"
 "slot:captures" = "a keyboard may not read the photos"
+"slot:openingMicrophone" = "see microphone"
 "slot:microphone" = "a keyboard may not record: iOS has its own dictation"
 dictationLanguage = "see microphone"
 dictationGoesOn = "see microphone"

@@ -133,6 +133,9 @@ final class KeyboardView extends View {
 			t.run();
 		}
 
+		/** The button of this panel was held. */
+		default void starts(String panel) {}
+
 		/** Shift was tapped, or held: whether it changed the case of a text, instead of waiting for a letter. */
 		default boolean cased(boolean held) {
 			return false;
@@ -211,21 +214,30 @@ final class KeyboardView extends View {
 	/** The suggestion under a finger that may still become a long press. */
 	private Tip pressed;
 	private int presser;
+	/** The button of a panel a finger is on, or null. */
+	private Integer held;
 	private final Runnable longer = new Runnable() {
 		public void run() {
 			Tip t = pressed;
+			Integer tool = held;
 			pressed = null;
+			held = null;
 			buzz(HapticFeedbackConstants.LONG_PRESS);
-			t.held.run();
+			if (t != null) t.held.run();
+			else host.starts(Tools.panel(tool));
 		}
 	};
 
 	/** Writes the suggestion that was pressed, unless its long press took it. */
 	private void release(boolean write) {
 		Tip t = pressed;
+		Integer tool = held;
 		pressed = null;
+		held = null;
 		hand.removeCallbacks(longer);
-		if (write && t != null) host.takes(t);
+		if (!write) return;
+		if (t != null) host.takes(t);
+		if (tool != null) host.tool(tool);
 	}
 
 	private static final class Finger {
@@ -359,7 +371,8 @@ final class KeyboardView extends View {
 	/** The button of the copied texts in the bar. */
 	static final int CLIPS_TOOL = 4;
 	/** The tools from left to right, and those the bar shows until the user chooses. */
-	static final int EMOJI_TOOL = 8,
+	static final int VOICE_TOOL = 6,
+		EMOJI_TOOL = 8,
 		GIF_TOOL = 9,
 		STAND_TOOL = 10;
 	/** The two signs of Android, when they are here instead of under the keys. */
@@ -931,7 +944,7 @@ final class KeyboardView extends View {
 	}
 
 	/** Shows the buttons of the bar over the suggestions, until the next key. */
-	private boolean shownTools;
+	boolean shownTools;
 	/** The ends of the bar, and the width of the keys below them. */
 	private float barFrom, barTo, barKey;
 	/** The button of the emojis, at the right end of the bar while it offers words; and whether words fill the bar. */
@@ -2987,6 +3000,16 @@ final class KeyboardView extends View {
 		shownTools = !shownTools;
 	}
 
+	/** A button of the bar: at once, or once the finger leaves when it may stay to have this panel at each opening. */
+	private void press(int tool) {
+		if (Tools.panel(tool) == null) {
+			host.tool(tool);
+			return;
+		}
+		held = tool;
+		hand.postDelayed(longer, prefs().getInt("hold", Shared.Defaults.HOLD));
+	}
+
 	private void down(int id, float x, float y) {
 		touched = SystemClock.uptimeMillis();
 		if (board == null) return;
@@ -3039,7 +3062,7 @@ final class KeyboardView extends View {
 				return;
 			}
 			if (emojiBox.contains(x, y)) {
-				host.tool(EMOJI_TOOL);
+				press(EMOJI_TOOL);
 				return;
 			}
 			if (nameBox.contains(x, y)) host.list();
@@ -3056,7 +3079,7 @@ final class KeyboardView extends View {
 				return;
 			}
 			for (int i = 0; i < toolBoxes.size(); i++) if (toolBoxes.get(i).contains(x, y)) {
-				host.tool(tools.get(i));
+				press(tools.get(i));
 				return;
 			}
 			if (!tips.isEmpty()) swept = x;

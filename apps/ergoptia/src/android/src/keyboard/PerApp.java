@@ -14,12 +14,13 @@ final class PerApp {
 	static final String LAYOUT = ".layout",
 		CORRECT = ".correct",
 		TIPS = ".tips",
-		HOT = ".hot";
+		HOT = ".hot",
+		OPEN = ".open";
 	/** The value of a choice left as everywhere else. */
 	static final String SAME = "";
 	static final String[] ONS = { SAME, "off" },
 		ON_NAMES = { "Comme partout", "Jamais ici" };
-	private static final String[] ALL = { LAYOUT, CORRECT, TIPS, HOT };
+	private static final String[] ALL = { LAYOUT, CORRECT, TIPS, HOT, OPEN };
 
 	private PerApp() {}
 

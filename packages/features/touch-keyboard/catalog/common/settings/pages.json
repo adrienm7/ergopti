@@ -3,6 +3,7 @@
 	"stored": [
 		{ "id": "layout", "default": "ergopti" },
 		{ "id": "last", "default": "ergopti,azerty,bepo,ergol,qwerty", "platforms": ["android"] },
+		{ "id": "lastPanel", "default": "letters", "platforms": ["android"] },
 		{ "id": "theme", "default": "petrol" },
 		{ "id": "back", "default": "" },
 		{ "id": "captures", "default": true, "platforms": ["android"] },
@@ -12,6 +13,24 @@
 	],
 	"pages": {
 		"typing": [
+			{
+				"title": "À l’ouverture du clavier",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "openWith",
+						"label": "Afficher",
+						"help": "Quand un texte est touché. Un appui long sur un bouton de la barre le choisit aussi",
+						"choices": "choices.opening",
+						"default": "letters",
+						"redraws": true
+					},
+					{
+						"type": "slot",
+						"slot": "openingMicrophone"
+					}
+				]
+			},
 			{
 				"title": "Majuscule et AltGr",
 				"help": "Un appui vaut pour la touche suivante, deux appuis rapides gardent la couche.",

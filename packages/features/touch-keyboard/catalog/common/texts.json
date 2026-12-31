@@ -1,5 +1,12 @@
 {
 	"_comment": "The French texts both phone keyboards show outside of the settings rows (pages.json) and of the lists of the other files. A word in braces is replaced by the code: « {word} ». Android compiles this file into Shared.Texts (make-data.cjs) and iOS into Texts (codegen-phone-constants-swift.cjs).",
+	"opening": {
+		"always": "Toujours commencer ici",
+		"soon": "La dictée va commencer",
+		"chosen": "Le clavier s’ouvrira ici",
+		"no": "Laisser comme avant",
+		"here": "À l’ouverture, afficher"
+	},
 	"keyboard": {
 		"leftAlone": "Texte laissé tel quel",
 		"nothingRead": "Aucun mot reconnu",

@@ -256,6 +256,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			self?.changed()
 		}
 		bar.onButton = { [weak self] kind in self?.press(kind) }
+		bar.onStart = { [weak self] panel in
+			if let panel {
+				self?.choose(.text(panel.rawValue), for: "openWith")
+				self?.saying = Texts.Opening.chosen
+			}
+			self?.changed()
+		}
 		view.backgroundColor = UIColor(look.palette.back)
 		ground.frame = view.bounds
 		ground.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -306,6 +313,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		Memory.log("called")
 		if (Store.settingsDate, Store.wishesDate) != (settingsDate, wishesDate) { load() }
 		start()
+		openPanel()
 		followSteps()
 		keepClip()
 		Memory.log("shown")
@@ -323,6 +331,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
 		Memory.log("hidden")
+		Self.left = (textDocumentProxy.documentIdentifier.uuidString, ProcessInfo.processInfo.systemUptime)
 		defer { RunLines.keep() }
 		Pace.log()
 		speech.stop()
@@ -482,6 +491,22 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		model.typist.options.guesses = !isSparing
 		listen()
 		startField()
+		changed()
+	}
+
+	/// The field the keyboard was over last, and when it went.
+	private static var left: (field: String, time: Double)?
+	private static let lastPanel = "lastPanel"
+
+	/// Shows what the user wants at each opening in the place of the letters.
+	private func openPanel() {
+		var moment = Opens.Moment()
+		moment.isOther = model.field != .text || manners.isCode || textDocumentProxy.isSecureTextEntry == true
+		moment.isAgain = Opens.isAgain(
+			textDocumentProxy.documentIdentifier.uuidString, left: Self.left, now: ProcessInfo.processInfo.systemUptime)
+		let last = UserDefaults.standard.string(forKey: Self.lastPanel) ?? Opens.letters.rawValue
+		guard let page = Opens.panel(model.settings.text("openWith"), last: last, moment).page else { return }
+		model.show(page)
 		changed()
 	}
 
@@ -760,6 +785,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let isSearching = target.search != nil
 		if !isSearching, !page.isList || pageView?.tag != page.tag { closePage() }
 		if pageView == nil, page.isList {
+			if let panel = Opens(page) { UserDefaults.standard.set(panel.rawValue, forKey: Self.lastPanel) }
 			let view = makePage(page)
 			view.tag = page.tag
 			view.host = self

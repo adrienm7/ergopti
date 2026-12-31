@@ -312,6 +312,28 @@
 			"name": "Espace, tant que le mot n’est pas fini"
 		}
 	],
+	"opening": [
+		{
+			"id": "letters",
+			"name": "Les lettres"
+		},
+		{
+			"id": "dictation",
+			"name": "La dictée"
+		},
+		{
+			"id": "emojis",
+			"name": "Les emojis"
+		},
+		{
+			"id": "clips",
+			"name": "Le presse-papiers"
+		},
+		{
+			"id": "last",
+			"name": "Le dernier panneau utilisé"
+		}
+	],
 	"dictationSilence": [
 		{
 			"id": 5,

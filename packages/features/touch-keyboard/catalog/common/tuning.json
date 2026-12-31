@@ -107,6 +107,11 @@
 		"wide": 0.42,
 		"circle": 0.4477
 	},
+	"opening": {
+		"touchMs": 1000,
+		"againMs": 5000,
+		"readMs": 2500
+	},
 	"keyboard": {
 		"round": 6,
 		"trace": 128,

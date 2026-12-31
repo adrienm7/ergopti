@@ -1649,7 +1649,7 @@ public final class Reglages
 			app(only);
 			return;
 		}
-		List<String> seen = PerApp.seen(prefs);
+		List<String> seen = ClipApps.social(this, PerApp.seen(prefs));
 		ui.note(
 			seen.isEmpty()
 				? "Les applications où le clavier a servi apparaîtront ici."
@@ -1710,6 +1710,25 @@ public final class Reglages
 		ui.choice("Fautes de frappe et accents", "", PerApp.key(a, PerApp.CORRECT), how, said, PerApp.SAME, null);
 		ui.choice("Suggestions", "", PerApp.key(a, PerApp.TIPS), PerApp.ONS, PerApp.ON_NAMES, PerApp.SAME, null);
 		ui.choice("Hotstrings", "", PerApp.key(a, PerApp.HOT), PerApp.ONS, PerApp.ON_NAMES, PerApp.SAME, null);
+		String[] first = new String[Shared.Choices.OPENING_ID.length + 1],
+			shown = new String[first.length];
+		first[0] = PerApp.SAME;
+		shown[0] = names.get(0);
+		System.arraycopy(Shared.Choices.OPENING_ID, 0, first, 1, first.length - 1);
+		System.arraycopy(Shared.Choices.OPENING_NAME, 0, shown, 1, first.length - 1);
+		ui.choice(
+			Shared.Texts.OPENING_HERE,
+			"",
+			PerApp.key(a, PerApp.OPEN),
+			first,
+			shown,
+			PerApp.SAME,
+			new Act() {
+				void run() {
+					if (prefs.getString(PerApp.key(a, PerApp.OPEN), PerApp.SAME).equals(Opens.DICTATION)) listens();
+				}
+			}
+		);
 		ui.button(
 			"Toutes les applications",
 			true,
@@ -1969,6 +1988,7 @@ public final class Reglages
 		else if (slot.equals("ai")) ai();
 		else if (slot.equals("captures")) captures();
 		else if (slot.equals("microphone")) microphone();
+		else if (slot.equals("openingMicrophone")) openingMicrophone();
 		else if (slot.equals("readers")) readers();
 		else if (slot.equals("autofill")) autofill();
 		else if (slot.equals("speller")) speller();
@@ -2154,6 +2174,41 @@ public final class Reglages
 				}
 			}
 		);
+	}
+
+	/** Asks for the microphone, unless it is allowed. */
+	private void listens() {
+		if (checkSelfPermission(Dictee.PERMISSION) != PackageManager.PERMISSION_GRANTED) requestPermissions(
+			new String[] { Dictee.PERMISSION },
+			MICRO
+		);
+	}
+
+	/** Whether the page asked already: a refusal is not asked again by itself. */
+	private boolean heardNo;
+
+	/** Under the choice of the dictation: the microphone it needs, asked once and there to be allowed later. */
+	private void openingMicrophone() {
+		if (
+			!prefs.getString(Opens.WITH, Shared.Defaults.OPEN_WITH).equals(Opens.DICTATION) ||
+			checkSelfPermission(Dictee.PERMISSION) == PackageManager.PERMISSION_GRANTED
+		) {
+			heardNo = false;
+			return;
+		}
+		ui.link(
+			"Micro",
+			"",
+			"À autoriser",
+			new Act() {
+				void run() {
+					listens();
+				}
+			}
+		);
+		if (heardNo) return;
+		heardNo = true;
+		listens();
 	}
 
 	private void microphone() {

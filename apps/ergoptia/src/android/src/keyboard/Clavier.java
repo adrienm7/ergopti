@@ -237,7 +237,8 @@ public class Clavier
 			!EmojiUses.COUNTS.equals(key) &&
 			!EmojiUses.TONES.equals(key) &&
 			!HeldUses.COUNTS.equals(key) &&
-			!Offered.UNTIL.equals(key)
+			!Offered.UNTIL.equals(key) &&
+			!Opens.LAST.equals(key)
 		) {
 			changed = true;
 			physical.changed(key);
@@ -975,8 +976,73 @@ public class Clavier
 			if (soon && !secret) voice();
 		}
 		tidySoon();
+		opens.shown(a.packageName + " " + a.fieldId + " " + a.inputType);
+		beginsWith();
 		Opening.ends(Opening.SHOWN);
 	}
+
+	private final Opens opens = new Opens();
+
+	/** Android says a finger touched the field: since its version 14 always, before it when the application tells. */
+	@Override
+	public void onUpdateEditorToolType(int tool) {
+		super.onUpdateEditorToolType(tool);
+		fieldTouched();
+	}
+
+	@Override
+	@SuppressWarnings("deprecation")
+	public void onViewClicked(boolean changed) {
+		super.onViewClicked(changed);
+		fieldTouched();
+	}
+
+	private void fieldTouched() {
+		opens.touched();
+		if (!begun) beginsWith();
+	}
+
+	/** Shows what the user wants at each opening, once and only when a finger asked for the keyboard. */
+	private void beginsWith() {
+		if (!opens.asks()) return;
+		SharedPreferences p = Store.prefs(this);
+		Opens.Moment m = new Opens.Moment();
+		m.other = secret || numbers || !plain || app.equals(getPackageName());
+		m.keyboard = attached;
+		m.again = opens.settle();
+		m.busy = Opens.busy(this);
+		m.refused = checkSelfPermission(Dictee.PERMISSION) != android.content.pm.PackageManager.PERMISSION_GRANTED;
+		String chosen = PerApp.get(p, app, PerApp.OPEN, p.getString(Opens.WITH, Shared.Defaults.OPEN_WITH)),
+			panel = Opens.panel(chosen, p.getString(Opens.LAST, Shared.Defaults.LAST_PANEL), m);
+		if (panel.equals(Opens.DICTATION)) {
+			if (Opens.read(this)) {
+				view.announceForAccessibility(Shared.Texts.OPENING_SOON);
+				hand.postDelayed(listens, Shared.Tuning.OPENING_READ_MS);
+			} else listens.run();
+		} else if (panel.equals(Opens.EMOJIS)) emojis();
+		else if (panel.equals(Opens.CLIPS)) clips();
+	}
+
+	/** The dictation the user wants at each opening, unless a key or a page came first. */
+	private final Runnable listens = new Runnable() {
+		public void run() {
+			if (dictee.on() || begun || list != null) return;
+			voice();
+			view.buzz(android.view.HapticFeedbackConstants.LONG_PRESS);
+		}
+	};
+
+	/** Offers in the bar to have this panel at each opening. */
+	@Override
+	public void starts(final String panel) {
+		starting = panel;
+		view.shownTools = false;
+		tips();
+		view.invalidate();
+	}
+
+	/** The panel whose button was held, until the answer or the next key. */
+	private String starting;
 
 	/** Whether addresses are recognized, whether this field asks for one or for a site, and whether it may be learnt from. */
 	private boolean mails, mailField, siteField, learns;
@@ -1096,6 +1162,9 @@ public class Clavier
 		stats.save();
 		clips.tidy();
 		captures.stop();
+		opens.left();
+		starting = null;
+		hand.removeCallbacks(listens);
 		if (dictee.on()) dictee.stop();
 		lecture.hush();
 		view.listening = false;
@@ -1282,12 +1351,21 @@ public class Clavier
 
 	/** A key pressed during a dictation keeps the words heard so far, and ends it. */
 	private void unhear(InputConnection c) {
-		if (!hearing) return;
+		if (hearing) silence(c);
+	}
+
+	private void silence(InputConnection c) {
 		hearing = false;
 		c.finishComposingText();
 		dictee.stop();
 		view.listening = false;
 		notice = "";
+	}
+
+	/** A key was touched while the keyboard listened: it stops at once, and what it heard stays. */
+	private void hush() {
+		InputConnection c = dictee.on() ? getCurrentInputConnection() : null;
+		if (c != null) silence(c);
 	}
 
 	/** Writes a text of the keys or of the bar. */
@@ -1746,6 +1824,8 @@ public class Clavier
 
 	@Override
 	public void value(String v) {
+		starting = null;
+		hush();
 		// What waits is a letter of its own, before the space or the star that follows it.
 		if (way != null && !Way.is(v)) way.end();
 		if (combined(v, 0)) return;
@@ -1871,6 +1951,7 @@ public class Clavier
 
 	@Override
 	public void enter() {
+		hush();
 		float[] at = brushed;
 		brushed = null;
 		broken = null;
@@ -1965,8 +2046,8 @@ public class Clavier
 		pressed(true);
 		float[] at = edge;
 		edge = null;
-		InputConnection c = hearing ? getCurrentInputConnection() : null;
-		if (c != null) unhear(c);
+		starting = null;
+		hush();
 		if (combined(null, Board.BACK)) return;
 		if (way != null && way.back()) {
 			view.dry();
@@ -2285,7 +2366,7 @@ public class Clavier
 	@Override
 	public void drew(float[] x, float[] y, int n, Glide.Keys keys) {
 		if (getCurrentInputConnection() == null) return;
-		unhear(getCurrentInputConnection());
+		hush();
 		words.lift();
 		String b = before();
 		boolean apart = !chosen && joins(b);
@@ -2536,6 +2617,30 @@ public class Clavier
 		view.ready(!secret && typing == null && usable(hotstrings) && expansion(before(), Hotstrings.MAGIC, false) != null);
 		if (selected.making()) {
 			selected.ask(l);
+			return;
+		}
+		if (starting != null) {
+			l.add(
+				new Tip("", Shared.Texts.OPENING_ALWAYS, null) {
+					public void run() {
+						Store.prefs(Clavier.this).edit().putString(Opens.WITH, starting).apply();
+						starting = null;
+						said(Shared.Texts.OPENING_CHOSEN);
+					}
+				}
+			);
+			l.add(
+				ClipTips.cross(
+					Shared.Texts.OPENING_NO,
+					new Runnable() {
+						public void run() {
+							starting = null;
+							tips();
+							view.invalidate();
+						}
+					}
+				)
+			);
 			return;
 		}
 		if (suites != null) suites.offers(l);
@@ -3836,6 +3941,7 @@ public class Clavier
 		closeList();
 		raise();
 		clips.tidy();
+		Opens.used(Store.prefs(this), Opens.CLIPS);
 		final ClipPage page = new ClipPage(this, clips, this, view.colors, view.getWidth());
 		list = page;
 		// The screenshot offered is a copy like the others there, at its place in time.
@@ -3867,6 +3973,7 @@ public class Clavier
 			return;
 		}
 		closeList();
+		if (!dictee.on()) Opens.used(Store.prefs(this), Opens.DICTATION);
 		dictee.toggle();
 		view.listening = dictee.on();
 		view.invalidate();
@@ -4054,6 +4161,7 @@ public class Clavier
 
 	@Override
 	public void emojis() {
+		Opens.used(Store.prefs(this), Opens.EMOJIS);
 		view.stop();
 		closeList();
 		raise();
@@ -4440,6 +4548,7 @@ public class Clavier
 	/** A suggestion is no key, but the text it writes counts. */
 	@Override
 	public void takes(Tip t) {
+		hush();
 		notes();
 		t.run();
 		counts(false);

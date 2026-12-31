@@ -20,6 +20,7 @@ final class Backup {
 		"back",
 		"backAt",
 		Offered.UNTIL,
+		Opens.LAST,
 		EmojiUses.COUNTS,
 		HeldUses.COUNTS,
 		Mails.KNOWN,

@@ -225,6 +225,32 @@ final class KeyboardUITests: XCTestCase {
 		expect(field, "🐈")
 	}
 
+	/// The page the user chose stands in the place of the letters as soon as the field is touched.
+	func testOpensWithTheEmojis() {
+		launch("\"openWith\": \"emojis\"")
+		touch(app.descendants(matching: .any).matching(identifier: "try").firstMatch)
+		let isShown = app.buttons["page-search"].waitForExistence(timeout: KeyboardUITests.patience)
+		picture("opens-with-emojis")
+		XCTAssertTrue(isShown, "the emojis come first")
+		openPage("page")
+		waitForTheKeys()
+	}
+
+	/// The button of a page, held, opens nothing: it asks whether the keyboard always begins there.
+	func testAsksToBeginWithAPanel() {
+		launch("\"tool4\": true")
+		_ = open("try")
+		let clips = app.buttons["bar-clips"]
+		XCTAssertTrue(clips.waitForExistence(timeout: KeyboardUITests.patience), "no button")
+		clips.press(forDuration: 1)
+		let always = app.buttons["start-always"]
+		XCTAssertTrue(always.waitForExistence(timeout: KeyboardUITests.patience), "nothing asked")
+		picture("begin-here")
+		always.tap()
+		XCTAssertTrue(always.waitForNonExistence(timeout: KeyboardUITests.patience), "answered once")
+		XCTAssertTrue(key("back").exists, "the letters stay")
+	}
+
 	func testChoosesALayoutOverTheKeys() {
 		_ = open("try")
 		openPage("layouts")
