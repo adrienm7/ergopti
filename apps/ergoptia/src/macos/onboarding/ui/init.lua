@@ -1317,18 +1317,8 @@ function M.run(config_path)
 		})
 	end, debug.traceback)
 	webview = show_ok and candidate or nil
-	if show_ok ~= true or webview == nil or webview == false or closed then
+	if webview == nil or closed then
 		if _focus_owner == focus_owner then _focus_owner = nil end
-		if webview and not closed then
-			local delete_ok, delete_err = xpcall(function() webview:delete() end, debug.traceback)
-			if not delete_ok then
-				_webview = webview
-				_usercontent = uc
-				Logger.error(LOG, "Onboarding refused candidate cleanup; exact owners retained: %s.",
-					tostring(delete_err))
-				return false
-			end
-		end
 		if not release_usercontent(uc) then _usercontent = uc end
 		Logger.error(LOG, "Onboarding webview creation failed: %s.",
 			tostring(candidate))

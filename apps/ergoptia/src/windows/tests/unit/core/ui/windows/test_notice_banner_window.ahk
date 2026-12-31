@@ -80,7 +80,10 @@ _NBW_ShownAtTheTopBody(Banner) {
 		Control.GetPos(&TextX, &TextY, &TextW, &TextH)
 		AssertEqual(30, TextX, "the shared padding on the left")
 		AssertEqual(24, TextY, "the shared padding above")
-		AssertEqual(Round((TextW + 60) * Scale), W, "and on the right")
+		; Both paddings are rounded to the screen on their own, so the width is
+		; compared in physical pixels, not in the scaled ones GetPos gives.
+		ControlGetPos(, , &PhysicalW, , Control.Hwnd)
+		AssertEqual(PhysicalW + 2 * Round(30 * Scale), W, "and on the right")
 	}
 }
 Test("notice banner: one line at the top, through which clicks and keys pass (notice-banner-window)", _NBW_ShownAtTheTop)

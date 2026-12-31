@@ -202,7 +202,8 @@ _KRS_Reads(Home) {
 	AssertEqual("KLRRebuildRefusal: a ledger range could not be read", Refused(Map(), 8, 5))
 	for Changes in [Map("index_low", 1), Map("end", 11), Map("write_low", 1)]
 		AssertEqual(Replaced, Refused(Changes), "changed: " . _WKB_Text(Changes))
-	AssertEqual("", Refused(Map("write_low", 1, "size", 9)), "a ledger that grew is still the same one")
+	AssertEqual("", Refused(ReaderHome_Shorter(Path, 9)), "a ledger that grew is still the same one")
+	AssertEqual(Replaced, Refused(Map("write_low", 1, "size", 9)), "with other bytes where it was read, it is another content")
 	Db := ReaderStore_Open()
 	try {
 		KLR_LoadSchema(Db), KLR_EnsureTypingProjectionTable(Db), _KLR_RebuildInstallFirstWins(Db)

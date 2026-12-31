@@ -53137,10 +53137,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1481,
-			"windows_ahk_files": 3925,
-			"macos_lua_files": 5695,
-			"linux_lua_files": 3430,
+			"js_checks": 1486,
+			"windows_ahk_files": 3969,
+			"macos_lua_files": 5698,
+			"linux_lua_files": 3437,
 			"shared_lua_files": 4
 		}
 	},

@@ -99,6 +99,30 @@ helpers.describe("field checks: toolchain steps", function()
 	end)
 end)
 
+helpers.describe("field checks: a tool that answered without a text", function()
+	helpers.it("logs that each signature tool wrote nothing", function()
+		local _, _, logged = signature({ 0 }, { 0 })
+		local said = table.concat(logged, "\n")
+		helpers.assert_contains(said, "strict signature verification: exit=0, none")
+		helpers.assert_contains(said, "Gatekeeper assessment: exit=0, none")
+		for _, tool in ipairs({ "strict signature verification", "Gatekeeper assessment" }) do
+			local written = { { 0, "a word" }, { 0, nil, "a word" } }
+			for _, answer in ipairs(written) do
+				_, _, logged = signature(answer, answer)
+				helpers.assert_contains(table.concat(logged, "\n"), tool .. ": exit=0, a word")
+			end
+		end
+	end)
+
+	helpers.it("counts no shortcut", function()
+		local ports, world = toolchain_ports()
+		world.existing["/usr/bin/shortcuts"] = true
+		world.outputs["/usr/bin/shortcuts"] = { 0 }
+		local _, by_id = run("toolchain", ports)
+		helpers.assert_eq(by_id.shortcuts_list, "pass:0")
+	end)
+end)
+
 helpers.describe("field checks: signature verdicts", function()
 	helpers.it("trusts the app only on a successful, accepted assessment by the pqrs team", function()
 		local strict, gate = signature({ 1, DETRITUS }, { 0, "a: accepted", ORIGIN })
