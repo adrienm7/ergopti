@@ -1686,6 +1686,7 @@ helpers.describe("actual Main retains WebView shutdown acknowledgments", functio
 		modules["core.lifecycle.engine.shutdown.session_lock"] = { protect = function() return true end }
 		modules["core.process.engine.system_commands"] = require("core.process.engine.system_commands")
 		-- Main lets config.toml's [script] rows win before the error window starts.
+		modules["updater.engine.config_backup"] = { recover = noop }
 		modules["settings.engine.scope.script_scope"] = { adopt_configured = function() return {} end }
 		-- Main writes a pre-sink fatal record only when startup is refused.
 		modules["core.logger.engine.bootstrap_log"] = { append = function(reason) error("isolated Main must not refuse startup: " .. tostring(reason)) end }

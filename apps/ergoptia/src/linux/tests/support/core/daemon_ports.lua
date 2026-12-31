@@ -294,6 +294,7 @@ local function session_ports(world, ports)
 		production_deps = function() return {} end, has = yes })
 	ports["settings.engine.scope.script_settings"] = { apply = noting(world, "settings.apply"),
 		current = function() return "ERROR" end, set = yes }
+	ports["updater.engine.config_backup"] = { recover = nothing }
 	ports["settings.engine.scope.script_scope"] = { adopt_configured = nothing }
 	ports["settings.engine.migration.migrate"] = { REGISTRY_PATH = "settings/engine/migration", boot = function() return {} end,
 		read_only_notice_key = function() return world.read_only_key end }
