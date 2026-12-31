@@ -63,8 +63,30 @@ function menuEntries(menu) {
 }
 
 /**
+ * The pages of the Android application, by the name of their number, with the title they show.
+ * @returns {Map<string, string>} The titles the code writes itself; one that comes from the
+ *   shared texts has no title here.
+ */
+function phonePanels() {
+	const source = fs.readFileSync(
+		repoPaths.abs('ergoptia.android', 'src', 'keyboard', 'Reglages.java'),
+		'utf8'
+	);
+	// The numbers are one declaration, from the menu to its semicolon.
+	const declared = /static final int MENU = -1,([^;]*);/.exec(source)[1];
+	const numbers = [...declared.matchAll(/([A-Z]+) = (\d+)/g)];
+	const titles = /String\[\] PAGES = \{([^}]*)\}/.exec(source)[1].split(/,\n/);
+	return new Map(
+		numbers
+			.map(([, name, number]) => [name.toLowerCase(), /"([^"]+)"/.exec(titles[number] ?? '')?.[1]])
+			.filter(([, title]) => title)
+	);
+}
+
+/**
  * Everything that must have a feature, read where the app reads it.
- * @returns {{windows: string[], menu: object, stored: string[]}} The lists.
+ * @returns {{windows: string[], menu: object, stored: string[], titles: object,
+ *   panels: Map<string, string>}} The lists, and the names the guides show.
  */
 function readOwnedThings() {
 	const apps = readJson(repoPaths.abs('ergoptia.shared', 'ui', 'apps.manifest.json'));
@@ -83,7 +105,11 @@ function readOwnedThings() {
 	return {
 		windows: [apps.apps, apps.native_windows, apps.native_presentations].flatMap(Object.keys),
 		menu: menuEntries(menu),
-		stored: phone.stored.map(({ id }) => id)
+		stored: phone.stored.map(({ id }) => id),
+		titles: Object.fromEntries(
+			Object.entries(apps.apps).map(([id, { title_key: title }]) => [id, title])
+		),
+		panels: phonePanels()
 	};
 }
 

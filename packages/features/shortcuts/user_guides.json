@@ -1,0 +1,25 @@
+{
+	"schema": 1,
+	"guides": {
+		"keep-awake": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:keep_awake_switch}: the computer no longer falls asleep.",
+						"fr": "Ouvrir {menu:keep_awake_switch} : l’ordinateur ne s’endort plus."
+					},
+					{
+						"en": "Click it again to let the computer sleep.",
+						"fr": "Cliquer à nouveau pour laisser l’ordinateur dormir."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "Automatic clicks are apart: {menu:keep_awake_auto_click}.",
+					"fr": "Les clics automatiques sont à part : {menu:keep_awake_auto_click}."
+				}
+			]
+		}
+	}
+}

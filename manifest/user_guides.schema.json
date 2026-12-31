@@ -1,0 +1,69 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$comment": "The format of every user_guides.json: how a person uses each feature of the user-features.json beside it. It holds only what is written nowhere else: what a feature is for, its example, its switch and why a system lacks it come from the feature. The names of menus, settings and windows are references, {menu:id} {setting:path} {phone:id} {panel:id} {window:id} {feature:id}, filled with the exact words of the app. Reader: tools/lib/features/user_guides.cjs.",
+	"title": "User guides of a module",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["schema", "guides"],
+	"properties": {
+		"schema": { "const": 1 },
+		"guides": { "type": "object", "additionalProperties": { "$ref": "#/$defs/guide" } }
+	},
+	"$defs": {
+		"words": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["en", "fr"],
+			"properties": {
+				"en": { "type": "string", "minLength": 5 },
+				"fr": { "type": "string", "minLength": 5 }
+			}
+		},
+		"lines": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/words" } },
+		"bySystem": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"computers": { "$ref": "#/$defs/lines" },
+				"phones": { "$ref": "#/$defs/lines" },
+				"windows": { "$ref": "#/$defs/lines" },
+				"macos": { "$ref": "#/$defs/lines" },
+				"linux": { "$ref": "#/$defs/lines" },
+				"android": { "$ref": "#/$defs/lines" },
+				"ios": { "$ref": "#/$defs/lines" }
+			}
+		},
+		"guide": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["steps"],
+			"properties": {
+				"steps": {
+					"$ref": "#/$defs/bySystem",
+					"description": "One gesture a step. The list of a system replaces that of its family."
+				},
+				"tips": { "$ref": "#/$defs/lines" },
+				"limits": { "$ref": "#/$defs/bySystem" },
+				"related": {
+					"type": "array",
+					"minItems": 1,
+					"items": { "type": "string", "minLength": 1 },
+					"description": "Features, by id; each of them shows this one in return."
+				},
+				"pictures": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["window", "alt"],
+						"properties": {
+							"window": { "type": "string", "minLength": 1 },
+							"alt": { "$ref": "#/$defs/words" }
+						}
+					}
+				}
+			}
+		}
+	}
+}

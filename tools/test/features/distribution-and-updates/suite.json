@@ -843,7 +843,7 @@
 		},
 		{
 			"id": "site-page-bundles",
-			"ordinal": 1480,
+			"ordinal": 1481,
 			"name": "a Lab page the site publishes loads every script once and in order from a few files, and the registry's index holds its layouts",
 			"cmd": "node",
 			"args": ["tools/test/test-site-page-bundles.cjs"],
