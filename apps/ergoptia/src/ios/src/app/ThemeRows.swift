@@ -42,3 +42,18 @@ struct ShareTheme: View {
 		}
 	}
 }
+
+/// The theme Android draws from the wallpaper, in gray: a touch says why this system has none.
+struct WallpaperTheme: View {
+	@State private var asks = false
+
+	var body: some View {
+		Button {
+			asks = true
+		} label: {
+			Text(Texts.Themes.wallpaperOff).foregroundStyle(Color.beside)
+		}
+		.accessibilityIdentifier("theme-wallpaper")
+		.alert(Texts.Themes.wallpaperWhy, isPresented: $asks) { Button("OK", role: .cancel) {} }
+	}
+}

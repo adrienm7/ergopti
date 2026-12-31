@@ -540,6 +540,53 @@ public class ThemesTest extends Bench {
 		shot(root, "page_editor");
 	}
 
+	/** The theme of the wallpaper wears the colors Android draws from it, unlike the one that follows the night, and says so. */
+	@Test
+	public void theWallpaperGivesItsColors() throws Exception {
+		open();
+		for (String qualifier : new String[] { "+notnight", "+night" }) {
+			org.robolectric.RuntimeEnvironment.setQualifiers(qualifier);
+			boolean night = Palette.night(k);
+			Palette wall = Palette.of(k, "dynamic"),
+				system = Palette.of(k, "system");
+			Assert.assertEquals(
+				k.getColor(night ? android.R.color.system_accent2_900 : android.R.color.system_accent2_100),
+				wall.back
+			);
+			Assert.assertEquals(
+				k.getColor(night ? android.R.color.system_accent2_700 : android.R.color.system_accent2_10),
+				wall.key
+			);
+			Assert.assertNotEquals(system.back, wall.back);
+			Assert.assertTrue(Palette.contrast(wall.ink, wall.key) >= Shared.Look.CONTRAST_TEXT);
+		}
+		String said = Shared.Texts.THEMES_WALLPAPER_HINT.replace("{theme}", "Couleurs du fond d’écran");
+		Assert.assertTrue(told(said));
+	}
+
+	/** An Android that draws no color from the wallpaper says from which one it does. */
+	@Test
+	@org.robolectric.annotation.Config(sdk = 26)
+	public void anOlderAndroidHasNoColorsOfTheWallpaper() throws Exception {
+		open();
+		Assert.assertTrue(told(Shared.Texts.THEMES_WALLPAPER_OLD.replace("{theme}", "Couleurs du fond d’écran")));
+	}
+
+	private boolean told(String text) throws Exception {
+		Reglages a = page();
+		a.show(Reglages.THEME);
+		View root = a.findViewById(android.R.id.content);
+		root.measure(
+			View.MeasureSpec.makeMeasureSpec(WIDE, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY)
+		);
+		root.layout(0, 0, WIDE, 4000);
+		shot(root, "page_wallpaper_" + android.os.Build.VERSION.SDK_INT);
+		java.util.ArrayList<View> found = new java.util.ArrayList<View>();
+		a.getWindow().getDecorView().findViewsWithText(found, text, View.FIND_VIEWS_WITH_TEXT);
+		return !found.isEmpty();
+	}
+
 	/** Every theme on one sheet, to look at them together. */
 	@Test
 	public void sheet() throws Exception {

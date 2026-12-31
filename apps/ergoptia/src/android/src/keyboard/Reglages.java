@@ -1452,6 +1452,8 @@ public final class Reglages
 			LinearLayout tile = new LinearLayout(this);
 			tile.setOrientation(LinearLayout.VERTICAL);
 			tile.setGravity(Gravity.CENTER);
+			tile.setMinimumHeight(ui.px(76));
+			tile.setPadding(ui.px(4), ui.px(4), ui.px(4), ui.px(4));
 			GradientDrawable g = Ui.shape(p.back, ui.px(14));
 			g.setStroke(ui.px(now ? 3 : 1), now ? ui.hot : ui.line);
 			tile.setBackground(g);
@@ -1473,6 +1475,7 @@ public final class Reglages
 			tile.addView(keys, new LinearLayout.LayoutParams(-2, -2));
 			TextView name = ui.text(Palette.THEME_NAMES[i], 13, p.contrastOnBack(), now);
 			name.setPadding(0, ui.px(5), 0, 0);
+			name.setGravity(Gravity.CENTER);
 			tile.addView(name, new LinearLayout.LayoutParams(-2, -2));
 			tile.setContentDescription("Thème " + Palette.THEME_NAMES[i]);
 			tile.setSelected(now);
@@ -1487,7 +1490,11 @@ public final class Reglages
 			);
 			all.add(tile);
 		}
-		grid(all, 3, ui.px(76));
+		// As high as the longest name of the row asks for.
+		grid(all, 3, LinearLayout.LayoutParams.MATCH_PARENT);
+		String said =
+			Palette.themes() < Palette.THEMES.length ? Shared.Texts.THEMES_WALLPAPER_OLD : Shared.Texts.THEMES_WALLPAPER_HINT;
+		ui.note(said.replace("{theme}", Palette.named("dynamic")));
 		ui.known("Thème", Palette.THEME_NAMES, ui.column());
 	}
 

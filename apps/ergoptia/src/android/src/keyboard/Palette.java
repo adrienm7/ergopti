@@ -176,6 +176,7 @@ final class Palette {
 		boolean system = night(c),
 			night = theme.equals("dark") || (!theme.equals("light") && system),
 			own = theme.equals("custom");
+		boolean wallpaper = theme.equals("dynamic") && Build.VERSION.SDK_INT >= 31;
 		int neutral = NEUTRAL,
 			usual =
 				ready >= 0
@@ -184,7 +185,7 @@ final class Palette {
 						? Color.HSVToColor(new float[] { HUES[hue][1], ACCENT_FULL, 1 })
 						: ACCENT,
 			accent = theme.equals(theme(s)) ? s.getInt("cHot", usual) : usual;
-		if (theme.equals("dynamic") && Build.VERSION.SDK_INT >= 31) {
+		if (wallpaper) {
 			neutral = mix(BLACK, c.getColor(android.R.color.system_neutral1_900), .8f);
 			accent = c.getColor(night ? android.R.color.system_accent1_200 : android.R.color.system_accent1_600);
 		}
@@ -209,6 +210,11 @@ final class Palette {
 			p.back = Color.HSVToColor(new float[] { HUES[hue][0], .77f, .22f });
 			p.key = Color.HSVToColor(new float[] { HUES[hue][0], .62f, .33f });
 			p.ink = WHITE;
+		} else if (wallpaper) {
+			// The shades Android itself dresses its panels with: grays with a touch of the wallpaper looked like « Système ».
+			p.back = c.getColor(night ? android.R.color.system_accent2_900 : android.R.color.system_accent2_100);
+			p.key = c.getColor(night ? android.R.color.system_accent2_700 : android.R.color.system_accent2_10);
+			p.ink = c.getColor(night ? android.R.color.system_accent2_50 : android.R.color.system_accent2_900);
 		} else if (night) {
 			p.back = mix(neutral, WHITE, .04f);
 			p.key = mix(neutral, WHITE, .17f);
