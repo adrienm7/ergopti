@@ -1,4 +1,4 @@
---- common/tests/lua/core/runner_temporary_folder_contract.lua
+--- common/tests/lua/runner/temporary_folder_contract.lua
 
 --- ==============================================================================
 --- MODULE: Shared Lua Runner Temporary Folder Contract
@@ -12,8 +12,8 @@ local M = {}
 -- What a new test process does first: it isolates, then keeps a file of a fixed name.
 local PROCESS = [[
 package.path = arg[1]
-local folder = require("tests.lua.core.runner_temporary_folder").isolate()
-assert(folder == require("tests.lua.core.runner_temporary_folder").isolate(), "a second call moved the folder")
+local folder = require("tests.lua.runner.temporary_folder").isolate()
+assert(folder == require("tests.lua.runner.temporary_folder").isolate(), "a second call moved the folder")
 local file = assert(io.open(os.getenv("TMPDIR") .. "/fixed_name", "w"))
 file:close()
 local names = {}
@@ -53,7 +53,7 @@ function M.run(helpers)
 
 		helpers.it("the runner itself, and a program it starts, use its own folder (runner-temporary-folder)", function()
 			local own = os.getenv("TMPDIR")
-			helpers.assert_eq(own, require("tests.lua.core.runner_temporary_folder").isolate())
+			helpers.assert_eq(own, require("tests.lua.runner.temporary_folder").isolate())
 			local pipe = assert(io.popen("printf %s \"$TMPDIR\""))
 			local child = pipe:read("*a")
 			pipe:close()

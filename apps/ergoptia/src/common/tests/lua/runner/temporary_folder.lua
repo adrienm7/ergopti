@@ -1,4 +1,4 @@
---- common/tests/lua/core/runner_temporary_folder.lua
+--- common/tests/lua/runner/temporary_folder.lua
 
 --- ==============================================================================
 --- MODULE: Lua Runner Temporary Folder

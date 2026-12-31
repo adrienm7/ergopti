@@ -64,7 +64,7 @@ files were judged again: `error_dialog.lua` and `global_actions_transaction.lua`
 ## Tests that fail beside themselves
 
 **Repaired on 31 December** (branch `mutation/doubtful_kills_macos`): both Lua runners give each process its own temporary
-folder (`common/tests/lua/core/runner_temporary_folder.lua`), so no test shares a file with another process. Twelve copies of
+folder (`common/tests/lua/runner/temporary_folder.lua`), so no test shares a file with another process. Twelve copies of
 each file below, run at once in one TMPDIR, are green. A 23rd unstable file had another cause, repaired too:
 `packages/features/apps/tests/linux/unit/test_encryptor_handles.lua` listed its open files from a child that could look too
 early (red 9 times out of 24 on unchanged code).

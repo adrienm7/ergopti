@@ -54,8 +54,8 @@ package.path = table.concat({
 -- common/tests/lua/core/runner_home.lua). Done before any module resolves a path.
 require("tests.lua.core.runner_home").isolate()
 -- Nor share its temporary files with another test process
--- (common/tests/lua/core/runner_temporary_folder.lua).
-require("tests.lua.core.runner_temporary_folder").isolate()
+-- (common/tests/lua/runner/temporary_folder.lua).
+require("tests.lua.runner.temporary_folder").isolate()
 -- Production spawns run with poisoned fakes first on PATH: a command that
 -- names a program without its absolute path fails the run
 -- (common/tests/lua/core/runner_poisoned_path.lua).

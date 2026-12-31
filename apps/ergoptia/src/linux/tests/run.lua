@@ -61,8 +61,8 @@ end
 -- common/tests/lua/core/runner_home.lua). Done before any module resolves a path.
 require("tests.lua.core.runner_home").isolate()
 -- Nor share its temporary files with another test process
--- (common/tests/lua/core/runner_temporary_folder.lua).
-require("tests.lua.core.runner_temporary_folder").isolate()
+-- (common/tests/lua/runner/temporary_folder.lua).
+require("tests.lua.runner.temporary_folder").isolate()
 -- LuaJIT draws the same numbers in every process, so two suites running side by
 -- side would build the same « random » scratch names and share those files.
 do

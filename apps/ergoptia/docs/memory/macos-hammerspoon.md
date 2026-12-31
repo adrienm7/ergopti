@@ -509,7 +509,7 @@ routes it explicitly (`Config._set_config_file_for_test` with
 
 ### project-lua-runners-own-their-temporary-folder
 
-Both Lua runners then call `common/tests/lua/core/runner_temporary_folder.lua`: the
+Both Lua runners then call `common/tests/lua/runner/temporary_folder.lua`: the
 process, and every program it starts, gets a fresh folder inside the TMPDIR it was
 given, removed on exit. Before, hundreds of fixtures wrote a fixed or
 clock-second name straight into the shared TMPDIR, so a test went red beside
