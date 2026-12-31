@@ -326,6 +326,46 @@ public class InUseTest extends Bench {
 		assertEquals("ergol", layout());
 	}
 
+	/** With a list, an application is given one of its keyboards; a layout chosen for it before stays among them. */
+	@Test
+	public void thePageOfAnApplicationListsThem() throws Exception {
+		three();
+		start(1080);
+		in("org.mail");
+		p().edit().putString(PerApp.key("org.mail", PerApp.LAYOUT), "qwertz").commit();
+		Reglages a = page();
+		a.show(Reglages.APPS);
+		settled();
+		touch(a, "org.mail");
+		List<String> all = texts(a);
+		assertTrue(all.toString(), all.contains(Shared.Texts.KEYBOARDS_ONE_HELP));
+		assertFalse(all.contains("Parmi les dernières utilisées"));
+		touch(a, Shared.Texts.KEYBOARDS_ONE_HELP);
+		android.widget.ListView l = ((android.app.AlertDialog) ShadowDialog.getLatestDialog()).getListView();
+		List<String> offered = new ArrayList<String>();
+		for (int i = 0; i < l.getAdapter().getCount(); i++) offered.add(String.valueOf(l.getAdapter().getItem(i)));
+		assertEquals(offered.toString(), 5, offered.size());
+		assertEquals(InUse.title(a, InUse.all(a).of("k2")), offered.get(2));
+		assertEquals(Store.name(a, "qwertz"), offered.get(4));
+		choose(offered.get(2));
+		assertEquals("keyboard:k2", p().getString(PerApp.key("org.mail", PerApp.LAYOUT), ""));
+	}
+
+	/** A list that nothing can read goes, and what else it might hold in a file of settings. */
+	@Test
+	public void aDamagedListGoes() {
+		three();
+		assertTrue(Known.takes(InUse.LIST, p().getString(InUse.LIST, "")));
+		assertFalse(Known.takes(InUse.LIST, "[]"));
+		assertFalse(Known.takes(InUse.LIST, "no list"));
+		assertFalse(Known.takes(InUse.LIST, 3));
+		assertFalse(Known.takes(InUse.NOW, true));
+		p().edit().putString(InUse.LIST, "[{").commit();
+		Known.mend(org.robolectric.RuntimeEnvironment.getApplication());
+		assertFalse(InUse.listed(p()));
+		assertEquals("azerty", InUse.all(org.robolectric.RuntimeEnvironment.getApplication()).of("").layout);
+	}
+
 	private void in(String app) {
 		k.i.packageName = app;
 		k.onStartInput(k.i, false);

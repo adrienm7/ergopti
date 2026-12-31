@@ -235,8 +235,10 @@ final class Known {
 		put(
 			new Rule() {
 				boolean takes(Object v) {
+					if (!(v instanceof String)) return false;
 					try {
-						return v instanceof String && !OwnKeyboards.read((String) v).all.isEmpty();
+						OwnKeyboards.read((String) v);
+						return true;
 					} catch (JSONException e) {
 						return false;
 					}
