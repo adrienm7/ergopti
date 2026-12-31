@@ -124,6 +124,59 @@ final class SuspendedImageListenerBoundTests: XCTestCase {
 		}
 	}
 
+	/// Until the engine listens, a file its guardian admitted may not change: it is ended long before its limit.
+	func testAnEngineWhoseFilesChangeBeforeItListensIsEndedAtOnce() throws {
+		let changes: [(String, () throws -> Void)] = [
+			("session", { XCTAssertEqual(chmod(self.scene.session, 0o644), 0) }),
+			("network", { XCTAssertEqual(chmod(self.scene.network, 0o644), 0) }),
+			("worker", {
+				let file = try XCTUnwrap(FileHandle(forWritingAtPath: self.scene.worker))
+				try file.seekToEnd(); try file.write(contentsOf: Data("more".utf8)); try file.close()
+			})
+		]
+		for (name, change) in changes {
+			let guardian = try active("said('ran'); sleep 60;"), began = Date()
+			defer { guardian.end() }
+			LeaseGuardianFixture.until("the engine runs") { self.scene.exists("ran") }
+			try change()
+			XCTAssertEqual(rest(guardian), ended, name)
+			XCTAssertEqual(guardian.exit(), 0, name)
+			XCTAssertLessThan(Date().timeIntervalSince(began), 10, name)
+			for path in [scene.session, scene.network] { XCTAssertEqual(chmod(path, 0o600), 0) }
+			try FileManager.default.removeItem(atPath: scene.home.path + "/ran")
+			try renewSecrets()
+		}
+	}
+
+	/// Once it listens they have served: their change no longer ends it.
+	func testTheFilesOfAnEngineThatListensMayChange() throws {
+		let guardian = try active("reach(); \(word) said('taken'); select(undef, undef, undef, 0.2) until -e 'changed'; select(undef, undef, undef, 0.5); said('alive'); sleep 60;")
+		defer { guardian.end() }
+		XCTAssertEqual(guardian.next(), bound)
+		LeaseGuardianFixture.until("the guardian closed its half") { self.scene.exists("taken") }
+		XCTAssertEqual(chmod(scene.session, 0o644), 0)
+		try scene.write("", scene.home.path + "/changed")
+		LeaseGuardianFixture.until("the engine still runs") { self.scene.exists("alive") }
+		guardian.say("CANCEL\n")
+		XCTAssertEqual(rest(guardian), ended)
+		XCTAssertEqual(guardian.exit(), 0)
+	}
+
+	/// An engine that waits for its secrets has nothing to say yet: its empty files do not end it.
+	func testAnEngineThatWaitsForItsSecretsIsLeftInPeace() throws {
+		try scene.serve(reach + "\nreach(); \(word) exit 0;")
+		let guardian = try scene.start()
+		defer { guardian.end() }
+		XCTAssertEqual(guardian.next()?.hasPrefix("V1 IMAGE_READY "), true)
+		Thread.sleep(forTimeInterval: 0.5)
+		try scene.release()
+		guardian.say("ACTIVATE\n")
+		XCTAssertEqual(guardian.next(), "V1 ACTIVE")
+		XCTAssertEqual(guardian.next(), bound)
+		XCTAssertEqual(rest(guardian), suspendedImageRetired(0))
+		XCTAssertEqual(guardian.exit(), 0)
+	}
+
 	/// The files of the secrets, empty again for the next guardian: the same files, which the request names.
 	private func renewSecrets() throws {
 		for path in [scene.session, scene.network] {
