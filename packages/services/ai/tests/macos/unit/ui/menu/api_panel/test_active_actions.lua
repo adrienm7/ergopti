@@ -80,16 +80,6 @@ helpers.describe("API active entry Test", function()
 			end)
 		end
 	end)
-
-	helpers.it("reports a probe that is not sent or raises", function()
-		for _, fault in ipairs({ "refused", "raised" }) do
-			world_lib.run(two(), function(w)
-				if fault == "refused" then w.test_dispatched = false else w.test_raises = true end
-				helpers.assert_eq(row(world_lib.build(w), TEST).action(), false)
-				helpers.assert_true(logged(w, "error"):find("API test dispatch failed", 1, true) ~= nil)
-			end)
-		end
-	end)
 end)
 
 helpers.describe("API active entry Test (2)", function()
@@ -287,16 +277,6 @@ helpers.describe("API System 1-only entry rows", function()
 		end)
 	end)
 
-	helpers.it("reports a probe that is not sent or raises", function()
-		for _, fault in ipairs({ "refused", "raised" }) do
-			world_lib.run(jevs(), function(w)
-				if fault == "refused" then w.test_dispatched = false else w.test_raises = true end
-				helpers.assert_eq(row(world_lib.build(w), TEST .. " (").action(), false)
-				helpers.assert_true(logged(w, "error"):find("API test dispatch failed", 1, true) ~= nil)
-			end)
-		end
-	end)
-
 	helpers.it("confirms and removes it, keeping the backend and warming it again", function()
 		world_lib.run(jevs(), function(w)
 			w.alert_choice = "first"
@@ -451,6 +431,9 @@ helpers.describe("API add of a System 1-only provider (2)", function()
 			helpers.assert_eq(w.warmups, { "api_add_entry_rollback" })
 			helpers.assert_eq(w.updates, 1)
 			helpers.assert_true(logged(w, "error"):find("probe raised", 1, true) ~= nil)
+			helpers.assert_eq(#w.notices, 1, "the user is told")
+			helpers.assert_eq(w.notices[1].title, "menu.llm.api_unreachable_title")
+			helpers.assert_eq(w.notices[1].level, "error")
 			helpers.assert_eq(row(world_lib.build(w), "openai/m-a").disabled, nil)
 		end)
 	end)

@@ -255,6 +255,28 @@ local function notify_probe_failure(label, detail)
 		offline and "info" or "error")
 end
 
+--- Sends one probe. A send that raises calls neither callback, so the user is
+--- told here, unless a verdict was already given before it raised.
+--- @param api_remote table The remote backend.
+--- @param label string The entry's automatic name.
+--- @param entry table The entry to probe.
+--- @param spec table|nil The shared probe, nil for a decisions provider.
+--- @param on_ok function Called with (reply, elapsed_ms).
+--- @param on_fail function Called with (reason, detail).
+--- @return boolean started True when the probe was sent.
+local function send_probe(api_remote, label, entry, spec, on_ok, on_fail)
+	local answered = false
+	local call_ok, dispatched = xpcall(function()
+		return api_remote.test_request(entry, spec,
+			function(...) answered = true; on_ok(...) end,
+			function(...) answered = true; on_fail(...) end)
+	end, debug.traceback)
+	if call_ok and dispatched == true then return true end
+	Logger.error(LOG, "API test dispatch failed: %s", tostring(dispatched))
+	if not call_ok and not answered then notify_probe_failure(label) end
+	return false
+end
+
 --- Tells whether an entry's provider serves the agent's System 1 only (a
 --- decisions provider such as TypeSafe's Jev): such an entry is never the
 --- prediction backend, so it is kept out of the entry pickers and managed by
@@ -337,6 +359,7 @@ local function add_system1_entry(add)
 		if mutation_is_current(my_add_gen) then
 			finish_mutation()
 			restore_entries()
+			notify_probe_failure(label)
 			pcall_log("update_menu(add system1 raised)", add.update_menu)
 		end
 		return false
@@ -358,16 +381,9 @@ local function system1_entry_rows(ctx, api_remote, entry, busy, label)
 		disabled = busy or nil,
 		action = (not busy) and function()
 			Logger.info(LOG, "API test dispatched for '%s' (model %s).", label, tostring(entry.model or ""))
-			local call_ok, dispatched = xpcall(function()
-				return api_remote.test_request(entry, nil,
-					function(reply, ms) notify_probe_answer(label, reply, ms) end,
-					function(_, detail) notify_probe_failure(label, detail) end)
-			end, debug.traceback)
-			if not call_ok or dispatched ~= true then
-				Logger.error(LOG, "API test dispatch failed: %s", tostring(dispatched))
-				return false
-			end
-			return true
+			return send_probe(api_remote, label, entry, nil,
+				function(reply, ms) notify_probe_answer(label, reply, ms) end,
+				function(_, detail) notify_probe_failure(label, detail) end)
 		end or nil,
 	}
 	local remove_row = {
@@ -712,7 +728,7 @@ function M.build(ctx)
 										else
 											Logger.info(LOG, "API test dispatched for '%s' (model %s).",
 												new_name, new_entry.model)
-											api_remote.test_request(new_entry, spec,
+											send_probe(api_remote, new_name, new_entry, spec,
 												function(reply, ms)
 													notify_probe_answer(new_name, reply, ms)
 												end,
@@ -831,27 +847,20 @@ function M.build(ctx)
 			-- menu click can be told apart from a handler failure.
 			Logger.info(LOG, "API test dispatched for '%s' (model %s).",
 				probed_label, tostring(probed_entry.model or ""))
-			local call_ok, dispatched = xpcall(function()
-				return api_remote.test_request(probed_entry, spec,
-					function(reply, ms)
-						if api_remote.get_active_entry_id() ~= probed_id then return end
-						local still_there = false
-						for _, e in ipairs(api_remote.get_entries() or {}) do
-							if e.id == probed_id then still_there = true; break end
-						end
-						if not still_there then return end
-						notify_probe_answer(probed_label, reply, ms)
-					end,
-					function(_reason, detail)
-						if api_remote.get_active_entry_id() ~= probed_id then return end
-						notify_probe_failure(probed_label, detail)
-					end)
-			end, debug.traceback)
-			if not call_ok or dispatched ~= true then
-				Logger.error(LOG, "API test dispatch failed: %s", tostring(dispatched))
-				return false
-			end
-			return true
+			return send_probe(api_remote, probed_label, probed_entry, spec,
+				function(reply, ms)
+					if api_remote.get_active_entry_id() ~= probed_id then return end
+					local still_there = false
+					for _, e in ipairs(api_remote.get_entries() or {}) do
+						if e.id == probed_id then still_there = true; break end
+					end
+					if not still_there then return end
+					notify_probe_answer(probed_label, reply, ms)
+				end,
+				function(_reason, detail)
+					if api_remote.get_active_entry_id() ~= probed_id then return end
+					notify_probe_failure(probed_label, detail)
+				end)
 		end,
 	}, { llm_api_active_ready = active_commands_ready })
 

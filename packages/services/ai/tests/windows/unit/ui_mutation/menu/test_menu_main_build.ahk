@@ -353,7 +353,7 @@ _MNU_EmitProfileRow() {
 		AssertEqual("llm_profile_parent_ahk", C.ParentArgs[1])
 		AssertEqual("llm_profile_parent", C.ParentArgs[2])
 		AssertEqual("", C.ParentArgs[4]["llm_profile_parent_caption"].Call())
-		AssertTrue(C.ParentArgs[4]["llm_profile_parent_ready"].Call())
+		AssertEqual(1, C.ParentArgs[4].Count, "the caption is the parent's only state")
 		AssertEqual(0, _MNU_Count(C.Children[1]), "the admission probe child is deleted")
 		AssertEqual(1, C.Pruned.Length)
 		AssertTrue(C.Pruned[1] == C.Children[1])

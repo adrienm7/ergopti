@@ -561,7 +561,6 @@ _LLM_Menu_ShowAllReady() {
 _LLM_Menu_DisplayRows(Position := "all") {
 	global _LLM_Menu
 	Rows := []
-	n := _LLM_Menu["n_predictions"]
 
 	; Inline auto-type — when on, the prediction is typed directly into
 	; the active app instead of showing in a tooltip (Copilot-style). The

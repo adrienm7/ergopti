@@ -584,7 +584,7 @@ _LLM_Menu_EmitRow(TargetMenu, id, CapturedWarningRows := unset) {
 		; An empty scalar is valid for the existing translated prefix contract.
 		AdmissionChild := Menu()
 		try ParentAdmission := MenuRenderer_GroupRow("llm_profile_parent_ahk", "llm_profile_parent", AdmissionChild,
-			Map("llm_profile_parent_caption", (*) => "", "llm_profile_parent_ready", (*) => true))
+			Map("llm_profile_parent_caption", (*) => ""))
 		finally {
 			try AdmissionChild.Delete()
 			finally MenuDispatcher_PruneMenu(AdmissionChild)
@@ -735,8 +735,7 @@ _LLM_Menu_ProfileParentRows(NativeChild, Caption) {
 	Root := _MR_GetManifestRoot()
 	ParentDefinition := Root.Get("llm_profile_parent_ahk", false)
 	FrameDefinition := Root.Get("llm_profile_parent_frame_ahk", false)
-	Getters := Map("llm_profile_parent_caption", (*) => Caption,
-		"llm_profile_parent_ready", (*) => true)
+	Getters := Map("llm_profile_parent_caption", (*) => Caption)
 	Parent := MenuRenderer_GroupRow("llm_profile_parent_ahk", "llm_profile_parent", NativeChild, Getters)
 	if !(Parent is Map)
 		return false

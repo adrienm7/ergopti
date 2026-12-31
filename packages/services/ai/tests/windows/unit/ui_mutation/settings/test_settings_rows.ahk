@@ -336,6 +336,8 @@ _SET_DisplayRows() {
 			Menu_["pred_indent"] := 1
 			AssertTrue(_LLM_Menu_DisplayRows("remaining")[1]["checked"])
 			AssertEqual(0, _LLM_Menu_DisplayRows("trailing").Length)
+			Menu_.Delete("n_predictions")
+			AssertEqual(2, _LLM_Menu_DisplayRows().Length, "the display rows do not depend on the number of predictions")
 		}
 	}
 }

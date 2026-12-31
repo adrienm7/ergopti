@@ -858,6 +858,12 @@ _LLM_Menu_ApiTestSurface(Title, Body, Icon, Ok, NotifyFn := 0) {
 	return true
 }
 
+; Tells that the probe of an entry could not start, as a probe without an answer.
+_LLM_Menu_ApiTestTellFailure(Name, NotifyFn) {
+	Tip := _LLM_Menu_ApiTestTip(false, Name, 0, "")
+	_LLM_Menu_ApiTestSurface(Tip["title"], Tip["body"], "Icon!", false, NotifyFn)
+}
+
 ; Sends the shared minimal probe (api_providers.json test_request, verbatim)
 ; to the active entry and surfaces the verdict. Unlike the save-time /models
 ; ping this proves the full path: credentials, model id and body format.
@@ -934,6 +940,7 @@ _LLM_Menu_TestActiveApiEntry(NotifyFn := 0, EntryId := "") {
 		"identity", EntryId))
 	catch as Err {
 		try LoggerError("LLM", "API test owner acquisition failed: {1}.", Err.Message)
+		_LLM_Menu_ApiTestTellFailure(Name, NotifyFn)
 		return false
 	}
 	Owner["api_failure_epoch"] := ++_LLM_Menu_ApiFailureEpoch
@@ -994,8 +1001,7 @@ _LLM_Menu_TestActiveApiEntry(NotifyFn := 0, EntryId := "") {
 			return false
 		try LoggerError("LLM", "API test dispatch failed: {1}.", Err.Message)
 		_LLM_Menu_ApiTestProgressHide(Progress)
-		Tip := _LLM_Menu_ApiTestTip(false, Name, 0, "")
-		_LLM_Menu_ApiTestSurface(Tip["title"], Tip["body"], "Icon!", false, NotifyFn)
+		_LLM_Menu_ApiTestTellFailure(Name, NotifyFn)
 		return false
 	}
 	; A synchronously failed dispatch already ran the completion above: never

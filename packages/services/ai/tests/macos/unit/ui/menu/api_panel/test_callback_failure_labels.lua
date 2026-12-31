@@ -84,6 +84,10 @@ local OPERATIONS = {
 		row(world_lib.build(w), "menu.llm.api_test_entry").action()
 		w.tests[1].fail("x", nil)
 	end },
+	{ "test raised", { "notify(api_test_fail)" }, function(w)
+		w.test_raises = true
+		row(world_lib.build(w), "menu.llm.api_test_entry").action()
+	end },
 	{ "test without a spec", { "notify(api_test_no_spec)" }, function(w)
 		w.spec = nil
 		row(world_lib.build(w), "menu.llm.api_test_entry").action()
@@ -109,7 +113,7 @@ local OPERATIONS = {
 	{ "System 1 addition", { "update_menu(add system1 committed)", "notify(api_test_ok)" }, function(w) system1(w); w.tests[1].ok("hi", 1) end },
 	{ "System 1 unsaved", { "notify(api persistence failure)", "update_menu(add system1 persistence rollback)" }, function(w) w.persist_mode = "fail"; system1(w); w.tests[1].ok("hi", 1) end },
 	{ "System 1 refused", { "notify(api_test_fail)", "update_menu(add system1 rollback)" }, function(w) system1(w); w.tests[1].fail("x", nil) end },
-	{ "System 1 probe raised", { "update_menu(add system1 raised)" }, function(w) w.test_raises = true; system1(w) end },
+	{ "System 1 probe raised", { "notify(api_test_fail)", "update_menu(add system1 raised)" }, function(w) w.test_raises = true; system1(w) end },
 	{ "local server", { "update_menu(local server)" }, function(w) w.panel.apply_local_server(w.ctx, "lmstudio", { model = "m" }) end, local_server },
 	{ "local server refused", { "notify(api persistence failure)", "update_menu(local server rollback)" }, function(w)
 		w.persist_mode = "fail"

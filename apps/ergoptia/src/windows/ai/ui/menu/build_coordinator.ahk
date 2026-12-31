@@ -85,10 +85,11 @@ class LLMMenuBuildCoordinator {
 			"aux_completion", true, "backend_committed", true, "backend_lifecycle", true,
 			"deps_failure", true, "live_mode", true, "local_servers_applied", true,
 			"local_servers_deferred_discovery", true, "local_servers_initialized", true,
-			"local_servers_lifecycle_repaired", true, "local_servers_published", true,
+			"local_servers_lifecycle_repaired", true, "local_servers_paused", true,
+			"local_servers_paused_view", true, "local_servers_published", true,
 			"local_servers_rescan", true, "local_servers_view_prepared", true,
-			"model_committed", true, "ollama_port_committed", true,
-			"standard_committed", true, "toggle_committed", true)
+			"managed_post_pull", true, "model_committed", true, "ollama_port_committed", true,
+			"scope_restored", true, "standard_committed", true, "toggle_committed", true)
 		ClosedReason := Known.Has(Reason) ? Reason : "other"
 		try LoggerInfo("LLMBuildObservation." . ClosedReason,
 			"Build entered; generation={1}.", Generation)

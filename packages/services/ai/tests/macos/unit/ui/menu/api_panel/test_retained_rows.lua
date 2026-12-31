@@ -94,6 +94,20 @@ helpers.describe("API panel probe requests", function()
 		end)
 	end)
 
+	helpers.it("tells one verdict of a probe that answers and then raises", function()
+		for _, answer in ipairs({ "ok", "fail" }) do
+			world_lib.run(options(), function(w)
+				package.loaded["ai.engine"].api_remote.test_request = function(_, _, on_ok, on_fail)
+					if answer == "ok" then on_ok("hi", 5) else on_fail("refused", { message = "bad key" }) end
+					error("probe exploded", 0)
+				end
+				helpers.assert_eq(row(world_lib.build(w), TEST).action(), false)
+				helpers.assert_eq(#w.notices, 1)
+				helpers.assert_eq(w.notices[1].level, answer == "ok" and "success" or "error")
+			end)
+		end
+	end)
+
 	helpers.it("settles a decisions probe that answers and then raises once", function()
 		world_lib.run(options(), function(w)
 			package.loaded["ai.engine"].api_remote.test_request = function(_, _, _, on_fail)

@@ -272,9 +272,9 @@ _LifecycleMut_CoordinatorReasons(Env) {
 	Coordinator := LLMMenuBuildCoordinator(() => 1, () => false)
 	Known := ["boot", "post_pull", "aux_completion", "backend_committed", "backend_lifecycle", "deps_failure",
 		"live_mode", "local_servers_applied", "local_servers_deferred_discovery", "local_servers_initialized",
-		"local_servers_lifecycle_repaired", "local_servers_published", "local_servers_rescan",
-		"local_servers_view_prepared", "model_committed", "ollama_port_committed", "standard_committed",
-		"toggle_committed"]
+		"local_servers_lifecycle_repaired", "local_servers_paused", "local_servers_paused_view",
+		"local_servers_published", "local_servers_rescan", "local_servers_view_prepared", "managed_post_pull",
+		"model_committed", "ollama_port_committed", "scope_restored", "standard_committed", "toggle_committed"]
 	for Reason in Known {
 		AssertEqual(1, Coordinator.Request(Reason))
 		AssertEqual(A_Index, Env.Logs.Length, "one line per build")
