@@ -806,7 +806,8 @@ One name only for what is shared: `common` (`src/common/`,
 `catalog/common/`, `tests/common/`), never `core` (maintainer correction,
 2026-12-18). The `core` folders of the Ergoptia application are not that shared
 folder: they hold its logger, files, processes and start, and stay (section 9.13).
-Its windows, in `src/common/ui/`, are pages: their scripts may call the browser,
+They are the one common code that calls the system, and only by the calls that
+section lists. Its windows, in `src/common/ui/`, are pages: their scripts may call the browser,
 and nothing else that common code may not. Three axes: data in `catalog/` against code in `src/`; what is common
 (`src/common/`, `catalog/common/`) against per-OS folders; common against
 `languages/<lang>/`. Where a catalog is published apart (section 9.2), it
@@ -823,8 +824,13 @@ Gates:
   reason for every gap;
 - every platform's unit tests replay the shared
   `tests/common/unit/*.cases.json` tables;
-- the same entry points everywhere: `src/common/index` and `src/<os>/index`;
-- generated files live only in `_generated/`;
+- the same entry points everywhere: `src/common/index` and `src/<os>/index`. Nothing
+  imports the side of an application, so its `module.json` names in `starts` the
+  file each system starts;
+- generated files live only in `_generated/`; in the Ergoptia application, a file
+  written by hand around a generated block stays in place, a copy of a package
+  or a mirror of a published address counts for its package only, and a
+  third-party file whose bytes match its pinned hash is not judged as its code;
 - `npm run new:module` scaffolds the template.
 
 Mutation testing per module: a mutation config at the module root lists
@@ -1030,6 +1036,14 @@ they hold it together and mean nothing without it:
 | `onboarding`  | The first start, which presents every function                          |
 | `launcher`    | The macOS application that owns the permissions, the engine and Sparkle |
 | `install`     | The Linux installation and its permissions                              |
+
+The `core` of the application calls the system for every other module, since
+something has to (settled on 2026-12-31): its common code opens, renames and
+removes files, reads the clock and the time zone, and loads the file adapters of
+the driver. `CORE_CALLS` in `tools/lib/modules/module-template.cjs` lists these
+calls one by one, and a new kind is refused until it is listed. No package may do
+the same, and outside `core` the common code of the application makes no system
+call at all.
 
 Everything else moves, one module per batch, behind a mount: `dictionary`,
 `clipboard` and `apps` first, then the rest of `hotstrings`, `tap_hold`,

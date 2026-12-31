@@ -236,6 +236,21 @@ function missingPaths({ where = [], programs = [] }, dir, files) {
 }
 
 /**
+ * What is wrong with the files a manifest says its systems start.
+ * @param {{kind: string, starts?: Record<string, string>}} manifest
+ * @param {string} dir The module's folder.
+ * @param {Set<string>} files Every repository file.
+ * @returns {string[]} One message per refused file.
+ */
+function wrongStarts({ kind, starts = {} }, dir, files) {
+	const named = Object.entries(starts);
+	if (named.length && kind !== 'app') return ['only an application has « starts »'];
+	return named
+		.filter(([side, at]) => !at.startsWith(`src/${side}/`) || !files.has(`${dir}/${at}`))
+		.map(([side, at]) => `${side} starts « ${at} », which is no file of its own folder`);
+}
+
+/**
  * Validates every module from its files and returns the registry.
  * @param {{dir: string, manifest: string, files: Set<string>}[]} sources One
  * entry per module.json: its folder, raw text, and the repository-relative
@@ -244,7 +259,7 @@ function missingPaths({ where = [], programs = [] }, dir, files) {
  * The parsed schema and a reader returning a package.json text or null.
  * @returns {{name: string, dir: string, kind: string, group: string | null,
  * parent: string | null, packageName: string, description: string,
- * entry: string, test: string, platforms: Record<string, true | string>,
+ * entry: string, starts: Record<string, string>, test: string, platforms: Record<string, true | string>,
  * where: {task: string, path: string}[]}[]} Modules sorted by name.
  */
 function validateModules(sources, io) {
@@ -302,7 +317,8 @@ function validateModules(sources, io) {
 			if (pkg && pkg.name !== packageName)
 				problems.push(`${dir}/package.json: name « ${pkg.name} » must be « ${packageName} »`);
 		}
-		problems.push(...missingPaths(manifest, dir, files).map((text) => `${label}: ${text}`));
+		const refused = [...missingPaths(manifest, dir, files), ...wrongStarts(manifest, dir, files)];
+		problems.push(...refused.map((text) => `${label}: ${text}`));
 		modules.push({
 			name: manifest.name,
 			dir,
@@ -315,6 +331,7 @@ function validateModules(sources, io) {
 			test: manifest.test,
 			platforms: manifest.platforms,
 			programs: manifest.programs || [],
+			starts: manifest.starts || {},
 			where: manifest.where || []
 		});
 	}

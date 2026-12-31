@@ -318,6 +318,20 @@ function mirrorPaths(manifest = repoPaths.manifest) {
 }
 
 /**
+ * What the application holds without owning it: the copies the module mounts write, and the
+ * mirrors kept at an address installed clients fetch. Each counts for its package only.
+ * @param {{mount: string}[]} mounts Every mount file.
+ * @param {string[]} [mirrors] The frozen paths of the remote contracts.
+ * @returns {(file: string) => boolean} True for such a file of the application.
+ */
+function copyTest(mounts, mirrors = mirrorPaths()) {
+	const copies = new Set(mounts.map(({ mount }) => mount));
+	return (file) =>
+		file.startsWith(`${CORE_HOLDER}/`) &&
+		(copies.has(file) || mirrors.some((dir) => file.startsWith(`${dir}/`)));
+}
+
+/**
  * Reads the legacy list of the paths manifest.
  * @param {object} [manifest] The parsed paths manifest.
  * @returns {string[]} Its legacy path ids.
@@ -339,5 +353,6 @@ module.exports = Object.freeze({
 	childrenOf,
 	checkStructure,
 	legacyIds,
-	mirrorPaths
+	mirrorPaths,
+	copyTest
 });

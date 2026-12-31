@@ -178,6 +178,7 @@ const manifest = (name, kind, extra) => ({
 	...extra
 });
 const FILES = ['e.js', 'README.md'];
+const GO = `${SRC}/linux/go.lua`;
 const pkg = (name) => JSON.stringify({ name: `@ergopti/${name}` });
 const where = [
 	{ task: 'one', path: 'e.js' },
@@ -206,6 +207,7 @@ assert.deepEqual(
 			test: 't',
 			platforms: { web: true },
 			programs: [],
+			starts: {},
 			where
 		},
 		...['mm', 'zz'].map((name) => ({
@@ -220,9 +222,17 @@ assert.deepEqual(
 			test: 't',
 			platforms: { web: true },
 			programs: [],
+			starts: {},
 			where: []
 		}))
 	]
+);
+// An application names the file each system starts; a package is imported, and has an index.
+assert.deepEqual(
+	validate({
+		'apps/a': [manifest('a', 'app', { starts: { linux: GO } }), [...FILES, GO], pkg('a')]
+	})[0].starts,
+	{ linux: GO }
 );
 /** The refusals of planted modules. */
 function refusals(planted, schema) {
@@ -238,6 +248,20 @@ function refusals(planted, schema) {
 	assert.equal(first, 'invalid module manifests:');
 	return rest;
 }
+for (const [starts, folder, kind, expected] of [
+	[{ linux: GO }, `${PACKAGES}/features/a`, 'package', 'only an application has « starts »'],
+	[{ macos: GO }, 'apps/a', 'app', `macos starts « ${GO} », which is no file of its own folder`],
+	[
+		{ linux: `${SRC}/linux/no.lua` },
+		'apps/a',
+		'app',
+		`linux starts « ${SRC}/linux/no.lua », which is no file of its own folder`
+	]
+])
+	assert.deepEqual(
+		refusals({ [folder]: [manifest('a', kind, { starts }), [...FILES, GO], pkg('a')] }),
+		[`${folder}/module.json: ${expected}`]
+	);
 const single = (...module) => refusals({ 'apps/a': module });
 assert.deepEqual(
 	refusals({
