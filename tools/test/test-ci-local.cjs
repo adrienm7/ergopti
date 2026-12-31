@@ -393,7 +393,7 @@ function systemBus(work) {
 	}
 }
 
-/** The hosted runner has the GitHub client; a job that hands a step its token calls it. */
+/** What the hosted runner has and a job uses without installing it. */
 function runnerTools() {
 	const image = fs.readFileSync(
 		path.join(
@@ -404,7 +404,9 @@ function runnerTools() {
 		'utf8'
 	);
 	const installed = image.match(/apt-get install([\s\S]*?)&& rm/)[1].split(/\s+/);
-	assert.ok(installed.includes('gh'), 'the image of the runner has no gh');
+	// libxkbcommon0: the hosted runner carries it, and the unit tests load it without installing it.
+	for (const name of ['gh', 'libxkbcommon0'])
+		assert.ok(installed.includes(name), `the image of the runner has no ${name}`);
 }
 
 /** Only a run where every job ran green ends green. */

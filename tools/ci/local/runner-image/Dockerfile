@@ -16,7 +16,7 @@ RUN apt-get update \
 	&& apt-get install -y --no-install-recommends \
 		apt-utils bash-completion binutils bison brotli build-essential bzip2 ca-certificates \
 		cmake curl dbus dbus-x11 dnsutils docker.io docker-buildx file flex fakeroot fonts-dejavu-core fonts-liberation \
-		fonts-noto-color-emoji g++ gawk gettext gh git gnupg iproute2 iputils-ping jq kmod less libssl-dev \
+		fonts-noto-color-emoji g++ gawk gettext gh git gnupg iproute2 iputils-ping jq kmod less libssl-dev libxkbcommon0 \
 		locales lsb-release lsof make netcat-openbsd ninja-build openssl patchelf perl \
 		pkg-config procps psmisc python3 python3-dev python3-pip python3-venv rsync shellcheck socat \
 		software-properties-common sqlite3 ssh strace sudo systemd time tree tzdata unzip wget \
