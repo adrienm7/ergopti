@@ -3,7 +3,15 @@
 	"names": {
 		"_shared": "ergoptia.shared"
 	},
-	"observed": ["js-0226", "js-0562", "js-0564", "module-mounts"],
+	"observed": [
+		"android-app",
+		"ios-app",
+		"js-0226",
+		"js-0562",
+		"js-0564",
+		"module-mounts",
+		"tools-ci-change-impact-classify"
+	],
 	"groups": [
 		{
 			"id": "tools-diagnostics",
