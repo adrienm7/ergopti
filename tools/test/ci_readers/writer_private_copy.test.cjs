@@ -43,7 +43,7 @@ const WRITER =
 function run(t, args, env = {}) {
 	const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-writer-')));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-	const build = path.join(root, 'copy', rel('tools.build'));
+	const build = path.join(root, 'copy', rel('tools.build', 'generators'));
 	fs.mkdirSync(build, { recursive: true });
 	for (const name of ['gen-all.cjs', 'other.cjs']) fs.writeFileSync(path.join(build, name), WRITER);
 	fs.writeFileSync(path.join(root, 'plant.cjs'), PLANT);

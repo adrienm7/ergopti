@@ -897,5 +897,10 @@
 		"file": "tools/build/core_sdk/sdk_source_mutation_test.py",
 		"old": "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))",
 		"new": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"tests\"))"
+	},
+	{
+		"file": "tools/test/ci_readers/writer_private_copy.test.cjs",
+		"old": "rel('tools.build')",
+		"new": "rel('tools.build', 'generators')"
 	}
 ]
