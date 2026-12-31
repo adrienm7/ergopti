@@ -16,6 +16,9 @@
 ; @returns {Any} What Body returned.
 TestWithThreadCycles(Body) {
 	static ERROR_CALL_NOT_IMPLEMENTED := 120, CURRENT_THREAD := -2
+	; A test that gave its own cycles keeps them.
+	if ProcessThreadCycles.HasOwnProp("Call")
+		return Body.Call()
 	if DllCall("QueryThreadCycleTime", "Ptr", CURRENT_THREAD, "Int64*", &Unused := 0)
 			|| A_LastError != ERROR_CALL_NOT_IMPLEMENTED
 		return Body.Call()
