@@ -926,7 +926,7 @@ function checkCore(
 	assert.ok(steps.some((step) => pipeline.stepField(step.body, 'run') === 'npm ci'));
 	assert.match(
 		body,
-		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" -y lua5\.4 lua-luv libxml2-utils/
+		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" -y lua5\.4 lua-luv zsh libxml2-utils/
 	);
 	// Every stage starts with the lane; the verdict requires each of them.
 	assert.deepEqual(pipeline.needsOf(integration), []);

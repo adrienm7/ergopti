@@ -69,7 +69,8 @@ _PFSW_CallersSkipReloadOnFailure() {
 		if !RegExMatch(SubStr(Src, Pos, 120), "^_PathsFile_Write\([^)]*\)\s*\{") {
 			Checked += 1
 			Window := SubStr(Src, (Pos > 40) ? Pos - 40 : 1, 200)
-			Assert(InStr(Window, "if !_PathsFile_Write") > 0,
+			; A caller that ends on the writer's answer has nothing left to run after it.
+			Assert(InStr(Window, "if !_PathsFile_Write") > 0 || InStr(Window, "return _PathsFile_Write") > 0,
 				"every caller must branch on the writer's return value — reloading after a failed write drops the user back into the old config directory with nothing reported")
 		}
 		Pos += StrLen("_PathsFile_Write(")
