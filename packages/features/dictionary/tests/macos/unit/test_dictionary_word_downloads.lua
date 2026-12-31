@@ -144,6 +144,19 @@ local function success_cases()
 		end)
 	end)
 
+	helpers.it("reads the words of the statistics from this Mac's store, for the word engine that asks", function()
+		downloading(serving({}), function(world)
+			local seen
+			local source, words = { is_on = function() end }, {}
+			Recorder.with_modules({
+				["metrics.engine.reader.word_reader"] = { source = function() return source end },
+				["dictionary.engine.statistics_words"] = { of_driver = function(...) seen = { ... }; return "the reading" end },
+			}, function() helpers.assert_eq(world.ports.statistics(words), "the reading") end)
+			helpers.assert_eq({ seen[1], seen[4]() }, { world.shared, 5 }, "the shared data and a clock in milliseconds")
+			helpers.assert_true(seen[2] == world.ports.read and rawequal(seen[3], source) and rawequal(seen[5], words))
+		end)
+	end)
+
 	helpers.it("gives the languages this Mac is set to", function()
 		downloading(serving({}), function(world)
 			Recorder.with_modules({ ["core.i18n.engine.i18n"] = { system_locales = function() return { "fr-FR", "eo" } end } },

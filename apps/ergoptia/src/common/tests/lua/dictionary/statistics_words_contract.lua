@@ -181,7 +181,49 @@ local function leaving(helpers)
 	end)
 end
 
+--- What a driver gives it, and what it keeps.
+local function bounds(helpers)
+	helpers.it("words of the statistics: only the most typed words are kept (statistics-words)", function()
+		local counted = Counted.new(LETTERS, { number = function(_, key) return key == "learning.max_entries" and 2 or 100 end })
+		counted:add_day("2026-01-01", { { "beta", 2 }, { "alpha", 2 }, { "gamma", 1 }, { "delta", 5 } })
+		local kept = {}
+		for word in pairs(counted.words) do kept[#kept + 1] = word end
+		table.sort(kept)
+		helpers.assert_eq(kept, { "alpha", "delta" }, "as often typed, the first of the two in order stays")
+		counted:add_day("2026-01-02", { { "gamma", 9 } })
+		helpers.assert_eq({ counted.words.gamma.times, counted.words.alpha == nil, counted.word_count }, { 9, true, 2 })
+	end)
+
+	helpers.it("words of the statistics: a store that raises is said in the driver's log (statistics-words)", function()
+		local Recorder = require("tests.lua.dictionary.recorder")
+		local logger, lines = Recorder.logger()
+		local timers = {}
+		Recorder.with_modules({
+			["dictionary.engine.statistics_words"] = false,
+			["core.logger.engine.shim"] = logger, ["core.logger.engine.logger"] = logger,
+			["core.events.timer_scheduler"] = { cancel = function() end,
+				after = function(seconds, fn) timers[#timers + 1] = { seconds, fn } return timers[#timers] end },
+		}, function()
+			local asked
+			local reading_words = require("dictionary.engine.statistics_words").of_driver("/data", function(path)
+				asked = path
+				return "[statistics_words]\ndays = 30\nquiet_ms = 1000\nturn_s = 0.05\nrefresh_s = 600\n"
+			end, { is_on = function() return true end, days = function() error("no such table", 0) end,
+				words_of = function() end, erasures = function() return 0 end }, function() return 10000 end,
+			{ counted_days = function() return {} end, count_day = function() end, forget_counted = function() end })
+			helpers.assert_eq(asked, "/data/constants.toml")
+			reading_words:follow(true)
+			timers[1][2]()
+			helpers.assert_eq(#lines, 1)
+			helpers.assert_contains(lines[1], "error ")
+			helpers.assert_contains(lines[1], "no such table")
+			helpers.assert_eq({ timers[1][1], timers[2][1] }, { 0.05, 600 }, "asked again later")
+		end)
+	end)
+end
+
 return function(helpers)
 	reading(helpers)
 	leaving(helpers)
+	bounds(helpers)
 end

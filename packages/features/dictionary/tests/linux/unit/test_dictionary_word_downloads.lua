@@ -63,9 +63,9 @@ local function downloading(download, body)
 	Words.with_folder(function(folder)
 		local logger, lines = Recorder.logger()
 		local world = { asked = {}, arrived = {}, lines = lines, folder = folder .. "/dictionary/words" }
-		local client = { download = function(url, headers, path, options)
+		local client = { download = function(url, headers, path, options, on_progress)
 			world.asked[#world.asked + 1] = { url, headers, path, options }
-			return download(path)
+			return download(path, on_progress)
 		end }
 		Recorder.with_modules({ [WORD_FILES] = false, [LOGGER] = logger }, function()
 			Recorder.with_modules({
@@ -164,6 +164,17 @@ local function failure_cases()
 			end)
 		end)
 	end
+
+	helpers.it("hands the client a progress it does not follow", function()
+		local told
+		downloading(function(path, on_progress)
+			told = on_progress
+			return published(path)
+		end, function(world)
+			helpers.assert_eq({ type(told), select("#", told(1, 2)) }, { "function", 0 })
+			helpers.assert_eq(world.arrived, { "fr" })
+		end)
+	end)
 
 	helpers.it("gives up a transfer it cannot follow, and its file", function()
 		for _, on_settled in ipairs({ function() return false end, function() error("closed") end }) do

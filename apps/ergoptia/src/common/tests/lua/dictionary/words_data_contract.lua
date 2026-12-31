@@ -158,6 +158,39 @@ local function answer_cases(helpers)
 	end)
 end
 
+--- What the engine keeps in order while it answers.
+local function order_cases(helpers)
+	helpers.it("finds where the words that share their first letters end, the last ones included", function()
+		local letters = engine("data.letters").new(Language.data("charset.txt"))
+		local dictionary, context = Language.files({ { 9, "abri" }, { 8, "abris" }, { 7, "bol" }, { 6, "bols" } })
+		local vocabulary = engine("data.vocabulary").new(dictionary, context, letters)
+		helpers.assert_eq({ vocabulary:group_end(0, 4), vocabulary:group_end(0, 5), vocabulary:group_end(2, 3) }, { 2, 1, 4 })
+	end)
+
+	helpers.it("refuses the places of fewer or more keys than the letters typed", function()
+		local service = Language.service(WORDS)
+		local asked = service:engine_now()
+		refusal(helpers, function() asked:correct(service:context_of("je sius"), "normal", nil, nil, { 0, 0 }) end,
+			"1 touches for 4 letters")
+		refusal(helpers, function() asked:mend("je ;e", nil, "normal", { 0, 0, 0, 0, 0, 0 }) end, "3 touches for « ;e »")
+	end)
+
+	helpers.it("offers once a word both the language and the statistics know, higher the more it was typed", function()
+		local service = Language.service({ { 60, "je" }, { 40, "abricot" }, { 41, "abricots" } })
+		helpers.assert_eq(service:suggest("je abr", "eager", 2), { "abricots", "abricot" })
+		service:count_day("2026-01-01", { { "abricot", 64 } })
+		helpers.assert_eq(service:suggest("je abr", "eager", 3), { "abricot", "abricots" })
+	end)
+
+	helpers.it("takes nothing of a damaged memory of the user's words, and goes on", function()
+		local service = Language.service(WORDS)
+		refusal(helpers, function() service:remember("3\t1\tergol\nhalf a line\n") end, "learned words: malformed line")
+		helpers.assert_eq({ service:learned(), service:save() }, { {}, "" })
+		service:remember("3\t1\tergol\n")
+		helpers.assert_eq(service:learned(), { "ergol" })
+	end)
+end
+
 --- What decides between the verb that agrees and what the words around say, over an engine that knows only this:
 --- « a » and « à » are mixed up, and « les » stands before a verb.
 local function agreement_cases(helpers)
@@ -195,6 +228,9 @@ return function(helpers)
 		file_cases(helpers)
 		rule_cases(helpers)
 	end)
-	helpers.describe("word engine over a small language", function() answer_cases(helpers) end)
+	helpers.describe("word engine over a small language", function()
+		answer_cases(helpers)
+		order_cases(helpers)
+	end)
 	helpers.describe("the verb that agrees and the words around", function() agreement_cases(helpers) end)
 end
