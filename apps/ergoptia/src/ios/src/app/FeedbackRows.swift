@@ -15,6 +15,7 @@ private struct FeedbackStylesPage: View {
 	@EnvironmentObject private var model: AppModel
 	/// The settings before the last style, and what it was called.
 	@State private var before: (settings: Settings, said: String)?
+	@Environment(\.colorScheme) private var scheme
 
 	var body: some View {
 		let catalog = model.desk.catalog
@@ -29,22 +30,35 @@ private struct FeedbackStylesPage: View {
 					.accessibilityIdentifier("feel-style-undo")
 				}
 			}
+			if let theme = model.settings.matching(catalog, isDark: scheme == .dark) {
+				Button {
+					before = (model.settings, Texts.Feedback.themed.with("name", theme.name))
+					model.settings.wear(theme, isDark: scheme == .dark)
+				} label: {
+					described(Texts.Feedback.theme.with("name", theme.name), Texts.Feedback.themeHelp)
+				}
+				.accessibilityIdentifier("feel-style-theme")
+			}
 			ForEach(catalog.styles) { style in
 				Button {
 					before = (model.settings, Texts.Feedback.applied.with("name", style.name))
 					FeedbackStyle(style).wear(&model.settings, catalog)
 					model.desk.give(Happening.letter.rawValue, model.settings)
 				} label: {
-					VStack(alignment: .leading) {
-						Text(style.name).foregroundStyle(Color.primary)
-						Text(style.help).font(.footnote).foregroundStyle(Color.beside)
-					}
+					described(style.name, style.help)
 				}
 				.accessibilityIdentifier("feel-style-\(style.id)")
 			}
 		}
 		.pageFrame()
 		.navigationTitle(title)
+	}
+
+	private func described(_ name: String, _ help: String) -> some View {
+		VStack(alignment: .leading) {
+			Text(name).foregroundStyle(Color.primary)
+			Text(help).font(.footnote).foregroundStyle(Color.beside)
+		}
 	}
 }
 

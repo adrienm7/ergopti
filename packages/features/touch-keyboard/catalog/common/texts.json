@@ -249,6 +249,9 @@
 	},
 	"feedback": {
 		"applied": "Style « {name} »",
+		"theme": "Thème assorti : {name}",
+		"themeHelp": "Accorde aussi les couleurs du clavier à ce style",
+		"themed": "Thème : {name}",
 		"imported": "Style reçu",
 		"group": "Comme le groupe",
 		"usual": "Comme d’habitude",

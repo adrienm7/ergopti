@@ -9962,6 +9962,7 @@
 			"id": "typewriter",
 			"name": "Machine à écrire",
 			"help": "Frappe, clochette et chariot",
+			"theme": "paper",
 			"set": [
 				"vibrateForce=50",
 				"vibrate_events={\"all\":\"click\",\"enter\":\"long_short\"}",
@@ -9974,6 +9975,7 @@
 			"id": "mechanical",
 			"name": "Mécanique",
 			"help": "Clic net, sous le doigt et à l’oreille",
+			"theme": "slate",
 			"set": [
 				"vibrateForce=60",
 				"vibrate_events={\"all\":\"click\",\"space\":\"thud\",\"enter\":\"thud\"}",
@@ -9986,6 +9988,7 @@
 			"id": "game",
 			"name": "Jeu",
 			"help": "Notes de console et petites récompenses",
+			"theme": "handheld",
 			"set": [
 				"vibrateForce=70",
 				"vibrate_events={\"all\":\"tick\",\"magic\":\"spring\",\"group_words\":\"bounce\",\"group_hotstrings\":\"gallop\",\"group_alerts\":\"two_short\"}",
@@ -10008,6 +10011,7 @@
 			"id": "accessible",
 			"name": "Accessibilité",
 			"help": "Fort, et différent pour chaque événement",
+			"theme": "contrast_dark",
 			"set": [
 				"vibrateForce=100",
 				"vibrate_events={\"all\":\"short\",\"space\":\"long\",\"back\":\"two_ticks\",\"enter\":\"long_short\",\"shift\":\"two_short\",\"magic\":\"gallop\",\"correction_made\":\"three_short\",\"correction_accepted\":\"short_long\",\"correction_undone\":\"falling\",\"completion_chosen\":\"rising\",\"word_drawn\":\"wave\",\"hotstring_personal\":\"spring\",\"hotstring_builtin\":\"bounce\",\"magic_nothing\":\"purr\",\"group_changes\":\"short_long_short\",\"group_alerts\":\"alarm\",\"sign_refused\":\"alarm\",\"hold_opened\":\"heartbeat\"}",
@@ -10021,6 +10025,7 @@
 			"id": "office",
 			"name": "Bureau d’autrefois",
 			"help": "Machine électrique, tampon et sonnerie",
+			"theme": "dune",
 			"set": [
 				"vibrateForce=50",
 				"vibrate_events={\"all\":\"tick\",\"enter\":\"stamp\",\"group_alerts\":\"two_short\"}",
@@ -10034,6 +10039,7 @@
 			"id": "terminal",
 			"name": "Vieil ordinateur",
 			"help": "Bips d’écran vert",
+			"theme": "terminal",
 			"set": [
 				"vibrateForce=50",
 				"vibrate_events={\"all\":\"tick\",\"group_words\":\"two_ticks\",\"group_alerts\":\"two_long\"}",
@@ -10047,6 +10053,7 @@
 			"id": "starship",
 			"name": "Vaisseau spatial",
 			"help": "Pupitre, sas et étages",
+			"theme": "galaxy",
 			"set": [
 				"vibrateForce=60",
 				"vibrate_events={\"all\":\"tick\",\"group_changes\":\"rising\",\"magic\":\"spring\",\"group_alerts\":\"alarm\"}",
@@ -10060,6 +10067,7 @@
 			"id": "underwater",
 			"name": "Sous l’eau",
 			"help": "Bulles et vagues",
+			"theme": "ocean",
 			"set": [
 				"vibrateForce=45",
 				"vibrate_events={\"all\":\"tick\",\"enter\":\"wave\",\"group_words\":\"drizzle\",\"group_alerts\":\"two_short\"}",
@@ -10073,6 +10081,7 @@
 			"id": "forest",
 			"name": "Promenade en forêt",
 			"help": "Feuilles mortes et petit bois",
+			"theme": "forest",
 			"set": [
 				"vibrateForce=45",
 				"vibrate_events={\"all\":\"tick\",\"enter\":\"knock\",\"group_words\":\"two_ticks\",\"group_alerts\":\"two_short\"}",
@@ -10086,6 +10095,7 @@
 			"id": "winter",
 			"name": "Hiver",
 			"help": "Neige sous les pas, cristal pour le reste",
+			"theme": "mist",
 			"set": [
 				"vibrateForce=40",
 				"vibrate_events={\"all\":\"tick\",\"enter\":\"thud\",\"group_words\":\"echo\"}",
@@ -10099,6 +10109,7 @@
 			"id": "fireside",
 			"name": "Coin du feu",
 			"help": "Braises, tout en douceur",
+			"theme": "ember",
 			"set": [
 				"vibrateForce=35",
 				"vibrate_events={\"all\":\"tick\",\"group_words\":\"breathing\",\"group_alerts\":\"two_short\"}",
@@ -10112,6 +10123,7 @@
 			"id": "concert",
 			"name": "Concert",
 			"help": "Piano sous les doigts, accords pour les mots",
+			"theme": "plum",
 			"set": [
 				"vibrateForce=45",
 				"vibrate_events={\"all\":\"tick\",\"enter\":\"waltz\",\"group_words\":\"three_up\",\"group_alerts\":\"three_down\"}",
@@ -10125,6 +10137,7 @@
 			"id": "lullaby",
 			"name": "Berceuse",
 			"help": "Boîte à musique, à voix basse",
+			"theme": "lilac",
 			"set": [
 				"vibrateForce=25",
 				"vibrate_events={\"all\":\"tick\",\"group_words\":\"breathing\"}",
@@ -10138,6 +10151,7 @@
 			"id": "garden",
 			"name": "Jardin japonais",
 			"help": "Galets, bambou et silence",
+			"theme": "mint",
 			"set": [
 				"vibrateForce=40",
 				"vibrate_events={\"all\":\"tick\",\"enter\":\"echo\",\"group_words\":\"wave\"}",
@@ -10151,6 +10165,7 @@
 			"id": "percussion",
 			"name": "Percussions",
 			"help": "Bongos et roulements",
+			"theme": "sunset",
 			"set": [
 				"vibrateForce=65",
 				"vibrate_events={\"all\":\"click\",\"space\":\"thud\",\"enter\":\"roll\",\"group_words\":\"gallop\",\"group_alerts\":\"two_long\"}",
@@ -10164,6 +10179,7 @@
 			"id": "cat",
 			"name": "Chat",
 			"help": "Pas de velours et ronronnement",
+			"theme": "marshmallow",
 			"set": [
 				"vibrateForce=35",
 				"vibrate_events={\"all\":\"tick\",\"group_words\":\"purr\",\"group_hotstrings\":\"purr\",\"group_alerts\":\"scratch\"}",
@@ -10177,6 +10193,7 @@
 			"id": "library",
 			"name": "Bibliothèque",
 			"help": "Pages tournées, à peine",
+			"theme": "coffee",
 			"set": [
 				"vibrateForce=25",
 				"vibrate_events={\"all\":\"tick\",\"group_words\":\"two_ticks\"}",
@@ -10189,6 +10206,7 @@
 			"id": "steam",
 			"name": "Locomotive",
 			"help": "Moteur, rails et métal",
+			"theme": "black_amber",
 			"set": [
 				"vibrateForce=65",
 				"vibrate_events={\"all\":\"click\",\"space\":\"thud\",\"enter\":\"train\",\"group_words\":\"three_up\",\"group_alerts\":\"engine\"}",
@@ -10202,6 +10220,7 @@
 			"id": "kitchen",
 			"name": "Dans la cuisine",
 			"help": "Tasse, bouteille et poêle",
+			"theme": "lemon",
 			"set": [
 				"vibrateForce=45",
 				"vibrate_events={\"all\":\"tick\",\"enter\":\"knock\",\"group_words\":\"two_ticks\",\"group_alerts\":\"two_short\"}",
@@ -10215,6 +10234,7 @@
 			"id": "sewing",
 			"name": "Coin couture",
 			"help": "Aiguilles, ciseaux et fermeture éclair",
+			"theme": "cherry",
 			"set": [
 				"vibrateForce=35",
 				"vibrate_events={\"all\":\"tick\",\"enter\":\"scratch\",\"group_words\":\"two_ticks\",\"group_alerts\":\"two_short\"}",
@@ -10228,6 +10248,7 @@
 			"id": "arcade_hall",
 			"name": "Salle de jeux",
 			"help": "Gros boutons, bonus et niveaux",
+			"theme": "neon",
 			"set": [
 				"vibrateForce=65",
 				"vibrate_events={\"all\":\"click\",\"space\":\"thud\",\"enter\":\"roll\",\"group_words\":\"three_up\",\"group_alerts\":\"three_down\"}",
@@ -10241,6 +10262,7 @@
 			"id": "jazz",
 			"name": "Club de jazz",
 			"help": "Contrebasse, claquement de doigts et balais",
+			"theme": "dusk",
 			"set": [
 				"vibrateForce=45",
 				"vibrate_events={\"all\":\"tick\",\"enter\":\"waltz\",\"group_words\":\"gallop\",\"group_alerts\":\"two_short\"}",
@@ -10254,6 +10276,7 @@
 			"id": "mountain_night",
 			"name": "Nuit en montagne",
 			"help": "Ruisseau, chouette et orage au loin",
+			"theme": "aurora",
 			"set": [
 				"vibrateForce=40",
 				"vibrate_events={\"all\":\"tick\",\"enter\":\"wave\",\"group_words\":\"echo\",\"group_alerts\":\"two_short\"}",

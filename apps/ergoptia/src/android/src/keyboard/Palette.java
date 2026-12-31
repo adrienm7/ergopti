@@ -43,9 +43,13 @@ final class Palette {
 
 	/** The theme to wear now. */
 	static String theme(Context c) {
+		return worn(c).equals(NIGHT) ? Store.prefs(c).getString(NIGHT, Shared.Defaults.THEME_NIGHT) : theme(Store.prefs(c));
+	}
+
+	/** The setting that holds the theme worn now: that of the night has its own once the user chose one. */
+	static String worn(Context c) {
 		SharedPreferences p = Store.prefs(c);
-		String own = night(c) ? p.getString(NIGHT, Shared.Defaults.THEME_NIGHT) : "";
-		return own.isEmpty() ? theme(p) : own;
+		return night(c) && !p.getString(NIGHT, Shared.Defaults.THEME_NIGHT).isEmpty() ? NIGHT : "theme";
 	}
 
 	/** The name of a theme, ready-made or not. */

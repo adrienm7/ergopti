@@ -236,6 +236,9 @@ public enum Texts {
 
 	public enum Feedback {
 		public static let applied: String = "Style « {name} »"
+		public static let theme: String = "Thème assorti : {name}"
+		public static let themeHelp: String = "Accorde aussi les couleurs du clavier à ce style"
+		public static let themed: String = "Thème : {name}"
 		public static let imported: String = "Style reçu"
 		public static let group: String = "Comme le groupe"
 		public static let usual: String = "Comme d’habitude"

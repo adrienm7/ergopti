@@ -2602,7 +2602,7 @@
 				"en": {
 					"name": "Vibration and sound",
 					"summary": "Each key, correction or hotstring can have its own vibration and its own sound.",
-					"details": "From the first day, a correction made by itself or a refusal is felt under the finger. Ready-made styles set everything at once: discreet, typewriter, mechanical, game, silent, accessible… Then each event, from a letter to a refused correction, takes one of dozens of vibrations and of more than a hundred sounds, or none. A sound is found by its name, its family, a favorite mark or at random. Own vibrations are drawn stroke by stroke or tapped with the finger, one sound can come from the phone, and a style is shared as a file. In a password, every key feels and sounds the same.",
+					"details": "From the first day, a correction made by itself or a refusal is felt under the finger. Ready-made styles set everything at once: discreet, typewriter, mechanical, game, silent, accessible… Almost all of them suggest a matching color theme. Then each event, from a letter to a refused correction, takes one of dozens of vibrations and of more than a hundred sounds, or none. A sound is found by its name, its family, a favorite mark or at random. Own vibrations are drawn stroke by stroke or tapped with the finger, one sound can come from the phone, and a style is shared as a file. In a password, every key feels and sounds the same.",
 					"keywords": [
 						"vibration",
 						"haptic",
@@ -2614,7 +2614,7 @@
 				"fr": {
 					"name": "Vibration et son",
 					"summary": "Chaque touche, correction ou hotstring peut avoir sa vibration et son bruit.",
-					"details": "Dès l’installation, une correction faite toute seule ou un refus se sent sous le doigt. Des styles tout prêts règlent tout d’un coup : discret, machine à écrire, mécanique, jeu, silencieux, accessible… Puis chaque événement, de la lettre à la correction refusée, prend une vibration parmi des dizaines et un son parmi plus de cent, ou rien. Un son se trouve par son nom, sa famille, une marque de favori ou au hasard. Une vibration se crée trait par trait ou en la tapant du doigt, un son peut venir du téléphone, et un style se partage en un fichier. Dans un mot de passe, toutes les touches se ressemblent.",
+					"details": "Dès l’installation, une correction faite toute seule ou un refus se sent sous le doigt. Des styles tout prêts règlent tout d’un coup : discret, machine à écrire, mécanique, jeu, silencieux, accessible… Presque tous proposent un thème de couleurs assorti. Puis chaque événement, de la lettre à la correction refusée, prend une vibration parmi des dizaines et un son parmi plus de cent, ou rien. Un son se trouve par son nom, sa famille, une marque de favori ou au hasard. Une vibration se crée trait par trait ou en la tapant du doigt, un son peut venir du téléphone, et un style se partage en un fichier. Dans un mot de passe, toutes les touches se ressemblent.",
 					"keywords": [
 						"vibration",
 						"son",

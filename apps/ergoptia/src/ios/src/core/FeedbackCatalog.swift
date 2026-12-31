@@ -44,6 +44,8 @@ public struct FeedbackCatalog: Decodable, Sendable {
 	/// Everything set at once, as « setting=value ».
 	public struct Style: Decodable, Identifiable, Sendable {
 		public let id, name, help: String
+		/// The theme that goes with it, which is only suggested.
+		let theme: String?
 		let set: [String]
 	}
 

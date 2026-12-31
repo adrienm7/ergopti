@@ -97,6 +97,63 @@ public class FeelRowsTest extends Options {
 		}
 	}
 
+	/** A style only suggests its theme: the colors change when that line is pressed, those seen now alone, and come back. */
+	@Test
+	public void theThemeOfAStyle() throws Exception {
+		on();
+		int terminal = Arrays.asList(Shared.Feedback.STYLES_ID).indexOf("terminal");
+		String offered = Shared.Texts.FEEDBACK_THEME.replace("{name}", Palette.named("terminal"));
+		View root = a.getWindow().getDecorView();
+		p.edit().putString("theme", "paper").putInt("cHot", 0xff123456).commit();
+		press(Reglages.TYPING, Shared.Feedback.STYLES_NAME[terminal]);
+		Assert.assertEquals("never changed unasked", "paper", p.getString("theme", ""));
+		line(root, offered).performClick();
+		settle(a);
+		Assert.assertEquals("terminal", p.getString("theme", ""));
+		Assert.assertFalse("with its own accent", p.contains("cHot"));
+		Assert.assertNull("worn already", says(root, offered));
+		says(root, "Annuler").performClick();
+		settle(a);
+		Assert.assertEquals("paper", p.getString("theme", ""));
+		Assert.assertEquals(0xff123456, p.getInt("cHot", 0));
+		p.edit().remove("cHot").commit();
+		line(root, offered).performClick();
+		settle(a);
+		says(root, "Annuler").performClick();
+		settle(a);
+		Assert.assertFalse(p.contains("cHot"));
+		press(Reglages.TYPING, Shared.Feedback.STYLES_NAME[0]);
+		Assert.assertNull("a style without a theme", says(root, offered));
+		press(Reglages.TYPING, Shared.Feedback.STYLES_NAME[terminal]);
+		Assert.assertNotNull(says(root, offered));
+		says(root, "Annuler").performClick();
+		settle(a);
+		Assert.assertNull("the style was taken back", says(root, offered));
+	}
+
+	/** At night the theme of the night gives way, and that of the day stays. */
+	@Test
+	@Config(qualifiers = "+night")
+	public void theThemeOfAStyleAtNight() throws Exception {
+		on();
+		p.edit().putString("theme", "paper").putInt("cHot", 0xff123456).commit();
+		Assert.assertEquals("no theme of the night yet", "theme", Palette.worn(k));
+		p.edit().putString(Palette.NIGHT, "ocean").commit();
+		int terminal = Arrays.asList(Shared.Feedback.STYLES_ID).indexOf("terminal");
+		press(Reglages.TYPING, Shared.Feedback.STYLES_NAME[terminal]);
+		line(
+			a.getWindow().getDecorView(),
+			Shared.Texts.FEEDBACK_THEME.replace("{name}", Palette.named("terminal"))
+		).performClick();
+		settle(a);
+		Assert.assertEquals("terminal", p.getString(Palette.NIGHT, ""));
+		Assert.assertEquals("paper", p.getString("theme", ""));
+		Assert.assertEquals(0xff123456, p.getInt("cHot", 0));
+		says(a.getWindow().getDecorView(), "Annuler").performClick();
+		settle(a);
+		Assert.assertEquals("ocean", p.getString(Palette.NIGHT, ""));
+	}
+
 	/** An event is found in its group, felt as soon as it is chosen, and heard. */
 	@Test
 	public void oneEvent() throws Exception {

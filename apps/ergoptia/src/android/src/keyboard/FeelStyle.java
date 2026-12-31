@@ -28,6 +28,16 @@ final class FeelStyle {
 
 	private FeelStyle() {}
 
+	/** The theme that goes with the ready-made style in force, or nothing: a choice made by hand since ends the style. */
+	static String theme(SharedPreferences p) {
+		Map<String, Object> now = now(p);
+		now.remove(Feel.PATTERNS);
+		for (int i = 0; i < Shared.Feedback.STYLES_ID.length; i++) if (
+			now.equals(ready(i))
+		) return Shared.Feedback.STYLES_THEME[i];
+		return "";
+	}
+
 	/** What a ready-made one says. */
 	static Map<String, Object> ready(int style) {
 		Map<String, Object> r = new HashMap<String, Object>();

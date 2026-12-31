@@ -27,6 +27,33 @@ final class FeedbackStyleTests: XCTestCase {
 		}
 	}
 
+	/// A style only suggests its theme, which takes the place of the one seen now.
+	func testAStyleSuggestsATheme() throws {
+		let catalog = try catalog()
+		var settings = try settings()
+		let style = try XCTUnwrap(catalog.styles.first { $0.id == "terminal" })
+		settings["theme"] = .text("paper")
+		FeedbackStyle(style).wear(&settings, catalog)
+		XCTAssertEqual(settings.text("theme"), "paper", "never changed unasked")
+		let theme = try XCTUnwrap(settings.matching(catalog, isDark: true))
+		settings.wear(theme, isDark: true)
+		XCTAssertEqual(settings.text("theme"), "terminal", "no theme of the night yet")
+		XCTAssertNil(settings.matching(catalog, isDark: true), "worn already")
+		settings["theme"] = .text("paper")
+		settings["themeNight"] = .text("ocean")
+		settings.wear(theme, isDark: true)
+		XCTAssertEqual(settings.text("themeNight"), "terminal")
+		XCTAssertEqual(settings.text("theme"), "paper")
+		settings.wear(theme, isDark: false)
+		XCTAssertEqual(settings.text("theme"), "terminal")
+		settings["theme"] = .text("paper")
+		XCTAssertNotNil(settings.matching(catalog, isDark: false))
+		settings["soundVolume"] = .number(95)
+		XCTAssertNil(settings.matching(catalog, isDark: false), "changed by hand, it is that style no more")
+		FeedbackStyle(try XCTUnwrap(catalog.styles.first { $0.id == "usual" })).wear(&settings, catalog)
+		XCTAssertNil(settings.matching(catalog, isDark: false), "a style without a theme")
+	}
+
 	/// A style goes to another phone with its vibrations, which take a free name there.
 	func testAStyleTravels() throws {
 		let catalog = try catalog()

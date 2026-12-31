@@ -207,7 +207,7 @@ function feedbackTable() {
 			own: sounds.own.id,
 			ownName: sounds.own.name
 		},
-		styles
+		styles: styles.map(({ theme = '', ...style }) => ({ ...style, theme }))
 	};
 }
 

@@ -323,6 +323,11 @@ for (const { when } of [...rows, ...Object.values(pages).flat()])
 	/** What a choice may name besides a pattern or a voice. */
 	const PLAIN = ['group', 'usual', 'none', 'main'];
 	const CHOSEN = ['all', ...groups.map(({ id }) => `group_${id}`), ...events.map(({ id }) => id)];
+	for (const { id, theme } of styles)
+		assert.ok(
+			!theme || ready.some((one) => one.id === theme),
+			`feedback: ${id} suggests no theme ${theme}`
+		);
 	for (const { id, set } of styles)
 		for (const line of set) {
 			const [name, value] = [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)];

@@ -102,6 +102,17 @@ final class FeelRows {
 	// ----- Styles -----
 
 	void styles() {
+		final String matching = FeelStyle.theme(ui.prefs);
+		if (!matching.isEmpty() && !matching.equals(Palette.theme(ui.a))) ui.link(
+			Shared.Texts.FEEDBACK_THEME.replace("{name}", Palette.named(matching)),
+			Shared.Texts.FEEDBACK_THEME_HELP,
+			"",
+			new Act() {
+				void run() {
+					dress(matching);
+				}
+			}
+		);
 		for (int i = 0; i < Shared.Feedback.STYLES_ID.length; i++) {
 			final int style = i;
 			ui.link(
@@ -118,6 +129,29 @@ final class FeelRows {
 				}
 			);
 		}
+	}
+
+	/** Puts on the theme that goes with the style, in the place of the one seen now, which one press brings back. */
+	private void dress(String matching) {
+		final String at = Palette.worn(ui.a);
+		final String before = Palette.theme(ui.a);
+		final Object accent = ui.prefs.getAll().get("cHot");
+		android.content.SharedPreferences.Editor e = ui.prefs.edit().putString(at, matching);
+		// The accent chosen by hand is that of the theme of the day.
+		if (!at.equals(Palette.NIGHT)) e.remove("cHot");
+		e.apply();
+		undo.offer(
+			Shared.Texts.FEEDBACK_THEMED.replace("{name}", Palette.named(matching)),
+			new Act() {
+				void run() {
+					android.content.SharedPreferences.Editor e = ui.prefs.edit().putString(at, before);
+					if (accent != null) e.putInt("cHot", (Integer) accent);
+					e.apply();
+					again.run();
+				}
+			}
+		);
+		again.run();
 	}
 
 	/** Puts a whole style in the place of what there was, which one press brings back. */

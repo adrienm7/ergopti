@@ -460,6 +460,22 @@ public struct Settings: Equatable, Sendable {
 		return isDark && !night.isEmpty ? night : text("theme")
 	}
 
+	/// The theme that goes with the ready-made style in force, unless it is worn already: a choice made by hand since ends the style.
+	public func matching(_ catalog: FeedbackCatalog, isDark: Bool) -> Palette.Ready? {
+		let style = catalog.styles.first { style in
+			var dressed = self
+			FeedbackStyle(style).wear(&dressed, catalog)
+			return dressed == self
+		}
+		return style?.theme.flatMap { $0 == theme(isDark: isDark) ? nil : ready[$0] }
+	}
+
+	/// Wears a ready-made theme in the place of the one seen now: that of the night has its own once the user chose one.
+	public mutating func wear(_ theme: Palette.Ready, isDark: Bool) {
+		guard isDark, !text("themeNight").isEmpty else { return wear(theme) }
+		self["themeNight"] = .text(theme.id)
+	}
+
 	/// Wears a ready-made theme, with its own accent.
 	public mutating func wear(_ theme: Palette.Ready) {
 		self["theme"] = .text(theme.id)
