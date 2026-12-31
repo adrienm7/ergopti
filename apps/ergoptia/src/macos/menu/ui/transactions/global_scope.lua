@@ -29,6 +29,15 @@ local EmulationReload = require("settings.engine.scope.layout_emulation_reload")
 local ConfigKeys = require("settings.engine.keys")
 local LOG = "menu.global_scope"
 
+--- Adds the widgets, which have no row in config.toml, to the composite's own part.
+--- @param own table|nil The part the caller gave.
+--- @return table|nil participants
+local function with_widgets(own)
+	local Widgets = require("widgets.engine.widget_service")
+	if not Widgets.is_bound() then return own end
+	return own and { own, Widgets.scope_participant() } or Widgets.scope_participant()
+end
+
 --- The remap engine's part of one scope, as an asynchronous participant: its
 --- inverse includes its settings snapshot and exact navigation-layer import
 --- receipt, both restored through the same native cohort gate.
@@ -229,11 +238,7 @@ function M.new(options)
 				end
 			end
 		end
-		-- The widgets have no row in config.toml: they join the composite's own part.
-		local Widgets = require("widgets.engine.widget_service")
-		if scope_id == "global" and Widgets.is_bound() then
-			registry.global = registry.global and { registry.global, Widgets.scope_participant() } or Widgets.scope_participant()
-		end
+		if scope_id == "global" then registry.global = with_widgets(registry.global) end
 		local remap = options.remap
 		if type(remap) == "table" and type(remap.get_enabled) == "function" and remap.get_enabled() == true then
 			if included[ConfigKeys.KEY.TAP_HOLDS] then

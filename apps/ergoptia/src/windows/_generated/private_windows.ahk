@@ -100,3 +100,7 @@ PrivateWindowNewTabs() {
 	]
 	return Texts
 }
+
+PrivateWindowWithoutMarks(Text) => RegExReplace(Text, "[\x{200E}\x{200F}\x{202A}\x{202B}\x{202C}\x{202D}\x{202E}]")
+
+PrivateWindowMaxTitles() => 256

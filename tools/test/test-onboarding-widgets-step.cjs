@@ -108,6 +108,11 @@ for (const platform of PLATFORMS) {
 // ====================================
 
 const identifiers = require(shared('core', 'text', 'data', 'identifiers.json'));
+assert.match(
+	fs.readFileSync(shared('onboarding', 'engine', 'asked_windows.lua'), 'utf8'),
+	/REQUESTS = \{[^}]*widgets_request"\)/,
+	'macOS and Linux store the gallery among what was asked for'
+);
 const HOSTS = {
 	windows: {
 		wizard: read('windows', 'onboarding', 'ui', 'webview.ahk'),
@@ -119,15 +124,17 @@ const HOSTS = {
 	},
 	macos: {
 		wizard: read('macos', 'onboarding', 'ui', 'init.lua'),
-		stores: /WidgetsRequest\.record\(require\("core\.fs\.adapters\.storage"\), widgets_now\)/,
+		stores: /AskedWindows\.record\(require\("core\.fs\.adapters\.storage"\), asked\)/,
 		boot: read('macos', 'init.lua'),
-		opens:
+		opens: /require\("onboarding\.ui\.asked_windows"\)\.open_gallery\(Storage\)/,
+		opener: read('macos', 'onboarding', 'ui', 'asked_windows.lua'),
+		through:
 			/widgets_request"\)\.open_pending\([\s\S]{0,120}widgets\.ui\.window"\)\.open\("gallery"\)/,
 		after: 'local menubar = menu.start('
 	},
 	linux: {
 		wizard: read('linux', 'onboarding', 'ui', 'bridge.lua'),
-		stores: /WidgetsRequest\.record\(storage, widgets_now\)/,
+		stores: /AskedWindows\.record\(storage, asked\)/,
 		boot: read('linux', 'ergopti_hotstrings.lua'),
 		opens:
 			/widgets_request"\)\.open_pending\([\s\S]{0,120}widgets\.ui\.window"\)\.open\("gallery"\)/,
@@ -137,6 +144,7 @@ const HOSTS = {
 assert.deepEqual(Object.keys(HOSTS), PLATFORMS);
 for (const [platform, host] of Object.entries(HOSTS)) {
 	assert.match(host.wizard, host.stores, `${platform}: the host keeps the answer`);
+	if (host.through) assert.match(host.opener, host.through, `${platform}: the page it opens`);
 	const opening = host.boot.search(host.opens);
 	assert.ok(
 		host.boot.includes(host.after) && opening > host.boot.indexOf(host.after),

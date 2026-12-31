@@ -76,33 +76,20 @@ end
 
 local function ports()
 	local Surface = require("widgets.adapters.widget_surface")
-	local I18n = require("core.i18n.engine.i18n")
 	if Surface.is_available() then
 		require("core.ui.adapters.system_appearance").ensure_started(require("lgi"), require("core.events.loop"), Timings)
 	end
-	Surface.listen({
-		moving = function(...) return Service.desk():moving(...) end,
-		dropped = function(...) Service.desk():dropped(...) end,
-		stretched = function(...) Service.desk():stretched(...) end,
-		menu = function(id)
-			local WidgetMenu = require("widgets.engine.widget_menu")
-			return WidgetMenu.of_widget(require("menu.engine.manifest_menu"),
-				WidgetMenu.build(require("widgets.ui.window"), id))
-		end,
-	})
+	Surface.listen(require("widgets.engine.widget_menu").mouse_handlers(function()
+		return require("menu.engine.manifest_menu"), require("widgets.ui.window")
+	end))
 	local database = require("settings.engine.paths").metrics_path()
-	return {
+	return Service.with_common_ports({
 		screens = Surface.screens, show = Surface.show, close = Surface.close, appearance = appearance, query = query,
-		letters = function() return select(2, require("keyboard.ui.typed_layout").now()).base end, is_shared = is_shared, language = I18n.get_locale, text = I18n.get,
-		is_on = function() return _daemon.is_on() end,
-		enable = function() return _daemon.enable() end,
+		letters = function() return select(2, require("keyboard.ui.typed_layout").now()).base end, is_shared = is_shared,
 		live = function() return _daemon.live() end,
 		typed = function() return changed_at(database) + changed_at(database .. "-wal") end,
 		now_ms = function() return require("core.logger.engine.monotonic").now_ms() end,
-		today = function() return os.date("%Y-%m-%d"), tonumber(os.date("%u")) end,
-		shortcut = function(stored) return require("widgets.engine.widget_desk").shortcut_label(stored, "linux", I18n.get) end,
-		application = function(stored) return stored end,
-	}
+	}, "linux", require("core.i18n.engine.i18n"), function() return _daemon end)
 end
 
 --- Starts the widgets of the last time.

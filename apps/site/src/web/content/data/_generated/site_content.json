@@ -8630,6 +8630,10 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- A widget: a `[[widget]]` in `widgets.toml` with its theme, its drawing and what is\n  read for it, its name in the page's texts, then its cases in\n  `widget_vectors.json`. Every system has it once `npm run gen` ran.\n- A drawing: a function of `src/common/widget_charts.lua` or of a file beside it,\n  called by `widget_drawing.lua`.\n- A setting: a field of `widget_board.lua`, its choices in `widget_choices.lua`,\n  then its row in the page."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/repository/codegen-competitors-readme.cjs`.\n\n- **[Rainmeter](https://www.rainmeter.net/)**, compared with Rainmeter 5.0.3 on 2026-12-31 (Windows; open-source, free).\n  - Does better: Its community shares many skins, and anyone can write one.\n  - Deliberate difference: It runs on Windows only; our widgets are the same on the three systems.\n  - Deliberate difference: Our widgets are chosen and set with the mouse or the keyboard, without a file to write.\n- **[Übersicht](https://github.com/felixhageloh/uebersicht)**, compared with Übersicht 1.6.82 on 2026-12-31 (macOS; open-source, free).\n  - Does better: A widget can show the output of any command.\n  - Deliberate difference: It runs on macOS only, and a widget is a program; ours only draw what the app already knows.\n- **[Conky](https://conky.cc/)**, compared with Conky 1.27.3 on 2026-12-31 (Linux, macOS; open-source, free).\n  - Does better: It watches the whole system, and draws whatever its Lua scripts ask.\n  - Deliberate difference: It is set up in a file; our widgets are chosen in a gallery.\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": []

@@ -161,8 +161,9 @@ local function stands()
 			helpers.assert_eq(world.menus[1].is_deleted, true)
 		end
 	end)
+end
 
-
+local function ends()
 	helpers.it("ends with its widget: a late event of its canvas does nothing", function()
 		local module, world = surface()
 		local told = 0
@@ -197,4 +198,5 @@ end
 helpers.describe("the canvases of the desktop widgets", function()
 	paints()
 	stands()
+	ends()
 end)

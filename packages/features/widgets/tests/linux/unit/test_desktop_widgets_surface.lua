@@ -183,8 +183,9 @@ local function stands()
 		helpers.assert_eq(world.menu.is_shown, true)
 		helpers.assert_eq(world.menu.items[3].is_sensitive, false)
 	end)
+end
 
-
+local function ends()
 	helpers.it("ends with its widget, and nothing is left to run", function()
 		local module, world = surface()
 		module.show(1, spec_of({}))
@@ -210,4 +211,5 @@ end
 helpers.describe("the windows of the desktop widgets", function()
 	paints()
 	stands()
+	ends()
 end)

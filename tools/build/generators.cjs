@@ -575,7 +575,6 @@ const GENERATORS = [
 			'{ergoptia.windows}/_generated/keystats_queries.ahk'
 		]
 	},
-	// The widgets of the desktop: their catalogue, their colors and their engine for Windows.
 	{
 		script: 'codegen/widgets/codegen-widgets.cjs',
 		outputs: [

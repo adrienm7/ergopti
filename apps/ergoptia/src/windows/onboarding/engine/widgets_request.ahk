@@ -8,7 +8,7 @@
 ; there. Mirrors common/onboarding/engine/widgets_request.lua.
 ; ==============================================================================
 
-_OnboardingWidgetsRequest_About() => { Key: Identifiers.DesktopWidgets.REQUEST_KEY, Name: "gallery of widgets", Window: "gallery of widgets" }
+_OnboardingWidgetsRequest_About() => { Key: Identifiers.DesktopWidgets.REQUEST_KEY, Name: "widget gallery", Window: "widget gallery" }
 
 OnboardingWidgetsRequest_Record(Wanted, Ports*) => OnboardingPendingWindow_Record(_OnboardingWidgetsRequest_About(), Wanted, Ports*)
 

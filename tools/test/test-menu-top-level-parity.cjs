@@ -677,10 +677,7 @@ for (const [driver, why] of Object.entries(KNOWN_ORDER_DIVERGENCES)) {
 		for (const disabled of [true, false, 'unowned', 1])
 			assert.throws(
 				() =>
-					classifyMenuRow(
-						{ type, id: 'inert', i18n: 'caption', disabled },
-						'menu.fixture row "inert"'
-					),
+					classifyMenuRow({ type, id: 'inert', i18n: 'caption', disabled }, 'fixture row "inert"'),
 				reason
 			);
 	}

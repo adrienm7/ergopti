@@ -74,7 +74,7 @@ helpers.describe("deferred post-boot work", function()
 		local world = World.booted({ modules = { [SCHEDULER] = {
 			after = function() return nil, false end,
 		} } })
-		for _, label in ipairs({ "WebKit warm-up", "setup wizard import", "setup wizard widgets", "unused configuration check",
+		for _, label in ipairs({ "WebKit warm-up", "setup wizard import", "widget gallery", "unused configuration check",
 			"hotstring collision report", "keyboard layout checks" }) do
 			helpers.assert_true(world:logged("error", "post-boot " .. label .. " could not be scheduled") ~= nil, label)
 		end

@@ -182,6 +182,11 @@ assert.match(
 	/\{ Key: Identifiers\.HotstringImport\.REQUEST_KEY,/,
 	'Windows stores the request under the declared key'
 );
+assert.match(
+	fs.readFileSync(shared('onboarding', 'engine', 'asked_windows.lua'), 'utf8'),
+	/REQUESTS = \{[^}]*import_request"\)/,
+	'macOS and Linux store the import among what was asked for'
+);
 const HOSTS = {
 	windows: {
 		wizard: read('windows', 'onboarding', 'ui', 'webview.ahk'),
@@ -195,16 +200,18 @@ const HOSTS = {
 	macos: {
 		wizard: read('macos', 'onboarding', 'ui', 'init.lua'),
 		sends: /import_detected\s*=\s*import_detected,/,
-		stores: /ImportRequest\.record\(require\("core\.fs\.adapters\.storage"\), import_now\)/,
+		stores: /AskedWindows\.record\(require\("core\.fs\.adapters\.storage"\), asked\)/,
 		boot: read('macos', 'init.lua'),
-		opens: /import_request"\)\.open_pending\([\s\S]{0,120}hotstring_editor"\)\.open\("import"\)/,
+		opens: /require\("onboarding\.ui\.asked_windows"\)\.open_import\(Storage\)/,
+		opener: read('macos', 'onboarding', 'ui', 'asked_windows.lua'),
+		through: /import_request"\)\.open_pending\([\s\S]{0,120}hotstring_editor"\)\.open\("import"\)/,
 		after: 'local menubar = menu.start('
 	},
 	linux: {
 		wizard: read('linux', 'onboarding', 'ui', 'bridge.lua'),
 		sends:
 			/import_detected = require\("hotstrings\.engine\.catalogue\.import_sources"\)\.detected\(\)/,
-		stores: /ImportRequest\.record\(storage, import_now\)/,
+		stores: /AskedWindows\.record\(storage, asked\)/,
 		boot: read('linux', 'ergopti_hotstrings.lua'),
 		opens:
 			/import_request"\)\.open_pending\([\s\S]{0,160}bridge"\)\.open_import\(webview_manager\)/,
@@ -217,6 +224,7 @@ for (const [platform, host] of Object.entries(HOSTS)) {
 	assert.match(host.wizard, host.stores, `${platform}: the host keeps the import answer`);
 	const opening = host.boot.search(host.opens);
 	assert.ok(opening > 0, `${platform}: the restarted driver opens the import`);
+	if (host.through) assert.match(host.opener, host.through, `${platform}: the dialog it opens`);
 	assert.ok(
 		opening > host.boot.indexOf(host.after) && host.boot.includes(host.after),
 		`${platform}: the import opens only once the driver can show the editor`

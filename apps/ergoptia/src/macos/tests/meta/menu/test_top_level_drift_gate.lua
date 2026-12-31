@@ -60,8 +60,6 @@ local SEPARATOR = "---"
 local MANIFEST_RELATIVE = "menu/data/menu_manifest.json"
 
 
-
-
 -- =============================================
 -- =============================================
 -- ======= 1/ The manifest's projection ========

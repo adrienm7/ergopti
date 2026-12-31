@@ -221,4 +221,5 @@ return {
 	"tests.unit.dictionary.test_dictionary_daemon",
 	"tests.unit.onboarding.test_startup",
 	"tests.unit.onboarding.test_import_request",
+	"tests.unit.platform.focus.atspi.test_named_field",
 }

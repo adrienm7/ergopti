@@ -44,6 +44,14 @@ if (texts.length === 0 || newTabs.length === 0)
 if (new Set(texts).size !== texts.length || new Set(newTabs).size !== newTabs.length)
 	throw new Error('A private window marker is listed twice');
 
+/** The marks of a right-to-left text, which its title and its name do not share. */
+const marks = source.direction_marks.map((code) => {
+	if (!/^[0-9A-F]{4}$/.test(code)) throw new Error(`Invalid direction mark: ${code}`);
+	return `\\x{${code}}`;
+});
+if (!Number.isInteger(source.max_titles) || source.max_titles < 1)
+	throw new Error('max_titles is no count of titles');
+
 const outputs = {
 	[LUA]:
 		`--- common/metrics/engine/view/private_window_data.lua\n\n--- ${NOTICE}\n` +
@@ -59,7 +67,9 @@ const outputs = {
 		ahkList(
 			'PrivateWindowNewTabs',
 			newTabs.map((text) => quoted(text.replaceAll('"', ''), /[\\`\p{Cc}]/u))
-		)
+		) +
+		`\nPrivateWindowWithoutMarks(Text) => RegExReplace(Text, "[${marks.join('')}]")\n` +
+		`\nPrivateWindowMaxTitles() => ${source.max_titles}\n`
 };
 
 if (process.argv.includes('--check')) {

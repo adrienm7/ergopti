@@ -618,12 +618,11 @@ _OnbWeb_FinishPlan(Answers) {
 	TapHoldKeys := OnboardingTapHoldKeys(Index, Answers.Get("operations", ""))
 	if !(TapHoldKeys is Array)
 		return TapHoldKeys
-	ImportNow := Answers.Get("import_now", "")
-	if !_OnboardingIsBoolean(ImportNow)
-		return "the import answer is not true or false"
-	WidgetsNow := Answers.Get("widgets_now", "")
-	if !_OnboardingIsBoolean(WidgetsNow)
-		return "the widgets answer is not true or false"
+	ImportNow := Answers.Get("import_now", ""), WidgetsNow := Answers.Get("widgets_now", "")
+	for Step, Answer in Map("import", ImportNow, "widgets", WidgetsNow) {
+		if !_OnboardingIsBoolean(Answer)
+			return "the " . Step . " answer is not true or false"
+	}
 	return Map("locale", Locale, "config_dir", ConfigDir, "rows", Rows,
 		"tap_hold_keys", TapHoldKeys, "import_now", ImportNow, "widgets_now", WidgetsNow)
 }

@@ -114,7 +114,7 @@ _KIO_Exercise() {
 	Keystats.initialized := true
 	Keystats.session_app := "private-idle-fixture.exe"
 	MetricsFilters.secure_field := false
-	MetricsFocusCache.state := {valid: true, process_name: "private-idle-fixture.exe", title: "private fixture", class: "Fixture"}
+	MetricsFocusCache.state := {valid: true, hwnd: 1, process_name: "private-idle-fixture.exe", title: "private fixture", class: "Fixture"}
 	_KIO.Origin := A_TickCount
 	_KIO.NewTick := _KIO.Origin + KLWatchConst.MICRO_IDLE_TIMEOUT_MS + 2
 	_KIO.Observation := _KIO.Origin + KLWatchConst.MICRO_IDLE_TIMEOUT_MS + 1

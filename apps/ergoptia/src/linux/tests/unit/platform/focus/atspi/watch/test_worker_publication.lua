@@ -215,7 +215,9 @@ helpers.describe("resident focus worker: answers", function()
 			helpers.assert_eq(world.scans, 2)
 		end)
 	end)
+end)
 
+helpers.describe("resident focus worker: the field of a focus event", function()
 	-- A real Chromium 159: its sign-in window has the focus while the field of the page
 	-- still says it does, so a password was told as the ordinary field of the page.
 	helpers.it("never asks the old field once another one took the focus (chrome-sign-in-password-2026-12-31)", function()
@@ -279,7 +281,9 @@ helpers.describe("resident focus worker: answers", function()
 			helpers.assert_eq({ world.checks, world.scans }, { 2, 1 })
 		end)
 	end)
+end)
 
+helpers.describe("resident focus worker: overtaken answers", function()
 	helpers.it("drops a check a focus change overtook, and answers for the new field", function()
 		during_run(function(world, before)
 			world.during_check = function() world.event(FOCUSED, second_field(world)) end

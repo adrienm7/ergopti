@@ -41,7 +41,11 @@ const DRIVERS = {
 	windows: { dirs: ['windows/metrics/engine'], ext: '.ahk' },
 	macos: { dirs: ['macos/metrics'], ext: '.lua' },
 	linux: { dirs: ['linux/metrics/engine'], ext: '.lua' },
-	shared: { dirs: ['common/metrics/engine', 'common/core/fs/engine/sqlite'], ext: '.lua' }
+	// The widgets render the queries of what they show.
+	shared: {
+		dirs: ['common/metrics/engine', 'common/core/fs/engine/sqlite', 'common/widgets/engine'],
+		ext: '.lua'
+	}
 };
 
 // Words that open an SQL statement. A string literal whose text starts with one

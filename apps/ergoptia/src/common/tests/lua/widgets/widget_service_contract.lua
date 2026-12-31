@@ -130,7 +130,12 @@ local function service(helpers)
 			helpers.assert_eq(Service.is_locked(), true)
 			helpers.assert_eq(Service.is_visible(), true)
 		end)
+	end)
+end
 
+local function resets(helpers)
+	local it = tester(helpers)
+	helpers.describe("the reset of the desktop widgets", function()
 		--- What one request to the widgets' part of a reset settles with.
 		local function settle(port, mode)
 			local outcome = nil
@@ -256,15 +261,17 @@ local function menus(helpers, renderer, text)
 	end)
 end
 
+--- Sends an action of the page, as the page does.
+local function ask(session, action, more)
+	local message = { session = session.token, action = action }
+	for name, value in pairs(more or {}) do message[name] = value end
+	local reply, is_closed = session:handle(message)
+	return reply and Json.decode(reply.state) or nil, is_closed
+end
+
 local function session_of_the_page(helpers)
 	local it = tester(helpers)
 	helpers.describe("the session of the page of the desktop widgets", function()
-		local function ask(session, action, more)
-			local message = { session = session.token, action = action }
-			for name, value in pairs(more or {}) do message[name] = value end
-			local reply, is_closed = session:handle(message)
-			return reply and Json.decode(reply.state) or nil, is_closed
-		end
 
 		it("answers each change with the whole state", function()
 			local world = computer(nil)
@@ -308,7 +315,12 @@ local function session_of_the_page(helpers)
 			helpers.assert_eq(opened[3].session:handle("ready").target, "1")
 			for _, owner in ipairs(opened) do owner.session:close() end
 		end)
+	end)
+end
 
+local function end_of_the_page(helpers)
+	local it = tester(helpers)
+	helpers.describe("what the page of the desktop widgets cannot do", function()
 		it("ignores what is not a message of its page", function()
 			computer(nil)
 			local session = Session.new(function() end)
@@ -344,6 +356,8 @@ end
 --- @param text function text(key) -> what the system shows for it.
 return function(helpers, renderer, text)
 	service(helpers)
+	resets(helpers)
 	menus(helpers, renderer, text)
 	session_of_the_page(helpers)
+	end_of_the_page(helpers)
 end

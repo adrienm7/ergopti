@@ -65,3 +65,23 @@ the suite of each driver. `npm run test:ui-pages-behaviour` runs the page.
   called by `widget_drawing.lua`.
 - A setting: a field of `widget_board.lua`, its choices in `widget_choices.lua`,
   then its row in the page.
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
+
+- **[Rainmeter](https://www.rainmeter.net/)**, compared with Rainmeter 5.0.3 on 2026-12-31 (Windows; open-source, free).
+  - Does better: Its community shares many skins, and anyone can write one.
+  - Deliberate difference: It runs on Windows only; our widgets are the same on the three systems.
+  - Deliberate difference: Our widgets are chosen and set with the mouse or the keyboard, without a file to write.
+- **[Übersicht](https://github.com/felixhageloh/uebersicht)**, compared with Übersicht 1.6.82 on 2026-12-31 (macOS; open-source, free).
+  - Does better: A widget can show the output of any command.
+  - Deliberate difference: It runs on macOS only, and a widget is a program; ours only draw what the app already knows.
+- **[Conky](https://conky.cc/)**, compared with Conky 1.27.3 on 2026-12-31 (Linux, macOS; open-source, free).
+  - Does better: It watches the whole system, and draws whatever its Lua scripts ask.
+  - Deliberate difference: It is set up in a file; our widgets are chosen in a gallery.
+
+<!-- competitors:end -->

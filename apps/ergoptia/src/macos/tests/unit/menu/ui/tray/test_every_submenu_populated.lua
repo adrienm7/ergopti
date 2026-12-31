@@ -521,7 +521,6 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 	end)
 end))
 
-
 helpers.describe("actual canonical Layout parent receives its completed module (fixed-layout-parent-native)", LayoutFixture.scoped(function()
 	local function layout_row(rows, title)
 		for _, row in ipairs(rows or {}) do if row.title == title then return row end end

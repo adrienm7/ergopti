@@ -77,7 +77,9 @@ helpers.describe("retained focused field", function()
 			helpers.assert_eq({ Focus._get_native_watch_snapshot() }, { nil, false, nil, false }, "no desktop")
 		end)
 	end)
+end)
 
+helpers.describe("a walk that fails under a retained field", function()
 	helpers.it("does not call the window unlisted when the applications could not be read", function()
 		Library.with_focus(Library.node({}), function(Focus, native)
 			native.faults.atspi_accessible_get_child_count = {}

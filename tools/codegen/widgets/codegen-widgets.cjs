@@ -127,6 +127,28 @@ function writeEngine() {
 }
 
 /**
+ * What a widget names that the app does not have.
+ * @param {object} widget One widget of the TOML.
+ * @param {object} catalogue The parsed TOML.
+ * @param {string[]} hues The hues of the theme.
+ * @returns {string[]} Why it is refused, empty when it holds.
+ */
+function widgetProblems({ theme, form, needs, metrics, sizes, days, hue }, catalogue, hues) {
+	const counts = form === 'ranking' || form === 'split' ? [] : (metrics ?? []);
+	return [
+		[THEMES.includes(theme), `no theme ${theme}`],
+		[FORMS.includes(form), `no form ${form}`],
+		[NEEDS.includes(needs), `nothing is read as ${needs}`],
+		[hues.includes(hue), `the theme has no hue ${hue}`],
+		[catalogue.periods.includes(days), `${days} days is no period`],
+		[metrics?.length && sizes?.length, 'it needs a metric and a size'],
+		...counts.map((metric) => [catalogue.metric[metric], `no metric ${metric}`])
+	]
+		.filter(([holds]) => !holds)
+		.map(([, why]) => why);
+}
+
+/**
  * Stops the build on a catalogue an app could not follow.
  * @param {object} catalogue The parsed TOML.
  * @param {string[]} hues The hues of the theme.
@@ -137,20 +159,14 @@ function checkCatalogue(catalogue, hues) {
 	};
 	const seen = new Set();
 	const themes = [];
-	for (const { id, theme, form, needs, metrics, sizes, days, hue } of catalogue.widget) {
+	for (const widget of catalogue.widget) {
+		const { id, theme } = widget;
 		if (seen.has(id)) refuse(id, 'the id is taken');
 		seen.add(id);
-		if (!THEMES.includes(theme)) refuse(id, `no theme ${theme}`);
+		const [problem] = widgetProblems(widget, catalogue, hues);
+		if (problem) refuse(id, problem);
 		if (themes.at(-1) !== theme) themes.push(theme);
 		if (new Set(themes).size < themes.length) refuse(id, `the theme ${theme} is cut in two`);
-		if (!FORMS.includes(form)) refuse(id, `no form ${form}`);
-		if (!NEEDS.includes(needs)) refuse(id, `nothing is read as ${needs}`);
-		if (!hues.includes(hue)) refuse(id, `the theme has no hue ${hue}`);
-		if (!catalogue.periods.includes(days)) refuse(id, `${days} days is no period`);
-		if (!metrics?.length || !sizes?.length) refuse(id, 'it needs a metric and a size');
-		if (form !== 'ranking' && form !== 'split')
-			for (const metric of metrics)
-				if (!catalogue.metric[metric]) refuse(id, `no metric ${metric}`);
 	}
 }
 

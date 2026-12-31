@@ -34,8 +34,7 @@ local Logger = require("core.logger.engine.shim")
 local Paths = require("core.fs.engine.paths")
 local TomlCodec = require("core.text.engine.toml_codec")
 local Answers = require("onboarding.engine.answers")
-local ImportRequest = require("onboarding.engine.import_request")
-local WidgetsRequest = require("onboarding.engine.widgets_request")
+local AskedWindows = require("onboarding.engine.asked_windows")
 local ConfigDirPicker = require("settings.ui.dir_picker")
 local LOG = "bridge.onboarding"
 local APP_NAME = "onboarding"
@@ -443,11 +442,10 @@ local function finish_owned(state, answers)
 	local rows, refusal, reason_key = Answers.rows(index, answers.operations, authorities.manifest)
 	local tap_hold_keys = rows and Answers.tap_hold_keys(index, answers.operations, authorities.manifest)
 	local target_dir = ConfigDirPicker.normalize(authorities.config_paths, answers.config_dir)
-	local import_now, import_refusal = ImportRequest.wanted(answers)
-	local widgets_now, widgets_refusal = WidgetsRequest.wanted(answers)
-	if not rows or import_now == nil or widgets_now == nil or not locale_available(authorities.i18n, answers.locale) or not target_dir then
+	local asked, asked_refusal = AskedWindows.wanted(answers)
+	if not rows or not asked or not locale_available(authorities.i18n, answers.locale) or not target_dir then
 		Logger.error(LOG, "Onboarding finish refused — %s.",
-			tostring(refusal or import_refusal or widgets_refusal or "the language or the configuration folder is invalid"))
+			tostring(refusal or asked_refusal or "the language or the configuration folder is invalid"))
 		report_failure(state, reason_key or "onboarding.error.invalid_answers")
 		return { done = false }
 	end
@@ -520,12 +518,8 @@ local function finish_owned(state, answers)
 		-- The restarted daemon opens what was asked for: this process ends below. An
 		-- answer that cannot be stored never holds the finished setup back.
 		local storage = dependency(state, "storage", "core.fs.adapters.storage")
-		if storage then
-			ImportRequest.record(storage, import_now)
-			WidgetsRequest.record(storage, widgets_now)
-		else
-			Logger.error(LOG, "The answers that open a window were not stored: the storage adapter is unavailable.")
-		end
+		if storage then AskedWindows.record(storage, asked)
+		else Logger.error(LOG, "The answers that open a window were not stored: the storage adapter is unavailable.") end
 
 		local manager = webview(state)
 		if manager and type(manager.hide) == "function" then pcall(manager.hide, APP_NAME) end

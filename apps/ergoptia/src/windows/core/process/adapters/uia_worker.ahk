@@ -563,12 +563,12 @@ UIASW_WorkerAccessible(Hwnd, ObjectId) {
 ; @param {Integer} Hwnd The top-level window.
 ; @returns {String} "" for another program, or when the window gives none.
 UIASW_WorkerWindowName(Hwnd, AccessibleFn := UIASW_WorkerAccessible) {
-	static OBJID_CLIENT := 0xFFFFFFFC
+	static OBJID_CLIENT := 0xFFFFFFFC ; system-api: WinUser.h
 	try {
 		if InStr(WinGetClass("ahk_id " . Hwnd), "Chrome_WidgetWin_") != 1
 			return ""
 		Accessible := AccessibleFn.Call(Hwnd, OBJID_CLIENT)
-		return Accessible ? RegExReplace(UIASW_WorkerAccName(Accessible), "[\r\n]+", " ") : ""
+		return Accessible ? StrReplace(StrReplace(UIASW_WorkerAccName(Accessible), "`r", " "), "`n", " ") : ""
 	}
 	; The answer about the field stands without the name.
 	return ""

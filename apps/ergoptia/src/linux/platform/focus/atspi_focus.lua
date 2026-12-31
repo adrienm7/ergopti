@@ -15,6 +15,7 @@ local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local Timings = require("core.timing.engine.timings")
 local Interpreter = require("core.process.interpreter")
+local CaretReads = require("platform.focus.atspi.caret_reads")
 local NamedField = require("platform.focus.atspi.named_field")
 local NativeIdentity = require("platform.focus.atspi_native_identity")
 local OwnedProcess = require("core.process.adapters.owned_process")
@@ -27,8 +28,6 @@ local SystemCommands = require("core.process.engine.system_commands")
 local LOG = "platform.focus.atspi_focus"
 local STATE_ACTIVE = 1
 local STATE_FOCUSED = 12
--- AtspiCoordType: coordinates relative to the screen.
-local ATSPI_COORD_TYPE_SCREEN = 0
 local MAX_DEPTH = 64
 local MAX_NODES = 4096
 
@@ -106,6 +105,7 @@ local function load_native_backend()
 		return false
 	end
 
+	local native = { atspi = atspi, ffi = ffi, glib = glib, gobject = gobject, release_error = release_error }
 	local backend = {}
 	function backend.root()
 		if atspi.atspi_is_initialized() == 0 and atspi.atspi_init() ~= 0 then return nil end
@@ -113,20 +113,6 @@ local function load_native_backend()
 		return root ~= nil and root or nil
 	end
 	function backend.retain(node) return gobject.g_object_ref(node) end
-	function backend.toolkit(node)
-		local error_slot = ffi.new("void *[1]")
-		local name = atspi.atspi_accessible_get_toolkit_name(node, error_slot)
-		if release_error(error_slot) or name == nil then return nil end
-		local text = ffi.string(name)
-		glib.g_free(name)
-		return text
-	end
-	function backend.parent(node)
-		local error_slot = ffi.new("void *[1]")
-		local parent = atspi.atspi_accessible_get_parent(node, error_slot)
-		if release_error(error_slot) or parent == nil then return nil end
-		return parent
-	end
 	function backend.clear(node) atspi.atspi_accessible_clear_cache(node) end
 	function backend.clear_tree(node) atspi.atspi_accessible_clear_cache(node) end
 	function backend.release(node)
@@ -232,53 +218,10 @@ local function load_native_backend()
 	end
 	-- Only for an explicit action whose field holds no selection.
 	function backend.caret_context(node, limit)
-		return CaretText.read({ atspi = atspi, ffi = ffi, glib = glib, gobject = gobject, release_error = release_error }, node, limit)
+		return CaretText.read(native, node, limit)
 	end
-	--- Returns two results of `read` over a node's text interface, nil when it has none.
-	local function with_text(node, read)
-		local text_object = atspi.atspi_accessible_get_text_iface(node)
-		if text_object == nil then return nil end
-		local called, first, second = pcall(read, text_object, ffi.new("void *[1]"))
-		gobject.g_object_unref(text_object)
-		if called then return first, second end
-	end
-	local function caret_offset(text_object, slot)
-		local offset = tonumber(atspi.atspi_text_get_caret_offset(text_object, slot))
-		return not release_error(slot) and offset and offset >= 0 and offset or nil
-	end
-	-- Offsets only, never text: the resident privacy worker may ask them.
-	function backend.caret_offset(node) return (with_text(node, caret_offset)) end
-	function backend.selection_length(node)
-		return (with_text(node, function(text_object, slot)
-			local count = tonumber(atspi.atspi_text_get_n_selections(text_object, slot))
-			if release_error(slot) or count == nil or count < 0 then return nil end
-			if count == 0 then return 0 end
-			local native = atspi.atspi_text_get_selection(text_object, 0, slot)
-			local failed = release_error(slot)
-			if native == nil then return nil end
-			local first, last = tonumber(native.start_offset), tonumber(native.end_offset)
-			glib.g_free(native)
-			return not failed and first >= 0 and last >= first and last - first or nil
-		end))
-	end
-	-- Geometry only, never text: the boxes of the characters after and before
-	-- the caret, in screen coordinates (ATSPI_COORD_TYPE_SCREEN).
-	function backend.caret_boxes(node)
-		return with_text(node, function(text_object, slot)
-			local offset = caret_offset(text_object, slot)
-			if not offset then return nil end
-			local function box(at)
-				if at < 0 then return nil end
-				local native = atspi.atspi_text_get_character_extents(text_object, at, ATSPI_COORD_TYPE_SCREEN, slot)
-				local failed = release_error(slot)
-				if native == nil then return nil end
-				local rect = { x = tonumber(native.x), y = tonumber(native.y), w = tonumber(native.width), h = tonumber(native.height) }
-				glib.g_free(native)
-				return not failed and rect or nil
-			end
-			return box(offset), box(offset - 1)
-		end)
-	end
+	CaretReads.add(backend, native)
+	NamedField.add_reads(backend, native)
 	function backend.children(node)
 		local error_slot = ffi.new("void *[1]")
 		local count = tonumber(atspi.atspi_accessible_get_child_count(node, error_slot))

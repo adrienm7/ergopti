@@ -100,8 +100,7 @@ local function safe_require(module_id, label)
 	return mod_or_err
 end
 
--- A refresh asked from one branch's clicks rebuilds that branch's rows alone
--- (ui.menu.branch_rows); the builder reads the menu modules through it.
+-- A refresh asked from one branch's clicks rebuilds its rows alone (branch_rows.lua).
 local _branch_rows = BranchRows.new()
 
 -- Load isolated sub-menu builders safely

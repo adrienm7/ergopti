@@ -341,7 +341,7 @@ Case_Getters() {
 		ConfigLeaf.WPM_WIDGET_VISIBLE, [WPMWidget, "visible"], "metrics_widget_colors", [WPMWidget, "use_colors"],
 		"metrics_widget_graph", [WPMWidget, "show_graph"], "wpm_widget_editing", [WPMWidget, "editing"],
 		"metrics_filter_private", [MetricsFilters, "private_browsing"], "metrics_filter_secure", [MetricsFilters, "secure_field"],
-		"metrics_filter_sysauth", [MetricsFilters, "system_auth"], "desktop_widgets_visible", [DeskShown, "is_visible"])
+		"metrics_filter_sysauth", [MetricsFilters, "system_auth"])
 	Same(Owners.Count, _MET_STATE_GETTERS.Count)
 	for Key, Owner in Owners {
 		Before := Owner[1].%Owner[2]%

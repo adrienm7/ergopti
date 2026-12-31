@@ -10,7 +10,7 @@
 local M = {}
 
 --- The handler of each action, by its catalog id.
---- @param open_window function (window id of ui/apps.manifest.json) -> boolean
+--- @param open_window function (window id of ui/apps.manifest.json, what it shows first or nil) -> boolean
 --- @return table
 function M.handlers(open_window)
 	return {
@@ -18,7 +18,9 @@ function M.handlers(open_window)
 		emoji_picker = function() return open_window("emoji_picker") end,
 		learned_words = function() return open_window("learned_words") end,
 		widgets = function() return open_window("widgets") end,
-		widgets_toggle = function() return require("widgets.ui.window").toggle() end,
+		widgets_toggle = function()
+			return require("widgets.engine.widget_service").toggle(function(target) return open_window("widgets", target) end, "hidden")
+		end,
 		gif_search = function() return open_window("gif_search") end,
 		clipboard_history = function() return open_window("clipboard_history") end,
 		-- Whether it is now on or off is no success or failure of the action.

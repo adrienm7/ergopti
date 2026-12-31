@@ -26,8 +26,25 @@ M.FILE_BEFORE_RESET = "desktop_widgets_before_reset.txt"
 local _host = nil
 local _desk = nil
 
+--- Completes the ports of a system with what macOS and Linux read alike.
+--- @param ports table Those only the system can give.
+--- @param system string The system, as the names of the keys tell it.
+--- @param I18n table The texts of the program, which reach the menu and its actions.
+--- @param owner function owner() -> table { is_on, enable } of the statistics.
+--- @return table ports The same table.
+function M.with_common_ports(ports, system, I18n, owner)
+	ports.language, ports.text = I18n.get_locale, I18n.get
+	ports.is_on = function() return owner().is_on() end
+	ports.enable = function() return owner().enable() end
+	ports.today = function() return os.date("%Y-%m-%d"), tonumber(os.date("%u")) end
+	ports.shortcut = function(stored) return require("widgets.engine.widget_desk").shortcut_label(stored, system, I18n.get) end
+	ports.application = function(stored) return stored end
+	return ports
+end
+
 --- @param host table { read() -> text|nil, write(text) -> boolean, keep_copy(text) -> boolean what a reset takes away, ports() -> the other ports of widget_desk.lua,
----   timings the registry of the system, on_change() called when the menu has another tick to draw }
+---   timings the registry of the system, on_change() called when the menu has another tick to draw,
+---   follow() or nil, called when the page opened: a system without a turn of its own starts one }
 function M.bind(host)
 	if _host then error("the desktop widgets are bound already", 2) end
 	_host = host
@@ -69,6 +86,11 @@ end
 --- @return boolean
 function M.is_needed()
 	return _desk ~= nil and _desk:is_needed()
+end
+
+--- Tells the system that something may have to run from now on.
+function M.follow()
+	if _host and _host.follow then _host.follow() end
 end
 
 --- One turn. A failure here is said and costs the turn, nothing else.

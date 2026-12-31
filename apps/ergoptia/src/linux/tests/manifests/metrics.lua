@@ -161,4 +161,5 @@ return {
 	"tests.unit.metrics.ui.test_widget_refresh",
 	"tests.unit.metrics.ui.test_widget_window",
 	"tests.unit.metrics.engine.storage.test_sqlite_reader_refused_values",
+	"tests.unit.metrics.engine.privacy.test_private_window_titles",
 }

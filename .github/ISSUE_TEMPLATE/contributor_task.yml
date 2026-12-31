@@ -52,6 +52,7 @@ body:
         - touch-keyboard
         - updater
         - video
+        - widgets
         - workflows
     validations:
       required: true

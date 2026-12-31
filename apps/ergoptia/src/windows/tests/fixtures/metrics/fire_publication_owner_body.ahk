@@ -119,7 +119,7 @@ _KFPO_Exercise() {
 	Keystats.initialized := true
 	Keystats.session_app := "private-fixture.exe"
 	MetricsFilters.secure_field := false
-	MetricsFocusCache.state := {valid: true, process_name: "private-fixture.exe", title: "private fixture", class: "Fixture"}
+	MetricsFocusCache.state := {valid: true, hwnd: 1, process_name: "private-fixture.exe", title: "private fixture", class: "Fixture"}
 	_KFPO.OldGeneration := _PrefixDeferredGeneration
 	_KFPO_Queue("first", "first-result")
 	_KFPO_Queue("suffix", "suffix-result")

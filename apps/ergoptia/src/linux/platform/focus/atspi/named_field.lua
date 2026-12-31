@@ -16,8 +16,29 @@
 
 local M = {}
 
-local ROLE_PASSWORD = 40
+local ROLE_PASSWORD = 40 -- system-api: ATSPI_ROLE_PASSWORD_TEXT
 local TOOLKIT = "Chromium"
+
+--- Adds the two reads only this module needs to those of atspi_focus.lua.
+--- @param backend table
+--- @param native table { atspi, ffi, glib, release_error }
+function M.add_reads(backend, native)
+	local atspi, ffi, glib, release_error = native.atspi, native.ffi, native.glib, native.release_error
+	function backend.toolkit(node)
+		local error_slot = ffi.new("void *[1]")
+		local name = atspi.atspi_accessible_get_toolkit_name(node, error_slot)
+		if release_error(error_slot) or name == nil then return nil end
+		local text = ffi.string(name)
+		glib.g_free(name)
+		return text
+	end
+	function backend.parent(node)
+		local error_slot = ffi.new("void *[1]")
+		local parent = atspi.atspi_accessible_get_parent(node, error_slot)
+		if release_error(error_slot) or parent == nil then return nil end
+		return parent
+	end
+end
 
 --- Whether an object below a node has the focus, nil when it cannot be told.
 local function holds_focus(backend, node, depth, budget)

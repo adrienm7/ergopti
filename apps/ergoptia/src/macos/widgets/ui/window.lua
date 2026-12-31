@@ -10,6 +10,7 @@
 
 local M = {}
 
+local Service = require("widgets.engine.widget_service")
 local Session = require("widgets.engine.widget_session")
 local SessionWindow = require("core.ui.ui.session_window")
 
@@ -23,7 +24,7 @@ local open = Session.opener(window)
 function M.open(target)
 	local opened = open(target)
 	-- The statistics of the gallery are read while the page is open.
-	require("widgets.ui.desk").follow()
+	Service.follow()
 	return opened
 end
 

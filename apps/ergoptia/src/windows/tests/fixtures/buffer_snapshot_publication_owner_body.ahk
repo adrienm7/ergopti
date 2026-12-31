@@ -161,7 +161,7 @@ _KBSP_Exercise() {
 	for App in ["old-fixture.exe", "new-fixture.exe", "later-fixture.exe"]
 		KLAppCat.categories[App] := Map("type", "fixture-known", "score", 0)
 	MetricsFilters.secure_field := false
-	MetricsFocusCache.state := {valid: true, process_name: "old-fixture.exe", title: "private fixture", class: "Fixture"}
+	MetricsFocusCache.state := {valid: true, hwnd: 1, process_name: "old-fixture.exe", title: "private fixture", class: "Fixture"}
 	if _KBSP.Mode == "privacy-resumed"
 		MetricsFilters.disabled_apps["old-fixture.exe"] := true
 	_KBSP_Input("old-fixture.exe")
@@ -212,7 +212,7 @@ _KBSP_Exercise() {
 		Suspend(0)
 		HotstringPrefixWatcherOnResume()
 		MetricsFilters.disabled_apps := Map()
-		MetricsFocusCache.state := {valid: true, process_name: "new-fixture.exe", title: "private fixture", class: "Fixture"}
+		MetricsFocusCache.state := {valid: true, hwnd: 1, process_name: "new-fixture.exe", title: "private fixture", class: "Fixture"}
 		_KBSP_Input("new-fixture.exe")
 		NewEvents := Keystats.buffer_events
 		_KBSP_Require(NewEvents != _KBSP.OldEvents && Keystats.session_clicks == 1,

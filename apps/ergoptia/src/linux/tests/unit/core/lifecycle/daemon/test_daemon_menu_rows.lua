@@ -184,7 +184,9 @@ helpers.describe("the services started once", function()
 		tray({ "webview" }, gallery, function(world) helpers.assert_eq(world.gallery, nil) end,
 			{ args = { "--device", "/d", "--config", "/c", "--tray", "--dry-run" } })
 	end)
+end)
 
+helpers.describe("the personal source and the accessibility watcher", function()
 	helpers.it("run the personal source last, never in a dry run", function()
 		World.ready({}, function(world) helpers.assert_eq(world.count("personal_shortcuts.load"), 1) end)
 		World.ready({ args = { "--device", "/d", "--config", "/c", "--dry-run" } }, function(world)

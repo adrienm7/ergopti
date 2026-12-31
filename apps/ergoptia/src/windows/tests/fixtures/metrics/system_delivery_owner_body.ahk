@@ -114,7 +114,7 @@ _KSDO_Exercise() {
 	global _KSDO
 	Keystats.initialized := true
 	MetricsFilters.secure_field := false
-	MetricsFocusCache.state := {valid: true, process_name: "private-fixture.exe", title: "private fixture", class: "Fixture"}
+	MetricsFocusCache.state := {valid: true, hwnd: 1, process_name: "private-fixture.exe", title: "private fixture", class: "Fixture"}
 	_KSDO_Require(_KL_Watchers_SystemStart(), "The actual system event factory must admit its owner.")
 	_KSDO.Owner := KLWatch.system_events
 	_KSDO.Owner.ClockFn := _KSDO_Capture

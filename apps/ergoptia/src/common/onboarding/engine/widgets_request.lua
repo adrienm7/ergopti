@@ -10,4 +10,4 @@
 
 return require("onboarding.engine.pending_window").new({ log = "onboarding.widgets_request",
 	key = require("core.text.engine.identifiers").desktop_widgets.request_key,
-	answer = "widgets_now", name = "gallery of widgets", window = "gallery of widgets" })
+	answer = "widgets_now", name = "widget gallery", window = "widget gallery" })

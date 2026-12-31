@@ -75,29 +75,16 @@ end
 
 local function ports()
 	local Surface = require("widgets.adapters.widget_surface")
-	local I18n = require("core.i18n.engine.i18n")
-	Surface.listen({
-		moving = function(...) return Service.desk():moving(...) end,
-		dropped = function(...) Service.desk():dropped(...) end,
-		stretched = function(...) Service.desk():stretched(...) end,
-		menu = function(id)
-			local WidgetMenu = require("widgets.engine.widget_menu")
-			return WidgetMenu.of_widget(require("menu.engine.manifest_menu"),
-				WidgetMenu.build(require("widgets.ui.window"), id))
-		end,
-	})
-	return {
+	Surface.listen(require("widgets.engine.widget_menu").mouse_handlers(function()
+		return require("menu.engine.manifest_menu"), require("widgets.ui.window")
+	end))
+	return Service.with_common_ports({
 		screens = Surface.screens, show = Surface.show, close = Surface.close, appearance = appearance, query = query,
-		letters = function() return _menu.letters() end, is_shared = is_shared, language = I18n.get_locale, text = I18n.get,
-		is_on = function() return _menu.is_on() end,
-		enable = function() return _menu.enable() end,
+		letters = function() return _menu.letters() end, is_shared = is_shared,
 		live = function() return math.floor(require("metrics.engine").get_live_stats().wpm or 0) end,
 		typed = function() return System.changed_at(database()) end,
 		now_ms = now_ms,
-		today = function() return os.date("%Y-%m-%d"), tonumber(os.date("%u")) end,
-		shortcut = function(stored) return require("widgets.engine.widget_desk").shortcut_label(stored, "macos", I18n.get) end,
-		application = function(stored) return stored end,
-	}
+	}, "macos", require("core.i18n.engine.i18n"), function() return _menu end)
 end
 
 --- Runs the turns while something needs them.
@@ -131,6 +118,7 @@ function M.start(menu)
 			keep_copy = function(text) return File.write(Service.FILE_BEFORE_RESET, text) end,
 			ports = ports,
 			timings = Timings,
+			follow = M.follow,
 			on_change = function()
 				M.follow()
 				_menu.on_change()

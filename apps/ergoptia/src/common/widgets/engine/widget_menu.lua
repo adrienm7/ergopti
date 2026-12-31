@@ -72,4 +72,19 @@ function M.of_widget(renderer, commands)
 	return renderer.build("desktop_widget_menu", "Widgets", nil, nil, { commands = commands })
 end
 
+--- What the mouse asks of a widget: its drag, its size, its menu.
+--- @param owners function owners() -> table the menu renderer of the system, table the window of the page
+--- @return table handlers { moving, dropped, stretched, menu } for the listen() of a painter.
+function M.mouse_handlers(owners)
+	return {
+		moving = function(...) return Service.desk():moving(...) end,
+		dropped = function(...) Service.desk():dropped(...) end,
+		stretched = function(...) Service.desk():stretched(...) end,
+		menu = function(id)
+			local renderer, window = owners()
+			return M.of_widget(renderer, M.build(window, id))
+		end,
+	}
+end
+
 return M

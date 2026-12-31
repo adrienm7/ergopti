@@ -122,7 +122,7 @@ _KSDC_Exercise() {
 	global _KSDC
 	Keystats.initialized := true
 	MetricsFilters.secure_field := false
-	MetricsFocusCache.state := {valid: true, process_name: "private-fixture.exe", title: "private fixture", class: "Fixture"}
+	MetricsFocusCache.state := {valid: true, hwnd: 1, process_name: "private-fixture.exe", title: "private fixture", class: "Fixture"}
 	_KSDC_Require(_KL_Watchers_SystemStart(), "The genuine factory must admit its system owner.")
 	_KSDC.Owner := KLWatch.system_events
 	_KSDC.NativeAppend := _KSDC.Owner.AppendFn

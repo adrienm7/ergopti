@@ -22,9 +22,6 @@
 #Include %A_LineFile%\..\..\..\_generated\private_windows.ahk
 #Include %A_LineFile%\..\..\adapters\left_files.ahk
 
-; Titles remembered at most. Those of the window being left are the last ones in.
-global PRIVATE_MEMORY_MAX_TITLES := 256
-
 class PrivateMemory {
 	static windows := Map()
 	static titles := Map()
@@ -91,7 +88,7 @@ PrivateMemory_Reset() {
 }
 
 ; The marks of a right-to-left text are not the same in the title and in the name.
-_PrivateMemory_Plain(Text) => RegExReplace(Text, "[\x{200E}\x{200F}\x{202A}-\x{202E}]")
+_PrivateMemory_Plain(Text) => PrivateWindowWithoutMarks(Text)
 
 ; Windows gives the number of a closed window to another one some day.
 _PrivateMemory_Add(Hwnd) {
@@ -107,8 +104,8 @@ _PrivateMemory_Add(Hwnd) {
 }
 
 _PrivateMemory_AddTitle(App, Title) {
-	global PRIVATE_MEMORY_MAX_TITLES
-	if PrivateMemory.titles.Count >= PRIVATE_MEMORY_MAX_TITLES
+	; Those of the window being left are the last ones in.
+	if PrivateMemory.titles.Count >= PrivateWindowMaxTitles()
 		PrivateMemory.titles := Map()
 	PrivateMemory.titles[_PrivateMemory_Key(App, Title)] := true
 }

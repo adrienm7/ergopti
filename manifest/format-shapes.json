@@ -4284,13 +4284,21 @@
 			"version": 1,
 			"shape": {
 				"_description": ["string"],
+				"direction_marks": ["list"],
+				"direction_marks[]": ["string"],
 				"markers": ["list"],
 				"markers[]": ["table"],
 				"markers[].browsers": ["list"],
 				"markers[].browsers[]": ["string"],
 				"markers[].languages": ["list"],
 				"markers[].languages[]": ["string"],
-				"markers[].text": ["string"]
+				"markers[].text": ["string"],
+				"max_titles": ["number"],
+				"new_tabs": ["list"],
+				"new_tabs[]": ["table"],
+				"new_tabs[].languages": ["list"],
+				"new_tabs[].languages[]": ["string"],
+				"new_tabs[].text": ["string"]
 			}
 		},
 		"metrics-vault": {

@@ -16,7 +16,7 @@ Case_NoTitle() {
 	Same(false, MF_ShouldFilter(), "the first question of a process")
 	for Name in ["", "app.exe"] {
 		Same(false, MF_ShouldFilterFor(Name, ""))
-		MetricsFocusCache.state := {valid: true, process_name: Name, title: "", class: ""}
+		MetricsFocusCache.state := {valid: true, process_name: Name, title: "", class: "", hwnd: 0}
 		Same(false, MF_ShouldFilter())
 	}
 }
