@@ -165,10 +165,6 @@
 			"sample": "percent=100",
 			"systems": ["android", "ios"]
 		},
-		"constant:fd6a99aa10fb586d": {
-			"sample": "deepest=32",
-			"systems": ["android", "ios"]
-		},
 		"constant:fdd077fc9455ea78": {
 			"sample": "noclass=3",
 			"systems": ["android", "ios"]

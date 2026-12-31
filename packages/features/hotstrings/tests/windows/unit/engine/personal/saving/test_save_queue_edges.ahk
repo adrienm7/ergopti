@@ -321,3 +321,20 @@ _PQE_RebuiltOnce() {
 	_PRS_WithFile("[[a]]", Body)
 }
 Test("personal reload: the suggestions are rebuilt a single time (personal-save-queue-edges)", _PQE_RebuiltOnce)
+
+_PQE_NotRebuilt() {
+	Body(Path, Logged) {
+		Said := []
+		Timer(_This, Fn, Args*) {
+			if (Fn == HotstringPrefixWatcherRebuildIndex)
+				throw Error("no timer")
+		}
+		_HUI_With([[HotstringsPersonalSections, (*) => []], [HotstringsLoadPersonalSections, (*) => 0],
+			[LoggerError, (Tag, Text, Values*) => Said.Push(Format(Text, Values*))]],
+			() => _EXP_WithPorts(Map(SetTimer, Timer), ReloadPersonalHotstrings))
+		AssertExact("Could not arm the preview-index resync after reloading the personal hotstrings: no timer", _JoinParts(Said),
+			"the hotstrings are loaded, and the log says what is old")
+	}
+	_PRS_WithFile("[[a]]", Body)
+}
+Test("personal reload: suggestions that cannot be rebuilt are said (personal-save-queue-edges)", _PQE_NotRebuilt)

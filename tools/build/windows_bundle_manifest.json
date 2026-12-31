@@ -8,11 +8,6 @@
 			"why": "Shared runtime data read through _SharedDir: locales, hotstring TOMLs, WebView pages, LLM, updater, diagnostics and action data, the metrics schema and the config migrations registry."
 		},
 		{
-			"source": "apps/ergoptia/src/extensions",
-			"dest": "apps/ergoptia/src/extensions",
-			"why": "Extension packs enumerated through _ExtensionsDir: manifest.toml, hotstring TOMLs and the shortcuts/menu.ahk whose presence adds the pack's tray submenu."
-		},
-		{
 			"source": "packages/layout/layouts/catalog/common",
 			"dest": "packages/layout/layouts/catalog/common",
 			"why": "Layout registry read through LayoutRegistry_BundledDir; the Ergopti emulation builds its tables from these .keylayout files."

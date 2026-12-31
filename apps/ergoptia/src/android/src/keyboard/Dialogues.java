@@ -113,7 +113,7 @@ final class Dialogues {
 	}
 
 	void key(final String code) {
-		final String id = ui.prefs.getString("layout", Store.LAYOUT);
+		final String id = ui.prefs.getString("layout", Shared.Defaults.LAYOUT);
 		final Layout l = Store.layout(ui.a);
 		final EditText[] t = new EditText[4];
 		final String[] was = l.rows.containsKey(code) ? l.rows.get(code) : new String[4];
@@ -191,15 +191,11 @@ final class Dialogues {
 			x.setContentDescription(names[i]);
 			l.addView(x, new LinearLayout.LayoutParams(-1, -2));
 			x.setOnSeekBarChangeListener(
-				new SeekBar.OnSeekBarChangeListener() {
+				new Ui.Slid() {
 					public void onProgressChanged(SeekBar z, int w, boolean user) {
 						h[k] = k == 0 ? w % 360 : w / 360f;
 						show.setBackground(Ui.shape(Color.HSVToColor(h), ui.px(14)));
 					}
-
-					public void onStartTrackingTouch(SeekBar z) {}
-
-					public void onStopTrackingTouch(SeekBar z) {}
 				}
 			);
 		}

@@ -186,8 +186,6 @@ _HsTplBase64Decode(Source, &Reason) {
 	}
 	Bytes := CryptoBase64Decode(Padded)
 	; Encoding again refuses stray bits, and refuses bytes that are not a UTF-8 text.
-	if !(Bytes is Buffer)
-		return ""
 	Decoded := StrGet(Bytes, Bytes.Size, "UTF-8")
 	if (CryptoBase64EncodeUtf8(Decoded) !== Padded)
 		return ""

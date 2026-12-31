@@ -49,6 +49,8 @@ Les statistiques ignorent les champs de mot de passe et les fenêtres de navigat
 
 Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effacer, choisissez Désinstaller dans le menu, puis « Tout effacer ».
 
+Sur ordinateur, les réglages, les hotstrings, les informations personnelles, les dispositions, le code personnel, les mots appris et les statistiques peuvent être enregistrés dans un fichier chiffré. L’endroit est au choix. Une copie faite à la main ne prend les statistiques que sur demande ; la copie automatique du jour les prend toujours. Ce fichier s’ouvre seulement avec le mot de passe ou le code de récupération, et l’application ne l’envoie nulle part. Dans un dossier synchronisé par un autre programme, c’est ce programme qui envoie le fichier, toujours chiffré.
+
 ## Les widgets du bureau
 
 Le widget des touches et celui des mains montrent combien de fois chaque touche et chaque doigt ont servi, jamais le texte écrit. Ces nombres viennent des statistiques déjà gardées sur l’ordinateur.
@@ -86,9 +88,9 @@ Certains bureaux Linux ne disent pas quelle application est utilisée. Un mot de
 
 ## Ce que fait le clavier {app} pour Android
 
-Le clavier n’a ni compte, ni publicité, ni télémétrie. Par défaut, rien de ce que vous tapez ne quitte votre téléphone, et nous ne recevons rien.
+Le clavier n’a ni compte, ni publicité, ni télémétrie. Rien de ce qui est tapé ne nous est envoyé.
 
-Il garde ceci sur votre téléphone seulement, dans son dossier privé :
+Le clavier garde ceci sur le téléphone, dans son dossier privé, et dans les sauvegardes d’Android :
 
 - **Les mots** que vous tapez souvent, et ceux qui les suivent.
 - **Les adresses e-mail** tapées en dernier.
@@ -100,7 +102,9 @@ Une copie qu’une application signale comme privée, telle qu’un mot de passe
 
 Vous pouvez écrire en traçant les mots sur les touches, si vous activez cette option. Le tracé du doigt sert seulement à trouver le mot, sur le téléphone : il n’est jamais gardé ni envoyé.
 
-Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés. Rien ne va dans les sauvegardes d’Android, et désinstaller l’application efface tout.
+Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés.
+
+Les sauvegardes d’Android prennent aussi les réglages, les hotstrings personnels et les statistiques, pour que le clavier revienne sur un nouveau téléphone. Sur le compte Google, les mots appris, les adresses, les copies et les images n’y vont que si le téléphone chiffre la sauvegarde. Cela demande un verrouillage de l’écran. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Un réglage retire le clavier des sauvegardes. Désinstaller l’application efface tout du téléphone, mais pas de la dernière sauvegarde.
 
 Il utilise Internet dans deux cas :
 
@@ -116,6 +120,32 @@ Il demande trois autorisations, seulement quand vous activez ce qui en a besoin.
 Si vous la choisissez comme correcteur d’Android, l’application reçoit le texte de vos autres applications pour souligner les fautes. Elle le juge sur le téléphone, n’en garde rien et n’en envoie rien.
 
 La dictée et la lecture à voix haute utilisent le moteur vocal que vous choisissez. Ce moteur peut appartenir à une autre application et utiliser Internet, selon ses propres règles.
+
+## Ce que fait le clavier {app} pour iOS
+
+Le clavier n’a ni compte, ni publicité, ni télémétrie. Il n’utilise pas Internet, et nous ne recevons rien de ce qui est tapé.
+
+Il garde ceci sur l’appareil :
+
+- **Les mots** tapés souvent, et ceux qui les suivent.
+- **Les adresses e-mail** tapées en dernier.
+- **Les emojis et les signes :** le nombre d’usages de chacun.
+- **Les statistiques de frappe :** des nombres par jour, comme les touches et la vitesse, jamais le texte.
+- **Les appuis :** l’endroit où les doigts se posent sur chaque touche, sans ce qui est tapé. La zone de chaque touche suit ainsi les doigts.
+- **Les copies,** seulement avec l’accès complet d’iOS : les textes pendant un mois, les images pendant une semaine, sauf autre choix. Une copie qu’une application signale comme privée reste une heure, chiffrée, sauf autre choix.
+
+L’accès complet est un choix fait dans les réglages d’iOS. Il sert à lire et à garder les copies, et à montrer dans l’application les mots appris et les statistiques. Sans lui, le clavier écrit de la même façon.
+
+Dans un champ de mot de passe, iOS met son propre clavier. L’option des noms des contacts, coupée au départ, garde ces noms en mémoire seulement : ils ne sont écrits nulle part.
+
+L’apprentissage des mots, des adresses et des appuis peut être coupé, comme les statistiques. Chacun a aussi son bouton pour tout oublier, sur la page de ses réglages : le clavier efface alors ces données à sa prochaine ouverture. Désinstaller l’application efface tout ce qu’elle a gardé sur l’appareil.
+
+Les sauvegardes d’iOS contiennent aussi ces données et les réglages, pour les retrouver sur un nouvel appareil. Les copies privées n’y sont jamais.
+
+- **Dans iCloud,** la sauvegarde est chiffrée, mais Apple en garde aussi les clés. Avec la « Protection avancée des données », à activer dans les réglages d’iOS, seuls les appareils de confiance les ont. [Ce qu’en dit Apple](https://support.apple.com/fr-fr/102651).
+- **Sur un ordinateur,** la sauvegarde n’est pas chiffrée au départ : qui ouvre cet ordinateur peut la lire. Un mot de passe la chiffre. [Ce qu’en dit Apple](https://support.apple.com/fr-fr/108353).
+
+L’option « Inclure dans les sauvegardes d’iOS », dans « Profils et sauvegarde », peut être coupée. L’application demande alors à iOS de laisser toutes ces données hors des sauvegardes suivantes.
 
 ## Vos droits
 

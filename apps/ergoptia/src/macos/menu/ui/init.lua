@@ -887,6 +887,12 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			table.concat(initial_report.repairs, ", "))
 	end
 
+	-- The two saves above are the app's own; every later one is the user's, so a
+	-- refusal is told, whichever menu asked.
+	if transactional_save_prefs then
+		transactional_save_prefs = require("settings.ui.save_notice").telling(transactional_save_prefs)
+	end
+
 	-- The update channel's one owner for this session writes through the same
 	-- preferences transaction and tells the launcher's Sparkle feed; the menu
 	-- follows its durable changes. The About menu reads it from ctx.channel_owner.
@@ -1813,8 +1819,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	require("layouts.ui.layout_manager").set_nav_applier(function(text)
 		return require("keyboard.engine.layers.nav_layer_save").apply_text(text, { karabiner = karabiner })
 	end)
-	-- « Emulate without installing » in the layout editor stores the composed
-	-- layout as the emulated one, as the « Layout to emulate » menu does.
+	-- « Emulate without installing » in the layout editor chooses as the menu does.
 	require("layouts.ui.layout_manager").set_emulation_applier(function(id)
 		if not require("layouts.engine.registry.emulation_preferences").choose(state, save_prefs, id) then
 			return false, "emulate_not_saved", "the layout emulation settings were not saved"
@@ -1825,9 +1830,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		if type(updateMenu) == "function" then updateMenu() end
 		return true
 	end)
-	-- A layout that changed while it is the emulated one reloads the emulation:
-	-- an uninstalled one stays chosen and stops, a reinstalled one resumes
-	-- (maintainer decision, 2026-11-12), and the menu shows its new state.
+	require("layouts.engine.registry.emulation_preferences").bind_switch(state, save_prefs, notifications.notify,
+		function() if type(updateMenu) == "function" then updateMenu() end end)
+	-- The emulated layout reloads when it changes: an uninstalled one stays chosen
+	-- and stops, a reinstalled one resumes (maintainer decision, 2026-11-12).
 	require("layouts.ui.layout_manager").set_layout_change_handler(function(id)
 		local Emulation = require("layouts.engine.registry.emulation")
 		if Emulation.status().id ~= id then return end
@@ -1879,13 +1885,9 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end
 
 	ctx.updateMenu   = updateMenu
-	AccessibilityRows.follow(updateMenu)
-	require("menu.ui.row_followers").follow({ update_menu = updateMenu,
-		refresh_shortcuts = function() _refresh_scope.within("shortcuts", updateMenu) end,
-		clipboard_history = core_mods.clipboard_history })
+	require("menu.ui.row_followers").follow({ update_menu = updateMenu, clipboard_history = core_mods.clipboard_history,
+		refresh_shortcuts = function() _refresh_scope.within("shortcuts", updateMenu) end })
 	ctx.refresh_icon = function() pcall(update_icon) end
-	-- About's check row completes a release whose restart was refused.
-	require("updater.ui.changelog").set_pending_install_observer(updateMenu)
 
 	-- Rebuilds and caches the full menubar tree, timing the build so a slow menu
 	-- is visible in the boot/runtime log (the macOS analog of the AHK menu-build

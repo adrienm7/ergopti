@@ -6,6 +6,7 @@ translates: none
 title: Pourquoi le clavier n’est-il pas dans l’ordre alphabétique ?
 summary: 'L’idée a été essayée, y compris en France : les 110 000 premiers Minitel de Telic Alcatel avaient un clavier ABCD. Les débutants n’y gagnaient rien, et les habitués de l’AZERTY y perdaient. Dans notre propre essai, un clavier alphabétique fait taper bien plus de paires de touches par un même doigt que l’AZERTY.'
 description: Ce qu’a donné le clavier alphabétique du Minitel, ce qu’en dit une étude de 1982, et ce que coûterait un clavier ABCDEF pour écrire en français.
+category: layouts
 sources:
   - title: Telic ABCD
     url: https://minitel.us/terminals/telic-abcd

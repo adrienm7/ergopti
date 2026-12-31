@@ -8,8 +8,8 @@
  * each outline failure the Studio walk and the app windows' scan rely on: no
  * h1 or two, a skipped level or a first heading below h1, no main landmark
  * or two, an unnamed navigation, region, complementary, search or form
- * landmark, and two landmarks of one kind under one name; and that a sound
- * outline passes.
+ * landmark, two landmarks of one kind under one name, and a footer that opens
+ * with its status line; and that a sound outline passes.
  * ==============================================================================
  */
 
@@ -60,6 +60,17 @@ const cases = [
 		['two navigation landmarks are named « Tabs » (nav#a, nav#b)']
 	]
 ];
+cases.push([
+	{
+		landmarks: [
+			landmark('main'),
+			{ ...landmark('contentinfo', '', 'footer'), silentStart: 'p#status' }
+		]
+	},
+	['contentinfo landmark footer begins with the empty live region p#status']
+]);
+cases.push([{ stuckStarts: ['main begins with input#on'] }, ['main begins with input#on']]);
+cases.push([{ footerStatus: 'status' }, ['the footer opens with its status line status']]);
 for (const role of NAMED_ROLES)
 	cases.push([
 		{ landmarks: [landmark('main'), landmark(role, '', `x.${role}`)] },

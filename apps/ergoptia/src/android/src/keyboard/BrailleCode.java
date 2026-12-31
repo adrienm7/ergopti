@@ -1,7 +1,6 @@
 package keyboard;
 
 import android.content.Context;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -18,7 +17,6 @@ final class BrailleCode {
 
 	/** The setting that chooses the code. */
 	static final String CHOICE = "brailleCode";
-	static final String USUAL = "fr";
 	/** Between the language of a code and what it is besides: « fr_contracted ». */
 	private static final char MORE = '_';
 
@@ -63,22 +61,20 @@ final class BrailleCode {
 
 	/** The code the settings choose. */
 	static BrailleCode chosen(Context c) {
-		return of(c, Store.prefs(c).getString(CHOICE, USUAL));
+		return of(c, Store.prefs(c).getString(CHOICE, Shared.Defaults.BRAILLE_CODE));
 	}
 
 	static BrailleCode of(Context c, String id) {
 		int more = id.indexOf(MORE);
 		try {
 			return new BrailleCode(file(c, more < 0 ? id : id.substring(0, more)), more < 0 ? null : file(c, id));
-		} catch (IOException e) {
-			throw new IllegalStateException("braille " + id, e);
 		} catch (JSONException e) {
 			throw new IllegalStateException("braille " + id, e);
 		}
 	}
 
-	private static JSONObject file(Context c, String id) throws IOException, JSONException {
-		return new JSONObject(Store.asset(c, "braille/" + id + ".json"));
+	private static JSONObject file(Context c, String id) {
+		return Store.data(c, "braille/" + id + ".json");
 	}
 
 	/** @param more The contractions, or null for a code written letter by letter. */

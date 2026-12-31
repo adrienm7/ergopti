@@ -205,11 +205,13 @@ helpers.describe("sqlite child: a child that goes half way", function()
 
 	helpers.it("replaces a child that closed its output between two calls", function()
 		with_child(function(child, dir, db)
-			local program = stand_in(dir, "closes", ANSWER_TOKENS
-				.. 'echo "${line#.print }"; sleep 0.1; exec >&-; exec sleep 30;; esac; done')
+			-- Closed once the call has its answer; the child that replaces it stays open.
+			local program = stand_in(dir, "closes", ANSWER_TOKENS .. 'echo "${line#.print }"; [ -e "$0.closed" ] && continue; '
+				.. 'until [ -e "$0.answered" ]; do sleep 0.01; done; exec >&-; : > "$0.closed"; exec sleep 30;; esac; done')
 			helpers.assert_eq(child.run(program, db, "SELECT 1;", RUN).status, "ok")
 			local pid = child.pid()
-			require("luv").sleep(300)
+			assert(assert(io.open(program .. ".answered", "w")):close())
+			Host.made(program .. ".closed")
 			local result
 			local lines = Store.logged(function() result = child.run(program, db, "SELECT 2;", 3000) end)
 			helpers.assert_eq(result.status, "ok", "the script was sent to a child that could not answer")

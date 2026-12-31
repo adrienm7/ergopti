@@ -48,7 +48,7 @@ local function location_of(headers)
 	return nil
 end
 
---- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why, offline) once.
+--- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why, offline, status) once.
 local function fetch(worker, contract)
 	local function is_offline(receipt)
 		return NetworkFailure.is_offline(contract, receipt, Logger, LOG, "word files")
@@ -64,7 +64,7 @@ local function fetch(worker, contract)
 				end
 				if result.status ~= 200 or type(result.body) ~= "string" then
 					done(false, "HTTP " .. tostring(result.status) .. " " .. tostring(result.error or ""),
-						is_offline(result.failure_receipt))
+						is_offline(result.failure_receipt), result.status)
 				elseif #result.body ~= bytes then
 					done(false, string.format("the answer has %d bytes, not %d", #result.body, bytes))
 				else
@@ -145,6 +145,7 @@ function M.ports(data_dir)
 			arrived = arrived,
 		})
 	end
+	local function now_ms() return TimerScheduler.now_ns() / 1e6 end
 	return {
 		shared_dir = data_dir,
 		read = FileSystem.read,
@@ -153,7 +154,11 @@ function M.ports(data_dir)
 		changed = function()
 			if _redraw ~= nil then _redraw() end
 		end,
-		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,
+		now_ms = now_ms,
+		statistics = function(owner)
+			return require("dictionary.engine.statistics_words").of_driver(data_dir, FileSystem.read,
+				require("metrics.engine.reader.word_reader").source(), now_ms, owner)
+		end,
 		files = files,
 		locales = function() return require("core.i18n.engine.i18n").system_locales() end,
 		-- The layout the driver emulates, else what the keys of the input source in use type.

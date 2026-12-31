@@ -40,6 +40,7 @@ local PLAIN = {
 	"core.timing.engine.deferred_work", "core.ui.engine.dock_icon", "core.ui.ui.builder",
 	"core.ui.ui.window_toggle", "diagnostics.adapters.reload_breadcrumb", "diagnostics.engine.field_run.field_run",
 	"diagnostics.ui.field_check", "diagnostics.ui.healthcheck.report", "diagnostics.ui.report_shortcut",
+	"clipboard.engine.history_owner", "shortcuts.engine.script_control",
 	"hotstrings.engine.catalogue.extension_live", "hotstrings.engine.matcher.choice_catalogue",
 	"hotstrings.engine.template.runtime", "hotstrings.ui.hotstring_editor", "hotstrings.ui.hotstring_editor.opening",
 	"hotstrings.ui.hotstrings_config_window", "hotstrings.ui.hotstring_palette", "keyboard.ui.legacy_rules_cleanup",
@@ -48,7 +49,7 @@ local PLAIN = {
 	"onboarding.ui.permission_dialog.login_items_guide", "platform.input.keyboard_geometry",
 	"settings.engine.folder_locality", "settings.engine.registry_cache", "settings.engine.scope.script_scope",
 	"settings.ui.menu.unused_keys_cleanup", "tap_hold.ui.tap_holds_status", "updater.engine.boot_ready",
-	"updater.engine.relocation_leftover",
+	"updater.engine.config_backup", "updater.engine.relocation_leftover",
 }
 
 --- A native timer that can be stopped.
@@ -170,6 +171,7 @@ local function logger_spec(world)
 	end
 	spec.classify_async_sink_boot_environment = function() return "managed" end
 	spec.callback = function(_, _, fn) return fn() end
+	spec.pcall = function(_, fn) return pcall(fn) end
 	spec.logs_dir = function() return "/Users/probe/Logs" end
 	spec.today_log_path = function() return "/Users/probe/Logs/today.log" end
 	spec.today_errors_path = function() return "/Users/probe/Logs/today-errors.log" end
@@ -266,6 +268,7 @@ local function lifecycle_specs(world)
 			take_started = function() return nil end,
 			is_reloading = function() return false end,
 		},
+		["core.lifecycle.engine.reload.pause_handoff"] = {},
 		["core.lifecycle.engine.launcher_environment"] = { presence = function() return { "PID" }, {} end },
 		["core.lifecycle.engine.launcher_guard"] = {
 			watch_quit_request = function(fn)

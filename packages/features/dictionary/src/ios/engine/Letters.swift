@@ -100,6 +100,15 @@ public final class Letters: Sendable {
 		return !letters.isEmpty && !(letters.count == 1 && UInt16(letters[0]) == letter)
 	}
 
+	/// An accent typed on purpose is kept; one left out is forgiven.
+	public func keepsAccents(_ typed: Units, _ word: Units) -> Bool {
+		for (asked, given) in zip(typed, word) where asked != given {
+			if isAccented(asked) { return false }
+			if !sameBase(asked, given) { return true }
+		}
+		return true
+	}
+
 	/// How a word is written. A single capital is a first capital.
 	public func shape(_ word: Units) -> Shape {
 		var capitals = 0

@@ -123,7 +123,7 @@ helpers.describe("what the word engine shared with the phones is told", function
 		local layer, state = words_ready(function(s) s.typed_lists = { { "en" }, { "de", "fr" } } end)
 		layer.apply_settings("test")
 		helpers.assert_eq(state.words.calls, {
-			{ n = 2, "configure", { grammar = true, words_mild = false, learn_times = 2 } },
+			{ n = 2, "configure", { grammar = true, words_mild = false, learn_times = 2, completion = true } },
 			{ n = 3, "follow", { "fr" }, { { "en" }, { "de", "fr" } } },
 		})
 		Recorder.take(state.words.calls)
@@ -346,7 +346,7 @@ helpers.describe("the download of a word file (Linux)", function()
 				on_settled = function() return true end,
 				settled_result = function() return { ok = false, status = 0, error = "failed", failure_receipt = case[1] } end,
 			}, true)
-			helpers.assert_eq(told, { { false, "failed", case[2] } })
+			helpers.assert_eq(told, { { false, "failed", case[2], 0 } })
 		end
 	end)
 end)

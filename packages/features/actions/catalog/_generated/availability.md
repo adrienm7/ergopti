@@ -220,6 +220,10 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `hotstring_palette` | 🔎 Search hotstrings | yes | yes | yes |
 | `emoji_picker` | 🔎 Search emojis | yes | yes | yes |
 | `leave_text_alone` | 🤫 Leave my text alone | yes | yes | yes |
+| `emulated_layout_next` | ⏭️ Next emulated layout | yes | yes | yes |
+| `emulated_layout_previous` | ⏮️ Previous emulated layout | yes | yes | yes |
+| `emulated_layout_last` | 🔁 Last emulated layout used | yes | yes | yes |
+| `emulated_layout_choose` | 🌐 Emulate a given layout [configurable] | yes | yes | yes |
 | `learned_words` | 📖 Learned words | yes | yes | yes |
 | `widgets` | 📊 Widgets | yes | yes | yes |
 | `widgets_toggle` | 📊 Show or hide the widgets | yes | yes | yes |

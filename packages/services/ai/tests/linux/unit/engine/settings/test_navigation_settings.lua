@@ -122,6 +122,7 @@ helpers.describe("tray (linux): shared prediction modifier rows", function()
 			local notices, changed, refused_publications = 0, 0, 0
 			local ok, failure = xpcall(function()
 				package.loaded["settings.engine.paths"] = { config = function() return path end,
+					state = function(name) return path .. "-" .. name end,
 					config_home = function() return assert(path:match("^(.*)/[^/]+$")) end,
 					-- The storage adapter keeps storage.json in the default configuration folder.
 					default_config_dir = function() return assert(path:match("^(.*)/[^/]+$")) .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name end }
@@ -352,9 +353,12 @@ helpers.describe("tray (linux): shared prediction modifier rows", function()
 		with_native_navigation({parent_id = "llm_navigation", parent_first = true, off = true}, function(fixture)
 			local before = Sandbox.read_bytes(fixture.path)
 			local rows = fixture.full()
-			helpers.assert_eq(rows[1].title, fixture.i18n.get("menu.llm.nav_menu_title"))
+			-- The gray caption says why: « Navigation — Category off ».
+			local reason = assert(fixture.i18n.get("menu.category_off_reason"):match("^(.-)%s*:"))
+			local function grayed(key) return fixture.i18n.get(key) .. " — " .. reason end
+			helpers.assert_eq(rows[1].title, grayed("menu.llm.nav_menu_title"))
 			for _, parent in ipairs(parents) do
-				local row = assert(parent_named(rows, fixture.i18n.get(parent.key)))
+				local row = assert(parent_named(rows, grayed(parent.key)))
 				helpers.assert_eq(row.disabled, true)
 				-- Category-off rule: a grayed group of an off category opens nothing.
 				helpers.assert_nil(row.menu)

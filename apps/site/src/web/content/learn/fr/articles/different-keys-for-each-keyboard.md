@@ -6,6 +6,7 @@ translates: none
 title: Donner ses propres touches à un seul clavier
 summary: 'Sur Mac et sous Linux, certains outils reconnaissent chaque clavier : un vieux pavé numérique peut lancer des raccourcis pendant que le clavier principal reste intact. Sous Windows, il faut un pilote particulier, ou un clavier qui garde ses touches en mémoire. Les autres outils changent tous les claviers à la fois.'
 description: 'Changer les touches d’un seul clavier, ou transformer un deuxième clavier en pavé de raccourcis : les outils qui le peuvent sous Windows, macOS et Linux.'
+category: input
 sources:
   - title: device_if, device_unless
     url: https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/device/

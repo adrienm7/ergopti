@@ -405,14 +405,13 @@ _HotstringsTerminatorFreshKey(Stored, States, Preferred) {
 		OccupiedKeys[ExistingStateKey] := ExistingStateKey
 	for PredefinedRecord in HSE_Terminators.all()
 		OccupiedKeys[PredefinedRecord["key"]] := PredefinedRecord["key"]
-	; N occupied keys cannot cover N+1 distinct candidates. No random fallback,
-	; fixed retry ceiling or cached menu snapshot participates in this choice.
-	loop OccupiedKeys.Count + 1 {
+	; N occupied keys cannot cover N+1 distinct candidates, so the loop always ends.
+	; No random fallback or cached menu snapshot participates in this choice.
+	loop {
 		CandidateKey := A_Index == 1 ? Preferred : Preferred . "_" . (A_Index - 1)
 		if !OccupiedKeys.Has(CandidateKey)
 			return CandidateKey
 	}
-	throw Error("The finite fresh terminator key proof was violated.")
 }
 
 /** Replaces only a direct list assignment or its complete table-array subtree. */

@@ -142,6 +142,7 @@ _TestResultsBeginRun()
 #Include support/core/native_cli_diagnostics.ahk
 #Include support/core/process_residue.ahk
 #Include support/core/fixed_focus.ahk
+#Include support/core/entry_boot_lock.ahk
 #Include support/core/idle_child.ahk
 #Include support/ai/provider_listings.ahk
 #Include support/raw_callback_fixture.ahk
@@ -393,6 +394,7 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 #Include ../core/ui/adapters/tooltip_renderer.ahk
 #Include ../updater/updater.ahk
 #Include ../core/lifecycle/engine/shutdown/uninstall.ahk
+#Include ../onboarding/engine/first_boot.ahk
 #Include ../onboarding/engine/start_at_login.ahk
 #Include ../onboarding/engine/pending_window.ahk
 #Include ../onboarding/engine/import_request.ahk
@@ -1015,6 +1017,11 @@ _LogBootProgress("loading gestures modules")
 #Include ../_generated/touchpad_registry.ahk
 #Include ../gestures/adapters/touchpad_registry.ahk
 #Include ../gestures/engine/init.ahk
+; The hotkeys of the modules above, as the driver creates them before any other: their
+; keyboard hook is what tells a key held by software from a key held by hand.
+TabAcceptHotkeys()
+AiMenuHotkeys()
+GesturesHotkeys()
 #Include ../gestures/engine/click.ahk
 #Include ../gestures/adapters/screenshots.ahk
 #Include ../gestures/adapters/window_cycle.ahk
@@ -1150,8 +1157,10 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/transition/test_journal_faults.ahk
 #Include unit/settings/engine/transition/test_journal_refusals.ahk
 #Include unit/settings/engine/publication/test_write_lease_answers.ahk
+#Include unit/settings/engine/publication/test_write_lease_interrupted.ahk
 #Include unit/settings/engine/publication/test_registry_cache_answers.ahk
 #Include unit/settings/engine/preferences/test_feature_locator_writes.ahk
+#Include unit/settings/engine/preferences/test_feature_intent_writes.ahk
 #Include unit/settings/engine/preferences/test_feature_state_values.ahk
 #Include unit/settings/engine/preferences/test_personal_inventory.ahk
 #Include unit/settings/engine/test_program_parameter_refusals.ahk
@@ -1247,6 +1256,9 @@ global _AhkSubDir := ""
 #Include support/metrics/open_vault.ahk
 #Include ../metrics/adapters/transfer_files.ahk
 #Include ../metrics/engine/transfer/transfer.ahk
+#Include ../settings/engine/backup/backup_file.ahk
+#Include ../settings/engine/backup/backup_job.ahk
+#Include ../settings/engine/backup/backup_commands.ahk
 #Include ../metrics/engine/transfer/backup.ahk
 #Include ../metrics/engine/journal/sql.ahk
 ; keystats_hotstring_log.ahk holds KL_LogHotstring — the one persisted row that
@@ -1317,7 +1329,6 @@ global _AhkSubDir := ""
 #Include unit/tray/test_tray_menu_destroy.ahk
 #Include unit/tray/test_notify_icon_worker_answers.ahk
 #Include unit/tray/test_menu_font_answers.ahk
-#Include unit/tray/test_tray_menu_frame_intrinsics.ahk
 #Include unit/platform/clipboard/test_clipboard_adapter_logs.ahk
 #Include unit/platform/clipboard/test_native_editor_ports.ahk
 #Include unit/platform/clipboard/test_clipboard_debt_lifecycle.ahk
@@ -1612,8 +1623,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_template_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_build_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_diagnostics_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_frames_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_data_frames_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_receipts_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_entry_rows_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_greyed_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_refusal_logs_behaviour.ahk
@@ -1635,7 +1645,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_groups_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_personal_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_shared_sections_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_frame_withdrawal_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
 #Include unit/menu/builder/test_item_ref_tray_behaviour.ahk
@@ -1716,6 +1725,7 @@ _LogBootProgress("keystats modules + tests included")
 ; the AutoHotkey twin, plus the native-translation half that is supposed to differ.
 #Include ../keyboard/engine/layers/chord.ahk
 #Include ../platform/input/hotkey_registrar.ahk
+#Include ../platform/input/created_hotkeys.ahk
 #Include ../../common/shortcuts/data/star_slot.ahk
 #Include ../keyboard/engine/star_slot.ahk
 #Include meta/keyboard/key_combinations/test_chord_notation.ahk
@@ -1739,6 +1749,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/text_sender/test_text_sender_strokes.ahk
 #Include unit/platform/clipboard/test_text_sender_uncertain_clipboard.ahk
 #Include unit/platform/input/test_keyboard_hook_guard_answers.ahk
+#Include unit/platform/input/test_clipboard_native_failures.ahk
 #Include unit/platform/input/dispatch/test_keyboard_hook_guard_bounds.ahk
 #Include unit/core/ui/editors/test_magic_key_capture_settlement.ahk
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk
@@ -2630,9 +2641,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/test_tail_scalar_words.ahk
 #Include unit/core/text/test_source_text_bounds.ahk
 #Include unit/core/text/test_scan_bounds.ahk
+#Include unit/core/text/test_generated_tables_refusals_behaviour.ahk
 #Include unit/core/text/edges/test_inline_table_keys.ahk
 #Include unit/core/text/edges/test_number_input_grammar.ahk
 #Include unit/core/lifecycle/engine/reload/test_take_over_calls.ahk
+#Include unit/core/lifecycle/engine/reload/test_driver_launch_ownership_behaviour.ahk
 #Include unit/core/lifecycle/engine/reload/test_handover_stories.ahk
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_stories.ahk
 #Include unit/core/lifecycle/engine/test_boot_block.ahk

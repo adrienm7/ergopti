@@ -1,14 +1,11 @@
 package keyboard;
 
-import android.app.AlertDialog;
 import android.view.KeyEvent;
 import android.view.View;
-import android.widget.ListView;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.Assert;
 import org.junit.Test;
-import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowToast;
 
 /** The shortcuts struck several times or in a row, under the fingers: what the application receives, and what runs. */
@@ -201,18 +198,6 @@ public class StrikesTest extends Fingers {
 
 	// ----- The settings -----
 
-	private void choose(String line) {
-		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-		Assert.assertTrue(line, d.isShowing());
-		ListView l = d.getListView();
-		for (int i = 0; i < l.getAdapter().getCount(); i++) if (line.equals(l.getAdapter().getItem(i))) {
-			l.performItemClick(l.getAdapter().getView(i, null, l), i, i);
-			settle();
-			return;
-		}
-		Assert.fail("no line " + line);
-	}
-
 	@Test
 	public void aShortcutIsMadeFromShortLists() throws Exception {
 		strikes();
@@ -327,6 +312,211 @@ public class StrikesTest extends Fingers {
 		Assert.assertEquals(Shared.Sequences.CLAIMED, ShadowToast.getTextOfLatestToast());
 	}
 
+	/** What each key of Android is in a shortcut, and those that are nothing there. */
+	@Test
+	public void theNamesOfTheKeys() {
+		int ctrl = KeyEvent.META_CTRL_ON;
+		Object[][] keys = {
+			{ KeyEvent.KEYCODE_A, 0, "a" },
+			{ KeyEvent.KEYCODE_Z, ctrl, "primary_z" },
+			{ KeyEvent.KEYCODE_0, 0, "0" },
+			{ KeyEvent.KEYCODE_9, ctrl, "primary_9" },
+			{ KeyEvent.KEYCODE_PERIOD, 0, "period" },
+			{ KeyEvent.KEYCODE_COMMA, 0, "comma" },
+			{ KeyEvent.KEYCODE_SPACE, 0, "space" },
+			{ KeyEvent.KEYCODE_ENTER, 0, "enter" },
+			{ KeyEvent.KEYCODE_ESCAPE, ctrl, ergopti.shortcuts.SequenceData.CANCEL },
+			{ KeyEvent.KEYCODE_HOME, 0, null },
+			{ KeyEvent.KEYCODE_STAR, 0, null },
+			{ KeyEvent.KEYCODE_TAB, 0, null },
+		};
+		for (Object[] one : keys)
+			Assert.assertEquals(one[0] + "", one[2], Strikes.step((Integer) one[0], (Integer) one[1]));
+	}
+
+	/** Which settings change the shortcuts of the keyboard while it is open, and which triggers have an action. */
+	@Test
+	public void theSettingsOfTheShortcuts() throws Exception {
+		strikes("double-shift", "two");
+		for (String own : new String[] {
+			Strikes.KEY + "double-shift",
+			"sequencesTap",
+			"sequencesNext",
+			Shortcuts.setting("ctrl", "KeyD"),
+			Shortcuts.ON,
+		})
+			Assert.assertTrue(own, Strikes.isKey(own));
+		Assert.assertFalse(Strikes.isKey("sequence"));
+		Assert.assertFalse(Strikes.isKey("caps"));
+		Store.prefs(k)
+			.edit()
+			.putString(Strikes.KEY + "double-alt", Gestes.NONE)
+			.commit();
+		Assert.assertEquals("[double-shift]", Strikes.triggers(Store.prefs(k)).toString());
+	}
+
+	/** Two that stand in the way of each other, as an import may leave, do not refuse a third. */
+	@Test
+	public void theFaultOfOthersIsNotToldHere() throws Exception {
+		strikes("seq-primary_k-s", "one", "double-primary_k", "two");
+		Assert.assertNull(Strikes.refused(k, "double-shift"));
+		Assert.assertNotNull(Strikes.refused(k, "double-primary_k"));
+		Assert.assertNull(Strikes.refusedOnce(k, null));
+	}
+
+	/** Only what a key does when it is tapped takes its taps: what it holds leaves them free. */
+	@Test
+	public void theTapsOfAKey() {
+		java.util.Map<String, ergopti.taphold.Binding> roles = new java.util.HashMap<>(),
+			none = new java.util.HashMap<>();
+		roles.put("tap", new ergopti.taphold.Binding("escape", null, null, 200));
+		roles.put("hold", new ergopti.taphold.Binding(null, "ctrl", null, 200));
+		roles.put(
+			"twice",
+			new ergopti.taphold.Binding(
+				null,
+				null,
+				null,
+				200,
+				java.util.Collections.singletonMap(2, "escape"),
+				java.util.Collections.<Integer, String>emptyMap()
+			)
+		);
+		Assert.assertTrue(Strikes.claims(roles, "tap"));
+		Assert.assertFalse(Strikes.claims(roles, "hold"));
+		Assert.assertTrue(Strikes.claims(roles, "twice"));
+		Assert.assertFalse(Strikes.claims(none, "tap"));
+	}
+
+	/** A shortcut of one stroke counts as the start of a longer one only when it does something, and Escape starts none. */
+	@Test
+	public void theFirstStrokesTaken() throws Exception {
+		strikes();
+		Store.prefs(k)
+			.edit()
+			.putString(Shortcuts.setting("ctrl", "KeyD"), "copy")
+			.putString(Shortcuts.setting("ctrl", "KeyF"), Gestes.NONE)
+			.putString(Shortcuts.setting("ctrl", "escape"), "copy")
+			.putString(Shortcuts.setting("alt+shift", "enter"), "copy")
+			.putString(Shortcuts.setting("ctrl+shift", ""), "copy")
+			.commit();
+		Assert.assertEquals(
+			new java.util.TreeSet<>(java.util.Arrays.asList("primary_d", "alt_shift_enter")),
+			new java.util.TreeSet<>(Shortcuts.steps(k))
+		);
+		// Under the letters of the layout, the key of Q is an A.
+		Store.prefs(k)
+			.edit()
+			.putString(Shortcuts.setting("ctrl", "KeyQ"), "copy")
+			.putString(Clavier.PHYSICAL_SHORTCUTS, "layout")
+			.commit();
+		Assert.assertTrue(Shortcuts.steps(k).toString(), Shortcuts.steps(k).contains("primary_a"));
+	}
+
+	/** The longest one ends by itself, and a shorter one may still be ended by hand after a third key. */
+	@Test
+	public void theLongestOne() throws Exception {
+		strikes();
+		Reglages a = page();
+		a.show(Reglages.PHYSICAL);
+		settle();
+		View all = a.getWindow().getDecorView();
+		press(all, Shared.Strikes.ADD);
+		choose("Des touches l’une après l’autre");
+		choose("Ctrl + …");
+		choose("K");
+		String keys = "seq-primary_k";
+		for (int i = 1; i < ergopti.shortcuts.SequenceData.MOST_STEPS; i++) {
+			choose(i % 2 == 0 ? "S" : "T");
+			keys += i % 2 == 0 ? "-s" : "-t";
+		}
+		choose("Copier");
+		Assert.assertEquals("copy", Store.prefs(k).getString(Strikes.KEY + keys, ""));
+		// The action of a shortcut that exists is changed where it was made: it does not stand in its own way.
+		Store.prefs(k).edit().putString(Shortcuts.setting("ctrl", "KeyJ"), "undo").commit();
+		press(all, Shared.Texts.SHORTCUTS_ADD);
+		choose("Ctrl + une touche");
+		choose("J");
+		choose("Coller");
+		Assert.assertEquals("paste", Store.prefs(k).getString(Shortcuts.setting("ctrl", "KeyJ"), ""));
+	}
+
+	/** The wait of a shortcut ends at its own time, although a key with two roles waits longer. */
+	@Test
+	public void theShortestWaitEndsFirst() throws Exception {
+		strikes("seq-primary_k-s", "saved");
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Roles.ON, true)
+			.putString(Roles.tapKey("space"), Roles.ITSELF)
+			.putString(Roles.holdKey("space"), "ctrl")
+			.commit();
+		int next = Shared.Defaults.SEQUENCES_NEXT;
+		// Nothing waits but the key: held long enough, it is the modifier.
+		down("space");
+		pass(LONG);
+		tap("KeyC");
+		up("space");
+		String got = received();
+		Assert.assertTrue(got, got.contains("+c/ctrl"));
+		// The key is decided first, and the shortcut still waits.
+		chord("left_ctrl", "KeyK");
+		down("space");
+		pass(LONG);
+		Assert.assertTrue(waits());
+		up("space");
+		pass(next);
+		Assert.assertFalse(waits());
+		// The shortcut ends while the key is not decided yet.
+		chord("left_ctrl", "KeyK");
+		pass(next - 8 * BETWEEN);
+		Assert.assertTrue(waits());
+		event(KeyEvent.ACTION_DOWN, "space", 0);
+		pass(4 * BETWEEN);
+		Assert.assertFalse(waits());
+		up("space");
+		tap("KeyS");
+		Assert.assertEquals(" s", text());
+	}
+
+	/** Whether a shortcut waits for its next key. */
+	private boolean waits() throws Exception {
+		Physical p = (Physical) f(k, "physical");
+		return ((ergopti.shortcuts.Session) org.robolectric.util.ReflectionHelpers.getField(p, "strikes")).engine().waits();
+	}
+
+	/** A key that a second role strikes counts as the key itself, although no finger ever struck that one. */
+	@Test
+	public void aKeyGivenByAnotherCounts() throws Exception {
+		strikes("seq-primary_k-enter", "entered");
+		Store.prefs(k).edit().putBoolean(Roles.ON, true).putString(Roles.tapKey("caps_lock"), "enter").commit();
+		chord("left_ctrl", "KeyK");
+		tap("caps_lock");
+		Assert.assertEquals("entered", text());
+	}
+
+	/** A key the layout leaves empty ends the wait, and writes nothing. */
+	@Test
+	public void anEmptyKeyEndsTheWait() throws Exception {
+		strikes("seq-primary_k-s", "saved");
+		Store.prefs(k).edit().putString("layout", "dangvu").commit();
+		Assert.assertNull(Store.layout(k).at("IntlBackslash", 0));
+		chord("left_ctrl", "KeyK");
+		Assert.assertTrue(waits());
+		tap("IntlBackslash");
+		Assert.assertFalse(waits());
+		Assert.assertEquals("", text());
+	}
+
+	/** A key without a letter in the layout names nothing: it does not end a shortcut in its place. */
+	@Test
+	public void aDeadKeyNamesNothing() throws Exception {
+		strikes("seq-primary_k-e", "ended");
+		chord("left_ctrl", "KeyK");
+		tap("BracketLeft", "KeyE");
+		Assert.assertEquals("ê", text());
+	}
+
 	/** A shortcut of the application is struck with the letter of the layout when the user wants so, and so is a step. */
 	@Test
 	public void theStepIsTheLetterTheApplicationGets() throws Exception {
@@ -340,5 +530,45 @@ public class StrikesTest extends Fingers {
 		tap("KeyQ", "KeyQ");
 		up("left_ctrl");
 		Assert.assertEquals("all", text());
+	}
+
+	/** What each key is in a shortcut; one that no step names is none, whatever is held. */
+	@Test
+	public void whatAKeyIsInAStep() {
+		Object[][] all = {
+			{ KeyEvent.KEYCODE_A, "a" },
+			{ KeyEvent.KEYCODE_Z, "z" },
+			{ KeyEvent.KEYCODE_0, "0" },
+			{ KeyEvent.KEYCODE_9, "9" },
+			{ KeyEvent.KEYCODE_SPACE, "space" },
+			{ KeyEvent.KEYCODE_ENTER, "enter" },
+			{ KeyEvent.KEYCODE_PERIOD, "period" },
+			{ KeyEvent.KEYCODE_COMMA, "comma" },
+		};
+		for (Object[] a : all) {
+			Assert.assertEquals(a[1], Strikes.step((Integer) a[0], 0));
+			Assert.assertEquals("primary_" + a[1], Strikes.step((Integer) a[0], KeyEvent.META_CTRL_ON));
+		}
+		for (int none : new int[] { KeyEvent.KEYCODE_F1, KeyEvent.KEYCODE_TAB, KeyEvent.KEYCODE_STAR })
+			Assert.assertNull(Strikes.step(none, KeyEvent.META_CTRL_ON));
+	}
+
+	/** The last key a shortcut may have ends it: nothing is asked but its action. */
+	@Test
+	public void theLongestShortcutEndsByItself() throws Exception {
+		strikes();
+		Reglages a = page();
+		a.show(Reglages.PHYSICAL);
+		settle();
+		press(a.getWindow().getDecorView(), Shared.Strikes.ADD);
+		choose("Des touches l’une après l’autre");
+		choose("Ctrl + …");
+		choose("K");
+		choose("S");
+		choose("Ctrl + …");
+		choose("C");
+		choose("E");
+		choose("Tout sélectionner");
+		Assert.assertEquals("[seq-primary_k-s-primary_c-e]", Strikes.triggers(Store.prefs(k)).toString());
 	}
 }

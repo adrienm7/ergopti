@@ -8,7 +8,9 @@
  * 1.3.1 info and relationships, 2.4.1 bypass blocks, 2.4.6 headings and
  * labels): one h1, no skipped heading level, one main landmark, and every
  * navigation, region, complementary, search or form landmark named, two of
- * one kind never under the same name. collectOutline runs in the page and
+ * one kind never under the same name, no footer opening with its status
+ * line, which Orca says in place of the footer, and no landmark opening with a
+ * check box or a radio button, which holds Orca there. collectOutline runs in the page and
  * reads what assistive technology is given (hidden and unrendered parts left
  * out); outlineProblems is pure, so tools/test/test-heading-landmarks.cjs
  * proves without a browser that each failure is caught. The Studio walk
@@ -23,7 +25,11 @@
  * One heading or landmark, as the page reports it.
  * @typedef {object} Outline
  * @property {{level: number, text: string}[]} headings - In document order.
- * @property {{role: string, name: string, id: string}[]} landmarks - In document order.
+ * @property {{role: string, name: string, id: string, silentStart?: string}[]} landmarks -
+ *   In document order; silentStart is the empty live region a landmark begins with.
+ * @property {string} [footerStatus] - The status line the footer begins with (collectFooterStatus).
+ * @property {string[]} [stuckStarts] - The landmarks a check box or radio button opens
+ *   (collectStuckStarts).
  * @property {boolean} [modal] - Read inside an open modal dialog, the only part a reader
  *   reaches then: its headings may start below h1 and it holds no main landmark.
  */
@@ -78,6 +84,7 @@ function collectOutline() {
 		'region',
 		'form'
 	]);
+	const LIVE = 'output, [role="status"], [role="alert"], [role="log"], [aria-live]';
 	// An open modal dialog is all a reader reaches: the rest of the page is inert.
 	const modal = Array.from(document.querySelectorAll('dialog, [aria-modal="true"]')).find((node) =>
 		node.matches('dialog') ? node.matches(':modal') : exposed(node)
@@ -98,10 +105,80 @@ function collectOutline() {
 		const explicit = (node.getAttribute('role') || '').trim().split(/\s+/)[0];
 		const role = explicit || (IMPLICIT[node.tagName] ? IMPLICIT[node.tagName](node) : '');
 		if (!LANDMARKS.has(role) || !exposed(node)) continue;
-		landmarks.push({ role, name: nameOf(node), id: describe(node) });
+		const first = Array.from(node.children).find(exposed);
+		const isSilent = first && first.matches(LIVE) && textOf(first) === '';
+		landmarks.push({
+			role,
+			name: nameOf(node),
+			id: describe(node),
+			...(isSilent ? { silentStart: describe(first) } : {})
+		});
 	}
 	return { headings, landmarks, modal: Boolean(modal) };
 }
+
+/** Orca lands on it and says « status bar, blank »: never which landmark it entered. */
+const silentStarts = (landmarks) =>
+	landmarks
+		.filter(({ silentStart }) => silentStart)
+		.map(
+			({ role, id, silentStart }) =>
+				`${role} landmark ${id} begins with the empty live region ${silentStart}`
+		);
+
+/**
+ * The landmarks a reader enters on a check box or a radio button, before any word. Orca puts
+ * its caret on text only: from there it says the same landmark for ever, and the ones after
+ * are out of reach. Runs in the page, as collectOutline.
+ * @returns {string[]} One line per landmark: its tag or id, then the control's.
+ */
+function collectStuckStarts() {
+	const LANDMARKS =
+		'main, nav, aside, search, body > header, body > footer, section[aria-labelledby], ' +
+		'section[aria-label], form[aria-labelledby], form[aria-label], [role="region"], [role="search"]';
+	const CONTROLS = 'a, button, input, select, textarea, img, svg';
+	const describe = (node) => node.outerHTML.match(/^<[^>]*>/)[0];
+	const shown = (node) =>
+		!node.closest('[hidden], [aria-hidden="true"], [inert]') &&
+		node.checkVisibility({ visibilityProperty: true });
+	const opensWithWords = ({ firstChild }) =>
+		firstChild?.nodeType === Node.TEXT_NODE && firstChild.data.trim() !== '';
+	const firstRead = (landmark) =>
+		[landmark, ...landmark.querySelectorAll('*')].find(
+			(node) => (node.matches(CONTROLS) || opensWithWords(node)) && shown(node)
+		);
+	return Array.from(document.querySelectorAll(LANDMARKS))
+		.filter(shown)
+		.map((landmark) => [landmark, firstRead(landmark)])
+		.filter(([, first]) => first?.matches('[type="checkbox"], [type="radio"]'))
+		.map(([landmark, first]) => `${describe(landmark)} begins with ${describe(first)}`);
+}
+
+/**
+ * The status line the page's footer begins with, an empty one too: a reader lands on it.
+ * Runs in the page, as collectOutline.
+ * @returns {string} Its id or tag, empty when the footer begins with something else.
+ */
+function collectFooterStatus() {
+	const footer = document.querySelector('body > footer');
+	const status = footer?.querySelector('[role="status"], [role="alert"], [role="log"], output');
+	if (!status || !footer.checkVisibility() || !status.checkVisibility()) return '';
+	const range = document.createRange();
+	range.setStart(footer, 0);
+	range.setEndBefore(status);
+	const before = range.cloneContents();
+	if (before.textContent.trim() || before.querySelector('a, button, input, select')) return '';
+	return status.id || status.tagName.toLowerCase();
+}
+
+/**
+ * What is wrong with the way a footer begins, Orca says the status line in its place, and
+ * the landmarks it cannot leave.
+ */
+const openingProblems = ({ footerStatus, stuckStarts = [] }) => [
+	...(footerStatus ? [`the footer opens with its status line ${footerStatus}`] : []),
+	...stuckStarts
+];
 
 /**
  * The problems of an outline, in words a failing assertion can print.
@@ -109,7 +186,7 @@ function collectOutline() {
  * @returns {string[]} Empty when the outline passes.
  */
 function outlineProblems(outline) {
-	const problems = [];
+	const problems = openingProblems(outline);
 	const { headings, landmarks, modal } = outline;
 	const firsts = headings.filter((heading) => heading.level === 1);
 	if (firsts.length === 0 && !modal) problems.push('no h1');
@@ -128,6 +205,7 @@ function outlineProblems(outline) {
 	}
 	const mains = landmarks.filter((landmark) => landmark.role === 'main');
 	if (mains.length !== (modal ? 0 : 1)) problems.push(`${mains.length} main landmarks`);
+	problems.push(...silentStarts(landmarks));
 	const seen = new Map();
 	for (const landmark of landmarks) {
 		if (!NAMED_ROLES.includes(landmark.role)) continue;
@@ -145,4 +223,10 @@ function outlineProblems(outline) {
 	return problems;
 }
 
-module.exports = { collectOutline, outlineProblems, NAMED_ROLES };
+module.exports = {
+	collectFooterStatus,
+	collectOutline,
+	collectStuckStarts,
+	outlineProblems,
+	NAMED_ROLES
+};

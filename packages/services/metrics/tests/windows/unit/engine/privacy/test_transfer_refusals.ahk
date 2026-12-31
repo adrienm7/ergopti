@@ -3,9 +3,8 @@
 ; ==============================================================================
 ; MODULE: Transfer Refusal Tests (Windows)
 ; DESCRIPTION:
-; What a transfer refuses before the system's tar runs: which folders are one
-; device's, why a file does not open, and that a refused import leaves this
-; computer as it was. No archive is made here.
+; What the archive steps refuse before the system's tar runs: which folders are one
+; device's, and why a payload is not unpacked. No archive is made here.
 ; ==============================================================================
 
 #Include %A_ScriptDir%/support/metrics/vault_home.ahk
@@ -91,14 +90,14 @@ _KLTR_WithWork(Home) {
 	AssertTrue(InStr(Seen[1], AppFoldersRoot() . "transfer-") == 1, "in the folder of this account")
 	AssertEqual("", _KL_Transfer_WithWork((Work) => _KL_Transfer_Refuse("damaged"), &Reason))
 	AssertEqual("damaged", Reason)
-	AssertEqual(1, JournalHome_Logged(Home, "[ERROR] [Keystats] Statistics transfer refused (damaged): damaged."))
+	AssertEqual(1, JournalHome_Logged(Home, "[ERROR] [Keystats] Backup refused (damaged): damaged."))
 	Fail(Work) {
 		Body(Work)
 		throw Error("the disk is gone.")
 	}
 	AssertEqual("", _KL_Transfer_WithWork(Fail, &Reason))
 	AssertEqual("failed", Reason)
-	AssertEqual(1, JournalHome_Logged(Home, "Statistics transfer refused (failed): the disk is gone."))
+	AssertEqual(1, JournalHome_Logged(Home, "Backup refused (failed): the disk is gone."))
 	AssertEqual(0, JournalHome_Logged(Home, "gone.."), "one period ends the line")
 	AssertEqual(0, _KLTR_WorkFolders(), "nothing in clear is left behind")
 }
@@ -123,126 +122,41 @@ _KLTR_LeftWork(Home) {
 Test("Transfer work: the folder of a stopped driver is removed by the next one (transfer-work)",
 	VaultHome_Run.Bind(_KLTR_LeftWork))
 
-_KLTR_Export(Home) {
-	Path := Home.Root . "\export"
-	VaultHome_Put(Path, "a former export")
-	Refused(Expected, Message) {
-		Reason := "stale"
-		AssertEqual("", KL_Transfer_Export(Home.Metrics, Path, &Reason), Message)
-		AssertEqual(Expected, Reason, Message)
-		AssertEqual("a former export", VaultHome_Text(Path), Message)
-	}
-	KL_Vault_Load()
-	_KLTR_AddDevice(Home, "device-a")
-	Refused("locked", "without an open vault")
-	KL_Vault_Create()
-	Scope := _KL_JournalEnter()
-	try Refused("failed", "while the journal writes")
-	finally _KL_JournalLeave(Scope)
-	DirDelete(Home.Metrics . "\by_device\device-a", true)
-	Refused("nothing-to-transfer", "without a ledger")
-	AssertEqual(0, _KLTR_WorkFolders())
-	AssertFalse(FileExist(Path . ".part"))
-}
-Test("Transfer export: a refusal leaves the former file (transfer-export)", VaultHome_Run.Bind(_KLTR_Export))
 
 
 
 
+; ============================
+; ============================
+; ======= 3/ Unpacking =======
+; ============================
+; ============================
 
-; ==========================
-; ==========================
-; ======= 3/ Opening =======
-; ==========================
-; ==========================
-
-; A transfer file of the open vault whose payload is no archive, and its parts.
-_KLTR_MakeFile(Home, Code, Note := "") {
+; A payload that is no archive, as an opened backup describes it.
+_KLTR_Payload(Home) {
 	Payload := Home.Root . "\payload", Password := Format("{:064}", 7)
 	VaultHome_Put(Home.Root . "\plain", "no archive")
 	_KL_Transfer_Encrypt(Home.Root . "\plain", Payload, Password)
-	Sha := KL_Vault_Hex(CryptoSha256Digest(FileRead(Payload, "RAW"))), Vault := KL_Vault_TransferText()
-	Sealed := KL_Vault_SealText(Note == "" ? Password . ":" . Sha . ":" . FileGetSize(Payload) : Note)
-	Header := KL_TRANSFER_HEADER . "`n" . Vault . "payload:" . Sealed . "`n`n"
-	Path := Home.Root . "\transfer"
-	VaultHome_Put(Path, Header)
-	Handle := FileOpen(Path, "a")
-	Handle.RawWrite(FileRead(Payload, "RAW"))
-	Handle.Close()
-	return {Path: Path, Code: Code, Password: Password, Sha: Sha, Start: StrLen(Header), Vault: Vault, Sealed: Sealed}
+	return Map("path", Payload, "start", 0, "password", Password, "bytes", FileGetSize(Payload),
+		"sha256", KL_Vault_Hex(CryptoSha256Digest(FileRead(Payload, "RAW"))))
 }
 
-_KLTR_AssertUnopened(Path, Code, Expected, Message) {
-	Reason := "stale"
-	AssertEqual("", KL_Transfer_Open(Path, Code, &Reason), Message)
-	AssertEqual(Expected, Reason, Message)
-}
-
-_KLTR_Open(Home) {
-	Made := _KLTR_MakeFile(Home, KL_Vault_Create()), Reason := "stale"
-	Opened := KL_Transfer_Open(Made.Path, Made.Code, &Reason)
-	AssertEqual("", Reason)
-	AssertEqual(Made.Path . "|" . Made.Start . "|" . Made.Password . "|" . Made.Sha . "|32", Opened["path"] . "|"
-		. Opened["start"] . "|" . Opened["password"] . "|" . Opened["sha256"] . "|" . Opened["bytes"])
-	AssertEqual(KL_Vault_Hex(KL_VAULT_FolderKey), KL_Vault_Hex(Opened["transfer"]["key"]))
-	_KLTR_AssertUnopened(Made.Path, KL_Vault_RecoveryCode(Buffer(20, 0x33)), "wrong-code", "another vault's code")
-	_KLTR_AssertUnopened(Made.Path, "typed", "malformed", "a text that is no code")
-	_KLTR_AssertUnopened(Home.Root . "\missing", Made.Code, "unreadable", "no file")
-	for Note in ["text", Made.Password . ":" . Made.Sha, Made.Password . ":" . Made.Sha . ":x", "0" . Made.Password . ":" . Made.Sha . ":32",
-		Made.Password . ":" . Made.Sha . ":32 "]
-		_KLTR_AssertUnopened(_KLTR_MakeFile(Home, Made.Code, Note).Path, Made.Code, "damaged", "note " . A_Index)
-}
-Test("Transfer file: it opens with its code and names its payload (transfer-open)", VaultHome_Run.Bind(_KLTR_Open))
-
-_KLTR_OpenDamaged(Home) {
-	Made := _KLTR_MakeFile(Home, KL_Vault_Create()), Path := Home.Root . "\changed"
-	Payload := "payload:" . Made.Sealed . "`n", Head := KL_TRANSFER_HEADER . "`n"
-	for Row in [["", "not-a-transfer"], [KL_TRANSFER_HEADER, "not-a-transfer"], [KL_TRANSFER_HEADER . "2`n`n", "not-a-transfer"],
-		[StrUpper(KL_TRANSFER_HEADER), "not-a-transfer"], [" " . Head . Made.Vault . Payload . "`n", "not-a-transfer"],
-		[Head, "damaged"], [Head . Made.Vault . Payload, "damaged"], [Head . Made.Vault . "`n", "damaged"],
-		[Head . "`n" . Made.Vault . Payload . "`n", "damaged"], [Head . Payload . "`n", "damaged"],
-		[Head . Made.Vault . Payload . "more`n`n", "damaged"], [Head . "unknown`n" . Payload . "`n", "unknown-format"],
-		[Head . Made.Vault . "payload:" . _KL_Vault_SealText(Buffer(32, 9), "text") . "`n`n", "damaged"]] {
-		VaultHome_Put(Path, Row[1])
-		_KLTR_AssertUnopened(Path, Made.Code, Row[2], "file " . A_Index)
-	}
-}
-Test("Transfer file: a cut or foreign file is told from a wrong code (transfer-open)", VaultHome_Run.Bind(_KLTR_OpenDamaged))
-
-
-
-
-
-; =========================
-; =========================
-; ======= 4/ Import =======
-; =========================
-; =========================
-
-_KLTR_Import(Home) {
-	Made := _KLTR_MakeFile(Home, KL_Vault_Create()), Reason := ""
-	Opened := KL_Transfer_Open(Made.Path, Made.Code, &Reason)
-	KL_Vault_ResetForTest()
-	KL_Vault_Init(Home.Root . "\new", Home.Root . "\new")
-	KL_Vault_Load()
+_KLTR_Unpack(Home) {
+	Whole := _KLTR_Payload(Home)
 	Refused(Key, Value, Expected, Message) {
-		Changed := Opened.Clone(), Reason := "stale"
-		Changed[Key] := Value
-		AssertEqual("", KL_Transfer_Import(Home.Root . "\new", Changed, &Reason), Message)
+		Changed := Whole.Clone(), Reason := "stale", Changed[Key] := Value
+		AssertEqual("", _KL_Transfer_WithWork((Work) => (KL_Transfer_Unpack(Work, Changed["path"], Changed["start"], Changed), "done"), &Reason), Message)
 		AssertEqual(Expected, Reason, Message)
-		AssertEqual("absent", KL_VAULT_State, Message)
-		AssertFalse(DirExist(Home.Root . "\new"), "nothing is written before the archive is whole")
 		AssertEqual(0, _KLTR_WorkFolders(), Message)
 	}
 	Refused("bytes", 31, "damaged", "a payload longer than its note")
 	Refused("bytes", 33, "damaged", "a payload that was cut")
 	Refused("sha256", Format("{:064}", 1), "damaged", "changed bytes of the same length")
-	Refused("start", Opened["start"] + 1, "damaged", "a payload that starts elsewhere")
-	Refused("path", Made.Path, "failed", "a whole payload that is no archive")
+	Refused("start", 1, "damaged", "a payload that starts elsewhere")
+	Refused("path", Whole["path"], "failed", "a whole payload that is no archive")
 	Refused("path", Home.Root . "\missing", "failed", "a file that is gone")
 }
-Test("Transfer import: a damaged payload changes nothing on this computer (transfer-import)",
-	VaultHome_Run.Bind(_KLTR_Import))
+Test("Transfer archive: a damaged payload is refused before it is read (transfer-import)", VaultHome_Run.Bind(_KLTR_Unpack))
 
 _KLTR_Detach(Home) {
 	Path := Home.Root . "\device.json"

@@ -1270,9 +1270,12 @@ Ergopti_OnShutdown(reason, code) {
 		try KeyInterrupted := _LifecycleReloadMayInterruptKey(reason)
 		catch as Err
 			try LoggerError("Lifecycle", "The key the exit may interrupt could not be looked for: {1}.", Err.Message)
-		if KeyInterrupted {
+		; A successor whose launch has not returned cannot be claimed yet, and asks only once:
+		; its request is always kept, so the gate below names the key alone.
+		if KeyInterrupted || ReloadTerminalHandoffLaunching(reason) {
 			_LifecycleShutdownReason := reason
-			try LoggerInfo("Lifecycle", "Reload asked again once the key it may have interrupted is served.")
+			if KeyInterrupted
+				try LoggerInfo("Lifecycle", "Reload asked again once the key it may have interrupted is served.")
 			return _LifecycleRefuseShutdown("a key it may have interrupted is not served yet", false,
 				_LifecycleReloadRetry(() => true, code))
 		}
@@ -1888,6 +1891,9 @@ _TrayRootBuildBoot(PublishAuthorizeFn) {
 	try {
 		InitSubMenus()
 		Published := initMenu(PublishAuthorizeFn)
+	} catch as Err {
+		BootProfile_StageAbort("tray menu", ErrorNet_Describe(Err))
+		throw Err
 	} finally {
 		_DriverReady := _SavedReady
 		_MenuPopulationBuilding := false

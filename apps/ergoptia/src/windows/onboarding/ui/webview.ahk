@@ -500,10 +500,8 @@ _OnbWeb_SetReadingPreference(Name, Value, SetFn := ReadingPrefs_Set) {
 
 ; Loads the strings for a previewed locale and pushes them as an envelope so
 ; the frontend can discard stale rapid-switch replies.
-_OnbWeb_PreviewLocale(Code, SessionEpoch := unset, StringsFn := _OnbWeb_LocaleStringsJson) {
-	global _ob_gui, _OnbWeb_SessionEpoch
-	if !IsSet(SessionEpoch)
-		SessionEpoch := _OnbWeb_SessionEpoch
+_OnbWeb_PreviewLocale(Code, SessionEpoch, StringsFn := _OnbWeb_LocaleStringsJson) {
+	global _ob_gui
 	if !_OnbWeb_SessionCurrent(SessionEpoch)
 		return false
 	if !_OnbWeb_LocaleShipped(Code)
@@ -546,10 +544,7 @@ _OnbWeb_PickConfigDir(Current, PickFn := Ui_DirSelect, EvalFn := _OnbWeb_Eval) {
 ; Answers the page with the metrics store of the folder confirmed on the config
 ; step, so the metrics consent warning names where keystrokes will really go.
 ; The request number is echoed so the page drops replies for a stale folder.
-_OnbWeb_ResolveMetricsPath(Dir, Request, SessionEpoch := unset, BuildFn := _OnbWeb_MetricsPathJs) {
-	global _OnbWeb_SessionEpoch
-	if !IsSet(SessionEpoch)
-		SessionEpoch := _OnbWeb_SessionEpoch
+_OnbWeb_ResolveMetricsPath(Dir, Request, SessionEpoch, BuildFn := _OnbWeb_MetricsPathJs) {
 	if !_OnbWeb_SessionCurrent(SessionEpoch)
 		return false
 	return _OnbWeb_Eval(BuildFn.Call(Dir, Request), SessionEpoch)
@@ -702,10 +697,7 @@ _OnbWeb_GestureAutoDone(SessionEpoch, ok) {
 ; Opens the shared manual-tutorial dialog (single source of truth in
 ; modules/gestures.ahk) — the same popup the native step's manual button and the
 ; tray menu show.
-_OnbWeb_RegisterGesturesManual(SessionEpoch := unset) {
-	global _OnbWeb_SessionEpoch
-	if !IsSet(SessionEpoch)
-		SessionEpoch := _OnbWeb_SessionEpoch
+_OnbWeb_RegisterGesturesManual(SessionEpoch) {
 	if A_IsSuspended || !_OnbWeb_SessionCurrent(SessionEpoch)
 		return false
 	try GestureShowManualTutorialDialog()

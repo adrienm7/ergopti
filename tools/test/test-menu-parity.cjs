@@ -6720,6 +6720,11 @@ function languageParentSource(source, driver) {
 			// The permissions assistant, macOS only: hidden on Linux by the contract.
 			locale['menu.global.permissions_assistant'],
 			'-',
+			title('header_backup'),
+			locale['menu.configuration.backup_save'],
+			locale['menu.configuration.backup_restore'],
+			locale['menu.configuration.backup_copy'],
+			'-',
 			title('header_network'),
 			locale['menu.debug.proxy_override'],
 			locale['menu.configuration.network_connections'],

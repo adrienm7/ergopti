@@ -113,7 +113,9 @@ local function file_ports()
 			return { dev = attrs.dev, ino = attrs.ino }
 		end,
 		read = function(path)
-			local content, status, detail = FileSystem.read_with_status(path)
+			-- The folder of the backups is only made with the first one: on a new Mac it is
+			-- missing at each start, which is no error
+			local content, status, detail = FileSystem.read_optional(path)
 			if status == "ok" then return content end
 			if status == "absent" then return nil, "absent" end
 			return nil, tostring(detail or status)
@@ -138,6 +140,7 @@ local function file_ports()
 			if status ~= "ok" and status ~= "absent" then return nil, tostring(detail or status) end
 			return FileSystem.write_if_unchanged(path, content, { status = status, content = current })
 		end,
+		remove = function(path) return FileSystem.remove_exact(path) end,
 	}
 end
 
@@ -179,7 +182,7 @@ local API_ENTRIES_NAME = "api_entries.json"
 
 --- The native port of the remote API entries: their hs.settings value as
 --- canonical JSON (the shared encoder sorts keys, so a read-back compares).
---- @return table port { read, replace }
+--- @return table port { read, replace, remove }
 function M._api_entries_port()
 	local port = {}
 	function port.read()
@@ -194,6 +197,10 @@ function M._api_entries_port()
 		local decoded_ok, value = pcall(Json.decode, content)
 		if not decoded_ok or type(value) ~= "table" then return nil, "the backed-up API entries are not JSON" end
 		if Storage.set(M.API_STATE_KEY, value) ~= true then return nil, "hs.settings refused the API entries" end
+		return true
+	end
+	function port.remove()
+		if Storage.delete_exact(M.API_STATE_KEY) ~= true then return nil, M.API_STATE_KEY end
 		return true
 	end
 	return port
@@ -222,6 +229,7 @@ end
 local _binding = Binding.new({
 	logger = Logger,
 	log = LOG,
+	system = "macos",
 	defaults = read_defaults,
 	json = { encode = JsonCodec.encode, decode = JsonCodec.decode },
 	file_ports = file_ports,
@@ -235,6 +243,19 @@ local _binding = Binding.new({
 --- @return table|nil owner
 --- @return string|nil error
 function M.owner() return _binding.owner() end
+
+--- Undoes a restore the driver did not finish, before anything reads the settings.
+function M.recover()
+	local config_dir = ConfigPaths.get_config_dir()
+	if type(config_dir) == "string" and config_dir:sub(1, 1) == "/" then _binding.recover(config_dir) end
+end
+
+--- Tells the user once that recover() undid a cut restore.
+function M.tell_undone()
+	_binding.tell_undone(function(key)
+		return require("core.ui.engine.notifications").notify(require("core.i18n.engine.i18n").get(key), nil, "warning")
+	end)
+end
 
 M._list = list
 M._default_roots = default_roots

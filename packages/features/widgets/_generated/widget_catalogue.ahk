@@ -640,184 +640,184 @@ WidgetCatalogue_LeastOpacity(Appearance) {
  */
 _WidgetCatalogue_ColorsOf(Name) {
 	if Name == "light red solid" {
-		return "#ffffff #1b2025 #43484e #f4e8e9 #ebd6d8 #c18286 #810009 #d4302e #dcb8ba #c58a8e #ae5c62 #982e35 #810009"
+		return "#ffffff #1d1f25 #46474e #f4e8e9 #ebd6d8 #c18286 #810009 #d4302e #dcb8ba #c58a8e #ae5c62 #982e35 #810009"
 	}
 	if Name == "light red glass" {
-		return "#ffffff #1b2025 #1b2025 #f4e8e9 #ebd6d8 #9b363d #810009 #810009 #dcb8ba #c58a8e #ae5c62 #982e35 #810009"
+		return "#ffffff #1d1f25 #1d1f25 #f4e8e9 #ebd6d8 #9b363d #810009 #810009 #dcb8ba #c58a8e #ae5c62 #982e35 #810009"
 	}
 	if Name == "light orange solid" {
-		return "#ffffff #1b2025 #43484e #f1ede8 #e6dfd6 #aa9073 #643500 #af6100 #d4c6b8 #b8a28a #9c7e5c #80592e #643500"
+		return "#ffffff #1d1f25 #46474e #f1ede8 #e6dfd6 #aa9073 #643500 #af6100 #d4c6b8 #b8a28a #9c7e5c #80592e #643500"
 	}
 	if Name == "light orange glass" {
-		return "#ffffff #1b2025 #1b2025 #f1ede8 #e6dfd6 #7a5124 #643500 #643500 #d4c6b8 #b8a28a #9c7e5c #80592e #643500"
+		return "#ffffff #1d1f25 #1d1f25 #f1ede8 #e6dfd6 #7a5124 #643500 #643500 #d4c6b8 #b8a28a #9c7e5c #80592e #643500"
 	}
 	if Name == "light amber solid" {
-		return "#ffffff #1b2025 #43484e #f0ede8 #e4e0d6 #a29270 #593c00 #9d6d00 #d1c8b8 #b3a58a #95825c #775f2e #593c00"
+		return "#ffffff #1d1f25 #46474e #f0ede8 #e4e0d6 #a29270 #593c00 #9d6d00 #d1c8b8 #b3a58a #95825c #775f2e #593c00"
 	}
 	if Name == "light amber glass" {
-		return "#ffffff #1b2025 #1b2025 #f0ede8 #e4e0d6 #6f5521 #593c00 #593c00 #d1c8b8 #b3a58a #95825c #775f2e #593c00"
+		return "#ffffff #1d1f25 #1d1f25 #f0ede8 #e4e0d6 #6f5521 #593c00 #593c00 #d1c8b8 #b3a58a #95825c #775f2e #593c00"
 	}
 	if Name == "light yellow solid" {
-		return "#ffffff #1b2025 #43484e #efeee8 #e3e1d6 #9c9570 #4f4100 #8d7600 #cecab8 #aea88a #8e855c #6f632e #4f4100"
+		return "#ffffff #1d1f25 #46474e #efeee8 #e3e1d6 #9c9570 #4f4100 #8d7600 #cecab8 #aea88a #8e855c #6f632e #4f4100"
 	}
 	if Name == "light yellow glass" {
-		return "#ffffff #1b2025 #1b2025 #efeee8 #e3e1d6 #64581f #4f4100 #4f4100 #cecab8 #aea88a #8e855c #6f632e #4f4100"
+		return "#ffffff #1d1f25 #1d1f25 #efeee8 #e3e1d6 #64581f #4f4100 #4f4100 #cecab8 #aea88a #8e855c #6f632e #4f4100"
 	}
 	if Name == "light lime solid" {
-		return "#ffffff #1b2025 #43484e #edefe8 #dfe2d6 #8d986e #374a00 #648500 #c7ccb8 #a3ac8a #7f8b5c #5b6b2e #374a00"
+		return "#ffffff #1d1f25 #46474e #edefe8 #dfe2d6 #8d986e #374a00 #648500 #c7ccb8 #a3ac8a #7f8b5c #5b6b2e #374a00"
 	}
 	if Name == "light lime glass" {
-		return "#ffffff #1b2025 #1b2025 #edefe8 #dfe2d6 #4f601f #374a00 #374a00 #c7ccb8 #a3ac8a #7f8b5c #5b6b2e #374a00"
+		return "#ffffff #1d1f25 #1d1f25 #edefe8 #dfe2d6 #4f601f #374a00 #374a00 #c7ccb8 #a3ac8a #7f8b5c #5b6b2e #374a00"
 	}
 	if Name == "light green solid" {
-		return "#ffffff #1b2025 #43484e #e8efea #d6e3da #709e7e #005119 #009033 #b8cebf #8aaf95 #5c906c #2e7042 #005119"
+		return "#ffffff #1d1f25 #46474e #e8efea #d6e3da #709e7e #005119 #009033 #b8cebf #8aaf95 #5c906c #2e7042 #005119"
 	}
 	if Name == "light green glass" {
-		return "#ffffff #1b2025 #1b2025 #e8efea #d6e3da #1f6635 #005119 #005119 #b8cebf #8aaf95 #5c906c #2e7042 #005119"
+		return "#ffffff #1d1f25 #1d1f25 #e8efea #d6e3da #1f6635 #005119 #005119 #b8cebf #8aaf95 #5c906c #2e7042 #005119"
 	}
 	if Name == "light teal solid" {
-		return "#ffffff #1b2025 #43484e #e8efef #d6e3e2 #709b99 #004d49 #008a82 #b8cdcc #8aadab #5c8d8b #2e6d6a #004d49"
+		return "#ffffff #1d1f25 #46474e #e8efef #d6e3e2 #709b99 #004d49 #008a82 #b8cdcc #8aadab #5c8d8b #2e6d6a #004d49"
 	}
 	if Name == "light teal glass" {
-		return "#ffffff #1b2025 #1b2025 #e8efef #d6e3e2 #1f625f #004d49 #004d49 #b8cdcc #8aadab #5c8d8b #2e6d6a #004d49"
+		return "#ffffff #1d1f25 #1d1f25 #e8efef #d6e3e2 #1f625f #004d49 #004d49 #b8cdcc #8aadab #5c8d8b #2e6d6a #004d49"
 	}
 	if Name == "light cyan solid" {
-		return "#ffffff #1b2025 #43484e #e8eff0 #d6e2e5 #739ba6 #004a5d #0084a4 #b8ccd2 #8aacb4 #5c8b97 #2e6b7a #004a5d"
+		return "#ffffff #1d1f25 #46474e #e8eff0 #d6e2e5 #739ba6 #004a5d #0084a4 #b8ccd2 #8aacb4 #5c8b97 #2e6b7a #004a5d"
 	}
 	if Name == "light cyan glass" {
-		return "#ffffff #1b2025 #1b2025 #e8eff0 #d6e2e5 #1f6070 #004a5d #004a5d #b8ccd2 #8aacb4 #5c8b97 #2e6b7a #004a5d"
+		return "#ffffff #1d1f25 #1d1f25 #e8eff0 #d6e2e5 #1f6070 #004a5d #004a5d #b8ccd2 #8aacb4 #5c8b97 #2e6b7a #004a5d"
 	}
 	if Name == "light sky solid" {
-		return "#ffffff #1b2025 #43484e #e8eef2 #d6e2e7 #739aae #00476c #007fbc #b8cbd6 #8aaabb #5c89a1 #2e6886 #00476c"
+		return "#ffffff #1d1f25 #46474e #e8eef2 #d6e2e7 #739aae #00476c #007fbc #b8cbd6 #8aaabb #5c89a1 #2e6886 #00476c"
 	}
 	if Name == "light sky glass" {
-		return "#ffffff #1b2025 #1b2025 #e8eef2 #d6e2e7 #215f7f #00476c #00476c #b8cbd6 #8aaabb #5c89a1 #2e6886 #00476c"
+		return "#ffffff #1d1f25 #1d1f25 #e8eef2 #d6e2e7 #215f7f #00476c #00476c #b8cbd6 #8aaabb #5c89a1 #2e6886 #00476c"
 	}
 	if Name == "light blue solid" {
-		return "#ffffff #1b2025 #43484e #e8eef3 #d6e1ea #7397b8 #00427e #0077db #b8cadb #8aa8c4 #5c86ac #2e6495 #00427e"
+		return "#ffffff #1d1f25 #46474e #e8eef3 #d6e1ea #7397b8 #00427e #0077db #b8cadb #8aa8c4 #5c86ac #2e6495 #00427e"
 	}
 	if Name == "light blue glass" {
-		return "#ffffff #1b2025 #1b2025 #e8eef3 #d6e1ea #245c90 #00427e #00427e #b8cadb #8aa8c4 #5c86ac #2e6495 #00427e"
+		return "#ffffff #1d1f25 #1d1f25 #e8eef3 #d6e1ea #245c90 #00427e #00427e #b8cadb #8aa8c4 #5c86ac #2e6495 #00427e"
 	}
 	if Name == "light indigo solid" {
-		return "#ffffff #1b2025 #43484e #edecf6 #deddef #928fc9 #322c99 #5f62e9 #c6c4e2 #a19ed0 #7c78be #5752ab #322c99"
+		return "#ffffff #1d1f25 #46474e #edecf6 #deddef #928fc9 #322c99 #5f62e9 #c6c4e2 #a19ed0 #7c78be #5752ab #322c99"
 	}
 	if Name == "light indigo glass" {
-		return "#ffffff #1b2025 #1b2025 #edecf6 #deddef #534ea9 #322c99 #322c99 #c6c4e2 #a19ed0 #7c78be #5752ab #322c99"
+		return "#ffffff #1d1f25 #1d1f25 #edecf6 #deddef #534ea9 #322c99 #322c99 #c6c4e2 #a19ed0 #7c78be #5752ab #322c99"
 	}
 	if Name == "light purple solid" {
-		return "#ffffff #1b2025 #43484e #f0eaf4 #e4daec #a987c1 #591987 #954dd2 #d1bfdd #b395c8 #956cb2 #77429d #591987"
+		return "#ffffff #1d1f25 #46474e #f0eaf4 #e4daec #a987c1 #591987 #954dd2 #d1bfdd #b395c8 #956cb2 #77429d #591987"
 	}
 	if Name == "light purple glass" {
-		return "#ffffff #1b2025 #1b2025 #f0eaf4 #e4daec #75409b #591987 #591987 #d1bfdd #b395c8 #956cb2 #77429d #591987"
+		return "#ffffff #1d1f25 #1d1f25 #f0eaf4 #e4daec #75409b #591987 #591987 #d1bfdd #b395c8 #956cb2 #77429d #591987"
 	}
 	if Name == "light fuchsia solid" {
-		return "#ffffff #1b2025 #43484e #f2e9f2 #e7d8e8 #b584b9 #6b0972 #ae40b6 #d6bad8 #bb8ebe #a062a5 #86358b #6b0972"
+		return "#ffffff #1d1f25 #46474e #f2e9f2 #e7d8e8 #b584b9 #6b0972 #ae40b6 #d6bad8 #bb8ebe #a062a5 #86358b #6b0972"
 	}
 	if Name == "light fuchsia glass" {
-		return "#ffffff #1b2025 #1b2025 #f2e9f2 #e7d8e8 #87388d #6b0972 #6b0972 #d6bad8 #bb8ebe #a062a5 #86358b #6b0972"
+		return "#ffffff #1d1f25 #1d1f25 #f2e9f2 #e7d8e8 #87388d #6b0972 #6b0972 #d6bad8 #bb8ebe #a062a5 #86358b #6b0972"
 	}
 	if Name == "light pink solid" {
-		return "#ffffff #1b2025 #43484e #f3e8ee #ead6e1 #be82a4 #7b0045 #ca2f7b #dab8cb #c28aa9 #ab5c88 #932e66 #7b0045"
+		return "#ffffff #1d1f25 #46474e #f3e8ee #ead6e1 #be82a4 #7b0045 #ca2f7b #dab8cb #c28aa9 #ab5c88 #932e66 #7b0045"
 	}
 	if Name == "light pink glass" {
-		return "#ffffff #1b2025 #1b2025 #f3e8ee #ead6e1 #95336a #7b0045 #7b0045 #dab8cb #c28aa9 #ab5c88 #932e66 #7b0045"
+		return "#ffffff #1d1f25 #1d1f25 #f3e8ee #ead6e1 #95336a #7b0045 #7b0045 #dab8cb #c28aa9 #ab5c88 #932e66 #7b0045"
 	}
 	if Name == "light stone solid" {
-		return "#ffffff #1b2025 #43484e #efeeed #e2e1e0 #97938f #48413b #7f756e #cccac8 #aba8a5 #8a8582 #69635e #48413b"
+		return "#ffffff #1d1f25 #46474e #efeeed #e2e1e0 #97938f #48413b #7f756e #cccac8 #aba8a5 #8a8582 #69635e #48413b"
 	}
 	if Name == "light stone glass" {
-		return "#ffffff #1b2025 #1b2025 #efeeed #e2e1e0 #5e5853 #48413b #48413b #cccac8 #aba8a5 #8a8582 #69635e #48413b"
+		return "#ffffff #1d1f25 #1d1f25 #efeeed #e2e1e0 #5e5853 #48413b #48413b #cccac8 #aba8a5 #8a8582 #69635e #48413b"
 	}
 	if Name == "dark red solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #474143 #5c5151 #856f6d #ffc8c1 #f53e39 #655757 #8b7372 #b28f8c #d8aca7 #ffc8c1"
+		return "#2a2b2e #f0f1f6 #ced0d9 #484143 #5d5151 #866f6d #ffc8c1 #f53e39 #665757 #8c7372 #b28f8c #d9aca7 #ffc8c1"
 	}
 	if Name == "dark red glass" {
-		return "#292b2e #eff2f6 #eff2f6 #474143 #5c5151 #bd9793 #ffc8c1 #ffc8c1 #655757 #8b7372 #b28f8c #d8aca7 #ffc8c1"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #484143 #5d5151 #bd9793 #ffc8c1 #ffc8c1 #665757 #8c7372 #b28f8c #d9aca7 #ffc8c1"
 	}
 	if Name == "dark orange solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #47423e #5c524a #857060 #ffcca3 #cc7200 #65584f #8b7564 #b29279 #d8af8e #ffcca3"
+		return "#2a2b2e #f0f1f6 #ced0d9 #48423e #5d524a #867060 #ffcca3 #cc7200 #66584f #8c7564 #b29279 #d9af8e #ffcca3"
 	}
 	if Name == "dark orange glass" {
-		return "#292b2e #eff2f6 #eff2f6 #47423e #5c524a #bd9a7f #ffcca3 #ffcca3 #65584f #8b7564 #b29279 #d8af8e #ffcca3"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #48423e #5d524a #bd9a7f #ffcca3 #ffcca3 #66584f #8c7564 #b29279 #d9af8e #ffcca3"
 	}
 	if Name == "dark amber solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #47423b #5c5344 #847256 #fcd08b #b88000 #645948 #8a7759 #b0956a #d6b27a #fcd08b"
+		return "#2a2b2e #f0f1f6 #ced0d9 #47423b #5c5344 #847256 #fcd08b #b88000 #655948 #8b7759 #b0956a #d6b27a #fcd08b"
 	}
 	if Name == "dark amber glass" {
-		return "#292b2e #eff2f6 #eff2f6 #47423b #5c5344 #b89b6d #fcd08b #fcd08b #645948 #8a7759 #b0956a #d6b27a #fcd08b"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #47423b #5c5344 #b99b6d #fcd08b #fcd08b #655948 #8b7759 #b0956a #d6b27a #fcd08b"
 	}
 	if Name == "dark yellow solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #44433b #585444 #7d7556 #ecd78a #a58a00 #605b48 #837a58 #a69969 #c9b879 #ecd78a"
+		return "#2a2b2e #f0f1f6 #ced0d9 #45433b #595444 #7d7556 #ecd78a #a58a00 #605b48 #837a58 #a69969 #c9b879 #ecd78a"
 	}
 	if Name == "dark yellow glass" {
-		return "#292b2e #eff2f6 #eff2f6 #44433b #585444 #aea06d #ecd78a #ecd78a #605b48 #837a58 #a69969 #c9b879 #ecd78a"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #45433b #595444 #aea06d #ecd78a #ecd78a #605b48 #837a58 #a69969 #c9b879 #ecd78a"
 	}
 	if Name == "dark lime solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #3f453d #4f5748 #6c795b #c8e49a #769c00 #565f4c #728060 #8fa173 #abc387 #c8e49a"
+		return "#2a2b2e #f0f1f6 #ced0d9 #40453d #505748 #6c795b #c8e49a #769c00 #565f4c #738060 #8fa173 #acc387 #c8e49a"
 	}
 	if Name == "dark lime glass" {
-		return "#292b2e #eff2f6 #eff2f6 #3f453d #4f5748 #94a776 #c8e49a #c8e49a #565f4c #728060 #8fa173 #abc387 #c8e49a"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #40453d #505748 #94a776 #c8e49a #c8e49a #565f4c #738060 #8fa173 #acc387 #c8e49a"
 	}
 	if Name == "dark green solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #3b4640 #48594d #607b65 #aceab1 #00a93d #4e6053 #65836a #7da582 #94c899 #aceab1"
+		return "#2a2b2e #f0f1f6 #ced0d9 #3c4640 #49594d #617b65 #aceab1 #00a93d #4e6053 #66836a #7da582 #95c899 #aceab1"
 	}
 	if Name == "dark green glass" {
-		return "#292b2e #eff2f6 #eff2f6 #3b4640 #48594d #81ab86 #aceab1 #aceab1 #4e6053 #65836a #7da582 #94c899 #aceab1"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #3c4640 #49594d #81ab86 #aceab1 #aceab1 #4e6053 #66836a #7da582 #95c899 #aceab1"
 	}
 	if Name == "dark teal solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #364647 #3f5a5a #4f7c7a #83ede4 #00a199 #426161 #528482 #63a7a2 #73cac3 #83ede4"
+		return "#2a2b2e #f0f1f6 #ced0d9 #364647 #3f5a5a #4f7c7a #83ede4 #00a199 #436161 #538482 #63a7a2 #73cac3 #83ede4"
 	}
 	if Name == "dark teal glass" {
-		return "#292b2e #eff2f6 #eff2f6 #364647 #3f5a5a #65ada8 #83ede4 #83ede4 #426161 #528482 #63a7a2 #73cac3 #83ede4"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #364647 #3f5a5a #66ada8 #83ede4 #83ede4 #436161 #538482 #63a7a2 #73cac3 #83ede4"
 	}
 	if Name == "dark cyan solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #39454b #445760 #587986 #99e4ff #009bbf #485f69 #5d808e #71a1b4 #85c3d9 #99e4ff"
+		return "#2a2b2e #f0f1f6 #ced0d9 #3a454b #455760 #597986 #99e4ff #009bbf #495f69 #5d808e #71a1b4 #85c3d9 #99e4ff"
 	}
 	if Name == "dark cyan glass" {
-		return "#292b2e #eff2f6 #eff2f6 #39454b #445760 #74a7ba #99e4ff #99e4ff #485f69 #5d808e #71a1b4 #85c3d9 #99e4ff"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #3a454b #455760 #74a7ba #99e4ff #99e4ff #495f69 #5d808e #71a1b4 #85c3d9 #99e4ff"
 	}
 	if Name == "dark sky solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #3c444b #4a5660 #627686 #b1deff #0095db #4f5d69 #687d8e #809eb4 #99bed9 #b1deff"
+		return "#2a2b2e #f0f1f6 #ced0d9 #3d444b #4a5660 #637686 #b1deff #0095db #505d69 #687d8e #809eb4 #99bed9 #b1deff"
 	}
 	if Name == "dark sky glass" {
-		return "#292b2e #eff2f6 #eff2f6 #3c444b #4a5660 #85a5bc #b1deff #b1deff #4f5d69 #687d8e #809eb4 #99bed9 #b1deff"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #3d444b #4a5660 #86a5bc #b1deff #b1deff #505d69 #687d8e #809eb4 #99bed9 #b1deff"
 	}
 	if Name == "dark blue solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #3e444b #4c5560 #677586 #bcdbff #008cff #525c69 #6d7c8e #879cb4 #a2bbd9 #bcdbff"
+		return "#2a2b2e #f0f1f6 #ced0d9 #3e444b #4d5560 #677586 #bcdbff #008cff #535c69 #6d7c8e #879cb4 #a2bbd9 #bcdbff"
 	}
 	if Name == "dark blue glass" {
-		return "#292b2e #eff2f6 #eff2f6 #3e444b #4c5560 #8da3bc #bcdbff #bcdbff #525c69 #6d7c8e #879cb4 #a2bbd9 #bcdbff"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #3e444b #4d5560 #8da3bc #bcdbff #bcdbff #535c69 #6d7c8e #879cb4 #a2bbd9 #bcdbff"
 	}
 	if Name == "dark indigo solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #40434b #505460 #707488 #cdd5ff #7279ff #575b69 #74798e #9298b4 #afb6d9 #cdd5ff"
+		return "#2a2b2e #f0f1f6 #ced0d9 #41434b #515460 #707488 #cdd5ff #7279ff #585b69 #75798e #9298b4 #b0b6d9 #cdd5ff"
 	}
 	if Name == "dark indigo glass" {
-		return "#292b2e #eff2f6 #eff2f6 #40434b #505460 #999fbc #cdd5ff #cdd5ff #575b69 #74798e #9298b4 #afb6d9 #cdd5ff"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #41434b #515460 #999fbc #cdd5ff #cdd5ff #585b69 #75798e #9298b4 #b0b6d9 #cdd5ff"
 	}
 	if Name == "dark purple solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #43424b #565260 #797088 #e3ccff #ae5cf3 #5d5869 #7f758e #a092b4 #c2afd9 #e3ccff"
+		return "#2a2b2e #f0f1f6 #ced0d9 #44424b #565260 #7a7088 #e3ccff #ae5cf3 #5e5869 #7f758e #a092b4 #c2afd9 #e3ccff"
 	}
 	if Name == "dark purple glass" {
-		return "#292b2e #eff2f6 #eff2f6 #43424b #565260 #a99abe #e3ccff #e3ccff #5d5869 #7f758e #a092b4 #c2afd9 #e3ccff"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #44424b #565260 #aa9abe #e3ccff #e3ccff #5e5869 #7f758e #a092b4 #c2afd9 #e3ccff"
 	}
 	if Name == "dark fuchsia solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #46404b #5b4f5f #836c87 #fac1fc #cb4ed4 #645568 #89708d #af8bb2 #d4a6d7 #fac1fc"
+		return "#2a2b2e #f0f1f6 #ced0d9 #47404b #5c4f5f #836c87 #fac1fc #cb4ed4 #645568 #8a708d #af8bb2 #d5a6d7 #fac1fc"
 	}
 	if Name == "dark fuchsia glass" {
-		return "#292b2e #eff2f6 #eff2f6 #46404b #5b4f5f #b993bc #fac1fc #fac1fc #645568 #89708d #af8bb2 #d4a6d7 #fac1fc"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #47404b #5c4f5f #ba93bc #fac1fc #fac1fc #645568 #8a708d #af8bb2 #d5a6d7 #fac1fc"
 	}
 	if Name == "dark pink solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #474146 #5c5057 #856d78 #ffc5d9 #ea3c90 #65565e #8b727d #b28e9b #d8a9ba #ffc5d9"
+		return "#2a2b2e #f0f1f6 #ced0d9 #484146 #5d5057 #866d78 #ffc5d9 #ea3c90 #66565e #8c727d #b28e9b #d9a9ba #ffc5d9"
 	}
 	if Name == "dark pink glass" {
-		return "#292b2e #eff2f6 #eff2f6 #474146 #5c5057 #bd95a4 #ffc5d9 #ffc5d9 #65565e #8b727d #b28e9b #d8a9ba #ffc5d9"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #484146 #5d5057 #bd95a4 #ffc5d9 #ffc5d9 #66565e #8c727d #b28e9b #d9a9ba #ffc5d9"
 	}
 	if Name == "dark stone solid" {
-		return "#292b2e #eff2f6 #ccd1d9 #424345 #545455 #747373 #dcd6d2 #958a82 #5b5b5c #7b7a79 #9c9897 #bcb7b4 #dcd6d2"
+		return "#2a2b2e #f0f1f6 #ced0d9 #434345 #555455 #757373 #dcd6d2 #958a82 #5c5b5c #7c7a79 #9c9897 #bcb7b4 #dcd6d2"
 	}
 	if Name == "dark stone glass" {
-		return "#292b2e #eff2f6 #eff2f6 #424345 #545455 #a39f9e #dcd6d2 #dcd6d2 #5b5b5c #7b7a79 #9c9897 #bcb7b4 #dcd6d2"
+		return "#2a2b2e #f0f1f6 #f0f1f6 #434345 #555455 #a39f9e #dcd6d2 #dcd6d2 #5c5b5c #7c7a79 #9c9897 #bcb7b4 #dcd6d2"
 	}
 	if Name == "contrast red solid" {
 		return "#000000 #ffffff #ffffff #403230 #403230 #6b5451 #ffc8c1 #ffc8c1 #473836 #755c59 #a3807c #d1a49e #ffc8c1"
@@ -909,7 +909,7 @@ _WidgetCatalogue_ColorsOf(Name) {
 	if Name == "contrast stone glass" {
 		return "#000000 #ffffff #ffffff #373635 #373635 #aea9a6 #dcd6d2 #dcd6d2 #3e3c3b #656261 #8d8986 #b4afac #dcd6d2"
 	}
-	return "#ffffff #1b2025 #43484e #f4e8e9 #ebd6d8 #c18286 #810009 #d4302e #dcb8ba #c58a8e #ae5c62 #982e35 #810009"
+	return "#ffffff #1d1f25 #46474e #f4e8e9 #ebd6d8 #c18286 #810009 #d4302e #dcb8ba #c58a8e #ae5c62 #982e35 #810009"
 }
 
 /**

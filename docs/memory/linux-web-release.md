@@ -168,6 +168,20 @@ virtual keyboard nobody destroys. Action: open every device descriptor
 `O_CLOEXEC`; `tests/hardware/run_grab_race.lua` section 7 kills a daemon that
 left a child running and checks the keyboard comes back.
 
+### project-linux-a-held-key-is-released-before-the-grab
+
+The desktop saw a held key go down on the real keyboard, so only that keyboard
+can end it. Once grabbed, its release reaches the daemon alone, and the virtual
+keyboard's own release is dropped by the kernel, which never saw it go down
+there: the Enter that starts the daemon from a terminal, or that closes one of
+its dialogs, repeats for ever. `EvdevReader.grab` therefore writes the release
+of the held keys on the device just before the grab
+(`platform/input/held_key_release.lua`); evdev delivers it to every reader. A
+modifier held at that instant must be pressed again. Action: take a keyboard
+only through `EvdevReader.grab`; `tests/hardware/run_grab_race.lua` section 3
+checks it on a real kernel. Windows has no such case: its hook lets a release
+it does not own go by.
+
 ### project-linux-the-mouse-is-grabbed-only-for-a-wheel-binding
 
 The hook observes the pointer and never grabs it, except while the navigation
@@ -735,6 +749,18 @@ predicate, and describe foreign error objects with `ErrorDescription`, never
 separately; a signal is a failure (SIGTERM is status 143), and ESRCH on a
 process group means already gone.
 
+### project-linux-screen-reader-hears-webkitgtk
+
+Measure what Orca says of a window in WebKitGTK 4.1, the engine of the Linux windows,
+never only in Firefox: the two differ (Orca 51.1, WebKitGTK 2.52.6, 2026-12-31). A
+search field (`type="search"`, or the role searchbox) never tells the active choice of
+the list it drives and crashes the page when it names that list with `aria-controls`; a
+combo box tells it. A count written while the user types is dropped behind the active
+choice: `common/ui/search_status.js` waits for the typing to stop. WebKitGTK sends no
+event when the text of a page changes, so Orca says no status line of our windows on
+Linux, whatever the page does; the ATK `notification` signal of the GTK window is said.
+2.52.0 crashed with Orca on any moving `aria-activedescendant`; Ubuntu's update repairs it.
+
 ### project-linux-webkit-takes-sigusr1
 
 WebKitGTK's JavaScriptCore suspends threads for its collector with SIGUSR1 and
@@ -1066,11 +1092,6 @@ go through the `#lib/*` subpath import in package.json; static files go
 through `asset('file')` and pages through `resolve('/route')`, both without
 a base prefix. Helpers that are executed by tests in a `vm` realm take the
 `asset` resolver as a parameter, so a test injects one per base path.
-`enhanced:img` sources stay relative to the page and the benchmark image glob
-stays rooted at `/src/lib/`. The vite-imagetools cache under
-`node_modules/.cache/imagetools` changes the emitted image set between a warm
-and a cold build. Action: delete that cache before comparing two builds'
-outputs.
 
 ### project-site-keyboards-read-keylayouts
 

@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
-const ROOT = path.join(__dirname, '..', '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const SOURCE = repoPaths.rel('metrics', 'catalog', 'common', 'private_windows.json');
 const LUA = repoPaths.rel('metrics', '_generated', 'view', 'private_window_data.lua');
 const AHK = repoPaths.rel('ergoptia.windows', '_generated', 'private_windows.ahk');

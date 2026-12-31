@@ -73,6 +73,9 @@
 #             tokens have no macOS or Windows probe, so the
 #             generator refuses them for those drivers rather than emitting one
 #             nothing checks.
+#   launches  true when the parameter names a program, a command or a file the
+#             action starts on this computer. Restoring somebody else's backup asks
+#             before it brings such a value (config_backup/personal_code.lua).
 #   scalable  (axis only) whether the axis repeats with the swipe distance.
 #
 # [sg_order] / [ax_order] give the picker order. "#name" is a level-1 heading,
@@ -1139,6 +1142,7 @@ requires_linux = ["session:x11", "tool:xdotool", "tool:xrandr"]
 # Versioned absolute executable plus a literal argument vector, owned by the action lifecycle.
 platform = "all"
 parameter = "program"
+launches = true
 
 [sg_actions.run_command]
 # A shell command line the user typed, run by /bin/sh -l -c (a login shell's
@@ -1151,6 +1155,7 @@ parameter = "program"
 # Windows runs it through cmd.exe /d /s /c, or a new console (windows/shortcuts/engine/user_actions.ahk).
 platform = "all"
 parameter = "command"
+launches = true
 
 [sg_actions.run_workflow]
 # One of the user's own workflows (« Workflows personnalisés… », stored in
@@ -1180,6 +1185,7 @@ parameter = "menu_item"
 # ShellExecute and spells it with a drive letter or a UNC share.
 platform = "all"
 parameter = "path"
+launches = true
 
 [sg_actions.run_apple_shortcut]
 # One shortcut of the user's Shortcuts library, picked from `shortcuts list`
@@ -1190,6 +1196,7 @@ parameter = "path"
 # is refused with a named reason. Apple Shortcuts exists only on macOS.
 platform = "hs"
 parameter = "apple_shortcut"
+launches = true
 reason_ahk = "platform_reason.action_apple_shortcuts_are_macos"
 equivalent_ahk = ["run_program"]
 reason_linux = "platform_reason.action_apple_shortcuts_are_macos"
@@ -1206,6 +1213,7 @@ equivalent_linux = ["run_command", "run_program"]
 platform = "all"
 requires_linux = ["tool:gtk-launch"]
 parameter = "app"
+launches = true
 
 [sg_actions.quit_frontmost_app]
 # Asks the active application to quit (macOS its Quit command, Windows WM_CLOSE
@@ -1477,6 +1485,25 @@ platform = "all"
 # Turns the switch « leave my text alone » over: while on, only the hotstrings
 # the magic key ends still expand (matcher/quiet_typing.lua).
 platform = "all"
+
+[sg_actions.emulated_layout_next]
+# The next layout of the « Layout to emulate » menu: « None », the layout in
+# force and the ones chosen last, in the order of the catalogue
+# (common/layouts/engine/emulation/switch.lua). A short notice names it. The
+# layout of the system is another setting, which none of these four changes.
+platform = "all"
+
+[sg_actions.emulated_layout_previous]
+platform = "all"
+
+[sg_actions.emulated_layout_last]
+# The layout used before, as the key of the phones: again, and it comes back.
+platform = "all"
+
+[sg_actions.emulated_layout_choose]
+# The layout stored for the binding, « None » included.
+platform = "all"
+parameter = "layout_choice"
 
 [sg_actions.learned_words]
 # The words the computer learned (common/ui/learned_words).
@@ -2384,6 +2411,10 @@ items = [
     "hotstring_palette",
     "emoji_picker",
     "leave_text_alone",
+    "emulated_layout_next",
+    "emulated_layout_previous",
+    "emulated_layout_last",
+    "emulated_layout_choose",
     "learned_words",
     "widgets",
     "widgets_toggle",

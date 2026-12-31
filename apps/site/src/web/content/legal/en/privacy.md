@@ -49,6 +49,8 @@ The metrics ignore password fields and the private browsing windows they recogni
 
 You can encrypt the typed text that the metrics keep. To erase everything, choose Uninstall in the menu, then “Erase everything”.
 
+On a computer, the settings, the hotstrings, the personal information, the layouts, the personal code, the learned words and the metrics can be saved in an encrypted file. The place is free to choose. A copy made by hand takes the metrics only when asked; the automatic copy of the day always takes them. This file opens only with the password or the recovery code, and the application sends it nowhere. In a folder that another program synchronizes, that program sends the file, still encrypted.
+
 ## The widgets of the desktop
 
 The widget of the keys and the one of the hands show how many times each key and each finger was used, never the text you wrote. These numbers come from the metrics already kept on the computer.
@@ -86,9 +88,9 @@ Some Linux desktops do not tell which app is in use. A password copied in a mana
 
 ## What the {app} keyboard for Android does
 
-The keyboard has no account, no ads and no telemetry. By default, nothing you type leaves your phone, and we receive nothing.
+The keyboard has no account, no ads and no telemetry. Nothing that is typed is sent to us.
 
-It keeps these on your phone only, in its private folder:
+The keyboard keeps these on the phone, in its private folder, and in the backups of Android:
 
 - **Words** you type often, and those that follow them.
 - **Email addresses** you typed last.
@@ -100,7 +102,9 @@ A copy that an app marks as private, such as a password, stays for one hour, enc
 
 You can write by drawing words over the keys, if you turn that on. The line your finger draws is only used to find the word, on the phone: it is never kept nor sent.
 
-You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts. Nothing goes into the backups of Android, and uninstalling the app erases everything.
+You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts.
+
+The backups of Android also take the settings, the personal hotstrings and the statistics, so that the keyboard comes back on a new phone. On the Google account, the learned words, the addresses, the copies and the pictures go there only if the phone encrypts the backup, which needs a screen lock. Private copies, passwords and the keys of the sites never go there. A setting takes the keyboard out of the backups. Uninstalling the app erases everything from the phone, but not from the last backup.
 
 It uses the Internet in two cases:
 
@@ -116,6 +120,32 @@ It asks for three permissions, only when you turn on what needs them. You can re
 If you choose it as the spell checker of Android, the app receives the text of your other apps to underline mistakes. It judges it on the phone, keeps none and sends none.
 
 Dictation and reading aloud use the speech engine you choose. That engine can belong to another app and use the Internet, under its own policy.
+
+## What the {app} keyboard for iOS does
+
+The keyboard has no account, no ads and no telemetry. It does not use the Internet, and we receive nothing of what is typed.
+
+It keeps these on the device:
+
+- **Words** typed often, and those that follow them.
+- **Email addresses** typed last.
+- **Emojis and signs:** how often each one is used.
+- **Typing statistics:** numbers for each day, such as the keys and the speed, never the text.
+- **Touches:** where the fingers land on each key, without what is typed. The area of each key then follows the fingers.
+- **Copies,** only with the full access of iOS: texts for a month, pictures for a week, unless another choice is made. A copy that an app marks as private stays for one hour, encrypted, unless another choice is made.
+
+Full access is a choice made in the settings of iOS. It is used to read and keep the copies, and to show the learned words and the statistics in the app. Without it, the keyboard writes in the same way.
+
+In a password field, iOS shows its own keyboard. The option for the names of the contacts, off at first, keeps these names in memory only: they are written nowhere.
+
+The learning of words, addresses and touches can be turned off, and so can the statistics. Each also has its button to forget everything, on the page of its settings: the keyboard then erases that data the next time it opens. Uninstalling the app erases everything it kept on the device.
+
+The backups of iOS also hold this data and the settings, so that they come back on a new device. Private copies are never in them.
+
+- **In iCloud,** the backup is encrypted, but Apple keeps the keys too. With “Advanced Data Protection”, to be turned on in the settings of iOS, only the trusted devices have them. [What Apple says](https://support.apple.com/en-us/102651).
+- **On a computer,** the backup is not encrypted at first: whoever opens that computer can read it. A password encrypts it. [What Apple says](https://support.apple.com/en-us/108353).
+
+The option “Include in the backups of iOS”, in “Profiles and backup”, can be turned off. The app then asks iOS to leave all this data out of the next backups.
 
 ## Your rights
 

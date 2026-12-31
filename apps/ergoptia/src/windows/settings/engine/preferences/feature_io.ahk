@@ -295,8 +295,6 @@ ReadFeatureStateV2(V2Path) {
 	if (Loc == false)
 		return State
 	Node := Loc["v2_node"]
-	if (Type(Node) != "Map")
-		return State
 	if Loc["is_alpha"] {
 		for _, P in ["enabled", "letter", "link", "search_engine", "search_engine_url_query"
 			, "dated_notes", "destination_folder"] {

@@ -23,6 +23,16 @@ const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const { abs } = require('#paths');
+const { headingsHeard } = require('./lib/fake-voiceover.cjs');
+const { macReaderState } = require('./screen-reader/mac-reader-state.cjs');
+const { readerHealth } = require('./screen-reader/reader-health.cjs');
+const {
+	PROOF_HEADING,
+	READER_STARTS,
+	endReader,
+	provenReader,
+	readerProof
+} = require('./screen-reader/reader-proof.cjs');
 const {
 	FIRST_SPEECH_MS,
 	QUIET_MS,
@@ -228,6 +238,123 @@ function fakeReader() {
 		checks++;
 	}
 
+	// A reader silent from its start (VoiceOver on two Intel Macs, run 52863378620)
+	// is started again, a few times, each said, then ends the run before any target.
+	{
+		const started = async (answers) => {
+			const said = [];
+			let restarts = 0;
+			const ended = await provenReader({
+				name: 'voiceover',
+				prove: async (start) => answers[start - 1],
+				restart: async () => void restarts++,
+				say: (line) => said.push(line)
+			}).then(
+				() => 'reads',
+				(error) => error.message
+			);
+			return { said, restarts, ended };
+		};
+		assert.deepEqual(await started(['']), { said: [], restarts: 0, ended: 'reads' });
+		const repaired = await started(['silent', '']);
+		assert.equal(repaired.ended, 'reads');
+		assert.equal(repaired.restarts, 1);
+		assert.match(repaired.said.join(), /start 1 of 3.*silent/);
+		const deaf = await started(Array(READER_STARTS).fill('silent'));
+		assert.match(deaf.ended, /did not read a page of one heading.*no target was walked \(silent\)/);
+		assert.equal(deaf.restarts, READER_STARTS - 1);
+		assert.equal(deaf.said.length, READER_STARTS);
+		checks += 3;
+	}
+
+	// The proof hears the heading itself, and describes the machine while the page
+	// the reader did not read is still in front.
+	{
+		const proof = async (moves) => {
+			const events = [];
+			const browser = {
+				newContext: async () => ({
+					route: async () => {},
+					newPage: async () => ({ goto: async () => events.push('open') }),
+					close: async () => events.push('close')
+				})
+			};
+			const reader = {
+				toContent: async () => {},
+				nextHeading: async () => {
+					const said = moves.shift();
+					if (said instanceof Error) throw said;
+					return said;
+				}
+			};
+			const failure = await readerProof(reader, browser, 'http://127.0.0.1:1', {
+				viewport: { width: 1, height: 1 },
+				describe: () => events.push('describe')
+			});
+			return { failure, events: events.join() };
+		};
+		assert.deepEqual(await proof([['heading level 1', PROOF_HEADING]]), {
+			failure: '',
+			events: 'open,close'
+		});
+		assert.deepEqual(await proof([[], ['heading level 1 ' + PROOF_HEADING]]), {
+			failure: '',
+			events: 'open,close,open,close'
+		});
+		assert.deepEqual(await proof([['Reader check'], []]), {
+			failure: 'it said: nothing',
+			events: 'open,close,open,describe,close'
+		});
+		assert.equal((await proof([[], new Error('no item chooser')])).failure, 'no item chooser');
+		checks += 4;
+	}
+
+	// A reader that refuses to stop is killed, then stopped, where the system can.
+	{
+		const ended = async (kill) => {
+			const events = [];
+			const reader = {
+				async stop() {
+					events.push('stop');
+					if (!events.includes('kill')) throw new Error('still running');
+				}
+			};
+			await endReader('voiceover', reader, { kill: kill && (() => events.push('kill')) });
+			return events.join();
+		};
+		assert.equal(await ended(true), 'stop,kill,stop');
+		await assert.rejects(ended(false), /still running/);
+		checks += 2;
+	}
+
+	// What a silent reader's Mac shows: each question is asked, and a refusal is kept.
+	{
+		const state = macReaderState('/tmp/screen.png', (program, args) => {
+			if (program === 'ps') return ['1 VoiceOver launchd -s', '2 Finder'];
+			if (program === 'lsappinfo') return args[0] === 'front' ? ['ASN:0x0-0x1:'] : ['"Finder"'];
+			return ['refused: ' + program];
+		});
+		assert.deepEqual(state.processes, ['1 VoiceOver launchd -s'], 'only what explains a silence');
+		assert.deepEqual(state.front, ['"Finder"']);
+		assert.equal(state.permissions.length, 2, 'the rows of the Mac and those of its user');
+		assert.deepEqual(state.picture, ['/tmp/screen.png', 'refused: screencapture']);
+		checks++;
+	}
+
+	// A proven reader that then reaches no target ends the run at the second one, and
+	// one that loses a few is their timing.
+	{
+		const dead = readerHealth('voiceover', 18);
+		dead.missed('window/a', 'silent');
+		assert.throws(() => dead.missed('window/b', 'silent'), /reached no target.*\(silent\)/);
+		assert.deepEqual(dead.unreached, ['window/a: silent', 'window/b: silent']);
+		const working = readerHealth('voiceover', 18);
+		working.reached();
+		for (const id of ['window/b', 'window/c', 'window/d']) working.missed(id, 'lost');
+		assert.throws(() => working.missed('window/e', 'lost'), /4 of 18 targets/);
+		checks += 2;
+	}
+
 	// A baseline seeded from a hosted report keeps the rows of a target that run
 	// could not reach: window/layout_manager, unreached while its fixture was
 	// stale, would otherwise come back as new problems once reached again.
@@ -265,6 +392,23 @@ function fakeReader() {
 		assert.equal(headingIsWhole(['Rolls', 'heading 2']), true);
 		checks++;
 	}
+
+	// A page that begins by its title: VoiceOver's cursor entered on that title once the
+	// walk's field was removed, and its next heading was the second one.
+	for (const onTitle of [false, true]) {
+		const walk = await headingsHeard(['Model catalog', 'Ollama', 'OpenAI'], { onTitle });
+		assert.deepEqual(
+			walk.heard,
+			['Model catalog', 'Ollama', 'OpenAI', 'No more headings'],
+			'the title of a page is heard first, wherever the cursor entered'
+		);
+		assert.equal(
+			walk.entered.at(-1),
+			'Screen reader walk start',
+			'the report keeps where the walk began'
+		);
+	}
+	checks++;
 
 	// Eight machines share a walk of seven hours: together they hear every target
 	// once, and the workflow starts each of the parts it names.

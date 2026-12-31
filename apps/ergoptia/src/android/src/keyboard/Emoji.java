@@ -2,7 +2,6 @@ package keyboard;
 
 import android.content.Context;
 import android.graphics.Paint;
-import java.io.IOException;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -192,7 +191,7 @@ final class Emoji {
 		if (catalog == null) {
 			final Paint p = new Paint();
 			catalog = new Catalog(
-				read(c, "emoji-list.txt"),
+				Store.asset(c, "emoji-list.txt"),
 				new Font() {
 					public boolean draws(String emoji) {
 						return p.hasGlyph(emoji);
@@ -206,20 +205,8 @@ final class Emoji {
 	/** The same list, ready for a search. */
 	static synchronized Catalog searchable(Context c) {
 		Catalog l = catalog(c);
-		if (l.names == null) try {
-			l.words(Store.bytes(c, "emoji-names.bin"));
-		} catch (IOException e) {
-			throw new IllegalStateException("emoji names", e);
-		}
+		if (l.names == null) l.words(Store.carried(c, "emoji-names.bin"));
 		return l;
-	}
-
-	private static String read(Context c, String file) {
-		try {
-			return Store.asset(c, file);
-		} catch (IOException e) {
-			throw new IllegalStateException(file, e);
-		}
 	}
 
 	boolean toned() {

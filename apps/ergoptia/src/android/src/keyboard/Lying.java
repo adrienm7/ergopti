@@ -61,9 +61,9 @@ final class Lying implements SharedPreferences {
 
 	/** The settings for the screen as it stands now. */
 	static SharedPreferences of(SharedPreferences p, boolean lies, boolean unfolded) {
-		SharedPreferences s = lies && p.getBoolean(APART, false) ? new Lying(p, END) : p;
+		SharedPreferences s = lies && p.getBoolean(APART, Shared.Defaults.SIZES_APART) ? new Lying(p, END) : p;
 		// What an unfolded screen has not chosen is that of the screen on its side, then the usual one.
-		return unfolded && p.getBoolean(OPEN_APART, false) ? new Lying(s, OPEN_END) : s;
+		return unfolded && p.getBoolean(OPEN_APART, Shared.Defaults.OPEN_APART) ? new Lying(s, OPEN_END) : s;
 	}
 
 	/** Every size of a mode that ends like this goes back to the usual one. */

@@ -213,9 +213,24 @@ helpers.describe("restart pause handoff", function()
 			helpers.assert_eq(f.restart(controller.is_paused(), function() return true end), "relay")
 			helpers.assert_type(f.read(), "string", "resumed state is explicitly handed off")
 			local next_controller = pause_controller(function() error("false must not toggle") end)
-			helpers.assert_true(Pause.restore(next_controller))
+			helpers.assert_eq(Pause.restore(next_controller), false)
 			helpers.assert_eq(next_controller.is_paused(), false)
 			_, status = f.read(); helpers.assert_eq(status, "absent")
+		end)
+	end)
+
+	helpers.it("carries the script chords that answer during the pause", function()
+		pause_handoff_fixture(function(f)
+			local restore_chords = helpers.keep_loaded({ "shortcuts.engine.script_chords" })
+			package.loaded["shortcuts.engine.script_chords"] = { pause_text = function() return "chords of pause time" end }
+			local ok, how = pcall(f.restart, true, function() return true end)
+			restore_chords()
+			helpers.assert_eq({ ok, how }, { true, "relay" })
+			local received
+			local controller = pause_controller(function() return true end)
+			helpers.assert_true(require("core.lifecycle.engine.reload.restart_pause").restore(controller,
+				function(text) received = text end))
+			helpers.assert_eq(received, "chords of pause time")
 		end)
 	end)
 
@@ -273,50 +288,41 @@ helpers.describe("restart pause handoff", function()
 		end)
 	end)
 
-	helpers.it("keeps a handoff when the normal pause listener refuses or throws", function()
-		for _, throws in ipairs({ false, true }) do
+	helpers.it("starts awake, once, when the pause or the removal of its record is refused", function()
+		for label, refuse in pairs({
+			listener = function() return function(paused) return paused == false end end,
+			raising = function() return function(paused) if paused then error("native remapper pause refused") end end end,
+			removal = function(f)
+				f.files.delete = function() return false end
+				return function() error("a record that stays must not pause") end
+			end,
+		}) do
 			pause_handoff_fixture(function(f)
 				helpers.assert_eq(f.restart(true, function() return true end), "relay")
-				local image = f.read(); helpers.assert_type(image, "string")
-				local controller = pause_controller(function()
-					if throws then error("native remapper pause refused") end
-					return false
-				end)
-				helpers.assert_eq(require("core.lifecycle.engine.reload.restart_pause").restore(controller), false)
-				helpers.assert_eq(f.read(), image, "a failed startup must leave pause for the next generation")
-				local next_controller = pause_controller(function() return true end)
-				helpers.assert_true(require("core.lifecycle.engine.reload.restart_pause").restore(next_controller))
-				helpers.assert_true(next_controller.is_paused())
+				helpers.assert_type(f.read(), "string")
+				local controller = pause_controller(refuse(f))
+				helpers.assert_eq(require("core.lifecycle.engine.reload.restart_pause").restore(controller), false, label)
+				helpers.assert_eq(controller.is_paused(), false, label)
+				local _, status = f.read()
+				helpers.assert_eq(status, label == "removal" and "ok" or "absent", label)
 			end)
 		end
-	end)
-
-	helpers.it("does not acknowledge startup when consuming its applied pause fails", function()
-		pause_handoff_fixture(function(f)
-			helpers.assert_eq(f.restart(true, function() return true end), "relay")
-			local image = f.read(); helpers.assert_type(image, "string")
-			f.files.delete = function() return false end
-			local controller = pause_controller(function() return true end)
-			helpers.assert_eq(require("core.lifecycle.engine.reload.restart_pause").restore(controller), false)
-			helpers.assert_true(controller.is_paused())
-			helpers.assert_eq(f.read(), image)
-		end)
 	end)
 end)
 
 
 helpers.describe("Main early pause restoration", function()
-	helpers.it("applies the normal transition before starting watchers and refuses a native pause failure", function()
+	helpers.it("applies the normal transition before starting watchers, and starts awake when it is refused", function()
 		for _, acknowledged in ipairs({ true, false }) do
 			pause_handoff_fixture(function(f)
 				helpers.assert_eq(f.restart(true, function() return true end), "relay")
-				local image = f.read(); helpers.assert_type(image, "string", "restart must carry pause")
+				helpers.assert_type(f.read(), "string", "restart must carry pause")
 				local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "rb"))
 				local source = assert(file:read("*a")); assert(file:close())
 				local first = assert(source:find("\tlocal script_actions = ScriptActions.new({", 1, true))
 				local last = assert(source:find("\t-- A control can change", first, true))
 				local before_watch = source:sub(first, last - 1)
-				local applications, pause_steps = 0, {}
+				local applications, pause_steps = {}, {}
 				local environment = setmetatable({ ScriptActions = require("shortcuts.engine.script_actions"),
 					Logger = require("core.logger.engine.shim"), LOG = "Main early pause test", privacy_owners = {},
 					keystats = {
@@ -329,9 +335,11 @@ helpers.describe("Main early pause restoration", function()
 					perform_reload = function() end,
 					shutdown = { request = function() end },
 					TapHold = { set_paused = function(paused)
+						applications[#applications + 1] = paused
+						if not paused then return true end
 						helpers.assert_eq(pause_steps, { "roi" }, "pause retires ROI before native remapping")
 						pause_steps[#pause_steps + 1] = "remapper"
-						applications = applications + 1; helpers.assert_true(paused); return acknowledged
+						return acknowledged
 					end } }, { __index = _G })
 				local text = "return function()\n" .. before_watch .. "\nreturn script_actions\nend"
 				local chunk
@@ -346,20 +354,14 @@ helpers.describe("Main early pause restoration", function()
 				local ran, controller = pcall(chunk())
 				package.loaded["layouts.engine.emulation.pause_layout_switch"] = previous_switch
 				if not ran then error(controller, 0) end
-				helpers.assert_eq(applications, 1, "startup must apply the normal remapper transition once")
-				helpers.assert_eq(pause_steps, { "roi", "remapper" }, "both acknowledgement outcomes retire the ROI fragment exactly once")
-				helpers.assert_eq(#layout_switches, 1, "the restored pause switches the desktop layout once")
-				helpers.assert_true(layout_switches[1])
-				if acknowledged then
-					helpers.assert_eq(#starts, 1, "the start switch follows the restored pause once")
-					helpers.assert_true(starts[1], "the start reads the restored pause")
-					helpers.assert_true(controller.is_paused())
-					local _, status = f.read(); helpers.assert_eq(status, "absent")
-				else
-					helpers.assert_nil(controller, "refused pause must return before watch and native capture")
-					helpers.assert_eq(#starts, 0, "a refused start never switches the layout")
-					helpers.assert_eq(f.read(), image, "the next startup must retain the requested pause")
-				end
+				local expected = acknowledged and { true } or { true, false }
+				helpers.assert_eq(applications, expected, "the normal transition once, undone when it is refused")
+				helpers.assert_eq(pause_steps, acknowledged and { "roi", "remapper" } or { "roi", "remapper", "roi" },
+					"each transition retires the ROI fragment exactly once")
+				helpers.assert_eq(layout_switches, expected, "the desktop layout follows the pause")
+				helpers.assert_eq(starts, { acknowledged }, "the start reads the settled pause once")
+				helpers.assert_eq(controller.is_paused(), acknowledged)
+				local _, status = f.read(); helpers.assert_eq(status, "absent")
 			end)
 		end
 	end)

@@ -11,11 +11,17 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
-local defaults = assert(Json.decode(handle:read("*a")), "defaults.json must decode")
-handle:close()
+--- A decoded file of the shared tree.
+local function shared(path)
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/" .. path, "rb"))
+	local value = assert(Json.decode(handle:read("*a")), path .. " must decode")
+	handle:close()
+	return value
+end
+local defaults = shared("updater/data/defaults.json")
 
-require("tests.lua.settings.backup_contract").register(helpers, { defaults = defaults })
+require("tests.lua.settings.backup_contract").register(helpers, { defaults = defaults,
+	code_questions = shared("tests/corpus/backup/code_question_vectors.json").cases })
 
 --- Lists a real temporary folder through the Linux listing port.
 --- @param entries table { { name, kind } } with kind file, dir, link_file, link_dir, fifo, link_fifo or link_dangling

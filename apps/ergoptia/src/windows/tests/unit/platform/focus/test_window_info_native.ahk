@@ -24,14 +24,37 @@ _WIN_WithWindow(Title, Body) {
 	Window := Gui("+AlwaysOnTop", Title)
 	try {
 		Window.Show("w260 h90")
-		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(!!WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000),
-			"the fixture window must be in front")
+		TestWindowInFront(Window.Hwnd)
 		Body.Call(Window)
 	} finally {
 		Window.Destroy()
 	}
 }
+
+; WinActivate takes the front seven times in a fifth of a second, then never again: a
+; desktop busy for longer kept it, and the test waited a minute for nothing.
+_WIN_FrontIsAskedForAgain() {
+	static WM_ACTIVATE := 0x0006, WA_INACTIVE := 0, LOW_WORD := 0xFFFF, LOST_FRONTS := 10
+	First := Gui("+AlwaysOnTop", "front asked for again"), Rival := Gui("+AlwaysOnTop", "rival front"), Taken := 0
+	Take(State, Other, Message, Hwnd) {
+		if Taken == LOST_FRONTS || Hwnd != First.Hwnd || (State & LOW_WORD) == WA_INACTIVE
+			return
+		Taken += 1
+		WinActivate("ahk_id " . Rival.Hwnd)
+	}
+	First.Show("w260 h90 NoActivate"), Rival.Show("w260 h90 NoActivate")
+	OnMessage(WM_ACTIVATE, Take)
+	try {
+		TestWindowInFront(First.Hwnd)
+		AssertEqual(LOST_FRONTS, Taken, "control: the front was lost for longer than one call insists")
+		AssertTrue(WinActive("ahk_id " . First.Hwnd) != 0, "and is given back")
+	} finally {
+		OnMessage(WM_ACTIVATE, Take, 0)
+		Rival.Destroy(), First.Destroy()
+	}
+}
+Test("window info: a test window that loses the front is brought back (test-window-front)",
+	_WIN_FrontIsAskedForAgain)
 
 _WIN_OwnName() {
 	return ProcessGetName(DllCall("GetCurrentProcessId", "UInt"))

@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Learn Content Checker
  * DESCRIPTION:
- * Judges one Markdown file of the site's Learn section (article, glossary term,
- * post or layout) against the contract test-site-learn-content.cjs documents, and
+ * Judges one Markdown file of the site's Learn section (article, glossary term
+ * or layout) against the contract test-site-learn-content.cjs documents, and
  * returns every problem found. It reads no file: the caller hands it the text
  * and what exists around it, so the gate can feed it broken fixtures.
  * ==============================================================================
@@ -26,15 +26,17 @@ const { MAX_WORDS, longSentences } = require('../../lib/text/sentences.cjs');
 // =================================
 
 // The folder of each content type, and the link scheme naming it.
-const KINDS = { articles: 'article', glossary: 'term', posts: 'post', layouts: 'layout' };
-const SCHEME_KIND = { article: 'articles', term: 'glossary', post: 'posts', layout: 'layouts' };
-const TERM_CATEGORIES = new Set([
+const KINDS = { articles: 'article', glossary: 'term', layouts: 'layout' };
+const SCHEME_KIND = { article: 'articles', term: 'glossary', layout: 'layouts' };
+/** The subjects of the articles and of the glossary. */
+const CATEGORIES = new Set([
 	'metrics',
 	'ergonomics',
 	'hardware',
 	'operating-systems',
 	'input',
 	'text-expansion',
+	'ergopti',
 	'layouts',
 	'typing'
 ]);
@@ -49,22 +51,37 @@ const REQUIRED = [
 	'last_reviewed'
 ];
 /** What a page needs besides, by its type. */
-const REQUIRED_OF = { term: ['term', 'category'], layout: ['layout', 'made_for', 'measured'] };
+const REQUIRED_OF = {
+	article: ['category'],
+	term: ['term', 'category'],
+	layout: ['layout', 'made_for', 'measured']
+};
 /** `measured` of a layout our analyzer's keyboard cannot type, whose page says why. */
 const UNMEASURED = 'none';
 const SUMMARY_MAX = 320;
-// Typed dates: a post's date is computed at build from the Git history of its
-// `history` entries and the changelog, so no page may spell one.
-const DATE_KEYS = ['published', 'date', 'date_published', 'datePublished', 'updated', 'modified'];
+// A text of the site has no date (maintainer, 2026-12-29), nor what used to compute one.
+const DATE_KEYS = [
+	'published',
+	'date',
+	'date_published',
+	'datePublished',
+	'updated',
+	'modified',
+	'history',
+	'changelog'
+];
+/** Words that are true on the day they are written only: the reader does not know that day. */
+const AGING = {
+	en: /\b(?:(?:this|last|next) (?:year|month|week)|nowadays|at the time of writing|when this (?:page|article) was \w+)\b/i,
+	fr: /cette année(?!-là)|ce mois-ci|cette semaine|l[’']an(?:née)? (?:dernier|dernière|passée?)|de nos jours|à l[’']heure où|cette page a été \p{L}+|dernière relecture/iu
+};
 const DESCRIPTION_MIN = 50;
 const DESCRIPTION_MAX = 160;
-// The page title of an article or a post (a term's page adds the glossary's name).
+// The page title of an article (a term's page adds the glossary's name).
 const TITLE_MIN = 10;
 const TITLE_MAX = 65;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-// A release a post names in `changelog`: « 2.1 » or « 2.1.0 ».
-const VERSION = /^\d+\.\d+(?:\.\d+)?$/;
 
 // ===========================
 // ======= 2/ Readers =======
@@ -78,7 +95,8 @@ const VERSION = /^\d+\.\d+(?:\.\d+)?$/;
 function splitFrontMatter(text) {
 	const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
 	if (!match) throw new Error('no front-matter block between --- lines at the top');
-	const data = YAML.parse(match[1], { schema: 'core' });
+	// The core schema, YAML's own default, keeps a date a text.
+	const data = YAML.parse(match[1]);
 	if (!data || typeof data !== 'object' || Array.isArray(data)) {
 		throw new Error('the front-matter is not a mapping');
 	}
@@ -87,7 +105,7 @@ function splitFrontMatter(text) {
 
 /** True for a real calendar date written YYYY-MM-DD, not after today. */
 function isPastDate(value, today) {
-	if (typeof value !== 'string' || !DATE.test(value)) return false;
+	if (!DATE.test(value)) return false;
 	const date = new Date(`${value}T00:00:00Z`);
 	return (
 		!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value && value <= today
@@ -184,53 +202,22 @@ function evidenceProblems(data, { known }) {
 	}
 	for (const key of DATE_KEYS)
 		if (data[key] !== undefined)
-			problems.push(`${key} is a typed date; dates come from the Git history at build`);
+			problems.push(`${key} dates the page, and no page of Learn has a date`);
 	return problems;
 }
+
+/** The problem of a subject that is not one of the lists'. */
+const categoryProblems = ({ category }) =>
+	category !== undefined && !CATEGORIES.has(category) ? [`unknown category ${category}`] : [];
 
 /** Problems of the keys only a glossary term has. */
 function termProblems(data, { type, known }) {
 	if (type !== 'term') return [];
 	const problems = [];
-	if (data.category !== undefined && !TERM_CATEGORIES.has(data.category))
-		problems.push(`unknown category ${data.category}`);
 	if (isBadList(data.aliases, (alias) => typeof alias === 'string'))
 		problems.push('aliases is not a list of strings');
 	if (data.demo !== undefined && !known.demos.has(data.demo))
 		problems.push(`unknown demo ${data.demo}`);
-	return problems;
-}
-
-/** The problem of one `history` entry, null when its phrase is in its file. */
-function historyEntryProblem(entry, number, known) {
-	const { path, text, removed } = entry ?? {};
-	const content = typeof path === 'string' ? known.readRepoFile(path) : null;
-	// The build reads a removed file in the Git history, and stops when no commit held the phrase.
-	if (removed === true && content === null && typeof path === 'string' && text) return null;
-	if (removed !== undefined) return `history ${number} says ${path} is removed`;
-	if (content === null) return `history ${number} names no repository file`;
-	if (typeof text !== 'string' || !text || !content.includes(text))
-		return `history ${number} text is not in ${path}`;
-	return null;
-}
-
-/** Problems of the two lists that date a post, which no other page may have. */
-function postProblems(data, { type, known }) {
-	if (type !== 'post')
-		return data.history !== undefined || data.changelog !== undefined
-			? ['only a post has a history or a changelog list']
-			: [];
-	const problems = [];
-	if (!Array.isArray(data.history) || data.history.length === 0)
-		problems.push('a post needs a history list');
-	else
-		problems.push(
-			...data.history
-				.map((entry, index) => historyEntryProblem(entry, index + 1, known))
-				.filter((problem) => problem !== null)
-		);
-	if (isBadList(data.changelog, (version) => VERSION.test(String(version))))
-		problems.push('changelog is not a list of versions');
 	return problems;
 }
 
@@ -283,32 +270,51 @@ function figureProblems(line, known) {
 	return same ? [] : [`figure ${name} takes ${options.join(', ')}`];
 }
 
-/** Problems of the links, data keys, demo and figure lines of the body. */
+/** The links the body may hold: to a page of the site, to the web, or to its own headings. */
+const LINK = /^(?:(?:term|article|layout|page):|https:\/\/|#)/;
+
+/** Problems of the lines of one kind that only name what they show. */
+function namedLineProblems(body, kind, names) {
+	const problems = [];
+	for (const [line] of body.matchAll(new RegExp(`^::${kind}(?![a-z]).*$`, 'gm'))) {
+		const name = new RegExp(`^::${kind}\\{name="([^"]+)"\\}$`).exec(line.trim());
+		if (!name) problems.push(`malformed ${kind} line ${line}`);
+		else if (!names.has(name[1])) problems.push(`unknown ${kind} ${name[1]}`);
+	}
+	return problems;
+}
+
+/** Problems of the links, data keys, demo, file and figure lines of the body. */
 function bodyReferenceProblems(body, known) {
 	const problems = [];
-	for (const [, scheme, target] of body.matchAll(
-		/\]\((term|article|post|layout|page):([^)\s#]*)/g
-	)) {
+	for (const [, scheme, target] of body.matchAll(/\]\((term|article|layout|page):([^)\s]*)/g)) {
 		const exists =
 			scheme === 'page' ? known.pages.has(target) : linkable(known, SCHEME_KIND[scheme], target);
 		if (!exists) problems.push(`link ${scheme}:${target} does not exist`);
 	}
+	for (const [, target] of body.matchAll(/\]\(([^)\s]*)/g))
+		if (!LINK.test(target)) problems.push(`link ${target} has no scheme the site knows`);
 	for (const [, key] of body.matchAll(/\{\{data:([^}]*)\}\}/g))
 		if (!known.dataKeys.has(key)) problems.push(`data key ${key} is not in data-keys.json`);
-	for (const [line] of body.matchAll(/^::demo.*$/gm)) {
-		const name = /^::demo\{name="([^"]+)"\}$/.exec(line.trim());
-		if (!name) problems.push(`malformed demo line ${line}`);
-		else if (!known.demos.has(name[1])) problems.push(`unknown demo ${name[1]}`);
-	}
+	problems.push(...namedLineProblems(body, 'demo', known.demos));
+	problems.push(...namedLineProblems(body, 'file', known.shownFiles));
 	for (const [line] of body.matchAll(/^::figure.*$/gm))
 		problems.push(...figureProblems(line, known));
 	return problems;
 }
 
-/** Problems of the headings: an article asks questions, the title is the page's own. */
-function headingProblems(body, type) {
+/** Problems of the words that stop being true with time. */
+function agingProblems(data, body, locale) {
+	const text = [data.title, data.summary, data.description, body].join('\n').replace(/\s+/g, ' ');
+	const [words] = AGING[locale]?.exec(text) ?? [];
+	return words ? [`« ${words} » is true on one day only: name the year, or leave it out`] : [];
+}
+
+/** Problems of the headings: an article that asks a question goes on asking, and the title is the
+ *  page's own. The English title says which it is. */
+function headingProblems(body, { type, title }) {
 	const problems = [];
-	if (type === 'article')
+	if (type === 'article' && String(title).includes('?'))
 		// A reworded heading keeps its published anchor in {#…}, which nobody reads.
 		for (const [, heading] of body.matchAll(/^## (.+?)(?: \{#[a-z0-9-]+\})?$/gm))
 			if (!heading.trim().endsWith('?')) problems.push(`heading "${heading}" is not a question`);
@@ -335,8 +341,8 @@ const FRONT_MATTER_CHECKS = [
 	writtenAloneProblems,
 	textProblems,
 	evidenceProblems,
+	categoryProblems,
 	termProblems,
-	postProblems,
 	layoutProblems,
 	relationProblems
 ];
@@ -345,9 +351,8 @@ const FRONT_MATTER_CHECKS = [
  * Checks one content file.
  * @param {object} file `{kind, locale, name, text, english}`; `english` is the text of the English
  *   page a translation follows, whose facts complete it.
- * @param {object} known `{slugs, planned, pages, demos, figures, dataKeys, languages, measured,
- *   today, readRepoFile}`: the slugs written and planned per content folder, the registries, today's date and the reader
- *   of a repository file.
+ * @param {object} known `{slugs, planned, pages, demos, shownFiles, figures, dataKeys, languages, measured,
+ *   today}`: the slugs written and planned per content folder, the registries and today's date.
  * @returns {string[]} The problems found, empty when the file is valid.
  */
 function checkFile(file, known) {
@@ -365,7 +370,8 @@ function checkFile(file, known) {
 	return [
 		...FRONT_MATTER_CHECKS.flatMap((check) => check(data, context)),
 		...bodyReferenceProblems(body, known),
-		...headingProblems(body, type),
+		...agingProblems(data, body, file.locale),
+		...headingProblems(body, { type, title: english?.data.title ?? data.title }),
 		...(english ? checkTranslation(english, parts) : checkFrenchPage(parts))
 	];
 }

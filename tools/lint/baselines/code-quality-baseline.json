@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4059,
-		"total": 17388,
-		"complex_function": 2982,
-		"dead_export": 370,
-		"long_function": 4859,
-		"duplicate_block": 3282,
-		"long_file": 5588,
+		"files": 4054,
+		"total": 17359,
+		"complex_function": 2975,
+		"dead_export": 362,
+		"long_function": 4855,
+		"duplicate_block": 3277,
+		"long_file": 5583,
 		"import_cycle": 307
 	},
 	"files": {
@@ -2233,9 +2233,6 @@
 		"apps/ergoptia/src/linux/tests/support/ai/engine/local_server_scan_fake.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/linux/tests/support/ai/engine/profile_preferences_canonical_fixture.lua": {
-			"duplicate_block": 1
-		},
 		"apps/ergoptia/src/linux/tests/support/ai/engine/runtime/engine_acquisition_fixture.lua": {
 			"duplicate_block": 4,
 			"long_function": 4
@@ -4148,10 +4145,10 @@
 			"dead_export": 2
 		},
 		"apps/ergoptia/src/macos/tests/e2e/boot/boot_scenarios.lua": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_file": 4,
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/e2e/boot/empty_sqlite.lua": {
 			"complex_function": 1,
@@ -9386,7 +9383,6 @@
 		},
 		"packages/layout/keyviz/src/common/render.js": {
 			"complex_function": 2,
-			"long_file": 2,
 			"long_function": 1
 		},
 		"packages/layout/keyviz/src/common/view_model.js": {
@@ -10352,7 +10348,6 @@
 			"long_function": 4
 		},
 		"packages/services/ai/tests/linux/unit/engine/ollama/test_model_preferences_canonical.lua": {
-			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/ollama/test_model_warmup.lua": {
@@ -13553,7 +13548,7 @@
 			"long_function": 1
 		},
 		"tools/test/ci-pipeline.cjs": {
-			"long_file": 2,
+			"long_file": 1,
 			"long_function": 1
 		},
 		"tools/test/compiled-upgrade-contract.cjs": {
@@ -13566,9 +13561,9 @@
 			"long_function": 2
 		},
 		"tools/test/find-false-greens.cjs": {
-			"complex_function": 6,
+			"complex_function": 2,
 			"long_file": 10,
-			"long_function": 4
+			"long_function": 2
 		},
 		"tools/test/fixtures/archive-contract-filesystem.cjs": {
 			"long_function": 1
@@ -13659,9 +13654,6 @@
 		"tools/test/lib/app-window-host.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/test/lib/change-features.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/cognitive-checks.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1,
@@ -13711,9 +13703,6 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/test/lib/known-debt.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/linux-menu-split.cjs": {
 			"dead_export": 2
 		},
@@ -13761,7 +13750,6 @@
 		},
 		"tools/test/linux-feature-parity.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-managed-http-evidence.cjs": {
@@ -13790,7 +13778,6 @@
 		},
 		"tools/test/report.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-js-suite.cjs": {
@@ -13856,16 +13843,8 @@
 		"tools/test/run-windows-replay-route-core.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/test/run-windows-terminal-output-plan.cjs": {
-			"duplicate_block": 1
-		},
-		"tools/test/screen-reader/phrases.cjs": {
-			"complex_function": 1,
-			"dead_export": 2
-		},
 		"tools/test/screen-reader/readers.cjs": {
-			"dead_export": 1,
-			"long_file": 1
+			"dead_export": 1
 		},
 		"tools/test/screen-reader/run.cjs": {
 			"complex_function": 1,
@@ -13990,7 +13969,7 @@
 			"duplicate_block": 2
 		},
 		"tools/test/test-app-colour-contrast.cjs": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"tools/test/test-app-metadata.cjs": {
 			"long_function": 1
@@ -14184,7 +14163,7 @@
 			"long_file": 8
 		},
 		"tools/test/test-heat-scale.cjs": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"tools/test/test-homebrew-cask.cjs": {
 			"duplicate_block": 8,
@@ -15019,7 +14998,7 @@
 		},
 		"tools/test/test-windows-hook-trace-source.cjs": {
 			"complex_function": 1,
-			"long_file": 6,
+			"long_file": 5,
 			"long_function": 4
 		},
 		"tools/test/test-windows-hotstring-preview-shows.cjs": {
@@ -15075,11 +15054,10 @@
 			"long_function": 1
 		},
 		"tools/test/verify-change.cjs": {
-			"complex_function": 4,
-			"dead_export": 2,
+			"complex_function": 3,
 			"import_cycle": 1,
 			"long_file": 19,
-			"long_function": 4
+			"long_function": 3
 		}
 	}
 }

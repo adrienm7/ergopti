@@ -43,12 +43,14 @@ const SAMPLES = [
 			'	ProcessWaitClose(Pid, 5)',
 			'	while !Done && !TickExpired64(Started, 10000)',
 			'	Deadline := A_TickCount + 5000',
+			"		. 'while !FileExist(A_Args[1]) && A_TickCount - Started < 15000`n Sleep(10)`n'",
 			'_Await(Condition, TimeoutMs := 3000) {'
 		],
 		[
 			'	while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {',
 			'	while !Ready && TickElapsed(Started) < 2 * TEST_NATIVE_SETTLE_TIMEOUT_MS {',
 			'	while A_TickCount - Started < 100',
+			"		. 'while !FileExist(A_Args[1]) && ProcessExist(A_Args[2])`n Sleep(10)`n'",
 			'	WinWaitActive("ahk_id " . Target.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)',
 			'	WinWaitClose("ahk_id " . Hwnd)',
 			'	Bytes := ClipWait(0, 1)',

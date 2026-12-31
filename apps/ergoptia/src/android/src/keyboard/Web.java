@@ -148,7 +148,7 @@ final class Web {
 	private Web() {}
 
 	static boolean on(SharedPreferences p) {
-		return p.getBoolean(ON, false);
+		return p.getBoolean(ON, Shared.Defaults.GIFS);
 	}
 
 	/** Whether the page of pictures has something to show: a site, or a picture of the user's own. */
@@ -169,7 +169,7 @@ final class Web {
 	static String address(Source s, SharedPreferences p, String asked) throws IOException {
 		String q = URLEncoder.encode(asked, "UTF-8"),
 			key = s.key == null ? "" : URLEncoder.encode(p.getString(KEY + s.key, ""), "UTF-8");
-		boolean safe = p.getBoolean(SAFE, true);
+		boolean safe = p.getBoolean(SAFE, Shared.Defaults.GIF_SAFE);
 		Locale l = Locale.getDefault();
 		if (s == Source.IMGFLIP) return "https://api.imgflip.com/get_memes?type=image,gif";
 		if (s == Source.GIPHY) return (
@@ -303,8 +303,8 @@ final class Web {
 	static void clear(Context c) {
 		File[] l = folder(c).listFiles();
 		if (l == null) return;
-		for (File f : l) if (!f.delete()) android.util.Log.w("Clavier", "old picture not deleted");
-		if (!folder(c).delete()) android.util.Log.w("Clavier", "old folder not deleted");
+		for (File f : l) Store.drop(f);
+		Store.drop(folder(c));
 	}
 
 	/** The words to search for a text: those that end it, four at most, without crossing a stop. */

@@ -341,6 +341,40 @@ local QUERIES = {
 			},
 		},
 	},
+	["words.days"] = {
+		params = { "since" },
+		slots = { { "since", "s", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"SELECT DISTINCT date FROM ngram_words WHERE date >= ",
+				{ slot = "since", kind = "s", nullable = false },
+				" ORDER BY date DESC;",
+			},
+			cli_json = {
+				"SELECT DISTINCT date FROM ngram_words WHERE date >= ",
+				{ slot = "since", kind = "s", nullable = false },
+				" ORDER BY date DESC;",
+			},
+		},
+	},
+	["words.of_day"] = {
+		params = { "date" },
+		slots = { { "date", "s", false } },
+		texts = { "token" },
+		templates = {
+			native = {
+				"SELECT token, TOTAL(c) AS c FROM ngram_words WHERE date = ",
+				{ slot = "date", kind = "s", nullable = false },
+				" AND length(token) > 3 AND typeof(c) IN ('integer','real') GROUP BY token;",
+			},
+			cli_json = {
+				"SELECT json_quote(token) AS token_json, TOTAL(c) AS c FROM ngram_words WHERE date = ",
+				{ slot = "date", kind = "s", nullable = false },
+				" AND length(token) > 3 AND typeof(c) IN ('integer','real') GROUP BY token;",
+			},
+		},
+	},
 	["hotstring.fired"] = {
 		params = { "where", "conjunction", "after", "page_rows" },
 		slots = { { "after", "i", false }, { "page_rows", "i", false } },

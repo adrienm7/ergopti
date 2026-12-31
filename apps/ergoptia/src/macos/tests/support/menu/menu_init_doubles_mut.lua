@@ -369,7 +369,8 @@ local function pages(w, mods)
 		set_extension_reloader = port("set_extension_reloader"),
 	}
 	mods["keyboard.engine.layers.nav_layer_save"] = { apply_text = port("nav.apply_text", "nav saved") }
-	mods["layouts.engine.registry.emulation_preferences"] = { choose = port("emulation.choose", true) }
+	mods["layouts.engine.registry.emulation_preferences"] = { choose = port("emulation.choose", true),
+		bind_switch = port("emulation.bind_switch") }
 	mods["layouts.engine.registry.emulation"] = {
 		reload_if_started = port("emulation.reload_if_started", true),
 		status = port("emulation.status", function() return { id = "bepo" } end),

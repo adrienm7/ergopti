@@ -83,10 +83,8 @@ _GRA_FourFingerTapActivatesPreviousWindow() {
 		X := Left + 30, Y := Top + 30
 		First.Show("x" . X . " y" . Y . " w320 h220")
 		Second.Show("x" . X . " y" . Y . " w320 h220")
-		WinActivate(First.Hwnd)
-		Assert(WinWaitActive(First.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the previous window must actually receive focus")
-		WinActivate(Second.Hwnd)
-		Assert(WinWaitActive(Second.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the current window must actually receive focus")
+		TestWindowInFront(First.Hwnd)
+		TestWindowInFront(Second.Hwnd)
 		MouseMove(X + 100, Y + 100, 0)
 		GestureInvokeAction(GESTURE_FACTORY_DEFAULTS["tap_4"], GestureBindingId("gesture", "tap_4"))
 		Assert(WinWaitActive(First.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the recommended gesture must activate the previous window on this monitor")

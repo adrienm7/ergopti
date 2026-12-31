@@ -47,7 +47,7 @@
 		var trigger = el('create-trigger').value.trim();
 		var output = el('create-output').value;
 		if (trigger === '' || output.trim() === '') {
-			el('status').textContent = t('hotstring_palette.new.missing');
+			SearchStatus.tell(el('status'), t('hotstring_palette.new.missing'));
 			(trigger === '' ? el('create-trigger') : el('create-output')).focus();
 			return;
 		}

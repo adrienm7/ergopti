@@ -23,6 +23,7 @@ body:
         - analyzer
         - app
         - apps
+        - backup
         - clipboard
         - corpus
         - dictionary

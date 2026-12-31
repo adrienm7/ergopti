@@ -77,6 +77,32 @@ helpers.describe("synthetic input batches: building the trigger", function()
 end)
 
 
+helpers.describe("synthetic input batches: a failure the log cannot take", function()
+	helpers.it("ends the batch all the same, and posts the next one", function()
+		local broken = true
+		Batches.run(function(world)
+			local log_error = world.fixture.logger.error
+			world.fixture.logger.error = function(log, format, ...)
+				if format:find("dispatch failed", 1, true) then error("log unavailable", 0) end
+				return log_error(log, format, ...)
+			end
+			local record = world.queue("a", "action")
+			pcall(world.fixture.fire_next_timer)
+			broken = false
+			world.settle()
+			helpers.assert_eq(record.completions[1], "failed", "the transaction must end failed")
+			local following = world.queue("b", "action")
+			world.settle()
+			helpers.assert_eq(following.completions[1], "complete", "the next output must arrive")
+			world.assert_idle("a failure the log refused leaves nothing behind")
+		end, nil, function(fixture)
+			local new_event = fixture.eventtap.event.newMouseEvent
+			fixture.eventtap.event.newMouseEvent = function(...) return not broken and new_event(...) or nil end
+		end)
+	end)
+end)
+
+
 helpers.describe("synthetic input batches: a trigger post that raises", function()
 	helpers.it("keeps the pump open when the post itself raised, since the trigger may still come", function()
 		Batches.run(function(world)

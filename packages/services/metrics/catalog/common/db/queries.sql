@@ -206,6 +206,17 @@ GROUP BY app, token, esrc_json
 UNION ALL SELECT {{text app}}, {{text token}}, c, td, e, esrc_json, 1 AS source_rows
 FROM {{table}}{{where}}{{conjunction}}NOT (typeof(c) IN ('integer','real') AND typeof(td) IN ('integer','real') AND typeof(e) IN ('integer','real'));
 
+-- name: words.days
+-- doc: The days that hold words from one on, the newest first, for the
+-- doc: completions that offer the user's own words.
+SELECT DISTINCT date FROM ngram_words WHERE date >= {{s since}}
+ORDER BY date DESC;
+
+-- name: words.of_day
+-- doc: How often each word long enough to be completed was typed in one day.
+SELECT {{text token}}, TOTAL(c) AS c FROM ngram_words
+WHERE date = {{s date}} AND length(token) > 3 AND typeof(c) IN ('integer','real')
+GROUP BY token;
 
 -- name: hotstring.fired
 -- doc: One page of the hotstrings that fired, oldest first, for the usage ranking.

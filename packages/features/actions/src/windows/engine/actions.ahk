@@ -250,6 +250,10 @@ global GESTURE_ACTIONS := Map(
 		"leave_text_alone", {
 				Fn: (*) => QuietTyping_Toggle(),
 		},
+		"emulated_layout_next", { Fn: (*) => EmulationSwitch_Run("next") },
+		"emulated_layout_previous", { Fn: (*) => EmulationSwitch_Run("previous") },
+		"emulated_layout_last", { Fn: (*) => EmulationSwitch_Run("last") },
+		"emulated_layout_choose", { Fn: (BindingId := "") => EmulationSwitch_RunBinding(BindingId) },
 		"clipboard_history", {
 				Fn: (*) => ClipboardHistory_Open(),
 		},

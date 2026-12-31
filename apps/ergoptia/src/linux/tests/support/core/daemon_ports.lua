@@ -285,16 +285,17 @@ local function session_ports(world, ports)
 		start = function(handlers) world.signals = handlers; return world.signals_start end,
 		stop = yes, is_settled = yes, reserve_webkit_gc_signal = yes,
 		survive_closed_pipes = nothing }
-	ports["core.lifecycle.engine.reload.restart_pause"] = { restore = function(actions)
-		world.script = actions
+	ports["core.lifecycle.engine.reload.restart_pause"] = { restore = function(actions, carry_chords)
+		world.script, world.carry_chords = actions, carry_chords
 		if world.restore_paused then actions.toggle_pause() end
-		return world.restores, "controlled refusal"
+		return world.restores
 	end }
 	ports["core.process.adapters.host_environment"] = { install = nothing }
 	ports["core.process.engine.system_commands"] = M.quiet({ path = function(name) return "/controlled/" .. name end,
 		production_deps = function() return {} end, has = yes })
 	ports["settings.engine.scope.script_settings"] = { apply = noting(world, "settings.apply"),
 		current = function() return "ERROR" end, set = yes }
+	ports["updater.engine.config_backup"] = { recover = nothing, tell_undone = nothing }
 	ports["settings.engine.scope.script_scope"] = { adopt_configured = nothing }
 	ports["settings.engine.migration.migrate"] = { REGISTRY_PATH = "settings/engine/migration", boot = function() return {} end,
 		read_only_notice_key = function() return world.read_only_key end }
@@ -408,7 +409,7 @@ local function shortcut_ports(world, ports)
 		consume = function(detail, options) M.note(world, "slot.consume", detail, options); return world.slot_takes end,
 		dispatch = noting(world, "slot.dispatch"), retry_failed_load = nothing,
 		load_ahead = noting(world, "slot.load_ahead") })
-	ports["shortcuts.engine.script_chords"] = { init = function(options) world.chords = options end,
+	ports["shortcuts.engine.script_chords"] = { carry_pause_text = noting(world, "chords.carry"), init = function(options) world.chords = options end,
 		on_key = function() return world.script_takes end, retry_failed_load = nothing,
 		catalogue = function() return { paused_actions = { script_pause = true } } end }
 	ports["shortcuts.engine.tap_keys"] = { init = function(options) world.tap_options = options end,

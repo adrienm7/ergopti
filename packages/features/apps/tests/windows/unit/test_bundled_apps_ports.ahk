@@ -223,3 +223,137 @@ _BAP_ArgumentType(Seams) {
 	AssertContains(Message, "expects a string")
 }
 Test("launcher: an argument that is not text is refused in words", _BAP_With.Bind(_BAP_ArgumentType))
+
+_BAP_SourceFilter(Seams) {
+	Seen := []
+	Seams.Stub(Ui_FileSelect, _BAP_Keep.Bind(Seen, "C:\tool.exe"))
+	AssertEqual("C:\tool.exe", AppCloner_NativePorts()["pick_source"].Call("Pick"))
+	AssertEqual(A_StartMenuCommon . "\Programs", Seen[1][2], "the choice starts among the installed programs")
+	AssertEqual("Pick", Seen[1][3])
+	AssertEqual("(*.exe; *.lnk)", Seen[1][4])
+}
+Test("bundled app dialogs: the program to clone is a program or its shortcut", _BAP_With.Bind(_BAP_SourceFilter))
+
+_BAP_BrowseChosen(Seams) {
+	Processed := [], Ports := Map()
+	Seams.Stub(Ui_FileSelect, (*) => "C:\a.pdf")
+	Seams.Stub(Encryptor_ProcessFile, _BAP_Keep.Bind(Processed, "converted"))
+	_BAT_Strings()
+	_Encryptor_Browse(Ports)
+	AssertEqual(1, Processed.Length)
+	AssertEqual("C:\a.pdf", Processed[1][1])
+	AssertTrue(Processed[1][2] == Ports, "with the run's own ports")
+}
+Test("bundled app dialogs: a chosen file is converted", _BAP_With.Bind(_BAP_BrowseChosen))
+
+; Runs Open while Act(Hwnd) plays the user on the window named Title, then closes it.
+_BAP_WhileOpen(Title, Act, Open) {
+	Sightings := []
+	Visit() {
+		Hwnd := WinExist(Title . " ahk_pid " . ProcessExist())
+		if !Hwnd
+			return
+		Sightings.Push(Hwnd)
+		; The opener is already waiting once the window has stayed up for several ticks.
+		if Sightings.Length == 10
+			Act(Hwnd)
+		else if Sightings.Length == 30
+			WinClose("ahk_id " . Hwnd)
+	}
+	PreviousCritical := Critical("Off")
+	try {
+		SetTimer(Visit, 30)
+		Result := Open()
+	} finally {
+		SetTimer(Visit, 0)
+		Critical(PreviousCritical)
+	}
+	return { result: Result, sightings: Sightings.Length }
+}
+
+_BAP_QuestionEscape(Seams) {
+	; IDCANCEL is what a dialog sends for the Escape key.
+	Told := _BAP_WhileOpen(WindowTitle("Bap question"), (Hwnd) => PostMessage(0x111, 2, 0, , "ahk_id " . Hwnd),
+		() => BundledAppUi_Choice("Bap question", "Text", "Yes", "No"))
+	AssertEqual(0, Told.result, "Escape never answers yes")
+	AssertTrue(Told.sightings < 30, "and closes the question by itself")
+}
+Test("bundled app dialogs: Escape answers no to a question", _BAP_With.Bind(_BAP_QuestionEscape))
+
+; Drops Path on a window as Explorer does: a DROPFILES block and its wide list.
+_BAP_Drop(Hwnd, Path) {
+	Block := DllCall("GlobalAlloc", "UInt", 0x42, "Ptr", 20 + 2 * (StrLen(Path) + 2), "Ptr")
+	Memory := DllCall("GlobalLock", "Ptr", Block, "Ptr")
+	NumPut("UInt", 20, Memory)
+	NumPut("Int", 1, Memory, 16)
+	StrPut(Path, Memory + 20, "UTF-16")
+	DllCall("GlobalUnlock", "Ptr", Block)
+	PostMessage(0x233, Block, 0, , "ahk_id " . Hwnd)
+}
+
+_BAP_Dropped(Seams) {
+	Processed := [], Ports := Map()
+	_BAT_Strings()
+	Seams.Stub(Encryptor_ProcessFiles, _BAP_Keep.Bind(Processed, []))
+	_BAP_WhileOpen(WindowTitle(AppText("menu.apps.encrypt_desc")), (Hwnd) => _BAP_Drop(Hwnd, A_AhkPath),
+		() => (Encryptor_ShowDropWindow(Ports), 0))
+	AssertEqual(1, Processed.Length, "one drop, one conversion")
+	AssertEqual(1, Processed[1][1].Length)
+	AssertEqual(A_AhkPath, Processed[1][1][1], "of the file dropped")
+	AssertTrue(Processed[1][2] == Ports)
+}
+Test("bundled app window: a file dropped on it is converted", _BAP_With.Bind(_BAP_Dropped))
+
+_BAP_Leaves(Seams) {
+	Ran := []
+	Seams.Stub(BundledAppStrings_Load, (*) => true)
+	Seams.Stub(Encryptor_ProcessFiles, _BAP_Keep.Bind(Ran, []))
+	Seams.Stub(Encryptor_ShowDropWindow, _BAP_Keep.Bind(Ran, 0))
+	Seams.Stub(AppCloner_Run, _BAP_Keep.Bind(Ran, "created"))
+	Seams.Stub(ExitApp, (Code) => _BAP_Stop("exit " . Code))
+	Words(App, Files*) => ["--bundled-app", App, "--locales-dir", "C:\S\locales", Files*]
+	; A compiled release calls this from the driver's own boot: returning would start a second driver.
+	AssertEqual("stopped at exit 0", _BAP_Run(Seams, Words("encryptor", "C:\a.pdf")), "after the dropped files")
+	AssertEqual("stopped at exit 0", _BAP_Run(Seams, Words("encryptor")), "after the drop window")
+	AssertEqual("stopped at exit 0", _BAP_Run(Seams, Words("app-cloner")), "after the cloner")
+	AssertEqual(3, Ran.Length)
+	AssertTrue(Ran[3][1]["catalogue"].Count > 0, "the cloner knows the families of applications")
+}
+Test("bundled app start: each app leaves its process once done", _BAP_With.Bind(_BAP_Leaves))
+
+_BAP_CloneNoLink(Seams) {
+	Written := []
+	Seams.Stub(BundledAppsNative_Junction, (*) => false)
+	Seams.Stub(BundledAppsNative_WriteShortcut, _BAP_Keep.Bind(Written, true))
+	Dir := _BAT_WorkDir()
+	try {
+		DirCreate(Dir . "\shared")
+		Plan := Map("folders", [], "shortcut", Dir . "\menu\clone.lnk", "target", Dir . "\app.exe",
+			"arguments", "", "icon", "", "links", [Map("link", Dir . "\linked", "target", Dir . "\shared")])
+		AssertEqual("Cannot link " . Dir . "\linked.", _MWT_Thrown(() => AppCloner_Write(Plan)).Message)
+	} finally DirDelete(Dir, true)
+	AssertEqual(0, Written.Length, "a clone without its data gets no shortcut")
+}
+Test("app cloner: a shared folder that cannot be linked stops the clone", _BAP_With.Bind(_BAP_CloneNoLink))
+
+_BAP_NoCrypto(Seams) {
+	Envelope := _BAT_Format(), Dir := _BAT_WorkDir()
+	Convert() => Encryptor_ConvertFile(Envelope, "encrypt", Dir . "\a", Dir . "\a.enc", "pw")
+	try {
+		FileAppend("text", Dir . "\a")
+		Seams.Stub(CryptoAesCbc, (*) => "")
+		AssertEqual("The Encryptor could not encrypt.", _MWT_Thrown(Convert).Message)
+		Seams.Stub(CryptoPbkdf2Sha256, (*) => "")
+		AssertEqual("The Encryptor key could not be derived.", _MWT_Thrown(Convert).Message)
+		AssertEqual("text", FileRead(Dir . "\a"), "the file is as it was")
+		AssertEqual("", FileExist(Dir . "\a.enc"), "and nothing claims to be its encrypted form")
+	} finally DirDelete(Dir, true)
+}
+Test("encryptor: a refusal of Windows' cryptography leaves the file alone", _BAP_With.Bind(_BAP_NoCrypto))
+
+_BAP_NoRandom(Seams) {
+	Seams.Stub(DllCall, (*) => 0xC0000001)
+	AssertContains(_MWT_Thrown(() => BundledAppsNative_RandomBytes(16)).Message, "Random bytes could not be generated",
+		"a salt is never the zeros of a refused draw")
+}
+Test("encryptor: no random bytes, no salt", _BAP_With.Bind(_BAP_NoRandom))

@@ -100,37 +100,16 @@
 }
 
 /* A keyviz board (board/keyviz_board.js), each key printed with its finger,
-   so the colour is never the only cue. Each finger takes a categorical hue of
-   the chart look in its fixed order from the pinky, as its keys' edge and,
-   mixed into the surface, their tint (test-app-colour-contrast.cjs); the
-   selected key is keyviz's pressed key, each finger's home key carries a
-   thick edge of the text colour. */
-.la-fingering-map .keyviz-key {
-	--keyviz-text: var(--theme-text);
-	--keyviz-text-secondary: var(--theme-text);
-	--keyviz-key-top: transparent;
+   so the color is never the only cue: a key is tinted and edged in keyviz's
+   own hue of its finger, as every drawn keyboard; the selected key is
+   keyviz's pressed key, each finger's home key carries a thick edge of the
+   text color. */
+.la-fingering-map .keyviz-cap {
+	fill: var(--keyviz-face, var(--keyviz-key-bg));
 }
 
-.la-fingering-map .keyviz-finger-pinky {
-	--la-finger: var(--theme-chart-cat-1);
-}
-
-.la-fingering-map .keyviz-finger-ring {
-	--la-finger: var(--theme-chart-cat-2);
-}
-
-.la-fingering-map .keyviz-finger-middle {
-	--la-finger: var(--theme-chart-cat-3);
-}
-
-.la-fingering-map .keyviz-finger-index {
-	--la-finger: var(--theme-chart-cat-4);
-}
-
-.la-fingering-map .keyviz-key:not(.keyviz-pressed) .keyviz-cap {
-	fill: color-mix(in oklab, var(--la-finger, var(--theme-surface)) 22%, var(--theme-surface));
-	stroke: var(--la-finger, var(--theme-separator));
-	stroke-width: 0.125rem;
+.la-fingering-map .keyviz-shadow {
+	fill: var(--keyviz-glow, var(--keyviz-shadow));
 }
 
 .la-fingering-map .keyviz-key.la-fingering-home .keyviz-cap {

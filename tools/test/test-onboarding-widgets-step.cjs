@@ -28,12 +28,17 @@ const { shared } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { openPage, locale, assertStepTexts } = require('./lib/onboarding-page.cjs');
 
-const PLATFORMS = ['windows', 'macos', 'linux'];
+const DRIVERS = {
+	windows: 'ergoptia.windows',
+	macos: 'ergoptia.macos',
+	linux: 'ergoptia.linux'
+};
+const PLATFORMS = Object.keys(DRIVERS);
 const EN = locale('en');
 const FR = locale('fr');
 const isHidden = (page, id) => page.el(id).classList.contains('hidden');
 const read = (driver, ...segments) =>
-	fs.readFileSync(repoPaths.abs(`ergoptia.${driver}`, ...segments), 'utf8');
+	fs.readFileSync(repoPaths.abs(DRIVERS[driver], ...segments), 'utf8');
 
 /** Presses Next until the step shows. */
 function reach(page, id) {

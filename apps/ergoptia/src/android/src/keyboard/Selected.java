@@ -68,7 +68,7 @@ final class Selected {
 
 	/** Fills the bar for the selection. False when nothing is selected. */
 	boolean offer(List<Tip> l) {
-		if (!Store.prefs(k).getBoolean(ON, true)) return false;
+		if (!Store.prefs(k).getBoolean(ON, Shared.Defaults.SELECTED)) return false;
 		final String s = selection();
 		if (s.trim().isEmpty()) return false;
 		Tip star = new Tip("", "Hotstring", null) {
@@ -133,7 +133,7 @@ final class Selected {
 
 	/** Asks for the abbreviation of the selection. False when nothing is selected. */
 	boolean make() {
-		String s = Store.prefs(k).getBoolean(ON, true) ? selection().trim() : "";
+		String s = Store.prefs(k).getBoolean(ON, Shared.Defaults.SELECTED) ? selection().trim() : "";
 		if (s.isEmpty()) return false;
 		text = s;
 		input = new PageInput(
@@ -152,7 +152,7 @@ final class Selected {
 	/** The bar while the abbreviation is typed: what it will write, and the way out. */
 	void ask(List<Tip> l) {
 		final String s = input.toString().trim();
-		boolean bad = s.indexOf('=') >= 0;
+		boolean bad = Mine.cut(s);
 		l.add(
 			new Tip("", "Annuler", null) {
 				public void run() {
@@ -164,7 +164,11 @@ final class Selected {
 		l.add(
 			new Tip(
 				"",
-				bad ? "Sans le signe =" : s.isEmpty() ? "Abréviation à taper…" : s + Hotstrings.MAGIC + " → " + one(text),
+				bad
+					? "Sans = entre deux espaces"
+					: s.isEmpty()
+						? "Abréviation à taper…"
+						: s + Hotstrings.MAGIC + " → " + one(text),
 				null
 			) {
 				public void run() {
@@ -183,15 +187,12 @@ final class Selected {
 	/** Keeps the hotstring; one of the same abbreviation gives its place. */
 	void save() {
 		String s = input.toString().trim();
-		if (s.isEmpty() || s.indexOf('=') >= 0) return;
+		if (s.isEmpty() || Mine.cut(s)) return;
 		String key = s + Hotstrings.MAGIC;
-		StringBuilder b = new StringBuilder();
-		for (String line : Store.mine(k).split("\n")) {
-			int i = line.indexOf('=');
-			if (i > 0 && !line.substring(0, i).trim().equals(key)) b.append(line).append('\n');
-		}
-		b.append(key).append(" = ").append(text.replace("\n", "\\n")).append('\n');
-		Store.prefs(k).edit().putString("mine", b.toString()).apply();
+		List<String[]> all = Mine.read(Store.mine(k));
+		for (int i = all.size() - 1; i >= 0; i--) if (all.get(i)[0].equals(key)) all.remove(i);
+		all.add(new String[] { key, text });
+		Store.prefs(k).edit().putString("mine", Mine.write(all)).apply();
 		stop();
 		k.said(key + " écrit maintenant ce texte");
 	}

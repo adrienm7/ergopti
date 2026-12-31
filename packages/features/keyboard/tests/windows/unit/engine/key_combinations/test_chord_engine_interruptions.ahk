@@ -258,3 +258,15 @@ _KCEI_LetterBehindAPairBody(Keyboard) {
 	AssertEqual(" pair:space {Blind}{SC010} {Blind}{SC011}", Keyboard.Sent, "it does not pass the one struck before it")
 }
 Test("key chord interruptions: a letter struck while a pair runs stays behind the queue", _KCEI_LetterBehindAPair)
+
+; The engine as the driver runs it: the system's clock, and one event per key given back.
+_KCX_RealPorts() {
+	Ports := _KeyCombinationChordPorts(), Sent := []
+	Before := A_TickCount, Now := Ports["tick"].Call()
+	AssertTrue(Now >= Before && Now <= A_TickCount, "a delay is counted on the system's clock")
+	SendEvent.DefineProp("Call", {call: (This, Keys) => Sent.Push(Keys)})
+	try Ports["send"].Call("{Blind}{sc010 down}")
+	finally SendEvent.DeleteProp("Call")
+	AssertEqual("1 {Blind}{sc010 down}", Sent.Length . " " . Sent[1], "a key that waited is given back to Windows as it is")
+}
+Test("chord engine: the driver's own ports give a waiting key back to Windows", _KCX_RealPorts)

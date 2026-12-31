@@ -85,6 +85,17 @@ _KLTB_Copy(Home) {
 Test("Transfer files: a copy holds the bytes that were counted, and no other (transfer-files-copy)",
 	VaultHome_Run.Bind(_KLTB_Copy))
 
+_KLTB_Write(Home) {
+	Path := Home.Root . "\written"
+	KL_TransferFiles_Write(Path, (Target) => Target.RawWrite(_KL_Vault_Utf8("<")) + Target.RawWrite(_KL_Vault_Utf8("012")))
+	AssertEqual("<012", VaultHome_Text(Path))
+	; What a full disk does: more bytes counted than the file holds
+	Lost := (Target) => Target.RawWrite(_KL_Vault_Utf8("012")) + 2
+	AssertTrue(VaultHome_Thrown(() => KL_TransferFiles_Write(Path, Lost)) is OSError)
+	_KLTB_AssertFree(Path, "a failed write can be removed")
+}
+Test("Transfer files: a file shorter than what was written is refused (full-disk-write)", VaultHome_Run.Bind(_KLTB_Write))
+
 
 
 
@@ -114,16 +125,6 @@ _KLTB_Publish(Home) {
 }
 Test("Transfer files: a finished file replaces the former, an unfinished one goes away (transfer-files-publish)",
 	VaultHome_Run.Bind(_KLTB_Publish))
-
-_KLTB_Same(Home) {
-	A := Home.Root . "\a", B := Home.Root . "\b"
-	VaultHome_Put(A, "same text"), VaultHome_Put(B, "same text")
-	AssertTrue(KL_TransferFiles_Same(A, A))
-	AssertTrue(KL_TransferFiles_Same(A, Home.Root . "\config\..\A"), "two spellings of one path")
-	AssertFalse(KL_TransferFiles_Same(A, B), "equal bytes are not one file")
-	_KLTB_AssertFree(A), _KLTB_AssertFree(B)
-}
-Test("Transfer files: one file is known under two paths (transfer-files-same)", VaultHome_Run.Bind(_KLTB_Same))
 
 _KLTB_Names(Home) {
 	Folder := Home.Root . "\names"

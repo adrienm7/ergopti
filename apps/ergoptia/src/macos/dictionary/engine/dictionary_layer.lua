@@ -402,6 +402,7 @@ end
 --- @return table|nil, string|nil { word, output, erase, suffix, section }
 function M.completion_for(buffer, start_is_word_boundary)
 	if not M.completion_wanted() then return nil, "off" end
+	_words.typed()
 	local refusal = front_refusal()
 	if refusal then return nil, refusal end
 	local word = M.trailing_word(_charset, buffer, start_is_word_boundary)

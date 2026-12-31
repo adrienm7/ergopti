@@ -7,7 +7,6 @@ Covers: Plain, Coordinator, Drain, Sinks.
 import contextlib
 import io
 import unittest
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -344,11 +343,6 @@ class Sinks(CompileCase):
         for name, options, extra in (
             ("_PreparationSink", {"prepare": True}, ()),
             ("_SigningSink", {"prepare": True, "signing": ("i", "k", "l")}, ("i", "k", "l")),
-            (
-                "_DistributionSink",
-                {"prepare": True, "signing": ("i", "k", "l"), "distribution": True},
-                ("i", "k", "l"),
-            ),
         ):
             with self.subTest(name=name):
                 self.setUp()

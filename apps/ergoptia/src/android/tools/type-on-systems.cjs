@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Phone = require('./phone.cjs');
 const Places = require('./key-places.cjs');
-const { APP, OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo, until } = Phone;
+const { APP, OUT, SERVICE, adb, openPage, shell, sleep, tap, told, turnTo, until } = Phone;
 const { BARS_SINCE, barsOf, buttonsOf, covered, middle, moved, placed, viewsOf, withControls } =
 	Places;
 
@@ -61,9 +61,13 @@ const OPENINGS = 10;
 /** The keyboard stayed over the Home screen in some turns only. */
 const TURNINGS = 5;
 
+/** What only looks at the keyboard or the field; all the rest acts on them, and is never asked twice. */
+const LOOKS = ['state', 'text'];
+
 /** Asks the probe or the field; the text they answer. */
 function ask(action, what) {
-	const said = shell('am', 'broadcast', '-a', `probe.${action}`, '--es', 'what', what);
+	const send = LOOKS.includes(what) ? told : shell;
+	const said = send('am', 'broadcast', '-a', `probe.${action}`, '--es', 'what', what);
 	const found = /Broadcast completed: result=(-?\d+)(?:, data="([\s\S]*)")?/.exec(said);
 	if (!found) throw new Error(`am broadcast said: ${said}`);
 	const [, result, data] = found;
@@ -116,7 +120,7 @@ function keep(name) {
 /** Keeps the screen as it is when a check fails, and what Android then believes of the keyboard. */
 function keepRed(name) {
 	fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
-	fs.writeFileSync(path.join(SYSTEMS, `${name}-red-input.txt`), shell('dumpsys', 'input_method'));
+	fs.writeFileSync(path.join(SYSTEMS, `${name}-red-input.txt`), told('dumpsys', 'input_method'));
 }
 
 const openField = () => openPage('Field');
@@ -336,7 +340,7 @@ function measure(api, mode, turn) {
 		problems.push(error.message);
 		keepRed(name);
 	}
-	fs.writeFileSync(path.join(SYSTEMS, `${name}-windows.txt`), shell('dumpsys', 'window'));
+	fs.writeFileSync(path.join(SYSTEMS, `${name}-windows.txt`), told('dumpsys', 'window'));
 	return row;
 }
 
@@ -345,7 +349,7 @@ function useMode({ name, overlay, setting }) {
 	shell('cmd', 'overlay', 'enable-exclusive', '--category', overlay);
 	until(
 		`The bar with ${name}`,
-		() => shell('settings', 'get', 'secure', 'navigation_mode').trim() === setting
+		() => told('settings', 'get', 'secure', 'navigation_mode').trim() === setting
 	);
 	sleep(SETTLE_MS);
 }
@@ -367,7 +371,7 @@ function start(install, folder) {
 	// The emulated phone has keys of its own: a recent Android would then show no keyboard
 	shell('settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1');
 	shell('settings', 'put', 'system', 'accelerometer_rotation', '0');
-	turnTo(Number(shell('getprop', 'ro.build.version.sdk')), TURNS[0]);
+	turnTo(Phone.api(), TURNS[0]);
 	openField();
 	try {
 		until('The keyboard', shown);
@@ -385,9 +389,9 @@ function main() {
 	fs.rmSync(SYSTEMS, { recursive: true, force: true });
 	fs.mkdirSync(SYSTEMS, { recursive: true });
 	const logged = Phone.listen();
-	const api = Number(shell('getprop', 'ro.build.version.sdk'));
+	const api = Phone.api();
 	start(() => Phone.install('test.apk'), SYSTEMS);
-	console.log(`Android ${api}, keyboards: ${shell('ime', 'list', '-s').trim().split(/\s+/)}`);
+	console.log(`Android ${api}, keyboards: ${told('ime', 'list', '-s').trim().split(/\s+/)}`);
 	const rows = [];
 	for (const mode of api < GESTURES_SINCE ? MODES.slice(1) : MODES) {
 		if (api >= GESTURES_SINCE) useMode(mode);

@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
 const { rel } = require('#paths');
 const { APP_ROOT: APP } = require('./lib/change-features.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
+const { carriedNames } = require('../ci/scope/plan-summary.cjs');
 
 const TOOLS = rel('tools');
 const none = () => new Set();
@@ -63,7 +64,7 @@ function olderRedsAreCountedPastTheBound() {
 	const name = 'n'.repeat(100);
 	for (let count = 1; count < 30; count += 1) {
 		const reds = Array.from({ length: count }, (_, at) => `${at}${name}`);
-		const text = Impact.carriedNames(reds);
+		const text = carriedNames(reds);
 		const kept = reds.filter((red) => text.includes(red)).length;
 		const more = count - kept;
 		assert.equal(text, reds.slice(0, kept).join(', ') + (more ? ` and ${more} more` : ''));

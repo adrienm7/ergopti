@@ -35,6 +35,8 @@ local MODULE_NAMES = {
 	"core.i18n.engine.locale",
 	"diagnostics.engine.reports.crash_reporter",
 	"core.lifecycle.engine.reload.guard",
+	"core.lifecycle.engine.reload.pause_handoff",
+	"core.fs.adapters.storage",
 	"core.lifecycle.engine.shutdown.emergency_exit",
 	"core.lifecycle.engine.shutdown.termination_coordinator",
 	"core.lifecycle.engine.shutdown.teardown_transaction",
@@ -189,6 +191,7 @@ local function run_isolated(options, assertions)
 				state.reload_clears = state.reload_clears + 1
 				return true
 			end,
+			clear_silent = function() reload_marked = false end,
 			mark_reload = function()
 				reload_marked = true
 				state.reload_marks = state.reload_marks + 1
@@ -329,6 +332,7 @@ local function run_isolated(options, assertions)
 			["core.lifecycle.engine.shutdown.emergency_exit"] = { request = function() return true end },
 			["core.lifecycle.engine.startup_transaction"] = {},
 			-- The boot lets config.toml's [script] rows win once the path resolves.
+			["updater.engine.config_backup"] = { recover = function() end, tell_undone = function() end },
 			["settings.engine.scope.script_scope"] = { adopt_configured = function() return {} end },
 			["settings.engine.paths"] = {
 				init = function() return true end,
@@ -379,7 +383,11 @@ local function run_isolated(options, assertions)
 				end,
 				sparse_operation = function() error("no configuration write in shutdown fixture") end,
 			},
-			["shortcuts.engine"] = { stop = function() return true end },
+			["shortcuts.engine"] = {
+				stop = function() return true end,
+				is_pause_wanted = function() return options.paused == true end,
+				pause_chords_text = function() return "chords of pause time" end,
+			},
 			["hotstrings.engine.dynamic"] = {},
 			["core.fs.adapters.toml_cache"] = { init = function() return true end },
 			["core.text.engine.toml.reader"] = {
@@ -518,6 +526,36 @@ helpers.describe("init: controlled reload owns the native shutdown handoff", fun
 				"the error window receives the module, the template and the message")
 		end)
 	end)
+	helpers.it("leaves the pause of the reloading driver to the next one, and only then (reload-pause)", function()
+		for label, case in pairs({
+			["reload while paused"] = { paused = true, restored = true },
+			["reload while awake"] = { paused = false, restored = false },
+			-- An exit that overtakes the reload starts the next driver awake.
+			["reload while paused, then quit"] = { paused = true, quits = true, restored = false },
+		}) do
+			run_isolated({ paused = case.paused, mlx_stop_mode = "deferred" }, function(state, hs_stub)
+				local requested, held, released = 0, nil, 0
+				local successor = {
+					hold_pause_chords = function(text) held = text; return true end,
+					release_pause_chords = function() released = released + 1 end,
+					is_paused = function() return false end,
+					pause_all = function() requested = requested + 1; return true end,
+				}
+				hs_stub.reload("reload-pause")
+				helpers.assert_eq(state.reload_marks, 1, label)
+				if case.quits then
+					helpers.assert_eq(require("core.lifecycle.engine.shutdown.termination_coordinator").request_exit("quit", 0),
+						true, label .. ": the quit takes the reload over")
+				end
+				local handoff = require("core.lifecycle.engine.reload.pause_handoff")
+				helpers.assert_eq(handoff.hold_chords(successor), case.restored, label)
+				helpers.assert_eq(held, case.restored and "chords of pause time" or nil, label)
+				helpers.assert_eq(handoff.restore(successor), case.restored, label)
+				helpers.assert_eq({ requested, released }, { case.restored and 1 or 0, 1 }, label)
+			end)
+		end
+	end)
+
 	helpers.it("awaits the real root MLX callback before final teardown and reload (HS-008)", function()
 		run_isolated({ mlx_stop_mode = "deferred" }, function(state, hs_stub)
 			local accepted = hs_stub.reload("mlx-callback-pending")

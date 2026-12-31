@@ -2525,14 +2525,6 @@
 		},
 		{
 			"file": "{tools}/diagnostics/windows_update_proof.py",
-			"source": "observed = {\"offered\": False, \"asked\": False, \"replaced\": False, \"ready\": False, \"clean\": False}",
-			"original": "False",
-			"replacement": "True",
-			"occurrence": 1,
-			"reason": "The initial value is overwritten by the next statement, and the dictionary is lost if that statement raises."
-		},
-		{
-			"file": "{tools}/diagnostics/windows_update_proof.py",
 			"source": "failures += 1",
 			"original": "+=",
 			"replacement": "-=",

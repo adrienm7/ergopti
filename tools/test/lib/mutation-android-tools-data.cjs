@@ -65,6 +65,7 @@ const SHARED = {
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
 const PAGES = {
+	stored: [{ id: 'wallpaper', default: '' }],
 	pages: {
 		main: [
 			{
@@ -81,7 +82,7 @@ const PAGES = {
 };
 
 /**
- * What the texts of the shortcuts and of the workflows are made of, as it is: their rules hold these files to one
+ * What the texts of the shortcuts, the workflows and the French spaces are made of, as it is: their rules hold these files to one
  * another, so stand-ins would only repeat them.
  */
 const REAL = [
@@ -92,8 +93,11 @@ const REAL = [
 	['actions', 'catalog/common/modifier_chords.json'],
 	['actions', 'catalog/common/slot_roles.json'],
 	['i18n.package', 'locales/fr.json'],
+	['dictionary.package', 'catalog/common/constants.toml'],
+	['dictionary.package', 'src', 'common/engine/learned_share.lua'],
 	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
-	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml']
+	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml'],
+	[`${products.name('app', 'slug')}.shared`, 'hotstrings/data/typography.json']
 ];
 
 /**
@@ -108,8 +112,8 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
 	json(WRAPS, WRAPS_DATA);
-	for (const [id, file] of REAL)
-		plant(`${id}/${file}`, fs.readFileSync(repoPaths.abs(id, file), 'utf8'));
+	for (const parts of REAL)
+		plant(parts.join('/'), fs.readFileSync(repoPaths.abs(...parts), 'utf8'));
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
 	plant(
 		'tools.lib/published-words.cjs',

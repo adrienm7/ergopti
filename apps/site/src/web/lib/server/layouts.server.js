@@ -13,6 +13,7 @@
 import { buildViewModel, getGeometry, renderActionLegend, renderSvg } from '@ergopti/keyviz';
 import { measuredLayout, metricTable } from './data.server.js';
 import { modelOfKeys, pictureOf } from './layout-keys.server.js';
+import { pressedBoard } from './pressed-boards.server.js';
 
 /** The text each language is measured on, and the layout most people type it with. */
 const MEASURED_ON = {
@@ -53,16 +54,21 @@ const signOf = (typed) => typed?.dead ?? typed;
 /**
  * A layout drawn on the keyboard sold where its language is typed.
  * @param {{measured?: string, measuredVersion?: string}} page What the page's front matter says.
- * @returns {{svg: string, name: string, geometry: string, rows: string}|undefined} The drawing, the
- *   version drawn, its keyboard and its letters row by row; none for a layout not measured.
+ * @param {string} [language] The language of the page.
+ * @returns {{svg: string, pressed?: object, name: string, geometry: string, rows: string}|undefined}
+ *   The drawing, its keys to press when the layout's file is here, the version drawn, its keyboard
+ *   and its letters row by row; none for a layout not measured.
  */
-export function layoutBoard({ measured, measuredVersion }) {
+export function layoutBoard({ measured, measuredVersion }, language) {
 	if (!measured) return undefined;
 	const { name, keys, model, geometry } = measuredBoard(measured);
-	const view = buildViewModel(model, getGeometry(geometry), { single: 'base' });
+	const still = () => {
+		const view = buildViewModel(model, getGeometry(geometry), { single: 'base' });
+		return { svg: pictureOf(renderSvg(view, { keyRole: 'img', id: 'layout' })) };
+	};
 	const signs = (row) => row.map((code) => signOf(keys[code])).filter(Boolean);
 	return {
-		svg: pictureOf(renderSvg(view, { keyRole: 'img', id: 'layout' })),
+		...(pressedBoard(measured, geometry, language, { name: 'layout' }) ?? still()),
 		name: versioned(name, measuredVersion),
 		geometry,
 		rows: LETTER_ROWS.map((row) => signs(row).join(' ')).join(' ; ')

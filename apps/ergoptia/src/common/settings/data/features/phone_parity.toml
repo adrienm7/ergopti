@@ -127,12 +127,12 @@ android = { status = "partial", evidence = "android/Clavier.java#onUpdateSelecti
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."hotstrings.cascade_max_arrows"]
-android = { status = "could", reason = "An expansion could trigger the next hotstring; the phone engine stops after one." }
-ios = { status = "could", reason = "An expansion could trigger the next hotstring; the phone engine stops after one." }
+android = { status = "have", evidence = "android/Hotstrings.java#chained" }
+ios = { status = "have", evidence = "ios/core/Hotstrings.swift#chained" }
 
 [rules."hotstrings.reminder_mode"]
 android = { status = "have", evidence = "android/Lessons.java#Training" }
-ios = { status = "could", reason = "The bar could show the hotstring that would have written a word typed in full, as Android's training does." }
+ios = { status = "have", evidence = "ios/core/Lessons.swift#Training" }
 
 [rules."hotstrings.typed_languages"]
 android = { status = "partial", evidence = "android/Predictor.java#LANGUAGE", reason = "The languages of the suggestions decide; the hotstring families are chosen one by one." }
@@ -144,7 +144,7 @@ ios = { status = "cannot", reason = "iOS does not tell a keyboard which applicat
 
 [rules."hotstrings.disabled_entries"]
 android = { status = "partial", evidence = "android/Clavier.java#refused", reason = "A word given back with Backspace is not expanded again in that field; there is no list to edit." }
-ios = { status = "could", reason = "A list of entries never expanded, editable in the settings." }
+ios = { status = "partial", evidence = 'ios/core/Typist.swift#refused.contains', reason = "A word given back with Backspace is not expanded again in that field; there is no list to edit." }
 
 [rules."hotstrings.disabled_apps"]
 android = { status = "have", evidence = "android/PerApp.java#HOT" }
@@ -176,7 +176,7 @@ ios = { status = "could", reason = "The bar could mark each suggestion with the 
 
 [rules."hotstrings.preview_announcements"]
 android = { status = "have", evidence = "android/Spoken.java#screen reader" }
-ios = { status = "could", reason = "VoiceOver could announce the hotstring the bar offers." }
+ios = { status = "have", evidence = "ios/keyboard/TipsBar.swift#Tip.announced" }
 
 [rules."hotstrings.preview_star_enabled"]
 android = { status = "have", evidence = "android/Clavier.java#view.ready(" }
@@ -259,19 +259,19 @@ ios = { status = "have", evidence = "ios/core/WordService.swift#WordService" }
 
 [rules."hotstrings.dictionary.words_mild"]
 android = { status = "have", evidence = "android/Predictor.java#wordsMild" }
-ios = { status = "could", reason = "The word service of the iOS keyboard has no list of coarse words yet." }
+ios = { status = "have", evidence = "ios/core/WordService.swift#wordsMild" }
 
 [rules."hotstrings.dictionary.disabled_apps"]
 android = { status = "have", evidence = "android/PerApp.java#aids" }
 ios = { status = "cannot", reason = "iOS does not tell a keyboard which application it types in." }
 
-[rules."hotstrings.typography"]
-android = { status = "could", reason = "The typography rules of the computer (apostrophe, guillemets, no-break spaces, ellipsis, dashes) are not applied while typing." }
-ios = { status = "could", reason = "The typography rules of the computer are not applied while typing." }
-
 [rules."hotstrings.typography.spaces"]
-android = { status = "have", evidence = "android/Extras.java#The no-break space that French puts between a word and this sign" }
-ios = { status = "partial", evidence = "ios/core/AutomaticSpace.swift#as in France", reason = "The space added after a word stays before these signs in French alone; it is not made a no-break one." }
+android = { status = "have", evidence = 'android/Extras.java#FRENCH = "frenchSpace"' }
+ios = { status = "have", evidence = "ios/core/WordService.swift#func spacing(of before: String)" }
+
+[rules."hotstrings.typography"]
+android = { status = "could", reason = "The typography rules of the computer (apostrophe, guillemets, ellipsis, dashes) are not applied while typing." }
+ios = { status = "could", reason = "The typography rules of the computer are not applied while typing." }
 
 # ----- AI prediction -----
 
@@ -391,11 +391,11 @@ ios = { status = "partial", evidence = "ios/core/Typist.swift#wraps", reason = "
 
 [rules."shortcuts.search"]
 android = { status = "partial", evidence = "android/Actions.java#ACTION_WEB_SEARCH", reason = "The search goes to the search application the phone chose; the engine is not a setting of the keyboard." }
-ios = { status = "could", reason = "The app with full access could open a search of the selection." }
+ios = { status = "cannot", reason = "Apple lets a keyboard open no application but the settings of iOS." }
 
 [rules."shortcuts.chatgpt_url"]
 android = { status = "have", evidence = "android/Needs.java#LINK" }
-ios = { status = "could", reason = "The app could open the user's chat address." }
+ios = { status = "cannot", reason = "Apple lets a keyboard open no application but the settings of iOS." }
 
 [rules."shortcuts.take_note"]
 android = { status = "could", reason = "The selection or the field could be kept as a dated note in the app." }
@@ -435,7 +435,7 @@ ios = { status = "have", evidence = "ios/keyboard/EmojiPage.swift#EmojiPage" }
 
 [rules."shortcuts.keyboard.primary_shift_v"]
 android = { status = "have", evidence = "android/Clavier.java#PLAIN_PASTE" }
-ios = { status = "could", reason = "A paste without formatting from the keyboard's clipboard page." }
+ios = { status = "have", evidence = "ios/keyboard/KeyboardViewController.swift#UIPasteboard.general.string" }
 
 [rules."shortcuts.keyboard.secondary_capslock"]
 android = { status = "have", evidence = "android/Board.java#CAPS" }
@@ -455,11 +455,11 @@ ios = { status = "could", reason = "The AI prediction is not on the phones yet (
 
 [rules."shortcuts.keyboard.secondary_g"]
 android = { status = "have", evidence = "android/Needs.java#LINK" }
-ios = { status = "could", reason = "The app could open the user's chat address." }
+ios = { status = "cannot", reason = "Apple lets a keyboard open no application but the settings of iOS." }
 
 [rules."shortcuts.keyboard.primary_g"]
 android = { status = "have", evidence = "android/Needs.java#LINK" }
-ios = { status = "could", reason = "The app could open the user's chat address." }
+ios = { status = "cannot", reason = "Apple lets a keyboard open no application but the settings of iOS." }
 
 [rules."shortcuts.keyboard.meta_star"]
 android = { status = "have", evidence = "android/Reglages.java#Mes hotstrings" }
@@ -659,11 +659,11 @@ ios = { status = "cannot", reason = "A keyboard extension moves the caret but ca
 
 [rules."ax_actions.line_bounds"]
 android = { status = "have", evidence = "shared/gestures.json#\"start\"" }
-ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "start"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .start', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."ax_actions.document"]
-android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_HOME" }
-ios = { status = "could", reason = "The caret could jump to the start or end of the text." }
+android = { status = "have", evidence = "android/Clavier.java#docstart" }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .docstart', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."ax_actions.volume"]
 android = { status = "have", evidence = 'android/Actions.java#"volumeup"' }
@@ -730,8 +730,8 @@ android = { status = "have", evidence = "android/Board.java#DELETE" }
 ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#delete" }
 
 [rules."sg_actions.delete_line_end"]
-android = { status = "have", evidence = 'android/Actions.java#"deleteend"' }
-ios = { status = "could", reason = "A key could delete the text after the caret up to the line end." }
+android = { status = "have", evidence = 'shared/gestures.json#"deleteend"' }
+ios = { status = "partial", evidence = 'ios/core/Typist.swift#eraseLine', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."sg_actions.send_text"]
 android = { status = "have", evidence = "android/Board.java#TEXT" }
@@ -779,35 +779,35 @@ ios = { status = "cannot", reason = "A keyboard extension moves the caret only a
 
 [rules."sg_actions.line_start"]
 android = { status = "have", evidence = "shared/gestures.json#\"start\"" }
-ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "start"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .start', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."sg_actions.line_end"]
 android = { status = "have", evidence = "shared/gestures.json#\"end\"" }
-ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "end"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .end', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."sg_actions.home"]
 android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_HOME" }
-ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "start"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .start', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."sg_actions.end"]
 android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_END" }
-ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "end"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .end', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."sg_actions.para_prev"]
 android = { status = "have", evidence = "android/Actions.java#paraprev" }
-ios = { status = "could", reason = "The caret could jump to the previous paragraph of the text before it." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .paraprev', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."sg_actions.para_next"]
 android = { status = "have", evidence = "android/Actions.java#paranext" }
-ios = { status = "could", reason = "The caret could jump to the next paragraph of the text after it." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .paranext', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."sg_actions.doc_start"]
-android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_HOME" }
-ios = { status = "could", reason = "The caret could jump to the start of the text." }
+android = { status = "have", evidence = "android/Clavier.java#docstart" }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .docstart', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."sg_actions.doc_end"]
-android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_END" }
-ios = { status = "could", reason = "The caret could jump to the end of the text." }
+android = { status = "have", evidence = "android/Clavier.java#docend" }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .docend', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."sg_actions.page_up"]
 android = { status = "have", evidence = "android/Actions.java#pageup" }
@@ -866,8 +866,8 @@ android = { status = "have", evidence = "android/Layers.java#deleteword" }
 ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#case .deleteWord" }
 
 [rules."sg_actions.cmd_backspace"]
-android = { status = "have", evidence = 'android/Actions.java#"deletestart"' }
-ios = { status = "could", reason = "A key could delete the text before the caret up to the line start." }
+android = { status = "have", evidence = 'shared/gestures.json#"deletestart"' }
+ios = { status = "partial", evidence = 'ios/core/Typist.swift#eraseLine', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."sg_actions.space"]
 android = { status = "have", evidence = "android/Board.java#SPACE" }
@@ -939,7 +939,7 @@ ios = { status = "cannot", reason = "A keyboard extension cannot read the select
 
 [rules."sg_actions.paste_plain"]
 android = { status = "have", evidence = "android/Clavier.java#PLAIN_PASTE" }
-ios = { status = "could", reason = "A paste without formatting from the keyboard's clipboard page." }
+ios = { status = "have", evidence = "ios/keyboard/KeyboardViewController.swift#UIPasteboard.general.string" }
 
 [rules."sg_actions.clear_clipboard"]
 android = { status = "have", evidence = "android/Clips.java#Clips" }
@@ -958,12 +958,28 @@ android = { status = "have", evidence = 'android/ClipPage.java#ClipPage' }
 ios = { status = "have", evidence = 'ios/keyboard/ClipPage.swift#ClipPage' }
 
 [rules."sg_actions.hotstring_palette"]
-android = { status = "have", evidence = "android/Reglages.java#Chercher dans les hotstrings actives" }
-ios = { status = "could", reason = "A search in the active hotstrings, by abbreviation or by text." }
+android = { status = "have", evidence = "android/Reglages.java#HOTSTRINGS_FIND" }
+ios = { status = "have", evidence = "ios/app/HotstringsView.swift#active.find(asked)" }
 
 [rules."sg_actions.leave_text_alone"]
 android = { status = "have", evidence = "android/Clavier.java#private boolean quiet()" }
-ios = { status = "have", evidence = "ios/shared/Look.swift#case .quiet" }
+ios = { status = "have", evidence = "ios/keyboard/TipsBar.swift#kind == .quiet" }
+
+[rules."sg_actions.emulated_layout_next"]
+android = { status = "could", reason = "A key comes back to the layout used before; a second action would walk the layouts used lately." }
+ios = { status = "could", reason = "A key comes back to the layout used before; a second action would walk the layouts used lately." }
+
+[rules."sg_actions.emulated_layout_previous"]
+android = { status = "could", reason = "The same walk as the next layout, the other way." }
+ios = { status = "could", reason = "The same walk as the next layout, the other way." }
+
+[rules."sg_actions.emulated_layout_last"]
+android = { status = "have", evidence = "android/Clavier.java#a.equals(\"lastlayout\")" }
+ios = { status = "have", evidence = "ios/keyboard/KeyboardViewController.swift#case .lastLayout" }
+
+[rules."sg_actions.emulated_layout_choose"]
+android = { status = "partial", evidence = "android/Clavier.java#a.equals(\"layouts\")", reason = "A key opens the list of the layouts; it cannot name one of them." }
+ios = { status = "partial", evidence = "ios/keyboard/LayoutPage.swift#accessibilityIdentifier = \"layouts\"", reason = "A key opens the list of the layouts; it cannot name one of them." }
 
 [rules."sg_actions.learned_words"]
 android = { status = "have", evidence = "android/WordsPage.java#Shared.Texts.WORDS_SEARCH" }
@@ -1027,7 +1043,7 @@ ios = { status = "could", reason = "The app could show the releases of the keybo
 
 [rules."sg_actions.speak_selection"]
 android = { status = "have", evidence = "android/Lecture.java#Reads a text aloud" }
-ios = { status = "have", evidence = "ios/core/Voice.swift#selected" }
+ios = { status = "have", evidence = "ios/keyboard/Speech.swift#Reads a text aloud" }
 
 [rules."sg_actions.dictation"]
 android = { status = "have", evidence = "android/Dictee.java#Dictee" }
@@ -1278,25 +1294,25 @@ android = { status = "have", evidence = "shared/gestures.json#selectword" }
 
 [rules."layers.actions.line_start"]
 android = { status = "have", evidence = "shared/gestures.json#\"start\"" }
-ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "start"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .start', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."layers.actions.line_end"]
 android = { status = "have", evidence = "shared/gestures.json#\"end\"" }
-ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "end"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .end', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."layers.actions.doc_start"]
-android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_HOME" }
-ios = { status = "could", reason = "The caret could jump to the start of the text." }
+android = { status = "have", evidence = "android/Clavier.java#docstart" }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .docstart', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."layers.actions.doc_end"]
-android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_END" }
-ios = { status = "could", reason = "The caret could jump to the end of the text." }
+android = { status = "have", evidence = "android/Clavier.java#docend" }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .docend', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."layers.actions.para_prev"]
-ios = { status = "could", reason = "The caret could jump to the previous paragraph of the text before it." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .paraprev', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."layers.actions.para_next"]
-ios = { status = "could", reason = "The caret could jump to the next paragraph of the text after it." }
+ios = { status = "partial", evidence = 'ios/core/Jump.swift#case .paranext', reason = "iOS shows a keyboard only the text near the caret: on a long text it stops where that ends, and the next press goes on from there." }
 
 [rules."layers.actions.backspace"]
 android = { status = "have", evidence = "android/Board.java#BACK" }
@@ -1381,7 +1397,7 @@ ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard t
 title = "A switch that leaves the text alone"
 computer_path = "sg_actions.leave_text_alone"
 android = { status = "have", evidence = "android/Clavier.java#private boolean quiet()" }
-ios = { status = "have", evidence = "ios/shared/Look.swift#case .quiet" }
+ios = { status = "have", evidence = "ios/keyboard/TipsBar.swift#kind == .quiet" }
 windows = { status = "have", evidence = "windows/gestures/engine/actions.ahk#leave_text_alone" }
 macos = { status = "have", evidence = "macos/shortcuts/engine/actions/own_features.lua#leave_text_alone" }
 linux = { status = "have", evidence = "linux/shortcuts/engine/actions/own_features.lua#leave_text_alone" }
@@ -1398,7 +1414,7 @@ linux = { status = "have", evidence = "linux/shortcuts/engine/actions/own_featur
 [phone_features."words.language_corrected"]
 title = "Correction chosen for each language"
 android = { status = "have", evidence = "android/Predictor.java#Whether mistakes are corrected in the language of this text" }
-ios = { status = "could", reason = "The languages read and those corrected could be chosen apart." }
+ios = { status = "have", evidence = "ios/core/WordService.swift#wordsFix_" }
 windows = { status = "partial", evidence = "computers/dictionary/engine/menu_rows.lua#languages", reason = "Every language chosen is corrected: none can be read without being corrected." }
 macos = { status = "partial", evidence = "computers/dictionary/engine/menu_rows.lua#languages", reason = "Every language chosen is corrected: none can be read without being corrected." }
 linux = { status = "partial", evidence = "computers/dictionary/engine/menu_rows.lua#languages", reason = "Every language chosen is corrected: none can be read without being corrected." }
@@ -1406,7 +1422,7 @@ linux = { status = "partial", evidence = "computers/dictionary/engine/menu_rows.
 [phone_features."words.country"]
 title = "The spelling of a country"
 android = { status = "have", evidence = "android/Region.java#How one country writes a language" }
-ios = { status = "could", reason = "The suggestions and corrections could take the spelling of the country chosen." }
+ios = { status = "have", evidence = "ios/core/Region.swift#struct Region" }
 windows = { status = "partial", evidence = "computers/dictionary/engine/words/engine.lua#as another country writes it", reason = "Both spellings are right for the engine; what it writes itself does not follow a country." }
 macos = { status = "partial", evidence = "computers/dictionary/engine/words/engine.lua#as another country writes it", reason = "Both spellings are right for the engine; what it writes itself does not follow a country." }
 linux = { status = "partial", evidence = "computers/dictionary/engine/words/engine.lua#as another country writes it", reason = "Both spellings are right for the engine; what it writes itself does not follow a country." }
@@ -1414,7 +1430,7 @@ linux = { status = "partial", evidence = "computers/dictionary/engine/words/engi
 [phone_features."words.meant_letter"]
 title = "A letter erased and typed again is meant"
 android = { status = "have", evidence = "android/Clavier.java#private boolean insisted(" }
-ios = { status = "could", reason = "The typist sees each Backspace: it could count the letters erased at one place." }
+ios = { status = "have", evidence = "ios/core/Typist.swift#erased.times >= Typist.insists" }
 windows = { status = "have", evidence = "computers/dictionary/engine/words/service.lua#function Service:erased" }
 macos = { status = "have", evidence = "computers/dictionary/engine/words/service.lua#function Service:erased" }
 linux = { status = "have", evidence = "computers/dictionary/engine/words/service.lua#function Service:erased" }
@@ -1422,7 +1438,7 @@ linux = { status = "have", evidence = "computers/dictionary/engine/words/service
 [phone_features."words.no_coarse_word"]
 title = "No coarse word by itself"
 android = { status = "have", evidence = "android/Predictor.java#Whether coarse words are neither offered nor written by a correction" }
-ios = { status = "could", reason = "The words Android leaves out could be left out of the bar too, by a setting." }
+ios = { status = "have", evidence = "ios/core/WordService.swift#wordsMild" }
 windows = { status = "have", evidence = "computers/dictionary/engine/menu_rows.lua#words_mild" }
 macos = { status = "have", evidence = "computers/dictionary/engine/menu_rows.lua#words_mild" }
 linux = { status = "have", evidence = "computers/dictionary/engine/menu_rows.lua#words_mild" }
@@ -1456,8 +1472,8 @@ linux = { status = "could", reason = "The rules are shared (learned_addresses.lu
 [phone_features."text.spaced_signs"]
 title = "The space before « ? ! : ; » follows the language"
 computer_path = "hotstrings.typography.spaces"
-android = { status = "have", evidence = "android/Extras.java#The no-break space that French puts between a word and this sign" }
-ios = { status = "partial", evidence = "ios/core/AutomaticSpace.swift#as in France", reason = "The space added after a word stays before these signs in French alone; it is not made a no-break one." }
+android = { status = "have", evidence = "android/SignSpaces.java#The no-break spaces of French, beside its signs" }
+ios = { status = "have", evidence = "ios/core/WordService.swift#func spacing(of before: String)" }
 windows = { status = "have", evidence = "computers/hotstrings/engine/dynamic/typography/rules.lua#self.settings.spaces" }
 macos = { status = "have", evidence = "computers/hotstrings/engine/dynamic/typography/rules.lua#self.settings.spaces" }
 linux = { status = "have", evidence = "computers/hotstrings/engine/dynamic/typography/rules.lua#self.settings.spaces" }
@@ -1473,8 +1489,8 @@ linux = { status = "could", reason = "The list of units is shared; the typograph
 [phone_features."text.sums"]
 title = "The result of a sum"
 computer_path = "hotstrings.typed_sums_enabled"
-android = { status = "have", evidence = "android/Sum.java#ON = \"sums\"" }
-ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#settings.flag(\"sums\")" }
+android = { status = "have", evidence = 'android/Sum.java#ON = "sums"' }
+ios = { status = "have", evidence = 'ios/core/KeyboardModel.swift#settings.flag("sums")' }
 windows = { status = "have", evidence = "windows/core/ui/ui/editors.ahk#ToggleHotstringsTypedSums" }
 macos = { status = "have", evidence = "macos/hotstrings/ui/menu/management.lua#typed_sums_enabled" }
 linux = { status = "have", evidence = "linux/hotstrings/engine/word_reset.lua#typed_sums_enabled" }
@@ -1484,8 +1500,8 @@ linux = { status = "have", evidence = "linux/hotstrings/engine/word_reset.lua#ty
 [phone_features."pages.clipboard"]
 title = "Clipboard history"
 computer_path = "sg_actions.clipboard_history"
-android = { status = "have", evidence = "android/Clips.java#final class Clips" }
-ios = { status = "have", evidence = "ios/keyboard/ClipPage.swift#final class ClipPage" }
+android = { status = "have", evidence = "android/Clips.java#Clips" }
+ios = { status = "have", evidence = "ios/core/Clips.swift#Clips" }
 windows = { status = "have", evidence = "windows/clipboard/ui/clipboard_history.ahk#ClipboardHistory_Open" }
 macos = { status = "have", evidence = "macos/shortcuts/engine/actions/own_features.lua#clipboard_history" }
 linux = { status = "have", evidence = "linux/shortcuts/engine/actions/own_features.lua#clipboard_history" }
@@ -1510,8 +1526,8 @@ linux = { status = "have", evidence = "linux/shortcuts/engine/actions/own_featur
 [phone_features."pages.gifs"]
 title = "GIFs and memes"
 computer_path = "sg_actions.gif_search"
-android = { status = "have", evidence = "android/Web.java#static boolean on(SharedPreferences p)" }
-ios = { status = "could", reason = "A page of the keyboard that searches GIPHY and Klipy with the user's own key, once « Full Access » is on." }
+android = { status = "have", evidence = "android/Gifs.java#Gifs" }
+ios = { status = "could", reason = "A search needs full access and the network; nothing of it is written." }
 windows = { status = "have", evidence = "windows/gestures/engine/actions.ahk#gif_search" }
 macos = { status = "have", evidence = "macos/shortcuts/engine/actions/own_features.lua#gif_search" }
 linux = { status = "have", evidence = "linux/shortcuts/engine/actions/own_features.lua#gif_search" }
@@ -1529,8 +1545,8 @@ linux = { status = "could", reason = "The page of the GIF search could also sear
 [phone_features."voice.dictation"]
 title = "Dictation"
 computer_path = "sg_actions.dictation"
-android = { status = "have", evidence = "android/Dictee.java#Dictee" }
-ios = { status = "cannot", reason = "iOS keeps the microphone from every added keyboard; its own dictation key stays under the keyboard." }
+android = { status = "have", evidence = "android/Dictee.java#SpeechRecognizer" }
+ios = { status = "cannot", reason = "A keyboard may not record; iOS has its own dictation." }
 windows = { status = "have", evidence = "windows/_generated/action_catalogue.ahk#dictation" }
 macos = { status = "have", evidence = "macos/gestures/engine/actions.lua#dictation" }
 linux = { status = "cannot", reason = "Neither GNOME nor KDE Plasma ships speech recognition, or a portal that starts one." }
@@ -1539,7 +1555,7 @@ linux = { status = "cannot", reason = "Neither GNOME nor KDE Plasma ships speech
 title = "Reading aloud"
 computer_path = "sg_actions.speak_selection"
 android = { status = "have", evidence = "android/Lecture.java#Reads a text aloud" }
-ios = { status = "have", evidence = "ios/core/Voice.swift#selected" }
+ios = { status = "have", evidence = "ios/keyboard/Speech.swift#Reads a text aloud" }
 windows = { status = "have", evidence = "windows/gestures/engine/speech_actions.ahk#speak_selection" }
 macos = { status = "have", evidence = "macos/gestures/engine/speech_actions.lua#speak_selection" }
 linux = { status = "have", evidence = "linux/gestures/engine/desktop_state_actions.lua#speak_selection" }
@@ -1617,3 +1633,4 @@ ios = { status = "partial", evidence = "ios/core/big/Scan.swift#class Scan", rea
 windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
 macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
 linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+

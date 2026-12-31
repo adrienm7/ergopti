@@ -166,6 +166,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `apps.package`                   | `packages/features/apps`                                                 | `{packages}/features/apps`                                 |
 | `clipboard.package`              | `packages/services/clipboard`                                            | `{packages}/services/clipboard`                            |
 | `widgets.package`                | `packages/features/widgets`                                              | `{packages}/features/widgets`                              |
+| `backup.package`                 | `packages/services/backup`                                               | `{packages}/services/backup`                               |
 | `workflows`                      | `packages/features/workflows`                                            | `{packages}/features/workflows`                            |
 | `actions`                        | `packages/features/actions`                                              | `{packages}/features/actions`                              |
 | `gestures`                       | `packages/features/gestures`                                             | `{packages}/features/gestures`                             |

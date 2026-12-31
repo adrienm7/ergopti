@@ -21,7 +21,6 @@ extension Bundle {
 /// since iOS lets it write nowhere else without full access.
 enum Store {
 	static let log = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "keyboard")
-	private static let languages = ["fr", "en"]
 
 	/// The folder of the data, which only the keyboard carries: the app reads it there.
 	static let resources: URL = {
@@ -45,6 +44,8 @@ enum Store {
 		log.error("no group among \(others): the keyboard keeps its first settings")
 		return nil
 	}()
+
+	private static let carried = Carried(folder: resources)
 
 	/// Whether what the app writes reaches the keyboard.
 	static var isShared: Bool { group != nil }
@@ -79,11 +80,16 @@ enum Store {
 		return folder
 	}()
 
-	static func text(_ path: String) throws -> String {
-		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
-	}
+	/// What no backup takes.
+	static let apartFolder: URL = {
+		let folder = ownFolder.appendingPathComponent("apart")
+		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		return folder
+	}()
 
-	static func data(_ path: String) throws -> Data { try Data(contentsOf: resources.appendingPathComponent(path)) }
+	static func text(_ path: String) throws -> String { try carried.text(path) }
+
+	static func data(_ path: String) throws -> Data { try carried.data(path) }
 
 	/// Whether this is the keyboard: without full access it only reads the files of the app.
 	private static let isKeyboard = Bundle.main.bundlePath.hasSuffix(".appex")
@@ -109,11 +115,15 @@ enum Store {
 
 	// ======= Settings =======
 
-	static func catalog() throws -> SettingsCatalog { try SettingsCatalog(json: data("settings.json")) }
+	/// It never changes while the program runs, and the keyboard asks for it at each opening and at each closing.
+	private static let readCatalog = Result { try carried.catalog() }
+
+	static func catalog() throws -> SettingsCatalog { try readCatalog.get() }
 
 	static func settings(_ catalog: SettingsCatalog) throws -> Settings {
 		// The keyboard leaves them to the app, which tells the user.
-		try kept(settingsFile, movesAside: !isKeyboard) { try Settings(catalog, json: $0) } ?? Settings(catalog)
+		try kept(settingsFile, movesAside: !isKeyboard) { try Settings(catalog, json: $0) }
+			?? SystemBackup.first(catalog, noted: UserDefaults.standard.object(forKey: SystemBackup.row) as? Bool)
 	}
 
 	/// The settings as they were before all of them were last replaced at once.
@@ -123,7 +133,30 @@ enum Store {
 
 	static func save(previous: Settings) throws { try previous.encoded().write(to: previousFile, options: .atomic) }
 
-	static func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
+	static func save(_ settings: Settings) throws {
+		try settings.encoded().write(to: settingsFile, options: .atomic)
+		followBackups(settings)
+	}
+
+	/// Asks iOS to take in its backups what the user wants there, and nothing else. It is asked of the folders: a file loses
+	/// such a value each time it is written.
+	static func followBackups(_ settings: Settings) {
+		let isWanted = settings.flag(SystemBackup.row)
+		UserDefaults.standard.set(isWanted, forKey: SystemBackup.row)
+		var folders: [(SystemBackup.Folder, URL)] = [(.own, ownFolder), (.apart, apartFolder)]
+		// Without full access the keyboard may only read the folder of the app, which sees to it.
+		if !isKeyboard, let group { folders.append((.group, group)) }
+		for (folder, place) in folders {
+			var (place, values) = (place, URLResourceValues())
+			values.isExcludedFromBackup = !folder.isTaken(isWanted)
+			do { try place.setResourceValues(values) } catch { log.error("iOS was not told what to back up: \(error)") }
+			#if DEBUG
+				let read = try? URL(fileURLWithPath: place.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+				let (taken, asked) = (read != true, folder.isTaken(isWanted))
+				log.notice("backup.\(folder.rawValue, privacy: .public).\(taken, privacy: .public).\(asked, privacy: .public)")
+			#endif
+		}
+	}
 
 	/// Keeps the picture behind the keys, or removes it.
 	static func save(picture: Data?) throws {
@@ -152,7 +185,7 @@ enum Store {
 
 	/// - Parameter settings: Those that hold the keys the user changed in it.
 	static func layout(_ id: String, _ settings: Settings) throws -> Layout {
-		try layout(id).changed(settings.ownKeys(id)).braille(settings.text("brailleCode")) { try data("braille/\($0).json") }
+		try carried.layout(id, settings, own: isOwn(id) ? layout(id) : nil)
 	}
 
 	/// The layout to type with: that of the settings, or the usual one when its file is damaged or gone.
@@ -163,10 +196,16 @@ enum Store {
 		}
 	}
 
-	/// A layout as its file has it.
+	/// A layout as its file has it; the usual one in place of an imported one whose file is gone or damaged.
 	static func layout(_ id: String) throws -> Layout {
-		let json = isOwn(id) ? try Data(contentsOf: ownLayouts.appendingPathComponent("\(id).json")) : try data("layouts/\(id).json")
-		return try Layout(id: id, json: json)
+		if isOwn(id) {
+			if let own = kept(ownLayouts.appendingPathComponent("\(id).json"), movesAside: !isKeyboard, { try Layout(id: id, json: $0) }) {
+				return own
+			}
+			log.error("the imported layout cannot be read, the usual one stands in for it")
+			return try layout(Settings.usualLayout)
+		}
+		return try Layout(id: id, json: data("layouts/\(id).json"))
 	}
 
 	static func remove(layout id: String) throws {
@@ -201,52 +240,33 @@ enum Store {
 
 	static func scores() throws -> LayoutScores { try LayoutScores(tsv: text("scores.tsv")) }
 
-	static func boards() throws -> [String: [Board.Column]] {
-		try JSONDecoder().decode([String: [String]].self, from: data("boards.json")).mapValues {
-			try $0.map(Board.Column.init)
-		}
-	}
+	private static let readBoards = Result { try carried.boards() }
+
+	static func boards() throws -> [String: [Board.Column]] { try readBoards.get() }
 
 	// ======= Words and hotstrings =======
 
 	/// The families the app carries, in the order that decides between equals.
-	static func families() throws -> [SettingsCatalog.Family] {
-		try JSONDecoder().decode([SettingsCatalog.Family].self, from: data("families.json"))
-	}
+	static func families() throws -> [SettingsCatalog.Family] { try carried.families() }
 
-	static func hotstrings(_ settings: Settings) throws -> Hotstrings {
-		let hotstrings = Hotstrings()
-		for own in settings.hotstrings {
-			let isImmediate = own.trigger.hasSuffix(Hotstrings.magic)
-			hotstrings.add(
-				own.trigger, own.output, isImmediate ? [.wordStart, .immediate] : .wordStart, priority: Hotstrings.ownPriority)
-		}
-		for family in try families() where settings.isOn(family) {
-			try hotstrings.add(lines: text("hotstrings/\(family.id).tsv"))
-		}
-		return hotstrings
+	/// Read after the keyboard is drawn.
+	static func hotstrings(_ settings: Settings) -> Hotstrings {
+		Hotstrings(later: { hotstrings in
+			do { try carried.fill(hotstrings, settings) } catch { fatalError("the hotstrings cannot be read: \(error)") }
+		})
 	}
 
 	/// The signs that go around a selection.
-	static func wraps() throws -> Wraps { try Wraps(json: data("wraps.json")) }
+	static func wraps() throws -> Wraps { try carried.wraps() }
 
 	/// The characters that decide of the space after a hotstring or a word of the bar.
-	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: data("magic_key_space.json")) }
+	static func spaces() throws -> AutomaticSpace { try carried.spaces() }
 
 	/// The rules of typing that both phones share.
-	static func rules() throws -> TypingRules { try TypingRules(json: data("typing.json")) }
+	static func rules() throws -> TypingRules { try carried.rules() }
 
 	static func words(_ settings: Settings) throws -> WordService {
-		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
-		let offered = languages.filter { settings.flag("word_\($0)") }
-		let drawn = settings.flag("glideWords") ? offered : []
-		let words = try WordService(
-			charset: text("words/charset.txt"), rules: text("words/context.toml"), images: images,
-			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
-			offered: Set(offered), strength: settings.choice("wordsBold"), grammar: settings.flag("grammar"),
-			learnedAfter: settings.number("learnTimes"),
-			learned: "",
-			manners: WordService.Manners(settings, languages: languages, phone: Locale.preferredLanguages, text: text))
+		let words = try carried.words(settings, phone: Locale.preferredLanguages)
 		// The words learned, but for those the user asked to forget since they were written.
 		forget(learnedFile, asked: settings.forgotten)
 		kept(learnedFile) { try words.remember(UserFile.text($0)) }
@@ -294,13 +314,7 @@ enum Store {
 		return kept(touchesFile, Aims.checked)
 	}
 
-	/// Keeps where the fingers fall on this device alone: no backup takes it.
-	static func save(touches: Data) throws {
-		try touches.write(to: touchesFile, options: .atomic)
-		var (file, values) = (touchesFile, URLResourceValues())
-		values.isExcludedFromBackup = true
-		try file.setResourceValues(values)
-	}
+	static func save(touches: Data) throws { try touches.write(to: touchesFile, options: .atomic) }
 
 	/// Where each thumb goes on the big keys, forgotten with the words learned.
 	static func thumbs(_ settings: Settings) -> Thumbs {
@@ -378,6 +392,15 @@ enum Store {
 	static func save(_ uses: HeldUses) throws { try JSONEncoder().encode(uses).write(to: heldUsesFile, options: .atomic) }
 
 	static func emojiUses() -> [String: Double] { json(emojiUsesFile, [String: Double].self) ?? [:] }
+
+	#if DEBUG || MEASURED
+		private static var slowerFile: URL { shared.appendingPathComponent("slower.json") }
+
+		/// How many times longer the silences last, as the tests of a slow Mac ask it (KeyboardUITests.swift).
+		static var slower: Double { json(slowerFile, Double.self, movesAside: false) ?? 1 }
+
+		static func save(slower: Double) throws { try JSONEncoder().encode(slower).write(to: slowerFile, options: .atomic) }
+	#endif
 
 	static func save(emojiUses: [String: Double]) throws {
 		try JSONEncoder().encode(emojiUses).write(to: emojiUsesFile, options: .atomic)

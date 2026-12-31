@@ -84,7 +84,7 @@ EdgeCallers(T) {
 	}
 }
 
-; The handles of this very process that are open; the harness holds the first.
+; The handles of this very process that are open, in the order of their numbers; one is the harness's own.
 OwnProcessHandles() {
 	static HIGHEST := 8192, STEP := 4
 	Self := DllCall("GetCurrentProcessId"), Open := []
@@ -108,11 +108,15 @@ HandleRights() {
 	return Text
 }
 
-; Closes the handle the diagnostic opened, under it.
-CloseWatchedHandle() {
-	Open := OwnProcessHandles()
-	if Open.Length > 1
-		DllCall("CloseHandle", "Ptr", Open[Open.Length])
+; Makes Windows refuse to close the handle the diagnostic opened. Closing it here would free its number: the next
+; handle opened can take it, and the diagnostic would then close that one without an error. It is the one the harness
+; does not own, never « the last »: Windows gives a freed number again, so the diagnostic's can be the lower one.
+RefuseClosingWatchedHandle() {
+	static HANDLE_FLAG_PROTECT_FROM_CLOSE := 0x2
+	for Handle in OwnProcessHandles()
+		if Handle != HarnessTarget.Handle && !DllCall("SetHandleInformation", "Ptr", Handle,
+			"UInt", HANDLE_FLAG_PROTECT_FROM_CLOSE, "UInt", HANDLE_FLAG_PROTECT_FROM_CLOSE)
+			throw OSError(A_LastError, "SetHandleInformation watched handle")
 }
 
 ; The document is switched for the time of one look at the title, the second.

@@ -37,6 +37,13 @@ function parsePlatforms(raw) {
 	return (raw.match(/"([^"]+)"/g) || []).map((value) => value.slice(1, -1));
 }
 
+/** Refuses a table with a row its pattern does not read: it would be left out unseen. */
+function requireEveryRow(table, read, side) {
+	const written = (table.match(/\bpath\s*=/g) || []).length;
+	if (written !== read)
+		fail(`Linux generated manifest has ${written} ${side} rows, ${read} of them readable`);
+}
+
 function parseLinuxManifest(source) {
 	const featureStart = source.indexOf('M.features = {');
 	const unavailableStart = source.indexOf('M.unavailable = {');
@@ -45,9 +52,8 @@ function parseLinuxManifest(source) {
 	}
 
 	const supported = [];
-	for (const match of source
-		.slice(featureStart, unavailableStart)
-		.matchAll(/path\s*=\s*"([^"]+)"/g)) {
+	const supportedSource = source.slice(featureStart, unavailableStart);
+	for (const match of supportedSource.matchAll(/\bpath\s*=\s*"([^"]+)"/g)) {
 		supported.push({ path: match[1] });
 	}
 
@@ -58,6 +64,8 @@ function parseLinuxManifest(source) {
 	for (const match of unavailableSource.matchAll(row)) {
 		unavailable.push({ path: match[1], reason_key: match[2], platforms: parsePlatforms(match[3]) });
 	}
+	requireEveryRow(supportedSource, supported.length, 'supported');
+	requireEveryRow(unavailableSource, unavailable.length, 'unavailable');
 	if (supported.length === 0 || unavailable.length === 0) {
 		fail('Linux generated manifest yielded an empty supported or unavailable set');
 	}

@@ -33,7 +33,7 @@ local function with_backup(callback, stubs)
 	end
 	local Core = require("updater.engine.config_backup.core")
 	local replaced = { ["core.logger.engine.shim"] = logger,
-		["updater.engine.config_backup.core"] = { rules = Core.rules, SCHEMA_VERSION = Core.SCHEMA_VERSION,
+		["updater.engine.config_backup.core"] = { rules = Core.rules, marker = Core.marker, SCHEMA_VERSION = Core.SCHEMA_VERSION,
 			new = function(options) seen.options = options; return Core.new(options) end } }
 	for name, stub in pairs(stubs or {}) do replaced[name] = stub end
 	local held = {}
@@ -100,7 +100,52 @@ helpers.describe("configuration backup folder listing (Linux)", function()
 	end)
 end)
 
+helpers.describe("configuration restore cut in the middle (Linux)", function()
+	helpers.it("(config-cut) undoes at the start a restore the power cut, reads the store again and tells it", function()
+		local dir
+		local told = {}
+		with_backup(function(t)
+			dir = t.dir
+			local io_port = t.ports().io
+			t.Backup._overrides = { roots = { { id = "config", dir = t.dir } }, io = io_port }
+			local owner = assert(t.Backup.owner())
+			local config = t.dir .. "/config.toml"
+			local function write(path, text)
+				local handle = assert(io.open(path, "wb"))
+				handle:write(text)
+				handle:close()
+			end
+			local function read(path)
+				local handle = assert(io.open(path, "rb"))
+				local text = handle:read("*a")
+				handle:close()
+				return text
+			end
+			write(config, "old\n")
+			local pre = assert(owner.create("pre_restore", {}))
+			write(config, "half\n")
+			write(owner.folder .. "/restore-unfinished.json", '{"schema_version":1,"pre":"' .. pre.id .. '","added":[]}')
+			t.Backup.recover()
+			helpers.assert_eq(read(config), "old\n")
+			write(config, "mine\n")
+			t.Backup.recover()
+			helpers.assert_eq(read(config), "mine\n", "once only")
+			t.Backup.recover()
+			helpers.assert_eq(told, {}, "nothing is told before the language is known")
+			t.Backup.tell_undone()
+			t.Backup.tell_undone()
+			helpers.assert_eq(told, { { require("core.i18n.engine.i18n").get("dialog.backup.restore_undone"), { level = "warning" } } })
+		end, { ["platform.system.notifier"] = { send = function(...) told[#told + 1] = { ... }; return true end },
+			 ["settings.engine.paths"] = setmetatable({ get_config_dir = function() return dir end },
+			{ __index = require("settings.engine.paths") }) })
+	end)
+end)
+
 helpers.describe("configuration backup file ports (Linux)", function()
+	helpers.it("knows what Linux runs (config-code-here)", function()
+		with_backup(function(t) helpers.assert_eq(t.ports().rules.personal_code.system, "linux") end)
+	end)
+
 	helpers.it("(backup-ports) classifies a folder, a missing one and anything else", function()
 		with_backup(function(t)
 			local port = t.ports().io

@@ -40,7 +40,8 @@ global CONFIG_BACKUP_SCHEMA_VERSION := 1
 
 ; Reads and validates the config_backup block of the shared updater defaults.
 ; @param Defaults {Map} Decoded defaults.json; read from the shared tree when omitted.
-; @returns {Map} folder, manifest, kinds (Map), extensions (Array), excluded (Map).
+; @returns {Map} folder, manifest, unfinished, kinds (Map), extensions (Array), excluded (Map), device_files (Map),
+;   code_extensions (Map, the Array of each system), code_files (Array), settings_file, code_switches (Array).
 ; @throws {Error} When the block is missing or invalid.
 ConfigBackup_Rules(Defaults?) {
 	global _SharedDir
@@ -53,6 +54,8 @@ ConfigBackup_Rules(Defaults?) {
 		if !Block.Has(Key) || !_ConfigBackup_IsName(Block[Key])
 			throw Error("config_backup needs a folder and a manifest name")
 	}
+	if !_ConfigBackup_IsName(Block.Get("unfinished", ""))
+		throw Error("config_backup does not name the file of an unfinished restore")
 	if !Block.Has("kinds") || !(Block["kinds"] is Map)
 		throw Error("config_backup needs two distinct kind prefixes")
 	Kinds := Block["kinds"]
@@ -78,12 +81,34 @@ ConfigBackup_Rules(Defaults?) {
 			Excluded[Dir] := true
 		}
 	}
+	DeviceFiles := Map()
+	DeviceFiles.CaseSense := "Off"
+	if Block.Has("device_files") && Block["device_files"] is Array {
+		for _, Name in Block["device_files"] {
+			if !_ConfigBackup_IsName(Name)
+				throw Error("config_backup has an invalid device file")
+			DeviceFiles[Name] := true
+		}
+	}
 	; Backing the backups up would copy every earlier backup into each new one.
 	if !Excluded.Has(Block["folder"])
 		throw Error("config_backup must exclude its own folder")
-	return Map("folder", Block["folder"], "manifest", Block["manifest"],
+	Code := Block.Get("personal_code", "")
+	if !(Code is Map) || !(Code.Get("extensions", "") is Map)
+			|| !(Code["extensions"].Get("windows", "") is Array) || !Code["extensions"]["windows"].Length
+			|| !(Code.Get("files", "") is Array) || !(Code.Get("switches", "") is Array) || !_ConfigBackup_IsName(Code.Get("settings_file", ""))
+		throw Error("config_backup does not say what personal code is")
+	for _, Listed in Code["extensions"]
+		for _, Extension in Listed
+			if !_ConfigBackup_EndsWith(Extensions, "a" . Extension)
+				throw Error("config_backup copies no file of a code extension")
+	for _, Name in Code["files"]
+		if !_ConfigBackup_IsName(Name) || !_ConfigBackup_EndsWith(Extensions, Name)
+			throw Error("config_backup copies no such file of personal code")
+	return Map("folder", Block["folder"], "manifest", Block["manifest"], "unfinished", Block["unfinished"],
 		"kinds", Map("pre_install", Kinds["pre_install"], "pre_restore", Kinds["pre_restore"]),
-		"extensions", Extensions, "excluded", Excluded)
+		"extensions", Extensions, "excluded", Excluded, "device_files", DeviceFiles,
+		"code_extensions", Code["extensions"], "code_files", Code["files"], "settings_file", Code["settings_file"], "code_switches", Code["switches"])
 }
 
 _ConfigBackup_IsName(Value) {
@@ -118,9 +143,10 @@ _ConfigBackup_Root(Dir) {
 	return RTrim(Dir, "\/")
 }
 
-_ConfigBackup_Included(Rules, Name) {
+; @param Extensions {Array} Lowercase, each with its dot.
+_ConfigBackup_EndsWith(Extensions, Name) {
 	Lower := StrLower(Name)
-	for _, Extension in Rules["extensions"] {
+	for _, Extension in Extensions {
 		if (StrLen(Lower) > StrLen(Extension) && SubStr(Lower, -StrLen(Extension)) == Extension)
 			return true
 	}
@@ -166,7 +192,7 @@ _ConfigBackup_Walk(ConfigDir, Rules) {
 		}
 		for _, Path in FSListDirectoryStrict(Dir, false) {
 			SplitPath(Path, &Name)
-			if _ConfigBackup_Included(Rules, Name)
+			if _ConfigBackup_EndsWith(Rules["extensions"], Name)
 				Files.Push(Relative == "" ? Name : Relative . "/" . Name)
 		}
 	}
@@ -453,17 +479,84 @@ ConfigBackup_Restore(ConfigDir, Id, Rules := ConfigBackup_Rules(), ClockFn := Co
 		try LoggerError("ConfigBackup", "Restore refused: the current configuration could not be backed up ({1}).", Err.Message)
 		return Map("ok", false, "reason", "backup", "pre", 0)
 	}
-	for _, Relative in Record["files"] {
-		if !FSCopyReplaceAtomic(_ConfigBackup_Join(Record["path"], "config/" . Relative), ConfigDir, Relative, &Detail) {
-			try LoggerError("ConfigBackup", "Restore failed writing '{1}': {2}; the replaced configuration is in {3}.",
-				Relative, Detail, Pre["path"])
-			return Map("ok", false, "reason", "write", "pre", Pre)
-		}
-	}
+	if !_ConfigBackup_WriteBack(Record["path"] . "\config", Record["files"], ConfigDir, Pre, Rules)
+		return Map("ok", false, "reason", "write", "pre", Pre)
 	if Widgets != "" && !ST_Set(WidgetBoard_KeptAs(), Widgets) {
 		try LoggerError("ConfigBackup", "Restore failed writing the desktop widgets; the replaced configuration is in {1}.", Pre["path"])
 		return Map("ok", false, "reason", "write", "pre", Pre)
 	}
 	try LoggerSuccess("ConfigBackup", "Configuration restored from {1} ({2} file(s)).", Record["path"], Record["files"].Length)
+	return Map("ok", true, "reason", "", "pre", Pre)
+}
+
+
+
+
+
+; ===================================
+; ===================================
+; ======= 4/ Another Computer =======
+; ===================================
+; ===================================
+
+; The files of a configuration folder another computer can use.
+_ConfigBackup_Travelling(Dir, Rules) {
+	Files := []
+	for _, Relative in _ConfigBackup_Walk(Dir, Rules) {
+		if !Rules["device_files"].Has(Relative)
+			Files.Push(Relative)
+	}
+	return Files
+}
+
+; Copies the configuration into a new folder, for a file that another computer will read
+; (settings/engine/backup/backup_job.ahk).
+; @returns {Integer} The number of files.
+; @throws {Error} When any file cannot be read or copied.
+ConfigBackup_CopyOut(ConfigDir, Destination, Rules := ConfigBackup_Rules()) {
+	FSEnsureDirectoryStrict(Destination)
+	Files := _ConfigBackup_Travelling(ConfigDir, Rules)
+	for _, Relative in Files {
+		Copy := _ConfigBackup_Join(Destination, Relative)
+		SplitPath(Copy, , &CopyDir)
+		FSEnsureDirectoryStrict(CopyDir)
+		if !FSCopyCreateVerified(_ConfigBackup_Join(ConfigDir, Relative), Copy)
+			throw Error("Configuration backup failed copying '" . Relative . "' to '" . Copy . "'.")
+	}
+	return Files.Length
+}
+
+; Replaces the configuration by what ConfigBackup_CopyOut gave, here or on another computer.
+; The current one is backed up first; a file the copy does not hold stays.
+; @param Source {String} A private copy: its settings may be changed.
+; @param WithCode {Boolean|String} Whether its personal code comes too. Without an answer, "",
+;   code that is not already here refuses the whole.
+; @returns {Map} As ConfigBackup_Restore; the reason can be "asks-code" or "code-switch" too.
+ConfigBackup_BringIn(ConfigDir, Source, Rules := ConfigBackup_Rules(), ClockFn := ConfigBackup_Clock, WithCode := "") {
+	try LoggerStart("ConfigBackup", "Bringing in a saved configuration…")
+	Files := DirExist(Source) ? _ConfigBackup_Travelling(Source, Rules) : []
+	if !Files.Length {
+		try LoggerError("ConfigBackup", "Saved configuration refused: it holds no file.")
+		return Map("ok", false, "reason", "missing", "pre", 0)
+	}
+	if WithCode != true && ConfigBackup_HoldsCode(ConfigDir, Source, Rules) {
+		if WithCode == "" {
+			try LoggerError("ConfigBackup", "Saved configuration refused: nobody was asked about its personal code.")
+			return Map("ok", false, "reason", "asks-code", "pre", 0)
+		}
+		try Files := _ConfigBackup_WithoutCode(ConfigDir, Source, Files, Rules)
+		catch as Err {
+			try LoggerError("ConfigBackup", "Saved configuration refused: {1}.", RTrim(Err.Message, "."))
+			return Map("ok", false, "reason", "code-switch", "pre", 0)
+		}
+	}
+	try Pre := ConfigBackup_Create(ConfigDir, "pre_restore", "", "", Rules, ClockFn)
+	catch as Err {
+		try LoggerError("ConfigBackup", "Saved configuration refused: the current one could not be backed up ({1}).", Err.Message)
+		return Map("ok", false, "reason", "backup", "pre", 0)
+	}
+	if !_ConfigBackup_WriteBack(Source, Files, ConfigDir, Pre, Rules)
+		return Map("ok", false, "reason", "write", "pre", Pre)
+	try LoggerSuccess("ConfigBackup", "Saved configuration brought in ({1} file(s)).", Files.Length)
 	return Map("ok", true, "reason", "", "pre", Pre)
 }

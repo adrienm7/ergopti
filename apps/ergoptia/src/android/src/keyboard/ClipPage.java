@@ -189,7 +189,10 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	}
 
 	private int style() {
-		return Math.max(0, java.util.Arrays.asList(STYLES).indexOf(Store.prefs(getContext()).getString(STYLE, STYLES[0])));
+		return Math.max(
+			0,
+			java.util.Arrays.asList(STYLES).indexOf(Store.prefs(getContext()).getString(STYLE, Shared.Defaults.CLIP_STYLE))
+		);
 	}
 
 	/** Starts again with the style chosen. */
@@ -669,7 +672,10 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	}
 
 	private int join() {
-		return Math.max(0, java.util.Arrays.asList(JOINS).indexOf(Store.prefs(getContext()).getString(JOIN, JOINS[0])));
+		return Math.max(
+			0,
+			java.util.Arrays.asList(JOINS).indexOf(Store.prefs(getContext()).getString(JOIN, Shared.Defaults.CLIP_JOIN))
+		);
 	}
 
 	/** What else can be done with the copies chosen: what stands between them, their group, and their end. */

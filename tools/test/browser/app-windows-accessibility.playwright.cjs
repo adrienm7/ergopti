@@ -54,7 +54,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { collectOutline, outlineProblems } = require('../lib/heading-landmarks.cjs');
+const {
+	collectFooterStatus,
+	collectOutline,
+	collectStuckStarts,
+	outlineProblems
+} = require('../lib/heading-landmarks.cjs');
 const { walkProblems } = require('../lib/keyboard-walk.cjs');
 const operability = require('../lib/keyboard-operability.cjs');
 // The app windows' own checks: hover-only content, control roles without
@@ -383,6 +388,12 @@ async function auditState(browser, origin, { target, state, scheme }, family, so
 				[],
 				`${target.id} (${state.name}) shows raw locale keys`
 			);
+			// Read as drawn: the walk below fills the live regions of the controls it reaches.
+			const outline = outlineProblems({
+				...(await page.evaluate(collectOutline)),
+				footerStatus: await page.evaluate(collectFooterStatus),
+				stuckStarts: await page.evaluate(collectStuckStarts)
+			});
 			// Anything a mouse can use, the keyboard must use too.
 			const rows = await page.evaluate(operability.collectOperability, {
 				pointer: operability.POINTER_EVENTS,
@@ -414,7 +425,6 @@ async function auditState(browser, origin, { target, state, scheme }, family, so
 					targets: problems
 				});
 			assert.ok(stops >= 1, target.id + ' (' + state.name + ') offers no keyboard stop');
-			const outline = outlineProblems(await page.evaluate(collectOutline));
 			if (outline.length)
 				findings.push({
 					window: target.id,

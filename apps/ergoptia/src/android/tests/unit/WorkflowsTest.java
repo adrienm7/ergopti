@@ -4,12 +4,9 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.text.InputType;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.ListView;
 import java.util.ArrayList;
 import java.util.List;
@@ -209,37 +206,6 @@ public class WorkflowsTest extends Fingers {
 
 	// ----- The settings -----
 
-	private void choose(String line) {
-		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-		Assert.assertTrue(line, d.isShowing());
-		ListView l = d.getListView();
-		List<String> all = new ArrayList<>();
-		for (int i = 0; i < l.getAdapter().getCount(); i++) {
-			all.add(l.getAdapter().getItem(i).toString());
-			if (!line.equals(l.getAdapter().getItem(i))) continue;
-			l.performItemClick(l.getAdapter().getView(i, null, l), i, i);
-			settle();
-			return;
-		}
-		Assert.fail("no line " + line + " in " + all);
-	}
-
-	private static EditText field(View v) {
-		if (v instanceof EditText) return (EditText) v;
-		if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
-			EditText t = field(((ViewGroup) v).getChildAt(i));
-			if (t != null) return t;
-		}
-		return null;
-	}
-
-	private void answer(String text) {
-		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-		field(d.getWindow().getDecorView()).setText(text);
-		d.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
-		settle();
-	}
-
 	@Test
 	public void oneIsMadeFromShortLists() throws Exception {
 		workflows();
@@ -341,5 +307,309 @@ public class WorkflowsTest extends Fingers {
 
 	private static String step(String kind) {
 		return Workflows.named(Shared.Workflows.KINDS_ID, Shared.Workflows.KINDS_NAME, kind);
+	}
+
+	// ----- Every key, every question -----
+
+	private static String keys(String combo) {
+		return "{'kind':'send_keys','combo':'" + combo + "'}";
+	}
+
+	/** Each key a combination may name is the one the application gets; one without a key of its own stops the workflow. */
+	@Test
+	public void everyKeyOfACombination() throws Exception {
+		String[][] all = {
+			{ "ctrl+a", "a/ctrl" },
+			{ "ctrl+z", "z/ctrl" },
+			{ "ctrl+0", "0/ctrl" },
+			{ "ctrl+9", "9/ctrl" },
+			{ "ctrl+.", "period/ctrl" },
+			{ "ctrl+,", "comma/ctrl" },
+			{ "ctrl+tab", "tab/ctrl" },
+			{ "alt+enter", "enter/alt" },
+			{ "super+escape", "escape/meta" },
+			{ "ctrl+backspace", "del/ctrl" },
+			{ "ctrl+delete", "forward_del/ctrl" },
+			{ "ctrl+insert", "insert/ctrl" },
+			{ "ctrl+space", "space/ctrl" },
+			{ "ctrl+up", "dpad_up/ctrl" },
+			{ "ctrl+down", "dpad_down/ctrl" },
+			{ "ctrl+left", "dpad_left/ctrl" },
+			{ "ctrl+right", "dpad_right/ctrl" },
+			{ "ctrl+home", "move_home/ctrl" },
+			{ "ctrl+end", "move_end/ctrl" },
+			{ "ctrl+page_up", "page_up/ctrl" },
+			{ "ctrl+page_down", "page_down/ctrl" },
+			{ "ctrl+f1", "f1/ctrl" },
+			{ "ctrl+f12", "f12/ctrl" },
+		};
+		for (String[] a : all) {
+			workflows("[" + keys(a[0]) + "]");
+			run(1);
+			pass(SHORT);
+			Assert.assertEquals("+" + a[1] + " -" + a[1], received());
+		}
+		for (String none : new String[] { "ctrl+f13", "ctrl+é", "ctrl+{", "ctrl+:" }) {
+			workflows("[" + keys(none) + "]");
+			run(1);
+			pass(SHORT);
+			Assert.assertEquals(none, "", received());
+			Assert.assertTrue(none + " " + said(), said().startsWith("« Un » s’est arrêté à l’étape 1 : "));
+		}
+	}
+
+	@Test
+	public void aStepSpeaksInTheBar() throws Exception {
+		workflows("[{'kind':'notify','text':'Prêt'}]");
+		run(1);
+		pass(SHORT);
+		Assert.assertTrue(said(), said().contains("Prêt"));
+	}
+
+	/** Nothing copied is an empty text, not a stop. */
+	@Test
+	public void anEmptyClipboardIsAnEmptyText() throws Exception {
+		workflows("[{'kind':'clipboard_get','into':'c'}," + types("<{{c}}>") + "]");
+		board().clearPrimaryClip();
+		run(1);
+		pass(SHORT);
+		Assert.assertEquals("<>", text());
+	}
+
+	/** The field closed while it waited: what writes stops it, and nothing goes to another one. */
+	@Test
+	public void withoutAFieldNothingIsWritten() throws Exception {
+		workflows("[{'kind':'wait','duration_ms':1000}," + types("a") + "]");
+		run(1);
+		Fake was = k.f;
+		k.f = null;
+		pass(2000);
+		k.f = was;
+		Assert.assertEquals("", text());
+	}
+
+	/** How many there are, as the settings say it. */
+	@Test
+	public void howManyThereAre() throws Exception {
+		workflows();
+		Assert.assertEquals("", Workflows.told(k));
+		workflows("[]");
+		Assert.assertEquals(Shared.Workflows.ONE_MADE, Workflows.told(k));
+		workflows("[]", "[]");
+		Assert.assertEquals(Shared.Workflows.MANY_MADE.replace("{n}", "2"), Workflows.told(k));
+	}
+
+	/** One the first version of the phone made says nothing of where it comes from: it was made here. */
+	@Test
+	public void theFirstVersionIsRead() throws Exception {
+		workflows("[" + types("a") + "]");
+		android.content.SharedPreferences p = Store.prefs(k);
+		p.edit().putString(Workflows.KEY, p.getString(Workflows.KEY, "").replace("\"origin\":\"local\",", "")).commit();
+		Assert.assertFalse(p.getString(Workflows.KEY, "").contains("origin"));
+		run(1);
+		pass(SHORT);
+		Assert.assertEquals("a", text());
+	}
+
+	/** The page of the workflows, on the one named « Un ». */
+	private View opened() throws Exception {
+		Reglages a = page();
+		a.show(Reglages.WORKFLOWS);
+		settle();
+		View all = a.getWindow().getDecorView();
+		row(all, "Un");
+		return all;
+	}
+
+	private JSONObject kept(int i) throws Exception {
+		return Workflows.all(k).getJSONObject(0).getJSONArray("steps").getJSONObject(i);
+	}
+
+	private void add(View all, String kind) {
+		press(all, Shared.Texts.WORKFLOWS_ADD_STEP);
+		choose(step(kind));
+	}
+
+	private static String condition(String id) {
+		return Workflows.named(Shared.Workflows.CONDITIONS_ID, Shared.Workflows.CONDITIONS_NAME, id);
+	}
+
+	private static String source(String id) {
+		return Workflows.named(Shared.Workflows.SOURCES_ID, Shared.Workflows.SOURCES_NAME, id);
+	}
+
+	private static String op(String id) {
+		return Workflows.named(Shared.Workflows.OPS_ID, Shared.Workflows.OPS_NAME, id);
+	}
+
+	/** A variable is made by two questions, then a condition reads it; each line says what it holds. */
+	@Test
+	public void aVariableAndItsCondition() throws Exception {
+		workflows("[]");
+		View all = opened();
+		add(all, "set_variable");
+		answer(" ville ");
+		answer("Lyon");
+		Assert.assertEquals("ville", kept(0).getString("name"));
+		Assert.assertNotNull(says(all, "ville : Lyon"));
+		add(all, "if");
+		choose(condition("matches"));
+		choose(source("variable"));
+		answer("ville");
+		choose(op("empty"));
+		JSONObject c = kept(1).getJSONObject("condition");
+		Assert.assertEquals("ville", c.getString("variable"));
+		Assert.assertFalse(c.has("value"));
+		Assert.assertNotNull(says(all, "ville · " + op("empty") + " "));
+		add(all, "clipboard_get");
+		answer("copie");
+		Assert.assertNotNull(says(all, "copie"));
+		// The last one goes up, then down again.
+		row(all, "3 · " + step("clipboard_get"));
+		choose(Shared.Workflows.UP);
+		Assert.assertEquals("clipboard_get", kept(1).getString("kind"));
+		row(all, "2 · " + step("clipboard_get"));
+		choose(Shared.Workflows.DOWN);
+		Assert.assertEquals("clipboard_get", kept(2).getString("kind"));
+		// What an « if » does goes inside it.
+		row(all, "2 · " + step("if"));
+		choose(Shared.Workflows.INSIDE);
+		choose(step("type_text"));
+		answer("vide");
+		row(all, "2 · " + step("if"));
+		choose(Shared.Workflows.OTHERWISE);
+		choose(step("type_text"));
+		answer("plein");
+		row(all, "2 · " + step("if"));
+		choose(Shared.Workflows.OTHERWISE);
+		choose(step("type_text"));
+		answer("!");
+		Assert.assertEquals(1, kept(1).getJSONArray("then").length());
+		Assert.assertEquals(2, kept(1).getJSONArray("else").length());
+		// Its condition changes, and what was inside stays.
+		row(all, "2 · " + step("if"));
+		choose(Shared.Workflows.EDIT);
+		choose(condition("matches"));
+		choose(source("clipboard"));
+		choose(op("contains"));
+		answer("x");
+		Assert.assertEquals(1, kept(1).getJSONArray("then").length());
+		Assert.assertEquals("x", kept(1).getJSONObject("condition").getString("value"));
+	}
+
+	/** An application is chosen among those where the keyboard served; before the first one, the page says so. */
+	@Test
+	public void theApplicationInFront() throws Exception {
+		workflows("[]");
+		Store.prefs(k).edit().remove(PerApp.SEEN).commit();
+		View all = opened();
+		add(all, "if");
+		choose(condition("app_front"));
+		Assert.assertEquals(Shared.Workflows.APPS, ShadowToast.getTextOfLatestToast());
+		Assert.assertEquals(0, Workflows.all(k).getJSONObject(0).getJSONArray("steps").length());
+		Store.prefs(k).edit().putString(PerApp.SEEN, "org.example.notes").commit();
+		add(all, "if");
+		choose(condition("app_front"));
+		choose(ClipApps.label(k, "org.example.notes"));
+		Assert.assertEquals("org.example.notes", kept(0).getJSONObject("condition").getString("app"));
+		Assert.assertNotNull(says(all, condition("app_front") + " : " + ClipApps.label(k, "org.example.notes")));
+	}
+
+	/** Steps a computer wrote are shown with why they do not run here, or as they are, and are moved like any other. */
+	@Test
+	public void whatAComputerWroteIsShown() throws Exception {
+		workflows(
+			"[{'kind':'mouse_click','x':1,'y':1},{'kind':'send_keys','combo':'ctrl+f5'}" +
+				",{'kind':'run_action','action':'copy'},{'kind':'open','target_kind':'url','value':'example.org'}" +
+				",{'kind':'repeat','count':2,'steps':[]}]"
+		);
+		View all = opened();
+		Assert.assertNotNull(says(all, Workflows.named(Shared.Workflows.WHY_ID, Shared.Workflows.WHY_NAME, "pointer")));
+		Assert.assertNotNull(says(all, "Ctrl + f5"));
+		row(all, "1 · " + Workflows.named(Shared.Workflows.ALL_ID, Shared.Workflows.ALL_NAME, "mouse_click"));
+		List<String> lines = new ArrayList<>();
+		ListView l = ShadowAlertDialog.getLatestAlertDialog().getListView();
+		for (int i = 0; i < l.getAdapter().getCount(); i++) lines.add(l.getAdapter().getItem(i).toString());
+		Assert.assertEquals("[" + Shared.Workflows.DOWN + ", " + Shared.Workflows.REMOVE_STEP + "]", lines.toString());
+		choose(Shared.Workflows.REMOVE_STEP);
+		// One that is there is filled with what it holds.
+		row(all, "3 · " + step("open"));
+		choose(Shared.Workflows.EDIT);
+		choose(Shared.Texts.ACTIONS_LINK);
+		Assert.assertEquals(
+			"example.org",
+			field(ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView()).getText().toString()
+		);
+		answer("ergopti.fr");
+		Assert.assertEquals("ergopti.fr", kept(2).getString("value"));
+		row(all, "4 · " + step("repeat"));
+		choose(Shared.Workflows.EDIT);
+		choose("3 fois");
+		Assert.assertEquals(3, kept(3).getInt("count"));
+		row(all, "4 · " + step("repeat"));
+		choose(Shared.Workflows.INSIDE);
+		choose(step("wait"));
+		choose(Shared.Workflows.OTHER);
+		answer(String.valueOf(Shared.Workflows.WAIT_MAX_MS + 1));
+		Assert.assertEquals(
+			Shared.Workflows.RANGE.replace("{most}", String.valueOf(Shared.Workflows.WAIT_MAX_MS)),
+			ShadowToast.getTextOfLatestToast()
+		);
+		answer("1234");
+		Assert.assertEquals(1234, kept(3).getJSONArray("steps").getJSONObject(0).getInt("duration_ms"));
+	}
+
+	/** A workflow cannot be chosen from a file nobody can read: its page says why, and nothing is written over it. */
+	@Test
+	public void aGestureOfABrokenFileOpensItsPage() throws Exception {
+		workflows();
+		Reglages a = page();
+		Store.prefs(k).edit().putString(Workflows.KEY, "nonsense").commit();
+		a.show(Reglages.GESTURES);
+		settle();
+		View all = a.getWindow().getDecorView();
+		row(all, Gestes.MOVE_NAMES[1]);
+		choose(Shared.Texts.ACTIONS_WORKFLOW);
+		Assert.assertNotNull(
+			says(all, Workflows.named(Shared.Workflows.REFUSALS_ID, Shared.Workflows.REFUSALS_NAME, "not_object"))
+		);
+		Assert.assertEquals("nonsense", Store.prefs(k).getString(Workflows.KEY, ""));
+	}
+
+	/** What a step becomes for each kind of action, and what it says it runs. */
+	@Test
+	public void aStepTakesTheKindOfItsAction() throws Exception {
+		String[][] kinds = {
+			{ Needs.of(Needs.APP, "org.example"), Needs.APP, "org.example" },
+			{ Needs.of(Needs.LINK, "https://example.org"), "url", "https://example.org" },
+		};
+		for (String[] c : kinds) {
+			JSONObject step = new JSONObject().put("old", 1);
+			Workflows.becomes(step, c[0]);
+			Assert.assertFalse(step.has("old"));
+			Assert.assertEquals(c[1], step.getString(ergopti.workflows.Fields.TARGET));
+			Assert.assertEquals(c[2], step.getString(ergopti.workflows.Fields.VALUE));
+			Assert.assertEquals(c[0], Workflows.opened(step));
+		}
+		for (String action : new String[] { Gestes.IDS[1], Needs.of(Needs.WORKFLOW, "one") }) {
+			JSONObject step = new JSONObject();
+			Workflows.becomes(step, action);
+			Assert.assertEquals(action, Workflows.action(step));
+			Assert.assertEquals(action.contains("one"), Workflows.is(action));
+		}
+		Assert.assertFalse("none was chosen", Workflows.is(Needs.WORKFLOW));
+	}
+
+	/** A stored list is read up to the most workflows a phone keeps. */
+	@Test
+	public void howManyAreRead() throws Exception {
+		org.json.JSONArray all = new org.json.JSONArray();
+		for (int i = 0; i < Shared.Workflows.WORKFLOWS_MAX; i++) all.put(i);
+		JSONObject file = new JSONObject().put(ergopti.workflows.Fields.WORKFLOWS, all);
+		Assert.assertTrue(Workflows.reads(""));
+		Assert.assertTrue(Workflows.reads(file.toString()));
+		all.put(0);
+		Assert.assertFalse(Workflows.reads(file.toString()));
+		Assert.assertFalse(Workflows.reads("{"));
 	}
 }

@@ -135,6 +135,9 @@ unavailable = "hide"
 type = "feature"
 path = "hotstrings.dynamic.user_code"
 i18n = "menu.hotstrings.user_code.title"
+# It lets code run: a key, a gesture or a workflow of somebody else's settings
+# must not turn it on.
+click_only = true
 
 [[menu.programmable_hotstrings]]
 type = "command"
@@ -1199,7 +1202,7 @@ id = "locales"
 # consent are never granted by the restore.
 #
 # Every group opens with a « — Title — » header like the Debug menu's
-# (maintainer, 2026-11-24): Reset, Files and wizard, Network, Accessibility.
+# (maintainer, 2026-11-24): Reset, Files and wizard, Backup, Network, Accessibility.
 [[menu.configuration_menu]]
 type = "section_header"
 i18n = "menu.configuration.header_reset"
@@ -1252,6 +1255,33 @@ id = "permissions_assistant"
 i18n = "menu.global.permissions_assistant"
 platforms = ["hs"]
 unavailable = "hide"
+
+# The backup file: the settings, the learned words and, when asked, the statistics, under
+# a password, for this computer or another one. The daily copy opens with the recovery
+# code of the statistics vault, which exists only while statistics are recorded.
+[[menu.configuration_menu]]
+type = "---"
+
+[[menu.configuration_menu]]
+type = "section_header"
+i18n = "menu.configuration.header_backup"
+
+[[menu.configuration_menu]]
+type = "command"
+id = "backup_save"
+i18n = "menu.configuration.backup_save"
+
+[[menu.configuration_menu]]
+type = "command"
+id = "backup_restore"
+i18n = "menu.configuration.backup_restore"
+
+[[menu.configuration_menu]]
+type = "check"
+id = "backup_copy"
+i18n = "menu.configuration.backup_copy"
+checked_when = ["daily_copy_enabled"]
+disabled_when = ["keystats_enabled"]
 
 # The proxy override (Issue #101 point 2): automatic (the system settings, a
 # company PAC included), direct, or one relay every managed download uses. Its
@@ -2888,24 +2918,6 @@ id = "vault_show_code"
 i18n = "menu.metrics.vault_show_code"
 disabled_when = ["keystats_enabled"]
 
-[[menu.metrics_menu]]
-type = "command"
-id = "vault_transfer"
-i18n = "menu.metrics.vault_transfer"
-disabled_when = ["keystats_enabled"]
-
-[[menu.metrics_menu]]
-type = "command"
-id = "vault_import"
-i18n = "menu.metrics.vault_import"
-disabled_when = ["keystats_enabled"]
-
-[[menu.metrics_menu]]
-type = "command"
-id = "metrics_backup"
-i18n = "menu.metrics.backup_to"
-disabled_when = ["keystats_enabled"]
-
 # The readouts this driver answers in its log rather than in a window. They are
 # Linux's own — macOS and Windows open a metrics WINDOW for the same figures —
 # and until 2026-08-06 they were built in menu/ui/builder/builder.lua with nothing
@@ -3598,8 +3610,9 @@ i18n = "menu.extensions.header"
 # Unrestricted since 2026-08-04. The old "ahk" restriction said the row "scans a
 # Windows extensions directory", which described the reader and not the feature:
 # the directory is apps/ergoptia/src/extensions, it is part of this repository,
-# it ships to all three drivers, and the demo extension in it has carried a
-# shortcuts/menu.lua beside its menu.ahk since it was written. The format was
+# and the demo extension in it (an example the documentation shows, in no
+# package) has carried a shortcuts/menu.lua beside its menu.ahk since it was
+# written. The format was
 # cross-platform from the start and only AHK had a scanner. Both Lua drivers now
 # read it through common/hotstrings/engine/extensions.lua.
 [[menu.hotstrings_menu]]

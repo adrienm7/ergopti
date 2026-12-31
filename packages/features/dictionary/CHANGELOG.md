@@ -4,6 +4,9 @@
 
 ## 0.1.0
 
+- While the typing statistics are on, the computers offer the words written often in the last months, without a setting
+  or a file more. A word that looks like a mistake is never offered, and turning the statistics off or erasing them
+  makes every one of them go at once.
 - Windows, macOS and Linux have the choices of the phones: a correction typed, only offered or never, how sure it must
   be, the grammar, how many times a word is written before it is offered, the word that usually follows, and no coarse
   word.
@@ -20,9 +23,23 @@
 - In Spanish, Italian, Portuguese, German and Dutch, a verb agrees with its subject (« tú tiene » is « tú tienes », « ich
   hast » is « ich habe ») and a word with its article (« las casa » is « las casas », « mit einem neue » is « mit einem
   neuen »). In English the verb stays bare after « doesn’t » or « can ».
+- In German, an adjective takes the ending « der » or « das » leaves it where they can only be articles: « mit der
+  kleiner Katze » is « mit der kleinen Katze ».
+- In German, « ihr » is a subject: « ihr habe recht » is « ihr habt recht », while « mit ihr reden » stays.
+- In Spanish, « tú » after « más que » or « menos que » is no subject: « nadie más que tú puede » stays.
+- On Linux, the word engine runs interpreted: 99 words in 100 with two mistakes are answered in 1.91 ms instead of
+  3.48 ms on a server, the compiled traces of a word being seldom of use to the next one.
+- In Spanish and Portuguese, a verb typed without its accent takes its subject's person: « yo esta aquí » is « yo
+  estoy aquí », « eu esta aqui » is « eu estou aqui », no longer « yo esto aquí ».
+- In Italian, a noun takes the number « lo », « la », « le » or « gli » gives it where they can only be articles: « con
+  gli amico » is « con gli amici ».
 - Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».
 - The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.
 - On the computers, a word with two mistakes is looked for about five times faster, with the same answers.
+- English, German, Spanish, Italian, Portuguese and Dutch carry a model of the next word beside their words, for the
+  engines to read once the shared core does: mixed with the counts, it finds the first word 18.6 % of the time instead
+  of 15.7 % in German, 20.4 % instead of 19.3 % in English, 19.1 % instead of 17.7 % in Spanish, 23.0 % instead of
+  21.7 % in Italian, 20.7 % instead of 19.3 % in Portuguese, 21.3 % instead of 17.8 % in Dutch.
 - In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text
   never changes.
 - The computers correct with the word engine of the phones alone, in seven languages. The older engine, which looked at

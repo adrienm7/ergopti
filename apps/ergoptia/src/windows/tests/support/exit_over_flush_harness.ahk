@@ -54,6 +54,9 @@ LLM_NavEventOwner_PrepareShutdown(*) {
 ReloadTerminalHandoffClaim(*) {
 	return false
 }
+ReloadTerminalHandoffLaunching(*) {
+	return false
+}
 ReloadTerminalHandoffPending(*) {
 	return false
 }

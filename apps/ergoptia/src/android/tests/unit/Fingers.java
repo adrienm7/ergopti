@@ -1,13 +1,20 @@
 package keyboard;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ListView;
 import ergopti.taphold.TapHoldData;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.junit.Assert;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLooper;
 
 /**
@@ -153,6 +160,39 @@ public abstract class Fingers extends Bench {
 		k.f.e.clear();
 		got.clear();
 		return all;
+	}
+
+	/** Chooses a line of the window in sight. */
+	void choose(String line) {
+		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
+		Assert.assertTrue(line, d.isShowing());
+		ListView l = d.getListView();
+		List<String> all = new ArrayList<>();
+		for (int i = 0; i < l.getAdapter().getCount(); i++) {
+			all.add(l.getAdapter().getItem(i).toString());
+			if (!line.equals(l.getAdapter().getItem(i))) continue;
+			l.performItemClick(l.getAdapter().getView(i, null, l), i, i);
+			settle();
+			return;
+		}
+		Assert.fail("no line " + line + " in " + all);
+	}
+
+	static EditText field(View v) {
+		if (v instanceof EditText) return (EditText) v;
+		if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+			EditText t = field(((ViewGroup) v).getChildAt(i));
+			if (t != null) return t;
+		}
+		return null;
+	}
+
+	/** Writes in the window in sight, then keeps it; null leaves what it says. */
+	void answer(String text) {
+		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
+		if (text != null) field(d.getWindow().getDecorView()).setText(text);
+		d.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+		settle();
 	}
 
 	/** Touches the line that says this. */

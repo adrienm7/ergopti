@@ -60,7 +60,7 @@ Test("entry boot: a forced AltGr family is named, and a menu that cannot be publ
 ; the lifecycle keeps for its watchdog, but the entry took the refusal for a failure
 ; and stopped the boot: no tray, no layout poll, no autocorrection until a restart.
 _EB_PausedBuild() {
-	Boot := _EB_BootOnce("paused", Map(), "")
+	Boot := _EB_Boot("paused", Map())
 	Uncaught := Boot["facts"].Has("uncaught") ? Boot["facts"]["uncaught"] : ""
 	_EB_Fact(Boot, "paused_while_building", "1")
 	AssertEqual(0, Boot["code"], "a pause pressed while the tray is built must not stop the boot: " . Uncaught)
@@ -70,6 +70,20 @@ _EB_PausedBuild() {
 		"Configured tray menu published", "Driver fully ")
 }
 Test("entry boot: a pause pressed while the tray menu is built delays the tray, not the driver (entry-boot)", _EB_PausedBuild)
+
+; A menu that fails to build once, a file being held for a moment for instance, is
+; built again by the watchdog of the same boot.
+_EB_FailedBuild() {
+	Boot := _EB_Boot("failed_once", Map())
+	Uncaught := Boot["facts"].Get("uncaught", "")
+	_EB_Fact(Boot, "failed_while_building", "0")
+	AssertEqual(0, Boot["code"], "a menu that failed once must not stop the boot: " . Uncaught)
+	_EB_Fact(Boot, "phase", "ready")
+	_EB_Fact(Boot, "ready_flags", "1,0,0,1,1,1")
+	_EB_Logged(Boot["log"], "Boot stage 'tray menu' did not complete", "Tray-root reconstruction failed and remains pending",
+		"Configured tray menu published", "Driver fully ")
+}
+Test("entry boot: a tray menu that fails to build once is built again before the driver is ready (entry-boot)", _EB_FailedBuild)
 
 _EB_Uncommitted() {
 	Boot := _EB_Boot("uncommitted", Map())

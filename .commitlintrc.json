@@ -26,6 +26,7 @@
 				"analyzer",
 				"apps",
 				"audit",
+				"backup",
 				"bench",
 				"build",
 				"ci",

@@ -85,6 +85,7 @@
 		"apps.package": "{packages}/features/apps",
 		"clipboard.package": "{packages}/services/clipboard",
 		"widgets.package": "{packages}/features/widgets",
+		"backup.package": "{packages}/services/backup",
 		"workflows": "{packages}/features/workflows",
 		"actions": "{packages}/features/actions",
 		"gestures": "{packages}/features/gestures",
@@ -95,14 +96,36 @@
 	"public_tree": ".site-static",
 	"public": [
 		{
-			"url": "ergopti_plus",
+			"url": "ergopti_plus/common/ui",
 			"from": "ergoptia",
-			"path": "src"
+			"path": "src/common/ui",
+			"exclude": ["**/tests/**", "**/*.md"]
 		},
 		{
-			"url": "ergopti_plus",
+			"url": "ergopti_plus/common/core/i18n/data/locales",
 			"from": "ergoptia",
-			"exclude": ["linux/**", "src/**"]
+			"path": "src/common/core/i18n/data/locales"
+		},
+		{
+			"url": "ergopti_plus/common/ai/data",
+			"from": "ergoptia",
+			"path": "src/common/ai/data",
+			"exclude": ["**/*.ahk", "**/*.lua", "**/*.py"]
+		},
+		{
+			"url": "ergopti_plus/common/core/lifecycle/engine/compat",
+			"from": "ergoptia",
+			"path": "src/common/core/lifecycle/engine/compat"
+		},
+		{
+			"url": "ergopti_plus/common/core/text/engine",
+			"from": "ergoptia",
+			"path": "src/common/core/text/engine"
+		},
+		{
+			"url": "ergopti_plus/common/layouts/engine/composer",
+			"from": "ergoptia",
+			"path": "src/common/layouts/engine/composer"
 		},
 		{
 			"url": "",
@@ -925,6 +948,19 @@
 		{
 			"to": "{ergoptia.linux}/apps/strings.lua",
 			"from": ["{apps.package}/src/linux/strings.lua"]
+		},
+		{
+			"to": "{ergoptia.shared}/settings/engine/backup",
+			"from": ["{backup.package}/src/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/settings/engine/backup/backup_data.lua",
+			"from": ["{backup.package}/_generated/backup_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/settings/engine/backup",
+			"from": ["{backup.package}/src/windows"]
 		},
 		{
 			"to": "{ergoptia.shared}/clipboard/clipboard.json",

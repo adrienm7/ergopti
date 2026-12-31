@@ -6,7 +6,7 @@
 --- Fails each thing the vault's part of a transfer depends on (the vault file,
 --- the key store, the random source, the write) and checks that the reason
 --- reaches the caller and that this computer's vault is as it was.
---- transfer_job_contract.lua covers the transfer that goes well.
+--- tests/lua/backup/backup_job_contract.lua covers the transfer that goes well.
 --- ==============================================================================
 
 local M = {}

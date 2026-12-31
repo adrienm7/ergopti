@@ -37,6 +37,7 @@ const { WEB_GENERATORS } = require('./web-generators.cjs');
 const { HOTSTRING_GENERATORS } = require('./hotstring-generators.cjs');
 const { SHORTCUT_GENERATORS } = require('./shortcut-generators.cjs');
 const { METRICS_GENERATORS } = require('./metrics-generators.cjs');
+const { WIDGET_GENERATORS } = require('./widget-generators.cjs');
 
 /**
  * What makes one mount pass regenerate before a commit: the manifest, the generator and the
@@ -265,6 +266,13 @@ const GENERATORS = [
 	},
 	...METRICS_GENERATORS,
 	{
+		script: 'codegen/backup/codegen-backup-file.cjs',
+		outputs: [
+			'{backup.package}/_generated/backup_data.lua',
+			'{ergoptia.windows}/_generated/backup_file.ahk'
+		]
+	},
+	{
 		script: 'codegen/hotstrings/codegen-hotstring-families.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/hotstring_family_data.lua',
@@ -470,6 +478,8 @@ const GENERATORS = [
 		outputs: [
 			'{ergoptia.macos}/_generated/locale_table.lua',
 			'{ergoptia.linux}/_generated/locale_table.lua',
+			'{ergoptia.macos}/_generated/locale_variants.lua',
+			'{ergoptia.linux}/_generated/locale_variants.lua',
 			'{ergoptia.windows}/_generated/locale_table.ahk'
 		]
 	},
@@ -575,30 +585,7 @@ const GENERATORS = [
 			'{ergoptia.windows}/_generated/keystats_queries.ahk'
 		]
 	},
-	{
-		script: 'codegen/widgets/codegen-widgets.cjs',
-		outputs: [
-			'{widgets.package}/_generated/widget_catalogue.lua',
-			'{widgets.package}/_generated/widget_catalogue.ahk',
-			'{widgets.package}/_generated/widget_figures.ahk',
-			'{widgets.package}/_generated/widget_shapes.ahk',
-			'{widgets.package}/_generated/widget_words.ahk',
-			'{widgets.package}/_generated/widget_charts.ahk',
-			'{widgets.package}/_generated/widget_sums.ahk',
-			'{widgets.package}/_generated/widget_keyboard.ahk',
-			'{widgets.package}/_generated/widget_drawing.ahk',
-			'{widgets.package}/_generated/widget_places.ahk',
-			'{widgets.package}/_generated/widget_facts.ahk',
-			'{widgets.package}/_generated/widget_choices.ahk',
-			'{widgets.package}/_generated/widget_board.ahk',
-			'{widgets.package}/_generated/widget_page.ahk',
-			'{widgets.package}/_generated/widget_owner.ahk'
-		]
-	},
-	{
-		script: 'codegen/widgets/codegen-widget-examples.cjs',
-		outputs: ['{ergoptia.shared}/ui/_generated/widget_examples.js']
-	},
+	...WIDGET_GENERATORS,
 	{
 		script: 'codegen/settings/codegen-feature-inventory.cjs',
 		outputs: ['{ergoptia.docs}/feature-inventory.md', '{ergoptia.docs}/behavior-inventory.md']

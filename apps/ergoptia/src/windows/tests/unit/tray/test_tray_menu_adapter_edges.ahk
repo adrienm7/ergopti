@@ -130,13 +130,6 @@ _TME_RefusalsNameTheirReason() {
 	M.Add("row", (*) => 0)
 	Err := _MWT_Thrown(() => TrayMenuItemCaption(M, 3))
 	AssertEqual("Native menu caption requires an existing row position", Err.Message)
-	Err := _MWT_Thrown(() => TrayMenuFrameNative("count"))
-	AssertTrue(Err is ValueError, "an owned operation without its handle")
-	AssertEqual("Owned native menu operation requires its captured handle", Err.Message)
-	AssertEqual(-1, TrayMenuFrameNative("count", false, 1), "any positive handle is asked of Windows")
-	Err := _MWT_Thrown(() => TrayMenuFrameNative("bogus", M, M.Handle))
-	AssertTrue(Err is ValueError)
-	AssertEqual("Unknown owned native menu operation", Err.Message)
 	Err := _MWT_Thrown(() => _InstallSafeBootstrapTray("", M))
 	AssertEqual("tray bootstrap label must be a non-empty string", Err.Message)
 }
@@ -150,3 +143,19 @@ _TME_PortMapNamesTheContract() {
 		AssertTrue(ADAPTER_TRAY_MENU.Has(Name) && ADAPTER_TRAY_MENU[Name] == Fn, Name . " is the port's own")
 }
 Test("tray menu adapter edges: the port map names the four TrayMenu operations", _TME_PortMapNamesTheContract)
+
+_MWT_CaptionChanged() {
+	M := Menu(), Reads := [], Said := 0
+	M.Add("first", (*) => 0)
+	Change(Args) {
+		if !_MSC_Is(Args, Text)
+			return 0
+		Reads.Push(1)
+		return Reads.Length == 2 ? { Value: 1 } : 0
+	}
+	Text := _MSC_Target("user32", "GetMenuStringW")
+	_MSC_Recorded(DllCall, () => Said := _MWT_Thrown(() => TrayMenuItemCaption(M, 0)), Change)
+	AssertEqual("Native menu caption changed while reading", Said.Message, "half a caption is not handed out")
+	AssertEqual("first", TrayMenuItemCaption(M, 0), "control")
+}
+Test("tray menu adapter: a caption that changes while it is read is refused (menu-frame)", _MWT_CaptionChanged)

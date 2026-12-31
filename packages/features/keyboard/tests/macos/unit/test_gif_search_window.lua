@@ -21,6 +21,7 @@ require("tests.lua.keyboard.gif_window_contract")({
 			["settings.engine.paths"] = { ensure_dir = function() return true end },
 			["ai.engine.api.token_crypto"] = {
 				encrypt_async = function(entry, key, done)
+					if host.out_of_reach then return done(false) end
 					host.keys[entry] = key
 					done(true, "keychain:" .. entry)
 				end,

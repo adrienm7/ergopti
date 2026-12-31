@@ -1663,7 +1663,7 @@
 		},
 		{
 			"contract": "apps/ergoptia/src/common/tests/lua/menu/item_ref_contract.lua",
-			"lua_sites": 7,
+			"lua_sites": 8,
 			"data_driven": [
 				{
 					"case": "resolves every shared vector to its key or its closed refusal",
@@ -1673,6 +1673,10 @@
 			"stays_in_lua": [
 				{
 					"case": "resolves every bindable row of the manifest with the suffix its type asks for",
+					"reason": "generated_manifest"
+				},
+				{
+					"case": "names no switch that lets personal code run (user-code-by-key)",
 					"reason": "generated_manifest"
 				},
 				{

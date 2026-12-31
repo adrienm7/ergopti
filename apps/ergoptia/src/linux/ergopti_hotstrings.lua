@@ -195,6 +195,7 @@ else
 	package.loaded["core.lifecycle.engine.bytecode_package"] = BytecodePackage
 	BytecodePackage.install(SCRIPT_DIR)
 end
+require("dictionary.engine.word_interpreted").apply() -- before the word engine loads: its traces slowed it
 
 -- Before anything can load WebKit: its collector would otherwise take SIGUSR1,
 -- the reload request's signal, and a reload with a WebView open crashed us.
@@ -418,9 +419,12 @@ local input_capture_gate = nil
 -- The error window: a logged ERROR can open it (the shared policy decides); a
 -- crash is announced by the crash reporter's immediate notification only.
 -- Installed before main() so the boot's own errors count; it opens nothing before the event loop runs.
+-- A restore of the settings a power cut stopped is undone before any of them is read.
+require("updater.engine.config_backup").recover()
 -- config.toml's [script] rows (locale, log level, error window) win over the
 -- saved values at start, as on Windows: adopted before any of them is read.
 require("settings.engine.scope.script_scope").adopt_configured()
+require("updater.engine.config_backup").tell_undone()
 local ErrorDialog = RuntimeGuard.optional_require("diagnostics.ui.error_dialog")
 if ErrorDialog and ErrorDialog.init() then Logger.set_error_observer(ErrorDialog.on_error) end
 
@@ -917,8 +921,11 @@ end
 --- that the successor claims (core/lifecycle/engine/driver_control.lua). The successor also
 --- inherits the live pause (core/lifecycle/engine/reload/restart_pause.lua): main() installs its
 --- script controller before any Reload trigger can fire.
+privacy_owners.restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end
+-- A restored backup replaces the settings every module read when it started
+require("metrics.engine.transfer.host").set_restart(privacy_owners.restart)
 local perform_reload, reload_in_flight, abandon_reload = require("core.lifecycle.engine.reload.restart").new({ gestures = gestures,
-	restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end,
+	restart = privacy_owners.restart,
 	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end,
 	announce = announce_reload })
 privacy_owners.reload_in_flight = reload_in_flight
@@ -1171,6 +1178,16 @@ local function main()
 		if notifier then notifier.send(notice, { level = "info", transient = true }) end
 		if rebuild_tray_menu then rebuild_tray_menu() end
 	end)
+	-- Another emulated layout by a key, a gesture or a shortcut.
+	local EmulationPreferences = require("layouts.engine.registry.emulation_preferences")
+	require("layouts.engine.emulation.switch").install({
+		settings = EmulationPreferences.settings, choose = EmulationPreferences.choose,
+		registry = require("layouts.engine.registry.registry"), emulation = require("layouts.engine.registry.emulation"),
+		read = require("core.fs.adapters.file_system").read, shared = require("core.fs.engine.paths").shared,
+		translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+		notify = function(text, level) if notifier then notifier.send(text, { level = level, transient = true }) end end,
+		redraw = function() if rebuild_tray_menu then rebuild_tray_menu() end end,
+	})
 
 	-- The rebuild is what makes a toggle visible. Without it the menu was drawn
 	-- once at startup and only ever redrawn by the updater's callback, so every
@@ -1520,11 +1537,8 @@ local function main()
 	-- « pause 15 » in the hotstring palette ends its pause through this owner.
 	require("shortcuts.engine.timed_pause_owner").install(script_actions)
 
-	local pause_restored, pause_detail = require("core.lifecycle.engine.reload.restart_pause").restore(script_actions)
-	if not pause_restored then
-		Logger.error(LOG, "Startup refused: %s.", tostring(pause_detail))
-		return
-	end
+	require("core.lifecycle.engine.reload.restart_pause").restore(script_actions,
+		require("shortcuts.engine.script_chords").carry_pause_text)
 	-- The layout of the live pause state, as macOS applies once its boot settles.
 	require("layouts.engine.emulation.pause_layout_switch").start_safely(script_actions.is_paused())
 
@@ -4231,22 +4245,11 @@ local function main()
 	-- ending the daemon (platform/input/hook_supervisor.lua).
 	privacy_owners.hook_supervisor = require("platform.input.hook_supervisor").new({
 		hook = keyboard_hook, now_ms = Monotonic.now_ms,
-		restart = function()
-			if opts.grab and injector.reopen_fast_channel() ~= true then
-				return false, "the uinput output channel could not be reopened"
-			end
-			hook_start_options.outputBroker = injector.output_broker()
-			if keyboard_hook.start(hook_start_options) ~= true or not keyboard_hook.isRunning() then
-				return false, "start refused"
-			end
-			if publish_reacquired_capture() ~= true then
-				keyboard_hook.emergency_stop("capture publication refused after a restart")
-				return false, "capture publication refused"
-			end
-			-- Keys typed while the hook was down reached the desktop unseen.
-			hook_start_options.onDesync()
-			return true
-		end,
+		restart = require("platform.input.hook_restart").of({
+			hook = keyboard_hook, start_options = hook_start_options, publish = publish_reacquired_capture,
+			reopen_output = opts.grab and function() return injector.reopen_fast_channel() end or nil,
+			output_broker = function() return injector.output_broker() end,
+		}),
 	})
 	-- start() recreates capture and seeds CapsLock from the acquired keyboard.
 	-- Publish the selected inverse on that exact state before any input is pumped.

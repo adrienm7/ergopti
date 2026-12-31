@@ -185,6 +185,55 @@ helpers.describe("the file watchers", function()
 	end)
 end)
 
+--- Boots with the clipboard history and the focus watch recorded.
+local function with_history(names, facts, body)
+	facts.prepare = Optional.with(names, function(world)
+		package.loaded["clipboard.engine.history_owner"] = {
+			start = function(options) world.history = options end,
+			stop = function() return true end,
+			session_left = function() world.left = (world.left or 0) + 1 end,
+		}
+		local watch = package.loaded["platform.focus.atspi_focus_watch"]
+		local new = watch.new
+		watch.new = function(options)
+			world.watch_options = options
+			return new(options)
+		end
+	end)
+	World.ready(facts, body)
+end
+
+helpers.describe("the clipboard history", function()
+	helpers.it("is told the window in front, the pause, and redraws the menu when it changes", function()
+		with_history({ "window", "tray_icon", "menu_builder" }, { args = { "--device", "/d", "--config", "/c", "--tray" } },
+			function(world)
+				helpers.assert_eq({ world.history.foreground() }, { "editor", "notes" })
+				helpers.assert_eq(world.history.paused(), false)
+				world.idle()
+				local built = world.count("menu.build")
+				world.history.on_notice()
+				world.idle()
+				helpers.assert_true(world.count("menu.build") > built)
+			end)
+	end)
+
+	helpers.it("knows no application without a window reader, and stays off in a dry run", function()
+		with_history({}, {}, function(world) helpers.assert_eq(select("#", world.history.foreground()), 2) end)
+		with_history({}, { args = { "--device", "/d", "--config", "/c", "--dry-run" } }, function(world)
+			helpers.assert_eq(world.history, nil)
+		end)
+	end)
+
+	helpers.it("closes when the session is left, and the last word typed there is forgotten", function()
+		with_history({}, {}, function(world)
+			local forgotten = 0
+			world.engine.forget_typed_word = function() forgotten = forgotten + 1 end
+			world.watch_options.on_session_left()
+			helpers.assert_eq({ world.left, forgotten }, { 1, 1 })
+		end)
+	end)
+end)
+
 helpers.describe("the updater", function()
 	helpers.it("announces an available release and follows the pause", function()
 		with({ "updater" }, {}, function(world)

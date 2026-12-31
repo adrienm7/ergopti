@@ -2827,6 +2827,28 @@
 						"android",
 						"ios"
 					]
+				},
+				{
+					"id": "hotLinks",
+					"name": {
+						"en": "Hotstrings in a chain",
+						"fr": "Hotstrings en chaîne"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "lessons",
+					"name": {
+						"en": "Training",
+						"fr": "Entraînement"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
 				}
 			],
 			"repeated": {
@@ -4422,7 +4444,7 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window it recognizes. Those of Chrome are not always recognized. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.",
+					"details": "Everything stays on the device (and, on a phone, in its backups), and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window it recognizes. Those of Chrome are not always recognized. Their list is searched, completed, exported and imported from its own page. The same file goes from a computer to a phone and back, and its words join those already there. On Android, it can also be corrected.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": [
 						"learn",
@@ -4433,7 +4455,7 @@
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée reconnue. Celles de Chrome ne le sont pas toujours. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.",
+					"details": "Tout reste sur l’appareil (et, sur téléphone, dans ses sauvegardes), et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée reconnue. Celles de Chrome ne le sont pas toujours. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Le même fichier passe d’un ordinateur à un téléphone et inversement, et ses mots s’ajoutent à ceux déjà là. Sur Android, elle se corrige aussi.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": [
 						"apprentissage",
@@ -4694,6 +4716,16 @@
 					]
 				},
 				{
+					"id": "dictationSilence",
+					"name": {
+						"en": "Stop after a silence",
+						"fr": "Arrêter après un silence"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
 					"id": "dictationSigns",
 					"name": {
 						"en": "Signs said aloud",
@@ -4733,7 +4765,7 @@
 				"en": {
 					"name": "Dictation",
 					"summary": "What is said aloud is written.",
-					"details": "On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.",
+					"details": "On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, until a silence whose length can be set. It writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.",
 					"keywords": [
 						"dictation",
 						"voice",
@@ -4744,7 +4776,7 @@
 				"fr": {
 					"name": "Dictée",
 					"summary": "Ce qui est dit à voix haute s’écrit.",
-					"details": "Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.",
+					"details": "Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, jusqu’à un silence dont la durée se règle. Elle écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.",
 					"keywords": [
 						"dictée",
 						"voix",
@@ -6230,7 +6262,7 @@
 				"en": {
 					"name": "Your own pictures as memes",
 					"summary": "Pictures of the phone are found by the words given to them, on the same page as the GIFs.",
-					"details": "A long press makes a sticker of one. They stay on the phone, except for the application where they are inserted.",
+					"details": "A long press makes a sticker of one. They stay on the phone and in its backups, except for the application where they are inserted.",
 					"keywords": [
 						"meme",
 						"sticker",
@@ -6240,7 +6272,7 @@
 				"fr": {
 					"name": "Des images personnelles comme mèmes",
 					"summary": "Des images du téléphone se retrouvent par les mots choisis pour elles, dans la même page que les GIF.",
-					"details": "Un appui long fait un autocollant de l’une d’elles. Elles restent sur le téléphone, sauf pour l’application où elles sont insérées.",
+					"details": "Un appui long fait un autocollant de l’une d’elles. Elles restent sur le téléphone et dans ses sauvegardes, sauf pour l’application où elles sont insérées.",
 					"keywords": [
 						"mème",
 						"autocollant",
@@ -7066,7 +7098,7 @@
 				"en": {
 					"name": "Typography",
 					"summary": "Quotation marks, apostrophes, dashes and no-break spaces are written as in a book.",
-					"details": "The rules follow the language chosen, French or English for example, and each has its own switch.",
+					"details": "The rules follow the language chosen, French, French of Canada or English for example, and each has its own switch.",
 					"example": "Three dots become “…”.",
 					"keywords": [
 						"typography",
@@ -7078,7 +7110,7 @@
 				"fr": {
 					"name": "Typographie",
 					"summary": "Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre.",
-					"details": "Les règles suivent la langue choisie, et chacune a son interrupteur.",
+					"details": "Les règles suivent la langue choisie, comme le français de France ou du Canada, et chacune a son interrupteur.",
 					"example": "Trois points deviennent « … ».",
 					"keywords": [
 						"typographie",
@@ -8911,8 +8943,11 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "done",
-					"reason": null,
+					"state": "impossible",
+					"reason": {
+						"en": "Windows names the keyboard too late: once the key is delivered, what it does can no longer change.",
+						"fr": "Windows nomme le clavier trop tard : une fois la touche transmise, ce qu’elle fait ne peut plus changer."
+					},
 					"see": null,
 					"note": null
 				},
@@ -12089,7 +12124,7 @@
 				"en": {
 					"name": "Typing practice",
 					"summary": "Short exercises teach any layout, installed or not.",
-					"details": "They come from real texts, and follow the keys that are still slow.",
+					"details": "They come from real texts, and can keep to one row, one hand or one finger. The keys that were missed are listed at the end.",
 					"keywords": [
 						"typing tutor",
 						"practice",
@@ -12099,7 +12134,7 @@
 				"fr": {
 					"name": "S’exercer à taper",
 					"summary": "De courts exercices apprennent toute disposition, installée ou non.",
-					"details": "Ils viennent de vrais textes, et suivent les touches encore lentes.",
+					"details": "Ils viennent de vrais textes, et peuvent se limiter à une rangée, une main ou un doigt. Les touches ratées sont listées à la fin.",
 					"keywords": [
 						"apprendre à taper",
 						"exercices",
@@ -12189,6 +12224,90 @@
 						"éditeur de disposition",
 						"analyse",
 						"comparer"
+					]
+				}
+			}
+		},
+		{
+			"id": "layout-switch",
+			"module": "packages/layout/layouts",
+			"category": "layout",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0",
+				"android": "0.16.0"
+			},
+			"page": "layout",
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Another layout with one key",
+					"summary": "A key, a shortcut or a gesture goes to the next layout, the previous one, the last one used, or one chosen in advance.",
+					"details": "It walks the layouts used lately, without opening a menu, and a short notice names the new one. On a phone, a key comes back to the last layout or opens the list.",
+					"keywords": [
+						"layout",
+						"switch",
+						"shortcut",
+						"gesture",
+						"toggle"
+					]
+				},
+				"fr": {
+					"name": "Une autre disposition d’une seule touche",
+					"summary": "Une touche, un raccourci ou un geste passe à la disposition suivante, à la précédente, à la dernière ou à une disposition choisie.",
+					"details": "Le passage se fait entre les dispositions utilisées récemment, sans ouvrir de menu, et un court message nomme la nouvelle. Sur un téléphone, une touche revient à la dernière disposition ou ouvre la liste.",
+					"keywords": [
+						"disposition",
+						"changer",
+						"raccourci",
+						"geste",
+						"basculer"
 					]
 				}
 			}
@@ -15490,6 +15609,87 @@
 			}
 		},
 		{
+			"id": "full-backup",
+			"module": "packages/services/backup",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"page": "settings",
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "other",
+					"reason": null,
+					"see": "phone-backup",
+					"note": null
+				},
+				"ios": {
+					"state": "other",
+					"reason": null,
+					"see": "phone-backup",
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Everything in one encrypted file",
+					"summary": "The settings, the learned words and the statistics come back on another computer.",
+					"details": "The Configuration menu saves them in one file, and restores it on Windows, macOS or Linux. The password chosen for it opens it, and so does the recovery code of the statistics; nobody can open it without one of them. It can also write such a file every day in a chosen folder, for example one a cloud service copies.",
+					"keywords": [
+						"backup",
+						"restore",
+						"new computer",
+						"encrypted"
+					]
+				},
+				"fr": {
+					"name": "Tout dans un seul fichier chiffré",
+					"summary": "Les réglages, les mots appris et les statistiques reviennent sur un autre ordinateur.",
+					"details": "Le menu Configuration les sauvegarde dans un fichier, et le restaure sous Windows, macOS ou Linux. Le mot de passe choisi l’ouvre, et le code de secours des statistiques aussi ; sans l’un des deux, personne ne peut l’ouvrir. Un tel fichier peut aussi être écrit chaque jour dans un dossier choisi, par exemple un dossier qu’un service en ligne recopie.",
+					"keywords": [
+						"sauvegarde",
+						"restauration",
+						"nouvel ordinateur",
+						"chiffré"
+					]
+				}
+			}
+		},
+		{
 			"id": "phone-screen-reader",
 			"module": "packages/features/touch-keyboard",
 			"category": "comfort",
@@ -15564,6 +15764,107 @@
 						"accessibilité",
 						"talkback",
 						"voiceover"
+					]
+				}
+			}
+		},
+		{
+			"id": "phone-system-backup",
+			"module": "packages/features/touch-keyboard",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "systemBackup",
+					"name": {
+						"en": "Include in the backups of iOS",
+						"fr": "Inclure dans les sauvegardes d’iOS"
+					},
+					"systems": [
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "The keyboard comes back on a new phone",
+					"summary": "The backups of the phone take the settings, the learned words and the copies.",
+					"details": "The addresses, the statistics, the touch areas and the pictures follow too, as far as the limit of Android allows. Private copies, passwords and the keys of the sites never go. Without a screen lock, Android does not encrypt the online backup: only the settings and the numbers go then. One switch takes the keyboard out of the backups.",
+					"keywords": [
+						"backup",
+						"iCloud",
+						"restore",
+						"new phone"
+					]
+				},
+				"fr": {
+					"name": "Le clavier revient sur un nouveau téléphone",
+					"summary": "Les sauvegardes du téléphone prennent les réglages, les mots appris et les copies.",
+					"details": "Les adresses, les statistiques, les zones apprises et les images suivent aussi, dans la limite d’Android. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Sans verrouillage de l’écran, Android ne chiffre pas la sauvegarde en ligne : seuls les réglages et les nombres y vont alors. Un seul réglage retire le clavier des sauvegardes.",
+					"keywords": [
+						"sauvegarde",
+						"iCloud",
+						"restauration",
+						"nouveau téléphone"
 					]
 				}
 			}
@@ -16690,7 +16991,9 @@
 						"remap-import",
 						"shortcut-sequences",
 						"desktop-widgets",
-						"typing-trainer"
+						"typing-trainer",
+						"layout-switch",
+						"full-backup"
 					]
 				},
 				{
@@ -16798,6 +17101,7 @@
 						"phone-home-row",
 						"phone-physical-shortcuts",
 						"phone-two-role-keys",
+						"phone-system-backup",
 						"spoken-keys",
 						"phone-settings-search"
 					]
@@ -16903,6 +17207,7 @@
 						"email-addresses",
 						"reading-aloud",
 						"glued-words",
+						"layout-switch",
 						"split-keyboard",
 						"real-keyboard",
 						"keyboard-shapes",

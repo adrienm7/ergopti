@@ -7,8 +7,8 @@
  * Judges what a real screen reader said (NVDA, VoiceOver or Orca, driven by
  * Guidepup in tools/test/screen-reader/run.cjs) against what the page's
  * accessibility tree says it should hear: each heading with its level, each
- * landmark with its name, each focused control with its name, role and state,
- * and each live region's new text. Pure, so test-screen-reader-phrases.cjs
+ * landmark with its name, and each live region's new text (control-phrases.cjs
+ * judges the focused controls with the same words). Pure, so test-screen-reader-phrases.cjs
  * proves without a reader that a wrong name, role, level or state, or a
  * silent live region, is refused.
  *
@@ -231,45 +231,6 @@ function orcaLandmarkMismatch(spoken, landmark) {
 }
 
 /**
- * Why the phrases said when a control took the focus do not announce it, or
- * null when they do: its name, a word for its role, and its checked, pressed,
- * expanded or disabled state when it has one.
- * @param {string} spoken - Every phrase said after the key, joined.
- * @param {{role: string, name: string, checked?: boolean|'mixed', pressed?: boolean,
- *   expanded?: boolean, disabled?: boolean}} control
- * @returns {string|null}
- */
-function controlMismatch(spoken, control) {
-	const phrase = normalize(spoken);
-	// A focusable element with no widget role (a scrolling text, a heading the
-	// page moves the focus to) is read by its content, which its snapshot
-	// does not name: nothing to compare.
-	if (!ROLE_WORDS[control.role] && !normalize(control.name)) return null;
-	if (!control.name || !normalize(control.name)) return 'the control has no accessible name';
-	// A name of symbols alone (« ↺ ») is said as the symbol's own name
-	// (« anticlockwise open circle arrow »), not as what the control does.
-	if (!/[\p{L}\p{N}]/u.test(control.name)) return 'its name « ' + control.name + ' » has no word';
-	if (!holdsName(phrase, control.name)) return 'not its name « ' + control.name + ' »';
-	const words = ROLE_WORDS[control.role];
-	if (words && !words.test(phrase)) return 'no role word for ' + control.role;
-	if (control.checked === true) {
-		const saidUnchecked = /\b(not checked|unchecked)\b/.test(phrase);
-		const saidChecked = /\bchecked\b/.test(phrase.replace(/\b(not checked|unchecked)\b/g, ''));
-		if (saidUnchecked || !(saidChecked || /\b(on|selected)\b/.test(phrase)))
-			return 'not said checked';
-	}
-	if (control.checked === false && !/\b(not checked|unchecked|off|not selected)\b/.test(phrase))
-		return 'not said unchecked';
-	if (control.pressed === true && !/\b(pressed|selected|on)\b/.test(phrase))
-		return 'not said pressed';
-	if (control.expanded === true && !/\bexpanded\b/.test(phrase)) return 'not said expanded';
-	if (control.expanded === false && !/\bcollapsed\b/.test(phrase)) return 'not said collapsed';
-	if (control.disabled === true && !/\b(unavailable|dimmed|disabled|grayed|greyed)\b/.test(phrase))
-		return 'not said unavailable';
-	return null;
-}
-
-/**
  * Matches the expected items, in order, against the phrases a reader said
  * while it moved through them; a phrase may announce something the
  * expectation leaves out (a frame's heading, a landmark the tree folds), so
@@ -383,6 +344,16 @@ function liveRegionAppearedProblems(texts) {
 }
 
 /**
+ * A line of a Playwright aria snapshot without the quotes it takes when a name holds
+ * « : » or « # », a sign of YAML: « - 'heading "A: b"' ». Read with them, such a line
+ * held nothing: its heading was not expected, and a Tab walk ended on its control.
+ * @param {string} line
+ * @returns {string}
+ */
+const unquoted = (line) =>
+	line.replace(/^(\s*- )'((?:[^']|'')*)'/, (_, dash, key) => dash + key.replace(/''/g, "'"));
+
+/**
  * Parses the first line of a Playwright aria snapshot of one element
  * (« - checkbox "Name" [checked] ») into its role, name and states.
  * @param {string} snapshot
@@ -390,7 +361,7 @@ function liveRegionAppearedProblems(texts) {
  *   expanded?: boolean, disabled?: boolean, level?: number}|null}
  */
 function parseSnapshotLine(snapshot) {
-	const line = String(snapshot || '').split('\n')[0];
+	const line = unquoted(String(snapshot || '').split('\n')[0]);
 	const match = /^\s*- ([a-z]+)(?: "((?:[^"\\]|\\.)*)")?((?: \[[^\]]+\])*)/.exec(line);
 	if (!match) return null;
 	const control = { role: match[1], name: (match[2] || '').replace(/\\(.)/g, '$1') };
@@ -404,6 +375,23 @@ function parseSnapshotLine(snapshot) {
 	}
 	if (control.role === 'checkbox' && control.checked === undefined) control.checked = false;
 	return control;
+}
+
+/**
+ * What a combo box holds, by its Playwright aria snapshot: the text typed in it, or
+ * the option chosen in it.
+ * @param {string} snapshot - « - combobox "Name" [expanded]: text », or the options below it.
+ * @returns {string} Empty when it holds nothing.
+ */
+function chosenValue(snapshot) {
+	const [first, ...options] = String(snapshot || '')
+		.split('\n')
+		.map(unquoted);
+	const typed = /^\s*- combobox(?: "(?:[^"\\]|\\.)*")?(?: \[[^\]]+\])*: (.+)$/.exec(first);
+	if (typed) return typed[1].replace(/^(["'])(.*)\1$/, '$2');
+	const chosen = options.find((line) => /^\s*- option .*\[selected\]/.test(line));
+	const name = /option "((?:[^"\\]|\\.)*)"/.exec(chosen ?? '');
+	return name ? name[1].replace(/\\(.)/g, '$1') : '';
 }
 
 /**
@@ -430,10 +418,8 @@ function outlineOfSnapshot(snapshot) {
 }
 
 module.exports = {
-	LANDMARK_ROLES,
-	NAME_PREFIX_CHARACTERS,
 	ROLE_WORDS,
-	controlMismatch,
+	chosenValue,
 	headingMismatch,
 	headingProblems,
 	landmarkMismatch,
@@ -442,5 +428,6 @@ module.exports = {
 	liveRegionProblems,
 	normalize,
 	outlineOfSnapshot,
-	parseSnapshotLine
+	parseSnapshotLine,
+	holdsName
 };

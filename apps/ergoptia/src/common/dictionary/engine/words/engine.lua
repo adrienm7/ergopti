@@ -85,6 +85,7 @@ function M.new(letters, rules, languages, guards, neighbors, user)
 	local self = setmetatable({
 		letters = letters, rules = rules, languages = languages, guards = guards, neighbors = neighbors, user = user,
 		names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {}, grammar = true, coarse = {},
+		mistakes = {},
 	}, Engine)
 	local heads, cut = {}, {}
 	for _, vocabulary in ipairs(languages) do
@@ -161,6 +162,13 @@ end
 --- The layout or its shape changed.
 function Engine:set_neighbors(changed)
 	self.neighbors = changed
+	-- What was judged a mistake was, on the keys of before.
+	self.mistakes = {}
+end
+
+--- The words the statistics counted, offered as endings only (CountedWords); none unless the driver reads them.
+function Engine:set_counted(counted)
+	self.counted = counted
 end
 
 
@@ -369,7 +377,7 @@ end
 --- @return table|nil { text, kind }
 function Engine:correct(context, next_word, beyond, strength, touches, strays)
 	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
-	local agreed = self:agreeing(context, next_word, beyond, strength)
+	local agreed = self:agreeing_accented(context, alone, next_word, beyond, strength)
 	local made = self:is_agreed(context.typed, alone, agreed) and agreed or alone
 	return self:unless_held(made, context.typed)
 end

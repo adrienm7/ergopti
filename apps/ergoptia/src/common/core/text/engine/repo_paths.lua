@@ -94,6 +94,7 @@ return {
 		["apps.package"] = "packages/features/apps",
 		["clipboard.package"] = "packages/services/clipboard",
 		["widgets.package"] = "packages/features/widgets",
+		["backup.package"] = "packages/services/backup",
 		["workflows"] = "packages/features/workflows",
 		["actions"] = "packages/features/actions",
 		["gestures"] = "packages/features/gestures",

@@ -150,7 +150,7 @@ function checkout(admitted, folder) {
 	// The refusal carries what Git said of a folder that is no checkout.
 	const bare = path.join(folder, 'no-checkout');
 	fs.mkdirSync(bare);
-	assert.throws(() => verify(sha, bare), /\n.*\.git/);
+	assert.throws(() => verify(sha, bare), /\nfatal: not a git repository/);
 	assert.throws(() => verify(admitted.source_sha), /checked-out source differs/);
 	assert.throws(() => verify(sha), /exceeds/);
 }

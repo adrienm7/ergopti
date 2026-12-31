@@ -3,25 +3,25 @@
 	"ergopti": [
 		{
 			"key": "desktop-widgets",
-			"support": "yes",
+			"user_features": ["desktop-widgets"],
 			"fact": "Shows widgets on the desktop of Windows, macOS and Linux, chosen in a gallery with their real figures.",
 			"source": "{widgets.package}/catalog/common/widgets.toml"
 		},
 		{
 			"key": "typing-figures",
-			"support": "yes",
+			"user_features": ["desktop-widgets"],
 			"fact": "Shows the typing speed, a goal of the day, records, a calendar and the use of each key and finger.",
 			"source": "{widgets.package}/catalog/common/widgets.toml"
 		},
 		{
 			"key": "own-widgets",
-			"support": "no",
+			"absent": true,
 			"fact": "A widget has settings; none can be written yet.",
 			"source": "{widgets.package}/README.md"
 		},
 		{
 			"key": "free",
-			"support": "yes",
+			"project": ["free"],
 			"fact": "Free and open source under the MIT license.",
 			"source": "LICENSE"
 		}

@@ -10,8 +10,8 @@ description: Where the Engram layouts come from, how typing preferences shaped t
 related_terms: [bigram, inward-roll, layout-optimizer, ortholinear-keyboard]
 related:
   [
-    post:engram-measured-preferences,
-    post:generated-or-hand-made-layouts,
+    article:engram-measured-preferences,
+    article:generated-or-hand-made-layouts,
     article:typing-metrics-explained
   ]
 sources:

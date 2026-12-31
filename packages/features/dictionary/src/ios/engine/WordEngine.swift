@@ -24,6 +24,8 @@ public final class WordEngine {
 		public let kind: Kind
 		/// Whether a rule leaves no other word: « il faut que tu fasses ».
 		var isSure = false
+		/// Whether a verb after its pronoun tells more than a slip that wrote another word: « il ai » is « il a », not « ait ».
+		var isFirm = false
 	}
 
 	private struct Costs {
@@ -428,7 +430,8 @@ public final class WordEngine {
 		let text = place.vocabulary.word(word)
 		let anywhere = withoutContext(place, place.vocabulary.alone(word))
 		let before = max(0, seen(place, word, text) - anywhere) * shares.before
-		let kinds = place.weighing.map { place.agreement($0.around, word) } ?? 0
+		// A word is judged where the kinds of the words around are known: `judged` and `weighed` read them.
+		let kinds = place.agreement(place.weighing!.around, word)
 		let after = place.leadsOn(text) * shares.next + place.reachesOn(text, most: maxBeyond) * shares.beyond
 		let said = before + after + kinds * shares.grammar
 		return anywhere + WordEngine.rounded(Float(said) / WordEngine.percent)
@@ -497,7 +500,7 @@ public final class WordEngine {
 		}
 		offerLearned(places, learnedAfter, typed, &offers)
 		offers.remove(typed)
-		if typed.isEmpty, context.startsSentence { shape = .title }
+		if typed.isEmpty, context.takesCapital { shape = .title }
 		let likely = offers.ranked().prefix { $0.score >= offeredScore[strength]! }
 		return likely.lazy.filter { self.isOffered($0.shown, typed: context.typed) }.prefix(count).map {
 			Suggestion(text: WordEngine.text(letters.write($0.shown, shape)), score: $0.score)
@@ -572,18 +575,9 @@ public final class WordEngine {
 		}
 	}
 
-	/// An accent typed on purpose is kept; one left out is forgiven.
-	private func keepsAccents(_ typed: Units, _ word: Units) -> Bool {
-		for (asked, given) in zip(typed, word) where asked != given {
-			if letters.isAccented(asked) { return false }
-			if !letters.sameBase(asked, given) { return true }
-		}
-		return true
-	}
-
 	/// The same for a word of a vocabulary, read only when an accent was typed: nothing else can refuse it.
 	private func keepsAccents(_ typed: Units, _ vocabulary: Vocabulary, _ word: Int) -> Bool {
-		!typed.contains(where: letters.isAccented) || keepsAccents(typed, vocabulary.word(word))
+		!typed.contains(where: letters.isAccented) || letters.keepsAccents(typed, vocabulary.word(word))
 	}
 
 	private func offerLearned(_ places: [Place], _ learnedAfter: [Units: Int], _ typed: Units, _ offers: inout Offers) {
@@ -870,18 +864,22 @@ public final class WordEngine {
 	) -> Correction? {
 		precondition(beyond == nil || next != nil, "a second word after no next one")
 		let alone = judgedAlone(context, next: next, beyond: beyond, strength, touches: touches, strays: strays)
-		guard let agreed = agreeing(context, next: next, beyond: beyond, strength) else { return alone }
+		guard let typed = letters.toLower(context.typed), !user.isKept(typed) else { return alone }
+		// « yo esta », « tu etait »: the accent the words around give back makes the verb, which then agrees.
+		let accented = alone.flatMap { $0.kind == .accent ? letters.toLower(Units($0.text.utf16)) : nil } ?? typed
+		guard let agreed = agreeing(context, accented, next: next, beyond: beyond, strength)
+			?? (accented == typed ? nil : agreeing(context, typed, next: next, beyond: beyond, strength))
+		else { return alone }
 		guard let alone, let lower = letters.toLower(Units(alone.text.utf16)) else { return alone ?? agreed }
 		// « on es voit » is « les », that stands before the verb.
 		if languages.contains(where: { conjugations.isBetween($0, lower) }) { return alone }
-		if agreed.isSure || (alone.kind == .accent && !isMixed(context.typed, lower)) { return agreed }
-		// « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
-		return Units(agreed.text.utf16) == lower ? agreed : alone
+		let tellsMore = alone.kind == .accent ? !isMixed(typed, lower) : agreed.isFirm
+		return agreed.isSure || tellsMore || Units(agreed.text.utf16) == lower ? agreed : alone
 	}
 
 	/// Whether the language names two words as mixed up: « a » and « à » tell nothing of a person.
 	private func isMixed(_ typed: Units, _ other: Units) -> Bool {
-		letters.toLower(typed).map { typed in languages.contains { homophones.mixed($0, typed).contains(other) } } ?? false
+		languages.contains { homophones.mixed($0, typed).contains(other) }
 	}
 
 	private func margin(_ reason: Conjugations.Reason) -> Margin {
@@ -894,12 +892,11 @@ public final class WordEngine {
 	}
 
 	/// The form of a verb that agrees with its subject (« tu a » is « tu as »), when it is likelier there.
-	private func agreeing(_ context: Context, next: Units?, beyond: Units?, _ strength: Strength) -> Correction? {
+	/// - Parameter typed: The verb, in lower case: the word of the context, or that word with its accents.
+	private func agreeing(_ context: Context, _ typed: Units, next: Units?, beyond: Units?, _ strength: Strength) -> Correction? {
 		// Only the next word tells that the subject was no question's: « tu as… », « as-tu ».
-		guard grammar, let next, let typed = letters.toLower(context.typed), letters.shape(context.typed) == .lower,
-			!user.isKept(typed)
-		else { return nil }
-		var best: (shown: Units, gained: Int, isSure: Bool)?
+		guard grammar, let next, letters.shape(context.typed) == .lower else { return nil }
+		var best: (shown: Units, gained: Int, agreement: Conjugations.Agreement)?
 		for vocabulary in languages {
 			guard let own = vocabulary.place(of: typed),
 				let agreement = conjugations.agreeing(vocabulary, context, typed, next: next),
@@ -910,10 +907,10 @@ public final class WordEngine {
 			)
 			let gained = score(place, word) - score(place, own)
 			if gained >= margin(agreement.reason)[vocabulary, strength], gained > best?.gained ?? Int.min {
-				best = (vocabulary.shown(word), gained, agreement.isSure)
+				best = (vocabulary.shown(word), gained, agreement)
 			}
 		}
-		return best.map { Correction(text: WordEngine.text($0.shown), kind: .grammar, isSure: $0.isSure) }
+		return best.map { Correction(text: WordEngine.text($0.shown), kind: .grammar, isSure: $0.agreement.isSure, isFirm: $0.agreement.isFirm) }
 	}
 
 	/// What the words around say of a word, before its verb is made to agree with its subject.
@@ -996,7 +993,7 @@ public final class WordEngine {
 			guard let whole = shorthands[vocabulary.language]?[typed],
 				languages.count < 2 || behind(vocabulary, context) <= 0
 			else { continue }
-			let written = shape != .lower || context.startsSentence ? letters.write(whole, .title) : whole
+			let written = shape != .lower || context.takesCapital ? letters.write(whole, .title) : whole
 			return written == context.typed ? nil : Correction(text: WordEngine.text(written), kind: .edit)
 		}
 		return nil
@@ -1130,7 +1127,7 @@ public final class WordEngine {
 			best.score - max(0, meant ?? 0) >= marginSign[strength], !contest.isClose(marginSign[strength])
 		else { return nil }
 		let isShifted = plain != sign && !WordEngine.isApostrophe(sign)
-		let isCapital = at == 0 && (isShifted || context(text[..<start]).startsSentence)
+		let isCapital = at == 0 && (isShifted || context(text[..<start]).takesCapital)
 		return Correction(text: WordEngine.text(isCapital ? letters.write(best.shown, .title) : best.shown), kind: kind)
 	}
 
@@ -1164,7 +1161,7 @@ public final class WordEngine {
 			for i in vocabulary.folds(equalTo: letters.fold(typed)) {
 				let word = vocabulary.placeAtFold(i)
 				let meant = vocabulary.word(word)
-				if typed.contains(Letters.apostrophe) ? typed != meant : !keepsAccents(typed, meant) { continue }
+				if typed.contains(Letters.apostrophe) ? typed != meant : !letters.keepsAccents(typed, meant) { continue }
 				let shown = head + letters.write(vocabulary.shown(word), shape)
 				add(shown, shown, .edit, score(place, word) - cost, to: &contest)
 			}
@@ -1506,11 +1503,11 @@ public final class WordEngine {
 		for i in vocabulary.folds(equalTo: plain) {
 			let word = vocabulary.placeAtFold(i)
 			let accented = vocabulary.word(word)
-			guard accented.count == typed.count, accented != typed, keepsAccents(typed, accented) else { continue }
+			guard accented.count == typed.count, accented != typed, letters.keepsAccents(typed, accented) else { continue }
 			add(accented, vocabulary.shown(word), .accent, score(place, word), to: &contest)
 		}
 		guard let listed = vocabulary.accented(plain), listed != typed, vocabulary.place(of: listed) == nil,
-			keepsAccents(typed, listed)
+			letters.keepsAccents(typed, listed)
 		else { return }
 		add(listed, listed, .accent, 0, to: &contest)
 	}

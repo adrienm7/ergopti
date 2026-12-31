@@ -1156,7 +1156,21 @@ FSWriteBytesStrict(Path, Bytes) {
 		; The native write refuses a length of zero: opening already emptied the file.
 		if Bytes.Size && Handle.RawWrite(Bytes, Bytes.Size) != Bytes.Size
 			throw OSError(A_LastError, A_ThisFunc, "Short write to '" . Path . "'.")
+		FSRequireLength(Handle, Bytes.Size, Path)
 	} finally Handle.Close()
+}
+
+; Proves that a file open for writing holds what was written to it. AutoHotkey keeps the
+; last bytes in memory and counts them as written: on a full disk they are lost when the
+; file closes, and Close reports nothing. Call it before closing.
+; @param Handle {File} The open file.
+; @param Bytes {Integer} The size the file must have.
+; @throws {OSError} When the disk took less.
+FSRequireLength(Handle, Bytes, Path) {
+	; Reading the native handle sends the bytes in memory to the disk
+	Native := Handle.Handle
+	if Handle.Length != Bytes
+		throw OSError(A_LastError, A_ThisFunc, "Short write to '" . Path . "'.")
 }
 
 ; Returns stable identity, size and write-time metadata for an already-open file
@@ -1738,9 +1752,6 @@ FSConfigReadUtf8Exact(Path, &NativeOpenError := 0) {
 	static OriginalRead := FSReadUtf8Exact, HandleRead := _FSReadUtf8ExactHandle
 	static Enter := FileReadActivityEnter, Bind := FileReadActivityBind, Leave := FileReadActivityLeave
 	NativeOpenError := 0
-	if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle
-			|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave
-		return false
 	if !FSPathIsAdmissible(Path)
 		return false
 	static GENERIC_READ := 0x80000000
@@ -1769,9 +1780,6 @@ FSConfigReadUtf8Exact(Path, &NativeOpenError := 0) {
 		if Handle == -1
 			NativeOpenError := A_LastError ; Capture the actual failed CreateFileW before cleanup.
 		if Handle != -1 {
-			if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle
-					|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave
-				return false
 			for Owner in [OriginalRead, HandleRead, Enter, Bind, Leave]
 				if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 					return false

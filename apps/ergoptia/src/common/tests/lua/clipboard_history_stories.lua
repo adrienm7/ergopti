@@ -13,6 +13,17 @@ local M = {}
 --- The moment a story starts when no step says one, from the vectors.
 M.NOON = 1798761600000
 
+--- The settings a history starts from, with what a case changes.
+--- @param vectors table Decoded history_vectors.json.
+--- @param changes table|nil
+--- @return table
+function M.settings(vectors, changes)
+	local settings = {}
+	for name, value in pairs(vectors.settings) do settings[name] = value end
+	for name, value in pairs(changes or {}) do settings[name] = value end
+	return settings
+end
+
 local function id_of(history, text)
 	for _, clip in ipairs(history.clips) do
 		if clip.text == text then return clip.id end

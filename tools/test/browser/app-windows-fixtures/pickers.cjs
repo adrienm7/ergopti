@@ -79,7 +79,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals(global
 					{ word: 'zorblax', times: 12 },
 					{ word: 'été', times: 5 }
 				],
-				never: ['brouhaha']
+				never: ['machin']
 			});
 		},
 		ready: '#list button',

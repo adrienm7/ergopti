@@ -10,6 +10,7 @@
 		<link rel="stylesheet" href="style.css" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
+		<script src="../search_status.js"></script>
 		<script src="../host_bridge.js"></script>
 	</head>
 	<body>
@@ -141,12 +142,13 @@
 			</footer>
 		</section>
 
-		<p id="empty" class="empty" role="status" hidden></p>
+		<p id="empty" class="empty" hidden></p>
 
 		<footer id="ftr" class="ftr">
-			<output id="count" class="count" for="search"></output>
 			<button id="btn-edit-current" class="btn-edit-current" type="button" hidden></button>
 			<button id="btn-cancel" class="btn-cancel" type="button" onclick="doCancel()"></button>
+			<!-- Last: Orca would say this line where the footer begins. The style shows it first. -->
+			<output id="count" class="count" for="search"></output>
 		</footer>
 
 		<script src="../program_parameter.js"></script>

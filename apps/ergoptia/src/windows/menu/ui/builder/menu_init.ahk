@@ -695,6 +695,9 @@ _MI_BuildConfigurationMenu() {
 		MenuCommand.NETWORK_CONNECTIONS, Updater_OpenNetworkDocument,
 		MenuCommand.READING_FONT,        (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_FONT, Value),
 		MenuCommand.READING_SPACING,     (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_SPACING, Value),
+		MenuCommand.BACKUP_SAVE,         (*) => BackupMenu_Save(),
+		MenuCommand.BACKUP_RESTORE,      (*) => BackupMenu_Restore(),
+		MenuCommand.BACKUP_COPY,         (*) => BackupMenu_KeepCopy(),
 		ConfigLeaf.CONFIRM_QUIT,         (*) => QuitConfirmation_SetEnabled(!QuitConfirmation_IsEnabled())
 	)
 		Commands[Id] := Callback
@@ -703,6 +706,8 @@ _MI_BuildConfigurationMenu() {
 	StateGetters := Map(
 		ConfigKey.SCRIPT_READING_FONT,    (*) => ReadingPrefs_Get(ConfigLeaf.READING_FONT),
 		ConfigKey.SCRIPT_READING_SPACING, (*) => ReadingPrefs_Get(ConfigLeaf.READING_SPACING),
+		"keystats_enabled",               (*) => MetricsShortcuts.enabled,
+		"daily_copy_enabled",             (*) => KL_Backup_Folder() != "",
 		"confirm_quit_enabled",           QuitConfirmation_IsEnabled)
 	return MenuRenderer_Build("configuration_menu", "Configuration", "", "", "", Commands, StateGetters)
 }

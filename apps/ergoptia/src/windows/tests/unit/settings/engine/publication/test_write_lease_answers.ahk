@@ -238,3 +238,84 @@ _WLA_EmptiedBundle() {
 }
 Test("config lease answers: an altered bundle authorizes nothing (write-lease-altered)",
 	_WLA_EmptiedBundle)
+
+
+
+
+; ============================================
+; ============================================
+; ======= 3/ An owner lost on the way ========
+; ============================================
+; ============================================
+
+; Another thread may take a file over between the moment its owner is admitted and
+; the moment it lets go: the release then refuses and leaves the table as it is.
+_WLA_LostRelease() {
+	Path := _WLA_Path("lost"), State := _ConfigWriteLeaseState()
+	Token := _ConfigWriteLeaseTryAcquire(Path)
+	AssertTrue(Token is Object)
+	Asked := 0
+	Once(*) => ++Asked == 1
+	Refused(Answer, Why) {
+		_LMDB_Watching(Map("_ConfigWriteLeaseOwns", Answer), (*) => AssertFalse(_ConfigWriteLeaseRelease(Token), Why))
+		AssertEqual(1, State.owners.Count, Why . ": the table keeps its owner")
+	}
+	Saved := State.terminal
+	try {
+		Refused(Once, "taken over while it was asked")
+		AssertEqual(2, Asked, "the owner is proved again once nothing can interrupt")
+		State.terminal := {}
+		Refused((*) => true, "a reload nobody issued holds the table")
+		State.terminal := Saved
+		State.owners[Token.key] := { key: Token.key, id: Token.id + 1, kind: Token.kind }
+		Refused((*) => true, "another owner holds the file")
+		Forged := { key: Token.key, id: Token.id, kind: Token.kind }
+		State.owners[Token.key] := Forged
+		_LMDB_Watching(Map("_ConfigWriteLeaseOwns", (*) => true),
+			(*) => AssertFalse(_ConfigWriteLeaseRelease(Forged), "a copy was never issued"))
+		AssertTrue(State.owners[Token.key] == Forged)
+		State.owners.Delete(Token.key)
+		_LMDB_Watching(Map("_ConfigWriteLeaseOwns", (*) => true),
+			(*) => AssertFalse(_ConfigWriteLeaseRelease(Token), "nobody holds the file any more"))
+	} finally {
+		State.terminal := Saved, State.owners[Token.key] := Token
+		AssertTrue(_ConfigWriteLeaseRelease(Token), "the real owner still lets go")
+	}
+}
+Test("config lease answers: a file taken over is not released (write-lease-lost)", _WLA_LostRelease)
+
+_WLA_LostTerminal() {
+	Decorated := [_WLA_Path("decorated")]
+	Decorated.Note := 1
+	AssertFalse(_ConfigWriteTerminalTryAcquire(Decorated), "a list that carries more than paths is refused")
+	Bundle := _ConfigWriteTerminalTryAcquire([_WLA_Path("member")])
+	AssertTrue(Bundle is Object)
+	Lost(Fn, Why) => _LMDB_Watching(Map("_ConfigWriteLeaseOwns", (*) => false), (*) => AssertFalse(Fn.Call(Bundle), Why))
+	try {
+		Lost(_ConfigWriteTerminalAuthorize, "no shutdown is authorized over a lost file")
+		AssertFalse(Bundle.authorized)
+		AssertTrue(_ConfigWriteTerminalAuthorize(Bundle))
+		Lost(_ConfigWriteTerminalClaimShutdown, "nor claimed")
+		AssertFalse(Bundle.shutdown_claimed)
+		AssertTrue(_ConfigWriteTerminalClaimShutdown(Bundle))
+		Lost(_ConfigWriteTerminalCancelShutdown, "nor given back")
+		AssertTrue(Bundle.authorized && Bundle.shutdown_claimed, "a refused cancel leaves the claim")
+		_LMDB_Watching(Map("_ConfigWriteTerminalTryAcquire", (Paths, Owner := 0, Retire := false) => !Retire),
+			(*) => AssertFalse(_ConfigWriteTerminalRelease(Bundle), "a barrier that cannot be retired stays"))
+		AssertTrue(_ConfigWriteTerminalIsActive(), "every file is still held")
+		AssertEqual(1, _ConfigWriteLeaseOwners().Count)
+	} finally AssertTrue(_ConfigWriteTerminalRelease(Bundle))
+}
+Test("config lease answers: a reload that lost a file stops nothing (write-lease-lost-terminal)", _WLA_LostTerminal)
+
+; The first messages of a start arrive before the configuration path is known.
+_WLA_BeforeConfiguration() {
+	global ConfigurationFile
+	Had := IsSet(ConfigurationFile), Saved := Had ? ConfigurationFile : ""
+	try {
+		ConfigurationFile := unset
+		AssertFalse(ConfigWriteAcquireLifecycleBundle(_WLA_Path("early")), "no path is known yet")
+		AssertFalse(_ConfigWriteTerminalIsActive())
+	} finally ConfigurationFile := Had ? Saved : unset
+}
+Test("config lease answers: no reload before the configuration is known (write-lease-early)", _WLA_BeforeConfiguration)

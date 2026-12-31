@@ -225,6 +225,7 @@ _MLG_ConfigurationRowsInOrder() {
 	; Each group under its « — Title — » header (maintainer, 2026-11-24)
 	AssertEqual("header menu.configuration.header_reset, scope_restore, scope_clear, ---, "
 		. "header menu.configuration.header_files, clean_unused_keys, config_folder, setup_wizard, ---, "
+		. "header menu.configuration.header_backup, backup_save, backup_restore, backup_copy, ---, "
 		. "header menu.configuration.header_network, proxy_override, network_connections, ---, "
 		. "header menu.configuration.header_accessibility, reading_font, reading_spacing, ---, "
 		. "header menu.configuration.header_quit, confirm_quit",

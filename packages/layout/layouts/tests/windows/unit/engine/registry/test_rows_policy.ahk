@@ -416,9 +416,12 @@ for _LRPN_Scan in ["SC002", "SC029", "SC00C", "SC00D"]
 
 
 _LRCC_ChildSource(BodyName := "fixtures\layouts\row_control_body.ahk", AdditionalSource := "") {
-	Source := FileRead(_DriverProductionFileForSymbol("RemapKey"), "UTF-8")
-	Start := InStr(Source, "; ======= 7/ CONTROL LAYER")
-	AssertTrue(Start > 0, "the actual control layer must be found")
+	Source := _DriverHotkeysAsDeclared(FileRead(_DriverProductionFileForSymbol("RemapKey"), "UTF-8"))
+	; The control layer starts at the criterion of its first hotkey, the paste.
+	Paste := InStr(Source, "`n^SC02F::")
+	AssertTrue(Paste > 0, "the actual control layer must be found")
+	Start := InStr(Source, "#HotIf ", , Paste, -1)
+	AssertTrue(Start > 0, "the paste must have a criterion")
 	Extra := "", Plan := [], Gates := 0
 	for Line in StrSplit(SubStr(Source, Start), "`n") {
 		if RegExMatch(Line, "^#HotIf (.+)$", &Match) {
@@ -537,8 +540,7 @@ _LRNX_Case(Mode) {
 		Record["window"] := Gui(, "Ergopti external native row receiver")
 		Record["edit"] := Record["window"].AddEdit("w320 r3")
 		Record["window"].Show()
-		WinActivate("ahk_id " . Record["window"].Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Record["window"].Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the parent-owned external receiver must acquire focus")
+		TestWindowInFront(Record["window"].Hwnd)
 		Record["edit"].Focus()
 		for Name in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
 			AssertTrue(!GetKeyState(Name, "P") && !GetKeyState(Name), "release modifiers before native external row input")

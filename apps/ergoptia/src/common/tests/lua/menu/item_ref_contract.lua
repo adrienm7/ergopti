@@ -81,6 +81,31 @@ function M.register(helpers, vectors_path, manifest_path, platform)
 			end
 		end)
 
+		helpers.it("names no switch that lets personal code run (user-code-by-key)", function()
+			local root = read_json(manifest_path)
+			local defaults = read_json((manifest_path:gsub("menu/data/[^/]*$", "updater/data/defaults.json")))
+			local switches = defaults.config_backup.personal_code.switches
+			helpers.assert_true(#switches > 0, "the backup rules name the switches")
+			local offered = {}
+			for _, entry in ipairs(Ref.bindable_rows(root)) do offered[entry.menu_key .. "/" .. entry.row] = true end
+			for _, switch in ipairs(switches) do
+				local feature, seen = switch:gsub("%.enabled$", ""), 0
+				for menu_key, rows in pairs(root) do
+					for _, item in ipairs(type(rows) == "table" and rows or {}) do
+						if type(item) == "table" and (item.path == feature or item.path == switch) then
+							seen = seen + 1
+							local base = menu_key .. "/" .. Ref.row_name(item)
+							helpers.assert_eq(offered[base], nil, base .. " is not offered")
+							for _, mode in ipairs({ ":on", ":off", ":toggle" }) do
+								helpers.assert_eq({ Ref.resolve(root, platform, base .. mode) }, { nil, "click_only" }, base .. mode)
+							end
+						end
+					end
+				end
+				helpers.assert_true(seen > 0, switch .. " has its row in the menu")
+			end
+		end)
+
 		helpers.it("runs a reference through the built row, reading the tick for on and off", function()
 			local decoded = read_json(vectors_path)
 			local tags, calls = {}, {}

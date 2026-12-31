@@ -1192,7 +1192,7 @@ function M.fingerprint(sqlite_path, through_date, pacer)
 	return table.concat(parts, "|")
 end
 
---- The history opened to be read (statement_reader.lua); the caller closes it.
-M.open = _open
+--- What opens the history to be read; the caller closes it.
+M.open, M.safe_query = _open, _safe_query
 
 return M

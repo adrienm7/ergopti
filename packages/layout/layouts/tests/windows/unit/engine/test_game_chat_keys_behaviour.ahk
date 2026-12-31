@@ -102,8 +102,7 @@ _GCKB_Foreground() {
 	Window := Gui()
 	try {
 		Window.Show("w120 h60")
-		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000) != 0)
+		TestWindowInFront(Window.Hwnd)
 		SplitPath(A_AhkPath, &Own)
 		AssertEqual(StrLower(Own), _GCM_ForegroundApp(), "the executable in front, in lower case")
 	} finally Window.Destroy()

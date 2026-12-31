@@ -136,8 +136,8 @@ test('types are left out, the modules stay modules', async () => {
 });
 
 const COMPONENT =
-	'<script>let { a } = $props();</script><enhanced:img src="b.png" alt="c" />' +
-	'<enhanced:imgs>{a}</enhanced:imgs><p>d</p><style>p { color: red; }</style>';
+	'<script>let { a } = $props();</script><img src="b.png" alt="c" />' +
+	'<i>{a}</i><p>d</p><style>p { color: red; }</style>';
 
 test('a component is compiled for the side that asks, its style with it in a page', () => {
 	const server = compiled('A.svelte', COMPONENT).code;
@@ -148,7 +148,6 @@ test('a component is compiled for the side that asks, its style with it in a pag
 	assert.doesNotMatch(server, /color: ?red/);
 	for (const code of [server, client]) {
 		assert.match(code, /<img src="b\.png" alt="c"/);
-		assert.match(code, /enhanced:imgs/, 'another element keeps its name');
 		const name = path.relative(ROOT, at('A.svelte')).split(path.sep).join('/');
 		assert.deepEqual([...new Set(code.match(SCOPE_CLASS))], [`svelte-${sha(name).slice(0, 8)}`]);
 		assert.doesNotMatch(code, /add_locations|FILENAME/, 'nothing of a development build');

@@ -35,6 +35,11 @@ local EXPECTED = {
 	"menu.global.setup_wizard",
 	"menu.global.permissions_assistant",
 	"-",
+	"— menu.configuration.header_backup —",
+	"menu.configuration.backup_save",
+	"menu.configuration.backup_restore",
+	"menu.configuration.backup_copy",
+	"-",
 	"— menu.configuration.header_network —",
 	"menu.debug.proxy_override",
 	"menu.configuration.network_connections",
@@ -103,7 +108,7 @@ end
 -- ================================
 
 helpers.describe("configuration submenu (macOS): its rows, in order", function()
-	helpers.it("draws the five configuration rows in their declared groups", function()
+	helpers.it("draws the configuration rows in their declared groups", function()
 		local rows = configuration_rows(false, {})
 		helpers.assert_true(type(rows) == "table", "the tray must carry the Configuration submenu")
 		local drawn = {}

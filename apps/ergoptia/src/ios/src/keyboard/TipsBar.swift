@@ -48,10 +48,10 @@ final class TipsBar: UIView {
 		didSet { if isQuiet != oldValue { shown = nil } }
 	}
 	var onTip: ((Tip) -> Void)?
-	/// An offer was held: the bar asks whether to forget it.
-	var onForget: ((Tip) -> Void)?
-	/// Whether an offer may be forgotten.
-	var canForget: ((Tip) -> Bool)?
+	/// What a long press on an offer asks; nothing when it does nothing.
+	var answers: ((Tip) -> [Typist.Answer])?
+	/// An offer was held, and the user answered.
+	var onAnswer: ((Typist.Answer, Tip) -> Void)?
 	var onButton: ((KeyKind) -> Void)?
 	private let scroll = UIScrollView()
 	private let stack = UIStackView()
@@ -147,9 +147,17 @@ final class TipsBar: UIView {
 
 	func show(_ tips: [Tip]) {
 		if tips == shown { return }
+		announce(Tip.announced(in: tips, after: shown ?? []))
 		shown = tips
 		showsButtons = false
 		fillLetters()
+	}
+
+	/// Tells VoiceOver of a hotstring, once it has said the letter just typed.
+	private func announce(_ tip: Tip?) {
+		guard let tip, UIAccessibility.isVoiceOverRunning else { return }
+		let text = NSAttributedString(string: tip.spoken(star: KeySign.name(.star)), attributes: [.accessibilitySpeechQueueAnnouncement: true])
+		UIAccessibility.post(notification: .announcement, argument: text)
 	}
 
 	/// What stands beside the keys: the offers, or the buttons when there are none or when they were asked for.
@@ -211,25 +219,36 @@ final class TipsBar: UIView {
 		fill([label])
 	}
 
-	/// Asks whether to forget an offer, in its place, until the next key.
-	private func ask(_ tip: Tip) {
+	private static func name(_ answer: Typist.Answer) -> String {
+		switch answer {
+		case .learn: "Apprendre"
+		case .forget: "Oublier"
+		case .keep: "Garder"
+		}
+	}
+
+	/// Asks whether to learn or to forget an offer, in its place, until the next key.
+	private func ask(_ tip: Tip, _ answers: [Typist.Answer]) {
 		shown = nil
-		func answer(_ text: String, _ id: String, _ isYes: Bool) -> UIButton {
+		func button(_ answer: Typist.Answer) -> UIButton {
+			let name = TipsBar.name(answer)
+			let (text, id) = switch answer {
+			case .learn(let word): ("\(name) « \(word) »", "tip-learn")
+			case .forget(let word): ("\(name) « \(word) »", "tip-forget")
+			case .keep: (name, "tip-keep")
+			}
 			var configuration = UIButton.Configuration.plain()
 			configuration.title = text
 			configuration.titleLineBreakMode = .byTruncatingMiddle
 			configuration.baseForegroundColor = UIColor(look.palette.dress(.hide).ink)
 			let button = UIButton(
 				configuration: configuration,
-				primaryAction: UIAction { [weak self] _ in if isYes { self?.onForget?(tip) } else { self?.onKeep?() } })
+				primaryAction: UIAction { [weak self] _ in self?.onAnswer?(answer, tip) })
 			button.accessibilityIdentifier = id
 			return button
 		}
-		fill([answer("Oublier « \(tip.label) »", "tip-forget", true), answer("Garder", "tip-keep", false)])
+		fill(answers.map(button))
 	}
-
-	/// The offer that was held stays.
-	var onKeep: (() -> Void)?
 
 	/// The right end beside the offers: the way to the emojis, the buttons that stay, and the name of the layout last.
 	private func fillAlways(_ kinds: [KeyKind]) {
@@ -278,7 +297,7 @@ final class TipsBar: UIView {
 		if scroll.bounds.size != fitted { fitOffers() }
 	}
 
-	/// Keeps the first offers in sight: a long one is cut rather than the next ones pushed out.
+	/// Keeps the first offers in sight: the last ones leave their room before the first one is cut.
 	private func fitOffers() {
 		NSLayoutConstraint.deactivate(widths)
 		widths = []
@@ -289,7 +308,9 @@ final class TipsBar: UIView {
 		let height = fitted.height - CGFloat(choices.over)
 		guard fitted.width > 0, height > 0, !offers.isEmpty else { return }
 		let place = Double(fitted.width - 2 * TipsBar.inset)
-		let sizes = TipWidths.all(offers.map { Double($0.width(height)) }, width: place, gap: choices.gap, fills: choices.fills)
+		let whole = Set(offers.indices.filter { offers[$0].tip.isWhole })
+		let sizes = TipWidths.all(
+			offers.map { Double($0.width(height)) }, whole: whole, width: place, gap: choices.gap, fills: choices.fills)
 		if choices.centers, sizes.count == 1 {
 			let from = Double(scroll.frame.minX + TipsBar.inset)
 			stackStart.constant += CGFloat(TipWidths.start(of: sizes[0], from: from, place: place, bar: Double(bounds.width)))
@@ -327,7 +348,7 @@ final class TipsBar: UIView {
 		let isOn = kind == .quiet && isQuiet == true
 		if isShort { configuration.contentInsets = .zero }
 		if kind == .space, isShort {
-			configuration.title = "␣"
+			configuration.title = KeySign.space
 		} else if kind == .layouts, !isShort {
 			configuration.title = layoutName
 			configuration.titleLineBreakMode = .byTruncatingTail
@@ -355,7 +376,8 @@ final class TipsBar: UIView {
 	private func offer(_ tip: Tip) -> UIView {
 		let offer = OfferView(tip: tip, look: look, choices: choices)
 		offer.addAction(UIAction { [weak self] _ in self?.onTip?(tip) }, for: .touchUpInside)
-		if canForget?(tip) == true { offer.onHold = { [weak self] in self?.ask(tip) } }
+		let answers = answers?(tip) ?? []
+		if let first = answers.first { offer.hold(TipsBar.name(first)) { [weak self] in self?.ask(tip, answers) } }
 		return offer
 	}
 }
