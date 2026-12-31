@@ -8869,5 +8869,11 @@
 	"phone_widgets.tip.learn_words": "Утримуйте слово на панелі, щоб клавіатура його забула.",
 	"phone_widgets.tip.clip_search": "У буфері обміну є пошук за старими записами.",
 	"phone_widgets.tip.theme_night": "Уночі клавіатура може вмикати іншу тему.",
-	"phone_widgets.tip.one_hand": "Клавіатуру можна зсунути до краю для набору одним великим пальцем."
+	"phone_widgets.tip.one_hand": "Клавіатуру можна зсунути до краю для набору одним великим пальцем.",
+	"phone_widgets.theme.petrol": "Петроль",
+	"phone_widgets.theme.blue": "Синя ніч",
+	"phone_widgets.theme.violet": "Фіолетова",
+	"phone_widgets.theme.rose": "Рожева",
+	"phone_widgets.theme.green": "Зелена",
+	"phone_widgets.theme.amber": "Бурштинова"
 }

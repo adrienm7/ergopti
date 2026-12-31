@@ -8869,5 +8869,11 @@
 	"phone_widgets.tip.learn_words": "बार के किसी शब्द को दबाकर रखने से कीबोर्ड उसे भूल जाता है।",
 	"phone_widgets.tip.clip_search": "क्लिपबोर्ड में पुरानी कॉपी खोजी जा सकती हैं।",
 	"phone_widgets.tip.theme_night": "रात में कीबोर्ड दूसरी थीम ले सकता है।",
-	"phone_widgets.tip.one_hand": "एक अंगूठे से टाइप करने के लिए कीबोर्ड एक तरफ़ सिमट सकता है।"
+	"phone_widgets.tip.one_hand": "एक अंगूठे से टाइप करने के लिए कीबोर्ड एक तरफ़ सिमट सकता है।",
+	"phone_widgets.theme.petrol": "पेट्रोल",
+	"phone_widgets.theme.blue": "गहरा नीला",
+	"phone_widgets.theme.violet": "बैंगनी",
+	"phone_widgets.theme.rose": "गुलाबी",
+	"phone_widgets.theme.green": "हरा",
+	"phone_widgets.theme.amber": "अंबर"
 }

@@ -8869,5 +8869,11 @@
 	"phone_widgets.tip.learn_words": "Un appui long sur un mot de la barre permet de l’oublier.",
 	"phone_widgets.tip.clip_search": "Le presse-papiers a une recherche pour les anciennes copies.",
 	"phone_widgets.tip.theme_night": "Le clavier peut porter un autre thème la nuit.",
-	"phone_widgets.tip.one_hand": "Le clavier peut se serrer d’un côté, pour un seul pouce."
+	"phone_widgets.tip.one_hand": "Le clavier peut se serrer d’un côté, pour un seul pouce.",
+	"phone_widgets.theme.petrol": "Pétrole",
+	"phone_widgets.theme.blue": "Bleu nuit",
+	"phone_widgets.theme.violet": "Violet",
+	"phone_widgets.theme.rose": "Rose",
+	"phone_widgets.theme.green": "Vert",
+	"phone_widgets.theme.amber": "Ambre"
 }

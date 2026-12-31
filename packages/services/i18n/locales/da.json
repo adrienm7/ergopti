@@ -8869,5 +8869,11 @@
 	"phone_widgets.tip.learn_words": "Hold et ord i bjælken nede for at glemme det.",
 	"phone_widgets.tip.clip_search": "Udklipsholderen har en søgning til gamle udklip.",
 	"phone_widgets.tip.theme_night": "Tastaturet kan have et andet tema om natten.",
-	"phone_widgets.tip.one_hand": "Tastaturet kan rykke ud til den ene side, til en enkelt tommelfinger."
+	"phone_widgets.tip.one_hand": "Tastaturet kan rykke ud til den ene side, til en enkelt tommelfinger.",
+	"phone_widgets.theme.petrol": "Petroleum",
+	"phone_widgets.theme.blue": "Natblå",
+	"phone_widgets.theme.violet": "Violet",
+	"phone_widgets.theme.rose": "Rosa",
+	"phone_widgets.theme.green": "Grøn",
+	"phone_widgets.theme.amber": "Rav"
 }

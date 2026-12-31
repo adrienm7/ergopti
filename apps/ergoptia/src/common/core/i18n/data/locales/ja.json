@@ -8869,5 +8869,11 @@
 	"phone_widgets.tip.learn_words": "バーの単語を長押しすると、その単語を忘れさせることができます。",
 	"phone_widgets.tip.clip_search": "クリップボードでは、以前のコピーを検索できます。",
 	"phone_widgets.tip.theme_night": "夜だけキーボードを別のテーマにできます。",
-	"phone_widgets.tip.one_hand": "キーボードを片側に寄せて、親指1本で打てます。"
+	"phone_widgets.tip.one_hand": "キーボードを片側に寄せて、親指1本で打てます。",
+	"phone_widgets.theme.petrol": "ペトロール",
+	"phone_widgets.theme.blue": "ミッドナイト",
+	"phone_widgets.theme.violet": "バイオレット",
+	"phone_widgets.theme.rose": "ピンク",
+	"phone_widgets.theme.green": "グリーン",
+	"phone_widgets.theme.amber": "アンバー"
 }

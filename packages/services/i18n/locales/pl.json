@@ -8869,5 +8869,11 @@
 	"phone_widgets.tip.learn_words": "Przytrzymanie słowa na pasku pozwala je zapomnieć.",
 	"phone_widgets.tip.clip_search": "W schowku można wyszukiwać starsze wpisy.",
 	"phone_widgets.tip.theme_night": "W nocy klawiatura może mieć inny motyw.",
-	"phone_widgets.tip.one_hand": "Klawiatura może zsunąć się na bok, do pisania jednym kciukiem."
+	"phone_widgets.tip.one_hand": "Klawiatura może zsunąć się na bok, do pisania jednym kciukiem.",
+	"phone_widgets.theme.petrol": "Morski",
+	"phone_widgets.theme.blue": "Nocny",
+	"phone_widgets.theme.violet": "Fioletowy",
+	"phone_widgets.theme.rose": "Różowy",
+	"phone_widgets.theme.green": "Zielony",
+	"phone_widgets.theme.amber": "Bursztynowy"
 }

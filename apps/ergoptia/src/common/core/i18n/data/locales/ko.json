@@ -8869,5 +8869,11 @@
 	"phone_widgets.tip.learn_words": "표시줄의 단어를 길게 누르면 그 단어를 잊게 할 수 있습니다.",
 	"phone_widgets.tip.clip_search": "클립보드에서 예전에 복사한 항목을 검색할 수 있습니다.",
 	"phone_widgets.tip.theme_night": "밤에는 키보드에 다른 테마를 쓸 수 있습니다.",
-	"phone_widgets.tip.one_hand": "키보드를 한쪽으로 모아 엄지 하나로 칠 수 있습니다."
+	"phone_widgets.tip.one_hand": "키보드를 한쪽으로 모아 엄지 하나로 칠 수 있습니다.",
+	"phone_widgets.theme.petrol": "페트롤",
+	"phone_widgets.theme.blue": "미드나이트",
+	"phone_widgets.theme.violet": "보라",
+	"phone_widgets.theme.rose": "분홍",
+	"phone_widgets.theme.green": "초록",
+	"phone_widgets.theme.amber": "앰버"
 }

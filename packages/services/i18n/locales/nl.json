@@ -8869,5 +8869,11 @@
 	"phone_widgets.tip.learn_words": "Houd een woord in de balk ingedrukt om het te vergeten.",
 	"phone_widgets.tip.clip_search": "Het klembord heeft een zoekfunctie voor oude items.",
 	"phone_widgets.tip.theme_night": "Het toetsenbord kan ’s nachts een ander thema krijgen.",
-	"phone_widgets.tip.one_hand": "Het toetsenbord kan naar één kant schuiven, voor één duim."
+	"phone_widgets.tip.one_hand": "Het toetsenbord kan naar één kant schuiven, voor één duim.",
+	"phone_widgets.theme.petrol": "Petrol",
+	"phone_widgets.theme.blue": "Nachtblauw",
+	"phone_widgets.theme.violet": "Paars",
+	"phone_widgets.theme.rose": "Roze",
+	"phone_widgets.theme.green": "Groen",
+	"phone_widgets.theme.amber": "Amber"
 }

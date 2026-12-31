@@ -5141,6 +5141,18 @@
 		"phone_widgets.option.period": {
 			"reason": "loanword-or-cognate",
 			"locales": ["sv"]
+		},
+		"phone_widgets.theme.petrol": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "nl", "no", "sv", "tr"]
+		},
+		"phone_widgets.theme.violet": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr"]
+		},
+		"phone_widgets.theme.amber": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
 		}
 	}
 }
