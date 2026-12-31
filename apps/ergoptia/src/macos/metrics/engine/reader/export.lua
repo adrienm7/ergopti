@@ -575,13 +575,14 @@ BEGIN SELECT RAISE(IGNORE); END;
 --- replaced it may number the same rows otherwise, or no longer hold them. Its purges
 --- stay, under numbers no file gives, so that they hide none of its rows.
 local function _forget_rows_sql(db, device_id)
-	local device = Literal.escape(device_id)
 	local lines = { "BEGIN TRANSACTION;" }
-	for row in db:nrows("SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name;") do
-		lines[#lines + 1] = string.format("DELETE FROM %s WHERE device_id='%s'%s;", row.name, device,
-			row.name == "events_system" and " AND action<>'" .. Maintenance.TOMBSTONE_ACTION .. "'" or "")
+	for row in db:nrows(Queries.render("ledger.event_tables", "native", {})) do
+		lines[#lines + 1] = row.name == "events_system"
+			and Queries.render("ledger.forget_system_rows", "native",
+				{ device_id = device_id, kept_action = Maintenance.TOMBSTONE_ACTION })
+			or Queries.render("ledger.forget_rows", "native", { table = row.name, device_id = device_id })
 	end
-	lines[#lines + 1] = string.format("UPDATE events_system SET id=-rowid WHERE device_id='%s';", device)
+	lines[#lines + 1] = Queries.render("ledger.renumber_purges", "native", { device_id = device_id })
 	return table.concat(lines, "\n") .. "\nCOMMIT;\n"
 end
 

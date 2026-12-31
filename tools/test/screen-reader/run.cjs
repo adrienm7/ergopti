@@ -54,11 +54,10 @@ const {
 } = require('../lib/app-window-host.cjs');
 const { WINDOWS } = require('../browser/app-windows-fixtures.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
 const STATIC_ROOT = APP_SERVE_ROOT;
-const UI = `/${APP_FOLDER}/_shared/ui/`;
+const UI = `/${APP_FOLDER}/common/ui/`;
 const MANIFEST = JSON.parse(
-	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'ui', 'apps.manifest.json'), 'utf8')
+	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, 'common', 'ui', 'apps.manifest.json'), 'utf8')
 );
 const BASELINE_PATH = path.join(__dirname, 'baseline.json');
 // Tab stops announced per target: enough to meet each kind of control a
@@ -270,6 +269,25 @@ async function liveTarget(reader, page, state) {
 			...(reader.name === 'dry' ? phrases.liveRegionAppearedProblems(appeared) : [])
 		]
 	};
+}
+
+/**
+ * Runs a live state, once more when it found a new problem, and keeps the new ones
+ * both runs found.
+ * @param {function(): Promise<{texts: string[], said: string[], problems: string[]}>} runState
+ * @param {function(string): boolean} isNew Whether the baseline lacks a problem.
+ * @returns {Promise<{texts: string[], said: string[], problems: string[]}>} The first run.
+ */
+async function confirmedLive(runState, isNew) {
+	const live = await runState();
+	if (!live.problems.some(isNew)) return live;
+	// One that fails answers nothing: the first run stands.
+	const again = await runState().catch(() => null);
+	if (!again) return live;
+	const problems = live.problems.filter(
+		(problem) => !isNew(problem) || again.problems.includes(problem)
+	);
+	return { ...live, problems };
 }
 
 // The calibration page: a polite status and an alert, each filled once.
@@ -569,14 +587,13 @@ async function main(args = process.argv.slice(2)) {
 		// misses.
 		let calibration = null;
 		const calibrate = async () => {
-			if (calibration) return calibration;
+			if (calibration) return;
 			calibration = await liveCalibration(reader, browser, origin);
 			report['calibration/live'] = calibration;
 			if (!calibration.measurable)
 				console.log(
 					`  ${readerName}: its transcript held no live-region announcement on the calibration page; live states not measured`
 				);
-			return calibration;
 		};
 		for (const target of targets) {
 			if (target.kind === 'native') {
@@ -669,19 +686,14 @@ async function main(args = process.argv.slice(2)) {
 			if (target.kind === 'window' && calibration.measurable)
 				for (const state of target.window.states || []) {
 					try {
-						const live = await liveOnce(state);
+						const live = await confirmedLive(
+							() => liveOnce(state),
+							(problem) => !known.has(target.id + ' | live | ' + state.name + ': ' + problem)
+						);
 						liveTexts += live.texts.length;
-						const isNew = (problem) =>
-							!known.has(target.id + ' | live | ' + state.name + ': ' + problem);
-						let problems = live.problems;
-						if (problems.some(isNew)) {
-							const again = await liveOnce(state);
-							problems = problems.filter(
-								(problem) => !isNew(problem) || again.problems.includes(problem)
-							);
-						}
 						walked.heard.live.push(state.name + ' ← ' + live.said.join(' | '));
-						for (const problem of problems) walked.problems.live.push(state.name + ': ' + problem);
+						for (const problem of live.problems)
+							walked.problems.live.push(state.name + ': ' + problem);
 					} catch (error) {
 						liveSkipped.push(state.name + ': ' + error.message.split('\n')[0]);
 					}
@@ -751,6 +763,7 @@ module.exports = {
 	CALIBRATION_TEXTS,
 	baselineFromReport,
 	compare,
+	confirmedLive,
 	ended,
 	liveCalibration,
 	partOf,

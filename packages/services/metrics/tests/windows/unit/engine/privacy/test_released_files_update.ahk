@@ -4,7 +4,7 @@
 ; MODULE: Update Of Released Metrics Files (Windows)
 ; DESCRIPTION:
 ; Seals copies of the ledger that the released 1.2.0 wrote
-; (_shared/tests/corpus/keystats/released_files): never encrypted, encrypted from
+; (common/tests/corpus/keystats/released_files): never encrypted, encrypted from
 ; the start, and stopped inside its own conversion, with the stage it left. The
 ; process is stopped after every step, then reads the journal rows 1.2.0 had not
 ; stored yet. Uses the fixtures of test_text_migration.ahk.
@@ -12,7 +12,7 @@
 
 #Requires AutoHotkey v2.0
 
-global _KLRel_Folder := A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\released_files\"
+global _KLRel_Folder := A_ScriptDir . "\..\..\common\tests\corpus\keystats\released_files\"
 global KLREL_DEVICE := "00000000-0000-4000-8000-00000000000a"
 ; More processes than one update can need.
 global KLREL_MOST_STARTS := 120

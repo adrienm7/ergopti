@@ -50,7 +50,7 @@ helpers.describe("the copies of a row whose text is sealed", function()
 
 	helpers.it("waits for the vault instead of guessing while it is locked", function()
 		local locked = Memory.vault(true)
-		helpers.assert_eq(outcome(sealed(1, 1, "k1", "a"), sealed(1, 1, "k22", "a"), locked), { "failed", "the vault is locked" })
+		helpers.assert_eq(outcome(sealed(1, 1, "k1", "a"), sealed(1, 1, "k22", "a"), locked), { "failed", "vault_locked" })
 	end)
 
 	helpers.it("needs no vault to tell an empty text from one in clear", function()

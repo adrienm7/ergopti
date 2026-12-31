@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Real Log Leak Scanner
  * DESCRIPTION:
- * Runs the page-side redactor (_shared/ui/redact.js) over the real daily logs of
+ * Runs the page-side redactor (common/ui/redact.js) over the real daily logs of
  * this machine and counts, per leak class, what the raw logs hold and what is
  * still there after redaction. It prints counts only, never log content, so its
  * output can be pasted into an issue. A class that survives redaction is a rule
@@ -31,7 +31,7 @@ const vm = require('vm');
 const AppDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 
 /**
  * Loads the page-side redactor exactly as the diagnostics page does.
@@ -40,7 +40,7 @@ const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 function loadRedactor() {
 	const file = path.join(SHARED, 'ui', 'redact.js');
 	const sandbox = { window: {} };
-	vm.runInNewContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
+	vm.runInNewContext(String(fs.readFileSync(file)), sandbox, { filename: file });
 	if (!sandbox.window.ErgoptiRedact)
 		throw new Error('redact.js did not define window.ErgoptiRedact');
 	return sandbox.window.ErgoptiRedact;
@@ -113,13 +113,17 @@ if (!fs.existsSync(dir)) {
 }
 const Redact = loadRedactor();
 const rules = JSON.parse(
-	fs.readFileSync(path.join(SHARED, 'diagnostics', 'data', 'redaction.json'), 'utf8')
+	fs.readFileSync(path.join(SHARED, 'diagnostics', 'data', 'redaction.json'))
 );
 const context = { home, user, config_dir: configDir || undefined, case_insensitive: folded };
 const raw = [];
 for (const name of fs.readdirSync(dir))
 	if (name.endsWith('.log'))
 		raw.push(...fs.readFileSync(path.join(dir, name), 'utf8').split(/\r?\n/));
+if (!raw.some((line) => line.trim())) {
+	console.error(`[FAIL] no line of log in ${path.basename(dir)}`);
+	process.exit(1);
+}
 const redacted = raw.map((line) => Redact.apply(line, rules, context));
 const before = count(raw);
 const after = count(redacted);

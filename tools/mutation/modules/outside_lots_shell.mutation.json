@@ -1,0 +1,283 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "shell",
+			"mutate": ["{ergoptia.linux}/uninstall.sh"],
+			"tests": ["{tools.test}/shipped_shell/uninstall_*.test.cjs"]
+		},
+		{
+			"lane": "shell",
+			"mutate": ["{ergoptia.linux}/install.sh"],
+			"tests": ["{tools.test}/shipped_shell/install_*.test.cjs"]
+		},
+		{
+			"lane": "shell",
+			"mutate": [
+				"{ergopti.linux.xkb_installation}/install.sh",
+				"{ergopti.linux.xkb_installation}/detect_installation_method.sh"
+			],
+			"tests": ["{tools.test}/shipped_shell/xkb_*.test.cjs"]
+		},
+		{
+			"lane": "shell",
+			"mutate": ["{updater.package}/_generated/macos/adapters/release_stage.sh"],
+			"tests": ["{tools.test}/shipped_shell/release_stage_*.test.cjs"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{updater.package}/_generated/macos/adapters/release_stage.sh",
+			"source": "[ \"$receipt_bytes\" -le 128 ] || exit 10",
+			"original": "[ \"$receipt_bytes\" -le 128 ] || exit 10",
+			"replacement": ":",
+			"reason": "The longest receipt the forms below accept is far shorter than 128 bytes, so a longer one matches none of them, leaves accepted_reason empty and exits 10 as well, without a word."
+		},
+		{
+			"file": "{updater.package}/_generated/macos/adapters/release_stage.sh",
+			"source": "[ \"$receipt_bytes\" -le 128 ] || exit 10",
+			"original": "-le",
+			"replacement": "-lt",
+			"reason": "Only a receipt of exactly 128 bytes is judged otherwise. No accepted form is that long, so it leaves accepted_reason empty and exits 10 as well, without a word."
+		},
+		{
+			"file": "{updater.package}/_generated/macos/adapters/release_stage.sh",
+			"source": "[ \"$receipt_bytes\" -le 128 ] || exit 10",
+			"original": " || exit 10",
+			"replacement": "",
+			"reason": "The script does not stop on a failed test, and a receipt over 128 bytes matches none of the accepted forms, all far shorter: accepted_reason stays empty and it exits 10 as well."
+		},
+		{
+			"file": "{updater.package}/_generated/macos/adapters/release_stage.sh",
+			"source": "\"{\\\"reason\\\":\\\"$reason\\\",\\\"success\\\":$success,\\\"version\\\":1}\") accepted_reason=$reason; break ;;",
+			"original": "break",
+			"replacement": "continue",
+			"reason": "The reason stands between quotes in each form, so no later reason of the list matches the same receipt: the loop ends with the same accepted_reason."
+		},
+		{
+			"file": "{updater.package}/_generated/macos/adapters/release_stage.sh",
+			"source": "'*) exit 26 ;;",
+			"original": "exit 26",
+			"replacement": "exit 0",
+			"reason": "The line that counts the designations let exactly one through, and sed gives one line for it, so the requirement never holds a newline and this branch is never taken."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable has a value or a default when it is expanded, as long as bash runs the script as a file, which the menu, the package and the documentation all do; only a script fed on standard input lacks BASH_SOURCE."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "No pipeline has a member that can fail before its last one unseen: each starts with the printf builtin writing to a digest program, and that program, last in its pipeline, gives the status."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "GUI_ERROR=",
+			"original": "GUI_ERROR=",
+			"replacement": ":",
+			"reason": "The text is read only when GUI_TITLE is set, and --gui assigns the title and the text in the same line, so the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "SNAPSHOT_SOURCES=()",
+			"original": "SNAPSHOT_SOURCES=()",
+			"replacement": ":",
+			"reason": "The whole array is assigned from OWNED before prepare_uninstall_snapshots, and finish_uninstall reads it only once that function has set UNINSTALL_RECOVERY."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "SNAPSHOT_DIGESTS=()",
+			"original": "SNAPSHOT_DIGESTS=()",
+			"replacement": ":",
+			"reason": "The whole array is assigned beside SNAPSHOT_SOURCES before the snapshots are prepared, and its only readers run after that."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "SOURCE_PRESENT=false",
+			"original": "SOURCE_PRESENT=false",
+			"replacement": ":",
+			"occurrence": 1,
+			"reason": "admit_source_path assigns SOURCE_PRESENT on its first lines, and nothing reads it before the first call of that function."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "ERASE_SECRET_VALUE=",
+			"original": "ERASE_SECRET_VALUE=",
+			"replacement": ":",
+			"reason": "The value is read only when ERASE_SECRET_ATTRIBUTE is set, and --erase-secrets assigns both in the same line, so the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "FILE_DIGESTS=()",
+			"original": "FILE_DIGESTS=()",
+			"replacement": ":",
+			"occurrence": 1,
+			"reason": "hash_files assigns the array itself at each call, and nothing reads it before the first call."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "FILE_DIGESTS=()",
+			"original": "FILE_DIGESTS=()",
+			"replacement": ":",
+			"occurrence": 2,
+			"reason": "mapfile clears its array before it fills it. If it could not run at all, the last element would be an earlier digest and not the word complete, so the next line refuses the call; a call without files leaves no position to read."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "unset 'FILE_DIGESTS[-1]'",
+			"original": "unset 'FILE_DIGESTS[-1]'",
+			"replacement": ":",
+			"reason": "The extra element is the word « complete » after the last digest. Every reader takes the digest at the position of a file, and no file has that last position."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "DIRECT_FOLDERS[\"$1\"]=true",
+			"original": "DIRECT_FOLDERS[\"$1\"]=true",
+			"replacement": ":",
+			"reason": "The line only remembers an answer: without it the same folder is resolved again during the admission, before the script has changed anything, with the same result. The script promises nothing against another program that moves the folders meanwhile."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "if [ -L \"$directory\" ] || [ ! -d \"$directory\" ] || [ ! -x \"$directory\" ] \\",
+			"original": "[ -L \"$directory\" ]",
+			"replacement": "false",
+			"reason": "The last test of the condition enters the path with cd -Pe and compares the folder reached with the path asked: it fails for a link, for what is no folder and for a folder that may not be entered, with the same return."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "entry=",
+			"original": "entry=",
+			"replacement": ":",
+			"reason": "The input is a pipe, whose read gives either a name or the end of the listing, and bash assigns entry in both cases, with an empty text at the end: the value given here is never seen."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "if [ \"$read_status\" -ne 1 ] || [ -n \"$entry\" ]; then invalid=true; fi",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A read that ends with a rest of name or with an error has not given the final NUL, the last thing the producer writes, so completed is false and the listing is refused all the same."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "if [ -z \"$scan_pid\" ]; then return 1; fi",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "The settings folder is resolved through a process substitution before the first listing, so bash always has a value in $! here and this return is never reached."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "case \"$source\" in /*) remaining=\"${source#/}\" ;; *) return 1 ;; esac",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "Every caller gives a path under PREFIX, resolved by cd -P, or under CONFIG_ROOT, which config_home.sh makes absolute, so the source always starts with a slash."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "case \"$component\" in ''|.|..) return 1 ;; esac",
+			"original": "return 1",
+			"replacement": "return 0",
+			"occurrence": 2,
+			"reason": "The first loop of the function already walked every component of this same source and returned 1 for an empty one, for « . » and for « .. »."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "if [ -L \"$child\" ] || [ ! -d \"$child\" ] || [ ! -x \"$child\" ]; then return 1; fi",
+			"original": "[ -L \"$child\" ]",
+			"replacement": "false",
+			"reason": "The next turn of the loop gives this very path to catalog_directory, which refuses a link, a file and a folder that may not be entered with the same status 1, before anything is read in it."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "if [ -L \"$child\" ] || [ ! -d \"$child\" ] || [ ! -x \"$child\" ]; then return 1; fi",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The next turn of the loop gives this very path to catalog_directory, which refuses a link, a file and a folder that may not be entered with the same status 1, before anything is read in it."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "if [ -L \"$child\" ] || [ ! -d \"$child\" ] || [ ! -x \"$child\" ]; then return 1; fi",
+			"original": "[ ! -d \"$child\" ]",
+			"replacement": "false",
+			"reason": "The next turn of the loop gives this very path to catalog_directory, which refuses a link, a file and a folder that may not be entered with the same status 1, before anything is read in it."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "if [ -L \"$child\" ] || [ ! -d \"$child\" ] || [ ! -x \"$child\" ]; then return 1; fi",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Only a folder that may not be entered is judged otherwise here. The next turn of the loop gives this very path to catalog_directory, which refuses a link, a file and a folder that may not be entered with the same status 1, before anything is read in it."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "if [ -L \"$child\" ] || [ ! -d \"$child\" ] || [ ! -x \"$child\" ]; then return 1; fi",
+			"original": "[ ! -x \"$child\" ]",
+			"replacement": "false",
+			"reason": "The next turn of the loop gives this very path to catalog_directory, which refuses a link, a file and a folder that may not be entered with the same status 1, before anything is read in it."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "return 1",
+			"original": "return 1",
+			"replacement": "return 0",
+			"occurrence": 3,
+			"reason": "The loop starts with a component to look at, and the turn that takes the last one always returns, either because it is absent or because nothing remains: the line after the loop is never reached."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "UNINSTALL_RECOVERY=",
+			"original": "UNINSTALL_RECOVERY=",
+			"replacement": ":",
+			"occurrence": 2,
+			"reason": "The function runs again only from the exit trap, where UNINSTALL_FINALIZED, set at its start, makes it return 0 before the folder is looked at."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "rm -rf -- \"$folder\" || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "rm is not the last command of the list in either form, so errexit ignores its failure in both, and nothing reads the status of the line; the next one reports what is left."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "trap - EXIT",
+			"original": "trap - EXIT",
+			"replacement": ":",
+			"reason": "Bash does not start the EXIT trap again from within itself: the exit that ends report_exit ends the shell with or without the trap."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "[[ \"$WAIT_OWNER\" =~ ^([0-9]+):([0-9]+)$ ]] || exit 64",
+			"original": " || exit 64",
+			"replacement": "",
+			"reason": "The option parser accepts --wait-owner only with this same pattern, so the match cannot fail here; it is made again to fill BASH_REMATCH."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "[[ \"$WAIT_OWNER\" =~ ^([0-9]+):([0-9]+)$ ]] || exit 64",
+			"original": "exit 64",
+			"replacement": "exit 0",
+			"reason": "The option parser already refused, with status 64, every value this pattern refuses, so this exit is never reached."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "hash_files \"${RECEIPT_FILES[@]}\" || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "hash_files can only fail with status 1, and under errexit that failure ends the script at this line with the same status, through the same exit trap."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"source": "bash \"$LIBRARY/linux/install/compositor_focus.sh\" remove || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "errexit ignores a command that is not the last of an && list, so a helper that fails is ignored in both forms, and nothing reads the status of the line."
+		}
+	]
+}

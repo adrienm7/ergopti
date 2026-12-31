@@ -32,7 +32,7 @@ _FRF_TakesNothing() {
 
 _FRF_FailsHolding() {
 	_FRF_Take("third owner")
-	throw Error("intentional residue fixture failure")
+	throw Error("intentional residue fixture failure`nsaid on a second line")
 }
 
 Test("residue fixture gives back", _FRF_GivesBack)

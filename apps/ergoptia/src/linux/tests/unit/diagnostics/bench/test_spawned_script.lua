@@ -1,30 +1,38 @@
 --- tests/unit/diagnostics/bench/test_spawned_script.lua
 
 --- ==============================================================================
---- MODULE: The Spawned Script Harness Finds Its Checkout
+--- MODULE: Spawned Script Harness Unit Tests
 --- DESCRIPTION:
---- The harness finds the mutation tool's line hook from its own path. A test that
---- reaches the shared tree through the driver folder loads it as
---- `linux/../_shared`, which is the same file and must work the same.
+--- The harness that runs a tool script finds the checkout whatever path it was
+--- loaded by: the driver's engine puts « <driver>/../<shared> » first in
+--- package.path, and a suite that loads it before the harness changes that path.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local RepoPaths = require("core.text.engine.repo_paths")
 local Spawned = require("tests.lua.platform.spawned_script")
 
-helpers.describe("The spawned script harness", function()
-	helpers.it("runs a script however the shared tree was reached (spawned-script-own-path)", function()
-		local driver = helpers.driver_root()
-		local relative = "/_shared/tests/lua/platform/spawned_script.lua"
-		local parent = assert(driver:match("^(.*)/[^/]+$"))
-		local tree = Spawned.tree({ ["hello.lua"] = "print('hello ' .. arg[1])" })
-		local results = {}
-		for _, path in ipairs({ parent .. relative, driver .. "/.." .. relative, driver .. "/tests/../.." .. relative }) do
-			local ran, result = pcall(function()
-				return assert(loadfile(path))().run({ script = tree.root .. "/hello.lua", args = { "you" } })
-			end)
-			results[#results + 1] = ran and (result.status .. " " .. result.out) or tostring(result)
-		end
-		tree.remove()
-		helpers.assert_eq(results, { "0 hello you\n", "0 hello you\n", "0 hello you\n" })
-	end)
+local driver = helpers.driver_root()
+local checkout = Spawned.checkout(driver, "ergoptia.linux")
+local HARNESS = "/tests/lua/platform/spawned_script.lua"
+
+local function says_hello(harness)
+	local tree = harness.tree({ ["hello.lua"] = "io.write('hello ' .. arg[1])" })
+	local result = harness.run({ script = tree.root .. "/hello.lua", args = { "you" } })
+	tree.remove()
+	return result
+end
+
+helpers.describe("the harness of the tool scripts", function()
+	for name, shared in pairs({
+		["by its own path"] = checkout .. "/" .. RepoPaths.ids["ergoptia.shared"],
+		["through the folder of the driver"] = driver .. "/../" .. RepoPaths.ids["ergoptia.shared"]:match("[^/]+$"),
+		["through two folders"] = driver .. "/tests/../../" .. RepoPaths.ids["ergoptia.shared"]:match("[^/]+$"),
+	}) do
+		helpers.it("runs a script when it was loaded " .. name, function()
+			local result = says_hello(assert(loadfile(shared .. HARNESS))())
+			helpers.assert_eq(result.status, 0, result.err)
+			helpers.assert_eq(result.out, "hello you")
+		end)
+	end
 end)

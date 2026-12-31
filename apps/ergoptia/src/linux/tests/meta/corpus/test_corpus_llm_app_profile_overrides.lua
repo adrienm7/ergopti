@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Per-Application Profile Overrides Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/app_profile_overrides_vectors.json through
+--- Replays common/tests/corpus/llm/app_profile_overrides_vectors.json through
 --- the shared llm.app_profile_overrides module the Linux prediction engine uses
 --- to choose a profile for the focused application. The macOS suite replays the
 --- same vectors.
@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local path = helpers.driver_root() .. "/../_shared/tests/corpus/llm/app_profile_overrides_vectors.json"
+local path = helpers.driver_root() .. "/../common/tests/corpus/llm/app_profile_overrides_vectors.json"
 local handle = assert(io.open(path, "rb"), "cannot open " .. path)
 local corpus = Json.decode_lossless(handle:read("*a"))
 handle:close()

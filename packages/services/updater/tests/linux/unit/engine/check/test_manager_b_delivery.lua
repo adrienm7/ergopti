@@ -70,10 +70,10 @@ helpers.describe("delivery of a transfer answer", function()
 		end)
 	end)
 
-	helpers.it("(deliver-failure) keeps the transfer's own failure after a pause", function()
+	helpers.it("(deliver-failure) keeps the transfer's own failure once its source is withdrawn", function()
 		World.run({}, function(h)
 			h.download()
-			h.paused = true
+			h.manager._http_client = {}
 			h.terminal(nil, "checksum mismatch", "verify")
 			h.transfer.ack()
 			helpers.assert_eq({ h.answers[1][2], h.answers[1][3] }, { "checksum mismatch", "verify" })
@@ -83,7 +83,7 @@ helpers.describe("delivery of a transfer answer", function()
 	helpers.it("(deliver-revoked) turns an archive of a withdrawn source into a download failure", function()
 		World.run({}, function(h)
 			h.download()
-			h.paused, h.closed = true, true
+			h.manager._http_client, h.closed = {}, true
 			h.terminal(ARCHIVE, nil, nil, nil, h.brand)
 			h.transfer.ack()
 			helpers.assert_eq({ h.answers[1][1], h.answers[1][2], h.answers[1][3] },

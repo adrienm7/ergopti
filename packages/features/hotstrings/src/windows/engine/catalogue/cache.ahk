@@ -10,7 +10,7 @@
 ; FEATURES & RATIONALE:
 ; 1. No generated CODE in the repo: the bundled-category hotstrings (distances,
 ;    SFBs, rolls, autocorrection, magic-key) are no longer emitted as AHK source.
-;    The TOML files under ``_shared/hotstrings/data/catalogue/`` stay the single source of truth.
+;    The TOML files under ``common/hotstrings/data/catalogue/`` stay the single source of truth.
 ; 2. Faster time-to-icon: AHK no longer parses ~1 MB of generated source during
 ;    the load phase that precedes tray-icon creation. The cache is DATA read at
 ;    registration time (after the icon), not code parsed before it.
@@ -119,7 +119,7 @@ _HotstringsCacheTomlPath(Category) {
 	return _HotstringsPhysicalBundledTomlPath(Category)
 }
 
-; Language packs declared by _shared/hotstrings/data/catalogue/_index.toml [languages],
+; Language packs declared by common/hotstrings/data/catalogue/_index.toml [languages],
 ; in declared order. Each item is Map("id", folder, "locale", locale code,
 ; "categories", Array of file stems). The index is the only place a language is
 ; declared, so adding one is data: its folder, its [languages.<id>] table and its
@@ -307,7 +307,7 @@ HotstringsSeedLanguageCategoryGates(GateTarget) {
 }
 
 ; Native display name of a language pack's locale, from the generated locale
-; table (itself built from _shared/core/i18n/data/locale_names.json). A pack naming a
+; table (itself built from common/core/i18n/data/locale_names.json). A pack naming a
 ; locale the table lacks is a broken index, not a row to label with a raw code.
 HotstringsLanguageName(Locale) {
 	for _, Row in LocaleTableData() {

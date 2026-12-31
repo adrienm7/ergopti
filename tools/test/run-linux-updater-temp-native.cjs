@@ -449,7 +449,7 @@ async function run({
 			sourceCurrent();
 		}
 		const driver = path.join(clone, 'apps/ergoptia/src/linux');
-		const shared = path.join(clone, 'apps/ergoptia/src/_shared');
+		const shared = path.join(clone, 'apps/ergoptia/src/common');
 		const sourceDirectory = path.join(driver, 'updater/native');
 		const outputDirectory = path.join(driver, 'bin');
 		const generated = path.join(outputDirectory, 'libergopti_archive_publication.so');

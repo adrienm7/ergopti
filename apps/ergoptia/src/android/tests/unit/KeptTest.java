@@ -381,7 +381,7 @@ public class KeptTest extends Bench {
 		for (int i = 0; i < all; i++) for (AccessibilityNodeInfo.AccessibilityAction a : n
 			.createAccessibilityNodeInfo(i)
 			.getActionList()) {
-			if (a.getId() < Spoken.MORE) continue;
+			if (a.getId() < Spoken.MORE || a.getId() >= Spoken.DOES) continue;
 			offered++;
 			k.f.e.clear();
 			Assert.assertTrue(n.performAction(i, a.getId(), null));
@@ -395,7 +395,12 @@ public class KeptTest extends Bench {
 	@Test
 	public void screenReader() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("caps", false).putBoolean("words_fr", false).commit();
+		Store.prefs(k)
+			.edit()
+			.putBoolean("caps", false)
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.commit();
 		settle();
 		k.onStartInputView(k.i, false);
 		v.shift = 0;

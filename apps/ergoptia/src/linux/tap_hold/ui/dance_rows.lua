@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The rows of a key's submenu that set what several taps do, and what a hold
 --- after some taps does: one per count, as many as the shared maximum allows
---- (_shared/tap_hold/data/shared_file.toml [tap_dance]).
+--- (common/tap_hold/data/shared_file.toml [tap_dance]).
 --- ==============================================================================
 
 local M = {}

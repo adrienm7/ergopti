@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Rewrite Request Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/rewrite_vectors.json through the shared
---- rewrite helpers (_shared/ai/engine/prediction/rewrite.lua), which macOS and Linux both use
+--- Replays common/tests/corpus/llm/rewrite_vectors.json through the shared
+--- rewrite helpers (common/ai/engine/prediction/rewrite.lua), which macOS and Linux both use
 --- and the AutoHotkey port replays too: the sentence a rewrite prompt rewrites,
 --- its token budget, and which prompts are rewrite prompts.
 ---

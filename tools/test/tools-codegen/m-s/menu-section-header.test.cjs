@@ -48,7 +48,7 @@ test('the text around the title is all that is projected, in both languages', ()
 	const { writes, logs } = generate('— {label} —');
 	assert.deepEqual([...writes.keys()], [LUA, AHK]);
 	assert.ok(writes.get(LUA).endsWith('\nreturn {\n\tprefix = "— ",\n\tsuffix = " —",\n}\n'));
-	assert.ok(writes.get(LUA).startsWith('--- _shared/menu/engine/_generated/'));
+	assert.ok(writes.get(LUA).startsWith('--- common/menu/engine/_generated/'));
 	const ahk = writes.get(AHK);
 	assert.ok(ahk.startsWith('\uFEFF; _generated/menu_section_header.ahk\n\n'));
 	assert.ok(

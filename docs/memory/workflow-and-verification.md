@@ -141,7 +141,17 @@ commit.
 
 ### project-todo-checklist-conventions
 
-The root `TODO.md` is the only checklist: open work only, with no separate
+Each open item has one place, so that a session reads only the page it needs
+(maintainer, 2026-12-30). `TODO.md`: code work for 2.0. `TODO_v3.md`: whatever
+waits until after 2.0. `TODO-tests-windows.md`, `TODO-tests-macos.md` and
+`TODO-tests-linux.md`: every check a real machine or a person must do, never
+in `TODO.md`; a check for several systems gets one line in the page of each.
+A code item that waits for such a check stays in `TODO.md` and names it.
+A new line of those pages carries a `field-point` id: add the point to the
+`field_todo_coverage.json` of that system, then write the table again with
+`tools/dev/field-report/field-todo-summary.py --os <os> --doc`.
+
+These pages hold open work only, with no separate
 handoff file (an agent writes what is left into the item itself). A finished
 item is removed and its lessons go to `docs/memory`; its history stays in Git
 (`git log --follow -p -- TODO.md`; the long form before the 2026-11-17 pruning
@@ -151,8 +161,11 @@ is `git show e20edbf92b:TODO.md`, before the 2026-10-31 shrink
 `git show 7f80d3d141:TODO.md`). The hardware checks live only in
 `TODO-tests-macos.md`, `TODO-tests-windows.md` and `TODO-tests-linux.md`, one
 line per check naming the field-run step or hand action and the commits it
-confirms; `TODO.md` keeps the feature sections, "Remaining code work", "CI
-acceptance" and "Maintainer decisions pending". Commit ids written before
+confirms; phone trials and other hands-on tasks are in `TODO-local.md`.
+`TODO.md` keeps what is in progress, the themes of "Remaining code work" (one
+session each, with the folders it owns), "Mutation and coverage",
+"Maintainer decisions pending" and "Maintainer's own tasks" (the form before
+the 2026-12-29 pass is `git show 97e6c51dca:TODO.md`). Commit ids written before
 2026-11-16 in older documents may name the pre-rewrite dev history (git
 filter-repo replaced the « Claude » identities that day); find the commit by
 its subject on the current `dev` when an id no longer resolves.
@@ -748,7 +761,7 @@ its rationale, never the query or an entire test directory.
 
 CodeQL's Go autobuilder can synthesize a repository-root module when it finds
 none. Its `./...` package pattern then ignores directories beginning with `_`,
-including `_shared`, and an apparently successful build can extract zero
+including `common`, and an apparently successful build can extract zero
 packages. Shared Go code needs a discoverable module at its package root and
 physical `go:embed` inputs before extraction. Generate those inputs from their
 canonical owners and preserve the upstream application's separate module when
@@ -777,7 +790,7 @@ spends context and creates stale authorities.
 
 `AGENTS.md` owns rules that apply to every code change; the strict convention
 lint owns mechanical style, and
-`apps/ergoptia/src/_shared/core/logger/data/SPEC.md` owns the logger contract.
+`apps/ergoptia/src/common/core/logger/data/SPEC.md` owns the logger contract.
 Adapter files such as `.github/copilot-instructions.md` only route clients to
 those authorities. Skills must link to the owner rather than inventing numbered
 adapter sections.
@@ -813,7 +826,10 @@ there though every real host fills it.
 
 The phase 2 structure migration is complete (S01 to S38 on dev); its
 `tools/audit/structure/` engine (`apply-step.cjs`, `run-phase2.cjs`,
-`repin.cjs`, `edits.cjs`) stays for later moves. `apply-step --apply` and the
+`repin.cjs`, `edits.cjs`) stays for later moves. What one migration decided is
+data, in `docs/design/structure-plan/<date>/`: a step follows the files
+`rules.json` names and never rewrites `edits.json`. A later migration brings its
+own folder and names it in `migration.cjs`. `apply-step --apply` and the
 runner refuse to write without `ERGOPTI_STRUCTURE_PHASE=2`. Fix the tooling,
 never the stepped output, each fix with a regression test that fails on the
 previous tooling. `repin.cjs` re-pins whole-file hashes itself; a hash of a

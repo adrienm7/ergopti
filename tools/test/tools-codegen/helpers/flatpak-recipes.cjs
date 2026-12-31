@@ -42,6 +42,26 @@ const RECIPES = {
 			'test -f /app/include/gssapi/gssapi.h',
 			'test "$(pkg-config --variable=prefix mit-krb5-gssapi)" = /app',
 			'/app/bin/krb5-config --libs gssapi'
+		],
+		cleanup: [
+			'/sbin',
+			'/bin/kadmin',
+			'/bin/ktutil',
+			'/bin/sclient',
+			'/bin/sim_client',
+			'/bin/uuclient',
+			'/bin/gss-client',
+			'/bin/compile_et',
+			'/bin/krb5-config',
+			'/share/examples',
+			'/share/et',
+			'/lib/krb5/plugins/kdb',
+			'/lib/krb5/plugins/preauth/otp.so',
+			'/lib/krb5/plugins/preauth/test.so',
+			'/lib/libgssrpc.so*',
+			'/lib/libkadm5*',
+			'/lib/libkdb5.so*',
+			'/lib/libkrad.so*'
 		]
 	},
 	'network-curl': {
@@ -64,7 +84,8 @@ const RECIPES = {
 			"test \"$(grep -c '\\$(DUKTAPE_SRCDIR)/duktape\\.c$' Makefile.sharedlibrary)\" -eq 2 && sed -i 's|\\$(DUKTAPE_SRCDIR)/duktape\\.c$|$(DUKTAPE_SRCDIR)/duktape.c -lm|' Makefile.sharedlibrary",
 			'make -f Makefile.sharedlibrary INSTALL_PREFIX=/app',
 			'make -f Makefile.sharedlibrary INSTALL_PREFIX=/app install'
-		]
+		],
+		cleanup: ['/lib/libduktaped.so*']
 	},
 	'network-libproxy': {
 		'config-opts': [

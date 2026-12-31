@@ -92,7 +92,7 @@ Test("hotstring_engine: activation duration must fit the elapsed-tick domain",
 ; =========================================================
 ; =========================================================
 
-; Replays _shared/tests/corpus/hotstrings/time_gate_vectors.json through the real
+; Replays common/tests/corpus/hotstrings/time_gate_vectors.json through the real
 ; engine. The expansion delay is the time between the LAST LETTER OF THE INPUT
 ; and the EXPANDER: the magic key when the trigger ends with it, else the end
 ; character that completes the trigger (the press, for the Space tap-hold). The

@@ -2,7 +2,7 @@
 
 local helpers = require("tests.helpers")
 
-helpers.describe("_shared/metrics/engine/utils.lua", function()
+helpers.describe("common/metrics/engine/utils.lua", function()
 	helpers.it("module loads without error", function()
 		local ok, mod = pcall(require, "metrics.engine.utils")
 		helpers.assert_true(ok, "require('metrics.engine.utils') should succeed")

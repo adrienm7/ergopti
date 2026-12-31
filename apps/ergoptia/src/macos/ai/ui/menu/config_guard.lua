@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: AI Menu Configuration Guard (macOS binding)
 --- DESCRIPTION:
---- Binds the shared AI configuration guard (_shared/ai/engine/policy/config_guard.lua)
+--- Binds the shared AI configuration guard (common/ai/engine/policy/config_guard.lua)
 --- to this driver's native row fields (`fn`, `menu`) and logger. The rule
 --- itself, one cause per state and rechecked retained clicks, lives there.
 --- ==============================================================================

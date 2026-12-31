@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Double-tap and chord-sequence corpus on Windows (ADR 013)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/shortcuts/sequence_vectors.json and
-; _shared/tests/corpus/keyboard/multi_tap_vectors.json through the AutoHotkey
+; Replays common/tests/corpus/shortcuts/sequence_vectors.json and
+; common/tests/corpus/keyboard/multi_tap_vectors.json through the AutoHotkey
 ; port of the grammar, the conflict check, the engine and the multi-tap
 ; counter, as the macOS and Linux unit gates replay them through the shared
 ; Lua engine, so a double tap or a sequence cannot decide differently on

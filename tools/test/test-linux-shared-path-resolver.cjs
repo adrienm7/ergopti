@@ -4,15 +4,15 @@
  * ==============================================================================
  * MODULE: Linux Shared-Tree Resolver Guard
  * DESCRIPTION:
- * No Linux module may derive the `_shared` tree by counting `..` steps of its
+ * No Linux module may derive the `common` tree by counting `..` steps of its
  * own. It asks core/fs/engine/paths.lua, which derives the root once.
  *
  * ROOT CAUSE ENCODED — TWO SHIPPED BUGS, SAME SHAPE:
- * Twelve independent `_shared` expressions existed across the Linux driver, at
+ * Twelve independent `common` expressions existed across the Linux driver, at
  * four different depths, and two of them were wrong:
  *
  *   * core/i18n/engine/i18n.lua walked "../../" from the driver root for
- *     _shared/data/locales. One level too high. `ls` on the missing directory
+ *     common/data/locales. One level too high. `ls` on the missing directory
  *     printed nothing, the scan collected zero codes, and the {"en","fr"}
  *     fallback took over — so the language menu offered 2 locales out of the 21
  *     that ship. Nothing failed; the menu just quietly had two rows. The same
@@ -20,7 +20,7 @@
  *     survivors also sorted alphabetically instead of canonically.
  *
  *   * metrics/engine/journal/sqlite_writer.lua walked "../../../" for
- *     _shared/metrics/data/db/schema.sql — two levels too high — and fell back to a BARE
+ *     common/metrics/data/db/schema.sql — two levels too high — and fell back to a BARE
  *     RELATIVE path, making schema loading depend on the process's current
  *     directory rather than on where the driver is installed.
  *
@@ -72,7 +72,7 @@ const EXEMPT = new Set([
 	'ergopti_hotstrings.lua',
 	'hotstrings/engine/engine.lua',
 	// The installer's bytecode compiler is a bootstrap too: it puts an
-	// installation root's linux/ and _shared/ on package.path, and infra.paths
+	// installation root's linux/ and common/ on package.path, and infra.paths
 	// itself needs the shared tree (logger.shim) before it can resolve anything.
 	'install/compile_bytecode.lua'
 ]);
@@ -87,20 +87,20 @@ if (files.length < 40) {
 // A hardcoded hop to the shared tree comes in TWO spellings, and this guard
 // only ever knew the first:
 //
-//   1. `"../_shared"`     — walk up with ".." and name the tree.
-//   2. `root .. "/_shared/…"` — strip N path components off debug.getinfo with a
+//   1. `"../common"`     — walk up with ".." and name the tree.
+//   2. `root .. "/common/…"` — strip N path components off debug.getinfo with a
 //      pattern like `s:match("^(.*)/[^/]+/[^/]+/[^/]+$")`, then append the tree.
 //
 // Both encode the checkout's depth as a fact. The second is the one that
 // mattered: core/timing/engine/timings.lua, metrics/engine/wpm/constants.lua,
 // hotstrings/engine/catalogue/personal_info_fields.lua and gestures/engine/manager.lua all used it,
 // none was exempt, and none was ever reported — this guard printed "All 99
-// Linux module(s) reach _shared through core/fs/engine/paths.lua" while four did not.
+// Linux module(s) reach common through core/fs/engine/paths.lua" while four did not.
 // On an installed package the driver sits flat in /usr/lib/ergopti, so three
 // levels up is /usr, and the daemon died on its first timing lookup.
 const HARDCODED = [
-	{ re: /\.\.[/\\](?:\.\.[/\\])*_shared/, why: 'counting ".." steps' },
-	{ re: /["'][/\\]_shared[/\\]/, why: 'appending "/_shared/…" to a derived root' }
+	{ re: /\.\.[/\\](?:\.\.[/\\])*common/, why: 'counting ".." steps' },
+	{ re: /["'][/\\]common[/\\]/, why: 'appending "/common/…" to a derived root' }
 ];
 
 for (const abs of files) {
@@ -115,7 +115,7 @@ for (const abs of files) {
 			`${rel}:${i + 1}: derives the shared tree by ${hit.why} — require("core.fs.engine.paths") and ` +
 				'call Paths.shared(…). A per-file depth cannot be verified, and a wrong one degrades ' +
 				'silently: this is how the language menu came to offer 2 locales of 21, and how every ' +
-				'installed package came to read its timings from /usr/_shared.'
+				'installed package came to read its timings from /usr/common.'
 		);
 	});
 }
@@ -136,13 +136,13 @@ for (const b of BOOTSTRAPS) {
 		continue;
 	}
 	const src = fs.readFileSync(abs, 'utf8');
-	// From the driver root, _shared is exactly ONE level up. Two or more steps
+	// From the driver root, common is exactly ONE level up. Two or more steps
 	// resolve outside the tree, and the read then fails silently.
-	const TOO_DEEP = /\.\.[/\\]\.\.[/\\](?:\.\.[/\\])*_shared/g;
+	const TOO_DEEP = /\.\.[/\\]\.\.[/\\](?:\.\.[/\\])*common/g;
 	for (const m of src.matchAll(TOO_DEEP)) {
 		const line = src.slice(0, m.index).split('\n').length;
 		errors.push(
-			`${b.file}:${line}: reaches _shared with two or more ".." steps. ${b.note}, so _shared is ` +
+			`${b.file}:${line}: reaches common with two or more ".." steps. ${b.note}, so common is ` +
 				'ONE level up — more than that resolves outside the tree and the read fails silently.'
 		);
 	}
@@ -185,6 +185,6 @@ if (errors.length > 0) {
 }
 
 console.log(
-	`\x1b[32m[OK] All ${files.length} Linux module(s) reach _shared through core/fs/engine/paths.lua ` +
+	`\x1b[32m[OK] All ${files.length} Linux module(s) reach common through core/fs/engine/paths.lua ` +
 		`(${EXEMPT.size} documented exemption(s)).\x1b[0m`
 );

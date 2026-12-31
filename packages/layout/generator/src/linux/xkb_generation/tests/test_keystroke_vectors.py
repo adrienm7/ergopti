@@ -1,6 +1,6 @@
 """The XKB conversion types what the shared keystroke vectors say.
 
-_shared/tests/corpus/layouts/keylayout_vectors.json lists what typing on a
+common/tests/corpus/layouts/keylayout_vectors.json lists what typing on a
 registry layout produces, read by hand from its .keylayout. The Windows
 emulation replays every vector; this test replays them against the Linux
 conversion, so both readers of the same .keylayout are pinned to the same

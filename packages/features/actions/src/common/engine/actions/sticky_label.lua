@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/actions/sticky_label.lua
+--- common/shortcuts/engine/actions/sticky_label.lua
 
 --- ==============================================================================
 --- MODULE: Sticky Action Labels

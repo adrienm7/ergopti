@@ -67,7 +67,7 @@ helpers.describe("refusal before acquisition", function()
 				return resolve()
 			end
 			h.download()
-			h.paused = true
+			h.manager._http_client = {}
 			h.terminal(nil, "no room", "download")
 			h.transfer.ack()
 			helpers.assert_eq(h.manager.get_state(), "idle")

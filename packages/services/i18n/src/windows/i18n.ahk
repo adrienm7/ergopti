@@ -19,7 +19,7 @@
 ; 3. Language selector: ``I18nBuildLanguageMenu`` populates any AHK ``Menu``
 ;    object with one item per supported locale, with a check mark on the active
 ;    one. Callers pass their ``Menu`` object and the submenu is ready to use.
-; 4. Shared locale files: the JSON files live in ``_shared/core/i18n/data/locales/`` and
+; 4. Shared locale files: the JSON files live in ``common/core/i18n/data/locales/`` and
 ;    are the single source of truth shared with the Hammerspoon driver.
 ; ==============================================================================
 
@@ -43,7 +43,7 @@
 ; Ordered list of supported locales: { Code, Tag, Name }.
 ;
 ; Filled at init from _generated/locale_table.ahk, itself generated from
-; _shared/core/i18n/data/locale_order.json (order) and locale_names.json (native names).
+; common/core/i18n/data/locale_order.json (order) and locale_names.json (native names).
 ; Three hand-maintained copies is how the Linux table came to hold 16 of the 21
 ; shipped locales, its five missing rows rendering as bare two-letter codes.
 ;
@@ -126,7 +126,7 @@ _I18nDetectSystemLocale(LocaleProbe := 0) {
 ; is already available in Cache. Safe to call multiple times — subsequent calls
 ; are ignored if the locale has not changed.
 I18nInit(Cache, LocaleProbe := 0) {
-	global _I18nLocale, _I18nCacheLoaded, _I18nFlagExistsCache, _I18nConfiguredLocale
+	global _I18nLocale, _I18nCacheLoaded, _I18nFallbacksWarmed, _I18nFlagExistsCache, _I18nConfiguredLocale
 	_I18nConfiguredLocale := ""
 
 	if !IsSet(_I18nFlagExistsCache) || !(_I18nFlagExistsCache is Map)
@@ -161,6 +161,9 @@ I18nInit(Cache, LocaleProbe := 0) {
 		; language rather than always French.
 		_I18nLocale := _I18nDetectSystemLocale(LocaleProbe)
 	}
+	; Which fallbacks a miss needs depends on the active locale: one settled for
+	; the default language, before the configuration was read, proves nothing here.
+	_I18nFallbacksWarmed := false
 	if I18nActiveCacheCanReuse() {
 		try LoggerInfo("i18n", "Active locale '{1}' cache retained after configuration initialization.", _I18nLocale)
 	} else {
@@ -272,7 +275,7 @@ _MakeLocaleSetter(Code) {
 
 ; Returns a copy of I18N_LOCALES in canonical display order. The table above is
 ; already declared in that order — single-sourced from
-; _shared/core/i18n/data/locale_order.json and pinned to it by the parity test — so this
+; common/core/i18n/data/locale_order.json and pinned to it by the parity test — so this
 ; hands back a cached shallow copy without sorting. Every locale menu shares the
 ; one order and can never desync from the other drivers or the site.
 _I18nSortedLocales() {
@@ -293,7 +296,7 @@ _I18nSortedLocales() {
 ; List provider for the manifest's ``language_menu`` row: one row per supported
 ; locale, with the flag this driver draws beside it. The rows are DATA — the
 ; renderer builds the items — so the menu the user sees is described in
-; _shared/settings/data/features/manifest.toml like every other, which it was not until
+; common/settings/data/features/manifest.toml like every other, which it was not until
 ; 2026-08-07: three drivers listed the same twenty-one locales from the same
 ; shared catalogue into a menu nothing declared.
 I18n_LocaleRows() {

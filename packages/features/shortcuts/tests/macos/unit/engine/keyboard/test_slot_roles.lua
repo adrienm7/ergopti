@@ -9,7 +9,7 @@ local SlotRoles = require("shortcuts.engine.slot_roles")
 --- @param relative string Path below the shared tree.
 --- @return table decoded JSON data.
 local function read_shared(relative)
-	local path = helpers.driver_root() .. "/../_shared/" .. relative
+	local path = helpers.driver_root() .. "/../common/" .. relative
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()

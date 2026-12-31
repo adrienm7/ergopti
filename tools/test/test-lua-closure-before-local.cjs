@@ -41,11 +41,11 @@ const { appPath } = require('../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 // All three Lua trees. The trap is a property of the language, not of a driver,
-// and _shared is consumed by two of them.
+// and common is consumed by two of them.
 const TREES = [
 	{ name: 'macos', dir: appPath('macos') },
 	{ name: 'linux', dir: appPath('linux') },
-	{ name: '_shared', dir: appPath('_shared') }
+	{ name: 'common', dir: appPath('common') }
 ];
 
 // Third-party source is not ours to fix, and tests may construct the shape on

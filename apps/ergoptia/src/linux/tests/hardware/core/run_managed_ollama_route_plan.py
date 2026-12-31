@@ -29,7 +29,7 @@ import unittest
 
 HERE = Path(__file__).resolve().parent.parent
 DRIVER = HERE.parent.parent
-SHARED = DRIVER.parent / "_shared"
+SHARED = DRIVER.parent / "common"
 WRAPPER = DRIVER / "install" / "ergopti-hotstrings"
 CONTROL = HERE / "core/run_managed_ollama_route_plan.lua"
 INVENTORY = json.loads((SHARED / "core/network/data/route_origins.json").read_text())

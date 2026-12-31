@@ -54,10 +54,10 @@ public struct BarChoices: Equatable, Sendable {
 	///   - hasEmojis: Whether a key leads to the emojis already.
 	///   - needsGlobe: Whether iOS shows no key of its own to change the keyboard: Apple then requires one.
 	public func buttons(isWide: Bool, hasEmojis: Bool, needsGlobe: Bool) -> [KeyKind] {
-		(hasName ? [.layouts] : []) + tools.filter { ($0 != .hands || isWide) && ($0 != .emoji || !hasEmojis) }
-			+ ends(needsGlobe: needsGlobe)
+		tools.filter { ($0 != .hands || isWide) && ($0 != .emoji || !hasEmojis) } + ends(needsGlobe: needsGlobe)
+			+ (hasName ? [.layouts] : [])
 	}
 
-	/// The buttons at the right of the bar, beside the one that hides the keyboard.
+	/// The buttons at the right of the bar, before the name of the layout that ends it.
 	public func ends(needsGlobe: Bool) -> [KeyKind] { (hasSettings ? [.settings] : []) + (needsGlobe ? [.globe] : []) }
 }

@@ -1,5 +1,5 @@
 {
-	"$description": "Workflow runs every interpreter replays: the shared Lua state machine (_shared/tests/lua/workflows/workflow_interpreter_contract.lua, macOS and Linux) and the AutoHotkey port. A replay calls next(), checks the effect (its deadline is `deadline_ms`) against `effects` in order (only the keys a vector lists; null means the key is absent), answers it with `results` in order (default { ok = true }), or aborts when `abort_at` effects were seen, then checks the final outcome. `@digest` stands for the workflow's own shell digest. `limits` are merged over steps.json's; `timeouts` stand for the registry values.",
+	"$description": "Workflow runs every interpreter replays: the shared Lua state machine (common/tests/lua/workflows/workflow_interpreter_contract.lua, macOS and Linux) and the AutoHotkey port. A replay calls next(), checks the effect (its deadline is `deadline_ms`) against `effects` in order (only the keys a vector lists; null means the key is absent), answers it with `results` in order (default { ok = true }), or aborts when `abort_at` effects were seen, then checks the final outcome. `@digest` stands for the workflow's own shell digest. `limits` are merged over steps.json's; `timeouts` stand for the registry values.",
 	"timeouts": {
 		"step_timeout_ms": 1000,
 		"screen_step_timeout_ms": 2000,

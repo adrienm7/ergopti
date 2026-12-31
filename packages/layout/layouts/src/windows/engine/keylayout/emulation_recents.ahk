@@ -6,8 +6,8 @@
 ; The layouts chosen last for the emulation (layout.emulated_layout_recents),
 ; most recent first, and the quick choices the « Layout to emulate » menu draws
 ; from them above « Others… » (maintainer decision of 2026-11-25). The Windows
-; twin of _shared/layouts/engine/emulation/recents.lua: both replay
-; _shared/tests/corpus/layouts/emulation_recents_vectors.json. The menu's
+; twin of common/layouts/engine/emulation/recents.lua: both replay
+; common/tests/corpus/layouts/emulation_recents_vectors.json. The menu's
 ; vocabulary holds "" for « None », which is never recorded.
 ; ==============================================================================
 
@@ -15,7 +15,7 @@
 
 /**
  * How many recent layouts the menu offers: emulation.recent_count of
- * _shared/layouts/data/defaults.json.
+ * common/layouts/data/defaults.json.
  * @returns {Integer} A whole number of at least one.
  */
 EmulationRecents_Count() {
@@ -25,7 +25,7 @@ EmulationRecents_Count() {
 		return Cached
 	Count := _LayoutRegistryReadJson("layouts\data\defaults.json")["emulation"]["recent_count"]
 	if !(Count is Integer) || Count < 1
-		throw ValueError("_shared/layouts/data/defaults.json declares no whole emulation.recent_count of at least 1.")
+		throw ValueError("common/layouts/data/defaults.json declares no whole emulation.recent_count of at least 1.")
 	Cached := Count
 	return Count
 }

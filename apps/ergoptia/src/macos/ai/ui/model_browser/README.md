@@ -12,4 +12,4 @@ Floating WKWebView window rendering the curated LLM model catalogue as a sortabl
 
 ## Shared frontend
 
-`_shared/ui/model_browser/` — HTML/CSS/JS used by both drivers.
+`common/ui/model_browser/` — HTML/CSS/JS used by both drivers.

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Keep-Awake End Notice Vectors (AHK)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json:
+; Replays common/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json:
 ; every end of a running keep-awake session shows one short notice with the
 ; shared locale key, and a session that was not running shows none (maintainer
 ; decision SNU-12, 21 November 2026). macOS and Linux replay the same file.
@@ -33,7 +33,7 @@ _KAEN_End(Cause) {
 
 _KAEN_ReplayVectors() {
 	global ActivitySimulation, AwakeInputHook
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\shortcuts\keep_awake_end_notice_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\shortcuts\keep_awake_end_notice_vectors.json"
 	Data := JsonParse(FileRead(Path, "UTF-8"))
 	Expected := t(Data["key"])
 	AssertTrue(Expected != "", "the shared end key must resolve")

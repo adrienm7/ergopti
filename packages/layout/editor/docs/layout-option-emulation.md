@@ -29,7 +29,7 @@ named machine before the slice that depends on it starts.
 
 Read in `packages/layout/layouts/src/windows/engine/registry/shift_caps.ahk`,
 `number_row_send.ahk`, `layouts/engine/layout.ahk` and the shared policy
-`_shared/settings/data/features/number_row_policy.ahk`.
+`common/settings/data/features/number_row_policy.ahk`.
 
 - `layout.direct_access_digits` is an enum: `native` (default), `digits`,
   `symbols`. `layout.number_row_reorder_edges` is a boolean (default false).
@@ -472,7 +472,7 @@ asynchronous and settles through the continuation contract:
 
 Shared vectors first, then each replay.
 
-- `_shared/tests/corpus/row_options/*.json`: for each source (`qwerty`,
+- `common/tests/corpus/row_options/*.json`: for each source (`qwerty`,
   `azerty`, Ergopti, Ergo-L, a layout with a dead key on the Shift level of a
   digit key, a mixed row, a row without digits) and each of the 5 option
   combinations: the expected cell matrix of the 13 keys for keyMaps 0 to 7, or

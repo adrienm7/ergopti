@@ -171,7 +171,6 @@ try {
             $Answer.receipt = $AttemptEngine.GetFailureReceipt($Metrics, $Destination)
             if (-not $AttemptEngine.TestFailover($Metrics, $Route)) { throw 'Native transport refused this request.' }
         }
-        if ($null -eq $Metrics) { continue }
         if (-not $Metrics.completed -or $Metrics.proxy_answered) { throw 'Every admitted route was refused.' }
         if ($Metrics.status -in @(301, 302, 303, 307, 308)) {
             if (-not $Metrics.headers.headers.ContainsKey('location') -or $Redirects -ge $Selection.MaxRedirects) { throw 'Native redirect admission was refused.' }
@@ -203,7 +202,6 @@ try {
     }
 } catch {
     # Never publish an exception, endpoint, body, header, identity or native stderr.
-    $Answer.ok = $false
     if ($null -eq $AttemptEngine -or $AttemptEngine.ChildQuiesced()) { $Answer.child_quiesced = $true }
 }
 [Console]::Out.WriteLine(($Answer | ConvertTo-Json -Compress -Depth 4))

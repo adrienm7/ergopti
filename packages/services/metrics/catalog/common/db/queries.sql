@@ -1,11 +1,11 @@
--- _shared/metrics/data/db/queries.sql
+-- common/metrics/data/db/queries.sql
 --
 -- ============================================================================
 -- ERGOPTI METRICS — NAMED KEYSTATS QUERIES
 --
 -- Single source of truth for the keystats SQL that more than one driver runs.
 -- tools/codegen/metrics/codegen-keystats-queries.cjs compiles this file into
--- `_shared/metrics/engine/queries.lua` (macOS and Linux) and
+-- `common/metrics/engine/queries.lua` (macOS and Linux) and
 -- `windows/_generated/keystats_queries.ahk` (Windows); a driver renders a query
 -- by name and never retypes its text.
 --
@@ -268,10 +268,65 @@ ON CONFLICT(device_id) DO UPDATE SET
   name = excluded.name, os = excluded.os, os_version = excluded.os_version,
   host_signature = excluded.host_signature, updated_at = excluded.updated_at;
 
+-- name: devices.recorded_for_host
+-- doc: The id a store holds one machine's rows under. The first one: rows are
+-- doc: never moved from one device to another.
+SELECT device_id FROM devices WHERE os={{s os}} AND host_signature={{s host_signature}} ORDER BY created_at, device_id LIMIT 1;
+
 -- name: devices.import_watermark
 -- doc: Advances a device's imported data.sql watermark once its statements are
 -- doc: applied: the bytes read so far and the SHA-256 of that prefix.
 UPDATE devices SET imported_data_sql_size={{i size}}, imported_data_sql_sha256={{s digest}}, updated_at={{s updated_at}} WHERE device_id={{s device_id}};
+
+-- name: ledger.event_tables
+-- doc: The tables a ledger's rows go to.
+SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name;
+
+-- name: ledger.forget_rows
+-- doc: Forgets the rows one device's former ledger brought to a table: the file
+-- doc: that replaced it may number them otherwise, or no longer hold them.
+DELETE FROM {{table}} WHERE device_id={{s device_id}};
+
+-- name: ledger.forget_system_rows
+-- doc: The same for the system events, whose purges stay.
+DELETE FROM events_system WHERE device_id={{s device_id}} AND action<>{{s kept_action}};
+
+-- name: ledger.renumber_purges
+-- doc: Gives the purges kept a number no ledger gives, so they hide none of its rows.
+UPDATE events_system SET id=-rowid WHERE device_id={{s device_id}};
+
+-- name: ledger.open_numbering
+-- doc: The numbering of a store that gave no number yet.
+INSERT OR IGNORE INTO meta (key, value) VALUES ({{s key}}, '1');
+
+-- name: ledger.raise_numbering
+-- doc: Leaves the first numbers to the rows of a ledger being read back.
+UPDATE meta SET value=CAST(value AS INTEGER)+{{i above}} WHERE key={{s key}};
+
+-- name: ledger.set_rows_aside
+-- doc: Turns the numbers of a device's rows negative, so that none takes the number
+-- doc: of a row ledger.raise_rows has not moved yet.
+UPDATE {{table}} SET id=-id WHERE device_id={{s device_id}};
+
+-- name: ledger.raise_rows
+-- doc: Numbers the rows set aside above a number, in the same order.
+UPDATE {{table}} SET id={{i above}}-id WHERE device_id={{s device_id}};
+
+-- name: ledger.row
+-- doc: A row of a ledger, whose columns and literals the reader has admitted.
+INSERT OR IGNORE INTO {{table}} ({{columns}}) VALUES ({{literals}});
+
+-- name: ledger.purge_once
+-- doc: A purge of a ledger, unless the device already asked it at that instant: its
+-- doc: trigger would erase the day of the purge again, on every device.
+INSERT OR IGNORE INTO events_system ({{columns}}) SELECT {{literals}}
+WHERE NOT EXISTS (SELECT 1 FROM events_system WHERE device_id={{s device_id}} AND action={{s action}} AND ts={{ts}});
+
+-- name: ledger.purges
+-- doc: The purges a store knows. json_extract raises over a text that is no JSON,
+-- doc: and no purge would be read.
+SELECT ts, utc_offset_min, CASE WHEN json_valid(metadata_json) THEN json_extract(metadata_json, '$.utc') END AS utc
+FROM events_system WHERE action={{s action}};
 
 
 -- ============================================================================

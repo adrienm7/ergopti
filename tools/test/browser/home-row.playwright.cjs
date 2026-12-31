@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Home Row Window In A Browser
  * DESCRIPTION:
- * Drives the shipped window of the home row modifiers (_shared/ui/home_row) in
+ * Drives the shipped window of the home row modifiers (common/ui/home_row) in
  * Chromium with a recording host: every control becomes the table the host
  * writes, only what differs from the defaults in it, a letter tried says what it
  * became and why, and the keyboard alone reaches every control.

@@ -78,7 +78,7 @@ Test("dev source: accepts only the clone the script runs from (windows-dev-mode)
 ; told otherwise, a .git folder ("file" makes it a linked worktree's .git file).
 _DST_Clone(GitKind := "dir") {
 	Root := A_Temp . "\ergopti_dev_clone_" . A_TickCount . "_" . Random(1, 1000000)
-	Identifiers := Root . "\apps\ergoptia\src\_shared\core\text\data\identifiers.json"
+	Identifiers := Root . "\apps\ergoptia\src\common\core\text\data\identifiers.json"
 	; The identifiers' own folder, wherever the shared tree keeps them.
 	SplitPath(Identifiers, , &IdentifiersDir)
 	DirCreate(IdentifiersDir)
@@ -116,7 +116,7 @@ _DST_DerivedRefused() {
 	try {
 		AssertEqual("", DevSource_ResolveRoot("", NoGit . "\apps\ergoptia\src\windows", 1),
 			"a source tree without .git is a plain source run")
-		FileDelete(NoTree . "\apps\ergoptia\src\_shared\core\text\data\identifiers.json")
+		FileDelete(NoTree . "\apps\ergoptia\src\common\core\text\data\identifiers.json")
 		AssertEqual("", DevSource_ResolveRoot("", NoTree . "\apps\ergoptia\src\windows", 1),
 			"a checkout without this repository's tree")
 		AssertEqual("", DevSource_ResolveRoot("", NoTree . "\apps\ergoptia", 1),

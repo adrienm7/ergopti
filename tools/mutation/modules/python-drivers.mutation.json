@@ -31,7 +31,16 @@
 			"source": "tokens = [fields.get(\"ID\", \"\")] + fields.get(\"ID_LIKE\", \"\").split()",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Neither text names a distribution of the package table, so both reach the general hint."
+			"occurrence": 1,
+			"reason": "A system without an ID then offers the token « mutated », which names no distribution of the package table, as the empty one does: both reach the general hint."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "tokens = [fields.get(\"ID\", \"\")] + fields.get(\"ID_LIKE\", \"\").split()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A system without an ID_LIKE then offers one more token, « mutated », which names no distribution of the package table: the hint is chosen from ID alone either way."
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
@@ -59,7 +68,16 @@
 			"source": "match = _SYMBOLS_NAME.search(keymap or \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "No keymap section, group or key matches either text, so the answer is the same as for an empty keymap."
+			"occurrence": 1,
+			"reason": "An absent keymap is searched for « xkb_symbols » followed by a quoted name; neither text holds one, so both answer that no group holds the layout."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "match = _SYMBOLS_NAME.search(keymap or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An absent keymap is searched for the name of its symbols section; neither text holds one, so both answer that the keymap is not an unnamed one."
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
@@ -87,7 +105,8 @@
 			"source": "text=True,",
 			"original": "True",
 			"replacement": "False",
-			"reason": "The errors argument alone already opens the pipes in text mode."
+			"occurrence": 8,
+			"reason": "The keymap compiler is the one command here also given errors=\"replace\", and subprocess opens the pipes in text mode as soon as an errors handler is named."
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/user_layout_installer.py",
@@ -101,7 +120,16 @@
 			"source": "text=True,",
 			"original": "True",
 			"replacement": "False",
-			"reason": "The errors argument alone already opens the pipes in text mode."
+			"occurrence": 1,
+			"reason": "The diagnosis command is also given an encoding and an errors handler, and either one alone opens the pipes in text mode."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/xkb_diagnose.py",
+			"source": "text=True,",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 2,
+			"reason": "The xkbcli listing is also given an encoding and an errors handler, and either one alone opens the pipes in text mode."
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/xkb_diagnose.py",
@@ -150,7 +178,368 @@
 			"source": "raise NativeHTTPError(\"protocol\")",
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
-			"reason": "The error class turns any reason outside its closed list, the empty one included, into this very reason."
+			"occurrence": 1,
+			"reason": "A total duration that is no positive number, or too long for the worker: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "An idle duration of another kind or too long for the worker, or a direct flag of another kind: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Another method than GET and HEAD, or an address that is no text: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "A header list that is no list of pairs of texts: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "A second request opened on one owner: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "An absolute deadline that is no positive number: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "A progress port that cannot be called: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "An admission port that cannot be called: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "A registration that cannot be called or does not accept the owner: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "An owner its registration closed or already equipped: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "An owner its progress port left open but already equipped: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "A total duration refused once the wire is opened: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "An idle duration refused once the wire is opened: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "A request that is no bytes, empty or over the bound: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "An argument list that is empty or holds something else than short texts: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "A role flag without its two dashes or with other characters: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "A duration argument that is no positive number: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "An owner closed or already holding a child when the worker is about to start: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "A selector the admission port closed or replaced: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "A pipe that takes no byte of the request: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 21,
+			"reason": "An exchange that ends before its head: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 22,
+			"reason": "A first frame that is neither a head nor an end: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 23,
+			"reason": "A head with other fields or another version: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 24,
+			"reason": "A status outside 100 to 599: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 25,
+			"reason": "Response headers that are no list of pairs of texts: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 26,
+			"reason": "A response header with a forbidden character: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 27,
+			"reason": "A length given twice or not in digits: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 28,
+			"reason": "A length of more than nineteen digits: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 29,
+			"reason": "A length above the largest signed 64-bit number: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 30,
+			"reason": "A bodyless answer not followed by its end: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 31,
+			"reason": "An owner its progress port closed, whenever the time left is read: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 32,
+			"reason": "A pipe that ends inside a frame: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 33,
+			"reason": "A frame length outside its bounds: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 34,
+			"reason": "A frame whose JSON is no object: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 35,
+			"reason": "An end of another version: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 36,
+			"reason": "An end whose success is no boolean or whose reason is not a known one: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 37,
+			"reason": "An end whose success contradicts its reason: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 38,
+			"reason": "An end with foreign fields: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 39,
+			"reason": "An end whose refusal stage does not go with its reason: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 40,
+			"reason": "A byte after the end of the exchange: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 41,
+			"reason": "A worker that announced a success and exited with an error: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 42,
+			"reason": "A read of an invalid size or of a closed response: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 43,
+			"reason": "A body shorter than its announced length: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 44,
+			"reason": "A body longer than its announced length: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 45,
+			"reason": "A complete body followed by something else than the end: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 46,
+			"reason": "A body frame that is empty or of another kind: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
 		},
 		{
 			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
@@ -185,7 +574,8 @@
 			"source": "return b\"\"",
 			"original": "b\"\"",
 			"replacement": "None",
-			"reason": "The one caller that allows an end of file only asks whether a byte came."
+			"occurrence": 1,
+			"reason": "Only the check that nothing follows the end of the exchange allows an end of file, and it asks no more than whether a byte came: neither value is one."
 		},
 		{
 			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
@@ -220,7 +610,8 @@
 			"source": "self._stderr_file = None",
 			"original": "self._stderr_file = None",
 			"replacement": "pass",
-			"reason": "Reading a closed file raises the ValueError its reader turns into no mark, as for an absent file."
+			"occurrence": 2,
+			"reason": "The owner is marked closed right after, so it is never closed twice, and the markers read later from the closed file raise the ValueError their readers answer as no mark, like an absent file."
 		},
 		{
 			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
@@ -234,7 +625,152 @@
 			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
-			"reason": "The error class turns any reason outside its closed list, the empty one included, into this very reason."
+			"occurrence": 1,
+			"reason": "A listener that is no object or has other fields: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "A listener whose process number is out of range: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "A listener of another user: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "A listener field that is no canonical unsigned 64-bit number: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "A listener whose microseconds or device are out of range: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "A port or a duration out of range: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "A discovery without a total duration, or carrying parts of a request: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "A method and a path outside the two known requests: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "A body that is no text: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Request headers that are no list: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "A request header that is no pair of texts: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "A request header given twice: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "A request header outside the private ones, or with a malformed value: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "A request without its required private headers: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "A discovery that answers something else than its end: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "An end with other fields: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "An end that names another executable: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "A success without a listener: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "A listener read before the exchange was verified: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
 		},
 		{
 			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
@@ -249,13 +785,6 @@
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
 			"reason": "The error class turns any reason outside its closed list, the empty one included, into this very reason."
-		},
-		{
-			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
-			"source": "register is not None",
-			"original": "register is not None\n                or absolute_deadline is not None\n                or progress is not None\n                or pre_acquire is not None",
-			"replacement": "True",
-			"reason": "Without any of these options no callback has run since the selector was opened, so every check of this block holds, and the next wait reads the same deadline."
 		}
 	]
 }

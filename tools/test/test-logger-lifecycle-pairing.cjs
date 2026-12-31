@@ -140,7 +140,7 @@ const TREES = [
 	['windows', '.ahk'],
 	['macos', '.lua'],
 	['linux', '.lua'],
-	['_shared', '.lua']
+	['common', '.lua']
 ];
 const violations = [];
 const exemptUsed = new Set();

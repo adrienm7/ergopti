@@ -6,12 +6,14 @@
 			"mutate": [
 				"{ergoptia.macos}/init.lua",
 				"{ergoptia.macos}/tap_hold/ui/{menu_tap_holds,slot_picker,menu_tap_keys,tap_holds_status,dance_rows,keyboards_editor,home_row}.lua",
-				"{ergoptia.macos}/core/fs/adapters/{file_head,shared_file}.lua"
+				"{ergoptia.macos}/core/fs/adapters/{file_head,shared_file}.lua",
+				"{keyboard.package}/src/macos/engine/absent.lua"
 			],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/fs/adapters/*.lua",
 				"{ergoptia.macos}/tests/unit/core/fs/engine/*.lua",
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/*.lua",
+				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/startup/*.lua",
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/driver_control/*.lua",
 				"{ergoptia.macos}/tests/unit/core/logger/engine/*.lua",
 				"{ergoptia.macos}/tests/unit/core/network/adapters/*.lua",
@@ -69,6 +71,7 @@
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts_and_gestures/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/state/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/scope/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/tap_holds/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/tray/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/watchers/*.lua",
@@ -117,6 +120,1473 @@
 				"{ergoptia.linux}/tests/unit/settings/*.lua",
 				"{shortcuts}/tests/linux/unit/sequences/*.lua"
 			]
+		},
+		{
+			"lane": "windows",
+			"mutate": [
+				"{ergoptia.windows}/*.ahk",
+				"{ergoptia.shared}/settings/data/features/{caps_word_auto_off,number_row,layout_rows,pause_switch}_policy.ahk",
+				"{ergoptia.shared}/core/network/data/failure.ahk",
+				"{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+				"{ergoptia.shared}/settings/engine/migration/obsolete_parents.ahk",
+				"{ergoptia.shared}/settings/data/outdated.ahk",
+				"{ergoptia.extensions}/ergopti-demo/shortcuts/menu.ahk"
+			],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{apps.package}/tests/windows/unit/**/*.ahk",
+				"{gestures}/tests/windows/unit/**/*.ahk",
+				"{shortcuts}/tests/windows/unit/**/*.ahk",
+				"{layouts}/tests/windows/unit/**/*.ahk",
+				"{hotstrings}/tests/windows/unit/**/*.ahk",
+				"{keyboard.package}/tests/windows/unit/**/*.ahk",
+				"{updater.package}/tests/windows/unit/**/*.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local modifier = type(entry.hold_modifier) == \"string\" and entry.hold_modifier or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a hold modifier only the none option reads it, and a key with no hold that matches no option yields nil, and the caller's `or options[1]` gives the same none option."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if (option.kind == \"none\" and modifier == \"\" and layer == \"\")",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "A key with no hold that matches no option yields nil, and the caller's `or options[1]` gives the same none option."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if (option.kind == \"none\" and modifier == \"\" and layer == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A key with no hold that matches no option yields nil, and the caller's `or options[1]` gives the same none option."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if (option.kind == \"none\" and modifier == \"\" and layer == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "No layer is called like the replacement; a key with no hold that matches no option yields nil, and the caller's `or options[1]` gives the same none option."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if not ports_current() then return false end",
+			"original": "not ports_current()",
+			"replacement": "false",
+			"reason": "The last ports_current() of the same function still refuses replaced ports; only the pure scope is consulted once more."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if not guard then changed(false); return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "pick_tap's only caller, edit_tap, discards what it returns."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if guard() ~= true then changed(false); return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "pick_tap's only caller, edit_tap, discards what it returns."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "current = current and HoldOptions.picker_id(current) or \"none\",",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The hold is nil only when the manager offers no option at all, and its options always start with the none one."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if not guard then changed(false); return false end",
+			"original": "not guard",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Without a guard there is no setter either: the pcall of nil fails and takes the same changed(false), return false."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if not guard then changed(false); return false end",
+			"original": "not guard",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Without a guard there is no setter either: the pcall of nil fails and takes the same changed(false), return false."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local hold_label = hold and HoldOptions.label(hold, i18n_safe, \"linux\") or i18n_safe(\"tap_hold.hold.none\")",
+			"original": "\"tap_hold.hold.none\"",
+			"replacement": "\"\"",
+			"reason": "The hold is nil only when the manager offers no option at all, and its options always start with the none one."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "[\"tap_hold_key_lacks_dance\"] = function() return false end,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The rows this shows are all declared for Windows alone and hidden, so Linux draws the same menu."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx.commands or {}) do render_ctx.commands[key] = value end",
+			"original": "render_ctx.commands[key] = value",
+			"replacement": "do end",
+			"reason": "Every command row of tap_holds_menu is one this function defines itself afterwards: no command of the context is read."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end",
+			"original": "render_ctx.state_getters[key] = value",
+			"replacement": "do end",
+			"reason": "tap_holds_menu asks for tapholds_enabled alone, which this function defines itself: no getter of the context is read."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "and ManifestMenu.build(\"tap_holds_menu\", \"TapHolds\", nil, nil, render_ctx, providers)",
+			"original": "\"TapHolds\"",
+			"replacement": "\"\"",
+			"reason": "The renderer names the category only in the error for a missing switch command, which this menu always defines."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/dance_rows.lua",
+			"source": "if option.kind ~= \"none\" and option.id == value then return HoldOptions.label(option, view.i18n, \"linux\") end",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "This loop only runs for a non-empty value, and the none option's id is empty, so it never matches either way."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local bytes = file:read(count or size) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every caller reads a missing or different answer alike: no header or key matches it, its length is never a digest's, and the flag is only tested."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "for _ = 1, 8 do",
+			"original": "8",
+			"replacement": "9",
+			"reason": "Both operands are bytes, so the ninth bit is zero in each and adds nothing."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local printed = read_bytes(path) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text holds a key= or iv= line, so the secret is refused the same way."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "os.remove(digest_path)",
+			"original": "os.remove(digest_path)",
+			"replacement": "do end",
+			"reason": "The shell's redirection truncates the digest before openssl writes it, and a failed redirection is refused by the exit status."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "os.remove(failed_path)",
+			"original": "os.remove(failed_path)",
+			"replacement": "do end",
+			"reason": "A flag left by a failing producer ends the whole computation and the private folder is new, so no flag exists here."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, signed = read_bytes(stage, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, signed = read_bytes(stage, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, size = read_bytes(stage, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, size = read_bytes(stage, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, size = read_bytes(input, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, size = read_bytes(input, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "kind = M.kind(format, read_bytes(input, 0, #M.header(format)) or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An input that cannot be read is foreign whether its head is empty or the replacement text."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local template = quote((folder == \"\" and \"/\" or folder) .. \"/.\" .. base .. \".XXXXXX\")",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "An empty string is still true in Lua and the next \"/.\" supplies the root: the template is the same /.name."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "if not stage or stage == \"\" then stage = nil reason = \"open_failed\" return end",
+			"original": "stage = nil",
+			"replacement": "do end",
+			"reason": "The stage is then the empty string, and removing an empty path fails without touching anything."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "if not envelope or envelope == \"\" then envelope = nil reason = \"open_failed\" return end",
+			"original": "envelope = nil",
+			"replacement": "do end",
+			"reason": "The envelope is then the empty string, and removing an empty path fails without touching anything."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local mask = tonumber(previous or \"\", 8)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text reads as an octal number, so the mask is nil either way."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "for bit = 8, 0, -1 do",
+			"original": "8",
+			"replacement": "9",
+			"reason": "438 has no bit of weight 512, so the added turn never sets one."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "for bit = 8, 0, -1 do",
+			"original": "0",
+			"replacement": "1",
+			"reason": "438 (0666) is even, so the skipped turn of weight 1 never sets a bit."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "stage = nil",
+			"original": "stage = nil",
+			"replacement": "do end",
+			"reason": "mv has taken the stage's name away, so the cleanup removes a path that no longer exists."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "if not chosen then return outcomes end",
+			"original": "not chosen",
+			"replacement": "false",
+			"reason": "The dialog answers nil when canceled, and a list holding only nil runs no file, the same empty outcomes."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "{ keep_without_dot = true })",
+			"original": "true",
+			"replacement": "false",
+			"reason": "This menu always watches a text made of two tostring(), never nil, and the option only matters for a nil one."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local pending_ok = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It is read only once the terminal has fired during the request, and that terminal has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local pending_count = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is read only once the terminal has fired during the request, and that terminal has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if success_uses_count then",
+			"original": "success_uses_count",
+			"replacement": "true",
+			"reason": "The other success messages hold no conversion, and string.format ignores the count it is given beyond them."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "finish(false, refusal or (call_ok and \"request-refused\" or accepted_or_err), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "finish() reads the count only for a success, and this call reports a failure."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The scope's success message holds no conversion, so string.format ignores the count."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The success message holds no conversion, so string.format ignores the count."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "[\"tap_hold_key_lacks_dance\"] = function() return false end,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every row this shows is declared for Windows alone and hidden elsewhere, so macOS draws the same submenu."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "\"Clearing one modifier combo…\", \"Modifier combo cleared.\", false, update_menu, cid)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The success message holds no conversion, so string.format ignores the count."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local combo_submenu = ManifestMenu.build(\"key_combination_pair_menu\", \"KeyCombinations\", nil, nil,",
+			"original": "\"KeyCombinations\"",
+			"replacement": "\"\"",
+			"reason": "The shared renderer never reads its category parameter."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local parts = { enabled and \"1\" or \"0\", i18n.get_locale() }",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and the two texts of this part still differ."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local parts = { enabled and \"1\" or \"0\", i18n.get_locale() }",
+			"original": "\"1\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and the two texts of this part still differ."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "parts[#parts + 1] = (ok_sym and sym) and \"1\" or \"0\"",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and the two texts of this part still differ."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "parts[#parts + 1] = (ok_sym and sym) and \"1\" or \"0\"",
+			"original": "\"1\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and the two texts of this part still differ."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "parts[#parts + 1] = (ok_g and g ~= nil) and tostring(g) or \"none\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and no number is written as an empty text."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "parts[#parts + 1] = (ok and v ~= nil) and tostring(v) or \"none\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and no getter answers an empty text; the getters of an action answer \"none\" themselves."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if type(karabiner.user_karabiner_closed) ~= \"function\" then return {} end",
+			"original": "type(karabiner.user_karabiner_closed) ~= \"function\"",
+			"replacement": "false",
+			"reason": "pcall of nil fails, and the next line answers the same empty list for a failure."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if type(karabiner.update_virtual_hid_driver) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The only caller writes `or {}` after the call."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if type(karabiner.install_owned_runtime) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The only caller writes `or {}` after the call."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if type(karabiner.repair_owned_runtime) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The only caller writes `or {}` after the call."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if type(karabiner.owned_runtime_status) ~= \"function\" then return {} end",
+			"original": "type(karabiner.owned_runtime_status) ~= \"function\"",
+			"replacement": "false",
+			"reason": "pcall of nil fails, and the next condition answers the same empty list for a failure."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end",
+			"original": "render_ctx.state_getters[key] = value",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "tap_holds_menu asks for tapholds_enabled alone, which this function defines itself: no getter of the context is read."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local children = ManifestMenu.build(\"tap_holds_menu\", \"TapHolds\", nil, nil, render_ctx, providers)",
+			"original": "\"TapHolds\"",
+			"replacement": "\"\"",
+			"reason": "The shared renderer never reads its category parameter."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if row then TitleStatus.decorate(row, status) end",
+			"original": "row",
+			"replacement": "true",
+			"reason": "TitleStatus.decorate() returns what is no table unchanged; before that it only reads the loaded manifest."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx or {}) do render_ctx[key] = value end",
+			"original": "render_ctx[key] = value",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "key_combinations_group holds only toggle, command, check, separator and list rows: the renderer reads no other field of the context for them, and its three list providers ignore it."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx or {}) do render_ctx[key] = value end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "key_combinations_group holds only toggle, command, check, separator and list rows: the renderer reads no other field of the context for them, and its three list providers ignore it."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end",
+			"original": "render_ctx.state_getters[key] = value",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "key_combinations_group asks for key_combinations_enabled and combo_symmetric alone, which this function defines itself."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "return ManifestMenu.build(\"key_combinations_group\", \"KeyCombinations\", nil, nil, render_ctx, providers)",
+			"original": "\"KeyCombinations\"",
+			"replacement": "\"\"",
+			"reason": "The shared renderer never reads its category parameter."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua",
+			"source": "local parts = { ok and tostring(source_id) or \"?\" }",
+			"original": "\"?\"",
+			"replacement": "\"\"",
+			"reason": "The signature is only compared with another one, and no input source has an empty id."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua",
+			"source": "if type(reader) ~= \"function\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "Without the reader the value is nil, and every caller that reads the presence also asks for a value that is a table."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua",
+			"source": "if type(reader) ~= \"function\" then return false, nil end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without the reader the value is nil, and every caller that reads the presence also asks for a value that is a table."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua",
+			"source": "return true, nil",
+			"original": "true, nil",
+			"replacement": "nil",
+			"reason": "When the reader raised the value is nil, and every caller that reads the presence also asks for a value that is a table."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua",
+			"source": "return true, nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "When the reader raised the value is nil, and every caller that reads the presence also asks for a value that is a table."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "LeaseController = nil",
+			"original": "LeaseController = nil",
+			"replacement": "do end",
+			"reason": "Its one reader refuses whatever is no table, and a failed require leaves the error text."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "local message = i18n.get(alert_key or \"dialog.fatal_error.cannot_start\")",
+			"original": "\"dialog.fatal_error.cannot_start\"",
+			"replacement": "\"\"",
+			"reason": "Every caller names its message."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if not reset_recovery_ok or reset_recovery_result ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The protected function returns true or raises, and what it raises is a traceback, never true: both halves are true together or false together."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "local callback_succeeded = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It is read only once the completion has fired, which has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.pending = false",
+			"original": "physical.pending = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "finish() has just made the session settled or failed, and both are read before pending."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.pending = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "finish() has just made the session settled or failed, and both are read before pending."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.settled = false",
+			"original": "physical.settled = false",
+			"replacement": "do end",
+			"reason": "The failure set above it is read first by every later pass."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.settled = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The failure set above it is read first by every later pass."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if not current() or not query_ok or complete ~= true then finish(false); return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "finish(true) asks current() itself, so a replaced session is refused the same way, and a query that raised leaves its error in complete, which is not true."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "finish(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "finish() asks current() itself, which has just answered no, and canceling a timer never puts a replaced owner back."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.pending = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The failure set after it is read first by every later pass."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.pending = false",
+			"original": "physical.pending = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The failure set after it is read first by every later pass."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "local exact_owner = tostring(owner or \"runtime_dependency\")",
+			"original": "\"runtime_dependency\"",
+			"replacement": "\"\"",
+			"reason": "Every caller names its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "boot_llm_enabled = false",
+			"original": "boot_llm_enabled = false",
+			"replacement": "do end",
+			"reason": "Its two later readers test for true or for truth, and nil is neither."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "pending_llm_bootstrap = nil",
+			"original": "pending_llm_bootstrap = nil",
+			"replacement": "do end",
+			"reason": "The cleanup settles once, so the function is never reached again."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if type(dir) ~= \"string\" or dir == \"\" then return false end",
+			"original": "type(dir) ~= \"string\" or dir == \"\"",
+			"replacement": "false",
+			"reason": "The system describes neither a missing nor an empty path, and the next condition answers false for both."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if type(dir) ~= \"string\" or dir == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The system describes neither a missing nor an empty path, and the next condition answers false for both."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if type(dir) ~= \"string\" or dir == \"\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The system describes neither a missing nor an empty path, and the next condition answers false for both."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "table.sort(private_fnames)",
+			"original": "table.sort(private_fnames)",
+			"replacement": "do end",
+			"reason": "Only the personal stem is private, so the list never holds two names."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if ok_l and kl and type(kl.flush_pending_ready_notification) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "The call it guards runs under a pcall that drops the error, and the module was already required above."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if ok_l and kl and type(kl.flush_pending_ready_notification) == \"function\" then",
+			"original": "ok_l and kl and type(kl.flush_pending_ready_notification) == \"function\"",
+			"replacement": "true",
+			"reason": "The call it guards runs under a pcall that drops the error, and the module was already required above."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if ok_l and kl and type(kl.flush_pending_ready_notification) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "The call it guards runs under a pcall that drops the error, and the module was already required above."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/outdated.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical reads an empty setting as On."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/outdated.ahk",
+			"source": "Reasons[Detail] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the reason is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "if !(Registry is Map) || !(Registry.Get(\"keys\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "SendName := Key is Map ? Key.Get(\"ahk_send\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A key that is no record is skipped by the next condition whatever its name."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "if !(Key is Map) || Key.Get(\"kind\", \"\") != \"key\" || Key.Get(\"group\", \"\") != \"alphanumeric\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither text is the one a character key has."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "if !(Key is Map) || Key.Get(\"kind\", \"\") != \"key\" || Key.Get(\"group\", \"\") != \"alphanumeric\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Neither text is the one a character key has."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "|| (SendName is String && SendName != \"\") || !(Key.Get(\"geometry\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "Iso := Key[\"geometry\"].Get(\"iso\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "if !(Iso is Map) || !(Iso.Get(\"row\", 0) is Integer) || Iso[\"row\"] < 1 || Iso[\"row\"] > LAYOUT_ROWS_POLICY_IDS.Length",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both numbers are integers, and the next operand then raises on the missing row in both cases."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "Value := Layout is Map ? Layout.Get(\"emulate_\" . Row, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither text is a boolean, so the switch is refused either way."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "Value := Layout is Map ? Layout.Get(\"emulate_\" . Row, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Neither text is a boolean, so the switch is refused either way."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "if InStr(BindingId, \"__\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for has no letter, so its case means nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "Slots.CaseSense := \"On\"",
+			"original": "Slots.CaseSense := \"On\"",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "A new Map already tells keys apart by case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The text searched for has no letter, so its case means nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for has no letter, so its case means nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "Slots.CaseSense := \"On\"",
+			"original": "Slots.CaseSense := \"On\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "A new Map already tells keys apart by case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The text searched for has no letter, so its case means nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "Slots.CaseSense := \"On\"",
+			"original": "Slots.CaseSense := \"On\"",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "A new Map already tells keys apart by case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "ScanSnapshot.CaseSense := \"On\"",
+			"original": "ScanSnapshot.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map already tells keys apart by case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The text searched for has no letter, so its case means nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "SeenScans[Scan] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the scan is read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "return Default",
+			"original": "Default",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Every caller with a name that is no text only asks whether the answer is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "} else if Kind == \"string\" {",
+			"original": "Kind == \"string\"",
+			"replacement": "(true)",
+			"reason": "The policy was validated when the contract was built and nothing edits it: a field type is integer or string."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "The policy was validated when the contract was built and nothing edits it, so a type that is neither never comes here."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Policy.Get(\"fields\", 0) is Map && Policy.Get(\"causes\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Policy.Get(\"fields\", 0) is Map && Policy.Get(\"causes\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Policy.Get(\"actions\", 0) is Map && _ManagedNetwork_Array(Policy.Get(\"rules\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Policy.Get(\"actions\", 0) is Map && _ManagedNetwork_Array(Policy.Get(\"rules\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& _ManagedNetwork_Array(Policy.Get(\"capabilities\", 0)), \"Incomplete managed network policy\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Policy.Get(\"default_cause\", 0) is String",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "Capabilities[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the capability is read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& (Field.Get(\"type\", \"\") == \"string\" || Field.Get(\"type\", \"\") == \"integer\"), \"Invalid receipt field\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither text is a field type."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& (Field.Get(\"type\", \"\") == \"string\" || Field.Get(\"type\", \"\") == \"integer\"), \"Invalid receipt field\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Neither text is a field type."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Id is String && Action is Map && Action.Get(\"label_key\", 0) is String",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Action[\"label_key\"] != \"\" && _ManagedNetwork_Array(Action.Get(\"requires\", 0)), \"Invalid managed network action\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(_ManagedNetwork_Array(Policy.Get(\"kinds\", 0)), \"Managed network policy needs its presentation kinds\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Id is String && Cause is Map && Cause.Get(\"message_key\", 0) is String",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Cause[\"message_key\"] != \"\" && _ManagedNetwork_Array(Cause.Get(\"actions\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Cause.Get(\"kind\", 0) is String && _ManagedNetwork_Contains(Policy[\"kinds\"], Cause[\"kind\"]),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Rule is Map && Rule.Get(\"id\", 0) is String && Rule[\"id\"] != \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& !RuleIds.Has(Rule[\"id\"]) && Policy[\"causes\"].Has(Rule.Get(\"cause\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number names a cause: every cause name is text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Rule.Get(\"when\", 0) is Map && Rule[\"when\"].Count > 0, \"Invalid failure rule\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "RuleIds[Rule[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the rule id is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "PlainDigit := StrCompare(Plain[\"Kind\"], \"text\", true) == 0 && StrCompare(Plain[\"Text\"], Digit, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The descriptor was checked: its kind is written exactly, and a digit has no case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "PlainDigit := StrCompare(Plain[\"Kind\"], \"text\", true) == 0 && StrCompare(Plain[\"Text\"], Digit, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The descriptor was checked: its kind is written exactly, and a digit has no case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "ShiftDigit := StrCompare(Shifted[\"Kind\"], \"text\", true) == 0 && StrCompare(Shifted[\"Text\"], Digit, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The descriptor was checked: its kind is written exactly, and a digit has no case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "ShiftDigit := StrCompare(Shifted[\"Kind\"], \"text\", true) == 0 && StrCompare(Shifted[\"Text\"], Digit, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The descriptor was checked: its kind is written exactly, and a digit has no case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Plain := Key is Map ? Key.Get(\"plain\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Plain := Key is Map ? Key.Get(\"plain\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Shift := Key is Map ? Key.Get(\"shift\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Shift := Key is Map ? Key.Get(\"shift\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "if StrCompare(Plain[\"Kind\"], Shift[\"Kind\"], true) == 0 && Plain[\"Text\"] == Shift[\"Text\"]",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both descriptors were checked: their kinds are written exactly."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "if StrCompare(Mode, \"native\", true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The mode was checked just above: it is one of three exact names."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "return StrCompare(Platform, \"ahk\", true) == 0 && (StrCompare(Mode, \"digits\", true) == 0 || ((Symbols is Integer) && Symbols == true))",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The mode was checked just above: it is one of three exact names."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "|| !(Snapshot[\"owner\"] is Map) || !(Snapshot.Get(\"native_owner\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "|| NumberRowPolicyMode(Snapshot.Get(\"mode\", \"\")) == \"\" || NumberRowPolicyMode(Value) == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither text is an ordering."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "|| NumberRowPolicyMode(Snapshot.Get(\"mode\", \"\")) == \"\" || NumberRowPolicyMode(Value) == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "An unknown choice is refused by the capability asked last, and nothing between raises."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "FieldNumber := Snapshot.Get(Field, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both numbers are below zero, so the missing field is refused."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "if !(Snapshot.Get(\"hkl\", 0) is Integer) || Snapshot.Get(\"hkl\", 0) == 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Both numbers are integers, and the next operand reads the absent layout again and refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Bool := Snapshot.Get(Field, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Neither number is a boolean."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "&& NumberRowPolicyCapable(Snapshot.Get(\"platform\", \"\"), Value, Snapshot[\"symbols\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a platform."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "return Value is Map && Value.Get(\"Kind\", \"\") is String && ((StrCompare(Value.Get(\"Kind\", \"\"), \"text\", true) == 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither text is a kind of descriptor."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "return Value is Map && Value.Get(\"Kind\", \"\") is String && ((StrCompare(Value.Get(\"Kind\", \"\"), \"text\", true) == 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Neither text is a kind of descriptor."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "&& Value.Get(\"Text\", \"\") is String && Value.Get(\"Text\", \"\") != \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The next operand reads the absent text again and refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "|| (StrCompare(Value.Get(\"Kind\", \"\"), \"dead\", true) == 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a kind of descriptor."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "&& Value.Get(\"Action\", \"\") is String && Value.Get(\"Action\", \"\") != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The next operand reads the absent action again and refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "&& Value.Get(\"State\", \"\") is String && Value.Get(\"State\", \"\") != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The next operand reads the absent state again and refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "&& Value.Get(\"Text\", \"\") is String && Value.Get(\"Text\", \"\") != \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The next operand reads the absent text again and refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "return StrCompare(Value[\"Kind\"], \"text\", true) == 0 && Value[\"Text\"] == Digit ? \"d\" : \"s\"",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The descriptor was checked: its kind is written exactly."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Plain := Key is Map ? Key.Get(\"plain\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Plain := Key is Map ? Key.Get(\"plain\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Shift := Key is Map ? Key.Get(\"shift\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Shift := Key is Map ? Key.Get(\"shift\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Classes[_NumberRowPolicyLevelClass(Digit, Plain) . _NumberRowPolicyLevelClass(Digit, Shift)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the names of the classes are read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "switch RowClass, true {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The classes are built here from lowercase letters."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "static ByKey := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if !(ByKey is Map) {",
+			"original": "!(ByKey is Map)",
+			"replacement": "(true)",
+			"reason": "The table is built again from the same constant catalogue."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Entry.Get(\"type\", \"\") != \"separator\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the type of a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "CapsWordAutoOffValidateIdleTimeout(Value, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function sets the reason before it reads it or returns."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "CapsWordAutoOffValidateTerminators(Value, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function sets the reason before it reads it or returns."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Seen[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "CapsWordAutoOffCompile(Values, PointerKinds, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function sets the reason before it reads it or returns."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Reason := \"\"",
+			"original": "Reason := \"\"",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "The first validation below resets the reason, and every return before it sets one."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Reason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "The first validation below resets the reason, and every return before it sets one."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if !CapsWordAutoOffValidateIdleTimeout(Values.Get(\"idle_timeout_seconds\", \"\"), &Reason)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a delay."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if !CapsWordAutoOffValidateTerminators(Values.Get(\"terminators\", \"\"), &Reason)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a list."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Pointer := Values.Get(\"pointer\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Declared[Kind] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if !_CapsWordAutoOffValidateKeyKinds(Values.Get(\"key_kinds\", \"\"), &Reason)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Keys[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Chars[Char] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "\"idle_ms\", Seconds > 0 ? Round(Seconds * 1000) : 0,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Zero seconds round to the same zero."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Type(Text) != \"String\" || Text == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty text has no character to end on, and no delimiter of the catalogue is a letter, so the replacement ends nothing either."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Chars.Has(Text)",
+			"original": "Chars.Has(Text)",
+			"replacement": "(false)",
+			"reason": "Every character of a compiled policy is one UTF-16 unit, which the loop below finds too."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "_CapsWordAutoOffValidateKeyKinds(Value, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function sets the reason before it reads it or returns."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Before := this._known.Get(Source, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Now[Contact[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Entry.Get(\"type\", \"\") == \"separator\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the type of a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "CapsWordAutoOffWithTerminator(List, Key, Checked, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function sets the reason before it reads it or returns."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Reason := \"\"",
+			"original": "Reason := \"\"",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "The validation on the next line resets the reason."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Reason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The validation on the next line resets the reason."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Wanted[Current] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Wanted[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Entry.Get(\"type\", \"\") != \"separator\" && Wanted.Has(Entry[\"key\"])",
+			"original": "\"type\"",
+			"replacement": "\"\"",
+			"reason": "No separator is ever wanted: the keys come from a checked list and a checked key."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Entry.Get(\"type\", \"\") != \"separator\" && Wanted.Has(Entry[\"key\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the type of a separator."
 		}
 	]
 }

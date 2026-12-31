@@ -8,7 +8,7 @@
 ; {@layout_plus}, {@lab}... Every catalogue the driver or a bundled app reads
 ; goes through I18nFillProductNames, with the names manifest/products.json
 ; projects into _generated/identifiers.ahk. Mirror of
-; _shared/core/i18n/engine/product_names.lua. No product name holds a quote or
+; common/core/i18n/engine/product_names.lua. No product name holds a quote or
 ; a backslash (the identifiers codegen, codegen-identifiers.cjs), so a raw JSON catalogue
 ; can be filled as text before it is parsed.
 ; ==============================================================================

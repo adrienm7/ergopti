@@ -35,6 +35,18 @@ local function read_cases()
 		if not ok then error(err, 0) end
 	end)
 
+	helpers.it("lets go of its modifiers and one-shots when the session ends, while it is on", function()
+		local function written(read)
+			local names = {}
+			Keys.let_go(read, function(name, value) names[#names + 1] = name:gsub("^ke_held_hr_", "") .. "=" .. value end)
+			return table.concat(names, " ")
+		end
+		local all = "nested=0 armed=0 armed_ctrl=0 armed_shift=0 armed_alt=0 armed_super=0"
+		helpers.assert_eq(written(settings({ enabled = true })), all)
+		helpers.assert_eq(written(settings({ layer_one_shots = true })), all)
+		helpers.assert_eq({ written(nil), written(settings({ enabled = false })) }, { "", "" })
+	end)
+
 	helpers.it("has no machine while neither the modifiers nor the one-shots are on", function()
 		helpers.assert_eq(Keys.machine(nil, 100), nil)
 		helpers.assert_eq(Keys.machine(settings({ enabled = false }), 100), nil)

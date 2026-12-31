@@ -108,6 +108,26 @@ helpers.describe("Shared AI defaults from a complete file", function()
 		helpers.assert_contains(result.done, result.path)
 	end)
 
+	helpers.it("are read from a file closed at once", function()
+		local original, opened = io.open, {}
+		io.open = function(name, mode)
+			local handle, detail = original(name, mode)
+			if handle then opened[#opened + 1] = { name = name, handle = handle } end
+			return handle, detail
+		end
+		local ok, result = pcall(load_core, {})
+		io.open = original
+		helpers.assert_true(ok, tostring(result))
+		local reads = 0
+		for _, file in ipairs(opened) do
+			if file.name == result.path then
+				reads = reads + 1
+				helpers.assert_eq(io.type(file.handle), "closed file")
+			end
+		end
+		helpers.assert_true(reads > 1, "the case wrote the file, then the core read it")
+	end)
+
 	helpers.it("leave a fresh core off, on its first revision, with only the saved entries to load", function()
 		Fixture.with_core(nil, function(core, world)
 			helpers.assert_eq(core.streaming_snapshot(), { owner = core, generation = 0, backend = "ollama",

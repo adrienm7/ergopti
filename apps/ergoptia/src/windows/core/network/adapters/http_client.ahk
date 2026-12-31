@@ -6,7 +6,7 @@
 ; MODULE: HttpClient Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the HttpClient port contract defined in
-; apps/ergoptia/src/_shared/core/ports/HttpClient.spec.js. Wraps WinHttp COM object
+; apps/ergoptia/src/common/core/ports/HttpClient.spec.js. Wraps WinHttp COM object
 ; (synchronous) behind the three canonical functions (HTTPPost, HTTPCancel,
 ; HTTPIsActive) so domain modules can make HTTP requests without coupling to
 ; the WinHttp COM API.
@@ -67,7 +67,7 @@ global _HTTP_CURL_ABORT_TIMER := 0
 ; curl.exe ignored the Windows (WinINet) proxy that browsers and WebView2 use,
 ; so a proxy-only corporate network saw every request fail while GitHub
 ; worked in the browser. Mirrors release_sources.proxy_resolve_timeout_sec in
-; _shared/updater/data/defaults.json (pinned by the JS drift gate).
+; common/updater/data/defaults.json (pinned by the JS drift gate).
 global SYSTEM_PROXY_RESOLVE_TIMEOUT_MS := 10000
 ; Copy of [limits] process_output_bytes: a request can run before the registry loads (pinned by test-keystats-timings-single-source.cjs).
 global SYSTEM_PROXY_WORKER_MAX_OUTPUT_BYTES := 65536
@@ -357,6 +357,8 @@ class CurlAsyncRequest {
 		this.ManagedAdmissionFn := 0
 		this.ManagedTransportImage := ""
 		this.ManagedPayloadPublished := false
+		; True lets a pause go by: see SetAllowWhileSuspended.
+		this.AllowWhileSuspended := false
 		; A consumer polling after resume still needs the actual revocation cause.
 		this.ManagedPauseRevoked := false
 		this.NativeReceipt := Map()
@@ -434,6 +436,25 @@ class CurlAsyncRequest {
 		this.ManagedOwnerCurrent := OwnerCurrent
 	}
 
+	/**
+	 * Lets this one request start, run and answer while the driver is suspended. For
+	 * what a person asked for during the pause, such as an update; everything else
+	 * stays stopped by it. The request's owner and deadline still end it.
+	 * @param {Boolean} Allowed False takes the permission back.
+	 */
+	SetAllowWhileSuspended(Allowed := true) {
+		if this.SendStarted
+			throw Error("Whether a pause stops the request must be set before dispatch.")
+		if Allowed != true && Allowed != false
+			throw ValueError("Whether a pause stops the request must be true or false.")
+		this.AllowWhileSuspended := !!Allowed
+	}
+
+	; Whether a pause stops this request now.
+	_IsPaused() {
+		return A_IsSuspended && !this.AllowWhileSuspended
+	}
+
 	_RetainManagedPauseRevocation(Paused) {
 		; A completed request or spent deadline is not reclassified by a later
 		; pause. This is called only after actual admission refused this facade.
@@ -442,7 +463,7 @@ class CurlAsyncRequest {
 	}
 
 	_ManagedIsLive() {
-		Paused := A_IsSuspended
+		Paused := this._IsPaused()
 		if this.Completed || this.Aborted || Paused || this._Remaining() <= 0 {
 			this._RetainManagedPauseRevocation(Paused)
 			return false
@@ -456,7 +477,7 @@ class CurlAsyncRequest {
 		}
 		; A captured owner check may itself reenter cancellation. Recheck the
 		; facade and the original clock after it returns, before any effect.
-		Paused := A_IsSuspended
+		Paused := this._IsPaused()
 		Admitted := Current && !this.Completed && !this.Aborted && !Paused && this._Remaining() > 0
 		if !Admitted
 			this._RetainManagedPauseRevocation(Paused)
@@ -527,6 +548,9 @@ class CurlAsyncRequest {
 			? SpawnFn.Call(Executable, Args, ObjBindMethod(this, "_OnManagedDone"), 0, 0, 8192)
 			: ProxyOverride_SpawnWorker(Executable, Args, ObjBindMethod(this, "_OnManagedDone"), 0, 0, 8192)
 		this.Handle := Handle
+		; The runner holds back the end of every other child until the driver resumes.
+		if this.AllowWhileSuspended && IsObject(Handle)
+			Handle.allowWhileSuspended()
 		if !this._ManagedIsLive() {
 			this.Completed := false
 			this.Abort()
@@ -1768,5 +1792,5 @@ _HTTP_ManagedWait(Request) {
 		}
 		Sleep(TimingsGet("adapters", "http_managed_wait_poll_ms"))
 	}
-	return !Request.Aborted && !A_IsSuspended && Request._Remaining() > 0
+	return !Request.Aborted && (!A_IsSuspended || Request.AllowWhileSuspended) && Request._Remaining() > 0
 }

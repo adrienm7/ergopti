@@ -64,7 +64,7 @@ helpers.describe("a purge whose preparation fails", function()
 			package.loaded["core.fs.adapters.ledger_rewrite_files"].identity = function() error("no such volume", 0) end
 			for _ = 1, 2 do helpers.assert_eq({ pcall(ledger.advance, world.writer) }, { true, "refused" }) end
 			helpers.assert_eq(ledger.is_running(), false)
-			helpers.assert_contains(world.logs[#world.logs], "could not be erased from the history files (the rewrite could not be prepared)")
+			helpers.assert_contains(world.logs[#world.logs], "could not be erased from the history files (rewrite_not_prepared)")
 		end)
 	end)
 

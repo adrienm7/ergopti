@@ -137,17 +137,27 @@ _G4B_DeadListenerRefuses() {
 }
 Test("managed bootstrap: retained READY refuses dead listener (groups247-live-identity)", _G4B_DeadListenerRefuses)
 
+; The epoch a test sets, whatever the ones before it left: under an epoch of 1 the
+; superseded one is 0, which the product reads as a call that names no epoch.
+global _G4B_CURRENT_EPOCH := 9102
+
+_G4B_WithEpoch(Body) {
+	global _LLM_Deps_Epoch
+	Saved := _LLM_Deps_Epoch
+	_LLM_Deps_Epoch := _G4B_CURRENT_EPOCH
+	try Body.Call()
+	finally _LLM_Deps_Epoch := Saved
+}
+
 /** A superseded deferred retry must tolerate callbacks cleared by prior success. */
 _G4B_OptionalRetryCallbacks() {
-	global _LLM_Deps_Epoch
-	AssertFalse(LLM_Deps_AsyncCheck("", , , false, _LLM_Deps_Epoch - 1))
+	_G4B_WithEpoch(() => AssertFalse(LLM_Deps_AsyncCheck("", , , false, _G4B_CURRENT_EPOCH - 1)))
 }
 Test("managed bootstrap: stale retry accepts absent callbacks (groups247-optional-callbacks)", _G4B_OptionalRetryCallbacks)
 
 /** Failure publication remains usable after the one-shot callback was retired. */
 _G4B_OptionalFailureCallback() {
-	global _LLM_Deps_Epoch
-	AssertFalse(LLM_Deps_Fail("Synthetic superseded failure", , _LLM_Deps_Epoch - 1))
+	_G4B_WithEpoch(() => AssertFalse(LLM_Deps_Fail("Synthetic superseded failure", , _G4B_CURRENT_EPOCH - 1)))
 }
 Test("managed bootstrap: stale failure accepts absent callback (groups247-optional-callbacks)", _G4B_OptionalFailureCallback)
 

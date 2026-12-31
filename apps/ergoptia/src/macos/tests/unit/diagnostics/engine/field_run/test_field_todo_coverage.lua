@@ -51,7 +51,7 @@ local function check_sources()
 	local pipe = assert(io.popen("ls '" .. DRIVER .. "diagnostics/engine/field_check/'*.lua"))
 	for path in pipe:lines() do parts[#parts + 1] = read(path) end
 	pipe:close()
-	parts[#parts + 1] = read(DRIVER .. "../_shared/core/network/engine/field_check_network.lua")
+	parts[#parts + 1] = read(DRIVER .. "../common/core/network/engine/field_check_network.lua")
 	return table.concat(parts, "\n")
 end
 

@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_subscription_lifetime.lua
+--- common/metrics/engine/capture/physical_subscription_lifetime.lua
 
 --- Owns exact callback retirement, independently of global native task lifetimes.
 local M = {}

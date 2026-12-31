@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 _KTE_EventTokens() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\token_encoding_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\keystats\token_encoding_vectors.json"
 	Vectors := JsonParse(FileRead(Path, "UTF-8"))
 	AssertEqual(Vectors["version"], KEYSTATS_TOKEN_VERSION, "the walker runs the corpus version")
 	for Vector in Vectors["event_tokens"]

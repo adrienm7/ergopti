@@ -98,13 +98,13 @@ local function publish(source_size, stage_size, highest)
 	local job = _job
 	local writer = job.writer
 	SqliteWriter.set_next_event_id(math.max(SqliteWriter.get_next_event_id(), highest + 1))
-	if not SqliteWriter.persist_next_event_id() then return "failed", "the next number could not be stored" end
+	if not SqliteWriter.persist_next_event_id() then return "failed", "next_number_not_stored" end
 	-- One built from an older file yet stays so
 	if (is_outdated(writer.db, writer.paths.data_sql_path) ~= true and not CacheMeta.set(writer.db, Kept.built_from, job.identity))
 		or not CacheMeta.replace(writer.db, VaultData.rewrite_meta, "") then
-		return "failed", "the cache could not be changed"
+		return "failed", "cache_unchanged"
 	end
-	if not KeptLedger.keep(writer.paths.data_sql_path) then return "failed", "the former file could not be kept" end
+	if not KeptLedger.keep(writer.paths.data_sql_path) then return "failed", "former_file_not_kept" end
 	local status, reason = job.files.publish(source_size, stage_size)
 	if status == nil then return "failed", reason end
 	return status

@@ -69,7 +69,7 @@
 		{
 			"id": "js-0107",
 			"ordinal": 119,
-			"name": "Linux modules resolve _shared through infra/paths.lua",
+			"name": "Linux modules resolve common through infra/paths.lua",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-shared-path-resolver.cjs"],
 			"repro": "node tools/test/test-linux-shared-path-resolver.cjs"
@@ -839,6 +839,16 @@
 			"cmd": "node",
 			"args": ["tools/test/test-prior-release-retry.cjs"],
 			"repro": "npm run test:prior-release-retry",
+			"requires": ["pwsh"]
+		},
+		{
+			"id": "windows-scripts",
+			"ordinal": 1472,
+			"name": "the shipped PowerShell scripts, over a Windows in memory: updater, layout installer, uninstaller and workers",
+			"cmd": "node",
+			"args": ["tools/test/test_windows_scripts.cjs"],
+			"repro": "npm run test:windows-scripts",
+			"platforms": ["linux"],
 			"requires": ["pwsh"]
 		}
 	]

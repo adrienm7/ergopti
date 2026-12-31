@@ -42,7 +42,7 @@ abstract class Page extends LinearLayout {
 
 	static float round(Context c) {
 		return (
-			Math.min(Store.prefs(c).getInt("round", KeyboardView.ROUND), TOUCH / 2) *
+			Math.min(Store.prefs(c).getInt("round", Shared.Defaults.ROUND), TOUCH / 2) *
 			c.getResources().getDisplayMetrics().density
 		);
 	}

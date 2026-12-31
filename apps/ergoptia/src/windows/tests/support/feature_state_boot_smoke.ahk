@@ -29,7 +29,7 @@ OnError(_FeatureStateSmokeFatal)
 global _ConfigDir := A_Temp . "\ergopti_feature_state_boot\"
 global _AhkSubDir := ""
 global _DriverDir := A_ScriptDir . "\..\.."
-global _SharedDir := A_ScriptDir . "\..\..\..\_shared"
+global _SharedDir := A_ScriptDir . "\..\..\..\common"
 global HSE_RepeatEnabled := true
 
 ; This is the production boot dependency order: canonical config helpers,

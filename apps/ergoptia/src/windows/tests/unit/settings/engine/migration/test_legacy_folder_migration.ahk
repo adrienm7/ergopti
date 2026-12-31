@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Legacy Folder Migration Vectors Replay (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/paths/legacy_folder_migration_vectors.json
+; Replays common/tests/corpus/paths/legacy_folder_migration_vectors.json
 ; through settings/engine/migration/legacy_folder_migration.ahk. macOS and Linux replay the same
-; file through _shared/settings/engine/migration/legacy_folder_migration_core.lua, so the three drivers
+; file through common/settings/engine/migration/legacy_folder_migration_core.lua, so the three drivers
 ; move, back up and refuse the same entries and rewrite paths.toml the same
 ; way. The moves run on a private tree under A_Temp, never on a user folder.
 ; ==============================================================================

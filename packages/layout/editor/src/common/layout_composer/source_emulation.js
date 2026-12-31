@@ -4,13 +4,13 @@
  * ==============================================================================
  * MODULE: Ergopti Layout Source Emulation (web)
  * DESCRIPTION:
- * The web twin of _shared/layouts/engine/composer/source_emulation.lua: performs the
+ * The web twin of common/layouts/engine/composer/source_emulation.lua: performs the
  * emulation table the source compiler writes (compileEmulation), the records no
  * .keylayout holds (custom modifiers and their layers, key-chord mappings,
  * shortcuts sending another key, tap-holds, remaps of system keys, dead keys
  * typed on an emulated layer), on top of the keylayout the page types with. The site and the composer preview load
  * it; both engines replay the same vectors
- * (_shared/tests/corpus/layouts/source/emulation_vectors.json).
+ * (common/tests/corpus/layouts/source/emulation_vectors.json).
  *
  * FEATURES & RATIONALE:
  * 1. Same decisions as the drivers: TN2056 selection (first matching layer, an
@@ -161,7 +161,7 @@ var LayoutSourceEmulation = (function () {
 	 * What a repeat or magic key types after a text: the character `repeat`
 	 * places back, or the rule whose context is the longest end of the text,
 	 * else the table's fallback; '' when it types nothing. The definition of
-	 * _shared/tests/corpus/layouts/magic_vectors.json, as the Studio's analysis.
+	 * common/tests/corpus/layouts/magic_vectors.json, as the Studio's analysis.
 	 * @param {object} model - The compiled table.
 	 * @param {{repeat?: number, magic?: string}} mapping
 	 * @param {string} before - The text typed so far.

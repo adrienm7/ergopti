@@ -13,7 +13,7 @@ local capture = require("tests.support.logger_capture")
 
 local TAG = " keymap.nav_layer_save "
 
-local SHARED_ROOT = helpers.driver_root() .. "/../_shared"
+local SHARED_ROOT = helpers.driver_root() .. "/../common"
 local FIXTURE = SHARED_ROOT .. "/tests/corpus/layer_editor/edited_layers.toml"
 
 local function read_file(path)

@@ -92,7 +92,7 @@ cannot be pre-granted these permissions.
 - **Registry** — `add`, `sort_mappings`, `mappings_for_tail` (real module, no stub).
 - **Expander** — `try_expand` path including word-boundary check, backspace count,
   and `hs.eventtap.keyStrokes` call (real module, stub intercepts the emission).
-- **Corpus vectors** — all 14 vectors from `_shared/tests/corpus/hotstrings/vectors.json`.
+- **Corpus vectors** — all 14 vectors from `common/tests/corpus/hotstrings/vectors.json`.
 
 The only layer NOT covered is the OS-level CGEventPost round-trip and the
 Accessibility read-back — that 5 % is what the self-hosted runner approach above

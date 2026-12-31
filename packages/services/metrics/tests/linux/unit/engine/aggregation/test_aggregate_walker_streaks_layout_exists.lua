@@ -501,7 +501,7 @@ end)
 -- The shared correction sequence corpus
 -- ============================================================================
 
--- _shared/tests/corpus/keystats/correction_sequence_vectors.json is replayed by
+-- common/tests/corpus/keystats/correction_sequence_vectors.json is replayed by
 -- the Windows and macOS walkers too, so the three drivers keep one definition of
 -- the n-grams around a correction. Each flush is one walk over a carried context.
 helpers.describe("aggregate walker: shared correction sequence corpus", function()

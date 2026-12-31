@@ -1,7 +1,7 @@
 --- macos/tests/unit/updater/ui/changelog/test_managed_admission.lua
 
 --- ==============================================================================
---- MODULE: Versions Native Pause and Publication Admission
+--- MODULE: Versions Native Install and Publication Admission
 --- DESCRIPTION:
 --- Drives the actual controller, native script-control module ports and private
 --- release installer callbacks. Controlled ports do not prove native macOS I/O.
@@ -101,55 +101,33 @@ local function encoding_hook(phase, hook, body)
 end
 
 helpers.describe("Versions native managed admission (macOS)", function()
+	-- A pause stops typing and the automatic checks, never an update the user
+	-- asked for (maintainer, 2026-12-29).
 	for _, field in ipairs({ "paused", "pause_transition" }) do
-		helpers.it("refuses new installation while actual native " .. field .. " is true", function()
+		helpers.it("installs what the user asks while native " .. field .. " is true", function()
 			listed(function(_, state, post)
 				state[field] = true
 				install(post)
-				helpers.assert_eq(state.backups, 0)
-				helpers.assert_eq(#state.stages, 0)
+				helpers.assert_eq(state.backups, 1)
+				helpers.assert_eq(#state.stages, 1)
 			end)
 		end)
-		for _, value in ipairs({ {name="nil"}, {name="number",value=0}, {name="string",value="false"} }) do
-			helpers.it("refuses nonboolean native " .. field .. " receipt " .. value.name, function()
-				listed(function(_, state, post)
-					state[field] = value.value
-					install(post)
-					helpers.assert_eq(state.backups, 0)
-				end)
-			end)
-		end
 	end
 
 	for _, port in ipairs({ "is_paused", "is_pause_transition_pending" }) do
-		for _, kind in ipairs({ "missing", "raise" }) do
-			helpers.it("refuses " .. kind .. " authoritative native port " .. port, function()
-				listed(function(_, state, post)
-					state.script_control[port] = kind == "raise" and function() error("controlled probe refusal") end or nil
-					install(post)
-					helpers.assert_eq(state.backups, 0)
-				end)
+		helpers.it("needs no answer of the native port " .. port, function()
+			listed(function(_, state, post)
+				state.script_control[port] = function() error("controlled probe refusal") end
+				install(post)
+				helpers.assert_eq(state.backups, 1)
 			end)
-		end
+		end)
 	end
 
-	helpers.it("does not borrow a replacement script-control module during probe", function()
-		listed(function(_, state, post)
-			state.on_pause_read = function()
-				package.loaded["shortcuts.engine.script_control"] = {
-					is_paused = function() return false end,
-					is_pause_transition_pending = function() return false end,
-				}
-			end
-			install(post)
-			helpers.assert_eq(state.backups, 0)
-		end)
-	end)
-
-	helpers.it("does not borrow a successor native window during pause read", function()
+	helpers.it("does not borrow a successor native window during a native read", function()
 		listed(function(changelog, state, post)
-			state.on_pause_read = function()
-				state.on_pause_read = nil
+			state.on_source_read = function()
+				state.on_source_read = nil
 				helpers.assert_true(changelog.close())
 				helpers.assert_true(changelog.open({channel="dev"}))
 				post("ready")
@@ -159,38 +137,14 @@ helpers.describe("Versions native managed admission (macOS)", function()
 		end)
 	end)
 
-	helpers.it("rechecks fresh pause after the actual source-run probe", function()
-		listed(function(_, state, post)
-			state.on_source_read = function() state.paused = true end
-			install(post)
-			helpers.assert_eq(state.backups, 0)
-		end)
-	end)
-
-	helpers.it("failed accepted download advertises no retry while paused", function()
+	helpers.it("a failed download is tried again during a pause", function()
 		listed(function(_, state, post)
 			install(post)
 			state.paused = true
 			state.stages[1](nil, "download", "controlled failure", {})
 			local message = terminal(state)
 			helpers.assert_true(message.managed_failure == true)
-			helpers.assert_eq(message.failure_report.cause, "unknown")
-			helpers.assert_eq(#message.failure_report.actions, 0)
-			retry(post, message)
-			helpers.assert_eq(state.backups, 1)
-		end)
-	end)
-
-	helpers.it("fresh pause refuses old retry and fresh resume admits the same exact terminal", function()
-		listed(function(_, state, post)
-			install(post)
-			state.stages[1](nil, "download", "controlled failure", {})
-			local message = terminal(state)
 			helpers.assert_eq(message.failure_report.actions[1].id, "retry")
-			state.paused = true
-			retry(post, message)
-			helpers.assert_eq(state.backups, 1)
-			state.paused = false
 			retry(post, message)
 			helpers.assert_eq(state.backups, 2)
 			helpers.assert_eq(#state.stages, 2)

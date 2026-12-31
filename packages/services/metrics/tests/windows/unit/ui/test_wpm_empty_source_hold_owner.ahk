@@ -54,7 +54,7 @@ _WPMZ_ChildSource(Canon, Recovery := false) {
 	}
 	Symbols := ["TickElapsed64", "_WPMWidget_TickDelta", "_WPMWidget_NeutralCategory", "_WPMWidget_ResetRolling",
 		"_WPMWidget_Collecting",
-		"WPMWidget_Push", "WPMWidget_Calc", "WPMWidget_Tick", "_WPMWidget_TooltipUp",
+		"WPMWidget_Push", "WPMWidget_Calc", "WPMWidget_Tick", "_WPMWidget_RebuildSurface", "_WPMWidget_TooltipUp",
 		"_WPMWidget_HideSurface", "WPMWidget_ResolveBgColor", "_WPMWidget_DarkenHex",
 		"WPMWidget_BurstEnded", "WPMWidget_PointerEndsBurst", "WPMWidget_PointerEndedBurst", "WPMWidget_ShouldShow", "_WPMWidget_NameForReaders"]
 	; The tick names its surface for a running screen reader. Some programs set
@@ -62,7 +62,7 @@ _WPMZ_ChildSource(Canon, Recovery := false) {
 	; prove the hold, so the flag reads as off here, whatever the host says.
 	Code .= "A11ySystem_ScreenReaderOn() => false`n"
 	if Recovery {
-		for Symbol in ["_WPMWidget_DiscardSurface", "_WPMWidget_RebuildSurface", "_WPMWidget_ApplySurfaceGeometry",
+		for Symbol in ["_WPMWidget_DiscardSurface", "_WPMWidget_ApplySurfaceGeometry",
 			"WPMWidget_ShowPos", "WPMWidget_ResolveGraphColor", "WPMWidget_BuildCompact", "WPMWidget_BuildGraph",
 			"_WPMWidget_NewOverlayGui", "_WPMWidget_ApplyRoundedRegion", "WPMWidget_DragStart", "WPMWidget_DragEnd",
 			"WPMWidget_Close"]

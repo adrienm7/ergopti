@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Says whether the Ergopti keyboard layout is installed as a Windows system
 ; layout: the DLL windows_system_layout.json names (dll_name, in
-; _shared/layouts/data) in System32 and a registered KLID naming it. The game
+; common/layouts/data) in System32 and a registered KLID naming it. The game
 ; keys read it (layouts/engine/keylayout/game_keys.ahk) to switch to that layout.
 ;
 ; FEATURES & RATIONALE:

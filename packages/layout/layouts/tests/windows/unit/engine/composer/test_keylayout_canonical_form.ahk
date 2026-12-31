@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Keylayout Canonical Form Replay
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/keylayout on the AutoHotkey reader: the hand-checked
+; Replays common/tests/corpus/keylayout on the AutoHotkey reader: the hand-checked
 ; edge fixtures, the real composer layout and the inputs of the conversion vectors.
 ; The macOS, Linux and Python readers replay the same files, so all of them read
 ; a layout into one form (PAR-76 R23). Windows used to have its own grammar: a

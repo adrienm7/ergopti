@@ -96,10 +96,7 @@ _LNEO_TooltipHideContainsOwnerQuarantine() {
 			AssertFalse(_LLM_NavEventOwnerQuarantineNow())
 			AssertTrue(_LLM_NavEventOwnerReportTimes.Has(ExpectedDetail),
 				CommitMode . ": the exact failed commit must own its throttle entry")
-			StartedWait := A_TickCount
-			while _LNEO_StopDiagnosticCount(Captured, "ERROR", ExpectedDetail) = 0
-					&& !TickExpired(StartedWait, TEST_NATIVE_SETTLE_TIMEOUT_MS)
-				Sleep(10)
+			_LNEO_AwaitTimers(() => _LNEO_StopDiagnosticCount(Captured, "ERROR", ExpectedDetail) != 0)
 			AssertEqual(1, _LNEO_StopDiagnosticCount(Captured, "ERROR", ExpectedDetail),
 				CommitMode . ": deferred delivery must emit the exact commit diagnostic once")
 			; Defeat logger dedup so this retry proves the owner's own throttle.

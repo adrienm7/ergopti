@@ -137,7 +137,7 @@ helpers.describe("tray (linux): shared prediction modifier rows", function()
 					package.loaded["core.i18n.engine.i18n"], i18n = localized, localized
 				end
 				local native_menu = assert(require("menu.engine.renderer").new({
-					platform = "linux", manifest_path = function() return helpers.driver_root() .. "/../_shared/menu/data/menu_manifest.json" end,
+					platform = "linux", manifest_path = function() return helpers.driver_root() .. "/../common/menu/data/menu_manifest.json" end,
 					json_decode = function(raw)
 						local root = assert(Json.decode(raw))
 						if variant == "reverse" then root.llm_navigation_rows[1], root.llm_navigation_rows[2] = root.llm_navigation_rows[2], root.llm_navigation_rows[1]; root.llm_navigation_rows[1].i18n = "button.cancel" end
@@ -222,13 +222,13 @@ helpers.describe("tray (linux): shared prediction modifier rows", function()
 		with_native_navigation("invalid", function(fixture) helpers.assert_eq(#fixture.build(), 1) end)
 	end)
 	helpers.it("(llm-nav-shared) renders all twenty-one real locale captions through the actual tray", function()
-		local root = helpers.driver_root() .. "/../_shared/"
+		local root = helpers.driver_root() .. "/../common/"
 		local input = assert(io.open(root .. "core/i18n/data/locale_order.json", "r"))
 		local locales = assert(Json.decode(input:read("*a"))).order; input:close()
 		helpers.assert_eq(#locales, 21)
-		local manifest_file = assert(io.open(helpers.driver_root() .. "/../_shared/menu/data/menu_manifest.json", "r"))
+		local manifest_file = assert(io.open(helpers.driver_root() .. "/../common/menu/data/menu_manifest.json", "r"))
 		local definitions = assert(Json.decode(manifest_file:read("*a"))).llm_navigation_rows; manifest_file:close()
-		local corpus_file = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/menus/llm_navigation_rows.json", "r"))
+		local corpus_file = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/menus/llm_navigation_rows.json", "r"))
 		local expected = assert(Json.decode(corpus_file:read("*a"))).rows; corpus_file:close()
 		helpers.assert_eq(#definitions, 2, "both actual declared modifier providers must be present")
 		helpers.assert_eq(#expected, 2, "the independent navigation corpus must be nonempty and complete")
@@ -364,7 +364,7 @@ helpers.describe("tray (linux): shared prediction modifier rows", function()
 		end)
 	end)
 	helpers.it("retains the independent complete original Linux parent and child hierarchy", function()
-		local input = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/menus/llm_parent_groups.json", "rb"))
+		local input = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/menus/llm_parent_groups.json", "rb"))
 		local expected = assert(Json.decode(input:read("*a"))); assert(input:close())
 		local source = SOURCE .. "[llm]\nenabled = true\n[llm.models]\nselected = \"ollama\"\n[llm.display]\nshow_info_bar = false\nstreaming = true\nstreaming_multi = true\npred_indent = 0\n[llm.profiles]\nnum_predictions = 3\n[llm.trigger]\ninstant_on_word_end = false\nafter_hotstring = false\n"
 		with_native_navigation({source = source}, function(fixture)

@@ -70,7 +70,7 @@ local function in_scratch(body)
 	scratch = assert(uv.fs_realpath(scratch))
 	local entry = assert(package.searchpath("ergopti_hotstrings", package.path))
 	local world = { scratch = scratch, driver = assert(uv.fs_realpath(entry)):match("^(.*)/") }
-	world.shared = assert(uv.fs_realpath(world.driver .. "/../_shared"))
+	world.shared = assert(uv.fs_realpath(world.driver .. "/../common"))
 	write(scratch .. "/probe.lua", (PROBE:gsub("ROOTS }", function()
 		return '"' .. table.concat(ROOTS, '", "') .. '" }'
 	end)))
@@ -96,12 +96,12 @@ local function installed(world, name)
 	return root .. "/app"
 end
 
---- Starts `luajit <entry> --help` in a folder.
+--- Starts `luajit <entry> --help` in a folder, which `before` may change first.
 --- @return table report The probe's keys, plus `stderr`.
-local function run(world, cwd, entry, env)
+local function run(world, cwd, entry, env, before)
 	local out, errors = world.scratch .. "/report", world.scratch .. "/stderr"
 	os.remove(out)
-	local words = { "cd " .. quote(cwd), "&& unset LUA_PATH", table.concat(ROOTS, " "), "ERGOPTI_RUNTIME_PREFIX", "&&" }
+	local words = { "cd " .. quote(cwd), before or "", "&& unset LUA_PATH", table.concat(ROOTS, " "), "ERGOPTI_RUNTIME_PREFIX", "&&" }
 	for name, value in pairs(env or {}) do words[#words + 1] = name .. "=" .. quote(value) end
 	for _, word in ipairs({ assert(uv.exepath()), world.scratch .. "/probe.lua", entry, out }) do
 		words[#words + 1] = quote(word)
@@ -163,6 +163,17 @@ helpers.describe("the folder the daemon is started from", function()
 		end)
 	end)
 
+	helpers.it("says that the working folder is gone rather than crash", function()
+		in_scratch(function(world)
+			local gone = world.scratch .. "/gone"
+			mkdir(gone)
+			installed(world, "pkg")
+			local report = run(world, gone, "../pkg/app/ergopti_hotstrings.lua", nil, "&& rmdir " .. quote(gone))
+			helpers.assert_true(report.exit ~= "0")
+			helpers.assert_contains(report.stderr, "Daemon boot failed: cannot resolve the working folder; was it deleted?")
+		end)
+	end)
+
 	helpers.it("prepares the interpreter before it loads a module", function()
 		in_scratch(function(world)
 			local report = run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua")
@@ -180,6 +191,16 @@ helpers.describe("the folder the daemon is started from", function()
 			assert_plain(report, "installed")
 			helpers.assert_eq(uv.fs_realpath(report["find_core.text.engine.utils_core"] or ""),
 				world.shared .. "/core/text/engine/utils_core.lua")
+		end)
+	end)
+
+	helpers.it("names the shared file it misses when the package came without its shared folder", function()
+		in_scratch(function(world)
+			local app = installed(world, "pkg")
+			assert(uv.fs_unlink(app .. "/_shared"))
+			local report = run(world, world.scratch, app .. "/ergopti_hotstrings.lua")
+			helpers.assert_true(report.exit ~= "0")
+			helpers.assert_contains(report.stderr, "/core/lifecycle/engine/entry_guard.lua")
 		end)
 	end)
 end)

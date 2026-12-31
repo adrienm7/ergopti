@@ -67,7 +67,9 @@ end)
 
 helpers.describe("keystats tells what it was asked", function()
 	World.it("with each change of the window, the filters and the cache", function(w)
-		-- In this order: an application focused behind a private window is not recorded, so it is not told.
+		-- In this order: a private window forbids recording, so a focus change asked
+		-- after it is rightly forgotten without a word. A table walked with pairs
+		-- draws its order anew in each process and failed one run in several.
 		for _, case in ipairs({
 			{ "Foreground application: mail.", function() w.kl.on_app_focus("mail", w.now) end },
 			{ "Private browsing window: true.", function() w.kl.set_private_window(true) end },

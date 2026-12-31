@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -166,9 +168,9 @@ _LRP_CurlPending() {
 		global LLM_REMOTE_POLL_MS, _LLM_Remote_Async
 		LLM_REMOTE_POLL_MS := 5
 		_LRP_Curl(Fx)
-		_LLMRemote_PollCurl(301, Fx.Port)
+		; The next look keeps the short cadence, the one after it the long one.
+		TestTimersHeld(() => (_LLMRemote_PollCurl(301, Fx.Port), LLM_REMOTE_POLL_MS := 600000))
 		AssertTrue(_LLM_Remote_Async.Has(301), "still in flight")
-		LLM_REMOTE_POLL_MS := 600000
 		Started := A_TickCount
 		while Fx.Reads.Length < 2 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
@@ -408,9 +410,8 @@ _LRP_HttpPending() {
 		LLM_REMOTE_POLL_MS := 5
 		Http := _LRP_Http(Fx)["http"]
 		Http.Ready := false
-		_LLMRemote_PollRequest(301)
+		TestTimersHeld(() => (_LLMRemote_PollRequest(301), LLM_REMOTE_POLL_MS := 600000))
 		AssertTrue(_LLM_Remote_Async.Has(301), "still in flight")
-		LLM_REMOTE_POLL_MS := 600000
 		Started := A_TickCount
 		while Http.Count("wait") < 2 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
@@ -421,3 +422,32 @@ _LRP_HttpPending() {
 	}
 }
 Test("Remote poll: an HTTP request not answered yet is asked again after the cadence", _LRP_HttpPending)
+
+; One reply can be seen twice: its timer fires again once it is delivered, or
+; while the transport still reads it, since a read lets other timers run.
+_LRP_RepeatedReply() {
+	for Moment in ["after", "wait", "callback"]
+		_LRL_Run(_Body.Bind(Moment))
+	_Body(Moment, Fx) {
+		Entry := _LRP_Http(Fx, 200, _LRP_ANSWER), Again := 0
+		if Moment == "wait"
+			Fx.Hooks["wait"] := (*) => _Repeat()
+		if Moment == "callback" {
+			Heard := Entry["on_success"]
+			Entry["on_success"] := (Args*) => (_Repeat(), Heard.Call(Args*))
+		}
+		_LLMRemote_PollRequest(301)
+		if Moment == "after"
+			_Repeat()
+		AssertEqual(1, Again, "the reply was seen again: " . Moment)
+		_LRL_AssertSucceeded(Fx, "demain", "a reply seen again: " . Moment)
+		_LRP_AssertGone("a reply seen again: " . Moment)
+		_Repeat() {
+			if Again
+				return
+			Again += 1
+			_LLMRemote_PollRequest(301)
+		}
+	}
+}
+Test("Remote poll: a provider's reply seen twice is delivered once", _LRP_RepeatedReply)

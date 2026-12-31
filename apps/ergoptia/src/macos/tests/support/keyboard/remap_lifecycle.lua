@@ -17,7 +17,7 @@ M.TOKEN = "00112233445566778899aabbccddeeff"
 M.OTHER_TOKEN = "ffeeddccbbaa99887766554433221100"
 M.GUARDIAN_ENV = "ERGOPTI_REMAP_GUARDIAN_STATUS"
 -- The caffeinate events the modeled Mac sends.
-M.WAKE = { did_wake = 1, did_unlock = 2, will_sleep = 3 }
+M.WAKE = { did_wake = 1, did_unlock = 2, will_sleep = 3, did_lock = 4 }
 M.OUTPUT_ENV = "ERGOPTI_KARABINER_OUT"
 
 -- Each module the bridge asks, and its functions as named ports.
@@ -30,7 +30,7 @@ local PORT_MODULES = {
 	["keyboard.engine.layers.nav_layer"] = { "nav_layer", { "load" } },
 	["keyboard.adapters.karabiner.ke_lifecycle"] = { "ke_lifecycle", { "open_gui", "stop", "notify_ready" } },
 	["keyboard.adapters.karabiner.ke_variables"] = { "ke_variables", { "set_recovery_observer",
-		"clear_recovery_observer" } },
+		"clear_recovery_observer", "set" } },
 	["keyboard.adapters.karabiner.lease_controller"] = { "lease", { "init", "status", "token", "stop",
 		"stop_exact", "pause", "resume", "resume_prepared", "unregister_guardian", "start_paused", "refresh_liveness",
 		"open_guardian_settings", "guardian_registration_required", "register_guardian",
@@ -141,7 +141,7 @@ end
 --- @return table watcher_class
 local function wake_watcher_class(world)
 	return {
-		systemDidWake = M.WAKE.did_wake, screensDidUnlock = M.WAKE.did_unlock, systemWillSleep = M.WAKE.will_sleep,
+		systemDidWake = M.WAKE.did_wake, screensDidUnlock = M.WAKE.did_unlock, systemWillSleep = M.WAKE.will_sleep, screensDidLock = M.WAKE.did_lock,
 		new = world.port("wake.new", function(callback)
 			world.wake = callback
 			local watcher = {}

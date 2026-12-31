@@ -181,12 +181,19 @@ _ConfigRegistryExecutableIdentity(Path) {
 		. FileGetSize(Path) . "`n" . FileGetTime(Path))
 }
 
-/** Includes dirty parser changes and compiled releases in the cache identity. */
-ConfigRegistryCacheCodeIdentity() {
-	if A_IsCompiled
+/**
+ * Includes dirty parser changes and compiled releases in the cache identity.
+ * @param {Integer} Compiled Whether the driver is one executable.
+ * @param {String} Root The driver's source folder; its own by default.
+ * @returns {String} SHA-256.
+ */
+ConfigRegistryCacheCodeIdentity(Compiled := A_IsCompiled, Root := "") {
+	if Compiled
 		return _ConfigRegistryExecutableIdentity(A_ScriptFullPath)
-	SplitPath(A_LineFile, , &Directory)
-	Root := Directory . "\..\..\.."
+	if Root == "" {
+		SplitPath(A_LineFile, , &Directory)
+		Root := Directory . "\..\..\.."
+	}
 	Files := [Root . "\settings\engine\migration\migrate.ahk", Root . "\menu\engine\manifest_reader.ahk",
 		Root . "\_generated\config_migration_ops.ahk", A_LineFile]
 	; An empty parser folder would fence nothing: the cache would survive a

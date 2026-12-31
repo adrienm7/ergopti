@@ -220,6 +220,26 @@ test('a check past its time ends though it ignores SIGTERM and its parent', { sk
 	})
 );
 
+test('an interrupted run ends the check it was in', { skip }, () =>
+	withLane({ [CHECK]: RUNS }, async ({ lane, root }) => {
+		const marker = `601.${process.pid}`;
+		write(root, { [CHECK]: `sleep ${marker}\n` });
+		const before = process.listeners('exit');
+		const running = lane.run(0, CHECK, 60000);
+		try {
+			while (sleepers(marker).length === 0) await new Promise((done) => setTimeout(done, 20));
+			// What Node calls when the process leaves, whatever made it leave.
+			for (const leaving of process.listeners('exit').filter((one) => !before.includes(one)))
+				leaving();
+			assert.equal((await running).timedOut, false);
+			assert.deepEqual(sleepers(marker), []);
+			assert.deepEqual(process.listeners('exit'), before, 'nothing is left to call');
+		} finally {
+			for (const id of sleepers(marker)) process.kill(id, 'SIGKILL');
+		}
+	})
+);
+
 test('a check that prints much is not held up by it', { skip }, () =>
 	withLane({ [CHECK]: RUNS }, async ({ lane, root }) => {
 		write(root, { [CHECK]: `head -c 4000000 /dev/zero\n${RUNS}` });

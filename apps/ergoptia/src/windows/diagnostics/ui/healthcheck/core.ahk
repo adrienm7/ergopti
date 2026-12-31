@@ -4,8 +4,8 @@
 ; MODULE: Healthcheck / Snapshot + Window
 ; DESCRIPTION:
 ; Session counters, the module contract check, the version 2 snapshot
-; (_shared/diagnostics/data/schema.json) and the diagnostics window. The
-; window loads the shared page (_shared/ui/healthcheck/) through a virtual
+; (common/diagnostics/data/schema.json) and the diagnostics window. The
+; window loads the shared page (common/ui/healthcheck/) through a virtual
 ; host; the page renders the snapshot, keeps the preview of what is shared and
 ; asks for every action by message.
 ;
@@ -613,7 +613,7 @@ _HealthCheck_SortedLines(Text) {
 ; =============================
 
 ; The window's size: the manifest's healthcheck entry
-; (_shared/ui/apps.manifest.json), pinned by test-webview-geometry-single-source.
+; (common/ui/apps.manifest.json), pinned by test-webview-geometry-single-source.
 ; Wide enough for a path to stay on one line (test-healthcheck-page).
 global HC_WIDTH  := 1060
 global HC_HEIGHT := 720

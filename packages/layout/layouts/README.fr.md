@@ -113,7 +113,7 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
 
 ## Données
 
-<!-- translates: c8d16f8d377f -->
+<!-- translates: c1b98d9e0cba -->
 
 - `catalog/common/<id>/` : un dossier par disposition du registre, décrit dans `catalog/common/README.md`.
   `<id>/sources/*.toml` est la disposition dans le format source d’Ergopti
@@ -130,6 +130,9 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
   dessine.
 - `catalog/platforms/windows/` : les programmes d’installation (`.exe`) et les sources (`.kbe`) KbdEdit de chaque
   version publiée d’Ergopti. La construction de l’application Windows publie le plus récent.
+
+[docs/history/layout_drafts/](docs/history/layout_drafts/README.md) contient les brouillons Optimot et Optim7
+qui ont mené à Ergopti, que le site dessine étape par étape.
 
 [docs/research/](docs/research/README.md) explique, sources à l’appui, pourquoi chaque disposition a été conçue
 ainsi.
@@ -161,7 +164,7 @@ Le site continue de servir ces trois dossiers à leurs anciennes URL, `/ergopti/
 
 ## Tests
 
-<!-- translates: 85522961508a -->
+<!-- translates: 0048063c85a8 -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -170,7 +173,7 @@ npm test --workspace @ergopti/layouts
 ```
 
 `tests/web/unit/` rejoue le corpus de frappes des pilotes à travers l’adaptateur web, pour que le site tape ce que
-tapent tous les pilotes. Ce corpus (`_shared/tests/corpus/layouts/keylayout_vectors.json` et
+tapent tous les pilotes. Ce corpus (`common/tests/corpus/layouts/keylayout_vectors.json` et
 `emulation_vectors.json`) est aussi rejoué par le contrat Lua sur macOS et Linux et par l’émulation Windows. Les
 tests de `tests/common/unit/` vérifient que le catalogue nomme exactement les dossiers de dispositions et que chaque
 dossier contient son `.keylayout` et son `meta.toml`. Toutes les sources et tous les exports KLA doivent aussi se

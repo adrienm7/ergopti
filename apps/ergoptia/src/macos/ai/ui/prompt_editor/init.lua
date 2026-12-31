@@ -43,11 +43,11 @@ local _window_serial = 0
 local _active_window = nil
 
 -- Window geometry is resolved at open time from the shared manifest
--- (ui_builder.get_app_geometry → _shared/ui/apps.manifest.json, SSoT). No local
+-- (ui_builder.get_app_geometry → common/ui/apps.manifest.json, SSoT). No local
 -- width/height constant: hardcoding here is what caused the cross-driver drift.
 
 -- The frontend (index.html / script.js / style.css) lives in the cross-driver
--- _shared/ui/ tree so the Windows WebView2 host renders the identical UI; both
+-- common/ui/ tree so the Windows WebView2 host renders the identical UI; both
 -- drivers resolve it through Paths.shared. This init.lua stays macOS-specific.
 local ASSETS_DIR = (Paths.shared("ui/prompt_editor") or "") .. "/"
 

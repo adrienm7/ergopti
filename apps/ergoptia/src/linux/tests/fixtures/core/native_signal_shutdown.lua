@@ -10,7 +10,7 @@
 local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local root = assert(source:match("^(.*)/tests/fixtures/core/native_signal_shutdown%.lua$"))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
-	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+	.. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 
 -- The help child runs the actual entry, which owns the trusted command
 -- resolver there, without luv: it must stay unloaded until the entry runs.

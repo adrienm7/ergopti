@@ -1,0 +1,21 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "powershell",
+			"mutate": [
+				"{ergoptia.windows}/vendor/ergopti_{brightness_worker,crash_fallback_worker,crash_worker,diagnostics,managed_http_worker,native_proxy_ex,network_pac,network_routes,route_plan,screen_vision_worker,system_proxy_worker,uninstall,updater_download,updater_staging,updater_swap,windows_proxy_config,winhttp_transport}.ps1",
+				"{ergoptia.windows}/vendor/keyboard_layout/*.ps1",
+				"{ai.package}/src/windows/engine/ollama/*.ps1",
+				"{video}/src/windows/*.ps1"
+			],
+			"tests": [
+				"{tools.test}/windows_scripts/test_*.ps1",
+				"{tools.test}/test-crash-worker-partial-write.cjs",
+				"{tools.test}/test-managed-worker-steps.cjs",
+				"{tools.test}/test-windows-download-resume.cjs",
+				"{tools.test}/test-windows-route-plan.cjs"
+			]
+		}
+	]
+}

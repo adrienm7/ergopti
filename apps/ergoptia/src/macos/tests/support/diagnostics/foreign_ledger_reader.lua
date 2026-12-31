@@ -12,7 +12,8 @@ local ContentDigest = require("tests.support.content_digest")
 local M = {}
 
 --- Runs body(adapter, world, digest) over an in-memory ledger holding `bytes`.
---- world.reads records each read's size; world.no_hash refuses a new digest.
+--- world.reads records each read's size; world.no_hash refuses a new digest;
+--- world.changed_bytes replaces the ledger before its second pass.
 --- @param bytes string The whole ledger.
 --- @param body function
 function M.with(bytes, body)
@@ -27,9 +28,14 @@ function M.with(bytes, body)
 		local original = io.open
 		io.open = function(path, mode)
 			if path ~= "/ledger" then return original(path, mode) end
-			local position = 0
+			local position, seeks = 0, 0
 			return {
-				seek = function(_, _, offset) position = offset; return offset end,
+				seek = function(_, _, offset)
+					position, seeks = offset, seeks + 1
+					-- The first seek opens the ledger, the second starts its second pass.
+					if seeks == 2 and world.changed_bytes then bytes = world.changed_bytes end
+					return offset
+				end,
 				read = function(_, count)
 					-- Like a real stream, the end of the file answers nil, even to read(0).
 					if position >= #bytes then return nil end

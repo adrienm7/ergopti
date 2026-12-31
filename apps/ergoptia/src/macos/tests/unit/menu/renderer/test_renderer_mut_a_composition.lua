@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Renderer Native Composition (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/lua/menu_renderer/renderer_mut_a_composition.lua under this
+--- Replays common/tests/lua/menu_renderer/renderer_mut_a_composition.lua under this
 --- driver's Lua: the admission and the atomic publication of a completed native composition.
 --- ==============================================================================
 

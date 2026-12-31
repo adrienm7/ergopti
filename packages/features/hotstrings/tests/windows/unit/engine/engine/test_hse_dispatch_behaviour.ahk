@@ -12,6 +12,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -264,11 +266,11 @@ _HDB_RunFireLog(Body) {
 
 _HDB_FireLogDeferredImpl() {
 	global _HSE_FireLogQueue, _HSE_FireLogScheduled, _Stub_AppendLogRows, HSE_FIRE_LOG_DEFER_MS
-	Assert(_HSE_QueueFireLog("pex", "par exemple", "endchar", "magickey", "abbreviations"),
-		"the fire must enter the queue")
-	AssertEqual(1, _HSE_FireLogQueue.Length, "the record must wait in the queue")
-	AssertEqual(0, _Stub_AppendLogRows.Length, "no sink may run on the keystroke turn")
-	AssertTrue(_HSE_FireLogScheduled, "the queue must own a pending drain")
+	TestTimersHeld(() => (Assert(_HSE_QueueFireLog("pex", "par exemple", "endchar", "magickey", "abbreviations"),
+			"the fire must enter the queue"),
+		AssertEqual(1, _HSE_FireLogQueue.Length, "the record must wait in the queue"),
+		AssertEqual(0, _Stub_AppendLogRows.Length, "no sink may run on the keystroke turn"),
+		AssertTrue(_HSE_FireLogScheduled, "the queue must own a pending drain")))
 	; A synchronous fake timer would fail above; a timer that never reaches the OS fails here.
 	Sleep(HSE_FIRE_LOG_DEFER_MS + 250)
 	AssertEqual(0, _HSE_FireLogQueue.Length, "the real one-shot must drain the queue")
@@ -280,12 +282,15 @@ Test("meta fire-log-never-synchronous: the queue stays deferred",
 _HDB_FireLogFrozenOwnerImpl() {
 	global _HSE_FireLogQueue, _HSE_FireLogScheduledGeneration, _PrefixDeferredGeneration
 	global _Stub_AppendLogRows, HSE_FIRE_LOG_DEFER_MS
-	Assert(_HSE_QueueFireLog("brb", "be right back", "endchar", "magickey", "abbreviations"),
-		"the fire must enter the queue")
 	; A newer owner took over while the first timer was queued in the OS: that timer
 	; must keep answering for its own generation, never read the current owner's.
-	_PrefixDeferredGeneration += 1
-	_HSE_FireLogScheduledGeneration := _PrefixDeferredGeneration
+	TestTimersHeld(QueueThenTakeOver)
+	QueueThenTakeOver() {
+		Assert(_HSE_QueueFireLog("brb", "be right back", "endchar", "magickey", "abbreviations"),
+			"the fire must enter the queue")
+		_PrefixDeferredGeneration += 1
+		_HSE_FireLogScheduledGeneration := _PrefixDeferredGeneration
+	}
 	Sleep(HSE_FIRE_LOG_DEFER_MS + 250)
 	AssertEqual(1, _HSE_FireLogQueue.Length, "the stale timer must leave the record to its new owner")
 	AssertEqual(0, _Stub_AppendLogRows.Length, "the stale timer must publish nothing")

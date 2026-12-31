@@ -5,15 +5,15 @@
  * MODULE: Shared-Contract Gate Coverage Guard
  * DESCRIPTION:
  * Asserts that editing a cross-driver contract — anything under
- * `_shared/core/` (the port specs) or `_shared/tests/` (the corpora the three
+ * `common/core/` (the port specs) or `common/tests/` (the corpora the three
  * suites replay), and the layer data every driver's loader reads at run time
- * (`_shared/layouts/data/` and the physical-key registry) — selects the unit suite
+ * (`common/layouts/data/` and the physical-key registry) — selects the unit suite
  * of EVERY driver in verify-change.cjs.
  *
  * ROOT CAUSE ENCODED:
  * ADR-006 declares those two trees binding on all three drivers, yet they were
  * the one file class whose edit selected no driver suite at all: the rules
- * matched on `apps/ergoptia/<driver>/` prefixes, and `_shared/` starts
+ * matched on `apps/ergoptia/<driver>/` prefixes, and `common/` starts
  * with none of them. Only the "js" gate fired, and no JS gate executes a corpus
  * vector. A vector could therefore be changed, reported as fully verified, and
  * have run nothing that consumes it — the exact silent-green shape this repo
@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 
 const { GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
@@ -55,7 +55,7 @@ function check(condition, message) {
 /**
  * Returns a repo-relative path to a real file somewhere under `rel`, so the
  * selection is exercised against something that actually exists.
- * @param {string} rel Path relative to the `_shared` root.
+ * @param {string} rel Path relative to the `common` root.
  * @returns {string|null} Repo-relative POSIX path, or null when the tree is empty.
  */
 function findRealFile(rel) {
@@ -96,14 +96,14 @@ for (const tree of SHARED_TREES) {
 	const sample = findRealFile(tree);
 	check(
 		sample !== null,
-		`_shared/${tree}/ holds no file — the sample walk found nothing, so nothing below was verified`
+		`common/${tree}/ holds no file — the sample walk found nothing, so nothing below was verified`
 	);
 	if (sample !== null) samples.push(sample);
 }
 for (const rel of SHARED_FILES) {
 	check(
 		fs.existsSync(path.join(SHARED, rel)),
-		`_shared/${rel} does not exist — the assertion below would check a fiction`
+		`common/${rel} does not exist — the assertion below would check a fiction`
 	);
 	samples.push(path.relative(ROOT, path.join(SHARED, rel)).replace(/\\/g, '/'));
 }

@@ -88,11 +88,11 @@ test("accepted Versions completion cannot restart a replaced original hook", fun
   h.install_done(true); assert(h.restarts == 0)
  end)
 end)
-test("unaccepted paused Versions page cannot begin backup or download", function()
+test("a paused Versions page still backs up and downloads what the user asks", function()
  scenario(function(h)
   h.document.paused = true
   h.document.send({ action = "install_release", tag = "v1.2.3", channel = "main" })
-  assert(h.backups == 0 and h.download_done == nil and h.installs == 0)
+  assert(h.backups == 1 and h.download_done ~= nil and h.installs == 0)
  end)
 end)
 test("accepted download cannot mutate the selected install tag", function()

@@ -58,8 +58,7 @@ const ELF_MAGIC = Buffer.from([0x7f, 0x45, 0x4c, 0x46]);
  * @returns {boolean}
  */
 function isNativeProgram(name) {
-	const file = (process.env.PATH || '')
-		.split(path.delimiter)
+	const file = process.env.PATH?.split(path.delimiter)
 		.map((folder) => path.join(folder, name))
 		.find((candidate) => fs.existsSync(candidate));
 	return Boolean(file) && fs.readFileSync(file).subarray(0, 4).equals(ELF_MAGIC);
@@ -80,8 +79,10 @@ const COMMANDS = {
 	bzip2: ['--help'],
 	cc: ['--version'],
 	go: ['version'],
+	cargo: ['--version'],
 	sqlite3: ['--version'],
-	'dpkg-deb': ['--version']
+	'dpkg-deb': ['--version'],
+	zsh: ['--version']
 };
 
 /**
@@ -139,10 +140,12 @@ const PROBES = {
 			? null
 			: 'python3 has no mesonbuild module, which builds the native Lua 5.4 provider',
 	// CI builds this curl from pinned sources; no host has it by default.
-	'managed-curl': () =>
-		fs.existsSync(process.env.ERGOPTI_MANAGED_NATIVE_MODERN_CURL || '')
+	'managed-curl': () => {
+		const curl = process.env.ERGOPTI_MANAGED_NATIVE_MODERN_CURL;
+		return curl && fs.existsSync(curl)
 			? null
-			: 'ERGOPTI_MANAGED_NATIVE_MODERN_CURL names no curl built by setup_validation_curl.py',
+			: 'ERGOPTI_MANAGED_NATIVE_MODERN_CURL names no curl built by setup_validation_curl.py';
+	},
 	'nix-single-user': () => {
 		if (!fs.existsSync('/usr/bin/nix')) return 'no /usr/bin/nix';
 		try {
@@ -185,13 +188,10 @@ function missingPrerequisites(names, options = {}) {
 	const missing = [];
 	for (const name of names) {
 		if (!Object.hasOwn(probes, name)) throw new Error(`unknown host prerequisite ${name}`);
-		const key = options.probes ? null : name;
-		let why;
-		if (key && cache.has(key)) why = cache.get(key);
-		else {
-			why = probes[name]();
-			if (key) cache.set(key, why);
-		}
+		// The probes of a test are never remembered.
+		const known = options.probes ? new Map() : cache;
+		if (!known.has(name)) known.set(name, probes[name]());
+		const why = known.get(name);
 		if (why) missing.push({ name, why });
 	}
 	return missing;

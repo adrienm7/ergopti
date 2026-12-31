@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: send_text, send_key and send_shortcut Actions (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/action_parameters/send_input_vectors.json, which
+; Replays common/tests/corpus/action_parameters/send_input_vectors.json, which
 ; the macOS and Linux suites replay too, through SendKeysParse and the action
 ; validator, then fires the three actions from a binding and checks the exact
 ; synthetic input: the payload SendInput receives, and that it is sent inside

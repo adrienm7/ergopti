@@ -1,4 +1,4 @@
---- _shared/ai/engine/local_servers/runtime_repair.lua
+--- common/ai/engine/local_servers/runtime_repair.lua
 
 --- ==============================================================================
 --- MODULE: Shared Explicit Ollama Runtime Repair
@@ -209,7 +209,7 @@ function M.new(ports, policy)
 			for _,callback in ipairs(pending) do notify(callback,request.result) end
 		end
 		-- install_failure: the installer's own reason and native detail, the evidence
-		-- line _shared/ai/engine/ollama/install_errors.lua classifies (OLL-05);
+		-- line common/ai/engine/ollama/install_errors.lua classifies (OLL-05);
 		-- failure_receipt: the failed transfer's typed receipt, which the managed-
 		-- network contract reads for a missing network.
 		fail = function(reason, install_failure, failure_receipt)

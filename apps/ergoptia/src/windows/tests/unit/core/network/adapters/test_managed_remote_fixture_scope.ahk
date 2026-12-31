@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -180,16 +182,8 @@ _ManagedRemoteTimingPendingRetirement() {
 	try {
 		TimingsLoadShared()
 		LLM_REMOTE_POLL_MS := 0
-		Caught := false
-		try _ManagedRemoteFixtureWithLlmTimings(_ManagedRemoteTimingStagePending.Bind(Fixture, Http, Control))
-		catch Any as Failure {
-			Caught := true
-			AssertTrue(Failure == Control["failure"], "a pending transport cannot replace the original body failure")
-		}
-		AssertTrue(Caught)
-		AssertEqual(0, LLM_REMOTE_POLL_MS, "the caller's zero period is already restored before retirement")
-		AssertTrue(Fixture.RetireRequests(), "the original fixture retirement path admits no remaining exact request")
-		AssertFalse(_LLM_Remote_Async.Has(Control["request"]), "retirement removes the pending poll's exact registry owner")
+		; The continuation is armed for a few milliseconds later: none comes before the retirement.
+		TestTimersHeld(FailThenRetire)
 		Started := A_TickCount
 		while Http.Aborts == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 			Sleep(10)
@@ -204,6 +198,19 @@ _ManagedRemoteTimingPendingRetirement() {
 			LLM_REMOTE_POLL_MS := Previous
 			_TimingsCache := Cache
 		}
+	}
+
+	FailThenRetire() {
+		Caught := false
+		try _ManagedRemoteFixtureWithLlmTimings(_ManagedRemoteTimingStagePending.Bind(Fixture, Http, Control))
+		catch Any as Failure {
+			Caught := true
+			AssertTrue(Failure == Control["failure"], "a pending transport cannot replace the original body failure")
+		}
+		AssertTrue(Caught)
+		AssertEqual(0, LLM_REMOTE_POLL_MS, "the caller's zero period is already restored before retirement")
+		AssertTrue(Fixture.RetireRequests(), "the original fixture retirement path admits no remaining exact request")
+		AssertFalse(_LLM_Remote_Async.Has(Control["request"]), "retirement removes the pending poll's exact registry owner")
 	}
 }
 Test("managed remote native: pending work retires after timing scope failure (managed-fixture-timing)",

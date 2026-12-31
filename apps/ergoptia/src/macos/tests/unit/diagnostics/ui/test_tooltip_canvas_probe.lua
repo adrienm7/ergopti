@@ -51,7 +51,7 @@ helpers.describe("tooltip paint probe healthy run", function()
 		helpers.assert_eq(next(world.env.ERGOPTI_TOOLTIP_PIXEL_PROBE.timers), nil)
 		local root = World.ROOT
 		helpers.assert_eq(world.env.package.path, root .. "/macos/?.lua;" .. root .. "/macos/?/init.lua;"
-			.. root .. "/_shared/?.lua;" .. root .. "/_shared/?/init.lua;kept")
+			.. root .. "/common/?.lua;" .. root .. "/common/?/init.lua;kept")
 	end)
 
 	helpers.it("renders every indent with each selected row and records what was measured", function()

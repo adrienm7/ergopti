@@ -12,6 +12,7 @@ const { createHash } = require('node:crypto');
 const HOST_PREREQUISITES = Object.freeze([
 	'7z',
 	'bzip2',
+	'cargo',
 	'cc',
 	'dpkg-deb',
 	'git-long-paths',
@@ -27,7 +28,8 @@ const HOST_PREREQUISITES = Object.freeze([
 	'python3',
 	'sqlite3',
 	'symlink',
-	'xmllint'
+	'xmllint',
+	'zsh'
 ]);
 
 function requireInventory(condition, message) {
@@ -68,9 +70,10 @@ function canonical(value) {
 /** Return all platform-declared checks; command tokens remain literal until dispatch. */
 function loadInventory(root) {
 	const directory = path.join(root, 'tools', 'test', 'features');
-	const entries = fs
-		.readdirSync(directory, { withFileTypes: true })
-		.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+	const found = new Map(
+		fs.readdirSync(directory, { withFileTypes: true }).map((entry) => [entry.name, entry])
+	);
+	const entries = [...found.keys()].sort().map((name) => found.get(name));
 	requireInventory(entries.length > 0, 'empty feature directory');
 	const features = [];
 	const manifests = [];
@@ -79,7 +82,6 @@ function loadInventory(root) {
 	const names = new Set();
 	const ordinals = new Set();
 	const commands = new Set();
-	const foldedFeatures = new Set();
 	for (const entry of entries) {
 		requireInventory(
 			entry.isDirectory() && !entry.isSymbolicLink(),
@@ -89,8 +91,6 @@ function loadInventory(root) {
 			/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(entry.name),
 			'invalid feature identity'
 		);
-		requireInventory(!foldedFeatures.has(entry.name.toLowerCase()), 'duplicate feature identity');
-		foldedFeatures.add(entry.name.toLowerCase());
 		const children = fs.readdirSync(path.join(directory, entry.name), { withFileTypes: true });
 		requireInventory(
 			children.length === 1 &&
@@ -99,9 +99,7 @@ function loadInventory(root) {
 				!children[0].isSymbolicLink(),
 			'missing or orphan feature manifest'
 		);
-		const manifest = JSON.parse(
-			fs.readFileSync(path.join(directory, entry.name, 'suite.json'), 'utf8')
-		);
+		const manifest = JSON.parse(fs.readFileSync(path.join(directory, entry.name, 'suite.json')));
 		closedKeys(manifest, ['schema_version', 'feature', 'checks']);
 		requireInventory(
 			manifest.schema_version === 1 && manifest.feature === entry.name,
@@ -184,13 +182,7 @@ function loadInventory(root) {
 			names.add(check.name);
 			ordinals.add(check.ordinal);
 			previousOrdinal = check.ordinal;
-			checks.push({
-				...check,
-				args: [...check.args],
-				...(check.platforms ? { platforms: [...check.platforms] } : {}),
-				...(check.requires ? { requires: [...check.requires] } : {}),
-				feature: manifest.feature
-			});
+			checks.push({ ...check, feature: manifest.feature });
 		}
 		features.push(manifest.feature);
 		manifests.push(manifest);

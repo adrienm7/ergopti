@@ -122,3 +122,109 @@ helpers.describe("Abandoned archive folders left alone", function()
 		end
 	end)
 end)
+
+--- Runs `body` with every line the module logs collected as { level, tag, text }.
+local function logged(body)
+	local Logger = require("core.logger.engine.shim")
+	local held, lines = {}, {}
+	for _, level in ipairs({ "info", "warn" }) do
+		held[level] = Logger[level]
+		Logger[level] = function(tag, message, ...) lines[#lines + 1] = { level, tag, string.format(message, ...) } end
+	end
+	local ok, err = pcall(body, lines)
+	for level, real in pairs(held) do Logger[level] = real end
+	if not ok then error(err, 0) end
+	return lines
+end
+
+local LOG = "updater.engine.archive_abandoned"
+
+helpers.describe("Abandoned archive marks", function()
+	helpers.it("marks with a hidden file and refuses a name that is no file of the folder", function()
+		scratch(function(root, uv)
+			local path = folder(root, uv)
+			for _, name in ipairs({ "", ".", "..", Abandoned.MARK }) do
+				helpers.assert_eq(Abandoned.mark(path .. "/" .. ARCHIVE, name), false, "name: " .. name)
+			end
+			helpers.assert_eq(exists(path .. "/" .. Abandoned.MARK), false)
+			helpers.assert_eq(Abandoned.mark(path .. "/" .. ARCHIVE, ARCHIVE), true)
+			helpers.assert_eq(Abandoned.MARK:sub(1, 1), ".")
+		end)
+	end)
+
+	helpers.it("answers false for a mark the disk did not take", function()
+		scratch(function(root, uv)
+			local path = folder(root, uv)
+			assert(uv.fs_symlink("/dev/full", path .. "/" .. Abandoned.MARK))
+			helpers.assert_eq(Abandoned.mark(path .. "/" .. ARCHIVE, ARCHIVE), false)
+		end)
+	end)
+
+	helpers.it("says when a folder cannot be marked", function()
+		local lines = logged(function() Abandoned.mark("/nowhere/at/all/" .. ARCHIVE, ARCHIVE) end)
+		helpers.assert_eq(lines, { { "warn", LOG, "Cannot mark the abandoned archive folder." } })
+	end)
+end)
+
+helpers.describe("Abandoned archive sweep", function()
+	helpers.it("says how many folders it removed, and nothing when there was none", function()
+		scratch(function(root, uv)
+			local path = folder(root, uv)
+			Abandoned.mark(path .. "/" .. ARCHIVE, ARCHIVE)
+			helpers.assert_eq(logged(function() Abandoned.sweep(root) end),
+				{ { "info", LOG, "Removed 1 abandoned archive folder(s)." } })
+			helpers.assert_eq(logged(function() Abandoned.sweep(root) end), {})
+		end)
+	end)
+
+	helpers.it("leaves a marked folder whose name is not hexadecimal", function()
+		scratch(function(root, uv)
+			local path = folder(root, uv, ".ergopti-transfer-" .. ("z"):rep(#HEX))
+			Abandoned.mark(path .. "/" .. ARCHIVE, ARCHIVE)
+			helpers.assert_eq(Abandoned.sweep(root), 0)
+			helpers.assert_eq(exists(path .. "/" .. ARCHIVE), true)
+		end)
+	end)
+
+	helpers.it("sweeps nothing without an absolute folder it can read", function()
+		scratch(function(root, uv)
+			local path = folder(root, uv)
+			Abandoned.mark(path .. "/" .. ARCHIVE, ARCHIVE)
+			local relative = uv.cwd():gsub("/[^/]+", "../") .. root:sub(2)
+			helpers.assert_eq(exists(relative), true)
+			helpers.assert_eq(Abandoned.sweep(relative), 0)
+			helpers.assert_eq(exists(path), true)
+			helpers.assert_eq(Abandoned.sweep(nil), 0)
+			helpers.assert_eq(Abandoned.sweep(root .. "/absent"), 0)
+		end)
+	end)
+
+	helpers.it("keeps a folder whose files it cannot list, and goes on", function()
+		scratch(function(root, uv)
+			local path = folder(root, uv)
+			Abandoned.mark(path .. "/" .. ARCHIVE, ARCHIVE)
+			assert(uv.fs_chmod(path, 192))
+			local ok, removed = pcall(Abandoned.sweep, root)
+			assert(uv.fs_chmod(path, 448))
+			helpers.assert_eq({ ok, removed }, { true, 0 })
+			helpers.assert_eq(exists(path .. "/" .. Abandoned.MARK), true)
+		end)
+	end)
+
+	helpers.it("holds no mark open once it was read", function()
+		scratch(function(root, uv)
+			local path = folder(root, uv)
+			write(path .. "/foreign", "not ours")
+			Abandoned.mark(path .. "/" .. ARCHIVE, ARCHIVE)
+			collectgarbage("stop")
+			Abandoned.sweep(root)
+			local held = 0
+			local scan = uv.fs_scandir("/proc/self/fd")
+			for name in function() return uv.fs_scandir_next(scan) end do
+				if (uv.fs_readlink("/proc/self/fd/" .. name) or ""):find(root, 1, true) then held = held + 1 end
+			end
+			collectgarbage("restart")
+			helpers.assert_eq(held, 0)
+		end)
+	end)
+end)

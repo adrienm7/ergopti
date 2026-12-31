@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/keep_awake/auto_click_session.lua
+--- common/shortcuts/engine/keep_awake/auto_click_session.lua
 
 --- ==============================================================================
 --- MODULE: Auto-Click Session — Shared Lua Implementation
@@ -22,7 +22,7 @@
 --- 5. Logged through the driver's logger with the policy's closed reasons; a
 ---    refusal is logged once when it starts, not at every tick.
 ---
---- Pinned by _shared/tests/corpus/keep_awake/auto_click_session_vectors.json.
+--- Pinned by common/tests/corpus/keep_awake/auto_click_session_vectors.json.
 --- ==============================================================================
 
 local M = {}

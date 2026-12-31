@@ -79,6 +79,31 @@ _THHI_LostRelease() {
 }
 Test("home row input: a release only the ledger saw lets the modifier go (home-row-release)", _THHI_LostRelease)
 
+; The lock screen takes the release of a key held at the lock: the modifier goes up at
+; once, and the next press of that key is not taken for a repeat of the lost one.
+_THHI_SessionEnd() {
+	Body(World) {
+		HomeRowOnSessionEnd()
+		AssertEqual("", World["log"], "nothing is held: nothing happens")
+		World["ledger"][0x21] := true
+		AssertEqual("+LShift", _THR_Play(World, ["down", 0, "SC021"], ["tick", 250], ["click", 300]))
+		HomeRowOnSessionEnd()
+		AssertEqual("-LShift", World["log"], "the lock lets the modifier go, the finger still there")
+		World["log"] := ""
+		World["ledger"] := Map()
+		_THHI_FireWatch()
+		AssertEqual("", World["log"], "the lost release types nothing")
+		AssertEqual(0, _HomeRowState()["watch"], "and nothing is watched any more")
+		AssertEqual("SC021v SC021^", _THR_Play(World, ["down", 3000, "SC021"], ["up", 3060, "SC021"]),
+			"the next press is a new one")
+	}
+	_THHI_WithLedger(Body)
+	HomeRowInstall("")
+	HomeRowOnSessionEnd()
+	AssertEqual(0, _HomeRowState()["watch"], "off, the home row hears no lock")
+}
+Test("home row input: a lock or a sleep lets go of the modifier held (home-row-session-end)", _THHI_SessionEnd)
+
 ; A press the ledger never held, a remapper's for one, cannot be found released
 ; there, and what the ledger held of an earlier press of that key says nothing of it.
 _THHI_PressUnknownToTheLedger() {

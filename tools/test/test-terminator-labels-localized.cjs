@@ -35,11 +35,11 @@ const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SPEC = appPath('_shared', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const SPEC = appPath('common', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const GENERATED = {
 	ahk: appPath('windows', '_generated', 'terminators.ahk'),
-	lua: appPath('_shared', 'layouts', 'engine', 'layers', 'terminators_catalogue.lua')
+	lua: appPath('common', 'layouts', 'engine', 'layers', 'terminators_catalogue.lua')
 };
 const RENDERERS = [
 	{

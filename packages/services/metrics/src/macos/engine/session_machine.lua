@@ -9,10 +9,10 @@
 --- through these functions, so the rules live in one place on this driver.
 ---
 --- FEATURES & RATIONALE:
---- 1. The rules are those of _shared/tests/corpus/keystats/session_events_vectors.json,
+--- 1. The rules are those of common/tests/corpus/keystats/session_events_vectors.json,
 ---    which this driver replays through its real event tap, idle timer and stop
 ---    (tests/meta/corpus/test_corpus_keystats_session_events.lua).
----    Linux runs the closure-owned _shared/metrics/engine/system/session_events.lua;
+---    Linux runs the closure-owned common/metrics/engine/system/session_events.lua;
 ---    macOS keeps its state in CoreState, which the idle timer and the stop read.
 --- 2. Any input, a key or the pointer, ends an idle span and keeps an open
 ---    session alive; only a keystroke opens one. Synthetic text (an expansion,

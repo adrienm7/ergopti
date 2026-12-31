@@ -192,3 +192,35 @@ helpers.describe("text prompt: answer rule (wrap-symbol-two-chars-2026-12-20)", 
 		end)
 	end)
 end)
+
+helpers.describe("text prompt: a sequence that goes on after an answer", function()
+	--- Runs a sequence of one prompt, answers it later and gives the errors logged.
+	--- @param after function What the sequence does with the answer.
+	--- @return table errors One { tag, text } per logged error.
+	local function errors_after(after)
+		local Logger = require("core.logger.engine.shim")
+		local held, errors, answer = Logger.error, {}, nil
+		Logger.error = function(tag, format, ...) errors[#errors + 1] = { tag, string.format(format, ...) } end
+		local ok, detail = pcall(with_async_dialog, function(_, _, _, callback)
+			answer = callback
+			return { cancel = function() end, on_settled = function() end }
+		end, function()
+			helpers.assert_eq({ TextPrompt.run(function() after(TextPrompt.await("API key", "Key?")) end) }, { true, true })
+			answer({ ok = true, code = 0, stdout = "secret\n" })
+		end)
+		Logger.error = held
+		if not ok then error(detail, 0) end
+		return errors
+	end
+
+	helpers.it("logs nothing when it ends well", function()
+		local value
+		helpers.assert_eq(errors_after(function(answer) value = answer end), {})
+		helpers.assert_eq(value, "secret")
+	end)
+
+	helpers.it("logs under the prompt's own name when it raises, without what was typed", function()
+		helpers.assert_eq(errors_after(function(answer) error(answer) end), { { "core.ui.ui.text_prompt",
+			"A prompt sequence raised after 'API key' (detail withheld): string." } })
+	end)
+end)

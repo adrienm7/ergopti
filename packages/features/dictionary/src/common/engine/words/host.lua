@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/host.lua
+--- common/dictionary/engine/words/host.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, The Windows Host's Requests (Shared)
@@ -107,6 +107,12 @@ local function requests(read_data)
 		end,
 		keys = function(f)
 			service():set_keys(keys_of(f[2]))
+			return answer()
+		end,
+		-- « on » or « off »: whether the words are made to agree with each other, a setting of the user.
+		grammar = function(f)
+			if f[2] ~= "on" and f[2] ~= "off" then error("grammar is on or off: " .. tostring(f[2]), 0) end
+			service():set_grammar(f[2] == "on")
 			return answer()
 		end,
 		correct = function(f)

@@ -1,0 +1,353 @@
+# common/core/logger/data/log_export.toml
+#
+# ==============================================================================
+# SCHEMA: Log Export Archive
+# DESCRIPTION:
+# What « Export the logs (zip) » in the Debug menu puts in its one archive, on
+# every driver (maintainer decision, 2026-11-25: testers had to send dozens of
+# log files). tools/codegen/metrics/codegen-log-export.cjs emits this file for the
+# shared Lua tree (macOS and Linux) and for AutoHotkey; no driver parses it at
+# runtime.
+#
+# WHAT THE ARCHIVE HOLDS (file names from app_dirs.toml):
+#   - the daily unified logs and errors mirrors of the last `days` calendar
+#     days, today included;
+#   - the files written where the logger cannot write: bootstrap.log and, on
+#     macOS, the native launcher's launcher.log, fatal report and reload
+#     breadcrumb, all read from the DEFAULT logs folder;
+#   - every *.json crash report of <logs>/crash_reports/.
+# Nothing else in the folder is ever read: a user file or a retired topical
+# file never enters the archive.
+#
+# PRIVACY:
+# Every entry is copied through the [scrub] rules below before it is archived,
+# the runtime port of tools/dev/field-report/field-log-scrub.py: the user's typed text
+# (expansions, prompts, model text, selections, typed characters) never leaves
+# the machine. The rule whose `marker` (a plain substring) comes first in a line
+# applies, whatever the order below: a crash report keeps several records on one
+# line. Its `cut` is found from the end of the marker ("" cuts right after it),
+# unless another marker lies before it; the line is kept up to the end of the
+# cut, else of the marker, and `withheld` is appended. A rewritten line withholds the
+# continuation lines of its record too (a line that does not start with a
+# timestamp or a "=====" banner), because a multi-line body has no timestamp
+# of its own. Unlike the field report, a bundled trigger is withheld as well:
+# the runtime has no list of public triggers, and withholding more is safe.
+# tools/test/test-log-export-contract.cjs checks every vector of
+# common/tests/corpus/logger/log_export_vectors.json against both this port
+# and field-log-scrub.py.
+# ==============================================================================
+
+# ===============================
+# ===============================
+# ======= 1/ Archive ============
+# ===============================
+# ===============================
+
+[archive]
+# Calendar days of daily logs and errors mirrors, today included.
+days = 3
+# <name_prefix>YYYY-MM-DD_HH-MM-SS<extension>, in the user's Downloads folder
+# (Desktop when there is none).
+name_prefix = "Ergopti-logs_"
+extension = ".zip"
+# Crash reports are the files of <logs>/<crash_reports_dir> with this extension.
+crash_report_extension = ".json"
+
+# ===============================
+# ===============================
+# ======= 2/ Scrub rules ========
+# ===============================
+# ===============================
+
+[scrub]
+withheld = "<text withheld>"
+
+# Every expansion, with its trigger: both sides are what the user typed.
+[[scrub.rules]]
+marker = "Auto-expand: "
+cut = ""
+
+[[scrub.rules]]
+marker = "Terminator-expand: "
+cut = ""
+
+# macOS dictionary help: the word read, what replaced it, the word typed.
+[[scrub.rules]]
+marker = "Dictionary correction: "
+cut = ""
+
+[[scrub.rules]]
+marker = "Dictionary completion: "
+cut = ""
+
+# macOS logs written by earlier versions: the repeated character.
+[[scrub.rules]]
+marker = "Repeat feature: repeated '"
+cut = ""
+
+# Windows names the fired trigger alone.
+[[scrub.rules]]
+marker = "KL_LogHotstring: trigger="
+cut = ""
+
+[[scrub.rules]]
+marker = "Fire-log drain failed for trigger "
+cut = ""
+
+# AI prompts (STREAM_PROMPT included) and streamed chunks keep their size.
+[[scrub.rules]]
+marker = "PROMPT ("
+cut = " -> "
+
+[[scrub.rules]]
+marker = "STREAM chunk ("
+cut = "): "
+
+# Windows: the typed character, the first tooltip row, the model's text.
+[[scrub.rules]]
+marker = "KEEP: keystroke "
+cut = ""
+
+[[scrub.rules]]
+marker = "DISMISS: keystroke "
+cut = ""
+
+[[scrub.rules]]
+marker = "OnChar error for char "
+cut = ""
+
+[[scrub.rules]]
+marker = "UIA wrap error for char "
+cut = ""
+
+[[scrub.rules]]
+marker = "DBG calling TooltipShow: "
+cut = "first="
+
+[[scrub.rules]]
+marker = "Raw ("
+cut = "c): "
+
+# The selection a shortcut acted on: a path, a URL or any selected text.
+[[scrub.rules]]
+marker = "Opening the selected "
+cut = " "
+
+[[scrub.rules]]
+marker = "Handed the selected "
+cut = " "
+
+[[scrub.rules]]
+marker = "Registry navigation to "
+cut = ""
+
+# Linux: every expansion's replacement, the refused replacement, the symbol.
+[[scrub.rules]]
+marker = "inject(): bc="
+cut = "text="
+
+[[scrub.rules]]
+marker = "Cannot deliver '"
+cut = ""
+
+[[scrub.rules]]
+marker = "selection window opened — typing "
+cut = ""
+
+# Every driver quotes model and payload text in guillemets, and no other log
+# line uses them.
+[[scrub.rules]]
+marker = "«"
+cut = ""
+
+# Windows: typed or inserted text, triggers and selections.
+[[scrub.rules]]
+marker = "Synthetic payload '"
+cut = ""
+
+[[scrub.rules]]
+marker = "[LLM] Synthetic "
+cut = ""
+
+[[scrub.rules]]
+marker = "HSE.Dispatch detail: "
+cut = ""
+
+[[scrub.rules]]
+marker = "ActivateHotstrings: committing '"
+cut = ""
+
+[[scrub.rules]]
+marker = "could not open '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Could not open '"
+cut = ""
+
+[[scrub.rules]]
+marker = "The notice for '"
+cut = ""
+
+# macOS: previews, predictions, model answers and the selection.
+[[scrub.rules]]
+marker = "Hotstring '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Applying prediction #"
+cut = ""
+
+[[scrub.rules]]
+marker = "RAW ("
+cut = " -> "
+
+[[scrub.rules]]
+marker = "STREAM_DONE ("
+cut = " -> "
+
+[[scrub.rules]]
+marker = "SSE line: "
+cut = ""
+
+[[scrub.rules]]
+marker = "prédiction ignorée"
+cut = " → "
+
+[[scrub.rules]]
+marker = "Opened the selected path '"
+cut = ""
+
+[[scrub.rules]]
+marker = "LLM bridge initialized (buffer: "
+cut = ""
+
+[[scrub.rules]]
+marker = "MLX server: "
+cut = ""
+
+[[scrub.rules]]
+marker = "MTPLX server ["
+cut = ""
+
+# Provider answers to a failed request can quote what was sent.
+[[scrub.rules]]
+marker = "server_msg="
+cut = ""
+
+[[scrub.rules]]
+marker = "' failed in "
+cut = " ("
+
+[[scrub.rules]]
+marker = "Backboard assistant creation failed: "
+cut = ""
+
+# The collision report names personal triggers; the two counts stay.
+[[scrub.rules]]
+marker = "Hotstring collisions: "
+cut = "; "
+
+# Window titles and notices the desktop could not show.
+[[scrub.rules]]
+marker = "Window '"
+cut = ""
+
+[[scrub.rules]]
+marker = "wmctrl -lp line ignored: "
+cut = ""
+
+[[scrub.rules]]
+marker = "[notification] "
+cut = ""
+
+# Single typed keys written by earlier versions.
+[[scrub.rules]]
+marker = "# roll: last sent '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Script shortcut key after '"
+cut = ""
+
+[[scrub.rules]]
+marker = "wrap key="
+cut = ""
+
+[[scrub.rules]]
+marker = "Invalid active wrap pair for key "
+cut = ""
+
+# Text typed into a settings dialog.
+[[scrub.rules]]
+marker = "Typed value '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Typed delay '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Invalid idle delay '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Invalid Backspace undo window '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Invalid idle reset '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Invalid Backspace restore window '"
+cut = ""
+
+[[scrub.rules]]
+marker = "set_mlx_port: invalid input '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Delay input dialog: "
+cut = ""
+
+[[scrub.rules]]
+marker = "Sticky delay input: "
+cut = ""
+
+[[scrub.rules]]
+marker = "Simultaneous threshold input: "
+cut = ""
+
+# Applications, folders and files the user picked.
+[[scrub.rules]]
+marker = "Opened the application '"
+cut = ""
+
+[[scrub.rules]]
+marker = "The application '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Open application "
+cut = ""
+
+[[scrub.rules]]
+marker = "open_app refused an invalid application '"
+cut = ""
+
+[[scrub.rules]]
+marker = "Terminal opened in '"
+cut = ""
+
+[[scrub.rules]]
+marker = "terminal could not be opened in '"
+cut = ""
+
+[[scrub.rules]]
+marker = "text file '"
+cut = ""
+
+[[scrub.rules]]
+marker = "new text files are taken in '"
+cut = ""

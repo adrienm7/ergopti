@@ -28,12 +28,17 @@ const path = require('node:path');
 const { REPO_ROOT, appPath } = require('../lib/paths.cjs');
 const { rel } = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = REPO_ROOT;
 const TOOL_TESTS = new RegExp(
 	`^${rel('tools.test')}/(?:(?:lib|browser|support|fixtures)/)?[\\w.-]+$`
 );
+// A test of the tools anywhere below: it may write in no checkout either. A folder it
+// made under tools/ was a commit scope to a generator that ran beside it.
+const EVERY_TOOL_TEST = new RegExp(`^${rel('tools.test')}/`);
+const EVERYWHERE = ['checkout-write', 'fixed-port'];
 const BASELINE = path.join(__dirname, 'unstable-tests-baseline.json');
 const ALLOWED = /host-bound: \S/;
 const LISTED = 40;
@@ -68,7 +73,28 @@ const QUIET_BOUND_MS = 200;
 /** Whether a wait's bound, in milliseconds, could end a healthy wait. */
 const tooShort = (digits) => Number(digits) >= QUIET_BOUND_MS && Number(digits) < HANG_BOUND_MS;
 
+// How far below its wait a receipt is read.
+const RECEIPT_LINES = 10;
+
+/** Whether an AutoHotkey wait for a file's name is followed by one bare read of it. */
+function readsByName(line, following) {
+	const waited = /^\s*while !FileExist\((.+?)\)(?=\s*(?:&&|and\b|\{|$))/i.exec(line)?.[1];
+	if (waited === undefined) return false;
+	const bareReads = ['FileRead', 'FSReadUtf8Exact'].flatMap((read) => [
+		`${read}(${waited})`,
+		`${read}(${waited},`
+	]);
+	return following.some(
+		(next) => !/^\s*(?:\}\s*)?try\b/.test(next) && bareReads.some((read) => next.includes(read))
+	);
+}
+
 const SHAPES = {
+	'receipt-by-name': {
+		instead:
+			'read it with TestReadPublished, or TestAwaitReceipt in a fixture: the name exists before the file can be opened',
+		ahk: readsByName
+	},
 	'short-deadline': {
 		instead:
 			'bound the wait with TEST_NATIVE_SETTLE_TIMEOUT_MS, or HANG_BOUND_MS of lib/hang-bound.cjs: it ends as soon as its condition holds',
@@ -123,7 +149,7 @@ const SHAPES = {
 	}
 };
 
-const LANGUAGE = { '.ahk': 'ahk', '.lua': 'lua', '.cjs': 'js', '.mjs': 'js' };
+const LANGUAGE = { '.ahk': 'ahk', '.lua': 'lua', '.cjs': 'js', '.js': 'js', '.mjs': 'js' };
 const COMMENT = { ahk: /^\s*;/, lua: /^\s*--/, js: /^\s*(?:\/\/|\*|\/\*)/ };
 
 /**
@@ -137,53 +163,68 @@ function findingsOf(source, language) {
 	const findings = [];
 	lines.forEach((line, index) => {
 		if (COMMENT[language].test(line)) return;
-		if (ALLOWED.test(line) || ALLOWED.test(lines[index - 1] || '')) return;
+		const above = lines[index - 1];
+		if (ALLOWED.test(line) || (COMMENT[language].test(above) && ALLOWED.test(above))) return;
 		for (const [shape, rule] of Object.entries(SHAPES))
-			if (rule[language]?.(line)) findings.push({ shape, line: index + 1, text: line.trim() });
+			if (rule[language]?.(line, lines.slice(index + 1, index + 1 + RECEIPT_LINES)))
+				findings.push({ shape, line: index + 1, text: line.trim() });
 	});
 	return findings;
 }
 
+/**
+ * Whether a shape is counted in a file.
+ * @param {string} file Repository-relative path.
+ * @param {string} shape A name of SHAPES.
+ * @returns {boolean}
+ */
+function countsIn(file, shape) {
+	if (EVERYWHERE.includes(shape)) return true;
+	return !EVERY_TOOL_TEST.test(file) || (TOOL_TESTS.test(file) && !file.endsWith('.js'));
+}
+
+/** The tracked or new files of a folder; one that moved would only lower the counts. */
+function filesOf(folder) {
+	const files = trackedUnder([folder], { untracked: true });
+	if (files.length === 0) throw new Error(`no test in ${folder}`);
+	return files;
+}
+
 /** Every tracked or new test source, with its findings. */
 function scan() {
-	const trees = ['windows', 'macos', 'linux', '_shared'].map((name) =>
+	const trees = ['windows', 'macos', 'linux', 'common'].map((name) =>
 		path.relative(ROOT, appPath(name, 'tests')).split(path.sep).join('/')
 	);
-	const tooling = trackedUnder(['tools'], { untracked: true }).filter((file) =>
-		TOOL_TESTS.test(file)
-	);
-	const files = [...trackedUnder(trees, { untracked: true }), ...tooling]
+	const tooling = filesOf('tools').filter((file) => EVERY_TOOL_TEST.test(file));
+	const files = [...trees.flatMap(filesOf), ...tooling]
 		.filter((file) => LANGUAGE[path.extname(file)] && fs.existsSync(path.join(ROOT, file)))
 		// Its own patterns and samples are not tests that vary.
 		.filter((file) => !/(?:find|test-find)-unstable-tests\.cjs$/.test(file));
 	return {
 		files: files.length,
 		findings: files.flatMap((file) =>
-			findingsOf(fs.readFileSync(path.join(ROOT, file), 'utf8'), LANGUAGE[path.extname(file)]).map(
-				(finding) => ({ file, ...finding })
-			)
+			findingsOf(fs.readFileSync(path.join(ROOT, file), 'utf8'), LANGUAGE[path.extname(file)])
+				.filter(({ shape }) => countsIn(file, shape))
+				.map((finding) => ({ file, ...finding }))
 		)
 	};
 }
 
 /** The files this branch changed, or null when it has no known base. */
 function changedFiles() {
-	const git = (...args) =>
-		spawnSync('git', args, {
-			maxBuffer: 64 * 1024 * 1024,
-			cwd: ROOT,
-			encoding: 'utf8',
-			env: isolatedGitEnv()
-		});
-	const base = git('merge-base', 'origin/dev', 'HEAD');
+	const env = isolatedGitEnv();
+	const base = spawnSync('git', ['merge-base', 'origin/dev', 'HEAD'], {
+		cwd: ROOT,
+		encoding: 'utf8',
+		env
+	});
 	if (base.status !== 0) return null;
-	const changed = git('diff', '--name-only', base.stdout.trim());
-	return new Set(changed.stdout.split('\n').filter(Boolean));
+	return new Set(gitPaths(ROOT, ['diff', '--name-only', '-z', base.stdout.trim()], { env }));
 }
 
 /** Prints the findings of one shape. */
 function list(findings, listed) {
-	if (!SHAPES[listed])
+	if (!Object.hasOwn(SHAPES, listed))
 		throw new Error(`unknown shape ${listed}: ${Object.keys(SHAPES).join(', ')}`);
 	for (const finding of findings.filter(({ shape }) => shape === listed))
 		console.log(`${finding.file}:${finding.line}: ${finding.text.slice(0, 160)}`);
@@ -222,7 +263,7 @@ function main(argv) {
 	const counts = Object.fromEntries(
 		shapes.map((shape) => [shape, findings.filter((finding) => finding.shape === shape).length])
 	);
-	const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {};
+	const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE)) : {};
 	const risen = shapes.filter((shape) => counts[shape] > (baseline[shape] ?? 0));
 	const fallen = shapes.filter((shape) => counts[shape] < (baseline[shape] ?? 0));
 	console.log(`Unstable test shapes in ${files} files: ${JSON.stringify(counts)}`);
@@ -238,6 +279,6 @@ function main(argv) {
 	return risen.length + fallen.length > 0 ? 1 : 0;
 }
 
-module.exports = { SHAPES, findingsOf };
+module.exports = { SHAPES, countsIn, findingsOf, main };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

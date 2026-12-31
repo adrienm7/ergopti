@@ -6,9 +6,9 @@
  * DESCRIPTION:
  * The shared web pages compute words per minute with metrics_wpm.js, the
  * twin of the Lua drivers' metrics.lua compute_wpm_from_events. This gate
- * replays the shared vectors (_shared/tests/corpus/keystats/wpm_vectors.json)
+ * replays the shared vectors (common/tests/corpus/keystats/wpm_vectors.json)
  * on the served twin; both Lua suites replay the same file
- * (_shared/tests/lua/metrics/wpm_canon_contract.lua), and the Lua constant is
+ * (common/tests/lua/metrics/wpm_canon_contract.lua), and the Lua constant is
  * read here too, so neither side can change alone.
  * ==============================================================================
  */

@@ -18,10 +18,14 @@ unset ERGOPTI_LITERAL_DIRECT ERGOPTI_LITERAL_DAEMON
 case "$DRIVER_ROOT${ERGOPTI_RUNTIME_PREFIX:-}" in
 	*[\;\?]*)
 		export ERGOPTI_LITERAL_DRIVER_ROOT="$DRIVER_ROOT"
-		if [ -f "$DRIVER_ROOT/../_shared/core/i18n/data/locales/en.json" ]; then
-			export ERGOPTI_LITERAL_SHARED_ROOT="$DRIVER_ROOT/../_shared"
+		# shellcheck source=../core/fs/engine/common_folder.sh
+		. "$DRIVER_ROOT/core/fs/engine/common_folder.sh"
+		if [ -f "$DRIVER_ROOT/../$ERGOPTI_COMMON_CHECKOUT/core/i18n/data/locales/en.json" ]; then
+			export ERGOPTI_LITERAL_SHARED_ROOT="$DRIVER_ROOT/../$ERGOPTI_COMMON_CHECKOUT"
+		elif [ -f "$DRIVER_ROOT/../$ERGOPTI_COMMON_PACKAGE/core/i18n/data/locales/en.json" ]; then
+			export ERGOPTI_LITERAL_SHARED_ROOT="$DRIVER_ROOT/../$ERGOPTI_COMMON_PACKAGE"
 		else
-			export ERGOPTI_LITERAL_SHARED_ROOT="$DRIVER_ROOT/_shared"
+			export ERGOPTI_LITERAL_SHARED_ROOT="$DRIVER_ROOT/$ERGOPTI_COMMON_PACKAGE"
 		fi ;;
 	*) unset ERGOPTI_LITERAL_DRIVER_ROOT ERGOPTI_LITERAL_SHARED_ROOT ERGOPTI_LITERAL_NATIVE_MODULES ;;
 esac

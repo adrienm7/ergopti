@@ -139,6 +139,25 @@ helpers.describe("hotstring settings window: creation (2)", function()
 			world.on_show = function() closed = world.window.close() end
 			helpers.assert_eq(world.window.open(), false, "a canceled window is not shown")
 			helpers.assert_eq(closed, false)
+			helpers.assert_eq(world.state.views[1].deletes, 1, "the canceled window is deleted")
+			helpers.assert_eq(world.window.window(), nil)
+		end)
+	end)
+
+	helpers.it("sizes the window from its own manifest entry and names the page's bridge", function()
+		with_factory(function(world)
+			local names = {}
+			local new = _G.hs.webview.usercontent.new
+			_G.hs.webview.usercontent.new = function(name)
+				names[#names + 1] = name
+				return new(name)
+			end
+			package.loaded["core.ui.ui.builder"].get_app_geometry = function(id)
+				return id == "hotstrings_config_window" and { width = 30, height = 20 } or nil
+			end
+			helpers.assert_eq(world.window.open(), true)
+			helpers.assert_eq(world.state.options[1].frame, { w = 30, h = 20 })
+			helpers.assert_eq(names, { "hotstrings_config_bridge" })
 		end)
 	end)
 end)

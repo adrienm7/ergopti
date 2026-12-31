@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Magic Key Character Rules (Windows)
 ; DESCRIPTION:
-; Binds the shared magic key rules (_shared/hotstrings/data/magic_key.ahk,
-; read from _shared/hotstrings/data/magic_key.json) to the Windows layout
+; Binds the shared magic key rules (common/hotstrings/data/magic_key.ahk,
+; read from common/hotstrings/data/magic_key.json) to the Windows layout
 ; probes. The magic key is a configured character (maintainer's decision of
 ; 2026-11-21): its default follows the OS layout that types (« ù » on AZERTY,
 ; « ; » on QWERTY, the manifest default elsewhere and under an emulated
@@ -13,7 +13,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include %A_LineFile%\..\..\..\..\_shared\hotstrings\data\magic_key.ahk
+#Include %A_LineFile%\..\..\..\..\common\hotstrings\data\magic_key.ahk
 #Include %A_LineFile%\..\..\..\_generated\config_keys.ahk
 
 

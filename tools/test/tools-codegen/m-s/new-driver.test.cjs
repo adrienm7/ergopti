@@ -22,8 +22,8 @@ const { makeTree, runLua } = require('../helpers/script-tree-theme.cjs');
 
 const TOOL = `${repoPath('{tools.codegen}')}/new-driver.js`;
 const SRC = `${repoPath('{ergoptia}')}/src`;
-const PORTS = `${SRC}/_shared/core/ports`;
-const DOMAIN = `${SRC}/_shared/core/text/data/domain`;
+const PORTS = `${SRC}/common/core/ports`;
+const DOMAIN = `${SRC}/common/core/text/data/domain`;
 // Deliberately narrow: exactly the folders the scaffold creates, not every source tree.
 const SCAFFOLD = (
 	'adapters infra modules platform ui data _generated tests core ' +
@@ -82,7 +82,7 @@ test('bad arguments are refused with a reason and write nothing', (t) => {
 		const run = tree.run(TOOL, args);
 		assert.equal(run.status, 1, args.join(' '));
 		assert.match(run.stderr, message, args.join(' '));
-		assert.deepEqual(drivers(tree), ['_shared'], args.join(' '));
+		assert.deepEqual(drivers(tree), ['common'], args.join(' '));
 	}
 });
 
@@ -153,8 +153,8 @@ test('the READMEs list the ports and domains in order with their counts', (t) =>
 	assert.ok(
 		adapters.includes(
 			'|------|------|------|--------|\n' +
-				'| `clock.lua` | `Clock` | `_shared/core/ports/Clock.spec.js` | ❌ TODO |\n' +
-				'| `keyboard_hook.lua` | `KeyboardHook` | `_shared/core/ports/KeyboardHook.spec.js` | ❌ TODO |\n'
+				'| `clock.lua` | `Clock` | `common/core/ports/Clock.spec.js` | ❌ TODO |\n' +
+				'| `keyboard_hook.lua` | `KeyboardHook` | `common/core/ports/KeyboardHook.spec.js` | ❌ TODO |\n'
 		),
 		adapters
 	);

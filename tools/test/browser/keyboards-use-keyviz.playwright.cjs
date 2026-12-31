@@ -45,7 +45,7 @@ const { keyNames, pageScript, settled, strangers } = require('../lib/keyboard-si
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 
-const UI = `/${APP_FOLDER}/_shared/ui/`;
+const UI = `/${APP_FOLDER}/common/ui/`;
 const SHARED_UI = path.join(APP_SERVE_ROOT, UI);
 const LOCALE = 'fr';
 const PAGE_SCRIPT = pageScript();

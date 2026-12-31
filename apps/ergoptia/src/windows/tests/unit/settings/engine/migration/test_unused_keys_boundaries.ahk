@@ -56,6 +56,11 @@ _UKB_BackupSitsBesideTheFile() {
 	AssertEqual("C:\d\config.backup-S.toml", ConfigUnusedKeysBackupPath("C:\d\config.toml", "S"))
 	AssertEqual("C:\d\config.backup-S", ConfigUnusedKeysBackupPath("C:\d\config", "S"))
 	AssertEqual("C:\d\a.b.backup-S.toml", ConfigUnusedKeysBackupPath("C:\d\a.b.toml", "S"))
+	; macOS and Linux name it so too. ".backup-S.toml" has no name before ".backup-":
+	; it is not known as a copy, and the hotstrings folder would load it as a file.
+	Copy := ConfigUnusedKeysBackupPath("C:\d\.toml", "20260922-041500")
+	AssertEqual("C:\d\.toml.backup-20260922-041500", Copy)
+	AssertEqual("C:\d\.backup-S", ConfigUnusedKeysBackupPath("C:\d\", "S"))
 }
 Test("unused keys boundaries: the backup keeps the name and extension", _UKB_BackupSitsBesideTheFile)
 

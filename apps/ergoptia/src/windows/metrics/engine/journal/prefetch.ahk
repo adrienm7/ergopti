@@ -46,7 +46,7 @@
 
 ; Resolve the dashboard assets folder for a given page key (« typing »
 ; or « apps »). The dashboards live under
-; ``<repo>/apps/ergoptia/src/_shared/ui/metrics_<key>/``.
+; ``<repo>/apps/ergoptia/src/common/ui/metrics_<key>/``.
 KLPF_AssetsDir(which) {
 		global _SharedDir
 		base := _SharedDir . "\ui\metrics_" . which . "\"
@@ -526,9 +526,11 @@ KLPF_ForegroundProjectionSourceCurrent(Receipt) {
 	; The append-only ledger may advance for typing while this same foreground
 	; interval remains open. Existing reader provenance permits such growth;
 	; replacements, truncation and detectable same-size rewrites still refuse.
-	Compatible := KLR_LedgerFileIsSame(Receipt.Source, Current)
-		&& (Current["size"] > Receipt.Source["size"]
-			|| KLR_LedgerSnapshotIsSame(Receipt.Source, Current))
+	try Compatible := KLR_LedgerFileIsSame(Receipt.Source, Current)
+		&& (Current["size"] > Receipt.Source["size"] ? KLR_LedgerContinues(Receipt.Path, Receipt.Source)
+			: KLR_LedgerSnapshotIsSame(Receipt.Source, Current))
+	catch Error
+		return false
 	return Compatible && KLPF_ForegroundProjectionCurrent(Receipt)
 }
 

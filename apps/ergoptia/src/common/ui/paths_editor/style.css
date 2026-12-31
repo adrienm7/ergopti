@@ -1,0 +1,272 @@
+/* common/ui/paths_editor/style.css */
+
+/* =========================================================================== */
+/* Paths Editor UI Styles.                                                     */
+/*                                                                             */
+/* Styles for the file paths configuration form, matching the macOS system     */
+/* design language used across all Ergopti webview windows.                   */
+/* =========================================================================== */
+
+/* =============================== */
+/* =============================== */
+/* ======= 1/ Reset & Base ======= */
+/* =============================== */
+/* =============================== */
+
+* {
+	box-sizing: border-box;
+}
+
+/* ====================================== */
+/* ====================================== */
+/* ======= 2/ Layout & Typography ======= */
+/* ====================================== */
+/* ====================================== */
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	background: var(--scale-page);
+	color: var(--scale-text);
+	display: flex;
+	flex-direction: column;
+	font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+	font-size: 0.875rem;
+	margin: 0;
+	padding: 1rem 1.25rem 0.875rem;
+}
+
+h1 {
+	color: var(--scale-strong);
+	flex-shrink: 0;
+	font-size: 1rem;
+	font-weight: 600;
+	margin: 0 0 0.125rem;
+}
+
+/* Every small text keeps 7:1 on its background (WCAG 1.4.6): a dark grey
+   for the notes, the deep blue and brown for the tags and the save button. */
+.subtitle {
+	color: var(--scale-muted);
+	flex-shrink: 0;
+	font-size: 0.6875rem;
+	margin: 0 0 0.75rem;
+}
+
+/* ================================ */
+/* ================================ */
+/* ======= 3/ Form Elements ======= */
+/* ================================ */
+/* ================================ */
+
+.paths-form {
+	display: flex;
+	flex-direction: column;
+	flex-grow: 1;
+	gap: 0.5rem;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.row {
+	background: var(--scale-card);
+	border: 0.0625rem solid var(--scale-card-edge);
+	border-radius: 0.5rem;
+	flex-shrink: 0;
+	padding: 0.5rem 0.6875rem;
+}
+
+.row-header {
+	align-items: center;
+	display: flex;
+	gap: 0.375rem;
+	margin-bottom: 0.3125rem;
+}
+
+/* The row's icon is drawn, not read: its label names the row. */
+.row-header::before {
+	color: var(--scale-blue-title);
+	content: attr(data-icon);
+	content: attr(data-icon) / '';
+	flex-shrink: 0;
+	font-size: 0.8125rem;
+	line-height: 1;
+}
+
+label {
+	color: var(--scale-muted);
+	flex-grow: 1;
+	font-size: 0.6875rem;
+	font-weight: 600;
+}
+
+.path-input-wrap {
+	align-items: center;
+	display: flex;
+	gap: 0.3125rem;
+	margin: 0;
+}
+
+input[type='text'] {
+	background: var(--scale-inset);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.3125rem;
+	color: var(--scale-strong);
+	flex-grow: 1;
+	font-family: 'SF Mono', 'Monaco', monospace;
+	font-size: 0.65625rem;
+	/* With its label above, the field is a 44 px target (WCAG 2.5.5) whatever
+	   the fonts: drawn from its text alone, the pair met 44 px here and fell
+	   short on the CI runner's fonts. */
+	min-height: 2rem;
+	outline: none;
+	padding: 0.3125rem 0.5rem;
+	transition:
+		border-color 0.15s,
+		box-shadow 0.15s;
+}
+
+input[type='text']:focus {
+	background: var(--scale-card);
+	border-color: var(--scale-accent);
+	box-shadow: 0 0 0 0.1875rem rgba(var(--scale-blue-series-rgb), 0.15);
+}
+
+input[type='text'].is-default {
+	color: var(--scale-muted);
+}
+
+/* The default folder shown under each field, and the logs field's note. */
+.row-default,
+.row-hint {
+	color: var(--scale-muted);
+	font-size: 0.65625rem;
+	margin: 0.3125rem 0 0;
+}
+
+/* « Default: <folder> » reads as one line. */
+.row-default dt,
+.row-default dd {
+	display: inline;
+	margin: 0;
+}
+
+.row-default code {
+	font-family: 'SF Mono', 'Monaco', monospace;
+	word-break: break-all;
+}
+
+/* ======================================= */
+/* ======================================= */
+/* ======= 4/ Browse Button & Tags ======= */
+/* ======================================= */
+/* ======================================= */
+
+.btn-browse {
+	background: var(--scale-head-hover);
+	border: none;
+	border-radius: 0.3125rem;
+	color: var(--scale-text);
+	cursor: pointer;
+	flex-shrink: 0;
+	font-size: 0.6875rem;
+	font-weight: 500;
+	padding: 0.3125rem 0.625rem;
+	transition: background 0.1s;
+	white-space: nowrap;
+}
+
+.btn-browse:hover {
+	background: var(--scale-card-edge);
+}
+
+.tag-default {
+	background: var(--scale-accent-soft);
+	border-radius: 0.25rem;
+	color: var(--scale-accent);
+	font-size: 0.625rem;
+	font-weight: 500;
+	margin-inline-start: 0.25rem;
+	padding: 0.125rem 0.375rem;
+	white-space: nowrap;
+}
+
+.tag-modified {
+	background: rgba(var(--scale-amber-series-rgb), 0.1);
+	border-radius: 0.25rem;
+	color: var(--scale-amber-ink);
+	font-size: 0.625rem;
+	font-weight: 500;
+	margin-inline-start: 0.25rem;
+	padding: 0.125rem 0.375rem;
+	white-space: nowrap;
+}
+
+/* ===================================== */
+/* ===================================== */
+/* ======= 5/ Buttons & Controls ======= */
+/* ===================================== */
+/* ===================================== */
+
+.btns {
+	align-items: center;
+	display: flex;
+	flex-shrink: 0;
+	/* Long labels take a second row rather than being cut. */
+	flex-wrap: wrap;
+	gap: 0.4375rem;
+	justify-content: flex-end;
+	margin-top: 0.75rem;
+}
+
+.btns .reset {
+	margin-inline-end: auto;
+}
+
+button {
+	border: none;
+	border-radius: 0.4375rem;
+	cursor: pointer;
+	font-size: 0.78125rem;
+	font-weight: 500;
+	padding: 0.4375rem 1rem;
+	transition: filter 0.1s;
+}
+
+button:hover {
+	filter: brightness(0.92);
+}
+
+.cancel {
+	background: var(--scale-head);
+	color: var(--scale-text);
+}
+
+.save {
+	background: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
+}
+
+.reset {
+	background: transparent;
+	border: 0.0625rem solid var(--scale-border);
+	color: var(--scale-muted);
+	font-size: 0.78125rem;
+	padding: 0.375rem 0.75rem;
+}
+
+.reset:hover {
+	background: var(--scale-row-hover);
+	filter: none;
+}
+
+/* The main landmark holds the page and keeps the body's column layout. */
+main {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}

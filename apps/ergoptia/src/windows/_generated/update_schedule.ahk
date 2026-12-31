@@ -1,5 +1,5 @@
 ﻿; _generated/update_schedule.ahk
-; AUTO-GENERATED from _shared/updater/data/defaults.json.
+; AUTO-GENERATED from common/updater/data/defaults.json.
 ; DO NOT EDIT BY HAND — run `npm run codegen:update-schedule` to refresh.
 #Requires AutoHotkey v2.0
 
@@ -43,6 +43,14 @@ UpdateArchiveTransferData() {
 	return Map(
 		"archive_idle_timeout_ms", 600000,
 		"archive_phase_timeout_ms", 1200000)
+}
+
+; How often the swap worker tries to put the new executable in place while another
+; program holds it (vendor/ergopti_updater_swap.ps1).
+UpdateExecutableSwapData() {
+	return Map(
+		"replace_attempts", 10,
+		"replace_retry_ms", 500)
 }
 
 ; The move of an install a 1.1.x update left under the former executable name

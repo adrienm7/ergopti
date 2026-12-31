@@ -24,7 +24,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 
 DRIVER_ROOT = Path(__file__).resolve().parents[2]
-SHARED_ROOT = DRIVER_ROOT.parent / "_shared"
+SHARED_ROOT = DRIVER_ROOT.parent / "common"
 REDIRECT_POLICY = SHARED_ROOT / "core/network/data/http/redirect_policy.json"
 DOWNLOAD_RETRY = SHARED_ROOT / "core/network/data/download_retry.json"
 PROXY_POLICY = SHARED_ROOT / "core/network/adapters/python_network_proxy_policy.py"
@@ -146,7 +146,7 @@ def _url(value, maximum):
 
 
 def _github_host():
-    """The GitHub host declared once in _shared/core/text/data/identifiers.json."""
+    """The GitHub host declared once in common/core/text/data/identifiers.json."""
     specification = importlib.util.spec_from_file_location("_bootstrap_identifiers", IDENTIFIERS)
     if specification is None or specification.loader is None:
         raise BootstrapFailure("unavailable")

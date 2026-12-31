@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const { appPath } = require('../../../lib/paths.cjs');
 
-const data = (name) => appPath('_shared', 'settings', 'data', 'value_schema', name);
+const data = (name) => appPath('common', 'settings', 'data', 'value_schema', name);
 
 function generator(schema, check = 'export {\n\tcheck\n};\n') {
 	return load('settings/codegen-value-schema.cjs', {

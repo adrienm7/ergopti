@@ -240,7 +240,7 @@ AppCloner_Run(Ports) {
 			Arguments := [Link["arguments"]]
 		Icon := Link["icon"]
 	}
-	if Program == "" || !RegExMatch(Program, "i)\.exe$") {
+	if !RegExMatch(Program, "i)\.exe$") {
 		Ports["message"].Call("error", AppText("apps.cloner.title_error"), AppText("apps.cloner.err_source_unreadable"))
 		return "failed"
 	}
@@ -381,7 +381,7 @@ BundledApp_ParseArguments(Args) {
 
 /**
  * Runs a bundled app, then leaves the process.
- * @param {String} SharedDir The _shared folder.
+ * @param {String} SharedDir The common folder.
  */
 BundledApp_Main(SharedDir) {
 	Options := BundledApp_ParseArguments(A_Args)

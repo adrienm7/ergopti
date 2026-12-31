@@ -5,27 +5,27 @@
 ; DESCRIPTION:
 ; Replays the shared diagnostics corpora against the AHK copies of the shared
 ; Lua logic, so both ports are held to the same golden vectors:
-; 1. _shared/tests/corpus/healthcheck/errors_tail_vectors.json through
+; 1. common/tests/corpus/healthcheck/errors_tail_vectors.json through
 ;    _HealthCheck_ParseErrorsTail (the window's recent issues), decoding the
 ;    raw bytes with the production tail decoder so a read cut inside a UTF-8
 ;    sequence is replayed as the file reader sees it.
-; 2. _shared/tests/corpus/diagnostics/issue_link_vectors.json through
+; 2. common/tests/corpus/diagnostics/issue_link_vectors.json through
 ;    IssueLink_PercentEncode, IssueLink_BuildUrl and IssueLink_FitLines (the
 ;    prefilled GitHub issue URL and the pasted report).
-; 3. _shared/tests/corpus/diagnostics/redaction_vectors.json through
-;    Redact_Apply with the rules of _shared/diagnostics/data/redaction.json
+; 3. common/tests/corpus/diagnostics/redaction_vectors.json through
+;    Redact_Apply with the rules of common/diagnostics/data/redaction.json
 ;    (what leaves the machine).
-; 4. _shared/tests/corpus/diagnostics/issue_report_vectors.json through
+; 4. common/tests/corpus/diagnostics/issue_report_vectors.json through
 ;    IssueReport_Dump and IssueReport_Markdown (the bug report text).
-; 5. _shared/tests/corpus/healthcheck/action_vectors.json through
+; 5. common/tests/corpus/healthcheck/action_vectors.json through
 ;    HealthCheck_ValidateAction (what the diagnostics page may ask its host to
 ;    do).
-; 6. _shared/tests/corpus/diagnostics/error_policy_vectors.json through
+; 6. common/tests/corpus/diagnostics/error_policy_vectors.json through
 ;    ErrorPolicy_Validate, ErrorPolicy_Signature and ErrorPolicy_Decide (when
 ;    a logged ERROR opens the error window).
-; 7. _shared/tests/corpus/diagnostics/error_report_vectors.json through
+; 7. common/tests/corpus/diagnostics/error_report_vectors.json through
 ;    ErrorReport_Compose (the report the error window shows and sends).
-; 8. _shared/tests/corpus/healthcheck/form_identity_vectors.json through
+; 8. common/tests/corpus/healthcheck/form_identity_vectors.json through
 ;    HealthCheck_ShareDocument (the version and system the bug form shows).
 ; Each corpus fails loudly when unreadable or empty: a replay over zero
 ; vectors would report success while checking nothing.
@@ -44,7 +44,7 @@
 ; =================================
 
 ; Reads and parses one shared corpus.
-; @param Rel {String} Path under _shared\.
+; @param Rel {String} Path under common\.
 ; @returns {Map}
 _TCD_Corpus(Rel) {
 	global _SharedDir

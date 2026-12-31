@@ -4,7 +4,7 @@
 --- MODULE: FileSystem Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the FileSystem port contract defined in
---- apps/ergoptia/src/_shared/core/ports/FileSystem.spec.js. Wraps Lua's io.open and
+--- apps/ergoptia/src/common/core/ports/FileSystem.spec.js. Wraps Lua's io.open and
 --- hs.fs behind the five canonical methods (read, write, append, exists, delete)
 --- so domain modules perform file I/O without coupling to OS-specific APIs.
 ---
@@ -663,7 +663,7 @@ local function classify_read_path(path)
 			if attributes_err ~= nil then return nil, nil, attributes_err, chain end
 			if attributes == nil then
 				if index < #components then
-					return nil, "error", MISSING_PREFIX .. prefix, chain
+					return nil, nil, MISSING_PREFIX .. prefix, chain
 				end
 				if final_link_requires_target then
 					return nil, nil, "dangling final symlink resolves to: " .. prefix, chain

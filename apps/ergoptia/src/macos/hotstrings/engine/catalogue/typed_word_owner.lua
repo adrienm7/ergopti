@@ -6,7 +6,7 @@
 --- Reads the last word typed from the keymap's own buffer, for a new hotstring
 --- when nothing is selected and no word is at the caret. Each place that empties
 --- the buffer says here, just before, what that means for the word
---- (_shared/hotstrings/engine/catalogue/typed_word.lua).
+--- (common/hotstrings/engine/catalogue/typed_word.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Its state lives in CoreState: `typed_word` (the memory, absent from a state

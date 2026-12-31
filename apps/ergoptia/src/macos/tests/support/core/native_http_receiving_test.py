@@ -31,7 +31,7 @@ def load(name, path):
 
 NATIVE = load("receiving_native", NETWORK / "native_http.py")
 POLICY = load(
-    "receiving_policy", ROOT.parent / "_shared/core/network/adapters/python_network_proxy_policy.py"
+    "receiving_policy", ROOT.parent / "common/core/network/adapters/python_network_proxy_policy.py"
 )
 
 

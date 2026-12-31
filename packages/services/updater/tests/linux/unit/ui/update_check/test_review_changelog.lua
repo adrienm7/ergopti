@@ -78,12 +78,11 @@ end)
 
 helpers.describe("versions window failure owner", function()
 	helpers.it("is refused without a probe while it lacks a part", function()
-		for _, part in ipairs({ "pause", "document", "state" }) do
+		for _, part in ipairs({ "document", "state" }) do
 			World.with(function(world)
 				local ports = installing(world)
 				local owner = ports.failure_owner()
 				owner[part] = nil
-				if part == "pause" then world.daemon.is_paused = nil end
 				local probes = counted(world, "current_epoch")
 				helpers.assert_eq(ports.failure_current(owner), false, part)
 				helpers.assert_eq(probes.value, 0, part)

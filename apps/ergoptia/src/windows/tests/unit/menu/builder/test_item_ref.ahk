@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Menu Item References (Windows port)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/menu/menu_item_ref_vectors.json, which both Lua
+; Replays common/tests/corpus/menu/menu_item_ref_vectors.json, which both Lua
 ; suites replay too, through menu/engine/item_ref.ahk, then runs
 ; references on a native tray the actual dispatcher registered: a check row
 ; turned on, off and toggled from its tick, a choice value, a command, a greyed

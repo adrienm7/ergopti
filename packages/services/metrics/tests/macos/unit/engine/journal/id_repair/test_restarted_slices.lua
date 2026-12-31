@@ -65,7 +65,7 @@ helpers.describe("rows appended during a repair", function()
 			world.source = world.source .. batch(typed(1, 9, "z"))
 			return "wait"
 		end })
-		helpers.assert_eq({ world.status, world.reason, world.published }, { "failed", "the numbers restarted meanwhile" })
+		helpers.assert_eq({ world.status, world.reason, world.published }, { "failed", "numbers_restarted_meanwhile" })
 	end)
 
 	helpers.it("keep the new file waiting until the batch is on the disk", function()
@@ -81,11 +81,11 @@ helpers.describe("a repair the files refuse", function()
 		return Memory.run(damaged(), { before = function(world, number) world.refuse[kind] = number >= from end })
 	end
 
-	for name, case in pairs({ ["the first reading"] = { "read", 1, "the ledger could not be read" },
-		["the copy"] = { "read", 2, "the ledger could not be read" },
-		["the stage"] = { "write", 2, "the stage could not be written" },
-		["the stage read back"] = { "read_stage", 3, "the stage could not be read" },
-		["the last look at the file"] = { "read", 4, "the ledger could not be read" } }) do
+	for name, case in pairs({ ["the first reading"] = { "read", 1, "ledger_unreadable" },
+		["the copy"] = { "read", 2, "ledger_unreadable" },
+		["the stage"] = { "write", 2, "stage_not_written" },
+		["the stage read back"] = { "read_stage", 3, "stage_unreadable" },
+		["the last look at the file"] = { "read", 4, "ledger_unreadable" } }) do
 		helpers.it("says which one failed: " .. name, function()
 			local world = refusing(case[1], case[2])
 			helpers.assert_eq({ world.status, world.reason, world.published }, { "failed", case[3] })
@@ -116,7 +116,7 @@ helpers.describe("the new file read back", function()
 	}) do
 		helpers.it("replaces nothing when " .. name, function()
 			local world = read_back(change)
-			helpers.assert_eq({ world.status, world.reason, world.published }, { "failed", "the stage does not hold every row" })
+			helpers.assert_eq({ world.status, world.reason, world.published }, { "failed", "stage_incomplete" })
 		end)
 	end
 end)

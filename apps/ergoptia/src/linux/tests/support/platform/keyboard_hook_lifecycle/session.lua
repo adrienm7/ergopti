@@ -23,14 +23,17 @@ local Reader = require("tests.support.platform.keyboard_hook_lifecycle.reader")
 local M = {}
 
 local HOOK = "platform.input.keyboard_hook"
+local TAKEN = "platform.input.taken_presses"
 local READER = "platform.input.evdev_reader"
 local WRITER = "platform.input.uinput_writer"
 local REPLACED = { HOOK, READER, WRITER, "platform.input.modifier_broker", "layouts.adapters.xkb_capture",
 	"hotstrings.engine.device_finder", "keyboard.engine.keys.combination_engine", "core.logger.engine.shim",
-	"platform.focus.window_info", "hotstrings.engine.input_reader" }
+	"platform.focus.window_info", "hotstrings.engine.input_reader",
+	TAKEN }
 local WRITER_PORTS = { "capture_output", "capture_output_observer", "output_view", "acquire_transaction",
 	"transaction_view", "transaction_current", "transaction_emit", "dispatch_transaction", "commit_transaction",
 	"retire_transaction", "close_owned" }
+local SYN_DROPPED, SYN_REPORT = 3, 0
 local LEVELS = { "debug", "trace", "done", "info", "start", "success", "warn", "error" }
 local LETTERS = { [30] = "a", [48] = "b", [46] = "c" }
 
@@ -225,7 +228,7 @@ local function install(world, options)
 	-- A reader already loaded by something else proves no input right.
 	package.loaded[READER] = options.warm_reader and world.reader or nil
 	package.preload[READER] = function() return world.reader end
-	package.loaded[HOOK] = nil
+	package.loaded[HOOK], package.loaded[TAKEN] = nil, nil
 	world.hook = require(HOOK)
 end
 
@@ -265,6 +268,15 @@ local function add_actions(world)
 	--- Sends key events of one device through the hook at once.
 	function world.type(path, ...)
 		for _, edge in ipairs({ ... }) do world.key(path, edge[1], edge[2]) end
+		world.hook.pump()
+	end
+	--- Tells the hook that the queue of a device lost events, then that it is whole.
+	function world.lose_events(path)
+		for _, code in ipairs({ SYN_DROPPED, SYN_REPORT }) do
+			world.stamp = world.stamp + 1000
+			world.queues[path] = world.queues[path] or {}
+			table.insert(world.queues[path], { type = 0, code = code, value = 0, timestamp_us = world.stamp })
+		end
 		world.hook.pump()
 	end
 	--- Runs the periodic check up to and including the tick it is due on.

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Drives Ergopti Studio's three editing pages in Chromium from a loopback
  * server and holds the undo history the maintainer asked for on 2026-11-21
- * (_shared/ui/edit_history.js):
+ * (common/ui/edit_history.js):
  * 1. Editor: each key edit is a step; Undo and Redo walk them in order, by
  *    the buttons and by Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z and Cmd+Z; a new edit
  *    after an undo clears Redo; the buttons' accessible names say the step

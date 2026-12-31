@@ -19,6 +19,8 @@ final class Replay {
 	private var languages: [String: Vocabulary] = [:]
 	private var keyboards: [String: KeyNeighbours] = [:]
 	private var user: UserWords
+	/// Whether the engines asked make the words agree, as the last « grammar » line said.
+	private var grammar = true
 
 	init(catalog: URL, sources: [String]) throws {
 		func text(_ path: String) throws -> String {
@@ -78,6 +80,7 @@ final class Replay {
 			letters: letters, rules: rules, languages: named(f[1]), guards: named(f[2]), neighbours: keyboards[f[3]]!,
 			user: user
 		)
+		engine.grammar = grammar
 		let first = String(f[1].split(separator: ",")[0])
 		let context = Context(before: f[5], signs: try rules.signs([first]), letters: letters)
 		let strength = Strength(rawValue: f[4])!
@@ -119,7 +122,12 @@ final class Replay {
 	func answer(_ f: [String]) throws -> String {
 		switch f[0] {
 		case "keyboard": keyboards[f[1]] = Replay.keyboard(f[2])
-		case "forget-all": user = try UserWords(letters, rules)
+		case "forget-all":
+			user = try UserWords(letters, rules)
+			grammar = true
+		case "grammar":
+			precondition(["on", "off"].contains(f[1]), "on or off: \(f[1])")
+			grammar = f[1] == "on"
 		case "learn":
 			user.learn(Context(before: f[2], signs: try rules.signs([f[1]]), letters: letters), Replay.units(f[3]))
 		case "keep": user.keep(Replay.units(f[1]))

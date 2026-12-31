@@ -1,4 +1,4 @@
---- _shared/ai/engine/policy/process_port.lua
+--- common/ai/engine/policy/process_port.lua
 
 --- Shared worker policy over an injected exact native process capability.
 --- Shared finite/service bridge: physical IO and timer policy retain their owners.

@@ -612,4 +612,4 @@ for Mode in ["matching", "foreign", "unavailable", "unavailable-foreign", "throw
 		_TSRO_ClipboardRestoreObservation.Bind(Mode))
 }
 
-#Include test_text_sender_clipboard_owner.ahk
+#Include text_sender\test_text_sender_clipboard_owner.ahk

@@ -47,6 +47,20 @@ helpers.describe("logger: timer-callback accounting window (idle-window-wakers)"
 			helpers.assert_eq(sites[2].count, 3, "the callback before the window is not counted")
 			helpers.assert_eq(math.floor(sites[2].ms + 0.5), 6)
 			helpers.assert_true(not pcall(Fresh.end_callback_accounting), "closing a closed window is refused")
+
+			-- Owners that took the same time come in the order of their names.
+			Fresh.begin_callback_accounting()
+			for index = 1, 40 do
+				local owner = "return function() end"
+				hs.timer.doAfter(0, load(owner, string.format("@owner_%02d.lua", 41 - index))())
+			end
+			local names = {}
+			for position, entry in ipairs(Fresh.end_callback_accounting()) do
+				names[position] = entry.site:match("owner_(%d+)")
+			end
+			local sorted = {}
+			for index = 1, 40 do sorted[index] = string.format("%02d", index) end
+			helpers.assert_eq(names, sorted)
 		end)
 		Fresh.set_sink(nil)
 		hs.timer.doAfter, hs.timer.absoluteTime, _G.print = saved.doAfter, saved.absoluteTime, saved.print

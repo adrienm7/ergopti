@@ -4,7 +4,7 @@
 A bundle that declares no localization resolves to its development region, and
 the frameworks it hosts follow it: Sparkle's remaining windows stayed English
 whatever the driver or the system language. The launcher therefore declares
-every language the driver ships (_shared/core/i18n/data/locale_order.json), in the
+every language the driver ships (common/core/i18n/data/locale_order.json), in the
 identifiers macOS uses for them.
 """
 
@@ -16,7 +16,7 @@ import sys
 
 LOCALE_ORDER = (
     Path(__file__).resolve().parents[2]
-    / "apps/ergoptia/src/_shared/core/i18n/data/locale_order.json"
+    / "apps/ergoptia/src/common/core/i18n/data/locale_order.json"
 )
 
 # The driver's locale codes macOS spells differently: Norwegian is Bokmål

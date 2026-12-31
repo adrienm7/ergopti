@@ -246,7 +246,7 @@ function M.is_driver_module(name)
 	local head = name:match("^([%w_]+)%.")
 	if not head or not _production_heads[head] then return false end
 	local file = package.searchpath(name, package.path)
-	return not (file and file:gsub("\\", "/"):find("/_shared/", 1, true))
+	return not (file and file:gsub("\\", "/"):find("/common/", 1, true))
 end
 
 -- Production sources, read once per process: the tree is never mutated by a test.
@@ -414,7 +414,7 @@ end
 --- deep_equal is used by assert_eq and is also available to test files.
 local deep_equal = fmt.deep_equal
 
--- The seven assertions come from _shared/tests/lua/assertions.lua. Both drivers
+-- The seven assertions come from common/tests/lua/assertions.lua. Both drivers
 -- carried their own copy: six of the seven bodies were byte-identical once
 -- whitespace was normalised, and the seventh differed by a single COMMENT line.
 -- Two copies of an assertion library is two places for a fix to land in one of,
@@ -646,7 +646,7 @@ end
 --- @return boolean
 function M.is_fixture_double(value)
 	local driver = M.driver_root()
-	return is_test_double(value, { driver .. "/tests/", (driver:match("^(.*)/[^/]+$") or driver) .. "/_shared/tests/lua/" })
+	return is_test_double(value, { driver .. "/tests/", (driver:match("^(.*)/[^/]+$") or driver) .. "/common/tests/lua/" })
 end
 
 --- Puts back every product module left replaced by a test double since a
@@ -658,7 +658,7 @@ end
 --- @return string[] leaked Sorted names that held a double, now restored.
 function M.restore_leaked_doubles(before)
 	local driver = M.driver_root()
-	local roots = { driver .. "/tests/", (driver:match("^(.*)/[^/]+$") or driver) .. "/_shared/tests/lua/" }
+	local roots = { driver .. "/tests/", (driver:match("^(.*)/[^/]+$") or driver) .. "/common/tests/lua/" }
 	local leaked = {}
 	for key, value in pairs(package.loaded) do
 		if type(key) == "string" and not key:match("^tests?%.") and value ~= before[key]

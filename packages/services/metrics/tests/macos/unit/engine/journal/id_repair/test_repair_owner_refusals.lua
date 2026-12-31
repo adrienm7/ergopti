@@ -21,13 +21,13 @@ local function error_line(reason)
 end
 
 local CASES = {
-	{ name = "a step that fails", step = { "failed", "the vault is locked" }, reason = "the vault is locked" },
+	{ name = "a step that fails", step = { "failed", "vault_locked" }, reason = "vault_locked" },
 	{ name = "a step that raises", step = { raise = true }, reason = "a step raised an error" },
-	{ name = "the next number", refuse_persist = true, reason = "the next number could not be stored" },
-	{ name = "the record of the file the cache was built from", refuse_sql = BUILT_FROM, reason = "the cache could not be changed" },
-	{ name = "the resume point of the vault pass", refuse_sql = "ledger_vault_rewrite", reason = "the cache could not be changed" },
-	{ name = "the second name", refuse_link = true, reason = "the former file could not be kept" },
-	{ name = "a second name left there", kept = "1:0", refuse_remove = KEPT, reason = "the former file could not be kept" },
+	{ name = "the next number", refuse_persist = true, reason = "next_number_not_stored" },
+	{ name = "the record of the file the cache was built from", refuse_sql = BUILT_FROM, reason = "cache_unchanged" },
+	{ name = "the resume point of the vault pass", refuse_sql = "ledger_vault_rewrite", reason = "cache_unchanged" },
+	{ name = "the second name", refuse_link = true, reason = "former_file_not_kept" },
+	{ name = "a second name left there", kept = "1:0", refuse_remove = KEPT, reason = "former_file_not_kept" },
 	{ name = "the replacement", published = { nil, "no room" }, reason = "no room" },
 }
 
@@ -51,7 +51,7 @@ helpers.describe("a refused repair", function()
 	helpers.it("is tried again at the next start, when the vault opens, or with another file", function()
 		Ports.with(function(repair, world)
 			local function refused_again()
-				world.steps = { { "failed", "the vault is locked" } }
+				world.steps = { { "failed", "vault_locked" } }
 				return { world.advance(), world.passes }
 			end
 			world.vault = "locked"
@@ -68,10 +68,10 @@ helpers.describe("a refused repair", function()
 
 	helpers.it("ends also when the cache was closed meanwhile", function()
 		Ports.with(function(repair, world)
-			world.db.closed, world.steps = true, { { "failed", "the ledger could not be read" } }
+			world.db.closed, world.steps = true, { { "failed", "ledger_unreadable" } }
 			world.db.meta[BUILT_FROM] = "1:1"
 			helpers.assert_eq({ world.advance(), repair.is_running() }, { "refused", false })
-			helpers.assert_eq(world.logs, { error_line("the ledger could not be read") })
+			helpers.assert_eq(world.logs, { error_line("ledger_unreadable") })
 		end)
 	end)
 

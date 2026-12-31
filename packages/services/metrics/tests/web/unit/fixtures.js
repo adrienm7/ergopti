@@ -71,7 +71,7 @@ export function keystatsTimings() {
 
 /**
  * One shared corpus file, parsed.
- * @param {...string} segments - Path under _shared/tests/corpus/.
+ * @param {...string} segments - Path under common/tests/corpus/.
  * @returns {object} The JSON.
  */
 export function corpus(...segments) {

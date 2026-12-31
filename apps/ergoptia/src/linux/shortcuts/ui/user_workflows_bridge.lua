@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: User Workflows Editor (Linux)
 --- DESCRIPTION:
---- Hosts _shared/ui/user_workflows (bridge "hsWorkflows") on WebKitGTK: the
+--- Hosts common/ui/user_workflows (bridge "hsWorkflows") on WebKitGTK: the
 --- messages go to the shared editor host
---- (_shared/shortcuts/engine/workflows/editor_host.lua) with the Linux ports:
+--- (common/shortcuts/engine/workflows/editor_host.lua) with the Linux ports:
 --- the page push through the webview manager, the native file dialogs for an
 --- import and an export, and the runnable actions of the gesture catalogue for
 --- the « Ergopti action » step, whose value the prompt of a binding asks.

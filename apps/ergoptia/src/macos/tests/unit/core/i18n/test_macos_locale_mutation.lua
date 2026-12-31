@@ -61,6 +61,24 @@ helpers.describe("macOS locale wiring", function()
 		for _, path in pairs(files) do os.remove(path) end
 	end)
 
+	helpers.it("leaves no catalogue open once it is read", function()
+		local path = write('{"both":"les deux"}')
+		local original, opened = io.open, {}
+		io.open = function(name, ...)
+			local handle, detail = original(name, ...)
+			if name == path and handle then opened[#opened + 1] = handle end
+			return handle, detail
+		end
+		local ok, detail = pcall(with_wrapper, { [FR] = path }, function(Locale)
+			helpers.assert_eq(Locale.get("both"), "les deux")
+		end)
+		io.open = original
+		os.remove(path)
+		helpers.assert_true(ok, tostring(detail))
+		helpers.assert_true(#opened > 0)
+		for _, handle in ipairs(opened) do helpers.assert_eq(io.type(handle), "closed file") end
+	end)
+
 	local absent = os.tmpname()
 	os.remove(absent)
 	for _, case in ipairs({

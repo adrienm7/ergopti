@@ -109,7 +109,7 @@ way; a new shown-only metric « repeat and magic uses » gives their share.
   `HSE_Buffer`), which types the key's output as a text key would and refuses a
   press without it. `cross-driver-parity` applies: one shared rule engine in Lua
   (macOS, Linux), its web twin and AutoHotkey, all replaying the shared vectors
-  (`_shared/tests/corpus/layouts/magic_vectors.json`). A tap-hold's tap cannot be
+  (`common/tests/corpus/layouts/magic_vectors.json`). A tap-hold's tap cannot be
   such a key (`context_key_tap_not_emulated`): its text would be chosen at the
   release, after keys the context has not seen.
 - The ★ of Ergopti+ stays a hotstring trigger; a layout's own magic key is a

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Release Atom Feed Reader Mutation Suite
  * DESCRIPTION:
- * Pins the feed reader (_shared/ui/changelog/atom_feed.js): each tag, entity,
+ * Pins the feed reader (common/ui/changelog/atom_feed.js): each tag, entity,
  * attribute form and entry rule, as the exact Markdown and records it returns.
  * ==============================================================================
  */

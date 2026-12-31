@@ -12,7 +12,7 @@
 
 ; Before anything was loaded.
 _TimingFirst_Answers() {
-	return ["no shared folder", "_shared/core/timing/data/constants.toml is missing or empty: \core\timing\data\constants.toml",
+	return ["no shared folder", "common/core/timing/data/constants.toml is missing or empty: \core\timing\data\constants.toml",
 		"reload while the boot runs", "-1"]
 }
 

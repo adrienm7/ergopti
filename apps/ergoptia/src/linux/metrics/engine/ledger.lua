@@ -35,6 +35,9 @@
 ---    identity refuses the ledger rather than minting a second one. A store
 ---    recorded before the ledger keeps its "linux-<hostname>" id, so its history
 ---    stays one device; a new store gets a UUID v4 as on macOS and Windows.
+---    The store registers that id before device.json is written: a start that
+---    ended in between left a folder without an identity, or none, and the store
+---    alone knows whose rows it holds. Its id is taken again.
 --- ==============================================================================
 
 local M = {}
@@ -43,6 +46,7 @@ local Json = require("core.text.engine.json")
 local Queries = require("metrics.engine.queries")
 local Publication = require("metrics.engine.journal.ledger_publication")
 local LedgerVersion = require("metrics.engine.journal.ledger_version")
+local OwnLedger = require("metrics.engine.journal.own_ledger")
 local ClipboardEvents = require("metrics.engine.capture.clipboard_events")
 local SqliteCommand = require("metrics.engine.journal.sqlite_command")
 
@@ -131,9 +135,6 @@ function M.decode_meta(lines)
 	end
 	return recorded, malformed
 end
-
--- Enough of a ledger to hold its header, its first batch marker and row start
-local FIRST_ROW_BYTES = 8 * LedgerVersion.HEAD_BYTES
 
 local LEGACY_PREFIX = "linux-"
 local DATE_PATTERN = "^%d%d%d%d%-%d%d%-%d%d$"
@@ -289,7 +290,9 @@ end
 --- Resolves this device's identity under the metrics folder.
 --- @param opts table {
 ---   metrics_dir string, host_signature string, hostname string, os_version string,
----   legacy_registered fun(id:string):boolean|nil, random_bytes fun(n):string|nil,
+---   legacy_registered fun(id:string):boolean|nil,
+---   recorded_id fun(signature:string):string|nil, the id the store holds this host's rows under,
+---   random_bytes fun(n):string|nil,
 ---   now_ts string, list fun(path):table|nil,string, read fun(path):string|nil,string }
 --- @return table|nil identity { device_id, name, os, os_version, host_signature, created_at, schema_version }
 --- @return boolean|string created_or_reason True when this identity is new; the refusal otherwise.
@@ -300,12 +303,12 @@ function M.resolve_identity(opts)
 	local by_root = opts.metrics_dir .. "/by_device"
 	local entries, list_error = opts.list(by_root)
 	if entries == nil then return nil, "cannot list " .. by_root .. ": " .. tostring(list_error) end
-	local names = {}
+	local identified = {}
 	for _, entry in ipairs(entries) do
 		if entry.kind == "directory" then
-			names[entry.name] = true
 			local raw, status = opts.read(by_root .. "/" .. entry.name .. "/device.json")
 			if status ~= "absent" then
+				identified[entry.name] = true
 				if status ~= "ok" then return nil, "a device identity is unreadable: " .. entry.name end
 				local ok, obj = pcall(Json.decode, raw)
 				if not ok or type(obj) ~= "table" or type(obj.device_id) ~= "string" or obj.device_id == ""
@@ -322,9 +325,11 @@ function M.resolve_identity(opts)
 		end
 	end
 	local legacy = LEGACY_PREFIX .. opts.hostname
-	local device_id
-	if M.is_device_id(legacy) and not names[legacy] and opts.legacy_registered(legacy) == true then
+	local recorded, device_id = opts.recorded_id(opts.host_signature), nil
+	if M.is_device_id(legacy) and not identified[legacy] and opts.legacy_registered(legacy) == true then
 		device_id = legacy
+	elseif M.is_device_id(recorded) and not identified[recorded] then
+		device_id = recorded
 	else
 		local bytes = opts.random_bytes(16)
 		if type(bytes) ~= "string" or #bytes ~= 16 then return nil, "no random bytes for a device id" end
@@ -386,22 +391,11 @@ function M.new(opts)
 		return store.exec_sql(table.concat(statements, "\n")) == true
 	end
 
-	--- Whether this store may replace a file it never recorded writing. A new or lost
-	--- store must hold the file's first row, unless a purge explains its absence:
-	--- regenerating would otherwise drop rows only the file has.
-	--- @return boolean allowed
-	--- @return boolean|nil lost Whether the store is known not to hold that row.
+	--- Whether this store may replace a file it never recorded writing, and whether it is
+	--- known to have lost its first row (own_ledger.holds_first_row).
 	local function may_replace(purge_rows)
-		local size = fs.size(self.path)
-		if purge_rows > 0 or not size then return true end
-		-- The first statement follows the header and a batch marker
-		local head = fs.read_range(self.path, 0, math.min(size, FIRST_ROW_BYTES))
-		if type(head) ~= "string" then return false end
-		local name, id, ts = head:match("\nINSERT OR IGNORE INTO ([%w_]+) %b() VALUES %('[^']*', (%d+), '([^']*)'")
-		if not name then return true end
-		local rows = store.query_rows(string.format("SELECT count(*) FROM %s WHERE id=%s AND ts='%s';", name, id,
-			SqliteCommand.escape_literal(ts)))
-		return rows ~= nil and rows[1] == "1", rows and rows[1] == "0"
+		if purge_rows > 0 or not fs.size(self.path) then return true end
+		return OwnLedger.holds_first_row(store, fs, self.path)
 	end
 
 	local function start_rebuild(reason)

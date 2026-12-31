@@ -13,7 +13,7 @@
 ---    regardless of the user's setup.
 --- 2. Smart Copy/Open: Detects whether the frontmost app is a file manager to
 ---    decide between copying the current path vs. opening what the selection
----    names (_shared/shortcuts/engine: a URL, an IP address, a file, a folder)
+---    names (common/shortcuts/engine: a URL, an IP address, a file, a folder)
 ---    or searching the web for plain text.
 --- 3. Parent-scoped lifecycle: the fixed shortcuts run under the
 ---    "shortcut_bindings" parent and the gesture actions under "gestures", each
@@ -751,7 +751,7 @@ local function open_url_target(kind, url)
 	return true
 end
 
---- Opens what a selected text names (_shared/shortcuts/engine: a URL, an IP
+--- Opens what a selected text names (common/shortcuts/engine: a URL, an IP
 --- address, localhost, a mail address, a file or a folder), or searches the
 --- web for plain text. A recognised target that cannot be opened here (a
 --- missing path, a bare file name, a registry key or a Windows path) is

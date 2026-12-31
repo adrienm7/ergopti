@@ -419,7 +419,7 @@ end
 -- =========================================
 
 -- The macOS column of the shared key catalogue ([tap_hold.catalog] in
--- _shared/tap_hold/data/defaults.toml): which keys this submenu lists, in which
+-- common/tap_hold/data/defaults.toml): which keys this submenu lists, in which
 -- order, under which hand and with which label. Read once, on first use.
 --
 -- It replaces a reader of a `tap_hold_keys_catalog` menu-manifest key that
@@ -1378,7 +1378,7 @@ function M.build(ctx)
 	local karabiner   = ctx and ctx.karabiner
 	local update_menu = ctx and ctx.updateMenu
 
-	if not karabiner then
+	if not karabiner or karabiner.absent == true then
 		Logger.warn(LOG, "Remap module absent from context — tap-holds submenu skipped.")
 		return nil
 	end
@@ -1534,7 +1534,7 @@ function M.build_key_combinations(ctx)
 	local karabiner   = ctx and ctx.karabiner
 	local update_menu = ctx and ctx.updateMenu
 
-	if not karabiner then
+	if not karabiner or karabiner.absent == true then
 		Logger.warn(LOG, "Remap module absent from context — key-combinations group skipped.")
 		return nil
 	end

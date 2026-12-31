@@ -40,7 +40,7 @@ $ReadPredictionMs = 900
 # acceptable at once; alternatives keep arriving after it (final_visible).
 $PredictionTimeoutMs = 30000
 # Today's driver log in the default logs folder, both named by the one
-# declaration of the app's folders (_shared/core/fs/data/paths/app_dirs.toml).
+# declaration of the app's folders (common/core/fs/data/paths/app_dirs.toml).
 function Get-AppDirsValue([string]$Toml, [string]$Section, [string]$Key) {
 	$Pattern = '(?m)^\[' + [regex]::Escape($Section) + '\]\r?\n(?:(?!\[)[^\n]*\n)*?' + $Key + ' = ("[^"]*"|\[[^\]]*\])'
 	if ($Toml -notmatch $Pattern) { throw "app_dirs.toml names no $Section.$Key" }
@@ -57,7 +57,11 @@ function Resolve-RepoPath([string]$Id) {
 	return [regex]::Replace($Value, '\{([\w.]+)\}', { param($Match) Resolve-RepoPath $Match.Groups[1].Value })
 }
 $AppDirs = Get-Content -Raw -Encoding utf8 (Join-Path $RepoRoot ((Resolve-RepoPath 'ergoptia.shared') + '/core/fs/data/paths/app_dirs.toml'))
-$AppFolder = (Get-AppDirsValue $AppDirs 'app' 'folder_name')[0]
+# The declaration names a field of the products manifest, never the name itself.
+$AppField = (Get-AppDirsValue $AppDirs 'app' 'folder_name_field')[0]
+$Products = Get-Content -Raw -Encoding utf8 (Join-Path $RepoRoot 'manifest/products.json') | ConvertFrom-Json
+$AppFolder = $Products.products.app.current.$AppField
+if (-not $AppFolder) { throw "manifest/products.json names no $AppField of the app" }
 $DriverLog = [Environment]::GetEnvironmentVariable((Get-AppDirsValue $AppDirs 'logs.windows' 'base')[0])
 foreach ($Segment in (Get-AppDirsValue $AppDirs 'logs.windows' 'segments')) {
 	$DriverLog = Join-Path $DriverLog ($Segment -replace '\{app\}', $AppFolder)

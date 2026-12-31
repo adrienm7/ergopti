@@ -1,0 +1,212 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "powershell",
+			"mutate": [
+				"{ergoptia.windows}/vendor/ergopti_{managed_http_worker,native_proxy_ex,network_pac,network_routes,route_plan,system_proxy_worker,windows_proxy_config,winhttp_transport}.ps1",
+				"{ai.package}/src/windows/engine/ollama/ollama-{model-pull,runtime-launch}.ps1"
+			],
+			"tests": [
+				"{tools.test}/windows_scripts/test_{artifact,managed,native,network,ollama_model,ollama_runtime,system_proxy,winhttp}*.ps1",
+				"{tools.test}/test-managed-worker-steps.cjs",
+				"{tools.test}/test-windows-download-resume.cjs",
+				"{tools.test}/test-windows-route-plan.cjs"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if ($InputValue.$Name -isnot [string] -or $InputValue.$Name -eq '' -or",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "An empty path is refused all the same by the last check of this condition: IsPathRooted('') is false."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "[Console]::Out.WriteLine(($Answer | ConvertTo-Json -Compress -Depth 4))",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The answer holds a receipt of plain values: two levels, so neither depth cuts anything."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_pac.ps1",
+			"source": "$Reader = [IO.StreamReader]::new($ManifestOwner,[Text.UTF8Encoding]::new($false,$true),$false,1024,$true)",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The size of the buffer changes only how often the reader reads. For a file that is not UTF-8 it also moves the place .NET names in its message, which no program prints: they give the type of an error alone."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Seen[$Name] = $true",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "Only the names of this table are looked at (ContainsKey), never its values."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Mask = if ($Remain -ge 8) { 255 } elseif ($Remain -le 0) { 0 } else { (255 -shl (8 - $Remain)) -band 255 }",
+			"original": "-ge",
+			"replacement": "-gt",
+			"reason": "With exactly 8 bits left the last branch gives 255 -shl 0, the same 255."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Mask = if ($Remain -ge 8) { 255 } elseif ($Remain -le 0) { 0 } else { (255 -shl (8 - $Remain)) -band 255 }",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 1,
+			"reason": "With exactly 8 bits left the last branch gives 255 -shl 0, the same 255."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Mask = if ($Remain -ge 8) { 255 } elseif ($Remain -le 0) { 0 } else { (255 -shl (8 - $Remain)) -band 255 }",
+			"original": "-le",
+			"replacement": "-lt",
+			"reason": "With no bit left the last branch gives (255 -shl 8) -band 255, the same 0."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Mask = if ($Remain -ge 8) { 255 } elseif ($Remain -le 0) { 0 } else { (255 -shl (8 - $Remain)) -band 255 }",
+			"original": "0",
+			"replacement": "$null",
+			"reason": "A value -band null is 0, as a value -band 0."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Proxy.Port -lt 1 -or $Proxy.Port -gt 65535 -or $Proxy.Query -ne '' -or",
+			"original": "65535",
+			"replacement": "65536",
+			"reason": "TryCreate reads no address whose port is over 65535."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$SeenSchemes[$Name] = $true",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "Only the names of this table are looked at (ContainsKey and Count), never its values."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if (-not (Test-ErgoptiNetworkInt32 $LookupBudget) -or $LookupBudget -le 0 -or $LookupBudget -gt [int]::MaxValue / 1000) {",
+			"original": "-gt",
+			"replacement": "-ge",
+			"reason": "The limit is 2147483.647 and the value a whole number: they are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_route_plan.ps1",
+			"source": "$Byte = New-Object byte[] 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Read is asked for one byte at the first place: a second place stays unused."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "if (-not (Test-ErgoptiNetworkInt32 $LookupBudget) -or $LookupBudget -lt 1 -or $LookupBudget -gt [int]::MaxValue / 1000) {",
+			"original": "-gt",
+			"replacement": "-ge",
+			"reason": "The limit is 2147483.647 and the value a whole number: they are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "$Receipt | ConvertTo-Json -Depth 4 -Compress",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The answer is a list of flat results: three levels, so neither depth cuts anything."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_winhttp_transport.ps1",
+			"source": "$Relay.UserInfo -ne '' -or $Relay.Host -eq '' -or $Relay.Port -lt 1 -or $Relay.Port -gt 65535 -or",
+			"original": "65535",
+			"replacement": "65536",
+			"reason": "TryCreate reads no address whose port is over 65535."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_winhttp_transport.ps1",
+			"source": "$BodyBytes = [Text.UTF8Encoding]::new($false).GetBytes([string]$InputValue.body)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "This choice is for the mark a writer puts first; GetBytes never gives one."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "$reader = [IO.StreamReader]::new($stream, [Text.UTF8Encoding]::new($false, $true), $false, 1024, $true)",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The size of the buffer changes only how often the reader reads. For a file that is not UTF-8 it also moves the place .NET names in its message, which no program prints: they give the type of an error alone."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": ". ([ScriptBlock]::Create(($functions -join \"`n\")))",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "Each text starts with the word function and ends with its closing brace: PowerShell reads the same functions with nothing between. Only the line numbers of an error move, and the program prints none."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "[string]$ProxyRelaySha256 = ''",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The digest is read only when a relay is named, and neither value is one: the start is refused with the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "$reader = [IO.StreamReader]::new($stream, [Text.UTF8Encoding]::new($false, $true), $false, 1024, $true)",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "The size of the buffer changes only how often the reader reads. For a file that is not UTF-8 it also moves the place .NET names in its message, which no program prints: they give the type of an error alone."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "$policy = [Text.UTF8Encoding]::new($false, $true).GetString($bytes) | ConvertFrom-Json",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "This choice is for the mark a writer puts first; GetString reads the same with or without it."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "$reader = [IO.StreamReader]::new($stream, [Text.UTF8Encoding]::new($false, $true), $false, 1024, $true)",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The size of the buffer changes only how often the reader reads. For a file that is not UTF-8 it also moves the place .NET names in its message, which no program prints: they give the type of an error alone."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "return [Text.UTF8Encoding]::new($false, $true).GetString($bytes) | ConvertFrom-Json",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "This choice is for the mark a writer puts first; GetString reads the same with or without it."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "if ($budgetMs -le 0) { throw 'The route lookup budget is invalid.' }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The budget is a whole number of seconds times 1000: it is never 1."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "if ($count -lt 1) { throw 'Current job accounting cannot exclude its live wrapper.' }",
+			"original": "-lt",
+			"replacement": "-le",
+			"reason": "The count is a whole number, and the two forms differ for 1 alone, which returned on the line before: 0 throws in both, 2 or more passes in both."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "if ($count -lt 1) { throw 'Current job accounting cannot exclude its live wrapper.' }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The count is a whole number, and the two forms differ for 1 alone, which returned on the line before: 0 throws in both, 2 or more passes in both."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($receipt | ConvertTo-Json -Compress) + \"`n\")",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "This choice is for the mark a writer puts first; GetBytes never gives one."
+		}
+	]
+}

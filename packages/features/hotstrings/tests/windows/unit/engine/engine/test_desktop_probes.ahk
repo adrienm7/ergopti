@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -84,13 +86,8 @@ _TDK_InlineCompletionIsRead() {
 				["failed", Map("Text", "def.com"), 3]] {
 			Owner := Map("Backspaces", 3)
 			Ran := { Count: 0 }
-			AssertTrue(HSE_InlineCompletionSchedule(Owner, Host, () => Ran.Count += 1, 0), "the worker is asked")
-			Context := UIASWState.pending["context"]
-			AssertEqual(Window.Hwnd, Context["Hwnd"], "about the browser's window")
-			AssertEqual(WIGetFocusedControlToken(), Context["Control"], "and its focused field")
-			AssertEqual(Program, Context["ProcName"])
-			AssertEqual(0, Ran.Count, "the expansion waits for the answer")
-			UIASW_Complete(Posted[Posted.Length][2], UIASWState.worker_generation, Row[1], Row[2])
+			; The worker's 60 ms are not spent by these checks.
+			TestTimersHeld(AskThenAnswer.Bind(Row, Owner, Ran))
 			Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 			while Ran.Count == 0 && A_TickCount < Deadline
 				Sleep(5)
@@ -99,6 +96,16 @@ _TDK_InlineCompletionIsRead() {
 		}
 		UIASWState.post_fn := (*) => false
 		AssertFalse(HSE_InlineCompletionSchedule(Map("Backspaces", 3), Host, (*) => 0, 0), "a refused request says so")
+
+		AskThenAnswer(Row, Owner, Ran) {
+			AssertTrue(HSE_InlineCompletionSchedule(Owner, Host, () => Ran.Count += 1, 0), "the worker is asked")
+			Context := UIASWState.pending["context"]
+			AssertEqual(Window.Hwnd, Context["Hwnd"], "about the browser's window")
+			AssertEqual(WIGetFocusedControlToken(), Context["Control"], "and its focused field")
+			AssertEqual(Program, Context["ProcName"])
+			AssertEqual(0, Ran.Count, "the expansion waits for the answer")
+			UIASW_Complete(Posted[Posted.Length][2], UIASWState.worker_generation, Row[1], Row[2])
+		}
 	}
 }
 Test("desktop probes: the worker reads what the address bar completed (desktop-probes)", _TDK_InlineCompletionIsRead)

@@ -95,10 +95,10 @@ test('the tests named select test files and nothing else', () => {
 	assert.equal(tests('t/other.py'), false);
 });
 
-test('every lane is accepted, and python and shell must name their tests', () => {
+test('every lane is accepted, and those of the scripts must name their tests', () => {
 	for (const lane of ['linux', 'macos', 'windows', 'node', 'go'])
 		assert.equal(read(config({ targets: [target({ lane })] })).targets[0].lane, lane);
-	for (const lane of ['python', 'shell']) {
+	for (const lane of ['python', 'shell', 'powershell']) {
 		const named = read(config({ targets: [target({ lane, tests: ['t'] })] }));
 		assert.equal(named.targets[0].lane, lane);
 		assert.throws(() => read(config({ targets: [target({ lane })] })), /"tests" is required/);

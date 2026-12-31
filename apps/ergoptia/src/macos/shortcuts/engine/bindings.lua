@@ -189,30 +189,9 @@ local _chatgpt_url = nil
 
 
 
--- ===========================================
--- ===========================================
--- ======= 2/ Internal Binding Helpers =======
--- ===========================================
--- ===========================================
-
---- Logs a shortcut invocation via the keystats module when it is available.
---- Uses a lazy require so the keystats is optional and need not be pre-wired.
---- @param label string The canonical shortcut label (e.g. "Ctrl+T").
---- @param app_name string The name of the app in which the shortcut fired.
-local function log_shortcut(label, app_name)
-	local ok_kl, kl = pcall(require, "metrics.engine")
-	if ok_kl and kl and type(kl.log_shortcut) == "function" then
-		pcall(kl.log_shortcut, label, app_name)
-	end
-end
-
-
-
-
-
 -- =====================================
 -- =====================================
--- ======= 3/ Hotkey Definitions ========
+-- ======= 2/ Hotkey Definitions ========
 -- =====================================
 -- =====================================
 
@@ -269,7 +248,7 @@ end
 
 -- =============================
 -- =============================
--- ======= 4/ Public API =======
+-- ======= 3/ Public API =======
 -- =============================
 -- =============================
 

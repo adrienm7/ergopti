@@ -6,8 +6,8 @@
 ; Versions config.toml at boot, before anything applies or saves it. It reads
 ; ``[_meta] schema_version``, runs the shared registry's steps for the ``ahk``
 ; driver in order, and publishes the migrated file once, after a verified
-; byte-exact backup. The Windows counterpart of _shared/settings/engine/migration/migrate.lua;
-; the registry is _shared/settings/data/config_schema/migrations.toml and the decision
+; byte-exact backup. The Windows counterpart of common/settings/engine/migration/migrate.lua;
+; the registry is common/settings/data/config_schema/migrations.toml and the decision
 ; record docs/adr/009-config-versioning.md.
 ;
 ; FEATURES & RATIONALE:
@@ -15,9 +15,9 @@
 ;    step is a list of ops from a closed set (rename, rename_prefix,
 ;    move_section, merge_into, map_value, wrap_value, rebuild_map, encode_value, delete,
 ;    delete_when, set_if_absent, set_if_absent_when, import_companion)
-;    and this file holds their only Windows semantics. The corpus under _shared/tests/corpus/config_migrations is
+;    and this file holds their only Windows semantics. The corpus under common/tests/corpus/config_migrations is
 ;    replayed here, by the Lua engine and by the JS reference, so the three
-;    cannot drift; _shared/tests/corpus/config_migration_registries pins which
+;    cannot drift; common/tests/corpus/config_migration_registries pins which
 ;    registries all three accept.
 ; 2. The loader's model. A section is a ``[header]`` path and a key one entry
 ;    inside it, exactly as the typed TOML parse returns them. Booleans stay
@@ -49,7 +49,7 @@
 ; ===========================
 ; ===========================
 
-; The shipped registry. Its path relative to _shared/ is pinned to the Lua
+; The shipped registry. Its path relative to common/ is pinned to the Lua
 ; engine's REGISTRY_PATH by tools/test/test-config-migrations.cjs. Constants
 ; live in function statics so no include order can leave them unset.
 ConfigMigrateRegistryPath() {
@@ -973,12 +973,13 @@ _ConfigMigrateStampCandidate(Source, Version, Scan) {
 	Offset := 1
 	Depth := 0
 	Quote := ""
-	Escaped := false
 	loop parse, TOML_LoneReturnsAsLineFeeds(Text), "`n" {
 		Row := A_LoopField
 		Line := Trim(Row, " `t`r")
-		if Depth > 0 {
-			Depth := _TOML_ArrayScanFragment(TOML_StripInlineComment(Line), Depth, &Quote, &Escaped)
+		; The scan of the records tells what a value holds: a bracket in a comment
+		; or a quoted key opens nothing.
+		if Depth > 0 || Quote != "" {
+			_ConfigMigrateRecordAdvance(Row, &Depth, &Quote)
 		} else if SubStr(Line, 1, 1) == "[" {
 			Header := TOML_StripInlineComment(Line)
 			Section := Trim(RegExReplace(Header, "^\[+|\]+$", ""))
@@ -989,12 +990,8 @@ _ConfigMigrateStampCandidate(Source, Version, Scan) {
 				throw Error("The migration metadata stamp cannot be located.")
 			Start := Offset + ValueMatch.Pos(2) - 1
 			return Bom . SubStr(Text, 1, Start - 1) . Version . SubStr(Text, Start + ValueMatch.Len(2))
-		} else {
-			Eq := InStr(Line, "=")
-			Value := Eq ? TOML_StripInlineComment(Trim(SubStr(Line, Eq + 1))) : ""
-			if SubStr(Value, 1, 1) == "["
-				Depth := _TOML_ArrayScanFragment(Value, 0, &Quote, &Escaped)
-		}
+		} else
+			_ConfigMigrateRecordAdvance(Row, &Depth, &Quote)
 		Offset += StrLen(Row) + 1
 	}
 	Stamp := "schema_version = " . Version . Eol
@@ -1127,8 +1124,11 @@ ConfigMigratePlan(Source, Registry, Driver, Context := 0) {
 
 ; ``config.toml`` + 3 + "20260924-101500" -> ``config.pre-v3-20260924-101500.toml``
 ; in the same directory: the bytes as they were before version 3.
+; A name that is all extension is kept whole, as in ConfigUnusedKeysBackupPath.
 ConfigMigrateBackupPath(FilePath, Version, Stamp) {
-	SplitPath(FilePath, , &Dir, &Ext, &NameNoExt)
+	SplitPath(FilePath, &Name, &Dir, &Ext, &NameNoExt)
+	if NameNoExt == ""
+		NameNoExt := Name, Ext := ""
 	return Dir . "\" . NameNoExt . ".pre-v" . Version . "-" . Stamp . (Ext != "" ? "." . Ext : "")
 }
 

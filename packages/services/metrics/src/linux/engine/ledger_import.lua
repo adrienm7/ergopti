@@ -56,7 +56,8 @@ local OwnLedger = require("metrics.engine.journal.own_ledger")
 local Timings = require("core.timing.engine.timings")
 
 local LOG = "keystats.ledger_import"
-local PURGE = "'" .. require("metrics.engine.maintenance").TOMBSTONE_ACTION .. "'"
+local TOMBSTONE_ACTION = require("metrics.engine.maintenance").TOMBSTONE_ACTION
+local PURGE_LITERAL = "'" .. TOMBSTONE_ACTION .. "'"
 
 
 
@@ -105,7 +106,7 @@ function M.is_foreign_device_id(name)
 end
 
 --- The columns of every raw events_* table of the shared schema.
---- @param schema string Text of _shared/metrics/data/db/schema.sql.
+--- @param schema string Text of common/metrics/data/db/schema.sql.
 --- @return table columns { [table] = { [column] = true } }
 function M.raw_columns(schema)
 	local out = {}
@@ -218,20 +219,20 @@ local function read_literal(chunk, pos)
 	return nil
 end
 
---- Renders an admitted row. A purge this device already asked at that instant is
---- not inserted again: its trigger would erase the day of the purge on every device.
+--- Renders an admitted row; a purge the device already asked at that instant is not applied again.
+--- @param device_id string The folder's device id.
+--- @param table_name string
 --- @param names table Column names.
 --- @param values table Their literals.
-local function render_row(table_name, names, values)
-	local into = string.format("INSERT OR IGNORE INTO %s (%s)", table_name, table.concat(names, ", "))
+--- @return string sql
+local function render_row(device_id, table_name, names, values)
 	local value_of = {}
 	for index, name in ipairs(names) do value_of[name] = values[index] end
+	local row = { table = table_name, columns = table.concat(names, ", "), literals = table.concat(values, ", ") }
 	-- Of the raw tables, events_system alone has an action
-	if value_of.action ~= PURGE or not value_of.ts then
-		return string.format("%s VALUES (%s);", into, table.concat(values, ", "))
-	end
-	return string.format("%s SELECT %s WHERE NOT EXISTS (SELECT 1 FROM events_system WHERE device_id=%s AND action=%s AND ts=%s);",
-		into, table.concat(values, ", "), values[1], PURGE, value_of.ts)
+	if value_of.action ~= PURGE_LITERAL or not value_of.ts then return Queries.render("ledger.row", "cli_json", row) end
+	row.table, row.device_id, row.action, row.ts = nil, device_id, TOMBSTONE_ACTION, value_of.ts
+	return Queries.render("ledger.purge_once", "cli_json", row)
 end
 
 --- Removes the raw rows of a device whose ledger was written again. Its purges stay,
@@ -240,12 +241,13 @@ end
 --- @param columns table M.raw_columns() of the shared schema.
 --- @return string sql
 local function forget_rows(device_id, columns)
-	local owner = "device_id='" .. SqliteCommand.escape_literal(device_id) .. "'"
-	local out = { string.format("UPDATE events_system SET id=-rowid WHERE %s AND action=%s;", owner, PURGE) }
+	local out = {}
 	for name in pairs(columns) do
-		out[#out + 1] = string.format("DELETE FROM %s WHERE %s%s;", name, owner,
-			name == "events_system" and " AND action<>" .. PURGE or "")
+		out[#out + 1] = name == "events_system"
+			and Queries.render("ledger.forget_system_rows", "cli_json", { device_id = device_id, kept_action = TOMBSTONE_ACTION })
+			or Queries.render("ledger.forget_rows", "cli_json", { table = name, device_id = device_id })
 	end
+	out[#out + 1] = Queries.render("ledger.renumber_purges", "cli_json", { device_id = device_id })
 	return table.concat(out, "\n")
 end
 
@@ -302,7 +304,7 @@ function M.admit(chunk, device_id, columns)
 				if #values ~= #names then return refuse("column and value counts differ") end
 				if values[1] ~= own then return refuse("a row of another device") end
 				if not values[2]:match("^%d+$") then return refuse("an event id is not an integer") end
-				statements[#statements + 1] = render_row(table_name, names, values)
+				statements[#statements + 1] = render_row(device_id, table_name, names, values)
 			end
 		end
 	end

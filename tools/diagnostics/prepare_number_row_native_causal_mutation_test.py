@@ -32,12 +32,12 @@ RECIPE = (
     f"{DIAGNOSTICS}/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw"
 )
 PINS = {
-    RECIPE: "55e02e8d6cc6b2d234d3dc0ecdee792f13854ad778a82c9f13609dfb5da8f27a",
+    RECIPE: "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471",
     RECEIVER: "e398701fb2867f20773ad7183f11dd991b845e4a8d9fc9ed44da06695f90d1ab",
     POSITIVE: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
     f"{DIAGNOSTICS}/tis_evidence_transport.cjs": "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
-    f"{DIAGNOSTICS}/test_number_row_native_causal.py": "4ec314515689ef82530ecd6be1f8132111b3304fb2a6c1f333c1f7aa2744bde2",
-    f"{DIAGNOSTICS}/fixtures/number-row-native-causal/fixture-manifest.json.raw": "c72fb9aa444e1aa9b21a0868e573a53ca0b40afaf3c554d1ecfaeed0d0a55edf",
+    f"{DIAGNOSTICS}/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
+    f"{DIAGNOSTICS}/fixtures/number-row-native-causal/fixture-manifest.json.raw": "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d",
 }
 HEAD = "a" * 40
 NEEDLE = b"Data(bytes: currentBytes, count: CFDataGetLength(currentData)) == originalBytes"

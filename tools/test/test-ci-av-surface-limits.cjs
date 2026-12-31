@@ -70,6 +70,10 @@ function eachHeaderIsKnownInEachSpelling() {
 		assert.deepEqual(Gate.embeddedExecutables(encoded), [
 			`the PE DOS stub sentence at ${[0, 2, 3][shift]}`
 		]);
+		// The last character every encoding of the sentence shares must be there.
+		const alone = Buffer.from(`${'x'.repeat(shift)}${SENTENCE}`).toString('base64');
+		const cut = alone.slice(0, alone.length - 5);
+		assert.deepEqual(Gate.embeddedExecutables(`${cut}!`), [], `shift ${shift}`);
 	}
 	const parts = ['This program', 'cannot be run', 'in DOS mode', 'This program cannot be run '];
 	for (const part of parts) assert.deepEqual(Gate.embeddedExecutables(part), [], part);

@@ -28,8 +28,6 @@ local Literal = require("core.fs.engine.sqlite.literal")
 local Plan = require("metrics.engine.privacy.text_migration_core")
 local Statements = require("metrics.engine.journal.ledger_statements")
 
-local UNREADABLE = "a row could not be read"
-
 --- The constants of FNV-1a over 64 bits.
 local FNV_OFFSET, FNV_PRIME = 0xcbf29ce484222325, 0x100000001b3
 
@@ -205,10 +203,10 @@ end
 
 --- Why a ledger read to its end cannot be written again, or nil.
 local function refusal(look)
-	if look.unreadable then return UNREADABLE end
+	if look.unreadable then return "row_unreadable" end
 	local _, code = Statements.split(look.rest)
 	if look.batch or code ~= "" or not (look.rest == "" or look.rest:sub(-1) == "\n") then
-		return "its last batch is cut"
+		return "last_batch_cut"
 	end
 	return nil
 end
@@ -318,7 +316,7 @@ end
 --- Reads the ledger, first alone, then for what was appended since.
 local function look_step(job)
 	local status = Statements.read(job, job.look)
-	if status == "failed" then return "failed", "the ledger could not be read" end
+	if status == "failed" then return "failed", "ledger_unreadable" end
 	if status == "more" then return "more" end
 	if #job.look.starts == 0 and not job.copy then return "healthy" end
 	local reason = refusal(job.look)
@@ -326,7 +324,7 @@ local function look_step(job)
 	job.copy = job.copy or new_copy(job)
 	-- A row judged as one of its generation cannot change it afterwards
 	job.found = job.found or #job.look.starts
-	if job.found ~= #job.look.starts then return "failed", "the numbers restarted meanwhile" end
+	if job.found ~= #job.look.starts then return "failed", "numbers_restarted_meanwhile" end
 	job.read_to = job.look.offset + #job.look.rest
 	return "more"
 end
@@ -344,15 +342,15 @@ end
 local function copy_step(job)
 	local copy = job.copy
 	local status = Statements.read(job, copy, job.read_to)
-	if status == "failed" then return "failed", "the ledger could not be read" end
-	if copy.unreadable then return "failed", UNREADABLE end
-	if copy.locked then return "failed", "the vault is locked" end
+	if status == "failed" then return "failed", "ledger_unreadable" end
+	if copy.unreadable then return "failed", "row_unreadable" end
+	if copy.locked then return "failed", "vault_locked" end
 	if status == "end" then
 		copy.out[#copy.out + 1] = copy.rest
 		copy.offset, copy.rest = job.read_to, ""
 		job.copied_to = job.read_to
 	end
-	if not write_out(job) then return "failed", "the stage could not be written" end
+	if not write_out(job) then return "failed", "stage_not_written" end
 	return "more"
 end
 
@@ -361,11 +359,11 @@ local function check_step(job)
 	job.check = job.check or new_look(job.look.device_id)
 	local status = Statements.read({ files = { read = job.files.read_stage }, now_ms = job.now_ms, deadline = job.deadline },
 		job.check)
-	if status == "failed" then return "failed", "the stage could not be read" end
+	if status == "failed" then return "failed", "stage_unreadable" end
 	if status == "more" then return "more" end
 	if refusal(job.check) or #job.check.starts > 0 or job.check.rows ~= job.look.rows - job.copy.dropped
 		or job.check.offset + #job.check.rest ~= job.written then
-		return "failed", "the stage does not hold every row"
+		return "failed", "stage_incomplete"
 	end
 	job.checked_to = job.written
 	return "more"
@@ -380,7 +378,7 @@ local function step(job)
 	if not job.is_idle() then return "wait" end
 	-- Appended since it was read
 	local more = job.files.read(job.read_to, 1)
-	if more == nil then return "failed", "the ledger could not be read" end
+	if more == nil then return "failed", "ledger_unreadable" end
 	if more ~= "" then
 		job.read_to = nil
 		return "more"

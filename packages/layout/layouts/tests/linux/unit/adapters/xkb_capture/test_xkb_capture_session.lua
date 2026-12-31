@@ -318,6 +318,20 @@ end
 
 helpers.describe("xkb_capture session: the selected layout", selecting)
 
+helpers.describe("xkb_capture session: a backend replaced inside a reset", function()
+	helpers.it("is not moved to the layout selected on the one before", function()
+		Session.with_session(function(capture, state, backend)
+			helpers.assert_eq(capture.select_group(1), true)
+			local moved, other = 0, {}
+			for name, answer in pairs(backend) do other[name] = answer end
+			other.set_group = function() moved = moved + 1; return true end
+			state.on.create = function() state.on.create = nil; capture._set_backend(other) end
+			capture.reset_state()
+			helpers.assert_eq({ state.on.create, moved }, { nil, 0 })
+		end)
+	end)
+end)
+
 
 
 

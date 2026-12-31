@@ -1,6 +1,6 @@
 {
 	"$schema": "https://ergopti.com/schema/corpus/hotstrings.v1.json",
-	"description": "What a Backspace pressed after an expansion leaves on screen and in the hotstring buffer (hotstrings.backspace_restore_enabled, hotstrings.backspace_restore_window_ms). Replayed by the shared rule (_shared/hotstrings/engine/backspace_restore.lua) on macOS and Linux through _shared/tests/lua/hotstrings/backspace_restore_contract.lua, and by the Windows dispatcher (HSE_UndoExpansion) in tests/unit/hotstrings/engine/engine/test_backspace_undo.ahk.",
+	"description": "What a Backspace pressed after an expansion leaves on screen and in the hotstring buffer (hotstrings.backspace_restore_enabled, hotstrings.backspace_restore_window_ms). Replayed by the shared rule (common/hotstrings/engine/backspace_restore.lua) on macOS and Linux through common/tests/lua/hotstrings/backspace_restore_contract.lua, and by the Windows dispatcher (HSE_UndoExpansion) in tests/unit/hotstrings/engine/engine/test_backspace_undo.ahk.",
 	"field_semantics": {
 		"trigger": "The text the user typed for the expansion, as it was on screen, the magic key included when it ended the trigger.",
 		"output": "The expansion's literal output, without the terminator.",

@@ -113,7 +113,7 @@ function withOrdinals(ids) {
  * @throws {Error} When the section, its reason or its entries are missing.
  */
 function readJsonLedger(file, section) {
-	const entry = JSON.parse(fs.readFileSync(file, 'utf8'))[section];
+	const entry = JSON.parse(fs.readFileSync(file))[section];
 	if (!entry || typeof entry.reason !== 'string' || entry.reason.trim() === '')
 		throw new Error(`${path.basename(file)}: no "${section}" section with a reason`);
 	if (!Array.isArray(entry.entries))
@@ -129,7 +129,7 @@ function readJsonLedger(file, section) {
  * @returns {boolean} True when the file was rewritten.
  */
 function shrinkJsonLedger(file, foundBySection) {
-	const all = JSON.parse(fs.readFileSync(file, 'utf8'));
+	const all = JSON.parse(fs.readFileSync(file));
 	let refused = false;
 	for (const [section, found] of Object.entries(foundBySection)) {
 		for (const item of compareKnownDebt(found, readJsonLedger(file, section)).added) {

@@ -757,6 +757,13 @@ jobs:
     if: needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'
     uses: ./.github/workflows/unstable-tests.yml
 
+  # Not awaited by the release either: see the header of the workflow.
+  lua-coverage:
+    name: 'Lua coverage'
+    needs: [validate]
+    if: needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'
+    uses: ./.github/workflows/lua-coverage.yml
+
   # GitHub runs no job again before its run has ended, so another workflow waits
   # for this one and then asks again for the Macs GitHub did not have. A dev push
   # uses no machine that is rarely served and starts no such wait.

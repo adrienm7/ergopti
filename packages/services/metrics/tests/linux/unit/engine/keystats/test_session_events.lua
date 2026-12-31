@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Windows and macOS write events_session (a session's start and end and the
 --- idle spans inside it); Linux wrote none. This replays the shared vectors
---- (_shared/tests/corpus/keystats/session_events_vectors.json) through the
+--- (common/tests/corpus/keystats/session_events_vectors.json) through the
 --- shared state machine, proves the recorder buffers its events and flushes
 --- them once, and that the writer stores the canonical columns.
 --- ==============================================================================
@@ -21,7 +21,7 @@ local function read(path)
 	return text
 end
 
-local corpus = Json.decode(read(helpers.driver_root() .. "/../_shared/tests/corpus/keystats/session_events_vectors.json"))
+local corpus = Json.decode(read(helpers.driver_root() .. "/../common/tests/corpus/keystats/session_events_vectors.json"))
 
 helpers.describe("session events: the shared vectors", function()
 	for _, case in ipairs(corpus.cases) do

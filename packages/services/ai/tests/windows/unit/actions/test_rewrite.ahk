@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Rewrite Request Helpers (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/llm/rewrite_vectors.json, which the shared Lua
+; Replays common/tests/corpus/llm/rewrite_vectors.json, which the shared Lua
 ; module (macOS, Linux) replays too, through ai/engine/prediction/rewrite.ahk: the
 ; sentence a rewrite prompt rewrites, its token budget, and which prompts are
 ; rewrite prompts. Also pins that the shipped "rewrite" built-in is a rewrite

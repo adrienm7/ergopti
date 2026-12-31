@@ -14,7 +14,7 @@
 
 set -u
 cd "$(dirname "$0")/../.." || exit 2
-export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
 export LUA_PATH="${LUA_PATH};/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
 export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
 # Run as root under sudo, the runner user's XDG_RUNTIME_DIR is inherited, and a

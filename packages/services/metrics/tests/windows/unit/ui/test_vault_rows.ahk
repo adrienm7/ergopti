@@ -10,6 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 #Include %A_ScriptDir%/support/metrics/vault_rows.ahk
 
 
@@ -81,6 +82,8 @@ _KLVW_Defaults(Home, Seen) {
 }
 Test("Vault rows: the dialogs ask what the row asks and read a cancel as one (vault-rows-dialogs)",
 	VaultRows_Run.Bind(_KLVW_Defaults))
+Test("Vault rows: a file or a folder is chosen in the system's own dialog (vault-rows-dialogs)",
+	ChildCases_Run.Bind("private\vault_dialogs_body.ahk", 3))
 
 _KLVW_CodeAnswered(Home, Seen) {
 	Order := ""
@@ -89,6 +92,7 @@ _KLVW_CodeAnswered(Home, Seen) {
 	AssertEqual("closed", Answer("Close"))
 	AssertEqual("closed", Answer(""), "a closed window copies nothing")
 	AssertEqual("a{3}b", StrReplace(_KL_VaultMenu_Text("missing.a{3}b"), "dialog.metrics.missing."))
+	AssertEqual("ab", StrReplace(_KL_VaultMenu_Text("missing.a{1}{2}b"), "dialog.metrics.missing."), "a blank nobody fills stays empty")
 	Filled := _KL_VaultMenu_Text("import_done", "one", "two")
 	AssertContains(Filled, "one")
 	AssertContains(Filled, "two")

@@ -4,9 +4,9 @@
 ; MODULE: Hotstring Action Entries (Windows port)
 ; DESCRIPTION:
 ; Replays the fields and plans of
-; _shared/tests/corpus/hotstrings/action_entry_vectors.json, which the macOS
+; common/tests/corpus/hotstrings/action_entry_vectors.json, which the macOS
 ; and Linux suites replay through the shared Lua module
-; (_shared/tests/lua/hotstrings/action_entry_contract.lua), through
+; (common/tests/lua/hotstrings/action_entry_contract.lua), through
 ; hotstrings/engine/matcher/action_entry.ahk: the action fields an entry
 ; carries or the refusal that skips it, then the edit before the action with
 ; the trigger erased or kept as typed, end character included. Also pins the

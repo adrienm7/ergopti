@@ -13,7 +13,7 @@ local Memory = require("tests.support.metrics.id_restarts_memory")
 
 local typed, batch, ledger = Memory.typed, Memory.batch, Memory.ledger
 local FIRST = batch(typed(1, 1, "a"), typed(2, 2, "b"))
-local UNREADABLE, CUT = "a row could not be read", "its last batch is cut"
+local UNREADABLE, CUT = "row_unreadable", "last_batch_cut"
 
 helpers.describe("the file a repair writes", function()
 	helpers.it("changes the numbers of the later rows and nothing else", function()

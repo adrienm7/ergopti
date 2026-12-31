@@ -6,8 +6,8 @@
 ; Resolves the neutral slot ids of the one-shortcut model (PAR-41) to Windows
 ; modifiers and back. A slot id is modifier ROLES in a fixed order, then one key:
 ; primary_b, primary_shift_v, meta_space. Port of
-; _shared/shortcuts/engine/slot_roles.lua; the corpus
-; _shared/tests/corpus/shortcuts/neutral_slots.json replays both.
+; common/shortcuts/engine/slot_roles.lua; the corpus
+; common/tests/corpus/shortcuts/neutral_slots.json replays both.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure: no I/O and no driver state, callable before any boot stage.

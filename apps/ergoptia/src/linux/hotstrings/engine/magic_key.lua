@@ -25,8 +25,8 @@
 --- 3. Persisted as the canonical `hotstrings.trigger_char` leaf of config.toml,
 ---    sparse against the manifest default. A key that resets on restart is worse
 ---    than no setting: the user reconfigures once, sees it work, and loses it.
---- 4. Its default follows the layout that types (_shared/hotstrings/data/magic_key.json,
----    rules in _shared/hotstrings/engine/magic_key_rules.lua), latched once at
+--- 4. Its default follows the layout that types (common/hotstrings/data/magic_key.json,
+---    rules in common/hotstrings/engine/magic_key_rules.lua), latched once at
 ---    boot by M.resolve_layout_default, and every UI shows it as « ★ (ù) »
 ---    through M.display / M.display_text.
 --- ==============================================================================
@@ -55,7 +55,7 @@ local _on_change, _publisher = nil, nil
 -- until then: the manifest default applies).
 local _rules, _layout_default = nil, nil
 
---- The shared magic key rules (_shared/hotstrings/data/magic_key.json).
+--- The shared magic key rules (common/hotstrings/data/magic_key.json).
 --- @return table
 local function rules()
 	if _rules == nil then

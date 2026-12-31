@@ -4,7 +4,7 @@
 ; MODULE: Encryptor Core (Windows)
 ; DESCRIPTION:
 ; The Windows Encryptor's container and conversion: the port of macOS's
-; encryptor_convert.sh. The container is _shared/apps/data/encryptor/format.json
+; encryptor_convert.sh. The container is common/apps/data/encryptor/format.json
 ; (docs/security/encryptor_format.md): a header, OpenSSL's enc envelope and an
 ; HMAC-SHA256 tag, so a file encrypted here opens with the macOS and Linux
 ; Encryptors, and the other way round.
@@ -35,7 +35,7 @@
 
 /**
  * Reads the shared container format.
- * @param {String} SharedDir The _shared folder.
+ * @param {String} SharedDir The common folder.
  * @returns {Map}
  */
 Encryptor_LoadFormat(SharedDir) {
@@ -276,8 +276,6 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password,
 	if Mode != "encrypt" && Mode != "decrypt"
 		throw ValueError("Unknown Encryptor mode: " . Mode)
 	Source := FileRead(Input, "RAW")
-	if !(Source is Buffer)
-		Source := Buffer(0)
 	Legacy := Mode == "decrypt" && Encryptor_Kind(Envelope, Source) == "legacy"
 	if Legacy && FileExist(Output)
 		return "legacy_keeps_destination"
@@ -312,10 +310,12 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password,
 		if FileExist(Stage)
 			FileDelete(Stage)
 		throw Err
+	} finally {
+		; The decrypted text leaves the memory whatever became of the file.
+		if Mode == "decrypt"
+			CryptoWipe(Result)
 	}
 	if FileExist(Stage)
 		FileDelete(Stage)
-	if Mode == "decrypt"
-		CryptoWipe(Result)
 	return Status
 }

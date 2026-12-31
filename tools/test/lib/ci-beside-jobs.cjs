@@ -21,6 +21,8 @@ const BESIDE = Object.freeze({
 	complete: { name: 'Complete checks', needs: ['validate'], when: COMPLETE, awaited: true },
 	// A test red in some rounds only is no fault of the commit.
 	unstable: { name: 'Unstable tests', needs: ['validate'], when: COMPLETE, awaited: false },
+	// The ledger was measured on another host than the one that compares.
+	'lua-coverage': { name: 'Lua coverage', needs: ['validate'], when: COMPLETE, awaited: false },
 	// Its red is the run's, and the next push carries it; the other systems still publish.
 	android: {
 		name: 'Android',
@@ -60,7 +62,9 @@ const CONDITIONS = Object.freeze(
  * they hold no stage of a lane, so the lookups of the pipeline leave them out.
  */
 const WORKFLOWS = Object.freeze(
-	['ci-complete.yml', 'unstable-tests.yml'].map((name) => repoPaths.rel('github.workflows', name))
+	['ci-complete.yml', 'unstable-tests.yml', 'lua-coverage.yml'].map((name) =>
+		repoPaths.rel('github.workflows', name)
+	)
 );
 
 /**
@@ -72,12 +76,12 @@ const WORKFLOWS = Object.freeze(
 function liveCheckProblems(jobs) {
 	const live = jobs['windows-live'] || {};
 	const drives = (live.steps || []).filter((step) =>
-		/^node tools\/maintainer\/windows-live-checks\.cjs(?= ).* --strict$/.test(step.run || '')
+		/^node tools\/maintainer\/windows-live-checks\.cjs(?= ).* --strict$/.test(step.run)
 	);
 	const unconditional = [live, ...drives].every(
 		(part) => part.if === undefined && part['continue-on-error'] === undefined
 	);
-	return /^windows-/.test(live['runs-on'] || '') && drives.length === 1 && unconditional
+	return /^windows-/.test(live['runs-on']) && drives.length === 1 && unconditional
 		? []
 		: ['a release must wait for the live checks of the real Windows driver'];
 }

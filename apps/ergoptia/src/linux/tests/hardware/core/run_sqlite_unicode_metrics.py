@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory(prefix="metrics-unicode-") as owned:
     # general-category or grapheme segmentation. Combining U+0301 is a letter
     # under that policy; Han and emoji are other, NBSP/NNBSP are explicit spaces.
     # A line break is one keystroke recorded as the [ENTER] marker
-    # (_shared/metrics/data/ledger_rows.json), and every bracket marker is other.
+    # (common/metrics/data/ledger_rows.json), and every bracket marker is other.
     cases = {
         "ascii": (["A", "1", "!", " ", "[ENTER]"], (1, 1, 1, 1, 1)),
         "accent": (["é", "Ā"], (2, 0, 0, 0, 0)),

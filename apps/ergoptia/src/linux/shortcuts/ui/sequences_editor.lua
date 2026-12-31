@@ -4,8 +4,8 @@
 --- MODULE: Shortcut Sequence Editor Window (Linux)
 --- DESCRIPTION:
 --- Presents the shared editor of the double taps and sequences
---- (_shared/ui/shortcut_sequences_editor) and binds it to the shared session
---- (_shared/shortcuts/engine/sequences/editor.lua): this host reads and writes
+--- (common/ui/shortcut_sequences_editor) and binds it to the shared session
+--- (common/shortcuts/engine/sequences/editor.lua): this host reads and writes
 --- config.toml, opens the shared action picker and has the running shortcuts
 --- read the file again after each change.
 ---
@@ -109,8 +109,5 @@ function M.on_message(payload, _state, context) window:on_message(payload, conte
 --- Retires only the session belonging to the closed page.
 --- @param epoch number Closed native page epoch.
 function M.on_window_closed(epoch) window:on_window_closed(epoch) end
-
---- Test seam: forgets the session.
-function M._reset() window:reset() end
 
 return M

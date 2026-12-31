@@ -128,7 +128,7 @@ luajit ergopti_hotstrings.lua --tray       # the real thing, with a tray icon
 
 `install/ergopti-hotstrings` does the same after exporting `LUA_PATH`, always from
 the tree it lives in, even when a package is installed. With no `~/.config/ergoptia/hotstrings/`, the daemon
-falls back to the TOML definitions bundled in `_shared/hotstrings/data/catalogue/`.
+falls back to the TOML definitions bundled in `common/hotstrings/data/catalogue/`.
 
 | Flag                      | Effect                                                                                            |
 | ------------------------- | ------------------------------------------------------------------------------------------------- |

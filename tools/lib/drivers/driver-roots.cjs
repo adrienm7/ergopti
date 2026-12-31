@@ -15,9 +15,19 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../repo-paths.cjs');
 
 /** The folder every driver holds at its root and the shared tree never names a driver by. */
 const MARKER = '_generated';
+
+/**
+ * The shared tree's folder name, which is no driver whatever it is called:
+ * it also holds a _generated folder.
+ */
+const SHARED_NAME = path.posix.basename(repoPaths.rel('ergoptia.shared'));
+
+/** Whether a folder below the drivers' root may be a driver. */
+const mayBeDriver = (name) => name !== SHARED_NAME && !name.startsWith('_');
 
 /**
  * True when a tracked path, split under apps/ergoptia, is inside a
@@ -26,7 +36,7 @@ const MARKER = '_generated';
  * @returns {boolean}
  */
 function isDriverMarkerPath(parts) {
-	return parts.length >= 3 && parts[1] === MARKER && !parts[0].startsWith('_');
+	return parts.length >= 3 && parts[1] === MARKER && mayBeDriver(parts[0]);
 }
 
 /**
@@ -40,7 +50,7 @@ function driverNames(driversRoot) {
 		.filter(
 			(e) =>
 				e.isDirectory() &&
-				!e.name.startsWith('_') &&
+				mayBeDriver(e.name) &&
 				fs.existsSync(path.join(driversRoot, e.name, MARKER))
 		)
 		.map((e) => e.name)

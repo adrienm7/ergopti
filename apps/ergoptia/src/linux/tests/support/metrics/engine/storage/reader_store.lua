@@ -23,7 +23,7 @@ M.READER = "metrics.engine.reader.sqlite_reader"
 local NO_ROWS = "[]\nERGOPTI_SQL_EXIT_STATUS=0\n"
 
 local function shared_sql(name)
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/metrics/data/db/" .. name, "rb"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/metrics/data/db/" .. name, "rb"))
 	local text = handle:read("*a")
 	handle:close()
 	return text

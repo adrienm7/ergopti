@@ -51,8 +51,8 @@ local function cache(world)
 			return { bind_values = function() end, step = function() end,
 				finalize = function() world.finalized = world.finalized + 1 end }
 		end,
-		nrows = function()
-			local rows, index = { world.row }, 0
+		nrows = function(_, sql)
+			local rows, index = { sql:find("sqlite_master", 1, true) and { name = "events_typing" } or world.row }, 0
 			return function() index = index + 1; return rows[index] end
 		end,
 		exec = function(_, sql)

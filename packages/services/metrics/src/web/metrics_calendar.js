@@ -1,5 +1,5 @@
 /**
- * _shared/ui/metrics_calendar.js
+ * common/ui/metrics_calendar.js
  * ==============================================================================
  * MODULE: Metrics Calendar Day Identity
  * DESCRIPTION:

@@ -4,7 +4,7 @@
 ; MODULE: Hotstring Application Rows
 ; DESCRIPTION:
 ; The data of the hotstrings menu's hotstring_disabled_apps and
-; hotstring_personal_only_apps rows (_shared/menu/data/menu.toml): « Applications
+; hotstring_personal_only_apps rows (common/menu/data/menu.toml): « Applications
 ; sans hotstrings » and « Applications limitées aux hotstrings personnels », one
 ; row each, counting the applications of its list and opening the shared
 ; application picker (apps/engine/picker.ahk), as the metrics exclusion does.

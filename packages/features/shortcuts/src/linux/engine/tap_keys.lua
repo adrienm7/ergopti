@@ -18,7 +18,7 @@
 ---    is mid-decision about a physical event, and an action that types (send_text)
 ---    must not start injecting before that decision has returned.
 --- 3. The key identity, the order and the default action are shared data
----    (_shared/shortcuts/data/actions/tap_keys.json and the manifest's
+---    (common/shortcuts/data/actions/tap_keys.json and the manifest's
 ---    shortcuts.tap_keys entries), so the three drivers offer the same keys.
 --- 4. The menu names each key by what a tap on it types under the keymap the
 ---    session has loaded (adapters/keyboard_layout over infra/xkb_keymap), a dead

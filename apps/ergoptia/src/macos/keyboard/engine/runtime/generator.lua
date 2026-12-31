@@ -55,6 +55,7 @@ local ScriptChordRules = require("keyboard.engine.layers.script_chord_rules")
 local Defaults = require("keyboard.engine.runtime.defaults")
 local KeyboardRules = require("keyboard.engine.runtime.keyboard_rules")
 local TapDanceBuilder = require("keyboard.engine.runtime.tap_dance_builder")
+local PairLayer = require("keyboard.engine.layers.pair_layer")
 local ReleasePartner = require("keyboard.engine.runtime.release_partner")
 local RuntimeVariables = require("keyboard.engine.runtime.runtime_variables")
 local Layout = require("layouts.engine.layout")
@@ -95,7 +96,7 @@ M.REFUSAL_LEGACY_CONFLICTS = "legacy_conflicts"
 -- Which manifest features reach Karabiner, from what this generator reads: each
 -- state field M.build_karabiner_json reads, mapped to the features it feeds.
 -- This mapping is the single source of the macOS `karabiner` requirement
--- (_shared/settings/data/features/requirements.toml); test-feature-requirements.cjs
+-- (common/settings/data/features/requirements.toml); test-feature-requirements.cjs
 -- fails when the generator reads a field missing here, when a field here is no
 -- longer read, and when a feature's declared `requires.macos` disagrees.
 -- Selectors: `a.b` one feature, `a.b.*` a section's features, `a.b.**` all
@@ -1226,7 +1227,7 @@ end
 -- The thumb key whose Backspace tap deletes what Windows' BackSpaceLogic
 -- (lalt.ahk 4.10) and the Linux engine's lalt_backspace_chords delete under
 -- the keys held: left Command, the twin of their LAlt (maintainer decision
--- THD-4 of 2026-11-21, _shared/tests/corpus/tap_hold/thumb_backspace_vectors.json).
+-- THD-4 of 2026-11-21, common/tests/corpus/tap_hold/thumb_backspace_vectors.json).
 local THUMB_BACKSPACE_KEY = { id = "left_command", tap = "backspace" }
 
 -- The right-hand key that is their RCtrl, and the tap that makes it the
@@ -1704,14 +1705,17 @@ local function build_tap_hold_combo_rule(combo_def, tap_to, hold_to, tap_action,
 		conditions = conditions,
 	}
 
+	local hold_release = PairLayer.hold_release_events(hold_action, k1_holds_layer and activates_nav_layer(hold_to),
+		function(event) return gated_event(event, held_var_name(k1), 0) end)
 	if #hold_to > 0 and #tap_to > 0 and not same_output(tap_to, hold_to) then
 		-- Both distinct: split by press duration via tap_hold timeout
 		manip.to          = hold_to
 		manip.to_if_alone = k1_holds_layer and tap_out_of_layer(tap_to) or tap_to
-		manip.to_after_key_up = hold_action.karabiner_to_after_key_up
+		manip.to_after_key_up = hold_release
 	elseif #hold_to > 0 then
 		-- Hold only (or tap == hold): immediate fire on key_down
-		manip.to, manip.to_after_key_up = hold_to, hold_action.karabiner_to_after_key_up
+		manip.to = hold_to
+		manip.to_after_key_up = hold_release
 	elseif k1_holds_layer and type(tap_to[#tap_to]) == "table" and tap_to[#tap_to].key_code ~= nil then
 		-- Tap only, its last key kept down to repeat: the layer stays lifted
 		-- while k2 is held and comes back at its release, if k1 still holds it.

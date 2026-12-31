@@ -268,7 +268,7 @@ local function _accumulate_manifest(db, manifest, start_date, end_date, pacer)
 		end
 		return (#clauses > 0) and (" WHERE " .. table.concat(clauses, " AND ")) or ""
 	end
-	-- The SQL is the shared catalogue's (_shared/metrics/data/db/queries.sql) in the
+	-- The SQL is the shared catalogue's (common/metrics/data/db/queries.sql) in the
 	-- in-process dialect, the same statements the Windows and Linux readers run.
 	local function manifest_sql(name)
 		return Queries.render(name, "native", { where = date_filter() })
@@ -845,7 +845,7 @@ function M.read_ngrams(sqlite_path, start_date, end_date, selected_apps, pacer)
 end
 
 --- Reads the all-time character, bigram and trigram families Ergopti Studio
---- analyses (_shared/metrics/engine/view/studio_ngrams.lua), every device and app
+--- analyses (common/metrics/engine/view/studio_ngrams.lua), every device and app
 --- summed. The open is read only; the other families are skipped so a large
 --- store answers quickly.
 --- @param sqlite_path string Absolute path to db.sqlite.

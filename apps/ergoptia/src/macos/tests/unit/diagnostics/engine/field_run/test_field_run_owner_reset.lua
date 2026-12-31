@@ -41,9 +41,11 @@ helpers.describe("field run owner: the next session", function()
 		helpers.assert_eq(developer(FieldRun, world), true)
 		FieldRun._reset()
 		world.watch_start = false
+		local stopped = #lines(world.events, "watch stop")
 		local session, reason = FieldRun.start_in_app({ ports = world.ports })
 		helpers.assert_nil(session)
 		helpers.assert_true(reason:match("the field run folder watcher did not start$") ~= nil, reason)
+		helpers.assert_eq(#lines(world.events, "watch stop"), stopped + 1, "the session that failed is stopped")
 		world.watch_start = nil
 		helpers.assert_true(FieldRun.start_in_app({ ports = world.ports }) ~= nil)
 	end)

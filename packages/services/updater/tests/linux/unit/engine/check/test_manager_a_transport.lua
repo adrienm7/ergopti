@@ -322,3 +322,24 @@ helpers.describe("the public feed delivered once", function()
 		helpers.assert_eq(admitted, true)
 	end)
 end)
+
+helpers.describe("a 304 read replaced as it is reported", function()
+	helpers.it("(a-304-replaced) drops the copy that could not answer, even when another read took over", function()
+		local h = Transport.boot()
+		h.fetch()
+		h.last().finish(ok(page(1)))
+		local replaced = false
+		setmetatable(h.lines, { __newindex = function(lines, index, line)
+			rawset(lines, index, line)
+			if not replaced and line:find("without a usable cached release page", 1, true) then
+				replaced = true
+				h.manager._fetch_releases("dev", function() end)
+			end
+		end })
+		h.fetch()
+		h.last().finish(Transport.unchanged(function(r) r.etag_receipt.sent_validator = '"other"' end))
+		helpers.assert_true(replaced)
+		local _, _, options = h.manager._build_fetch_request("main", 1)
+		helpers.assert_nil(options.etag_compare, "the next read of main asks without a validator")
+	end)
+end)
