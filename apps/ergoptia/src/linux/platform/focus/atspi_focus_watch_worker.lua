@@ -141,6 +141,11 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		function(number) emit("pasted", nil, nil, nil, number) end)
 	local needs_scan = true
 	local focus_generation, publishing = 0, false
+	-- Another object said it took the focus: the held field is not asked whether it still
+	-- has it. Chrome moves the focus from a page to its own window in two steps, and the
+	-- page's field answers yes until the second, while a password is already typed.
+	-- For the same reason an answer that found two fields is asked once more, later.
+	local focus_moved, settling = false, false
 	--- Sends the active window's new title with the field it holds. An oversized
 	--- one is not cut, which could lose the words that tell a private window: the
 	--- receipt is withdrawn instead.
@@ -165,6 +170,11 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		end
 	end
 	local function sample(generation, captured_request)
+		if focus_moved then
+			focus_moved, settling = false, true
+			Focus._release_native_watch_focus(handles)
+			handles = nil
+		end
 		if handles then
 			local snapshot, conclusive = Focus._check_native_watch_focus(handles)
 			with_selection(snapshot, conclusive, handles, captured_request)
@@ -199,6 +209,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		needs_scan = false
 		-- "absent": the focused window is on no application of the bus, a fact
 		-- the daemon reports, unlike a walk that failed or found two fields.
+		settling = settling and conclusive ~= true and absent ~= true
 		if conclusive == true then emit("snapshot", snapshot) elseif absent == true then emit("absent") else emit("unknown") end
 	end
 	local function publish()
@@ -264,6 +275,37 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			schedule_caret()
 		end
 	end
+	--- Whether an event leaves what is known of the focus as it was, once its own part is done.
+	local function is_settled(kind, native)
+		-- A caret move changes no focus: only the focused field's own is read.
+		if kind == "object:text-caret-moved" then
+			if handles and handles.focus == native.source then
+				paste_watch.moved(tonumber(native.detail1))
+				schedule_caret()
+			end
+			return true
+		end
+		-- Names of child controls or background windows do not change the
+		-- active frame policy. Compare native objects, never label text.
+		if kind == "object:property-change:accessible-name" then
+			if not handles or handles.window ~= native.source then return true end
+			if emit_title(focus_generation) then schedule(); return true end
+		end
+		-- The receipt carries the focused control's role: only that
+		-- control's role change can make it stale. Without a retained
+		-- control a scan is already pending.
+		return kind == "object:property-change:accessible-role" and (not handles or handles.focus ~= native.source)
+	end
+	--- Hears one event of the desktop.
+	local function hear(native)
+		local kind = native.type ~= nil and ffi.string(native.type) or ""
+		if is_settled(kind, native) then return end
+		if kind == "object:state-changed:focused" and tonumber(native.detail1) == 1
+			and (not handles or handles.focus ~= native.source) then focus_moved = true end
+		focus_generation = focus_generation + 1
+		paste_watch.forget()
+		emit("unknown"); schedule()
+	end
 	local ok, error_message = pcall(function()
 		emit("unknown")
 		-- Before the listener starts: an application that registers on the
@@ -301,30 +343,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		end)
 		event_callback = ffi.cast("void (*)(void *, void *)", function(event)
 			local accepted = pcall(function()
-				local native = ffi.cast("ErgoptiAtspiEventPrefix *", event)
-				local kind = native.type ~= nil and ffi.string(native.type) or ""
-				-- A caret move changes no focus: only the focused field's own is read.
-				if kind == "object:text-caret-moved" then
-					if handles and handles.focus == native.source then
-						paste_watch.moved(tonumber(native.detail1))
-						schedule_caret()
-					end
-					return
-				end
-				-- Names of child controls or background windows do not change the
-				-- active frame policy. Compare native objects, never label text.
-				if kind == "object:property-change:accessible-name" then
-					if not handles or handles.window ~= native.source then return end
-					if emit_title(focus_generation) then schedule(); return end
-				end
-				-- The receipt carries the focused control's role: only that
-				-- control's role change can make it stale. Without a retained
-				-- control a scan is already pending.
-				if kind == "object:property-change:accessible-role"
-					and (not handles or handles.focus ~= native.source) then return end
-				focus_generation = focus_generation + 1
-				paste_watch.forget()
-				emit("unknown"); schedule()
+				hear(ffi.cast("ErgoptiAtspiEventPrefix *", event))
 			end)
 			gobject.g_boxed_free(atspi.atspi_event_get_type(), event)
 			if not accepted then abort() end
@@ -376,8 +395,8 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				local bus = atspi.atspi_get_a11y_bus()
 				assert(tonumber(ffi.C.getppid()) == parent_pid and bus ~= nil
 					and dbus.dbus_connection_get_is_connected(bus) ~= 0, "focus listener authority ended")
-				if dirty then
-					dirty = false
+				if dirty or settling then
+					dirty, settling = false, false
 					publish_and_locate()
 				else
 					emit("heartbeat")
