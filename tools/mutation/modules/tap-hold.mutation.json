@@ -78,7 +78,8 @@
 				"{ergoptia.macos}/tests/unit/hotstrings/engine/expander/**/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/watchers/*.lua",
 				"{gestures}/tests/macos/unit/engine/actions/*.lua",
-				"{hotstrings}/tests/macos/unit/engine/expander/lifecycle/*.lua"
+				"{hotstrings}/tests/macos/unit/engine/expander/lifecycle/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/configuration/test_cleanup_retired_integration.lua"
 			]
 		}
 	],

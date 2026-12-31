@@ -9,7 +9,10 @@
 		{
 			"lane": "macos",
 			"mutate": ["{ergoptia.macos}/vendor/{karabiner-elements,remap-runtime}/manifest.lua"],
-			"tests": ["{ergoptia.macos}/tests/unit/platform/system/test_vendor_manifests.lua"]
+			"tests": [
+				"{ergoptia.macos}/tests/unit/platform/system/test_vendor_manifests.lua",
+				"{packages}/features/keyboard/tests/macos/unit/engine/lifecycle/test_package_manifest.lua"
+			]
 		},
 		{
 			"lane": "linux",

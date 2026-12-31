@@ -125,8 +125,9 @@ class StartupSmokeBoot {
 		Ports["resume"].Call()
 		if this._Waited(() => !Ports["paused"].Call() && !Ports["hotkeys_deferred"].Call(), 3000, Ports)
 			return
-		throw Error(Ports["paused"].Call() ? "the restored pause could not be lifted"
-			: "the AI hotkeys deferred by the pause were not activated on resume")
+		if Ports["paused"].Call()
+			throw Error("the restored pause could not be lifted")
+		throw Error("the AI hotkeys deferred by the pause were not activated on resume")
 	}
 
 	; The receipts the probe's parent reads, once the logs are on the disk.

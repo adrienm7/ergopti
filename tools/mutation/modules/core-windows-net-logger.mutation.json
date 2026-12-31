@@ -13,6 +13,7 @@
 			],
 			"tests": [
 				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{packages}/features/keyboard/tests/windows/unit/engine/keys/test_timings_config.ahk",
 				"!{ergoptia.windows}/tests/unit/core/process/**"
 			]
 		}

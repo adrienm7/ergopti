@@ -6,6 +6,7 @@
 			"mutate": ["{ergoptia.windows}/core/fs/**/*.ahk", "{ergoptia.windows}/core/text/**/*.ahk"],
 			"tests": [
 				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{packages}/features/hotstrings/tests/windows/unit/engine/engine/test_marker_substituted_in_replacement.ahk",
 				"!{ergoptia.windows}/tests/unit/core/process/**"
 			]
 		}

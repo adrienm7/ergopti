@@ -6,6 +6,8 @@
 			"mutate": ["{ergoptia.windows}/core/ui/**/*.ahk"],
 			"tests": [
 				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{packages}/services/ai/tests/windows/unit/tooltip/test_grace.ahk",
+				"{packages}/services/ai/tests/windows/unit/prediction/bridge/test_bridge_initial_state.ahk",
 				"!{ergoptia.windows}/tests/unit/core/process/**"
 			]
 		}
