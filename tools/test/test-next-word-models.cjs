@@ -31,6 +31,14 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const CATALOG = repoPaths.abs('dictionary.package', 'catalog');
 const NOTICE = path.join(CATALOG, 'common', 'dictionaries', 'NOTICE.txt');
+const CASES = repoPaths.abs(
+	'dictionary.package',
+	'tests',
+	'common',
+	'unit',
+	'next_word_vectors.json'
+);
+const PERCENT = 100;
 /** The header train-next-word.py writes: its magic, the SHA-256 of the words, five numbers of four bytes. */
 const MAGIC = 'ENW1';
 const DIGEST_BYTES = 32;
@@ -153,8 +161,44 @@ function checkModel(folder, notice) {
 	return true;
 }
 
+/**
+ * Holds the cases every reader replays to the format they test: the model they carry is whole and of these words,
+ * and they mix it with the counts as context.toml says.
+ */
+function checkCases() {
+	const cases = JSON.parse(fs.readFileSync(CASES, 'utf8'));
+	const model = Buffer.from(cases.model, 'hex');
+	assert.equal(
+		sha256(model),
+		cases.sha256,
+		'next_word_vectors.json: its model is not the one it names'
+	);
+	const numbers = MAGIC.length + DIGEST_BYTES;
+	assert.equal(
+		model.readUInt32LE(numbers + 3 * FLOAT),
+		FORMAT_VERSION,
+		'next_word_vectors.json: another format'
+	);
+	assert.equal(
+		model.readUInt32LE(numbers + 4 * FLOAT),
+		wordsHash(cases.words),
+		'next_word_vectors.json: its model numbers other words'
+	);
+	const rules = fs.readFileSync(path.join(CATALOG, 'languages', 'context.toml'), 'utf8');
+	const mixed = /^\[next_word\][^[]*?^mixed = (\d+)$/m.exec(rules);
+	assert.ok(mixed, 'context.toml: no [next_word] mixed');
+	assert.equal(
+		cases.mixed * PERCENT,
+		Number(mixed[1]),
+		'next_word_vectors.json: mixed otherwise than context.toml'
+	);
+}
+
 const notice = fs.readFileSync(NOTICE, 'utf8');
+checkCases();
 const trained = Object.values(publishedWords.LANGUAGES).filter((folder) =>
 	checkModel(folder, notice)
 );
-console.log(`next word models: ${trained.length} checked (${trained.join(', ')}).`);
+console.log(
+	`next word models: ${trained.length} checked (${trained.join(', ')}), and the cases of the readers.`
+);
