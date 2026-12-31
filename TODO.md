@@ -463,7 +463,7 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         removable keeps its old name in `paths.toml` until a later start.
   - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
         a protected callback and cannot fail; the game subcategories are not translated.
-  - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
+  - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why. Not seen again on 31 December: green in 3 runs alone beside 8 busy processes and in 2 replays of its batch. Workers share neither display nor clipboard. Keep the lines `# clear-receipt-subject-combined` of the next red: they name the step that failed.
   - [ ] **Structure tools:** read the tree names from the manifest (`restructure-final.md` 5.1b, point 2); point 1 is done
         for the 2026-11 migration.
   - [ ] **Structure plan** (`tools/audit/structure/plan.cjs`): before the next real move, make it report the cases it says
