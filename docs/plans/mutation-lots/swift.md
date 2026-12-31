@@ -22,8 +22,8 @@ Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `95c7e4a2ace68799afe473013dd3746f020db4b6`; the commit after
-it changes this page only.
+The version to try is `95c7e4a2ace68799afe473013dd3746f020db4b6`; the commits after
+it change this page and the records of the checks only.
 
     git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 95c7e4a2ace68799afe473013dd3746f020db4b6 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
