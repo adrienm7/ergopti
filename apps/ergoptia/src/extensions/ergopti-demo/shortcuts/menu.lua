@@ -1,7 +1,7 @@
 --- extensions/ergopti-demo/shortcuts/menu.lua
 ---
 --- The demo's own submenu in the Shortcuts menu, on macOS and Linux.
---- Ergoptia runs this file when it builds the menu. Two names are ready to use:
+--- The app runs this file when it builds the menu. Two names are ready to use:
 --- `add_item(row)` adds one row, and `ext_name` is the name of the manifest.
 
 local WEBSITE = "https://ergopti.fr"
