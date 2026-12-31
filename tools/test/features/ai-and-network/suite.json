@@ -562,7 +562,7 @@
 		},
 		{
 			"id": "js-ai-keystroke-bench",
-			"ordinal": 758,
+			"ordinal": 757,
 			"name": "AI keystroke benchmark sends the app's prediction request and measures what it claims, against its mock server",
 			"cmd": "node",
 			"args": ["tools/test/test-ai-keystroke-bench.cjs"],
@@ -570,7 +570,7 @@
 		},
 		{
 			"id": "download-sites",
-			"ordinal": 761,
+			"ordinal": 760,
 			"name": "every driver download is registered with the user action, consent or enabled AI that admits it, and no AI download is reachable with AI off and the default configuration",
 			"cmd": "node",
 			"args": ["tools/test/test-download-sites.cjs"],
@@ -578,7 +578,7 @@
 		},
 		{
 			"id": "windows-relay-hop-socks-methods",
-			"ordinal": 764,
+			"ordinal": 763,
 			"name": "the Windows relay hop offers the SOCKS username method only with credentials and goes on only with a method it offered (RFC 1928), refusing 0xFF and any other answer",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-relay-hop-socks-methods.cjs"],
@@ -586,7 +586,7 @@
 		},
 		{
 			"id": "ahk-ai-runtime-boundary",
-			"ordinal": 770,
+			"ordinal": 769,
 			"name": "every reference the Windows driver makes into its AI runtime (ai/graph.ahk) without an IsSet guard is in the ledger, which only shrinks",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-ai-runtime-boundary.cjs"],
@@ -594,7 +594,7 @@
 		},
 		{
 			"id": "js-0571",
-			"ordinal": 888,
+			"ordinal": 887,
 			"name": "docs/network-connections.md names every external host the code declares",
 			"cmd": "node",
 			"args": ["tools/test/test-network-connections-document.cjs"],
@@ -602,7 +602,7 @@
 		},
 		{
 			"id": "js-windows-download-resume",
-			"ordinal": 942,
+			"ordinal": 941,
 			"name": "Windows takes an interrupted download up again where it stopped (Ollama and the app's update)",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-download-resume.cjs"],
@@ -610,7 +610,7 @@
 		},
 		{
 			"id": "js-python-network-adapters",
-			"ordinal": 977,
+			"ordinal": 976,
 			"name": "the Python network adapters keep their routes, bounds and owned processes (proxy policy, relay, native HTTP worker)",
 			"cmd": "node",
 			"args": ["tools/test/run-python-network-tests.cjs"],
@@ -619,7 +619,7 @@
 		},
 		{
 			"id": "lua-data-codegen",
-			"ordinal": 1124,
+			"ordinal": 1123,
 			"name": "the data the generators hand to the Lua drivers is the shipped one, and a value that is no positive whole number is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-lua-data-codegen.cjs"],
@@ -627,7 +627,7 @@
 		},
 		{
 			"id": "ai-catalog-validators",
-			"ordinal": 1199,
+			"ordinal": 1198,
 			"name": "AI provider catalogue and menu persistence contract match the drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-ai-catalog-validators.cjs"],
@@ -636,7 +636,7 @@
 		},
 		{
 			"id": "managed-worker-steps",
-			"ordinal": 1341,
+			"ordinal": 1340,
 			"name": "a Windows network worker notes each step with its time, and nothing of the request",
 			"cmd": "node",
 			"args": ["tools/test/test-managed-worker-steps.cjs"],
@@ -645,7 +645,7 @@
 		},
 		{
 			"id": "word-context-quality",
-			"ordinal": 1478,
+			"ordinal": 1476,
 			"name": "words predicted, completed and corrected in context: on sentences the data never learned from, the quality only rises",
 			"cmd": "node",
 			"args": ["tools/test/test-word-context.cjs", "--part=quality"],
