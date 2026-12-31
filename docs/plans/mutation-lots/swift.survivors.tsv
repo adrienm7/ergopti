@@ -39,24 +39,13 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedEngineRename.swift	61	uncovered	condition	!CFPreferencesSynchronize(launcher, user, host)	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedEngineRename.swift	61	uncovered	negation	!	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedEngineRename.swift	62	uncovered	statement	LauncherLog.write("ERROR: the embedded engine folder could not be recorded; the next start checks again")	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	73	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	78	survived	comparison	>=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	78	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	99	survived	statement	stateLock.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	100	survived	condition	!cancelled	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	104	survived	assignment	cancelled = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	104	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	105	survived	assignment	completion = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	111	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	112	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	118	survived	condition	readResult != 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	119	survived	condition	readResult == 1	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	123	survived	statement	stateLock.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	124	survived	condition	!cancelled	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	125	uncovered	statement	stateLock.unlock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	128	survived	assignment	cancelled = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	128	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift	129	survived	assignment	completion = nil	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/FormerIdentityMigration.swift	93	survived	assignment	process.standardOutput = FileHandle.nullDevice	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/FormerIdentityMigration.swift	94	survived	assignment	process.standardError = FileHandle.nullDevice	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/FormerIdentityMigration.swift	163	uncovered	statement	try FileManager.default.trashItem(at: URL(fileURLWithPath: path), resultingItemURL: nil)	
@@ -67,14 +56,10 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceSelectionWorker.swift	37	uncovered	condition	Thread.isMainThread	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceSelectionWorker.swift	38	uncovered	boolean	true	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceSelectionWorker.swift	42	uncovered	return	inventory	[]
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceSelectionWorker.swift	54	survived	condition	match != nil	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceSelectionWorker.swift	68	uncovered	return	try findUniqueKeyboardInputSource(identifier, localisedName: nil, inventory: copyNativeKeyboardInputSources(), sourceID: selectedKeyboardSourceID, sourceName: { _ in nil })	nil
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceSelectionWorker.swift	111	uncovered	statement	try FileHandle.standardOutput.write(contentsOf: data)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceSelectionWorker.swift	111	uncovered	boolean	true	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceSelectionWorker.swift	112	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceSelectionWorker.swift	120	survived	number	2	3
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceUpgradeWorker.swift	45	survived	condition	!replacements.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceUpgradeWorker.swift	80	survived	arithmetic	-	+
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceUpgradeWorker.swift	100	uncovered	statement	try FileHandle.standardOutput.write(contentsOf: data)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceUpgradeWorker.swift	100	uncovered	boolean	true	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InputSourceUpgradeWorker.swift	101	uncovered	boolean	false	true
@@ -135,38 +120,17 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InstalledPhysicalSourceBridge.swift	314	uncovered	comparison	!=	==
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InstalledPhysicalSourceBridge.swift	314	uncovered	assignment	cancelled = true	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/InstalledPhysicalSourceBridge.swift	314	uncovered	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift	18	survived	number	128	129
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift	20	uncovered	number	256	257
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift	32	survived	condition	arguments.count - 3 <= kMaximumKeyboardSourceCodes	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift	32	survived	number	3	4
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift	89	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift	89	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift	90	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift	92	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift	101	uncovered	return	Unmanaged<CFString>.fromOpaque(pointer).takeUnretainedValue() as String	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	201	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	201	survived	number	4_096	4097
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	205	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	205	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	205	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	205	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	206	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	207	survived	condition	result.count + count > kMaximumKeychainTokenBytes	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	207	survived	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	219	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	221	survived	condition	written < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	221	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	221	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	221	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift	222	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherConstants.swift	28	survived	string	"MJConfigFile"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherInstanceOwnership.swift	46	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherInstanceOwnership.swift	73	survived	condition	failure == EWOULDBLOCK	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherInstanceOwnership.swift	81	survived	condition	descriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherInstanceOwnership.swift	84	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	29	survived	string	"ergopti.i18n_locale"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	43	survived	string	"/Contents/Resources/apps/ergoptia/src/_shared/core/i18n/data/locales"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	71	survived	condition	text.contains("{@")	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	84	survived	return	CFPreferencesCopyAppValue( kDriverLocalePreferenceKey as CFString, kEmbeddedHammerspoonBundleId as CFString ) as? String	nil
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	89	survived	number	0.25	1.25
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	92	survived	number	1	2
@@ -347,7 +311,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1326	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1329	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoginStartupWorker.swift	73	uncovered	return	LoginStartupService( state: { loginStartupState(service.status) }, enable: { try service.register() }, disable: { try service.unregister() }, requestApproval: { SMAppService.openSystemSettingsLoginItems() } )	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoginStartupWorker.swift	107	survived	statement	LauncherLog.write("login startup setting failed: \(error)")	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	24	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	24	survived	number	32	33
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	55	survived	condition	String(cString: number.objCType) != "f"	true
@@ -2263,27 +2226,8 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	762	uncovered	statement	AEDisposeDesc(&target)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	763	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	764	uncovered	return	publish(addressStatus: OSStatus(addressStatus), permissionStatus: permissionStatus)	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	60	survived	string	""	"mutated"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	61	survived	return	link	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	62	survived	return	resolvedPath	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	65	survived	return	String(cString: strerror(errorCode))	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	79	survived	return	"log folder \(path) is not an absolute directory path"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	83	uncovered	return	"macOS denied access to log folder \(path) (\(refusal.detail))"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	85	survived	return	"log folder \(path) is not a directory"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	87	uncovered	return	"log folder \(path) resolves to \(resolvedPath), which is not owned by the current user"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	89	uncovered	return	"log folder \(path) could not be created (\(refusal.detail))"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	91	uncovered	return	"log folder \(path) could not be restricted to the current user (\(refusal.detail))"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	93	uncovered	return	"log folder \(path) cannot be opened (\(refusal.detail))"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	127	survived	comparison	>=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	127	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	163	survived	condition	!path.contains("\0")	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	163	survived	condition	path.utf8.count < Int(PATH_MAX)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	163	survived	string	"\0"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	163	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	166	survived	condition	normalized != "/"	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	166	survived	string	"/"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	180	survived	condition	Darwin.lstat(path, &attributes) == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	180	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	214	survived	statement	free(resolved)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	16	survived	number	20	21
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	30	survived	condition	version.int64Value == 1	true
@@ -6102,7 +6046,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportWorker.swift	150	survived	statement	lock.lock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportWorker.swift	151	survived	number	3	4
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/POSIXCompatibility.swift	52	uncovered	statement	free(existing)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/PermissionDragPanel.swift	57	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/PermissionDragPanel.swift	150	uncovered	statement	FileHandle.standardError.write(Data((message + "\n").utf8))	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/PermissionDragPanel.swift	150	uncovered	string	"\n"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/PermissionDragPanel.swift	194	uncovered	boolean	false	true
@@ -6129,17 +6072,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/PreviousCopyRetirement.swift	105	uncovered	return	SecCertificateCopyData(first) as Data == leaf	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/PreviousCopyRetirement.swift	105	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	20	uncovered	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	40	survived	condition	parentFD >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	40	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	40	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	42	survived	number	0o600	385
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	43	survived	condition	opened >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	43	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	43	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	45	survived	number	4	5
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	47	survived	condition	lease >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	47	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	47	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	47	uncovered	return	2	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	47	uncovered	number	2	3
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	49	survived	condition	openedClosed	true
@@ -6150,14 +6082,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	56	uncovered	statement	free(value)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	61	uncovered	return	2	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	61	uncovered	number	2	3
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	76	survived	condition	!name.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	86	survived	condition	sourceFD >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	86	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	86	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	88	survived	condition	destinationFD >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	88	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	88	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift	107	survived	condition	source.st_dev == destinationParent.st_dev	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift	70	survived	number	10	11
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift	102	survived	number	10	11
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift	360	survived	number	0o700	449
@@ -6425,37 +6349,24 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3288	survived	statement	_ = Darwin.signal(SIGTERM, SIG_DFL)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3317	survived	condition	detached	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3340	survived	condition	detached	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	83	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	100	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	126	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	146	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	172	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	182	survived	condition	f > 1	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	182	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	182	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	198	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	221	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	222	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	222	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	303	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	304	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	305	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	320	survived	condition	(image.width - ox) / 2 >= minW	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	320	survived	condition	(image.height - oy) / 2 >= minH	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	320	survived	arithmetic	/	*
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	320	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	320	survived	arithmetic	/	*
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	320	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	354	survived	condition	p == q	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	394	survived	assignment	cache[key] = variants	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	399	survived	condition	v.image.width >= small.width	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	399	survived	condition	v.image.height >= small.height	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	407	survived	condition	index < options.coarseCandidates	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	407	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	422	survived	condition	yStart <= yEnd	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	422	survived	condition	xStart <= xEnd	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	429	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	432	survived	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	161	survived	condition	scale > 0	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	161	survived	comparison	>	>=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	163	survived	comparison	<=	<
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	189	survived	comparison	<	<=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	199	survived	condition	f > 1	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	199	survived	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	215	survived	comparison	>	>=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	370	survived	condition	Double(template.width) * attempt.factor < Double(image.width + 1)	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	371	survived	condition	Double(template.height) * attempt.factor < Double(image.height + 1)	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	370	survived	comparison	<	<=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	370	survived	arithmetic	*	/
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	370	survived	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	371	survived	comparison	<	<=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	371	survived	arithmetic	*	/
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	371	survived	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	375	survived	condition	p == q	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	380	survived	condition	scaled.width <= image.width	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	380	survived	condition	scaled.height <= image.height	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	39	survived	condition	present.intersection(requiredKeys) == requiredKeys	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	71	survived	condition	!String(cString: number.objCType).contains("d")	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	72	survived	condition	NSNumber(value: number.int64Value).compare(number) == .orderedSame	true
@@ -6588,11 +6499,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	278	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	279	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	281	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	113	survived	string	"; "	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	204	survived	condition	home != "/"	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	205	survived	condition	!path.hasSuffix("/")	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	204	survived	string	"/"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	205	survived	string	"/"	"?"
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	279	survived	condition	errno != ENOENT	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	290	uncovered	number	5	6
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	331	survived	statement	lock.lock()	
@@ -6601,11 +6507,9 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	341	survived	statement	lock.unlock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	370	uncovered	number	30	31
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	377	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	378	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	379	survived	number	1000	1001
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	380	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	380	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	382	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	435	uncovered	string	"Contents/MacOS/Ergoptia"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	439	uncovered	condition	getppid() > 1	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	439	uncovered	condition	getppid() > 1	false
@@ -6654,7 +6558,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	496	uncovered	number	70	71
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UpdateChannelFeed.swift	61	uncovered	return	selectedFeedURLString()	nil
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UpdatePromptTexts.swift	78	uncovered	string	"update catalog key \(key) is missing after validation"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UpdaterCommandRouter.swift	147	survived	assignment	pendingConsent = nil	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UpdaterCommandRouter.swift	171	survived	condition	url.password == nil	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UpdaterCommandRouter.swift	180	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift	210	uncovered	boolean	false	true
@@ -6664,7 +6567,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift	229	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift	229	survived	comparison	>	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift	229	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift	230	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift	232	survived	condition	read > 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift	232	survived	condition	read > 0	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift	232	survived	comparison	>	>=
