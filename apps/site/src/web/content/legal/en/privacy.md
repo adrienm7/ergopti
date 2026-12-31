@@ -94,18 +94,19 @@ You can turn off the learning of words, addresses and touches. You can also eras
 
 The backups of Android also take the settings, the personal hotstrings and the statistics, so that the keyboard comes back on a new phone. On the Google account, the learned words, the addresses, the copies and the pictures go there only if the phone encrypts the backup, which needs a screen lock. Private copies, passwords and the keys of the sites never go there. A setting takes the keyboard out of the backups. Uninstalling the app erases everything from the phone, but not from the last backup.
 
-The time spent in each app is noted only once you agree, in the settings of Android. {app} keeps the name of the app, the time and the duration, never the title nor the content. This data stays on your device until you erase it. It joins a backup only if the backup is encrypted, or copied straight to your new phone. You can hide an app: its time and its name are erased. You can also erase everything with one touch.
+The time spent in each app is noted only once you agree, in the settings of Android. {app} keeps the name of the app, the time and the duration, never the title nor the content. This data stays on your device until you erase it. It joins a backup only if the backup is encrypted, or copied straight to your new phone. You can hide an app: its time and its name are erased. You can also erase everything.
 
 It uses the Internet in two cases:
 
 - **The words of your languages and the emojis.** When you choose a language, the app downloads its list of words from GitHub. Those of the languages of your phone and of English are downloaded when you first open it. The request names the language and nothing you typed. GitHub sees your IP address, as for any download. A style of emojis you choose is downloaded from GitHub in the same way.
 - **The search of GIFs and memes.** Off until you turn it on. When you search, the site you chose, Klipy or GIPHY, receives the words searched, your own key for that site, your language and, for Klipy, your country. It sees your IP address too. The last words you typed, four at most, are filled in for you, but they are sent only once you touch to search or type there. With no word to fill in, the app asks for popular pictures. Imgflip gives its list of memes and receives no word. Each site applies its own privacy policy: [Klipy](https://klipy.com/support/privacy-policy), [GIPHY](https://giphy.com/privacy), [Imgflip](https://imgflip.com/privacy).
 
-It asks for three permissions, only when you turn on what needs them. You can refuse each:
+It asks for four permissions, only when you turn on what needs them. You can refuse each:
 
 - **The microphone**, for dictation.
 - **Your photos**, to offer your last screenshot.
 - **Your contacts**, to know their names. The names stay in the memory of the keyboard while the option is on: they are written nowhere and sent to nobody.
+- **Usage access**, to note the time spent in each app. It is off at first and given in the settings of Android.
 
 If you choose it as the spell checker of Android, the app receives the text of your other apps to underline mistakes. It judges it on the phone, keeps none and sends none.
 
