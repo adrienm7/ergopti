@@ -57,6 +57,8 @@ RATE = 3e-3
 SEED = 1
 THREADS = 4
 MAGIC = b"ENW1"
+# 2: the header pins the words, not the whole context.txt, whose other sections a model never reads.
+FORMAT_VERSION = 2
 # How the counts back off, roughly as the engine does: the usual words alone, then pairs, then triples.
 USUAL = 2000
 ALONE = 0.16
@@ -80,6 +82,11 @@ def vocabulary(context):
         elif inside and line:
             words += line.split(":", 1)[1].split(" ")
     return MARKS + words
+
+
+def words_digest(words):
+    """The SHA-256 of the words context.txt numbers after the marks, one a line: what a model depends on."""
+    return hashlib.sha256("\n".join(words[len(MARKS) :]).encode("utf8"))
 
 
 def numbered(lines, places, weighted):
@@ -222,7 +229,11 @@ def quantised(tensor):
 def written(model, digest):
     """next_word.bin: a header, then each matrix with its scales, then the biases as floats."""
     rnn = model.rnn
-    parts = [MAGIC, digest, struct.pack("<4I", model.bias.numel(), EMBEDDING, HIDDEN, 1)]
+    parts = [
+        MAGIC,
+        digest,
+        struct.pack("<4I", model.bias.numel(), EMBEDDING, HIDDEN, FORMAT_VERSION),
+    ]
     for matrix in (model.embed.weight, rnn.weight_ih_l0, rnn.weight_hh_l0, model.project.weight):
         scales, values = quantised(matrix)
         parts += [scales.numpy().astype("<f4").tobytes(), values.numpy().tobytes()]
@@ -253,7 +264,7 @@ def main():
     lines = (options.learned / f"{options.language}.aside.txt").read_text("utf8").splitlines()
     aside = numbered(lines[:MEASURED], places, False)
     figures = measure(model, aside, counted(sentences, len(words)))
-    data = written(model, hashlib.sha256(context).digest())
+    data = written(model, words_digest(words).digest())
     (folder / "next_word.bin").write_bytes(data)
     record = {
         "language": options.language,
@@ -261,7 +272,7 @@ def main():
         "weights": sum(p.numel() for p in model.parameters()),
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
-        "context_sha256": hashlib.sha256(context).hexdigest(),
+        "words_sha256": words_digest(words).hexdigest(),
         "figures": figures,
         "torch": torch.__version__,
     }

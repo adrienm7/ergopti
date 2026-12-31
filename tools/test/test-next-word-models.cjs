@@ -31,11 +31,11 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const CATALOG = repoPaths.abs('dictionary.package', 'catalog');
 const NOTICE = path.join(CATALOG, 'common', 'dictionaries', 'NOTICE.txt');
-/** The header train-next-word.py writes: its magic, the SHA-256 of context.txt, four numbers of four bytes. */
+/** The header train-next-word.py writes: its magic, the SHA-256 of the words, four numbers of four bytes. */
 const MAGIC = 'ENW1';
 const DIGEST_BYTES = 32;
 const HEADER_NUMBERS = 4;
-const FORMAT_VERSION = 1;
+const FORMAT_VERSION = 2;
 /** The first numbers of the vocabulary: a word no list has, the start of a sentence, what cuts it. */
 const MARKS = 3;
 /** A float of a scale or a bias, and a weight, in bytes. */
@@ -47,20 +47,20 @@ const GATES = 3;
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 /**
- * How many words context.txt numbers, its marks first, as train-next-word.py reads them.
+ * The words context.txt numbers after the marks, in their order, as train-next-word.py reads them.
  * @param {string} context The text of context.txt.
- * @returns {number} The size of the vocabulary.
+ * @returns {string[]} The words.
  */
-function vocabularySize(context) {
+function wordsOf(context) {
 	const lines = context.split('\n');
 	const from = lines.indexOf('@words');
 	assert.ok(from >= 0, 'context.txt has no @words section');
-	let words = 0;
+	const words = [];
 	for (const line of lines.slice(from + 1)) {
 		if (line.startsWith('@')) break;
-		if (line) words += line.slice(line.indexOf(':') + 1).split(' ').length;
+		if (line) words.push(...line.slice(line.indexOf(':') + 1).split(' '));
 	}
-	return MARKS + words;
+	return words;
 }
 
 /**
@@ -99,28 +99,26 @@ function checkModel(folder, notice) {
 	if (!hasModel) return false;
 	const model = fs.readFileSync(at('next_word.bin'));
 	const record = JSON.parse(fs.readFileSync(at('next_word.json'), 'utf8'));
-	const context = fs.readFileSync(at('context.txt'));
+	const words = wordsOf(fs.readFileSync(at('context.txt'), 'utf8'));
+	// A model reads the words alone: the other sections of context.txt may be built again without it.
+	const pin = sha256(words.join('\n'));
 	assert.equal(record.bytes, model.length, `${folder}: next_word.json names another size`);
 	assert.equal(record.sha256, sha256(model), `${folder}: next_word.json names other bytes`);
 	assert.equal(
-		record.context_sha256,
-		sha256(context),
-		`${folder}: context.txt was built again, the model must be trained again`
+		record.words_sha256,
+		pin,
+		`${folder}: context.txt numbers other words, the model must be trained again`
 	);
 	assert.equal(model.subarray(0, MAGIC.length).toString('latin1'), MAGIC, `${folder}: not a model`);
 	const digest = model.subarray(MAGIC.length, MAGIC.length + DIGEST_BYTES).toString('hex');
-	assert.equal(
-		digest,
-		sha256(context),
-		`${folder}: the model numbers the words of another context.txt`
-	);
+	assert.equal(digest, pin, `${folder}: the model numbers other words`);
 	const numbers = MAGIC.length + DIGEST_BYTES;
-	const [words, embedding, hidden, version] = [0, 1, 2, 3].map((i) =>
+	const [count, embedding, hidden, version] = [0, 1, 2, 3].map((i) =>
 		model.readUInt32LE(numbers + i * FLOAT)
 	);
 	assert.equal(version, FORMAT_VERSION, `${folder}: a format this check does not know`);
-	assert.equal(words, vocabularySize(context.toString('utf8')), `${folder}: another vocabulary`);
-	assert.equal(model.length, sizeOf(words, embedding, hidden), `${folder}: cut short or too long`);
+	assert.equal(count, MARKS + words.length, `${folder}: another vocabulary`);
+	assert.equal(model.length, sizeOf(count, embedding, hidden), `${folder}: cut short or too long`);
 	const { counts, mixed } = record.figures;
 	for (const part of ['first', 'three'])
 		assert.ok(

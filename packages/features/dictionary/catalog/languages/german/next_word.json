@@ -3,8 +3,8 @@
 	"steps": 20000,
 	"weights": 1786155,
 	"bytes": 1969740,
-	"sha256": "da5bf1e71c22cdf67f7ba983f6539616c768d38c95e4ff8a7828c5ff0ed593b9",
-	"context_sha256": "18b47fc51c1dbdedb68d868f7ccdde7bd98360fd1af3885b00ac01bd5afa27bf",
+	"sha256": "b52886b8ae328cf3879942378f891a566384f2566114189183cc343cf880add1",
+	"words_sha256": "c8b2bffbff7473cbde7b90531ec2f131a3be14371e18989f4d22aeef0c2e07fe",
 	"figures": {
 		"model": {
 			"first": 18.9,

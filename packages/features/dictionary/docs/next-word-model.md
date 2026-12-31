@@ -86,8 +86,10 @@ The first writes the sentences the counts learn from, with what each counts
 for, and those kept aside (`<language>.aside.txt`). The second learns from the
 first and measures on the second, then writes beside `context.txt`:
 
-- `next_word.bin`: « ENW1 », the SHA-256 of the `context.txt` whose words it
-  numbers, then the number of words, the sizes 64 and 192 and the version 1,
+- `next_word.bin`: « ENW1 », the SHA-256 of the words of `context.txt` it
+  numbers, one a line and the marks left out, so that its other sections can be
+  built again without the model; then the number of words, the sizes 64 and 192
+  and the version 2,
   four bytes each; the embeddings, the two matrices of the recurrent layer and
   the projection, each row a float scale and then bytes from -127 to 127; last
   the biases as floats. The first three words are a word no list has, the start

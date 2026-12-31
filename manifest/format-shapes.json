@@ -2864,10 +2864,9 @@
 			}
 		},
 		"dictionary-next-word-model": {
-			"version": 1,
+			"version": 2,
 			"shape": {
 				"bytes": ["number"],
-				"context_sha256": ["string"],
 				"figures": ["table"],
 				"figures.counts": ["table"],
 				"figures.counts.first": ["number"],
@@ -2885,7 +2884,8 @@
 				"sha256": ["string"],
 				"steps": ["number"],
 				"torch": ["string"],
-				"weights": ["number"]
+				"weights": ["number"],
+				"words_sha256": ["string"]
 			}
 		},
 		"dictionary-dictionaries-sources": {

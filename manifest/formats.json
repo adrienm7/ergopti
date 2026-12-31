@@ -332,7 +332,10 @@
 		{
 			"id": "dictionary-next-word-model",
 			"files": ["{dictionary.package}/catalog/languages/*/next_word.json"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "context_sha256, the SHA-256 of context.txt, becomes words_sha256, that of its words after the marks, one a line. A model of version 1 is pinned again from the context.txt it learned from, whose words must be the same."
+			}
 		},
 		{
 			"id": "dictionary-dictionaries-sources",
