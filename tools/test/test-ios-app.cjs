@@ -39,11 +39,12 @@ const sharp = require('sharp');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
-const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
 const { CHOOSES, backupFaults } = require('../lib/ios-backups.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
+const { PACKAGE_RULES } = require('./lib/ci-release-jobs.cjs');
+const { checkFigures, checkMeasured } = require('./lib/ios-figure-checks.cjs');
 const { list, pack, program } = require('./lib/ipa-fixture.cjs');
 const {
 	checkBuild,
@@ -52,7 +53,6 @@ const {
 	checkHidden,
 	checkLines,
 	checkMemory,
-	checkNames,
 	checkOpenings,
 	checkParts,
 	checkQuiet,
@@ -60,6 +60,7 @@ const {
 	checkTurned,
 	checkXcode
 } = require('./lib/ios-simulator-checks.cjs');
+const { checkNames } = require('./lib/ios-screen-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
 const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
@@ -162,17 +163,84 @@ function checkPackageJob() {
 	]);
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
+	const trial = jobs.simulator.steps.find(({ run }) => run?.startsWith('npm run build:ios'));
+	assert.equal(trial.run, 'npm run build:ios -- --test-key');
+	assert.equal(trial.env, undefined, 'the application everybody gets: its tests type words');
+	assert.deepEqual(callOf(jobs.ipa).with, { required: 'false' });
 	const { machine } = on.workflow_dispatch.inputs;
 	assert.deepEqual([machine.default, machine.options], ['apple', ['apple', 'intel']]);
 	assert.equal(
 		jobs.simulator['runs-on'],
 		"${{ inputs.machine == 'intel' && 'macos-26-intel' || 'macos-26' }}"
 	);
-	assert.ok(jobs.ipa.steps.some(({ run }) => run === 'npm run build:ios-ipa'));
-	const kept = jobs.ipa.steps.filter(({ uses }) => uses?.startsWith('actions/upload-artifact@'));
-	const [right, refused] = kept.map((step) => ({ name: step.with.name, if: step.if }));
-	assert.deepEqual(right, { name: 'ios-ipa', if: undefined });
-	assert.deepEqual(refused, { name: 'ios-ipa-REFUSED', if: 'failure()' });
+}
+
+/** The step of a job that builds the packages. */
+function callOf(job) {
+	const uses = `./${repoPaths.rel('github', 'actions/build-ios')}`;
+	const [step, ...more] = job.steps.filter((one) => one.uses === uses);
+	assert.ok(step && more.length === 0, 'one step builds the packages');
+	return step;
+}
+
+/** One action builds, checks and keeps both packages, and no light one goes out without the complete one. */
+function checkPackageAction() {
+	const text = fs.readFileSync(repoPaths.abs('github', 'actions/build-ios/action.yml'), 'utf8');
+	assert.doesNotMatch(text, /secrets\.|keystore|certificate_|P12/i, 'no account signs them');
+	const { steps } = YAML.parse(text).runs;
+	const at = (test) => {
+		const found = steps.findIndex(test);
+		assert.notEqual(found, -1);
+		return found;
+	};
+	const kept = (artifact, ending) => {
+		const place = at((step) => step.with?.name === artifact);
+		assert.equal(steps[place].if, undefined);
+		assert.equal(steps[place].with['if-no-files-found'], 'error');
+		assert.deepEqual(
+			steps[place].with.path.trim().split('\n'),
+			['', '.sha256'].map((more) => `\${{ runner.temp }}/ios-ipa/*${ending}${more}`)
+		);
+		return place;
+	};
+	const places = [
+		at(({ run }) => /^npm run build:ios-ipa$/m.test(run)),
+		kept('assets-ios', '-ios.ipa'),
+		at(({ run }) => /^npm run build:ios-ipa -- light$/m.test(run)),
+		kept('assets-ios-light', '-ios-light.ipa')
+	];
+	assert.deepEqual(
+		places,
+		[...places].sort((a, b) => a - b),
+		'the complete one comes first'
+	);
+	assert.ok(
+		steps.every((step) => step['continue-on-error'] === undefined),
+		'a failure is seen'
+	);
+	const refused = steps.find(({ with: given }) => given?.path?.includes('REFUSED-'));
+	assert.equal(refused.if, 'failure()');
+	assert.doesNotMatch(refused.with.name, /^assets-/, 'the publication would attach it');
+}
+
+/** A red package stops a stable release; a prerelease goes on without it. */
+function checkReleases() {
+	for (const [file, job, publisher, { goesOn, required }] of [
+		['ci-release.yml', 'ios-packages', 'release', PACKAGE_RULES],
+		// Never a stable release (test-prerelease-fast-workflow.cjs).
+		['prerelease-fast.yml', 'ios', 'publish', { goesOn: true, required: 'false' }]
+	]) {
+		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
+		const step = callOf(jobs[job]);
+		assert.equal(jobs[job]['continue-on-error'], undefined, `${file}: a red job stops Publish`);
+		assert.equal(step['continue-on-error'], goesOn, `${file}: only a prerelease goes on`);
+		const { tag, prerelease, ...told } = step.with;
+		assert.deepEqual(told, { required });
+		assert.match(tag, /outputs\.tag/, `${file}: its applications read the files of their release`);
+		assert.match(prerelease, /^true$|outputs\.prerelease/, file);
+		assert.equal(jobs[job]['runs-on'], 'macos-26');
+		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for them`);
+	}
 }
 
 /** Each run of the workflow gives the app a number of its own, which the check then asks for. */
@@ -195,7 +263,11 @@ function checkBuildNumber() {
 
 const IPA_APP = 'Payload/App.app';
 const IPA_KEYBOARD = `${IPA_APP}/PlugIns/Keyboard.appex`;
-const WORDS = `${IPA_KEYBOARD}/carried/words/fr.words`;
+/** A file of the data of every application, and one of the languages of a complete one. */
+const DATA = 'carried/words/charset.txt';
+const WORDS = 'language-files/words.fr.1.0123456789abcdef.gz.1/words';
+/** What nobody may slip in: a model is always a download of its own. */
+const MODELS = ['language-files/model.gguf', 'carried/model.task', 'model.mlmodelc/weights'];
 /** What Apple's strip adds to a program that kept no local symbol. */
 const STRIPPED = { name: 'radr://5614542', type: 0x3c };
 const KEYBOARD_POINT = 'com.apple.keyboard-service';
@@ -239,7 +311,7 @@ function rightPackage(names, icon) {
 			'Keyboard',
 			extensionAt(KEYBOARD_POINT)
 		),
-		[WORDS]: { data: Buffer.from('mots') }
+		[`${IPA_KEYBOARD}/${DATA}`]: { data: Buffer.from('abc') }
 	};
 	return { files, code, info };
 }
@@ -276,8 +348,9 @@ function brokenPackages({ APP_ID, KEYBOARD_ID }, { files, code, info }) {
 		[extension(KEYBOARD_ID, 'other'), /not a keyboard$/],
 		[{ [`${IPA_APP}/Info.plist`]: info(APP_ID, 'App') }, /no icon$/],
 		[{ [`${IPA_APP}/Assets.car`]: null }, /no icon$/],
-		[{ [WORDS]: null }, /fr\.words: missing$/],
-		[{ [WORDS]: { data: Buffer.from('old') } }, /: changed$/],
+		[{ [`${IPA_KEYBOARD}/${DATA}`]: null }, /charset\.txt: missing$/],
+		[{ [`${IPA_KEYBOARD}/${DATA}`]: { data: Buffer.from('old') } }, /altered$/],
+		...MODELS.map((name) => [{ [`${IPA_KEYBOARD}/${name}`]: { data } }, /has no place here$/]),
 		...leftovers.map((name) => [{ [`${IPA_APP}/${name}`]: { data } }, /has no place here$/])
 	];
 }
@@ -290,15 +363,19 @@ async function checkPackage() {
 	const { ICON } = await tool('make-icon.mjs');
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ios-package-'));
 	try {
-		const carried = path.join(folder, 'carried');
-		fs.mkdirSync(path.join(carried, 'words'), { recursive: true });
-		fs.writeFileSync(path.join(carried, 'words', 'fr.words'), 'mots');
+		const out = path.join(folder, 'out');
+		const write = (name, text) => {
+			fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
+			fs.writeFileSync(path.join(out, name), text);
+		};
+		write(DATA, 'abc');
+		fs.mkdirSync(path.join(out, path.dirname(path.dirname(WORDS))));
 		const right = rightPackage(names, ICON);
-		const faults = (change) => {
+		const faults = (change, most) => {
 			const files = Object.entries({ ...right.files, ...change }).filter(([, file]) => file);
 			const file = path.join(folder, 'App.ipa');
 			fs.writeFileSync(file, pack(new Map(files)));
-			return faultsOf(file, carried);
+			return faultsOf(file, out, most);
 		};
 		assert.deepEqual(await faults({}), []);
 		for (const [change, fault] of brokenPackages(names, right)) {
@@ -306,6 +383,19 @@ async function checkPackage() {
 			const isSaid = said.some((line) => fault.test(line));
 			assert.ok(isSaid, `${Object.keys(change)}: ${fault}, not « ${said.join(', ')} »`);
 		}
+		const complete = (text) => ({ [`${IPA_KEYBOARD}/${WORDS}`]: { data: Buffer.from(text) } });
+		assert.match(String(await faults(complete('mots'))), /has no place here$/, 'a light one');
+		write(WORDS, 'mots');
+		assert.deepEqual(await faults(complete('mots')), [], 'a complete one');
+		assert.match(String(await faults({})), /: missing$/);
+		assert.match(String(await faults(complete('maux'))), /altered$/);
+		const most = { carried: 1000, 'language-files': 1000 };
+		assert.deepEqual(await faults(complete('mots'), most), []);
+		for (const heavy of Object.keys(most))
+			assert.match(
+				String(await faults(complete('mots'), { ...most, [heavy]: 1 })),
+				new RegExp(`${heavy}: \\d+ bytes once packed, more than 1$`)
+			);
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });
 	}
@@ -332,88 +422,26 @@ async function checkIcon() {
 	}
 }
 
-/** What a keyboard says of one opening, its memory first, as iOS stamps each line of its log. */
-const opened = (which, ground, milliseconds, [rest, most]) =>
-	[
-		'memory at start: 9000 KB, at most 9000 KB',
-		`memory shown: 12000 KB, at most ${most} KB`,
-		`opening ${which} over ${ground}: ${milliseconds} ms`,
-		`memory two seconds later: ${rest} KB, at most 12000 KB`
-	].map((line) => `2026-12-30 12:00:00.000 Df Keyboard[1:2] [app.keyboard:keyboard] ${line}`);
-const typed = (key, drawing) => [
-	`pace of key: ${key} ms, at most 9.5 ms, 5 times`,
-	`pace of drawing: ${drawing} ms, at most 4.0 ms, 12 times`
-];
-
-/** The figures of a run are read from the log of the keyboard, each with what was behind the keys. */
-function checkFigures() {
-	const alone = [
-		...['a line of iOS', ...opened('first', 'color', 400, [20480, 30720])],
-		...opened('again', 'color', 90, [20480, 20480]),
-		...opened('again', 'color', 70, [20480, 20480]),
-		...opened('again', 'color', 80, [21504, 20480]),
-		...opened('first', 'picture', 600, [40960, 51200]),
-		...opened('again', 'picture', 120, [40960, 40960])
-	];
-	// The UI tests load the accessibility of iOS in the keyboard: neither its openings nor its memory count.
-	const tested = [
-		...[...opened('first', 'color', 900, [71680, 81920]), ...typed('2.0', '1.0')],
-		...[
-			...opened('again', 'color', 900, [71680, 81920]),
-			...typed('3.0', '1.5'),
-			...typed('8.0', '1.2')
-		],
-		...[...opened('again', 'picture', 900, [71680, 81920]), ...typed('2.5', '3.0')]
-	];
-	const { mac, grounds } = figuresOf(alone.join('\n'), tested.join('\n'), 'Intel');
-	assert.equal(mac, 'Intel');
-	assert.deepEqual(grounds.color, {
-		first: { median: 400, slowest: 400, times: 1 },
-		again: { median: 80, slowest: 90, times: 3 },
-		key: { median: 3, slowest: 9.5, times: 15 },
-		drawing: { median: 1.2, slowest: 4, times: 36 },
-		memory: { rest: 20, last: 21, most: 30 }
-	});
-	// What a keyboard says before it is drawn goes with its own opening, not with the one before.
-	assert.deepEqual(grounds.picture.memory, { rest: 40, last: 40, most: 50 });
-	assert.match(tableOf({ mac, grounds }), /^## iOS keyboard, .*, Intel Mac$/m);
-	assert.match(
-		tableOf({ mac, grounds }),
-		/^\| Later openings \| 80 ms, at most 90 ms \(3\) \| 120 ms, /m
-	);
-	for (const [word, missing] of [
-		['opening first over picture', /over a picture for: first$/],
-		['pace of drawing', /over a color for: drawing$/],
-		['two seconds later', /over a color for: rest$/]
-	]) {
-		const without = [alone, tested].map((log) =>
-			log.filter((line) => !line.includes(word)).join('\n')
-		);
-		assert.throws(() => figuresOf(...without, mac), missing, word);
-	}
-	// A test that could not type takes its own figures away, not those of the openings before it.
-	const untyped = figuresOf(alone.join('\n'), null, mac);
-	assert.equal(untyped.grounds.color.key, null);
-	assert.deepEqual(untyped.grounds.color.again, grounds.color.again);
-	assert.match(tableOf(untyped), /^\| Drawing \| not measured \| not measured \|$/m);
-	assert.throws(() => figuresOf('', null, mac), /no figure over a color for: first, /);
-	assert.throws(() => figuresOf('', '', mac), /no figure over a color/);
-	assert.throws(() => figuresOf('opening first over sand: 3 ms', '', mac), /unknown ground: sand/);
-	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
-}
-
 /** iOS backs up what was asked of each folder, or the run on the simulators fails. */
 function checkBackups() {
 	const said = (folder, is, asked = is) =>
 		`Keyboard: [app:keyboard] backup.${folder}.${is}.${asked}`;
 	const whole = [
-		...[said('own', true), said('group', true), said('apart', false), 'a line of iOS'],
-		...[said('own', false), said('group', false), said('apart', false)]
+		...[
+			said('own', true),
+			said('group', true),
+			said('apart', false),
+			said('again', false),
+			'a line'
+		],
+		...[said('own', false), said('group', false), said('apart', false), said('again', false)]
 	];
 	const faults = (...lines) => backupFaults(lines.join('\n'));
 	assert.deepEqual(faults(...whole), []);
-	assert.equal(faults('').length, 5, 'a silent log proves nothing');
-	assert.deepEqual(faults(...whole.slice(0, 5), whole[6]), ['group: never asked false']);
+	assert.equal(faults('').length, 6, 'a silent log proves nothing');
+	assert.deepEqual(faults(...whole.filter((line) => line !== said('group', false))), [
+		'group: never asked false'
+	]);
 	assert.deepEqual(faults(...whole, said('apart', true, false)), [
 		'apart: taken is true, asked false'
 	]);
@@ -427,48 +455,6 @@ function checkBackups() {
 		read('src', 'shared', 'Store.swift'),
 		/#if DEBUG\n[^#]*"backup\.\\\(folder\.rawValue, privacy: \.public\)\.\\\(taken, [^)]*\)\.\\\(asked, /
 	);
-	assert.match(
-		read('src', 'core', 'SystemBackup.swift'),
-		/case own\n[^}]*case group\n[^}]*case apart\n/
-	);
-}
-
-/** The keyboard says what those figures read, and the package people receive says nothing. */
-function checkMeasured() {
-	const [opening, pace, memory] = [
-		['src', 'keyboard', 'Opening.swift'],
-		['src', 'shared', 'Pace.swift'],
-		['src', 'keyboard', 'Memory.swift']
-	].map((parts) => read(...parts));
-	assert.match(opening, /"opening \\\(which, privacy: \.public\) over \\\(ground, .*\)\) ms"/);
-	assert.match(pace, /"pace of .* ms, at most .* ms, .* times"/);
-	assert.match(memory, /"memory .* KB, at most .* KB"/);
-	assert.match(
-		read('src', 'keyboard', 'KeyboardViewController.swift'),
-		/log\("two seconds later"\)/
-	);
-	for (const swift of [opening, pace, memory]) {
-		const free = swift.replace(/^\t*#if DEBUG \|\| MEASURED\n[^]*?^\t*#endif$/gm, '');
-		assert.doesNotMatch(free, /Store\.log/, 'only a build made for it writes in the log');
-	}
-	assert.match(read('tools', 'run-simulator.mjs'), /CONDITIONS=\$\(inherited\) MEASURED/);
-	// What the typing leaves is kept before its fault is thrown: it is all that says why no keyboard came.
-	const typing = read('tools', 'run-simulator.mjs').split("'figures-typing',")[1];
-	const thrown = typing.indexOf('throw fault');
-	for (const kept of [
-		"keyboardLog('figures-typed'",
-		'pictures(',
-		"diagnose('figures'",
-		'figures.json'
-	]) {
-		const at = typing.indexOf(kept);
-		assert.ok(at >= 0 && at < thrown, `${kept} is kept when the typing fails`);
-	}
-	const diagnosed = /^function diagnose\([^]*?^}$/m.exec(read('tools', 'run-simulator.mjs'))[0];
-	for (const kept of ['crashes(name)', '`${name}-keyboard`', '`${name}-lost-${i + 1}.log`'])
-		assert.ok(diagnosed.includes(kept), `${kept} is kept of a keyboard that did not come`);
-	for (const given of [['project.yml'], ['tools', 'make-ipa.mjs'], ['tools', 'make-project.mjs']])
-		assert.doesNotMatch(read(...given), /MEASURED/, given.join('/'));
 }
 
 checkFigures();
@@ -491,6 +477,8 @@ checkScope();
 checkPlan();
 checkJob();
 checkPackageJob();
+checkPackageAction();
+checkReleases();
 checkBuildNumber();
 checkSettings();
 checkHost();

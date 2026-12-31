@@ -12,6 +12,8 @@
  *    aapt2 gets the numbers aapt gave, and the build fails when one differs.
  * 2. bundletool and aapt2, Google's own tools, are locked by their SHA-256 (libraries.json).
  * 3. The signature is the one of the APK, from the same two variables.
+ * 4. What the complete app carries is in it, stored as it is, for the reasons of
+ *    carried-files.cjs: bundletool alone decides how the APK of a phone is packed.
  *
  * USAGE:  node {ergoptia.android}/tools/build-bundle.cjs   (after build-apk.cjs)
  * ==============================================================================
@@ -24,7 +26,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { manifest, name: productName } = require('#products');
 const { MAPPING, VERSION, VERSION_NAME, releaseKey } = require('./build-apk.cjs');
+const { aliasOf } = require('./signing-key.cjs');
 const { TEST_APKS, bundletool } = require('./bundletool.cjs');
+const carriedFiles = require('./carried-files.cjs');
 const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./run-tool.cjs');
 
@@ -48,6 +52,12 @@ function numbers(symbols) {
 	);
 }
 
+/** The folders of the assets: those of every app, then what the complete one carries. */
+const assets = () => [
+	path.join(OUT, 'assets'),
+	...(carriedFiles.variant() === carriedFiles.COMPLETE ? [path.join(OUT, 'carried', 'assets')] : [])
+];
+
 /** The resources as aapt2 packs them for a bundle, with the numbers the classes hold. */
 function resources() {
 	const app = `${manifest.reverse_dns.current}.clavier`;
@@ -65,7 +75,8 @@ function resources() {
 		AAPT2,
 		[
 			...['link', '--proto-format', '--auto-add-overlay', '-I', api, '-o', 'linked.zip'],
-			...['--manifest', path.join(OUT, 'AndroidManifest.xml'), '-A', path.join(OUT, 'assets')],
+			...['--manifest', path.join(OUT, 'AndroidManifest.xml')],
+			...assets().flatMap((folder) => ['-A', folder]),
 			...['--stable-ids', 'ids.txt', '--output-text-symbols', 'R.txt', 'res.zip']
 		],
 		FOLDER
@@ -97,27 +108,20 @@ function pack() {
 	fs.mkdirSync(FOLDER, { recursive: true });
 	resources();
 	baseModule();
+	const config = path.join(FOLDER, 'config.json');
+	const uncompressedGlob = [carriedFiles.FOLDER, carriedFiles.FONTS].map(
+		(name) => `assets/${name}/**`
+	);
+	fs.writeFileSync(config, JSON.stringify({ compression: { uncompressedGlob } }));
 	bundletool([
 		'build-bundle',
+		`--config=${config}`,
 		`--modules=${path.join(FOLDER, 'base.zip')}`,
 		// The store reads the reports of the crashes with it, and sends it to no phone.
 		`--metadata-file=com.android.tools.build.obfuscation/proguard.map:${path.join(OUT, MAPPING)}`,
 		`--output=${UNSIGNED}`
 	]);
 	bundletool(['validate', `--bundle=${UNSIGNED}`]);
-}
-
-/** The name of the one key of a keystore. */
-function aliasOf(key) {
-	const { status, stdout } = spawnSync(
-		'keytool',
-		['-list', '-rfc', '-keystore', key, '-storepass:env', 'ANDROID_KEYSTORE_PASS'],
-		{ encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } }
-	);
-	const names = [...String(stdout).matchAll(/^Alias name: (.+)$/gm)].map(([, name]) => name);
-	if (status !== 0 || names.length !== 1)
-		throw new Error(`the keystore must open and hold one key; it shows ${names.length}`);
-	return names[0];
 }
 
 /** Signs the bundle and refuses one whose signature does not hold. */

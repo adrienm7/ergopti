@@ -34,6 +34,22 @@ public class GlideTest extends Bench {
 		return Words.fold(w).replaceAll("[^a-z]", "");
 	}
 
+	/** No word is longer than the letters the search has room for. */
+	@Test
+	public void aWordHasAnEnd() {
+		Glide g = new Glide();
+		int longest = org.robolectric.util.ReflectionHelpers.getStaticField(Glide.class, "LONGEST");
+		// Without a tree, one step more would fail.
+		org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+			g,
+			"next",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(int.class, 0),
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(float[].class, new float[2]),
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(int.class, longest),
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(float.class, 0f)
+		);
+	}
+
 	/** A word of thirty-two letters is still drawn, one letter more is not. */
 	@Test
 	public void theLongestWordDrawn() {

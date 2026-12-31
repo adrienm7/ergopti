@@ -3,7 +3,6 @@
 
     python emoji_font.py extract <folder> <sequences> <font>...   the drawing of each sequence, as PNG
     python emoji_font.py assemble <folder> <font> <name> <license>
-    python emoji_font.py complete <font> <font>   copies a font, with the pairs Android asks for
     python emoji_font.py coverage <sequences> <font>...           how many are drawn whole, for each font
 
 A sequence is a line of code points in hexadecimal, joined by « - », without the variation
@@ -97,8 +96,20 @@ def glyph_name(points: tuple[int, ...]) -> str:
     return "u" + "_".join(f"{point:X}" for point in points)
 
 
+def twins(images: dict[tuple[int, ...], bytes]) -> dict[tuple[int, ...], tuple[int, ...]]:
+    """Return, for each sequence, the shortest one with the same drawing: a font holds it once.
+
+    A code point alone keeps its own glyph, which the rules of the sequences name.
+    """
+    first: dict[bytes, tuple[int, ...]] = {}
+    for points in sorted(images, key=lambda points: (len(points), points)):
+        first.setdefault(images[points], points)
+    return {p: first[image] if len(p) > 1 else p for p, image in images.items()}
+
+
 def joins(images: dict[tuple[int, ...], bytes], singles: list[int]) -> str:
     """Return the rules that make one drawing of several code points."""
+    drawn = twins(images)
     selector = glyph_name((DRAWN,))
     # The sign that asks for the drawing goes first: a sequence is then found with it or without.
     forms = [
@@ -107,7 +118,7 @@ def joins(images: dict[tuple[int, ...], bytes], singles: list[int]) -> str:
         if point not in (DRAWN, JOINER, SPACE)
     ]
     whole = [
-        f"sub {' '.join(glyph_name((point,)) for point in points)} by {glyph_name(points)};"
+        f"sub {' '.join(glyph_name((point,)) for point in points)} by {glyph_name(drawn[points])};"
         for points in sorted(images, key=len, reverse=True)
         if len(points) > 1
     ]
@@ -175,7 +186,8 @@ def assemble(folder: str, target: str, name: str, license_text: str) -> None:
     }
     side = int.from_bytes(next(iter(images.values()))[16:20], "big")
     singles = sorted({point for points in images for point in points} | {DRAWN, JOINER, SPACE})
-    joined = [points for points in images if len(points) > 1]
+    kept = {p: images[p] for p, drawn in twins(images).items() if drawn == p}
+    joined = [points for points in kept if len(points) > 1]
     order = [".notdef", *(glyph_name((p,)) for p in singles), *map(glyph_name, joined)]
     builder = FontBuilder(UNITS, isTTF=True)
     builder.setupGlyphOrder(order)
@@ -201,31 +213,16 @@ def assemble(folder: str, target: str, name: str, license_text: str) -> None:
     builder.setupPost(keepGlyphNames=False)
     builder.addOpenTypeFeatures(joins(images, singles))
     font = builder.font
-    add_bitmaps(font, {glyph_name(points): image for points, image in images.items()}, side)
+    add_bitmaps(font, {glyph_name(points): image for points, image in kept.items()}, side)
     # The same drawings give the same bytes, whenever it is made.
     font.recalcTimestamp = False
     font["head"].created = font["head"].modified = 0
     font.save(target)
 
 
-def complete(source: str, target: str) -> None:
-    """Copy a font; one that says no pair with the sign says them all, or Android would not use it there."""
-    font = TTFont(source)
-    pairs = next((t for t in font["cmap"].tables if t.format == 14), None)
-    if pairs is None or pairs.uvsDict:
-        Path(target).write_bytes(Path(source).read_bytes())
-        return
-    pairs.uvsDict = {
-        DRAWN: [(p, None) for p in font.getBestCmap() if p not in (DRAWN, JOINER, SPACE)]
-    }
-    font.recalcTimestamp = False
-    font.save(target)
-
-
 COMMANDS = {
     "extract": extract,
     "assemble": assemble,
-    "complete": complete,
     "coverage": coverage,
 }
 

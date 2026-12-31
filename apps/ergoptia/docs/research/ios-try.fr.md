@@ -14,8 +14,10 @@ Elle n’est pas dans l’App Store. C’est la personne qui l’installe qui la
 - un ordinateur (Windows, macOS ou Linux) et un câble, pour la première fois ;
 - un compte Apple gratuit. Un compte à part, créé pour cet essai, évite de donner le mot de passe de son compte
   principal à un outil qui ne vient pas d’Apple ;
-- le fichier du clavier, `Ergoptia-ios-offline.ipa` : tous les mots sont dedans. S’il arrive dans un fichier `.zip`, il
-  faut d’abord ouvrir celui-ci.
+- le fichier du clavier, `Ergoptia-ios.ipa`, où tout est dedans : les mots, les hotstrings et les dispositions de toutes
+  les langues. S’il reste peu de place, `Ergoptia-ios-light.ipa` est bien plus léger : l’application télécharge alors les
+  mots des langues choisies. L’un s’installe par-dessus l’autre et les réglages restent. S’il arrive dans un fichier
+  `.zip`, il faut d’abord ouvrir celui-ci.
 
 ## Installer
 
@@ -53,7 +55,8 @@ redémarrer. Cette ligne n’apparaît parfois qu’après une première install
 
 ## Ajouter le clavier
 
-1. Ouvrir une fois l’application Ergoptia.
+1. Ouvrir une fois l’application Ergoptia, choisir la disposition et les langues écrites. Les mots arrivent alors tout
+   seuls, avec leur progression ; le clavier écrit déjà en les attendant.
 2. Ouvrir Réglages > Général > Clavier > Claviers > Ajouter un clavier, et choisir Ergoptia.
 3. Dans une application où l’on écrit, garder le doigt sur le globe et choisir Ergoptia.
 
@@ -67,9 +70,18 @@ Il sert seulement à copier, couper et coller, à garder les derniers textes cop
 vibrer sous les doigts, et à montrer dans l’application les mots appris.
 
 iOS prévient alors que le clavier pourrait envoyer ce qui est tapé. Celui-ci n’envoie rien : il ne se connecte jamais à
-Internet. Mais sans l’accès complet, c’est iOS lui-même qui l’empêche.
+Internet. Mais sans l’accès complet, c’est iOS lui-même qui l’empêche. Seule l’application se connecte, pour télécharger
+les fichiers des langues depuis GitHub : elle ne transmet ni identifiant ni rien de ce qui est écrit.
 
 Pour l’activer : Réglages > Général > Clavier > Claviers > Ergoptia.
+
+## À essayer en premier
+
+- **La mémoire du clavier :** iOS arrête un clavier qui en prend trop ; Apple ne publie pas la limite, on cite souvent 60 Mo. Choisir trois langues,
+  attendre leurs mots, puis écrire deux minutes en changeant d’application, avec la page des emojis et les mots glissés.
+  Si le clavier d’Apple revient tout seul, le noter avec le modèle et la version d’iOS. Sur un Mac, Xcode montre le chiffre
+  exact (Debug > Attach to Process > Keyboard).
+- **Les mots :** choisir une langue dans l’application, avec puis sans réseau, et noter ce qui s’affiche sous son nom.
 
 ## Tous les 7 jours
 
@@ -90,7 +102,10 @@ compter à part : mieux vaut n’avoir rien d’autre pendant l’essai.
 - **L’application se ferme aussitôt :** le clavier a sans doute été retiré à l’installation. Recommencer en gardant les
   extensions.
 - **Un message dit que les réglages n’arrivent pas jusqu’au clavier :** la signature n’a pas donné de dossier commun. Le
-  clavier écrit quand même, avec ses réglages d’origine. Dire quel outil a servi.
+  clavier écrit quand même, avec ses réglages d’origine. Avec l’application légère, les mots téléchargés ne lui
+  parviennent pas : installer `Ergoptia-ios.ipa` par-dessus les lui donne. Dire quel outil a servi.
+- **Les mots ne changent plus, avec l’application légère :** elle en cherche de plus récents environ une fois par semaine, quand elle est
+  ouverte ou quand iOS la réveille. Jamais rouverte, elle peut rester longtemps avec les mêmes : l’ouvrir suffit.
 - **Le clavier n’est pas dans la liste :** ouvrir l’application une fois, puis redémarrer l’appareil.
 - **Pour tout le reste :** noter la version d’iOS, le modèle, l’outil utilisé et ce qui était fait juste avant.
 

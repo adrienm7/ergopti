@@ -617,7 +617,9 @@ final class KeyboardUITests: XCTestCase {
 		let field = open("try")
 		key("KeyT").press(forDuration: 1)
 		XCTAssertFalse(text(field).isEmpty, "the first sign offered is written")
-		app.swipeDown()
+		// A swipe over the keys does not move the page behind them.
+		app.buttons["bar-hide"].tap()
+		XCTAssertTrue(key("back").waitForNonExistence(timeout: KeyboardUITests.patience), "the keyboard stayed")
 		openSettings("typing")
 		let row = app.descendants(matching: .any).matching(identifier: "slot:held").firstMatch
 		reach(row)

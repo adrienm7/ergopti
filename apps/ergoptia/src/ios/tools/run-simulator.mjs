@@ -28,7 +28,6 @@
  *    (ios-openings.cjs), and what the system said then is kept.
  * 10. On Apple silicon the debug build notes which lines of the screens the tests run,
  *    which nothing else can: Linux has no UIKit. An Intel Mac would open even later.
- *
  * USAGE: node run-simulator.mjs [part]...    every part of an Apple Mac without one
  *        node run-simulator.mjs build        whether the app and its tests compile, and no more
  * ==============================================================================
@@ -45,7 +44,7 @@ import { keepLines, pictures, summary } from './keep-results.mjs';
 import { xcode } from './xcode.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
-const { figuresOf, tableOf } = lib('ios-figures.cjs');
+const { builtIn, figuresOf, tableOf } = lib('ios-figures.cjs');
 const { CHOOSES, backupFaults } = lib('ios-backups.cjs');
 const { memoryOf } = lib('ios-memory.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
@@ -340,6 +339,7 @@ async function measureRelease(device) {
 		}
 	const opened = keyboardLog('figures-opened', device, opening);
 	keepState('figures-opened', device);
+	console.log(`built in: ${JSON.stringify(builtIn(opened))} ms`);
 	const typing = Date.now();
 	const result = path.join(RESULTS, 'figures-typing.xcresult');
 	const fault = await runTests(

@@ -157,13 +157,7 @@ public class Pages {
 	@Test
 	public void measure() throws Exception {
 		android.content.Context app = org.robolectric.RuntimeEnvironment.getApplication();
-		for (java.io.File f : new java.io.File(System.getProperty("ergopti.words")).listFiles()) {
-			java.util.regex.Matcher m = java.util.regex.Pattern.compile(".*-words-(fr|en)\\.gz").matcher(f.getName());
-			if (m.matches()) java.nio.file.Files.copy(
-				f.toPath(),
-				new java.io.File(app.getFilesDir(), "words-" + m.group(1) + "-bench.gz").toPath()
-			);
-		}
+		Bench.held(app);
 		SharedPreferences p = Store.prefs(app);
 		p.edit().putBoolean(Drawn.ON, true).commit();
 		service = Robolectric.buildService(Bench.Service.class).create().get();

@@ -15,8 +15,8 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 - Aucune publicité.
 - Aucun abonnement.
 - Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
-- iOS : Le clavier n’utilise jamais Internet.
-- Android : Le clavier n’utilise Internet que pour quatre choses. Il télécharge les mots des langues choisies, depuis GitHub. Il télécharge le style d’emojis choisi, depuis GitHub. Il télécharge les images de ses thèmes une fois leur page ouverte, depuis GitHub. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée.
+- iOS : Le clavier n’utilise jamais Internet. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application : rien n’est téléchargé.
+- Android : Le clavier n’utilise jamais Internet, sauf si vous cherchez des GIF. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application, comme tous les styles d’emojis : rien n’est téléchargé.
 
 ## Taper
 
@@ -642,16 +642,15 @@ Par exemple : etait devient « était », et coeur devient « cœur ».
 
 ### Correction pendant la frappe
 
-Espace termine le mot et le corrige, et la barre montre la correction avant. Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.
+Espace termine le mot et le corrige, et la barre montre la correction avant. Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. De nouveaux mots arrivent d’eux-mêmes, environ une fois par semaine. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.
 
 Par exemple : « Ma regle » devient « Ma règle » : les mots d’avant aident à décider. « Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi.
 
 Active au départ.
 
-- Android : En sept langues.
-- iOS : En français et en anglais seulement.
+- Android, iOS : En sept langues.
 
-Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · Corriger en français · Corriger en anglais · J’écris en français · J’écris en anglais
+Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Mettre à jour les mots automatiquement · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · Corriger en français · Corriger en anglais · J’écris en français · J’écris en anglais · J’écris en allemand · Corriger en allemand · J’écris en espagnol · Corriger en espagnol · J’écris en italien · Corriger en italien · J’écris en portugais · Corriger en portugais · J’écris en néerlandais · Corriger en néerlandais
 
 <a id="brand-capitals"></a>
 
@@ -1357,7 +1356,7 @@ Réglages : Assombrir le fond · Opacité des touches · Opacité des touches su
 
 ### Le style des emojis
 
-Le clavier dessine les emojis comme le téléphone, dans un des huit autres styles libres, ou avec une police personnelle. Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
+Le clavier dessine les emojis comme le téléphone, dans un des huit autres styles libres, ou avec une police personnelle. Six emojis montrent chaque style, avec son auteur et sa licence. Tous les styles sont dans l’application. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 - iOS : Seulement dans le clavier pour Android pour l’instant.

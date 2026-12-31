@@ -121,10 +121,11 @@ public class Clavier
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
 		words = new Predictor(this);
-		Languages.arrived = new Runnable() {
-			public void run() {
-				reread();
-				drawing.refresh(true);
+		LanguageFiles.arrived = new LanguageFiles.Arrival() {
+			public void came(String kind, boolean first) {
+				come.add(kind);
+				// What takes the place of another waits for the keyboard to leave: nobody then waits for it.
+				if (first || !isInputViewShown()) arrived();
 			}
 		};
 		EmojiStyle.arrived = new Runnable() {
@@ -132,12 +133,7 @@ public class Clavier
 				restyled();
 			}
 		};
-		Drawings.arrived = new Runnable() {
-			public void run() {
-				if (fond != null) fond.refresh(view.colors);
-			}
-		};
-		read();
+		reread();
 		battery = new Sparing(this);
 		drawing = new Drawn(this);
 		drawing.refresh(false);
@@ -162,10 +158,9 @@ public class Clavier
 			if (tidied) return;
 			tidied = true;
 			Opening.begins(Opening.LANGUAGES);
-			Languages.sync(Clavier.this);
+			LanguageFiles.starts(Clavier.this);
 			Opening.ends(Opening.LANGUAGES);
 			EmojiStyle.sync(Clavier.this);
-			Drawings.FILES.sync(Clavier.this);
 		}
 	};
 
@@ -213,7 +208,9 @@ public class Clavier
 
 	@Override
 	public void onDestroy() {
-		Languages.arrived = EmojiStyle.arrived = Drawings.arrived = null;
+		LanguageFiles.arrived = null;
+		EmojiStyle.arrived = null;
+		LanguageFiles.stirs();
 		Speller.ends(this);
 		hand.removeCallbacks(again);
 		hand.removeCallbacks(unwanted);
@@ -246,6 +243,7 @@ public class Clavier
 			changed = true;
 			physical.changed(key);
 			// No key: everything was put back at once.
+			if (key == null || key.startsWith("words") || key.startsWith("family_")) LanguageFiles.sync(this);
 			if (key == null || key.startsWith("words")) reread();
 			if (key == null || key.equals(Drawn.ON) || key.startsWith(Predictor.LANGUAGE)) drawing.refresh(true);
 			if (Drawn.ON.equals(key) && view != null) drawable();
@@ -255,7 +253,6 @@ public class Clavier
 				EmojiStyle.sync(this);
 				restyled();
 			}
-			if (key == null || key.equals("theme") || key.equals(Palette.NIGHT)) Drawings.FILES.sync(this);
 			if (key == null || key.equals(Names.CONTACTS) || key.equals(Names.APPS)) {
 				named.refresh(true);
 				drawing.disown();
@@ -934,6 +931,7 @@ public class Clavier
 	@Override
 	public void onStartInputView(EditorInfo a, boolean restarting) {
 		Opening.begins(Opening.SHOWN);
+		LanguageFiles.stirs();
 		super.onStartInputView(a, restarting);
 		if (turning && former) {
 			started = a;
@@ -1084,6 +1082,8 @@ public class Clavier
 	public void onFinishInputView(boolean end) {
 		super.onFinishInputView(end);
 		settle();
+		arrived();
+		LanguageFiles.rests(this);
 		closeList();
 		selected.stop();
 		if (autofills != null) autofills.clear();
@@ -3541,13 +3541,29 @@ public class Clavier
 		if (list instanceof Emojis) ((Emojis) list).restyled();
 	}
 
-	/** Reads the dictionaries again, for the languages the user chose, whose files may have to come first. */
-	private void reread() {
-		Languages.sync(this);
-		read();
+	/** The kinds of the files that came and are not read yet. */
+	private final java.util.Set<String> come = new java.util.HashSet<String>();
+
+	/** Reads the files of the languages that came. */
+	private void arrived() {
+		if (come.isEmpty()) return;
+		if (come.contains("words")) {
+			reread();
+			drawing.refresh(true);
+		}
+		if (come.contains("emoji-names")) {
+			emojis = null;
+			Emoji.forget();
+		}
+		boolean keys = come.contains("layouts") || come.contains("hotstrings");
+		come.clear();
+		if (!keys) return;
+		dirty = true;
+		if (view != null && isInputViewShown()) refresh();
 	}
 
-	private void read() {
+	/** Reads the dictionaries again, for the languages the user chose. */
+	private void reread() {
 		words.load(
 			learnedWords,
 			new Runnable() {

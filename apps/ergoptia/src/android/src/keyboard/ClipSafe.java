@@ -30,7 +30,7 @@ final class ClipSafe {
 			return false;
 		}
 	};
-	private static final long KILO = 1000,
+	static final long KILO = 1000,
 		MEGA = 1000 * KILO,
 		GIGA = 1000 * MEGA;
 

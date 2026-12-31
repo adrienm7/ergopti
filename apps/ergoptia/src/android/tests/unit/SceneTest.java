@@ -33,9 +33,7 @@ public class SceneTest extends BigBench {
 	private SharedPreferences p;
 
 	@org.junit.Before
-	public void downloaded() throws Exception {
-		pictures(org.robolectric.RuntimeEnvironment.getApplication());
-	}
+	public void downloaded() throws Exception {}
 
 	private void open(int wide) throws Exception {
 		start(wide);

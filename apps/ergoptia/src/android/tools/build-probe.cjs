@@ -12,6 +12,8 @@
  *    out/test.apk again with the key it makes for the probe. Neither is published.
  * 2. out/test.apks are the APKs a store makes from the App Bundle of the same build,
  *    with that key too, so that a phone can prove them.
+ * 3. out/test-light.apk is the light app of the same build, with that key too: a phone
+ *    installs each of the two over the other.
  *
  * USAGE:  node {ergoptia.android}/tools/build-probe.cjs   (after build-apk.cjs --test-key)
  * ==============================================================================
@@ -24,7 +26,7 @@ const path = require('node:path');
 const repoPaths = require('#paths');
 const { manifest } = require('#products');
 const { jarArguments } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
-const { TEST_APK, testKey } = require('./build-apk.cjs');
+const { RAW_APK, TEST_APK, testKey } = require('./build-apk.cjs');
 const { testApks } = require('./build-bundle.cjs');
 const { TEST_APKS } = require('./bundletool.cjs');
 const libraries = require('./libraries.cjs');
@@ -32,6 +34,7 @@ const { OUT, run } = require('./run-tool.cjs');
 
 const SOURCES = repoPaths.abs('ergoptia.android', 'tests', 'device');
 const PROBE_APK = 'probe.apk';
+const LIGHT_APK = 'test-light.apk';
 
 function main() {
 	const folder = path.join(OUT, 'probe');
@@ -74,16 +77,17 @@ function main() {
 	);
 	run('aapt', ['add', 'raw.apk', 'classes.dex'], folder);
 	run('zipalign', ['-f', '-p', '4', 'raw.apk', path.join(OUT, PROBE_APK)], folder);
+	run('zipalign', ['-f', '-p', '4', RAW_APK, LIGHT_APK], OUT);
 	const key = testKey();
-	for (const apk of [PROBE_APK, TEST_APK])
+	for (const apk of [PROBE_APK, TEST_APK, LIGHT_APK])
 		run('apksigner', [
 			...['sign', '--ks', key, '--ks-pass', 'env:ANDROID_KEYSTORE_PASS'],
 			path.join(OUT, apk)
 		]);
 	testApks(key);
-	console.log(`${PROBE_APK}, ${TEST_APK} and ${TEST_APKS}, signed with one key`);
+	console.log(`${PROBE_APK}, ${TEST_APK}, ${LIGHT_APK} and ${TEST_APKS}, signed with one key`);
 }
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ PROBE_APK });
+module.exports = Object.freeze({ LIGHT_APK, PROBE_APK });

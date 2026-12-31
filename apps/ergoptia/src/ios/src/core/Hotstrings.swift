@@ -60,6 +60,9 @@ public final class Hotstrings {
 	/// Beyond this many signs, those of a trigger are taken as they are only (utils_core.lua trig_upper).
 	private static let mostShiftedSigns = Tuning.Hotstrings.maxShiftedSigns
 	private static let quotes = Set("“”«\u{00A0}\u{202F}‘’‚„‹「『»›".unicodeScalars)
+	/// What the files put between two lines, and between two fields. They are read as bytes: the keyboard reads thousands of
+	/// lines each time it opens, and characters cost several times more.
+	private static let (newLine, tab) = (UInt8(ascii: "\n"), UInt8(ascii: "\t"))
 	/// The fewest letters that call for suggestions.
 	private static let shortest = Tuning.Hotstrings.shortest
 
@@ -114,19 +117,42 @@ public final class Hotstrings {
 
 	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
 	public func add(lines: String) throws {
-		// Cut at bytes: finding where each character ends took half of the time.
-		for line in lines.utf8.split(separator: UInt8(ascii: "\n")).map(Substring.init) {
-			let fields = line.utf8.split(separator: UInt8(ascii: "\t"), omittingEmptySubsequences: false)
-				.map { Hotstrings.unescape(Substring($0)) }
+		for line in lines.utf8.split(separator: Hotstrings.newLine) {
+			let fields = line.split(separator: Hotstrings.tab, omittingEmptySubsequences: false).map { Hotstrings.unescape(Substring($0)) }
 			guard fields.count == 4, let flags = Int(fields[2]), let priority = Int(fields[3]) else {
-				throw KeyboardDataError("hotstrings: malformed line « \(line) »")
+				throw KeyboardDataError("hotstrings: malformed line « \(Substring(line)) »")
 			}
 			add(fields[0], fields[1], Flags(rawValue: flags), priority: priority)
 		}
 	}
 
+	/// The families of a file that came with a language, each as `add(lines:)` reads it: a line there starts with its family.
+	public static func families(_ file: String) throws -> [String: String] {
+		var file = file
+		// As bytes, a line at a time: as texts, cutting the file took a sixth of the time to read the hotstrings.
+		return try file.withUTF8 { bytes in
+			var families: [String: [UInt8]] = [:]
+			var (name, lines) = (bytes[..<0], [UInt8]())
+			func close() { if !name.isEmpty { families[String(decoding: name, as: UTF8.self), default: []] += lines } }
+			for line in bytes.split(separator: newLine) {
+				guard let tab = line.firstIndex(of: tab), tab > line.startIndex else {
+					throw KeyboardDataError("hotstrings: no family in « \(String(decoding: line, as: UTF8.self)) »")
+				}
+				// Its lines follow each other: a family is copied at once.
+				if !line[..<tab].elementsEqual(name) {
+					close()
+					(name, lines) = (line[..<tab], [])
+				}
+				lines.append(contentsOf: line[(tab + 1)...])
+				lines.append(newLine)
+			}
+			close()
+			return families.mapValues { String(decoding: $0, as: UTF8.self) }
+		}
+	}
+
 	static func unescape(_ field: Substring) -> String {
-		// Almost none has one, and thousands are read before the keyboard is shown.
+		// Few have one, and looking for it among bytes costs far less than among characters.
 		guard field.utf8.contains(UInt8(ascii: "\\")) else { return String(field) }
 		return String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
 	}

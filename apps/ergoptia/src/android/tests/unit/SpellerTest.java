@@ -61,6 +61,16 @@ public class SpellerTest extends Bench {
 		return b.toString().trim();
 	}
 
+	/** The words of the language are damaged on the phone: nothing is underlined, rather than every word. */
+	@Test
+	public void damagedWordsUnderlineNothing() throws Exception {
+		java.nio.file.Files.write(
+			Languages.stored(RuntimeEnvironment.getApplication(), "fr").toPath(),
+			new byte[] { 1, 2, 3 }
+		);
+		Assert.assertEquals("", underlined(session("fr_FR"), "Elle etait partie."));
+	}
+
 	@Test
 	public void aMistakeIsUnderlinedWithItsCorrection() throws Exception {
 		Speller.Session x = session("fr_FR");

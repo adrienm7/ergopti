@@ -1,5 +1,5 @@
 {
-	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row. byCode, when present, lists the systems whose code draws the row itself (Android has one row for each language): it is declared here all the same, for its id, its label and its default. stored gives the default of what is stored without a row of its own: a slot, or a page of its own, chooses it.",
+	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row. light marks a row that only the light application has: the complete one never asks for newer words. byCode, when present, lists the systems whose code draws the row itself (Android has one row for each language): it is declared here all the same, for its id, its label and its default. stored gives the default of what is stored without a row of its own: a slot, or a page of its own, chooses it.",
 	"stored": [
 		{ "id": "layout", "default": "ergopti" },
 		{ "id": "last", "default": "ergopti,azerty,bepo,ergol,qwerty", "platforms": ["android"] },
@@ -1074,7 +1074,16 @@
 					{
 						"type": "slot",
 						"slot": "languages"
-					}
+					},
+					{
+						"type": "switch",
+						"id": "freshWords",
+						"label": "Mettre à jour les mots automatiquement",
+						"help": "Une fois par semaine, quand rien n’est tapé. Rien de ce qui est écrit n’est envoyé",
+						"default": true,
+						"light": true
+					},
+					{ "type": "slot", "slot": "freshWords", "light": true }
 				]
 			},
 			{
@@ -1339,6 +1348,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "word_fr",
+						"label": "J’écris en français",
+						"default": true,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
 						"id": "wordsFix_fr",
 						"label": "Corriger en français",
 						"help": "Sinon, les corrections sont seulement proposées",
@@ -1352,6 +1368,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "word_en",
+						"label": "J’écris en anglais",
+						"default": true,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
 						"id": "wordsFix_en",
 						"label": "Corriger en anglais",
 						"help": "Sinon, les corrections sont seulement proposées",
@@ -1359,6 +1382,106 @@
 						"when": {
 							"id": "word_en",
 							"default": true,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "word_de",
+						"label": "J’écris en allemand",
+						"default": false,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_de",
+						"label": "Corriger en allemand",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_de",
+							"default": false,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "word_es",
+						"label": "J’écris en espagnol",
+						"default": false,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_es",
+						"label": "Corriger en espagnol",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_es",
+							"default": false,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "word_it",
+						"label": "J’écris en italien",
+						"default": false,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_it",
+						"label": "Corriger en italien",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_it",
+							"default": false,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "word_pt",
+						"label": "J’écris en portugais",
+						"default": false,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_pt",
+						"label": "Corriger en portugais",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_pt",
+							"default": false,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "word_nl",
+						"label": "J’écris en néerlandais",
+						"default": false,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_nl",
+						"label": "Corriger en néerlandais",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_nl",
+							"default": false,
 							"in": [true]
 						},
 						"byCode": ["android"]

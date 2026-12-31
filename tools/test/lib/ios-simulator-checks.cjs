@@ -25,14 +25,6 @@ const { faultsOf, hasNotBegun } = require('../../lib/ios-xcode.cjs');
 const { busiestOf, idleOf, quiet, quietOf } = require('../../lib/quiet-mac.cjs');
 const { added, tableOf } = require('../../coverage/phones/screens.cjs');
 const {
-	extendedOf,
-	heldOf,
-	importsOf,
-	silentOf,
-	strangers,
-	unknownOf
-} = require('../../lib/ios-names.cjs');
-const {
 	BUILD,
 	FIGURES,
 	PARTS,
@@ -342,55 +334,6 @@ function checkBuild() {
 	assert.equal(reached(), 'ios=false');
 }
 
-/** Linux names what the screens use and nothing declares: a page had lost its « kind ». */
-function checkNames() {
-	const said = [
-		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
-		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
-		"/w/LearnedView.swift:9:18: error: cannot find type 'View' in scope; did you mean 'Vim'?",
-		"/w/TipsBar.swift:12:1: error: value of type 'TipsBar' has no member 'bounds'",
-		"/w/TipsBar.swift:159:63: error: type 'Look' has no member 'name'",
-		'			if kind == .words {'
-	].join('\n');
-	const unknown = unknownOf(said);
-	assert.deepEqual(unknown, [
-		{ place: 'LearnedView.swift:177', name: 'kind' },
-		{ place: 'LearnedView.swift:9', name: 'View' },
-		{ place: 'TipsBar.swift:12', name: '.bounds' },
-		{ place: 'TipsBar.swift:159', name: '.name' }
-	]);
-	assert.deepEqual(strangers(unknown, new Set(['View', '.bounds'])), [
-		'LearnedView.swift:177: kind',
-		'TipsBar.swift:159: .name'
-	]);
-	const sources = [
-		'import UIKit\n@testable import Core\n@State private var text = ""',
-		'import UIKit\n\t@FocusState(a) var isOn: Bool\nvar other = 1'
-	];
-	assert.deepEqual(importsOf(sources), ['Core', 'UIKit']);
-	assert.deepEqual(heldOf(sources), ['$text', '_text', '$isOn', '_isOn']);
-	// Without a stand-in for Color, Swift read nothing of what a file adds to it; AppModel is our own.
-	assert.deepEqual(
-		extendedOf(
-			['extension Color {\n}\nprivate extension AppModel {\n}'],
-			new Set(['Color', 'Text'])
-		),
-		['Color']
-	);
-	// Swift told neither « ZStack » nor « Menu »: only the sources say which one is still used.
-	assert.deepEqual(
-		silentOf(['Menu', 'View', 'ZStack'], new Set(['View']), ['ZStack { drawMenu() }']),
-		{ unused: ['Menu'], unread: ['ZStack'] }
-	);
-	const listed = fs
-		.readFileSync(repoPaths.abs('ergoptia.ios', 'tests', 'apple-names.txt'), 'utf8')
-		.trimEnd()
-		.split('\n');
-	assert.deepEqual(listed, [...new Set(listed)].toSorted(), 'each name once, in order');
-	const swift = fs.readFileSync(repoPaths.abs('tools', 'coverage', 'phones', 'swift.cjs'), 'utf8');
-	assert.match(swift, /await checkNames\(path\.join\(built, 'Modules'\)\);/);
-}
-
 /** A line one part ran is run, whatever the others did; the core and other folders are not counted here. */
 function checkLines() {
 	const source = (file, ...lines) =>
@@ -481,7 +424,6 @@ async function checkQuiet() {
 
 module.exports = Object.freeze({
 	checkBuild,
-	checkNames,
 	checkEarly,
 	checkHidden,
 	checkTurned,

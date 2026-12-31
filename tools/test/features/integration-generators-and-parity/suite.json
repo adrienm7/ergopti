@@ -4,7 +4,7 @@
 	"checks": [
 		{
 			"id": "js-0031",
-			"ordinal": 41,
+			"ordinal": 40,
 			"name": "domain pipeline (manifest, parity, ports, schema, read-sites, drift)",
 			"cmd": "node",
 			"args": ["tools/test/run-writer-in-private-copy.cjs", "build-domain.cjs"],
@@ -20,7 +20,7 @@
 		},
 		{
 			"id": "js-0226",
-			"ordinal": 236,
+			"ordinal": 235,
 			"name": "features manifest no-drift (every committed _generated/ file matches the live generator)",
 			"cmd": "node",
 			"args": ["tools/test/test-features-manifest-no-drift.cjs"],
@@ -95,7 +95,7 @@
 		},
 		{
 			"id": "windows-keyboard-layout-builder",
-			"ordinal": 676,
+			"ordinal": 675,
 			"name": "Windows keyboard layout builder: MSVC stderr stays output under Windows PowerShell 5.1, a failing step still stops the build",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-keyboard-layout-builder.cjs"],
@@ -103,7 +103,7 @@
 		},
 		{
 			"id": "js-module-graph",
-			"ordinal": 879,
+			"ordinal": 878,
 			"name": "the module dependency graph has no cycle and no forbidden edge, and docs/architecture.svg draws it",
 			"cmd": "node",
 			"args": ["tools/test/test-module-graph.cjs"],
@@ -111,7 +111,7 @@
 		},
 		{
 			"id": "js-0569",
-			"ordinal": 881,
+			"ordinal": 880,
 			"name": "generated files are replaced whole, and only when they change",
 			"cmd": "node",
 			"args": ["tools/test/test-generated-writes.cjs"],

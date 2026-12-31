@@ -25,6 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
+const pipeline = require('./ci-pipeline.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
@@ -65,7 +66,10 @@ assert.match(workflow, /macos-update-identity\.cjs archives "\$published"/);
 assert.match(workflow, /macos-update-identity\.cjs app "\$RUNNER_TEMP\/unpacked/);
 const release = read(RELEASE);
 assert.match(release, /uses: \.\/\.github\/workflows\/macos-update-proof\.yml/);
-assert.match(release, /needs: \[[^\]]*macos-update\]/, 'Publish waits for the proof');
+assert.ok(
+	pipeline.needsOf(pipeline.job('release')).includes('macos-update'),
+	'Publish waits for the proof'
+);
 const complete = read(repoPaths.abs('github.workflows', 'ci-complete.yml'));
 assert.match(
 	complete,

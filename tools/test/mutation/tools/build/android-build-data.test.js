@@ -35,7 +35,7 @@ function shared(t, files) {
 	plantSharedData(box.plant);
 	for (const [name, value] of Object.entries(files)) box.plant(`${TOUCH}/${name}.json`, value);
 	const { exports } = load(toolOf('android', 'make-data.cjs'), {
-		fakes: { fs, '#paths': box.paths }
+		fakes: { fs, '#paths': { ...box.paths, manifest: { release_download: '{tag}/{asset}' } } }
 	});
 	return exports.sharedClass;
 }
@@ -127,13 +127,20 @@ test('a layout of the list that the library lost stops the build', () => {
 });
 
 test('an app that carries its words is refused by the environment of the tool itself', () => {
-	const { exports } = load(toolOf('android', 'word-files.cjs'), {
-		process: fakeProcess({ env: { ANDROID_CARRY_WORDS: '1' } })
-	});
-	assert.throws(() => exports.refuse(), /tested and measured without it/);
-	assert.equal(exports.placeOf('x/{tag}/{asset}'), exports.CARRIED);
-	const { exports: published } = load(toolOf('android', 'word-files.cjs'));
-	assert.doesNotThrow(() => published.refuse());
+	const tool = (env) =>
+		load(toolOf('android', 'carried-files.cjs'), {
+			process: fakeProcess({ env }),
+			fakes: { fs, child_process: {} }
+		}).exports;
+	const complete = tool({ PHONE_DATA: 'complete', PHONE_LANGUAGES: 'fr,en' });
+	assert.throws(() => complete.refuse(), /the suites and the budgets run on the light application/);
+	assert.deepEqual(complete.languages(), ['fr', 'en']);
+	assert.doesNotThrow(() => tool({}).refuse());
+	assert.throws(() => tool({ PHONE_DATA: 'heavy' }).refuse(), /PHONE_DATA is complete or light/);
+	assert.throws(
+		() => tool({ PHONE_DATA: 'light', PHONE_LANGUAGES: 'fr' }).languages(),
+		/carries no language/
+	);
 });
 
 test('a keyboard that is gone moved no key', () => {
@@ -154,7 +161,12 @@ test('an empty band under the keys is told with its height', () => {
 function assets({ layouts = [], offered = [{ id: 'fam', on: true }], change = () => {} }) {
 	const box = assetsSandbox({
 		...{ offered, presets: { recommended: ['fam'] }, families: { fam: [item('a', 'b')] } },
-		data: { library_sources: {}, layouts, boards: {} }
+		data: {
+			library_sources: {},
+			// The one the rules of the sandbox name among the usual layouts.
+			layouts: [...layouts, { id: 'three', name: 'Three', rows: {} }],
+			boards: {}
+		}
 	});
 	change(box);
 	return { box, ...box.make() };
@@ -179,7 +191,7 @@ test('a board of big keys may have a key without a letter, and a signal of its o
 });
 
 test('a layout two systems would file apart, or a family nobody wrote, stops the build', () => {
-	const capital = assets({ layouts: [{ id: 'Upper', name: 'U', rows: {} }] });
+	const capital = assets({ layouts: [{ id: 'Upper', name: 'U', source: 'bare', rows: {} }] });
 	assert.equal(capital.status, 1);
 	assert.match(capital.stderr, /Error: layout id: Upper/);
 	const gone = assets({ offered: [{ id: 'gone', on: true }] });

@@ -275,6 +275,50 @@ public class GivenActionsTest extends Options {
 		Assert.assertEquals("link=ergopti.fr", Gestes.action(p, 2, Gestes.TAP));
 	}
 
+	/** An empty answer keeps the window open; the one already given is there again. */
+	@Test
+	public void anEmptyAnswerIsSaid() throws Exception {
+		text("|");
+		String gesture = Gestes.key(2, Gestes.TAP);
+		p.edit().putString(gesture, "link=ergopti.fr").commit();
+		press(Reglages.GESTURES, Gestes.MOVE_NAMES[0]);
+		choose("Ouvrir un lien…");
+		Assert.assertEquals(
+			"ergopti.fr",
+			find(dialog().getWindow().getDecorView(), EditText.class, "exemple.fr").getText().toString()
+		);
+		fill("exemple.fr", "");
+		Assert.assertEquals(Shared.Texts.WORKFLOWS_NEEDS_ADDRESS, ShadowToast.getTextOfLatestToast());
+		dialog().dismiss();
+		press(Reglages.GESTURES, Gestes.MOVE_NAMES[0]);
+		choose("Écrire un texte…");
+		fill("Texte à écrire", "");
+		Assert.assertEquals(Shared.Texts.WORKFLOWS_NEEDS_TEXT, ShadowToast.getTextOfLatestToast());
+		Assert.assertEquals("link=ergopti.fr", p.getString(gesture, ""));
+	}
+
+	/** A name the rules refuse makes nothing, and the choice of a workflow in a wrong file opens the page that says why. */
+	@Test
+	public void aRefusedWorkflowIsNotChosen() throws Exception {
+		text("|");
+		String before = Gestes.action(p, 2, Gestes.TAP);
+		press(Reglages.GESTURES, Gestes.MOVE_NAMES[0]);
+		choose("Lancer un workflow…");
+		choose("Nouveau workflow…");
+		fill("Signature, adresse, formulaire…", "a\u0007b");
+		Assert.assertEquals("texte vide ou caractère de contrôle", ShadowToast.getTextOfLatestToast());
+		fill("Signature, adresse, formulaire…", "ab");
+		Assert.assertEquals(1, Workflows.all(k).length());
+		Assert.assertEquals("ab", Workflows.all(k).getJSONObject(0).getString("name"));
+		p.edit().putString(Gestes.key(2, Gestes.TAP), before).putString(Workflows.KEY, "{'workflows':[{}]}").commit();
+		press(Reglages.GESTURES, Gestes.MOVE_NAMES[0]);
+		choose("Lancer un workflow…");
+		Assert.assertNull(dialog());
+		tapRow(Shared.Workflows.DELETE);
+		Assert.assertEquals(0, Workflows.all(k).length());
+		Assert.assertEquals(before, Gestes.action(p, 2, Gestes.TAP));
+	}
+
 	/** A workflow is made from the choice of an action, runs with its wait, and changes in its page. */
 	@Test
 	public void aWorkflow() throws Exception {

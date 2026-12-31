@@ -19,7 +19,7 @@ Sources: [creating a custom keyboard][create], [open access][open], [the interfa
 | Password fields     | The system keyboard replaces ours while the field is in use.                                                                                                                                            | [Apple][interface]                        |
 | Phone number fields | Same for the `phonePad` and `namePhonePad` types. The other number fields stay ours.                                                                                                                    | [Apple][interface]                        |
 | Apps that refuse    | An app may forbid every keyboard but the system's; many banks do.                                                                                                                                       | [Apple][interface]                        |
-| Network             | None without « full access ». We never ask the network anything.                                                                                                                                        | [Apple][open]                             |
+| Network             | None without « full access ». The keyboard never asks; the application does, for the files of the languages.                                                                                            | [Apple][open]                             |
 | Full access         | A switch in the system settings. Without it, the keyboard reads the container it shares with its app but cannot write there; it keeps its own private folder. The keyboard must stay useful without it. | [Apple][open], [Apple][review]            |
 | Clipboard           | Read and written with full access only, as developers report. Since iOS 14 the system announces a read of another app's text; since iOS 16 it may ask.                                                  | [Apple][clipboard]; to measure            |
 | Screenshots         | The photo library needs full access, then the user's permission. The keyboard inserts text only: a picture can at best be copied, then pasted by the user.                                              | [archived guide][guide]                   |
@@ -96,7 +96,7 @@ The word engine is 1,700 lines of Java, the hotstring engine 220. Three ways to 
 | Size added to the app                          | 0.3 MB of code; Swift itself is part of iOS     | the Java library linked in: several MB, to measure                              | 0.3 MB for each processor                                        |
 | Kept working by                                | the recorded cases, replayed by both engines    | Google; version 3.1 has no ready-made archive, it is built from source on a Mac | us, plus a Rust toolchain in the Android, iOS and desktop builds |
 
-The Swift figures come from the form of the data more than from the language. The app is built with an image of each
+The Swift figures come from the form of the data more than from the language. The app makes an image of each
 vocabulary, already numbered and sorted (3.6 MB in English, 5.8 MB in French), that the keyboard maps. Such pages belong
 to the file: the system does not count them as the keyboard's own memory and takes them back when it needs them. A
 translated Java engine reads, sorts and copies everything each time the keyboard's process starts.

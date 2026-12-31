@@ -29,9 +29,25 @@ const APP = `${rel('ergoptia.android')}/`;
 const NETWORK_EXIT = 75;
 
 /** The Ubuntu packages that build the app; its build-apk.cjs says what each does. */
-const PACKAGES = Object.freeze(['aapt', 'apksigner', 'libandroid-23-java', 'zipalign']);
+const PACKAGES = Object.freeze([
+	'aapt',
+	'apksigner',
+	'libandroid-23-java',
+	'unzip',
+	'zip',
+	'zipalign'
+]);
 /** The programs they and a JDK put on PATH. */
-const PROGRAMS = Object.freeze(['aapt', 'apksigner', 'zipalign', 'jar', 'java', 'javac']);
+const PROGRAMS = Object.freeze([
+	'aapt',
+	'apksigner',
+	'unzip',
+	'zip',
+	'zipalign',
+	'jar',
+	'java',
+	'javac'
+]);
 
 /** What the build reads outside its folder: a folder ends with a slash. */
 const INPUTS = Object.freeze(
@@ -43,7 +59,10 @@ const INPUTS = Object.freeze(
 		'{github}/actions/install-android-tools/',
 		'{site_img}/logo/logo_simple_square.svg',
 		'{tools.build}/android.cjs',
+		// The files of the languages: a build of the tests makes and signs its own.
+		'{tools.build}/build-language-files.cjs',
 		'{tools.build}/site-library-ranking.cjs',
+		'{tools.build}/update-asset-signature.cjs',
 		// What the phone must read of a drawn letter comes from them.
 		'{tools.codegen}/touch-keyboard/braille-cases.cjs',
 		'{tools.codegen}/touch-keyboard/braille-mixed.cjs',
@@ -57,15 +76,16 @@ const INPUTS = Object.freeze(
 		'{tools.test}/lib/word-questions.cjs',
 		'{tools.test}/lib/word-replay-lua.cjs',
 		'{tools.lib}/android-app.cjs',
+		'{tools.lib}/language-file-catalog.cjs',
+		'{tools.lib}/language-file-contents.cjs',
+		'{tools.lib}/language-file-keeper.cjs',
 		'{tools.lib}/paths.cjs',
 		'{tools.lib}/app-logo.cjs',
 		'{tools.lib}/platform-stages.cjs',
 		'{tools.lib}/product/products.cjs',
-		// The words of each language it publishes, the same bytes the computers download.
+		// The words of each language, which the computers download from the release.
 		'{tools.lib}/published-words.cjs',
 		'{tools.lib}/repo-paths.cjs',
-		// The pictures it publishes in one file.
-		'{tools.lib}/zip-file.cjs',
 		// EngineCheck imports the layouts' own files, beside their analyzed form.
 		'{layouts.registry}/',
 		'{ergoptia.shared}/ui/layout_analysis/',
@@ -82,6 +102,8 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/core/timing/data/constants.toml',
 		'{workflows}/catalog/common/steps.json',
 		'{clipboard.package}/catalog/common/',
+		// The key that signs the files of the languages, and the repository that publishes them.
+		'{updater.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',
 		// The most times a line of a file of words may count.

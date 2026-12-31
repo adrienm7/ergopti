@@ -6,6 +6,7 @@ import SwiftUI
 /// The menu: how to turn the keyboard on, a place to try it, and the pages of settings.
 struct HomeView: View {
 	@EnvironmentObject private var model: AppModel
+	@EnvironmentObject private var downloads: LanguageDownloads
 	@State private var tried = ""
 	@State private var number = ""
 	@State private var asked = ""
@@ -41,6 +42,9 @@ struct HomeView: View {
 					iOS n’a donné aucun dossier commun à l’application et au clavier : les réglages choisis ici n’arrivent pas \
 					jusqu’au clavier, qui garde ceux d’origine.
 					""")
+				if !downloads.isComplete {
+					Text(downloads.texts.noFolder)
+				}
 			}
 		}
 		Section {
@@ -67,7 +71,14 @@ struct HomeView: View {
 			Text("Disposition").aroundRows()
 		}
 		Section {
-			ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
+			LanguageRows()
+		} header: {
+			Text(downloads.texts.languages).aroundRows()
+		} footer: {
+			Text(downloads.texts.whatLeaves(isComplete: downloads.isComplete)).aroundRows()
+		}
+		Section {
+			ForEach(model.shown.pages.filter { $0.isHidden != true }) { page in
 				NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
 					.accessibilityIdentifier("page-\(page.id)")
 			}

@@ -93,10 +93,22 @@ function startOnce() {
 	Phone.sleep(Phone.WAIT_MS);
 }
 
-function installAnew() {
+/** Takes the application away with all it kept. */
+function uninstall() {
 	if (shell('pm', 'list', 'packages', APP).split(/\s+/).includes(`package:${APP}`))
 		adb(['uninstall', APP]);
+}
+
+function installAnew() {
+	uninstall();
 	Phone.install('test.apk');
+}
+
+/** Becomes the owner of an emulated phone, who reads and writes what an application keeps. */
+function beOwner() {
+	adb(['root']);
+	adb(['wait-for-device']);
+	Phone.until('Its owner', () => shell('id', '-u').trim() === '0');
 }
 
 /** Uses the keyboard, backs it up and installs it again; what is wrong with what came back. */
@@ -140,9 +152,7 @@ function main() {
 	fs.rmSync(KEPT, { recursive: true, force: true });
 	fs.mkdirSync(KEPT, { recursive: true });
 	const logged = Phone.listen();
-	adb(['root']);
-	adb(['wait-for-device']);
-	Phone.until('Its owner', () => shell('id', '-u').trim() === '0');
+	beOwner();
 	shell('bmgr', 'enable', 'true');
 	const transport = localTransport(shell('bmgr', 'list', 'transports'));
 	console.log(shell('bmgr', 'transport', transport).trim());
@@ -161,4 +171,4 @@ function main() {
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ DATA, localTransport, put });
+module.exports = Object.freeze({ DATA, beOwner, held, localTransport, put, startOnce, uninstall });

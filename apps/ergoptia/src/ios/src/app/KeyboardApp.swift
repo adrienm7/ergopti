@@ -1,14 +1,25 @@
 // apps/ergoptia/src/ios/src/app/KeyboardApp.swift
 
+import Combine
 import KeyboardCore
 import SwiftUI
 
 @main
 struct KeyboardApp: App {
 	@StateObject private var model = AppModel()
+	@Environment(\.scenePhase) private var phase
 
 	var body: some Scene {
-		WindowGroup { HomeView().environmentObject(model) }
+		WindowGroup { HomeView().environmentObject(model).environmentObject(model.downloads) }
+			.onChange(of: phase) { phase in
+				switch phase {
+				// Opening the app is enough to have what is missing, and newer words once a week.
+				case .active: model.downloads.look(.idle)
+				case .background: model.downloads.askToWake()
+				default: break
+				}
+			}
+			.backgroundTask(.appRefresh(LanguageDownloads.task)) { await model.downloads.woken() }
 	}
 }
 
@@ -16,8 +27,10 @@ struct KeyboardApp: App {
 @MainActor
 final class AppModel: ObservableObject {
 	let catalog: SettingsCatalog
+	/// The settings this application shows.
+	let shown: SettingsCatalog
 	@Published var layouts: [LayoutItem]
-	let scores: LayoutScores
+	private(set) var scores: LayoutScores
 	let families: [SettingsCatalog.Family]
 	let finder: SettingsFinder
 	/// What the keyboard learned from the user, and when it said so.
@@ -28,6 +41,7 @@ final class AppModel: ObservableObject {
 	@Published var settings: Settings {
 		didSet {
 			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
+			follow()
 		}
 	}
 	/// What was asked of the words and of the addresses learned, which the keyboard does when it opens.
@@ -49,6 +63,9 @@ final class AppModel: ObservableObject {
 	@Published var notice: String?
 	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
 	@Published var mode: Mode
+	/// What brings the files of the languages.
+	let downloads: LanguageDownloads
+	private var arrivals: AnyCancellable?
 	/// The screen the app is on, which folding or turning the phone changes under it.
 	@Published private(set) var screen: Screen
 
@@ -59,7 +76,9 @@ final class AppModel: ObservableObject {
 			layouts = try Store.layouts()
 			scores = try Store.scores()
 			families = try Store.families()
-			finder = AppModel.finder(catalog, families)
+			downloads = try LanguageDownloads()
+			shown = catalog.shown(isComplete: downloads.isComplete)
+			finder = AppModel.finder(shown, families)
 			known = Store.known()
 			let wasDamaged = Store.hasDamagedSettings
 			learnedRules = try Store.learnedRules()
@@ -67,6 +86,10 @@ final class AppModel: ObservableObject {
 			wishes = Wish.left(Store.wishes(), since: known?.date, forgotten: nil)
 			(counted, statisticsRules) = (Store.sharedStatistics(), try Store.statisticsRules())
 			var settings = try Store.settings(catalog)
+			if !Store.hasSettings {
+				settings.start(catalog, phone: Locale.preferredLanguages)
+				try Store.save(settings)
+			}
 			#if DEBUG || MEASURED
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)
@@ -88,6 +111,15 @@ final class AppModel: ObservableObject {
 		} catch {
 			fatalError("the app cannot read its data: \(error)")
 		}
+		// The rarer layouts come with their scores.
+		arrivals = downloads.$version.dropFirst().sink { [weak self] _ in self?.reread() }
+		follow()
+	}
+
+	private func follow() { downloads.follow(Store.choice(settings, catalog, families)) }
+
+	private func reread() {
+		do { (scores, layouts) = (try Store.scores(), try Store.layouts()) } catch { problem = "Dispositions non lues : \(error.localizedDescription)" }
 	}
 
 	#if DEBUG || MEASURED

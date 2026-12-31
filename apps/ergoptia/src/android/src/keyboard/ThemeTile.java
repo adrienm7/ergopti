@@ -85,12 +85,4 @@ final class ThemeTile extends TextView {
 		c.drawPath(round, p);
 		super.onDraw(c);
 	}
-
-	/** Draws its picture and its keys again, once the pictures came. */
-	void again() {
-		if (colors.scene.isEmpty()) return;
-		asked = ready = false;
-		keys = null;
-		invalidate();
-	}
 }

@@ -151,6 +151,7 @@ runs:
         TAG: ${{ inputs.tag }}
         CHANNEL: ${{ inputs.channel }}
         PLATFORMS: ${{ inputs.platforms }}
+        PRERELEASE: ${{ inputs.prerelease }}
         FAST: ${{ inputs.fast }}
         RELEASE_SHA: ${{ inputs.source_sha }}
         GH_TOKEN: ${{ github.token }}
@@ -225,9 +226,44 @@ runs:
                 fi
             done
         fi
-        # The APK is the one optional asset, but never without its checksum.
+        # The words of the computers are their authors' only with their licenses beside them.
+        if compgen -G 'release-assets/Ergoptia-android-words-*.gz' > /dev/null; then
+            for license in Ergoptia-words-NOTICE.txt Ergoptia-words-en_agid_licence.txt; do
+                if [ ! -s "release-assets/$license" ]; then
+                    echo "::error::the words of the computers came without $license."
+                    missing=$((missing + 1))
+                fi
+            done
+        fi
+        # The phone applications of a prerelease download their languages from it: each file is the one its signed list says.
+        if [ "$PRERELEASE" = 'true' ]; then
+            if ! PHONE_FILES_RELEASE="$TAG" node tools/build/build-language-files.cjs check release-assets; then
+                echo "::error::the phones would refuse the files of the languages of $TAG."
+                missing=$((missing + 1))
+            fi
+            for license in Ergoptia-language-files-NOTICE.txt Ergoptia-language-files-en_agid_licence.txt Ergoptia-language-files-emoji-license.txt; do
+                if [ ! -s "release-assets/$license" ]; then
+                    echo "::error::the files of the languages came without $license."
+                    missing=$((missing + 1))
+                fi
+            done
+        fi
+        # The packages of the phones and these words are the only optional assets, but no package ever comes without its checksum.
+        # A stable release never comes here without them: their jobs are red then (ci-release.yml).
         if [ -e release-assets/Ergoptia-android.apk ] && [ ! -s release-assets/Ergoptia-android.apk.sha256 ]; then
             echo "::error::release-assets/Ergoptia-android.apk came without its checksum."
+            missing=$((missing + 1))
+        fi
+        if [ -e release-assets/Ergoptia-android-light.apk ] && [ ! -s release-assets/Ergoptia-android-light.apk.sha256 ]; then
+            echo "::error::release-assets/Ergoptia-android-light.apk came without its checksum."
+            missing=$((missing + 1))
+        fi
+        if [ -e release-assets/Ergoptia-ios.ipa ] && [ ! -s release-assets/Ergoptia-ios.ipa.sha256 ]; then
+            echo "::error::release-assets/Ergoptia-ios.ipa came without its checksum."
+            missing=$((missing + 1))
+        fi
+        if [ -e release-assets/Ergoptia-ios-light.ipa ] && [ ! -s release-assets/Ergoptia-ios-light.ipa.sha256 ]; then
+            echo "::error::release-assets/Ergoptia-ios-light.ipa came without its checksum."
             missing=$((missing + 1))
         fi
         if [ -e release-assets/Ergoptia-android.apk ] && [ ! -s release-assets/Ergoptia-android-mapping.txt.gz ]; then
@@ -678,6 +714,20 @@ runs:
 
         Select your platform and download the corresponding file.
         EOF
+        # Made by a job of their own (build-words); a prerelease may lack them.
+        if [ -s release-assets/Ergoptia-words-NOTICE.txt ]; then
+            cat >> "$body_file" << EOF
+
+        The \`Ergoptia-android-words-*.gz\` files are for the application of the computers, which downloads them by itself. These words are under CC BY-SA 4.0: [their authors](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-words-NOTICE.txt), and [the notice](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-words-en_agid_licence.txt) one of them asks to keep.
+        EOF
+        fi
+        # Those of a prerelease only (build-phone-files); a stable application reads the published ones.
+        if [ -s release-assets/language-files.txt ]; then
+            cat >> "$body_file" << EOF
+
+        \`language-files.txt\` and the \`.gz\` files it lists are for the phone applications of this prerelease, which download them by themselves. The words are under CC BY-SA 4.0: [their authors](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-language-files-NOTICE.txt), and [the notice](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-language-files-en_agid_licence.txt) one of them asks to keep. The names of the emojis have [a license of their own](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-language-files-emoji-license.txt).
+        EOF
+        fi
         # One install guide per OS of the release, a rule between two of them.
         first_section=true
         plus_section() {
@@ -782,15 +832,48 @@ runs:
 
         | Asset | Description |
         |---|---|
-        | [Ergoptia-android.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android.apk) | Touch keyboard for Android 8 and later, in French only for now |
+        | [Ergoptia-android.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android.apk) | Touch keyboard for Android 8 and later, with every language and every emoji style inside; its settings are in French only for now |
         | [Ergoptia-android.apk.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android.apk.sha256) | Its SHA-256 checksum |
+        EOF
+            if [ -s release-assets/Ergoptia-android-light.apk ]; then
+                cat >> "$body_file" << EOF
+        | [Ergoptia-android-light.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android-light.apk) | The same keyboard, several times lighter: it downloads the languages and the emoji style you choose |
+        | [Ergoptia-android-light.apk.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android-light.apk.sha256) | Its SHA-256 checksum |
+        EOF
+            fi
+            cat >> "$body_file" << EOF
 
         **Installation — app:**
         1. Download \`Ergoptia-android.apk\` on the phone and open it.
         2. Allow your browser to install apps when Android asks, then choose Install.
         3. Open **Ergoptia** and press its two buttons, in order: the first turns the keyboard on, the second chooses it.
 
-        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. The \`Ergoptia-android-words-*.gz\` files are the words of its languages: it downloads those of the languages you choose. \`Ergoptia-android-pictures.zip\` holds the pictures of its themes, which it downloads when you look at them. You need none of these by hand.
+        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. The light one is for a phone with little room left. Each installs over the other. \`Ergoptia-android-mapping.txt.gz\` is for the developers: it gives a crash report the lines of the sources.
+        EOF
+        fi
+        # Likewise for the packages of iOS (build-ios). Both languages: who installs one must know what signing means.
+        if [ -s release-assets/Ergoptia-ios.ipa ]; then
+            plus_section >> "$body_file" << EOF
+        #### iOS — Ergoptia
+
+        **A very first version, to try. It must be signed by the person who installs it.**
+
+        | Asset | Description |
+        |---|---|
+        | [Ergoptia-ios.ipa](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios.ipa) | Touch keyboard for iOS 16 and later, not signed, with every language inside; its settings are in French only for now |
+        | [Ergoptia-ios.ipa.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios.ipa.sha256) | Its SHA-256 checksum |
+        EOF
+            if [ -s release-assets/Ergoptia-ios-light.ipa ]; then
+                cat >> "$body_file" << EOF
+        | [Ergoptia-ios-light.ipa](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios-light.ipa) | The same keyboard, much lighter: the app downloads the languages you choose |
+        | [Ergoptia-ios-light.ipa.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios-light.ipa.sha256) | Its SHA-256 checksum |
+        EOF
+            fi
+            cat >> "$body_file" << EOF
+
+        This keyboard is not in the App Store. Whoever installs it signs it with their own Apple account, a free one is enough, with a tool such as SideStore, AltStore or Sideloadly; a free signature lasts seven days, then the tool renews it. Keep the app extensions when the tool asks: the keyboard is one. The steps: [Ergoptia on iOS](https://ergopti.fr/download/ios).
+
+        **En français :** ce clavier n’est pas dans l’App Store. C’est la personne qui l’installe qui doit le signer, avec son propre compte Apple, gratuit, et un outil comme SideStore, AltStore ou Sideloadly ; une signature gratuite dure sept jours, puis l’outil la renouvelle. Garder les extensions quand l’outil le demande : le clavier en est une. Les étapes : [Ergoptia sur iOS](https://ergopti.fr/fr/download/ios).
         EOF
         fi
         cat >> "$body_file" << EOF

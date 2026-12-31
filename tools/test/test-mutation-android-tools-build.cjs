@@ -24,7 +24,9 @@ const { toolSource } = require('./lib/mutation-android-tools-sandbox.cjs');
 
 const box = apkSandbox();
 const { at } = box;
-const APK = 'app-asset_stem-android.apk';
+const COMPLETE_APK = 'app-asset_stem-android.apk';
+const APK = COMPLETE_APK.replace('.apk', '-light.apk');
+const LIGHT = { PHONE_DATA: 'light' };
 const OUT = at(APP, 'out');
 const inApp = at(APP);
 const PLATFORM = '/usr/lib/android-sdk/platforms/android-23/android.jar';
@@ -38,7 +40,7 @@ const JAVA_SOURCES = [
 const GENERATED = ['R.java', 'Shared.java'].map((file) => at(APP, 'out', 'gen', 'keyboard', file));
 
 /** The calls of a whole build, for one key and one final name. */
-const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
+const expected = ({ key, pass, apk, zip, platform = PLATFORM, raw = 'raw.apk', packed = [] }) =>
 	[
 		['node', ['--experimental-strip-types', '--no-warnings', toolSource('make-assets.mjs')], inApp],
 		[
@@ -76,7 +78,8 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 			inApp
 		],
 		['aapt', ['add', 'raw.apk', 'classes.dex'], OUT],
-		['zipalign', ['-f', ...zip, '-p', '4', 'raw.apk', 'aligned.apk'], OUT],
+		...packed,
+		['zipalign', ['-f', ...zip, '-p', '4', raw, 'aligned.apk'], OUT],
 		[
 			'apksigner',
 			[
@@ -95,7 +98,7 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 
 for (const stale of ['classes/Old.class', 'gen/Old.java', 'res/old.xml'])
 	box.plant(`${APP}/out/${stale}`, 'stale');
-const release = box.build();
+const release = box.build([], LIGHT);
 assert.equal(release.status, 0, release.stderr);
 assert.deepEqual(
 	release.calls,
@@ -106,7 +109,7 @@ assert.deepEqual(
 		zip: ['-z']
 	})
 );
-assert.equal(release.stdout, `${APP}/out/${APK}: 1.2.3 (45)\n`);
+assert.equal(release.stdout, `${APP}/out/${APK}: 1.2.3 (45), light\n`);
 assert.deepEqual(fs.readdirSync(path.join(OUT, 'classes')), [], 'stale classes are removed');
 assert.deepEqual(
 	fs.readdirSync(path.join(OUT, 'gen'), { recursive: true }).sort(),
@@ -119,7 +122,9 @@ for (const line of [
 	'static final int KEY_WIDTH = 2;',
 	'static final int ACCENT = 0xff0a0b0c;',
 	'static final String[] FAMILIES_ID = { "fam" };',
-	'static final String[] SWITCHES = { "sound" };'
+	'static final String[] SWITCHES = { "sound" };',
+	'static final String KEY = "the published key";',
+	'static final String[] LANGUAGE = { "fr" };'
 ])
 	assert.ok(shared.includes(line), `${line}\n${shared}`);
 assert.ok(!fs.existsSync(path.join(OUT, 'res', 'old.xml')), 'stale resources are removed');
@@ -131,11 +136,11 @@ const list = box.read(`${APP}/out/res/xml/keyboard_layouts.xml`);
 for (const said of ['android:label="A &#38; &#34;B&#34;"', '"@raw/layout_mine"', 'Locale="en"'])
 	assert.ok(list.includes(said), `${said}\n${list}`);
 
-const staged = box.build([], { STAGE: 'beta', ANDROID_JAR: '/own/android.jar' });
-assert.equal(staged.stdout, `${APP}/out/${APK}: 1.2.3-beta (45)\n`);
+const staged = box.build([], { ...LIGHT, STAGE: 'beta', ANDROID_JAR: '/own/android.jar' });
+assert.equal(staged.stdout, `${APP}/out/${APK}: 1.2.3-beta (45), light\n`);
 assert.ok(staged.calls[2].argv.includes('/libraries/api.jar:/own/android.jar'));
 
-assert.match(box.build([], { SAY: 'aapt' }).stdout, /^aapt speaks$/m, 'a tool is heard');
+assert.match(box.build([], { ...LIGHT, SAY: 'aapt' }).stdout, /^aapt speaks$/m, 'a tool is heard');
 
 // =================================
 // ======= 2/ The test build =======
@@ -143,9 +148,12 @@ assert.match(box.build([], { SAY: 'aapt' }).stdout, /^aapt speaks$/m, 'a tool is
 
 const jks = path.join(OUT, 'test.jks');
 fs.rmSync(OUT, { recursive: true, force: true });
-assert.equal(box.build(['--test-key']).status, 0, 'a fresh checkout has no out/');
+assert.equal(box.build(['--test-key'], LIGHT).status, 0, 'a fresh checkout has no out/');
 box.plant(`${APP}/out/test.jks`, 'the key of the previous build');
-const test = box.build(['--test-key'], { ANDROID_KEYSTORE: '', ANDROID_KEYSTORE_PASS: '' });
+const test = box.build(['--test-key'], {
+	...LIGHT,
+	...{ ANDROID_KEYSTORE: '', ANDROID_KEYSTORE_PASS: '' }
+});
 assert.equal(test.status, 0, test.stderr);
 const [keytool, ...rest] = test.calls;
 assert.match(keytool.pass, /^[0-9a-f]{32}$/);
@@ -163,15 +171,103 @@ assert.deepEqual(
 	rest,
 	expected({ key: jks, pass: keytool.pass, apk: path.join(OUT, 'test.apk'), zip: [] })
 );
-assert.equal(test.stdout, `${APP}/out/test.apk: 1.2.3 (45)\n`);
-assert.notEqual(box.build(['--test-key']).calls[0].pass, keytool.pass, 'one key per build');
+assert.equal(test.stdout, `${APP}/out/test.apk: 1.2.3 (45), light\n`);
+assert.notEqual(box.build(['--test-key'], LIGHT).calls[0].pass, keytool.pass, 'one key per build');
+
+// =================================
+// ======= 3/ The complete app =====
+// =================================
+
+const RAW = path.join(OUT, 'raw-complete.apk');
+const PLACE = 'assets/language-files';
+const FONT = 'assets/emoji-fonts/one.ttf';
+/** Packs the files of the languages and the fonts in the light app, then reads each of them again. */
+const packing = (...languages) => [
+	['zip', ['-q', '-X', '-D', '-0', '-r', RAW, 'assets'], path.join(OUT, 'carried')],
+	['unzip', ['-Z1', path.join(OUT, 'raw.apk')], inApp],
+	['unzip', ['-Z1', RAW], inApp],
+	...[
+		...['list.txt', ...languages.map((language) => `words.${language}.packed`)].map(
+			(name) => `${PLACE}/${name}`
+		),
+		FONT
+	].map((place) => ['unzip', ['-p', RAW, place], inApp]),
+	['unzip', ['-v', RAW], inApp]
+];
+const holds = () => JSON.parse(fs.readFileSync(RAW, 'latin1'));
+const fonts = { PHONE_FONTS_FOLDER: at('fonts') };
+box.plant('fonts/one.ttf', 'a font');
+const carrying = box.build([], fonts);
+assert.equal(carrying.status, 0, carrying.stderr);
+/** Where a tool runs does not matter to unzip, which is given whole paths. */
+const placed = (calls) =>
+	calls.map((call) => (call.name === 'unzip' ? { ...call, cwd: inApp } : call));
+assert.deepEqual(
+	placed(carrying.calls),
+	expected({
+		...{ key: at('keys', 'release.jks'), pass: 'secret', apk: path.join(OUT, COMPLETE_APK) },
+		...{ zip: ['-z'], raw: 'raw-complete.apk', packed: packing('en', 'fr') }
+	})
+);
+assert.equal(carrying.stdout, `${APP}/out/${COMPLETE_APK}: 1.2.3 (45), complete\n`);
+const light = { manifest: 'light', 'classes.dex': 'code' };
+assert.deepEqual(holds(), {
+	...{ ...light, [`${PLACE}/list.txt`]: 'published list' },
+	...{ [`${PLACE}/words.fr.packed`]: 'fr', [`${PLACE}/words.en.packed`]: 'en' },
+	[FONT]: 'a font'
+});
+
+// What only the complete app has keeps its place among the assets, and one of an earlier build is gone.
+const DRAWN = 'themes/pictures.zip';
+box.plant(`${APP}/out/complete-only/old.zip`, 'of an earlier build');
+assert.equal(box.build([], { ...fonts, ONLY_COMPLETE: DRAWN }).status, 0);
+assert.equal(holds()[`assets/${DRAWN}`], 'drawn');
+assert.ok(!Object.keys(holds()).includes('assets/old.zip'));
+const without = JSON.parse(fs.readFileSync(path.join(OUT, 'raw.apk'), 'latin1'));
+assert.ok(!Object.keys(without).includes(`assets/${DRAWN}`), 'the light app does not carry it');
+
+// Fewer languages, and in a build of the tests the files it made and signed itself, and a font of squares.
+assert.equal(box.build([], { ...fonts, PHONE_LANGUAGES: 'en' }).status, 0);
+assert.deepEqual(Object.keys(holds()).length, 5);
+assert.equal(box.build(['--test-key'], { PHONE_LANGUAGES: 'fr' }).status, 0);
+assert.deepEqual(holds(), {
+	...{ ...light, [`${PLACE}/list.txt`]: 'list of this build, signed' },
+	...{ [`${PLACE}/words.fr.packed`]: 'fr', [FONT]: 'squares' }
+});
+// That build knows the key it signed them with, and keeps its private half beside them for the suites.
+const { createPublicKey } = require('node:crypto');
+const own = createPublicKey(fs.readFileSync(path.join(OUT, 'trial-key.pem')))
+	.export({ type: 'spki', format: 'der' })
+	.toString('base64');
+assert.ok(box.read(`${APP}/out/gen/keyboard/Shared.java`).includes(`KEY = "${own}"`));
+
+// Nothing but these files is ever added: a model least of all, which is a download of its own.
+const slipped = box.build([], { ...fonts, SLIP: 'assets/model.gguf' });
+assert.equal(slipped.status, 1);
+assert.equal(
+	slipped.stderr.trim(),
+	'the complete app is not the light one with the files it carries'
+);
+assert.ok(!slipped.calls.some(({ name }) => name === 'apksigner'), 'nothing is signed');
+
+// A release without the fonts of the styles is no complete one, and too heavy ones stop it.
+const bare = box.build();
+assert.equal(bare.status, 1);
+assert.match(
+	bare.stderr,
+	/^PHONE_FONTS_FOLDER is missing: make-emoji-fonts\.mjs <folder> --carried$/m
+);
+box.plant('fonts/one.ttf', 'x'.repeat(60_000_001));
+const heavy = box.build([], fonts);
+assert.equal(heavy.status, 1);
+assert.match(heavy.stderr, /^the fonts of the emojis weigh 60000001 bytes, more than 60000000$/m);
 
 // ===============================
-// ======= 3/ The refusals =======
+// ======= 4/ The refusals =======
 // ===============================
 
 const refused = (args, env, message, steps) => {
-	const child = box.build(args, env);
+	const child = box.build(args, { ...LIGHT, ...env });
 	assert.equal(child.status, 1, `${message} must end the build`);
 	assert.equal(child.stderr.trim(), message);
 	assert.equal(child.stdout, '');
@@ -198,16 +294,14 @@ refused(
 	[]
 );
 
+refused([], { PHONE_DATA: 'heavy' }, 'PHONE_DATA is complete or light', []);
 refused(
-	[],
-	{ ANDROID_RELEASE_TAG: '' },
-	'ANDROID_RELEASE_TAG is missing: the release that holds the languages the app downloads',
-	[]
-);
-assert.equal(
-	box.build([], { ANDROID_RELEASE_TAG: '', ANDROID_CARRY_WORDS: '1' }).status,
-	0,
-	'an app that carries its words needs no release'
+	...[
+		[],
+		{ ...LIGHT, PHONE_LANGUAGES: 'fr' },
+		'PHONE_LANGUAGES: a light application carries no language',
+		[]
+	]
 );
 
 // A phone stops there, and the suites do not see it: they run on Java.
@@ -238,7 +332,7 @@ refused([], { KILL_TOOL: 'aapt' }, 'aapt failed (SIGKILL)', ['node', 'aapt']);
 // The first folder of PATH that holds the tool wins.
 box.plant('first/zipalign', `#!/bin/sh\nexit 7\n`, 0o755);
 refused([], { PATH: `${at('first')}:${at('bin')}` }, 'zipalign failed (7)');
-assert.equal(box.build([], { PATH: `${at('empty')}:${at('bin')}` }).status, 0);
+assert.equal(box.build([], { ...LIGHT, PATH: `${at('empty')}:${at('bin')}` }).status, 0);
 
 // Shared data that is gone ends the build before anything is compiled.
 fs.renameSync(at(TOUCH, 'shapes.json'), at(TOUCH, 'shapes.gone'));
@@ -259,7 +353,7 @@ assert.match(denied.stderr, /javac.*EACCES|EACCES.*javac/);
 fs.chmodSync(at('bin', 'javac'), 0o755);
 
 // ==================================
-// ======= 4/ What is exported ======
+// ======= 5/ What is exported ======
 // ==================================
 
 const script = `const build = require(${JSON.stringify(toolSource('build-apk.cjs'))});
@@ -267,10 +361,10 @@ const runner = require(${JSON.stringify(toolSource('run-tool.cjs'))});
 runner.run('aapt', ['one']);
 runner.run('aapt', ['two'], ${JSON.stringify(at('bin'))});
 runner.run(${JSON.stringify(at('bin', 'aapt'))}, ['three']);
-const { releaseKey, testKey, ...values } = build;
+const { releaseKey, testKey, withFiles, apkOf, ...values } = build;
 const { run, ...folders } = runner;
-if (typeof releaseKey !== 'function' || typeof testKey !== 'function') throw new Error('no key');
-console.log(JSON.stringify({ ...values, ...folders, frozen: Object.isFrozen(build) && Object.isFrozen(runner) }));`;
+if ([releaseKey, testKey, withFiles].some((f) => typeof f !== 'function')) throw new Error('no key');
+console.log(JSON.stringify({ ...values, ...folders, APK: apkOf('light'), frozen: Object.isFrozen(build) && Object.isFrozen(runner) }));`;
 fs.rmSync(at('calls.log'), { force: true });
 const required = box.node(['-e', script], {
 	PATH: at('bin'),
@@ -284,6 +378,7 @@ assert.deepEqual(JSON.parse(required.stdout), {
 	OUT,
 	MAPPING: 'mapping.txt',
 	UBUNTU_SDK: '/usr/lib/android-sdk',
+	RAW_APK: 'raw.apk',
 	TEST_APK: 'test.apk',
 	VERSION: { name: '1.2.3', code: 45 },
 	VERSION_NAME: '1.2.3-alpha',

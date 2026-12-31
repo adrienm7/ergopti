@@ -75,15 +75,19 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private var insets: (left: [NSLayoutConstraint], right: [NSLayoutConstraint]) = ([], [])
 	private var settingsDate: Date?
 	private var wishesDate: Date?
+	/// When a file of the languages last came or left.
+	private var filesDate: Date?
 	private var likely: [String: Float] = [:]
 	private var hotstrings: Hotstrings!
 	/// What the user chose when these were read. A keyboard just made by iOS finds what the one before it read.
 	private struct Chosen: Equatable {
 		let settings: Settings
 		let wishes: Date?
+		/// The words may have come since, or newer ones.
+		let files: Date?
 	}
 	private static let keptWords = Kept<Chosen, WordService>()
-	private static let keptHotstrings = Kept<Settings, Hotstrings>()
+	private static let keptHotstrings = Kept<Chosen, Hotstrings>()
 	private static var emojis: Emojis?
 
 	// ======= Life =======
@@ -111,17 +115,21 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		var laps = Laps()
 		Memory.log("at start")
 		do {
-			var settings = try Store.settings(Store.catalog())
+			let catalog = try Store.catalog()
+			var settings = try Store.settings(catalog)
 			Store.followBackups(settings)
 			choices = Store.choices()
 			settings.follow(choices)
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
+			// The names of the emojis may have come.
+			if filesDate != Store.filesDate { (filesDate, Self.emojis) = (Store.filesDate, nil) }
 			laps.end("settings")
 			let wasDamaged = Store.hasDamagedWords
-			words = try Self.keptWords.value(for: Chosen(settings: settings, wishes: wishesDate)) { try Store.words(settings) }
+			let chosen = Chosen(settings: settings, wishes: wishesDate, files: filesDate)
+			words = try Self.keptWords.value(for: chosen) { try Store.words(settings, catalog) }
 			if Store.hasDamagedWords, !wasDamaged { saying = Texts.Words.damagedNow }
 			laps.end("words")
-			hotstrings = Self.keptHotstrings.value(for: settings) { Store.hotstrings(settings) }
+			hotstrings = Self.keptHotstrings.value(for: Chosen(settings: settings, wishes: nil, files: filesDate)) { Store.hotstrings(settings) }
 			let typist = Typist(
 				layout: try Store.typed(settings), hotstrings: hotstrings, spaces: try Store.spaces(),
 				rules: try Store.rules(), words: words, wraps: try Store.wraps(), target: target)
@@ -304,7 +312,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		super.viewWillAppear(animated)
 		// Said first: a keyboard that is called and never shown would have stopped in what follows.
 		Memory.log("called")
-		if (Store.settingsDate, Store.wishesDate) != (settingsDate, wishesDate) { load() }
+		if (Store.settingsDate, Store.wishesDate, Store.filesDate) != (settingsDate, wishesDate, filesDate) { load() }
 		start()
 		followSteps()
 		keepClip()
@@ -817,7 +825,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func emojiPage() -> PageView {
 		do {
 			let page = EmojiPage(
-				emojis: allEmojis(), texts: try Store.emojiTexts(), uses: Store.emojiUses(), tones: Store.emojiTones(), look: look)
+				emojis: allEmojis(), texts: try Store.emojiTexts(), uses: Store.emojiUses(), tones: Store.emojiTones(),
+				waits: try Store.freshWords().emojisWait(Bundle.appName), look: look)
 			page.onEmoji = { [weak self] in self?.write($0, as: $1) }
 			page.onTone = { emoji, written in
 				do {

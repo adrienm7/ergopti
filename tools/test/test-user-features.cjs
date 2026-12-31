@@ -305,26 +305,42 @@ refuses(
 );
 refuses(
 	'the Internet on iOS',
-	({ sources }) => sources.network.ios.set('Sync', 'let task = URLSession.shared'),
-	/Sync\.swift uses the Internet, and the iOS keyboard says it never does/
+	({ sources }) => sources.network.ios.set('app/Sync', 'let task = URLSession.shared'),
+	/app\/Sync\.swift uses the Internet, and the texts say that only app\/WebSite does/
+);
+refuses(
+	'the Internet in the keyboard of iOS, under the name of the door',
+	({ sources }) => sources.network.ios.set('keyboard/WebSite', 'let task = URLSession.shared'),
+	/keyboard\/WebSite\.swift uses the Internet, and the texts say that only app\/WebSite does/
+);
+refuses(
+	'a door of iOS that is gone',
+	({ sources }) => sources.network.ios.delete('app/WebSite'),
+	/still names app\/WebSite, which no longer uses the Internet/
+);
+
+refuses(
+	'a use of everybody that does not say when',
+	({ registry }) => delete registry.internet.uses.at(-1).unless,
+	/does not say when Gifs asks for the Internet/
 );
 
 /** The text once these uses of the registry are all in the code. */
-const sentenceWith = (uses) =>
-	internetFact(all.registry.internet, uses, all.sources.phone, (count) => String(count));
-const { uses: downloads } = all.registry.internet;
-for (const count of downloads.keys()) {
-	const uses = downloads.slice(0, count + 1);
-	for (const [language, sentence] of Object.entries(sentenceWith(uses))) {
-		assert.ok(sentence.includes(` ${uses.length} `), `the text counts: ${sentence}`);
-		for (const use of uses)
-			for (const words of [
-				...use[language].split('{sites}'),
-				...use.sites.map((site) => all.registry.internet.sites[site])
-			])
+const sentenceWith = (uses) => internetFact(all.registry.internet, uses, all.sources.phone);
+const { never, sites, uses: known } = all.registry.internet;
+assert.ok(known.some((use) => use.light) && known.some((use) => !use.light));
+for (const [language, sentence] of Object.entries(sentenceWith(known)))
+	for (const use of known) {
+		// What the light application alone downloads is inside the one these texts speak of.
+		for (const words of use[language].split('{sites}').filter(Boolean))
+			assert.equal(sentence.includes(words), !use.light, `${use.class}: ${sentence}`);
+		if (!use.light)
+			for (const words of [use.unless[language], ...use.sites.map((site) => sites[site])])
 				assert.ok(sentence.includes(words), `the text leaves out « ${words} »: ${sentence}`);
 	}
-}
+const alone = known.filter((use) => use.light);
+for (const [language, sentence] of Object.entries(sentenceWith(alone)))
+	assert.ok(sentence.startsWith(`${never[language]}. `), `without exception: ${sentence}`);
 
 // ===================================
 // ======= 7/ Texts of the stores =======

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Android Assets Sandbox
  * DESCRIPTION:
- * The sandbox of make-assets.mjs: small dictionaries and data files, and
+ * The sandbox of make-assets.mjs: small data files, and
  * stand-ins of the ranking, the catalogue and the web engine, which answer from
  * what they were asked so that the written cases show it.
  * ==============================================================================
@@ -60,7 +60,7 @@ const PLACEHOLDERS = `export const expandOutput = (output: string) => ({
 const RANKING = `const metric = (base) => [base, base + 1];
 module.exports = {
 	defaultRanking: (corpus) => ({
-		ids: [corpus + '-a', 'b'],
+		ids: [corpus + '-a', 'two'],
 		columns: {
 			total: metric(10.126),
 			metrics: {
@@ -156,20 +156,6 @@ const BOARD = {
 		{ x: 3, does: 'space' }
 	]
 };
-const DICTIONARY = (word) =>
-	`@words\\n${word}\\n@end\\n@completions\\ndrop ${word}\\ndrop more\\n@end\\n@next\\nkept\\n@end\\n`;
-
-/** The languages of the phone, by their code, with their folder. */
-const LANGUAGES = [
-	['fr', 'french'],
-	['en', 'english'],
-	['de', 'german'],
-	['es', 'spanish'],
-	['it', 'italian'],
-	['pt', 'portuguese'],
-	['nl', 'dutch']
-];
-const SHIPPED = ['fr', 'en'];
 const STYLE = {
 	...{ id: 'flat', name: 'Flat', credit: 'Somebody', license: 'Free' },
 	...{ file: 'flat.ttf', bytes: 12, sha256: 'abc', share: 90 }
@@ -193,14 +179,6 @@ function plantBraille(plant, json) {
 	plant(`${CODEGEN_ID}/touch-keyboard/braille-mixed.cjs`, BRAILLE_MIXED);
 	json(`${TOUCH}/braille_xx.json`, { _comment: 'where it comes from', id: 'letters' });
 	json(`${TOUCH}/braille_xx_contracted.json`, { _comment: 'its manual', id: 'words' });
-}
-
-/** The styles of emojis with their picture, and the picture of a theme. */
-function plantPictures(plant, json) {
-	json(`${TOUCH}/emoji/styles.json`, { release: 'fonts-1', sets: [STYLE] });
-	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');
-	plant(`${TOUCH}/scenes/sea.txt`, 'a drawn sea');
-	plant(`${TOUCH}/emoji/styles-license.txt`, 'who drew them');
 }
 
 /**
@@ -265,19 +243,10 @@ function assetsSandbox({ offered, presets, families, data }) {
 		`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify(data)};\n`
 	);
 
-	for (const [language, folder] of LANGUAGES) {
-		// The desktops ship the words of the first two; those of the others stay with their context.
-		const shipped = SHIPPED.includes(language);
-		plant(
-			shipped
-				? `${CATALOG}/common/dictionaries/${language}.txt`
-				: `${CATALOG}/languages/${folder}/words.txt`,
-			DICTIONARY(language).replaceAll('\\n', '\n')
-		);
-		plant(`${CATALOG}/languages/${folder}/context.txt`, `context of ${folder}\n`);
-		plant(`${CATALOG}/languages/${folder}/never_suggested.txt`, `coarse in ${folder}\n`);
-	}
-	plantPictures(plant, json);
+	json(`${TOUCH}/emoji/styles.json`, { release: 'fonts-1', sets: [STYLE] });
+	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');
+	plant(`${TOUCH}/emoji/styles-license.txt`, 'who drew them');
+	plant(`${TOUCH}/scenes/sea.txt`, 'a drawn sea');
 	plant(`${CATALOG}/common/charset.txt`, 'abc\n');
 	plant(`${CATALOG}/languages/context.toml`, '# What weighs.\n\nweight = 1\nsign = "#"\n');
 
@@ -287,6 +256,6 @@ function assetsSandbox({ offered, presets, families, data }) {
 }
 
 module.exports = {
-	...{ assetsSandbox, item, APP, BOARD, CATALOG, LANGUAGES },
+	...{ assetsSandbox, item, APP, BOARD },
 	...{ ONE_SHOT_MS, SHARED_ID, STYLE, TOUCH }
 };

@@ -7,7 +7,7 @@ import XCTest
 
 /// What only the phones ask of the word engine; what every engine answers alike is in the limits of context.cases.json.
 final class EngineLimitsTests: XCTestCase {
-	private static let french = try! Vocabulary(WordFile(path: Fixtures.resources.appendingPathComponent("words/fr.words").path))
+	private static let french = try! Vocabulary(WordFile(path: Fixtures.part("words.fr", "words").path))
 
 	private func units(_ text: String) -> Units { Units(text.utf16) }
 

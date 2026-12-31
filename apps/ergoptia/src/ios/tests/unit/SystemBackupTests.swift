@@ -9,7 +9,7 @@ import XCTest
 final class SystemBackupTests: XCTestCase {
 	private func catalog() throws -> SettingsCatalog { try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8)) }
 
-	func testTheBackupsTakeAllButThePrivateCopiesUntilTheUserSaysNo() throws {
+	func testTheBackupsTakeWhatIsTheUsersUntilTheUserSaysNo() throws {
 		func taken(_ settings: Settings) -> [SystemBackup.Folder] {
 			SystemBackup.Folder.allCases.filter { $0.isTaken(settings.flag(SystemBackup.row)) }
 		}

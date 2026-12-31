@@ -84,9 +84,12 @@ function nameOf(file) {
 	return SOURCES.some((folder) => file.startsWith(folder + path.sep)) ? path.basename(file) : null;
 }
 
-/** Runs the tests without a measure, as a Mac does. */
-function plain() {
-	run('swift', ['test', ...PLACES, ...FLAGS]);
+/**
+ * Runs the tests without a measure, as a Mac does.
+ * @param {string} [suite] The only one to run.
+ */
+function plain(suite) {
+	run('swift', ['test', ...PLACES, ...FLAGS, ...(suite ? ['--filter', suite] : [])]);
 }
 
 /**

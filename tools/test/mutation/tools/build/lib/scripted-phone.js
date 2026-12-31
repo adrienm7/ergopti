@@ -167,7 +167,14 @@ export function scriptedPhone(t, { api = 34, fault = () => undefined, env = {} }
 		load(toolOf('android', name), {
 			main,
 			process: fakeProcess({ argv: ['node', name, ...argv], env }),
-			fakes: { fs, '#paths': box.paths, './phone.cjs': Phone, ...fakes }
+			fakes: {
+				...{ fs, '#paths': box.paths, './phone.cjs': Phone },
+				'./carried-files.cjs': {
+					COMPLETE: 'complete',
+					variant: () => env.PHONE_DATA ?? 'light'
+				},
+				...fakes
+			}
 		});
 	const out = (...parts) => box.at('ergoptia.android', 'out', ...parts);
 	return { phone, box, Phone, run, out };

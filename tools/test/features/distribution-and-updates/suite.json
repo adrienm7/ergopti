@@ -289,7 +289,7 @@
 		},
 		{
 			"id": "js-0305",
-			"ordinal": 318,
+			"ordinal": 319,
 			"name": "PTY process groups escalate and reap bounded descendants",
 			"cmd": "node",
 			"args": ["tools/test/test-pty-process-group-escalation.cjs"],
@@ -298,7 +298,7 @@
 		},
 		{
 			"id": "js-0318",
-			"ordinal": 331,
+			"ordinal": 332,
 			"name": "macOS guardian preserves public strict and offline signature flags",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-guardian-signature-flags.cjs"],
@@ -306,7 +306,7 @@
 		},
 		{
 			"id": "bundle-trusted-types",
-			"ordinal": 335,
+			"ordinal": 336,
 			"name": "a compiled boot trusts on size and date no bundled file Windows runs, and every type shipped is classed",
 			"cmd": "node",
 			"args": ["tools/test/test-bundle-trusted-types.cjs"],
@@ -315,7 +315,7 @@
 		},
 		{
 			"id": "js-0342",
-			"ordinal": 357,
+			"ordinal": 358,
 			"name": "Windows children inherit only their own streams and a held capture is retried, not an error",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-child-handle-inheritance.cjs"],
@@ -339,7 +339,7 @@
 		},
 		{
 			"id": "js-0365",
-			"ordinal": 374,
+			"ordinal": 375,
 			"name": "changelog release notes render as sanitized Markdown (DOM-only, repository links only)",
 			"cmd": "node",
 			"args": ["tools/test/test-changelog-markdown.cjs"],
@@ -371,7 +371,7 @@
 		},
 		{
 			"id": "js-0371",
-			"ordinal": 379,
+			"ordinal": 380,
 			"name": "Versions page: tabs change the view, the banner subscribes through the host",
 			"cmd": "node",
 			"args": ["tools/test/test-changelog-channel-sync.cjs"],
@@ -536,7 +536,7 @@
 		},
 		{
 			"id": "js-macos-field-run-contract",
-			"ordinal": 491,
+			"ordinal": 492,
 			"name": "the macOS field report collector and the developer app's field run share one request and result contract",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-field-run-contract.cjs"],
@@ -554,7 +554,7 @@
 		},
 		{
 			"id": "js-windows-dev-script",
-			"ordinal": 494,
+			"ordinal": 495,
 			"name": "Windows developer runner starts this clone's Ergoptia.ahk with the shared developer variable",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-windows-dev-script.cjs"],
@@ -596,7 +596,7 @@
 		},
 		{
 			"id": "js-field-log-scrub",
-			"ordinal": 504,
+			"ordinal": 505,
 			"name": "a field report pushes no typed text: every driver's log spelling is scrubbed and the collectors copy no raw log",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-field-log-scrub.cjs"],
@@ -637,7 +637,7 @@
 		},
 		{
 			"id": "js-app-cloner-managed-python",
-			"ordinal": 558,
+			"ordinal": 559,
 			"name": "App Cloner refuses to start without the managed Python, never executes /usr/bin/python3, and its clones exec the versionless link",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-app-cloner-managed-python.cjs"],
@@ -645,7 +645,7 @@
 		},
 		{
 			"id": "js-windows-builder-boundaries",
-			"ordinal": 560,
+			"ordinal": 561,
 			"name": "Windows native builders enter literal paths and refuse a mistyped manifest schema",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-windows-builder-boundaries.cjs"],
@@ -842,8 +842,16 @@
 			"requires": ["pwsh"]
 		},
 		{
+			"id": "js-language-files",
+			"ordinal": 1461,
+			"name": "language files of the phone keyboards: the signed catalog, what a phone does with it, and what is published",
+			"cmd": "node",
+			"args": ["tools/test/test-language-files.cjs"],
+			"repro": "npm run test:language-files"
+		},
+		{
 			"id": "site-page-bundles",
-			"ordinal": 1480,
+			"ordinal": 1481,
 			"name": "a Lab page the site publishes loads every script once and in order from a few files, and the registry's index holds its layouts",
 			"cmd": "node",
 			"args": ["tools/test/test-site-page-bundles.cjs"],

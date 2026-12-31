@@ -34,7 +34,14 @@ for (const [change, why] of [
 ])
 	assert.equal(verdict({ ...finished, ...change }, NOW).remove, false, `${why} keeps the branch`);
 // What every branch of the repository but the sessions' own must outlive.
-assert.deepEqual(LASTING, ['main', 'dev', 'gh-pages', 'sparkle-appcasts', 'coordination']);
+assert.deepEqual(LASTING, [
+	'main',
+	'dev',
+	'gh-pages',
+	'sparkle-appcasts',
+	'language-files',
+	'coordination'
+]);
 assert.equal(QUIET_MS, 86400000, 'a day');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'finished-branches-'));

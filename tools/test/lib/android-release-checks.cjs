@@ -22,14 +22,14 @@ const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const YAML = require('yaml');
-const { gather, mappingAsset } = require('../../build/android.cjs');
+const { gather, gatherCompanions, mappingAsset } = require('../../build/android.cjs');
 const { ANDROID_JOB } = require('../../ci/scope/part-plan.cjs');
 const products = require('../../lib/product/products.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { PACKAGE_RULES } = require('./ci-release-jobs.cjs');
 
-const { APK: ANDROID_APK, MAPPING } = require(
-	repoPaths.abs('ergoptia.android', 'tools', 'build-apk.cjs')
-);
+const { MAPPING, apkOf } = require(repoPaths.abs('ergoptia.android', 'tools', 'build-apk.cjs'));
+const ANDROID_APK = apkOf('complete');
 
 const actionPath = (name) => repoPaths.rel('github', `actions/${name}`);
 const readYaml = (file) =>
@@ -64,20 +64,49 @@ function checkAction() {
 	const keyed = steps.filter((step) => JSON.stringify(step).includes('inputs.keystore'));
 	assert.deepEqual(
 		keyed.map(({ name }) => name),
-		['Require the signing key of a release', 'Sign the APK of the release'],
+		[
+			'Require the signing key of a release',
+			'Open the signing key of a release',
+			'Sign the APK of the release',
+			'Sign the light APK of the release'
+		],
 		'The key reaches no test and no package'
 	);
-	const upload = steps.find((step) => step.with?.name === 'assets-android');
-	assert.equal(upload.if, "inputs.release == 'true'");
+	const [, opened, complete, light] = keyed;
+	assert.match(opened.run, /^node tools\/build\/android\.cjs check-key$/m);
+	assert.ok(
+		steps.indexOf(opened) < steps.findIndex(({ run }) => run === 'npm run test:android'),
+		'a key that cannot sign is told before the long build'
+	);
+	assert.equal(complete.env.PHONE_DATA, undefined, 'the one everybody gets comes first');
+	assert.equal(light.env.PHONE_DATA, 'light');
+	const fonts = steps.find(({ run }) => run?.includes('make-emoji-fonts.mjs'));
+	assert.ok(steps.indexOf(fonts) < steps.indexOf(complete), 'its fonts are made before it');
+	assert.ok(fonts.run.includes('"$RUNNER_TEMP/emoji-fonts" --carried'));
+	assert.equal(complete.env.PHONE_FONTS_FOLDER, '${{ runner.temp }}/emoji-fonts');
+	assert.ok(
+		steps.every((step) => step['continue-on-error'] === undefined),
+		'a failure is seen'
+	);
+	assert.equal(complete.env.UPDATE_SIGNING_KEY, undefined, 'it carries what is published already');
 	const suffix = ANDROID_APK.slice(products.name('app', 'asset_stem').length);
-	assert.deepEqual(upload.with.path.trim().split('\n'), [
-		`\${{ runner.temp }}/android-apk/*${suffix}`,
-		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`,
-		// The languages and the pictures the app downloads: the publication attaches every file it receives.
-		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-words-*.gz')}`,
-		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-pictures.zip')}`,
-		`\${{ runner.temp }}/android-apk/*${mappingAsset(suffix, MAPPING)}`
-	]);
+	const uploaded = (artifact, ...endings) => {
+		const upload = steps.find((step) => step.with?.name === artifact);
+		assert.equal(upload.if, "inputs.release == 'true'");
+		assert.equal(upload.with['if-no-files-found'], 'error');
+		assert.deepEqual(
+			upload.with.path.trim().split('\n'),
+			endings.map((ending) => `\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', ending)}`)
+		);
+		return steps.indexOf(upload);
+	};
+	const kept = uploaded(
+		'assets-android',
+		...['.apk', '.apk.sha256', mappingAsset('.apk', MAPPING)]
+	);
+	assert.ok(kept < steps.indexOf(light), 'no light one goes out without the complete one');
+	const last = uploaded('assets-android-light', '-light.apk', '-light.apk.sha256');
+	assert.ok(last > steps.indexOf(light));
 	const publisher = repoPaths.abs('github', 'actions/publish-release/action.yml');
 	assert.ok(
 		fs
@@ -92,24 +121,26 @@ function checkRelease() {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'android-release-'));
 	try {
 		const [out, folder] = [path.join(root, 'out'), path.join(root, 'release')];
-		for (const beside of ['languages', 'pictures'])
-			fs.mkdirSync(path.join(out, beside), { recursive: true });
-		const made = { 'a-android.apk': 'app', 'a.aab': 'bundle', 'mapping.txt': 'lines' };
-		const beside = { 'languages/a-words-fr.gz': 'words', 'pictures/a-pictures.zip': 'drawings' };
-		for (const [name, text] of Object.entries({ ...made, ...beside }))
+		const names = { APK: 'a-android.apk', BUNDLE: 'a.aab', MAPPING: 'mapping.txt' };
+		fs.mkdirSync(out);
+		for (const [name, text] of [
+			...[
+				['a-android.apk', 'app'],
+				['a.aab', 'bundle']
+			],
+			...[['mapping.txt', 'lines']]
+		])
 			fs.writeFileSync(path.join(out, name), text);
-		gather(out, folder, { APK: 'a-android.apk', BUNDLE: 'a.aab', MAPPING: 'mapping.txt' });
+		assert.match(gather(out, folder, names.APK), /^0\.0 MB, SHA-256 [0-9a-f]{64}$/);
+		assert.deepEqual(fs.readdirSync(folder).sort(), ['a-android.apk', 'a-android.apk.sha256']);
+		gatherCompanions(out, folder, names);
 		assert.deepEqual(fs.readdirSync(folder).sort(), [
-			...['a-android-mapping.txt.gz', 'a-android.apk', 'a-android.apk.sha256'],
-			...['a-pictures.zip', 'a-words-fr.gz', 'a.aab']
+			...['a-android-mapping.txt.gz', 'a-android.apk', 'a-android.apk.sha256', 'a.aab']
 		]);
 		const lines = fs.readFileSync(path.join(folder, 'a-android-mapping.txt.gz'));
 		assert.equal(zlib.gunzipSync(lines).toString(), 'lines');
 		fs.rmSync(path.join(out, 'mapping.txt'));
-		assert.throws(
-			() => gather(out, folder, { APK: 'a-android.apk', BUNDLE: 'a.aab', MAPPING: 'mapping.txt' }),
-			/ENOENT.*mapping\.txt/
-		);
+		assert.throws(() => gatherCompanions(out, folder, names), /ENOENT.*mapping\.txt/);
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}
@@ -127,24 +158,22 @@ function call(file, job) {
 	return { body, step };
 }
 
-/** A change's red is fatal; a release goes on without the app, and says it. */
+/** A change's red is fatal, and so is that of a stable release; a prerelease goes on without the app, and says it. */
 function checkCallers() {
 	const tests = call('ci.yml', 'android');
 	assert.equal(tests.body.name, ANDROID_JOB, 'The change plan reads this job as the proof');
 	assert.equal(tests.step['continue-on-error'], undefined);
 	assert.deepEqual(tests.step.with, { release: 'false' });
-	for (const [file, job, publisher, plan] of [
-		['ci-release.yml', 'android-apk', 'release', 'publication-plan'],
-		['prerelease-fast.yml', 'android', 'publish', 'plan']
+	for (const [file, job, publisher, { goesOn, required }] of [
+		['ci-release.yml', 'android-apk', 'release', PACKAGE_RULES],
+		// Never a stable release (test-prerelease-fast-workflow.cjs).
+		['prerelease-fast.yml', 'android', 'publish', { goesOn: true, required: 'false' }]
 	]) {
-		const { step } = call(file, job);
-		assert.equal(step['continue-on-error'], true, `${file}: the release goes on`);
+		const { body, step } = call(file, job);
+		assert.equal(body['continue-on-error'], undefined, `${file}: a red job stops Publish`);
+		assert.equal(step['continue-on-error'], goesOn, `${file}: only a prerelease goes on`);
 		assert.equal(step.with.release, 'true');
-		assert.equal(
-			step.with.tag,
-			`\${{ needs.${plan}.outputs.tag }}`,
-			'The app downloads from there'
-		);
+		assert.equal(step.with.required, required);
 		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
 		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the APK`);
 	}

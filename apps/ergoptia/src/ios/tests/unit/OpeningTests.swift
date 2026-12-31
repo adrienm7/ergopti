@@ -24,9 +24,10 @@ final class OpeningTests: XCTestCase {
 
 	/// What KeyboardViewController reads before its first drawing, for a user who changed nothing.
 	private func open() throws -> (model: KeyboardModel, hotstrings: Hotstrings, field: Field) {
-		let settings = try Settings(carried.catalog())
-		let words = try carried.words(settings, phone: ["fr-FR"])
-		let hotstrings = Hotstrings { [carried] in try! carried.fill($0, settings) }
+		let catalog = try carried.catalog()
+		let settings = try Settings(catalog)
+		let words = try carried.words(settings, catalog, phone: ["fr-FR"], served: Fixtures.served)
+		let hotstrings = Hotstrings { [carried] in try! carried.fill($0, settings, served: Fixtures.served) }
 		let field = Field()
 		let typist = Typist(
 			layout: try carried.layout(settings.layout, settings), hotstrings: hotstrings, spaces: try carried.spaces(),
@@ -37,7 +38,7 @@ final class OpeningTests: XCTestCase {
 	/// Against the time to put the same hotstrings in a plain table: like ours it takes memory and hashes texts, so a
 	/// computer that is slower, or busy with something else, slows both alike.
 	func testReadsInItsBudget() throws {
-		let texts = try Fixtures.usualFamilies().map { try Fixtures.text("hotstrings/\($0).tsv") }
+		let texts = try Fixtures.usualLines()
 		let settings = try Settings(carried.catalog())
 		var count = 0
 		let times = try shortest([
@@ -51,7 +52,7 @@ final class OpeningTests: XCTestCase {
 				count = table.count
 			},
 			{ _ = try self.open() },
-			{ try self.carried.fill(Hotstrings(), settings) },
+			{ try self.carried.fill(Hotstrings(), settings, served: Fixtures.served) },
 		])
 		XCTAssertGreaterThan(count, 1000)
 		let (first, rest) = (times[1] / times[0], times[2] / times[0])
@@ -113,7 +114,7 @@ final class OpeningTests: XCTestCase {
 		var settings = try Settings(carried.catalog())
 		settings.hotstrings = [.init(trigger: "zzq★", output: "fini"), .init(trigger: "zzq", output: "mot")]
 		let hotstrings = Hotstrings()
-		try carried.fill(hotstrings, settings)
+		try carried.fill(hotstrings, settings, served: Fixtures.served)
 		XCTAssertEqual(hotstrings.match("zzq", "★")?.insert, "fini")
 		XCTAssertEqual(hotstrings.match("zzq", " ")?.insert, "mot ")
 	}
@@ -142,19 +143,64 @@ final class OpeningTests: XCTestCase {
 		for draws in [false, true] {
 			var settings = try Settings(carried.catalog())
 			settings["glideWords"] = .flag(draws)
-			XCTAssertNotNil(try carried.words(settings, phone: []))
+			XCTAssertNotNil(try carried.words(settings, carried.catalog(), phone: [], served: Fixtures.served))
 		}
 	}
 
 	/// The layout of the user's own file is read instead of one of the library.
 	func testALayoutOfTheUser() throws {
 		let settings = try Settings(carried.catalog())
-		let own = try Layout(id: "own", json: carried.data("layouts/ergopti.json"))
-		XCTAssertEqual(try carried.layout("own", settings, own: own).name, try carried.layout("ergopti", settings).name)
+		let own = try Layout(id: "own", json: Data(#"{"name":"À moi","rows":{"KeyA":["a","A"]},"dead":{}}"#.utf8))
+		XCTAssertEqual(try carried.layout("own", settings, own: own).name, "À moi")
 	}
 
 	/// The cells of a layout of braille come from a file of their own.
 	func testALayoutOfBrailleReadsItsCells() throws {
-		XCTAssertNotNil(try carried.layout("board-braille", Settings(carried.catalog())).big)
+		XCTAssertNotNil(try carried.layout("board-braille", Settings(carried.catalog()), served: Fixtures.served).big)
+	}
+
+	/// What it read badly, by what it was.
+	private final class Told: @unchecked Sendable {
+		var what: [String] = []
+	}
+
+	/// A language still to come offers nothing, and the keys write with the usual layout: nothing is told, nothing stops.
+	func testTheKeyboardWritesBeforeItsLanguagesCome() throws {
+		let told = Told()
+		let carried = Carried(folder: Fixtures.resources) { what, _ in told.what.append(what) }
+		let settings = try Settings(carried.catalog())
+		XCTAssertFalse(try carried.words(settings, carried.catalog(), phone: [], served: [:]).knows("bonjour"))
+		let hotstrings = Hotstrings()
+		try carried.fill(hotstrings, settings, served: [:])
+		XCTAssertNil(hotstrings.match("bjr", "★"))
+		XCTAssertGreaterThan(hotstrings.count, 0, "those of no language are in the application")
+		XCTAssertEqual(try carried.layout("gallium", served: [:]).name, try carried.layout(Settings.usualLayout, served: [:]).name)
+		XCTAssertEqual(told.what, [])
+		XCTAssertThrowsError(try Carried(folder: Fixtures.ready).layout("gallium", served: [:]))
+	}
+
+	/// A file that cannot be read counts as still to come, and is told.
+	func testADamagedLanguageStopsNothing() throws {
+		let told = Told()
+		let carried = Carried(folder: Fixtures.resources) { what, _ in told.what.append(what) }
+		let settings = try Settings(carried.catalog())
+		let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: folder) }
+		let damaged = Dictionary(uniqueKeysWithValues: ["words.fr", "hotstrings.fr", Carried.allLayouts].map { ($0, folder) })
+		XCTAssertFalse(try carried.words(settings, carried.catalog(), phone: [], served: damaged).knows("bonjour"))
+		XCTAssertNoThrow(try carried.fill(Hotstrings(), settings, served: damaged))
+		XCTAssertEqual(try carried.layout("gallium", served: damaged).name, try carried.layout(Settings.usualLayout, served: [:]).name)
+		XCTAssertEqual(Set(told.what), ["words", "hotstrings", "layouts"])
+	}
+
+	/// The languages that came are read: their words, their hotstrings and the other layouts.
+	func testTheLanguagesThatCameServe() throws {
+		let settings = try Settings(carried.catalog())
+		XCTAssertTrue(try carried.words(settings, carried.catalog(), phone: [], served: Fixtures.served).knows("bonjour"))
+		let hotstrings = Hotstrings()
+		try carried.fill(hotstrings, settings, served: Fixtures.served)
+		XCTAssertEqual(hotstrings.match("bjr", "★")?.insert, "bonjour")
+		XCTAssertEqual(try carried.layout("gallium", served: Fixtures.served).name, try Fixtures.layout("gallium").name)
 	}
 }

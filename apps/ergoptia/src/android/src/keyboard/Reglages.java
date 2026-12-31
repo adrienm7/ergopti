@@ -32,7 +32,6 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.json.JSONArray;
 import org.json.JSONException;
 
 /** The page of the app: a menu whose every line opens its own page; both stand side by side on a wide screen. */
@@ -480,7 +479,8 @@ public final class Reglages
 		if (!both && mode != Mode.now(prefs, wide)) state(Mode.now(prefs, wide));
 		if (i == MENU) return;
 		body.removeAllViews();
-		Languages.changed = EmojiStyle.changed = null;
+		LanguageFiles.changed = setup;
+		EmojiStyle.changed = null;
 		ui.begin(body);
 		title.setText(PAGES[i]);
 		if (android.os.Build.VERSION.SDK_INT >= 28) right.setAccessibilityPaneTitle(PAGES[i]);
@@ -585,7 +585,7 @@ public final class Reglages
 	/** Draws a page nobody sees, for the search to read its lines; the one in sight keeps all it holds. */
 	private void unseen(int i, Finder.Listener lines) {
 		LinearLayout seen = body;
-		Runnable changed = Languages.changed,
+		Runnable changed = LanguageFiles.changed,
 			styled = EmojiStyle.changed;
 		String one = only;
 		WordsPage list = words;
@@ -603,7 +603,7 @@ public final class Reglages
 			settings.whole = every;
 			words = list;
 			only = one;
-			Languages.changed = changed;
+			LanguageFiles.changed = changed;
 			EmojiStyle.changed = styled;
 			body = seen;
 			ui.begin(body);
@@ -729,8 +729,11 @@ public final class Reglages
 		for (InputMethodInfo i : ime().getEnabledInputMethodList()) on |= i.getPackageName().equals(getPackageName());
 		String now = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
 		boolean mine = on && now != null && now.startsWith(getPackageName() + "/");
-		if (!mine) {
+		String coming = LanguageRows.coming(this);
+		if (!mine || !coming.isEmpty()) {
 			ui.card("Mise en route");
+		}
+		if (!mine) {
 			ui.note(
 				on ? "✓ Clavier activé. Il reste à le choisir." : "Deux étapes : l’activer dans Android, puis le choisir."
 			);
@@ -753,6 +756,8 @@ public final class Reglages
 				}
 			);
 		}
+		setup = null;
+		if (!mine || !coming.isEmpty()) languagesToCome(mine);
 		if (prefs.getBoolean("captures", Shared.Defaults.CAPTURES) && !Captures.allowed(this)) {
 			ui.card("À autoriser");
 			ui.link(
@@ -822,7 +827,7 @@ public final class Reglages
 			prefs.getBoolean(Stats.ON, Shared.Defaults.STATS) ? "Vitesse, touches, erreurs, sur cet appareil" : "Désactivées"
 		);
 		entry(BACKUP, "Profils, exporter, importer, revenir en arrière");
-		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
+		entry(PRIVACY, internet());
 		ui.menu("Android");
 		ui.link(
 			"Claviers d’Android",
@@ -871,6 +876,26 @@ public final class Reglages
 		);
 	}
 
+	/** Tells the menu how far the words of the languages are; null when nothing is to come. */
+	private Runnable setup;
+
+	/** All that is left to choose for a first start: the layout and the languages, whose words then come by themselves. */
+	private void languagesToCome(boolean mine) {
+		if (!mine) ui.link(Shared.FreshWords.SETUP_LAYOUT, "", Store.layout(this).name, go(LAYOUTS));
+		ui.link(Shared.FreshWords.SETUP_LANGUAGES, "", LanguageRows.chosen(this), go(SUGGESTIONS));
+		final TextView left = ui.note("");
+		left.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+		setup = new Runnable() {
+			public void run() {
+				String now = LanguageRows.coming(Reglages.this);
+				left.setVisibility(now.isEmpty() ? View.GONE : View.VISIBLE);
+				if (!now.contentEquals(left.getText())) left.setText(now);
+			}
+		};
+		setup.run();
+		if (page == MENU) LanguageFiles.changed = setup;
+	}
+
 	private void entry(int i, String now) {
 		ui.entry(PAGE_ICONS[i], PAGES[i], now, wide && i == page, go(i));
 	}
@@ -890,6 +915,8 @@ public final class Reglages
 				}
 			}
 		);
+		String rest = LanguageFiles.status(this, "layouts", FileCatalog.ALL);
+		if (!rest.isEmpty()) ui.note(Shared.FreshWords.LAYOUTS.replace("{status}", rest));
 		Big big = Store.layout(this).big;
 		if (big != null && big.teaches()) ui.link(
 			"Apprendre les gestes",
@@ -1859,7 +1886,18 @@ public final class Reglages
 			}
 		);
 		ui.card("Hotstrings fournies");
-		for (Store.Family f : Store.FAMILIES) ui.toggle(f.name, f.hint, "family_" + f.id, Store.family(this, f.id));
+		for (Store.Family f : Store.FAMILIES)
+			ui.toggle(
+				f.name,
+				hint(f),
+				"family_" + f.id,
+				Store.family(this, f.id),
+				new Act() {
+					void run() {
+						LanguageFiles.sync(Reglages.this);
+					}
+				}
+			);
 		ui.toggle(Shared.Dates.NAME, Shared.Dates.HINT, Dates.ON, Shared.Dates.ON);
 		ui.link(
 			Shared.Texts.HOTSTRINGS_FIND,
@@ -1871,6 +1909,14 @@ public final class Reglages
 				}
 			}
 		);
+	}
+
+	/** What a family does, and what its file waits for while it is still to come. */
+	private String hint(Store.Family f) {
+		String language = Store.language(f.id);
+		if (language == null || !Store.family(this, f.id)) return f.hint;
+		String coming = LanguageFiles.status(this, LanguageFiles.HOTSTRINGS, language);
+		return coming.isEmpty() ? f.hint : f.hint + "\n" + coming;
 	}
 
 	/** Adds a hotstring, or changes the one at `n`. */
@@ -1969,6 +2015,7 @@ public final class Reglages
 	public void fill(String slot) {
 		if (slot.equals("tools")) tools();
 		else if (slot.equals("languages")) languages();
+		else if (slot.equals("freshWords")) LanguageRows.fresh(this, ui);
 		else if (slot.equals("learned")) learnedWords();
 		else if (slot.equals("forget")) forget();
 		else if (slot.equals("addresses")) addresses();
@@ -2332,14 +2379,29 @@ public final class Reglages
 		settings.draw(mode, "voice");
 	}
 
+	/** What the Internet serves here, in a few words. */
+	private String internet() {
+		boolean gifs = Web.on(prefs);
+		if (LanguageFiles.complete(this)) return gifs
+			? Shared.FreshWords.ANDROID_FOR_GIFS
+			: Shared.FreshWords.ANDROID_NEVER;
+		return gifs ? Shared.FreshWords.ANDROID_FOR_WORDS_AND_GIFS : Shared.FreshWords.ANDROID_FOR_WORDS;
+	}
+
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail, les textes copiés, les images copiées et celles ajoutées à « Mes images » ; chacun se vide ou se désactive dans sa page. Les statistiques de frappe, activées à l’origine, ne gardent que des nombres pour chaque jour : jamais le texte, ni l’application où il est écrit, ni rien d’un mot de passe ou d’un champ privé. Elles se désactivent et s’effacent dans « Statistiques de frappe ». Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Un mot de passe copié, ou un texte qu’Android signale comme sensible, reste une heure dans l’historique, chiffré ; cette durée se change ou se coupe, et le clavier le propose dans les champs de mot de passe. Les mots de passe tapés ne sont gardés que si leur option est activée. L’écran verrouillé n’ajoute rien et ne montre rien. Internet sert à deux choses. L’application télécharge depuis GitHub les mots des langues choisies, le style d’emojis choisi et les images des thèmes, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail, les textes copiés, les images copiées et celles ajoutées à « Mes images » ; chacun se vide ou se désactive dans sa page. Les statistiques de frappe, activées à l’origine, ne gardent que des nombres pour chaque jour : jamais le texte, ni l’application où il est écrit, ni rien d’un mot de passe ou d’un champ privé. Elles se désactivent et s’effacent dans « Statistiques de frappe ». Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Un mot de passe copié, ou un texte qu’Android signale comme sensible, reste une heure dans l’historique, chiffré ; cette durée se change ou se coupe, et le clavier le propose dans les champs de mot de passe. Les mots de passe tapés ne sont gardés que si leur option est activée. L’écran verrouillé n’ajoute rien et ne montre rien. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
-			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
+			LanguageFiles.complete(this)
+				? Shared.FreshWords.ANDROID_COMPLETE
+				: Shared.FreshWords.PRIVACY + " " + Shared.FreshWords.ANDROID_STYLES
 		);
+		ui.card(Shared.FreshWords.ANDROID_GIF_SEARCH);
+		ui.note(Shared.FreshWords.ANDROID_GIFS);
+		ui.card(Shared.FreshWords.ANDROID_VOICES);
+		ui.note(Shared.FreshWords.ANDROID_VOICE);
 		try {
 			ui.card("Version");
 			ui.note(label() + " " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
@@ -2473,15 +2535,8 @@ public final class Reglages
 	protected void onResume() {
 		super.onResume();
 		prefs.registerOnSharedPreferenceChangeListener(this);
-		Languages.sync(this);
+		LanguageFiles.sync(this);
 		EmojiStyle.sync(this);
-		Drawings.changed = new Runnable() {
-			public void run() {
-				ground.refresh(picture.colors);
-				looks.drawn();
-			}
-		};
-		Drawings.FILES.sync(this);
 		picture.setLayout(Store.layout(this));
 		redraw();
 		ground.live(true);
@@ -2494,7 +2549,6 @@ public final class Reglages
 	protected void onPause() {
 		prefs.unregisterOnSharedPreferenceChangeListener(this);
 		ground.live(false);
-		Drawings.changed = null;
 		super.onPause();
 	}
 

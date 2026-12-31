@@ -32,7 +32,8 @@ const HEAP =
 /** What a keyboard says of one opening over a ground, then of the keys typed there. */
 const figures = (ground) =>
 	['first', 'again'].map(
-		(when) => `opening ${when} over ${ground}: 80 ms
+		(when) => `built in 70 ms
+opening ${when} over ${ground}: 80 ms
 memory two seconds later: 20480 KB, at most 30720 KB
 pace of key: 3.0 ms, at most 9.5 ms, 5 times
 pace of drawing: 1.2 ms, at most 4.0 ms, 9 times`
@@ -41,6 +42,7 @@ const FIGURES = [...figures('color'), ...figures('picture')].join('\n');
 /** What the keyboard and its app say of each folder of a backup, for both choices. */
 const BACKUPS = ['own', 'group', 'apart']
 	.flatMap((folder) => [true, false].map((asked) => `backup.${folder}.${asked}.${asked}`))
+	.concat('backup.again.false.false')
 	.join('\n');
 const LEAVES = 'testLeavesTheBackupsOfIOS';
 /** What the tool reads in the checkout, which it asks to the sandbox. */
@@ -350,7 +352,7 @@ test('a runner that gave up before the first test is started once more, a failed
 test('figures that are missing are red', async (t) => {
 	const { code, err } = await simulated(t, {
 		argv: ['figures'],
-		answer: (line) => (line.includes('--start') ? 'nothing\n' : undefined)
+		answer: (line) => (line.includes('--start') ? 'built in 70 ms\n' : undefined)
 	});
 	assert.equal(code, 1);
 	assert.match(err[0], /^figures: no figure over a color for: first, again/);

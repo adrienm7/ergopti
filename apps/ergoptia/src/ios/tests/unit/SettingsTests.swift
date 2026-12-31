@@ -28,6 +28,16 @@ final class SettingsTests: XCTestCase {
 		return [keys.left, 0, keys.left + keys.width, 200 - sizes.below]
 	}
 
+	/// Only an application that downloads its words shows what looks for newer ones.
+	func testACompleteApplicationShowsNoRowOfTheLightOne() throws {
+		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
+		func rows(_ isComplete: Bool) -> [SettingsCatalog.Row] { catalog.shown(isComplete: isComplete).pages.flatMap(\.rows) }
+		XCTAssertEqual(rows(false).count, catalog.pages.flatMap(\.rows).count)
+		XCTAssertTrue(rows(false).contains { $0.light == true })
+		XCTAssertFalse(rows(true).contains { $0.light == true })
+		XCTAssertEqual(rows(true).count, rows(false).filter { $0.light != true }.count)
+	}
+
 	func testTheSideFollowsTheSpaceUntilItIsChosen() throws {
 		var settings = try settings { $0["space"] = .number(10) }
 		XCTAssertEqual(settings.number("sideFold"), 10)

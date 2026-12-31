@@ -62,6 +62,14 @@ const WORKFLOW = path.join(ROOT, '.github', 'actions', 'publish-release', 'actio
 const BODY_STEP = 'Write release body with platform sections';
 const signing = require('../ci/release/windows-stable-signing.cjs');
 const { stageOf } = require('../lib/platform-stages.cjs');
+const {
+	ANDROID_APK,
+	LIGHT_APK,
+	OPTIONAL_ASSETS,
+	checkIosSection,
+	checkPhoneFiles,
+	checkWords
+} = require('./lib/release-package-sections.cjs');
 const crypto = require('node:crypto');
 const MIN_VECTORS = 8;
 const EN = fillCatalogue(
@@ -69,8 +77,6 @@ const EN = fillCatalogue(
 		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 	)
 );
-/** The one optional file of a release. */
-const ANDROID_APK = `${products.name('app', 'asset_stem')}-android.apk`;
 const CI_ENV = {
 	VERSION: '1.2.3',
 	TAG: 'v1.2.3',
@@ -304,9 +310,10 @@ function buildCiBody(
 			continue;
 		}
 
-		// The APK of the release is there only when its job signed one.
-		if (trimmed === `if [ -s release-assets/${ANDROID_APK} ]; then`) {
-			conditions.push(env.ANDROID_APK === true);
+		// A package and its section are there only when the job that makes it succeeded.
+		const asset = /^if \[ -s release-assets\/(\S+) \]; then$/.exec(trimmed)?.[1];
+		if (asset in OPTIONAL_ASSETS) {
+			conditions.push(env[OPTIONAL_ASSETS[asset]] === true);
 			continue;
 		}
 		// `[ -s file ]` is true for a non-empty changelog file only.
@@ -450,6 +457,10 @@ function checkCiBody(modules) {
 	);
 }
 
+/** The downloads of a release that has these packages. */
+const downloadsOf = (more) =>
+	loadModules().splitReleaseBody(buildCiBody({ ...CI_ENV, ...more }, CHANGELOG_MD)).downloads;
+
 /** The Android section is there with its APK alone, under the stage of its system. */
 function checkAndroidSection(modules) {
 	const heading = '#### Android — ';
@@ -463,6 +474,16 @@ function checkAndroidSection(modules) {
 				`${heading}${products.name('app', 'display')}\n\n${stageOf('android').notice}\n`
 			),
 		'the APK must come with its section and the stage of the app'
+	);
+	const rows = (text) => text.split('\n').filter((line) => line.startsWith(`| [${LIGHT_APK}`));
+	expect(rows(downloads).length === 0, 'a release without the light APK must not link it');
+	const both = modules.splitReleaseBody(
+		buildCiBody({ ...env, LIGHT_APK: true }, CHANGELOG_MD)
+	).downloads;
+	expect(rows(both).length === 2, 'the light APK comes with its checksum');
+	expect(
+		both.includes(`${ANDROID_APK}.sha256) | Its SHA-256 checksum |\n| [${LIGHT_APK}]`),
+		'the four files stand in one table'
 	);
 }
 
@@ -1034,6 +1055,9 @@ for (const [name, check] of [
 	['CI body', checkCiBody],
 	['artifact-bound unsigned qualification body', checkUnsignedQualificationBody],
 	['Android section', checkAndroidSection],
+	['iOS section', () => checkIosSection(downloadsOf, expect)],
+	['words of the computers', () => checkWords(downloadsOf, CI_ENV.TAG, expect)],
+	['files of the languages', () => checkPhoneFiles(downloadsOf, CI_ENV.TAG, expect)],
 	['unmodelled statements', checkUnmodelledStatements],
 	['Atom bodies', checkAtomBodies],
 	['Versions page', checkVersionsPage],

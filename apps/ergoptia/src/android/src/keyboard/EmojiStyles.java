@@ -4,17 +4,15 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import java.io.IOException;
 import java.util.List;
 
-/** The choice of the style of the emojis: each is seen by six of its emojis, with its weight and who drew it. */
+/** The choice of the style of the emojis: each is seen by six of its emojis, with who drew it. */
 final class EmojiStyles {
 
 	private static final String SAID_PHONE = "Celui du téléphone",
@@ -70,13 +68,12 @@ final class EmojiStyles {
 	}
 
 	private void choose() {
-		Drawings.show(ui.a);
 		final AlertDialog[] d = new AlertDialog[1];
 		LinearLayout l = new LinearLayout(ui.a);
 		l.setOrientation(LinearLayout.VERTICAL);
 		l.setPadding(ui.px(12), ui.px(8), ui.px(12), 0);
 		String now = EmojiStyle.chosen(ui.a);
-		l.addView(line(d, EmojiStyle.PHONE, SAID_PHONE, "Rien à télécharger", now, written()));
+		l.addView(line(d, EmojiStyle.PHONE, SAID_PHONE, Shared.FreshWords.ANDROID_PHONE_STYLE, now, written()));
 		l.addView(
 			line(
 				d,
@@ -89,19 +86,19 @@ final class EmojiStyles {
 		);
 		List<EmojiStyle.Set> sets = EmojiStyle.sets(ui.a);
 		Bitmap sheet = sheet();
-		int side = sheet == null ? 0 : sheet.getHeight() / sets.size();
+		int side = sheet.getHeight() / sets.size();
 		for (int i = 0; i < sets.size(); i++) {
 			EmojiStyle.Set s = sets.get(i);
-			ImageView seen = null;
-			if (sheet != null) {
-				seen = new ImageView(ui.a);
-				seen.setImageBitmap(Bitmap.createBitmap(sheet, 0, i * side, sheet.getWidth(), side));
-				seen.setScaleType(ImageView.ScaleType.FIT_START);
-				seen.setAdjustViewBounds(true);
-				seen.setMaxHeight(ui.px(DRAWN));
-			}
-			String size = s.size() + ", " + s.share + " % des emojis";
-			l.addView(line(d, s.id, s.name, size + "\n" + s.credit, now, seen));
+			ImageView seen = new ImageView(ui.a);
+			seen.setImageBitmap(Bitmap.createBitmap(sheet, 0, i * side, sheet.getWidth(), side));
+			seen.setScaleType(ImageView.ScaleType.FIT_START);
+			seen.setAdjustViewBounds(true);
+			seen.setMaxHeight(ui.px(DRAWN));
+			// What it weighs matters to who downloads it.
+			String said =
+				(LanguageFiles.complete(ui.a) ? "" : s.size() + ", ") +
+				Shared.FreshWords.ANDROID_SHARE.replace("{share}", "" + s.share);
+			l.addView(line(d, s.id, s.name, said + "\n" + s.credit, now, seen));
 		}
 		l.addView(line(d, EmojiStyle.OWN, SAID_OWN, "Une police d’emojis en couleurs (.ttf)", now, null));
 		ScrollView all = new ScrollView(ui.a);
@@ -143,15 +140,9 @@ final class EmojiStyles {
 		return t;
 	}
 
-	/** The six emojis in each set; null while the pictures are not on the phone. */
 	private Bitmap sheet() {
-		try {
-			byte[] b = Drawings.read(ui.a, "emoji-styles.webp");
-			return b == null ? null : BitmapFactory.decodeByteArray(b, 0, b.length);
-		} catch (IOException e) {
-			Log.e("Clavier", "no picture of the emojis", e);
-			return null;
-		}
+		byte[] b = Store.carried(ui.a, "emoji-styles.webp");
+		return BitmapFactory.decodeByteArray(b, 0, b.length);
 	}
 
 	private View line(final AlertDialog[] d, final String id, String name, String help, String now, View seen) {

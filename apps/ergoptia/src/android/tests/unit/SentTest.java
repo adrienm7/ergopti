@@ -57,7 +57,12 @@ public class SentTest extends Bench {
 		android.content.Intent i = new android.content.Intent().putExtra(Reglages.PAGE, Reglages.PRIVACY);
 		Reglages a = org.robolectric.Robolectric.buildActivity(Reglages.class, i).setup().get();
 		String page = texts(a.getWindow().getDecorView());
-		for (String what : new String[] { "les mots cherchés", "la clé personnelle", "la langue", "pour Klipy, son pays" })
+		for (String what : new String[] {
+			"les mots cherchés",
+			"votre clé",
+			"votre langue",
+			"Klipy reçoit aussi votre pays",
+		})
 			Assert.assertTrue(what, page.contains(what));
 	}
 

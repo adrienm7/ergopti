@@ -78,8 +78,7 @@ export const DOWNLOADS = Object.freeze({
 	},
 	ios: {
 		app: RELEASES,
-		// The usual file, then the one that holds the words of every language.
-		appFiles: [`${app}-ios.ipa`, '-offline.ipa'],
+		appFiles: [`${app}-ios.ipa`],
 		optional: true,
 		layout: null
 	}

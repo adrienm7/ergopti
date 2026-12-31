@@ -23,6 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
+const Catalog = require(repoPaths.abs('tools.lib', 'language-file-catalog.cjs'));
 const { sequences } = require('./sequence-texts.cjs');
 const { texts: workflows } = require('./workflow-texts.cjs');
 
@@ -116,6 +117,7 @@ const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_
 const TYPOGRAPHY = repoPaths.abs('ergoptia.shared', 'hotstrings/data/typography.json');
 /** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
+const HOTSTRINGS = repoPaths.abs('hotstrings', '_generated/web/catalogue/index.json');
 const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants.toml');
 /** The rules of the file of words, which own how it begins and the most times a line may count. */
 const FILE_RULES = repoPaths.abs('dictionary.package', 'src', 'common/engine/learned_share.lua');
@@ -164,9 +166,13 @@ function wrapSymbols() {
 	};
 }
 
-/** The pages without the rows that this keyboard draws by code (Reglages.java); a page of such rows alone is gone. */
+/**
+ * The pages without the rows of other systems, nor those that this keyboard draws by code (Reglages.java); a page of such
+ * rows alone is gone.
+ */
 function drawnPages(pages) {
-	const isDrawn = ({ byCode }) => !byCode?.includes('android');
+	const isDrawn = ({ byCode, platforms }) =>
+		!byCode?.includes('android') && (!platforms || platforms.includes('android'));
 	return Object.fromEntries(
 		Object.entries(pages)
 			.map(([name, sections]) => [
@@ -285,6 +291,40 @@ function settingsTable(pages) {
 }
 
 /**
+ * What the keyboard knows of the files of the languages: the rules both phones share, where the files are, and the key
+ * that signs their list, which is that of the updates of the computers.
+ * @param {string} [key] Another key, for a build that nobody installs.
+ */
+function languageFiles(key) {
+	const { kinds, usual_layouts: _usual, ...policy } = Catalog.buildPolicy();
+	const signing = readJson(
+		repoPaths.abs('updater.package', 'catalog', 'common', 'asset_signing.json')
+	);
+	return {
+		...policy,
+		kinds: Object.entries(kinds).map(([id, { parts: _parts, ...kind }]) => ({ id, ...kind })),
+		// Where each part of a file is, by the name of its kind and its own.
+		part: Object.fromEntries(
+			Object.entries(kinds).map(([id, { parts }]) => [
+				id.replace('-', '_'),
+				Object.fromEntries(parts.map((name, place) => [name, place]))
+			])
+		),
+		address: Catalog.addressOf(policy),
+		releases: repoPaths.manifest.release_download,
+		signature_bytes: signing.signature_bytes,
+		key: key ?? signing.public_key_spki_base64
+	};
+}
+
+/** The language of each family of hotstrings that comes with one; the others are in the application. */
+function hotstringLanguages() {
+	const { families } = readJson(HOTSTRINGS);
+	const own = families.filter(({ language }) => language);
+	return { family: own.map(({ id }) => id), language: own.map(({ language }) => language) };
+}
+
+/**
  * The default of each setting, the one source of the value Java passes when it reads a setting
  * (`prefs.getBoolean("caps", Shared.Defaults.CAPS)`): test-phone-setting-defaults.cjs
  * refuses a default typed again in Java.
@@ -308,8 +348,11 @@ function defaultsTable(declared) {
 	return defaults;
 }
 
-/** The class the application compiles: every shared file, and the table of its settings. */
-function sharedClass() {
+/**
+ * The class the application compiles: every shared file, and the table of its settings.
+ * @param {string} [key] The key of the files of the languages, when it is not the published one.
+ */
+function sharedClass(key) {
 	const files = [
 		'shapes',
 		'arrangements',
@@ -328,11 +371,14 @@ function sharedClass() {
 		'gestures',
 		'strikes',
 		'drawn',
-		'dictation'
+		'dictation',
+		'fresh_words'
 	].map((name) => touch(`${name}.json`));
 	return javaClass(
 		[...files, touch('settings', 'choices.json'), touch('settings', 'profiles.json'), CLIPBOARD],
 		{
+			LanguageFiles: languageFiles(key),
+			HotstringLanguages: hotstringLanguages(),
 			Settings: settingsTable(settingsPages().pages),
 			Statistics: statistics(),
 			Workflows: workflows(),
@@ -345,4 +391,6 @@ function sharedClass() {
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics, texts, tuning });
+module.exports = Object.freeze({
+	...{ hotstringLanguages, languageFiles, settingsPages, sharedClass, statistics, texts, tuning }
+});

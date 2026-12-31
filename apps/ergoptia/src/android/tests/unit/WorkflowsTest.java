@@ -6,10 +6,14 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.text.InputType;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.ListView;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assert;
@@ -114,6 +118,97 @@ public class WorkflowsTest extends Fingers {
 		pass(SHORT);
 		Assert.assertNull(Shadows.shadowOf(k).getNextStartedActivity());
 		Assert.assertTrue(said(), said().startsWith("« Trois » s’est arrêté à l’étape 1 : "));
+	}
+
+	/** A shortcut that the keyboards of the computers have and Android has not is no other key: it stops the workflow. */
+	@Test
+	public void everyShortcutIsItsOwnKey() throws Exception {
+		workflows();
+		JSONArray keys = Workflows.rules(k).getJSONObject("catalogue").getJSONObject("vocabulary").getJSONArray("keys");
+		List<String> none = new ArrayList<>(),
+			all = new ArrayList<>(Arrays.asList("a", "z", "0", "9", ".", ","));
+		for (int i = 0; i < keys.length(); i++) all.add(keys.getJSONObject(i).getString("id"));
+		Set<Integer> codes = new HashSet<>();
+		for (String key : all) {
+			int code = Workflows.code(key);
+			if (code == KeyEvent.KEYCODE_UNKNOWN) none.add(key);
+			else Assert.assertTrue(key, codes.add(code));
+		}
+		Assert.assertEquals("[f13, f14, f15, f16, f17, f18, f19, f20]", none.toString());
+		String[][] named = {
+			{ "backspace", "del" },
+			{ "delete", "forward_del" },
+			{ "up", "dpad_up" },
+			{ "down", "dpad_down" },
+			{ "left", "dpad_left" },
+			{ "right", "dpad_right" },
+			{ "home", "move_home" },
+			{ "end", "move_end" },
+			{ ".", "period" },
+			{ ",", "comma" },
+		};
+		List<String> others = new ArrayList<>(all);
+		others.removeAll(none);
+		for (String[] n : named) {
+			Assert.assertEquals(n[1], name(Workflows.code(n[0])));
+			others.remove(n[0]);
+		}
+		for (String key : others) Assert.assertEquals(key, name(Workflows.code(key)));
+		for (String key : new String[] { "é", "/", ":", "{", "-" })
+			Assert.assertEquals(key, KeyEvent.KEYCODE_UNKNOWN, Workflows.code(key));
+	}
+
+	@Test
+	public void aShortcutHoldsItsModifiers() throws Exception {
+		workflows(
+			"[{'kind':'send_keys','combo':'alt+super+a'},{'kind':'send_keys','combo':'primary+7'}]",
+			"[{'kind':'send_keys','combo':'ctrl+f13'}," + types("b") + "]"
+		);
+		run(1);
+		pass(SHORT);
+		String all = received();
+		Assert.assertTrue(all, all.contains("+a/alt/meta"));
+		Assert.assertTrue(all, all.contains("+7/ctrl"));
+		run(2);
+		pass(SHORT);
+		Assert.assertEquals("", received());
+		Assert.assertEquals("", text());
+		Assert.assertEquals("« Deux » s’est arrêté à l’étape 1 : l’étape a échoué", said().replaceAll("\\.$", ""));
+	}
+
+	/** What needs no field runs without one; what writes stops there. */
+	@Test
+	public void aClosedFieldTakesNoText() throws Exception {
+		workflows(
+			"[{'kind':'clipboard_get','into':'c'},{'kind':'clipboard_set','text':'<{{c}}>'},{'kind':'notify','text':'Fait'}]",
+			"[" + types("a") + "]"
+		);
+		k.f = null;
+		run(1);
+		pass(SHORT);
+		Assert.assertEquals("Fait", said());
+		Assert.assertEquals("<>", board().getPrimaryClip().getItemAt(0).getText().toString());
+		run(2);
+		pass(SHORT);
+		Assert.assertTrue(said(), said().startsWith("« Deux » s’est arrêté à l’étape 1"));
+	}
+
+	/** Each new one has an identity of its own, and the page of the gestures says how many there are. */
+	@Test
+	public void theyAreCounted() throws Exception {
+		workflows();
+		Assert.assertEquals("", Workflows.told(k));
+		JSONArray all = new JSONArray();
+		Assert.assertEquals("wf_1", Workflows.added(all, " Un ").getString("id"));
+		Workflows.save(k, all);
+		Assert.assertEquals(Shared.Workflows.ONE_MADE, Workflows.told(k));
+		Assert.assertEquals("wf_2", Workflows.added(all, "Deux").getString("id"));
+		all.remove(0);
+		Assert.assertEquals("wf_1", Workflows.added(all, "Trois").getString("id"));
+		Workflows.save(k, all);
+		Assert.assertEquals(Shared.Workflows.MANY_MADE.replace("{n}", "2"), Workflows.told(k));
+		Assert.assertEquals("Workflow : Trois", Workflows.name(k, "wf_1"));
+		Assert.assertEquals("later", Workflows.named(new String[0], new String[0], "later"));
 	}
 
 	// ----- What stops it -----

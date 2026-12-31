@@ -26,15 +26,15 @@ TAPER
 
 CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.
-• Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En français et en anglais seulement.
+• Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En sept langues.
 • Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
-• Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
 
 STATISTIQUES
 • Statistiques de frappe : La vitesse et les erreurs sont mesurées, sur l’appareil seulement.
 
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
+• Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
 
 APPARENCE
 • Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
@@ -45,4 +45,4 @@ VIE PRIVÉE
 • Aucune publicité.
 • Aucun abonnement.
 • Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
-• Le clavier n’utilise jamais Internet.
+• Le clavier n’utilise jamais Internet. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application : rien n’est téléchargé.

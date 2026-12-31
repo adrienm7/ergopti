@@ -8,8 +8,6 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -45,10 +43,9 @@ final class Scene {
 		p.setStrokeJoin(Paint.Join.ROUND);
 	}
 
-	/** The two pictures of a scene, or null while the pictures are not on the phone. */
-	static String read(Context c, String name) throws IOException {
-		byte[] b = Drawings.read(c, "scenes/" + name + ".txt");
-		return b == null ? null : new String(b, StandardCharsets.UTF_8);
+	/** The two pictures of a scene. */
+	static String read(Context c, String name) {
+		return Store.asset(c, "scenes/" + name + ".txt");
 	}
 
 	/** The picture that suits this size, which it covers whole. */

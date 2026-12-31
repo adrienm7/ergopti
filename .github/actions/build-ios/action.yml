@@ -1,0 +1,126 @@
+# .github/actions/build-ios/action.yml
+#
+# The one build of the iOS packages that anyone signs with their own Apple account:
+# the complete one, with the published files of every language inside, then the light
+# one, that same build without them, which downloads the languages chosen. Each is checked
+# before it is kept (check-ipa.mjs: version, bundles, rights, weight, and nothing that
+# the build did not write), with its SHA-256 beside it.
+# ci-release.yml and prerelease-fast.yml run it for a release, whose publication
+# attaches every assets-* artifact; ios-keyboard.yml runs it by hand.
+# The caller checks out the source and sets Node up, on a Mac with Apple silicon.
+# No Apple account, certificate or key is read here, and none exists: the packages
+# carry the rights they need in a signature without identity.
+# Every input of a composite action is a string: required is compared with 'true'.
+
+name: Build iOS packages
+description: Builds, checks and uploads the iOS packages to sign oneself, complete and light.
+
+inputs:
+  required:
+    description: "'true' when the release cannot go out without both packages; the caller then lets no error pass"
+    required: true
+  tag:
+    description: Tag of the release, or nothing; the applications of a prerelease read the files of the languages among its own
+    required: false
+    default: ''
+  prerelease:
+    description: "'true' when it is a prerelease, whose files this run made"
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Install the packages
+      shell: bash
+      run: npm ci --ignore-scripts
+
+    - name: Install XcodeGen
+      shell: bash
+      run: bash tools/ci/runner/install-xcodegen.sh
+
+    - name: Write the resources and the project
+      shell: bash
+      env:
+        PHONE_FILES_RELEASE: ${{ inputs.tag }}
+      run: npm run build:ios
+
+    # Nobody can download them yet: the prerelease that will hold them is published last.
+    - name: Bring the files of the languages of a prerelease
+      if: inputs.prerelease == 'true'
+      uses: actions/download-artifact@v4
+      with:
+        name: assets-phone-files
+        path: ${{ runner.temp }}/phone-files
+
+    # The one everybody gets. It is made of the files of its prerelease, or of the published ones
+    # (publish-language-files.yml): without them this fails, and nothing goes out.
+    - name: Build, pack and check the complete package
+      shell: bash
+      env:
+        PHONE_FILES_RELEASE: ${{ inputs.tag }}
+        PHONE_FILES_FOLDER: ${{ inputs.prerelease == 'true' && format('{0}/phone-files', runner.temp) || '' }}
+      run: |
+        set -euo pipefail
+        npm run build:ios-ipa
+        # A flat folder: the publication reads each file at the root of its artifact.
+        mkdir -p "$RUNNER_TEMP/ios-ipa"
+        cp apps/*/src/ios/out/ipa/*-ios.ipa* "$RUNNER_TEMP/ios-ipa/"
+
+    - name: Upload the complete package as a release asset
+      id: complete
+      uses: actions/upload-artifact@v4
+      with:
+        name: assets-ios
+        path: |
+          ${{ runner.temp }}/ios-ipa/*-ios.ipa
+          ${{ runner.temp }}/ios-ipa/*-ios.ipa.sha256
+        if-no-files-found: error
+        retention-days: 30
+
+    - name: Pack and check the light package
+      shell: bash
+      env:
+        PHONE_FILES_RELEASE: ${{ inputs.tag }}
+      run: |
+        set -euo pipefail
+        npm run build:ios-ipa -- light
+        cp apps/*/src/ios/out/ipa/*-ios-light.ipa* "$RUNNER_TEMP/ios-ipa/"
+
+    - name: Upload the light package as a release asset
+      uses: actions/upload-artifact@v4
+      with:
+        name: assets-ios-light
+        path: |
+          ${{ runner.temp }}/ios-ipa/*-ios-light.ipa
+          ${{ runner.temp }}/ios-ipa/*-ios-light.ipa.sha256
+        if-no-files-found: error
+        retention-days: 30
+
+    # Under a name the publication does not collect.
+    - name: Keep a refused package, to read why
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ios-ipa-REFUSED
+        path: apps/*/src/ios/out/ipa/REFUSED-*
+        if-no-files-found: ignore
+        retention-days: 7
+
+    - name: Say what the release misses
+      if: failure()
+      env:
+        COMPLETE: ${{ steps.complete.outcome }}
+        REQUIRED: ${{ inputs.required }}
+      shell: bash
+      run: |
+        missing='iOS package'
+        if [ "$COMPLETE" = 'success' ]; then missing='light iOS package'; fi
+        if [ "$REQUIRED" = 'true' ]; then
+            text="This release stops: it has no $missing. A step of its job failed, see above."
+            echo "::error title=No $missing::$text"
+        else
+            text="This run goes on without the $missing: a step of its job failed, see above."
+            echo "::warning title=No $missing::$text"
+        fi
+        printf '## iOS\n\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"

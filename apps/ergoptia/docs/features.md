@@ -15,8 +15,8 @@ What Ergoptia does on each system, written from the same source as the pages of 
 - No ads.
 - No subscription.
 - No tracking in the app, and no server of the project behind it.
-- iOS: The keyboard never uses the Internet.
-- Android: The keyboard uses the Internet for four things only. It downloads the words of the languages you choose, from GitHub. It downloads the style of emojis you choose, from GitHub. It downloads the pictures of its themes once you look at them, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
+- iOS: The keyboard never uses the Internet. The words, hotstrings and layouts of every language are in the application: nothing is downloaded.
+- Android: The keyboard never uses the Internet, unless you search for GIFs. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on. The words, hotstrings and layouts of every language are in the application, as are all the emoji styles: nothing is downloaded.
 
 ## Typing
 
@@ -642,16 +642,15 @@ For example: etait becomes “était”, and coeur becomes “cœur”.
 
 ### Correction as you type
 
-Space ends the word and corrects it, and the bar shows the correction first. The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.
+Space ends the word and corrects it, and the bar shows the correction first. The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. New words come by themselves, about once a week. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.
 
 For example: “Ma regle” becomes “Ma règle”: the words before help to decide. “Derierre” becomes “derrière”: a letter is missing, and the accent too.
 
 On at the start.
 
-- Android: In seven languages.
-- iOS: French and English only.
+- Android, iOS: In seven languages.
 
-Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · Correct in French · Correct in English · I write in French · I write in English
+Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Update the words automatically · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · Correct in French · Correct in English · I write in French · I write in English · I write in German · Correct in German · I write in Spanish · Correct in Spanish · I write in Italian · Correct in Italian · I write in Portuguese · Correct in Portuguese · I write in Dutch · Correct in Dutch
 
 <a id="brand-capitals"></a>
 
@@ -1357,7 +1356,7 @@ Settings: Darken the background · Opacity of the keys · Opacity of the keys ov
 
 ### The style of the emojis
 
-The keyboard draws the emojis as the phone does, in one of eight other free styles, or with a font of your own. Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.
+The keyboard draws the emojis as the phone does, in one of eight other free styles, or with a font of your own. Six emojis show each style, with its author and its license. All the styles are in the application. An application still draws the emojis it receives its own way.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 - iOS: Only in the Android keyboard for now.

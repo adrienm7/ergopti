@@ -212,7 +212,7 @@
 		},
 		{
 			"id": "js-0225",
-			"ordinal": 235,
+			"ordinal": 236,
 			"name": "menu manifest drift (feature paths + i18n keys resolve against manifest.toml)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-manifest.cjs"],
@@ -253,7 +253,7 @@
 		},
 		{
 			"id": "platform-reason-wording",
-			"ordinal": 441,
+			"ordinal": 442,
 			"name": "platform reasons describe the platform and never schedule work",
 			"cmd": "node",
 			"args": ["tools/test/test-platform-reason-wording.cjs"],
@@ -269,7 +269,7 @@
 		},
 		{
 			"id": "linux-menu-parts",
-			"ordinal": 538,
+			"ordinal": 539,
 			"name": "the Linux tray root is read with its split section modules, and every other wiring is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-menu-parts.cjs"],
@@ -317,7 +317,7 @@
 		},
 		{
 			"id": "gesture-row-reason-length",
-			"ordinal": 756,
+			"ordinal": 757,
 			"name": "greyed gesture rows show a short reason head in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-gesture-row-reason-length.cjs"],

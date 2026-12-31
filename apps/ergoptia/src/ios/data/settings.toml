@@ -254,12 +254,24 @@ id = "words"
 title = "Suggestions et correction"
 symbol = "text.badge.checkmark"
 rows = [
-	{ id = "word_fr", type = "switch", default = true, label = "J’écris en français" },
+	{ id = "word_fr" },
 	{ id = "wordsFix_fr" },
 	{ id = "wordsFrench", help = "Le pays. Au Québec, pas d’espace avant ! ? ;" },
-	{ id = "word_en", type = "switch", default = true, label = "J’écris en anglais" },
+	{ id = "word_en" },
 	{ id = "wordsFix_en" },
 	{ id = "wordsEnglish", help = "Le pays : colour ou color, realise ou realize" },
+	{ id = "word_de" },
+	{ id = "wordsFix_de" },
+	{ id = "word_es" },
+	{ id = "wordsFix_es" },
+	{ id = "word_it" },
+	{ id = "wordsFix_it" },
+	{ id = "word_pt" },
+	{ id = "wordsFix_pt" },
+	{ id = "word_nl" },
+	{ id = "wordsFix_nl" },
+	{ id = "freshWords", help = "Environ une fois par semaine, à l’ouverture de l’application ou quand iOS la réveille. Rien de ce qui est écrit n’est envoyé" },
+	{ id = "slot:freshWords", label = "Date des mots" },
 	{ id = "languageCue" },
 	{ id = "tips" },
 	{ id = "emojiTips" },
@@ -409,7 +421,7 @@ typedSecrets = "iOS puts its own keyboard in the fields of passwords"
 "slot:clipForget" = "slot:forgetCopies"
 floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 "slot:tools" = "the rows tool0 to tool12, numbered as on Android; the others are the dictation, the pictures and the selection of everything, which iOS keeps for itself, and the globe, which it requires"
-"slot:languages" = "word_fr and word_en"
+"slot:languages" = "word_fr and the switches after it, one for each language"
 "slot:themes" = "theme"
 "slot:nightTheme" = "themeNight"
 "slot:between" = "apartOpen, or split_gap without keys between the hands"
@@ -420,7 +432,7 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 
 [skipped.later]
 # Possible, and not written yet.
-wordsGerman = "the country of German, which has no dictionary here yet"
+wordsGerman = "writing ss for ß in the words of German"
 
 [skipped.after_2_0]
 # The maintainer's decision: not before the version 2.0.

@@ -4,7 +4,7 @@
  * DESCRIPTION:
  * Says what is wrong with an .ipa made for someone to sign themselves: it must
  * hold the app and its keyboard for a real device, the data the keyboard reads,
- * and nothing else.
+ * the files of the languages when it is complete, and nothing else.
  *
  * FEATURES & RATIONALE:
  * 1. The tools that sign with a free account (AltStore, SideStore) ask Apple for
@@ -12,6 +12,10 @@
  *    the keyboard would share no folder, and nobody would be told.
  * 2. It reads the files itself, so that a package a Mac built is checked on any
  *    system.
+ * 3. What it carries has a budget: a light application stays light, and the complete
+ *    one holds each file once.
+ * 4. Everything beside the programs is compared with what the build wrote, byte for
+ *    byte: a model, which is always a download of its own, has no place here.
  *
  * USAGE: node check-ipa.mjs <file.ipa>   (after make-resources.mjs)
  * ==============================================================================
@@ -28,8 +32,14 @@ import { ICON } from './make-icon.mjs';
 
 const APP = 'Payload/App.app/';
 const KEYBOARD = `${APP}PlugIns/Keyboard.appex/`;
-/** What the keyboard carries, as make-resources.mjs wrote it. */
-export const CARRIED = path.join(repoPaths.abs('ergoptia.ios'), 'out', 'carried');
+/** What make-resources.mjs and language-files.mjs write, and of it what the keyboard carries; the second is empty in a light one. */
+const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
+const CARRIED = 'carried';
+/**
+ * The most each may weigh once packed, in bytes: what every application carries (182 KB at the end of 2026), and the
+ * files of every language of a complete one (21.7 MB). The complete one once held them twice, as they come and prepared.
+ */
+const MOST = { [CARRIED]: 220_000, 'language-files': 25_000_000 };
 
 /** What a bundle may hold beside its program and its data; the rest is a leftover of the build or of the tests. */
 const USUAL =
@@ -117,13 +127,26 @@ function filesOf(folder) {
 		);
 }
 
+/** Says which folder of data weighs more once packed than it may. */
+function heavyOf(entries, most) {
+	const weightOf = (data) =>
+		[...entries]
+			.filter(([name]) => name.startsWith(`${KEYBOARD}${data}/`))
+			.reduce((sum, [, { compressedSize }]) => sum + compressedSize, 0);
+	return Object.entries(most)
+		.map(([data, limit]) => ({ data, limit, weight: weightOf(data) }))
+		.filter(({ limit, weight }) => weight > limit)
+		.map(({ data, limit, weight }) => `${data}: ${weight} bytes once packed, more than ${limit}`);
+}
+
 /**
  * Says what is wrong with a package.
  * @param {string} file The .ipa.
- * @param {string} carried The folder of the data the keyboard must hold.
+ * @param {string} out The folder of the build, which holds the folders of the data the keyboard must hold.
+ * @param {Record<string, number>} [most] The most each folder of data may weigh once packed.
  * @returns {Promise<string[]>} One line for each fault, none when it is right.
  */
-export async function faultsOf(file, carried) {
+export async function faultsOf(file, out, most = MOST) {
 	const faults = [];
 	const expect = (isTrue, fault) => isTrue || faults.push(fault);
 	const { files } = await unzipper.Open.file(file);
@@ -179,14 +202,15 @@ export async function faultsOf(file, carried) {
 			if (name.startsWith(folder) && USUAL.test(name.slice(folder.length))) left.delete(name);
 	}
 
-	const data = filesOf(carried);
-	expect(data.length > 0, `${carried}: no data to compare`);
-	for (const name of data) {
-		const entry = entries.get(`${KEYBOARD}carried/${name}`);
-		const isSame =
-			entry && (await entry.buffer()).equals(fs.readFileSync(path.join(carried, name)));
-		expect(isSame, `carried/${name}: ${entry ? 'changed' : 'missing'}`);
-		left.delete(`${KEYBOARD}carried/${name}`);
+	expect(filesOf(path.join(out, CARRIED)).length > 0, `${out}: no data to compare`);
+	faults.push(...heavyOf(entries, most));
+	for (const name of Object.keys(most).flatMap((folder) =>
+		filesOf(path.join(out, folder)).map((file) => `${folder}/${file}`)
+	)) {
+		const entry = entries.get(`${KEYBOARD}${name}`);
+		const isSame = entry && (await entry.buffer()).equals(fs.readFileSync(path.join(out, name)));
+		expect(isSame, `${name}: ${entry ? 'altered' : 'missing'}`);
+		left.delete(`${KEYBOARD}${name}`);
 	}
 	for (const name of left) faults.push(`${name}: has no place here`);
 	return faults;
@@ -195,7 +219,7 @@ export async function faultsOf(file, carried) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	const [file] = process.argv.slice(2);
 	if (!file) throw new Error('usage: check-ipa.mjs <file.ipa>');
-	const faults = await faultsOf(file, CARRIED);
+	const faults = await faultsOf(file, OUT);
 	for (const fault of faults) console.error(fault);
 	if (faults.length > 0) process.exitCode = 1;
 	else console.log(`${path.basename(file)}: the app, its keyboard and its data, nothing else.`);

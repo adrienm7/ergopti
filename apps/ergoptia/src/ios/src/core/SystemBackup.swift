@@ -13,10 +13,12 @@ public enum SystemBackup {
 		case group
 		/// The copies marked as private: their key never leaves this device, so that no other one could read them.
 		case apart
+		/// The files of the languages: a new device downloads them again, and nobody pays for their place in iCloud.
+		case again
 
 		/// Whether a backup takes it.
 		/// - Parameter isWanted: What the user chose.
-		public func isTaken(_ isWanted: Bool) -> Bool { isWanted && self != .apart }
+		public func isTaken(_ isWanted: Bool) -> Bool { isWanted && (self == .own || self == .group) }
 	}
 
 	/// The settings of a device that has none yet. Someone who wanted nothing in the backups finds that choice again on a new

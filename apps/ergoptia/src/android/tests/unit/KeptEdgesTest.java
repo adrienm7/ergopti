@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.provider.ContactsContract;
 import android.speech.tts.*;
 import android.text.Selection;
+import ergopti.dictionary.LearnedCore;
 import java.io.*;
 import java.net.*;
 import java.util.*;
@@ -50,10 +51,7 @@ public class KeptEdgesTest extends Bench {
 		assertTrue(l.owns("zorblax") && l.known().contains("zorblax"));
 		assertEquals(2, l.all().size());
 		// Another keyboard process learned it again after it was sent away.
-		ergopti.dictionary.LearnedCore.neverPropose(
-			ReflectionHelpers.<ergopti.dictionary.LearnedCore.Memory>getField(l, "core"),
-			"zorblax"
-		);
+		LearnedCore.neverPropose(ReflectionHelpers.<LearnedCore.Memory>getField(l, "core"), "zorblax");
 		assertFalse(l.owns("zorblax"));
 		assertEquals("[zorbly]", l.known().toString());
 		assertEquals(1, l.all().size());

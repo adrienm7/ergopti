@@ -38,7 +38,8 @@ const KEEPERS = (common, linux, entry, release) => [
 	[linux, 'e2e-linux', "Keep the row's Ubuntu archives", '${{ !cancelled() }}'],
 	[entry, 'windows-load'],
 	[entry, 'android', "Keep the Android tools' Ubuntu archives", RESTORED],
-	[release, 'android-apk', "Keep the Android tools' Ubuntu archives", RESTORED]
+	[release, 'android-apk', "Keep the Android tools' Ubuntu archives", RESTORED],
+	[release, 'phone-files-read', "Keep the Android tools' Ubuntu archives", RESTORED]
 ];
 
 /**

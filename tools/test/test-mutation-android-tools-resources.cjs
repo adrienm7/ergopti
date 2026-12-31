@@ -29,7 +29,8 @@ const {
 const box = apkSandbox();
 const out = (file) => box.read(`${APP}/out/${file}`);
 const before = box.snapshot();
-const built = box.build();
+// The resources are those of both applications: the light one needs no font.
+const built = box.build([], { PHONE_DATA: 'light' });
 assert.equal(built.status, 0, built.stderr);
 
 // =================================

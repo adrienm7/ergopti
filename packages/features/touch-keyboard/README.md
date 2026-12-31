@@ -47,8 +47,9 @@ which searches them as the phones do. Nothing else here reaches those applicatio
 
 ## Public API
 
-The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is
-downloaded or changed on the phone.
+The files of `catalog/common/`. The build of each application copies them or turns them into constants. The names of the
+emojis reach the phones in the signed files of the languages ([how](docs/language-files.md)); no other is downloaded, and
+none is changed there.
 
 npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are
 `@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` and `hotstrings.json`.
@@ -61,39 +62,20 @@ codes, the dictation and the rules of typing.
   the versions.
 - `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then
   the other words that find it, without accents nor capitals.
-- `emoji/names/`: one file for each language of the applications of the computers, one line for each emoji of the list:
-  its name as written, then `|` and the words `words.txt` lacks. A language of `words.txt` starts with `#` and the
-  place of its names there, and leaves a line empty when its name reads there as written.
 - `emoji/license.txt`: the license of these files, which each application carries.
 - `emoji.json`: the emojis most people write the most, and the names of the groups and of the skin tones.
-- `tuning.json`, `texts.json`: the numbers and the texts, outside of the settings, that both keyboards share.
-- `mail.json`: how many of the e-mail addresses typed are kept, and the domains offered after an « @ ».
-- `gestures.json`: what fingers that move together, and a key that writes nothing under Shift or AltGr, may do.
 - `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs
   of the ?123 page, and where a letters-only keyboard puts the keys of its edges.
 - `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows
   and centers, and what fills the row of digits.
 - `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are
   derived from an accent and a neutral, and moved until they reach the contrast given here.
-- `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written. Some name a
-  picture (`scenes/`), an effect, a theme for the night, the days they are for and settings put on with them.
-- `scenes/`: the picture of a theme as text, never as an image ([format](docs/themes.md)). `build-themes.cjs`
-  (`tools/codegen/touch-keyboard/themes/`) writes them and `themes.json` from `theme-designs.cjs`.
-- `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`
-  (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.
-- `morse.json`, `braille*.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them
-  ([how](docs/ways.md)).
-- `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.
-- `statistics.json`: the periods and the figures of the page of the typing statistics; the times they count by are those
-  of the computers.
-- `practice.json`: the words of the training on these boards.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
-- `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their
-  number and the words that a hyphen joins; also what begins an item of a list.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
   each, and the lists one chooses from. What only code can draw has a `slot` there.
-- `settings/profiles.json`: the ready-made profiles, each a set of values for some of these settings.
+
+The files npm does not receive have [their own page](docs/data.md).
 
 ## Tests
 

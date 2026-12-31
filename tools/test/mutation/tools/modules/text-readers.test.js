@@ -22,6 +22,7 @@ import closed from '../../../../lib/closed-json.cjs';
 import driverFiles from '../../../../lib/drivers/driver-files.cjs';
 import translation from '../../../../lib/modules/readme-translation.cjs';
 import code from '../../../../lib/quality/system-folder-code.cjs';
+import Catalog from '../../../../lib/language-file-catalog.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import site from '../../../../lib/site/site-content.cjs';
 import tokens from '../../../../lib/text/name-tokens.cjs';
@@ -156,11 +157,12 @@ test('the address of the downloads is read only when the assets are written from
 			}
 		}).exports.readPhoneSources();
 	const none = sources('no address');
-	assert.equal(none.downloads, 'no address\n');
+	const list = `"${Catalog.addressOf(Catalog.loadPolicy())}"`;
+	assert.equal(none.downloads, `no address\n\n${list}`, 'the list of the files is always read');
 	assert.equal(none.version, '1.2.3');
 	assert.deepEqual([...none.android.keys(), ...none.ios.keys()], ['Door', 'Door']);
 	const id = 'release_download';
-	assert.equal(sources(id).downloads, `${id}\n"${repoPaths.manifest[id]}"`);
+	assert.equal(sources(id).downloads, `${id}\n"${repoPaths.manifest[id]}"\n${list}`);
 });
 
 test('an article quotes no layout the library lost, nor a pair a dead key hides', () => {

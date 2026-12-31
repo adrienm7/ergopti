@@ -12,6 +12,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const { create, receive, read, main, FIELDS } = require('../ci/release/publication-plan.cjs');
+const { PACKAGE_NEEDS, RELEASE_NEEDS } = require('./lib/ci-release-jobs.cjs');
 
 const env = {
 	GITHUB_REPOSITORY: 'adrienm7/ergopti',
@@ -373,13 +374,7 @@ function validateWorkflow(workflow) {
 	assert.equal(caller.if, 'always() && !cancelled()');
 	assert.equal(caller.with.os_lanes, selection);
 	assert.equal(caller.with.lane_results, '${{ toJSON(needs) }}');
-	assert.deepEqual(Object.keys(releaseJobs), [
-		'publication-plan',
-		'promo-film',
-		'android-apk',
-		'macos-update',
-		'release'
-	]);
+	assert.deepEqual(Object.keys(releaseJobs), [...RELEASE_NEEDS, 'release']);
 	const received = Object.keys(workflow.release.on.workflow_call.inputs);
 	assert.deepEqual(received, ['os_lanes', 'scope', 'lane_results']);
 	assert.deepEqual(Object.keys(caller.with), received);
@@ -404,17 +399,18 @@ function validateWorkflow(workflow) {
 	// The planner's decisions stay in the plan; Release forwards the release fields.
 	for (const key of FIELDS.filter((key) => sources[key] !== 'scope'))
 		assert.equal(preflight.outputs[key], '${{ steps.plan.outputs.' + key + ' }}');
-	assert.deepEqual(releaseJobs.release.needs, [
-		'publication-plan',
-		'promo-film',
-		'android-apk',
-		'macos-update'
-	]);
-	assert.deepEqual(releaseJobs['android-apk'].needs, ['publication-plan']);
-	assert.equal(releaseJobs['android-apk'].if, releaseJobs.release.if);
+	assert.deepEqual(releaseJobs.release.needs, RELEASE_NEEDS);
+	for (const id of ['android-apk', 'ios-packages']) {
+		assert.deepEqual(releaseJobs[id].needs, PACKAGE_NEEDS);
+		assert.equal(releaseJobs[id].if, releaseJobs.release.if);
+	}
 	// The film renders only for a release; a failed render leaves Publish unrun.
 	assert.deepEqual(releaseJobs['promo-film'].needs, ['publication-plan']);
 	assert.deepEqual(releaseJobs['macos-update'].needs, ['publication-plan']);
+	assert.deepEqual(releaseJobs['computer-words'].needs, ['publication-plan']);
+	assert.deepEqual(releaseJobs['phone-files'].needs, ['publication-plan']);
+	for (const id of ['computer-words', 'phone-files', 'phone-files-read'])
+		assert.equal(releaseJobs[id].if, releaseJobs.release.if);
 	assert.equal(releaseJobs['macos-update'].if, releaseJobs.release.if);
 	assert.equal(releaseJobs['macos-update'].secrets, undefined);
 	assert.equal(releaseJobs['promo-film'].if, releaseJobs.release.if);

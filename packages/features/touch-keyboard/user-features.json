@@ -698,14 +698,27 @@
 					"grammar",
 					"wordsBold",
 					"slot:languages",
+					"freshWords",
+					"slot:freshWords",
 					"correctSend",
 					"trustSlow",
 					"languageCue",
 					"wordsWhole",
 					"wordsFix_fr",
-					"wordsFix_en"
-				],
-				"ios": ["word_fr", "word_en"]
+					"wordsFix_en",
+					"word_fr",
+					"word_en",
+					"word_de",
+					"wordsFix_de",
+					"word_es",
+					"wordsFix_es",
+					"word_it",
+					"wordsFix_it",
+					"word_pt",
+					"wordsFix_pt",
+					"word_nl",
+					"wordsFix_nl"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -725,8 +738,8 @@
 				},
 				"ios": {
 					"note": {
-						"en": "French and English only.",
-						"fr": "En français et en anglais seulement."
+						"en": "In {n:word_languages} languages.",
+						"fr": "En {n:word_languages} langues."
 					}
 				}
 			},
@@ -735,14 +748,14 @@
 				"en": {
 					"name": "Correction as you type",
 					"summary": "Space ends the word and corrects it, and the bar shows the correction first.",
-					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.",
+					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. New words come by themselves, about once a week. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.",
 					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide. “Derierre” becomes “derrière”: a letter is missing, and the accent too.",
 					"keywords": ["autocorrect", "spelling", "typo", "accents", "languages"]
 				},
 				"fr": {
 					"name": "Correction pendant la frappe",
 					"summary": "Espace termine le mot et le corrige, et la barre montre la correction avant.",
-					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.",
+					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. De nouveaux mots arrivent d’eux-mêmes, environ une fois par semaine. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.",
 					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider. « Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi.",
 					"keywords": ["correction", "orthographe", "faute de frappe", "accents", "langues"]
 				}
@@ -2099,13 +2112,13 @@
 				"en": {
 					"name": "The style of the emojis",
 					"summary": "The keyboard draws the emojis as the phone does, in one of {n:emoji_styles} other free styles, or with a font of your own.",
-					"details": "Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.",
+					"details": "Six emojis show each style, with its author and its license. All the styles are in the application. An application still draws the emojis it receives its own way.",
 					"keywords": ["emoji", "style", "font", "noto"]
 				},
 				"fr": {
 					"name": "Le style des emojis",
 					"summary": "Le clavier dessine les emojis comme le téléphone, dans un des {n:emoji_styles} autres styles libres, ou avec une police personnelle.",
-					"details": "Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.",
+					"details": "Six emojis montrent chaque style, avec son auteur et sa licence. Tous les styles sont dans l’application. Une application dessine toujours à sa façon les emojis qu’elle reçoit.",
 					"keywords": ["emoji", "style", "police", "noto"]
 				}
 			}

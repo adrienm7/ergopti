@@ -82,6 +82,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let unit: String?
 		public let needs: [String]?
 		public let when: Condition?
+		/// Whether only the light application has it, which alone asks for newer words.
+		let light: Bool?
 		/// Whether its page keeps it for who asks for more.
 		public let more: Bool?
 		/// Whether each way to show the keyboard (`Mode`) has a value of its own.
@@ -124,7 +126,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let id: String
 		public let title: String
 		public let symbol: String
-		public let rows: [Row]
+		public fileprivate(set) var rows: [Row]
 		/// Whether its settings are chosen elsewhere than on a page of their own.
 		public let isHidden: Bool?
 	}
@@ -135,6 +137,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let name: String
 		public let hint: String
 		public let on: Bool
+		/// The language it comes with; nil for one the application carries.
+		public let language: String?
 	}
 
 	/// A color to try as the accent.
@@ -154,7 +158,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let name: String
 	}
 
-	public let pages: [Page]
+	public private(set) var pages: [Page]
 	public let accents: [Accent]
 	public let sets: [ColorSet]
 	public let themeGroups: [ThemeGroup]
@@ -166,7 +170,25 @@ public struct SettingsCatalog: Decodable, Sendable {
 	public let actions: [RowKeys.Action]
 	public let rows: [RowKeys.Model]
 
+	/// What the pages and their search show. The settings keep every row: the light application may be installed again.
+	public func shown(isComplete: Bool) -> SettingsCatalog {
+		var shown = self
+		if isComplete { for at in shown.pages.indices { shown.pages[at].rows.removeAll { $0.light == true } } }
+		return shown
+	}
+
 	public init(json: Data) throws { self = try JSONDecoder().decode(SettingsCatalog.self, from: json) }
+
+	/// What begins the names of the switches of the languages.
+	private static let writes = "word_"
+
+	/// The languages the user may write, in the order of their switches.
+	public var languages: [String] {
+		pages.flatMap(\.rows).filter { $0.id.hasPrefix(SettingsCatalog.writes) }.map { String($0.id.dropFirst(SettingsCatalog.writes.count)) }
+	}
+
+	/// The name of the switch of a language.
+	public static func writes(_ language: String) -> String { writes + language }
 }
 
 /// The three ways to show the keyboard, each with sizes of its own: a narrow screen, then two for a wide one. Their
@@ -480,6 +502,16 @@ public struct Settings: Equatable, Sendable {
 
 	/// Whether a hotstring family is on.
 	public func isOn(_ family: SettingsCatalog.Family) -> Bool { saved.families[family.id] ?? family.on }
+
+	/// The languages the user writes.
+	public func written(_ catalog: SettingsCatalog) -> [String] { catalog.languages.filter { flag(SettingsCatalog.writes($0)) } }
+
+	/// Chooses the languages of who never chose any: English, which every phone meets, and those of the phone.
+	/// - Parameter phone: The languages of the phone, as iOS lists them: « en-GB ».
+	public mutating func start(_ catalog: SettingsCatalog, phone: [String]) {
+		let spoken = Set(phone.compactMap { Locale(identifier: $0).language.languageCode?.identifier } + ["en"])
+		for language in catalog.languages { self[SettingsCatalog.writes(language)] = .flag(spoken.contains(language)) }
+	}
 
 	public mutating func set(family: String, _ isOn: Bool) { saved.families[family] = isOn }
 

@@ -122,7 +122,7 @@ public class EmojiNamesTest extends Bench {
 	@Test
 	public void ofAnotherList() throws Exception {
 		start(1170);
-		byte[] file = Store.bytes(k, "emoji-names.bin");
+		byte[] file = LanguageFile.part(LanguageSite.made("emoji-names", "all"), 1);
 		Assert.assertThrows(IllegalArgumentException.class, () -> new EmojiNames(file, 12));
 	}
 

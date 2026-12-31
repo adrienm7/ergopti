@@ -355,7 +355,7 @@ function systemsOf(registry) {
 /** The facts of the project, the one about the Internet read in the code of the keyboard. */
 function factsOf({ facts, internet }, { network, phone }) {
 	const { uses } = phoneNetwork(internet, network);
-	const text = internetFact(internet, uses, phone, inLetters);
+	const text = internetFact(internet, uses, phone);
 	return [...facts, { id: 'internet', systems: [internet.system], ...text }];
 }
 

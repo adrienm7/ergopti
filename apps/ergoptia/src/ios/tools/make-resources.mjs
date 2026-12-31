@@ -2,15 +2,20 @@
  * ==============================================================================
  * MODULE: iOS Keyboard Resources
  * DESCRIPTION:
- * Writes what the keyboard carries, from the repository's own data: the layouts,
- * the hotstrings and the emojis as the Android build prepares them, an image of
- * each vocabulary that the keyboard maps in memory, and the settings, whose
- * defaults and lists are those both phones share. Everything goes to out/, which
- * Git ignores.
+ * Writes what the keyboard carries, from the repository's own data: the usual
+ * layouts, the hotstrings of no language and the emojis as the Android build
+ * prepares them, and the settings, whose defaults and lists are those both phones
+ * share. The rest comes in the files of the languages, which a complete
+ * application holds (language-files.mjs). Everything goes to out/, which Git
+ * ignores.
  *
  * USAGE:
- *   node make-resources.mjs           writes everything (needs a Swift toolchain)
- *   node make-resources.mjs settings  only checks the settings, on any host
+ *   node make-resources.mjs             writes everything
+ *   node make-resources.mjs --test-key  the same, for files of the languages made
+ *                                       here and signed with a throwaway key: the
+ *                                       tests read them (needs a Swift toolchain)
+ *   node make-resources.mjs settings    only checks the settings, on any host
+ * With --test-key the application has the files of the languages, unless PHONE_DATA=light.
  * ==============================================================================
  */
 
@@ -20,11 +25,14 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'smol-toml';
 import repoPaths from '#paths';
+import { carry, carryNothing, makeTrial, policyOf } from './language-files.mjs';
 import { EVEN, isSound } from './sound-row.mjs';
 
 const IOS = repoPaths.abs('ergoptia.ios');
 const ANDROID = repoPaths.abs('ergoptia.android');
-const { readLayout } = await import(pathToFileURL(path.join(ANDROID, 'tools', 'layout-pack.mjs')));
+const { default: carried } = await import(
+	pathToFileURL(path.join(ANDROID, 'tools', 'carried-files.cjs'))
+);
 const { default: makeData } = await import(
 	pathToFileURL(path.join(ANDROID, 'tools', 'make-data.cjs'))
 );
@@ -36,8 +44,11 @@ const TOUCH = path.join(
 	'catalog',
 	'common'
 );
-/** The cases every phone keyboard answers. */
-const CASES = repoPaths.abs('packages', 'features/touch-keyboard/tests/android/unit');
+/** The cases every phone keyboard answers, the last ones the tools that publish the files of the languages too. */
+const CASES = [
+	['android', 'unit'],
+	['common', 'unit']
+].map((place) => repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', ...place));
 /** The layouts whose file of macOS the tests read. */
 const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
@@ -68,8 +79,6 @@ const SHARED = [
 	'emoji-list.txt',
 	'emoji-license.txt'
 ];
-/** The languages with a vocabulary, and the folder of their context. */
-const LANGUAGES = { fr: 'french', en: 'english' };
 
 const run = (command, args) =>
 	execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
@@ -93,21 +102,20 @@ function withSignals(text) {
 }
 
 /**
- * Gives every layout a file of its own again: Android carries them several to a file, with signs
- * no text holds between their parts (layout-pack.mjs), which only its own reader takes.
+ * Gives the boards of big keys what their signals mean. The files of the layouts stay those of Android, several to a file,
+ * which Layout.swift reads.
  */
-function unpackLayouts() {
+function layoutSignals() {
 	const folder = path.join(RESOURCES, 'layouts');
-	for (const pack of fs.readdirSync(folder)) {
-		for (const line of fs.readFileSync(path.join(folder, pack), 'utf8').split('\n')) {
-			if (!line) continue;
-			const tab = line.indexOf('\t');
-			const text = line.slice(tab + 1);
-			// The boards of big keys stay JSON: they hold more than a layout.
-			const json = text.startsWith('{') ? withSignals(text) : JSON.stringify(readLayout(text));
-			fs.writeFileSync(path.join(folder, `${line.slice(0, tab)}.json`), json);
-		}
-		fs.rmSync(path.join(folder, pack));
+	for (const name of fs.readdirSync(folder)) {
+		const file = path.join(folder, name);
+		const lines = fs.readFileSync(file, 'utf8').split('\n');
+		const said = lines.map((line) => {
+			const text = line.slice(line.indexOf('\t') + 1);
+			// These alone are JSON: they hold more than a layout.
+			return text.startsWith('{') ? line.slice(0, -text.length) + withSignals(text) : line;
+		});
+		fs.writeFileSync(file, said.join('\n'));
 	}
 }
 
@@ -118,48 +126,29 @@ function shared() {
 		fs.cpSync(path.join(PREPARED, 'assets', name), path.join(RESOURCES, name), {
 			recursive: true
 		});
-	// Android downloads the pictures of the themes: here the keyboard, which may have no network, carries them.
+	// The pictures of the themes, as Android carries them.
 	fs.cpSync(path.join(TOUCH, 'scenes'), path.join(RESOURCES, 'scenes'), { recursive: true });
-	// Android packs the names of the emojis its own way: this keyboard reads them as they are written.
-	fs.copyFileSync(path.join(TOUCH, 'emoji', 'words.txt'), path.join(RESOURCES, 'emoji-words.txt'));
-	unpackLayouts();
+	layoutSignals();
 	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv', 'braille-mixed.tsv'])
 		fs.copyFileSync(path.join(PREPARED, name), path.join(OUT, name));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
 
-/** The words: what the engine reads as text, and one image for each language. */
+/** What the engine of the words reads whatever the language. */
 function words() {
-	const catalog = (...parts) => path.join(DICTIONARY, 'catalog', ...parts);
-	const to = (name) => path.join(RESOURCES, 'words', name);
-	fs.mkdirSync(to(''), { recursive: true });
-	const charset = catalog('common', 'charset.txt');
-	fs.copyFileSync(charset, to('charset.txt'));
-	fs.copyFileSync(catalog('languages', 'context.toml'), to('context.toml'));
-	for (const [language, folder] of Object.entries(LANGUAGES))
-		fs.copyFileSync(
-			catalog('languages', folder, 'never_suggested.txt'),
-			to(`never_${language}.txt`)
-		);
-	const build = [
-		'build',
-		'-c',
-		'release',
-		'--package-path',
-		DICTIONARY,
-		'--scratch-path',
-		path.join(OUT, 'dictionary')
-	];
-	run('swift', [...build, '--product', 'vocabulary-image']);
-	const tool = path.join(run('swift', [...build, '--show-bin-path']).trim(), 'vocabulary-image');
-	for (const [language, folder] of Object.entries(LANGUAGES))
-		run(tool, [
-			charset,
-			catalog('common', 'dictionaries', `${language}.txt`),
-			catalog('languages', folder, 'context.txt'),
-			to(`${language}.words`),
-			to(`${language}.tree`)
-		]);
+	const folder = path.join(RESOURCES, 'words');
+	fs.mkdirSync(folder, { recursive: true });
+	for (const name of ['common/charset.txt', 'languages/context.toml'])
+		fs.copyFileSync(path.join(DICTIONARY, 'catalog', name), path.join(folder, path.basename(name)));
+}
+
+/** What the application knows of the files of the languages, and those it holds, if any. */
+async function languageFiles(isTrial) {
+	const key = isTrial ? await makeTrial() : undefined;
+	fs.writeFileSync(path.join(RESOURCES, 'language_files.json'), JSON.stringify(policyOf(key)));
+	// A package gets its files from make-ipa.mjs: the same build makes both applications.
+	if (isTrial && carried.variant() === carried.COMPLETE) await carry();
+	else carryNothing();
 }
 
 /** A file of the data both phones share. */
@@ -169,7 +158,7 @@ const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
 /** What the lists over the keys say, and what the typing rules read, given to the keyboard as it is. */
-const TEXTS = ['emoji', 'mail', 'typing'];
+const TEXTS = ['emoji', 'mail', 'typing', 'fresh_words'];
 const FILES = {
 	clipboard: Object.fromEntries(
 		Object.entries(clipboard).map(([name, list]) => [
@@ -344,6 +333,7 @@ function completed(own, shared) {
 		unit,
 		first,
 		byCode: _byCode,
+		platforms: _platforms,
 		...row
 	} = {
 		...(isShared ? shared.get(own.id) : {}),
@@ -352,7 +342,7 @@ function completed(own, shared) {
 	if (source) row.default = `${type === 'row' ? EVEN : ''}${named(source)}`;
 	if (type === 'slot') {
 		if (!label) throw new Error(`settings.toml: ${own.id} has no label`);
-		return { id: own.id, type, label, help, default: '', when };
+		return { id: own.id, type, label, help, default: '', when, light: row.light };
 	}
 	if (choices) {
 		const list = [choices]
@@ -429,6 +419,15 @@ function checkedPages() {
 	return pages;
 }
 
+/** The families of hotstrings, those that come with a language naming it. */
+function families() {
+	const { family, language } = makeData.hotstringLanguages();
+	return common('hotstrings').families.map((one) => {
+		const at = family.indexOf(one.id);
+		return at < 0 ? one : { ...one, language: language[at] };
+	});
+}
+
 /** Writes the settings and what the tests compare them with; gives how many there are. */
 function settings() {
 	const pages = checkedPages();
@@ -449,15 +448,14 @@ function settings() {
 			rows: bottom
 		})
 	);
-	const { families } = common('hotstrings');
-	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
+	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families()));
 	for (const name of TEXTS)
 		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(common(name)));
 	fs.writeFileSync(path.join(RESOURCES, 'statistics.json'), JSON.stringify(makeData.statistics()));
 	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
-	fs.cpSync(CASES, path.join(OUT, 'cases'), { recursive: true });
+	for (const cases of CASES) fs.cpSync(cases, path.join(OUT, 'cases'), { recursive: true });
 	for (const id of KEYLAYOUTS)
 		fs.copyFileSync(
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
@@ -471,18 +469,20 @@ function settings() {
 const countOf = (pages) => pages.flatMap((page) => page.rows).length;
 
 /** Writes all that the keyboard carries. */
-function everything() {
+async function everything(isTrial) {
 	fs.rmSync(RESOURCES, { recursive: true, force: true });
 	fs.mkdirSync(RESOURCES, { recursive: true });
 	const count = settings();
 	wraps();
 	shared();
 	words();
-	console.log(`${count} settings, ${Object.keys(LANGUAGES).length} vocabularies.`);
+	await languageFiles(isTrial);
+	console.log(`${count} settings, ${carried.variant()} application.`);
 }
 
 const [only, ...rest] = process.argv.slice(2);
-if (only === undefined) everything();
+if (rest.length === 0 && (only === undefined || only === '--test-key'))
+	await everything(only !== undefined);
 else if (only === 'settings' && rest.length === 0)
 	console.log(`${countOf(checkedPages())} settings, checked.`);
-else throw new Error('usage: make-resources.mjs [settings]');
+else throw new Error('usage: make-resources.mjs [--test-key | settings]');

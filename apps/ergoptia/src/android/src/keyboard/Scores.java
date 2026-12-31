@@ -1,6 +1,9 @@
 package keyboard;
 
 import android.content.Context;
+import android.util.Log;
+import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -35,11 +38,26 @@ final class Scores {
 	private static final float LACKING = .1f;
 
 	private static Scores loaded;
+	/** The file they were read from; null for those of the application, which has the usual layouts alone. */
+	private static File from;
 	private final Map<String, float[]> all = new HashMap<String, float[]>();
 
 	static synchronized Scores of(Context c) {
-		if (loaded == null) loaded = new Scores(Store.asset(c, "scores.tsv"));
+		File others = Packs.others(c);
+		if (loaded != null && (others == null ? from == null : others.equals(from))) return loaded;
+		loaded = new Scores(text(c, others));
+		from = others;
 		return loaded;
+	}
+
+	/** The scores that came with the layouts; those of the application when that file cannot be read, until it comes again. */
+	private static String text(Context c, File others) {
+		if (others != null) try {
+			return new String(LanguageFile.part(others, Shared.LanguageFiles.PART_LAYOUTS_SCORES), "UTF-8");
+		} catch (IOException e) {
+			Log.w("Clavier", "scores", e);
+		}
+		return Store.asset(c, "scores.tsv");
 	}
 
 	private Scores(String tsv) {

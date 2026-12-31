@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 /// Every layout of the library, to search, to filter and to sort.
 struct LayoutsView: View {
 	@EnvironmentObject private var model: AppModel
+	@EnvironmentObject private var downloads: LanguageDownloads
 	@State private var search = ""
 	@State private var isAdding = false
 	@AppStorage("layoutFilter") private var filter = LayoutList.Filter.all
@@ -59,6 +60,9 @@ struct LayoutsView: View {
 			}
 			if found.isEmpty { Text("Aucune disposition ne correspond.") }
 			ForEach(found, content: row)
+			if let status = downloads.status("layouts.all") {
+				Text(downloads.texts.layoutsCome(status)).font(.caption).foregroundStyle(Color.beside).accessibilityIdentifier("layouts-coming")
+			}
 		}
 		.pageFrame()
 		.toolbar {

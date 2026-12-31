@@ -400,17 +400,6 @@ public class SmallEdgesTest extends Bench {
 		assertEquals(1, told[0]);
 	}
 
-	/** A language chosen without its words, in a version that cannot bring them, says it. */
-	@Test
-	public void wordsThatCannotCome() {
-		Languages.list = "";
-		prefs().edit().putBoolean("words_de", true).commit();
-		assertEquals("Cette version d’essai n’a pas ces mots", Languages.status(c, "de"));
-		assertEquals("those that are here", "", Languages.status(c, "fr"));
-		prefs().edit().putBoolean("words_de", false).commit();
-		assertEquals("", Languages.status(c, "de"));
-	}
-
 	// ----- Keys -----
 
 	/** The digits with their tools at the left, at the right or without any: each digit once, and nothing on another. */

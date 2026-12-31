@@ -151,6 +151,10 @@ its own switch and strength. Ideas and sources: [phone keyboards](apps/ergoptia/
 ideas only, never code or data. What only a phone in the hand can tell is in
 [TODO-local.md](TODO-local.md#5-the-phone-any-system-if-the-maintainer-plugs-it-in).
 
+- [ ] **The language files on real devices,** once the 2.0 has published them by itself
+      ([how they work](packages/features/touch-keyboard/docs/language-files.md)): on a real Android and a real iOS device, the light app downloads its words, the offline one installs over it and back, and settings and learned
+      words stay.
+
 ### Android
 
 Theme 2. Faults first; each starts with a test that fails. The theme also owns `phone_parity.toml`,
@@ -172,7 +176,6 @@ it only shrinks.
 - [ ] **Workflows:** none runs on iOS yet; `phone.json` of the workflows says what Android does.
 - [ ] **Drawn words:** what is elided and its word in one move (« c’est »), and a drawn word taken back whatever the
       time, as on Android: `drawn.json`, and `elided` in `glide_vectors.json`.
-- [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
 - [ ] **[CI] A keyboard that did not come on iOS.** Seen in runs 52839646389, 52839650263 and 52869358985. First, iOS
@@ -189,6 +192,7 @@ it only shrinks.
       « Folding of the keyboard » in the log of the figures. On the iPhone, try with no Bluetooth keyboard, then with one.
       Last, a keyboard made and never shown stays in memory, 0.2 to 0.4 MB each: read who holds it in `holders-*.log`
       of the next run that keeps one.
+      The run of 2026-12-31 is also the first where Xcode builds the download of the language files (`apps/ergoptia/src/ios/src/app`).
 - [ ] **[CI] The figures of `ios-keyboard.yml`:** opening, key to letter, drawing and memory are measured since run
       52947174878 (`figures.json` and the summary). Once two runs on the same kind of Mac agree, hold them in a budget, as
       `tests/budgets.json` does for Android.

@@ -6,9 +6,8 @@ writes `themes.json` and `scenes/`. Run it after a change: `npm run test:js` ref
 ## Why text and not images
 
 Each system replays the text once with its own drawing calls, at the size of its screen, and keeps the result: nothing is
-blurred, and the 79 pictures weigh about 0.2 MB compressed for both shapes of a keyboard. iOS carries them, since a
-keyboard there may have no network. Android downloads them in one file published beside the app, once a page shows them or
-a theme with a picture is worn; a theme has its colors alone until then.
+blurred, and the 79 pictures weigh about 0.2 MB compressed for both shapes of a keyboard. So every application carries
+them, the light one of Android too: a theme never waits for a network.
 
 ## The format
 

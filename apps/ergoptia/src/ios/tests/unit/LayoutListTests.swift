@@ -60,12 +60,18 @@ final class LayoutListTests: XCTestCase {
 		XCTAssertThrowsError(try LayoutScores(tsv: "a\tfr\t1"))
 	}
 
-	/// The files the app carries: every layout is one of the list, and the usual one is measured.
-	func testTheRealListIsRead() throws {
-		let items = try JSONDecoder().decode([[String]].self, from: Data(Fixtures.text("index.json").utf8)).map {
+	/// The files the app carries, then the whole library once it came: the usual one is measured in both.
+	func testTheRealListsAreRead() throws {
+		try checkReal(index: Fixtures.text("index.json"), scores: Fixtures.text("scores.tsv"))
+		func part(_ name: String) throws -> String { try String(contentsOf: Fixtures.part("layouts.all", name), encoding: .utf8) }
+		try checkReal(index: part("index"), scores: part("scores"))
+	}
+
+	private func checkReal(index: String, scores: String) throws {
+		let items = try JSONDecoder().decode([[String]].self, from: Data(index.utf8)).map {
 			LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3])
 		}
-		let list = LayoutList(items, scores: try LayoutScores(tsv: Fixtures.text("scores.tsv")), recent: ["ergopti"], language: "fr")
+		let list = LayoutList(items, scores: try LayoutScores(tsv: scores), recent: ["ergopti"], language: "fr")
 		XCTAssertEqual(list.found("", .all, .recent).count, items.count)
 		XCTAssertEqual(list.found("", .all, .recent).first?.id, "ergopti")
 		let both = list.found("", .both, .measure(.total))

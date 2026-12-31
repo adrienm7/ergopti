@@ -11,6 +11,13 @@ enum Fixtures {
 	static let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 		.deletingLastPathComponent().appendingPathComponent("out")
 	static let resources = out.appendingPathComponent("carried")
+	/// The files of the languages as an offline application carries them: made here, and signed for the tests alone.
+	static let ready = out.appendingPathComponent("trial/ready")
+	/// What serves each need, by « words.fr ».
+	static let served: [String: URL] = {
+		let policy = try! FilePolicy(json: Data(text("language_files.json").utf8))
+		return LanguageFiles.served([ready], policy)
+	}()
 	/// What the build of Android prepared before this one, with the cases of the engines it shares.
 	static let prepared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("android/out")
 	/// The cases every system replays (the Android suites and the shared core read them too).
@@ -20,9 +27,25 @@ enum Fixtures {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
 	}
 
+	/// A part of a file of the languages: « words.fr », « refused ».
+	static func part(_ slot: String, _ name: String) throws -> URL { try XCTUnwrap(served[slot], slot).appendingPathComponent(name) }
+
+	/// The layouts: those of the application, then every one of them, as they came.
+	private static func packs(_ id: String) throws -> [URL] {
+		[resources.appendingPathComponent("layouts/\(id.prefix(1)).txt"), try part("layouts.all", "packs")]
+	}
+
+	/// Every layout of the library.
+	static func layouts() throws -> [String] {
+		try JSONDecoder().decode([[String]].self, from: Data(contentsOf: part("layouts.all", "index"))).map { $0[0] }.sorted()
+	}
+
 	/// - Parameter braille: The code of the board of braille.
 	static func layout(_ id: String, braille: String = "fr") throws -> Layout {
-		try Layout(id: id, json: Data(contentsOf: resources.appendingPathComponent("layouts/\(id).json"))).braille(braille, file: brailleFile)
+		for file in try packs(id) where FileManager.default.fileExists(atPath: file.path) {
+			if let layout = try Layout(id: id, among: Data(contentsOf: file, options: .alwaysMapped)) { return try layout.braille(braille, file: brailleFile) }
+		}
+		throw KeyboardDataError("no layout \(id)")
 	}
 
 	private static func brailleFile(_ name: String) throws -> Data {
@@ -33,8 +56,19 @@ enum Fixtures {
 
 	static func hotstrings(_ families: [String]) throws -> Hotstrings {
 		let hotstrings = Hotstrings()
-		for family in families { try hotstrings.add(lines: text("hotstrings/\(family).tsv")) }
+		for family in try self.families() where families.contains(family.id) {
+			guard let language = family.language else {
+				try hotstrings.add(lines: text("hotstrings/\(family.id).tsv"))
+				continue
+			}
+			let all = try Hotstrings.families(String(contentsOf: part("hotstrings.\(language)", "families"), encoding: .utf8))
+			try hotstrings.add(lines: XCTUnwrap(all[family.id], family.id))
+		}
 		return hotstrings
+	}
+
+	static func emojis() throws -> Emojis {
+		try Emojis(list: String(contentsOf: part("emoji-names.all", "list"), encoding: .utf8), names: Data(contentsOf: part("emoji-names.all", "names")))
 	}
 
 	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: Data(text("magic_key_space.json").utf8)) }
@@ -59,6 +93,15 @@ enum Fixtures {
 
 	static func families() throws -> [SettingsCatalog.Family] {
 		try JSONDecoder().decode([SettingsCatalog.Family].self, from: Data(text("families.json").utf8))
+	}
+
+	/// The lines of the families that are on at first, as their files have them.
+	static func usualLines() throws -> [String] {
+		try families().filter(\.on).map { family in
+			guard let language = family.language else { return try text("hotstrings/\(family.id).tsv") }
+			let all = try Hotstrings.families(String(contentsOf: part("hotstrings.\(language)", "families"), encoding: .utf8))
+			return try XCTUnwrap(all[family.id], family.id)
+		}
 	}
 
 	static func usualFamilies() throws -> [String] {
@@ -89,22 +132,23 @@ enum Fixtures {
 	/// - Parameters:
 	///   - drawn: The languages whose words may be drawn.
 	///   - phone: The languages of the phone.
+	///   - among: Those whose words are there.
 	///   - change: What the user changed in the settings of the words.
 	static func words(
-		learned: String = "", offered: Set<String> = ["fr"], drawn: [String] = [], phone: [String] = [],
+		learned: String = "", offered: Set<String> = ["fr"], drawn: [String] = [], phone: [String] = [], among: [String] = ["fr", "en"],
 		_ change: (inout Settings) -> Void = { _ in }
 	) throws -> WordService {
 		var settings = try settings()
 		change(&settings)
-		let manners = try WordService.Manners(settings, languages: ["fr", "en"], phone: phone, text: text)
-		return try words(learned: learned, offered: offered, drawn: drawn, manners)
+		let manners = try WordService.Manners(settings, languages: among, phone: phone, typing: text("typing.json")) { try String(contentsOf: part("words.\($0)", "refused"), encoding: .utf8) }
+		return try words(learned: learned, offered: offered, drawn: drawn, among: among, manners)
 	}
 
-	static func words(learned: String = "", offered: Set<String>, drawn: [String] = [], _ manners: WordService.Manners) throws -> WordService {
+	static func words(learned: String = "", offered: Set<String>, drawn: [String] = [], among: [String] = ["fr", "en"], _ manners: WordService.Manners) throws -> WordService {
 		try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"),
-			images: ["fr", "en"].map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) },
-			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
+			images: among.map { try WordFile(path: part("words.\($0)", "words").path) },
+			trees: drawn.map { try WordFile(path: part("words.\($0)", "tree").path) },
 			offered: offered, strength: .normal, grammar: true, learnedAfter: 2, learned: learned, manners: manners)
 	}
 }

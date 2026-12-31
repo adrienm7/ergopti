@@ -5,28 +5,24 @@
  * MODULE: Android Keyboard Assets Test
  * DESCRIPTION:
  * Runs make-assets.mjs on a small repository: one JSON per layout and their
- * index, the drawn boards, the dictionaries, the scores and the copied files,
- * all under out/, and the inputs it refuses.
+ * index, the drawn boards, the scores and the copied files, all under out/, apart
+ * for the application and for the files of the languages, and the inputs it refuses.
  *
  * ROOT CAUSE ENCODED:
- * The phone only knows what these files say: a level, a dead key or a dictionary
- * word lost here is lost on every phone, and no build step notices.
+ * The phone only knows what these files say: a level or a dead key
+ * lost here is lost on every phone, and no build step notices.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const zlib = require('node:zlib');
 const {
 	assetsSandbox,
 	item,
 	APP,
-	CATALOG,
-	LANGUAGES,
 	ONE_SHOT_MS,
 	SHARED_ID,
 	STYLE,
@@ -58,7 +54,7 @@ const data = {
 		},
 		{ id: 'two', name: 'Two', source: 'bare', rows: {} },
 		{ id: 'three', name: 'Three', language: 'en', origin: 'reference', rows: {} },
-		{ id: 'four', name: 'Four', rows: {} }
+		{ id: 'four', name: 'Four', source: 'registry', rows: {} }
 	],
 	boards: {
 		iso: {
@@ -79,6 +75,8 @@ const box = assetsSandbox({
 	data
 });
 const { asset, plant } = box;
+/** What goes to the files of the languages, and not in the application. */
+const file = (name) => box.read(`${APP}/out/files/${name}`);
 plant(`${APP}/out/assets/stale.txt`, 'from the last build');
 const before = box.snapshot();
 const made = box.make();
@@ -89,20 +87,25 @@ assert.equal(made.stdout, '5 layouts, 1 hotstrings on by default.\n');
 // ======= 1/ The layouts ========
 // ===============================
 
-/** The lines of a pack: a name, then a layout. */
-const lines = (letter) =>
-	asset(`layouts/${letter}.txt`)
+/** The lines of a list: a name, then a layout. */
+const lines = (text) =>
+	text
 		.trimEnd()
 		.split('\n')
 		.map((line) => line.split('\t'));
+// Reading ends at the one sought: ours come first, the usual ones next, and the rarer ones are not in the application.
+const named = (name) => lines(asset(`layouts/${name}`)).map(([id]) => id);
+assert.deepEqual(named('b.txt'), ['big-one']);
+assert.deepEqual(named('f.txt'), ['four']);
+assert.deepEqual(named('t.txt'), ['three', 'two']);
+assert.throws(() => named('o.txt'), { code: 'ENOENT' });
 assert.deepEqual(
-	lines('t').map(([id]) => id),
-	['three', 'two'],
-	'That of a system comes before those of the library: reading ends at the one sought'
+	lines(file('layouts.txt')).map(([id]) => id),
+	['four', 'three', 'big-one', 'two', 'one.a-b_1']
 );
 /** What layout() of Packs.java reads: the parts of a layout, its lists, then their values. */
 const [NOTHING, PART, LIST, VALUE] = ['\u001c', '\u001d', '\u001e', '\u001f'];
-const text = (id) => lines(id[0]).find(([name]) => name === id)[1];
+const text = (id) => lines(file('layouts.txt')).find(([name]) => name === id)[1];
 const layout = (id) => {
 	const [name, language, ...lists] = text(id).split(PART);
 	const [rows, dead] = lists.map((list) =>
@@ -137,13 +140,18 @@ assert.deepEqual(JSON.parse(text('big-one')), {
 		keys: [{ x: 0 }, { x: 1 }, { x: 2 }, { x: 3, does: 'space' }]
 	}
 });
-assert.deepEqual(JSON.parse(asset('index.json')), [
+const listed = [
 	['big-one', 'Big one', 'fr', 'Two thumbs'],
 	['one.a-b_1', 'One', 'fr', 'Library · MIT'],
 	['two', 'Two', '', 'Bare'],
 	['three', 'Three', 'en', 'Référence système'],
 	['four', 'Four', '', 'Ergopti']
-]);
+];
+assert.deepEqual(JSON.parse(file('index.json')), listed);
+assert.deepEqual(
+	JSON.parse(asset('index.json')),
+	listed.filter(([id]) => id !== 'one.a-b_1')
+);
 assert.deepEqual(JSON.parse(asset('boards.json')), {
 	iso: ['KeyA 1 2 0', 'KeyB 3.5 4 4'],
 	empty: []
@@ -192,101 +200,47 @@ assert.equal(
 // ======= 2/ The words ==========
 // ===============================
 
-/** A file of words: the length of the list, the list without its completions, then the context. */
-const words = (file) => zlib.gunzipSync(fs.readFileSync(file)).toString('utf8');
-const packedWords = (list, folder) => `${list.length}\n${list}context of ${folder}\n`;
-/** The files a list of downloads names, each with its size and its digest, and where they are. */
-const listed = () => {
-	const [place, ...lines] = asset('words/downloads.tsv').trimEnd().split('\n');
-	return { place, files: lines.map((text) => text.split('\t')) };
-};
-/** Every language has its file where the list says, whole, and nothing else lies there. */
-const checkWords = (folder, ending, place) => {
-	const list = listed();
-	assert.equal(list.place, place);
-	assert.deepEqual(
-		list.files,
-		LANGUAGES.map(([language]) => {
-			const name = `app-asset_stem-android-words-${language}${ending}`;
-			const packed = fs.readFileSync(path.join(folder, name));
-			const digest = crypto.createHash('sha256').update(packed).digest('hex');
-			return [language, name, String(packed.length), digest];
-		})
-	);
-	for (const [language, name] of LANGUAGES)
-		assert.equal(
-			words(path.join(folder, `app-asset_stem-android-words-${language}${ending}`)),
-			packedWords(`@words\n${language}\n@end\n@completions\n@end\n@next\nkept\n@end\n`, name)
-		);
-};
-const languages = box.at(APP, 'out', 'languages');
-checkWords(languages, '.gz', 'none');
-assert.equal(fs.readdirSync(languages).length, LANGUAGES.length);
 assert.equal(asset('words/charset.txt'), 'abc\n');
 assert.equal(
 	asset('words/context.toml'),
 	'weight = 1\nsign = "#"\n',
 	'the comments of the rules stay out of the package'
 );
-for (const [language, folder] of LANGUAGES)
-	assert.equal(asset(`words/never_${language}.txt`), `coarse in ${folder}\n`);
+assert.deepEqual(
+	fs.readdirSync(box.at(APP, 'out', 'assets', 'words')).sort(),
+	['charset.txt', 'context.toml'],
+	'no word is in the application'
+);
 
 const line = (id, language, numbers) => [id, language, ...numbers].join('\t');
 const first = ['10.13', '1.00', '2.00', '3.00', '4.00', '5.00', '6.00'];
 const second = ['11.13', '2.00', '3.00', '4.00', '5.00', '6.00', '7.00'];
 assert.equal(
-	asset('scores.tsv'),
+	file('scores.tsv'),
 	[
 		line('fr_wikipedia_1m-a', 'fr', first),
-		line('b', 'fr', second),
+		line('two', 'fr', second),
 		line('en_wikipedia_1m-a', 'en', first),
-		line('b', 'en', second)
+		line('two', 'en', second)
 	].join('\n')
+);
+assert.equal(
+	asset('scores.tsv'),
+	[line('two', 'fr', second), line('two', 'en', second)].join('\n'),
+	'only those of the layouts it carries'
 );
 assert.equal(
 	asset('emoji-styles.tsv'),
 	`https://example.org/fonts-1/\n${[STYLE.id, STYLE.file, STYLE.bytes, STYLE.sha256, STYLE.name, STYLE.credit, STYLE.share].join('\t')}\n`
 );
-/** The texts of a zip file, by the list at its end, which is all a reader trusts. */
-const unzipped = (zip) => {
-	const end = zip.length - 22;
-	assert.equal(zip.readUInt32LE(end), 0x06054b50, 'the file ends with its summary');
-	const texts = {};
-	let at = zip.readUInt32LE(end + 16);
-	assert.equal(at + zip.readUInt32LE(end + 12), end, 'its list lies just before');
-	for (let left = zip.readUInt16LE(end + 10); left > 0; left--) {
-		const [size, whole] = [zip.readUInt32LE(at + 20), zip.readUInt32LE(at + 24)];
-		const name = zip.subarray(at + 46, at + 46 + zip.readUInt16LE(at + 28)).toString();
-		const entry = zip.readUInt32LE(at + 42);
-		assert.equal(zip.readUInt32LE(entry), 0x04034b50, name);
-		const from = entry + 30 + zip.readUInt16LE(entry + 26);
-		const text = zlib.inflateRawSync(zip.subarray(from, from + size));
-		assert.deepEqual([text.length, zlib.crc32(text)], [whole, zip.readUInt32LE(at + 16)], name);
-		texts[name] = text.toString();
-		at += 46 + name.length;
-	}
-	return texts;
-};
-// The pictures come in one file, which the app downloads: it holds where that is and what it must be.
-const picturesFolder = box.at(APP, 'out', 'pictures');
-const PACK = 'app-asset_stem-android-pictures.zip';
-const pack = fs.readFileSync(path.join(picturesFolder, PACK));
-assert.deepEqual(fs.readdirSync(picturesFolder), [PACK]);
-// The complete app holds the same file, which the light one has nowhere.
-assert.deepEqual(fs.readFileSync(box.at(APP, 'out', 'complete-only', 'pictures.zip')), pack);
-assert.equal(fs.existsSync(box.at(APP, 'out', 'assets', 'pictures.zip')), false);
-const packDigest = crypto.createHash('sha256').update(pack).digest('hex');
-const packLine = ['pictures', PACK, pack.length, packDigest].join('\t');
-assert.equal(asset('pictures.tsv'), `none\n${packLine}\n`);
-assert.deepEqual(unzipped(pack), {
-	'emoji-styles.webp': 'pictures of the styles',
-	'scenes/sea.txt': 'a drawn sea'
-});
+assert.equal(asset('emoji-styles.webp'), 'pictures of the styles');
+assert.equal(asset('scenes/sea.txt'), 'a drawn sea');
 assert.equal(asset('emoji-styles-license.txt'), 'who drew them');
 for (const name of ['list', 'license'])
 	assert.equal(asset(`emoji-${name}.txt`), `content of emoji ${name}\n`);
+assert.equal(file('emoji-list.txt'), asset('emoji-list.txt'), 'the names follow its order');
 // Each word once, in order, then its places: eight to an emoji, the last one for its keywords.
-const names = fs.readFileSync(box.at(APP, 'out', 'assets', 'emoji-names.bin'));
+const names = fs.readFileSync(box.at(APP, 'out', 'files', 'emoji-names.bin'));
 const head = 5 * 4;
 assert.deepEqual(
 	Array.from({ length: head / 4 }, (_, i) => names.readInt32BE(4 * i)),
@@ -371,31 +325,9 @@ assert.deepEqual(
 );
 assert.equal(box.make().status, 0, 'a second run replaces the first');
 
-// A release says where the files are; an app built by hand carries them, under a name aapt leaves as it is.
-fs.writeFileSync(path.join(languages, 'former.gz'), 'of the last build');
-assert.equal(box.make({ ANDROID_RELEASE_TAG: 'v1' }).status, 0);
-checkWords(languages, '.gz', 'https://example.org/v1/');
-assert.equal(asset('pictures.tsv'), `https://example.org/v1/\n${packLine}\n`);
-assert.equal(fs.existsSync(path.join(languages, 'former.gz')), false);
-assert.equal(box.make({ ANDROID_CARRY_WORDS: '1' }).status, 0);
-checkWords(box.at(APP, 'out', 'assets', 'words'), '.packed', 'asset:words/');
-assert.equal(asset('pictures.tsv'), `asset:\n${packLine}\n`);
-assert.deepEqual(
-	fs.readFileSync(box.at(APP, 'out', 'assets', PACK)),
-	pack,
-	'the same bytes each time'
-);
-
 // A build on a fresh checkout, with no out/ at all.
 fs.rmSync(box.at(APP, 'out'), { recursive: true });
 assert.equal(box.make().status, 0);
-
-// A dictionary of completions alone starts with their mark.
-plant(`${CATALOG}/common/dictionaries/fr.txt`, '\n@completions\nx\n@end\n');
-assert.equal(box.make().status, 0);
-const alone = '\n@completions\n@end\n';
-const french = path.join(languages, 'app-asset_stem-android-words-fr.gz');
-assert.equal(words(french), packedWords(alone, 'french'));
 
 // ===============================
 // ======= 5/ The refusals =======
@@ -420,13 +352,11 @@ for (const id of ['../up', 'a/', '/a', 'a b', '']) {
 	);
 	refused(`Error: layout id: ${id}`);
 }
-for (const text of [
-	'@words\na\n@end\n',
-	'@completions\nnever closed\n',
-	'@end\n@completions\nnever closed\n'
-]) {
-	plant(`${CATALOG}/common/dictionaries/fr.txt`, `\n${text}`);
-	refused('Error: dictionary: its completions were not found');
-}
+// A usual layout the library no longer has: every phone would lose it.
+plant(
+	`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,
+	`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify({ ...data, layouts: data.layouts.filter(({ id }) => id !== 'three') })};`
+);
+refused('Error: no such usual layout: three');
 
 console.log('android tools assets: ok');

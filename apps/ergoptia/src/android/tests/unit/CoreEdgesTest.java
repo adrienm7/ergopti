@@ -498,20 +498,6 @@ public class CoreEdgesTest extends Bench {
 		}
 	}
 
-	/** A language chosen, offered and not here yet: nothing is said until it is asked for; without an address, that it is missing. */
-	@Test
-	public void theWordsOnOffer() {
-		android.content.Context c = RuntimeEnvironment.getApplication();
-		Store.prefs(c)
-			.edit()
-			.putBoolean(Predictor.LANGUAGE + "it", true)
-			.commit();
-		for (boolean offered : new boolean[] { false, true }) {
-			Languages.list = (offered ? "https://example.org/" : "sans adresse") + "\nit\tit.gz\t9\t" + "0".repeat(64) + "\n";
-			assertEquals(!offered, Languages.status(c, "it").contains("n’a pas ces mots"));
-		}
-	}
-
 	/** A letter that is nothing once unaccented stands for itself, as the end of a verb too short is no verb. */
 	@Test
 	public void theRestOfAWord() throws Exception {

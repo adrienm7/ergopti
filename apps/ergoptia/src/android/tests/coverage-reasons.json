@@ -25,10 +25,6 @@
 			"kind": "unreachable",
 			"why": "Every name asked for is in this closed list: the search never comes to its end, and the last case stops a later version that would forget one."
 		},
-		"own-folder": {
-			"kind": "unreachable",
-			"why": "Android answers nothing for a folder that is no folder: this one is the application's own, which is always there."
-		},
 		"shipped-data": {
 			"kind": "unreachable",
 			"why": "The lists the application is built with hold no such line, word or name; the condition stands for another list."
@@ -60,6 +56,10 @@
 		"checked-json": {
 			"kind": "unreachable",
 			"why": "org.json makes every caller foresee a wrong key or a wrong number: this object was made here, or the rules of the workflows accepted it before."
+		},
+		"carried-files": {
+			"kind": "unreachable",
+			"why": "The tests are built as the application that carries no file of a language, and give it theirs in their place: the build of the complete one checks each of its own (carried-files.cjs, checkPacked)."
 		}
 	},
 	"files": {
@@ -217,11 +217,20 @@
 				"at": "if (catalog.groups.size() != GROUPS.length) throw new IllegalStateException(catalog.groups.size() + \" groups\");",
 				"missed": 1,
 				"why": "shipped"
+			}
+		],
+		"FileCatalog.java": [
+			{
+				"at": "} catch (NoSuchAlgorithmException e) { throw new IllegalStateException(\"SHA-256\", e);",
+				"why": "platform"
 			},
 			{
-				"at": "if (!g.name.equals(GROUPS[i][0])) throw new IllegalStateException(\"group \" + g.name);",
-				"missed": 1,
-				"why": "shipped"
+				"at": "} catch (UnsupportedEncodingException e) { throw new IllegalStateException(\"UTF-8\", e);",
+				"why": "platform"
+			},
+			{
+				"at": "} catch (GeneralSecurityException | UnsupportedEncodingException e) { throw new IllegalStateException(\"signature\", e);",
+				"why": "platform"
 			}
 		],
 		"Fond.java": [
@@ -286,11 +295,10 @@
 				"why": "closed-list"
 			}
 		],
-		"Languages.java": [
+		"LanguageFiles.java": [
 			{
-				"at": "if (all != null) for (File f : all) if (f.getName().startsWith(name(code)) && f.getName().endsWith(end)) r.add(f);",
-				"missed": 1,
-				"why": "own-folder"
+				"at": "return c.getAssets().open(FOLDER + \"/\" + name.replace(PACKED, CARRIED));",
+				"why": "carried-files"
 			}
 		],
 		"Learned.java": [

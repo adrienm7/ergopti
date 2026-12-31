@@ -79,12 +79,7 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 	void refresh(Palette colors) {
 		SharedPreferences s = Store.prefs(getContext());
 		String k = s.getString("back", Shared.Defaults.BACK),
-			t =
-				k +
-				s.getLong("backAt", 0) +
-				(k.isEmpty()
-					? colors.scene + (colors.scene.isEmpty() ? "" : Drawings.version(getContext()))
-					: s.getInt("veil", Shared.Defaults.VEIL));
+			t = k + s.getLong("backAt", 0) + (k.isEmpty() ? colors.scene : s.getInt("veil", Shared.Defaults.VEIL));
 		if (colors.top == colors.back) setBackgroundColor(colors.back);
 		else if (colors.top != above || colors.back != under) setBackground(
 			new android.graphics.drawable.GradientDrawable(
@@ -170,29 +165,21 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 		WORK.execute(
 			new Runnable() {
 				public void run() {
-					try {
-						final Drawn made = photo == null ? scene(key, name, w, h) : photo(key, photo, shade, w, h);
-						if (made == null) return;
-						main.post(
-							new Runnable() {
-								public void run() {
-									if (key.equals(asked)) show(made);
-								}
+					final Drawn made = photo == null ? scene(key, name, w, h) : photo(key, photo, shade, w, h);
+					main.post(
+						new Runnable() {
+							public void run() {
+								if (key.equals(asked)) show(made);
 							}
-						);
-					} catch (IOException e) {
-						Log.e("Clavier", "no scene " + name, e);
-					}
+						}
+					);
 				}
 			}
 		);
 	}
 
-	/** Null until the pictures come: the theme has its colors alone. */
-	private Drawn scene(String key, String name, int w, int h) throws IOException {
-		String text = Scene.read(getContext(), name);
-		if (text == null) return null;
-		Bitmap b = Scene.drawn(text, w, h);
+	private Drawn scene(String key, String name, int w, int h) {
+		Bitmap b = Scene.drawn(Scene.read(getContext(), name), w, h);
 		return new Drawn(key, b, Behind.of(b));
 	}
 

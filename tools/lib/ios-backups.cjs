@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Reads in the log of the iOS keyboard and of its app what iOS will take in its
  * backups: all that was learned and chosen, unless the user said no, and never the
- * private copies (Store.swift, SystemBackup.swift).
+ * private copies nor what can be downloaded again (Store.swift, SystemBackup.swift).
  *
  * FEATURES & RATIONALE:
  * 1. Each program asks iOS again after it set the value, and a debug build says the
@@ -22,7 +22,7 @@
 /** The UI test that asks for both, one after the other. */
 const CHOOSES = 'testLeavesTheBackupsOfIOS';
 /** What a run must see of each folder, as SystemBackup.Folder names it: taken, and left out. */
-const EXPECTED = { own: [true, false], group: [true, false], apart: [false] };
+const EXPECTED = { own: [true, false], group: [true, false], apart: [false], again: [false] };
 /** « backup.folder.taken.asked ». */
 const SAID = /backup\.(\w+)\.(true|false)\.(true|false)/g;
 

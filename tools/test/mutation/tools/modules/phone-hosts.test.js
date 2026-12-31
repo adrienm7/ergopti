@@ -25,12 +25,15 @@ import repoPaths from '../../../../lib/repo-paths.cjs';
 import { fakeProcess, load } from '../lib/load-source.js';
 
 const { tmpTree } = createRequire(import.meta.url)('../build/lib/tmp-tree.cjs');
-const PROGRAMS = ['aapt', 'apksigner', 'zipalign', 'jar', 'java', 'javac'];
+const PROGRAMS = [
+	...['aapt', 'apksigner', 'unzip', 'zip', 'zipalign'],
+	...['jar', 'java', 'javac']
+];
 
 test('every program of the Android build must be in one of the folders', (t) => {
 	const root = tmpTree(t, 'android-host-', {
-		...Object.fromEntries(PROGRAMS.slice(0, 3).map((name) => [`one/${name}`, ''])),
-		...Object.fromEntries(PROGRAMS.slice(3).map((name) => [`two/${name}`, '']))
+		...Object.fromEntries(PROGRAMS.slice(0, 5).map((name) => [`one/${name}`, ''])),
+		...Object.fromEntries(PROGRAMS.slice(5).map((name) => [`two/${name}`, '']))
 	});
 	const search = (...folders) => folders.map((name) => path.join(root, name)).join(path.delimiter);
 	const install = `not installed; on Ubuntu: apt-get install ${Android.PACKAGES.join(' ')} openjdk-21-jdk-headless`;

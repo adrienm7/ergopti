@@ -51,7 +51,6 @@ final class ThemePages {
 			ui.known(Shared.Texts.THEMES_SEARCH, Shared.Themes.GROUPS_NAME, ui.column());
 			return;
 		}
-		Drawings.show(ui.a);
 		LinearLayout block = new LinearLayout(ui.a),
 			card = ui.column();
 		block.setOrientation(LinearLayout.VERTICAL);
@@ -72,11 +71,6 @@ final class ThemePages {
 				}
 			}
 		);
-	}
-
-	/** The pictures came: those in sight show theirs. */
-	void drawn() {
-		if (tiles != null) tiles.again();
 	}
 
 	/** One chip for each group, on a line that slides, the one in use in sight. */

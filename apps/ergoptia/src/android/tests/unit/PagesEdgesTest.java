@@ -164,7 +164,7 @@ public class PagesEdgesTest extends Options {
 		Assert.assertTrue(part.delete());
 	}
 
-	/** A file of far too many words gives those there is room for, and says how many are left. */
+	/** A file of far too many words gives those there is room for, and says how many had none. */
 	@Test
 	public void aFileOfTooManyWords() throws Exception {
 		open(1170);

@@ -2,11 +2,9 @@ package keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -58,7 +56,9 @@ public class RefusedTest {
 		// A list is no object.
 		Assert.assertEquals("index.json", wrong(() -> Store.data(c, "index.json")));
 		Assert.assertEquals("board none", wrong(() -> Store.board(c, "none")));
-		Assert.assertEquals("layout none", wrong(() -> Store.layout(c, "none")));
+		Assert.assertEquals("layout own-none", wrong(() -> Store.layout(c, "own-none")));
+		// One of the library may only be still to come: the keys write with ours meanwhile.
+		Assert.assertEquals(Store.layout(c, Shared.Defaults.LAYOUT).rows.keySet(), Store.layout(c, "none").rows.keySet());
 	}
 
 	@Test
@@ -74,12 +74,7 @@ public class RefusedTest {
 		// A folder where the file should be cannot be read at all.
 		Assert.assertTrue(own.delete() && own.mkdir());
 		Assert.assertEquals("index", wrong(() -> Store.items(c)));
-		Packs.Files broken = new Packs.Files() {
-			public InputStream open(String path) {
-				return new ByteArrayInputStream("a\t{\n".getBytes(StandardCharsets.UTF_8));
-			}
-		};
-		Assert.assertEquals("layout a", refusal(IOException.class, () -> Packs.layout(broken, "a")));
+		Assert.assertEquals("layout a", refusal(IOException.class, () -> Packs.parsed("a", "{")));
 	}
 
 	@Test

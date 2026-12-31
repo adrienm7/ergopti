@@ -6,12 +6,24 @@
 # byte, the one the app expects. The release is a prerelease that is never
 # "latest", so the update check keeps reading the releases of the app.
 #
-# Only the repository owner can run it. PAT_ERGOPTI creates the tag, which the
-# repository's tag rule refuses to the default token.
+# Each stable release runs it before it is published, and its owner can start it on main
+# (phone-files-admission.cjs). Most releases find their fonts already there: it then
+# only checks that they are the ones the app expects. PAT_ERGOPTI creates the tag,
+# which the repository's tag rule refuses to the default token: without it, red.
 
 name: Publish emoji fonts
 
 on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release the run is about to publish; empty when started by hand
+        required: true
+        type: string
+    secrets:
+      PAT_ERGOPTI:
+        description: Tag-creation token; without it a stable release stops
+        required: false
   workflow_dispatch:
 
 permissions:
@@ -20,7 +32,6 @@ permissions:
 jobs:
   publish:
     name: Make, check and publish the fonts
-    if: github.actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -28,11 +39,42 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.node-version'
-      - uses: actions/setup-python@v5
+
+      - name: Admit the publication
+        id: admit
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          PAT_ERGOPTI: ${{ secrets.PAT_ERGOPTI }}
+        run: |
+          set -euo pipefail
+          tags="$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin)"
+          node tools/ci/release/phone-files-admission.cjs PAT_ERGOPTI <<< "$tags"
+
+      - name: Look for the fonts already published
+        id: look
+        if: steps.admit.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          styles=packages/features/touch-keyboard/catalog/common/emoji/styles.json
+          tag="$(jq -er .release "$styles")"
+          taken="$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$tag")"
+          if [ -z "$taken" ]; then echo 'publish=true' >> "$GITHUB_OUTPUT"; exit 0; fi
+          bash tools/ci/runner/retry-network.sh gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets > "$RUNNER_TEMP/release.json"
+          jq -r '.sets[] | "\(.file) sha256:\(.sha256)"' "$styles" | sort > "$RUNNER_TEMP/expected"
+          jq -r '.assets[] | select(.name | endswith(".ttf")) | "\(.name) \(.digest)"' "$RUNNER_TEMP/release.json" | sort > "$RUNNER_TEMP/published"
+          diff "$RUNNER_TEMP/expected" "$RUNNER_TEMP/published" || { echo "::error::$tag holds other fonts; styles.json names a new release for new fonts."; exit 1; }
+          echo "::notice::$tag holds these fonts already."
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        if: steps.look.outputs.publish == 'true'
         with:
           python-version: '3.12'
 
       - name: Make the fonts the app expects
+        if: steps.look.outputs.publish == 'true'
         run: |
           set -euo pipefail
           npm ci --ignore-scripts
@@ -40,15 +82,13 @@ jobs:
           node apps/*/src/android/tools/make-emoji-fonts.mjs "$RUNNER_TEMP/fonts" --check
 
       - name: Create their release
+        if: steps.look.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.PAT_ERGOPTI }}
         run: |
           set -euo pipefail
-          [ -n "$GH_TOKEN" ] || { echo '::error::PAT_ERGOPTI is not set: the tag cannot be created.'; exit 1; }
           styles=packages/features/touch-keyboard/catalog/common/emoji/styles.json
           tag="$(jq -er .release "$styles")"
-          taken="$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$tag")"
-          [ -z "$taken" ] || { echo "::error::$tag already exists; styles.json names a new release for new fonts."; exit 1; }
           jq -r '"The fonts of the emoji styles of the phone keyboard, which downloads the one that is chosen.\n", (.sets[] | "- \(.file): \(.name), \(.license), SHA-256 `\(.sha256)`")' "$styles" > "$RUNNER_TEMP/notes.md"
           gh release create "$tag" "$RUNNER_TEMP"/fonts/*.ttf "$(dirname "$styles")/styles-license.txt" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title 'Emoji fonts of the phone keyboard' --prerelease --latest=false --notes-file "$RUNNER_TEMP/notes.md"

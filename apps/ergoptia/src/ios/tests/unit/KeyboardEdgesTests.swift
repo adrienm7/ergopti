@@ -181,7 +181,7 @@ final class KeyboardEdgesTests: XCTestCase {
 		try user?(known)
 		return try KeySearch(
 			letters: letters, rules: rules,
-			languages: codes.map { try Vocabulary(WordFile(path: Fixtures.resources.appendingPathComponent("words/\($0).words").path)) }, user: known)
+			languages: codes.map { try Vocabulary(WordFile(path: Fixtures.part("words.\($0)", "words").path)) }, user: known)
 	}
 
 	private func found(_ search: KeySearch, _ keys: [String], after before: String = "", count: Int = 5) throws -> [String] {
@@ -259,7 +259,7 @@ final class KeyboardEdgesTests: XCTestCase {
 		let from = try XCTUnwrap(toml.range(of: "[languages.fr]"))
 		let was = try XCTUnwrap(toml.range(of: "elisions = [", range: from.upperBound..<toml.endIndex))
 		let rules = try Rules(toml.replacingCharacters(in: was, with: "elisions = [\"qx\", "))
-		let words = try Vocabulary(WordFile(path: Fixtures.resources.appendingPathComponent("words/fr.words").path))
+		let words = try Vocabulary(WordFile(path: Fixtures.part("words.fr", "words").path))
 		let search = try KeySearch(letters: letters, rules: rules, languages: [words], user: UserWords(letters, rules))
 		XCTAssertEqual(try found(search, ["q", "x", "abc"]), [])
 		XCTAssertTrue(try found(search, ["jkl", "abc"], count: 9).contains { $0.hasPrefix("l’") }, "the others still do")

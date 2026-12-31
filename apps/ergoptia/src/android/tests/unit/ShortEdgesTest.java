@@ -193,8 +193,16 @@ public class ShortEdgesTest extends Bench {
 			alone = 0,
 			accents = 0,
 			context = 0;
-		for (String list : new String[] { "french_autocorrection", "autocorrection" })
-			for (String line : Store.asset(k, "hotstrings/" + list + ".tsv").split("\n")) {
+		java.util.Map<String, String> came = ReflectionHelpers.callStaticMethod(
+			Store.class,
+			"came",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(android.content.Context.class, k)
+		);
+		for (String list : new String[] {
+			came.get("french_autocorrection"),
+			Store.asset(k, "hotstrings/autocorrection.tsv"),
+		})
+			for (String line : list.split("\n")) {
 				String[] x = line.split("\t");
 				if (x.length < 2 || !x[0].matches("\\p{Ll}{5,}") || !x[1].matches("\\p{Ll}+")) continue;
 				boolean accent = Words.fold(x[0]).equals(Words.fold(x[1]));

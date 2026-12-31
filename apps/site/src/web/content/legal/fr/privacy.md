@@ -94,10 +94,11 @@ Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous 
 
 Les sauvegardes d’Android prennent aussi les réglages, les hotstrings personnels et les statistiques, pour que le clavier revienne sur un nouveau téléphone. Sur le compte Google, les mots appris, les adresses, les copies et les images n’y vont que si le téléphone chiffre la sauvegarde. Cela demande un verrouillage de l’écran. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Un réglage retire le clavier des sauvegardes. Désinstaller l’application efface tout du téléphone, mais pas de la dernière sauvegarde.
 
-Il utilise Internet dans deux cas :
+Le clavier n’utilise jamais Internet, sauf si vous cherchez des GIF. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application, comme tous les styles d’emojis : rien n’est téléchargé.
 
-- **Les mots de vos langues et les emojis.** Quand vous choisissez une langue, l’application télécharge sa liste de mots depuis GitHub. Celles des langues de votre téléphone et de l’anglais sont téléchargées à la première ouverture. La demande nomme la langue, et rien de ce que vous avez tapé. GitHub voit votre adresse IP, comme pour tout téléchargement. Un style d’emojis que vous choisissez se télécharge de la même façon.
-- **La recherche de GIF et de mèmes.** Elle est coupée tant que vous ne l’activez pas. Quand vous cherchez, le site choisi, Klipy ou GIPHY, reçoit les mots cherchés, votre propre clé pour ce site, votre langue et, pour Klipy, votre pays. Il voit aussi votre adresse IP. Les derniers mots tapés, quatre au plus, sont inscrits d’avance, mais ils ne partent qu’après un appui pour chercher ou une frappe dans ce champ. Sans mot à inscrire, l’application demande les images populaires. Imgflip donne sa liste de mèmes et ne reçoit aucun mot. Chaque site applique sa propre politique de confidentialité : [Klipy](https://klipy.com/support/privacy-policy), [GIPHY](https://giphy.com/privacy), [Imgflip](https://imgflip.com/privacy).
+**La recherche de GIF et de mèmes.** Elle est coupée tant que vous ne l’activez pas. Quand vous cherchez, le site choisi, Klipy ou GIPHY, reçoit les mots cherchés, votre propre clé pour ce site, votre langue et, pour Klipy, votre pays. Il voit aussi votre adresse IP. Les derniers mots tapés, quatre au plus, sont inscrits d’avance, mais ils ne partent qu’après un appui pour chercher ou une frappe dans ce champ. Sans mot à inscrire, l’application demande les images populaires. Imgflip ne reçoit ni les mots cherchés, ni clé, ni langue ; il reçoit l’adresse IP. Chaque site applique sa propre politique de confidentialité : [Klipy](https://klipy.com/support/privacy-policy), [GIPHY](https://giphy.com/privacy), [Imgflip](https://imgflip.com/privacy).
+
+**L’application légère.** L’application légère télécharge depuis GitHub les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine. GitHub reçoit alors l’adresse IP et le nom des fichiers demandés, jamais ce qui est tapé. Le style d’emojis choisi vient aussi de GitHub. Les fichiers des langues de votre téléphone et de l’anglais arrivent à la première ouverture, avec les noms des emojis. Vous pouvez couper la recherche de fichiers plus récents dans les réglages, et la lancer quand vous le voulez.
 
 Il demande trois autorisations, seulement quand vous activez ce qui en a besoin. Vous pouvez refuser chacune :
 
@@ -107,11 +108,17 @@ Il demande trois autorisations, seulement quand vous activez ce qui en a besoin.
 
 Si vous la choisissez comme correcteur d’Android, l’application reçoit le texte de vos autres applications pour souligner les fautes. Elle le juge sur le téléphone, n’en garde rien et n’en envoie rien.
 
-La dictée et la lecture à voix haute utilisent le moteur vocal que vous choisissez. Ce moteur peut appartenir à une autre application et utiliser Internet, selon ses propres règles.
+La dictée et la lecture à voix haute passent par le moteur vocal choisi. Celui d’Android, ou d’une autre application, peut utiliser Internet.
 
 ## Ce que fait le clavier {app} pour iOS
 
-Le clavier n’a ni compte, ni publicité, ni télémétrie. Il n’utilise pas Internet, et nous ne recevons rien de ce qui est tapé.
+Le clavier n’a ni compte, ni publicité, ni télémétrie, et nous ne recevons rien de ce qui est tapé.
+
+Le clavier n’utilise jamais Internet. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application : rien n’est téléchargé.
+
+L’application légère télécharge depuis GitHub les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine. GitHub reçoit alors l’adresse IP et le nom des fichiers demandés, jamais ce qui est tapé. Le clavier, lui, ne se connecte jamais.
+
+La lecture à voix haute utilise les voix d’iOS.
 
 Il garde ceci sur l’appareil :
 

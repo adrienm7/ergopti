@@ -38,10 +38,10 @@ const os = require('node:os');
 const { spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
+const carriedFiles = require('./carried-files.cjs');
 const libraries = require('./libraries.cjs');
 const { lint } = require('./lint-app.cjs');
 const { OUT, run } = require('./run-tool.cjs');
-const wordFiles = require('./word-files.cjs');
 const jacoco = require(repoPaths.abs('tools', 'coverage', 'phones', 'jacoco.cjs'));
 const { judge } = require(repoPaths.abs('tools', 'coverage', 'phones', 'gate.cjs'));
 const { CATALOG, inParts, languageNames, wordLines } = require(
@@ -63,23 +63,23 @@ const REPLAYS = [
 	// It says where the files of a language are.
 	['integration', 'Measure']
 ].map(([kind, name]) => path.join(DICTIONARY, 'tests', 'android', kind, `${name}.java`));
-/** Tells a test where the build wrote the files of the languages. */
-const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
-/** Tells a test where the build wrote the pictures the app downloads. */
-const DOWNLOADED = `-Dergopti.pictures=${path.join(OUT, 'pictures')}`;
-/** Tells a test where the cases of typing are, which the iPhone replays too. */
-const TYPING = `-Dergopti.typing=${path.join(repoPaths.abs('packages'), 'features', 'hotstrings', 'tests', 'common', 'unit')}`;
-/** The same for a sign typed over a selection. */
-const TOUCH = `-Dergopti.touch=${path.join(repoPaths.abs('packages'), 'features', 'touch-keyboard', 'tests', 'android', 'unit')}`;
-/** Tells a test where the shared packages are, whose vectors every system replays. */
-const PACKAGES = `-Dergopti.packages=${repoPaths.abs('packages')}`;
-/** Tells a test where the shared cases of layouts and casing are, which the iPhone and the shared core replay too. */
-const CORPUS = `-Dergopti.corpus=${path.join(repoPaths.abs('ergoptia.shared'), 'tests', 'corpus')}`;
+const PACKAGES = repoPaths.abs('packages');
+/** Tells the tests where what they read is: what the build wrote, then the cases that every system replays. */
+const PLACES = Object.entries({
+	words: path.join(OUT, carriedFiles.FOLDER),
+	typing: path.join(PACKAGES, 'features', 'hotstrings', 'tests', 'common', 'unit'),
+	touch: path.join(PACKAGES, 'features', 'touch-keyboard', 'tests', 'android', 'unit'),
+	packages: PACKAGES,
+	corpus: path.join(repoPaths.abs('ergoptia.shared'), 'tests', 'corpus')
+}).map(([name, folder]) => `-Dergopti.${name}=${folder}`);
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
 const REPORT = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'android-coverage');
 const PERCENT = 100;
+/** Reads the files of PHONE_FILES_FOLDER as the application that will download them, and does nothing else. */
+const PUBLISHED = '--published';
+const PUBLISHED_SUITE = 'PublishedFilesTest';
 const KEYS = ['lines', 'branches'];
 /** The lines or branches of one class that may run or not from one run to the next. */
 const VARYING = 2;
@@ -356,8 +356,14 @@ async function askWords(agent, classes) {
 	return watched.map(({ record }) => record);
 }
 
-/** Runs every suite, as many at a time as there are cores, and returns their records. */
-async function runSuites(agent, engine, screens) {
+/**
+ * Runs suites, as many at a time as there are cores, and returns their records.
+ * @param {string} agent What records the coverage.
+ * @param {string} screens The class path of the suites.
+ * @param {string[]} names Those to run.
+ * @param {string} [engine] The class path of the engine alone, checked beside every suite.
+ */
+async function runSuites(agent, screens, names, engine) {
 	const queue = path.join(OUT, 'queue');
 	fs.rmSync(queue, { recursive: true, force: true });
 	fs.mkdirSync(queue);
@@ -368,7 +374,6 @@ async function runSuites(agent, engine, screens) {
 		records.push(watched.record);
 		return watched.agent;
 	};
-	const names = suiteNames();
 	const sdk = sdkFolder();
 	// The quick compiler alone: a worker ends before the slower one pays for itself (48 s against 64).
 	const workers = Array.from(
@@ -377,25 +382,17 @@ async function runSuites(agent, engine, screens) {
 			beside(`Worker ${i + 1}`, [
 				...[watch(`suites-${i + 1}`), ...QUICK, ...LEAN, '-Drobolectric.offline=true'],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
-				...[
-					`-Dergopti.dictionary=${DICTIONARY}`,
-					WORDS,
-					DOWNLOADED,
-					TYPING,
-					TOUCH,
-					PACKAGES,
-					CORPUS,
-					'keyboard.Suites',
-					queue,
-					...names
-				]
+				...[`-Dergopti.dictionary=${DICTIONARY}`, ...PLACES, 'keyboard.Suites', queue, ...names]
 			])
 	);
-	const engineRun = beside('EngineCheck', [
-		...[watch('engine'), '-cp', engine, 'keyboard.EngineCheck'],
-		repoPaths.abs('layouts.registry')
-	]);
-	const failures = (await Promise.all([engineRun, ...workers])).filter(Boolean);
+	if (engine)
+		workers.push(
+			beside('EngineCheck', [
+				...[watch('engine'), '-cp', engine, 'keyboard.EngineCheck'],
+				repoPaths.abs('layouts.registry')
+			])
+		);
+	const failures = (await Promise.all(workers)).filter(Boolean);
 	const { lines, problems } = readQueue(queue, names);
 	console.log(lines.join('\n'));
 	if (failures.length + problems.length > 0) throw new Error([...problems, ...failures].join('\n'));
@@ -404,13 +401,22 @@ async function runSuites(agent, engine, screens) {
 
 async function main() {
 	const [option, ...rest] = process.argv.slice(2);
-	if (rest.length > 0 || !['--raise', '--classes', '--places', undefined].includes(option))
-		throw new Error('usage: run-tests.cjs [--raise | --classes | --places]');
-	wordFiles.refuse();
+	if (
+		rest.length > 0 ||
+		!['--raise', '--classes', '--places', PUBLISHED, undefined].includes(option)
+	)
+		throw new Error(`usage: run-tests.cjs [--raise | --classes | --places | ${PUBLISHED}]`);
+	const isPublished = option === PUBLISHED;
+	if (isPublished && !process.env.PHONE_FILES_FOLDER)
+		throw new Error(`${PUBLISHED}: PHONE_FILES_FOLDER is not set, so there is nothing to read`);
+	carriedFiles.refuse();
 	const [api] = libraries.files('api');
 	const [agent, reporter] = libraries.files('coverage');
-	buildWatched();
-	lint();
+	if (isPublished) run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
+	else {
+		buildWatched();
+		lint();
+	}
 	const needed = libraries.files('test').map(asJar);
 	fs.rmSync(TESTS, { recursive: true, force: true });
 	fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
@@ -424,12 +430,13 @@ async function main() {
 		...PICTURES,
 		...REPLAYS
 	]);
+	const screens = classpath(TESTS, CLASSES, needed, api);
+	if (isPublished) {
+		await runSuites(agent, screens, [PUBLISHED_SUITE]);
+		return;
+	}
 	const records = [
-		...(await runSuites(
-			agent,
-			classpath(api, CLASSES, TESTS),
-			classpath(TESTS, CLASSES, needed, api)
-		)),
+		...(await runSuites(agent, screens, suiteNames(), classpath(api, CLASSES, TESTS))),
 		...(await askWords(agent, classpath(CLASSES, TESTS)))
 	];
 	const table = path.join(OUT, 'coverage.csv');
@@ -471,7 +478,7 @@ if (require.main === module) libraries.runTool(main);
 module.exports = Object.freeze({
 	CLASSES,
 	PICTURES,
-	WORDS,
+	PLACES,
 	asJar,
 	beside,
 	byClass,

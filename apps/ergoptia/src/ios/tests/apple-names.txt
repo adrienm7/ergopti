@@ -29,6 +29,7 @@
 .keyboardKey
 .leadingAnchor
 .leftAnchor
+.location
 .orange
 .paragraphStyle
 .primary
@@ -59,7 +60,10 @@ AVSpeechSynthesizer
 AVSpeechUtterance
 AVSpeechUtteranceDefaultSpeechRate
 AVSpeechUtteranceMaximumSpeechRate
+AnyCancellable
 App
+BGAppRefreshTaskRequest
+BGTaskScheduler
 Binding
 Button
 CADisplayLink
@@ -125,6 +129,7 @@ Menu
 NLLanguageRecognizer
 NSLayoutConstraint
 NSMutableParagraphStyle
+NWPathMonitor
 NavigationLink
 NavigationStack
 ObservableObject
@@ -146,6 +151,7 @@ Spacer
 State
 SymmetricKey
 SymmetricKeySize
+SystemChecks
 TASK_VM_INFO
 Text
 TextField
@@ -205,6 +211,7 @@ UITraitCollection
 UIView
 UIViewRepresentable
 UIWindow
+URLSessionDataDelegate
 UTType
 VStack
 View

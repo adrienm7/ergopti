@@ -14,6 +14,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { generateKeyPairSync } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -26,7 +27,7 @@ const BUDGETS = `${APP}/tests/budgets.json`;
 const entry = (size, name) =>
 	` ${size * 2}  Defl:N  ${size}  50% 2026-01-01 00:00 0a1b2c3d  ${name}`;
 const LISTED = [
-	'Archive:  test.apk',
+	'Archive:  raw.apk',
 	entry(2048, 'classes.dex'),
 	entry(100, 'assets/layouts/a.txt'),
 	entry(200, 'assets/layouts/b.txt'),
@@ -40,13 +41,22 @@ const PRINTED = {
 };
 const HELD = { java: 21, slack: 10, most: { 'a key': 1000, questions: 4, 'APK: code': 2048 } };
 
+/** The key a build of the tests signs its files with, as the tools write and compare it. */
+const PAIR = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const KEY = {
+	privateKey: PAIR.privateKey.export({ type: 'pkcs8', format: 'pem' }),
+	publicKey: PAIR.publicKey.export({ type: 'spki', format: 'der' }).toString('base64')
+};
+
 /** The tool in a sandbox where the benchmarks print `printed`. */
 function bench(t, args, answers = {}) {
 	const { printed = PRINTED, listed = { status: 0, stdout: LISTED }, budgets = HELD } = answers;
 	const { java = 21, failure = {} } = answers;
 	const box = sandbox(t);
 	box.plant(BUDGETS, budgets);
-	box.plant('out/test.apk', 'x'.repeat(3072));
+	box.plant('out/raw.apk', 'x'.repeat(3072));
+	box.plant('out/complete.apk', 'x'.repeat(5120));
+	box.plant('out/trial-key.pem', KEY.privateKey);
 	const calls = [];
 	const beside = async (part, argv) => {
 		calls.push([part, ...argv]);
@@ -67,11 +77,17 @@ function bench(t, args, answers = {}) {
 		fakes: {
 			...{ fs, child_process: { spawnSync }, '#paths': box.paths },
 			'./libraries.cjs': { files: (use) => [`${use}.jar`], runTool: (main) => (ended = main()) },
-			'./build-apk.cjs': { TEST_APK: 'test.apk' },
+			'./build-apk.cjs': {
+				RAW_APK: 'raw.apk',
+				withFiles: async (key) => {
+					assert.equal(key, KEY.publicKey, 'it accepts the files signed for the tests');
+					return 'complete.apk';
+				}
+			},
 			'./run-tool.cjs': { OUT: box.at('out'), run: (...call) => calls.push(call.flat()) },
-			'./word-files.cjs': { refuse: () => calls.push(['refuse']) },
+			'./carried-files.cjs': { TRIAL_KEY: 'trial-key.pem', refuse: () => calls.push(['refuse']) },
 			'./run-tests.cjs': {
-				...{ CLASSES: 'classes', WORDS: '-Dwords', asJar: (file) => file, beside },
+				...{ CLASSES: 'classes', PLACES: ['-Dwords'], asJar: (file) => file, beside },
 				classpath: (...entries) => entries.flat().join(':'),
 				describeApp: (folder) => calls.push(['describe', path.basename(folder)]),
 				sdkFolder: () => calls.push(['sdk'])
@@ -105,7 +121,8 @@ test('the application is built, then both benchmarks and its package are measure
 		['APK: assets/layouts', '0.3 KiB', '0.3 KiB', '0.3 KiB'],
 		['APK: assets/index.json', '0.0 KiB', '0.0 KiB', '0.0 KiB'],
 		['APK: resources', '0.0 KiB', '0.0 KiB', '0.0 KiB'],
-		['APK: whole file', '3.0 KiB', '3.0 KiB', '3.0 KiB']
+		['APK: light', '3.0 KiB', '3.0 KiB', '3.0 KiB'],
+		['APK: complete (fontless)', '5.0 KiB', '5.0 KiB', '5.0 KiB']
 	]);
 });
 
@@ -178,7 +195,7 @@ test('a benchmark that failed or a package without its code is red', async (t) =
 		assert.rejects(bench(t, () => ['--no-build'], { listed }).ended, message);
 	await reject({ status: 9, stderr: 'no such file' }, { message: 'unzip failed: no such file' });
 	await reject({ status: null, error: 'ENOENT' }, { message: 'unzip failed: ENOENT' });
-	await reject({ status: 0, stdout: entry(5, 'res/a') }, /test\.apk: no code was found in it$/);
+	await reject({ status: 0, stdout: entry(5, 'res/a') }, /raw\.apk: no code was found in it$/);
 });
 
 test('an option that is not whole measures nothing', async (t) => {

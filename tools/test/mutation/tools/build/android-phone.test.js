@@ -231,11 +231,15 @@ function opening(t, told, carried) {
 	const Phone = phone();
 	const loaded = load(script('measure-opening.cjs'), {
 		main: true,
-		process: fakeProcess({ env: carried ? { ANDROID_CARRY_WORDS: '1' } : {} }),
+		process: fakeProcess(),
 		console: { ...console, log: () => {}, table: () => {} },
 		fakes: {
 			fs,
 			'./phone.cjs': { ...Phone, OUT: out },
+			'./carried-files.cjs': {
+				COMPLETE: 'complete',
+				variant: () => (carried ? 'complete' : 'light')
+			},
 			'./measure-frames.cjs': {
 				spread: (values) => ({ median: Math.min(...values), most: Math.max(...values) })
 			},

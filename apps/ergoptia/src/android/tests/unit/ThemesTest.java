@@ -341,7 +341,7 @@ public class ThemesTest extends Bench {
 		return n;
 	}
 
-	/** A card shows the user's own keyboard in its theme, once in view; the pictures come when they are there. */
+	/** A card shows the user's own keyboard in its theme, once in view, with its picture. */
 	@Test
 	@Config(qualifiers = "w390dp-h3400dp-notnight-hdpi")
 	public void theCards() throws Exception {
@@ -371,13 +371,7 @@ public class ThemesTest extends Bench {
 		all.removeView(waits);
 		cards(root);
 		Assert.assertTrue("nor is one without a card to draw", all.onPreDraw());
-		for (View t : tiles) {
-			Assert.assertNotNull(((ThemeTile) t).theme, ((ThemeTile) t).keys);
-			Assert.assertNull("no picture is on the phone", ((ThemeTile) t).scene);
-		}
-		pictures(k);
-		Drawings.changed.run();
-		cards(root);
+		for (View t : tiles) Assert.assertNotNull(((ThemeTile) t).theme, ((ThemeTile) t).keys);
 		for (View t : tiles)
 			Assert.assertEquals(
 				((ThemeTile) t).theme,

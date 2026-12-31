@@ -159,8 +159,8 @@
 	"unpublished": {
 		"ios": {
 			"name": "iOS",
-			"en": "The iOS keyboard is being written: there is nothing to download yet.",
-			"fr": "Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
+			"en": "The iOS keyboard is a very first version and is not in the App Store. A release can carry its file, which the person who installs it signs with their own Apple account.",
+			"fr": "Le clavier pour iOS est une toute première version, absente de l’App Store. Une version publiée peut contenir son fichier, que la personne qui l’installe signe avec son propre compte Apple."
 		}
 	},
 	"facts": [
@@ -192,43 +192,44 @@
 		{
 			"id": "offline",
 			"systems": ["ios"],
-			"en": "The keyboard never uses the Internet.",
-			"fr": "Le clavier n’utilise jamais Internet."
+			"en": "The keyboard never uses the Internet. The words, hotstrings and layouts of every language are in the application: nothing is downloaded.",
+			"fr": "Le clavier n’utilise jamais Internet. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application : rien n’est téléchargé."
 		}
 	],
 	"internet": {
 		"system": "android",
 		"doors": ["Web", "Downloads"],
+		"ios_door": "app/WebSite",
 		"sites": {
 			"github.com": "GitHub",
+			"githubusercontent.com": "GitHub",
 			"klipy.com": "Klipy",
 			"giphy.com": "GIPHY",
 			"imgflip.com": "Imgflip"
 		},
 		"uses": [
 			{
-				"class": "Languages",
-				"sites": ["github.com"],
-				"en": "It downloads the words of the languages you choose, from {sites}",
-				"fr": "Il télécharge les mots des langues choisies, depuis {sites}"
+				"class": "LanguageFiles",
+				"light": true,
+				"sites": ["github.com", "githubusercontent.com"],
+				"en": "It downloads the files of the languages you choose, and looks about once a week for newer ones, from {sites}",
+				"fr": "Il télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis {sites}"
 			},
 			{
 				"class": "EmojiStyle",
+				"light": true,
 				"since": "0.47.0",
 				"sites": ["github.com"],
 				"en": "It downloads the style of emojis you choose, from {sites}",
 				"fr": "Il télécharge le style d’emojis choisi, depuis {sites}"
 			},
 			{
-				"class": "Drawings",
-				"since": "0.50.0",
-				"sites": ["github.com"],
-				"en": "It downloads the pictures of its themes once you look at them, from {sites}",
-				"fr": "Il télécharge les images de ses thèmes une fois leur page ouverte, depuis {sites}"
-			},
-			{
 				"class": "Gifs",
 				"switch": "gifs",
+				"unless": {
+					"en": "unless you search for GIFs",
+					"fr": "sauf si vous cherchez des GIF"
+				},
 				"sites": ["klipy.com", "giphy.com", "imgflip.com"],
 				"en": "It searches for GIFs and memes on {sites}",
 				"fr": "Il cherche des GIF et des mèmes sur {sites}",
@@ -239,9 +240,13 @@
 			"en": ", once you turn that on",
 			"fr": ", une fois cette recherche activée"
 		},
-		"sentence": {
-			"en": "The keyboard uses the Internet for {count} things only.",
-			"fr": "Le clavier n’utilise Internet que pour {count} choses."
+		"never": {
+			"en": "The keyboard never uses the Internet",
+			"fr": "Le clavier n’utilise jamais Internet"
+		},
+		"inside": {
+			"en": "The words, hotstrings and layouts of every language are in the application, as are all the emoji styles: nothing is downloaded.",
+			"fr": "Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application, comme tous les styles d’emojis : rien n’est téléchargé."
 		}
 	},
 	"without": {

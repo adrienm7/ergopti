@@ -5,11 +5,9 @@ import android.graphics.Picture;
 import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.LinearLayout;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,11 +50,6 @@ final class ThemeCards extends LinearLayout implements ViewTreeObserver.OnPreDra
 	void clear() {
 		removeAllViews();
 		tiles.clear();
-	}
-
-	/** The pictures came: the cards that lack theirs draw it. */
-	void again() {
-		for (ThemeTile t : tiles) t.again();
 	}
 
 	@Override
@@ -108,15 +101,8 @@ final class ThemeCards extends LinearLayout implements ViewTreeObserver.OnPreDra
 		Fond.WORK.execute(
 			new Runnable() {
 				public void run() {
-					Bitmap b = null;
-					try {
-						String text = Scene.read(getContext(), t.colors.scene);
-						if (text != null) b = Scene.drawn(text, w, h);
-					} catch (IOException e) {
-						Log.e("Clavier", "no scene " + t.colors.scene, e);
-					}
-					final Bitmap scene = b;
-					final Behind behind = b == null ? null : Behind.of(b);
+					final Bitmap scene = Scene.drawn(Scene.read(getContext(), t.colors.scene), w, h);
+					final Behind behind = Behind.of(scene);
 					main.post(
 						new Runnable() {
 							public void run() {

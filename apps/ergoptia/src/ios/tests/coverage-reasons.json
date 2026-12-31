@@ -23,6 +23,13 @@
 		}
 	},
 	"files": {
+		"FileKeeper.swift": [
+			{
+				"at": "guard let running else { preconditionFailure(\"no file was on its way\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
 		"KeyboardModel.swift": [
 			{
 				"at": "guard let columns = boards[id] else { preconditionFailure(\"no board \\(id)\") }",

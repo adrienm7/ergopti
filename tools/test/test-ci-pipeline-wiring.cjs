@@ -265,7 +265,8 @@ const LANE_JOB_NAMES = Object.freeze({
 // Release verifies every lane against the persisted plan, then publishes.
 const RELEASE_BOX = '.github/workflows/ci-release.yml';
 const releaseJobsContract = require('./lib/ci-release-jobs.cjs');
-const { RELEASE_NEEDS, RELEASE_ONLY_JOBS, UPDATE_PROOF_BOX } = releaseJobsContract;
+const { LANGUAGE_FILES_BOX, PHONE_BOXES, RELEASE_NEEDS, RELEASE_ONLY_JOBS, UPDATE_PROOF_BOX } =
+	releaseJobsContract;
 // ci.yml's caller of RELEASE_BOX: it alone needs the lanes and grants write.
 const PUBLICATION = 'publication';
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -563,6 +564,8 @@ const WINDOWS_FILE_RETENTION = [
 
 const STEP_CONDITIONS = [
 	...androidStepConditions([ENTRY, 'android'], [RELEASE_BOX, 'android-apk']),
+	...releaseJobsContract.packageStepConditions(ENTRY, RELEASE_BOX),
+	...releaseJobsContract.PHONE_STEP_CONDITIONS,
 	[
 		LINUX_BOX,
 		'test-linux',
@@ -2287,6 +2290,7 @@ const PUBLICATION_INPUTS = [
 const PUBLICATION_SECRETS = [
 	'PAT_ERGOPTI',
 	'HOMEBREW_TAP_TOKEN',
+	'UPDATE_SIGNING_KEY',
 	'ANDROID_KEYSTORE_BASE64',
 	'ANDROID_KEYSTORE_PASS',
 	'WINDOWS_SIGNING_CERTIFICATE_BASE64',
@@ -4524,8 +4528,8 @@ function topJobProblems(files) {
  * parallel clean build artifact) and its Build (which waits beside E2E for the
  * qualified native inputs), and the Windows caller with its Build (whose
  * token SignPath uses to fetch the unsigned exe), may read Actions evidence;
- * release and its caller
- * in ci.yml alone may write repository contents.
+ * release, its caller in ci.yml and the publication of the language files
+ * alone may write repository contents.
  * @param {Array<{rel: string, text: string}>} files The pipeline.
  * @returns {string[]}
  */
@@ -4551,6 +4555,9 @@ function permissionProblems(files) {
 		// The Release caller grants its preflight's actions: read too.
 		if (rel === ENTRY && id === PUBLICATION) return 'contents: write actions: read';
 		if (rel === RELEASE_BOX && id === 'release') return 'contents: write';
+		// The catalog of the phones moves on its own branch; the fonts need only their tag's token.
+		if (rel === RELEASE_BOX && id === 'language-files') return 'contents: write';
+		if (rel === LANGUAGE_FILES_BOX) return 'contents: write';
 		if (evidenceReaders.has(`${rel}:${id}`)) return 'contents: read actions: read';
 		return dispatchers.has(`${rel}:${id}`) ? 'actions: write' : null;
 	};
@@ -6120,7 +6127,11 @@ function namingProblems(files) {
 							? releaseJobsContract.RELEASE_JOB_NAMES[candidate.id] === name
 							: entry.rel === UPDATE_PROOF_BOX
 								? releaseJobsContract.UPDATE_PROOF_JOB_NAMES[candidate.id] === name
-								: !name.includes('${{') && !name.includes(' / ') && laneJobName(candidate) === name;
+								: entry.rel in PHONE_BOXES
+									? PHONE_BOXES[entry.rel] === name
+									: !name.includes('${{') &&
+										!name.includes(' / ') &&
+										laneJobName(candidate) === name;
 			if (!valid)
 				problems.push(`${entry.rel} job ${candidate.id} has an invalid display name: ${name}`);
 			for (const found of pipeline.steps(candidate.body)) {

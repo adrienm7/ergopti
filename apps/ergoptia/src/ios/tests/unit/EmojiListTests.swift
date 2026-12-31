@@ -9,25 +9,43 @@ import XCTest
 final class EmojiListTests: XCTestCase {
 	private static let list = "1\n# Animaux\n🐱\tchat\n🐶\tchien\n🦁\tlion\n# Gestes\n👋\tcoucou\t👋🏻 👋🏿"
 
-	private func emojis(_ words: String = "chat;minou|felin\nchien|toutou felin\nlion|chat sauvage\ncoucou;salut toi|main") throws -> Emojis {
-		try Emojis(list: EmojiListTests.list, words: Data(words.utf8))
+	/// The names of a few emojis as the application reads them (emoji-names.mjs), a line for each: names, a bar, keywords.
+	private static func packed(_ lines: String) -> Data {
+		var places: [[UInt8]: [Int]] = [:]
+		let emojis = lines.split(separator: "\n")
+		for (at, line) in emojis.enumerated() {
+			let parts = line.split(separator: "|", omittingEmptySubsequences: false)
+			for (slot, name) in parts[0].split(separator: ";").enumerated() {
+				for word in name.split(separator: " ") { places[Array(word.utf8), default: []].append(at * 8 + slot) }
+			}
+			for word in parts.dropFirst().joined().split(separator: " ") { places[Array(word.utf8), default: []].append(at * 8 + 7) }
+		}
+		let words = places.sorted { $0.key.lexicographicallyPrecedes($1.key) }
+		let letters = words.flatMap(\.key)
+		let head = [emojis.count, words.count, letters.count, words.count, words.reduce(0) { $0 + $1.value.count }]
+		var file: [UInt8] = head.flatMap { [0, 0, UInt8($0 >> 8), UInt8($0 & 255)] }
+		file += words.map { UInt8($0.value[0] >> 8) }
+		file += words.map { _ in 0 }
+		file += words.map { UInt8($0.key.count) }
+		file += words.map { UInt8($0.value.count) }
+		for word in words { file += zip(word.value.dropFirst(), word.value).map { UInt8($0 - $1) } }
+		file += words.map { UInt8($0.value[0] & 255) }
+		return Data(file + letters)
 	}
 
-	/// The last line may end the file or not.
-	func testTheLastLineIsFoundInBothFiles() throws {
-		let words = "chat\nchien\nlion\ncoucou"
-		for words in [words, words + "\n"] { XCTAssertEqual(try emojis(words).search("coucou").map(\.id), ["👋"]) }
+	private func emojis(_ words: String = "chat;minou|felin\nchien|toutou felin\nlion|chat sauvage\ncoucou;salut toi|main") throws -> Emojis {
+		try Emojis(list: EmojiListTests.list, names: EmojiListTests.packed(words))
 	}
 
 	/// Two groups may hold the same emoji: it is used once.
 	func testAnEmojiInTwoGroupsIsOne() throws {
-		let twice = try Emojis(list: "1\n# A\n🐱\tchat\n# B\n🐱\tchat", words: Data("chat\nchat".utf8))
+		let twice = try Emojis(list: "1\n# A\n🐱\tchat\n# B\n🐱\tchat", names: EmojiListTests.packed("chat\nchat"))
 		XCTAssertEqual(twice.mostUsed(["🐱": 1], usual: ["🐱"], max: 5).map(\.id), ["🐱"])
 	}
 
 	func testAListAndItsWordsMustAgree() {
-		XCTAssertThrowsError(try emojis("chat\nchien")) { XCTAssertEqual("\($0)", "emojis: 2 lines of words for 4") }
-		XCTAssertThrowsError(try Emojis(list: "1\n# A\n🐱", words: Data("chat".utf8))) { XCTAssertEqual("\($0)", "emojis: malformed line « 🐱 »") }
+		XCTAssertThrowsError(try emojis("chat\nchien")) { XCTAssertEqual("\($0)", "emoji names: 2 for 4 emojis") }
+		XCTAssertThrowsError(try Emojis(list: "1\n# A\n🐱", names: EmojiListTests.packed("chat"))) { XCTAssertEqual("\($0)", "emojis: malformed line « 🐱 »") }
 	}
 
 	func testAWholeWordComesBeforeABeginning() throws {

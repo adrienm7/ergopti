@@ -53,6 +53,8 @@ function programs(box, { reads = READS, ends = {}, queue = {}, csv = COVERED, ja
 		if (program === 'jar') fs.writeFileSync(path.join(folder, 'classes.jar'), '');
 		if (!args[0].endsWith('build-apk.cjs')) return;
 		const { ERGOPTI_READ_WATCH: watched, NODE_OPTIONS: options } = world.process.env;
+		// Nothing of what the application reads changes when it only reads the files of a release.
+		if (world.process.argv.includes('--published')) return;
 		assert.match(options, /--require ".*read-watch\.cjs"$/, 'the build itself is watched');
 		fs.writeFileSync(path.join(watched, 'one.json'), JSON.stringify(reads));
 	};
@@ -134,7 +136,10 @@ function suites(t, { args = [], env = {}, floor = FLOOR, ...answers } = {}) {
 			'./libraries.cjs': { files: (use) => files[use], runTool: (main) => (ended = main()) },
 			'./run-tool.cjs': { ANDROID: box.at(APP), OUT: box.at('out'), run: world.run },
 			'./lint-app.cjs': { lint: () => linted.push(world.calls.length) },
-			'./word-files.cjs': { refuse: () => world.calls.push(['refuse']) }
+			'./carried-files.cjs': {
+				FOLDER: 'language-files',
+				refuse: () => world.calls.push(['refuse'])
+			}
 		}
 	});
 	const places = () => judged.mock.calls.map(({ arguments: [line] }) => line);
@@ -241,7 +246,7 @@ test('an option it does not know starts nothing', async (t) => {
 	for (const args of [['--fast'], ['--raise', '--classes']]) {
 		const { ended, calls } = suites(t, { args });
 		await assert.rejects(ended, {
-			message: 'usage: run-tests.cjs [--raise | --classes | --places]'
+			message: 'usage: run-tests.cjs [--raise | --classes | --places | --published]'
 		});
 		assert.deepEqual(calls, []);
 	}
@@ -271,12 +276,9 @@ test('a worker or an engine that fails, and a suite nobody finished, are red', a
 	});
 	await assert.rejects(ended, ({ message }) => {
 		const lines = message.split('\n');
-		assert.deepEqual(lines.slice(0, 3), [
-			'LongTest did not finish',
-			'ShortTest: 1 of 2 failed',
-			'EngineCheck failed (3)'
-		]);
-		assert.match(lines[3], /^Worker 1 was killed by the system/);
+		assert.deepEqual(lines.slice(0, 2), ['LongTest did not finish', 'ShortTest: 1 of 2 failed']);
+		assert.equal(lines.at(-1), 'EngineCheck failed (3)');
+		assert.match(lines[2], /^Worker 1 was killed by the system/);
 		return true;
 	});
 	assert.ok(!calls.some((call) => call.includes('reporter.jar')), 'nothing is measured of it');
@@ -306,4 +308,18 @@ test('a coverage that fell or that JaCoCo did not give is red, and lowers no flo
 	assert.deepEqual(fell.box.json(`${APP}/tests/coverage.json`), floor);
 	const silent = suites(t, { jacoco: 1 });
 	await assert.rejects(silent.ended, { message: 'JaCoCo failed: no class' });
+});
+
+test('--published reads the files of a release, and nothing else', async (t) => {
+	const env = { PHONE_FILES_FOLDER: '/files' };
+	const { ended, calls, linted } = suites(t, { args: ['--published'], env });
+	await ended;
+	const workers = calls.filter((call) => call.includes('keyboard.Suites'));
+	assert.deepEqual([...new Set(workers.map((call) => call.at(-1)))], ['PublishedFilesTest']);
+	assert.ok(!calls.some((call) => call.includes('keyboard.EngineCheck')));
+	assert.ok(!calls.some((call) => call.includes('reporter.jar')), 'no coverage is asked of it');
+	assert.deepEqual(linted, []);
+	const blind = suites(t, { args: ['--published'] });
+	await assert.rejects(blind.ended, /PHONE_FILES_FOLDER is not set/);
+	assert.deepEqual(blind.calls, []);
 });

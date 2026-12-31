@@ -42,7 +42,8 @@ const IMPORT = /^(?:@\w+ )?import (\w+)$/gm;
 /** What SwiftUI makes of a property it holds: « $text » and « _text » for « @State private var text ». */
 const HELD = /@\w+(?:\([^)\n]*\))?(?: private)?(?:\(set\))? var (\w+)/g;
 /** How much Swift tries for one expression: with types it does not know, one took 19 s; its names are read before. */
-const TRIES = '-solver-scope-threshold=20000';
+const TRIES = '-solver-scope-threshold';
+const MOST_TRIES = 20000;
 /** What the builds the tests type with hold beside what everyone receives. */
 const BUILT = ['-D', 'DEBUG', '-D', 'COVERED'];
 /** A type of Apple that a file adds to: Swift reads nothing of what is added to a type it does not know. */
@@ -63,10 +64,12 @@ const extendedOf = (sources, listed) =>
 		...new Set(sources.flatMap((text) => [...text.matchAll(EXTENDED)].map(([, name]) => name)))
 	].filter((name) => listed.has(name));
 
-/** The names SwiftUI makes of those the sources give it to hold. */
+/** The names SwiftUI makes of those the sources give it to hold, alone or after their owner. */
 const heldOf = (sources) =>
 	sources.flatMap((text) =>
-		[...text.matchAll(HELD)].flatMap(([, name]) => [`$${name}`, `_${name}`])
+		[...text.matchAll(HELD)].flatMap(([, name]) =>
+			[`$${name}`, `_${name}`].flatMap((made) => [made, `.${made}`])
+		)
 	);
 
 /**
@@ -85,6 +88,14 @@ function unknownOf(said) {
 	}
 	return [...found.values()];
 }
+
+/**
+ * The limit Swift takes for one expression. Swift 6.0 knows no such option and stops at it, having read nothing: it
+ * then tries as long as it wants.
+ * @param {string} help What « swiftc -frontend -help-hidden » prints.
+ * @returns {string[]} The arguments to add.
+ */
+const triesOf = (help) => (help.includes(`${TRIES}=`) ? [`${TRIES}=${MOST_TRIES}`] : []);
 
 /** The names that Apple does not give either, each with where it is used. */
 const strangers = (unknown, listed) =>
@@ -106,12 +117,13 @@ function silentOf(listed, told, sources) {
 	};
 }
 
-/** Runs Swift and gives what it said: it always ends with an error here. */
-const swift = (args) =>
+/** Runs Swift and gives what it said, errors by default: the files with a screen always end with some here. */
+const swift = (args, from = 'stderr') =>
 	new Promise((resolve, reject) => {
-		const child = spawn('swiftc', args, { stdio: ['ignore', 'ignore', 'pipe'] });
+		const child = spawn('swiftc', args, { stdio: ['ignore', 'pipe', 'pipe'] });
 		let said = '';
-		child.stderr.setEncoding('utf8').on('data', (text) => (said += text));
+		child[from === 'stderr' ? 'stdout' : 'stderr'].resume();
+		child[from].setEncoding('utf8').on('data', (text) => (said += text));
 		child.on('error', reject);
 		child.on('close', () => resolve(said));
 	});
@@ -151,6 +163,7 @@ async function readScreens(modules, listed) {
 				])
 			)
 		);
+		const tries = triesOf(await swift(['-frontend', '-help-hidden'], 'stdout'));
 		const said = await Promise.all(
 			programs.map((files) =>
 				swift([
@@ -160,7 +173,7 @@ async function readScreens(modules, listed) {
 						'-parse-as-library',
 						'-swift-version',
 						'5',
-						TRIES,
+						...tries,
 						...BUILT
 					],
 					...['-diagnostic-style', 'llvm', '-module-name', 'Screens', '-I', box, '-I', modules],
@@ -216,5 +229,6 @@ module.exports = Object.freeze({
 	readScreens,
 	silentOf,
 	strangers,
+	triesOf,
 	unknownOf
 });

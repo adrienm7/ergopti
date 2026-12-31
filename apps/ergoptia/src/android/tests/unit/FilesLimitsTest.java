@@ -73,10 +73,9 @@ public class FilesLimitsTest extends Bench {
 		VaultTest.stuck(held);
 		Assert.assertTrue(other.createNewFile());
 		Assert.assertNull(Languages.stored(c, "de"));
-		Languages.list = "nothing here";
 		// A language nobody chose leaves the phone; one that cannot be deleted stops nothing.
 		Files.write(new File(c.getFilesDir(), "words-de-abc.gz").toPath(), new byte[1]);
-		Languages.sync(c);
+		Languages.clean(c);
 		Assert.assertNull(Languages.stored(c, "de"));
 		Assert.assertTrue(other.exists() && held.exists());
 		try {
@@ -85,52 +84,6 @@ public class FilesLimitsTest extends Bench {
 		} catch (IllegalArgumentException e) {
 			Assert.assertEquals("xx", e.getMessage());
 		}
-	}
-
-	@Test
-	public void whatIsSaidOfALanguage() throws Exception {
-		prefs()
-			.edit()
-			.putBoolean(Predictor.LANGUAGE + "de", true)
-			.commit();
-		Languages.list = "nothing here";
-		Assert.assertEquals("Cette version d’essai n’a pas ces mots", Languages.status(c, "de"));
-		words(c, "de");
-		Assert.assertEquals("", Languages.status(c, "de"));
-		Assert.assertEquals("not chosen", "", Languages.status(c, "it"));
-		// The file the app says it carries is not there.
-		StringBuilder zeros = new StringBuilder();
-		for (int i = 0; i < 64; i++) zeros.append('0');
-		Languages.list = "asset:words/\nes\tnone.gz\t10\t" + zeros;
-		prefs()
-			.edit()
-			.putBoolean(Predictor.LANGUAGE + "es", true)
-			.commit();
-		Languages.sync(c);
-		came();
-		Assert.assertEquals("Mots en attente du réseau", Languages.status(c, "es"));
-	}
-
-	/** A name taken by something else on the phone: said to the user, tried again, and nothing half written is left. */
-	@Test
-	public void aDownloadThatCannotTakeItsPlace() throws Exception {
-		final byte[] b = { 1, 2, 3 };
-		String hex = Downloads.hex(java.security.MessageDigest.getInstance("SHA-256").digest(b));
-		Languages.list = "https://example.org/\nes\tes.gz\t3\t" + hex;
-		Web.net = (address, most) -> b;
-		VaultTest.stuck(new File(c.getFilesDir(), "words-es-" + hex.substring(0, 16) + ".gz"));
-		prefs()
-			.edit()
-			.putBoolean(Predictor.LANGUAGE + "es", true)
-			.commit();
-		Languages.sync(c);
-		came();
-		Assert.assertEquals("Plus de place pour les mots : nouvel essai bientôt", Languages.status(c, "es"));
-		VaultTest.stuck(new File(c.getFilesDir(), "words.part"));
-		Languages.FILES.waiting.clear();
-		Languages.sync(c);
-		came();
-		Assert.assertEquals("Plus de place pour les mots : nouvel essai bientôt", Languages.status(c, "es"));
 	}
 
 	// ----- The copies -----

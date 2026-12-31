@@ -581,7 +581,6 @@ public class SettingEdgesTest extends Options {
 		files.changed();
 		files.arrived();
 		assertEquals("[1, 1]", Arrays.toString(told));
-		assertTrue(files.carried(k, "emoji-styles.tsv", 1 << 20).length > 100);
 	}
 
 	private File stored() {
@@ -591,12 +590,5 @@ public class SettingEdgesTest extends Options {
 			ClassParameter.from(Context.class, k),
 			ClassParameter.from(String.class, "carres")
 		);
-	}
-
-	/** The words of a language in an application that carries them. */
-	@Test
-	public void theWordsTheApplicationCarries() throws Exception {
-		Downloads files = ReflectionHelpers.getStaticField(Languages.class, "FILES");
-		assertTrue(files.carried(c, "emoji-styles.tsv", 1 << 20).length > 100);
 	}
 }

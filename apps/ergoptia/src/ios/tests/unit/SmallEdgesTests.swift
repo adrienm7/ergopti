@@ -157,7 +157,7 @@ final class SmallEdgesTests: XCTestCase {
 	/// Shift changes the signs of a trigger, wherever they stand, but not of one that holds too many.
 	func testShiftedSignsInATrigger() throws {
 		let hotstrings = Hotstrings()
-		let auto = try XCTUnwrap(Fixtures.text("hotstrings/french_magickey.tsv").split(separator: "\n").first).split(separator: "\t")
+		let auto = try XCTUnwrap(Hotstrings.families(String(contentsOf: Fixtures.part("hotstrings.fr", "families"), encoding: .utf8))["french_magickey"]?.split(separator: "\n").first).split(separator: "\t")
 		let flags = Hotstrings.Flags(rawValue: try XCTUnwrap(Int(auto[2])))
 		hotstrings.add("ab'c", "xy", flags, priority: 0)
 		hotstrings.add("z''''',", "no", flags, priority: 0)

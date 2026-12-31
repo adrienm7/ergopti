@@ -5,7 +5,7 @@
  * MODULE: iOS Keyboard Resources Tests
  * DESCRIPTION:
  * Runs make-resources.mjs and make-project.mjs ({ergoptia.ios}/tools) on a small
- * repository with a scripted Swift: each file the keyboard carries, and each mistake
+ * repository with a scripted Android build: each file the keyboard carries, and each mistake
  * of the settings that stops the build.
  *
  * ROOT CAUSE ENCODED:
@@ -57,12 +57,13 @@ const SHARED = {
 			{ id: 'own', name: 'Own', help: 'Of the phone', set: ['theme=light'] }
 		]
 	},
-	hotstrings: { families: [choice('dates')] },
+	hotstrings: { families: [choice('dates'), choice('french')] },
 	themes: { groups: [choice('calm')], ready: [choice('night')] },
 	typing: { accents: { e: 'éè' } },
 	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
 	emoji: { usual: 'a' },
 	mail: { most: 1 },
+	fresh_words: { soon: 'Later' },
 	'settings/pages': {
 		pages: {
 			main: [
@@ -111,14 +112,19 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant('hotstrings.catalog/common/magic_key_space.json', '"spaces"');
 	box.plant(
 		`${ANDROID}/tools/make-data.cjs`,
-		'module.exports = { statistics: () => ({ days: 30 }) };'
+		`module.exports = {
+			statistics: () => ({ days: 30 }),
+			hotstringLanguages: () => ({ family: ['french'], language: ['fr'] })
+		};`
 	);
-	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
+	box.plant(
+		`${ANDROID}/tools/carried-files.cjs`,
+		`module.exports = { COMPLETE: 'complete', variant: () => process.env.PHONE_DATA || 'complete' };`
+	);
 	box.plant(`${TOUCH}/catalog/common/scenes/sea.txt`, 'a drawn sea');
 	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', 'speed');
-	for (const language of ['french', 'english'])
-		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`, language);
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
+	box.plant(`${TOUCH}/tests/common/unit/language_files.cases.json`, 'a file');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
 	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
 	box.plant(
@@ -161,56 +167,72 @@ function assets(box) {
 
 /** Runs the tool; `settings` is its only argument unless the test gives others. */
 async function made(t, options = {}) {
-	const { argv = ['settings'], rows = ROWS, skipped = SKIPPED, shared, swift } = options;
+	const { argv = ['settings'], rows = ROWS, skipped = SKIPPED, shared, failure, env } = options;
 	const box = sandbox(t);
 	plant(box, { rows, skipped, shared });
 	box.plant(`${CARRIED}/stale.txt`, 'from the last build');
 	const calls = [];
 	const execFileSync = (program, args) => {
 		calls.push([program, ...args]);
-		if (program === 'node') assets(box);
-		if (program === 'swift' && swift) throw swift;
-		if (args.includes('--show-bin-path')) return `${box.at('bin')}\n`;
-		if (program.endsWith('vocabulary-image'))
-			for (const [i, file] of args.slice(-2).entries()) fs.writeFileSync(file, `image ${i}`);
+		if (failure) throw failure;
+		assets(box);
 		return '';
+	};
+	// What the files of the languages are and hold has its own tests (test-language-files.cjs).
+	const files = [];
+	const languageFiles = {
+		makeTrial: async () => (files.push('trial'), 'a throwaway key'),
+		policyOf: (key) => ({ key: key ?? 'the published key' }),
+		carry: async () => files.push('carry'),
+		carryNothing: () => files.push('nothing')
 	};
 	const said = await runModule(t, toolOf('ios', 'make-resources.mjs'), {
 		argv,
+		env: { PHONE_DATA: '', ...env },
 		fakes: {
 			'node:child_process': { execFileSync },
+			'./language-files.mjs': languageFiles,
 			'#paths': { default: box.paths }
 		}
 	});
-	return { ...said, box, calls };
+	return { ...said, box, calls, files };
 }
 
 test('all that the keyboard carries is written, and what an earlier build left is gone', async (t) => {
-	const { error, out, box, calls } = await made(t, { argv: [] });
+	const { error, out, box, calls, files } = await made(t, {
+		argv: [],
+		env: { PHONE_DATA: 'light' }
+	});
 	assert.equal(error, undefined);
-	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
+	assert.deepEqual(out, [`${ROWS.length} settings, light application.`]);
+	assert.deepEqual(files, ['nothing'], 'a light application holds no language');
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
 		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
-		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
-		...['magic_key_space.json', 'mail.json', 'scenes', 'scores.tsv', 'settings.json'],
-		...['statistics.json', 'typing.json', 'words', 'wraps.json']
+		...['emoji.json', 'families.json', 'fresh_words.json', 'hotstrings', 'index.json'],
+		...['language_files.json', 'layouts', 'magic_key_space.json', 'mail.json', 'scenes'],
+		...['scores.tsv', 'settings.json', 'statistics.json', 'typing.json', 'words', 'wraps.json']
 	]);
 	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });
-	assert.equal(box.read(`${CARRIED}/emoji-words.txt`), 'words of the emojis');
 	assert.equal(box.read(`${CARRIED}/scenes/sea.txt`), 'a drawn sea');
+	assert.deepEqual(box.json(`${CARRIED}/language_files.json`), { key: 'the published key' });
+	assert.deepEqual(box.json(`${CARRIED}/families.json`), [
+		choice('dates'),
+		{ ...choice('french'), language: 'fr' }
+	]);
 	assert.deepEqual(box.json(`${CARRIED}/wraps.json`), {
 		groups: [{ name: 'quotes', pairs: [['«', '»']] }]
 	});
-	// Each layout has its own file again; a board of signals carries what they mean, and no other does.
-	const own = ['big.json', 'one.json', 'other.json', 'signals.json'];
-	assert.deepEqual(fs.readdirSync(box.at(CARRIED, 'layouts')).sort(), own);
-	assert.deepEqual(box.json(`${CARRIED}/layouts/big.json`), BIG);
-	assert.deepEqual(box.json(`${CARRIED}/layouts/signals.json`), {
+	// The layouts stay as Android packs them; a board of signals carries what they mean, and no other does.
+	assert.deepEqual(fs.readdirSync(box.at(CARRIED, 'layouts')), ['o.txt']);
+	const lines = (file) => box.read(file).trimEnd().split('\n');
+	const packed = lines(`${ANDROID}/out/assets/layouts/o.txt`);
+	const written = lines(`${CARRIED}/layouts/o.txt`);
+	assert.deepEqual(written.slice(0, 3), packed.slice(0, 3));
+	const [id, signals] = written[3].split('\t');
+	assert.equal(id, 'signals');
+	assert.deepEqual(JSON.parse(signals), {
 		...SIGNALS,
 		board: { way: 'morse', data: { codes: { a: '.-' } } }
-	});
-	assert.deepEqual(box.json(`${CARRIED}/layouts/one.json`), {
-		...{ name: 'One', language: 'fr', rows: { KeyA: ['a', null, null, null] }, dead: {} }
 	});
 	assert.deepEqual(box.json(`${CARRIED}/index.json`), [
 		['big', 'Big'],
@@ -218,28 +240,26 @@ test('all that the keyboard carries is written, and what an earlier build left i
 		['other', 'Other']
 	]);
 	assert.equal(path.basename(calls[0][1]), 'make-assets.mjs');
-	const swift = calls.filter(([program]) => program === 'swift');
-	assert.deepEqual(swift[0].slice(-2), ['--product', 'vocabulary-image']);
-	const images = calls.filter(([program]) => program === box.at('bin', 'vocabulary-image'));
-	const catalog = (...parts) => box.at('dictionary.package', 'catalog', ...parts);
-	assert.deepEqual(images[0].slice(1, 4), [
-		catalog('common', 'charset.txt'),
-		catalog('common', 'dictionaries', 'fr.txt'),
-		catalog('languages', 'french', 'context.txt')
-	]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED, 'words')).sort(), [
-		...['charset.txt', 'context.toml', 'en.tree', 'en.words', 'fr.tree', 'fr.words'],
-		...['never_en.txt', 'never_fr.txt']
+		'charset.txt',
+		'context.toml'
 	]);
-	assert.equal(box.read(`${CARRIED}/words/never_fr.txt`), 'french');
+});
+
+test('an application for the tests says which files it accepts', async (t) => {
+	const complete = await made(t, { argv: ['--test-key'] });
+	assert.equal(complete.error, undefined);
+	assert.deepEqual(complete.files, ['trial', 'carry']);
+	assert.deepEqual(complete.out, [`${ROWS.length} settings, complete application.`]);
+	assert.deepEqual(complete.box.json(`${CARRIED}/language_files.json`), { key: 'a throwaway key' });
 });
 
 test('the tests get the cases of every system and the shared data', async (t) => {
 	const { box } = await made(t, { argv: [] });
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
 		...['cascade.cases.json', 'case.json', 'edge_cases.json', 'ergol.keylayout'],
-		...['ergopti.keylayout', 'learned_vectors.json', 'live_wpm_produced_text_vectors.json'],
-		'optimot.keylayout'
+		...['ergopti.keylayout', 'language_files.cases.json', 'learned_vectors.json'],
+		...['live_wpm_produced_text_vectors.json', 'optimot.keylayout']
 	]);
 	for (const name of CASES) assert.equal(box.read(`${OUT}/${name}.tsv`), name);
 	const shared = box.json(`${OUT}/shared.json`);
@@ -296,7 +316,7 @@ test('a profile sets each mode of the keyboard, in the words of iOS where it has
 test('« each » stands for every gesture and every key of a layer', async (t) => {
 	const rows = [...ROWS, { each: 'gestures' }, { each: 'layers' }];
 	const { box, out } = await made(t, { argv: [], rows });
-	assert.deepEqual(out, [`${ROWS.length + 5 + 2} settings, 2 vocabularies.`]);
+	assert.deepEqual(out, [`${ROWS.length + 5 + 2} settings, complete application.`]);
 	const added = box.json(`${CARRIED}/settings.json`).pages[0].rows.slice(ROWS.length);
 	assert.deepEqual(
 		added.map(({ id, default: usual, label }) => [id, usual, label]),
@@ -323,14 +343,14 @@ test('the settings alone are checked on a host without Swift, and nothing is wri
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)), ['stale.txt']);
 	for (const argv of [['other'], ['settings', 'more']]) {
 		const wrong = await made(t, { argv });
-		assert.equal(wrong.error.message, 'usage: make-resources.mjs [settings]');
+		assert.equal(wrong.error.message, 'usage: make-resources.mjs [--test-key | settings]');
 	}
 });
 
-test('a Swift that fails stops the build', async (t) => {
-	const swift = new Error('swift is not installed');
-	const { error, out } = await made(t, { argv: [], swift });
-	assert.equal(error, swift);
+test('an Android build that fails stops this one', async (t) => {
+	const failure = new Error('make-assets.mjs failed');
+	const { error, out } = await made(t, { argv: [], failure });
+	assert.equal(error, failure);
 	assert.deepEqual(out, []);
 });
 

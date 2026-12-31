@@ -42,8 +42,9 @@
  *    is followed, in the loaded text, by that action's steps, indented as job
  *    steps: the build and publication steps moved into shared actions still
  *    belong to the job that runs them, so every lookup above sees them there.
- *    The call step itself is kept, and actions() lists every inlined file. A
- *    missing action, one that is not composite, or one that runs itself throws.
+ *    The call step itself is kept, and actions() lists every inlined file. An
+ *    action another action runs is followed the same way. A missing action, one
+ *    that is not composite, or one that runs itself throws.
  * ==============================================================================
  */
 

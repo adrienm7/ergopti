@@ -17,8 +17,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * How the keyboard draws the emojis: with the font of the phone, with a free set that comes as one font once it is chosen,
- * or with a font the user has. An application draws what it receives its own way, which Android tells to no keyboard. The
+ * How the keyboard draws the emojis: with the font of the phone, with a free set, which the complete application carries and
+ * the light one downloads once it is chosen, or with a font the user has. An application draws what it receives its own way, which Android tells to no keyboard. The
  * file is read from where it lies and never held whole; an emoji it does not have is drawn by the phone.
  */
 final class EmojiStyle {
@@ -37,7 +37,9 @@ final class EmojiStyle {
 	private static final int OWN_MOST = 64 << 20;
 	/** The tables that hold the drawings of a font in colors, in one of the four ways there are. */
 	private static final List<String> COLORS = java.util.Arrays.asList("CBDT", "COLR", "sbix", "SVG ");
-	private static final String FONT = ".ttf";
+	private static final String FONT = ".ttf",
+		/** Where a complete application carries them, stored as they are: Android then reads each one from where it lies. */
+		CARRIED = "emoji-fonts/";
 	/** Enough of the digest to tell the files of two versions apart. */
 	private static final int NAMED = 16;
 	/** The first emoji of the pages that hold little else, and the sign that asks for the drawing of a letter. */
@@ -67,11 +69,18 @@ final class EmojiStyle {
 
 	/** The list of the app: where the fonts are, then one line for each. A test gives its own. */
 	static String list;
+
+	/** Opens a font the application carries; null for those of the application itself, a test gives its own. */
+	interface Inside {
+		Typeface open(String id);
+	}
+
+	static Inside inside;
 	/** Told on the main thread: a status changed, for the page that shows it, and a font came, for the keyboard. */
 	static Runnable changed, arrived;
 
-	/** The font in use, and which emojis it draws. */
-	private static File file;
+	/** Where the font in use is, and which emojis it draws. */
+	private static String place;
 	private static Typeface face;
 	private static final Paint asked = new Paint();
 	private static final Map<String, Boolean> has = new HashMap<String, Boolean>();
@@ -98,11 +107,6 @@ final class EmojiStyle {
 		@Override
 		void clear(Context c, String code, File but) {
 			leave(c, but);
-		}
-
-		@Override
-		byte[] carried(Context c, String name, int most) throws IOException {
-			return Store.bytes(c, name);
 		}
 
 		@Override
@@ -173,7 +177,10 @@ final class EmojiStyle {
 	static void sync(Context any) {
 		Context c = any.getApplicationContext();
 		String id = chosen(c);
-		if (id.equals(PHONE) || id.equals(OWN)) leave(c, null);
+		boolean complete = LanguageFiles.complete(c);
+		// Those a light application downloaded before this one took its place leave too.
+		if (id.equals(PHONE) || id.equals(OWN) || complete) leave(c, null);
+		if (complete) return;
 		// Kept from one application to the next.
 		if (id.equals(APPLICATION)) leave(c, stored(c, REPLACING));
 		FILES.sync(c);
@@ -181,6 +188,7 @@ final class EmojiStyle {
 
 	/** How far the font chosen is, or what it waits for; nothing once it draws. */
 	static String status(Context c) {
+		if (LanguageFiles.complete(c)) return "";
 		String id = drawing(c),
 			s = FILES.status(c, id);
 		if (!s.isEmpty() || id.equals(PHONE) || id.equals(OWN)) return s;
@@ -201,13 +209,26 @@ final class EmojiStyle {
 
 	/** Opens the font of the style in use, when it is not the one already open. Called when the keyboard is drawn anew. */
 	static void open(Context c) {
-		String id = drawing(c);
-		File now = id.equals(PHONE) ? null : id.equals(OWN) ? own(c) : stored(c, id);
-		if (now == null ? file == null : now.equals(file)) return;
+		String id = drawing(c),
+			now = place(c, id);
+		if (now == null ? place == null : now.equals(place)) return;
 		has.clear();
-		face = now == null ? null : opened(now);
-		file = now;
+		face = now == null ? null : now.startsWith(CARRIED) ? carried(c, id) : opened(new File(now));
+		place = now;
 		asked.setTypeface(face);
+	}
+
+	/** Where the font of a style is; null when the phone draws, or until the font has come. */
+	private static String place(Context c, String id) {
+		if (id.equals(PHONE)) return null;
+		if (!id.equals(OWN) && LanguageFiles.complete(c)) return CARRIED + "emojis-" + id + FONT;
+		File f = id.equals(OWN) ? own(c) : stored(c, id);
+		return f == null ? null : f.getPath();
+	}
+
+	private static Typeface carried(Context c, String id) {
+		if (inside != null) return inside.open(id);
+		return new Typeface.Builder(c.getAssets(), place(c, id)).build();
 	}
 
 	/** Whether Android reads this file as a font. */
@@ -260,7 +281,7 @@ final class EmojiStyle {
 		} finally {
 			Store.drop(part);
 		}
-		file = null; // The same name may now hold another font.
+		place = null; // The same name may now hold another font.
 		Store.prefs(c).edit().putString(STYLE, OWN).apply();
 	}
 

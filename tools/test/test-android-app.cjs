@@ -36,6 +36,7 @@ const Android = require('../lib/android-app.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const { ANDROID_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
+const { checkPackedFiles, checkSigningKey } = require('./lib/android-package-checks.cjs');
 const { checkAction, checkCallers, checkRelease } = require('./lib/android-release-checks.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
@@ -44,6 +45,7 @@ const { byClass, dropRecords, ending, measured, readQueue } = require(
 	path.join(TOOLS, 'run-tests.cjs')
 );
 const Lint = require(path.join(TOOLS, 'lint-app.cjs'));
+const { apkOf } = require(path.join(TOOLS, 'build-apk.cjs'));
 const Bench = require(path.join(TOOLS, 'bench.cjs'));
 const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
 
@@ -227,34 +229,37 @@ function checkHost() {
 	assert.match(Android.unavailable('/nowhere'), /aapt.*apt-get install aapt /);
 }
 
-/** An app built by hand may carry its words; no release, no test and no measure takes that one. */
-function checkCarriedWords() {
-	const words = require(path.join(TOOLS, 'word-files.cjs'));
-	const releases = 'https://example.org/{tag}/{asset}';
-	const carried = { ANDROID_CARRY_WORDS: '1' };
-	const released = { ANDROID_RELEASE_TAG: 'v2.0.0' };
-	assert.equal(words.placeOf(releases, {}), 'none');
-	assert.equal(words.placeOf(releases, released), 'https://example.org/v2.0.0/');
-	assert.equal(words.placeOf(releases, carried), words.CARRIED);
-	assert.throws(() => words.placeOf(releases, { ...carried, ...released }), /a release downloads/);
-	assert.throws(() => words.carries({ ANDROID_CARRY_WORDS: 'yes' }), /is 1, or not set/);
-	assert.ok(!words.carriedName('words-fr.gz').endsWith('.gz'), 'aapt unpacks a .gz');
-	assert.throws(() => words.refuse(carried), /without it/);
+/** One option makes the complete app or the light one; the suites and the budgets measure the light one. */
+function checkCarriedFiles() {
+	const carried = require(path.join(TOOLS, 'carried-files.cjs'));
+	const light = { PHONE_DATA: 'light' };
+	assert.equal(carried.variant({}), 'complete', 'what everybody gets');
+	assert.equal(carried.variant({ PHONE_DATA: '' }), 'complete');
+	assert.equal(carried.variant(light), 'light');
+	assert.throws(() => carried.variant({ PHONE_DATA: 'heavy' }), /is complete or light/);
+	assert.deepEqual(carried.languages({}), [], 'all of them');
+	assert.deepEqual(carried.languages({ PHONE_LANGUAGES: 'fr,en' }), ['fr', 'en']);
+	assert.throws(
+		() => carried.languages({ ...light, PHONE_LANGUAGES: 'fr' }),
+		/carries no language/
+	);
+	assert.ok(!carried.carriedName('words.fr.gz').endsWith('.gz'), 'aapt unpacks a .gz');
+	assert.throws(() => carried.refuse({ PHONE_DATA: 'complete' }), /run on the light application/);
+	carried.refuse({});
+	carried.refuse(light);
 	for (const tool of ['run-tests.cjs', 'bench.cjs'])
-		assert.match(fs.readFileSync(path.join(TOOLS, tool), 'utf8'), /wordFiles\.refuse\(\)/, tool);
+		assert.match(fs.readFileSync(path.join(TOOLS, tool), 'utf8'), /carriedFiles\.refuse\(\)/, tool);
+	// Each installs over the other: only the name of the published file tells them apart.
+	assert.deepEqual(
+		carried.VARIANTS.map(apkOf),
+		['', '-light'].map((ending) => apkOf('complete').replace(/\.apk$/, `${ending}.apk`))
+	);
 	// The emulated phones type with an app of their own, which no release takes: that workflow publishes nothing.
-	const typed = path.join('workflows', 'android-emulator.yml');
-	const github = repoPaths.abs('github');
-	const phones = YAML.parse(fs.readFileSync(path.join(github, typed), 'utf8'));
+	const phones = YAML.parse(
+		fs.readFileSync(repoPaths.abs('github.workflows', 'android-emulator.yml'), 'utf8')
+	);
 	assert.deepEqual(phones.permissions, { contents: 'read' }, 'It cannot write a release');
 	assert.deepEqual(Object.keys(phones.on), ['workflow_dispatch'], 'Only a person starts it');
-	for (const file of fs.readdirSync(github, { recursive: true }))
-		if (/\.ya?ml$/.test(file) && file !== typed)
-			assert.doesNotMatch(
-				fs.readFileSync(path.join(github, file), 'utf8'),
-				/ANDROID_CARRY_WORDS/,
-				file
-			);
 }
 
 /** The styles of emojis the app names are those the pinned sources make, written as their tool writes them. */
@@ -273,13 +278,20 @@ function checkEmojiStyles() {
 		repoPaths.abs('github.workflows', 'publish-emoji-fonts.yml'),
 		'utf8'
 	);
-	for (const told of ['--prerelease', '--latest=false', '--check', 'github.repository_owner'])
+	for (const told of ['--prerelease', '--latest=false', '--check', 'admission.cjs PAT_ERGOPTI '])
 		assert.ok(release.includes(told), told);
-	assert.deepEqual(Object.keys(YAML.parse(release).on), ['workflow_dispatch']);
+	const { on, jobs } = YAML.parse(release);
+	assert.deepEqual(Object.keys(on), ['workflow_call', 'workflow_dispatch']);
+	// Fonts already published are compared, then nothing is made or published again.
+	const { steps } = Object.values(jobs)[0];
+	const look = steps.findIndex(({ id }) => id === 'look');
+	assert.equal(steps[look].if, "steps.admit.outputs.publish == 'true'");
+	for (const step of steps.slice(look + 1))
+		assert.equal(step.if, "steps.look.outputs.publish == 'true'", step.name ?? step.uses);
 	const named = ({ id, name, credit, license }) => ({ id, name, credit, license });
 	assert.deepEqual(styles.sets.map(named), SETS.map(named), 'make-emoji-fonts.mjs was not run');
-	for (const { published, fonts, archive } of SETS)
-		for (const { url, hash } of [published, archive, ...(fonts ?? [])].filter(Boolean)) {
+	for (const { fonts, archive } of SETS)
+		for (const { url, hash } of [archive, ...(fonts ?? [])].filter(Boolean)) {
 			assert.match(url, /^https:/);
 			assert.match(hash, /^sha512-/);
 		}
@@ -411,9 +423,11 @@ checkPlan();
 checkDownloads();
 checkHost();
 checkAction();
+checkSigningKey();
 checkRelease();
 checkCallers();
-checkCarriedWords();
+checkCarriedFiles();
+checkPackedFiles();
 checkEmojiStyles();
 checkLint();
 checkEngineCheck();

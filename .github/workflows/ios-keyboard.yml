@@ -6,8 +6,10 @@
 # commit says « Run-Simulator: yes », or by hand. Its own branch, which the CI
 # does not follow, runs both. One Mac only builds the app and its tests, some
 # minutes, for each push that reaches it: Linux compiles no file with a screen,
-# and dev had one no Mac could build (run 52920559020). By hand too, and alone, it makes the package anyone
-# signs with their own free Apple account. No account and no secret is read.
+# and dev had one no Mac could build (run 52920559020). By hand too, and alone, it
+# makes the two packages anyone signs with their own free Apple account: the complete
+# one, with every language inside, and the light one. A release makes the same two by
+# the same action (build-ios). No account and no secret is read.
 
 name: iOS keyboard
 
@@ -17,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'simulator: build and type; build: whether it compiles; figures: its times and memory alone; ipa: the package to sign oneself'
+        description: 'simulator: build and type; build: whether it compiles; figures: its times and memory alone; ipa: the packages to sign oneself'
         type: choice
         options: ['simulator', 'build', 'figures', 'ipa']
         default: 'simulator'
@@ -107,7 +109,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Install XcodeGen
-        uses: ./.github/actions/install-xcodegen
+        run: bash tools/ci/runner/install-xcodegen.sh
 
       - name: Write the resources and the project
         run: npm run build:ios
@@ -147,10 +149,11 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Install XcodeGen
-        uses: ./.github/actions/install-xcodegen
+        run: bash tools/ci/runner/install-xcodegen.sh
 
+      # With every language inside, made here: its tests need neither the network nor a publication.
       - name: Write the resources and the project
-        run: npm run build:ios
+        run: npm run build:ios -- --test-key
 
       - name: Build the app and type with it
         run: npm run test:ios-simulator -- "$PART"
@@ -198,7 +201,7 @@ jobs:
         shell: bash
 
   ipa:
-    name: Build the package to sign oneself
+    name: Build the packages to sign oneself
     if: inputs.what == 'ipa'
     runs-on: macos-26
     timeout-minutes: 40
@@ -210,31 +213,7 @@ jobs:
           node-version-file: '.node-version'
           cache: 'npm'
 
-      - name: Install the packages
-        run: npm ci --ignore-scripts
-
-      - name: Install XcodeGen
-        uses: ./.github/actions/install-xcodegen
-
-      - name: Write the resources and the project
-        run: npm run build:ios
-
-      - name: Build, pack and check
-        run: npm run build:ios-ipa
-
-      - name: Keep the package and its digest
-        uses: actions/upload-artifact@v4
+      - name: Build and check the packages
+        uses: ./.github/actions/build-ios
         with:
-          name: ios-ipa
-          path: apps/*/src/ios/out/ipa/
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Keep a refused package, to read why
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-ipa-REFUSED
-          path: apps/*/src/ios/out/ipa/REFUSED-*
-          if-no-files-found: ignore
-          retention-days: 7
+          required: 'false'
