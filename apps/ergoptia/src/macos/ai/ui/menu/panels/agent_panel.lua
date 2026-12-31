@@ -40,7 +40,7 @@ local dialog       = require("core.ui.engine.dialog_util")
 local Vision       = require("ai.engine.prediction.vision")
 local Agent        = require("ai.engine.agent.agent")
 local ProviderUses = require("ai.engine.api.provider_uses")
-local SaveNotice   = require("ai.ui.menu.save_notice")
+local SaveNotice   = require("ai.ui.menu.panels.save_notice")
 local TextUtils = require("core.text.engine.utils_core")
 
 local LOG = "menu_llm.agent_panel"

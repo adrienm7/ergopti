@@ -1,4 +1,4 @@
---- ai/ui/menu/save_notice.lua
+--- ai/ui/menu/panels/save_notice.lua
 
 --- ==============================================================================
 --- MODULE: Notice Of An AI Choice That Was Not Saved (macOS)

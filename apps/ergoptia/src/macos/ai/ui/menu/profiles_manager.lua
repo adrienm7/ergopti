@@ -1240,7 +1240,7 @@ local function build_profile_menu(
 				key = "llm_app_profile_overrides", value = payload,
 				runtime_fn = "set_llm_app_profile_overrides", publish_setting = false,
 			}) == true
-			if not committed then require("ai.ui.menu.save_notice").show() end
+			if not committed then require("ai.ui.menu.panels.save_notice").show() end
 			return committed
 		end
 		local clear_rows = {}

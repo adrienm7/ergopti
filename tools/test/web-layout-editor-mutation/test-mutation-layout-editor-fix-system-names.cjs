@@ -14,6 +14,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const { shared } = require('../../lib/paths.cjs');
 const { boot } = require('../lib/mutation-layout-editor-page.cjs');
 
 const spoken = (page, code) =>
@@ -39,9 +40,7 @@ test('a system chosen names them alone', async () => {
 test('the modifier suggested is a key of the shared registry', async () => {
 	const page = await boot();
 	await page.openTool('modifiers');
-	const {
-		keys
-	} = require('../../../packages/layout/layouts/src/common/data/keycodes/physical_keys.json');
+	const { keys } = require(shared('layouts', 'data', 'keycodes', 'physical_keys.json'));
 	const suggested = page.get('#le-mod-keys').getAttribute('placeholder');
 	assert.ok(Object.keys(keys).includes(suggested), `${suggested} is seen by no driver`);
 });

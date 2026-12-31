@@ -214,9 +214,9 @@ helpers.describe("per-application override rows", function()
 		run(nil, function(world)
 			world.focused = "Slack.exe"
 			local notices = 0
-			package.loaded["ai.ui.menu.save_notice"] = { show = function() notices = notices + 1 end }
+			package.loaded["ai.ui.menu.panels.save_notice"] = { show = function() notices = notices + 1 end }
 			local saved = map_row(world).action()
-			package.loaded["ai.ui.menu.save_notice"] = nil
+			package.loaded["ai.ui.menu.panels.save_notice"] = nil
 			helpers.assert_eq(saved, true)
 			helpers.assert_eq(notices, 0, "a saved choice shows no notice")
 			helpers.assert_eq(world.setting, {

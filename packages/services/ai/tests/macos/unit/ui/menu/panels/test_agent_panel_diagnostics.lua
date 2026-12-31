@@ -26,7 +26,7 @@ local function recorded(state, body)
 			end
 		end
 		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["ai.ui.menu.save_notice"] = nil
+		package.loaded["ai.ui.menu.panels.save_notice"] = nil
 		package.loaded["ai.ui.menu.panels.agent_panel"] = nil
 		local Panel = require("ai.ui.menu.panels.agent_panel")
 		local mgr = { apply_setting_transaction = function(options)
