@@ -238,6 +238,8 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Windows pause lost on reload** (fault of `dev` 1a6f5ff64b): repair 1141361f7a on `unstable-tests-causes` (macOS seems to lose the pause too: same session, own commit, next round), goes on top of 8fdc23c39d before `dev`.
 - [ ] **`mutation/swift-rights`** 88454773a1: 97.63 %, 231 left, four faults repaired; its session joins it with `swift-fin`, then one Mac run. First Mac verdict of part 1: 21 red tests, run 52809253041.
 - [ ] **To ask the maintainer in the morning**: carry the personal hotstrings from a computer to a phone, and mark one as final on a phone (neither exists): 2.0 or after?
+- [ ] **macOS pause across a reload**: 574d7c6ad7 (after the check 4ac182cb7e), round after `batch-5`. **To try on a real Mac**: pause, Reload, still paused; resume, it wakes.
+- [ ] **iOS runs on b417d92fdc**: Intel 52867665446, Apple 52867668260. **To try on both phones**: Morse with a slow second press; a dash and a dot while the phone is busy; two fingers at once in braille; double Shift.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
