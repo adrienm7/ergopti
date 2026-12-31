@@ -10,9 +10,9 @@ description: Where the Ergopti layout comes from, how its letters were placed, w
 related_terms: [ergopti, optimot, roll, symbol-layer]
 related:
   [
-    post:how-ergopti-began,
-    post:ergopti-known-compromises-in-key-placement,
-    post:what-ergopti-is-not-built-for
+    article:how-ergopti-began,
+    article:ergopti-known-compromises-in-key-placement,
+    article:what-ergopti-is-not-built-for
   ]
 sources:
   - title: Informations sur la disposition Ergopti

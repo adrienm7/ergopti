@@ -138,3 +138,37 @@ _LRWB_TickRefusals() {
 	} finally LayoutRegistryWatch_Stop()
 }
 Test("layout registry watch behavior: a key lost ends the watch, a failed capture does not", _LRWB_TickRefusals)
+
+; What the boot starts: no key and no port given, the real registry watched.
+; Windows always has both keys; a Wine desktop may lack one, which the test then
+; creates and removes.
+_LRWB_ShippedWatch() {
+	AssertFalse(LayoutRegistryWatch_IsRunning())
+	Created := []
+	for Key in LayoutRegistryWatch_DefaultKeys() {
+		Name := (A_Index == 1 ? "HKCU\" : "HKLM\") . Key["subkey"]
+		if _LRWB_KeyExists(Key["root"], Key["subkey"])
+			continue
+		RegCreateKey(Name)
+		Created.Push(Name)
+	}
+	try {
+		Refusals := _LSR_Logged("could not start", () => LayoutRegistryWatch_Start(() => 0))
+		AssertEqual("", Refusals.Length ? Refusals[1] : "", "Windows lets the driver watch its layout keys")
+		AssertTrue(LayoutRegistryWatch_IsRunning())
+		AssertTrue(LayoutRegistryWatch_Stop(), "and every handle is given back")
+		AssertFalse(LayoutRegistryWatch_IsRunning())
+	} finally {
+		LayoutRegistryWatch_Stop()
+		for Name in Created
+			RegDeleteKey(Name)
+	}
+}
+_LRWB_KeyExists(Root, SubKey) {
+	try Handle := RegistryNotifyOpenKey(Root, SubKey)
+	catch OSError
+		return false
+	RegistryNotifyCloseKey(Handle)
+	return true
+}
+Test("layout registry watch behavior: the watch the driver starts runs on the real registry", _LRWB_ShippedWatch)

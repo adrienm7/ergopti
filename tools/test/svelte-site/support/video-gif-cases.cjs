@@ -12,7 +12,6 @@
 
 const assert = require('node:assert/strict');
 const h = require('./video-harness.cjs');
-const { PUBLISHED_FOLDER } = require('./video-fixtures.cjs');
 const {
 	VIDEO,
 	abs,
@@ -31,7 +30,7 @@ const {
 // ======= render-gifs.mjs ===========
 // ===================================
 
-const media = abs('site_media', PUBLISHED_FOLDER);
+const media = abs('docs', 'media');
 
 const gifScenes = {
 	scenes: [

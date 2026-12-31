@@ -6,6 +6,7 @@ translates: none
 title: 'Verrouillage majuscule ou Maj : que choisir pour les capitales ?'
 summary: La touche Maj, dans presque tous les cas. Sur Wikipédia en français, plus de neuf capitales sur dix ne viennent pas après une autre, et la touche Verr. Maj demande deux frappes pour chacune. Elle ne devient utile que pour un mot entier. Pour É ou À, aucune des deux ne suffit avec un AZERTY sous Windows.
 description: Maj ou Verr. Maj pour écrire les majuscules ? Le coût de chaque méthode, le piège des chiffres et des accents en AZERTY, et mieux que les deux.
+category: typing
 sources:
   - title: Caps Lock
     url: https://en.wikipedia.org/wiki/Caps_Lock

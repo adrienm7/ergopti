@@ -155,7 +155,7 @@ final class Guess {
 
 	/** With the capitals asked for: the first letter, or all of them. */
 	private String cased(String word) {
-		if (capitals.isEmpty() || !capitals.get(0)) return word;
+		if (!capitals.get(0)) return word;
 		if (capitals.size() > 1 && !capitals.contains(false)) return Hotstrings.upper(word);
 		return Hotstrings.upper(word.substring(0, 1)) + word.substring(1);
 	}

@@ -6,6 +6,7 @@ translates: none
 title: Pourquoi le clavier passe-t-il tout seul en QWERTY ?
 summary: Le plus souvent, deux dispositions sont installées et un raccourci a basculé de l’une à l’autre. Sous Windows, Windows + Espace fait revenir l’AZERTY ; retirer la disposition inutile évite que cela recommence. Sur Mac, le raccourci est Contrôle + Espace.
 description: Le A écrit un Q et le M un point-virgule ? Comment retrouver l’AZERTY sous Windows, macOS et Linux, et empêcher le clavier de rechanger.
+category: operating-systems
 sources:
   - title: Gérer les paramètres de langue et de disposition du clavier/entrée dans Windows
     url: https://support.microsoft.com/fr-fr/windows/manage-the-language-and-keyboard-input-layout-settings-in-windows-12a10cb4-8626-9b77-0ccb-5013e0c7c7a2

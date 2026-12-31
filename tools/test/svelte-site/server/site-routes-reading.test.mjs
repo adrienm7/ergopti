@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Reading Pages
  * DESCRIPTION:
- * The head and structured data of each Learn page, post and term, with the
+ * The head and structured data of each Learn page and term, with the
  * content reader and the SEO builders replaced by doubles.
  * ==============================================================================
  */
@@ -19,16 +19,16 @@ const pages = {
 		title: 'Short',
 		pageTitle: 'Long',
 		description: 'd',
+		// What a file says of its own dates stays in it.
 		reviewed: '2026-01-02',
+		published: '2026-01-01',
 		sources: [{ url: 'u1', title: 'x' }, { url: 'u2' }]
 	},
-	posts: {
-		href: '/learn/blog/p',
-		title: 'Post',
-		pageTitle: 'The post',
-		description: 'pd',
-		reviewed: '2026-02-03',
-		published: '2026-02-01',
+	layouts: {
+		href: '/learn/layouts/l',
+		title: 'Layout',
+		pageTitle: 'The layout',
+		description: 'ld',
 		sources: []
 	},
 	glossary: {
@@ -68,11 +68,11 @@ const reading = await loadSite('lib/server/reading.server.js', {
 const crumb = (name, path) => ({ name, path });
 
 test('every page of a folder is listed in every language', () => {
-	assert.deepEqual(reading.readingEntries('posts'), [
-		{ slug: 'en-posts-1', lang: undefined },
-		{ slug: 'en-posts-2', lang: undefined },
-		{ slug: 'fr-posts-1', lang: 'fr' },
-		{ slug: 'fr-posts-2', lang: 'fr' }
+	assert.deepEqual(reading.readingEntries('layouts'), [
+		{ slug: 'en-layouts-1', lang: undefined },
+		{ slug: 'en-layouts-2', lang: undefined },
+		{ slug: 'fr-layouts-1', lang: 'fr' },
+		{ slug: 'fr-layouts-2', lang: 'fr' }
 	]);
 });
 
@@ -85,7 +85,6 @@ test('an article sits under Learn and is described as an article', () => {
 			path: '/learn/a',
 			title: 'Long',
 			description: 'd',
-			modified: '2026-01-02',
 			jsonld: [
 				{
 					seo: 'seo',
@@ -98,13 +97,10 @@ test('an article sits under Learn and is described as an article', () => {
 				{
 					seo: 'seo',
 					article: {
-						type: 'Article',
 						path: '/learn/a',
 						headline: 'Long',
 						description: 'd',
 						inLanguage: 'en',
-						dateModified: '2026-01-02',
-						datePublished: undefined,
 						sources: ['u1', 'u2']
 					}
 				}
@@ -114,23 +110,20 @@ test('an article sits under Learn and is described as an article', () => {
 	assert.deepEqual(asked, [['en', 'a']]);
 });
 
-test('a post sits under the blog and is a blog posting, at its French address', () => {
-	const { head } = reading.readingPage('fr', 'posts', 'p');
+test('a layout sits under the layouts and is an article, at its French address', () => {
+	const { head } = reading.readingPage('fr', 'layouts', 'l');
 	assert.equal(head.language, 'fr');
 	assert.deepEqual(head.jsonld[0].trail, [
 		crumb('fr:site.name', '/fr'),
 		crumb('fr:learn.name', '/fr/learn'),
-		crumb('fr:learn.blog', '/fr/learn/blog'),
-		crumb('Post', '/fr/learn/blog/p')
+		crumb('fr:learn.layouts.name', '/fr/learn/layouts'),
+		crumb('Layout', '/fr/learn/layouts/l')
 	]);
 	assert.deepEqual(head.jsonld[1].article, {
-		type: 'BlogPosting',
-		path: '/fr/learn/blog/p',
-		headline: 'The post',
-		description: 'pd',
+		path: '/fr/learn/layouts/l',
+		headline: 'The layout',
+		description: 'ld',
 		inLanguage: 'fr',
-		dateModified: '2026-02-03',
-		datePublished: '2026-02-01',
 		sources: []
 	});
 });

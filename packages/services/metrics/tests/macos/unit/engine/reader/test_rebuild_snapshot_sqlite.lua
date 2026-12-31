@@ -104,4 +104,26 @@ print('PASS')
 		require("tests.support.metrics.python_fixture").assert_script(script,
 			{ helpers.driver_root(), os.getenv("LUA") or arg[-1] }, "PASS\n")
 	end)
+
+	-- One ended while memory was short, and the red said « did not finish » and no cause
+	helpers.it("says how a child that wrote no error ended", function()
+		local script = [[
+import importlib.util,sys,tempfile
+from pathlib import Path
+root=Path(sys.argv[1]).resolve()
+spec=importlib.util.spec_from_file_location('rebuild_bridge',root/'tests/support/keystats/rebuild_sqlite_bridge.py')
+bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
+ASK='echo \'{"kind":"request","op":"open","path":"%s/a.sqlite"}\'; read -r answer; '
+for ending in ('kill -9 $$','exit 3','exit 0','echo said >&2; exit 1'):
+ with tempfile.TemporaryDirectory(prefix='rebuild-ending-') as tmp:
+  child=Path(tmp)/'child.sh'; child.write_text((ASK%tmp if '9' in ending else '')+ending)
+  try: bridge.run_fixture('/bin/sh',child,root,tmp)
+  except AssertionError as error: print(str(error).strip())
+]]
+		local ended = "Lua SQLite fixture ended by %s, without its last message, %s\n"
+		require("tests.support.metrics.python_fixture").assert_script(script, { helpers.driver_root() },
+			ended:format("signal SIGKILL", "1 request(s) served, the last « open »")
+				.. ended:format("status 3", "0 request(s) served") .. ended:format("status 0", "0 request(s) served")
+				.. ended:format("status 1", "0 request(s) served") .. "said\n")
+	end)
 end)

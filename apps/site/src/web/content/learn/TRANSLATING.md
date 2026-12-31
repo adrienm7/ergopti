@@ -10,8 +10,8 @@ figures, quotations, typography, and that no English word changed since.
 
 - Same path under `fr/`, same `type` and `slug`, `locale: fr`.
 - Only the words: `title`, `summary`, `description`, `keywords`, and for a term
-  `term` and `aliases`. Sources, dates, relations, `pages`, `demo`, `history`
-  and `changelog` come from the English page: never copy them.
+  `term` and `aliases`. Sources, dates, relations, `category`, `pages`
+  and `demo` come from the English page: never copy them.
 - `translates`: the print of the English words. The gate gives the right one;
   write it after reading the English page again, never before.
 - `translates: none`: an article written for French readers instead of translated, with
@@ -48,7 +48,7 @@ figures, quotations, typography, and that no English word changed since.
 - Common words, and sentences of an easy length. Prefer a verb to a noun and the active to the passive.
 - No « il est important de noter », no « en effet » by habit, no
   « permettre de » where a plain verb does.
-- Several of the posts on Ergopti retell the project's first French pages
+- Several of the articles on Ergopti retell the project's first French pages
   (`apps/site/src/web/routes/ergopti/informations/` at commit e258df37b1): take their words and
   examples again when they say the same thing, without their mistakes.
 - An example that depends on English (`brb`, "other") becomes a French one that
@@ -81,7 +81,7 @@ figures, quotations, typography, and that no English word changed since.
 - A plain space before : ; ! ? » % and after « : the site makes it unbreakable.
   « 1 500 », « 4,99 $ », « 200 ms ».
 - Accents on capitals (É, À). Months and languages in lower case.
-- Headings in sentence case, and an article's second-level ones are questions. None
+- Headings in sentence case; second-level ones are questions when the English title is one. None
   repeats the page title: say what the section adds (« Que fait un hotstring ? »).
 
 ## One word per idea
@@ -135,6 +135,6 @@ figures, quotations, typography, and that no English word changed since.
 | thumb cluster                 | touches de pouce                                                                                                |
 | open source                   | libre (its code only is public: code ouvert)                                                                    |
 | Shift, Caps Lock, Enter       | Maj, Verr. Maj, Entrée ; Backspace: Retour arrière ; Space: Espace                                              |
-| post                          | billet ; article: article ; entry of the glossary: page du glossaire                                            |
+| article                       | article ; a post of another site: billet ; entry of the glossary: page du glossaire                             |
 | default                       | par défaut, d’origine                                                                                           |
 | BÉPO                          | bépo in a sentence, « le bépo »                                                                                 |

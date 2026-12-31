@@ -54,6 +54,7 @@ local original_reconciliation_ports = {}
 local Logger = require("core.logger.engine.shim")
 local InputEvent = require("platform.input.event")
 local EvdevAbs = require("platform.input.keycodes.evdev_abs")
+local HeldKeyRelease = require("platform.input.held_key_release")
 
 local LOG = "platform.input.evdev_reader"
 
@@ -85,6 +86,7 @@ local EVDEV_IOCTL_TYPE = 0x45
 local EVIOCGKEY_NR = 0x18
 local EVIOCGLED_NR = 0x19
 local EVIOCGBIT_NR = 0x20
+local KEY_MAX = InputEvent.KEY_MAX
 local EVENT_TYPE_BYTES = 4 -- EV_MAX is 0x1f: one complete event-type bitmap.
 -- EVIOCGMTSLOTS(len): a __u32 axis code in, then one __s32 per slot out.
 local EVIOCGMTSLOTS_NR = 0x0a
@@ -193,6 +195,7 @@ end
 ---   poll(handle, timeout_ms) → boolean      (true when readable)
 ---   close(handle)            → true|nil on completion, false, reason on failure
 ---   device_number(handle)    → integer|nil (st_rdev of a character device; optional)
+---   release_keys(path, codes) → boolean, reason (the held keys go up for every reader; optional)
 --- A normally returning void backend acknowledges completion. Exceptions and
 --- explicit failures retire the handle and fence its slot until process restart;
 --- close(2) may have released it already, so retrying could close a reused fd.
@@ -243,6 +246,7 @@ local function build_ffi_backend()
 		int close(int fd);
 		int ioctl(int fd, unsigned long request, ...);
 		long read(int fd, void *buf, unsigned long count);
+		long write(int fd, const void *buf, unsigned long count);
 		struct pollfd;
 		int poll(struct pollfd *fds, unsigned long nfds, int timeout);
 	]])
@@ -393,6 +397,7 @@ local function build_ffi_backend()
 			if type(stat) ~= "table" or stat.type ~= "char" then return nil end
 			return stat.rdev
 		end,
+		release_keys = HeldKeyRelease.bind(native_open, ffi.C.write, native_close, O_NONBLOCK + O_CLOEXEC),
 	}
 end
 
@@ -514,7 +519,8 @@ function M.device_identity(slot)
 	return string.format("%.0f", number)
 end
 
---- Takes EVIOCGRAB, so the desktop stops receiving this device entirely.
+--- Takes EVIOCGRAB, so the desktop stops receiving this device entirely. The keys
+--- held at that moment are released first.
 ---
 --- The caller must already be able to put every consumed event back. This module
 --- cannot check that, so the guard lives at the keyboard hook, which owns both
@@ -528,6 +534,7 @@ function M.grab(slot)
 		return false
 	end
 	if st.grabbed then return true end
+	HeldKeyRelease.before_grab(st.path, rawget(_backend, "release_keys"), M.pressed_keys, slot, KEY_MAX)
 	local port = rawget(_backend, "ioctl")
 	_busy = true
 	local called, acknowledged = pcall(port, st.fd, EVIOCGRAB, GRAB_ON)
@@ -1005,8 +1012,8 @@ end
 --- @param max_code integer|nil Last observed code, defaults to evdev KEY_MAX.
 --- @return table|nil capability Opaque native held-state receipt.
 function M.capture_pressed_keys(slot, max_code)
-	local last = max_code == nil and 0x2ff or max_code
-	if type(last) ~= "number" or last ~= last or last < 0 or last > 0x2ff or last % 1 ~= 0 then return nil end
+	local last = max_code == nil and KEY_MAX or max_code
+	if type(last) ~= "number" or last ~= last or last < 0 or last > KEY_MAX or last % 1 ~= 0 then return nil end
 	local key = slot or M.KEYBOARD
 	local st = _slots[key]
 	if not st then return nil end

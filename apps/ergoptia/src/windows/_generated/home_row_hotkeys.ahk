@@ -87,68 +87,20 @@ HomeRowHotkeyChords() {
 	return Chords
 }
 
-#HotIf HomeRowTakes(ThisHotkey)
-*$SC001::
-$SC001::
-+$SC001::
-^$SC001::
-^+$SC001::
-!$SC001::
-!+$SC001::
-#$SC001::
-#+$SC001::
-*$SC00E::
-$SC00E::
-+$SC00E::
-^$SC00E::
-^+$SC00E::
-!$SC00E::
-!+$SC00E::
-#$SC00E::
-#+$SC00E::
-*$SC00F::
-$SC00F::
-+$SC00F::
-^$SC00F::
-^+$SC00F::
-!$SC00F::
-!+$SC00F::
-#$SC00F::
-#+$SC00F::
-*$SC01C::
-$SC01C::
-+$SC01C::
-^$SC01C::
-^+$SC01C::
-!$SC01C::
-!+$SC01C::
-#$SC01C::
-#+$SC01C::
-*$SC039::
-$SC039::
-+$SC039::
-^$SC039::
-^+$SC039::
-!$SC039::
-!+$SC039::
-#$SC039::
-#+$SC039::
-*$SC153::
-$SC153::
-+$SC153::
-^$SC153::
-^+$SC153::
-!$SC153::
-!+$SC153::
-#$SC153::
-#+$SC153::
-*$SC001 up::
-*$SC00E up::
-*$SC00F up::
-*$SC01C up::
-*$SC039 up::
-*$SC153 up::
-{
-	HomeRowKey(ThisHotkey)
+; Creates the hotkeys of the typing keys. Called once by the entry script, before any
+; other hotkey: the first created variant wins.
+HomeRowHotkeys() {
+	Keys := CreatedHotkeys((ThisHotkey) => HomeRowTakes(ThisHotkey), 4)
+	for Code in [
+		"SC001",
+		"SC00E",
+		"SC00F",
+		"SC01C",
+		"SC039",
+		"SC153"
+	] {
+		for Chord in HomeRowHotkeyChords()
+			Keys.Create(Chord . "$" . Code, HomeRowKey)
+		Keys.Create("*$" . Code . " up", HomeRowKey)
+	}
 }
-#HotIf

@@ -36,7 +36,7 @@ end
 --- @param json table Shared JSON codec.
 --- @param shared_root string Absolute shared source directory.
 --- @param with_world function (options, body): runs body(world) in a fresh world.
----   options { enabled, french, field, trigger, replacement (nil: ★ repeats a letter) };
+---   options { enabled, language, field, trigger, replacement (nil: ★ repeats a letter) };
 ---   world { type(char), space(), enter(), backspace(), left(), right() }, each
 ---   answering the text before the cursor.
 return function(helpers, json, shared_root, with_world)
@@ -57,7 +57,7 @@ return function(helpers, json, shared_root, with_world)
 				reasons[reason] = reasons[reason] + 1
 			else
 				helpers.it("(automatic-space) " .. case.name, function()
-					with_world({ enabled = case.enabled, french = case.french, field = case.field,
+					with_world({ enabled = case.enabled, language = case.language, field = case.field,
 						trigger = case.typed .. "★", replacement = case.written }, function(world)
 						local after = case.after
 						for char in (case.before .. case.typed):gmatch(CODEPOINT) do world.type(char) end

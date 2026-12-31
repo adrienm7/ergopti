@@ -168,6 +168,10 @@ helpers.describe("karabiner manifest bulk commands wait for exact settlement", f
 			observations.terminals.apply_scope(true, "ready", 3)
 			helpers.assert_eq(count_logs(observations, "success"), 2)
 			helpers.assert_eq(#notices, 1, "an exact deploy needs no notice")
+
+			helpers.assert_true(row_action(find_item(built, COMMAND_CASES[2].label))())
+			observations.terminals.apply_scope(false, "activation-failed", 0)
+			helpers.assert_eq(notices[2].detail, "dialog.bulk_toggle.save_failed", "a refused edit is told")
 		end)
 		package.loaded["core.ui.engine.notifications"] = saved_notifications
 		if not ok then error(err, 0) end

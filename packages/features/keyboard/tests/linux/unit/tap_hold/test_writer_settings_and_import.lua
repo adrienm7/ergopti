@@ -71,7 +71,7 @@ local function settings_cases()
 		end)
 	end)
 
-	helpers.it("says why a setting was not saved, or not in force", function()
+	helpers.it("says why a setting was not saved, and takes back one the engine refused", function()
 		session(function(writer, _, state)
 			write(state.config, "= = =\n")
 			helpers.assert_eq(writer.set_enabled(true), false)
@@ -80,8 +80,7 @@ local function settings_cases()
 			os.remove(state.config)
 			state.reload = false
 			helpers.assert_eq(writer.set_enabled(true), false)
-			helpers.assert_true(said(state, "saved but the engine did not reload."))
-			helpers.assert_true(read(state.config) ~= nil)
+			helpers.assert_nil(read(state.config), "the file it created is gone")
 			local kept = TomlWriter.read_classified
 			TomlWriter.read_classified = function() return nil, "denied", "no access" end
 			local ok, result = pcall(writer.set_enabled, false)

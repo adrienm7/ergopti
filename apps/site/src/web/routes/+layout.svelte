@@ -5,13 +5,13 @@
 <script>
 	import { asset } from '$app/paths';
 	import { page } from '$app/state';
-	import { LEGACY_PAGES } from '#lib/js/siteNavigation.js';
+	import { formerAddress } from '#lib/js/siteNavigation.js';
 
 	let { children, data } = $props();
 </script>
 
 <svelte:head>
-	{#if data.counter && !Object.hasOwn(LEGACY_PAGES, page.route.id ?? '')}
+	{#if data.counter && !formerAddress(page.route.id, page.params)}
 		<script
 			type="module"
 			src={asset('js/statistics.js')}

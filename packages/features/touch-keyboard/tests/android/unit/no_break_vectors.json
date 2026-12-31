@@ -1,5 +1,5 @@
 {
-	"_comment": "The no-break spaces of every phone keyboard. before: the text up to the cursor. key: what is typed. after: the whole text then, or null when these rules leave the key alone. units: a number and its unit. signs: in a French text.",
+	"_comment": "The no-break space of a unit on every phone keyboard; those of the signs of French are in typography.cases.json, for the computers too. before: the text up to the cursor. key: what is typed. after: the whole text then, or null when this rule leaves the key alone.",
 	"units": [
 		{ "before": "5 km", "key": " ", "after": "5\u00a0km " },
 		{ "before": "5 km", "key": ",", "after": "5\u00a0km," },
@@ -22,24 +22,5 @@
 		{ "before": "", "key": "%", "after": null },
 		{ "before": "5\u00a0km", "key": " ", "after": null },
 		{ "before": "5 KM", "key": " ", "after": null }
-	],
-	"signs": [
-		{ "before": "oui ", "key": "!", "after": "oui\u202f!" },
-		{ "before": "oui ", "key": "?", "after": "oui\u202f?" },
-		{ "before": "oui ", "key": ";", "after": "oui\u202f;" },
-		{ "before": "oui ", "key": ":", "after": "oui\u00a0:" },
-		{ "before": "« oui ", "key": "»", "after": "« oui\u00a0»" },
-		{ "before": "«", "key": " ", "after": "«\u00a0" },
-		{ "before": "il dit «", "key": " ", "after": "il dit «\u00a0" },
-		{ "before": "oui", "key": "!", "after": null },
-		{ "before": "oui  ", "key": "!", "after": null },
-		{ "before": " ", "key": "!", "after": null },
-		{ "before": "", "key": "!", "after": null },
-		{ "before": "oui ", "key": ".", "after": null },
-		{ "before": "oui ", "key": ",", "after": null },
-		{ "before": "oui", "key": " ", "after": null },
-		{ "before": "oui\u00a0", "key": "!", "after": null },
-		{ "before": "quoi ? ", "key": "!", "after": "quoi ?\u202f!" },
-		{ "before": "5 ", "key": ":", "after": "5\u00a0:" }
 	]
 }

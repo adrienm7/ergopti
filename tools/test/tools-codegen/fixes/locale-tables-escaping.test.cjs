@@ -29,7 +29,7 @@ test('a name or flag with quotes survives all three tables (locale-tables-escapi
 	tree.write(`${data}/locale_order.json`, JSON.stringify({ order: ['xx'] }));
 	tree.write(
 		`${data}/locale_names.json`,
-		JSON.stringify({ locales: { xx: { name: NAME, flag: FLAG } } })
+		JSON.stringify({ locales: { xx: { name: NAME, flag: FLAG } }, variants: {} })
 	);
 	const run = tree.run(SCRIPT);
 	assert.equal(run.status, 0, run.stderr);

@@ -289,11 +289,8 @@ assert.deepEqual(
 assert.deepEqual(frenchPassagesOf("<p>{t('Une phrase traduite')}</p><p>Window style</p>"), []);
 
 // 4/ No French passage in a page's markup: its words are in the two locale files.
-// The former addresses were French pages: the line they keep for a reader without
-// JavaScript is French too.
-const FORMER_ADDRESS = 'apps/site/src/web/lib/components/LegacyRedirect.svelte';
 const frenchLeft = [];
-for (const file of svelteFiles(SRC).filter((name) => name !== FORMER_ADDRESS))
+for (const file of svelteFiles(SRC))
 	for (const passage of frenchPassagesOf(fs.readFileSync(path.join(ROOT, file), 'utf8')))
 		frenchLeft.push(file + ': ' + passage.slice(0, 60));
 assert.deepEqual(

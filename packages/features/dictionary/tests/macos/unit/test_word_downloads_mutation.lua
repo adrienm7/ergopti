@@ -263,8 +263,8 @@ local function register_download()
 				{ { status = 400, headers = { Location = "https://b.org/" } }, "HTTP 400 ", false },
 				{ { status = 302, headers = { Location = "http://b.org/https://" } }, "a redirect away from HTTPS" },
 			}) do
-				helpers.assert_eq(fetched(files, world, { case[1], WHOLE }), { { n = case[3] == nil and 2 or 3, false, case[2],
-					case[3] } }, case[2])
+				helpers.assert_eq(fetched(files, world, { case[1], WHOLE }), { { n = case[3] == nil and 2 or 4, false, case[2],
+					case[3], case[3] ~= nil and case[1].status or nil } }, case[2])
 			end
 			helpers.assert_eq({ #world.asked, world.writes }, { 10, {} })
 		end)
@@ -278,7 +278,7 @@ local function register_download()
 			helpers.assert_eq(fetched(files, world, { hops[1], hops[2], hops[3], WHOLE }), { { n = 1, true } })
 			helpers.assert_eq(world.asked, { "https://example.org/a", "https://b.org/", "https://c.org/", "https://d.org/" })
 			world.asked = {}
-			helpers.assert_eq(fetched(files, world, { hops[3] }), { { n = 3, false, "HTTP 302 ", false } })
+			helpers.assert_eq(fetched(files, world, { hops[3] }), { { n = 4, false, "HTTP 302 ", false, 302 } })
 			helpers.assert_eq(#world.asked, 4)
 		end)
 	end)

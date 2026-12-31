@@ -6,6 +6,7 @@ translates: none
 title: Pourquoi mettre les voyelles du même côté du clavier ?
 summary: En français, trois paires de lettres sur quatre unissent une voyelle et une consonne. Avec les voyelles sous une main et les consonnes courantes sous l’autre, les mains se relaient presque sans arrêt. L’AZERTY fait l’inverse, si bien que « avec » ou « cette » s’écrivent de la seule main gauche.
 description: Comment une disposition de clavier fait alterner les mains, pourquoi les voyelles en décident, et ce que l’on perd en échange, mesures à l’appui.
+category: layouts
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson et Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf
@@ -23,9 +24,9 @@ related_terms:
   - hand-balance
   - bigram
 related:
-  - post:rolls-or-alternation
+  - article:rolls-or-alternation
   - article:how-to-avoid-same-finger-bigrams
-  - post:column-composition
+  - article:column-composition
   - article:what-is-keyboard-layout-optimization
 keywords:
   - alternance des mains clavier
@@ -49,7 +50,7 @@ Pendant qu’une main appuie, l’autre se place déjà sur la touche suivante. 
 de 5 à 20 millisecondes seulement. Chez les personnes qui tapent lentement, il s’inverse même.
 
 Deux doigts d’une même main peuvent donc aller presque aussi vite, et le débat entre
-[roulements et alternance](post:rolls-or-alternation) reste ouvert. Un point fait moins débat : mieux vaut éviter les longues suites d’une seule main. Lillian Malt, qui défendait pourtant les enchaînements d’une même main,
+[roulements et alternance](article:rolls-or-alternation) reste ouvert. Un point fait moins débat : mieux vaut éviter les longues suites d’une seule main. Lillian Malt, qui défendait pourtant les enchaînements d’une même main,
 conseillait déjà de le faire en 1977.
 
 ## Quel rapport avec les voyelles ?
@@ -122,7 +123,7 @@ deux les suites d’un même doigt, de {{data:analysis.azerty.sfb.fr_wikipedia_1
 ## Comment s’y prendre pour sa propre disposition ?
 
 1. **Choisir la main des voyelles.** À gauche, elles prennent la place des raccourcis Ctrl + C et
-   Ctrl + V, et il faut [choisir entre les deux](post:keeping-shortcuts-on-the-left).
+   Ctrl + V, et il faut [choisir entre les deux](article:keeping-shortcuts-on-the-left).
 2. **Répartir A, E, I, O et U sur au moins quatre doigts**, en évitant de réunir deux voyelles qui se
    suivent souvent.
 3. **Placer en face les consonnes les plus fréquentes** : S, N, T, R et L.

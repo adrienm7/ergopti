@@ -470,10 +470,22 @@ class Keyless:
     files: dict[str, bytes]
 
 
+def _shipped_bytes(path: Path, compacted: dict[Path, bytes]) -> bytes:
+    """The bytes an installation has of a source: the compacted ones where there are."""
+    return compacted[path] if path in compacted else path.read_bytes()
+
+
 def take_keys_out(
-    selection: Selection, rule: KeyTemplateRule | None, repo_root: Path
+    selection: Selection,
+    rule: KeyTemplateRule | None,
+    repo_root: Path,
+    compacted: dict[Path, bytes],
 ) -> Keyless | None:
-    """Returns what ships of the files the rule covers, refusing a rule that covers none."""
+    """Returns what ships of the files the rule covers, refusing a rule that covers none.
+
+    The installation puts the keys back from the template it received, so both sides are
+    read as they ship: a compacted template no longer has the lines of its source.
+    """
     if rule is None:
         return None
     named = {path.relative_to(repo_root).as_posix(): (path, name) for path, name in selection.files}
@@ -483,13 +495,14 @@ def take_keys_out(
     if len(templates) != 1:
         raise BundleError(f"the key template must be one shipped file, not {len(templates)}")
     path, template = templates[0]
-    keys = path.read_bytes().decode("utf-8")
+    keys = _shipped_bytes(path, compacted).decode("utf-8")
     files = {}
     for repo_path, (path, name) in named.items():
         if not rule.matches(repo_path):
             continue
         try:
-            files[name] = without_keys(keys, path.read_bytes().decode("utf-8")).encode("utf-8")
+            text = _shipped_bytes(path, compacted).decode("utf-8")
+            files[name] = without_keys(keys, text).encode("utf-8")
         except TemplateError as exc:
             raise BundleError(f"'{repo_path}' cannot ship without its keys: {exc}") from exc
     if not files:
@@ -516,7 +529,7 @@ def write_bundle(
         output, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=ZIP_COMPRESS_LEVEL
     ) as archive:
         for path, arcname in selection.files:
-            data = compacted[path] if path in compacted else path.read_bytes()
+            data = _shipped_bytes(path, compacted)
             archive.writestr(
                 zipfile.ZipInfo.from_file(path, arcname),
                 shipped.get(arcname, data),
@@ -630,7 +643,7 @@ def main() -> int:
         print(f"[bundle] Excluded   : {count:4d} file(s) by {name}")
     try:
         compacted = compact_sources(paths)
-        keyless = take_keys_out(selection, manifest.key_template, repo_root)
+        keyless = take_keys_out(selection, manifest.key_template, repo_root, compacted)
         write_bundle(selection, output, compacted, keyless)
     except (OSError, BundleError) as exc:
         # A partial archive or a stale inventory must never be embedded.

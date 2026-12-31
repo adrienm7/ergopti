@@ -144,12 +144,12 @@ DictionaryLayer_UseWords(Words) {
 
 /**
  * The languages that do not answer yet, for want of their words (menu rows).
- * @returns {Object} { Coming, Missing }, empty lists while the layer is off.
+ * @returns {Object} { Coming, Failed, Missing }, empty lists while the layer is off.
  */
 DictionaryLayer_WordsWaiting() {
 	global _DictionaryLayer
 	if !IsObject(_DictionaryLayer) || !IsObject(_DictionaryLayer.Words)
-		return { Coming: [], Missing: [] }
+		return { Coming: [], Failed: [], Missing: [] }
 	return _DictionaryLayer.Words.Waiting()
 }
 

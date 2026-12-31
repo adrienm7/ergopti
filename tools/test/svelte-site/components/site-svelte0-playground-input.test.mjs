@@ -176,6 +176,9 @@ async function latchesAndTypes(p, key, press) {
 	const log = await p.log();
 	assert.deepEqual(log[0], press(40, true, false, 'KeyA'));
 	assert.deepEqual(log[2], ['keyup', { code: 'KeyA', at: 40 }]);
+	const down = `${key('KeyA')}.is-down`;
+	await p.page.locator(down).waitFor({ state: 'attached' });
+	await p.page.locator(down).waitFor({ state: 'detached' });
 	assert.deepEqual(await p.field(), ['Ab', 2, 2]);
 	assert.deepEqual(await p.figures(), ['1', '2']);
 	assert.deepEqual(await p.shown(), ['base']);

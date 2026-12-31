@@ -34,6 +34,8 @@
  * 8. The typing pages read the library's layouts when one is chosen:
  *    site-layout-library.cjs.
  * 9. The library's default ranking, computed here: site-library-ranking.cjs.
+ * 10. The registry's index with its layouts inside: site-registry-index.cjs.
+ * 11. A Lab page's small files joined: site-page-bundles.cjs.
  *
  * USAGE:  npm run build (predev and prebuild run this file)
  * ==============================================================================
@@ -46,9 +48,11 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
-const { localePacks } = require('./site-locale-packs.cjs');
+const { LAB_PAGES, localePacks } = require('./site-locale-packs.cjs');
 const { layoutLibrary } = require('./site-layout-library.cjs');
 const { libraryRanking } = require('./site-library-ranking.cjs');
+const { pageBundles } = require('./site-page-bundles.cjs');
+const { registryIndex } = require('./site-registry-index.cjs');
 
 /** The generated public tree, ignored by Git (manifest/paths.json public_tree). */
 const OUTPUT_REL = repoPaths.manifest.public_tree;
@@ -212,11 +216,17 @@ async function main() {
 	for (const step of [layoutLibrary, libraryRanking])
 		for (const [file, text] of step((page) => made.get(`ui/${page}/index.html`)))
 			made.set(file, text);
-	for (const [file, text] of made) {
-		const target = path.join(out, shared, '..', file);
+	const write = (target, text) => {
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.writeFileSync(target, text);
-	}
+	};
+	const tree = path.join(out, shared, '..');
+	for (const [file, text] of made) write(path.join(tree, file), text);
+	// Last: a bundle holds what the steps above published.
+	const published = (file) => fs.readFileSync(path.join(tree, file), 'utf8');
+	for (const [file, text] of pageBundles(LAB_PAGES, published)) write(path.join(tree, file), text);
+	const { source: index, text: layouts } = registryIndex();
+	write(path.join(out, publicUrl(index)), layouts);
 	console.log(
 		`build-site-static: ${files.length} files in ${OUTPUT_REL}/, ${Math.round(saved / BYTES_PER_KB)} KB of comments and spacing left out`
 	);

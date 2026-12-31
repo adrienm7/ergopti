@@ -48,7 +48,10 @@ local LLM_CASES = {
 		{ { path = { "llm", "deep", "nest" }, value = { b = { 2 }, hollow = {}, one = { two = { x = 1 } } } } } },
 	{ "a name no bare key could spell", { set("llm.group", "e f", { 5 }) }, {},
 		{ { path = { "llm", "group" }, value = { a = 1, sub = { x = 1, y = 2 }, ["e f"] = { 5 } } } } },
-	{ "a quoted name with two dots in a row, left to the writer", { set('llm.group."x..y"', "k", 5) }, { 1 }, {} },
+	{ "a quoted name with two dots in a row", { set('llm.group."x..y"', "k", 5) }, {},
+		{ { path = { "llm", "group" }, value = { a = 1, sub = { x = 1, y = 2 }, ["x..y"] = { k = 5 } } } } },
+	{ "a table of a quoted name", { set('llm.deep."x y"', "a", { 5 }) }, {},
+		{ { path = { "llm", "deep", "x y" }, value = { a = { 5 } } } } },
 	{ "changes on both sides, in their order", { set("llm", "plain", 2), set("llm.group", "a", { 5 }), set("llm", "more", 3) },
 		{ 1, 3 }, { { path = { "llm", "group" }, value = { a = { 5 }, sub = { x = 1, y = 2 } } } } },
 	{ "two tables", { set("llm.group", "a", { 5 }), set("llm.deep.only", "z", { 6 }) }, {},
@@ -66,10 +69,21 @@ local HOTSTRING_CASES = {
 		{ { path = { "hotstrings", "groups", "a.b" }, value = { k = 1 } } } },
 	{ "a removal of the last entry removes the name", { drop('hotstrings."ext:p:b"', "x") }, {},
 		{ { path = { "hotstrings", "ext:p:b" }, delete = true } } },
+	{ "a name its owner spells without quotes", { set("hotstrings.ext:p:b", "y", { 1 }) }, {},
+		{ { path = { "hotstrings", "ext:p:b" }, value = { x = true, y = { 1 } } } } },
 	{ "a table below a name its owner spells without quotes", { set("hotstrings.ext:p:b.sub", "y", 1) }, {},
 		{ { path = { "hotstrings", "ext:p:b" }, value = { x = true, sub = { y = 1 } } } } },
 	{ "a name the file does not hold", { set("hotstrings.groups", "other", 1) }, { 1 }, {} },
 	{ "a root of its own", { set("hotstrings", "plain", 1) }, { 1 }, {} },
+}
+
+-- Two headers whose names differ by the quotes the second one holds.
+local QUOTED = table.concat({ '[llm."x y"]', "g = { a = 1 }", "[llm.'\"x y\"']", "g = { a = 2 }", "" }, "\n")
+local QUOTED_CASES = {
+	{ "a table under a quoted header", { set('llm."x y".g', "b", { 5 }) }, {},
+		{ { path = { "llm", "x y", "g" }, value = { a = 1, b = { 5 } } } } },
+	{ "a table under a header whose name holds the quotes", { set('llm."\\"x y\\"".g', "b", { 5 }) }, {},
+		{ { path = { "llm", '"x y"', "g" }, value = { a = 2, b = { 5 } } } } },
 }
 
 --- The operations in the order of their paths: the module gives them in any order.
@@ -150,9 +164,10 @@ local function register_owner(helpers, Inline)
 				"duplicate inline row identity")
 		end)
 
-		helpers.it("a hotstring path that is none", function()
-			helpers.assert_contains(refusal("", { set('hotstrings."open', "a", 1) }, "hotstrings"),
-				"invalid semantic hotstring preference path")
+		helpers.it("a path that is none", function()
+			for _, root in ipairs({ "llm", "hotstrings" }) do
+				helpers.assert_contains(refusal("", { set(root .. '."open', "a", 1) }, root), "invalid semantic preference path")
+			end
 		end)
 	end)
 end
@@ -160,6 +175,7 @@ end
 function M.register(helpers)
 	local Inline = require("core.text.engine.toml_codec.inline_updates")
 	register_cases(helpers, Inline, "llm", SETTINGS, LLM_CASES)
+	register_cases(helpers, Inline, "llm", QUOTED, QUOTED_CASES)
 	register_cases(helpers, Inline, "hotstrings", HOTSTRINGS, HOTSTRING_CASES)
 	register_owner(helpers, Inline)
 end

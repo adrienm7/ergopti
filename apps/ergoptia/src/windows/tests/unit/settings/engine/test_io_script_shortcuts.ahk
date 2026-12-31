@@ -235,3 +235,82 @@ _TIOS_CatalogueIds() {
 	AssertFalse(Ids.Has("primary_f1"))
 }
 Test("io keyboard slots: the inventory lists both spellings of a physical slot", _TIOS_CatalogueIds)
+
+
+
+
+
+; ====================================================
+; ====================================================
+; ======= 4/ The cases the three systems share =======
+; ====================================================
+; ====================================================
+
+; The slot that toggles the pause now, "" when none does.
+_TIOS_PauseSlot(Suspended) {
+	Live := ScriptShortcutLiveChords(Suspended)
+	for Slot in _TIOS_SLOTS
+		if Live["on"] && (Live["assignments"][Slot] == "script_pause_toggle")
+			return Slot
+	return ""
+}
+
+; Changes the configuration as the menu does: a new map, saved at once.
+_TIOS_Change(Changes) {
+	global ScriptShortcutAssignments, ScriptShortcutChordsOn
+	Assignments := ScriptShortcutAssignments.Clone()
+	for Key, Value in Changes {
+		if (Key == "chords_enabled")
+			ScriptShortcutChordsOn := Value ? true : false
+		else
+			Assignments[Key] := Value
+	}
+	ScriptShortcutAssignments := Assignments
+}
+
+; One driver after another over one configuration and one disk (paused_chord_vectors.json).
+_TIOS_SharedCase(Configured, Vector) {
+	global ScriptShortcutPausedChords, _ScriptShortcutPausedChordsFromReload
+	Disk := Map(), FromReload := false
+	Exists := (Path) => Disk.Has(Path)
+	Read := (Path) => Disk[Path]
+	Write := (Path, Text) => (Disk[Path] := Text, true)
+	Delete := (Path) => (Disk.Delete(Path), true)
+	_TIOS_Change(Configured)
+	for Index, Step in Vector["drivers"] {
+		Label := Vector["name"] . ", driver " . Index
+		ScriptShortcutPausedChords := 0
+		AssertFalse(FromReload && Step.Has("before"), Label . ": ``before`` is an awake driver's")
+		if Step.Has("before")
+			_TIOS_Change(Step["before"])
+		; The boot's marker restore sets this before it replays the pause.
+		_ScriptShortcutPausedChordsFromReload := FromReload
+		ScriptShortcutPausedChordsBegin("chords", Exists, Read, Delete)
+		if Step.Has("during")
+			_TIOS_Change(Step["during"])
+		AssertEqual(Step["resumes"], _TIOS_PauseSlot(true), Label)
+		End := Step.Has("end") ? Step["end"] : ""
+		FromReload := End == "reload"
+		if FromReload || (End == "refused_reload")
+			AssertTrue(ScriptShortcutPausedChordsPersist("chords", Write, Read), Label)
+		if !Step.Has("then")
+			continue
+		ScriptShortcutPausedChordsEnd("chords", Exists, Delete)
+		Then_ := Step["then"]
+		AssertEqual(Then_ is String ? Then_ : "", _TIOS_PauseSlot(false), Label . ", resumed")
+		AssertEqual(0, Disk.Count, Label . ": no chords are left for a later pause")
+	}
+}
+
+_TIOS_SharedText(Corpus) {
+	_TIOS_Change(Corpus["configured"])
+	AssertEqual(Corpus["carried_text"], ScriptShortcutPausedChordsText(ScriptShortcutLiveChords(false)))
+}
+
+_TIOS_RegisterShared() {
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\control\paused_chord_vectors.json", "UTF-8"))
+	_TIOS_Case("the chords travel as the text the three systems write", _TIOS_SharedText.Bind(Corpus))
+	for Vector in Corpus["cases"]
+		_TIOS_Case(Vector["name"], _TIOS_SharedCase.Bind(Corpus["configured"], Vector))
+}
+_TIOS_RegisterShared()

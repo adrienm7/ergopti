@@ -113,11 +113,12 @@ helpers.describe("evdev_reader: controlled fresh native held-state receipts", fu
 		controlled_held_reader(nil, function(reader, _, log)
 			assert(reader.open("/controlled/native-a", "a")); assert(reader.grab("a"))
 			assert(reader.ungrab("a")); assert(reader.grab("a"))
+			local asked_by_grabs = log.queries
 			for _, slots in ipairs({ { [1] = "a", [3] = "b" }, { "a", rogue = "b" },
 				{ [0] = "b", [1] = "a" }, { "a", "a" } }) do
 				helpers.assert_eq(reader.reconcile_sources(slots, function() error("invalid cohort admitted") end), false)
 			end
-			helpers.assert_eq(log.queries, 0); helpers.assert_eq(log.led_queries, 0)
+			helpers.assert_eq(log.queries, asked_by_grabs); helpers.assert_eq(log.led_queries, 0)
 			helpers.assert_eq(reader.source_owner_current(reader.capture_source_owner("a")), false)
 			assert(reader.close("a"))
 		end)
@@ -255,7 +256,8 @@ helpers.describe("evdev_reader: controlled fresh native held-state receipts", fu
 		end)
 		controlled_held_reader({ grab_fails = true }, function(reader, _, log)
 			assert(reader.open("/controlled/native-a")); helpers.assert_eq(reader.grab(), false)
-			helpers.assert_eq(reader.capture_pressed_keys(), nil); helpers.assert_eq(log.queries, 0)
+			local asked_by_grab = log.queries
+			helpers.assert_eq(reader.capture_pressed_keys(), nil); helpers.assert_eq(log.queries, asked_by_grab)
 			reader.close()
 		end)
 	end)
@@ -398,10 +400,11 @@ helpers.describe("evdev_reader: controlled fresh native held-state receipts", fu
 	helpers.it("records bounded partial coverage and rejects invalid query ranges before native calls", function()
 		controlled_held_reader(nil, function(reader, _, log)
 			assert(reader.open("/controlled/native-a")); assert(reader.grab())
+			local asked_by_grab = log.queries
 			for _, last in ipairs({ -1, 768, 1.5, false, "767", math.huge }) do
 				helpers.assert_eq(reader.capture_pressed_keys(nil, last), nil)
 			end
-			helpers.assert_eq(log.queries, 0)
+			helpers.assert_eq(log.queries, asked_by_grab)
 			local cap = assert(reader.capture_pressed_keys(nil, 31))
 			local view = reader.pressed_keys_view(cap)
 			helpers.assert_eq(view.max_code, 31); helpers.assert_eq(view.down, { 29 })

@@ -151,13 +151,17 @@ _TTS_LanguageRows() {
 		AssertTrue(InStr(Rows[1]["label"], HotstringsLanguageName(Codes[2])) > 0, "the row names the language in force")
 		AssertTrue(InStr(Rows[1]["label"], LabelValue(t("menu.hotstrings.typography.language"), "")) > 0, "and the setting")
 		AssertEqual(Codes.Length, Rows[1]["items"].Length, "one row per language")
+		Canadian := ""
 		for Index, Item in Rows[1]["items"] {
 			AssertEqual(HotstringsLanguageName(Codes[Index]), Item["label"])
+			if (Codes[Index] == "fr-CA")
+				Canadian := Item["label"]
 			AssertEqual(Index == 2, Item["checked"], "only the one in force is ticked")
 			Item["action"].Call()
 			AssertEqual(ConfigKey.HOTSTRINGS_TYPOGRAPHY_LANGUAGE, Written[Index][1])
 			AssertEqual(Codes[Index], Written[Index][2], "a click writes that language")
 		}
+		AssertExact("Français (Canada)", Canadian, "a variant is offered under its own name")
 	}
 }
 Test("typography settings: the menu ticks the language in force and writes the chosen one (typography-settings)",

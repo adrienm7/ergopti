@@ -1,7 +1,6 @@
 package keyboard;
 
 import android.content.Context;
-import android.util.Log;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -66,13 +65,7 @@ final class Languages {
 
 	/** What this version offers; nothing in a build that no release publishes. */
 	static List<Downloads.Offer> offers(Context c) {
-		String text = list;
-		try {
-			if (text == null) text = Store.asset(c, "words/downloads.tsv");
-		} catch (IOException e) {
-			throw new IllegalStateException("downloads", e);
-		}
-		return Downloads.read(text);
+		return Downloads.read(list == null ? Store.asset(c, "words/downloads.tsv") : list);
 	}
 
 	// ----- The files -----
@@ -108,7 +101,7 @@ final class Languages {
 	private static void clear(Context c, String code, File but) {
 		List<File> all = of(c.getFilesDir(), code, PACKED);
 		all.addAll(of(c.getCodeCacheDir(), code, PREPARED));
-		for (File f : all) if (!f.equals(but) && !f.delete()) Log.w("Clavier", f + " not deleted");
+		for (File f : all) if (!f.equals(but)) Store.drop(f);
 	}
 
 	/**

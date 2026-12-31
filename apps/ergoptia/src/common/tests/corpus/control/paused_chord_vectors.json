@@ -1,0 +1,84 @@
+{
+	"_comment": "Which script chord resumes a paused driver across its reloads, replayed by the Windows, macOS and Linux suites over each system's own chord state and hand-over (io.ahk, script_control.lua, script_chords.lua). A chord changed while paused is saved at once and answers only from the resume, also when the driver reloads in between. Every case is one driver after another over one configuration, which starts as `configured`; `carried_text` is that configuration as a reload writes it. A driver starts paused when the one before it reloaded while paused, else awake. Then, in order: `before` changes the configuration of an awake driver, the driver is paused unless it is already, `during` changes the configuration of the paused driver, and `resumes` is the slot whose chord resumes it. `end` is how it ends (`reload`, or `stop` for a quit or a crash; a `refused_reload` leaves the driver running). A driver with `then` is resumed, and `then` is the slot that pauses it from there on, null for none. Changes name slots, or chords_enabled for the switch.",
+	"configured": {
+		"chords_enabled": true,
+		"script_altgr_enter": "script_pause_toggle",
+		"script_altgr_backspace": "script_reload",
+		"script_altgr_delete": "none",
+		"script_altgr_escape": "script_quit"
+	},
+	"carried_text": "chords_enabled=1\nscript_altgr_enter=script_pause_toggle\nscript_altgr_backspace=script_reload\nscript_altgr_delete=none\nscript_altgr_escape=script_quit\n",
+	"cases": [
+		{
+			"name": "a resume chord moved while paused stays put until the resume, a reload in between",
+			"drivers": [
+				{
+					"during": {
+						"script_altgr_enter": "none",
+						"script_altgr_backspace": "script_pause_toggle"
+					},
+					"resumes": "script_altgr_enter",
+					"end": "reload"
+				},
+				{ "resumes": "script_altgr_enter", "then": "script_altgr_backspace" }
+			]
+		},
+		{
+			"name": "chords switched off while paused still resume after a reload",
+			"drivers": [
+				{ "during": { "chords_enabled": false }, "resumes": "script_altgr_enter", "end": "reload" },
+				{ "resumes": "script_altgr_enter", "then": null }
+			]
+		},
+		{
+			"name": "the chord of pause time survives one reload after another",
+			"drivers": [
+				{
+					"during": { "script_altgr_enter": "none" },
+					"resumes": "script_altgr_enter",
+					"end": "reload"
+				},
+				{
+					"during": { "script_altgr_delete": "script_pause_toggle" },
+					"resumes": "script_altgr_enter",
+					"end": "reload"
+				},
+				{ "resumes": "script_altgr_enter", "then": "script_altgr_delete" }
+			]
+		},
+		{
+			"name": "a chord moved before the pause is the one that resumes",
+			"drivers": [
+				{
+					"before": { "script_altgr_enter": "none", "script_altgr_delete": "script_pause_toggle" },
+					"resumes": "script_altgr_delete",
+					"end": "reload"
+				},
+				{ "resumes": "script_altgr_delete", "then": "script_altgr_delete" }
+			]
+		},
+		{
+			"name": "a stop while paused starts from the configuration",
+			"drivers": [
+				{
+					"during": { "script_altgr_enter": "none", "script_altgr_escape": "script_pause_toggle" },
+					"resumes": "script_altgr_enter",
+					"end": "stop"
+				},
+				{ "resumes": "script_altgr_escape", "then": "script_altgr_escape" }
+			]
+		},
+		{
+			"name": "a refused reload keeps the chord, and leaves nothing for the next pause",
+			"drivers": [
+				{
+					"during": { "script_altgr_enter": "none", "script_altgr_escape": "script_pause_toggle" },
+					"resumes": "script_altgr_enter",
+					"end": "refused_reload",
+					"then": "script_altgr_escape"
+				},
+				{ "resumes": "script_altgr_escape", "then": "script_altgr_escape" }
+			]
+		}
+	]
+}

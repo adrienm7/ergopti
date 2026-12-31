@@ -158,6 +158,35 @@ local function answer_cases(helpers)
 	end)
 end
 
+--- What decides between the verb that agrees and what the words around say, over an engine that knows only this:
+--- « a » and « à » are mixed up, and « les » stands before a verb.
+local function agreement_cases(helpers)
+	local Agree, U = engine("grammar.agree"), engine("util")
+	local doubled = {
+		languages = { "fr" },
+		letters = { to_lower = function(_, word) return word:lower() end },
+		homophones = { mixed = function(_, _, word) return { has = word == "a" and { ["à"] = true } or {} } end },
+		conjugations = { is_between = function(_, _, word) return word == "les" end },
+	}
+	local function agrees(typed, alone, agreed) return Agree.is_agreed(doubled, typed, alone, agreed) end
+
+	helpers.it("keeps the form of the verb unless the words around tell more", function()
+		local form = { text = "as" }
+		helpers.assert_eq(agrees("a", nil, nil), false, "no form agrees")
+		helpers.assert_eq(agrees("a", nil, form), true, "nothing else is said")
+		helpers.assert_eq(agrees("es", { text = "les", kind = "edit" }, { text = "est", is_sure = true }), false)
+		helpers.assert_eq(agrees("vois", { text = "vous", kind = "edit" }, { text = "voit" }), false)
+		helpers.assert_eq(agrees("vois", { text = "Voit", kind = "edit" }, { text = "voit" }), true, "both say the same")
+		helpers.assert_eq(agrees("vois", { text = "vous", kind = "edit" }, { text = "voit", is_sure = true }), true)
+		helpers.assert_eq(agrees("ai", { text = "ait", kind = "edit" }, { text = "a", is_firm = true }), true)
+	end)
+
+	helpers.it("takes a missing accent for the verb unless the two words are mixed up", function()
+		helpers.assert_eq(agrees("a", { text = "à", kind = U.ACCENT }, { text = "as", is_firm = true }), false)
+		helpers.assert_eq(agrees("mange", { text = "mangé", kind = U.ACCENT }, { text = "manges" }), true)
+	end)
+end
+
 --- Registers the cases in a driver suite.
 --- @param helpers table Driver test API.
 return function(helpers)
@@ -167,4 +196,5 @@ return function(helpers)
 		rule_cases(helpers)
 	end)
 	helpers.describe("word engine over a small language", function() answer_cases(helpers) end)
+	helpers.describe("the verb that agrees and the words around", function() agreement_cases(helpers) end)
 end
