@@ -130,7 +130,7 @@ public class StatsEdgesTest extends Bench {
 			java.lang.reflect.Field f = Reglages.class.getDeclaredField("menu");
 			f.setAccessible(true);
 			String all = Options.words((android.view.View) f.get(a));
-			assertEquals(all, on, all.contains("sur cet appareil seulement"));
+			assertEquals(all, on, all.contains("sur cet appareil"));
 		}
 	}
 }

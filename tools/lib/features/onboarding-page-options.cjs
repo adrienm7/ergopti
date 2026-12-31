@@ -22,19 +22,26 @@ const readShared = (file) => JSON.parse(fs.readFileSync(shared(...file.split('/'
 
 /**
  * The choices of a language setting that follows the wizard's language: each
- * interface language under its own name, in the order of the menus.
+ * interface language under its own name, in the order of the menus, each
+ * followed by its variants (French of Canada).
  * @param {object} feature The manifest feature.
  * @param {string} where Error context.
  * @returns {object[]} Choices with the paths they write.
  */
 function languageChoices(feature, where) {
-	const { locales } = readShared('core/i18n/data/locale_names.json');
+	const { locales, variants } = readShared('core/i18n/data/locale_names.json');
 	const { order } = readShared('core/i18n/data/locale_order.json');
-	if (JSON.stringify(feature.enum_values) !== JSON.stringify(order))
-		throw new Error(`${where} must offer every interface language, in the order of the menus`);
-	return order.map((value) => ({
+	const offered = order.flatMap((code) => [
+		code,
+		...Object.keys(variants).filter((variant) => variants[variant].of === code)
+	]);
+	if (JSON.stringify(feature.enum_values) !== JSON.stringify(offered))
+		throw new Error(
+			`${where} must offer every interface language and its variants, in the order of the menus`
+		);
+	return offered.map((value) => ({
 		value,
-		name: locales[value].name,
+		name: { ...locales, ...variants }[value].name,
 		writes: { [feature.path]: value }
 	}));
 }

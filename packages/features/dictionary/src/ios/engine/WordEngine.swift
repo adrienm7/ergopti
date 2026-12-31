@@ -500,7 +500,7 @@ public final class WordEngine {
 		}
 		offerLearned(places, learnedAfter, typed, &offers)
 		offers.remove(typed)
-		if typed.isEmpty, context.startsSentence { shape = .title }
+		if typed.isEmpty, context.takesCapital { shape = .title }
 		let likely = offers.ranked().prefix { $0.score >= offeredScore[strength]! }
 		return likely.lazy.filter { self.isOffered($0.shown, typed: context.typed) }.prefix(count).map {
 			Suggestion(text: WordEngine.text(letters.write($0.shown, shape)), score: $0.score)
@@ -575,18 +575,9 @@ public final class WordEngine {
 		}
 	}
 
-	/// An accent typed on purpose is kept; one left out is forgiven.
-	private func keepsAccents(_ typed: Units, _ word: Units) -> Bool {
-		for (asked, given) in zip(typed, word) where asked != given {
-			if letters.isAccented(asked) { return false }
-			if !letters.sameBase(asked, given) { return true }
-		}
-		return true
-	}
-
 	/// The same for a word of a vocabulary, read only when an accent was typed: nothing else can refuse it.
 	private func keepsAccents(_ typed: Units, _ vocabulary: Vocabulary, _ word: Int) -> Bool {
-		!typed.contains(where: letters.isAccented) || keepsAccents(typed, vocabulary.word(word))
+		!typed.contains(where: letters.isAccented) || letters.keepsAccents(typed, vocabulary.word(word))
 	}
 
 	private func offerLearned(_ places: [Place], _ learnedAfter: [Units: Int], _ typed: Units, _ offers: inout Offers) {
@@ -1002,7 +993,7 @@ public final class WordEngine {
 			guard let whole = shorthands[vocabulary.language]?[typed],
 				languages.count < 2 || behind(vocabulary, context) <= 0
 			else { continue }
-			let written = shape != .lower || context.startsSentence ? letters.write(whole, .title) : whole
+			let written = shape != .lower || context.takesCapital ? letters.write(whole, .title) : whole
 			return written == context.typed ? nil : Correction(text: WordEngine.text(written), kind: .edit)
 		}
 		return nil
@@ -1136,7 +1127,7 @@ public final class WordEngine {
 			best.score - max(0, meant ?? 0) >= marginSign[strength], !contest.isClose(marginSign[strength])
 		else { return nil }
 		let isShifted = plain != sign && !WordEngine.isApostrophe(sign)
-		let isCapital = at == 0 && (isShifted || context(text[..<start]).startsSentence)
+		let isCapital = at == 0 && (isShifted || context(text[..<start]).takesCapital)
 		return Correction(text: WordEngine.text(isCapital ? letters.write(best.shown, .title) : best.shown), kind: kind)
 	}
 
@@ -1170,7 +1161,7 @@ public final class WordEngine {
 			for i in vocabulary.folds(equalTo: letters.fold(typed)) {
 				let word = vocabulary.placeAtFold(i)
 				let meant = vocabulary.word(word)
-				if typed.contains(Letters.apostrophe) ? typed != meant : !keepsAccents(typed, meant) { continue }
+				if typed.contains(Letters.apostrophe) ? typed != meant : !letters.keepsAccents(typed, meant) { continue }
 				let shown = head + letters.write(vocabulary.shown(word), shape)
 				add(shown, shown, .edit, score(place, word) - cost, to: &contest)
 			}
@@ -1512,11 +1503,11 @@ public final class WordEngine {
 		for i in vocabulary.folds(equalTo: plain) {
 			let word = vocabulary.placeAtFold(i)
 			let accented = vocabulary.word(word)
-			guard accented.count == typed.count, accented != typed, keepsAccents(typed, accented) else { continue }
+			guard accented.count == typed.count, accented != typed, letters.keepsAccents(typed, accented) else { continue }
 			add(accented, vocabulary.shown(word), .accent, score(place, word), to: &contest)
 		}
 		guard let listed = vocabulary.accented(plain), listed != typed, vocabulary.place(of: listed) == nil,
-			keepsAccents(typed, listed)
+			letters.keepsAccents(typed, listed)
 		else { return }
 		add(listed, listed, .accent, 0, to: &contest)
 	}

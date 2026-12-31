@@ -139,14 +139,16 @@ final class KeyboardUITests: XCTestCase {
 
 	private func text(_ field: XCUIElement) -> String { field.value as? String ?? "" }
 
-	/// What a key wrote reaches the field through two processes: a busy Mac shows it late, and a text that never comes is
-	/// still a fault.
-	private func expect(_ field: XCUIElement, _ written: String, _ why: String = "") {
-		if text(field) != written {
-			let comes = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", written), object: field)
-			_ = XCTWaiter().wait(for: [comes], timeout: KeyboardUITests.patience)
-		}
-		XCTAssertEqual(text(field), written, why)
+	/// Waits for a text: a touch is over before the application shows what its key wrote, and on a busy Mac the field was read
+	/// one key too early (run 52938327436). What it holds after that time is compared, so a wrong or lost key is still seen.
+	private func expect(_ field: XCUIElement, _ wanted: String, _ why: String = "", line: UInt = #line) {
+		let isWritten = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", wanted), object: field)
+		let start = Date()
+		_ = XCTWaiter().wait(for: [isWritten], timeout: KeyboardUITests.patience)
+		// Said each time, so that a keyboard that grows slow is seen while its tests still pass.
+		let time = String(format: "%.1f s", Date().timeIntervalSince(start))
+		XCTContext.runActivity(named: "The text took \(time)") { _ in }
+		XCTAssertEqual(text(field), wanted, "\(why) (after \(time))", line: line)
 	}
 
 	func testWritesAHotstringAndTakesItBack() {
@@ -566,6 +568,34 @@ final class KeyboardUITests: XCTestCase {
 		picture("settings-search")
 		found.tap()
 		XCTAssertTrue(app.sliders["width"].waitForExistence(timeout: KeyboardUITests.patience))
+	}
+
+	/// The page of hotstrings finds an active one by a word of its text.
+	func testFindsAHotstring() {
+		openSettings("hotstrings")
+		let search = app.searchFields.firstMatch
+		XCTAssertTrue(search.waitForExistence(timeout: KeyboardUITests.patience))
+		search.tap()
+		waitForTheKeys()
+		search.typeText("bonjour")
+		XCTAssertTrue(app.staticTexts["bjr★"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "the hotstring of the word is found")
+		picture("hotstrings-search")
+		search.typeText("zzz")
+		XCTAssertTrue(app.staticTexts["bjr★"].firstMatch.waitForNonExistence(timeout: KeyboardUITests.patience), "no hotstring holds « bonjourzzz »")
+	}
+
+	/// Who wants nothing in the backups of iOS says so among them, and the keyboard follows: the run reads in its log what iOS
+	/// was told, with and without (ios-backups.cjs).
+	func testLeavesTheBackupsOfIOS() {
+		_ = open("try")
+		launch()
+		openSettings("backup")
+		let choice = app.switches["systemBackup"].firstMatch
+		reach(choice)
+		XCTAssertEqual(choice.value as? String, "1", "the backups have it at first")
+		picture("system-backup")
+		launch("\"systemBackup\": false")
+		_ = open("try")
 	}
 
 	/// A profile says what it changes before it does, then the settings of before come back.

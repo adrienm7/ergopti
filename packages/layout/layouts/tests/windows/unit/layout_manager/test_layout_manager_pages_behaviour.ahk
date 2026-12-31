@@ -217,16 +217,16 @@ _LWB_ExportOutcomes() {
 	Vendor := RTrim(Dir, "\")
 	try {
 		AssertContains(LayoutEditorWindow_LuaExportHost(Vendor), "is absent")
-		Identity := Dir . "ergopti_lua_export.json"
-		for Text, Reason in Map("{broken", "the export step host identity is not JSON: ", "[1]", "names no executable digest",
+		Identity := Dir . "lua_host.json"
+		for Text, Reason in Map("{broken", "lua_host.json is not JSON: ", "[1]", "names no executable digest",
 				'{"exe_sha256":"abc"}', "names no executable digest",
-				'{"exe_sha256":"' . _LSB_Repeat("a", 64) . '"}', "executable is missing") {
+				'{"exe_sha256":"' . _LSB_Repeat("a", 64) . '"}', "lua_host.exe is missing") {
 			_LCB_Write(Identity, Text)
 			AssertContains(LayoutEditorWindow_LuaExportHost(Vendor), Reason)
 		}
 		FileDelete(Identity)
 		_KLRSource_LuaExportVendor(Vendor)
-		AssertEqual(Vendor . "\ergopti_lua_export.exe", LayoutEditorWindow_LuaExportHost(Vendor)["exe"])
+		AssertEqual(Vendor . "\lua_host.exe", LayoutEditorWindow_LuaExportHost(Vendor)["exe"])
 		Log := Map()
 		Deps := _KLRSource_LuaExportDeps(Vendor, Log)
 		Run(Fields*) => LayoutEditorWindow_LuaExport(Map("request", 1, "step", "xkb", "input", "{}", Fields*), Deps)

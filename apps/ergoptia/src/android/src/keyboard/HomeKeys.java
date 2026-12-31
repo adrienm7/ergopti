@@ -30,11 +30,11 @@ final class HomeKeys {
 
 	/** The machine the user asked for, or null while the letters are letters. */
 	static HomeRow machine(SharedPreferences p, HomeRow.Host host) {
-		boolean holds = p.getBoolean(ON, false),
-			once = p.getBoolean(ONCE, false);
+		boolean holds = p.getBoolean(ON, Shared.Defaults.HOME),
+			once = p.getBoolean(ONCE, Shared.Defaults.HOME_ONCE);
 		if (!holds && !once) return null;
 		HomeRow.Settings s = new HomeRow.Settings();
-		String[] order = order(p.getString(ORDER, Shared.Choices.HOME_ORDER_ID[0]));
+		String[] order = order(p.getString(ORDER, Shared.Defaults.HOME_ORDER));
 		for (int i = 0; i < order.length; i++) {
 			s.keys.put(TapHoldData.HOME_LEFT[i], order[i]);
 			s.keys.put(TapHoldData.HOME_RIGHT[i], order[i]);
@@ -47,9 +47,9 @@ final class HomeKeys {
 		s.modifiers.addAll(Arrays.asList(TapHoldData.HOME_MODIFIERS));
 		s.escape = "escape";
 		s.tapHold = holds;
-		s.oppositeHand = p.getBoolean(OPPOSITE, true);
-		s.holdMs = p.getInt(HOLD, TapHoldData.HOME_HOLD_MS);
-		s.priorIdleMs = p.getInt(IDLE, TapHoldData.HOME_IDLE_MS);
+		s.oppositeHand = p.getBoolean(OPPOSITE, Shared.Defaults.HOME_OPPOSITE);
+		s.holdMs = p.getInt(HOLD, Shared.Defaults.HOME_HOLD);
+		s.priorIdleMs = p.getInt(IDLE, Shared.Defaults.HOME_IDLE);
 		s.quickTapMs = TapHoldData.HOME_QUICK_MS;
 		s.loneTapMs = TapHoldData.LONE_TAP_MAX_MS;
 		return new HomeRow(s, host);

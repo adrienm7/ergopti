@@ -40,6 +40,7 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
 const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
+const { CHOOSES, backupFaults } = require('../lib/ios-backups.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
@@ -57,11 +58,11 @@ const {
 	checkQuiet,
 	checkTouchTimes,
 	checkTurned,
-	checkWritten,
 	checkXcode
 } = require('./lib/ios-simulator-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
+const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
 
 /** What the keyboard reads runs its tests, the Android app's own files do not. */
@@ -187,7 +188,7 @@ function checkBuildNumber() {
 	const alone = build('');
 	assert.match(alone, /^[1-9]\d*$/);
 	assert.equal(build('54'), `${alone}.54`);
-	const project = fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8');
+	const project = read('project.yml');
 	const { settings } = YAML.parse(project.replaceAll('${APP_BUILD}', '1.50'));
 	assert.equal(settings.base.CURRENT_PROJECT_VERSION, '1.50', 'A text, or the last zero goes');
 }
@@ -401,9 +402,39 @@ function checkFigures() {
 	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
 }
 
+/** iOS backs up what was asked of each folder, or the run on the simulators fails. */
+function checkBackups() {
+	const said = (folder, is, asked = is) =>
+		`Keyboard: [app:keyboard] backup.${folder}.${is}.${asked}`;
+	const whole = [
+		...[said('own', true), said('group', true), said('apart', false), 'a line of iOS'],
+		...[said('own', false), said('group', false), said('apart', false)]
+	];
+	const faults = (...lines) => backupFaults(lines.join('\n'));
+	assert.deepEqual(faults(...whole), []);
+	assert.equal(faults('').length, 5, 'a silent log proves nothing');
+	assert.deepEqual(faults(...whole.slice(0, 5), whole[6]), ['group: never asked false']);
+	assert.deepEqual(faults(...whole, said('apart', true, false)), [
+		'apart: taken is true, asked false'
+	]);
+	// A part of the tests that makes no choice proves none, and still refuses a wrong answer.
+	assert.deepEqual(backupFaults('', ['testOther']), []);
+	assert.deepEqual(backupFaults(said('own', false, true), ['testOther']), [
+		'own: taken is false, asked true'
+	]);
+	assert.ok(read('tests', 'ui', 'KeyboardUITests.swift').includes(`func ${CHOOSES}()`), CHOOSES);
+	assert.match(
+		read('src', 'shared', 'Store.swift'),
+		/#if DEBUG\n[^#]*"backup\.\\\(folder\.rawValue, privacy: \.public\)\.\\\(taken, [^)]*\)\.\\\(asked, /
+	);
+	assert.match(
+		read('src', 'core', 'SystemBackup.swift'),
+		/case own\n[^}]*case group\n[^}]*case apart\n/
+	);
+}
+
 /** The keyboard says what those figures read, and the package people receive says nothing. */
 function checkMeasured() {
-	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 	const [opening, pace, memory] = [
 		['src', 'keyboard', 'Opening.swift'],
 		['src', 'shared', 'Pace.swift'],
@@ -441,6 +472,7 @@ function checkMeasured() {
 }
 
 checkFigures();
+checkBackups();
 checkMeasured();
 checkLines();
 checkOpenings();
@@ -452,7 +484,6 @@ checkBusiest();
 checkEarly();
 checkQuiet();
 checkTouchTimes();
-checkWritten();
 checkParts();
 checkBuild();
 checkNames();

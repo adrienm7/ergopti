@@ -272,7 +272,12 @@ public struct Settings: Equatable, Sendable {
 		self.saved = saved
 	}
 
-	public func encoded() throws -> Data { try JSONEncoder().encode(saved) }
+	public func encoded() throws -> Data {
+		let encoder = JSONEncoder()
+		// The same settings always make the same file.
+		encoder.outputFormatting = .sortedKeys
+		return try encoder.encode(saved)
+	}
 
 	/// Whether the user chose the same: every one comes from the catalog the app carries.
 	public static func == (a: Settings, b: Settings) -> Bool { a.saved == b.saved }

@@ -209,6 +209,7 @@ function windowOf(page, options) {
 			if (id > 0) frames[id - 1] = null;
 		},
 		Date: PageDate,
+		MessageChannel,
 		ResizeObserver: PageObserver,
 		MutationObserver: PageMutations,
 		CustomEvent,

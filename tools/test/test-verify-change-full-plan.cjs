@@ -84,9 +84,9 @@ assert.equal(
 assert.equal(GATE_COMMANDS['linux-xkb-source'].npm, 'test:linux:xkb-source');
 for (const file of [
 	'apps/ergoptia/src/linux/layouts/adapters/xkb_source_probe.lua',
-	'apps/ergoptia/src/linux/hotstrings/engine/magic_key_source.lua',
+	'apps/ergoptia/src/linux/hotstrings/engine/magic_key.lua',
 	'apps/ergoptia/src/linux/tests/hardware/layouts/run_xkb_source_qualification.lua',
-	'apps/ergoptia/src/common/shortcuts/engine/magic_editor_core.lua'
+	'apps/ergoptia/src/common/hotstrings/engine/magic_key_rules.lua'
 ])
 	assert(
 		selectGates([file]).has('linux-xkb-source'),

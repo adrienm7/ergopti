@@ -19,6 +19,9 @@ const path = require('node:path');
 /** What WebKit says of a module it could not import, whatever the cause. */
 const WEBKIT_MODULE_ERROR = 'TypeError: Importing a module script failed.';
 
+/** What WebKit says when it ends a request by an error of its own, whatever the cause. */
+const INTERNAL_ERROR = 'WebKit encountered an internal error';
+
 /** Why a request of WebKit has no answer when its page was left. */
 const WEBKIT_CANCELED = 'Load request cancelled';
 
@@ -69,14 +72,34 @@ function cutByLeaving(error, origin, unanswered) {
 	return path !== undefined && unanswered.some((request) => request.startsWith(origin + path));
 }
 
+/**
+ * Leaves out what WebKit wrote in the console of an opening it gave up, once the same address
+ * was opened again and reached (run 52898002862). One line goes per opening given up: the
+ * same words for another address, or once more than it was reopened, stay an error.
+ * @param {string[]} errors - What recordFailures wrote.
+ * @param {string[]} reopened - The addresses WebKit gave up and that were then reached.
+ * @returns {string[]} The errors left.
+ */
+function forgetReopened(errors, reopened) {
+	const left = [...errors];
+	for (const address of reopened) {
+		const said = left.indexOf(`Failed to load resource: ${INTERNAL_ERROR} (${address})`);
+		if (said !== -1) left.splice(said, 1);
+	}
+	return left;
+}
+
 /** The address and the reason of an entry recordFailures wrote. */
 function splitUnanswered(request) {
 	const end = request.indexOf(' ');
 	return [new URL(request.slice(0, end)), request.slice(end + 1)];
 }
 
-/** The name Linux keeps of WebKit's network process: its first 15 characters. */
-const NETWORK_PROCESS = 'WebKitNetworkPr';
+/**
+ * The names Linux keeps of WebKit's network process, their first 15 characters: without a
+ * window, then with one.
+ */
+const NETWORK_PROCESSES = Object.freeze(['WPENetworkProce', 'WebKitNetworkPr']);
 
 /**
  * The network processes of every WebKit running on this machine.
@@ -87,9 +110,8 @@ function networkProcesses(processes = '/proc') {
 	if (!fs.existsSync(processes)) return null;
 	return fs.readdirSync(processes).filter((entry) => {
 		try {
-			return (
-				fs.readFileSync(path.join(processes, entry, 'comm'), 'utf8').trim() === NETWORK_PROCESS
-			);
+			const name = fs.readFileSync(path.join(processes, entry, 'comm'), 'utf8').trim();
+			return NETWORK_PROCESSES.includes(name);
 		} catch {
 			// Not a process, or one that ended since the folder was read.
 			return false;
@@ -106,6 +128,7 @@ function networkProcesses(processes = '/proc') {
  */
 function networkProcessFate(before, after) {
 	if (before === null || after === null) return '';
+	if (before.length === 0) return "\nWebKit's network process was not found before the opening.";
 	const ended = before.filter((pid) => !after.includes(pid));
 	return ended.length > 0
 		? `\nWebKit's network process ended meanwhile (${ended.join(', ')}; now ${after.join(', ') || 'none'}).`
@@ -113,6 +136,8 @@ function networkProcessFate(before, after) {
 }
 
 module.exports = {
+	INTERNAL_ERROR,
+	forgetReopened,
 	networkProcesses,
 	networkProcessFate,
 	cutByLeaving,

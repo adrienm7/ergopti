@@ -30,7 +30,7 @@ _KTB_Holds() => _KTB_Expect([
 	["another key struck under the layer", "layer.tab=nav;prior=0", "SC00F", "roll_layer(tab,SC00F,200)"],
 	["the layer already on", "layer.tab=nav;on=layer", "SC00F", "native"],
 	["the end of a hotstring", "on=hotstring", "SC00F", "expand(Tab)"],
-	["a hotstring that does not expand", "on=hotstring;deny=expand", "SC00F", "expand(Tab) tapkey(Tab)"],
+	["a hotstring that does not expand", "on=hotstring;deny=expand", "SC00F", "expand(Tab) passed(Tab) tapkey(Tab)"],
 	["an action wins over a hotstring", "tap.tab=launch;on=hotstring", "SC00F", "tap(tab) action:launch"]
 ])
 Test("tab key: taps, holds and the hotstring it ends (keyboard-windows)", _KTB_Holds)

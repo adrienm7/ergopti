@@ -10,7 +10,7 @@ public class KeyOddTest extends KeysBench {
 
 	/** A layout with a key of each sort: without a letter, empty, with a sign, with an apostrophe, with a long text. */
 	private void odd() throws Exception {
-		Layout l = Store.layout(c, Store.LAYOUT);
+		Layout l = Store.layout(c, Shared.Defaults.LAYOUT);
 		l.rows.put("KeyQ", new String[] { null, "Q", null, null });
 		l.rows.put("KeyW", new String[] { "", "", "", "" });
 		l.rows.put("KeyE", new String[] { "’", "", "e", "E" });

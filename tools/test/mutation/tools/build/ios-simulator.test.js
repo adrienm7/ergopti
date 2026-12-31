@@ -38,14 +38,19 @@ pace of key: 3.0 ms, at most 9.5 ms, 5 times
 pace of drawing: 1.2 ms, at most 4.0 ms, 9 times`
 	);
 const FIGURES = [...figures('color'), ...figures('picture')].join('\n');
+/** What the keyboard and its app say of each folder of a backup, for both choices. */
+const BACKUPS = ['own', 'group', 'apart']
+	.flatMap((folder) => [true, false].map((asked) => `backup.${folder}.${asked}.${asked}`))
+	.join('\n');
+const LEAVES = 'testLeavesTheBackupsOfIOS';
 /** What the tool reads in the checkout, which it asks to the sandbox. */
-const READERS = ['figures', 'memory', 'openings', 'parts', 'xcode'].map(
+const READERS = ['backups', 'figures', 'memory', 'openings', 'parts', 'xcode'].map(
 	(name) => `ios-${name}.cjs`
 );
 const TYPING = 'testTypesForTheMeasures';
 const TESTS = ['testOpens', 'testTypes', TYPING];
 const passed = (test) => `Test Case '-[KeyboardUITests.KeyboardUITests ${test}]' passed (1 s).`;
-const ALL_PASSED = `built\n${TESTS.map(passed).join('\n')}\n`;
+const allPassed = (tests) => `built\n${tests.map(passed).join('\n')}\n`;
 const PICTURES = [
 	{
 		attachments: [
@@ -59,7 +64,10 @@ const PICTURES = [
  * The run; `answer` is asked first, with a command line and the device it names: a text,
  * an error to throw, or nothing. The clock only moves when a command or a wait says so.
  */
-async function simulated(t, { argv = [], answer = () => undefined, reports, arch } = {}) {
+async function simulated(
+	t,
+	{ argv = [], answer = () => undefined, reports, arch, tests = TESTS } = {}
+) {
 	const box = sandbox(t);
 	box.plant(`${OUT}/app-id.txt`, `${APP}\n`);
 	box.plant(`${OUT}/shots/old.png`, 'from the last run');
@@ -67,7 +75,7 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 		const real = JSON.stringify(repoPaths.abs('tools.lib', name));
 		box.plant(`tools.lib/${name}`, `module.exports = require(${real});`);
 	}
-	const source = TESTS.map((name) => `\tfunc ${name}() {}`).join('\n');
+	const source = tests.map((name) => `\tfunc ${name}() {}`).join('\n');
 	box.plant(`${IOS}/tests/ui/KeyboardUITests.swift`, source);
 	for (const name of reports ?? [])
 		box.plant(`Library/Logs/DiagnosticReports/${name}`, `report ${name}`);
@@ -94,7 +102,7 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 			fs.writeFileSync(path.join(args.at(-1), 'manifest.json'), JSON.stringify(PICTURES));
 		}
 		if (line.includes('-resultBundlePath')) fs.mkdirSync(args.at(-1));
-		return line.startsWith('xcodebuild') ? ALL_PASSED : '';
+		return line.startsWith('xcodebuild') ? allPassed(tests) : '';
 	};
 	const execFile = () => assert.fail('the output of Xcode is awaited');
 	execFile[promisify.custom] = async (program, args, { timeout }) => {
@@ -127,10 +135,10 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 	});
 	Object.defineProperty(process, 'arch', real);
 	// The figures come from a test of their own, after those of the keyboard.
-	const tests = () => about('test-without-building').filter((line) => !line.includes(TYPING));
+	const tried = () => about('test-without-building').filter((line) => !line.includes(TYPING));
 	const about = (part) => calls.filter((line) => line.includes(part));
 	const read = (name) => box.read(`${OUT}/results/${name}`);
-	return { ...said, box, calls, about, tests, read };
+	return { ...said, box, calls, about, tests: tried, read };
 }
 
 test('the keyboard is tried on both devices, one after the other', async (t) => {
@@ -198,6 +206,24 @@ test('the build asks for the processor of the Mac, and slow steps say their time
 		assert.ok(out.includes('build: 9 s'));
 		assert.ok(!out.some((line) => line.startsWith('simctl launch:')), 'a quick one says nothing');
 	}
+});
+
+test('a folder iOS treats otherwise than asked is red, and named', async (t) => {
+	const run = (argv, said) =>
+		simulated(t, {
+			...{ argv, tests: [...TESTS, LEAVES] },
+			answer: (line) => (line.includes('log show') ? said : undefined)
+		});
+	assert.equal((await run(['iphone'], BACKUPS)).code, undefined);
+	const wrong = BACKUPS.replace('backup.group.false.false', 'backup.group.true.false');
+	const { code, err, read } = await run(['iphone'], wrong);
+	assert.equal(code, 1);
+	assert.deepEqual(err, ['iphone: backups of iOS:\ngroup: taken is true, asked false']);
+	assert.match(read('iphone-backups.log'), /^backup\.own/);
+	const { code: elsewhere } = await run(['iphone-3-of-3'], '');
+	assert.notEqual(elsewhere, undefined, 'the part that asks both ways needs its lines');
+	const { code: other } = await run(['iphone-2-of-3'], '');
+	assert.equal(other, undefined, 'a part that does not ask proves nothing');
 });
 
 /** An error as a program gives it. */

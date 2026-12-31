@@ -6,6 +6,8 @@
 	:root {
 		color-scheme: light;
 		--halo: 0;
+		--stripe: initial;
+		--stripe-strength: 0.22;
 		--only-light: block;
 		--only-dark: none;
 		--bg: #ffffff;
@@ -21,7 +23,6 @@
 		--good-mark: #0d7f3b;
 		--bad: #a40018;
 		--bad-mark: #cd3336;
-		--hatch: #1b1b1f;
 		--shade: #1b1b1f;
 		--action: #053ead;
 		--on-action: #ffffff;
@@ -46,6 +47,8 @@
 		:root {
 			color-scheme: dark;
 			--halo: 0.42;
+			--stripe: var(--shade);
+			--stripe-strength: 0.28;
 			--only-light: none;
 			--only-dark: block;
 			--bg: #07080b;
@@ -61,7 +64,6 @@
 			--good-mark: #54c071;
 			--bad: #fc8a82;
 			--bad-mark: #fc8a82;
-			--hatch: #07080b;
 			--shade: #07080b;
 			--action: #f0f1f3;
 			--on-action: #07080b;
@@ -86,6 +88,8 @@
 	:root:is([data-theme='light'], :not([data-theme]):has([name='theme'][value='light']:checked)) {
 		color-scheme: light;
 		--halo: 0;
+		--stripe: initial;
+		--stripe-strength: 0.22;
 		--only-light: block;
 		--only-dark: none;
 		--bg: #ffffff;
@@ -101,7 +105,6 @@
 		--good-mark: #0d7f3b;
 		--bad: #a40018;
 		--bad-mark: #cd3336;
-		--hatch: #1b1b1f;
 		--shade: #1b1b1f;
 		--action: #053ead;
 		--on-action: #ffffff;
@@ -125,6 +128,8 @@
 	:root:is([data-theme='dark'], :not([data-theme]):has([name='theme'][value='dark']:checked)) {
 		color-scheme: dark;
 		--halo: 0.42;
+		--stripe: var(--shade);
+		--stripe-strength: 0.28;
 		--only-light: none;
 		--only-dark: block;
 		--bg: #07080b;
@@ -140,7 +145,6 @@
 		--good-mark: #54c071;
 		--bad: #fc8a82;
 		--bad-mark: #fc8a82;
-		--hatch: #07080b;
 		--shade: #07080b;
 		--action: #f0f1f3;
 		--on-action: #07080b;
@@ -164,6 +168,8 @@
 	.night {
 		color-scheme: dark;
 		--halo: 0.42;
+		--stripe: var(--shade);
+		--stripe-strength: 0.28;
 		--only-light: none;
 		--only-dark: block;
 		--bg: #07080b;
@@ -179,7 +185,6 @@
 		--good-mark: #54c071;
 		--bad: #fc8a82;
 		--bad-mark: #fc8a82;
-		--hatch: #07080b;
 		--shade: #07080b;
 		--action: #f0f1f3;
 		--on-action: #07080b;

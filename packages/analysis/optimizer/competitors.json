@@ -3,37 +3,37 @@
 	"ergopti": [
 		{
 			"key": "in-browser",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Runs in the browser, with nothing to install.",
 			"source": "{optimizer}/docs/layout-optimizer.md"
 		},
 		{
 			"key": "tunable-weights",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "The weights of its score can be changed.",
 			"source": "{optimizer}/docs/layout-optimizer.md"
 		},
 		{
 			"key": "layers",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Searches layers and modifiers beside the letters.",
 			"source": "{optimizer}/docs/layout-optimizer.md"
 		},
 		{
 			"key": "french-text",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Ships French text or French letter counts.",
 			"source": "{optimizer}/docs/layout-optimizer.md"
 		},
 		{
 			"key": "pinned-keys",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Keys can be kept in place during the search.",
 			"source": "{optimizer}/docs/layout-optimizer.md"
 		},
 		{
 			"key": "desktop-app",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Has a window of its own.",
 			"source": "{optimizer}/docs/layout-optimizer.md"
 		}

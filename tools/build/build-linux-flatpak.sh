@@ -418,7 +418,33 @@ echo ""
 echo "Building the Flatpak..."
 # --disable-rofiles-fuse: CI containers and many sandboxes have no FUSE, and
 # without this flag flatpak-builder aborts before it compiles anything.
-flatpak-builder --force-clean --disable-rofiles-fuse \
+
+# One dropped connection must not cost the packages. Only what a network does is
+# asked again: a wrong checksum, or a failure nobody named here, stops at once.
+NETWORK_FAILURE='Send failure|Recv failure|Connection (reset|refused|timed out)|Could not resolve|Failed to connect|Operation (timed out|too slow)|transfer closed|Empty reply|SSL_ERROR_SYSCALL|returned error: (429|5[0-9][0-9])|early EOF|RPC failed|unable to connect|hung up unexpectedly'
+download_sources() {
+  local pause log
+  log="$(mktemp)"
+  for pause in 15 60 180 none; do
+    if flatpak-builder --download-only --force-clean --state-dir="$FLATPAK_STATE_DIR" \
+      "$BUILDER_DIR" "$MANIFEST_FILE" 2>&1 | tee "$log"; then
+      rm -f -- "$log"
+      return 0
+    fi
+    if grep -qi 'checksum' "$log" || ! grep -qE "$NETWORK_FAILURE" "$log"; then
+      echo "[ERR] The Flatpak sources were refused; asking again would not change it." >&2
+      break
+    fi
+    [ "$pause" != none ] || { echo "[ERR] The network kept failing: no Flatpak sources." >&2; break; }
+    echo "[!] The network dropped a Flatpak source; asking again in $pause s." >&2
+    sleep "$pause"
+  done
+  rm -f -- "$log"
+  return 1
+}
+download_sources
+# Every source is here now, so the build asks the network for nothing.
+flatpak-builder --force-clean --disable-rofiles-fuse --disable-download \
   --state-dir="$FLATPAK_STATE_DIR" \
   --repo="$REPO_DIR" "$BUILDER_DIR" "$MANIFEST_FILE"
 

@@ -46,6 +46,7 @@ import { xcode } from './xcode.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
+const { CHOOSES, backupFaults } = lib('ios-backups.cjs');
 const { memoryOf } = lib('ios-memory.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
 const { DEVICES, readRun, shareOf, testsOf } = lib('ios-parts.cjs');
@@ -423,6 +424,13 @@ async function warm(name, device) {
 	}
 }
 
+/** Refuses a run whose log does not prove what iOS takes in its backups; only the part that asks it both ways can tell. */
+function checkBackups(name, tests, device, since) {
+	if (!tests.includes(CHOOSES)) return;
+	const faults = backupFaults(keyboardLog(`${name}-backups`, device, since));
+	if (faults.length > 0) throw new Error(`backups of iOS:\n${faults.join('\n')}`);
+}
+
 /**
  * Types with the keyboard as the tests of a part do, on its simulator.
  * @param {object} part What readPart() gave.
@@ -449,6 +457,7 @@ async function runPart(part, app) {
 				{ result, timeout: LIMITS.tests }
 			);
 			checkRan(name, tests);
+			checkBackups(name, tests, device, since);
 		} finally {
 			const engines = measure(`${name}-tested`);
 			diagnose(name, device, since);

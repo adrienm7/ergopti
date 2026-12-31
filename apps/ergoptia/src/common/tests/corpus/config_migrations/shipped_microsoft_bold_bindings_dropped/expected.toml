@@ -1,7 +1,7 @@
 # common/tests/corpus/config_migrations/shipped_microsoft_bold_bindings_dropped/expected.toml
 
 [_meta]
-schema_version = 32
+schema_version = 33
 
 [shortcuts.keyboard]
 primary_b = "none"

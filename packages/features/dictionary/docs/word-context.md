@@ -97,6 +97,29 @@ How to read it:
   6 to 11 ms and takes 1.2 to 2.2 ms (server's processor, the seven languages, collector of the
   macOS driver running; the ranges are languages and runs). A language takes 20 % longer to load
   and 1.5 MB more.
+- `npm run bench:word-two-mistakes` times a word of five letters or more with two mistakes, a
+  thousand drawn in each language, the same at every run, five times each in new interpreters.
+  On 2026-12-30, on 4 cores of an Intel Xeon at 2.1 GHz under Linux, Lua 5.4.6 paced as the macOS
+  driver paces it took 0.86 ms in the middle and 2.27 ms 99 times out of 100 (1.42 ms in English,
+  1.90 in German, 2.04 to 2.09 in Portuguese, Italian and French, 2.52 in Spanish, 2.68 in Dutch).
+  LuaJIT 2.1 took 1.05 and 3.48 ms with its compiler: a trace made for one word is seldom taken
+  by the next. The Linux driver has it interpret the engine's modules alone
+  (`dictionary/engine/word_interpreted.lua`), and the bench runs LuaJIT so: on 2026-12-31, 0.61
+  and 1.91 ms (1.36 ms in German to 2.39 in Portuguese and 2.61 in Dutch), Lua 5.4 0.86 and
+  2.25 ms. A real Mac is to be measured.
+- Lua frees its memory while it allocates. Left alone in the Windows word engine,
+  that made one question in several hundred last 10 to 30 ms. No memory is freed
+  during a question any more: the driver asks « rest » once it has the answer, and one
+  step of the collector is made then, 0.3 ms in the middle and 7.5 ms at most. Over
+  8,000 questions in each of seven languages, 99.9 % of the answers take 1.3 to 1.8 ms
+  at most (8.5 to 13.5 before), the longest 2.7 ms (36 before), and the memory peaks at
+  34 to 45 MB (55 to 66 before).
+- macOS and Linux do no such thing, because it would gain nothing. The macOS driver
+  already spreads its collections (`collector_pacing.lua`): 1.7 ms 99.9 % of the time
+  and 4.4 ms at most, measured with its settings. On Linux 99.9 % of the questions take
+  2 to 3 ms with or without a step after each; one question of 14 to 18 ms comes once
+  in the life of the process, not once per collection, and a step after each question
+  does not always avoid it.
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.
@@ -176,23 +199,25 @@ the next word is known:
 |                                        | French      | French talk | English   |
 | -------------------------------------- | ----------- | ----------- | --------- |
 | The form of another person             | 64 → 83     | 68 → 80     | 58 → 59   |
-| The gender or the number of the ending | 32 → 49     | 41 → 62     |           |
+| The gender or the number of the ending | 32 → 50     | 41 → 63     |           |
 | Right words changed, of 1,000          | 1.83 → 1.69 | 2.02 → 1.98 | 0.4 → 0.4 |
 
 - The rules of grammar are lines of a language in `context.toml`: the persons and both
   moods of the verbs (« il faut que tu fasses »), « nous » and « vous » where a clause
   opens, a noun read as its pronoun (« la voiture va »), what a subject and its verb tell
   of a participle (« elle est partie »), and the plural after a noun (« des voitures
-  rouges »). A noun that tells no gender leaves it alone: « les filles sont parti » is
-  « partis ».
+  rouges »).
+- « les » and « l’ » tell no gender, so `noun_genders` does: endings (« -tion » is feminine),
+  the frequent nouns they miss, those they would get wrong, and those of both genders. « les
+  filles sont parti » is « parties ». It takes 5 KB, 0.1 % of the French download.
 - A language may list `agreed_forms`: endings written as `silent_endings`, but looked for only
   where a word before calls for them (`agreed_by`, `bound_by`). « una bueno » can become
   « una buena » and « entrevistada » is no mistake elsewhere. The section below measures them.
 - What the rules find right is left alone, however seldom it is written: « il faut que je
   voie », « les photos que j’ai prises ».
-- The phones judge the last word again when an earlier one changed: « les voiture son
-  rouge. » is « les voitures sont rouges. ». The computers do not know which sign ended the
-  last word, so they put that one right once another word follows.
+- The last word is judged again when an earlier one changed: « les voiture son rouge. » is
+  « les voitures sont rouges. ». The computers wait for the space or the line after a dot,
+  which may go on with a site or a file.
 - The word at the cursor offers its accents, then its other forms (`other_endings`, the
   conjugation), then the words a mistake away.
 - The mistakes the sentences hold themselves (`written_wrong.txt`) are not counted as right words.
@@ -239,21 +264,58 @@ The right words of the same sentences that change:
 
 Most of the Spanish ones are mistakes of the texts (« nuestras diferencia »). The person of the verb, drawn from the
 short lists of `confused_words.txt` on the sentences kept in this repository, is repaired 0.8 → 75.4 % in Spanish,
-4.2 → 73.9 in Italian, 24.3 → 72.4 in Portuguese, 14.0 → 53.7 in German (« sie » and « ihr » included) and
-22.4 → 77.9 in Dutch: `test:word-context` holds these floors.
+4.2 → 73.9 in Italian, 24.3 → 72.4 in Portuguese, 14.0 → 61.6 in German (« sie » and « ihr » included) and
+22.4 → 77.9 in Dutch: `test:word-context` holds these floors. German « ihr » is a person of its own since
+2026-12-30, in the present, and but after a preposition (« mit ihr reden ») or its past forms (« möchtet ihr »): it
+raised 53.7 % to 61.6 % here and 50.9 % to 58.4 % of 2,582 aside, with fewer other wrong words (2.0 → 1.4 %,
+1.4 → 0.8 %), right words unchanged once its forms of the verbs a participle comes before were listed (« falls ihr
+mich brauchen solltet »). In the past, « ihr könnte » may be « könnt » with an « e » too many as well as « könntet ».
 
 Rules tried and left out, since they changed right sentences:
 
 - Spanish and Portuguese: the gender after an article that is a pronoun too (« la », « los », « o », « a »), and
   Portuguese « dois » and « três ». « você são » may be « vocês são ».
-- Italian « lo », « la », « le » and « gli »: « se le racconto ».
-- German « sie », « ihr », « es » and « man », and « der », « die », « das » and « ein »: several forms are right after
-  them. « ich kauft » may be « kaufe » or « kaufte ».
+- Italian « lo », « la », « le » and « gli » anywhere: « se le racconto ».
+- German « sie », « es » and « man »: several forms are right after them. « ich kauft » may be « kaufe » or
+  « kaufte ». « der » and « das » anywhere: they are pronouns too. « die » and « ein »: the noun or an adverb decides.
 - Dutch « zij », « ze », « u » and « het », and an adjective after « de » or « het » (« de automatisch gemaakte lijst »).
   Which of the two a noun takes needs a list of nouns.
 - English numbers, « this », « one », « both » and « few »: « a three-day event ».
 
-Known to be wrong: Spanish « nadie más que tú puede » becomes « puedes », German « von dem verstehe » becomes « verstehen ».
+German « der » and « das » tell the ending of the adjective after them where they can only be articles: at the start
+of a sentence and after a preposition (« mit der kleiner Katze » is « kleinen », « Das neuer Auto » is « neue »).
+Measured on 2026-12-30 with the endings « e en er es em » typed one for the other after « der », « die », « das » and
+« ein » (`confused_words.txt`), once the next word is known:
+
+|                                     | Tried | Repaired    | Made another wrong word | Right words changed, of 1,000 |
+| ----------------------------------- | ----- | ----------- | ----------------------- | ----------------------------- |
+| Sentences kept in this repository   | 142   | 11.3 → 20.4 | 1.4 → 2.1               | 0.47 → 0.47                   |
+| Sentences kept aside from the build | 845   | 7.7 → 16.0  | 0.7 → 3.4               | 0.82 → 0.82                   |
+
+« die » and « ein » in the same places repaired 33.1 % here, but made other mistakes wrong: the noun tells
+« die politischen Zwerge » from « die politische Partei », and « ein » goes before an adverb (« ein rein zufälliges »,
+« ein verrückt gewordener »). Anywhere, the four repaired 52 % but changed about five right words more in 77,607; after
+« ist », « hat » or « gibt », « der », « die » and « das » changed some too.
+
+Italian « lo », « la », « le » and « gli » tell it at the start of a sentence, after « con », « per », « tra » and
+« fra », which never join them, and after « è », « sono », « era », « erano », « ha », « hanno », « abbiamo », « avete »
+and « ho » (« con gli amico » is « amici », « Le ragazza sono » is « ragazze »). With « o a i e » typed one for the
+other after them: repaired 22.5 → 26.0 % on the 204 of the sentences kept here, 26.0 → 31.8 % on the 1,168 kept aside,
+right words unchanged but one in 76,719, « Le parola di », a mistake of the text. « la » lets « o e a » end its noun
+(« la mano », « la notte »), so most of these stay as they were typed.
+
+Known to be wrong: German « von dem verstehe » becomes « verstehen ».
+
+Spanish « más que » and « menos que » come before no subject (« nadie más que tú puede » stays): measured on
+2026-12-30, the person of a verb is repaired as before, 75.4 % of 126 here and 73.5 % of 456 aside, and one right word
+fewer is changed in the 46,143 kept aside (1.00 → 0.98 in 1,000).
+
+A verb typed without its accent takes the person of its own line: « yo esta aquí » is « estoy » and « eu esta aqui »
+« estou », where the endings of « estar » made « esto », a word but no form of it. Only when the endings read the
+typed word as a verb and give no form a verb's own line holds, and only an accent left out: « wir ware » stays
+« waren », « ich wüssten » keeps its « ü ». Measured on 2026-12-30, the sentences hold almost none: Spanish is
+unchanged, here and aside, and Portuguese repairs one verb fewer of the 1,573 aside (72.1 → 72.0 %), « ajudar você
+estas tarde », whose « esta » the endings had found by chance.
 
 ## German
 

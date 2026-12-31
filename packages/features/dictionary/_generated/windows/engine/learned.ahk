@@ -33,7 +33,7 @@ _Learned_IsWord(Limits, Text) {
  * @returns {Object}
  */
 Learned_Create() {
-	return { Words: Map(), Starts: Map(), Pairs: Map(), WordCount: 0, PairCount: 0, Addresses: [] }
+	return { Words: Map(), Starts: Map(), Pairs: Map(), WordCount: 0, PairCount: 0, Addresses: [], Never: Map() }
 }
 
 /**
@@ -421,6 +421,11 @@ Learned_Save(Memory) {
 	for Address in Memory.Addresses {
 		_LearnedHost_Add(Lines, "address " . Address)
 	}
+	Never := _LearnedHost_Values(Memory.Never)
+	_LearnedHost_Sort(Never)
+	for Entry in Never {
+		_LearnedHost_Add(Lines, "never " . Entry.Word)
+	}
 	return _LearnedHost_Join(Lines, "`n")
 }
 
@@ -446,6 +451,16 @@ Learned_Restore(Memory, Letters, Before, Word, Times, Day) {
 }
 
 /**
+ * Puts a word among those never to propose.
+ * @param {Object} Memory
+ * @param {String} Word In small letters (learned_share.lua).
+ */
+Learned_NeverPropose(Memory, Word) {
+	Entry := { Word: Word, Fold: "", Before: "", Times: 1, Day: 0 }
+	Memory.Never[Word] := Entry
+}
+
+/**
  * Reads one line of save(). A damaged one changes nothing.
  * @param {Object} Memory
  * @param {Object} Letters
@@ -457,6 +472,10 @@ _Learned_LoadLine(Memory, Letters, Line) {
 	Kind := _LearnedHost_Item(Parts, 1)
 	if Kind == "address" && Parts.Length == 2 {
 		_LearnedHost_Add(Memory.Addresses, _LearnedHost_Item(Parts, 2))
+		return true
+	}
+	if Kind == "never" && Parts.Length == 2 {
+		Learned_NeverPropose(Memory, _LearnedHost_Item(Parts, 2))
 		return true
 	}
 	if Parts.Length < 4 {

@@ -90,6 +90,7 @@ GestureEmitActionsData() {
 		"word_prev", { Key: "Left", Mods: ["Ctrl"] },
 		"cmd_backspace", { Seq: "+{Home}{BackSpace}" },
 		"delete_line_end", { Seq: "+{End}{Delete}" },
+		"dictation", { Seq: "#h" },
 		"double_click", { Seq: "{Click 2}" },
 		"left_click", { Seq: "{Click}" },
 		"middle_click", { Seq: "{Click Middle}" },

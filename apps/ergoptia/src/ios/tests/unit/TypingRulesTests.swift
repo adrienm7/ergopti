@@ -100,6 +100,8 @@ final class TypingRulesTests: XCTestCase {
 		for one in cases.map({ usual.merging($0) { $1 } }) {
 			(field.before, field.after) = ("", "")
 			let typist = try model(one).typist
+			// These sequences are those of one hotstring at a time; cascade.cases.json has the chains.
+			typist.hotstrings.links = 1
 			for scalar in try XCTUnwrap(one["typed"] as? String).unicodeScalars { typist.type(String(scalar)) }
 			XCTAssertEqual(field.before, (one["expected"] as? [String: Any])?["screen"] as? String, one["id"] as? String ?? "")
 		}

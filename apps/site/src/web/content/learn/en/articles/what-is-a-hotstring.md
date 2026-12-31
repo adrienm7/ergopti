@@ -5,6 +5,7 @@ locale: en
 title: What is a hotstring, and what does a text expander do?
 summary: A hotstring is a short abbreviation that a program replaces with longer text as you type. Type "brb" and a space, and "be right back" appears. Hotstrings save keystrokes, fix typos and insert snippets, but the program that runs them reads everything you type.
 description: 'Hotstrings and text expansion explained: abbreviations, trigger characters, case, autocorrection, snippets, OS text replacement, tools and privacy.'
+category: text-expansion
 sources:
   - title: Hotstrings
     url: https://www.autohotkey.com/docs/v2/Hotstrings.htm

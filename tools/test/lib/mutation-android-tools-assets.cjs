@@ -279,7 +279,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 	}
 	plantPictures(plant, json);
 	plant(`${CATALOG}/common/charset.txt`, 'abc\n');
-	plant(`${CATALOG}/languages/context.toml`, 'weight = 1\n');
+	plant(`${CATALOG}/languages/context.toml`, '# What weighs.\n\nweight = 1\nsign = "#"\n');
 
 	const make = (env) => box.node([toolSource('make-assets.mjs')], env);
 	const asset = (file) => box.read(`${APP}/out/assets/${file}`);

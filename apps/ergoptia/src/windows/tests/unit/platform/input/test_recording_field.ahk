@@ -85,7 +85,7 @@ Test("recording field: the hotstring editor's trigger field records raw (own-fie
 ; guarded against a renamed function that would make them pass vacuously.
 _RFT_GatesAreWired() {
 	for Name in ["LayoutRowIsEmulated", "_KLE_BaseCriterion", "NumberRowEffectiveMode", "_OnPrefixChar",
-			"HotstringEndKeyCompletes"] {
+			"HotstringEndKeyCompletes", "DictionaryLayer_HoldsEndKey"] {
 		Body := _DriverFuncBody(Name)
 		Assert(Body != "", Name . " exists")
 		AssertTrue(InStr(Body, "RecordingFieldHeld()") > 0, Name . " reads RecordingFieldHeld()")

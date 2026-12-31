@@ -288,6 +288,12 @@ function checkParts() {
 	);
 	assert.match(source, /slides = slower > 1 \? 3 : 1$/m, 'Apple silicon drags a slider once');
 	assert.equal(source.match(/\.adjust\(/g).length, 1, 'a slider is dragged by slide alone');
+	// The field shows a letter some time after its key is let go: read at once, it lacked the last one (run 52938327436).
+	assert.equal(
+		source.match(/XCTAssertEqual\(text\(/g).length,
+		1,
+		'a text is compared by expect alone, which waits for it'
+	);
 	const tests = testsOf(source);
 	assert.equal(tests.length, source.match(/\bfunc test/g).length, 'each test is read');
 	for (const names of [apple, intel]) {
@@ -342,15 +348,21 @@ function checkNames() {
 		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
 		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
 		"/w/LearnedView.swift:9:18: error: cannot find type 'View' in scope; did you mean 'Vim'?",
-		"/w/LearnedView.swift:12:1: error: value of type 'A' has no member 'b'",
+		"/w/TipsBar.swift:12:1: error: value of type 'TipsBar' has no member 'bounds'",
+		"/w/TipsBar.swift:159:63: error: type 'Look' has no member 'name'",
 		'			if kind == .words {'
 	].join('\n');
 	const unknown = unknownOf(said);
 	assert.deepEqual(unknown, [
 		{ place: 'LearnedView.swift:177', name: 'kind' },
-		{ place: 'LearnedView.swift:9', name: 'View' }
+		{ place: 'LearnedView.swift:9', name: 'View' },
+		{ place: 'TipsBar.swift:12', name: '.bounds' },
+		{ place: 'TipsBar.swift:159', name: '.name' }
 	]);
-	assert.deepEqual(strangers(unknown, new Set(['View'])), ['LearnedView.swift:177: kind']);
+	assert.deepEqual(strangers(unknown, new Set(['View', '.bounds'])), [
+		'LearnedView.swift:177: kind',
+		'TipsBar.swift:159: .name'
+	]);
 	const sources = [
 		'import UIKit\n@testable import Core\n@State private var text = ""',
 		'import UIKit\n\t@FocusState(a) var isOn: Bool\nvar other = 1'
@@ -410,11 +422,22 @@ function checkLines() {
 	assert.doesNotMatch(kept, /profile_|setFile/, 'only the measured build writes a file');
 }
 
+/** In run 52938327436 a field was read 0.2 s after its key, on a Mac that needed 30 s to find one: it still held « Bjr ». */
+function checkWritten() {
+	const tests = fs.readFileSync(
+		repoPaths.abs('ergoptia.ios', 'tests', 'ui', 'KeyboardUITests.swift'),
+		'utf8'
+	);
+	assert.equal(tests.match(/XCTAssertEqual\(text\(field\)/g)?.length, 1, 'a text is waited for');
+	assert.match(tests, /wait\(for: \[isWritten\], timeout: KeyboardUITests\.patience\)/);
+}
+
 /**
  * A press is as long as the finger stayed, whenever a busy phone handles it: iOS dates each touch. The clock is read for
  * what no finger does, and for what the drawing shows.
  */
 function checkTouchTimes() {
+	checkWritten();
 	const read = (...parts) =>
 		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'src', ...parts), 'utf8');
 	const clock = 'ProcessInfo.processInfo.systemUptime';
@@ -434,16 +457,6 @@ function checkTouchTimes() {
 	// A button of the bar is no key: nothing dates it.
 	assert.equal(controller.split(`time: ${clock}`).length - 1, 1, 'a key is dated by its touch');
 	assert.equal(controller.match(/time: view\.moment\)/g).length, 4);
-}
-
-/** In run 52938327436 a field was read 0.2 s after its key, on a Mac that needed 30 s to find one: it still held « Bjr ». */
-function checkWritten() {
-	const tests = fs.readFileSync(
-		repoPaths.abs('ergoptia.ios', 'tests', 'ui', 'KeyboardUITests.swift'),
-		'utf8'
-	);
-	assert.equal(tests.match(/XCTAssertEqual\(text\(field\)/g)?.length, 1, 'a text is waited for');
-	assert.match(tests, /wait\(for: \[comes\], timeout: KeyboardUITests\.patience\)/);
 }
 
 /** A Mac that never had a core to spare is not called calm: what run 52839650263 measured on it read as usual. */

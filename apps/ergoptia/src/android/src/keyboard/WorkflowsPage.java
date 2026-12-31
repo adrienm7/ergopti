@@ -178,10 +178,7 @@ final class WorkflowsPage {
 	}
 
 	private static void remove(JSONArray from, JSONObject what) {
-		for (int i = 0; i < from.length(); i++) if (from.opt(i) == what) {
-			from.remove(i);
-			return;
-		}
+		for (int i = from.length() - 1; i >= 0; i--) if (from.opt(i) == what) from.remove(i);
 	}
 
 	private void lines(final JSONArray steps, String prefix) throws JSONException {

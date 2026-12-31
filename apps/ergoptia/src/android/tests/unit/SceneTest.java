@@ -200,7 +200,7 @@ public class SceneTest extends BigBench {
 	/** With its bright and dark spots, a picture stands behind every style of key, big keys included: each sign still reads. */
 	@Test
 	public void everyStyleOfKeyReadsOverAPicture() throws Exception {
-		for (String id : new String[] { Store.LAYOUT, "board-honeycomb", "board-thumb-fr" })
+		for (String id : new String[] { Shared.Defaults.LAYOUT, "board-honeycomb", "board-thumb-fr" })
 			for (String look : KeyboardView.LOOKS)
 				for (String theme : new String[] { "planets", "hearts" }) {
 					board(id, NARROW);

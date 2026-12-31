@@ -108,11 +108,14 @@ HandleRights() {
 	return Text
 }
 
-; Closes the handle the diagnostic opened, under it.
-CloseWatchedHandle() {
+; Makes Windows refuse to close the handle the diagnostic opened. Closing it here would free its number: the next
+; handle opened can take it, and the diagnostic would then close that one without an error.
+RefuseClosingWatchedHandle() {
+	static HANDLE_FLAG_PROTECT_FROM_CLOSE := 0x2
 	Open := OwnProcessHandles()
-	if Open.Length > 1
-		DllCall("CloseHandle", "Ptr", Open[Open.Length])
+	if Open.Length > 1 && !DllCall("SetHandleInformation", "Ptr", Open[Open.Length],
+		"UInt", HANDLE_FLAG_PROTECT_FROM_CLOSE, "UInt", HANDLE_FLAG_PROTECT_FROM_CLOSE)
+		throw OSError(A_LastError, "SetHandleInformation watched handle")
 }
 
 ; The document is switched for the time of one look at the title, the second.

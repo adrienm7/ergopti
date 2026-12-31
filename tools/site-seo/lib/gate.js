@@ -25,7 +25,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { faqQuestions, validateJsonLd } from './jsonld.js';
+import { findAll } from './html.js';
+import { faqQuestions, isArticle, validateJsonLd } from './jsonld.js';
 import { buildLlmsTxt, llmsFullFile, llmsFullLocales } from './llms.js';
 import { fileForPath, resolveLink } from './site-pages.js';
 import { buildImageSitemap, buildRobots, buildSitemap } from './sitemap.js';
@@ -108,6 +109,17 @@ export function pageBudget(config, page, root, files) {
 }
 
 /**
+ * Where a page gives a date: to its reader, or to the sites that share it.
+ * @param {{tree: object}} page A page of the build.
+ * @returns {string[]} The elements, as written.
+ */
+const articleDates = ({ tree }) =>
+	findAll(
+		tree,
+		({ tag, attrs }) => tag === 'time' || /^article:\w+_time$/.test(attrs.property)
+	).map(({ tag, attrs }) => `<${tag} ${attrs.datetime ?? attrs.property ?? ''}>`);
+
+/**
  * Runs every check over a build output.
  * @param {Readonly<object>} config The validated configuration.
  * @param {{files: Set<string>, pages: Array<object>}} site The output read by readSite.
@@ -177,6 +189,9 @@ export function runGate(config, site, root) {
 			}
 			for (const problem of validateJsonLd(parsed))
 				report(at, 'jsonld', `block ${index + 1}: ${problem}`);
+			if (isArticle(parsed))
+				for (const date of articleDates(page))
+					report(at, 'article-date', `${date} dates an article, and the site shows no such date`);
 			const visible = page.text.toLowerCase();
 			for (const question of faqQuestions(parsed))
 				if (!visible.includes(question.replace(/\s+/g, ' ').trim().toLowerCase()))

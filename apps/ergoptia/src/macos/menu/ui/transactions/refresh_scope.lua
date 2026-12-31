@@ -24,7 +24,7 @@ local M = {}
 M.ALL = "all"
 
 --- Creates a scope tracker.
---- @return table scope { enter_click, leave_click, request, take }
+--- @return table scope { enter_click, leave_click, within, request, take }
 function M.new()
 	local self = {}
 	-- Branch of the click being run: nil outside a click, false for a click no
@@ -45,6 +45,16 @@ function M.new()
 	--- Marks the end of a click's synchronous run.
 	--- @param previous any The value enter_click returned.
 	function self.leave_click(previous) clicking = previous end
+
+	--- Runs a change that concerns one branch, as a click on it would.
+	--- @param branch string
+	--- @param fn function
+	function self.within(branch, fn)
+		local previous = self.enter_click(branch)
+		local ok, failure = pcall(fn)
+		self.leave_click(previous)
+		if not ok then error(failure, 0) end
+	end
 
 	--- Records that the tree must be refreshed.
 	function self.request()

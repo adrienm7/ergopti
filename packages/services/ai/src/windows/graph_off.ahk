@@ -360,3 +360,9 @@ _AiGraphOff_ChoicesText(Choices) {
 		Text .= (Text == "" ? "" : "`n") . Choice["value"] . " — " . Choice["label"]
 	return Text
 }
+
+; The hotkeys of the files this graph leaves out.
+TabAcceptHotkeys() {
+}
+AiMenuHotkeys() {
+}

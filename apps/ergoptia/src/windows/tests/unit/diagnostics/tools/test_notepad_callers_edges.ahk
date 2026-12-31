@@ -95,7 +95,7 @@ Test("Notepad caller diagnostic: refuses a document switched between two looks (
 ; The message of the system says what failed, the trace which call.
 _NPC_NamesTheCall() {
 	for Variant, Call in Map("no-process", "OpenProcess actual caller target", "library", "LoadLibrary latest worker",
-		"unloaded", "FreeLibrary actual caller", "handle-lost", "CloseHandle actual caller target") {
+		"unloaded", "FreeLibrary actual caller", "handle-kept", "CloseHandle actual caller target") {
 		Named := Call, Case_ := Variant
 		Body(Result) {
 			AssertEqual(1, Result.Exit, Case_ . ": " . Result.Output)

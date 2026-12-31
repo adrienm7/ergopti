@@ -176,7 +176,7 @@ public class KeyDrawnTest extends KeysBench {
 	public void everyKeyShowsTheFingerOnIt() throws Exception {
 		for (String look : new String[] { "bare", "outline", "flat" }) {
 			prefs().edit().putString("rowFold", "shift,left,space,right,word,back").putString("look", look).commit();
-			open(Store.LAYOUT);
+			open(Shared.Defaults.LAYOUT);
 			for (int kind : new int[] { Board.BACK, Board.WORD, Board.LEFT, Board.RIGHT, Board.SPACE, Board.SHIFT }) {
 				Board.Key k = key(kind, null);
 				int before = shown(k);
@@ -218,7 +218,7 @@ public class KeyDrawnTest extends KeysBench {
 			"Mettre entre guillemets",
 			"Traduire le passage",
 		};
-		for (String keyed : KeyboardView.TIP_KEYS) {
+		for (String keyed : Shared.Choices.TIP_KEY_ID) {
 			prefs().edit().putString(KeyboardView.TIP_KEY, keyed).commit();
 			v.tips = new ArrayList<>(Arrays.asList(change("Très longue expansion", Hotstrings.MAGIC)));
 			for (String l : labels) v.tips.add(change(l, null));
@@ -236,25 +236,19 @@ public class KeyDrawnTest extends KeysBench {
 		}
 	}
 
-	/** Three long words are cut to share the bar; one that must stay whole is not, nor the emoji behind them. */
+	/** The word offered first keeps its width, and the last ones are left out; alone and still too long, it is cut. */
 	@Test
 	public void theWordsThatAreCut() throws Exception {
 		Tip whole = tip("482 913"),
 			behind = tip("🙂");
 		whole.whole = true;
 		behind.behind = true;
-		v.tips = new ArrayList<>(
-			Arrays.asList(
-				tip("anticonstitutionnellement, anticonstitutionnellement"),
-				whole,
-				tip("incompréhensibilité"),
-				behind
-			)
-		);
-		List<String> texts = bar().texts;
-		Assert.assertTrue(texts.toString(), texts.contains(whole.label));
-		Assert.assertTrue(texts.toString(), texts.contains("🙂"));
-		Assert.assertTrue(texts.toString(), texts.get(0).endsWith("…") && texts.get(0).startsWith("anti"));
+		String first = "anticonstitutionnellement";
+		v.tips = new ArrayList<>(Arrays.asList(tip(first), whole, tip("incompréhensibilité"), behind));
+		Assert.assertEquals(Arrays.asList(first, "🙂"), bar().texts);
+		v.tips = new ArrayList<>(Arrays.asList(tip(first + first + first), whole));
+		String cut = bar().texts.get(0);
+		Assert.assertTrue(cut, cut.endsWith("…") && cut.startsWith("anti"));
 	}
 
 	/** The whole bar goes to what is offered; with « barStay » the buttons keep it, and nothing is offered over them. */

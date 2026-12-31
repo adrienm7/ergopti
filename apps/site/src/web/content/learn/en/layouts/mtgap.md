@@ -8,7 +8,7 @@ made_for: [en]
 summary: MTGAP is a family of English keyboard layouts found by a program that Michael Dickens wrote. The version known by that name today dates from 2012. It favors rolls toward the index finger and few same-finger pairs.
 description: Where the MTGAP layout comes from, how Michael Dickens's program placed its letters, what it does well, and the limits its author pointed out.
 related_terms: [layout-optimizer, effort-model, inward-roll, colemak]
-related: [article:what-is-keyboard-layout-optimization, post:generated-or-hand-made-layouts]
+related: [article:what-is-keyboard-layout-optimization, article:generated-or-hand-made-layouts]
 sources:
   - title: The Keyboard Layout Project
     url: https://mathematicalmulticore.wordpress.com/the-keyboard-layout-project/

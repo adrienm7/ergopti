@@ -61,7 +61,8 @@
 	},
 	"optional_libraries": {
 		"description": "Loaded by LuaJIT FFI only when present; a missing one turns its feature off instead of failing the install.",
-		"wayland_client": "libwayland-client.so.0"
+		"wayland_client": "libwayland-client.so.0",
+		"xfixes": "libXfixes.so.3"
 	},
 	"package_requirements": {
 		"deb": [

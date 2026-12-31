@@ -3,61 +3,61 @@
 	"ergopti": [
 		{
 			"key": "free",
-			"support": "yes",
+			"project": ["free"],
 			"fact": "Free and open source under the MIT license.",
 			"source": "LICENSE"
 		},
 		{
 			"key": "cross-platform",
-			"support": "yes",
+			"user_features": ["text-expansion"],
 			"fact": "One hotstring catalog for Windows, macOS and Linux, with shared vectors every engine replays.",
 			"source": "{hotstrings}/module.json"
 		},
 		{
 			"key": "autocorrection",
-			"support": "yes",
+			"user_features": ["offline-dictionary"],
 			"fact": "A dictionary layer autocorrects and completes words as you type.",
 			"source": "{dictionary.package}/module.json"
 		},
 		{
 			"key": "palette",
-			"support": "yes",
+			"user_features": ["hotstring-search"],
 			"fact": "Has a window that searches the texts.",
 			"source": "{hotstrings}/README.md"
 		},
 		{
 			"key": "fill-in-forms",
-			"support": "no",
+			"absent": true,
 			"fact": "No form asks for a value during the expansion.",
 			"source": "{hotstrings}/docs/hotstring-templates.md"
 		},
 		{
 			"key": "dynamic-variables",
-			"support": "yes",
+			"user_features": ["live-hotstrings"],
 			"fact": "A text can hold the current date.",
 			"source": "{hotstrings}/docs/hotstring-templates.md"
 		},
 		{
 			"key": "scripts",
-			"support": "yes",
+			"user_features": ["personal-hotstrings"],
 			"fact": "A text can run a script.",
 			"source": "{hotstrings}/docs/programmable-hotstrings.md"
 		},
 		{
 			"key": "case-propagation",
-			"support": "yes",
+			"user_features": ["text-expansion"],
 			"fact": "The text follows the capitals that were typed.",
 			"source": "{hotstrings}/README.md"
 		},
 		{
 			"key": "per-application-rules",
-			"support": "yes",
+			"user_features": ["hotstring-exceptions"],
 			"fact": "Can be limited to chosen applications, or kept out of them.",
-			"source": "{i18n}/locales/en.json"
+			"source": "{i18n}/data/locales/en.json"
 		},
 		{
 			"key": "sync",
-			"support": "no",
+			"absent": true,
 			"fact": "Has no sync of its own.",
 			"source": "{hotstrings}/README.md"
 		}
@@ -72,7 +72,7 @@
 		"weaknesses": [
 			"No form can ask for a value while the text expands.",
 			"No sync service and no shared library for teams: the files have to be copied.",
-			"No version for iPhone or iPad."
+			"No published version for iOS."
 		],
 		"best_for": "French and English typing on several systems, corrections included."
 	},
@@ -188,6 +188,20 @@
 					"support": "yes",
 					"fact": "The texts are kept in sync between computers.",
 					"source": "https://circut.app/fr/details/#data"
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Ready-made packs of corrections, in English and in French, to switch on.",
+					"source": "https://circut.app/details/",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "typing-statistics",
+					"support": "partial",
+					"fact": "Counts its expansions, the keys and the time they saved, not the typing.",
+					"source": "https://circut.app/",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [
@@ -403,6 +417,20 @@
 					"support": "yes",
 					"fact": "A text can hold the current date.",
 					"source": "https://espanso.org/"
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "A package of its hub fixes English typos.",
+					"source": "https://hub.espanso.org/typofixer-en/",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "typing-statistics",
+					"support": "partial",
+					"fact": "Counts the triggers used most, when switched on, not the typing.",
+					"source": "https://espanso.org/docs/command%20lIne/stats/",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [
@@ -594,6 +622,27 @@
 					"support": "yes",
 					"fact": "The texts are kept in sync between computers.",
 					"source": "https://textexpander.com/"
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Ready-made groups of corrections in English, French and German, to subscribe to.",
+					"source": "https://textexpander.com/learn/using/preferences/using-textexpander-for-autocorrection",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "typing-statistics",
+					"support": "partial",
+					"fact": "Counts the snippets used and the time saved, not the typing.",
+					"source": "https://textexpander.com/pricing",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "no",
+					"fact": "Its own page says that it keeps no clipboard history.",
+					"source": "https://textexpander.com/vs/beeftext",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [
@@ -751,6 +800,13 @@
 					"support": "yes",
 					"fact": "A text can run a script.",
 					"source": "https://www.trankynam.com/atext/"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "partial",
+					"fact": "The Windows version keeps a clipboard history; no page says so of the Mac one.",
+					"source": "https://www.trankynam.com/atext/changelog.windows",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [
@@ -904,6 +960,20 @@
 					"support": "yes",
 					"fact": "The texts are kept in sync between computers.",
 					"source": "https://www.ergonis.com/products/typinator/"
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Supplied sets of corrections for common typos, in several languages.",
+					"source": "https://ergonis.com/en/typinator/features/",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "typing-statistics",
+					"support": "partial",
+					"fact": "The Mac version counts its expansions, its corrections and the time saved, not the typing.",
+					"source": "https://ergonis.com/en/typinator/version-history/mac/",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [
@@ -1170,6 +1240,27 @@
 					"support": "yes",
 					"fact": "A text can ask for values in a form.",
 					"source": "https://www.phraseexpress.com/"
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "A supplied collection of spelling corrections, which learns from the mistakes made.",
+					"source": "https://www.phraseexpress.com/features/spelling-correction/",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "typing-statistics",
+					"support": "partial",
+					"fact": "Measures the typing speed only to work out the time the phrases save.",
+					"source": "https://www.phraseexpress.com/doc/features/time-savings/",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "A clipboard manager gives the history of what was copied.",
+					"source": "https://www.phraseexpress.com/features/clipboard-manager/",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [
@@ -1225,6 +1316,20 @@
 					"support": "partial",
 					"fact": "Complete forms are in the Pro plan.",
 					"source": "https://blaze.today/plans"
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "A ready-made folder corrects 180 common English misspellings.",
+					"source": "https://blaze.today/gallery/tools/autocorrect/",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "typing-statistics",
+					"support": "partial",
+					"fact": "Counts the snippets used and the time saved, not the typing; not in the free plan.",
+					"source": "https://blaze.today/plans/",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [],
@@ -1258,6 +1363,13 @@
 					"support": "yes",
 					"fact": "On Mac it imports TextExpander, TypeIt4Me, Typinator or CSV libraries.",
 					"source": "https://witt-software.com/rockettypist/"
+				},
+				{
+					"key": "autocorrection",
+					"support": "partial",
+					"fact": "Its keyboard for iOS corrects; on a Mac, the settings only name optional corrections.",
+					"source": "https://witt-software.com/en/rockettypist/",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [],
@@ -1369,6 +1481,13 @@
 					"support": "yes",
 					"fact": "The texts are kept in sync between computers.",
 					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "Clipboard history, part of the paid Powerpack.",
+					"source": "https://www.alfredapp.com/help/features/clipboard/",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [
@@ -1521,6 +1640,20 @@
 					"support": "yes",
 					"fact": "A text can hold the current date.",
 					"source": "https://manual.raycast.com/snippets.md"
+				},
+				{
+					"key": "autocorrection",
+					"support": "partial",
+					"fact": "Its iOS keyboard corrects misspelled words; on a computer, a command corrects on demand.",
+					"source": "https://manual.raycast.com/ios/keyboard",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "Built-in clipboard history; three months without a subscription.",
+					"source": "https://manual.raycast.com/clipboard-history",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [
@@ -1834,6 +1967,13 @@
 					"support": "no",
 					"fact": "Only fixed text.",
 					"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac"
+				},
+				{
+					"key": "autocorrection",
+					"support": "partial",
+					"fact": "Only the mistakes one enters oneself; the guide gives “teh” as an example.",
+					"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [],

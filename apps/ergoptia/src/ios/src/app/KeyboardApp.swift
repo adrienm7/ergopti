@@ -75,6 +75,7 @@ final class AppModel: ObservableObject {
 				try Store.save(slower: slower > 0 ? slower : 1)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
+			Store.followBackups(settings)
 			previous = Store.previous(catalog)
 			self.settings = settings
 			let size = UIScreen.main.bounds.size

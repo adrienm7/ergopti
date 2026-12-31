@@ -24,6 +24,7 @@ import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 import repoPaths from '../../../../../lib/repo-paths.cjs';
+import { load } from '../../lib/load-source.js';
 
 /** What each imported tool gets in place of its modules, by its address. */
 const worlds = new Map();
@@ -66,6 +67,19 @@ export function sandbox(t) {
 	const json = (file) => JSON.parse(read(file));
 	const paths = { REPO_ROOT: root, abs: at, rel: (...parts) => parts.join('/') };
 	return { root, at, plant, read, json, paths };
+}
+
+/**
+ * The link to the phone over a scripted adb, by the id phone.cjs asks for it with.
+ * @param {Function} spawnSync What answers for adb.
+ * @param {object} paths The paths phone.cjs sees.
+ * @returns {Record<string, object>} The fake to give to load().
+ */
+export function linkOver(spawnSync, paths = repoPaths) {
+	const { exports } = load(repoPaths.rel('tools.lib', 'adb-link.cjs'), {
+		fakes: { child_process: { spawnSync } }
+	});
+	return { [paths.abs('tools.lib', 'adb-link.cjs')]: exports };
 }
 
 const APPS = { android: 'ergoptia.android', ios: 'ergoptia.ios' };

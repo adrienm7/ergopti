@@ -2,7 +2,7 @@
 type: term
 slug: scissor
 locale: fr
-translates: 'fa70c9dba72b'
+translates: '3f31d2ea34bd'
 title: Ciseau
 term: Ciseau
 aliases: [bigramme en ciseau, ciseaux, scissor, full scissor, FSB]
@@ -36,7 +36,7 @@ main, quand le plus long est au moins deux rangées plus bas que l’autre. Du p
 seule rangée d’écart, c’est un [demi-ciseau](term:half-scissor). Tout ciseau est
 aussi un [saut de rangée](term:row-jump).
 
-D’autres outils comptent d’autres mouvements sous ce nom. Le billet [Ciseaux : un mot,
-quatre définitions](post:scissors-four-definitions) les met côte à côte.
+D’autres outils comptent d’autres mouvements sous ce nom. L’article [Ciseaux : un mot,
+quatre définitions](article:scissors-four-definitions) les met côte à côte.
 
 ::demo{name="scissor-visualiser"}

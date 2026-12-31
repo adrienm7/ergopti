@@ -84,4 +84,47 @@ public class FinalResultTest {
 		}
 		Assert.assertEquals(8 * 3 * 3, played);
 	}
+
+	/** A chain ends with the first final text, whichever link it is. */
+	@Test
+	public void aFinalTextEndsAChain() {
+		for (int last = 0; last < 3; last++) {
+			Hotstrings all = new Hotstrings();
+			all.links = 4;
+			String[] texts = { "ab", "cd", "ef", "gh" };
+			for (int i = 0; i < 3; i++) all.add(
+				texts[i],
+				texts[i + 1],
+				Hotstrings.WORD | (i == last ? Hotstrings.FINAL : 0),
+				0
+			);
+			Hotstrings.Edit e = all.press("ab", " ");
+			Assert.assertEquals(texts[last + 1] + " ", e.insert);
+			Assert.assertEquals("ab ", e.restore);
+			Assert.assertTrue(e.isFinal);
+		}
+	}
+
+	/** A hotstring that keeps a text as it is ends the chain there. */
+	@Test
+	public void aKeptTextEndsAChain() {
+		Hotstrings all = new Hotstrings();
+		all.links = 4;
+		all.add("ab", "cd", Hotstrings.WORD, 0);
+		all.add("cd", "cd", Hotstrings.WORD, 0);
+		Hotstrings.Edit e = all.press("ab", " ");
+		Assert.assertEquals("cd ", e.insert);
+		Assert.assertEquals("ab ", e.restore);
+	}
+
+	/** A longer hotstring that would take the space of the user ends the chain before a shorter one. */
+	@Test
+	public void aLongerOneThatTakesTheSpaceEndsAChain() {
+		Hotstrings all = new Hotstrings();
+		all.links = 4;
+		all.add("ab", "cd", Hotstrings.WORD, 0);
+		all.add("cd", "ef", Hotstrings.WORD, 0);
+		all.add("cd ", "gh", Hotstrings.WORD | Hotstrings.AUTO, 0);
+		Assert.assertEquals("cd ", all.press("ab", " ").insert);
+	}
 }

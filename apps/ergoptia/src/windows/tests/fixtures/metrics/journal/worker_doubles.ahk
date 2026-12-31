@@ -72,6 +72,7 @@ class KLRForegroundProjection {
 
 global KLR_CACHE_FORMAT_VERSION := "1"
 KLW_TimingValues() => [1]
+PLC_LowerMemoryPriority() => Called("memory")
 AppFoldersRoot() => "local"
 KL_Vault_Init(Folder, Private) => 0
 KL_Vault_Load(Quiet) => 0

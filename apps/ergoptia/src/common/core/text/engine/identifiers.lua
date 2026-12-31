@@ -81,8 +81,12 @@ return {
 		dock_bundle_id = "com.apple.dock",
 		system_settings_bundle_id = "com.apple.systempreferences",
 		quarantine_attribute = "com.apple.quarantine",
+		pasteboard_text = "public.utf8-plain-text",
+		pasteboard_remote_copy = "com.apple.is-remote-clipboard",
 		leftover_copy_env = "ERGOPTI_LAUNCHER_LEFTOVER_COPY",
 		update_consent_token_env = "ERGOPTI_UPDATE_CONSENT_TOKEN",
+		reload_pause_setting = "reload_while_paused",
+		reload_pause_chords_setting = "reload_paused_chords",
 	},
 	linux_stage = {
 		infix = "ergopti",
@@ -102,6 +106,11 @@ return {
 	hotstring_import = {
 		request_key = "onboarding_import_request",
 		sources_file = "hotstrings/data/import_sources.json",
+	},
+	clipboard_history = {
+		store = "clipboard-history",
+		picture_format = "ergopti-clipboard-picture-1",
+		windows_key_purpose = "ergopti-clipboard-history",
 	},
 	linux_launchers = {
 		package = "/usr/bin/ergoptia",

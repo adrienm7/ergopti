@@ -59,6 +59,9 @@ final class Hotstrings {
 	private static final int MAX_SHIFTED_SIGNS = Shared.Tuning.HOTSTRINGS_MAX_SHIFTED_SIGNS;
 	/** The most signs that Shift changes in one trigger: a text holding more of them, shifted, is no trigger. */
 	private int mostSigns;
+	static final String LINKS = "hotLinks";
+	/** The most hotstrings one key writes, each found in the text of the one before; one lets none follow. */
+	int links = 1;
 	/** The letters from which a word announces its hotstrings. */
 	static final int SHORTEST = Shared.Tuning.HOTSTRINGS_SHORTEST;
 
@@ -367,14 +370,19 @@ final class Hotstrings {
 		return h != null && h.typed.length() >= now.typed.length();
 	}
 
+	/** The entry a text completes without waiting for the end of the word; null when a final one that waits is worth more. */
+	private Hit now(String text) {
+		Hit h = best(text, auto, autoEnds, Integer.MIN_VALUE);
+		return h != null && held(text, h) ? null : h;
+	}
+
 	/** What a key does; without a text to insert, an entry was found that changes nothing. Null when there is none. */
 	private Edit decide(String whole, String key) {
 		String before = whole.substring(open(whole)),
 			body = before,
 			space = "";
-		Hit im = best(before + key, auto, autoEnds, Integer.MIN_VALUE),
+		Hit im = now(before + key),
 			en = null;
-		if (im != null && held(before + key, im)) im = null;
 		if (key.length() == 1 && ENDS.contains(key) && !whole.equals(claimed)) {
 			if ((key.equals(":") || key.equals(";")) && (before.endsWith("\u00a0") || before.endsWith("\u202f"))) {
 				body = before.substring(0, before.length() - 1);
@@ -383,12 +391,7 @@ final class Hotstrings {
 			en = best(body, end, endEnds, Integer.MIN_VALUE);
 		}
 		Edit d = new Edit();
-		if (
-			en != null &&
-			(im == null ||
-				en.typed.length() > im.typed.length() ||
-				(en.typed.length() == im.typed.length() && en.e.priority > im.e.priority))
-		) {
+		if (wins(en, im)) {
 			if (en.out.equals(en.typed)) return d;
 			String echo = key.equals(MAGIC) ? "" : space + key;
 			d.remove = en.typed.length() + space.length();
@@ -396,7 +399,7 @@ final class Hotstrings {
 			d.restore = bare(en.typed) + echo;
 			d.trigger = en.typed;
 			d.isFinal = (en.e.flags & FINAL) != 0;
-			return d;
+			return chained(before, d, en, echo, space + key);
 		}
 		if (im == null) return null;
 		d.isFinal = (im.e.flags & FINAL) != 0;
@@ -405,6 +408,45 @@ final class Hotstrings {
 		d.insert = im.out;
 		d.restore = bare(im.typed);
 		d.trigger = im.typed;
+		return chained(before, d, im, "", "");
+	}
+
+	/** Whether a hotstring that waits for the end of its word is chosen over an immediate one. */
+	private static boolean wins(Hit ended, Hit now) {
+		if (ended == null || now == null) return ended != null;
+		int longer = ended.typed.length() - now.typed.length();
+		return longer > 0 || (longer == 0 && ended.e.priority > now.e.priority);
+	}
+
+	/**
+	 * Makes one edit of a first hotstring and of those its text triggers in turn, none twice nor after a final one
+	 * (cascade.lua of the computers).
+	 *
+	 * @param echo What the key writes after them all.
+	 * @param close What ended the first word and ends the next ones too; empty after an immediate hotstring. One that
+	 *     would swallow it ends the chain.
+	 */
+	private Edit chained(String before, Edit d, Hit first, String echo, String close) {
+		int kept = before.length() - d.remove,
+			start = kept;
+		String text = before.substring(0, kept) + first.out;
+		java.util.Set<Entry> used = new java.util.HashSet<Entry>();
+		used.add(first.e);
+		while (used.size() < links && !d.isFinal) {
+			Hit im = now(text + close),
+				next = close.isEmpty() ? im : best(text, end, endEnds, Integer.MIN_VALUE);
+			if (
+				next == null || next.out.equals(next.typed) || (!close.isEmpty() && !wins(next, im)) || !used.add(next.e)
+			) break;
+			int left = text.length() - next.typed.length();
+			start = Math.min(start, left);
+			text = text.substring(0, left) + next.out;
+			d.isFinal = (next.e.flags & FINAL) != 0;
+		}
+		if (used.size() == 1) return d;
+		d.remove = before.length() - start;
+		d.insert = text.substring(start) + echo;
+		d.restore = before.substring(start, kept) + d.restore;
 		return d;
 	}
 
