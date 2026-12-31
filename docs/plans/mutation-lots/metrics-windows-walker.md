@@ -26,7 +26,12 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation
   fell; the 9 were judged again.
 - A second reader read each new or split entry with the task of refuting it. What they refuted has
   a test now.
-- No bug of the shipped code was found.
+- One bug of the Windows driver was fixed, with tests seen red before. The time of a purge asked on another
+  computer was not checked: a damaged one (`zzz`) sorts after every date, and this computer then removed its whole
+  `data.sql`. Metadata cut short stopped the list of purges, hence the save of the reader image. The rule that
+  read this computer's own purge rows now serves both, the pending request of `state.json` included. Files:
+  `privacy/ledger_purge.ahk`, `journal/purge_receipts.ahk`; tests: `test_purge_foreign_damaged.ahk`. The other two
+  systems got the same check in `063e10d3f1`, on the branch of the lot `metrics-linux`.
 
 ## Two unstable tests, repaired
 
@@ -51,7 +56,7 @@ shutdown test were removed and judged again; one is an equivalent, the other is 
 
 ## Changes in the shipped code
 
-`prefetch.ahk` only, without a change of behavior: the arguments of the worker are built by a function of
+Besides that repair, `prefetch.ahk` only, without a change of behavior: the arguments of the worker are built by a function of
 their own, and `KLPF_SystemKeycodeLayout` takes the Windows function it calls, so that a test can give
 another keyboard layout.
 
@@ -97,3 +102,6 @@ Nothing of this lot ran on a real Windows computer.
 2. A keyboard layout other than the first one of the system: the labels of the keys in the statistics are those of
    the layout in use.
 3. Run `event-id-read-refusal` and the tests with a linked folder: Wine cannot play a locked range.
+4. Two computers that share the folder, on a copy: in the `data.sql` of the first, replace the time in a
+   `metrics_purge` row by `zzz`, then open the statistics on the second. Expected: the `data.sql` of the second keeps
+   its rows.
