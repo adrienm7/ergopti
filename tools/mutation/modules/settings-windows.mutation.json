@@ -3277,41 +3277,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
-			"source": "if Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
-			"original": "Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
-			"replacement": "(false)",
-			"reason": "Every path this line refuses is refused below with the same false: a leading space or tab matches neither the drive form nor the UNC form, a trailing space fails the segment ending rule, a trailing tab is a control character, and a trailing backslash leaves an empty last segment, or no segment at all for a bare drive."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
-			"source": "if Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The mutant lets through a path with only outer white space or only a trailing backslash, and both are refused below with the same false: by the drive and UNC forms, the control character loop, the segment ending rule, the empty segment rule or the empty segment list of a bare drive."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
-			"source": "if Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
-			"original": "-",
-			"replacement": "",
-			"reason": "SubStr(Normalized, 1) is the whole path, so the mutant stops refusing a trailing backslash here, but such a path has an empty last segment, or no segment for a bare drive, and is refused below with the same false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
-			"source": "if Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
-			"original": "1",
-			"replacement": "2",
-			"reason": "SubStr(Normalized, -2) is one backslash only for the path that is a backslash alone, so the mutant stops refusing a trailing backslash here, but such a path has an empty last segment, or no segment for a bare drive, and is refused below with the same false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
-			"source": "if Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
-			"original": "\"\\\"",
-			"replacement": "\"\"",
-			"reason": "The last character of a nonempty path is never empty, so the mutant stops refusing a trailing backslash here, but such a path has an empty last segment, or no segment for a bare drive, and is refused below with the same false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
 			"source": "if InStr(Normalized, Forbidden, true)",
 			"original": "true",
 			"replacement": "false",
@@ -6268,21 +6233,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
-			"source": "if (Type(Node) != \"Map\")",
-			"original": "(Type(Node) != \"Map\")",
-			"replacement": "(false)",
-			"reason": "FeatureDesiredLocateV2 answers false or a Map built by _FeatureLocateParts, whose v2_node is a value it has just tested with Type() == \"Map\" (the feature, or the parent of a plain leaf). The line above already returned for false, so this condition is never true."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
-			"source": "return State",
-			"original": "State",
-			"replacement": "\"\"",
-			"occurrence": 3,
-			"reason": "This return stands behind a condition that is never true: the located v2_node was tested with Type() == \"Map\" by _FeatureLocateParts, and an unresolved path returned two lines above."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
 			"source": "if Node.Has(K)",
 			"original": "Node.Has(K)",
 			"replacement": "(true)",
@@ -6429,6 +6379,14 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "The returned guard compares this bundle only when ExpectedWritePhase is \"owned\". That phase is copied on an earlier statement, and a timer or message thread can run between the two (a non-critical AutoHotkey thread is interruptible between lines), so the phase may be recorded as \"owned\" while the replaced value is chosen. Even then the answer is the same: the comparison is reached only after the guard has found the row \"owned\" again and OwnerLive has accepted Row.owned_bundle, which is therefore an Object, and an Object equals neither false nor true. In every other case the replaced value is not read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 22,
+			"reason": "the process keeps one shipped registry, so a file that has one always has this one; a file without any raises on the comparison above and the catch answers false"
 		},
 		{
 			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
