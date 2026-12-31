@@ -58,6 +58,7 @@ const SHARED = {
 	},
 	hotstrings: { families: [choice('dates')] },
 	themes: { groups: [choice('calm')], ready: [choice('night')] },
+	action_icons: { icons: [{ id: 'copy', path: 'M1 1' }], selects: ['all'] },
 	typing: { accents: { e: 'éè' } },
 	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
 	modes: { drawn: { faint: 50 } },
@@ -189,7 +190,14 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.equal(error, undefined);
 	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
-		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
+		...[
+			'action_icons.json',
+			'boards.json',
+			'braille',
+			'clipboard.json',
+			'emoji-license.txt',
+			'emoji-list.txt'
+		],
 		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json'],
 		...['layer_vocabulary.json', 'layers', 'layouts'],
 		...[

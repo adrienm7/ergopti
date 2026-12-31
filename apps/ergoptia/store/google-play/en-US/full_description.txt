@@ -11,6 +11,7 @@ TYPING
 • Help for touches that miss: Around a likely letter, a touch slightly off still counts for it.
 • Keys that follow your fingers: After 200 touches, the area of each key moves to where the fingers land.
 • Slides on a key: Sliding on Space moves the cursor, and sliding on a letter gives its other signs.
+• The navigation layer under the thumb: While one thumb holds Space, the letters become arrows, words, lines, copy and undo.
 • Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step.
 • Gestures of two or three fingers: Two or three fingers together can copy, paste, undo or do what you choose.
 
@@ -32,11 +33,9 @@ CORRECTIONS
 • Correction as you type: Space ends the word and corrects it, and the bar shows the correction first. In seven languages.
 • Capitals of names and acronyms: Brands, software and acronyms get their capitals as they are typed.
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
-• Words and apps left alone: A word, or a whole application, can be left out of the corrections.
 
 STATISTICS
 • Typing statistics: The speed and the mistakes are measured, on the device only.
-• Private moments left out: Passwords and private fields are not measured.
 
 SHAPE AND SIZE
 • One half for each hand: The keyboard splits so that the thumbs reach every letter: on a phone held upright too, when its keys stay large enough.

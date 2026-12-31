@@ -559,5 +559,10 @@
 			"id": "en_contracted",
 			"name": "Anglais abrégé"
 		}
+	],
+	"layerKeys": [
+		{ "id": "none", "name": "Rien de plus" },
+		{ "id": "nav", "name": "Navigation" },
+		{ "id": "signs", "name": "Signes et chiffres" }
 	]
 }

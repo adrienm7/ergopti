@@ -5889,6 +5889,18 @@
 				"thumb_positions.right_option": ["string"]
 			}
 		},
+		"touch-keyboard-action-icons": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"icons": ["list"],
+				"icons[]": ["table"],
+				"icons[].id": ["string"],
+				"icons[].path": ["string"],
+				"selects": ["list"],
+				"selects[]": ["string"]
+			}
+		},
 		"touch-keyboard-arrangements": {
 			"version": 1,
 			"shape": {
@@ -6719,7 +6731,12 @@
 				"keyboard.wide": ["number"],
 				"keyboard.wordJump": ["number"],
 				"layerHold": ["table"],
+				"layerHold.edge": ["number"],
+				"layerHold.letter": ["number"],
+				"layerHold.off": ["number"],
 				"layerHold.overlap": ["number"],
+				"layerHold.tint": ["number"],
+				"layerHold.twiceMs": ["number"],
 				"lessons": ["table"],
 				"lessons.found": ["number"],
 				"lessons.least": ["number"],

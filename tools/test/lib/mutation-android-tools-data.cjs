@@ -40,6 +40,7 @@ const TUNING = JSON.parse(
 
 const SHARED = {
 	shapes: { key_width: 2 },
+	action_icons: { icons: [{ id: 'copy', path: 'M1 1' }], selects: ['all'] },
 	arrangements: { names: ['azerty'] },
 	look: { accent: '#0a0b0c', themes: [{ id: 'dark', name: 'Dark' }] },
 	typing: { titles: ['M'] },

@@ -53,15 +53,25 @@ final class Layers {
 		return Bottom.has(action) ? Bottom.kind(action) : -1;
 	}
 
-	/** The sign of an action no key has. */
+	private static final List<String> SIGNED = Arrays.asList(Shared.ActionIcons.ICONS_ID),
+		SELECTS = Arrays.asList(Shared.ActionIcons.SELECTS),
+		TWINS = Arrays.asList(Shared.Navigation.SELECTING_DOES);
+
+	/** Whether an action selects some text: its key says so. */
+	static boolean selects(String action) {
+		return SELECTS.contains(action) || TWINS.contains(action);
+	}
+
+	/** The sign of an action that has its own. */
+	static String sign(String action) {
+		return Shared.ActionIcons.ICONS_PATH[SIGNED.indexOf(action)];
+	}
+
+	/** The sign of an action: one that selects while it moves takes that of its move, and one that asks for a text, that of a text. */
 	static String icon(String action) {
-		if (action.equals("start") || action.equals("backtab")) return Icons.TO_START;
-		if (action.equals("end")) return Icons.TO_END;
-		if (action.equals("selectleft")) return Icons.SELECT_LEFT;
-		if (action.equals("selectright")) return Icons.SELECT_RIGHT;
-		if (action.equals("selectup")) return Icons.SELECT_UP;
-		if (action.equals("selectdown")) return Icons.SELECT_DOWN;
-		if (action.equals("lastlayout")) return Icons.GRID;
-		return Icons.TYPE;
+		String id = Needs.id(action);
+		int twin = TWINS.indexOf(id);
+		if (twin >= 0) id = Shared.Navigation.SELECTING_ID[twin];
+		return sign(SIGNED.contains(id) ? id : Bottom.TEXT);
 	}
 }

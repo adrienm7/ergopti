@@ -15,7 +15,14 @@
 		"straight": 0.6,
 		"rise": 0.55
 	},
-	"layerHold": { "overlap": 80 },
+	"layerHold": {
+		"overlap": 80,
+		"twiceMs": 300,
+		"tint": 0.35,
+		"off": 0.5,
+		"edge": 1.5,
+		"letter": 12
+	},
 	"dictation": {
 		"hastyMs": 500,
 		"hastyMost": 3,

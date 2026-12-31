@@ -279,6 +279,7 @@ final class Known {
 		BEGINNINGS.put(Navigation.OLD, or(with(LayerPick.ids().toArray(new String[0]), Navigation.ADVISED)));
 		put(LAYER, Navigation.EVERYWHERE);
 		BEGINNINGS.put(Navigation.CHOSEN, LAYER);
+		BEGINNINGS.put(LayerTouch.KEY, one(Shared.Choices.LAYER_KEYS_ID));
 		BEGINNINGS.put(Keyboards.KEY, TEXT);
 		BEGINNINGS.put("own_", KEYS);
 		BEGINNINGS.put(Practice.DONE, number(0, Shared.Practice.STAGES_ID.length));

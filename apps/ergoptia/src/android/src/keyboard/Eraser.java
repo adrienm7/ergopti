@@ -40,9 +40,14 @@ final class Eraser {
 		return kind == Board.BACK && n >= WORDS_AFTER && p.getBoolean(WORDS, Shared.Defaults.BACK_WORDS);
 	}
 
-	/** How long a held key waits before it acts again, in ms, when it already did n times. */
+	/** How long a key that is no Backspace waits before it acts again, in ms, when it already did n times. */
+	static int wait(int n) {
+		return n > FAST_AFTER ? FAST_MS : SLOW_MS;
+	}
+
+	/** The same for a key of any kind. */
 	static int wait(SharedPreferences p, int kind, int n) {
-		int ms = words(p, kind, n) ? WORD_MS : n > FAST_AFTER ? FAST_MS : SLOW_MS;
+		int ms = words(p, kind, n) ? WORD_MS : wait(n);
 		return kind == Board.BACK ? (ms * PERCENT) / p.getInt(SPEED, Shared.Defaults.BACK_SPEED) : ms;
 	}
 

@@ -32,6 +32,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | [Une aide pour les appuis à côté](#touch-aim) | Non | Non | Non | Oui | Oui |
 | [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Oui |
 | [Glisser sur une touche](#key-slides) | Non | Non | Non | Oui | Oui |
+| [La couche de navigation sous le pouce](#phone-held-space) | Non | Non | Non | Oui | Pas encore |
 | [Effacer mot par mot](#erase-by-words) | Non | Non | Non | Oui | Oui |
 | [Des gestes à deux ou trois doigts](#phone-gestures) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Les lettres dessinées au doigt](#finger-writing) | Non | Non | Non | Oui | Oui |
@@ -162,6 +163,20 @@ Active au départ.
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
 Réglages : Glisser sur une touche · Glisser sur Espace · Glisser plus loin sur Espace · Glisser de ?123 à un signe
+
+<a id="phone-held-space"></a>
+
+### La couche de navigation sous le pouce
+
+Tant qu’un pouce maintient Espace, les lettres deviennent flèches, mots, lignes, copie et annulation. C’est la couche de navigation des ordinateurs, chaque touche à sa place. Un appui court écrit toujours une espace, et la frappe rapide n’ouvre jamais la couche. Deux appuis, le second maintenu, la gardent ouverte ; les flèches peuvent venir sous la main gauche ; Espace peut aussi ouvrir les signes et les chiffres.
+
+Par exemple : Maintenir Espace et appuyer sur N : le curseur recule d’une lettre.
+
+Active au départ.
+
+- Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+
+Réglages : Maintenir Espace · Navigation en miroir
 
 <a id="erase-by-words"></a>
 
@@ -1590,7 +1605,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Les chiffres sur les lettres](#digits-on-the-letters), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [La couche de navigation sous le pouce](#phone-held-space), [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Les chiffres sur les lettres](#digits-on-the-letters), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

@@ -2390,6 +2390,47 @@
 			}
 		},
 		{
+			"id": "phone-held-space",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"switch": ["layerKey_Space"],
+			"covers": {
+				"phone": ["layerKey_Space", "layerMirror"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "The navigation layer under the thumb",
+					"summary": "While one thumb holds Space, the letters become arrows, words, lines, copy and undo.",
+					"details": "It is the navigation layer of the computers, each key at its place. A short press always writes a space, and fast typing never opens the layer. Two presses, the second one held, keep it open; the arrows can come under the left hand; Space can also open the signs and digits.",
+					"example": "Hold Space and press N: the cursor goes back by one letter.",
+					"keywords": ["navigation", "arrows", "space bar", "layer"]
+				},
+				"fr": {
+					"name": "La couche de navigation sous le pouce",
+					"summary": "Tant qu’un pouce maintient Espace, les lettres deviennent flèches, mots, lignes, copie et annulation.",
+					"details": "C’est la couche de navigation des ordinateurs, chaque touche à sa place. Un appui court écrit toujours une espace, et la frappe rapide n’ouvre jamais la couche. Deux appuis, le second maintenu, la gardent ouverte ; les flèches peuvent venir sous la main gauche ; Espace peut aussi ouvrir les signes et les chiffres.",
+					"example": "Maintenir Espace et appuyer sur N : le curseur recule d’une lettre.",
+					"keywords": ["navigation", "flèches", "espace", "couche"]
+				}
+			}
+		},
+		{
 			"id": "erase-by-words",
 			"category": "typing",
 			"importance": 2,

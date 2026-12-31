@@ -24,6 +24,11 @@ public enum Tuning {
 
 	public enum LayerHold {
 		public static let overlap: Int = 80
+		public static let twiceMs: Int = 300
+		public static let tint: Double = 0.35
+		public static let off: Double = 0.5
+		public static let edge: Double = 1.5
+		public static let letter: Int = 12
 	}
 
 	public enum Dictation {

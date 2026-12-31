@@ -1,0 +1,238 @@
+{
+	"_comment": "The sign of each action of gestures.json on a key, for both phones: strokes on a 24 × 24 grid, in the notation of SVG paths (M, L, H, V, Q, C, Z, absolute), with two additions: O cx cy r for a circle, R x y w h r for a rounded rectangle. An action that selects while it moves (« selecting » of navigation.json) takes the sign of its move, on a key that says it selects, as those of « selects » do; test-touch-keyboard-data.cjs asks a sign of every action.",
+	"icons": [
+		{
+			"id": "undo",
+			"path": "M8 5L4 9L8 13M4 9H14.5C17.5 9 20 11.2 20 14C20 16.8 17.5 19 14.5 19H8"
+		},
+		{
+			"id": "redo",
+			"path": "M16 5L20 9L16 13M20 9H9.5C6.5 9 4 11.2 4 14C4 16.8 6.5 19 9.5 19H16"
+		},
+		{
+			"id": "copy",
+			"path": "R8 8 12 12 2M5 16H4.5Q4 16 4 15.5V5.5Q4 4 5.5 4H15.5Q16 4 16 4.5V5"
+		},
+		{
+			"id": "cut",
+			"path": "O6.5 6.5 2.8O6.5 17.5 2.8M9 8L20 17M9 16L20 7"
+		},
+		{
+			"id": "paste",
+			"path": "R5 5 14 16 2.5M9 7V5Q9 3 11 3H13Q15 3 15 5V7ZM12 10V17M9 14L12 17L15 14"
+		},
+		{
+			"id": "paste_plain",
+			"path": "R5 5 14 16 2.5M9 7V5Q9 3 11 3H13Q15 3 15 5V7ZM9 11.5H15M12 11.5V17"
+		},
+		{
+			"id": "all",
+			"path": "R7.5 7.5 9 9 1.5M4 7V4H7M17 4H20V7M20 17V20H17M7 20H4V17"
+		},
+		{
+			"id": "back",
+			"path": "M9 5H19Q21 5 21 7V17Q21 19 19 19H9L3 12ZM12 9.5L17 14.5M17 9.5L12 14.5"
+		},
+		{
+			"id": "delete",
+			"path": "M15 5H5Q3 5 3 7V17Q3 19 5 19H15L21 12ZM7 9.5L12 14.5M12 9.5L7 14.5"
+		},
+		{
+			"id": "word",
+			"path": "M9.5 6.5H20Q21.5 6.5 21.5 8V16Q21.5 17.5 20 17.5H9.5L4.5 12ZM12.5 10L16.5 14M16.5 10L12.5 14M6 6.5L1.5 12L6 17.5"
+		},
+		{
+			"id": "deleteword",
+			"path": "M14.5 6.5H4Q2.5 6.5 2.5 8V16Q2.5 17.5 4 17.5H14.5L19.5 12ZM7.5 10L11.5 14M11.5 10L7.5 14M18 6.5L22.5 12L18 17.5"
+		},
+		{
+			"id": "enter",
+			"path": "M20 6V12.5Q20 14 18.5 14H5M9 10L5 14L9 18"
+		},
+		{
+			"id": "tab",
+			"path": "M3 12H17M12 7L17 12L12 17M20.5 6V18"
+		},
+		{
+			"id": "escape",
+			"path": "M4 9V4H9M4 4L11 11M12 4.6C16.8 4.6 20 8 20 12.2C20 16.6 16.6 20 12.2 20C8 20 4.6 16.8 4.6 12.5"
+		},
+		{
+			"id": "left",
+			"path": "M19 12H5M11 6L5 12L11 18"
+		},
+		{
+			"id": "right",
+			"path": "M5 12H19M13 6L19 12L13 18"
+		},
+		{
+			"id": "lineup",
+			"path": "M12 19V5M6 11L12 5L18 11"
+		},
+		{
+			"id": "linedown",
+			"path": "M12 5V19M6 13L12 19L18 13"
+		},
+		{
+			"id": "wordleft",
+			"path": "M12 6L6 12L12 18M19 6L13 12L19 18"
+		},
+		{
+			"id": "wordright",
+			"path": "M5 6L11 12L5 18M12 6L18 12L12 18"
+		},
+		{
+			"id": "start",
+			"path": "M4 6V18M20 12H8M13 7L8 12L13 17"
+		},
+		{
+			"id": "end",
+			"path": "M20 6V18M4 12H16M11 7L16 12L11 17"
+		},
+		{
+			"id": "paraprev",
+			"path": "M12 14V4M7 9L12 4L17 9M4 18H20M4 21.5H13"
+		},
+		{
+			"id": "paranext",
+			"path": "M12 10V20M7 15L12 20L17 15M4 6H20M4 2.5H13"
+		},
+		{
+			"id": "docstart",
+			"path": "M6 4H18M12 20V8M7 13L12 8L17 13"
+		},
+		{
+			"id": "docend",
+			"path": "M6 20H18M12 4V16M7 11L12 16L17 11"
+		},
+		{
+			"id": "deletestart",
+			"path": "M3 5V19M11 6.5H20Q21.5 6.5 21.5 8V16Q21.5 17.5 20 17.5H11L6.5 12ZM13 10L17 14M17 10L13 14"
+		},
+		{
+			"id": "deleteend",
+			"path": "M21 5V19M13 6.5H4Q2.5 6.5 2.5 8V16Q2.5 17.5 4 17.5H13L17.5 12ZM7 10L11 14M11 10L7 14"
+		},
+		{
+			"id": "moveup",
+			"path": "R2.5 9.5 11 5 1.5M18.5 18V6M15 9.5L18.5 6L22 9.5"
+		},
+		{
+			"id": "movedown",
+			"path": "R2.5 9.5 11 5 1.5M18.5 6V18M15 14.5L18.5 18L22 14.5"
+		},
+		{
+			"id": "copyup",
+			"path": "R2.5 5 11 5 1.5M2.5 14V17.5Q2.5 19 4 19H12Q13.5 19 13.5 17.5V14M18.5 18V6M15 9.5L18.5 6L22 9.5"
+		},
+		{
+			"id": "copydown",
+			"path": "R2.5 14 11 5 1.5M2.5 10V6.5Q2.5 5 4 5H12Q13.5 5 13.5 6.5V10M18.5 6V18M15 14.5L18.5 18L22 14.5"
+		},
+		{
+			"id": "below",
+			"path": "M5 4.5H19M19 9V13.5Q19 15 17.5 15H6M10 11L6 15L10 19"
+		},
+		{
+			"id": "lock",
+			"path": "M12 3L20 11H15.5V16H8.5V11H4ZM8.5 20H15.5"
+		},
+		{
+			"id": "emoji",
+			"path": "O12 12 9M8 14C9.5 17 14.5 17 16 14O9 9.8 .5O15 9.8 .5"
+		},
+		{
+			"id": "clips",
+			"path": "R5 5 14 16 2.5M9 7V5Q9 3 11 3H13Q15 3 15 5V7ZM9 12H15M9 16H13"
+		},
+		{
+			"id": "voice",
+			"path": "R9 3 6 11 3M5.5 11.5C5.5 15.5 8.5 17.5 12 17.5C15.5 17.5 18.5 15.5 18.5 11.5M12 17.5V21M9 21H15"
+		},
+		{
+			"id": "speak",
+			"path": "M4 9.5V14.5H7.5L12 18.5V5.5L7.5 9.5ZM15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"
+		},
+		{
+			"id": "layouts",
+			"path": "R4 4 7 7 1.8R13 4 7 7 1.8R4 13 7 7 1.8R13 13 7 7 1.8"
+		},
+		{
+			"id": "lastlayout",
+			"path": "M6 8L2.5 12L6 16R9.5 7 12.5 10 2M13 14H18.5M13 10.5H13.1M18.5 10.5H18.6"
+		},
+		{
+			"id": "nextlayout",
+			"path": "M18 8L21.5 12L18 16R2 7 12.5 10 2M5.5 14H11M5.5 10.5H5.6M11 10.5H11.1"
+		},
+		{
+			"id": "globe",
+			"path": "O12 12 9M3 12H21M12 3C8.2 7.5 8.2 16.5 12 21M12 3C15.8 7.5 15.8 16.5 12 21"
+		},
+		{
+			"id": "hands",
+			"path": "R2.5 6 8 12 2M13.5 8Q13.5 6 15.5 6H19.5Q21.5 6 21.5 8V16Q21.5 18 19.5 18H15.5Q13.5 18 13.5 16ZM5.5 10H7.5M5.5 14H7.5M16.5 10H18.5M16.5 14H18.5"
+		},
+		{
+			"id": "stand",
+			"path": "R2.5 4.5 19 15 2R10.5 11.5 8 5 1"
+		},
+		{
+			"id": "keysleft",
+			"path": "R2.5 4.5 19 15 2M5.5 11H12.5V16.5H5.5Z"
+		},
+		{
+			"id": "keysright",
+			"path": "R2.5 4.5 19 15 2M11.5 11H18.5V16.5H11.5Z"
+		},
+		{
+			"id": "keyswide",
+			"path": "R2.5 4.5 19 15 2M5.5 11H18.5V16.5H5.5Z"
+		},
+		{
+			"id": "settings",
+			"path": "M10.1 5L10.4 2.5L13.6 2.5L13.9 5L15.6 5.6L17.5 4.2L19.8 6.5L18.4 8.4L19 10.1L21.5 10.4L21.5 13.6L19 13.9L18.4 15.6L19.8 17.5L17.5 19.8L15.6 18.4L13.9 19L13.6 21.5L10.4 21.5L10.1 19L8.4 18.4L6.5 19.8L4.2 17.5L5.6 15.6L5 13.9L2.5 13.6L2.5 10.4L5 10.1L5.6 8.4L4.2 6.5L6.5 4.2L8.4 5.6ZO12 12 3"
+		},
+		{
+			"id": "hide",
+			"path": "M6 9L12 15L18 9"
+		},
+		{
+			"id": "volumeup",
+			"path": "M3 9.5V14.5H6.5L11 18.5V5.5L6.5 9.5ZM15 12H21M18 9V15"
+		},
+		{
+			"id": "volumedown",
+			"path": "M3 9.5V14.5H6.5L11 18.5V5.5L6.5 9.5ZM15 12H21"
+		},
+		{
+			"id": "mute",
+			"path": "M3 9.5V14.5H6.5L11 18.5V5.5L6.5 9.5ZM15.5 9.5L20.5 14.5M20.5 9.5L15.5 14.5"
+		},
+		{
+			"id": "newline",
+			"path": "M20 6V12.5Q20 14 18.5 14H5M9 10L5 14L9 18"
+		},
+		{
+			"id": "backtab",
+			"path": "M21 12H7M12 7L7 12L12 17M3.5 6V18"
+		},
+		{
+			"id": "selectword",
+			"path": "R6.5 6 11 12 2M9.5 12H14.5M1.5 12H3.5M20.5 12H22.5"
+		},
+		{
+			"id": "selectline",
+			"path": "R2 7.5 20 9 2M5.5 12H18.5M5.5 3.5H18.5M5.5 20.5H14"
+		},
+		{
+			"id": "selectpara",
+			"path": "R2.5 3 19 18 2M6.5 7.5H17.5M6.5 12H17.5M6.5 16.5H13"
+		},
+		{
+			"id": "text",
+			"path": "M5 7V5H19V7M12 5V19M9 19H15"
+		}
+	],
+	"selects": ["all", "selectword", "selectline", "selectpara"]
+}

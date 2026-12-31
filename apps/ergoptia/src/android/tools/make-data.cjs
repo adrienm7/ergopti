@@ -309,6 +309,7 @@ function sharedClass() {
 		'mail',
 		'gestures',
 		'navigation',
+		'action_icons',
 		'strikes',
 		'modes',
 		'drawn',

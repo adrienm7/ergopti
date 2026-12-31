@@ -87,6 +87,7 @@ for (const file of [
 	'mail',
 	'gestures',
 	'navigation',
+	'action_icons',
 	'statistics'
 ])
 	for (const [name, value] of Object.entries(JSON.parse(data(`${file}.json`)))) {
@@ -162,6 +163,22 @@ for (const id of androidOnly)
 		[...gestures.androidOnly].sort(),
 		'navigation.json: the actions that iOS lacks each have one reason'
 	);
+	const signs = JSON.parse(data('action_icons.json'));
+	const drawn = new Set(signs.icons.map(({ id }) => id));
+	const twins = layer.selecting.map(({ does }) => does);
+	assert.deepEqual(
+		[...known].filter((id) => id !== 'none' && !drawn.has(id) && !twins.includes(id)),
+		[],
+		'action_icons.json: each action has a sign'
+	);
+	for (const id of [...drawn, ...signs.selects])
+		assert.ok(known.has(id), `action_icons.json: no action « ${id} »`);
+	for (const { id, path } of signs.icons)
+		assert.match(
+			path,
+			/^(?:[MLHVQCOR](?:-?\d*\.?\d+ ?)+|Z)+$/,
+			`action_icons.json: the strokes of « ${id} »`
+		);
 	const whys = new Set(layer.whys.map(({ id }) => id));
 	for (const why of [layer.unknown, layer.keys, ...layer.limits.map(({ id }) => id)])
 		assert.ok(whys.has(why), `navigation.json: no reason « ${why} »`);

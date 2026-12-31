@@ -9,6 +9,7 @@ import android.graphics.Picture;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -143,6 +144,12 @@ final class KeyboardView extends View {
 
 		/** A key was tapped in the preview. */
 		void edit(String code);
+
+		/** A key of a layer sends keys, as a computer would. */
+		default void chord(String keys) {}
+
+		/** A key was touched that can do nothing here: a short line that says why. */
+		default void refused(String why) {}
 	}
 
 	/** The suggestion under a finger that may still become a long press. */
@@ -166,8 +173,67 @@ final class KeyboardView extends View {
 		if (write && t != null) host.takes(t);
 	}
 
+	/** The layer under the thumb, and the finger that keeps it open. */
+	private final LayerTouch layer = new LayerTouch(
+		new LayerTouch.Keys() {
+			public HeldLayer navigation() {
+				return Navigation.of(getContext(), layout.id);
+			}
+
+			public void layered() {
+				KeyboardView.this.layered();
+			}
+
+			public void taps() {
+				holder.done = false;
+				fire(holder);
+				invalidate();
+			}
+
+			public void types(int finger) {
+				Finger f = fingers.get(finger);
+				if (f == null) return;
+				f.layered = f.done = false;
+				f.key = find(f.sx, f.sy);
+				if (f.key != null) fire(f);
+			}
+
+			public void plays(HeldLayer.Deed deed, boolean again) {
+				String why = deed == null ? null : HeldLayer.why(deed);
+				if (why != null) host.refused(HeldLayer.reason(why));
+				else deeds.play(deed, again);
+				invalidate();
+			}
+
+			public void presses(int finger) {
+				Finger f = fingers.get(finger);
+				Board.Key k = find(f.sx, f.sy);
+				if (k != null) usual(k, f);
+			}
+
+			public void again(Runnable what) {
+				KeyboardView.this.again(what);
+			}
+		},
+		new Handler(Looper.getMainLooper())
+	);
+	private final Deeds deeds = new Deeds(
+		new Deeds.Doer() {
+			public void act(String action) {
+				host.act(action);
+			}
+
+			public void chord(String keys) {
+				host.chord(keys);
+			}
+		}
+	);
+	private Finger holder;
+
 	private static final class Finger {
 
+		/** Whether a layer took it: it writes nothing. */
+		boolean layered;
 		Board.Key key;
 		float x, y;
 		boolean done, moved, inside;
@@ -720,7 +786,7 @@ final class KeyboardView extends View {
 		// Asked once and first: at each redraw, nothing is named when nobody listens.
 		if (spoken.told()) spoken.state(
 			layout.name,
-			padded() ? "Chiffres" : sym ? "Signes" : "Lettres",
+			layer.isNavigating() ? layerName() : padded() ? "Chiffres" : sym ? "Signes" : "Lettres",
 			// The capital of a sentence is in the name of each key: told at each period, it would cover the text.
 			shift == 2 ? "Majuscules bloquées" : held() ? "Majuscule" : "Minuscules",
 			hidden() ? "Mot de passe : sans casque, les touches restent masquées" : ""
@@ -791,6 +857,7 @@ final class KeyboardView extends View {
 	}
 
 	private String said(Board.Key k) {
+		if (layer.isNavigating() && layer.covers(k)) return Navigation.said(getContext(), layer.deed(k));
 		String on =
 			(k.kind == Board.SHIFT ? shift : k.kind == Board.ALT ? alt : 0) == 0
 				? ""
@@ -817,6 +884,10 @@ final class KeyboardView extends View {
 
 	/** Presses a key without a finger on it. */
 	private void press(Board.Key k) {
+		if (layer.isNavigating() && layer.covers(k)) {
+			layer.plays(k);
+			return;
+		}
 		String other = instead(k);
 		if (other != null) layered(other);
 		else if (repeats(k.kind)) again(k.kind);
@@ -833,6 +904,7 @@ final class KeyboardView extends View {
 	}
 
 	void setLayout(Layout l) {
+		layer.stop();
 		layout = l;
 		stale = true;
 		sym = false;
@@ -1289,6 +1361,7 @@ final class KeyboardView extends View {
 		barTop = under ? keysTop + board.height() * rowH : 0;
 		round = s.getInt("round", Shared.Defaults.ROUND) * dp;
 		space = (s.getInt("space", Shared.Defaults.SPACE) * dp) / 2;
+		layer.on(board);
 		lines = (s.getInt("lines", Shared.Defaults.LINES) * dp) / 2;
 		// The bar ends where the keys do, and its buttons stand over the columns at both ends.
 		boolean whole = padded || alone || big != null;
@@ -1704,7 +1777,7 @@ final class KeyboardView extends View {
 
 	/** Whether a finger is on this key and has not used it up. */
 	private boolean struck(Board.Key k) {
-		for (Finger f : fingers.values()) if (f.key == k && !f.done && !f.draws) return true;
+		for (Finger f : fingers.values()) if (f.key == k && (!f.done || f.layered) && !f.draws) return true;
 		return false;
 	}
 
@@ -1717,9 +1790,80 @@ final class KeyboardView extends View {
 		);
 	}
 
+	/** A key of the layer under the thumb: what it does, and small in its corner the letter it has otherwise. */
+	private void drawDeed(Canvas c, Board.Key k, RectF r, boolean hit) {
+		DeedLook d = new DeedLook(getContext(), colors, layer.deed(k));
+		key(c, r, hit ? colors.pressed : see(d.fill), hit || d.selects, false, false);
+		int ink = hit ? Palette.readable(d.ink, colors.pressed, Palette.TEXT) : d.ink;
+		if (d.selects) selects(c, r, d.fill);
+		String letter = layout.show(value(k, 0));
+		float least = LAYER_LETTER * dp,
+			top = letter.isEmpty() ? 0 : least * .5f;
+		if (!letter.isEmpty()) text(c, letter, r.left + least * .75f, r.top + least * .8f, least, least, ink, false);
+		if (d.icon != null) Icons.draw(
+			c,
+			d.icon,
+			r.centerX(),
+			r.centerY() + top,
+			Math.min(r.width() - 4 * dp, Math.min(r.height() * .5f, 24 * dp)),
+			ink,
+			false
+		);
+		else if (d.text != null) text(c, d.text, r.centerX(), r.centerY() + top, 14 * dp, r.width() - 4 * dp, ink, false);
+	}
+
+	/** The edge of a key that selects. */
+	private void selects(Canvas c, RectF r, int fill) {
+		p.setStyle(Paint.Style.STROKE);
+		p.setStrokeWidth(LAYER_EDGE * dp);
+		p.setColor(Palette.readable(colors.accent, fill, Palette.SIGN));
+		float in = (LAYER_EDGE * dp) / 2;
+		RectF edge = new RectF(r.left + in, r.top + in, r.right - in, r.bottom - in);
+		float corner = Math.min(round, edge.height() / 2);
+		c.drawRoundRect(edge, corner, corner, p);
+		p.setStyle(Paint.Style.FILL);
+	}
+
+	/** The edge of a key that selects, and the letter in the corner of a key of the layer, in dp. */
+	private static final float LAYER_EDGE = (float) Shared.Tuning.LAYER_HOLD_EDGE,
+		LAYER_LETTER = Shared.Tuning.LAYER_HOLD_LETTER;
+
+	private String layerName() {
+		return Shared.Choices.LAYER_KEYS_NAME[java.util.Arrays.asList(Shared.Choices.LAYER_KEYS_ID).indexOf(layer.open())];
+	}
+
+	/** The key that keeps a layer open: its name, and the count that waits. */
+	private void drawOpener(Canvas c, Board.Key k, RectF r) {
+		String name = layerName();
+		int fill = colors.accent;
+		key(c, r, fill, true, true, false);
+		int ink = Palette.readable(colors.accentInk, fill, Palette.TEXT);
+		float room = r.width() - 4 * dp,
+			mark = layer.isLocked() && r.width() > NAMED * dp ? 18 * dp : 0;
+		if (mark > 0) Icons.draw(c, Icons.LOCK, r.left + mark, r.centerY(), mark, ink, false);
+		text(
+			c,
+			deeds.times() > 1 ? name + " ×" + deeds.times() : name,
+			r.centerX() + mark / 2,
+			r.centerY(),
+			13 * dp,
+			room - 2 * mark,
+			ink,
+			true
+		);
+	}
+
 	/** One key as it stands on the current layer, under a finger or not. */
 	private void drawKey(Canvas c, Board.Key k, RectF r, int lv, boolean hit) {
 		box(k, r);
+		if (layer.isOpener(k)) {
+			drawOpener(c, k, r);
+			return;
+		}
+		if (layer.isNavigating() && layer.covers(k)) {
+			drawDeed(c, k, r, hit);
+			return;
+		}
 		String v = value(k, lv),
 			other = instead(k);
 		// The finger stays on it: its line and its letter are shown, not a key pressed.
@@ -1768,6 +1912,7 @@ final class KeyboardView extends View {
 			if (!on && k.kind != Board.STAR && k.kind != Board.ENTER) ink = around;
 		}
 		if (hit && !still) ink = Palette.readable(ink, fill, Palette.TEXT);
+		if (other != null && Layers.selects(other)) selects(c, r, fill);
 		float x = r.centerX(),
 			y = r.centerY(),
 			w = r.width() - 4 * dp,
@@ -2891,6 +3036,7 @@ final class KeyboardView extends View {
 	private void drop(int id) {
 		Finger f = fingers.remove(id);
 		if (f == null) return;
+		if (f.layered || layer.holds(id)) layer.stop();
 		if (f.hold != null) hand.removeCallbacks(f.hold);
 		if (repeat != null) hand.removeCallbacks(repeat);
 		repeat = null;
@@ -2907,6 +3053,7 @@ final class KeyboardView extends View {
 
 	void stop() {
 		release(false);
+		layer.stop();
 		// Asked only on the page of the signs: a field that closes makes no object for it.
 		if (sym) for (Finger f : fingers.values()) if (f.signs && sym) turn();
 		swept = Float.NaN;
@@ -2961,8 +3108,12 @@ final class KeyboardView extends View {
 		boolean overlaps = next != null && (next.kind == Board.CHAR || next.kind == Board.SPACE);
 		// The letter another finger still holds is written first and changes the suggestions: the one that was seen is kept.
 		String offer = offered(x, y);
-		if (join(id, x, y)) return;
+		if (join(id, x, y)) {
+			layer.forget();
+			return;
+		}
 		flush();
+		if (taken(id, x, y)) return;
 		// Fast typing: a second finger ends the key the first one still holds. On big keys the first one may still slide: the
 		// second then waits for it.
 		if (!overlaps) {
@@ -3054,6 +3205,12 @@ final class KeyboardView extends View {
 		}
 		final int kind = f.key.kind;
 		feel.at(Feel.Touch.of(kind));
+		if (big() == null && !still && !sym && !padded() && instead(f.key) == null && alt == 0) {
+			if (layer.begins(id, f.key, prefs())) {
+				holder = f;
+				return;
+			}
+		}
 		if (
 			(kind == Board.SHIFT || kind == Board.ALT) &&
 			prefs().getBoolean("momentary", Shared.Defaults.MOMENTARY) &&
@@ -3144,6 +3301,71 @@ final class KeyboardView extends View {
 			};
 			hand.postDelayed(f.hold, prefs().getInt("hold", Shared.Defaults.HOLD));
 		}
+	}
+
+	/** Whether the layer under the thumb takes a finger that lands. */
+	private boolean taken(int id, float x, float y) {
+		if (still || alone) return false;
+		boolean bar = onBar(y) && !meantKey(x, y);
+		if (bar) {
+			// The bar works over an open layer; before, the key that was held only writes.
+			if (layer.open().equals(LayerTouch.NONE)) layer.forget();
+			else if (holder != null) holder.done = true;
+			return false;
+		}
+		Board.Key k = find(x, y);
+		if (k == null) return false;
+		Finger f = new Finger();
+		f.key = k;
+		f.x = f.sx = x;
+		f.y = f.sy = y;
+		f.at0 = touched;
+		f.layered = f.done = true;
+		// The layer may play it at once, where it fell.
+		fingers.put(id, f);
+		if (!layer.takes(id, k)) {
+			fingers.remove(id);
+			return false;
+		}
+		feel.at(Feel.Touch.of(k.kind));
+		return true;
+	}
+
+	/** A layer opened or closed under the thumb. */
+	private void layered() {
+		boolean open = !layer.open().equals(LayerTouch.NONE);
+		if (open) {
+			if (holder != null) holder.done = true;
+			deeds.fresh();
+			buzz(HapticFeedbackConstants.LONG_PRESS);
+		}
+		if (sym != layer.open().equals(LayerTouch.SIGNS)) turn();
+		forgetDrawings();
+		invalidate();
+	}
+
+	/** The usual work of a key under a layer, again while its finger stays for those that repeat. */
+	private void usual(Board.Key k, Finger at) {
+		final int kind = k.kind;
+		if (!repeats(kind)) {
+			Finger f = new Finger();
+			f.key = k;
+			f.sx = at.sx;
+			f.sy = at.sy;
+			fire(f);
+			return;
+		}
+		again(kind);
+		again(
+			new Runnable() {
+				int n;
+
+				public void run() {
+					again(kind);
+					hand.postDelayed(this, Eraser.wait(prefs(), kind, ++n));
+				}
+			}
+		);
 	}
 
 	/** What a key does before the one pressed next, in the order of the fingers: Shift counts for the letter that overlaps it. */
@@ -3363,7 +3585,7 @@ final class KeyboardView extends View {
 	}
 
 	private void slide(Finger f, float x, float y) {
-		if (f == null) return;
+		if (f == null || f.layered) return;
 		if (group.contains(f)) {
 			f.x = x;
 			f.y = y;
@@ -3387,6 +3609,7 @@ final class KeyboardView extends View {
 			boolean moved = Math.abs(y - f.y) > rowH * (float) Shared.Tuning.OVER_RISE;
 			f.swipe = moved ? Over.slide(y < f.y, over(f.key) != null, value(f.key, Over.ALTGR) != null) : 0;
 			if (f.swipe != 0 && f.hold != null) hand.removeCallbacks(f.hold);
+			if (f.swipe != 0 && f == holder) layer.forget();
 		} else if (f.key.kind == Board.SPACE && prefs().getBoolean("glide", Shared.Defaults.GLIDE)) glide(f, x, y);
 		else if (f.signs || f.key.kind == Board.PAGE) signs(f, x, y);
 	}
@@ -3408,6 +3631,7 @@ final class KeyboardView extends View {
 		int letters = f.moved || Math.abs(x - f.x) > FIRST_DP * dp ? (int) ((x - f.x) / (LETTER_DP * dp)) : 0,
 			lines = far && letters == 0 ? (int) ((y - f.y) / (LINE_DP * dp)) : 0;
 		if (letters == 0 && lines == 0) return;
+		if (f == holder && layer.isHeld() && !layer.slides()) return;
 		if (!f.moved) {
 			f.moved = true;
 			f.selects = far && held();
@@ -3488,6 +3712,7 @@ final class KeyboardView extends View {
 		f.went(x, y);
 		if (!f.draws && (Math.abs(x - f.sx) > LEFT * unit || Math.abs(y - f.sy) > LEFT * rowH)) {
 			f.draws = f.moved = true;
+			if (f == holder) layer.forget();
 			if (f.hold != null) hand.removeCallbacks(f.hold);
 		}
 		return f.draws;
@@ -3667,6 +3892,8 @@ final class KeyboardView extends View {
 			swept = Float.NaN;
 			release(true);
 		}
+		// The layer still asks where the finger is.
+		boolean kept = layer.lifts(id);
 		Finger f = fingers.remove(id);
 		if (repeat != null) {
 			hand.removeCallbacks(repeat);
@@ -3674,6 +3901,12 @@ final class KeyboardView extends View {
 		}
 		if (f == null) return;
 		if (!f.draws) motion.left(f.key, SystemClock.uptimeMillis(), calm);
+		if (kept) {
+			// A slide that selected ends the Shift it came after.
+			if (f == holder && f.selects) used();
+			invalidate();
+			return;
+		}
 		if (group.contains(f)) lifted(f);
 		else if (f.draws) drew(f);
 		else if (line.contains(f)) lineUp(f);

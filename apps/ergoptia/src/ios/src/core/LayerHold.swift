@@ -36,18 +36,18 @@ public struct LayerHold<Finger: Equatable> {
 	/// When `pass` must be called next if nothing happens before, or nil.
 	public var next: Int? {
 		if isOver { return nil }
-		return [isOpen ? nil : opensAt, others.first?.acts].compactMap { $0 }.min()
+		return [isOpen || isUsed ? nil : opensAt, others.first?.acts].compactMap { $0 }.min()
 	}
 
 	/// Time passes.
 	public mutating func pass(_ now: Int) -> [Step] {
 		if isOver { return [] }
-		var steps = !isOpen && now >= opensAt ? open() : []
+		var steps = !isOpen && !isUsed && now >= opensAt ? open() : []
 		while let other = others.first, other.acts <= now { steps.append(act(others.removeFirst().finger)) }
 		return steps
 	}
 
-	/// The key slides: it moves the cursor, so it is no tap any more.
+	/// The key slides: it moves the cursor, so it is no tap any more, and only another finger opens the layer.
 	public mutating func slide(_ now: Int) -> [Step] {
 		let steps = pass(now)
 		isUsed = true

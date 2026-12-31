@@ -11,6 +11,7 @@ TAPER
 • Une aide pour les appuis à côté : Autour d’une lettre probable, un appui un peu à côté compte pour elle.
 • Des touches qui suivent les doigts : Après 200 appuis, la zone de chaque touche se décale là où les doigts se posent.
 • Glisser sur une touche : Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.
+• La couche de navigation sous le pouce : Tant qu’un pouce maintient Espace, les lettres deviennent flèches, mots, lignes, copie et annulation.
 • Effacer mot par mot : Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas.
 • Des gestes à deux ou trois doigts : Deux ou trois doigts ensemble peuvent copier, coller, annuler ou faire autre chose au choix.
 
@@ -24,8 +25,6 @@ TAPER
 • Un signe autour du texte sélectionné : Une parenthèse, un guillemet ou une étoile tapé sur un texte sélectionné se met des deux côtés au lieu de le remplacer.
 • Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
 • Les mots de passe copiés, pendant une heure : Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.
-• Dictée : Ce qui est dit à voix haute s’écrit.
-• GIF et mèmes : Une recherche trouve un GIF ou un mème sur le site choisi.
 
 CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.

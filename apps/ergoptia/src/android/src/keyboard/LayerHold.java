@@ -56,18 +56,18 @@ final class LayerHold {
 	/** When `at` must be called next if nothing happens before. */
 	long next() {
 		if (over) return NEVER;
-		long next = open ? NEVER : opensAt;
+		long next = open || used ? NEVER : opensAt;
 		return others.isEmpty() ? next : Math.min(next, others.get(0).acts);
 	}
 
 	/** Time passes. */
 	void at(long now) {
 		if (over) return;
-		if (!open && now >= opensAt) open();
+		if (!open && !used && now >= opensAt) open();
 		while (!others.isEmpty() && others.get(0).acts <= now) act(others.remove(0));
 	}
 
-	/** The key slides: it moves the cursor, so it is no tap any more. */
+	/** The key slides: it moves the cursor, so it is no tap any more, and only another finger opens the layer. */
 	void slides(long now) {
 		at(now);
 		used = true;

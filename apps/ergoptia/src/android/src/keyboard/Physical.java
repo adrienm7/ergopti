@@ -66,8 +66,18 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 	private boolean caps, lock;
 	/** Two modifiers pressed and released with nothing between them, which may have an action of their own. */
 	private ReleaseChord pair;
-	/** How many times the next key of the layer acts. */
-	private int times = 1;
+	/** What the keys of the layer do. */
+	private final Deeds deeds = new Deeds(
+		new Deeds.Doer() {
+			public void act(String action) {
+				k.act(action);
+			}
+
+			public void chord(String keys) {
+				Physical.this.chord(keys);
+			}
+		}
+	);
 	private long last;
 	private final Runnable due = new Runnable() {
 		public void run() {
@@ -301,7 +311,7 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 					k.struck(e.what);
 					break;
 				case LAYER:
-					times = 1;
+					deeds.fresh();
 					break;
 				case LAYER_KEY:
 					if (e.edge != Event.Type.UP) layer(e.what, e.edge == Event.Type.REPEAT);
@@ -424,21 +434,11 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 		String code = Navigation.code(name);
 		// A physical keyboard has the key another one would borrow from.
 		HeldLayer.Deed d = navigation().binding(code) == null ? null : navigation().of(code, false);
-		if (d == null || HeldLayer.why(d) != null || Gestes.NONE.equals(d.action)) return;
-		if (d.count > 0) {
-			times = d.count;
-			return;
-		}
-		if (again && !d.repeats) return;
-		int n = d.repeats ? times : 1;
-		times = 1;
-		for (; n > 0; n--) {
-			if (!d.isSent()) act(d.action);
-			else for (String chord : d.chords) chord(chord);
-		}
+		deeds.play(d, again);
 	}
 
-	private void chord(String keys) {
+	/** Sends keys with those held now, as a layer writes them. */
+	void chord(String keys) {
 		int state = state();
 		String[] f = keys.split("\\+");
 		for (int i = 0; i < f.length - 1; i++) state |= Places.state("left_" + f[i]);

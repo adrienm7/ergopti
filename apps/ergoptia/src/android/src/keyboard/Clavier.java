@@ -3869,6 +3869,18 @@ public class Clavier
 	}
 
 	@Override
+	public void chord(String keys) {
+		last = null;
+		words.lift();
+		physical.chord(keys);
+	}
+
+	@Override
+	public void refused(String why) {
+		said(why);
+	}
+
+	@Override
 	public void said(String message) {
 		notice = message;
 		toFix = false;

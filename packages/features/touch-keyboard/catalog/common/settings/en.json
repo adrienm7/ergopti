@@ -31,6 +31,14 @@
 			"label": "Slide further on Space",
 			"help": "Up or down, the cursor changes line. The faster the finger, the further it goes. After Shift, the text is selected"
 		},
+		"layerKey_Space": {
+			"label": "Hold Space",
+			"help": "Opens a layer under the other fingers while Space stays down. A short press always writes a space. Two presses, the second one held, keep the layer open"
+		},
+		"layerMirror": {
+			"label": "Navigation as in a mirror",
+			"help": "The arrows come under the left hand"
+		},
 		"signSlide": {
 			"label": "Slide from ?123 to a sign",
 			"help": "Writes the sign where the finger lifts, then the letters come back"

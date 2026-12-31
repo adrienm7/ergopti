@@ -124,6 +124,25 @@
 						"platforms": ["android"]
 					},
 					{
+						"type": "choice",
+						"id": "layerKey_Space",
+						"label": "Maintenir Espace",
+						"help": "Ouvre une couche sous les autres doigts tant que l’espace reste appuyé. Un appui court écrit toujours une espace. Deux appuis, le second maintenu, gardent la couche ouverte",
+						"choices": "choices.layerKeys",
+						"default": "nav"
+					},
+					{
+						"type": "switch",
+						"id": "layerMirror",
+						"label": "Navigation en miroir",
+						"help": "Les flèches passent sous la main gauche",
+						"default": false,
+						"when": {
+							"id": "layerKey_Space",
+							"in": ["nav"]
+						}
+					},
+					{
 						"type": "switch",
 						"id": "signSlide",
 						"label": "Glisser de ?123 à un signe",
