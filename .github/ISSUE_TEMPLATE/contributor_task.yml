@@ -21,7 +21,6 @@ body:
         - actions-catalog
         - ai
         - analyzer
-        - app
         - apps
         - clipboard
         - corpus
@@ -29,6 +28,7 @@ body:
         - editor
         - emulator
         - ergopti-core
+        - ergoptia
         - ergotype
         - ergotype-engine
         - format
