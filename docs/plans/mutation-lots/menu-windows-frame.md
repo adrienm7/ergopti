@@ -42,21 +42,25 @@ Branch `mutation/menu-windows-frame-fin`, started from the end of
 Per part: `node tools/mutation/run.cjs tools/mutation/modules/menu-windows-engine.mutation.json
 --workers=4 --check-equivalents --rejudge-unnamed --prove-kept --file=<file> --shard=<i>/8`.
 
-| File                                   | Mutants | Killed | Equivalent | Timeout | Invalid | Score |
-| -------------------------------------- | ------: | -----: | ---------: | ------: | ------: | ----: |
-| `dispatcher.ahk`, `population.ahk`     |    1465 |   1417 |         38 |       9 |       1 | 100 % |
-| `manifest_menu.ahk`, parts 1 to 4 of 8 |    3098 |   2977 |        111 |       8 |       2 | 100 % |
+| File                               | Mutants | Killed | Equivalent | Timeout | Invalid | Score |
+| ---------------------------------- | ------: | -----: | ---------: | ------: | ------: | ----: |
+| `dispatcher.ahk`, `population.ahk` |    1465 |   1417 |         38 |       9 |       1 | 100 % |
+| `manifest_menu.ahk`, eight parts   |    6067 |   5838 |        213 |      14 |       2 | 100 % |
+| the ten other files                |    3138 |   3063 |         68 |       6 |       1 | 100 % |
+| `tray/adapters/menu.ahk`           |     423 |    409 |         14 |       0 |       0 | 100 % |
 
-- Parts 5 to 8 (3096 mutants) and the other files of `menu/engine` are measured on the branch
-  `mutation/menu_windows_frame_b`.
-- Three survivors of parts 1 to 3: one had no test (a list drawn in slices compares its captions
-  once), two are equivalent (omitted list providers left as the empty string). After these changes
-  the four parts ran again without `--check-equivalents`, which left the entries out.
-- `--prove-kept`: 691 kept kills of the first two files to prove, 2 did not hold and were judged
-  again, both killed. The parts of `manifest_menu.ahk` had none to prove: all were judged afresh.
-- A part never names its stale entries. Those of parts 1 to 4 were compared with the verdict of
-  their own mutant: no test kills one. Six got no verdict from the run and rest on reading alone:
-  lines 72 (two), 2723 (two), 2724 and 3362.
+- The first line was measured on `d67d3b4225`, whose two sources have not changed since. The others were
+  measured on `04ccd9ab3a`, after the removals of point 6, each part in one container; the last with
+  `menu-windows-tray-clipboard.mutation.json`.
+- Four mutants of `manifest_menu.ahk` lived there: the checks that killed them had left with the dead
+  code. `test_manifest_menu_refused_rows_behaviour.ahk` kills them, each judged again alone by the tool.
+- No entry is stale: each was compared with the verdict of its own mutant, since a part never names them.
+- Lines 2639 and 3277 (equivalents) do not end within two hours: their tests were dealt over four
+  workers. Both survived, once; three tests of the keyboard layout matrix gave no result there, with or
+  without the mutant.
+- `--prove-kept`: 691 kept kills of the first two files to prove, 2 did not hold and were judged again,
+  both killed. The other files had none to prove: all were judged afresh.
+- The verdicts are on the branch `coordination`, in `replay/menu_windows_frame_b/`.
 
 ## The lines no test ran
 
