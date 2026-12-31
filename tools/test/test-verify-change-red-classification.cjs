@@ -99,6 +99,7 @@ function reportCli(
 		if (name === 'node:fs') return { ...fs, existsSync: () => false };
 		// It reads real commits; this fixture's range names none.
 		if (name === '../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };
+		if (name === './lib/diff-text.cjs') return { diffTextReader: () => () => '' };
 		if (name === './lib/nearest-ahk-tests.cjs') return { nearestAhkTests: (tests) => tests };
 		// The range's changed paths, as Git's inventory reader returns them.
 		if (name === '../lib/host/git-paths.cjs') return { gitPaths: () => [...files] };

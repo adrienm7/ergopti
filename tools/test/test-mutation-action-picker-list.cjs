@@ -240,12 +240,16 @@ test('a search typed before the catalogue arrives says nothing matches', () => {
 });
 
 test('the count and the empty line follow what can be picked', () => {
-	const page = loadPage().init();
-	assert.strictEqual(text(page, 'count'), '6');
+	const page = loadPage();
+	page.context._i18n_strings = { 'common.search_results': 'Results: {1}' };
+	page.init();
+	page.settle();
+	assert.strictEqual(text(page, 'count'), 'Results: 6');
 	assert.strictEqual(page.el('empty').hidden, true);
 	assert.strictEqual(text(page, 'empty'), '');
 	page.typeInto('search', 'zzz');
-	assert.strictEqual(text(page, 'count'), '');
+	page.settle();
+	assert.strictEqual(text(page, 'count'), 'Results: 0');
 	assert.strictEqual(page.el('empty').hidden, false);
 	assert.strictEqual(text(page, 'empty'), 'Nothing matches');
 	assert.strictEqual(page.el('search').getAttribute('aria-controls'), '');

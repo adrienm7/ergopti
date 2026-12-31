@@ -152,6 +152,12 @@ local function ask_keychain(on_answer, asked)
 	end)
 end
 
+-- What the vault and the backup file are sealed with
+local CIPHER = { digest = Sha256.digest, random = Random.bytes, aes_encrypt = Aes.encrypt, aes_decrypt = Aes.decrypt }
+
+--- @return table ports { digest, random, aes_encrypt, aes_decrypt }
+function M.cipher() return CIPHER end
+
 --- Reads this device's key from the Keychain, then the vault file again.
 --- @param on_done function Receives (state, reason).
 --- @param asked boolean Whether a person asked for it.
@@ -181,13 +187,8 @@ end
 --- @return string state The state right now: "absent", "locked" or "unlocked".
 function M.open(metrics_dir, cipher, on_done)
 	assert(_keyring == nil, "the metrics vault is already open")
-	assert(type(metrics_dir) == "string" and metrics_dir ~= "", "the metrics vault needs its folder")
-	local path = metrics_dir:gsub("/+$", "") .. "/" .. Keyring.FILE_NAME
-	_keyring = Keyring.new({
-		digest = Sha256.digest,
-		random = Random.bytes,
-		aes_encrypt = Aes.encrypt,
-		aes_decrypt = Aes.decrypt,
+	local path = require("metrics.engine.privacy.vault_file").path_in(metrics_dir)
+	_keyring = Keyring.new(setmetatable({
 		store_get = store_get,
 		store_put = store_put,
 		read_file = function() return read_text(path) end,
@@ -195,7 +196,8 @@ function M.open(metrics_dir, cipher, on_done)
 		read_copy = function() return read_text(own_path(COPY_FILE)) end,
 		write_copy = function(text) return write_text(own_path(COPY_FILE), text) end,
 		warn = function(message) Logger.warn(LOG, "%s", message) end,
-	})
+	}, { __index = CIPHER }))
+
 	Logger.start(LOG, "Opening the metrics vault…")
 	local state = _keyring.load()
 	cipher.attach_vault(_keyring)

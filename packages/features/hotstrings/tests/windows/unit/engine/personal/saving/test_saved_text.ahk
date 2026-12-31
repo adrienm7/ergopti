@@ -230,3 +230,21 @@ _PSV_ReadBack() {
 		AssertTrue(Saved(Line) == "! personal-projection-mismatch", Line . " gives " . Saved(Line))
 }
 Test("personal save: a text that does not read back as it was asked is never written (personal-save-text)", _PSV_ReadBack)
+
+; The file is the user's: a writer that adds a byte order mark must not add one to it.
+_PST_NoMarkAdded() {
+	Mark := Chr(0xFEFF), Source := '[[a]]`n"x" = { output = "y" }`n'
+	Marked(This, Args*) {
+		Patched := (Func.Prototype.Call)(TOML_BuildConfigDocumentCandidate, Args*).Clone()
+		Patched["content"] := Mark . LTrim(Patched["content"], Mark)
+		return Patched
+	}
+	Saved(Text) {
+		Data := ReadPersonalToml(true, 0, Text)
+		return _EXP_WithPorts(Map(TOML_BuildConfigDocumentCandidate, Marked),
+			() => _PersonalTomlPreserveModel(Text, Data, _PersonalTomlCanonicalSectionOrder(Data, &Detail)))
+	}
+	AssertTrue(SubStr(Saved(Source), 1, 1) != Mark, "a file without a mark gets none")
+	AssertTrue(SubStr(Saved(Mark . Source), 1, 1) == Mark, "a file that had one keeps it")
+}
+Test("saved text: a save adds no byte order mark", _PST_NoMarkAdded)

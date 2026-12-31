@@ -37,6 +37,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
+const { loadSearchStatus } = require('./support/search-status-page.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCRIPT = path.join(ROOT, repoPaths.rel('lab.ui'), 'action_picker', 'script.js');
@@ -178,6 +179,7 @@ function loadPage() {
 		fs.readFileSync(path.join(ROOT, repoPaths.rel('lab.ui'), 'value_check.js'), 'utf8'),
 		page
 	);
+	loadSearchStatus(page);
 	vm.runInContext(fs.readFileSync(SCRIPT, 'utf8'), page, { filename: SCRIPT });
 	for (const fn of docListeners.DOMContentLoaded || []) fn();
 	return page;

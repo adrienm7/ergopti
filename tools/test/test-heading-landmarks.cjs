@@ -69,6 +69,7 @@ cases.push([
 	},
 	['contentinfo landmark footer begins with the empty live region p#status']
 ]);
+cases.push([{ stuckStarts: ['main begins with input#on'] }, ['main begins with input#on']]);
 cases.push([{ footerStatus: 'status' }, ['the footer opens with its status line status']]);
 for (const role of NAMED_ROLES)
 	cases.push([

@@ -117,8 +117,7 @@ _KLSR_Native() {
 	OnMessage(WM_INPUTLANGCHANGEREQUEST, Record)
 	try {
 		Window.Show("w120 h60")
-		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000) != 0)
+		TestWindowInFront(Window.Hwnd)
 		AssertEqual(1, KLS_Select(KLS_ActiveId()), "an installed layout is requested")
 		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !Seen.Length && A_TickCount < Deadline

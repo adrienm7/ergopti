@@ -188,10 +188,14 @@ _HIS_Undecodable() {
 	_HIR_With(Source, Body)
 	Body(Path) {
 		global _SharedDir
-		Saved := _SharedDir
+		; The folder of the file has no index of its own: the driver's answers for it
+		Saved := _SharedDir, Index := _HotstringsIndexSource()
 		SplitPath(Path, , &Folder)
 		_SharedDir := Folder
-		try {
+		try _HUI_With([[_HotstringsIndexSource, (*) => Index]], Read)
+		finally _SharedDir := Saved
+		Read() {
+			AssertTrue(HotstringsLanguagePacks().Length > 0, "the first reader of the languages keeps what it finds")
 			for Kind in ["category", "pack"] {
 				Triggers := Map()
 				Count := Kind == "pack" ? _RegisterExtPackTriggers(Path, "pack", Map(), Triggers) : _RegisterCategoryTriggers("rolls", Map(), Triggers, Path)
@@ -199,7 +203,7 @@ _HIS_Undecodable() {
 				AssertTrue(Triggers.Has("ab1") && Triggers.Has("ab2"), Kind)
 				AssertFalse(Triggers.Has("no1") || Triggers.Has("no2"), Kind . ": what never fires has no preview")
 			}
-		} finally _SharedDir := Saved
+		}
 	}
 }
 Test("trigger sources: an entry whose text cannot be decoded has no preview (index-sources)", _HIS_Undecodable)

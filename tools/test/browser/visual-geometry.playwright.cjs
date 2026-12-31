@@ -38,6 +38,7 @@ const path = require('node:path');
 const { name } = require('../../lib/product/products.cjs');
 const { SETS, proveFonts, withMeasuredFonts } = require('../lib/measured-fonts.cjs');
 const { LANGUAGES, measureDocument } = require('../lib/visual-geometry/views.cjs');
+const { checkClosedPanels } = require('./site-reading-check.cjs');
 const { proveRules } = require('../lib/visual-geometry/proofs.cjs');
 const { walkApp, walkSite } = require('../lib/visual-geometry/walks.cjs');
 const {
@@ -110,6 +111,7 @@ async function measure(options, browser) {
 	let renderings = 0;
 	await proveFonts(browser, options.fonts);
 	await proveRules(browser);
+	await checkClosedPanels(browser);
 	const walk = options.part === 'app' ? walkApp : walkSite;
 	const times = await walk({ ...options, browser, workers: WORKERS }, async (rendering) => {
 		renderings++;

@@ -56,7 +56,7 @@ end
 
 helpers.describe("file panels", function()
 	helpers.it("opens one file of the kind's types", function()
-		local kinds = { workflows = '"json"', png = '"png"', preset = '"json"', statistics = '"metrics-transfer"',
+		local kinds = { workflows = '"json"', png = '"png"', preset = '"json"', backup = '"backup"',
 			images = '"png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "heic"' }
 		for kind, types in pairs(kinds) do
 			with_panel(function(f)

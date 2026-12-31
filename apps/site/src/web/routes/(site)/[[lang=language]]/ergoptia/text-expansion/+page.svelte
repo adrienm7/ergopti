@@ -70,6 +70,7 @@
 		<a class="more" {...link(ROUTES.variables)}
 			>{t('expansion.own.link', { count: data.variables })}</a
 		>
+		<a class="more" {...link(ROUTES.extension)}>{t('expansion.own.extension')}</a>
 	</p>
 </Section>
 

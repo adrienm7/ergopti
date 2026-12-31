@@ -10,6 +10,7 @@
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\..\fs\scratch_folder.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\support\platform_child.ahk
 
 global _BTP_TEMPLATE := '{`n`t"a": "un",`n`t"b.c": "deux: \"x\": y",`n`t"d": "trois"`n}`n'
 global _BTP_OTHER := '{`n`t"a": "é 😀",`n`t"b.c": "",`n`t"e": "three"`n}`n'
@@ -129,3 +130,11 @@ _BTP_StartsOnWholeTexts(Folder) {
 	AssertTrue(_Bundle_VerifyStaging(Folder, Inventory), "the whole text")
 }
 Test("bundle: a text cut short or without its keys is never taken for the shipped one (bundle-template)", CoreScratchFolder.Bind(_BTP_StartsOnWholeTexts))
+
+; Only a compiled build names the files that lost their keys: a process of its own
+; stands for one, fixtures/platform_child_bundle_template.ahk.
+_BTP_CompiledBuild() {
+	PlatformChildExpect("bundle_template.ahk", "restore", "write C:\staging\texts\b.json",
+		StrReplace(_BTP_OTHER, "`n", "/"), "restored 1")
+}
+Test("bundle: a compiled build restores the files it names itself (bundle-template)", _BTP_CompiledBuild)

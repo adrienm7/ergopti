@@ -4226,6 +4226,7 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
+						"While the typing statistics are on, the computers offer the words written often in the last months, without a setting or a file more. A word that looks like a mistake is never offered, and turning the statistics off or erasing them makes every one of them go at once.",
 						"Windows, macOS and Linux have the choices of the phones: a correction typed, only offered or never, how sure it must be, the grammar, how many times a word is written before it is offered, the word that usually follows, and no coarse word.",
 						"Enter, Tab and the shortcuts that send correct the last word first, and the Backspace after Enter gives it back.",
 						"A letter erased twice at the same place is trusted as typed, and a site, a file or the start of an address keeps its letters.",
@@ -12316,6 +12317,164 @@
 			}
 		},
 		{
+			"name": "backup",
+			"package_name": "@ergopti/backup",
+			"kind": "package",
+			"group": "services",
+			"parent": null,
+			"dir": "packages/services/backup",
+			"description": "Saves settings, hotstrings, layouts, learned words and statistics in one encrypted file, and brings them back on another computer.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A web page has no folder of the program to save or to bring back."
+				}
+			},
+			"entry": "packages/services/backup/src/common/backup_job.lua",
+			"test": "npm run test:format-versions",
+			"where": [
+				{
+					"task": "Change a constant of the backup file",
+					"path": "catalog/common/backup.json"
+				},
+				{
+					"task": "Change the format of the backup file",
+					"path": "src/common/backup_file.lua"
+				},
+				{
+					"task": "Change what is saved and restored on macOS and Linux",
+					"path": "src/common/backup_job.lua"
+				},
+				{
+					"task": "Change what is saved and restored on Windows",
+					"path": "src/windows/backup_job.ahk"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/backup",
+				"summary": "Saves settings, hotstrings, layouts, learned words and statistics in one encrypted file, and brings them back on another computer.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "One file takes what a person made and what the program learned to a new computer,\nfrom Windows, macOS or Linux to any of the three. The module owns the file's format\nand the order of the work. The settings themselves are copied and put back by the\nupdater's configuration backup, the learned words are joined by the dictionary, and\nthe statistics travel through the steps of the metrics package."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "- `src/common/backup_job.lua` (macOS and Linux): `new(ports)` gives `save`, `open` and\n  `restore`. `src/windows/backup_job.ahk` gives `Backup_Save`, `Backup_Open` and\n  `Backup_Restore`.\n- `src/common/backup_commands.lua` and `src/windows/backup_commands.ahk`: the questions of\n  the three rows of the Configuration menu, their order, and the sentence of each refusal.\n- `src/common/backup_file.lua` and `src/windows/backup_file.ahk`: the header alone. The\n  format and its reasons are written at the top of the first one.\n\nThe password chosen for a file and the recovery code of the statistics each open it.\nNobody can open it without one of them."
+					},
+					{
+						"heading": "A file from somebody else",
+						"markdown": "A backup can hold `.ahk` files, which the program runs on Windows, `.lua` files, which it\nruns on macOS and Linux, workflows, which can run a command, and keys bound to an action that starts a program. A restore therefore:\n\n- reads the list of the archive before it unpacks it, and refuses an entry that leaves its\n  folder or that is a link;\n- asks before it brings code that is not already there, byte for byte. Without an answer\n  `restore` changes nothing and answers `asks_code` (is there code this computer runs, which\n  other systems run the rest, how many such keys);\n- asks about the code of every system, and says which one runs it: a settings folder shared\n  with a Windows PC would carry a restored `.ahk` file there;\n- without the code, leaves out the code of every system, and takes the value of these keys\n  out of `config.toml`: such a key then starts nothing. One whose value is already here is not asked about;\n- without the code, leaves off the switches of `config.toml` that run it, unless they were\n  already on here.\n\nThe kinds of files and the switches are in `config_backup.personal_code` of\n`packages/services/updater/catalog/common/defaults.json`. The actions that start a program\nare those marked `launches` in `packages/features/actions/catalog/common/actions.toml`."
+					},
+					{
+						"heading": "A restore that is cut",
+						"markdown": "- What a restore replaces is saved first, in the `backups` folder of the settings, and the\n  last message says in which folder.\n- `backups/restore-unfinished.json` exists from before the first file is written until after\n  the last one. A write that fails puts everything back at once. After a power cut, the next\n  start puts everything back before it reads the settings, then says so once. The settings\n  are then all the old ones or all the new ones.\n- Words and statistics are only ever added, before the settings: a cut can leave them added,\n  and restoring again adds nothing twice. This is accepted.\n- When the disk refuses to delete that file after everything is back, the error is in the\n  logs and the next start puts everything back again. This is accepted too: what was\n  changed since then is lost, but the settings stay whole.\n\n`packages/services/updater/src/common/engine/config_backup/unfinished.lua` does it, and\n`src/windows/engine/config_backup_unfinished.ahk` on Windows."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/backup.json` holds the constants of the format: they are already on\npeople's disks, so a change of one needs a new version. `npm run gen` projects them into\n`_generated/backup_data.lua` and into the Windows driver."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "The same cases run on the three computers, through the real shell, tar and openssl on\nmacOS and Linux, and through CNG and tar on Windows. All of them open the file of\n`apps/ergoptia/src/common/tests/corpus/backup/backup_vectors.json`.\n\n- `tests/linux/` and `tests/macos/` run the shared contract\n  `apps/ergoptia/src/common/tests/lua/backup/backup_job_contract.lua`.\n- `tests/windows/` holds the Windows cases."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- How to save something new: add it to the folder `gather` fills in\n  `src/common/backup_job.lua` and `_Backup_Gather` in `src/windows/backup_job.ahk`, bring\n  it back in both restores, then add it to the shared vector."
+					}
+				],
+				"examples": []
+			},
+			"translations": {
+				"fr": {
+					"description": "Sauvegarde les réglages, les raccourcis de texte, les dispositions, les mots appris et les statistiques dans un seul fichier chiffré, et les restaure sur un autre ordinateur.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Un seul fichier emporte vers un nouvel ordinateur ce qu’une personne a fait et ce que le programme a appris. Il va\nde Windows, macOS ou Linux vers n’importe lequel des trois. Le module possède le format du fichier et l’ordre du\ntravail. Les réglages eux-mêmes sont copiés et remis par la sauvegarde de configuration des mises à jour.\nLes mots appris sont réunis par le dictionnaire, et les statistiques voyagent par les étapes du paquet des statistiques."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "- `src/common/backup_job.lua` (macOS et Linux) : `new(ports)` donne `save`, `open` et `restore`.\n  `src/windows/backup_job.ahk` donne `Backup_Save`, `Backup_Open` et `Backup_Restore`.\n- `src/common/backup_commands.lua` et `src/windows/backup_commands.ahk` : les questions des trois lignes du menu\n  Configuration, leur ordre et la phrase de chaque refus.\n- `src/common/backup_file.lua` et `src/windows/backup_file.ahk` : l’en-tête seul. Le format et ses raisons sont\n  écrits en haut du premier.\n\nLe mot de passe choisi pour un fichier et le code de secours des statistiques l’ouvrent chacun. Sans l’un des\ndeux, personne ne peut l’ouvrir."
+						},
+						{
+							"heading": "Un fichier qui vient de quelqu’un d’autre",
+							"markdown": "Une sauvegarde peut contenir des fichiers `.ahk`, que le programme exécute sous Windows, et des\nfichiers `.lua`, qu’il exécute sous macOS et Linux. Elle peut\naussi contenir des workflows, qui peuvent lancer une commande, et des touches liées à une action\nqui lance un programme.\nUne restauration :\n\n- lit donc la liste de l’archive avant de l’ouvrir, et refuse une entrée qui sort de son\n  dossier ou qui est un lien ;\n- pose une question avant d’apporter du code qui n’est pas déjà là, à l’octet près. Sans\n  réponse, `restore` ne change rien et renvoie `asks_code` (y a-t-il du code que cet\n  ordinateur exécute, quels autres systèmes exécutent le reste, et combien de ces touches) ;\n- pose la question pour le code de tous les systèmes, et dit lequel l’exécute : un dossier de\n  réglages partagé avec un PC Windows y porterait un fichier `.ahk` restauré ;\n- sans le code, laisse de côté le code de tous les systèmes, et retire de `config.toml` la valeur de ces touches : une telle touche ne lance\n  alors rien. Celle dont la valeur est déjà ici ne fait l’objet d’aucune question ;\n- sans le code, laisse éteints les réglages de `config.toml` qui l’exécutent, sauf s’ils\n  étaient déjà allumés ici.\n\nLes sortes de fichiers et ces réglages sont dans `config_backup.personal_code` de\n`packages/services/updater/catalog/common/defaults.json`. Les actions qui lancent un programme\nsont celles marquées `launches` dans `packages/features/actions/catalog/common/actions.toml`."
+						},
+						{
+							"heading": "Une restauration coupée",
+							"markdown": "- Ce qu’une restauration remplace est d’abord gardé, dans le dossier `backups` des réglages,\n  et le dernier message dit dans quel dossier.\n- `backups/restore-unfinished.json` existe depuis l’instant avant le premier fichier écrit\n  jusqu’à l’instant après le dernier. Une écriture qui échoue remet tout en place aussitôt.\n  Après une coupure de courant, le démarrage suivant remet tout en place avant de lire les\n  réglages, puis le dit une fois. Les réglages sont alors tous les anciens ou tous les\n  nouveaux.\n- Les mots et les statistiques sont seulement ajoutés, avant les réglages : une coupure peut\n  les laisser ajoutés, et une nouvelle restauration n’ajoute rien deux fois. C’est accepté.\n- Quand le disque refuse d’effacer ce fichier alors que tout est revenu, l’erreur est dans les\n  logs et le démarrage suivant remet tout en place une nouvelle fois. C’est accepté aussi : ce\n  qui a changé depuis est perdu, mais les réglages restent entiers.\n\n`packages/services/updater/src/common/engine/config_backup/unfinished.lua` s’en charge, et\n`src/windows/engine/config_backup_unfinished.ahk` sous Windows."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/backup.json` contient les constantes du format. Elles sont déjà sur les disques des\ngens, donc en changer une demande une nouvelle version. `npm run gen` les projette dans `_generated/backup_data.lua` et dans le\npilote Windows."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les mêmes cas tournent sur les trois ordinateurs, avec le vrai shell, tar et openssl sous macOS et Linux, et avec\nCNG et tar sous Windows. Tous ouvrent le fichier de\n`apps/ergoptia/src/common/tests/corpus/backup/backup_vectors.json`.\n\n- `tests/linux/` et `tests/macos/` exécutent le contrat partagé\n  `apps/ergoptia/src/common/tests/lua/backup/backup_job_contract.lua`.\n- `tests/windows/` contient les cas de Windows."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Comment sauvegarder quelque chose de nouveau : l’ajouter au dossier que `gather` remplit dans\n  `src/common/backup_job.lua` et `_Backup_Gather` dans `src/windows/backup_job.ahk`, le remettre dans les deux\n  restaurations, puis l’ajouter au vecteur partagé."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Created."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "new",
+						"kind": "function",
+						"signature": "new(ports)",
+						"description": "Builds one driver's backup jobs.\n  keyring = function() -> the open vault_keyring instance or nil,\n  tool = function(name) -> string: a program of TOOLS as a shell word,\n  run = function(script, args, on_done(ok, stdout)): a /bin/sh child, its arguments apart,\n  work_folder = function() -> string|nil: a new folder no one else can read,\n  remove_work = function(path), write = function(path, text) -> boolean: a private file,\n  read = function(path, count) -> string|nil: its first bytes,\n  metrics_dir = function() -> string, json = { decode, encode }, log = function(message),\n  devices = function() -> { { id, folder, bytes } }, listed: false when the disk refused to list some,\n  cipher = function() -> { digest, random, aes_encrypt, aes_decrypt }: the ports of vault_keyring.lua,\n  old_openssl = boolean: whether this system may have an openssl without PBKDF2,\n  system = string, app_version = function() -> string, now = function() -> string: UTC, ISO 8601,\n  make_folder = function(path) -> boolean,\n  save_settings = function(folder) -> boolean, reason: copies them into a new folder,\n  holds_code = function(folder) -> { code = boolean, elsewhere = { system }, launchers = count }|false|nil, reason: the code\n    and the keys that start a program they bring and that are not here,\n  restore_settings = function(folder, system, with_code) -> boolean, reason, { path }: from the system that\n    made them, and where what they replaced is kept,\n  words_ready = function() -> boolean, words = function() -> string|nil, reason: \"\" when none,\n  bring_words = function(text) -> table|nil, reason }",
+						"params": [
+							{
+								"name": "ports",
+								"type": "table",
+								"optional": false,
+								"description": "{"
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "jobs { save, open, restore }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/backup/src/common/backup_job.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "clipboard",
 			"package_name": "@ergopti/clipboard",
 			"kind": "package",
@@ -13253,7 +13412,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `catalog/common/db/`: `schema.sql`, `media_schema.sql`, `purge_schema.sql`,\n  `migrations/` and `queries.sql`, the named keystats queries every driver\n  runs.\n- `catalog/common/ledger_rows.json`: the ledger row rule (when a typing row\n  closes, which keystroke metadata it keeps), generated by\n  `tools/codegen/metrics/codegen-ledger-rows.cjs` into\n  `_generated/journal/row_format_data.lua` and the Windows driver's\n  `_generated/ledger_rows.ahk`; `src/common/journal/row_format.lua` applies it.\n- `catalog/common/vault.json`: the constants of the encrypted vault, of the\n  statistics transfer file and of the statistics copy, generated by\n  `tools/codegen/metrics/codegen-metrics-vault.cjs` into\n  `_generated/privacy/vault_data.lua` and the Windows driver's\n  `_generated/metrics_vault.ahk`.\n- `catalog/common/hotstring_families.json`: the hotstring families and the text\n  naming each, generated with the shipped catalog's language packs by\n  `tools/codegen/hotstrings/codegen-hotstring-families.cjs` into\n  `_generated/privacy/hotstring_family_data.lua`,\n  `_generated/web/metrics_hotstring_families.js` and the Windows driver's\n  `_generated/hotstring_families.ahk`. A shipped category without a family stops\n  the build.\n- `catalog/common/keystats_tokens.json` and `keystats_roi_lowercase.json`: the\n  n-gram markers and the trigger lowercasing profile the codegens project.\n- `catalog/common/wpm_widget/constants.toml`: the typing-speed widget's canon\n  (its README explains each section).\n- `schema/metrics_manifest_contract.json` and `schema/studio_ngrams.json`: the\n  dashboard manifest contract and the layout editor's « My typing » payload.\n- `_generated/`: `queries.lua`, `privacy/tokens_data.lua`, `privacy/roi_case.lua`,\n  `privacy/roi_policy_core.lua`, `view/studio_ngrams_contract.lua` and the app\n  category aliases (JSON, and `web/` for the dashboards' script), written by\n  `npm run gen`."
+						"markdown": "- `catalog/common/db/`: `schema.sql`, `media_schema.sql`, `purge_schema.sql`,\n  `migrations/` and `queries.sql`, the named keystats queries every driver\n  runs.\n- `catalog/common/ledger_rows.json`: the ledger row rule (when a typing row\n  closes, which keystroke metadata it keeps), generated by\n  `tools/codegen/metrics/codegen-ledger-rows.cjs` into\n  `_generated/journal/row_format_data.lua` and the Windows driver's\n  `_generated/ledger_rows.ahk`; `src/common/journal/row_format.lua` applies it.\n- `catalog/common/vault.json`: the constants of the encrypted vault and of the\n  daily copy, generated by\n  `tools/codegen/metrics/codegen-metrics-vault.cjs` into\n  `_generated/privacy/vault_data.lua` and the Windows driver's\n  `_generated/metrics_vault.ahk`.\n- `catalog/common/hotstring_families.json`: the hotstring families and the text\n  naming each, generated with the shipped catalog's language packs by\n  `tools/codegen/hotstrings/codegen-hotstring-families.cjs` into\n  `_generated/privacy/hotstring_family_data.lua`,\n  `_generated/web/metrics_hotstring_families.js` and the Windows driver's\n  `_generated/hotstring_families.ahk`. A shipped category without a family stops\n  the build.\n- `catalog/common/keystats_tokens.json` and `keystats_roi_lowercase.json`: the\n  n-gram markers and the trigger lowercasing profile the codegens project.\n- `catalog/common/wpm_widget/constants.toml`: the typing-speed widget's canon\n  (its README explains each section).\n- `schema/metrics_manifest_contract.json` and `schema/studio_ngrams.json`: the\n  dashboard manifest contract and the layout editor's « My typing » payload.\n- `_generated/`: `queries.lua`, `privacy/tokens_data.lua`, `privacy/roi_case.lua`,\n  `privacy/roi_policy_core.lua`, `view/studio_ngrams_contract.lua` and the app\n  category aliases (JSON, and `web/` for the dashboards' script), written by\n  `npm run gen`."
 					},
 					{
 						"heading": "Tests",
@@ -13319,7 +13478,7 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "- `catalog/common/db/` : `schema.sql`, `media_schema.sql`, `purge_schema.sql`, `migrations/` et `queries.sql`, les\n  requêtes keystats nommées que tous les pilotes exécutent.\n- `catalog/common/ledger_rows.json` : la règle des lignes du journal de frappe (quand une ligne se ferme, quelles\n  métadonnées elle garde pour chaque frappe). Le script `tools/codegen/metrics/codegen-ledger-rows.cjs` en génère\n  `_generated/journal/row_format_data.lua` et le `_generated/ledger_rows.ahk` du pilote Windows, et\n  `src/common/journal/row_format.lua` l’applique.\n- `catalog/common/vault.json` : les constantes du coffre chiffré, du fichier de transfert des statistiques et de la\n  copie des statistiques. `tools/codegen/metrics/codegen-metrics-vault.cjs` en génère `_generated/privacy/vault_data.lua` et\n  le `_generated/metrics_vault.ahk` du pilote Windows.\n- `catalog/common/hotstring_families.json` : les familles de hotstrings et le texte qui nomme chacune. À partir de ce\n  fichier et des packs de langue du catalogue livré, `tools/codegen/hotstrings/codegen-hotstring-families.cjs` génère\n  `_generated/privacy/hotstring_family_data.lua`, `_generated/web/metrics_hotstring_families.js` et le\n  `_generated/hotstring_families.ahk` du pilote Windows. Une catégorie livrée sans famille arrête la construction.\n- `catalog/common/keystats_tokens.json` et `keystats_roi_lowercase.json` : les marqueurs de n-grammes et la règle de\n  mise en minuscules des abréviations, que recopient les générateurs de code.\n- `catalog/common/wpm_widget/constants.toml` : les constantes de référence du widget de vitesse de frappe (son README\n  explique chaque section).\n- `schema/metrics_manifest_contract.json` et `schema/studio_ngrams.json` : le contrat du manifeste des tableaux de bord\n  et les données « Ma frappe » de l’éditeur de dispositions.\n- `_generated/` : `queries.lua`, `privacy/tokens_data.lua`, `privacy/roi_case.lua`, `privacy/roi_policy_core.lua`,\n  `view/studio_ngrams_contract.lua` et les alias de catégories d’applications (en JSON, et dans `web/` pour le script\n  des tableaux de bord), écrits par `npm run gen`."
+							"markdown": "- `catalog/common/db/` : `schema.sql`, `media_schema.sql`, `purge_schema.sql`, `migrations/` et `queries.sql`, les\n  requêtes keystats nommées que tous les pilotes exécutent.\n- `catalog/common/ledger_rows.json` : la règle des lignes du journal de frappe (quand une ligne se ferme, quelles\n  métadonnées elle garde pour chaque frappe). Le script `tools/codegen/metrics/codegen-ledger-rows.cjs` en génère\n  `_generated/journal/row_format_data.lua` et le `_generated/ledger_rows.ahk` du pilote Windows, et\n  `src/common/journal/row_format.lua` l’applique.\n- `catalog/common/vault.json` : les constantes du coffre chiffré et de la copie de chaque jour.\n  `tools/codegen/metrics/codegen-metrics-vault.cjs` en génère `_generated/privacy/vault_data.lua` et\n  le `_generated/metrics_vault.ahk` du pilote Windows.\n- `catalog/common/hotstring_families.json` : les familles de hotstrings et le texte qui nomme chacune. À partir de ce\n  fichier et des packs de langue du catalogue livré, `tools/codegen/hotstrings/codegen-hotstring-families.cjs` génère\n  `_generated/privacy/hotstring_family_data.lua`, `_generated/web/metrics_hotstring_families.js` et le\n  `_generated/hotstring_families.ahk` du pilote Windows. Une catégorie livrée sans famille arrête la construction.\n- `catalog/common/keystats_tokens.json` et `keystats_roi_lowercase.json` : les marqueurs de n-grammes et la règle de\n  mise en minuscules des abréviations, que recopient les générateurs de code.\n- `catalog/common/wpm_widget/constants.toml` : les constantes de référence du widget de vitesse de frappe (son README\n  explique chaque section).\n- `schema/metrics_manifest_contract.json` et `schema/studio_ngrams.json` : le contrat du manifeste des tableaux de bord\n  et les données « Ma frappe » de l’éditeur de dispositions.\n- `_generated/` : `queries.lua`, `privacy/tokens_data.lua`, `privacy/roi_case.lua`, `privacy/roi_policy_core.lua`,\n  `view/studio_ngrams_contract.lua` et les alias de catégories d’applications (en JSON, et dans `web/` pour le script\n  des tableaux de bord), écrits par `npm run gen`."
 						},
 						{
 							"heading": "Tests",
@@ -34369,6 +34528,94 @@
 			}
 		},
 		{
+			"path": "sg_actions.emulated_layout_next",
+			"kind": "single",
+			"label": "⏭️ Next emulated layout",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.emulated_layout_previous",
+			"kind": "single",
+			"label": "⏮️ Previous emulated layout",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.emulated_layout_last",
+			"kind": "single",
+			"label": "🔁 Last emulated layout used",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.emulated_layout_choose",
+			"kind": "single",
+			"label": "🌐 Emulate a given layout [configurable]",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.learned_words",
 			"kind": "single",
 			"label": "📖 Learned words",
@@ -54386,11 +54633,11 @@
 		"hotstrings": 8158,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 340,
+		"actions": 344,
 		"actions_per_os": {
-			"windows": 296,
-			"macos": 305,
-			"linux": 285
+			"windows": 300,
+			"macos": 309,
+			"linux": 289
 		},
 		"settings": 432,
 		"settings_per_os": {
@@ -54428,10 +54675,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1505,
-			"windows_ahk_files": 3988,
-			"macos_lua_files": 5723,
-			"linux_lua_files": 3464,
+			"js_checks": 1506,
+			"windows_ahk_files": 3997,
+			"macos_lua_files": 5728,
+			"linux_lua_files": 3470,
 			"shared_lua_files": 4
 		}
 	},

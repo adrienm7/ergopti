@@ -183,6 +183,19 @@ _GPP_Workflow() {
 Test("parameters: a workflow is picked by name, or nothing is stored (gesture-parameter-workflow)",
 	_GPP_Workflow)
 
+_GPP_EmulatedLayout() {
+	Run := _GPP_Prompt("emulated_layout_choose", { picks: ["ergopti"] }, "none")
+	_GPP_AssertStored(Run, "emulated_layout_choose", "ergopti")
+	AssertEqual("none", Run.Picks[1].Selected, "the stored layout is preselected")
+	AssertEqual("none", Run.Picks[1].Choices[1]["value"], "None comes first")
+	AssertEqual("ergopti", Run.Picks[1].Choices[2]["value"])
+	AssertEqual(t("onboarding.layout.emulated_ergopti"), Run.Picks[1].Choices[2]["label"])
+	Run := _GPP_Prompt("emulated_layout_choose", { picks: [""] })
+	_GPP_AssertCanceled(Run, "canceling the list of layouts")
+}
+Test("parameters: an emulated layout is picked by name, or nothing is stored (emulated-layout-switch)",
+	_GPP_EmulatedLayout)
+
 _GPP_NoWorkflow() {
 	Run := _GPP_Prompt("run_workflow", { workflows: [], picks: [] })
 	_GPP_AssertCanceled(Run, "having no workflow")

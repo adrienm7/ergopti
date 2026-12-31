@@ -138,6 +138,17 @@ local function chord_cases()
 		end)
 	end)
 
+	helpers.it("releases a key held through a change of layout where it was pressed", function()
+		Fixture.run({ ergopti_text = true, keys = { z = 16 } }, function(emulation, record)
+			press(emulation, KC_Q, { cmd = true })
+			record.layout = {}
+			emulation.reload_if_started()
+			helpers.assert_eq(select(2, release(emulation, KC_Q)).keycode, 16, "no key stays down in the application")
+			local _, e = press(emulation, KC_Q, { cmd = true })
+			helpers.assert_nil(e.keycode, "the next press is the new layout's")
+		end)
+	end)
+
 	helpers.it("keeps a chord's own key when the source has none, or the same", function()
 		for _, keys in ipairs({ {}, { z = "6" }, { z = KC_Q } }) do
 			Fixture.run({ ergopti_text = true, keys = keys }, function(emulation)

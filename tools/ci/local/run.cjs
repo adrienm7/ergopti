@@ -13,7 +13,8 @@
  *    lanes, rows and lots it touches, here as there.
  * 2. A job green on a commit is not run again on that commit. Only a clean copy
  *    of the commit is tested, so nothing else can change its result.
- * 3. What did not run is printed with its reason, and the run is then never
+ * 3. The Windows unit tests run whole under Wine beside their rows (wine-suite.cjs).
+ * 4. What did not run is printed with its reason, and the run is then never
  *    called green: it ends with its own exit code.
  *
  * USAGE:
@@ -21,6 +22,8 @@
  *     npm run ci:local -- --range=<commit>..<commit>
  *     npm run ci:local -- --complete                    every job, as a manual run
  *     npm run ci:local -- --only='^linux/install'       these jobs and what they need
+ *     npm run ci:local -- --only='^linux/install' --row=Flatpak
+ *                                                       only the rows of it with this name
  *     npm run ci:local -- --again --jobs=2 --keep       no reuse, two at once, folders kept
  *
  * EXIT CODES: 0 every job ran green, 1 a job is red, 2 green but not everything ran.
@@ -42,6 +45,7 @@ const { SHELF } = require('./actions.cjs');
 const { docker, emptyFolder, openBox } = require('./job-box.cjs');
 const { STATE, walkPipeline, wantedJobs } = require('./pipeline.cjs');
 const { runJob } = require('./run-job.cjs');
+const WineSuite = require('./wine-suite.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const ENTRY = repoPaths.rel('github.workflows', 'ci.yml');
@@ -72,7 +76,7 @@ const git = (...args) =>
 
 /** The options of the command line. */
 function options(argv) {
-	const known = ['range', 'only', 'jobs'];
+	const known = ['range', 'only', 'row', 'jobs'];
 	const flags = new Set(['--complete', '--again', '--keep']);
 	for (const argument of argv)
 		if (!flags.has(argument) && !known.some((name) => argument.startsWith(`--${name}=`)))
@@ -80,6 +84,8 @@ function options(argv) {
 	const [from, to] = cliOption('range', 'origin/dev..HEAD').split('..');
 	if (!from || !to) throw new Error('--range is <commit>..<commit>.');
 	const only = cliOption('only', '');
+	const row = cliOption('row', '');
+	if (row && !only) throw new Error('--row names rows of the jobs --only asks for.');
 	const jobs = Number(cliOption('jobs', Math.max(1, Math.floor(Slots.hostJobs() / CORES_PER_JOB))));
 	if (!Number.isSafeInteger(jobs) || jobs < 1) throw new Error('--jobs is a positive number.');
 	return {
@@ -89,6 +95,7 @@ function options(argv) {
 		isAgain: argv.includes('--again'),
 		isKept: argv.includes('--keep'),
 		only: only ? new RegExp(only) : null,
+		row: row ? new RegExp(row) : null,
 		jobs
 	};
 }
@@ -220,7 +227,8 @@ async function runInBox(task, { asked, place, name, file }) {
 		if (fs.existsSync(folder)) emptyFolder(folder);
 		fs.mkdirSync(folder, { recursive: true });
 		const store = place.at('artifacts');
-		return await runJob({ ...task, folder, log, shelf, store, owner: name }, open);
+		return await (task.onHost?.({ folder, log }) ??
+			runJob({ ...task, folder, log, shelf, store, owner: name }, open));
 	} catch (error) {
 		fs.writeSync(log, `\nci:local: ${error.stack}\n`);
 		return { result: 'failure', outputs: {}, notHere: [], failed: [error.message] };
@@ -236,9 +244,19 @@ function stateOf({ result, notHere }) {
 	return notHere.length > 0 ? STATE.partial : STATE.green;
 }
 
+/** Whether a row belongs to a job asked for by name and is not one of the rows asked for. */
+function isOtherRow({ only, row }, { id, title }) {
+	return row !== null && /\/\d+$/.test(id) && only.test(id) && !row.test(title);
+}
+
 /** What runs one job of the graph, or takes its kept result. */
 function starter({ asked, place, journal, environment }) {
 	return async (task) => {
+		if (isOtherRow(asked, task)) {
+			const other = { id: task.id, title: task.title, state: STATE.notHere, outputs: {} };
+			journal.report({ ...other, reason: 'not asked for (--row)' });
+			return other;
+		}
 		const name = task.id.replaceAll('/', '_');
 		const kept = place.at('results', `${name}.json`);
 		if (fs.existsSync(kept)) {
@@ -280,16 +298,19 @@ async function main(argv) {
 	const journal = new Journal();
 	const slots = Slots.startSlotServer(asked.jobs);
 	const environment = { [Slots.ADDRESS_VARIABLE]: slots.address };
+	const start = starter({ asked, place, journal, environment });
 	try {
 		await walkPipeline({
 			read,
 			entry: ENTRY,
 			github,
 			inputs: asked.isComplete ? { os_lanes: 'all', scope: 'complete', base: 'dev' } : {},
-			wanted: wantedJobs(read, ENTRY, asked.only),
-			start: starter({ asked, place, journal, environment }),
+			wanted: wantedJobs(read, ENTRY, asked.only, [WineSuite.ID]),
+			start,
 			report: (entry) => journal.report(entry)
 		});
+		if (WineSuite.isWineSuiteWanted(asked.only, journal.entries))
+			await start(WineSuite.wineSuite(asked.head));
 	} finally {
 		slots.stop();
 	}
@@ -329,4 +350,4 @@ if (require.main === module)
 		}
 	);
 
-module.exports = { CACHE, EXIT, jobFolder, summarize };
+module.exports = { CACHE, EXIT, isOtherRow, jobFolder, summarize };

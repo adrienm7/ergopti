@@ -533,9 +533,9 @@
 		},
 		{
 			"os": "macos",
-			"tool": "`openssl`, `gzip`, `wc`, `sync`, `base64`",
-			"programs": ["openssl", "gzip", "wc", "sync", "base64"],
-			"used_for": "The clipboard history's pictures, encrypted and carried as text through a pipe (`openssl`, `base64`: `macos/clipboard/adapters/history_files.lua`). Statistics transfer file: compression, encryption and sizes (`macos/metrics/adapters/transfer_host.lua`); `sync` flushes the metrics vault's file and a rewritten ledger before they replace the former ones (`macos/metrics/engine/privacy/vault.lua`, `macos/core/fs/adapters/ledger_rewrite_files.lua`)",
+			"tool": "`openssl`, `perl`, `gzip`, `wc`, `sync`, `base64`",
+			"programs": ["openssl", "perl", "gzip", "wc", "sync", "base64"],
+			"used_for": "The clipboard history's pictures, encrypted and carried as text through a pipe (`openssl`, `base64`: `macos/clipboard/adapters/history_files.lua`). Statistics transfer file: compression, encryption and sizes (`macos/metrics/adapters/transfer_host.lua`). Backup file: `perl` turns its password into a key, the openssl of macOS before 13 has no PBKDF2 (`common/settings/engine/backup/backup_job.lua`); `sync` flushes the metrics vault's file and a rewritten ledger before they replace the former ones (`macos/metrics/engine/privacy/vault.lua`, `macos/core/fs/adapters/ledger_rewrite_files.lua`)",
 			"today": "System",
 			"current_class": "SYS",
 			"version_needed": "any LibreSSL macOS ships: `enc -aes-256-cbc -md sha256` without `-pbkdf2`, which 2.8.3 lacks",

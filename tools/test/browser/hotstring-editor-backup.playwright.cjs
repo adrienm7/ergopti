@@ -18,15 +18,13 @@ const { checkEditor, sent } = require('../lib/hotstring-editor-browser.cjs');
 
 // What backup_job.lua and backup.ahk refuse with, and words only its sentence has.
 const REFUSALS = [
-	['no-backup-folder', /no folder is chosen yet.*Metrics › Keep a copy of my statistics in…/],
-	['vault-locked', /vault is locked.*Metrics › Keep a copy of my statistics in…/],
+	['no-backup-folder', /no folder is chosen yet.*Configuration › Keep a daily copy in a folder…/],
+	['vault-locked', /vault is locked/],
 	['copy-failed:ledger-not-sealed', /still being encrypted/],
 	['copy-failed:already-running', /already running/],
-	['copy-failed:folder', /folder \/mnt\/\{menu\} was not found/],
-	['copy-failed:same-folder', /settings folder itself/],
+	['copy-failed:words-not-ready', /words are still being read/],
 	['copy-failed:state', /its date could not be saved/],
-	['copy-failed:interrupted', /stopped before its end/],
-	['copy-failed:hotstrings/$&.toml', /hotstrings\/\$&\.toml could not be copied/]
+	['copy-failed:failed', /Nothing was copied into \/mnt\/\{menu\}/]
 ];
 
 checkEditor('backup', async ({ openEditor, label }) => {
@@ -51,20 +49,16 @@ checkEditor('backup', async ({ openEditor, label }) => {
 	await answer({
 		ok: true,
 		folder: '/mnt/$&',
-		copied: ['metrics/vault.key', 'a.toml'],
 		reason: ''
 	});
-	assert.equal(
-		await note.textContent(),
-		'The statistics and the personal hotstrings were copied into /mnt/$&. Files: 2.'
-	);
+	assert.equal(await note.textContent(), 'The encrypted copy is in /mnt/$&.');
 	await button.click();
 	assert.equal(await requests(), 2, `${label}: an answer frees the button`);
 
 	for (const [reason, words] of REFUSALS) {
-		// Lua sends no folder when none is chosen, and an empty list as an object.
+		// Lua sends no folder when none is chosen.
 		const folder = reason === 'no-backup-folder' ? undefined : '/mnt/{menu}';
-		await answer({ ok: false, folder, copied: {}, reason });
+		await answer({ ok: false, folder, reason });
 		const text = await note.textContent();
 		assert.match(text, words, `${label}: ${reason}`);
 		assert.doesNotMatch(text, /copy-failed|no-backup-folder/, `${label}: ${reason} is in words`);

@@ -87,7 +87,7 @@ end
 --- @param choice string
 --- @return boolean committed
 function M.choose(choice)
-	return Settings.choose(choice, M.settings().recents, publish, Logger, LOG)
+	return Settings.choose(choice, M.settings(), publish, Logger, LOG)
 end
 
 --- Chooses whose shortcuts the emulated layout sends: "own", "azerty" or "qwerty".

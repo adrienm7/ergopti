@@ -920,8 +920,7 @@ _LDP_Native(Mode, Calls, Lines) {
             "debounce_ms", StyleProbe ? 100 : 1000, "instant_on_word_end", false, "show_info_bar", false))
         State.TypedHwnd := AllowedOrigin && !StyleProbe ? BHwnd : AHwnd
         State.TypedControl := AllowedOrigin && !StyleProbe ? BControl : AControl
-        WinActivate("ahk_id " . State.TypedHwnd)
-        AssertTrue(WinWaitActive("ahk_id " . State.TypedHwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000))
+        TestWindowInFront(State.TypedHwnd)
         ControlFocus(State.TypedControl)
         AssertEqual(State.TypedControl, WIGetFocusedControlToken())
         AssertEqual(!PasswordProbe && Mode != "allowed-stays", _LLM_Engine_ShouldSuppressForDisabledApps(),

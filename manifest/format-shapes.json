@@ -41,6 +41,7 @@
 				"sg_actions.*.equivalent_hs[]": ["string"],
 				"sg_actions.*.equivalent_linux": ["list"],
 				"sg_actions.*.equivalent_linux[]": ["string"],
+				"sg_actions.*.launches": ["boolean"],
 				"sg_actions.*.parameter": ["string"],
 				"sg_actions.*.platform": ["string"],
 				"sg_actions.*.reason_ahk": ["string"],
@@ -2057,6 +2058,32 @@
 				"description": ["string"]
 			}
 		},
+		"backup-file": {
+			"version": 1,
+			"shape": {
+				"_description": ["string"],
+				"archive": ["table"],
+				"archive.max_words_bytes": ["number"],
+				"archive.settings": ["string"],
+				"archive.words": ["string"],
+				"file": ["table"],
+				"file.extension": ["string"],
+				"file.family": ["string"],
+				"file.version": ["number"],
+				"password": ["table"],
+				"password.context": ["string"],
+				"password.iterations": ["number"],
+				"password.max_iterations": ["number"],
+				"password.salt_bytes": ["number"],
+				"password.shortest": ["number"],
+				"reasons": ["table"],
+				"reasons.said": ["string"],
+				"systems": ["table"],
+				"systems.linux": ["string"],
+				"systems.macos": ["string"],
+				"systems.windows": ["string"]
+			}
+		},
 		"clipboard-history": {
 			"version": 2,
 			"shape": {
@@ -2392,6 +2419,11 @@
 				"ledger.category": ["string"],
 				"ledger.completion_section": ["string"],
 				"ledger.correction_section": ["string"],
+				"statistics_words": ["table"],
+				"statistics_words.days": ["number"],
+				"statistics_words.quiet_ms": ["number"],
+				"statistics_words.refresh_s": ["number"],
+				"statistics_words.turn_s": ["number"],
 				"words": ["table"],
 				"words.files": ["table"],
 				"words.files.charset": ["string"],
@@ -4300,12 +4332,13 @@
 			}
 		},
 		"metrics-vault": {
-			"version": 1,
+			"version": 2,
 			"shape": {
 				"_description": ["string"],
 				"backup": ["table"],
 				"backup.copy_failed": ["string"],
 				"backup.interval_seconds": ["number"],
+				"backup.name_bytes": ["number"],
 				"backup.no_folder": ["string"],
 				"backup.not_sealed": ["string"],
 				"backup.purge_retry_seconds": ["number"],
@@ -4351,9 +4384,6 @@
 				"recovery.max_iterations": ["number"],
 				"recovery.salt_bytes": ["number"],
 				"transfer": ["table"],
-				"transfer.extension": ["string"],
-				"transfer.header": ["string"],
-				"transfer.password_hex_length": ["number"],
 				"transfer.salt_mark": ["string"],
 				"transfer.slice_bytes": ["number"],
 				"transfer.unreadable_folder": ["string"]
@@ -7062,7 +7092,7 @@
 			}
 		},
 		"updater-defaults": {
-			"version": 1,
+			"version": 2,
 			"shape": {
 				"_comment": ["string"],
 				"archive_transfer": ["table"],
@@ -7079,6 +7109,8 @@
 				"check_state.list_storage_key": ["string"],
 				"check_state.storage_key": ["string"],
 				"config_backup": ["table"],
+				"config_backup.device_files": ["list"],
+				"config_backup.device_files[]": ["string"],
 				"config_backup.exclude_dirs": ["list"],
 				"config_backup.exclude_dirs[]": ["string"],
 				"config_backup.folder": ["string"],
@@ -7088,6 +7120,20 @@
 				"config_backup.kinds.pre_install": ["string"],
 				"config_backup.kinds.pre_restore": ["string"],
 				"config_backup.manifest": ["string"],
+				"config_backup.personal_code": ["table"],
+				"config_backup.personal_code.extensions": ["table"],
+				"config_backup.personal_code.extensions.linux": ["list"],
+				"config_backup.personal_code.extensions.linux[]": ["string"],
+				"config_backup.personal_code.extensions.macos": ["list"],
+				"config_backup.personal_code.extensions.macos[]": ["string"],
+				"config_backup.personal_code.extensions.windows": ["list"],
+				"config_backup.personal_code.extensions.windows[]": ["string"],
+				"config_backup.personal_code.files": ["list"],
+				"config_backup.personal_code.files[]": ["string"],
+				"config_backup.personal_code.settings_file": ["string"],
+				"config_backup.personal_code.switches": ["list"],
+				"config_backup.personal_code.switches[]": ["string"],
+				"config_backup.unfinished": ["string"],
 				"executable_swap": ["table"],
 				"executable_swap.windows": ["table"],
 				"executable_swap.windows.replace_attempts": ["number"],

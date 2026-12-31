@@ -133,8 +133,7 @@ _CWAL_PointerInScreenCoordinates() {
 	Window.AddText("w80", "x")
 	try {
 		Window.Show("x140 y110")
-		WinActivate("ahk_id " . Window.Hwnd)
-		WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
+		TestWindowInFront(Window.Hwnd)
 		CoordMode("Mouse", "Client")
 		Point := Buffer(8, 0)
 		DllCall("GetCursorPos", "Ptr", Point)

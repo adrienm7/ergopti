@@ -39,13 +39,12 @@ end
 
 helpers.describe("hotstring editor statistics copy (metrics-backup)", function()
 	helpers.it("(metrics-backup) hands the page the result once the copy is over", function()
-		local sent = Json.decode(sent_for({ ok = true, folder = "/cloud", copied = { "metrics/vault.key" } }))
-		helpers.assert_eq(sent, { ok = true, folder = "/cloud", copied = { "metrics/vault.key" } })
+		local sent = Json.decode(sent_for({ ok = true, folder = "/cloud" }))
+		helpers.assert_eq(sent, { ok = true, folder = "/cloud" })
 	end)
 
-	helpers.it("(metrics-backup) names a refusal, with an empty array of copies", function()
-		local sent = sent_for({ ok = false, copied = {}, reason = "no-backup-folder" })
-		helpers.assert_true(sent:find('"copied":[]', 1, true) ~= nil, sent)
-		helpers.assert_true(sent:find('"reason":"no-backup-folder"', 1, true) ~= nil, sent)
+	helpers.it("(metrics-backup) names a refusal", function()
+		local sent = Json.decode(sent_for({ ok = false, reason = "no-backup-folder" }))
+		helpers.assert_eq(sent, { ok = false, reason = "no-backup-folder" })
 	end)
 end)

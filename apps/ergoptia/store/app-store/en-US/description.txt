@@ -36,15 +36,14 @@ STATISTICS
 • Typing statistics: The speed and the mistakes are measured, on the device only.
 • Private moments left out: Passwords and private fields are not measured.
 
+LAYOUTS
+• Another layout with one key: A key, a shortcut or a gesture goes to the next layout, the previous one, the last one used, or one chosen in advance.
+
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
-• Eight shapes: From the keyboard of a computer to letters in columns.
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.
-
-EVERYDAY USE
-• Screen readers: Every key has a name that a screen reader says.
 
 PRIVATE BY DESIGN
 • Free and open source, under the MIT license.

@@ -43,6 +43,15 @@ h3 {
 	font-size: 1rem;
 	margin: 0;
 }
+/* A text for screen readers: the sighted read the same count in the footer. */
+.read-only-text {
+	clip-path: inset(50%);
+	height: 0.0625rem;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 0.0625rem;
+}
 label {
 	color: var(--history-muted);
 	font-weight: 600;

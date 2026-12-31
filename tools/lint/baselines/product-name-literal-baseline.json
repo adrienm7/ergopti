@@ -3,7 +3,7 @@
 	"totals": {
 		"files": 2265,
 		"total": 10555,
-		"app": 9992,
+		"app": 9991,
 		"reverse_dns": 221,
 		"lab": 342
 	},
@@ -4218,7 +4218,7 @@
 			"app": 2
 		},
 		"tools/build/windows_bundle_manifest.json": {
-			"app": 116
+			"app": 114
 		},
 		"tools/build/write_build_stamp.sh": {
 			"app": 1
@@ -6810,7 +6810,7 @@
 			"app": 1
 		},
 		"tools/test/test-windows-bundle-manifest.cjs": {
-			"app": 4
+			"app": 2
 		},
 		"tools/test/test-windows-bundle-stamp-encoding.cjs": {
 			"app": 2

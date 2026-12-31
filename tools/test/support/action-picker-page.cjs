@@ -15,6 +15,7 @@
 
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { loadSearchStatus } = require('./search-status-page.cjs');
 const { FakeElement, FakeDocument } = require('./action-picker-dom.cjs');
 const { appPath } = require('../../lib/paths.cjs');
 
@@ -123,11 +124,12 @@ function loadPage() {
 	vm.createContext(context);
 	vm.runInContext('var window = this;', context);
 	for (const source of SOURCES) vm.runInContext(source.text, context, { filename: source.name });
+	const settle = loadSearchStatus(context);
 	vm.runInContext(fs.readFileSync(SCRIPT, 'utf8'), context, { filename: SCRIPT });
 	document.context = context;
 	document.dispatch('DOMContentLoaded', {});
 	const el = (id) => document.getElementById(id);
-	const page = { context, document, posted, timers, el };
+	const page = { context, document, posted, timers, el, settle };
 	/** Messages posted since the last call, copied out of the page's realm. */
 	page.sent = () => JSON.parse(JSON.stringify(posted.splice(0)));
 	page.init = (overrides) => {

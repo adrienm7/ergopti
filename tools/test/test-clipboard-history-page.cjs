@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { loadSearchStatus } = require('./support/search-status-page.cjs');
 
 const { fillCatalogue } = require('../lib/product/products.cjs');
 const { abs } = require('../lib/repo-paths.cjs');
@@ -125,6 +126,7 @@ function open(state = {}) {
 		documentOf: () => sandbox.document
 	});
 	vm.createContext(sandbox);
+	const settle = loadSearchStatus(sandbox);
 	for (const file of ['host_bridge.js', 'page_locale.js', 'i18n.js'])
 		vm.runInContext(fs.readFileSync(path.join(UI, file), 'utf8'), sandbox, { filename: file });
 	for (const file of SCRIPTS)
@@ -150,6 +152,7 @@ function open(state = {}) {
 		asked,
 		receive,
 		sandbox,
+		settle,
 		last: () => messages[messages.length - 1],
 		rows: () => elements.copies.children,
 		/** Presses a key in the field, then lets it reach the document, as a browser does. */
@@ -187,6 +190,16 @@ test('the page asks the host, then lists the pinned copy first and hides a sensi
 	assert.ok(!page.el['detail-text'].textContent.includes('hunter2'));
 	page.click(page.el.show);
 	assert.equal(page.el['detail-text'].textContent, 'hunter2-secret');
+});
+
+test('the list comes after a heading that counts it, so that Orca can leave it', () => {
+	const main = HTML.slice(HTML.indexOf('<main>')).replace(/<!--[\s\S]*?-->/g, '');
+	const [first, second] = [...main.matchAll(/<\w+[^>]*?\bid="([^"]+)"/g)].map((match) => match[1]);
+	assert.deepEqual([first, second], ['copies-title', 'copies']);
+	const page = open();
+	assert.equal(page.el['copies-title'].textContent, `Copies: ${CLIPS.length}`);
+	page.type('sea');
+	assert.equal(page.el['copies-title'].textContent, 'Copies: 1');
 });
 
 test('Enter, a digit and a second click paste one copy, once', () => {

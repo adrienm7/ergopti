@@ -197,14 +197,27 @@ helpers.describe("switching a scope of categories", function()
 		end)
 	end)
 
-	helpers.it("switches an extension's gates and bound sections only", function()
-		local declared = { rolls = { sections = { hc = {}, bound = {} } }, sfb = { sections = { hc = {} } } }
+	helpers.it("switches an extension's gates, its bound sections and no other choice", function()
+		local declared = { rolls = { sections = { hc = {}, bound = {}, other = {} } }, sfb = { sections = { hc = {}, sx = {} } } }
 		World.booted({ choices = CHOICES, categories = declared }, function(_, config)
 			local bound = { { group = "rolls", section = "bound" } }
+			helpers.assert_eq(config.toggle_section("sfb", "hc"), true)
 			helpers.assert_eq(config.set_extension_sections_enabled({ "sfb" }, bound, true), true)
 			helpers.assert_eq(config.is_group_enabled("sfb"), true)
 			helpers.assert_eq(config.is_section_checked("rolls", "bound"), true)
+			helpers.assert_eq(config.is_section_checked("rolls", "other"), false)
+			helpers.assert_eq(config.is_section_checked("sfb", "hc"), true)
+			helpers.assert_eq(config.is_section_checked("sfb", "sx"), false)
+		end)
+	end)
+
+	helpers.it("opens an extension none of whose sections is on with all of them", function()
+		World.booted({ choices = CHOICES, categories = { sfb = { sections = { hc = {}, sx = {} } } } }, function(_, config)
+			helpers.assert_eq(config.set_extension_sections_enabled({ "sfb" }, {}, false), true)
 			helpers.assert_eq(config.is_section_checked("sfb", "hc"), false)
+			helpers.assert_eq(config.set_extension_sections_enabled({ "sfb" }, {}, true), true)
+			helpers.assert_eq(config.is_section_enabled("sfb", "hc"), true)
+			helpers.assert_eq(config.is_section_enabled("sfb", "sx"), true)
 		end)
 	end)
 

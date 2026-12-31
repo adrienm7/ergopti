@@ -56,9 +56,7 @@ _LIVB_Active() {
 	try {
 		Other.Show("w100 h50 NA")
 		Front.Show("w120 h60")
-		WinActivate("ahk_id " . Front.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Front.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000) != 0,
-			"the test window takes the foreground")
+		TestWindowInFront(Front.Hwnd)
 		AssertTrue(WinExist("ahk_id " . Other.Hwnd) != 0, "the last found window is another one")
 		AssertEqual(true, LayoutInstallActivate("00000409"))
 		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
