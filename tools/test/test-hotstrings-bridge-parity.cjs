@@ -92,10 +92,10 @@ const errors = [];
  * @returns {string[]} Sorted action names.
  */
 function actionsOf(name) {
-	// Every script of the page: the editor's features live in files of their own.
+	// Every script of the page: the editor's features live in files and folders of their own.
 	const folder = path.join(SHARED_UI, name);
 	const src = fs
-		.readdirSync(folder)
+		.readdirSync(folder, { recursive: true })
 		.filter((file) => file.endsWith('.js'))
 		.map((file) => fs.readFileSync(path.join(folder, file), 'utf8'))
 		.join('\n');

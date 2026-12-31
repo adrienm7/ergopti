@@ -35,9 +35,6 @@
 	--theme-orange-dark: #ff9f0a;
 
 	/* Apple system greys and label colours. */
-	--theme-gray6: #f2f2f7;
-	--theme-gray4-dark: #3a3a3c;
-	--theme-gray5-dark: #2c2c2e;
 	--theme-gray6-dark: #1c1c1e;
 
 	/* White and the neutral greys no Apple system colour holds. */
@@ -54,44 +51,27 @@
 	   colour pickers, named after their value: no system colour holds them. */
 	--theme-yellow: #ffcc00;
 	--theme-yellow-dark: #ffd60a;
-	--theme-purple-dark: #bf5af2;
 	--theme-hue-30b0c7: #30b0c7;
 	--theme-hue-5ac8fa: #5ac8fa;
 	--theme-hue-f87171: #f87171;
 
 	/* The colours of a single page or script (PAR-81), named after their value so
 	   that none is mistaken for a role. */
-	--theme-grey-131313: #131313;
-	--theme-grey-242424: #242424;
-	--theme-grey-f1f1f1: #f1f1f1;
-	/* The accessible accent: 8.6:1 under white text, 7.7:1 as text on the light
-	   grey background, where the Apple blue gives 4.0:1 and 3.6:1 (WCAG 1.4.6
-	   enhanced contrast, AAA). */
-	--theme-hue-0a3a6e: #0a3a6e;
 	--theme-hue-1a4bbf: #1a4bbf;
 	--theme-hue-2a2000: #2a2000;
-	--theme-hue-333335: #333335;
 	--theme-hue-3b82f6: #3b82f6;
-	--theme-hue-48484a: #48484a;
-	/* The muted text of every look in light: 7.1:1 or more on the white, grey and
-	   tinted surfaces it is read on (WCAG 1.4.6, AAA). */
-	--theme-hue-48484c: #48484c;
 	--theme-hue-4a1c1a: #4a1c1a;
 	--theme-hue-4cd964: #4cd964;
-	--theme-hue-5856d6: #5856d6;
 	--theme-hue-5a5a5c: #5a5a5c;
 	--theme-hue-5c3800: #5c3800;
 	--theme-hue-5e5f60: #5e5f60;
 	--theme-hue-77dd77: #77dd77;
 	--theme-hue-8a1a14: #8a1a14;
-	--theme-hue-a8d8ff: #a8d8ff;
 	--theme-hue-aec6cf: #aec6cf;
 	--theme-hue-af52de: #af52de;
 	--theme-hue-cb99c9: #cb99c9;
 	--theme-hue-cfe0ff: #cfe0ff;
-	--theme-hue-d0d0d4: #d0d0d4;
 	--theme-hue-ddeeff: #ddeeff;
-	--theme-hue-f5f8ff: #f5f8ff;
 	--theme-hue-ff2d55: #ff2d55;
 	--theme-hue-ff6961: #ff6961;
 	--theme-hue-ff6b00: #ff6b00;
