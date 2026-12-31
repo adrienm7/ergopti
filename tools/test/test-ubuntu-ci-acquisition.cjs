@@ -22,7 +22,7 @@ const scopes = new Map([
 	// 53: the live daemon's pointer metrics (run_pointer_metrics_live.sh).
 	['ci-linux.yml', 53],
 	['ci-macos.yml', 3],
-	['ci-common.yml', 2],
+	['ci-common.yml', 4],
 	['linux-layout.yml', 2]
 ]);
 const command = 'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py"';

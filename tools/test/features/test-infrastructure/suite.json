@@ -2340,7 +2340,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1473,
+			"ordinal": 1475,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
@@ -2350,7 +2350,7 @@
 		},
 		{
 			"id": "push-gates",
-			"ordinal": 1474,
+			"ordinal": 1477,
 			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
 			"cmd": "node",
 			"args": ["--test", "tools/test/push_gates/*.test.cjs"],
@@ -2359,7 +2359,7 @@
 		},
 		{
 			"id": "ci-readers",
-			"ordinal": 1475,
+			"ordinal": 1479,
 			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
 			"cmd": "node",
 			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
