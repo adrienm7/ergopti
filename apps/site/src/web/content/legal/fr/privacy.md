@@ -119,11 +119,13 @@ Il garde ceci sur l’appareil :
 - **Les mots** tapés souvent, et ceux qui les suivent.
 - **Les adresses e-mail** tapées en dernier.
 - **Les emojis et les signes :** le nombre d’usages de chacun.
-- **Les statistiques de frappe :** des nombres par jour, comme les touches et la vitesse, jamais le texte.
+- **Les statistiques de frappe :** des nombres par jour et par heure, comme les touches et la vitesse, jamais le texte.
 - **Les appuis :** l’endroit où les doigts se posent sur chaque touche, sans ce qui est tapé. La zone de chaque touche suit ainsi les doigts.
 - **Les copies,** seulement avec l’accès complet d’iOS : les textes pendant un mois, les images pendant une semaine, sauf autre choix. Une copie qu’une application signale comme privée reste une heure, chiffrée, sauf autre choix.
 
-L’accès complet est un choix fait dans les réglages d’iOS. Il sert à lire et à garder les copies, et à montrer dans l’application les mots appris et les statistiques. Sans lui, le clavier écrit de la même façon.
+L’accès complet est un choix fait dans les réglages d’iOS. Il sert à lire et à garder les copies, et à montrer dans l’application et dans les widgets les mots appris et les statistiques. Sans lui, le clavier écrit de la même façon.
+
+Les widgets de l’écran d’accueil montrent ces nombres, jamais le texte tapé. Sans l’accès complet, le clavier ne peut pas les leur donner, et le widget le dit. Le compte par touche et par langue ne commence qu’avec l’ajout du widget qui le montre. iOS ne signale pas qu’un widget est retiré : ce compte s’efface à la fermeture du clavier, au plus tôt sept jours après la dernière demande du widget. Effacer les statistiques l’efface aussi. Les copies épinglées et la note n’apparaissent que dans leur widget, qu’iOS peut masquer quand l’appareil est verrouillé. Les widgets n’envoient rien sur Internet. Ces nombres suivent le choix fait pour la sauvegarde du système.
 
 Dans un champ de mot de passe, iOS met son propre clavier. L’option des noms des contacts, coupée au départ, garde ces noms en mémoire seulement : ils ne sont écrits nulle part.
 
