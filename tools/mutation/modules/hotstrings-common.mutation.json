@@ -98,21 +98,7 @@
 		},
 		{
 			"file": "{hotstrings}/src/common/matcher/collisions.lua",
-			"source": "return a.order < b.order",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Registration ranks are unique, so two entries never compare equal."
-		},
-		{
-			"file": "{hotstrings}/src/common/matcher/collisions.lua",
 			"source": "if a.trigger ~= b.trigger then return a.trigger < b.trigger end",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Equal keys are excluded by the test before, or cannot occur: one winner per key."
-		},
-		{
-			"file": "{hotstrings}/src/common/matcher/collisions.lua",
-			"source": "return (a.winner or a.label) < (b.winner or b.label)",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Equal keys are excluded by the test before, or cannot occur: one winner per key."

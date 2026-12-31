@@ -39,10 +39,55 @@ without meeting them.
   The Linux pass ran the tests each configuration selects, not the whole suite of the lane.
 - A sort whose `<` becomes `<=` is not equivalent because its keys differ: from four elements on,
   LuaJIT returns a wrong order and Lua 5.4 an error for half of the orders of four. It is one only
-  for an input whose order is known, as in `conflicts.lua` and `keyboard_shortcuts.lua`.
+  for an input whose order is known, as in `conflicts.lua` and `keyboard_shortcuts.lua`, or that
+  never holds four elements.
 - `serve_environment.go`, `return refused`: no test reaches it. It holds by reading: the check
   before it already refuses every name and value that Linux refuses.
 - Left out: the engines that move to Rust, the lots still open, and the Linux lane of `menu`,
   `settings` and `platform-lua`, judged by other sessions, as is the whole macOS lane.
 - An entry's `occurrence` can drift when its source is edited: the place of the numbered entries
   above was compared with the commit that wrote each, and none had moved to another mutant.
+
+## The Linux lane against its whole suite
+
+The same Linux entries, judged on 31 December 2026 against every unit test of the lane that
+reaches them, not only those their configuration selects.
+
+| Lane, configurations                        | Listed | No Linux test |  Held | Fallen |
+| ------------------------------------------- | -----: | ------------: | ----: | -----: |
+| `core-shared`                               |    395 |            44 |   351 |      0 |
+| `core-text-a`                               |     11 |             0 |    11 |      0 |
+| `core-text-b`                               |     67 |             0 |    66 |      1 |
+| the thirteen other Lua configurations above |  2,197 |             0 | 2,197 |      0 |
+| all                                         |  2,670 |            44 | 2,625 |      1 |
+
+- The one that fell: `record_scanner.lua`, `depth > 0` becoming `depth >= 0`, killed by
+  `test_shared_module_contracts.lua` of `core/lifecycle`. `mutation/lua_equivalents_macos_d`
+  removes the entry.
+- **Not one mutant at a time.** Some lines are reached by almost every test, so that would take
+  days. Up to 80 mutants were applied together, a red test file was followed by halves down to
+  one mutant, and a kill counts only when it is red twice and green without the mutant. Two
+  passes drew different groups, because one mutant can hide another. This is a little weaker
+  than a verdict alone.
+- Several groups were red with no mutant to blame. Each of those test files was then run against
+  each mutant of its group it reaches, alone: 306 mutants, no other kill. The rest are
+  mutants that only matter together, or tests that fail now and then.
+- Control: 48 mutants no entry names were killed alone, and killed again inside a full group.
+
+## Sorts listed as equivalent because their keys are unique
+
+| Sort                                                      | Verdict                                     |
+| --------------------------------------------------------- | ------------------------------------------- |
+| core-macos, `file_system.lua`, lock paths                 | false: test with four paths                 |
+| hotstrings-linux, `scope.lua`, categories                 | false: test over every choice of four       |
+| hotstrings-common, `collisions.lua`, sources of a trigger | false: shared case, four sources            |
+| hotstrings-common, `collisions.lua`, masks                | false: shared case, four masks              |
+| shortcuts-lua, `keyboard_shortcuts.lua`                   | holds: six families in a fixed order        |
+| shortcuts-macos, `keyboard_shortcuts.lua`                 | holds: five families in a fixed order       |
+| shortcuts-macos, `bindings.lua`                           | holds: two shortcuts at most                |
+| tap-hold, `migrate.lua`, steps                            | false reason, left: this code moves to Rust |
+
+- `pairs` draws its order in each process, so a test that sorts what it gives can kill such a
+  mutant in one run and miss it in the next.
+- On LuaJIT the wrong sort always keeps the first element right: a test that only looks at the
+  first one sees nothing.

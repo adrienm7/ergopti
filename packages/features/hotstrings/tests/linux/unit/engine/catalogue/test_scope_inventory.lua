@@ -140,20 +140,29 @@ helpers.describe("hotstrings scope: override rows", function()
 		end)
 	end)
 
-	helpers.it("names the first category without a delay, wherever it stands among the others", function()
-		local ids = {}
-		for id in pairs(RECOMMENDED) do ids[#ids + 1] = id end
-		table.sort(ids)
-		-- The categories come in the order of a table's keys, another one for each size
-		-- of the catalogue: the empty ones only change that size.
+	helpers.it("names the first by id of the categories without a delay", function()
+		-- A table hands its keys in an order each process draws, and a wrong sort of
+		-- four swaps the last two for half of the orders: every choice of four is tried.
 		World.run(function(w)
-			recommended_catalogue(w)
-			for size = 1, 60 do
-				w.categories["empty_" .. size] = { sections = {} }
-				for first = 1, #ids do
-					w.on["Config.inherited_delay"] = function(group) w.inherited = group < ids[first] and 9 end
-					local expected = ids[first] .. "." .. RECOMMENDED[ids[first]]
-					refused(w.new(), "recommended", "runtime inheritance is unavailable for " .. expected)
+			local ids = {}
+			for id in pairs(RECOMMENDED) do ids[#ids + 1] = id end
+			table.sort(ids)
+			local function check(chosen)
+				w.categories, w.bundled = {}, {}
+				for _, id in ipairs(chosen) do
+					w.categories[id], w.bundled[id] = { sections = { [RECOMMENDED[id]] = {} } }, true
+				end
+				w.on["Config.inherited_delay"] = function(id)
+					w.inherited = id ~= chosen[3] and id ~= chosen[4] and 9
+				end
+				refused(w.new(), "recommended", "runtime inheritance is unavailable for "
+					.. chosen[3] .. "." .. RECOMMENDED[chosen[3]])
+			end
+			for a = 1, #ids - 3 do
+				for b = a + 1, #ids - 2 do
+					for c = b + 1, #ids - 1 do
+						for d = c + 1, #ids do check({ ids[a], ids[b], ids[c], ids[d] }) end
+					end
 				end
 			end
 		end)
