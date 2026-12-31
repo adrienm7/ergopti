@@ -122,7 +122,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			settings.follow(choices)
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
 			// The names of the emojis may have come.
-			if filesDate != Store.filesDate { (filesDate, emojis) = (Store.filesDate, nil) }
+			if filesDate != Store.filesDate { (filesDate, Self.emojis) = (Store.filesDate, nil) }
 			laps.end("settings")
 			let wasDamaged = Store.hasDamagedWords
 			let chosen = Chosen(settings: settings, wishes: wishesDate, files: filesDate)
