@@ -57,7 +57,7 @@ end
 local function text_of(document)
 	return function(key)
 		local id = key:sub(#PREFIX + 1)
-		if id == "thousands" then return " " end
+		if id == "thousand" then return "1 000" end
 		local names = document.texts[id]
 		return names and id .. "(" .. names:gsub("%w+", "{%0}") .. ")" or id
 	end

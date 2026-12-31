@@ -96,6 +96,23 @@ lines: about 0.2 MB each at this size. The sandbox of WebKit was off for the
 measure. Windows and macOS are to be measured on a real computer; Microsoft
 describes the same family of processes for WebView2.
 
+What one refresh costs, measured on the same machine with the widgets as built, a
+year of statistics and every kind of drawing. The Windows line is the real driver
+code under Wine, which is not a real Windows.
+
+| Work                                  | Linux               | Windows, under Wine |
+| ------------------------------------- | ------------------- | ------------------- |
+| Computing ten widgets                 | 1.3 ms              | about 10 ms         |
+| Painting ten widgets                  | 8 ms                | about 25 ms         |
+| The live speed alone, twice a second  | 0.3 ms              | 1.5 ms              |
+| A turn after which nothing changed    | no drawing computed | no drawing computed |
+| Memory of ten widgets, fonts included | 10 MB               | not measured        |
+
+A refresh happens at most once a minute on macOS and Linux and once every five
+minutes on Windows, and only when something was typed since. The statistics are read
+by another process on Windows and Linux, and one query at a time on macOS. Without a
+widget there is no turn at all.
+
 ## How the windows behave
 
 | Need                      | Windows                                          | macOS                              | Linux                                 |

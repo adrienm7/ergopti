@@ -5081,6 +5081,161 @@
 		"layout_analysis.group.ranking": {
 			"reason": "loanword-or-cognate",
 			"locales": ["pl"]
+		},
+		"widgets.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "fr", "nl", "pt"]
+		},
+		"widgets.field_days": {
+			"reason": "loanword-or-cognate",
+			"locales": ["sv"]
+		},
+		"widgets.field_scale": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "nl", "no", "sv"]
+		},
+		"widgets.metric.expansions": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pt",
+				"ru",
+				"sv",
+				"uk",
+				"zh"
+			]
+		},
+		"widgets.name_curve": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"widgets.percent": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": ["ar", "he", "hi", "it", "ja", "ko", "nl", "pl", "zh"]
+		},
+		"widgets.minutes": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
+		"widgets.hours": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "es", "fr", "it", "pt", "sv"]
+		},
+		"widgets.whole_hours": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "es", "fr", "it", "pt", "sv"]
+		},
+		"widgets.hour": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": ["ar", "he", "hi", "pl"]
+		},
+		"widgets.said_figure": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"widgets.said_list": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"widgets.ranking.applications": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"widgets.records": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"widgets.weekday.1": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "nl", "no", "sv"]
+		},
+		"widgets.weekday.2": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "no", "pt", "sv"]
+		},
+		"widgets.weekday.3": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"widgets.weekday.4": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "no", "sv"]
+		},
+		"widgets.weekday.5": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"widgets.weekday.6": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "de", "es", "fr", "it", "pl", "pt"]
+		},
+		"widgets.weekday.7": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"widgets.thousand": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": ["ar", "he", "hi", "ja", "ko", "zh"]
+		},
+		"widgets.hue_amber": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"widgets.hue_fuchsia": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "nl", "sv"]
+		},
+		"sg_actions.widgets": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "fr", "nl", "pt"]
+		},
+		"menu.metrics.widgets": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "fr", "nl", "pt"]
 		}
 	}
 }

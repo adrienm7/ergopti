@@ -645,9 +645,6 @@
 			}
 		},
 		"unit/metrics/ui": {
-			"test_desktop_widgets_desk.ahk": {
-				"Desktop widgets: a window paints every kind of shape and goes with its widget": "drawing"
-			},
 			"test_wpm_gdiplus_ownership.ahk": {
 				"wpm GDI+ frame: production DllCall signatures render a real bitmap": "drawing"
 			}

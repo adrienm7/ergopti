@@ -504,6 +504,12 @@ local function read_widget(board, line)
 	Host.add(board.widgets, widget)
 end
 
+--- The name the widgets are kept under on every computer.
+--- @return string
+function M.kept_as()
+	return "desktop_widgets"
+end
+
 --- What a file of widgets says; an empty desktop when it says nothing readable.
 --- @param text string
 --- @return Board

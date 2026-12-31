@@ -489,6 +489,10 @@
 			"verdict": "self_explained",
 			"why": "each value says what happens to the prediction"
 		},
+		"metrics_menu.desktop_widgets_shown": {
+			"verdict": "self_explained",
+			"why": "names what it shows; the row above opens their page, whose first line says what they are"
+		},
 		"metrics_menu.edit_wpm_widget": {
 			"verdict": "self_explained",
 			"why": "nested under the widget it places; the widget itself shows the done button"

@@ -146,7 +146,6 @@ local function _manifest_metrics_rows(ctx, k)
 			return widget ~= nil and widget.uses_graph()
 		end,
 		-- Placing the widget by hand: the running widget's own runtime state.
-		desktop_widgets_visible = require("metrics.engine.widgets.widget_service").is_visible,
 		wpm_widget_editing     = function()
 			local widget = wpm_widget()
 			return widget ~= nil and type(widget.is_editing) == "function" and widget.is_editing() == true
@@ -165,6 +164,7 @@ local function _manifest_metrics_rows(ctx, k)
 			return ok and readout.is_running() or false
 		end,
 	}
+	getters["desktop_widgets_visible"] = require("metrics.engine.widgets.widget_service").is_visible
 
 	--- Opens one of the two metrics windows through the webview manager.
 	--- @param app string Window id, e.g. "metrics_typing".

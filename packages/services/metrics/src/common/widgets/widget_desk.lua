@@ -108,6 +108,7 @@ function Desk:read(now)
 			Logger.warn(LOG, "The statistics could not be read for the widgets.")
 			Owner.refused(owner)
 		end
+		self.reads = self.reads + 1
 		self:draw()
 		self:tell()
 	end)
@@ -158,10 +159,28 @@ function Desk:show(widget, screens)
 	if not called then Logger.error(LOG, "The widget %s cannot be shown: %s.", widget.kind, tostring(failure)) end
 end
 
---- Shows every widget as it is now, or none when they are hidden.
+--- What the widgets are drawn from, the live speed aside: draw_live follows it.
+--- @param screens table
+--- @return string
+function Desk:source(screens)
+	local owner = self.owner
+	local parts = { self.reads, owner.stats.state, owner.stats.weekday, tostring(Owner.is_shown(owner)), self.appearance,
+		self.ports.language(), Board.text(owner.board) }
+	for _, screen in ipairs(screens) do
+		local area = screen.area
+		parts[#parts + 1] = table.concat({ screen.name, screen.zoom, area.x, area.y, area.w, area.h }, ",")
+	end
+	return table.concat(parts, "\n")
+end
+
+--- Shows every widget as it is now, or none when they are hidden. A turn after which
+--- nothing changed computes no drawing.
 function Desk:draw()
 	local kept = {}
 	local screens = self.ports.screens()
+	local source = self:source(screens)
+	if self.drawn == source then return end
+	self.drawn = source
 	if #screens > 0 and Owner.is_shown(self.owner) then
 		for _, widget in ipairs(self.owner.board.widgets) do
 			kept[widget.id] = true
@@ -303,7 +322,7 @@ function Desk:dropped(id, x, y)
 	self.held = nil
 	if not at then return end
 	Board.dropped(Board.find(self.owner.board, id), at, self.ports.screens())
-	self.shown[id] = nil
+	self.shown[id], self.drawn = nil, nil
 	self:keep()
 end
 
@@ -334,7 +353,7 @@ function M.new(ports, timings, on_change)
 	end
 	Host.set_system(ports.shortcut, ports.application)
 	local desk = setmetatable({ ports = ports, timings = timings, on_change = on_change, owner = Owner.fresh(ports.read() or ""),
-		shown = {}, appearance = "light", next_watch = 0, next_live = 0 }, Desk)
+		shown = {}, drawn = nil, reads = 0, appearance = "light", next_watch = 0, next_live = 0 }, Desk)
 	desk.was_visible = desk:is_visible()
 	return desk
 end

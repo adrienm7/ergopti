@@ -21,7 +21,6 @@
 #Include %A_LineFile%\..\..\..\engine\widgets\widget_desk.ahk
 
 class WidgetDesk {
-	static STORE_KEY := "desktop_widgets"
 	static Desk := 0
 	; Whether a widget shows the speed as it is typed: the speed is then counted.
 	static IsLive := false
@@ -31,7 +30,7 @@ class WidgetDesk {
 
 ; The widgets of the last time, "" without any.
 _WidgetDesk_Kept() {
-	Text := ST_Get(WidgetDesk.STORE_KEY, "")
+	Text := ST_Get(WidgetBoard_KeptAs(), "")
 	return Text is String ? Text : ""
 }
 
@@ -96,7 +95,7 @@ WidgetDesk_Desk() {
 	WidgetHost_SetPorts(t, WidgetDesk_ShortcutLabel, (Stored) => RegExReplace(Stored, "i)\.exe$"))
 	WidgetSurface_Follow({ Moving: (Id, X, Y) => WidgetDesk_Desk().Moving(Id, X, Y),
 		Dropped: (Id, X, Y) => WidgetDesk_Desk().Dropped(Id, X, Y), Stretched: (Id, W, H) => WidgetDesk_Desk().Stretched(Id, W, H) })
-	WidgetDesk.Desk := WidgetDeskOwner(Map("Read", _WidgetDesk_Kept, "Write", (Text) => ST_Set(WidgetDesk.STORE_KEY, Text),
+	WidgetDesk.Desk := WidgetDeskOwner(Map("Read", _WidgetDesk_Kept, "Write", (Text) => ST_Set(WidgetBoard_KeptAs(), Text),
 		"Screens", WidgetSurface_Screens, "Show", WidgetSurface_Show, "Close", WidgetSurface_Close,
 		"Appearance", _WidgetDesk_Appearance, "IsOn", () => MetricsShortcuts.enabled, "Query", _WidgetDesk_Query,
 		"Typed", _WidgetDesk_Typed, "Live", () => WPMWidget_Calc()["wpm"], "IsShared", WidgetSurface_IsPresented,

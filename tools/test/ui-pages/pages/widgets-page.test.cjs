@@ -90,7 +90,7 @@ function loadPage() {
 			return Object.fromEntries(
 				fields
 					.filter((field) => !field.hidden)
-					.map((field) => [field.children[0].textContent, field.children[1]])
+					.map((field) => [field.childNodes[0], field.children[0]])
 			);
 		},
 		offers: (select) => select.children.map((option) => option.textContent),
@@ -248,7 +248,7 @@ test('statistics that are off, being read or unreadable are said, never a zero',
 	assert.deepEqual(page.shown('state', 'full', 'none'), []);
 	for (const state of ['off', 'loading', 'unreadable']) {
 		page.receive({ state });
-		assert.equal(page.byId('state').textContent, `widgets.state_${state}`);
+		assert.equal(page.byId('state').textContent, `widgets.state.${state}`);
 		assert.deepEqual(page.shown('state'), ['state']);
 	}
 });

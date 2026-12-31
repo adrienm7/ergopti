@@ -518,6 +518,14 @@ _WidgetBoard_ReadWidget(Board, Line) {
 }
 
 /**
+ * The name the widgets are kept under on every computer.
+ * @returns {String}
+ */
+WidgetBoard_KeptAs() {
+	return "desktop_widgets"
+}
+
+/**
  * What a file of widgets says; an empty desktop when it says nothing readable.
  * @param {String} Text
  * @returns {Object}

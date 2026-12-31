@@ -40,6 +40,8 @@ local LEAST_NOTE = 70
 local WEEK = 7
 local HOURS = 24
 local FULL_TURN = 360
+local QUARTER_TURN = 90
+local NOTE_STEP = 5
 local HEAT_STEPS = 5
 local NO_TEXT = ""
 
@@ -53,11 +55,12 @@ local NO_TEXT = ""
 --- @field color string The name of a role.
 --- @field size integer The rounding of a box, the size of a text's letters, the thickness of a ring or a line.
 --- @field least integer How small the letters may be made so the text stays in its box.
+--- @field step integer What the letters of a note lose each time it does not fit.
 --- @field foot integer Where the letters of a text of one line stand, from the top of the drawing.
 --- @field text string
 --- @field align string "start", "center" or "end".
 --- @field strong boolean A text in bold.
---- @field turn integer Where a ring starts, in degrees after the top.
+--- @field turn integer Where a ring starts, in degrees clockwise from its right, as every system counts.
 --- @field sweep integer How far it goes, in degrees.
 --- @field points list<integer> The places of a line or an area: x, y, x, y…
 
@@ -106,7 +109,7 @@ end
 local function shape(kind, x, y, w, h, color, size)
 	local points = {} --- @type list<integer>
 	local made = { kind = kind, x = x, y = y, w = w, h = h, color = color, size = size, text = NO_TEXT, align = "start",
-		strong = false, turn = 0, sweep = 0, least = 0, foot = 0,
+		strong = false, turn = 0, sweep = 0, least = 0, step = 0, foot = 0,
 		points = points } --- @type Shape
 	return made
 end
@@ -152,10 +155,12 @@ end
 local function note(drawing, x, y, w, h, color, text)
 	local made = shape("note", x, y, w, h, color, SMALL_TALL)
 	made.least = LEAST_NOTE
+	made.step = NOTE_STEP
 	made.text = text
 	Host.add(drawing.shapes, made)
 end
 
+--- A part of a circle, from the top and clockwise.
 --- @param drawing Drawing
 --- @param x integer
 --- @param y integer
@@ -167,7 +172,7 @@ end
 local function ring(drawing, x, y, across, color, size, turn, sweep)
 	if sweep <= 0 then return end
 	local made = shape("ring", x, y, across, across, color, size)
-	made.turn = turn
+	made.turn = turn - QUARTER_TURN
 	made.sweep = sweep
 	Host.add(drawing.shapes, made)
 end
@@ -201,7 +206,7 @@ end
 --- @param count integer
 --- @return string
 local function grouped(count)
-	return Host.grouped(count, Host.text("widgets.thousands"))
+	return Host.grouped(count, Host.text("widgets.thousand"))
 end
 
 --- @param text string
@@ -243,13 +248,13 @@ end
 --- @param metric string
 --- @return string
 local function name_of(metric)
-	return Host.text("widgets.metric_" .. metric)
+	return Host.text("widgets.metric." .. metric)
 end
 
 --- @param days integer
 --- @return string
 local function period_of(days)
-	return Host.text("widgets.period_" .. Host.digits(days))
+	return Host.text("widgets.period." .. Host.digits(days))
 end
 
 --- How the figure moved: « +12 % », nothing when it did not.
@@ -369,7 +374,7 @@ local function week_days(drawing, facts, x, y, step, w)
 		if day > WEEK then day = day - WEEK end
 		local color = "muted"
 		if i == WEEK then color = "ink" end
-		write(drawing, x + (i - 1) * step, y, w, SMALL_TALL, color, Host.text("widgets.weekday_" .. Host.digits(day)), "center",
+		write(drawing, x + (i - 1) * step, y, w, SMALL_TALL, color, Host.text("widgets.weekday." .. Host.digits(day)), "center",
 			i == WEEK)
 	end
 end
@@ -452,7 +457,7 @@ end
 --- @param value integer
 local function draw_one_cell(drawing, ask, value)
 	local room = drawing.w - PAD - PAD
-	write(drawing, PAD, PAD - 20, room, SMALL_TALL, "muted", Host.text("widgets.short_period_" .. Host.digits(ask.days)), "start",
+	write(drawing, PAD, PAD - 20, room, SMALL_TALL, "muted", Host.text("widgets.short_period." .. Host.digits(ask.days)), "start",
 		false)
 	write(drawing, PAD, PAD + 135, room, 240, "ink", M.written(ask.metric, value), "start", true)
 	note(drawing, PAD, PAD + 405, room, drawing.h - PAD - PAD - 345, "muted", name_of(ask.metric))
@@ -681,7 +686,7 @@ end
 --- @param ask Ask
 --- @param facts Facts
 local function draw_ranking(drawing, ask, facts)
-	local title = Host.text("widgets.ranking_" .. ask.metric)
+	local title = Host.text("widgets.ranking." .. ask.metric)
 	head(drawing, title, NO_TEXT)
 	local room = drawing.w - PAD - PAD
 	local top = PAD + LINE + 50
@@ -812,10 +817,10 @@ end
 --- @param title string
 --- @param state string
 local function draw_reason(drawing, ask, title, state)
-	local text = Host.text("widgets.state_" .. state)
+	local text = Host.text("widgets.state." .. state)
 	drawing.said = title .. ". " .. text
 	local top = PAD
-	if ask.columns == 1 then text = Host.text("widgets.short_state_" .. state) end
+	if ask.columns == 1 then text = Host.text("widgets.short_state." .. state) end
 	if ask.rows > 1 then
 		head(drawing, title, NO_TEXT)
 		top = PAD + LINE + 40
@@ -829,7 +834,7 @@ end
 function M.title(ask)
 	if ask.form == "run" then return Host.text("widgets.run") end
 	if ask.form == "hours" then return Host.text("widgets.hours_title") end
-	if ask.form == "ranking" then return Host.text("widgets.ranking_" .. ask.metric) end
+	if ask.form == "ranking" then return Host.text("widgets.ranking." .. ask.metric) end
 	if ask.form == "split" then return Host.text("widgets.split") end
 	if ask.form == "records" then return Host.text("widgets.records") end
 	if ask.form == "dial" then return Host.text("widgets.live") end
@@ -906,7 +911,7 @@ local function shape_json(made)
 	if made.strong then strong = "true" end
 	return "{" .. text_field("kind", made.kind) .. number_field("x", made.x) .. number_field("y", made.y)
 		.. number_field("w", made.w) .. number_field("h", made.h) .. text_field("color", made.color)
-		.. number_field("size", made.size) .. number_field("least", made.least) .. number_field("foot", made.foot)
+		.. number_field("size", made.size) .. number_field("least", made.least) .. number_field("step", made.step) .. number_field("foot", made.foot)
 		.. text_field("text", made.text) .. text_field("align", made.align)
 		.. "\"strong\":" .. strong .. "," .. number_field("turn", made.turn) .. number_field("sweep", made.sweep)
 		.. "\"points\":[" .. Host.join(points, ",") .. "]}"

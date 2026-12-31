@@ -55,7 +55,7 @@ end
 
 local function shape_of(kind, more)
 	local shape = { kind = kind, color = "ink", x = 0, y = 0, w = 1000, h = 500, size = 100, text = "", align = "start",
-		strong = false, points = {}, turn = 0, sweep = 0, foot = 0, least = 0 }
+		strong = false, points = {}, turn = 0, sweep = 0, foot = 0, least = 0, step = 5 }
 	for name, value in pairs(more or {}) do shape[name] = value end
 	return shape
 end
@@ -73,7 +73,7 @@ helpers.describe("the canvases of the desktop widgets", function()
 
 	helpers.it("draws a ring from the top, clockwise, inside its box", function()
 		local module = surface()
-		local ring = module.elements(spec_of({ shape_of("ring", { h = 1000, sweep = 90 }) }))[1]
+		local ring = module.elements(spec_of({ shape_of("ring", { h = 1000, turn = -90, sweep = 90 }) }))[1]
 		local first, last = ring.coordinates[1], ring.coordinates[#ring.coordinates]
 		helpers.assert_true(math.abs(first.x - 50) < 0.001 and math.abs(first.y - 5) < 0.001, "it starts at the top")
 		helpers.assert_true(math.abs(last.x - 95) < 0.001 and math.abs(last.y - 50) < 0.001, "it turns to the right")

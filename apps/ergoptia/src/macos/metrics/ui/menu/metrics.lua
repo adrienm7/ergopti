@@ -326,7 +326,6 @@ function M.build(ctx)
 		wpm_widget_visible     = function() return state.keystats_float_wpm end,
 		metrics_widget_colors  = function() return state.keystats_float_colors end,
 		metrics_widget_graph   = function() return state.keystats_float_graph end,
-		desktop_widgets_visible = require("metrics.engine.widgets.widget_service").is_visible,
 		-- The edit is the running widget's own runtime state, never a preference.
 		wpm_widget_editing     = function()
 			local WpmWidget = require("metrics.ui.wpm.widget")
@@ -341,6 +340,7 @@ function M.build(ctx)
 		metrics_menubar_wpm    = function() return state.keystats_menubar_wpm end,
 		metrics_menubar_colors = function() return state.keystats_menubar_colors end,
 	}
+	STATE_GETTERS["desktop_widgets_visible"] = require("metrics.engine.widgets.widget_service").is_visible
 
 	-- `command` rows since 2026-08-07: the label and the greying are the
 	-- manifest's, so these supply only the click.

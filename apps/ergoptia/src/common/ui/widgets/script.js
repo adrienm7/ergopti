@@ -22,13 +22,13 @@
 {
 	const NOTICES = Object.freeze({ added: 'widgets.added', removed: 'widgets.removed' });
 	const STATES = Object.freeze({
-		off: 'widgets.state_off',
-		loading: 'widgets.state_loading',
-		unreadable: 'widgets.state_unreadable'
+		off: 'widgets.state.off',
+		loading: 'widgets.state.loading',
+		unreadable: 'widgets.state.unreadable'
 	});
 	/** The name of a kind of widget; the metric when it is what tells it apart. */
 	const NAMES = Object.freeze({
-		speed: 'widgets.metric_speed',
+		speed: 'widgets.metric.speed',
 		live: 'widgets.name_live',
 		figure: 'widgets.name_figure',
 		goal: 'widgets.name_goal',
@@ -38,10 +38,10 @@
 		calendar: 'widgets.name_calendar',
 		hours: 'widgets.hours_title',
 		records: 'widgets.records',
-		applications: 'widgets.ranking_applications',
-		shortcuts: 'widgets.ranking_shortcuts',
+		applications: 'widgets.ranking.applications',
+		shortcuts: 'widgets.ranking.shortcuts',
 		tap_hold: 'widgets.split',
-		words: 'widgets.ranking_words'
+		words: 'widgets.ranking.words'
 	});
 	const HUES = Object.freeze({
 		red: 'hs_config.color_red',
@@ -113,13 +113,13 @@
 			id: 'metric',
 			label: 'widgets.field_metric',
 			offers: (_, kind) => kind.metrics,
-			name: (metric) => t(`widgets.metric_${metric}`)
+			name: (metric) => t(`widgets.metric.${metric}`)
 		},
 		{
 			id: 'days',
 			label: 'widgets.field_days',
 			offers: (_, kind) => (kind.has_days ? state.periods : []),
-			name: (days) => t(`widgets.period_${days}`)
+			name: (days) => t(`widgets.period.${days}`)
 		},
 		{
 			id: 'goal',
@@ -207,40 +207,34 @@
 		);
 		const moves = Object.entries(MOVES).map(([way, degrees]) => {
 			const button = make('button', { type: 'button', className: 'move' }, arrow(degrees));
-			button.setAttribute('aria-label', t(`widgets.move_${way}`));
+			button.setAttribute('aria-label', t(`widgets.move.${way}`));
 			button.addEventListener('click', () => send('move', { id, field: way }));
 			return button;
 		});
-		const move = make('div', { className: 'row moves' }, ...moves);
-		move.setAttribute('role', 'group');
+		const move = make(
+			'menu',
+			{ className: 'moves' },
+			...moves.map((button) => make('li', {}, button))
+		);
 		move.setAttribute('aria-label', t('widgets.field_move'));
 		const remove = make('button', { type: 'button', textContent: t('button.remove') });
 		remove.setAttribute('aria-label', `${t('button.remove')} : ${name}`);
 		remove.addEventListener('click', () => send('remove', { id }));
-		const preview = make('div', { className: 'preview' });
+		const preview = make('figure', { className: 'preview' });
 		const settings = make(
-			'div',
+			'fieldset',
 			{ className: 'settings' },
-			title,
+			make('legend', {}, title),
 			make(
-				'div',
+				'p',
 				{ className: 'fields' },
 				...FIELDS.map((field) =>
-					make(
-						'label',
-						{ className: 'field' },
-						make('span', { textContent: t(field.label) }),
-						selects[field.id]
-					)
+					make('label', { className: 'field' }, t(field.label), selects[field.id])
 				)
 			),
-			make(
-				'label',
-				{ className: 'switch' },
-				above,
-				make('span', { textContent: t('widgets.field_above') })
-			),
-			make('div', { className: 'row' }, move, remove)
+			make('label', { className: 'switch' }, above, t('widgets.field_above')),
+			move,
+			remove
 		);
 		const item = make('li', { className: 'card' }, preview, settings);
 		item.setAttribute('aria-labelledby', title.id);
@@ -257,8 +251,8 @@
 		});
 		add.setAttribute('aria-label', `${t('learned_words.add')} : ${name}`);
 		add.addEventListener('click', () => send('add', { field: kind.id }));
-		const preview = make('div', { className: 'preview' });
-		const words = make('div', {}, make('h3', { textContent: name }));
+		const preview = make('figure', { className: 'preview' });
+		const words = make('header', {}, make('h3', { textContent: name }));
 		if (kind.private)
 			words.append(make('p', { className: 'note', textContent: t('widgets.private_note') }));
 		const isWide = kind.drawing.w > WIDE;

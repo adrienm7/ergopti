@@ -24,7 +24,6 @@ local M = {}
 -- Words per minute from characters and milliseconds: 60000 ms over 5 characters a word.
 local SPEED_FACTOR = 12000
 local WORD_LENGTH = 5
-local MINUTE_MS = 60000
 local PERCENT = 100
 
 --- What one day, or several, add up to, all applications together.
@@ -117,7 +116,7 @@ function M.value(day, metric)
 		if day.keys <= 0 then return M.none() end
 		return M.share(day.keys - day.errors, day.keys)
 	end
-	if metric == "time" then return Host.divide(day.typing, MINUTE_MS) end
+	if metric == "time" then return Host.divide(day.typing, SPEED_FACTOR * WORD_LENGTH) end
 	if metric == "saved" then return saved(day) end
 	if metric == "expansions" then return day.expansions end
 	if metric == "shortcuts" then return day.shortcuts end

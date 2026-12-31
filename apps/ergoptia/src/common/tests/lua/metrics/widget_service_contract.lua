@@ -62,6 +62,9 @@ return function(helpers)
 	end
 
 	helpers.describe("the service of the desktop widgets", function()
+		it("keeps the widgets under the name every system uses", function()
+			helpers.assert_eq(Service.FILE, require("metrics.engine.widgets.widget_board").kept_as() .. ".txt")
+		end)
 		it("loads nothing for a user without a widget", function()
 			for _, text in ipairs({ false, "", HEADER }) do
 				local world = computer(text or nil)

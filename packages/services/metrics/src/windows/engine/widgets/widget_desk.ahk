@@ -26,6 +26,9 @@ class WidgetDeskOwner {
 	Appearance := "light"
 	NextWatch := 0
 	NextLive := 0
+	; What the widgets were drawn from the last time, and how many reads were made.
+	Drawn := ""
+	Reads := 0
 
 	/**
 	 * @param {Map} Ports Read () -> text kept, Write (Text) -> Boolean, Screens () -> Array of { Name, Area, Zoom },
@@ -70,6 +73,7 @@ class WidgetDeskOwner {
 			LoggerWarn("Widgets", "The statistics could not be read for the widgets.")
 			WidgetOwner_Refused(this.Owner)
 		}
+		this.Reads += 1
 		this.Draw()
 		this.Tell()
 	}
@@ -110,9 +114,26 @@ class WidgetDeskOwner {
 			LoggerError("Widgets", "The widget {1} cannot be shown: {2}.", Widget.Kind, Err.Message)
 	}
 
-	; Shows every widget as it is now, or none when they are hidden.
+	; What the widgets are drawn from, the live speed aside: DrawLive follows it.
+	Source(Screens) {
+		Stats := this.Owner.Stats
+		Out := this.Reads . "`n" . Stats.State . "`n" . Stats.Weekday . "`n" . WidgetOwner_IsShown(this.Owner) . "`n"
+			. this.Appearance . "`n" . this.Ports["Language"].Call() . "`n" . WidgetBoard_Text(this.Owner.Board)
+		for Screen in Screens {
+			Area := Screen.Area
+			Out .= "`n" . Screen.Name . "," . Screen.Zoom . "," . Area.X . "," . Area.Y . "," . Area.W . "," . Area.H
+		}
+		return Out
+	}
+
+	; Shows every widget as it is now, or none when they are hidden. A turn after which
+	; nothing changed computes no drawing.
 	Draw() {
 		Kept := Map(), Screens := this.Ports["Screens"].Call()
+		Source := this.Source(Screens)
+		if this.Drawn == Source
+			return
+		this.Drawn := Source
 		if Screens.Length && WidgetOwner_IsShown(this.Owner)
 			for Widget in this.Owner.Board.Widgets {
 				Kept[Widget.Id] := true
@@ -242,6 +263,7 @@ class WidgetDeskOwner {
 		WidgetBoard_Dropped(WidgetBoard_Find(this.Owner.Board, Id), At, this.Ports["Screens"].Call())
 		if this.Shown.Has(Id)
 			this.Shown[Id] := ""
+		this.Drawn := ""
 		this.Keep()
 	}
 

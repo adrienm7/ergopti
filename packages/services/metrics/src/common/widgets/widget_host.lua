@@ -35,6 +35,17 @@ M.set_system = function(shortcut, application)
 	System = { shortcut = shortcut or as_stored, application = application or as_stored }
 end
 
+--- A screen whose lengths are logical pixels already, as macOS and GTK give them.
+--- @param name string
+--- @param x integer
+--- @param y integer
+--- @param w integer
+--- @param h integer
+--- @return table { name, zoom in percent, area }
+M.screen = function(name, x, y, w, h)
+	return { name = name, zoom = 100, area = { x = x, y = y, w = w, h = h } }
+end
+
 --- A quotient without its remainder, of two numbers that are not negative.
 --- @param number integer
 --- @param by integer
@@ -116,9 +127,10 @@ end
 
 --- A number written with the separator of thousands of the language.
 --- @param number integer
---- @param separator string
+--- @param thousand string A thousand as the language writes it: what is between its 1 and its zeros separates.
 --- @return string
-function M.grouped(number, separator)
+function M.grouped(number, thousand)
+	local separator = thousand:match("^1(.*)000$")
 	local text = ("%d"):format(number)
 	local out = {}
 	for part in text:reverse():gmatch("%d%d?%d?") do table.insert(out, 1, part:reverse()) end

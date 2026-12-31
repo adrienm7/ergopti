@@ -19,7 +19,7 @@ local Logger = require("core.logger.engine.shim")
 
 local LOG = "metrics.widgets"
 --- The file of the widgets, in the folder of what belongs to this computer.
-M.FILE = "widgets.txt"
+M.FILE = "desktop_widgets.txt"
 
 local _host = nil
 local _desk = nil

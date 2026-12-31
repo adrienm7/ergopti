@@ -106,10 +106,29 @@ function M.document()
 	return Json.decode(text)
 end
 
+-- Each drawing asks for the texts of the interface: none is asked by a turn that computes nothing.
+local function idle_turn(helpers, document)
+	local asked = 0
+	Host.set_texts(function(key) asked = asked + 1 return key end)
+	local world = system({ start = "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\n" }, document)
+	local desk = Desk.new(world.ports, document.timings, function() end)
+	desk:tick()
+	world.asked.done({ "[]" })
+	helpers.assert_true(asked > 0, "the first turn draws")
+	asked, world.now = 0, document.timings.watch_ms
+	desk:tick()
+	helpers.assert_eq(asked, 0, "nothing changed, nothing is computed")
+	world.env.appearance, world.now = "contrast", 2 * document.timings.watch_ms
+	desk:tick()
+	helpers.assert_true(asked > 0, "another appearance is drawn")
+	Host.set_texts(nil)
+end
+
 --- @param helpers table The driver's test helpers.
 function M.run(helpers)
 	helpers.describe("the desk of the desktop widgets", function()
 		local document = M.document()
+		helpers.it("computes no drawing in a turn after which nothing changed", function() idle_turn(helpers, document) end)
 		for _, story in ipairs(document.stories) do
 			helpers.it(story.name, function()
 				Host.set_texts(function(key) return key end)

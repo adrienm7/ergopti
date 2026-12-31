@@ -13,8 +13,8 @@
 
 _WidgetEngineTest_Text(Texts, Key) {
 	Id := SubStr(Key, StrLen("widgets.") + 1)
-	if Id == "thousands"
-		return " "
+	if Id == "thousand"
+		return "1 000"
 	return Texts.Has(Id) ? Id . "(" . RegExReplace(Texts[Id], "\w+", "{$0}") . ")" : Id
 }
 

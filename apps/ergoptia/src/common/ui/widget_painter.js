@@ -14,7 +14,6 @@
 	const FULL_TURN = 360;
 	const HALF_TURN = 180;
 	const LINE_HEIGHT = 1.25;
-	const NOTE_STEP = 5;
 	const ANCHORS = Object.freeze({ start: 'start', center: 'middle', end: 'end' });
 
 	const node = (name, attributes) => {
@@ -34,7 +33,7 @@
 		const stroke = { fill: 'none', stroke: color, 'stroke-width': size, 'stroke-linecap': 'round' };
 		if (sweep >= FULL_TURN) return node('circle', { cx, cy, r: radius, ...stroke });
 		const at = (degrees) => {
-			const angle = ((degrees - 90) * Math.PI) / HALF_TURN;
+			const angle = (degrees * Math.PI) / HALF_TURN;
 			return `${cx + radius * Math.cos(angle)} ${cy + radius * Math.sin(angle)}`;
 		};
 		const large = sweep > HALF_TURN ? 1 : 0;
@@ -80,7 +79,7 @@
 				width: shape.w,
 				height: shape.h
 			});
-			const text = document.createElement('div');
+			const text = document.createElement('p');
 			text.className = 'widget-note';
 			text.style.color = fill;
 			text.style.fontSize = `${shape.size}px`;
@@ -98,8 +97,8 @@
 			const isOut = () => text.offsetHeight > shape.h || text.scrollWidth > shape.w;
 			// While it is fitted a word is never cut, so a word too wide shows as one.
 			text.style.overflowWrap = 'normal';
-			for (let size = shape.size; isOut() && size - NOTE_STEP >= shape.least; size -= NOTE_STEP)
-				text.style.fontSize = `${size - NOTE_STEP}px`;
+			for (let size = shape.size; isOut() && size - shape.step >= shape.least; size -= shape.step)
+				text.style.fontSize = `${size - shape.step}px`;
 			text.style.overflowWrap = '';
 			return;
 		}

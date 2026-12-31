@@ -77,8 +77,9 @@ _WidgetHost_Quote(Text) {
 	return '"' . Out . '"'
 }
 
-_WidgetHost_Grouped(Amount, Separator) {
-	Text := String(Amount), Out := ""
+; Thousand: 1000 as the language writes it; what is between its 1 and its zeros separates.
+_WidgetHost_Grouped(Amount, Thousand) {
+	Text := String(Amount), Out := "", Separator := SubStr(Thousand, 2, -3)
 	while StrLen(Text) > 3 {
 		Out := Separator . SubStr(Text, -3) . Out
 		Text := SubStr(Text, 1, -3)

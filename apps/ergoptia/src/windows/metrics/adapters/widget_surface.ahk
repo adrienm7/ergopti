@@ -18,11 +18,23 @@
 
 #Requires AutoHotkey v2.0
 
+; What starts GDI+ for the widgets. A Windows whose fonts were removed still has the one
+; the system gives for letters without serifs.
+class _WidgetGdipStart extends _WPMGdipNative {
+	static CreateFamily(Name, &Family) {
+		static LAST := "Arial"
+		Status := super.CreateFamily(Name, &Family)
+		if Status = 0 || Name != LAST
+			return Status
+		return DllCall("gdiplus\GdipGetGenericFontFamilySansSerif", "Ptr*", &Family := 0)
+	}
+}
+
 ; What GDI+ does here and not for the speed widget.
 class _WidgetGdip extends _WPMGdipFrameNative {
 	; A length in the units of the drawing, which the size of the widget magnifies.
 	static UNIT_WORLD := 0
-	static CAP_ROUND := 2
+	static ROUND_END := 2
 	; GDI+ gives no line break and no clipping, so a text measured at a width is drawn whole.
 	static ONE_LINE := 0x1000 | 0x4000
 	static RIGHT_TO_LEFT := 0x1
@@ -58,8 +70,8 @@ class _WidgetGdip extends _WPMGdipFrameNative {
 	static CreatePen(Color, Width, &Pen) => DllCall("gdiplus\GdipCreatePen1", "UInt", Color, "Float", Width,
 		"Int", this.UNIT_WORLD, "Ptr*", &Pen := 0)
 	static RoundPen(Pen) {
-		Status := DllCall("gdiplus\GdipSetPenLineCap197819", "Ptr", Pen, "Int", this.CAP_ROUND, "Int", this.CAP_ROUND, "Int", 0)
-		return Status != 0 ? Status : DllCall("gdiplus\GdipSetPenLineJoin", "Ptr", Pen, "Int", this.CAP_ROUND)
+		Status := DllCall("gdiplus\GdipSetPenLineCap197819", "Ptr", Pen, "Int", this.ROUND_END, "Int", this.ROUND_END, "Int", 0)
+		return Status != 0 ? Status : DllCall("gdiplus\GdipSetPenLineJoin", "Ptr", Pen, "Int", this.ROUND_END)
 	}
 	static DrawArc(Graphics, Pen, X, Y, W, Start, Sweep) => DllCall("gdiplus\GdipDrawArc", "Ptr", Graphics, "Ptr", Pen,
 		"Float", X, "Float", Y, "Float", W, "Float", W, "Float", Start, "Float", Sweep)
@@ -77,9 +89,6 @@ class WidgetSurface {
 	static WasCaptureRefused := false
 	static PERCENT := 100
 	static OPAQUE := 255
-	static QUARTER_TURN := 90
-	; By how much the letters of a note shrink at each try.
-	static NOTE_STEP := 5
 	; Hebrew and Arabic: a text whose first letter is one of theirs starts at the right.
 	static RIGHT_TO_LEFT := "^[^A-Za-z]*[\x{0590}-\x{08FF}]"
 	; WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_LBUTTONUP, WM_CAPTURECHANGED, WM_SETCURSOR.
@@ -143,7 +152,7 @@ _WidgetSurface_Box(Gfx, Receipt, Native, Shape, Color) {
 _WidgetSurface_Ring(Gfx, Receipt, Native, Shape, Color) {
 	Pen := _WidgetSurface_Pen(Receipt, Native, Color, Shape.Size)
 	_WPMGdipFrameRequireOk(Native.DrawArc(Gfx, Pen, Shape.X + Shape.Size / 2, Shape.Y + Shape.Size / 2,
-		Shape.W - Shape.Size, Shape.Turn - WidgetSurface.QUARTER_TURN, Shape.Sweep), "A ring of a widget")
+		Shape.W - Shape.Size, Shape.Turn, Shape.Sweep), "A ring of a widget")
 }
 
 _WidgetSurface_Line(Gfx, Receipt, Native, Shape, Color) {
@@ -215,7 +224,7 @@ _WidgetSurface_Note(Gfx, Receipt, Native, Shape, Color) {
 		Letters := _WidgetSurface_Letters(Gfx, Receipt, Native, Shape, Size, 0)
 		Room := _WidgetSurface_Measure(Gfx, Native, Shape.Text, Letters, Shape.W, 2 * Shape.H)
 		IsCut := _WidgetSurface_CutsAWord(Gfx, Native, Shape.Text, Letters, Shape.W)
-		Size -= WidgetSurface.NOTE_STEP
+		Size -= Shape.Step
 	} until Room.H <= Shape.H && !IsCut || Size < Shape.Least
 	_WPMGdipFrameRequireOk(Native.DrawString(Gfx, Shape.Text, Letters.Font,
 		_WidgetSurface_Rect(Shape.X, Shape.Y, Shape.W, Shape.H), Letters.Format,
@@ -335,10 +344,11 @@ _WidgetSurface_Listen(IsOn) {
 
 ; What every widget needs, at the first one.
 _WidgetSurface_Start() {
-	static ANY_SIZE := 1
 	if WidgetSurface.Gdip
 		return
-	Result := _WPMGdipAcquire(ANY_SIZE)
+	; The size of a label only the speed widget writes.
+	UnusedLabel := 1
+	Result := _WPMGdipAcquire(UnusedLabel, _WidgetGdipStart)
 	if !Result["ok"]
 		throw Error("GDI+ is not available: " . Result["error"])
 	WidgetSurface.Gdip := Result["receipt"]

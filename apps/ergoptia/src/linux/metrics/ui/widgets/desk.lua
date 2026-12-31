@@ -19,9 +19,6 @@ local M = {}
 local Service = require("metrics.engine.widgets.widget_service")
 local Timings = require("core.timing.engine.timings")
 
-local FILE_MOST_BYTES = 65536
--- What sqlite3 may print: a year of days, or the most of a ranking.
-local ANSWER_MOST_BYTES = 1048576
 local SHELL = "/bin/sh"
 
 -- What the daemon hands at each turn.
@@ -46,7 +43,7 @@ local function query(statements, done)
 		{ flags = { "-readonly" }, busy_timeout_ms = Timings.ms("keystats", "sqlite_read_busy_timeout_ms") })
 	if not command then error(reason) end
 	local handle = require("core.process.adapters.shell_runner").run_async(SHELL, { "-c", command },
-		{ timeout_ms = Timings.ms("ui", "widgets_read_timeout_ms"), max_output_bytes = ANSWER_MOST_BYTES }, function(result)
+		{ timeout_ms = Timings.ms("ui", "widgets_read_timeout_ms"), max_output_bytes = Timings.count("limits", "widgets_answer_bytes") }, function(result)
 			if not result.ok then return done(nil) end
 			local answers = {}
 			for line in result.stdout:gmatch("[^\n]+") do answers[#answers + 1] = line end
@@ -111,7 +108,7 @@ end
 function M.start(daemon)
 	_daemon = daemon
 	Service.bind({
-		read = function() return require("core.fs.adapters.file_system").read_bounded(path(), FILE_MOST_BYTES) end,
+		read = function() return require("core.fs.adapters.file_system").read_bounded(path(), Timings.count("limits", "widgets_file_bytes")) end,
 		write = function(text) return require("core.fs.engine.private_file").replace(path(), text) == true end,
 		ports = ports,
 		on_change = daemon.on_change,

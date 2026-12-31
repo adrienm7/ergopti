@@ -80,7 +80,7 @@ end
 
 local function shape_of(kind, more)
 	local shape = { kind = kind, color = "ink", x = 0, y = 0, w = 1000, h = 500, size = 100, text = "", align = "start",
-		strong = false, points = {}, turn = 0, sweep = 0, foot = 0, least = 0 }
+		strong = false, points = {}, turn = 0, sweep = 0, foot = 0, least = 0, step = 5 }
 	for name, value in pairs(more or {}) do shape[name] = value end
 	return shape
 end
@@ -100,7 +100,7 @@ helpers.describe("the windows of the desktop widgets", function()
 	end)
 
 	helpers.it("draws every kind of shape", function()
-		local ring = last(painted({ shape_of("ring", { h = 1000, sweep = 90 }) }), "arc")
+		local ring = last(painted({ shape_of("ring", { h = 1000, turn = -90, sweep = 90 }) }), "arc")
 		helpers.assert_eq(ring[3], 450)
 		helpers.assert_true(math.abs(ring[4] + math.pi / 2) < 0.001 and math.abs(ring[5]) < 0.001, "from the top, clockwise")
 		helpers.assert_true(last(painted({ shape_of("line", { points = { 0, 0, 10, 10 } }) }), "stroke") ~= nil)

@@ -2545,6 +2545,14 @@ proc_cmdline_bytes = 65536
 # LX: layouts/engine/kde_layout_watch.lua.
 kde_layout_monitor_line_bytes = 1024
 
+# Largest file of the desktop widgets the Linux driver reads: a line of about 80 bytes
+# for each widget, and at most 24 widgets. LX: metrics/ui/widgets/desk.lua.
+widgets_file_bytes = 65536
+
+# What sqlite3 may print for the desktop widgets: two years of days, about 50 KB, and
+# the first of each ranking. LX: metrics/ui/widgets/desk.lua.
+widgets_answer_bytes = 393216
+
 # Largest managed-Ollama environment declaration file the Linux driver reads.
 # LX: ai/engine/ollama/managed_ollama_environment.lua.
 declaration_file_bytes = 65536

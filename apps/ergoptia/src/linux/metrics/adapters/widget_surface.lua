@@ -20,6 +20,7 @@
 local M = {}
 
 local GuiStack = require("core.ui.engine.gui_stack")
+local Host = require("metrics.engine.widgets.widget_host")
 local Logger = require("core.logger.engine.shim")
 local SystemA11y = require("core.ui.adapters.system_accessibility")
 
@@ -29,10 +30,6 @@ local FONT_FAMILY = "Sans"
 local PANGO_SCALE = 1024
 local PRIMARY_BUTTON = 1
 local PERCENT = 100
-local HALF_TURN = 180
-local QUARTER_TURN = 90
--- What a note loses each time it does not fit.
-local NOTE_STEP = 5
 
 -- nil until probed; false when this machine cannot draw.
 local _gtk = nil
@@ -102,10 +99,6 @@ local function set_color(cr, hex, alpha)
 	cr:set_source_rgba(tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255, alpha)
 end
 
-local function radians(degrees)
-	return math.rad(degrees - QUARTER_TURN)
-end
-
 --- A rectangle with round corners.
 local function box(cr, shape)
 	local x, y, w, h = shape.x, shape.y, shape.w, shape.h
@@ -115,10 +108,10 @@ local function box(cr, shape)
 		return cr:fill()
 	end
 	cr:new_sub_path()
-	cr:arc(x + w - radius, y + radius, radius, radians(0), radians(QUARTER_TURN))
-	cr:arc(x + w - radius, y + h - radius, radius, radians(QUARTER_TURN), radians(HALF_TURN))
-	cr:arc(x + radius, y + h - radius, radius, radians(HALF_TURN), radians(HALF_TURN + QUARTER_TURN))
-	cr:arc(x + radius, y + radius, radius, radians(HALF_TURN + QUARTER_TURN), radians(2 * HALF_TURN))
+	cr:arc(x + w - radius, y + radius, radius, -math.pi / 2, 0)
+	cr:arc(x + w - radius, y + h - radius, radius, 0, math.pi / 2)
+	cr:arc(x + radius, y + h - radius, radius, math.pi / 2, math.pi)
+	cr:arc(x + radius, y + radius, radius, math.pi, 3 * math.pi / 2)
 	cr:close_path()
 	cr:fill()
 end
@@ -127,8 +120,8 @@ local function ring(cr, shape)
 	cr:new_sub_path()
 	cr:set_line_width(shape.size)
 	cr:set_line_cap("ROUND")
-	cr:arc(shape.x + shape.w / 2, shape.y + shape.w / 2, (shape.w - shape.size) / 2, radians(shape.turn),
-		radians(shape.turn + shape.sweep))
+	cr:arc(shape.x + shape.w / 2, shape.y + shape.w / 2, (shape.w - shape.size) / 2, math.rad(shape.turn),
+		math.rad(shape.turn + shape.sweep))
 	cr:stroke()
 end
 
@@ -201,7 +194,7 @@ local function note(cr, g, shape)
 		layout:set_width(shape.w * PANGO_SCALE)
 		layout:set_wrap("WORD_CHAR")
 		local _, logical = layout:get_pixel_extents()
-		size = size - NOTE_STEP
+		size = size - shape.step
 	until logical.height <= shape.h and not is_cut or size < shape.least
 	cr:move_to(shape.x, shape.y)
 	g.PangoCairo.show_layout(cr, layout)
@@ -395,8 +388,7 @@ function M.screens()
 			local model = monitor:get_model() or ""
 			seen[model] = (seen[model] or 0) + 1
 			local name = seen[model] == 1 and model or model .. " " .. seen[model]
-			local screen = { name = name, zoom = PERCENT,
-				area = { x = rect.x, y = rect.y, w = rect.width, h = rect.height } }
+			local screen = Host.screen(name, rect.x, rect.y, rect.width, rect.height)
 			if monitor == primary then table.insert(out, 1, screen) else out[#out + 1] = screen end
 		end
 		return out

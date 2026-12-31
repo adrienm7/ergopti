@@ -118,6 +118,29 @@ Test_DesktopWidgets_Desk() {
 }
 Test("Desktop widgets: the desk plays the stories every system plays", Test_DesktopWidgets_Desk)
 
+; Each drawing asks for the texts of the interface: none is asked by a turn that computes nothing.
+_WidgetDeskTest_Idle() {
+	Asked := 0
+	WidgetHost_SetPorts((Key) => (Asked += 1, Key), (Stored) => Stored, (Stored) => Stored)
+	Document := _WidgetDeskTest_Document()
+	Story := Map("start", "ergopti-widgets`t1`t0`t0`t1`nspeed`tspeed`t2`t2`t7`t60`tblue`t100`t90`t0`tA`t1`t0`t12`t12`n")
+	World := _WidgetDeskTest_World(Story, Document), Desk := _WidgetDeskTest_New(World, Document)
+	Desk.Tick()
+	World.Asked.Done.Call([[]])
+	AssertTrue(Asked > 0, "the first turn draws")
+	Asked := 0, World.Now := Document["timings"]["watch_ms"]
+	Desk.Tick()
+	AssertEqual(0, Asked, "nothing changed, nothing is computed")
+	World.Env["appearance"] := "contrast", World.Now := 2 * Document["timings"]["watch_ms"]
+	Desk.Tick()
+	AssertTrue(Asked > 0, "another appearance is drawn")
+}
+
+Test_DesktopWidgets_IdleTurn() {
+	_WidgetDeskTest_WithTexts(_WidgetDeskTest_Idle)
+}
+Test("Desktop widgets: a turn after which nothing changed computes no drawing", Test_DesktopWidgets_IdleTurn)
+
 ; A read the pause of the driver cut says nothing false, and is made again.
 _WidgetDeskTest_Canceled() {
 	Document := _WidgetDeskTest_Document()
@@ -224,7 +247,7 @@ _WidgetDeskTest_Surface() {
 		{ Kind: "area", Points: [100, 600, 300, 500, 700, 650], Color: "wash" }, Text,
 		{ Kind: "text", X: 100, Y: 100, W: 600, H: 200, Foot: 260, Size: 100, Least: 0, Strong: false, Align: "start",
 			Color: "ink", Text: Chr(0x05D0) . " 12" },
-		{ Kind: "note", X: 100, Y: 640, W: 700, H: 160, Size: 110, Least: 80, Strong: false, Align: "start", Color: "muted",
+		{ Kind: "note", X: 100, Y: 640, W: 700, H: 160, Size: 110, Least: 80, Step: 5, Strong: false, Align: "start", Color: "muted",
 			Text: "Several words that take more than a line in a box as narrow as this one" }]
 	Spec := { Drawing: { W: 880, H: 880, Said: "A sentence", Shapes: Shapes }, Area: { X: 40, Y: 50, W: 88, H: 88 },
 		Colors: WidgetCatalogue_Palette("light", "blue", false), Ground: 90, Above: true, Locked: true, Discreet: false,

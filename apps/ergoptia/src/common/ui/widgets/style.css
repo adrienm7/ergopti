@@ -52,9 +52,23 @@ p {
 	margin: 0;
 	max-width: 72ch;
 }
-ul {
+ul,
+menu {
 	list-style: none;
 	margin: 0;
+	padding: 0;
+}
+fieldset {
+	border: 0;
+	margin: 0;
+	min-width: 0;
+	padding: 0;
+}
+figure {
+	margin: 0;
+}
+legend {
+	margin-block-end: var(--wi-space);
 	padding: 0;
 }
 button,
@@ -96,27 +110,32 @@ main {
 	grid-auto-flow: dense;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wi-wide)), 1fr));
 }
-.mine,
-.settings {
-	align-content: start;
+.mine {
 	display: grid;
 	gap: var(--wi-space);
+}
+.settings {
+	align-content: start;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wi-space);
+}
+.settings > .fields,
+.settings > .switch {
+	flex: 1 0 100%;
 }
 .fields {
 	display: grid;
 	gap: var(--wi-space);
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+	max-width: none;
 }
-.row {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem var(--wi-space);
-}
-
 /* The arrows are places on the screen, which no language turns over. */
 .moves {
 	direction: ltr;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem var(--wi-space);
 }
 
 /* Components */
@@ -168,6 +187,11 @@ main {
 	align-items: center;
 	display: flex;
 	gap: var(--wi-space);
+	max-width: none;
+	min-height: var(--wi-target);
+}
+.switch > label {
+	align-content: center;
 	min-height: var(--wi-target);
 }
 .field {

@@ -13,7 +13,6 @@
 
 global WIDGETFIGURES_SPEED_FACTOR := 12000
 global WIDGETFIGURES_WORD_LENGTH := 5
-global WIDGETFIGURES_MINUTE_MS := 60000
 global WIDGETFIGURES_PERCENT := 100
 
 /**
@@ -102,7 +101,7 @@ WidgetFigures_Value(Day, Metric) {
 		return WidgetFigures_Share(Day.Keys - Day.Errors, Day.Keys)
 	}
 	if Metric == "time" {
-		return _WidgetHost_Divide(Day.Typing, WIDGETFIGURES_MINUTE_MS)
+		return _WidgetHost_Divide(Day.Typing, WIDGETFIGURES_SPEED_FACTOR * WIDGETFIGURES_WORD_LENGTH)
 	}
 	if Metric == "saved" {
 		return _WidgetFigures_Saved(Day)

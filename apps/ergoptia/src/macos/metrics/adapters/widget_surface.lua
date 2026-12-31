@@ -20,16 +20,14 @@ local M = {}
 
 local hs = hs
 
+local Host = require("metrics.engine.widgets.widget_host")
 local Logger = require("core.logger.engine.logger")
 local TooltipConfig = require("core.ui.ui.tooltip.config")
 
 local LOG = "metrics.adapters.widget_surface"
 local PERCENT = 100
-local QUARTER_TURN = 90
 -- How far apart the points of a ring are, in degrees: closer than an eye sees.
 local RING_STEP = 3
--- What a note loses each time it does not fit.
-local NOTE_STEP = 5
 -- What a canvas tells of the mouse: the button down, up, entering, moving.
 local FOLLOWED = { true, true, false, true }
 local IGNORED = { false, false, false, false }
@@ -98,13 +96,13 @@ local function line(shape, color, zoom)
 	return stroke(points_of(shape.points, zoom), shape, color, zoom)
 end
 
---- A part of a circle, from the top and clockwise.
+--- A part of a circle, clockwise.
 local function ring(shape, color, zoom)
 	local radius, center = (shape.w - shape.size) / 2, shape.w / 2
 	local steps = math.max(1, math.ceil(shape.sweep / RING_STEP))
 	local points = {}
 	for i = 0, steps do
-		local angle = math.rad(shape.turn + shape.sweep * i / steps - QUARTER_TURN)
+		local angle = math.rad(shape.turn + shape.sweep * i / steps)
 		points[#points + 1] = shape.x + center + radius * math.cos(angle)
 		points[#points + 1] = shape.y + center + radius * math.sin(angle)
 	end
@@ -149,7 +147,7 @@ local function note(shape, color, zoom)
 		return cuts_a_word(shape.text, font, size * zoom, shape.w * zoom)
 			or lines_of(shape.text, font, size * zoom, shape.w * zoom) * tall > shape.h * zoom
 	end
-	while size - NOTE_STEP >= shape.least and is_out() do size = size - NOTE_STEP end
+	while size - shape.step >= shape.least and is_out() do size = size - shape.step end
 	return { type = "text", text = shape.text, textFont = font, textSize = size * zoom, textColor = color, textLineBreak = "wordWrap",
 		frame = { x = shape.x * zoom, y = shape.y * zoom, w = shape.w * zoom, h = shape.h * zoom } }
 end
@@ -268,8 +266,8 @@ function M.screens()
 	local primary = hs.screen.primaryScreen()
 	for _, screen in ipairs(hs.screen.allScreens() or {}) do
 		local frame = screen:frame()
-		local entry = { name = screen:getUUID() or screen:name() or "", zoom = PERCENT,
-			area = { x = math.ceil(frame.x), y = math.ceil(frame.y), w = math.floor(frame.w), h = math.floor(frame.h) } }
+		local entry = Host.screen(screen:getUUID() or screen:name() or "", math.ceil(frame.x), math.ceil(frame.y),
+			math.floor(frame.w), math.floor(frame.h))
 		if screen == primary then table.insert(out, 1, entry) else out[#out + 1] = entry end
 	end
 	return out
