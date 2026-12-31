@@ -48,6 +48,7 @@ function phone(answers = {}) {
 		const line = args.join(' ');
 		asked.push(line);
 		if (line === 'get-state') return { status: 0, stdout: Buffer.from('device\n') };
+		if (line.endsWith('get global boot_count')) return { status: 0, stdout: Buffer.from('1\n') };
 		const key = Object.keys(answers).find((start) => line.startsWith(start));
 		const answer = typeof answers[key] === 'function' ? answers[key](line) : (answers[key] ?? '');
 		return typeof answer === 'string'
