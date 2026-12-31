@@ -844,7 +844,7 @@ function ownClimbs(text, selfOld, selfTarget) {
 	for (const v of new Set(vars)) {
 		const re = new RegExp(`((?:NativePath\\.dirname\\((?:assert\\()?)+)${v}\\b`, 'g');
 		for (const m of text.matchAll(re)) {
-			const k = (m[1].match(/NativePath\.dirname\(/g) || []).length;
+			const k = m[1].match(/NativePath\.dirname\(/g).length;
 			const asserts = (m[1].match(/assert\(/g) || []).length;
 			const closers = k + asserts;
 			const after = text.slice(m.index + m[0].length, m.index + m[0].length + closers);
@@ -3605,7 +3605,7 @@ function main() {
 			.sort((a, b) => b[1] - a[1])
 			.map(([k, v]) => `${k} ${v}`)
 			.join(', ');
-		const gates = [...new Set(Object.keys(cats).flatMap((k) => CATEGORY_GATES[k] || []))]
+		const gates = [...new Set(Object.keys(cats).flatMap((k) => CATEGORY_GATES[k]))]
 			.sort()
 			.join(', ');
 		const renames = s.moves.filter(

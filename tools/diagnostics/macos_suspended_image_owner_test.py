@@ -663,6 +663,20 @@ class DaemonLogProtocolControls(unittest.TestCase):
         self.assertIsNone(operation._retired)
         self.assertTrue(operation._protocol_debt)
 
+    def test_a_retirement_after_an_end_was_told_refuses(self):
+        for told, retired in (
+            (b"V1 RETIRED 0 1 1 0 0 0 0", (0, (0, 0, 0))),
+            (b"V1 REFUSED 2", None),
+        ):
+            with self.subTest(told=told):
+                operation = self.operation()
+                operation._parse(b"V1 LOGS_CLOSED 0")
+                operation._parse(told)
+                with self.assertRaisesRegex(OWNER.ImageRefusal, "protocol"):
+                    operation._parse(b"V1 RETIRED 7 1 1 0 0 0 0")
+                self.assertEqual(operation._retired, retired, "the first end stays the one told")
+                self.assertTrue(operation._protocol_debt)
+
     def test_log_close_receipt_has_exact_fields_and_decimal(self):
         for wire in (
             b"V1 LOGS_CLOSED -1",

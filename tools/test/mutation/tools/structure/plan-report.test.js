@@ -443,6 +443,19 @@ test('a plan that moves nothing says so', () => {
 	assert.ok(/not at load time\.\n$/.test(referencing), 'one last line break');
 });
 
+test('a driver folder whose name ends like the shared one shares nothing', () => {
+	const files = [...Object.keys(numbered('macos/pair', 2)), 'linux/alua/pair/a.lua'];
+	const { written } = runPlan(
+		Object.fromEntries(files.map((file) => [at(file), ''])),
+		['--write'],
+		{
+			mapPath: (file) => file
+		}
+	);
+	const line = '- `pair` on macos — code exists on these drivers only; the counterpart gains';
+	assert.ok(Object.values(written)[0].includes(line), Object.values(written)[0]);
+});
+
 test('each kind of file a step rewrites has its gates', () => {
 	const { BASE_GATES, CATEGORY_GATES } = openPlan({});
 	assert.deepEqual(

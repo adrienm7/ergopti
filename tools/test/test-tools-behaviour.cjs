@@ -15,4 +15,6 @@
 const { runFolders } = require('./lib/behaviour-folders.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-runFolders([{ glob: `${repoPaths.rel('tools.test')}/mutation/tools/**/*.test.js`, atLeast: 150 }]);
+runFolders([
+	{ glob: `${repoPaths.rel('tools.test')}/mutation/tools/**/*.test.{js,cjs}`, atLeast: 150 }
+]);

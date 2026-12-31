@@ -561,7 +561,7 @@
 		},
 		{
 			"id": "shipped-shell-install",
-			"ordinal": 1477,
+			"ordinal": 1479,
 			"name": "Linux installer writes its own files, keeps those of the user and stops whole",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=install"],
@@ -569,7 +569,7 @@
 		},
 		{
 			"id": "shipped-shell-xkb",
-			"ordinal": 1479,
+			"ordinal": 1481,
 			"name": "Linux keyboard layout installer chooses, installs and removes only its files",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=xkb"],
@@ -577,7 +577,7 @@
 		},
 		{
 			"id": "shipped-shell-ai",
-			"ordinal": 1482,
+			"ordinal": 1486,
 			"name": "macOS AI installers bring verified programs and publish only a working environment",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=ai"],
@@ -585,7 +585,7 @@
 		},
 		{
 			"id": "shipped-shell-apps",
-			"ordinal": 1484,
+			"ordinal": 1489,
 			"name": "macOS app scripts publish whole files and never replace those of the user",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=apps"],
@@ -593,7 +593,7 @@
 		},
 		{
 			"id": "shipped-shell-cloner",
-			"ordinal": 1486,
+			"ordinal": 1492,
 			"name": "macOS App Cloner makes a whole clone or leaves nothing",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=cloner"],

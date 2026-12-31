@@ -13281,11 +13281,11 @@
 			"long_function": 1
 		},
 		"tools/lib/menu/menu-native-llm-parent-binding.cjs": {
-			"complex_function": 21,
+			"complex_function": 20,
 			"dead_export": 1,
 			"duplicate_block": 4,
-			"long_file": 26,
-			"long_function": 13
+			"long_file": 25,
+			"long_function": 12
 		},
 		"tools/lib/menu/menu-native-personal-info-binding.cjs": {
 			"complex_function": 3,

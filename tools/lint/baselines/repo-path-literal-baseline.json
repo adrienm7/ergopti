@@ -6947,9 +6947,6 @@
 			"hop": 1,
 			"slash": 2
 		},
-		"tools/test/test-web-text-admission.cjs": {
-			"slash": 1
-		},
 		"tools/test/test-webview-geometry-single-source.cjs": {
 			"hop": 1,
 			"slash": 2
