@@ -1,5 +1,5 @@
 {
-	"_comment": "Catalogue values that are legitimately identical to en.json. Entries may only be removed: tools/test/test-locale-catalogue-complete.cjs fails on any new identical value that is not listed here, and on a listed value that is no longer identical (translate it, then delete the entry). Keep the reason specific: a plain English sentence is never a legitimate entry.",
+	"_comment": "Catalogue values that are legitimately identical to en.json. Entries may only be removed: {tools.test}/test-locale-catalogue-complete.cjs fails on any new identical value that is not listed here, and on a listed value that is no longer identical (translate it, then delete the entry). Keep the reason specific: a plain English sentence is never a legitimate entry.",
 	"reasons": {
 		"keyboard-key-name": "Keyboard key or shortcut name, printed as on the keycap in every layout.",
 		"brand-or-feature-name": "Product, platform, protocol or feature name kept in its original form (Ergopti, Ollama, Spotlight, Hotstrings, Sticky…).",
