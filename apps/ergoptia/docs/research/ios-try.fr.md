@@ -28,7 +28,7 @@ Trois outils savent le faire. **SideStore** est conseillé : l’ordinateur ne s
 2. Faire « Autoriser le développeur » et « Mode développeur », plus bas, quand le guide de SideStore le demande.
 3. Enregistrer le fichier `.ipa` dans l’application Fichiers.
 4. Activer le VPN, ouvrir SideStore, page « My Apps », toucher « + » et choisir le fichier.
-5. SideStore propose de retirer les extensions. **Il ne faut pas : le clavier est l’extension.** Choisir « Keep App
+5. SideStore propose de retirer les extensions. **Il ne faut pas : le clavier et les widgets en sont.** Choisir « Keep App
    Extensions (Register App ID for Each Extension) ».
 
 ### Avec AltStore ou Sideloadly
@@ -82,8 +82,9 @@ Avec un compte gratuit, Apple arrête l’application au bout de 7 jours. Il fau
 Après 7 jours, le clavier ne s’ouvre plus : celui d’Apple devrait prendre sa place. Renouveler le fait revenir. Il ne faut pas retirer
 l’application entre-temps : ses réglages partiraient avec elle.
 
-Un compte gratuit permet 3 applications de ce genre à la fois. SideStore ou AltStore en est une, et le clavier peut
-compter à part : mieux vaut n’avoir rien d’autre pendant l’essai.
+Un compte gratuit permet 3 applications de ce genre à la fois. SideStore ou AltStore en est une, Ergoptia une autre :
+son clavier et ses widgets ne comptent pas à part. Il permet aussi 10 identifiants par semaine, et Ergoptia en prend 3 :
+un pour l’application, un pour le clavier, un pour les widgets.
 
 ## Si quelque chose ne va pas
 
