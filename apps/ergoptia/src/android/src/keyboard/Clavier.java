@@ -3838,6 +3838,11 @@ public class Clavier
 	}
 
 	@Override
+	public void says(String key) {
+		if (!secret) lecture.key(key);
+	}
+
+	@Override
 	public void speak() {
 		if (secret) {
 			said("La lecture est coupée dans les mots de passe");

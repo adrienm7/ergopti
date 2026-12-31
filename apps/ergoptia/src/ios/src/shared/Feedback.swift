@@ -8,6 +8,8 @@ final class Feedback {
 	enum Touch {
 		/// A key goes down; a long press or a slide opened something; what was done is no letter.
 		case key, opened, refused
+		/// A key where an index finger rests goes down.
+		case bump
 	}
 
 	private static let strength: CGFloat = 0.6
@@ -18,7 +20,7 @@ final class Feedback {
 
 	func give(_ touch: Touch, sounds: Bool, vibrates: Bool) {
 		// iOS plays it only when its own setting « Touches du clavier » is on.
-		if sounds, touch == .key { UIDevice.current.playInputClick() }
+		if sounds, touch == .key || touch == .bump { UIDevice.current.playInputClick() }
 		guard vibrates else { return }
 		if touch == .refused { return wrong.notificationOccurred(.error) }
 		let generator = touch == .key ? light : strong

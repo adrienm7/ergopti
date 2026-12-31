@@ -2994,6 +2994,44 @@
 			}
 		},
 		{
+			"id": "easier-touch",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["liftKey", "slideSpeaks", "touchGap", "touchLeast", "bumpVibrates"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done",
+				"ios": "done"
+			},
+			"text": {
+				"en": {
+					"name": "Easier touch",
+					"summary": "The finger looks for its key by sliding, hears it, and writes it when it lifts.",
+					"details": "For a hand that shakes, a second tap that comes too soon or a tap that is too short is ignored. F and J can vibrate in their own way.",
+					"keywords": ["accessibility", "tremor", "slide", "voice"]
+				},
+				"fr": {
+					"name": "Un toucher plus facile",
+					"summary": "Le doigt cherche sa touche en glissant, l’entend, et l’écrit quand il se lève.",
+					"details": "Pour une main qui tremble, un second appui trop rapide ou un appui trop court est ignoré. F et J peuvent vibrer à leur manière.",
+					"keywords": ["accessibilité", "tremblement", "glisser", "voix"]
+				}
+			}
+		},
+		{
 			"id": "phone-backup",
 			"category": "comfort",
 			"importance": 3,

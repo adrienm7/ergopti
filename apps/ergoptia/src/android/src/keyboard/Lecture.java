@@ -48,6 +48,12 @@ final class Lecture implements TextToSpeech.OnInitListener {
 		} else if (ready) speak();
 	}
 
+	/** Says a key at once: the one the finger just left is no longer waited for. */
+	void key(String name) {
+		if (ready && t.isSpeaking()) t.stop();
+		toggle(name);
+	}
+
 	/** Says no more, and keeps the engine for the next time. */
 	void hush() {
 		waiting = null;

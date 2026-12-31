@@ -1,0 +1,64 @@
+{
+	"_comment": "Which touches write for a hand that shakes. Times in milliseconds; each touch: key, landing, lift, whether it writes.",
+	"cases": [
+		{
+			"name": "nothing is asked: every touch writes",
+			"gap": 0,
+			"least": 0,
+			"touches": [
+				["a", 0, 10, true],
+				["a", 12, 20, true]
+			]
+		},
+		{
+			"name": "the same key too soon is ignored, another is not",
+			"gap": 300,
+			"least": 0,
+			"touches": [
+				["a", 0, 50, true],
+				["a", 200, 250, false],
+				["b", 260, 300, true],
+				["a", 310, 350, true]
+			]
+		},
+		{
+			"name": "the wait ends just after its time",
+			"gap": 300,
+			"least": 0,
+			"touches": [
+				["a", 0, 100, true],
+				["a", 400, 450, true]
+			]
+		},
+		{
+			"name": "a tremor starts the wait again at each touch",
+			"gap": 300,
+			"least": 0,
+			"touches": [
+				["a", 0, 50, true],
+				["a", 250, 270, false],
+				["a", 500, 520, false],
+				["a", 800, 850, true]
+			]
+		},
+		{
+			"name": "a finger that brushes a key writes nothing",
+			"gap": 0,
+			"least": 200,
+			"touches": [
+				["a", 0, 199, false],
+				["a", 300, 500, true]
+			]
+		},
+		{
+			"name": "both together",
+			"gap": 100,
+			"least": 200,
+			"touches": [
+				["a", 0, 150, false],
+				["a", 200, 450, false],
+				["a", 460, 700, true]
+			]
+		}
+	]
+}

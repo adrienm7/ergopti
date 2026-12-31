@@ -257,6 +257,38 @@ final class KeyboardModelTests: XCTestCase {
 		}
 	}
 
+	/// The cases that both phones replay: which touches of a shaking hand write.
+	func testAShakingHandWritesOnce() throws {
+		struct Case: Decodable {
+			let name: String
+			let gap, least: Int
+			let touches: [Touch]
+		}
+		struct Touch: Decodable {
+			let key: String
+			let down, up: Double
+			let writes: Bool
+
+			init(from decoder: Decoder) throws {
+				var list = try decoder.unkeyedContainer()
+				(key, down, up, writes) = (
+					try list.decode(String.self), try list.decode(Double.self) / 1000, try list.decode(Double.self) / 1000, try list.decode(Bool.self)
+				)
+			}
+		}
+		struct Cases: Decodable { let cases: [Case] }
+		let file = Fixtures.out.appendingPathComponent("cases/steady_vectors.json")
+		let cases = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: file)).cases
+		XCTAssertGreaterThan(cases.count, 5)
+		for one in cases {
+			var steady = Steady(gap: one.gap, least: one.least)
+			for touch in one.touches {
+				let lands = steady.lands(touch.key, at: touch.down)
+				XCTAssertEqual(lands && steady.lifts(touch.key, at: touch.up, after: touch.up - touch.down), touch.writes, "\(one.name), \(touch.down)")
+			}
+		}
+	}
+
 	/// Near an edge the likely letter wins; at its center a key is always its own.
 	func testTheAimFollowsTheLikelyLetterNearAnEdgeOnly() throws {
 		let model = try model { $0["reach"] = .number(60) }

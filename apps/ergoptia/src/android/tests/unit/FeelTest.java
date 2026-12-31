@@ -76,6 +76,17 @@ public class FeelTest extends Bench {
 		Assert.assertEquals(HapticFeedbackConstants.LONG_PRESS, Skin.felt);
 	}
 
+	/** The keys of the index fingers, once asked, are told from their neighbors even when all the others are alike. */
+	@Test
+	public void theIndexFingersFindTheirKeys() throws Exception {
+		start(1080);
+		edit().putBoolean(KeyboardView.BUMP, true).putBoolean(Feel.APART, false).commit();
+		v.rebuild();
+		int f = haptic(Board.CHAR, "KeyF");
+		Assert.assertNotEquals(f, haptic(Board.CHAR, "KeyG"));
+		Assert.assertEquals(f, haptic(Board.CHAR, "KeyJ"));
+	}
+
 	/** The strength and the length set here reach the motor, and nothing does once the vibration is off. */
 	@Test
 	public void ownStrength() throws Exception {

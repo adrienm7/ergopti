@@ -21,6 +21,8 @@ protocol KeyboardViewDelegate: AnyObject {
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool
 	/// A key went down or opened something: the finger may hear and feel it.
 	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch)
+	/// The finger is on this key, which wants to be heard.
+	func keyboardView(_ view: KeyboardView, says key: String)
 	/// A gesture asks for an action.
 	func keyboardView(_ view: KeyboardView, acts action: String)
 	/// Fingers did something on a big key; a long press opened a layer for it.
@@ -38,6 +40,7 @@ extension KeyboardViewDelegate {
 	func keyboardView(_ view: KeyboardView, picked sign: String) {}
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool { false }
 	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) {}
+	func keyboardView(_ view: KeyboardView, says key: String) {}
 	func keyboardView(_ view: KeyboardView, acts action: String) {}
 	func keyboardView(_ view: KeyboardView, pressed key: Key, _ gesture: BigGesture, on level: Layout.Level?) {}
 	func keyboardView(_ view: KeyboardView, pressedTogether keys: [Key]) {}
@@ -107,8 +110,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	/// A finger on the keys.
 	private struct Press {
-		let key: Key
-		let start: CGPoint
+		var key: Key
+		var start: CGPoint
+		/// Whether it looks for its key: the one it lifts from is written.
+		var seeks = false
 		var level: Layout.Level?
 		/// Whether the key was already written, by repetition or by a slide of the cursor.
 		var isSpent = false
@@ -126,8 +131,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		var trace: [CGPoint]?
 		/// Whether it left its key: it draws a word.
 		var draws = false
-		/// When it fell.
-		let time = ProcessInfo.processInfo.systemUptime
+		/// When it fell, or came to this key.
+		var time = ProcessInfo.processInfo.systemUptime
 	}
 
 	/// The fingers that fell together, until they tell whether they type.
@@ -708,6 +713,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
 		touched = ProcessInfo.processInfo.systemUptime
+		steadied()
 		if model.big?.scan != nil {
 			delegate?.keyboardViewPressedAnywhere(self)
 			return
@@ -719,14 +725,17 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				delegate?.keyboardViewFeels(self, .key)
 				continue
 			}
+			if model.big == nil, key.kind != .shift, !steady.lands(KeyboardView.name(key), at: touched) { continue }
 			if join(touch, key, point) { continue }
 			// Another finger already down writes its key first: two thumbs overlap in a fast typing.
 			for earlier in order where presses[earlier]?.holdsLayer != true { finish(earlier) }
 			presses[touch] = Press(key: key, start: point)
-			if key.kind == .character, model.canDraw { presses[touch]?.trace = [point] }
+			let seeks = KeyboardView.sought.contains(key.kind) && key.kind != .space && model.settings.flag("liftKey")
+			presses[touch]?.seeks = seeks
+			if key.kind == .character, model.canDraw, !seeks { presses[touch]?.trace = [point] }
 			order.append(touch)
 			redraw(presses[touch])
-			delegate?.keyboardViewFeels(self, .key)
+			if seeks { heard(key) } else { delegate?.keyboardViewFeels(self, felt(key)) }
 			if KeyboardView.repeating.contains(key.kind) {
 				if key.kind == .back { model.landOnBack() }
 				write(touch)
@@ -741,6 +750,40 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.holdShift(touch) }
 			}
 		}
+	}
+
+	// ======= A hand that shakes, or looks for its key =======
+
+	/// The kinds a finger that looks for its key may lift from.
+	private static let sought: Set<KeyKind> = [.character, .text, .space]
+	private var steady = Steady(gap: 0, least: 0)
+	private var steadyAsks = [0, 0]
+
+	private static func name(_ key: Key) -> String { "\(key.kind) \(key.code ?? "")" }
+
+	/// The rule of the settings in force; it keeps what it knows of the last touch while they stay the same.
+	private func steadied() {
+		let asks = [model.settings.number("touchGap"), model.settings.number("touchLeast")]
+		if asks != steadyAsks { (steady, steadyAsks) = (Steady(gap: asks[0], least: asks[1]), asks) }
+	}
+
+	private func felt(_ key: Key) -> Feedback.Touch {
+		model.settings.flag("bumpVibrates") && ["KeyF", "KeyJ"].contains(key.code) ? .bump : .key
+	}
+
+	private func heard(_ key: Key) {
+		delegate?.keyboardViewFeels(self, felt(key))
+		if model.settings.flag("slideSpeaks") { delegate?.keyboardView(self, says: spoken(key)) }
+	}
+
+	/// The finger goes from key to key; between them, the last one stays.
+	private func seek(_ touch: UITouch, _ press: Press, _ point: CGPoint) {
+		guard let key = key(at: point), KeyboardView.sought.contains(key.kind), KeyboardView.name(key) != KeyboardView.name(press.key) else { return }
+		redraw(press)
+		(presses[touch]?.key, presses[touch]?.start, presses[touch]?.time) = (key, point, ProcessInfo.processInfo.systemUptime)
+		redraw(presses[touch])
+		schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.hold(touch) }
+		heard(key)
 	}
 
 	private func key(at point: CGPoint) -> Key? {
@@ -768,7 +811,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	/// Adds a finger that falls with the others: the keys wait until it is known what they do.
 	private func join(_ touch: UITouch, _ key: Key, _ point: CGPoint) -> Bool {
-		guard model.hasGestures, group.isEmpty ? order.count == 1 : order.count == group.count, let first = order.first,
+		guard model.hasGestures, !steady.isSlow, !model.settings.flag("liftKey"), group.isEmpty ? order.count == 1 : order.count == group.count, let first = order.first,
 			let press = presses[first], order.allSatisfy({ presses[$0].map(writes) ?? false }), [.character, .text, .space].contains(key.kind)
 		else { return false }
 		let isJoined = group.join(
@@ -864,6 +907,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				}
 				continue
 			}
+			if press.seeks {
+				seek(touch, press, point)
+				continue
+			}
 			if follow(touch, event) { continue }
 			if press.key.kind == .back, model.settings.flag("backSlide") {
 				slideErase(touch, press, point)
@@ -927,7 +974,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		for touch in touches {
 			if fingers.lift(touch) { continue }
 			guard group.contains(touch) else {
-				finish(touch)
+				if stayed(touch) { finish(touch) } else { forget(touch) }
 				continue
 			}
 			let fingers = group.count
@@ -947,6 +994,14 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			forget(touch)
 		}
 		refresh()
+	}
+
+	/// Whether a finger that leaves was there long enough for its key to count.
+	private func stayed(_ touch: UITouch) -> Bool {
+		guard let press = presses[touch] else { return true }
+		let now = ProcessInfo.processInfo.systemUptime
+		steadied()
+		return steady.lifts(KeyboardView.name(press.key), at: now, after: now - press.time) || press.isSpent || press.holdsLayer || !press.signs.isEmpty
 	}
 
 	private func finish(_ touch: UITouch) {
@@ -1004,6 +1059,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		set { preconditionFailure("the keys are the elements") }
 	}
 
+	private func spoken(_ key: Key) -> String {
+		model.drawn(key).map(KeySign.spoken) ?? (key.kind == .enter ? model.enter.name : KeySign.name(model.shown(key)))
+	}
+
 	/// What a long press, a slide or a held key does, for who can do none of them.
 	private func actions(_ key: Key) -> [UIAccessibilityCustomAction] {
 		func action(_ name: String, _ act: @escaping @MainActor (KeyboardView) -> Void) -> UIAccessibilityCustomAction {
@@ -1026,7 +1085,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	private func element(_ key: Key) -> KeyElement {
 		let element = KeyElement(accessibilityContainer: self)
-		element.accessibilityLabel = model.drawn(key).map(KeySign.spoken) ?? (key.kind == .enter ? model.enter.name : KeySign.name(model.shown(key)))
+		element.accessibilityLabel = spoken(key)
 		element.accessibilityIdentifier = key.code ?? "\(key.kind.rawValue)\(key.text ?? "")"
 		element.accessibilityTraits = model.isActive(key) ? [.keyboardKey, .selected] : .keyboardKey
 		element.accessibilityFrameInContainerSpace = frame(key)

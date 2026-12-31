@@ -23,6 +23,8 @@ final class Feel {
 		BACK(.6f, .8f, HapticFeedbackConstants.CLOCK_TICK, AudioManager.FX_KEYPRESS_DELETE),
 		ENTER(1.8f, 1.2f, HapticFeedbackConstants.CONTEXT_CLICK, AudioManager.FX_KEYPRESS_RETURN),
 		HOLD(2, 1.4f, HapticFeedbackConstants.LONG_PRESS, 0),
+		/** A key where an index finger rests: longer than any other, to be told without looking. */
+		BUMP(3, 1.4f, HapticFeedbackConstants.LONG_PRESS, AudioManager.FX_KEYPRESS_STANDARD),
 		/** One word more or less while a finger slides. */
 		STEP(.5f, .7f, HapticFeedbackConstants.CLOCK_TICK, 0);
 
@@ -116,7 +118,9 @@ final class Feel {
 
 	private void vibrate(Touch t) {
 		Touch felt =
-			prefs.getBoolean(APART, Shared.Defaults.VIBRATE_APART) || t == Touch.HOLD || t == Touch.STEP ? t : Touch.LETTER;
+			prefs.getBoolean(APART, Shared.Defaults.VIBRATE_APART) || t == Touch.HOLD || t == Touch.STEP || t == Touch.BUMP
+				? t
+				: Touch.LETTER;
 		if (prefs.getString(KIND, Shared.Defaults.VIBRATE_KIND).equals(ANDROID)) {
 			view.performHapticFeedback(felt.haptic, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
 			return;

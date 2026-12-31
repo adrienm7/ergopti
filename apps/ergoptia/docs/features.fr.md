@@ -1428,6 +1428,7 @@ Un petit outil verrouille un fichier avec un mot de passe, et le rouvre. Un fich
 | [Une batterie faible](#low-battery) | Non | Non | Non | Oui | Oui |
 | [Codes et mots de passe dans la barre](#password-offers) | Non | Non | Non | Oui | Impossible |
 | [Des réglages pour un lecteur d’écran](#spoken-keys) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Sous une autre forme |
+| [Un toucher plus facile](#easier-touch) | Non | Non | Non | Oui | Oui |
 | [Une copie des réglages](#phone-backup) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des réglages trouvés par un mot](#phone-settings-search) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des mises à jour après accord](#updates) | Oui | Oui | Oui | Pas encore | Non |
@@ -1512,6 +1513,16 @@ La touche entendue s’écrit quand le doigt se lève, ou par deux appuis rapide
 
 Réglages : Écrire en levant le doigt · Dire les changements · Dire les mots de passe sans casque
 
+<a id="easier-touch"></a>
+
+### Un toucher plus facile
+
+Le doigt cherche sa touche en glissant, l’entend, et l’écrit quand il se lève. Pour une main qui tremble, un second appui trop rapide ou un appui trop court est ignoré. F et J peuvent vibrer à leur manière.
+
+- Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+
+Réglages : Écrire la touche où le doigt se lève · Dire la touche sous le doigt · Ignorer un second appui trop rapide · Ignorer un appui trop court · Vibrer autrement sur F et J
+
 <a id="phone-backup"></a>
 
 ### Une copie des réglages
@@ -1577,7 +1588,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Un toucher plus facile](#easier-touch), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

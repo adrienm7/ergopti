@@ -22,5 +22,11 @@ final class Speech {
 		voice.speak(words)
 	}
 
+	/// Says a key at once: the one the finger just left is no longer waited for.
+	func say(_ key: String, rate: Double) {
+		stop()
+		toggle(key, rate: rate)
+	}
+
 	func stop() { if isUsed { voice.stopSpeaking(at: .immediate) } }
 }

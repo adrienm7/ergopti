@@ -406,6 +406,64 @@
 				]
 			},
 			{
+				"title": "Toucher plus facile",
+				"help": "Pour une main qui tremble, un écran qu’on voit mal ou des lettres à écouter avant de les écrire.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "liftKey",
+						"label": "Écrire la touche où le doigt se lève",
+						"help": "Le doigt cherche sa touche en glissant. Il n’écrit alors plus de mot en le traçant",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "slideSpeaks",
+						"label": "Dire la touche sous le doigt",
+						"help": "Avec la voix de l’appareil, sauf dans un mot de passe",
+						"default": false,
+						"when": {
+							"id": "liftKey",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "touchGap",
+						"label": "Ignorer un second appui trop rapide",
+						"help": "Sur la même touche. Majuscule garde ses deux appuis",
+						"unit": " ms",
+						"default": 0,
+						"min": 0,
+						"max": 1000,
+						"step": 50
+					},
+					{
+						"type": "slider",
+						"id": "touchLeast",
+						"label": "Ignorer un appui trop court",
+						"help": "Effacer agit toujours tout de suite",
+						"unit": " ms",
+						"default": 0,
+						"min": 0,
+						"max": 1000,
+						"step": 50
+					},
+					{
+						"type": "switch",
+						"id": "bumpVibrates",
+						"label": "Vibrer autrement sur F et J",
+						"help": "Les index retrouvent leur place sans regarder",
+						"default": false,
+						"when": {
+							"id": "vibrate",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
 				"title": "Zones apprises",
 				"help": "Le clavier retient où se pose le doigt sur chaque touche, puis décale les zones, jamais le dessin. Tout reste sur l’appareil et dans ses sauvegardes ; rien n’est appris dans un mot de passe.",
 				"rows": [

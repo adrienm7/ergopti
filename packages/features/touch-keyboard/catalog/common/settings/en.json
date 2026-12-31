@@ -731,6 +731,26 @@
 			"label": "Aim wider while walking",
 			"help": "A small gain, measured on simulated touches: 10.7% of wrong letters instead of 11.6%. Reads the motion sensor and keeps nothing"
 		},
+		"liftKey": {
+			"label": "Write the key the finger lifts from",
+			"help": "The finger slides to look for its key. It then no longer traces a whole word"
+		},
+		"slideSpeaks": {
+			"label": "Say the key under the finger",
+			"help": "With the voice of the device, except in a password"
+		},
+		"touchGap": {
+			"label": "Ignore a second tap that comes too soon",
+			"help": "On the same key. Shift keeps its two taps"
+		},
+		"touchLeast": {
+			"label": "Ignore a tap that is too short",
+			"help": "Backspace always acts at once"
+		},
+		"bumpVibrates": {
+			"label": "Another vibration on F and J",
+			"help": "The index fingers find their place without looking"
+		},
 		"backSpeed": {
 			"label": "Speed when it is held"
 		},

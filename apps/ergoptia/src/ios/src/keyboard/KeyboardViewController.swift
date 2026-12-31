@@ -912,6 +912,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) { feel(touch) }
 
+	func keyboardView(_ view: KeyboardView, says key: String) { speech.say(key, rate: Double(model.settings.number("voiceRate")) / 100) }
+
 	private func feel(_ touch: Feedback.Touch) {
 		feedback.give(touch, sounds: model.settings.flag("sound"), vibrates: hasFullAccess && model.settings.flag("vibrate"))
 	}

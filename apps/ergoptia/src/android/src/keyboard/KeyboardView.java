@@ -121,6 +121,10 @@ final class KeyboardView extends View {
 		void tool(int i);
 		void voice();
 		void speak();
+
+		/** The finger is on this key, which wants to be heard. */
+		default void says(String key) {}
+
 		void clips();
 		void paste(String text);
 		void act(String action);
@@ -194,6 +198,8 @@ final class KeyboardView extends View {
 		/** What it does on a big key, null on another; and whether it lifted while one that landed before still writes. */
 		Stroke stroke;
 		boolean waits;
+		/** Whether it looks for its key: the one it lifts from is written. */
+		boolean seeks;
 		/** Whether it draws a letter. */
 		boolean inks;
 		/** Around the circle of the loops, and the line since the last letter; null elsewhere. */
@@ -1203,6 +1209,10 @@ final class KeyboardView extends View {
 		wordSign = s.getString("wordSign", WORD_SIGNS[0]);
 		capitals = s.getBoolean("capitals", Shared.Defaults.CAPITALS);
 		bumps = s.getBoolean("bumps", Shared.Defaults.BUMPS);
+		steady = Steady.of(s);
+		finds = s.getBoolean(LIFT_KEY, Shared.Defaults.LIFT_KEY);
+		speaks = s.getBoolean(SPEAKS, Shared.Defaults.SLIDE_SPEAKS);
+		bumped = s.getBoolean(BUMP, Shared.Defaults.BUMP_VIBRATES);
 		Typeface family = Fonts.family(getContext(), s.getString(Fonts.FONT, Shared.Defaults.FONT));
 		boolean heavy = s.getBoolean("heavy", Shared.Defaults.HEAVY) || Fonts.bold(getContext());
 		face = Typeface.create(family, heavy ? Typeface.BOLD : Typeface.NORMAL);
@@ -2888,6 +2898,7 @@ final class KeyboardView extends View {
 		// A word is drawn by one finger: the next one ends it.
 		for (Finger o : fingers.values()) if (o.draws) drew(o);
 		Board.Key next = big() == null || onBar(y) ? null : find(x, y);
+		if (next != null && next.kind != Board.SHIFT && !steady.lands(name(next), SystemClock.uptimeMillis())) return;
 		boolean overlaps = next != null && (next.kind == Board.CHAR || next.kind == Board.SPACE);
 		// The letter another finger still holds is written first and changes the suggestions: the one that was seen is kept.
 		String offer = offered(x, y);
@@ -2978,13 +2989,15 @@ final class KeyboardView extends View {
 				f.round.moveTo(x, y);
 			}
 		}
-		if (drawable && big() == null && f.key.kind == Board.CHAR && fingers.size() == 1 && dead == null) {
+		if (drawable && !finds && big() == null && f.key.kind == Board.CHAR && fingers.size() == 1 && dead == null) {
 			f.tx = new float[TRACE];
 			f.ty = new float[TRACE];
 			f.went(x, y);
 		}
 		final int kind = f.key.kind;
-		feel.at(Feel.Touch.of(kind));
+		f.seeks = finds(f);
+		if (f.seeks) heard(f);
+		else feel.at(felt(f.key));
 		if (
 			(kind == Board.SHIFT || kind == Board.ALT) &&
 			prefs().getBoolean("momentary", Shared.Defaults.MOMENTARY) &&
@@ -3089,6 +3102,8 @@ final class KeyboardView extends View {
 		if (
 			onBar(y) ||
 			big() != null ||
+			steady.slow() ||
+			finds ||
 			fingers.isEmpty() ||
 			group.size() >= Gestes.MOST ||
 			(group.isEmpty() && fingers.size() > 1) ||
@@ -3280,6 +3295,10 @@ final class KeyboardView extends View {
 			f.x = x;
 			f.y = y;
 			swiped();
+			return;
+		}
+		if (f.seeks && types(f)) {
+			seek(f, x, y);
 			return;
 		}
 		if (f.stroke != null && f.pick == null) {
@@ -3575,7 +3594,53 @@ final class KeyboardView extends View {
 		if (group.contains(f)) lifted(f);
 		else if (f.draws) drew(f);
 		else if (line.contains(f)) lineUp(f);
-		else fire(f);
+		else {
+			long now = SystemClock.uptimeMillis();
+			if (steady.lifts(name(f.key), now, now - f.at0) || f.done || f.inside || f.pick != null) fire(f);
+			else if (f.hold != null) hand.removeCallbacks(f.hold);
+		}
+	}
+
+	/** Whether the key that is written is the one the finger lifts from, and whether it is said. */
+	static final String LIFT_KEY = "liftKey",
+		SPEAKS = "slideSpeaks",
+		BUMP = "bumpVibrates";
+
+	private Steady steady = new Steady(0, 0);
+	private boolean finds, speaks, bumped;
+
+	private static String name(Board.Key k) {
+		return k.kind + " " + k.code;
+	}
+
+	private Feel.Touch felt(Board.Key k) {
+		return bumped && (code(k, "KeyF") || code(k, "KeyJ")) ? Feel.Touch.BUMP : Feel.Touch.of(k.kind);
+	}
+
+	/** Whether this finger may still go to another key: it writes, and opened nothing. */
+	private boolean finds(Finger f) {
+		return finds && big() == null && types(f) && f.key.kind != Board.SPACE;
+	}
+
+	/** The finger goes from key to key; between them, the last one stays. */
+	private void seek(Finger f, float x, float y) {
+		Board.Key k = find(x, y);
+		if (k == null || k == f.key || (k.kind != Board.SPACE && k.kind != Board.CHAR && k.kind != Board.TEXT)) return;
+		f.key = k;
+		f.sx = f.x = x;
+		f.sy = f.y = y;
+		f.at0 = SystemClock.uptimeMillis();
+		if (f.hold != null) {
+			hand.removeCallbacks(f.hold);
+			hand.postDelayed(f.hold, prefs().getInt("hold", Shared.Defaults.HOLD));
+		}
+		heard(f);
+		invalidate();
+	}
+
+	private void heard(Finger f) {
+		feel.at(felt(f.key));
+		if (speaks && !hidden()) host.says(said(f.key));
 	}
 
 	/** Whether the last tap on Shift took away the capital the keyboard had raised by itself. */

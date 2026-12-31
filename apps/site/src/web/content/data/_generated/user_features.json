@@ -16125,6 +16125,152 @@
 			}
 		},
 		{
+			"id": "easier-touch",
+			"module": "packages/features/touch-keyboard",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "liftKey",
+					"name": {
+						"en": "Write the key the finger lifts from",
+						"fr": "Écrire la touche où le doigt se lève"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "slideSpeaks",
+					"name": {
+						"en": "Say the key under the finger",
+						"fr": "Dire la touche sous le doigt"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "touchGap",
+					"name": {
+						"en": "Ignore a second tap that comes too soon",
+						"fr": "Ignorer un second appui trop rapide"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "touchLeast",
+					"name": {
+						"en": "Ignore a tap that is too short",
+						"fr": "Ignorer un appui trop court"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "bumpVibrates",
+					"name": {
+						"en": "Another vibration on F and J",
+						"fr": "Vibrer autrement sur F et J"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Easier touch",
+					"summary": "The finger looks for its key by sliding, hears it, and writes it when it lifts.",
+					"details": "For a hand that shakes, a second tap that comes too soon or a tap that is too short is ignored. F and J can vibrate in their own way.",
+					"keywords": [
+						"accessibility",
+						"tremor",
+						"slide",
+						"voice"
+					]
+				},
+				"fr": {
+					"name": "Un toucher plus facile",
+					"summary": "Le doigt cherche sa touche en glissant, l’entend, et l’écrit quand il se lève.",
+					"details": "Pour une main qui tremble, un second appui trop rapide ou un appui trop court est ignoré. F et J peuvent vibrer à leur manière.",
+					"keywords": [
+						"accessibilité",
+						"tremblement",
+						"glisser",
+						"voix"
+					]
+				}
+			}
+		},
+		{
 			"id": "phone-backup",
 			"module": "packages/features/touch-keyboard",
 			"category": "comfort",
@@ -16844,6 +16990,7 @@
 						"phone-two-role-keys",
 						"phone-system-backup",
 						"spoken-keys",
+						"easier-touch",
 						"phone-settings-search"
 					]
 				},
