@@ -69,9 +69,12 @@ local function registry_cases(helpers)
 	end)
 
 	helpers.it("orders the steps and refuses a gap in the chain", function()
-		local registry = Migrate.parse_registry(decoded(12))
-		for index, step in ipairs(registry.steps) do helpers.assert_eq({ step.from, step.to }, { index - 1, index }) end
-		helpers.assert_eq(#registry.steps, 12)
+		-- The steps come in the order of a table's keys, which a longer chain changes.
+		for count = 1, 40 do
+			local registry = Migrate.parse_registry(decoded(count))
+			for index, step in ipairs(registry.steps) do helpers.assert_eq({ step.from, step.to }, { index - 1, index }) end
+			helpers.assert_eq(#registry.steps, count)
+		end
 		local gap = decoded(3)
 		gap.steps.v1_to_v2 = nil
 		refusal(helpers, function() return Migrate.parse_registry(gap) end, REGISTRY .. "no step leaves version 1")
