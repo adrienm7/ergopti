@@ -278,3 +278,43 @@ helpers.describe("A destination under a disagreeing detector", function()
 		helpers.assert_eq(owner.current(), false)
 	end)
 end)
+
+helpers.describe("A port that raises while the field is withdrawn", function()
+	--- An admitted field whose clock raises while `broken.clock` is set.
+	local function admitted()
+		local broken, state, guard = {}, nil, nil
+		guard, state = joined({ opts = { now_ms = function()
+			if broken.clock then error("the clock is gone") end
+			return state and state.now or 1000
+		end } })
+		helpers.assert_eq(state.metrics_closed, false, "the field was admitted")
+		return guard, state, broken
+	end
+
+	it("has withdrawn it, and the text typed in it, when the clock raises", function()
+		local guard, state, broken = admitted()
+		local resets, cancels = state.resets, state.cancels
+		broken.clock = true
+		helpers.assert_eq(pcall(guard.invalidate), false)
+		broken.clock = false
+		helpers.assert_eq(state.metrics_closed, true)
+		helpers.assert_eq(state.resets, resets + 1, "the typed text is forgotten")
+		helpers.assert_eq(state.cancels, cancels + 1, "the prediction is canceled")
+		guard.invalidate()
+		helpers.assert_eq(state.join(), true, "the next navigation starts over")
+	end)
+
+	it("has withdrawn it when the detector raises", function()
+		local guard, state = admitted()
+		state.on_invalidate = function() error("the detector is gone") end
+		helpers.assert_eq(pcall(guard.invalidate), false)
+		helpers.assert_eq(state.metrics_closed, true)
+	end)
+
+	it("has withdrawn a field the watcher reports lost when the detector raises", function()
+		local _, state = admitted()
+		state.on_invalidate = function() error("the detector is gone") end
+		helpers.assert_eq(pcall(state.listener, nil), false)
+		helpers.assert_eq(state.metrics_closed, true)
+	end)
+end)

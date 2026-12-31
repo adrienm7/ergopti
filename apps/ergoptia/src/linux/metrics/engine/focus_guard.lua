@@ -181,8 +181,9 @@ function M.new(opts)
 		if asynchronous then retire_context(); joining_context, joining_identity = false, nil end
 		context_pending, observed, joined_context, joined_field = true, nil, nil, nil
 		admitted_receipt = nil
-		if detector and type(detector.invalidateFocus) == "function" then detector.invalidateFocus() end
+		-- Before any port is asked: one that raises must not leave the field admitted.
 		if answer == true then keystats.set_secure_field(true, false) else keystats.set_secure_field(true) end
+		if detector and type(detector.invalidateFocus) == "function" then detector.invalidateFocus() end
 		if prediction and type(prediction.cancel) == "function" then pcall(prediction.cancel) end
 		reset_text()
 	end
@@ -216,17 +217,19 @@ function M.new(opts)
 		if asynchronous then retire_context(); joining_context, joining_identity = false, nil end
 		if contextual then context_generation = context_generation + 1; context_pending, joined_context, joined_field = true, nil, nil end
 		admitted_receipt = nil
+		-- Before the detector and the clock are asked: one that raises must not leave
+		-- the field admitted, nor the text typed in it.
+		keystats.set_secure_field(true)
+		if prediction and type(prediction.cancel) == "function" then
+			pcall(prediction.cancel)
+		end
+		reset_text()
 		if detector and type(detector.invalidateFocus) == "function" then
 			pending_epoch = detector.invalidateFocus()
 		else
 			pending_epoch = nil
 		end
 		probe_not_before_ms = options.now_ms() + settle_ms
-		keystats.set_secure_field(true)
-		if prediction and type(prediction.cancel) == "function" then
-			pcall(prediction.cancel)
-		end
-		reset_text()
 		observed = nil
 		if watch then
 			suppress_watch = true
