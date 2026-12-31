@@ -830,9 +830,10 @@
 		{
 			"id": "touch-keyboard-texts",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/texts.json"],
-			"version": 2,
+			"version": 3,
 			"migrations": {
-				"2": "What a file of learned words changed left (words.readNone, words.oneLeft and words.left): a reader takes the sentences learned_words.import_* of the locales, which every system shares."
+				"2": "What a file of learned words changed left (words.readNone, words.oneLeft and words.left): a reader takes the sentences learned_words.import_* of the locales, which every system shares.",
+				"3": "The title of the page of the backups left (backup.title): a reader takes the title of the page in the settings pages of the touch keyboard."
 			}
 		},
 		{

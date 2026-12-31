@@ -2100,8 +2100,6 @@
 				"parts[]": ["table"],
 				"parts[].kind": ["string"],
 				"parts[].pattern": ["string"],
-				"phones": ["table"],
-				"phones.usualDays": ["number"],
 				"pictureCounts": ["list"],
 				"pictureCounts[]": ["table"],
 				"pictureCounts[].count": ["number"],
@@ -6844,7 +6842,7 @@
 			}
 		},
 		"touch-keyboard-texts": {
-			"version": 2,
+			"version": 3,
 			"shape": {
 				"_comment": ["string"],
 				"actions": ["table"],
@@ -6893,7 +6891,6 @@
 				"backup.system": ["string"],
 				"backup.systemHint": ["string"],
 				"backup.systemTitle": ["string"],
-				"backup.title": ["string"],
 				"backup.unknown": ["string"],
 				"bar": ["table"],
 				"bar.about": ["string"],
@@ -6978,6 +6975,7 @@
 				"pen.zone": ["string"],
 				"privacy": ["table"],
 				"privacy.android": ["string"],
+				"privacy.androidKept": ["string"],
 				"privacy.androidVoice": ["string"],
 				"privacy.ios": ["string"],
 				"privacy.iosAccess": ["string"],
