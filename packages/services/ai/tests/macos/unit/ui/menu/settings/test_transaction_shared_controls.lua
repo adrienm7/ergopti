@@ -583,7 +583,7 @@ helpers.describe("macOS shared indentation choice", function()
 		local Manifest = require("menu.engine.manifest_reader")
 		-- The values the streaming panel offers, read where it reads them.
 		local values = Policy.indentation_values(Manifest.find_entry_by_path(
-			require("settings.engine.keys").KEY.LLM_DISPLAY_PRED_INDENT))
+			require("settings._generated.keys").KEY.LLM_DISPLAY_PRED_INDENT))
 		local offered = {}
 		for index, choice in ipairs(corpus.choices) do offered[index] = choice.value end
 		helpers.assert_eq(values, offered)

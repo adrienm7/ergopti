@@ -16,7 +16,7 @@ local helpers = require("tests.helpers")
 local Fixture = require("tests.support.core.ui.declared_title_fixture")
 
 local with_builder, prepare, tampers, KINDS = Fixture.with_builder, Fixture.prepare, Fixture.tampers, Fixture.KINDS
-local BUILDER, TITLES = "core.ui.ui.builder", "core.ui.engine.window_titles"
+local BUILDER, TITLES = "core.ui.ui.builder", "core.ui._generated.window_titles"
 local PAGES, I18N, LOCALE = "core.ui.engine.webview.presentation", "core.i18n.engine.i18n", "core.i18n.engine.locale"
 
 

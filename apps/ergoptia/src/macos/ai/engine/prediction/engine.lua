@@ -51,7 +51,7 @@ local i18n             = require("core.i18n.engine.i18n")
 local Keycodes         = require("platform.input.keycodes")
 local tooltip          = require("core.ui.ui.tooltip")
 local keystats        = require("metrics.engine")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG    = "llm.prediction_engine"
 local _state = nil  -- Shared keymap core state; injected via M.init()
@@ -880,7 +880,7 @@ function M.set_llm_temperature(t)
 	-- on the single-prediction path, which throws on a string: the shared value
 	-- schema's declaration is checked first.
 	local ValueCheck = require("settings.engine.value_check")
-	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings.engine.keys").KEY.LLM_GENERATION_TEMPERATURE), t)
+	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings._generated.keys").KEY.LLM_GENERATION_TEMPERATURE), t)
 	if not checked.ok then
 		-- Fails fast instead of coercing: the value keeps what was in force.
 		Logger.error(LOG, "Temperature '%s' refused (%s).", tostring(t), checked.reason)
@@ -897,7 +897,7 @@ function M.set_llm_num_predictions(n)
 	-- Floor + clamp because a fractional or zero count would also make
 	-- compute_temperature and the streaming batch logic behave nonsensically.
 	local ValueCheck = require("settings.engine.value_check")
-	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings.engine.keys").KEY.LLM_PROFILES_NUM_PREDICTIONS), n)
+	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings._generated.keys").KEY.LLM_PROFILES_NUM_PREDICTIONS), n)
 	if not checked.ok then
 		-- Fails fast instead of coercing: the value keeps what was in force.
 		Logger.error(LOG, "Prediction count '%s' refused (%s).", tostring(n), checked.reason)
@@ -1039,7 +1039,7 @@ function M.set_llm_min_words(w)
 	-- and `> 0` in the menu — both crash on a non-number. SettingsManager remains
 	-- the sole native plist publisher; this setter owns runtime state only.
 	local ValueCheck = require("settings.engine.value_check")
-	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings.engine.keys").KEY.LLM_GENERATION_MIN_WORDS), w)
+	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings._generated.keys").KEY.LLM_GENERATION_MIN_WORDS), w)
 	if not checked.ok then
 		-- Fails fast instead of coercing: the value keeps what was in force.
 		Logger.error(LOG, "Min words '%s' refused (%s).", tostring(w), checked.reason)
@@ -1052,7 +1052,7 @@ end
 
 function M.set_llm_max_words(w)
 	local ValueCheck = require("settings.engine.value_check")
-	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings.engine.keys").KEY.LLM_GENERATION_MAX_WORDS), w)
+	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings._generated.keys").KEY.LLM_GENERATION_MAX_WORDS), w)
 	if not checked.ok then
 		-- Fails fast instead of coercing: the value keeps what was in force.
 		Logger.error(LOG, "Max words '%s' refused (%s).", tostring(w), checked.reason)
@@ -1112,7 +1112,7 @@ function M.set_llm_debounce(seconds)
 	-- The declaration is in milliseconds (-1 = never); the engine keeps seconds.
 	local declared_ms = type(seconds) == "number" and seconds ~= -1 and math.floor(seconds * 1000 + 0.5) or seconds
 	local ValueCheck = require("settings.engine.value_check")
-	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings.engine.keys").KEY.LLM_TRIGGER_DEBOUNCE_MS), declared_ms)
+	local checked = ValueCheck.check_value(ValueCheck.declaration(require("settings._generated.keys").KEY.LLM_TRIGGER_DEBOUNCE_MS), declared_ms)
 	if not checked.ok then
 		-- Fails fast instead of coercing: the value keeps what was in force.
 		Logger.error(LOG, "Debounce '%s' refused (%s).", tostring(seconds), checked.reason)

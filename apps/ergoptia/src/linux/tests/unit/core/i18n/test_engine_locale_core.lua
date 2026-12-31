@@ -393,7 +393,7 @@ helpers.describe("locale core: load failures", function()
 
 	helpers.it("fills the product names of a loaded catalogue and logs its size", function()
 		local f = fixture({ fr = { k = "Ouvrir {@app}", n = "x" } })
-		helpers.assert_eq(f.core.get("k"), "Ouvrir " .. require("core.text.engine.identifiers").product_names.app)
+		helpers.assert_eq(f.core.get("k"), "Ouvrir " .. require("core.text._generated.identifiers").product_names.app)
 		helpers.assert_eq(logged(f, "debug"), { "Locale 'fr' loaded (2 key(s))." })
 	end)
 

@@ -26,8 +26,8 @@ set -euo pipefail
 # directory name. Capture a sentinel and remove only that final byte afterward.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$(pwd -P)")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=../../../apps/ergoptia/src/common/core/text/_generated/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/common/core/text/_generated/identifiers.sh"
 DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/linux"
 NATIVE_SOURCE="$DRIVER_ROOT/updater/native"
 NATIVE_LIBRARY="$DRIVER_ROOT/bin/libergopti_archive_publication.so"

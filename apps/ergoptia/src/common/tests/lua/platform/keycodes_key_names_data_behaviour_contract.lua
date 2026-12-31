@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 return function(helpers)
-	local Data = require("platform.input.keycodes.key_names_data")
+	local Data = require("platform._generated.key_names_data")
 	local Json = require("core.text.engine.json")
 	local Paths = require("core.fs.engine.paths")
 

@@ -68,7 +68,7 @@ helpers.describe("engine: names it goes by", function()
 
 	helpers.it("takes the default of every preference from the shared manifest", function()
 		World.run(function()
-			local KEY = require("settings.engine.keys").KEY
+			local KEY = require("settings._generated.keys").KEY
 			local expected = { keystats_enabled = "METRICS_ENABLED", keystats_disabled_apps = "METRICS_DISABLED_APPS",
 				keystats_menubar_wpm = "METRICS_WPM_MENUBAR_VISIBLE", keystats_menubar_colors = "METRICS_WPM_MENUBAR_COLORS",
 				keystats_float_wpm = "METRICS_WPM_WIDGET_VISIBLE", keystats_float_graph = "METRICS_WPM_WIDGET_GRAPH",

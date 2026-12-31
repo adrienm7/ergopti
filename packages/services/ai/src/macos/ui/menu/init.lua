@@ -141,7 +141,7 @@ local is_apple_silicon = BackendPanel.is_apple_silicon()
 
 M.DEFAULT_STATE = {
 		llm_enabled           = llm_mod.DEFAULT_STATE.llm_enabled,
-		llm_backend           = Manifest.default_for(require("settings.engine.keys").KEY.LLM_MODELS_SELECTED),
+		llm_backend           = Manifest.default_for(require("settings._generated.keys").KEY.LLM_MODELS_SELECTED),
 		llm_debounce          = llm_mod.DEFAULT_STATE.llm_debounce,
 		llm_min_request_interval = llm_mod.DEFAULT_STATE.llm_min_request_interval,
 		llm_model             = is_apple_silicon and llm_mod.DEFAULT_STATE.llm_model_mlx or llm_mod.DEFAULT_STATE.llm_model_ollama,
@@ -160,8 +160,8 @@ M.DEFAULT_STATE = {
 		llm_user_models       = {},
 		llm_disabled_apps          = {},
 		llm_app_profile_overrides  = "",
-		llm_url_bar_filter_enabled        = Manifest.default_for(require("settings.engine.keys").KEY.LLM_TRIGGER_URL_BAR_FILTER_ENABLED),
-		llm_secure_field_filter_enabled   = Manifest.default_for(require("settings.engine.keys").KEY.LLM_TRIGGER_SECURE_FILTER_ENABLED),
+		llm_url_bar_filter_enabled        = Manifest.default_for(require("settings._generated.keys").KEY.LLM_TRIGGER_URL_BAR_FILTER_ENABLED),
+		llm_secure_field_filter_enabled   = Manifest.default_for(require("settings._generated.keys").KEY.LLM_TRIGGER_SECURE_FILTER_ENABLED),
 		llm_user_profiles     = {},
 		llm_profile_shortcuts = {},
 		llm_after_hotstring   = llm_mod.DEFAULT_STATE.llm_after_hotstring,
@@ -173,10 +173,10 @@ M.DEFAULT_STATE = {
 		llm_inline_autotype     = llm_mod.DEFAULT_STATE.llm_inline_autotype,
 		-- The AI agent's settings (ai/engine/agent/runner.lua); its top-level
 		-- menu is built by ai/ui/menu/panels/agent_panel.lua
-		llm_agent_system1       = Manifest.default_for(require("settings.engine.keys").KEY.LLM_AGENT_SYSTEM1),
-		llm_agent_system2       = Manifest.default_for(require("settings.engine.keys").KEY.LLM_AGENT_SYSTEM2),
-		llm_agent_mode          = Manifest.default_for(require("settings.engine.keys").KEY.LLM_AGENT_MODE),
-		llm_while_hotstring_tooltip = Manifest.default_for(require("settings.engine.keys").KEY.LLM_TRIGGER_WHILE_HOTSTRING_TOOLTIP),
+		llm_agent_system1       = Manifest.default_for(require("settings._generated.keys").KEY.LLM_AGENT_SYSTEM1),
+		llm_agent_system2       = Manifest.default_for(require("settings._generated.keys").KEY.LLM_AGENT_SYSTEM2),
+		llm_agent_mode          = Manifest.default_for(require("settings._generated.keys").KEY.LLM_AGENT_MODE),
+		llm_while_hotstring_tooltip = Manifest.default_for(require("settings._generated.keys").KEY.LLM_TRIGGER_WHILE_HOTSTRING_TOOLTIP),
 		llm_agent_disabled_apps = {},
 }
 
@@ -1245,7 +1245,7 @@ local function create_menu(deps)
 				for _, row in ipairs(count_rows) do generation_rows[#generation_rows + 1] = row end
 				if state.llm_num_predictions ~= llm_mod.DEFAULT_STATE.llm_num_predictions then
 					local reset_rows = ManifestMenu.template_rows("llm_generation_count_reset_control", {
-						[require("settings.engine.keys").COMMAND.LLM_GENERATION_COUNT_RESET] = function()
+						[require("settings._generated.keys").COMMAND.LLM_GENERATION_COUNT_RESET] = function()
 										return settings_mgr.apply_setting_transaction({
 												key = "llm_num_predictions",
 												value = llm_mod.DEFAULT_STATE.llm_num_predictions,
@@ -1268,15 +1268,15 @@ local function create_menu(deps)
 				local default_max_display = (llm_mod.DEFAULT_STATE.llm_max_words and llm_mod.DEFAULT_STATE.llm_max_words > 0)
 					and tostring(llm_mod.DEFAULT_STATE.llm_max_words) or i18n.get("menu.llm.unlimited")
 				local generation_commands = {
-					[require("settings.engine.keys").COMMAND.LLM_GENERATION_CONTEXT] = settings_mgr.set_context_length,
-					[require("settings.engine.keys").COMMAND.LLM_GENERATION_CONTEXT_RESET] = settings_mgr.reset_context_length,
-					[require("settings.engine.keys").COMMAND.LLM_GENERATION_MIN_WORDS] = settings_mgr.set_min_words,
-					[require("settings.engine.keys").COMMAND.LLM_GENERATION_MIN_WORDS_RESET] = settings_mgr.reset_min_words,
-					[require("settings.engine.keys").COMMAND.LLM_GENERATION_MAX_WORDS] = settings_mgr.set_max_words,
-					[require("settings.engine.keys").COMMAND.LLM_GENERATION_MAX_WORDS_RESET] = settings_mgr.reset_max_words,
-					[require("settings.engine.keys").COMMAND.LLM_RESET_ON_NAV] = function()
+					[require("settings._generated.keys").COMMAND.LLM_GENERATION_CONTEXT] = settings_mgr.set_context_length,
+					[require("settings._generated.keys").COMMAND.LLM_GENERATION_CONTEXT_RESET] = settings_mgr.reset_context_length,
+					[require("settings._generated.keys").COMMAND.LLM_GENERATION_MIN_WORDS] = settings_mgr.set_min_words,
+					[require("settings._generated.keys").COMMAND.LLM_GENERATION_MIN_WORDS_RESET] = settings_mgr.reset_min_words,
+					[require("settings._generated.keys").COMMAND.LLM_GENERATION_MAX_WORDS] = settings_mgr.set_max_words,
+					[require("settings._generated.keys").COMMAND.LLM_GENERATION_MAX_WORDS_RESET] = settings_mgr.reset_max_words,
+					[require("settings._generated.keys").COMMAND.LLM_RESET_ON_NAV] = function()
 						return settings_mgr.apply_setting_transaction({
-							key = require("settings.engine.keys").COMMAND.LLM_RESET_ON_NAV,
+							key = require("settings._generated.keys").COMMAND.LLM_RESET_ON_NAV,
 							value = not state.llm_reset_on_nav,
 							runtime_fn = "set_llm_reset_on_nav",
 							publish_setting = false,
@@ -1918,14 +1918,14 @@ local function create_menu(deps)
 								local render_ctx = {
 										commands      = {
 											llm_toggle = toggle_action,
-											[require("settings.engine.keys").COMMAND.LLM_TEST_PREDICTION] = function()
+											[require("settings._generated.keys").COMMAND.LLM_TEST_PREDICTION] = function()
 												if not keymap or type(keymap.test_prediction) ~= "function" then
 													Logger.error(LOG, "Test prediction refused: the keymap is unavailable.")
 													return false
 												end
 												return keymap.test_prediction()
 											end,
-											[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function()
+											[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = function()
 												-- A retained row rechecks what grayed it when it was built.
 												-- A pause does not gray it: a pause stops typing, not
 												-- configuration (EDD-1, maintainer decision 2026-11-12).
@@ -2048,7 +2048,7 @@ local function create_menu(deps)
 					return true
 				end
 				local rows = template_owner("llm_download_shortcut_frame", {
-					[require("settings.engine.keys").COMMAND.LLM_DOWNLOAD_SHORTCUT] = function()
+					[require("settings._generated.keys").COMMAND.LLM_DOWNLOAD_SHORTCUT] = function()
 								if _dw and type(_dw.focus) == "function" then
 										pcall(_dw.focus)
 								elseif _dw and type(_dw.is_active) == "function" and not _dw.is_active() then

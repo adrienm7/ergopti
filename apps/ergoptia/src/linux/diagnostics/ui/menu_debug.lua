@@ -12,7 +12,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local ParentSource = require("menu.engine.frames.parent_source")
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
@@ -75,7 +75,7 @@ local function _build_debug(ctx)
 	local LevelSetting = require("core.logger.engine.level_setting")
 	local LoggerCore = require("core.logger.engine")
 	local log_entry = require("menu.engine.manifest_reader").find_entry_by_path(
-		require("settings.engine.keys").KEY.SCRIPT_LOG_LEVEL)
+		require("settings._generated.keys").KEY.SCRIPT_LOG_LEVEL)
 	local render_ctx = {}
 	for key, value in pairs(ctx) do render_ctx[key] = value end
 	render_ctx.commands = {
@@ -87,9 +87,9 @@ local function _build_debug(ctx)
 			end
 			return ctx.on_set_log_level(LevelSetting.detailed_toggle_target(ctx.log_level, log_entry, LoggerCore))
 		end,
-		[require("settings.engine.keys").COMMAND.OPEN_LOGS]      = call_ctx("on_open_logs"),
-		[require("settings.engine.keys").COMMAND.OPEN_TODAY_LOG] = call_ctx("on_open_today_log"),
-		[require("settings.engine.keys").COMMAND.OPEN_ERROR_LOG] = call_ctx("on_open_error_log"),
+		[require("settings._generated.keys").COMMAND.OPEN_LOGS]      = call_ctx("on_open_logs"),
+		[require("settings._generated.keys").COMMAND.OPEN_TODAY_LOG] = call_ctx("on_open_today_log"),
+		[require("settings._generated.keys").COMMAND.OPEN_ERROR_LOG] = call_ctx("on_open_error_log"),
 		-- Self-contained: the export lists, scrubs and archives the logs itself
 		[COMMAND.EXPORT_LOGS] = function() require("diagnostics.ui.log_export").run() end,
 		["healthcheck"]    = call_ctx("on_healthcheck"),
@@ -100,9 +100,9 @@ local function _build_debug(ctx)
 		[COMMAND.FIELD_CHECK_NETWORK] = function() require("diagnostics.ui.field_check.network_check").run() end,
 		-- Self-contained: the report reads the daemon state the webview manager
 		-- already holds, so the daemon supplies no callback for them
-		[require("settings.engine.keys").COMMAND.REPORT_BUG]      = function() require("diagnostics.ui.healthcheck.report").report_bug() end,
-		[require("settings.engine.keys").COMMAND.SUGGEST_FEATURE] = function() require("diagnostics.ui.healthcheck.report").suggest_feature() end,
-		[require("settings.engine.keys").LEAF.SHOW_ERROR_DIALOG] = call_ctx("on_toggle_error_dialog"),
+		[require("settings._generated.keys").COMMAND.REPORT_BUG]      = function() require("diagnostics.ui.healthcheck.report").report_bug() end,
+		[require("settings._generated.keys").COMMAND.SUGGEST_FEATURE] = function() require("diagnostics.ui.healthcheck.report").suggest_feature() end,
+		[require("settings._generated.keys").LEAF.SHOW_ERROR_DIALOG] = call_ctx("on_toggle_error_dialog"),
 	}
 	render_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end

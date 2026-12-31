@@ -92,7 +92,7 @@ test('a menu module only names what it imports and declares its functions', () =
 		['a module and more', LOGGER, 'local Logger = require(("core.logger.engine.shim"))'],
 		[
 			'the keys of another table',
-			'local COMMAND = require("settings.engine.keys").COMMAND',
+			'local COMMAND = require("settings._generated.keys").COMMAND',
 			'local COMMAND = other'
 		],
 		['a text under a name that is not a constant', LOG, `${LOG} local a = "b"`],

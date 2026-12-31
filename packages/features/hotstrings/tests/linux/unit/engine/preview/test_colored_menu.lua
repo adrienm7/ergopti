@@ -10,7 +10,7 @@ local helpers = require("tests.helpers")
 --- a new preview switch moves the expectation with it.
 --- @return number
 local function frame_rows()
-	local fh = assert(io.open(require("core.fs.engine.paths").shared("menu/data/menu_manifest.json"), "rb"))
+	local fh = assert(io.open(require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json"), "rb"))
 	local manifest = assert(require("core.text.engine.json").decode(fh:read("*a")))
 	fh:close()
 	local count = 0
@@ -72,7 +72,7 @@ local function menu_controls(paused, relabel, magic_relabel, presence_options)
 	local observations = { writes = 0, redraws = 0 }
 	local renderer = assert(require("menu.engine.renderer").new({
 		platform = "linux",
-		manifest_path = function() return paths.shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return paths.shared("menu/_generated/menu_manifest.json") end,
 		json_decode = function(raw)
 			local value = assert(require("core.text.engine.json").decode(raw))
 			if relabel then value.preview_colored_control[1].i18n = "button.ok" end

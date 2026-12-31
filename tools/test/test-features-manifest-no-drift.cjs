@@ -30,8 +30,8 @@
  * Better, but still a guess — and wrong for the generators that write OUTSIDE
  * those directories. Measured: build-domain.cjs writes twelve files, two of them
  * (`common/layouts/engine/layers/terminators_catalogue.lua`,
- * `common/menu/data/menu_manifest.json`) nowhere near a `_generated/`
- * folder, and gen-architecture-diagram.cjs writes `docs/architecture.md`. Under
+ * `common/menu/_generated/menu_manifest.json`) nowhere near a `_generated/`
+ * folder, and gen-architecture-diagram.cjs writes `docs/_generated/architecture.md`. Under
  * a directory-scoped gate those three would be overwritten in the working tree
  * and never restored — the identical bug, one layer up.
  *
@@ -65,8 +65,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // two-file list, but it was still a guess — and a wrong one for the generators
 // that write outside _generated/: build-domain.cjs alone writes
 // common/layouts/engine/layers/terminators_catalogue.lua and
-// common/menu/data/menu_manifest.json, and gen-architecture-diagram.cjs
-// writes docs/architecture.md. Under a directory-scoped gate those three would
+// common/menu/_generated/menu_manifest.json, and gen-architecture-diagram.cjs
+// writes docs/_generated/architecture.md. Under a directory-scoped gate those three would
 // be overwritten in the working tree and never restored — the same bug this
 // guard was fixed for once already, one layer up.
 const { GENERATORS, allOutputs } = require('../build/generators/generators.cjs');
@@ -86,7 +86,7 @@ const EXPECTED_TARGETS = [
 	'apps/ergoptia/src/linux/_generated/locale_table.lua',
 	'apps/ergoptia/src/windows/_generated/locale_table.ahk',
 	'apps/ergoptia/src/windows/_generated/config_migration_ops.ahk',
-	'apps/ergoptia/src/common/menu/data/startup_tray_projection.ahk'
+	'apps/ergoptia/src/common/menu/_generated/startup_tray_projection.ahk'
 ];
 
 // ── Snapshot ────────────────────────────────────────────────────────────────

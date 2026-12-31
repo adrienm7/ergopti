@@ -50,7 +50,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', '_generated', 'menu_manifest.json');
 
 // Floors — a scan that finds nothing must not pass for free.
 const MIN_SOURCES = 400; // 533 non-test driver sources today (tests are excluded below).

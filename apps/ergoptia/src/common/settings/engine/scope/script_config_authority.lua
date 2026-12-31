@@ -28,7 +28,7 @@
 
 local M = {}
 local Codec = require("core.text.engine.toml_codec")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Outdated = require("settings.engine.migration.outdated")
 local TableUtil = require("core.text.engine.table_util")

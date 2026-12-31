@@ -11,8 +11,8 @@
 local helpers = require("tests.helpers")
 local Doubles = require("tests.support.diagnostics.module_doubles")
 
-local COMMAND = require("settings.engine.keys").COMMAND
-local LEAF = require("settings.engine.keys").LEAF
+local COMMAND = require("settings._generated.keys").COMMAND
+local LEAF = require("settings._generated.keys").LEAF
 
 --- A renderer over a minimal admitted declaration; `world` scripts each build.
 local function renderer(world)
@@ -135,7 +135,7 @@ helpers.describe("debug submenu behaviour", function()
 			Menu.build({ log_level = "INFO", on_set_log_level = function(level) got = level; return "set" end })
 			helpers.assert_eq(world.ctx.commands[COMMAND.DETAILED_LOG](), "set")
 			helpers.assert_eq(got, "DEBUG")
-			local key = "entry:" .. require("settings.engine.keys").KEY.SCRIPT_LOG_LEVEL
+			local key = "entry:" .. require("settings._generated.keys").KEY.SCRIPT_LOG_LEVEL
 			helpers.assert_eq(world.toggle_args, { "INFO", key, { core = true } })
 			Menu.build({})
 			helpers.assert_eq(world.ctx.commands[COMMAND.DETAILED_LOG](), false)

@@ -9,7 +9,7 @@
 local helpers = require("tests.helpers")
 
 local Json = require("core.text.engine.json")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Fakes = require("tests.support.onboarding.permission_fakes")
 
 local NAME = "onboarding.ui.permission_dialog.assistant"

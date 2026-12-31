@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 package.loaded["menu.ui.menubar_logo"] = nil
 local MenubarLogo = require("menu.ui.menubar_logo")
 
-local DIR = "/Applications/Ergopti/tray/data/"
+local DIR = "/Applications/Ergopti/tray/"
 
 --- A file probe answering from a set of present paths.
 --- @param present table Paths that exist.
@@ -35,22 +35,22 @@ end
 helpers.describe("menu-bar logo: each state draws its own file (tray-05)", function()
 
 	helpers.it("draws the disabled logo while paused when it exists", function()
-		local path, missing = MenubarLogo.choose(DIR, "v1", true, probe({ [DIR .. "ergopti_tray_paused.png"] = true }))
-		helpers.assert_eq(path, DIR .. "ergopti_tray_paused.png")
+		local path, missing = MenubarLogo.choose(DIR, "v1", true, probe({ [DIR .. "_generated/ergopti_tray_paused.png"] = true }))
+		helpers.assert_eq(path, DIR .. "_generated/ergopti_tray_paused.png")
 		helpers.assert_eq(missing, nil)
 	end)
 
 	helpers.it("never draws the running logo for a missing disabled one", function()
-		local path, missing = MenubarLogo.choose(DIR, "v1", true, probe({ [DIR .. "ergopti_tray.png"] = true }))
+		local path, missing = MenubarLogo.choose(DIR, "v1", true, probe({ [DIR .. "data/ergopti_tray.png"] = true }))
 		helpers.assert_eq(path, nil, "a paused driver drawn with the running logo looks running")
-		helpers.assert_eq(missing, DIR .. "ergopti_tray_paused.png", "the missing file is named for the log")
+		helpers.assert_eq(missing, DIR .. "_generated/ergopti_tray_paused.png", "the missing file is named for the log")
 	end)
 
 	helpers.it("reports a missing logo of either variant", function()
 		local _, missing_v1 = MenubarLogo.choose(DIR, "v1", false, probe({}))
-		helpers.assert_eq(missing_v1, DIR .. "ergopti_tray.png")
-		local _, missing_v2 = MenubarLogo.choose(DIR, "v2", true, probe({ [DIR .. "ergopti_tray_white.png"] = true }))
-		helpers.assert_eq(missing_v2, DIR .. "ergopti_tray_black.png")
+		helpers.assert_eq(missing_v1, DIR .. "data/ergopti_tray.png")
+		local _, missing_v2 = MenubarLogo.choose(DIR, "v2", true, probe({ [DIR .. "data/ergopti_tray_white.png"] = true }))
+		helpers.assert_eq(missing_v2, DIR .. "_generated/ergopti_tray_black.png")
 	end)
 
 	helpers.it("refuses an unknown variant instead of drawing one", function()

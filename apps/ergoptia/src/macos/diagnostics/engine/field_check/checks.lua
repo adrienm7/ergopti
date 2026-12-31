@@ -31,7 +31,7 @@
 ---    once, so a hung launchctl never leaves a window waiting.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Logger = require("core.logger.engine.logger")
 local MainThreadHold = require("core.lifecycle.engine.main_thread_hold")
 local KePaths = require("keyboard.adapters.karabiner.ke_paths")
@@ -286,7 +286,7 @@ function M.owned_runtime(ports, report, finish)
 			report.step("driver_state", STATE.info, driver_state)
 			ports.exec("/usr/bin/pgrep", { "-f", "org.pqrs/Karabiner" }, COMMAND_TIMEOUT, function(stock_code, stock_out)
 				report.step("stock_running", STATE.info, stock_code == nil and "timeout" or count_lines(stock_out))
-				ports.exec("/usr/bin/pgrep", { "-f", require("core.fs.engine.app_dirs").owned_runtime.macos_system_folder_name .. "/Runtime" }, COMMAND_TIMEOUT, function(own_code, own_out)
+				ports.exec("/usr/bin/pgrep", { "-f", require("core.fs._generated.app_dirs").owned_runtime.macos_system_folder_name .. "/Runtime" }, COMMAND_TIMEOUT, function(own_code, own_out)
 					report.step("owned_running", STATE.info, own_code == nil and "timeout" or count_lines(own_out))
 					-- The capture refuses a runtime tree that breaks custody (root owner, no group or other write, no ACL)
 					-- without naming the node: list it here, so the report says which (field report 2026-12-19).

@@ -417,7 +417,7 @@ function M.storage(opts)
 	end
 
 	-- The store's file, which the configuration backup copies.
-	function fake.path() return opts.path or ("/fake/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/storage.json") end
+	function fake.path() return opts.path or ("/fake/" .. require("core.fs._generated.app_dirs").linux.folder_name .. "/storage.json") end
 
 	function fake.set(key, value)
 		if opts.writes_fail or aliases[key] ~= nil then return false end

@@ -16,7 +16,7 @@ local helpers = require("tests.helpers")
 local World = require("tests.support.ai.engine.output.offers_world")
 local Manifest = require("menu.engine.manifest_reader")
 
-local COUNT = require("settings.engine.keys").KEY.LLM_PROFILES_NUM_PREDICTIONS
+local COUNT = require("settings._generated.keys").KEY.LLM_PROFILES_NUM_PREDICTIONS
 -- The built-in prompt whose menu label names the count.
 local COUNTED_PROMPT = "batch_advanced"
 

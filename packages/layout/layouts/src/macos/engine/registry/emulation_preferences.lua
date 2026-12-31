@@ -22,7 +22,7 @@ local Settings = require("layouts.engine.emulation.settings")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local GameChat = require("layouts.engine.emulation.game_chat")
 local GameChatVision = require("layouts.engine.emulation.game_chat_vision")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local LOG = "layouts.engine.registry.emulation_preferences"
 
 --- The flat state key of one [layout] path.

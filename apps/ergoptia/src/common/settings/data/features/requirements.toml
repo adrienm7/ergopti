@@ -8,7 +8,7 @@
 # nothing external). tools/test/test-feature-requirements.cjs derives the same
 # lists from the code and fails in both directions: a feature that reaches a
 # requirement without declaring it, and a declared requirement nothing reaches.
-# {ergoptia.docs}/design/feature-requirements.md is the generated table
+# {ergoptia.docs}/_generated/feature-requirements.md is the generated table
 # (tools/codegen/settings/codegen-feature-requirements.cjs).
 #
 # What is in the vocabulary: a component a feature reaches that the OS does not

@@ -285,7 +285,7 @@ helpers.describe("i18n: detect_system_locale()", function()
 	end)
 
 	helpers.it("takes its fallback from the shared identifiers (i18n-system-fallback)", function()
-		local identifiers = require("core.text.engine.identifiers")
+		local identifiers = require("core.text._generated.identifiers")
 		local saved = identifiers.locales.system_fallback
 		identifiers.locales.system_fallback = "de"
 		local ok, detail = pcall(function()

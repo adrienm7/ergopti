@@ -11,7 +11,7 @@
 --- ==============================================================================
 
 -- The application folder names, from the generated app_dirs table.
-local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 package.loaded["ai.ui.menu.ollama_runtime"] = nil
@@ -142,7 +142,7 @@ helpers.describe("macOS managed Ollama uninstall (oll-11)", function()
 			delete_selected = function() return "delete" end, uninstall = function() return "uninstall" end,
 			installed = function() return installed end,
 		})
-		local COMMAND = require("settings.engine.keys").COMMAND
+		local COMMAND = require("settings._generated.keys").COMMAND
 		helpers.assert_eq(commands[COMMAND.LLM_OLLAMA_INSTALL](), "install")
 		helpers.assert_eq(commands[COMMAND.LLM_OLLAMA_START](), "start")
 		helpers.assert_eq(commands[COMMAND.LLM_OLLAMA_REPAIR](), "start")

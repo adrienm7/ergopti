@@ -4,7 +4,7 @@
  * ============================================================================
  * MODULE: Phone Parity Table Tests
  * DESCRIPTION:
- * Gates {ergoptia.docs}/phone-parity-table.md and its rules
+ * Gates {ergoptia.docs}/_generated/phone-parity-table.md and its rules
  * (phone_parity.toml): the committed table is fresh, and the builder refuses a
  * computer row without a rule, a rule that owns no row, a cell without its
  * reason and evidence that no production file spells. Root cause: the phones

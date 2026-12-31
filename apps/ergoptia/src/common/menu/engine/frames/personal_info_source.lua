@@ -22,7 +22,7 @@
 
 local M = {}
 
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 
 
 

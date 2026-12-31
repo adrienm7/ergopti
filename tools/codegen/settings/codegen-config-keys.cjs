@@ -5,7 +5,7 @@
  * MODULE: Config-Key and Menu-Command Constants Codegen
  * DESCRIPTION:
  * Emits one constant per configuration key and per menu command id, for the
- * Lua drivers (macOS and Linux share `common/settings/engine/keys.lua`), the shared
+ * Lua drivers (macOS and Linux share `common/settings/_generated/keys.lua`), the shared
  * web UI (`common/ui/_generated/config_keys.js`) and the AutoHotkey driver
  * (`windows/_generated/config_keys.ahk`).
  *
@@ -22,7 +22,7 @@
  * SOURCES, BOTH READ AS DATA:
  * 1. `common/settings/data/config_schema/config.schema.json`: every property path,
  *    sections included, with `$ref` resolved.
- * 2. `common/menu/data/menu_manifest.json`: the `path` of every row that
+ * 2. `common/menu/_generated/menu_manifest.json`: the `path` of every row that
  *    names a configuration leaf (some are not yet declared in the schema), and
  *    the `id` of every dispatchable row (command, check, toggle, choice).
  *
@@ -49,9 +49,9 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const SCHEMA = 'apps/ergoptia/src/common/settings/data/config_schema/config.schema.json';
-const MENU_MANIFEST = 'apps/ergoptia/src/common/menu/data/menu_manifest.json';
+const MENU_MANIFEST = 'apps/ergoptia/src/common/menu/_generated/menu_manifest.json';
 const EXTRAS = 'apps/ergoptia/src/common/settings/data/config_schema/config_key_extras.json';
-const LUA_OUTPUT = 'apps/ergoptia/src/common/settings/engine/keys.lua';
+const LUA_OUTPUT = 'apps/ergoptia/src/common/settings/_generated/keys.lua';
 const JS_OUTPUT = repoPaths.rel('lab.ui', '_generated/config_keys.js');
 const CJS_OUTPUT = 'tools/lib/_generated/config_keys.cjs';
 const AHK_OUTPUT = 'apps/ergoptia/src/windows/_generated/config_keys.ahk';
@@ -212,9 +212,9 @@ function emitLua(tables) {
 			'\n})'
 	).join('\n\n');
 	return (
-		'--- common/settings/engine/keys.lua\n' +
+		'--- common/settings/_generated/keys.lua\n' +
 		'--- AUTO-GENERATED from common/settings/data/config_schema/config.schema.json and\n' +
-		'--- common/menu/data/menu_manifest.json.\n' +
+		'--- common/menu/_generated/menu_manifest.json.\n' +
 		'--- DO NOT EDIT BY HAND — run `npm run codegen:config-keys` to refresh.\n' +
 		'\n' +
 		'--- ==============================================================================\n' +
@@ -353,7 +353,7 @@ function emitAhk(tables) {
 	return (
 		'﻿; _generated/config_keys.ahk\n' +
 		'; AUTO-GENERATED from common/settings/data/config_schema/config.schema.json and\n' +
-		'; common/menu/data/menu_manifest.json.\n' +
+		'; common/menu/_generated/menu_manifest.json.\n' +
 		'; DO NOT EDIT BY HAND — run `npm run codegen:config-keys` to refresh.\n' +
 		'#Requires AutoHotkey v2.0\n' +
 		'\n' +

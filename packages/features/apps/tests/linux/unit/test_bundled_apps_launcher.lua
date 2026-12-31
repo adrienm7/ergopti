@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local Apps = require("apps.ui.bundled_apps")
 local quote = require("core.text.engine.utils_core").shell_quote
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 local function fake_deps(overrides)
 	local state = { spawned = {}, files = {} }

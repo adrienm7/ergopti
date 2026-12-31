@@ -43,7 +43,7 @@
  * CLOSED LOG VOCABULARY:
  * The same gate holds the logger's other shared contract, its words. Every
  * `reason`, `phase`, `[TAG]` and evidence-record field a driver writes must be
- * a member of the closed enums in common/core/ports/contracts.json (projected
+ * a member of the closed enums in common/core/ports/_generated/contracts.json (projected
  * from common/core/logger/data/vocabulary.json). An unknown value fails: a reason
  * spelt `save_failure` on one driver and `save_failed` on another is two
  * diagnoses of one event, and a log reader filtering for one never sees the
@@ -696,7 +696,7 @@ function vocabularyViolations(hits, enums, baseline) {
 }
 
 {
-	const contracts = JSON.parse(read('common/core/ports/contracts.json'));
+	const contracts = JSON.parse(read('common/core/ports/_generated/contracts.json'));
 	const vocabulary = JSON.parse(read('common/core/logger/data/vocabulary.json'));
 	const enums = contracts.enums || {};
 	for (const kind of LogVocabulary.KINDS) {
@@ -725,7 +725,7 @@ function vocabularyViolations(hits, enums, baseline) {
 	// No baseline: code that branches on a sentence breaks silently when the sentence is reworded.
 	for (const m of matchers)
 		errors.push(
-			`${m.file}:${m.line}: code compares a reason, error or phase with the sentence ${JSON.stringify(m.value)} — compare an id of common/diagnostics/engine/adapter_errors.lua (add it to vocabulary.json adapter_errors)`
+			`${m.file}:${m.line}: code compares a reason, error or phase with the sentence ${JSON.stringify(m.value)} — compare an id of common/diagnostics/_generated/adapter_errors.lua (add it to vocabulary.json adapter_errors)`
 		);
 	for (const m of missingFormatters)
 		errors.push(`declared evidence-record formatter ${m} was not found or writes no field`);

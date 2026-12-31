@@ -21,7 +21,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 helpers.admit_logger_privacy(require("core.logger.engine.logger"))
 package.loaded["diagnostics.adapters.boot_fatal"] = nil

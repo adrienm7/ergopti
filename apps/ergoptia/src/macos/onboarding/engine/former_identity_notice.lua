@@ -33,7 +33,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local LOG = "onboarding.former_identity_notice"
 
 --- The Storage key the launcher sets (FormerIdentityMigration.noticeSettingKey, in Storage's namespace).

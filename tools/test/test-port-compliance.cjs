@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Port Contract Single-Source Compliance Tests
  * DESCRIPTION:
- * Enforces that the generated common/core/ports/contracts.json is the one and only
+ * Enforces that the generated common/core/ports/_generated/contracts.json is the one and only
  * source of truth for the port method/arity surface, and that the AHK driver's
  * hand-written ADAPTER_* dispatch maps stay in sync with it.
  *
@@ -40,7 +40,7 @@ const {
 const { shared } = require('../lib/paths.cjs');
 
 const ROOT = path.join(__dirname, '../..');
-const CONTRACTS_PATH = shared('core/ports/contracts.json');
+const CONTRACTS_PATH = shared('core/ports/_generated/contracts.json');
 const AHK_ADAPTERS_DIRS = [
 	path.join(ROOT, 'apps/ergoptia/src/windows/updater/adapters'),
 	path.join(ROOT, 'apps/ergoptia/src/windows/shortcuts/adapters'),

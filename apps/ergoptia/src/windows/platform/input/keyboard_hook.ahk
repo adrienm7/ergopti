@@ -327,7 +327,7 @@ _KH_ObservePosition(IH, VK, SC) {
 }
 
 ; Port dispatch map (ADAPTER_KEYBOARD_HOOK) — the single-source-of-truth contract
-; surface, verified against common/core/ports/contracts.json by
+; surface, verified against common/core/ports/_generated/contracts.json by
 ; tools/test/test-port-compliance.cjs.
 global ADAPTER_KEYBOARD_HOOK := Map(
     "getContext", KHGetContext,

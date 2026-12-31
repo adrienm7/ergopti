@@ -10,7 +10,7 @@
  *
  * WHAT THIS CAUGHT (2026-08-08):
  * the list was a hardcoded array in windows/tap_hold/engine/writer.ahk
- * whose own comment claimed it "mirrors common/menu/data/menu_manifest.json
+ * whose own comment claimed it "mirrors common/menu/_generated/menu_manifest.json
  * hold_options" — a key that has never existed in that file. So the canonical
  * list was a copy pointing at nothing, and the two Lua drivers offered no hold
  * picker at all: on Linux the whole tap-hold submenu was greyed read-outs.

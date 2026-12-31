@@ -19,7 +19,7 @@ local function with_actual_parent(driver, language, body)
 	local Paths = require("core.fs.engine.paths")
 	local captions = read_json(Paths.shared("core/i18n/data/locales/" .. language .. ".json"))
 	local menu = assert(Renderer.new({platform = driver == "macos" and "hs" or "linux",
-		manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 		json_decode = Json.decode, i18n = {get = function(key) return captions[key] or key end,
 			section = function(key) return captions[key] or key end},
 		logger = {error = function() end, warn = function() end}}))

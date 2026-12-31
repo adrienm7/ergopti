@@ -127,7 +127,7 @@ end
 --- Whether a developer field run drives the runtime: it must get no modal dialog.
 --- @return boolean active
 local function field_run()
-	return os.getenv(require("core.text.engine.identifiers").field_report.environment) ~= nil
+	return os.getenv(require("core.text._generated.identifiers").field_report.environment) ~= nil
 		or require("core.lifecycle.engine.dev_source").is_active()
 end
 
@@ -395,7 +395,7 @@ function M.automatic_observer(notify)
 	}
 	-- A field run drives the install itself (diagnostics/engine/field_check/owned_activation.lua
 	-- install), and the approval watch's reload would cut it.
-	local field_run = os.getenv(require("core.text.engine.identifiers").field_report.environment) ~= nil
+	local field_run = os.getenv(require("core.text._generated.identifiers").field_report.environment) ~= nil
 		or require("core.lifecycle.engine.dev_source").is_active()
 	return function(state, reason)
 		if field_run then return notice(state, reason) end

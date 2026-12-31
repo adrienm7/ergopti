@@ -16,7 +16,7 @@ local M = {}
 
 local llm_mod = require("ai.engine")
 local ManifestMenu = require("menu.engine.manifest_menu")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 
 

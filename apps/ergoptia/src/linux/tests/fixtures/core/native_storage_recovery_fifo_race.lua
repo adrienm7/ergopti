@@ -7,7 +7,7 @@ package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. driver .. "/..
 	.. driver .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
-local path = root .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/storage.json"
+local path = root .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name .. "/storage.json"
 local backup = path .. ".corrupt"
 local function write(target, bytes)
 	local file = assert(io.open(target, "wb")); assert(file:write(bytes)); assert(file:close())

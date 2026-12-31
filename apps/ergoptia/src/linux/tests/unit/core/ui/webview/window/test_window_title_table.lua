@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local Titles = require("core.ui.engine.window_titles")
+local Titles = require("core.ui._generated.window_titles")
 
 local function manifest()
 	local Paths = require("core.fs.engine.paths")

@@ -875,7 +875,7 @@ Workflows, packaging manifests, build scripts, tools and repository tests that s
 - `static/ergopti_plus/_shared/core/ports/HotkeyRegistrar.spec.js` — S01, S28
 - `static/ergopti_plus/_shared/core/ports/TooltipRenderer.spec.js` — S01
 - `static/ergopti_plus/_shared/core/ports/adapters.json` — S02, S03, S04, S08, S09, S12, S14, S15, S17, S20, S22, S23, S33
-- `static/ergopti_plus/_shared/core/ports/contracts.json` — S01
+- `static/ergopti_plus/_shared/core/ports/_generated/contracts.json` — S01
 - `static/ergopti_plus/_shared/data/db/media_schema.sql` — S01
 - `static/ergopti_plus/_shared/data/db/migrations/0001_initial.sql` — S01
 - `static/ergopti_plus/_shared/data/db/purge_schema.sql` — S01

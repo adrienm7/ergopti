@@ -18,7 +18,7 @@
 ---    picker opens on the usual ones.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Json = require("core.text.engine.json")
 local Logger = require("core.logger.engine.shim")
 local Timings = require("core.timing.engine.timings")

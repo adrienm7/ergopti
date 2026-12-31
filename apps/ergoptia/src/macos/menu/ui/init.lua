@@ -79,9 +79,9 @@ local MENU_REFRESH_COALESCE_SEC = 0.05
 
 -- config.toml [ui] menubar_icon: its variants and its default are the
 -- manifest's. v1 draws the simple glyph, v2 the detailed Ergopti logo.
-local MENUBAR_ICON_DEFAULT = Manifest.default_for(require("settings.engine.keys").KEY.UI_MENUBAR_ICON)
+local MENUBAR_ICON_DEFAULT = Manifest.default_for(require("settings._generated.keys").KEY.UI_MENUBAR_ICON)
 local MENUBAR_ICON_VARIANTS = {}
-for _, variant in ipairs(Manifest.find_entry_by_path(require("settings.engine.keys").KEY.UI_MENUBAR_ICON).enum_values) do
+for _, variant in ipairs(Manifest.find_entry_by_path(require("settings._generated.keys").KEY.UI_MENUBAR_ICON).enum_values) do
 	MENUBAR_ICON_VARIANTS[variant] = true
 end
 
@@ -370,11 +370,11 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		-- once from the listener and once from the menu refresh that follows.
 		-- The icon depends on exactly two inputs; when neither moved there is
 		-- nothing to redraw.
-		-- The logos live in the shared tree's tray/data folder, which the app
+		-- The logos live in the shared tree's tray folder, which the app
 		-- ships. Each state draws its own file: a missing one is never drawn
 		-- as the other state (TRAY-05), and an unreachable shared tree reports
-		-- the bare file name as missing.
-		local logo_path, missing_logo = MenubarLogo.choose(Paths.shared("tray/data/") or "", variant, paused,
+		-- its path below tray as missing.
+		local logo_path, missing_logo = MenubarLogo.choose(Paths.shared("tray/") or "", variant, paused,
 			MenubarLogo.file_exists)
 
 		-- The tooltip names the item for VoiceOver, paused or not, and says
@@ -1303,10 +1303,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		set_log_level             = function(level)
 			local L = require("core.logger.engine.logger")
 			-- config.toml's [script] log_level wins at start: rewrite it first.
-			if not require("settings.engine.scope.script_scope").rewrite_configured(require("settings.engine.keys").KEY.SCRIPT_LOG_LEVEL, level) then
+			if not require("settings.engine.scope.script_scope").rewrite_configured(require("settings._generated.keys").KEY.SCRIPT_LOG_LEVEL, level) then
 				return false
 			end
-			local ok, committed = pcall(Storage.set, require("settings.engine.keys").LEAF.LOG_LEVEL, level)
+			local ok, committed = pcall(Storage.set, require("settings._generated.keys").LEAF.LOG_LEVEL, level)
 			if not ok or committed ~= true then
 				L.warn("menu", "Log level %s was refused by settings; the live level was left unchanged.", level)
 				return false
@@ -2066,7 +2066,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		function()
 			-- A failed prime only costs a slower first open, but it used to cost it
 			-- silently; the submenu then looked empty with nothing in the log.
-			for _prime_index, name in ipairs({ "keyboard_layout", "apps", require("settings.engine.keys").KEY.TAP_HOLDS }) do
+			for _prime_index, name in ipairs({ "keyboard_layout", "apps", require("settings._generated.keys").KEY.TAP_HOLDS }) do
 				local mod = menu_mods[name]
 				if mod and type(mod.prime) == "function" then
 					local primed, prime_err = pcall(mod.prime, ctx)

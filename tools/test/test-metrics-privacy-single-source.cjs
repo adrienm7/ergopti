@@ -210,12 +210,12 @@ for (const retired of RETIRED_IDS) {
 // keystroke is recorded at all. The driver names each key through the generated
 // constant table, so the constant must be the one that table maps to the key.
 const configKeys = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/common/settings/engine/keys.lua'),
+	path.join(ROOT, 'apps/ergoptia/src/common/settings/_generated/keys.lua'),
 	'utf8'
 );
 const keyConstantsBound =
 	hsKeystats !== null &&
-	/^local ConfigKeys = require\("settings.engine.keys"\)$/m.test(hsKeystats) &&
+	/^local ConfigKeys = require\("settings._generated.keys"\)$/m.test(hsKeystats) &&
 	/^local KEY, LEAF = ConfigKeys\.KEY, ConfigKeys\.LEAF$/m.test(hsKeystats);
 for (const id of [
 	'private_filter_enabled',

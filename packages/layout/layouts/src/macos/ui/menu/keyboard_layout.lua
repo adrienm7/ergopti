@@ -40,14 +40,14 @@ local PauseSwitchPolicy = require("layouts.engine.layout.pause_switch_policy")
 local LOG           = "menu.keyboard_layout"
 
 M.DEFAULT_STATE = {
-	layout_number_row_mode       = Manifest.default_for(require("settings.engine.keys").KEY.LAYOUT_DIRECT_ACCESS_DIGITS),
-	layout_pause_switch_enabled = Manifest.default_for(require("settings.engine.keys").KEY.LAYOUT_PAUSE_SWITCH_ENABLED),
-	layout_on_pause             = Manifest.default_for(require("settings.engine.keys").KEY.LAYOUT_ON_PAUSE),
-	layout_on_resume            = Manifest.default_for(require("settings.engine.keys").KEY.LAYOUT_ON_RESUME),
+	layout_number_row_mode       = Manifest.default_for(require("settings._generated.keys").KEY.LAYOUT_DIRECT_ACCESS_DIGITS),
+	layout_pause_switch_enabled = Manifest.default_for(require("settings._generated.keys").KEY.LAYOUT_PAUSE_SWITCH_ENABLED),
+	layout_on_pause             = Manifest.default_for(require("settings._generated.keys").KEY.LAYOUT_ON_PAUSE),
+	layout_on_resume            = Manifest.default_for(require("settings._generated.keys").KEY.LAYOUT_ON_RESUME),
 	-- config.toml [ui] menubar_icon; its values and default are the manifest's.
-	menubar_icon                = Manifest.default_for(require("settings.engine.keys").KEY.UI_MENUBAR_ICON),
+	menubar_icon                = Manifest.default_for(require("settings._generated.keys").KEY.UI_MENUBAR_ICON),
 	-- config.toml [layout] virtual_keyboard: the Karabiner virtual keyboard type.
-	layout_virtual_keyboard     = Manifest.default_for(require("settings.engine.keys").KEY.LAYOUT_VIRTUAL_KEYBOARD),
+	layout_virtual_keyboard     = Manifest.default_for(require("settings._generated.keys").KEY.LAYOUT_VIRTUAL_KEYBOARD),
 }
 
 -- The phases one build records, so the field run's menu step names the one
@@ -313,7 +313,7 @@ function M.build(ctx)
 		local rows = {}
 	if #records == 0 then
 		return ManifestMenu.template_rows("layout_active_source_empty_commands", {
-			[require("settings.engine.keys").COMMAND.LAYOUT_OPEN_PREFERENCES] = function()
+			[require("settings._generated.keys").COMMAND.LAYOUT_OPEN_PREFERENCES] = function()
 				local ok, started = pcall(function()
 					return require("core.process.adapters.shell_runner").open(KEYBOARD_PREFS_URL)
 				end)
@@ -454,8 +454,8 @@ function M.build(ctx)
 	for key, value in pairs(type(ctx.state_getters) == "table" and ctx.state_getters or {}) do
 		render_ctx.state_getters[key] = value
 	end
-	render_ctx.state_getters[require("settings.engine.keys").KEY.UI_MENUBAR_ICON] = function() return state and state.menubar_icon end
-	render_ctx.commands[require("settings.engine.keys").COMMAND.MENUBAR_ICON] = function(variant)
+	render_ctx.state_getters[require("settings._generated.keys").KEY.UI_MENUBAR_ICON] = function() return state and state.menubar_icon end
+	render_ctx.commands[require("settings._generated.keys").COMMAND.MENUBAR_ICON] = function(variant)
 		if not state then return false end
 		state.menubar_icon = variant
 		if type(save_prefs) ~= "function" or save_prefs() ~= true then return false end
@@ -466,8 +466,8 @@ function M.build(ctx)
 		redraw()
 		return true
 	end
-	render_ctx.state_getters[require("settings.engine.keys").KEY.LAYOUT_VIRTUAL_KEYBOARD] = function() return state and state.layout_virtual_keyboard end
-	render_ctx.commands[require("settings.engine.keys").COMMAND.VIRTUAL_KEYBOARD] = function(choice)
+	render_ctx.state_getters[require("settings._generated.keys").KEY.LAYOUT_VIRTUAL_KEYBOARD] = function() return state and state.layout_virtual_keyboard end
+	render_ctx.commands[require("settings._generated.keys").COMMAND.VIRTUAL_KEYBOARD] = function(choice)
 		if not state then return false end
 		local previous = state.layout_virtual_keyboard
 		state.layout_virtual_keyboard = choice
@@ -481,7 +481,7 @@ function M.build(ctx)
 		redraw()
 		return true
 	end
-	render_ctx.commands[require("settings.engine.keys").COMMAND.LAYOUT_MANAGER] = LayoutManagerWindow.menu_command()
+	render_ctx.commands[require("settings._generated.keys").COMMAND.LAYOUT_MANAGER] = LayoutManagerWindow.menu_command()
 	for command, mode in pairs({ scope_restore = "recommended", scope_clear = "clear" }) do
 		render_ctx.commands[command] = function()
 			-- A pause does not refuse it: a pause stops typing, not configuration (EDD-1).
@@ -493,8 +493,8 @@ function M.build(ctx)
 		end
 	end
 	-- Native-only status never acquires a preference or forced-input writer.
-	render_ctx.commands[require("settings.engine.keys").COMMAND.NUMBER_ROW_MODE] = function() return false end
-	render_ctx.commands[require("settings.engine.keys").COMMAND.NUMBER_ROW_EDGES] = function() return false end
+	render_ctx.commands[require("settings._generated.keys").COMMAND.NUMBER_ROW_MODE] = function() return false end
+	render_ctx.commands[require("settings._generated.keys").COMMAND.NUMBER_ROW_EDGES] = function() return false end
 	local active_rows = active_layout_rows()
 	if active_rows == nil then return nil end
 	-- The layout emulation (layouts/engine/registry/emulation.lua): the layout it
@@ -517,7 +517,7 @@ function M.build(ctx)
 		})
 	end
 	-- « Shortcuts of »: whose shortcuts the emulated layout sends, typing nothing else.
-	local ConfigKeys = require("settings.engine.keys")
+	local ConfigKeys = require("settings._generated.keys")
 	render_ctx.state_getters[ConfigKeys.KEY.LAYOUT_SHORTCUT_LAYOUT] = function()
 		return require("layouts.engine.registry.emulation_preferences").settings(state).shortcut_layout
 	end
@@ -575,15 +575,15 @@ function M.build(ctx)
 				open_picker = require("layouts.ui.emulation_picker").open,
 				others_rows = function(open)
 					return ManifestMenu.template_rows("layout_emulation_others_commands",
-						{ [require("settings.engine.keys").COMMAND.LAYOUT_EMULATION_OTHERS] = open }, {}, {})
+						{ [require("settings._generated.keys").COMMAND.LAYOUT_EMULATION_OTHERS] = open }, {}, {})
 				end,
 			})
 		end,
 		["layout_features_base"] = function()
-			return { emulation_switch(require("settings.engine.keys").KEY.LAYOUT_ERGOPTI_BASE, "layout.ergoptibase") }
+			return { emulation_switch(require("settings._generated.keys").KEY.LAYOUT_ERGOPTI_BASE, "layout.ergoptibase") }
 		end,
 		["layout_features_altgr"] = function()
-			return { emulation_switch(require("settings.engine.keys").KEY.LAYOUT_ERGOPTI_ALT_GR, "layout.ergoptialtgr") }
+			return { emulation_switch(require("settings._generated.keys").KEY.LAYOUT_ERGOPTI_ALT_GR, "layout.ergoptialtgr") }
 		end,
 		["number_row_policy"] = function() return number_row_rows(state, save_prefs, update_menu, render_ctx) end,
 		-- « Touches de jeu »: the global choice and the front application's own.

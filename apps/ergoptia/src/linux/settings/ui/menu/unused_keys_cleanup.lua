@@ -62,7 +62,7 @@ function M.collect(decoded, mark)
 	end
 	require("ai.engine.settings.profiles").mark_config_reads(decoded, mark)
 	require("ai.engine.settings.agent_settings").mark_config_reads(decoded, mark)
-	require("ai.engine.preferences").mark_config_read(decoded, require("settings.engine.keys").KEY.LLM_MODELS_SELECTED, mark, function(value)
+	require("ai.engine.preferences").mark_config_read(decoded, require("settings._generated.keys").KEY.LLM_MODELS_SELECTED, mark, function(value)
 		return require("ai.engine.prediction.engine").is_backend(value)
 	end)
 	require("updater.engine.manager").mark_config_reads(decoded, mark)

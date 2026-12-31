@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local World = require("tests.support.ai.settings_outcome_world")
 local Tagged = require("tests.support.ai.local_server_tagged_log")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 
 local NAME = "ai.engine.settings.trigger_settings"
 local APPS, TOOLTIP = Keys.LLM_TRIGGER_DISABLED_APPS, Keys.LLM_TRIGGER_WHILE_HOTSTRING_TOOLTIP

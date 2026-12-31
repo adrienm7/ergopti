@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local LOG_MODULE = "core.logger.engine.shim"
 local DEVICES_PATH = "/proc/bus/input/devices"

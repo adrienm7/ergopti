@@ -34,7 +34,7 @@ HELPER_SOURCES = (
     SWIFT + "OwnedRuntimeServiceLifecycleLock.swift",
     SWIFT + "LauncherConstants.swift",
     # LauncherConstants takes its bundle ids from the generated enum.
-    SWIFT + "Identifiers.generated.swift",
+    SWIFT + "_generated/Identifiers.generated.swift",
 )
 VALIDATOR_SOURCES = (
     "tools/build/owned-runtime-installer/BuildValidationMain.swift",
@@ -43,7 +43,7 @@ VALIDATOR_SOURCES = (
     SWIFT + "OwnedRuntimeInstallWorker.swift",
     SWIFT + "OwnedRuntimePublisherIdentity.swift",
     SWIFT + "LauncherConstants.swift",
-    SWIFT + "Identifiers.generated.swift",
+    SWIFT + "_generated/Identifiers.generated.swift",
 )
 LIFECYCLE_C = LAUNCHER + "CPOSIXCompatibility/OwnedRuntimeLifecycleContract.c"
 LIFECYCLE_HEADER = LAUNCHER + "CPOSIXCompatibility/include/OwnedRuntimeLifecycleContract.h"
@@ -78,7 +78,7 @@ REPORT_SWIFT_SOURCES = tuple(
     )
 ) + (
     # The worker's request poll reads its duration from the [launcher] registry.
-    SWIFT + "LauncherTimings.generated.swift",
+    SWIFT + "_generated/LauncherTimings.generated.swift",
 )
 # The live helper's first install also provisions and starts the idle Core
 # control service (ADR 011, WP6 install half): OwnedRuntimeIdleServiceEntry

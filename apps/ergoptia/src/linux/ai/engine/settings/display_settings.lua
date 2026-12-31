@@ -14,7 +14,7 @@ local Logger = require("core.logger.engine.shim")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Manifest = require("menu.engine.manifest_reader")
 local DisplayPolicy = require("ai.engine.settings.display_policy")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "ai.engine.settings.display_settings"
 local PREF_PREFIX = "llm.display."

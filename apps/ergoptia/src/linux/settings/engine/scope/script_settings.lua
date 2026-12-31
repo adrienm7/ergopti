@@ -30,7 +30,7 @@ local _scope = require("settings.engine.scope.owner").new({ name = "settings.eng
 local Logger = require("core.logger.engine.shim")
 local Manifest = require("menu.engine.manifest_reader")
 local Storage = require("core.fs.adapters.storage")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "settings.engine.scope.script_settings"
 local FEATURE_PATH = ConfigKeys.KEY.SCRIPT_LOG_LEVEL

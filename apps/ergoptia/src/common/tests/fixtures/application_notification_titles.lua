@@ -10,7 +10,7 @@
 
 local M = {}
 -- The product name notify-send carries as its application name.
-local APP = require("core.text.engine.identifiers").app.display_name
+local APP = require("core.text._generated.identifiers").app.display_name
 
 
 
@@ -29,7 +29,7 @@ local APP = require("core.text.engine.identifiers").app.display_name
 --- @param bypass boolean|nil Causal control routes through the original generic port.
 function M.run(assert_eq, driver, compose, expected, bypass)
 	local names = { "platform.focus.application_notifier", "platform.system.notifier", "platform.focus.application_notifier_core",
-		"core.ui.engine.window_titles", "core.process.adapters.shell_runner", "core.i18n.engine.i18n", "core.logger.engine.logger", "core.logger.engine.shim" }
+		"core.ui._generated.window_titles", "core.process.adapters.shell_runner", "core.i18n.engine.i18n", "core.logger.engine.logger", "core.logger.engine.shim" }
 	local previous, previous_hs = {}, _G.hs
 	for _, name in ipairs(names) do previous[name] = package.loaded[name] end
 	local commands, notes, native_mode = {}, {}, "accept"
@@ -39,7 +39,7 @@ function M.run(assert_eq, driver, compose, expected, bypass)
 	package.loaded["core.i18n.engine.i18n"] = { get = function(key)
 		return key == "common.warning" and "Warning" or "Error"
 	end }
-	package.loaded["core.ui.engine.window_titles"] = { compose = compose }
+	package.loaded["core.ui._generated.window_titles"] = { compose = compose }
 	package.loaded["core.process.adapters.shell_runner"] = {
 		has_command = function() return native_mode ~= "unavailable" end,
 		quote = function(value) return "'" .. tostring(value):gsub("'", "'\\''") .. "'" end,

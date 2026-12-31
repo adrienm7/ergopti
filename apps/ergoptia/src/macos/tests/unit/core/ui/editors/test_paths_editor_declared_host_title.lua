@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local Json = require("core.text.engine.json")
 local raw = assert(helpers.read_fixture("settings/paths_editor_original_native_captions.json"))
 local original = assert(Json.decode(raw))
@@ -20,7 +20,7 @@ local function with_fixture(callback)
 			"core.ui.ui.builder", "core.ui.ui.webview_close_owner", "settings.ui.menu.paths", "core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core",
 			"core.logger.engine.logger", "core.fs.engine.paths", "settings.engine.paths", "core.timing.engine.deferred_work",
 			"core.fs.adapters.json_codec", "core.events.timer_scheduler", "core.fs.adapters.storage", "core.ui.engine.webview.i18n_seed",
-			"core.ui.engine.window_titles", "hs", "tests.stubs.hs",
+			"core.ui._generated.window_titles", "hs", "tests.stubs.hs",
 		}, function()
 			package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 			package.loaded["core.fs.engine.paths"] = { shared = helpers.shared }
@@ -59,7 +59,7 @@ local function with_fixture(callback)
 			package.loaded["core.i18n.engine.i18n"] = nil
 			local i18n = require("core.i18n.engine.i18n")
 			local locale = require("core.i18n.engine.locale")
-			local titles = require("core.ui.engine.window_titles")
+			local titles = require("core.ui._generated.window_titles")
 			local function request(app_id)
 				return {
 					app_id = app_id,

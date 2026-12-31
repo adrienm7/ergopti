@@ -117,7 +117,7 @@ H.describe("statistics submenu actions", function()
 	end)
 
 	H.it("a privacy filter row flips the current value and rebuilds (menu-filters)", function()
-		local Leaf = require("settings.engine.keys").LEAF
+		local Leaf = require("settings._generated.keys").LEAF
 		Menu.with({ privacy = { [Leaf.PRIVATE_FILTER_ENABLED] = true, [Leaf.SECURE_FILTER_ENABLED] = "yes" } },
 			function(menu)
 				H.assert_eq(menu.row("navigation privée").checked, true)

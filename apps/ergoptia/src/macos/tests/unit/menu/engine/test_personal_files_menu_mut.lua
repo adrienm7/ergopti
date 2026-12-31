@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Keys = require("settings.engine.keys")
+local Keys = require("settings._generated.keys")
 local Files = require("menu.engine.personal_files")
 
 local IDS = { "personal_file_delay", "personal_file_priority", "personal_file_color", "personal_file_tooltip" }

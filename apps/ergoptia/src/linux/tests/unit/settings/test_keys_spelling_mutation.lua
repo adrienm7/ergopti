@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 --- The name a key, a leaf or a command id is published under.
 local function constant_name(value) return (value:gsub("%.", "_")):upper() end

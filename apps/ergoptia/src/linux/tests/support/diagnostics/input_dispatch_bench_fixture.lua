@@ -12,7 +12,7 @@
 ---    first key, so the printed percentiles are known.
 --- ==============================================================================
 
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 
 local M = {}
 

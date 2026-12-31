@@ -197,7 +197,7 @@ if (handFramed.length === 0) {
 const LOCALE_DIR = repoPaths.abs('i18n', 'data/locales');
 const MANIFEST = JSON.parse(
 	fs.readFileSync(
-		path.join(REPO_ROOT, 'apps/ergoptia/src/common/menu/data/menu_manifest.json'),
+		path.join(REPO_ROOT, 'apps/ergoptia/src/common/menu/_generated/menu_manifest.json'),
 		'utf8'
 	)
 );

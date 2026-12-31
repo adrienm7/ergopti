@@ -28,8 +28,8 @@
 ---    identifier on macOS, case-insensitive executable or WM class elsewhere).
 --- ==============================================================================
 
-local ManifestData = require("settings.engine.features.manifest_data")
-local ConfigKeys = require("settings.engine.keys")
+local ManifestData = require("settings._generated.manifest_data")
+local ConfigKeys = require("settings._generated.keys")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local TableUtil = require("core.text.engine.table_util")
 

@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.ai.settings_outcome_world")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 local NEVER = require("ai.engine.request_plan.debounce").NEVER_MS
 
 local NAME = "ai.engine.settings.trigger_settings"

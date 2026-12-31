@@ -10,7 +10,7 @@
 --- selection policy while the native driver owns extraction and installation.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local M = {}
 local NAME_PATTERN = "^[A-Za-z0-9._%-]+$"
 local FORMATS = { zip = ".zip", ["tar.xz"] = ".tar.xz" }

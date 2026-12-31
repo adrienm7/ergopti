@@ -21,7 +21,7 @@ local function with_context(body)
 		return function(tag, message) lines[#lines + 1] = level .. " " .. tag .. " " .. message end
 	end
 	package.loaded[LOGGER] = { debug = record("debug"), error = record("error"), warn = record("warn"), info = record("info") }
-	local Keys = require("settings.engine.keys")
+	local Keys = require("settings._generated.keys")
 	package.loaded[SETTINGS] = { get = function(name)
 		if name == Keys.LEAF.CONTEXT_LENGTH then return state.limit end
 		return state.reset

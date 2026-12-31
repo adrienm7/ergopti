@@ -31,7 +31,7 @@ local M = {}
 local hs     = hs
 local Logger = require("core.logger.engine.logger")
 local Manifest = require("menu.engine.manifest_reader")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "layout"
 

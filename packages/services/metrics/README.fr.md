@@ -38,7 +38,7 @@ relatif au paquet ne deviendra nécessaire que lorsqu’une étape ultérieure s
 
 ## API publique
 
-<!-- translates: e101c133641d -->
+<!-- translates: 5f1fc3e1b342 -->
 
 Une page importe `src/web/index.js` (la vitesse en direct, les sessions, l’enregistreur) : c’est aussi ce que reçoit
 npm. Pour les pilotes, le point d’entrée est `src/common/metrics.lua` (`metrics.engine.metrics`), les fonctions pures de vitesse
@@ -81,7 +81,7 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 - `core.fs.engine.sqlite.literal` et `core.fs.engine.sqlite.event_id_policy`
 - `core.text.engine.json`, `core.text.engine.toml_codec`, `core.text.engine.table_util` et
   `core.text.engine.unicode_case`
-- `settings.engine.keys` et `settings.engine.value_check`
+- `settings._generated.keys` et `settings.engine.value_check`
 
 ## Données
 

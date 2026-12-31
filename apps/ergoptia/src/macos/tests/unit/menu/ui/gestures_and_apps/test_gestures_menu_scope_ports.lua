@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 local Manifest = require("menu.engine.manifest_reader")
 
 local PARAMETERS, MODES, STEPS = KEY.GESTURES_ACTION_PARAMETERS, KEY.GESTURES_MODES, KEY.GESTURES_SENSITIVITIES

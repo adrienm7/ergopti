@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 
 local World = require("tests.support.diagnostics.appleevents_world")
 local case, APP, NONCE, OK_LINE = World.case, World.APP, World.NONCE, World.OK_LINE
-local ENGINE = require("core.text.engine.identifiers").app.engine_executable
+local ENGINE = require("core.text._generated.identifiers").app.engine_executable
 
 helpers.describe("healthcheck AppleEvent diagnostic: command", function()
 	case("compiles against the exact escaped bundle path", {}, function(_, world)

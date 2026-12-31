@@ -59,11 +59,11 @@ test('a well-formed range at either end of the scalars is judged on what was mea
 test('loading the module runs nothing; running it reports what it verified', (t) => {
 	const script = 'metrics/codegen-keystats-roi-case.cjs';
 	const lua = `${repoPath('{metrics}')}/_generated/privacy/roi_case.lua`;
-	const corpus = `${repoPath('{ergoptia.shared}')}/tests/corpus/keystats/roi_lowercase_vectors.json`;
+	const corpus = `${repoPath('{ergoptia.shared}')}/tests/corpus/keystats/_generated/roi_lowercase_vectors.json`;
 	const box = sandbox(t, [script], {
 		[`${repoPath('{ergoptia.shared}')}/metrics/data/keystats_roi_lowercase.json`]:
 			JSON.stringify(profile()),
-		[`${repoPath('{ergoptia.shared}')}/core/text/engine/unicode_case/data.lua`]: `\n${TABLE}`,
+		[`${repoPath('{ergoptia.shared}')}/core/text/_generated/unicode_case_data.lua`]: `\n${TABLE}`,
 		[lua]: 'stale',
 		[corpus]: 'stale'
 	});

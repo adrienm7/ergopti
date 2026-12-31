@@ -176,7 +176,7 @@ end
 --- The language a prompt's {language} placeholder names: the interface locale.
 --- @return string language
 function M.prompt_language()
-	return i18n.get_locale() or require("core.text.engine.identifiers").locales.system_fallback
+	return i18n.get_locale() or require("core.text._generated.identifiers").locales.system_fallback
 end
 
 --- Resolves the appropriate system prompt, injecting live session values.

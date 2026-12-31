@@ -7,7 +7,7 @@ local Runtime = require("settings.engine.scope.script_scope_runtime")
 local Transaction = require("settings.engine.scope.transaction")
 local Fenced = require("settings.engine.scope.fenced_transaction")
 local Logger = require("core.logger.engine.shim")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local _owner, _edit_owners, _sequence = nil, {}, 0
 require("settings.engine.scope.registry").register("script_scope", function()
 	if _owner ~= nil and _owner.pending() == true then return true end

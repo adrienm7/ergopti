@@ -68,7 +68,7 @@ const GENERATORS = [
 		outputs: [
 			'{tools.lib}/_generated/repo_paths.py',
 			'{tools.lib}/_generated/paths.env',
-			'{ergoptia.shared}/core/text/engine/repo_paths.lua',
+			'{ergoptia.shared}/core/text/_generated/repo_paths.lua',
 			'{ergoptia.windows}/_generated/repo_paths.ahk',
 			'{docs.tooling}/repo-paths.md'
 		]
@@ -77,10 +77,10 @@ const GENERATORS = [
 		script: 'codegen/codegen-module-tests.cjs',
 		precommitInputs: ['{packages}/', '{tools.lib}/drivers/driver-tests.cjs'],
 		outputs: [
-			'{ergoptia.windows}/tests/support/module_tests.ahk',
-			'{ergoptia.windows}/tests/support/key_combinations_test.ahk',
-			'{ergoptia.windows}/tests/support/process_lease_test.ahk',
-			'{ergoptia.windows}/tests/support/terminal_registration_fixtures.ahk'
+			'{ergoptia.windows}/tests/support/_generated/module_tests.ahk',
+			'{ergoptia.windows}/tests/support/_generated/key_combinations_test.ahk',
+			'{ergoptia.windows}/tests/support/_generated/process_lease_test.ahk',
+			'{ergoptia.windows}/tests/support/_generated/terminal_registration_fixtures.ahk'
 		]
 	},
 	// Copies of remote contracts at the paths installed clients fetch, once their folder has moved.
@@ -97,7 +97,7 @@ const GENERATORS = [
 		outputs: [
 			'{ai.package}/_generated/macos/engine/managed-python-release.sh',
 			'{ai.package}/_generated/macos/engine/managed-python-downloads.json',
-			'{ergoptia.shared}/core/lifecycle/engine/core/managed_python_locator.lua'
+			'{ergoptia.shared}/core/lifecycle/_generated/managed_python_locator.lua'
 		]
 	},
 	{
@@ -124,7 +124,7 @@ const GENERATORS = [
 	{
 		script: 'codegen/network/codegen-managed-bootstrap.cjs',
 		outputs: [
-			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift',
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/_generated/ManagedBootstrapPolicy.generated.swift',
 			'{ergoptia.shared}/core/network/native/go/native_http/managed_ollama_bootstrap.json',
 			'{ergoptia.shared}/core/network/native/go/native_http/proxy_policy.json',
 			'{ergoptia.shared}/core/network/native/go/native_http/managed_ollama_environment.json'
@@ -146,16 +146,16 @@ const GENERATORS = [
 	{
 		script: 'codegen/menu/codegen-window-titles.cjs',
 		outputs: [
-			'{ergoptia.shared}/core/ui/engine/window_titles.lua',
+			'{ergoptia.shared}/core/ui/_generated/window_titles.lua',
 			'{ergoptia.windows}/_generated/window_titles.ahk',
-			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift'
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/_generated/WindowTitles.generated.swift'
 		]
 	},
 	{
 		script: 'build/generators/build-features-manifest.js',
 		outputs: [
 			'{ergoptia.shared}/_generated/config_template.toml',
-			'{ergoptia.shared}/settings/engine/features/manifest_data.lua',
+			'{ergoptia.shared}/settings/_generated/manifest_data.lua',
 			'{ergoptia.linux}/_generated/config_template.toml',
 			'{ergoptia.linux}/_generated/features_manifest.lua',
 			'{ergoptia.macos}/_generated/config_template.toml',
@@ -167,15 +167,15 @@ const GENERATORS = [
 	{
 		script: 'build/generators/build-menu-manifest.js',
 		outputs: [
-			'{ergoptia.shared}/menu/data/menu_manifest.json',
-			'{ergoptia.shared}/menu/data/startup_tray_projection.ahk'
+			'{ergoptia.shared}/menu/_generated/menu_manifest.json',
+			'{ergoptia.shared}/menu/_generated/startup_tray_projection.ahk'
 		]
 	},
 	{
 		// Reads menu_manifest.json, so it runs after the menu build above.
 		script: 'codegen/settings/codegen-config-keys.cjs',
 		outputs: [
-			'{ergoptia.shared}/settings/engine/keys.lua',
+			'{ergoptia.shared}/settings/_generated/keys.lua',
 			'{ergoptia.shared}/ui/_generated/config_keys.js',
 			'{tools}/lib/_generated/config_keys.cjs',
 			'{ergoptia.windows}/_generated/config_keys.ahk'
@@ -195,7 +195,7 @@ const GENERATORS = [
 	{
 		script: 'codegen/layouts/codegen-key-names.cjs',
 		outputs: [
-			'{ergoptia.shared}/platform/input/keycodes/key_names_data.lua',
+			'{ergoptia.shared}/platform/_generated/key_names_data.lua',
 			'{ergoptia.windows}/_generated/key_names.ahk',
 			'{ergoptia.shared}/ui/_generated/key_names.js'
 		]
@@ -278,7 +278,7 @@ const GENERATORS = [
 		outputs: [
 			'{ergoptia.shared}/ui/_generated/update_channel_registry.js',
 			'{ergoptia.windows}/_generated/update_channels.ahk',
-			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UpdateChannels.generated.swift'
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/_generated/UpdateChannels.generated.swift'
 		]
 	},
 	{
@@ -293,8 +293,8 @@ const GENERATORS = [
 		script: 'codegen/settings/codegen-value-schema.cjs',
 		outputs: [
 			'{ergoptia.windows}/_generated/value_schema.ahk',
-			'{ergoptia.shared}/settings/engine/value_schema_data.lua',
-			'{ergoptia.shared}/ui/value_check.js'
+			'{ergoptia.shared}/settings/_generated/value_schema_data.lua',
+			'{ergoptia.shared}/ui/_generated/value_check.js'
 		]
 	},
 	{
@@ -316,7 +316,7 @@ const GENERATORS = [
 	{
 		script: 'codegen/app/codegen-native-theme.cjs',
 		outputs: [
-			'{ergoptia.shared}/core/ui/engine/native_theme_data.lua',
+			'{ergoptia.shared}/core/ui/_generated/native_theme_data.lua',
 			'{ergoptia.windows}/_generated/native_theme.ahk'
 		]
 	},
@@ -333,7 +333,7 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/app/codegen-adapter-errors.cjs',
-		outputs: ['{ergoptia.shared}/diagnostics/engine/adapter_errors.lua']
+		outputs: ['{ergoptia.shared}/diagnostics/_generated/adapter_errors.lua']
 	},
 	{
 		script: 'codegen/menu/codegen-menu-row-order.cjs',
@@ -405,7 +405,7 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/layouts/codegen-layout-composer-corpus.cjs',
-		outputs: ['{ergoptia.shared}/tests/corpus/layouts/composer/composed.keylayout']
+		outputs: ['{ergoptia.shared}/tests/corpus/layouts/composer/_generated/composed.keylayout']
 	},
 	{
 		script: 'codegen/layouts/codegen-layout-composer-check.cjs',
@@ -429,25 +429,25 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/settings/codegen-contracts-json.cjs',
-		outputs: ['{ergoptia.shared}/core/ports/contracts.json']
+		outputs: ['{ergoptia.shared}/core/ports/_generated/contracts.json']
 	},
 	{
 		script: 'codegen/app/codegen-identifiers.cjs',
 		outputs: [
-			'{ergoptia.shared}/core/text/engine/identifiers.lua',
+			'{ergoptia.shared}/core/text/_generated/identifiers.lua',
 			'{ergoptia.shared}/ui/_generated/identifiers.js',
-			'{ergoptia.shared}/core/text/data/identifiers.sh',
-			'{ergoptia.shared}/core/text/data/identifiers.py',
-			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/Identifiers.generated.swift',
+			'{ergoptia.shared}/core/text/_generated/identifiers.sh',
+			'{ergoptia.shared}/core/text/_generated/identifiers.py',
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/_generated/Identifiers.generated.swift',
 			'{ergoptia.windows}/_generated/identifiers.ahk'
 		]
 	},
 	{
 		script: 'codegen/app/codegen-app-dirs.cjs',
 		outputs: [
-			'{ergoptia.shared}/core/fs/engine/app_dirs.lua',
+			'{ergoptia.shared}/core/fs/_generated/app_dirs.lua',
 			'{ergoptia.windows}/_generated/app_dirs.ahk',
-			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/_generated/AppDirs.generated.swift'
 		]
 	},
 	{
@@ -455,14 +455,14 @@ const GENERATORS = [
 		outputs: [
 			'{ergoptia.macos}/_generated/registry_limits.lua',
 			'{ergoptia.windows}/_generated/registry_limits.ahk',
-			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherTimings.generated.swift',
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/_generated/LauncherTimings.generated.swift',
 			'{ergoptia.linux}/_generated/launch_timings.sh'
 		]
 	},
 	{
 		script: 'codegen/metrics/codegen-log-export.cjs',
 		outputs: [
-			'{ergoptia.shared}/core/logger/engine/log_export_data.lua',
+			'{ergoptia.shared}/core/logger/_generated/log_export_data.lua',
 			'{ergoptia.windows}/_generated/log_export_data.ahk'
 		]
 	},
@@ -477,7 +477,7 @@ const GENERATORS = [
 	{
 		script: 'codegen/app/codegen-sent-secret-limits.cjs',
 		outputs: [
-			'{ergoptia.shared}/diagnostics/engine/reports/sent_secret_limits.lua',
+			'{ergoptia.shared}/diagnostics/_generated/sent_secret_limits.lua',
 			'{ergoptia.windows}/_generated/sent_secret_limits.ahk'
 		]
 	},
@@ -537,7 +537,7 @@ const GENERATORS = [
 	{
 		script: 'codegen/hotstrings/codegen-unicode-case.cjs',
 		outputs: [
-			'{ergoptia.shared}/core/text/engine/unicode_case/data.lua',
+			'{ergoptia.shared}/core/text/_generated/unicode_case_data.lua',
 			'{ergoptia.windows}/_generated/unicode_title.ahk'
 		]
 	},
@@ -555,17 +555,17 @@ const GENERATORS = [
 		precommitSkip: 'needs its qualified Node and Unicode versions; CI regenerates it',
 		outputs: [
 			'{metrics}/_generated/privacy/roi_case.lua',
-			'{ergoptia.shared}/tests/corpus/keystats/roi_lowercase_vectors.json'
+			'{ergoptia.shared}/tests/corpus/keystats/_generated/roi_lowercase_vectors.json'
 		]
 	},
 	{
 		script: 'codegen/layouts/codegen-layout-source-emulation.cjs',
 		outputs: [
-			'{ergoptia.shared}/tests/corpus/layouts/source/emulation.json',
-			'{ergoptia.shared}/tests/corpus/layouts/source/source_emulation.json',
-			'{ergoptia.shared}/tests/corpus/layouts/source/neo2_emulation.json',
-			'{ergoptia.shared}/tests/corpus/layouts/source/context_emulation.json',
-			'{ergoptia.shared}/tests/corpus/layouts/source/ergopti_emulation.json'
+			'{ergoptia.shared}/tests/corpus/layouts/source/_generated/emulation.json',
+			'{ergoptia.shared}/tests/corpus/layouts/source/_generated/source_emulation.json',
+			'{ergoptia.shared}/tests/corpus/layouts/source/_generated/neo2_emulation.json',
+			'{ergoptia.shared}/tests/corpus/layouts/source/_generated/context_emulation.json',
+			'{ergoptia.shared}/tests/corpus/layouts/source/_generated/ergopti_emulation.json'
 		]
 	},
 	{
@@ -581,7 +581,10 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/settings/codegen-feature-inventory.cjs',
-		outputs: ['{ergoptia.docs}/feature-inventory.md', '{ergoptia.docs}/behavior-inventory.md']
+		outputs: [
+			'{ergoptia.docs}/_generated/feature-inventory.md',
+			'{ergoptia.docs}/_generated/behavior-inventory.md'
+		]
 	},
 	{
 		script: 'codegen/site/codegen-site-tokens.cjs',
@@ -633,15 +636,15 @@ const GENERATORS = [
 		// manifest change shipped them stale: the parity table broke the Linux
 		// parity check on dev (2026-11-23).
 		script: 'codegen/settings/codegen-feature-requirements.cjs',
-		outputs: ['{ergoptia.docs}/design/feature-requirements.md']
+		outputs: ['{ergoptia.docs}/_generated/feature-requirements.md']
 	},
 	{
 		script: 'codegen/settings/codegen-platform-parity.cjs',
-		outputs: ['{ergoptia.docs}/platform-parity-table.md']
+		outputs: ['{ergoptia.docs}/_generated/platform-parity-table.md']
 	},
 	{
 		script: 'codegen/settings/codegen-phone-parity.cjs',
-		outputs: ['{ergoptia.docs}/phone-parity-table.md']
+		outputs: ['{ergoptia.docs}/_generated/phone-parity-table.md']
 	},
 	{
 		// The only binary output: it is rewritten only when its decoded pixels change.
@@ -672,8 +675,8 @@ const GENERATORS = [
 			'{tools}/codegen/menu/codegen-tray-paused-icons.cjs'
 		],
 		outputs: [
-			'{ergoptia.shared}/tray/data/ergopti_tray_paused.png',
-			'{ergoptia.shared}/tray/data/ergopti_tray_black.png',
+			'{ergoptia.shared}/tray/_generated/ergopti_tray_paused.png',
+			'{ergoptia.shared}/tray/_generated/ergopti_tray_black.png',
 			'{site_img}/logo/logo_simple_disabled.ico'
 		]
 	},
@@ -710,9 +713,9 @@ const GENERATORS = [
 				'tr',
 				'uk',
 				'zh'
-			].map((code) => `{ergoptia.shared}/menu/data/row_icons/flags/${code}.png`),
-			'{ergoptia.shared}/menu/data/row_icons/apps/app-cloner.png',
-			'{ergoptia.shared}/menu/data/row_icons/apps/encryptor.png'
+			].map((code) => `{ergoptia.shared}/menu/_generated/row_icons/flags/${code}.png`),
+			'{ergoptia.shared}/menu/_generated/row_icons/apps/app-cloner.png',
+			'{ergoptia.shared}/menu/_generated/row_icons/apps/encryptor.png'
 		]
 	},
 	{
@@ -760,7 +763,7 @@ const GENERATORS = [
 	{
 		script: 'codegen/repository/gen-architecture-diagram.cjs',
 		note: 'runs last: it describes the tree the others have just finished writing',
-		outputs: ['{ergoptia}/docs/architecture.md']
+		outputs: ['{ergoptia}/docs/_generated/architecture.md']
 	},
 	{
 		script: 'codegen/repository/gen-architecture-svg.cjs',

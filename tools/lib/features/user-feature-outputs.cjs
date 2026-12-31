@@ -24,8 +24,8 @@ const MODEL = repoPaths.rel('site', 'content/data/_generated/user_features.json'
 const STORE = repoPaths.rel('ergoptia.docs', 'store/_generated');
 /** The user documentation, by language. */
 const DOCUMENTS = Object.freeze({
-	en: repoPaths.rel('ergoptia.docs', 'features.md'),
-	fr: repoPaths.rel('ergoptia.docs', 'features.fr.md')
+	en: repoPaths.rel('ergoptia.docs', '_generated/features.md'),
+	fr: repoPaths.rel('ergoptia.docs', '_generated/features.fr.md')
 });
 /** The longest text each field takes, in characters, by its file. */
 const LIMITS = Object.freeze({

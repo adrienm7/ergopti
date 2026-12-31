@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Identifiers and Hosts Codegen
  * DESCRIPTION:
- * Emits common/core/text/engine/identifiers.lua, the shell, Python, Swift, AutoHotkey and
+ * Emits common/core/text/_generated/identifiers.lua, the shell, Python, Swift, AutoHotkey and
  * browser counterparts from common/core/text/data/identifiers.json: the
  * ErgoptiPlus file and bundle names, the bundle ids, the service labels and the
  * external hosts (GitHub, Ollama, Hugging Face) that the macOS and Linux Lua
@@ -33,12 +33,14 @@ const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SOURCE = appPath('common/core/text/data/identifiers.json');
-const OUTPUT = appPath('common/core/text/engine/identifiers.lua');
+const OUTPUT = appPath('common/core/text/_generated/identifiers.lua');
 const OUTPUT_JS = appPath('common/ui/_generated/identifiers.js');
-const OUTPUT_SH = appPath('common/core/text/data/identifiers.sh');
-const OUTPUT_PY = appPath('common/core/text/data/identifiers.py');
+const OUTPUT_SH = appPath('common/core/text/_generated/identifiers.sh');
+const OUTPUT_PY = appPath('common/core/text/_generated/identifiers.py');
 const OUTPUT_AHK = appPath('windows/_generated/identifiers.ahk');
-const OUTPUT_SWIFT = appPath('macos/launcher/Sources/ErgoptiPlus/Identifiers.generated.swift');
+const OUTPUT_SWIFT = appPath(
+	'macos/launcher/Sources/ErgoptiPlus/_generated/Identifiers.generated.swift'
+);
 
 const GROUPS = [
 	'app',
@@ -209,7 +211,7 @@ function emitGroup(group) {
 	return `\t${group} = {\n${rows.join('\n')}\n\t},`;
 }
 
-const lua = `--- common/core/text/engine/identifiers.lua
+const lua = `--- common/core/text/_generated/identifiers.lua
 --- AUTO-GENERATED from common/core/text/data/identifiers.json.
 --- DO NOT EDIT BY HAND — run \`npm run codegen:identifiers\` to refresh.
 
@@ -245,7 +247,7 @@ const SHELL_PREFIX = {
 };
 
 const shell = `#!/bin/sh
-# common/core/text/data/identifiers.sh
+# common/core/text/_generated/identifiers.sh
 ${BANNER('#')}
 
 # Application names, bundle ids, service labels, external hosts and the field
@@ -265,7 +267,7 @@ ergopti_product_fill() {
 }
 `;
 
-const python = `# common/core/text/data/identifiers.py
+const python = `# common/core/text/_generated/identifiers.py
 ${BANNER('#')}
 """Application names, bundle ids, service labels and external hosts.
 

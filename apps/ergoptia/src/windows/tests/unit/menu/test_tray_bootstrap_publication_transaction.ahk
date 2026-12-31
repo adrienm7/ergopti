@@ -502,13 +502,13 @@ _TBPI_UnavailableLiveSource() {
 _TBPI_UnavailableLiveSourceBody() {
 	global _SharedDir, _MM_MANIFEST_ROOT_CACHE
 	SavedDir := _SharedDir, SavedRoot := _MM_MANIFEST_ROOT_CACHE
-	CanonicalBytes := FileRead(_SharedDir . "\menu\data\menu_manifest.json", "UTF-8")
+	CanonicalBytes := FileRead(_SharedDir . "\menu\_generated\menu_manifest.json", "UTF-8")
 	Private := A_Temp . "\ergopti-startup-authority-" . A_TickCount
 	DirCreate(Private . "\menu\data")
 	try {
 		_SharedDir := Private
 		for Kind in ["missing", "empty", "malformed", "read-locked"] {
-			FilePath := Private . "\menu\data\menu_manifest.json"
+			FilePath := Private . "\menu\_generated\menu_manifest.json"
 			if FileExist(FilePath)
 				FileDelete(FilePath)
 			if Kind != "missing"

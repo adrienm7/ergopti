@@ -41,7 +41,7 @@ const MENU_MANIFEST = path.join(
 	'src',
 	'common',
 	'menu',
-	'data',
+	'_generated',
 	'menu_manifest.json'
 );
 const OWNER = path.join(WIN, 'gestures', 'adapters', 'touchpad_registry.ahk');

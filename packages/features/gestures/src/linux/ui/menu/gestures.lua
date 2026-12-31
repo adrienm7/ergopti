@@ -49,8 +49,8 @@ local function _build_gestures(ctx)
 	-- renderer builds each row and its label from the declaration, right after
 	-- the switch, and this driver registers only what the click does.
 	local gesture_commands = {
-		[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function() return apply_scope("recommended") end,
-		[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = function() return apply_scope("clear") end,
+		[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = function() return apply_scope("recommended") end,
+		[require("settings._generated.keys").COMMAND.SCOPE_CLEAR] = function() return apply_scope("clear") end,
 	}
 
 	-- The master toggle's BEHAVIOR. Its label, its position and the two i18n keys
@@ -107,14 +107,14 @@ local function _build_gestures(ctx)
 	-- offers the system gesture settings row's own command beside OK, the
 	-- default. Windows offers its auto-configure and tutorial rows there
 	-- instead; Linux has neither, since it reads the touchpad itself.
-	gesture_commands[require("settings.engine.keys").COMMAND.GESTURE_RECOMMENDED_INFO] = function()
+	gesture_commands[require("settings._generated.keys").COMMAND.GESTURE_RECOMMENDED_INFO] = function()
 		local open = ask_yes_no(i18n_safe("menu.gestures.info_title_linux"), plain_markup(i18n_safe("menu.gestures.recommended_note")
 			.. "\n\n" .. i18n_safe("menu.gestures.recommended_reason_linux")),
 			i18n_safe("menu.gestures.system_settings"), i18n_safe("button.ok"), true)
-		if open == true then gesture_commands[require("settings.engine.keys").COMMAND.SYSTEM_GESTURE_SETTINGS]() end
+		if open == true then gesture_commands[require("settings._generated.keys").COMMAND.SYSTEM_GESTURE_SETTINGS]() end
 		return true
 	end
-	gesture_commands[require("settings.engine.keys").COMMAND.SYSTEM_GESTURE_SETTINGS] = function() return require("gestures.ui.conflicts").open_settings() end
+	gesture_commands[require("settings._generated.keys").COMMAND.SYSTEM_GESTURE_SETTINGS] = function() return require("gestures.ui.conflicts").open_settings() end
 	--- The mode and step rows of a swipe slot, from the templates macOS renders
 	--- too: x1 or incremental, and the distance per action of an incremental
 	--- slot (gestures/engine/incremental_tracker.lua).
@@ -129,7 +129,7 @@ local function _build_gestures(ctx)
 			if committed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 			return committed
 		end
-		local COMMAND = require("settings.engine.keys").COMMAND
+		local COMMAND = require("settings._generated.keys").COMMAND
 		local mode_rows = ManifestMenu.template_rows("gesture_slot_mode_commands", {
 			[COMMAND.GESTURE_MODE_SINGLE] = function() return commit("set_mode", ge.MODE_SINGLE) end,
 			[COMMAND.GESTURE_MODE_INCREMENTAL] = function() return commit("set_mode", ge.MODE_INCREMENTAL) end,
@@ -282,7 +282,7 @@ local function _build_gestures(ctx)
 	for key, value in pairs(ctx) do gesture_ctx[key] = value end
 	gesture_ctx.commands = {}
 	for key, value in pairs(gesture_commands or {}) do gesture_ctx.commands[key] = value end
-	gesture_ctx.commands[require("settings.engine.keys").COMMAND.GESTURES_TOGGLE] = master_toggle_action
+	gesture_ctx.commands[require("settings._generated.keys").COMMAND.GESTURES_TOGGLE] = master_toggle_action
 	gesture_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do gesture_ctx.state_getters[key] = value end
 	gesture_ctx.state_getters["gestures_enabled"] = function() return gestures_on end

@@ -66,7 +66,7 @@ local TextUtils = require("core.text.engine.utils_core")
 --- common/core/fs/data/paths/app_dirs.toml. The folder itself is resolved by
 --- infra/config_paths (LogsDirPath, or ${XDG_STATE_HOME:-~/.local/state}/
 --- ergopti/logs).
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local Redact = require("diagnostics.engine.reports.redact")
 local Json = require("core.text.engine.json")
 local NativeDirectory = require("core.fs.engine.native_directory")

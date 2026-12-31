@@ -42,8 +42,8 @@ local RELOADED = {
 -- Read-only data and its readers: most of a world's load time, and no port of
 -- the core. One instance serves every world without entering another cache.
 local SHARED_DATA = {
-	"core.text.engine.unicode_case.data", "core.text.engine.utils_core",
-	"settings.engine.features.manifest_data", "settings.engine.keys",
+	"core.text._generated.unicode_case_data", "core.text.engine.utils_core",
+	"settings._generated.manifest_data", "settings._generated.keys",
 	"menu.engine.manifest_reader", "core.text.engine.json",
 	"ai.engine.local_servers.local_servers", "ai.engine.api.common",
 }

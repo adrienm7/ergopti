@@ -767,7 +767,7 @@ class Receiver:
             "macos/ai/engine/ollama/managed_ollama_runtime.py",
             "macos/ai/engine/managed-python-release.sh",
             "macos/ai/engine/managed-python-downloads.json",
-            "common/core/text/data/identifiers.sh",
+            "common/core/text/_generated/identifiers.sh",
             # The installer reads its free-space margin here (OLL-04).
             "common/core/timing/data/constants.toml",
         ]
@@ -822,7 +822,7 @@ class Receiver:
         for name, destination in (
             ("ManagedPACSource.swift", pac_source),
             ("ManagedCertificateAuthorities.swift", certificates),
-            ("ManagedBootstrapPolicy.generated.swift", bootstrap_policy),
+            ("_generated/ManagedBootstrapPolicy.generated.swift", bootstrap_policy),
         ):
             self.copy_source(
                 "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/" + name, destination
@@ -883,7 +883,7 @@ class Receiver:
                 certificates,
             ),
             (
-                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
+                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/ManagedBootstrapPolicy.generated.swift",
                 bootstrap_policy,
             ),
             ("apps/ergoptia/src/macos/tests/support/core/native_http_fixture_main.swift", main),

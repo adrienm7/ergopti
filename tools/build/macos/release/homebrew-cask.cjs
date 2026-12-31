@@ -99,7 +99,7 @@ const APP_DIRS_SWIFT = path.join(
 	'launcher',
 	'Sources',
 	'ErgoptiPlus',
-	'AppDirs.generated.swift'
+	'_generated/AppDirs.generated.swift'
 );
 
 /**

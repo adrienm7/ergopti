@@ -31,7 +31,7 @@ const GUARDIAN_LABEL = require('../lib/product/identifiers.cjs').service_labels
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/run-app/run-macos-dev-app.sh';
-const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.sh';
+const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/_generated/identifiers.sh';
 // The runner names the launcher log through the field report's folder reader.
 const FIELD_PATHS = [
 	'tools/dev/field-report/field-report-paths.py',

@@ -36,7 +36,7 @@ local OWNERS = {
 	"core.ui.engine.tooltip.constant_keys", "core.ui.ui.tooltip.renderer",
 	-- The configuration names the shortcut column's modifiers through the key
 	-- name table, which it loads with its data and sorting helper.
-	"platform.input.keycodes.key_names", "platform.input.keycodes.key_names_data", "core.text.engine.table_util",
+	"platform.input.keycodes.key_names", "platform._generated.key_names_data", "core.text.engine.table_util",
 	-- The configuration resolves tint colors through the shared CSS hex parser.
 	"core.ui.engine.color_hex",
 	-- The renderer validates each row's category glyph through the shared owner.
@@ -50,7 +50,7 @@ local OWNERS = {
 	-- The caret memory reads its lifetime from the timing registry.
 	"core.timing.engine.timings", "core.timing.engine.timings_core",
 	-- text_utils builds its case tables from this generated data at require time.
-	"core.text.engine.unicode_case.data",
+	"core.text._generated.unicode_case_data",
 }
 
 --- Loads a fresh production renderer with an observable file-logger surface.

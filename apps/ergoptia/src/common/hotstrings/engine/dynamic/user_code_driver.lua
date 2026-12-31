@@ -32,7 +32,7 @@
 local UserCode  = require("hotstrings.engine.dynamic.user_code_core")
 local UserScope = require("hotstrings.engine.dynamic.user_scope")
 local Source    = require("hotstrings.engine.dynamic.user_source")
-local KEY       = require("settings.engine.keys").KEY
+local KEY       = require("settings._generated.keys").KEY
 
 local M = {}
 

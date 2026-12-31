@@ -59,7 +59,7 @@ local KEYBOARD_FACADE = { module = KeyboardPublication, compose = KeyboardCompos
 local PhysicalSlots = require("shortcuts.engine.physical_slots")
 local PhysicalSlotConstructor = PhysicalSlots.new
 local PhysicalAvailability = require("shortcuts.engine.physical_availability")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local KeyNames = require("platform.input.keycodes.key_names")
 
 local LOG = "shortcuts.engine.keyboard_shortcuts"

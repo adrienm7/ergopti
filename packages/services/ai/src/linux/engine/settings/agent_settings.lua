@@ -38,7 +38,7 @@ local Vision = require("ai.engine.prediction.vision")
 local Agent = require("ai.engine.agent.agent")
 local AppIdentity = require("ai.engine.policy.app_identity")
 local Manifest = require("menu.engine.manifest_reader")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "ai.engine.settings.agent_settings"
 

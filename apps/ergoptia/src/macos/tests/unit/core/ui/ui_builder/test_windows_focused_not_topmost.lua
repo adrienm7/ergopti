@@ -13,7 +13,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 -- Distinct values: a stub that answers 0 for every level would hide the bug.
 local LEVELS = { normal = 0, floating = 3, modalPanel = 8, screenSaver = 1000 }

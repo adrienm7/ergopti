@@ -177,7 +177,7 @@ for (const [fields, keys] of Object.entries(HANDLERS))
 // ======= 4/ Shared builders =======
 // ==============================
 
-const COMMANDS = 'local COMMAND = require("settings.engine.keys").COMMAND';
+const COMMANDS = 'local COMMAND = require("settings._generated.keys").COMMAND';
 const WIRING = 'M.WIRING = { { id = "one", port = x }, { sub = { id = COMMAND.METRICS_TOGGLE } } }';
 const READS = 'function M.build(ports) return M.WIRING end';
 const builder = ({ commands = COMMANDS, wiring = WIRING, reads = READS } = {}) =>
@@ -206,14 +206,14 @@ for (const native of [
 	assert.deepEqual(reached(native, builder()), [], native);
 for (const commands of [
 	'',
-	'COMMAND = require("settings.engine.keys").COMMAND',
-	'local OTHER = require("settings.engine.keys").COMMAND',
-	'local COMMAND, require("settings.engine.keys").COMMAND',
-	'local COMMAND = load("settings.engine.keys").COMMAND',
+	'COMMAND = require("settings._generated.keys").COMMAND',
+	'local OTHER = require("settings._generated.keys").COMMAND',
+	'local COMMAND, require("settings._generated.keys").COMMAND',
+	'local COMMAND = load("settings._generated.keys").COMMAND',
 	'local COMMAND = require("settings.other").COMMAND',
-	'local COMMAND = require("settings.engine.keys"):COMMAND',
-	'local COMMAND = require("settings.engine.keys").OTHER',
-	'local COMMAND = require("settings.engine.keys").COMMAND.X'
+	'local COMMAND = require("settings._generated.keys"):COMMAND',
+	'local COMMAND = require("settings._generated.keys").OTHER',
+	'local COMMAND = require("settings._generated.keys").COMMAND.X'
 ])
 	assert.deepEqual(reached(CALLS, builder({ commands })), [], commands);
 for (const reads of [
@@ -334,7 +334,7 @@ assert.deepEqual(delegation.combineMenuVisibility(['a', 'b', 'c'], ['c', 'z'], [
 // ==============================
 
 const RECIPE = 'shortcut_extension_construction_ahk';
-const menu = JSON.parse(fs.readFileSync(shared('menu/data/menu_manifest.json'), 'utf8'));
+const menu = JSON.parse(fs.readFileSync(shared('menu/_generated/menu_manifest.json'), 'utf8'));
 const windows = fs.readFileSync(appPath('windows/shortcuts/ui/menu/shortcuts.ahk'), 'utf8');
 const renderer = fs.readFileSync(appPath('windows/menu/engine/manifest_menu.ahk'), 'utf8');
 const evidence = (changes = {}) => {

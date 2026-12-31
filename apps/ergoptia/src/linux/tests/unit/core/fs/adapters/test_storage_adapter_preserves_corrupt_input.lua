@@ -23,7 +23,7 @@ package.loaded["tests.support.core.fs.storage_adapter_fixture"] = nil
 local Fixture = require("tests.support.core.fs.storage_adapter_fixture")
 
 -- The application folder under every XDG base, from the shared registry.
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local helpers, make_temp_config_root, storage_cohort_fixture =
 	Fixture.helpers, Fixture.make_temp_config_root, Fixture.storage_cohort_fixture
 

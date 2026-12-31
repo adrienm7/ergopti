@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local with_menu = require("tests.support.metrics.metrics_menu_fixture")
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 
 helpers.describe("Metrics menu: a dashboard that cannot load", function()
 	helpers.it("leaves the click silent when the module raises true", function()

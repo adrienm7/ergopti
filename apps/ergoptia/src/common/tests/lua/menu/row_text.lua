@@ -98,8 +98,8 @@ end
 --- @return table Set of texts.
 local function identifiers(shared_root, json_decode)
 	local out = {}
-	collect_ids(read_json(shared_root, "menu/data/menu_manifest.json", json_decode), out)
-	local handle = assert(io.open(shared_root .. "/settings/engine/features/manifest_data.lua", "rb"))
+	collect_ids(read_json(shared_root, "menu/_generated/menu_manifest.json", json_decode), out)
+	local handle = assert(io.open(shared_root .. "/settings/_generated/manifest_data.lua", "rb"))
 	local source = handle:read("*a")
 	handle:close()
 	for path in source:gmatch('path = "([^"]+)"') do
@@ -243,7 +243,7 @@ function M.missing_label_value_rows(tray, shared_root, json_decode, catalogue, p
 		end
 		for _, value in pairs(node) do visit(value) end
 	end
-	visit(read_json(shared_root, "menu/data/menu_manifest.json", json_decode))
+	visit(read_json(shared_root, "menu/_generated/menu_manifest.json", json_decode))
 	table.sort(missing)
 	return missing
 end

@@ -111,7 +111,7 @@ helpers.describe("hotstrings scope: the plan", function()
 			end
 			world.store.effective_delay = function(target, base) return target.delay + base end
 			local Manifest = require("menu.engine.manifest_reader")
-			local base = Manifest.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_EXPANSION_DELAY)
+			local base = Manifest.default_for(require("settings._generated.keys").KEY.HOTSTRINGS_EXPANSION_DELAY)
 			world.changes = { { override = { "rolls" }, field = "delay", value = 1 + base } }
 			world.candidate = "rows"
 			World.prepare(world)

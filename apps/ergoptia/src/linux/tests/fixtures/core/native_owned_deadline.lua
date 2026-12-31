@@ -5,7 +5,7 @@ local driver_root = assert(self_path:match("^(.*)/tests/fixtures/core/[^/]+$"))
 package.path = driver_root .. "/?.lua;" .. driver_root .. "/?/init.lua;" .. driver_root .. "/../common/?.lua;" .. driver_root .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local uv = require("luv")
 local Owned = require("core.process.adapters.owned_process")
 local Timer = require("core.timing.engine.native_timer")

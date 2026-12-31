@@ -24,8 +24,8 @@ local LeafWriter = require("settings.engine.leaf_writer")
 local Codec = require("core.text.engine.toml_codec")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Layer = require("hotstrings.engine.dynamic.typography.layer")
-local KEY = require("settings.engine.keys").KEY
-local LEAF = require("settings.engine.keys").LEAF
+local KEY = require("settings._generated.keys").KEY
+local LEAF = require("settings._generated.keys").LEAF
 
 local LOG = "hotstrings.typography_settings"
 local PREFIX = KEY.HOTSTRINGS_TYPOGRAPHY .. "."

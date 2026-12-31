@@ -109,7 +109,7 @@ end
 helpers.describe("session check ports behaviour", function()
 	helpers.it("names its fixed paths and command share", function()
 		with_ports(new_world(), function(Ports)
-			local rule = require("core.text.engine.identifiers").linux_desktop.uinput_udev_rule_file
+			local rule = require("core.text._generated.identifiers").linux_desktop.uinput_udev_rule_file
 			helpers.assert_eq(Ports.UINPUT_RULE, RULE .. rule)
 			helpers.assert_eq(Ports.UINPUT_PATH, "/dev/uinput")
 			helpers.assert_eq(Ports.INPUT_CLASS_DIR, "/sys/class/input")
@@ -185,7 +185,7 @@ helpers.describe("session check ports system readings behaviour", function()
 	end)
 
 	helpers.it("reads the udev rule and the group /dev/uinput carries", function()
-		local rule = require("core.text.engine.identifiers").linux_desktop.uinput_udev_rule_file
+		local rule = require("core.text._generated.identifiers").linux_desktop.uinput_udev_rule_file
 		local world = new_world()
 		world.stats = { [RULE .. rule] = {}, ["/dev/uinput"] = { gid = 999 } }
 		helpers.assert_eq(facts(world).uinput_rule, { present = true, group = "uinput" })

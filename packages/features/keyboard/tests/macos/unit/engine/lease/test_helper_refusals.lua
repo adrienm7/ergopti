@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local DevSource = require("core.lifecycle.engine.dev_source")
 
 local MODULE = "keyboard.adapters.karabiner.lease_helper"

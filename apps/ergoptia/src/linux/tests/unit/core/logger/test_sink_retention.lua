@@ -96,7 +96,7 @@ end
 local function find_selection(dir, days)
 	local selected = {}
 	local topical = {}
-	for _, name in ipairs(require("core.fs.engine.app_dirs").files.retired_topical_logs) do topical[name] = true end
+	for _, name in ipairs(require("core.fs._generated.app_dirs").files.retired_topical_logs) do topical[name] = true end
 	-- The retired topical names keep the prefix of their time (ErgoptiPlus_).
 	for _, prefix in ipairs({ "Ergoptia_", "Ergoptia_errors_", "ErgoptiPlus_" }) do
 		local pipe = assert(io.popen(string.format("/usr/bin/find %s -maxdepth 1 -type f -name %s -mtime +%d -print0",
@@ -235,7 +235,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 	-- ever reach them. The first sweep removes them, today's included.
 	helpers.it("linux-retired-prefix-cleanup: the daily logs of the former app name go at install", function()
 		if ON_WINDOWS then return end
-		local AppDirs = require("core.fs.engine.app_dirs")
+		local AppDirs = require("core.fs._generated.app_dirs")
 		local listed = table.concat(AppDirs.files.retired_prefixes, "|")
 		helpers.assert_true(("|" .. listed .. "|"):find("|ErgoptiPlus_|", 1, true) ~= nil, "the 1.1.x prefix stays retired")
 		helpers.assert_true(("|" .. listed .. "|"):find("|ErgoptiPlus_errors_|", 1, true) ~= nil, "the 1.1.x errors prefix stays retired")

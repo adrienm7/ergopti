@@ -22,7 +22,7 @@ const { gate, masker, servedBy } = require('./lib/served-loop-gate.cjs');
 
 const RECIPE = 'shortcut_extension_construction_ahk';
 const read = (file) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
-const menu = JSON.parse(read(shared('menu/data/menu_manifest.json')));
+const menu = JSON.parse(read(shared('menu/_generated/menu_manifest.json')));
 const windows = read(appPath('windows/shortcuts/ui/menu/shortcuts.ahk'));
 const renderer = read(appPath('windows/menu/engine/manifest_menu.ahk'));
 const evidence = (changes = {}) => {

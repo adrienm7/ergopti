@@ -20,7 +20,7 @@
 --- ==============================================================================
 
 local M = {}
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 
 -- The cooperative constructor captures one engine owner, not a later compatible export.
 local ResponseEngine = require("ai.engine.prediction.engine")

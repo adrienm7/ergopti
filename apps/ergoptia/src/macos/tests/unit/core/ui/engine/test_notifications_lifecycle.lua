@@ -12,7 +12,7 @@
 
 local helpers = require("tests.helpers")
 local Ports = require("tests.support.core.ui.window_ports")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local OWNERS = { "hs", "tests.stubs.hs", "core.ui.engine.notifications", "core.logger.engine.logger",
 	"core.events.timer_scheduler", "platform.focus.running_application", "platform.focus.application_notifier",

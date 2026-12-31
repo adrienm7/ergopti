@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local MODULE = "settings.engine.features.manifest"
-local DATA = "settings.engine.features.manifest_data"
+local DATA = "settings._generated.manifest_data"
 
 --- Loads the projection over a hand-written shared table.
 --- @param data table

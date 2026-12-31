@@ -86,7 +86,7 @@ function ahkStr(s) {
 
 function emitLua() {
 	return (
-		'--- common/core/logger/engine/log_export_data.lua\n' +
+		'--- common/core/logger/_generated/log_export_data.lua\n' +
 		'--- AUTO-GENERATED from common/core/logger/data/log_export.toml.\n' +
 		'--- DO NOT EDIT BY HAND — run `npm run codegen:log-export` to refresh.\n' +
 		'\n' +
@@ -144,7 +144,7 @@ function emitAhk() {
 }
 
 const targets = [
-	[appPath('common/core/logger/engine/log_export_data.lua'), emitLua()],
+	[appPath('common/core/logger/_generated/log_export_data.lua'), emitLua()],
 	[appPath('windows/_generated/log_export_data.ahk'), emitAhk()]
 ];
 

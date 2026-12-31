@@ -39,7 +39,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
-local APP_NAME = require("core.text.engine.identifiers").app.display_name
+local APP_NAME = require("core.text._generated.identifiers").app.display_name
 
 local LOG = "accessibility_wait"
 

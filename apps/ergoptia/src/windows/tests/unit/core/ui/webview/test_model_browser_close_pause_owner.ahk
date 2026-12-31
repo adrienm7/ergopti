@@ -219,7 +219,7 @@ _MBPT_StageAssets(Directory) {
 	; canonical presentation/privacy policies for diagnostics. The component
 	; does not claim every reserved policy is read on its successful cold path.
 	Assets := ["ai\data\defaults.json", "ai\data\models.json", "hotstrings\data\catalogue\_index.toml", "core\i18n\data\locales\fr.json", "core\i18n\data\locales\en.json",
-		"ai\data\backends.json", "menu\data\menu_manifest.json", "diagnostics\data\redaction.json", "layouts\data\keycodes\physical_keys.json",
+		"ai\data\backends.json", "menu\_generated\menu_manifest.json", "diagnostics\data\redaction.json", "layouts\data\keycodes\physical_keys.json",
 		"hotstrings\data\magic_key.json",
 		"settings\data\config_schema\migrations.toml", "settings\data\config_schema\config.schema.json",
 		"settings\data\config_schema\tap_hold.schema.json", "settings\data\config_schema\SCHEMA.md",

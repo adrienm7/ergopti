@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local Locator = require("core.lifecycle.engine.core.managed_python_locator")
+local Locator = require("core.lifecycle._generated.managed_python_locator")
 
 helpers.describe("managed Python locator (engine-python-locator)", function()
 	helpers.it("names one interpreter per architecture of the pinned release", function()

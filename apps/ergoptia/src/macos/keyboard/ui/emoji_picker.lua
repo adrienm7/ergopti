@@ -26,7 +26,7 @@ local function state_path()
 	local home = os.getenv("HOME")
 	if type(home) ~= "string" or home:sub(1, 1) ~= "/" then error("The emoji picker needs an absolute HOME.") end
 	return require("core.fs.engine.native_path").with_trailing_separator(home)
-		.. require("core.fs.engine.app_dirs").macos.support_relative .. "/" .. Session.STATE_FILE
+		.. require("core.fs._generated.app_dirs").macos.support_relative .. "/" .. Session.STATE_FILE
 end
 
 --- The names of the emojis in the user's language.

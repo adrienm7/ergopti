@@ -27,7 +27,7 @@ local LOG = "gestures.engine.desktop_state_actions"
 
 -- Held as long as a text is being read (install/launch.sh creates the folder).
 local SPEECH_LOCK = '"${XDG_RUNTIME_DIR:-$HOME/.cache}/'
-	.. require("core.fs.engine.app_dirs").linux.folder_name .. '/speech.lock"'
+	.. require("core.fs._generated.app_dirs").linux.folder_name .. '/speech.lock"'
 
 --- Shell text that reads `text`, or stops the reading in progress: the first
 --- reading holds the lock until its last word, so the second finds it taken.

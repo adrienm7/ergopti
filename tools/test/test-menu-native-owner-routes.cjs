@@ -26,7 +26,7 @@ const startup = require('../lib/menu/menu-native-startup-binding.cjs');
 
 const macos = (file) => fs.readFileSync(repoPaths.abs('ergoptia.macos', file), 'utf8');
 const MENU = JSON.parse(
-	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/_generated/menu_manifest.json'), 'utf8')
 );
 
 /** Where a Lua function starts and ends, by its first line and its indentation. */

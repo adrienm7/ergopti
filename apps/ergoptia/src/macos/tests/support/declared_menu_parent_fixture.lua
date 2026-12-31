@@ -16,7 +16,7 @@ local M = {}
 function M.new()
 	return assert(require("menu.engine.renderer").new({
 		platform = "hs",
-		manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 		json_decode = require("core.text.engine.json").decode,
 		i18n = require("core.i18n.engine.i18n"), logger = helpers.make_logger_stub(),
 	}))

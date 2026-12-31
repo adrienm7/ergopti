@@ -28,7 +28,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local FileSystem = require("core.fs.adapters.file_system")
 local TextUtils = require("core.text.engine.utils_core")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local LevelSetting = require("core.logger.engine.level_setting")
 local LOG       = "config_overrides"
 

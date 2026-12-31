@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 local Check = require("tests.support.ai.perform_check_fixture")
 
-local CHAIN_KEY = require("settings.engine.keys").COMMAND.LLM_AFTER_HOTSTRING
+local CHAIN_KEY = require("settings._generated.keys").COMMAND.LLM_AFTER_HOTSTRING
 
 --- Shows hotstring rows, and chains the prediction after them when asked.
 --- @param fx table

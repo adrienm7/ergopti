@@ -415,7 +415,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		file: 'tools/test/test-shell-identifiers-sourcing.cjs',
 		moves: '_shared/data/identifiers.sh',
 		from: `'. "$SCRIPT_DIR/../../../data/identifiers.sh"',`,
-		to: `'. "$SCRIPT_DIR/../../../core/text/data/identifiers.sh"',`
+		to: `'. "$SCRIPT_DIR/../../../core/text/_generated/identifiers.sh"',`
 	},
 	{
 		// The shared helper ratchet scans the production Lua of _shared/lua but

@@ -19,7 +19,7 @@ helpers.describe("field report behaviour: identity and native services", functio
 	helpers.it("names its bridge, its row's title and each step's title key", function()
 		with_report(nil, function(Ui)
 			helpers.assert_eq(Ui.bridge_name, "field_report")
-			helpers.assert_eq(Ui.ROW, require("settings.engine.keys").COMMAND.FIELD_REPORT)
+			helpers.assert_eq(Ui.ROW, require("settings._generated.keys").COMMAND.FIELD_REPORT)
 			helpers.assert_eq(Ui.TITLE_KEY, "menu.debug." .. Ui.ROW)
 			helpers.assert_eq(Ui.step_title_key("abc"), "field_report.step_title.abc")
 			helpers.assert_eq(Ui.is_running(), false)

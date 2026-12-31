@@ -16,7 +16,7 @@ require("core.lifecycle.engine.compat.utf8").install()
 local Shell, Json = require("core.process.adapters.shell_runner"), require("core.text.engine.json")
 
 -- The application folder under every XDG base, from the shared registry.
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local Paths, Writer = require("settings.engine.paths"), require("core.text.engine.toml_codec.writer")
 
 --- Writes and closes the exact native fixture bytes.

@@ -88,7 +88,7 @@ end)
 
 helpers.describe("Ollama daemon refused preconditions", function()
 	helpers.it("starts nothing, and says why, when a precondition is missing", function()
-		local manual = require("diagnostics.engine.adapter_errors").OLLAMA_EXTERNAL_RUNTIME_MANUAL
+		local manual = require("diagnostics._generated.adapter_errors").OLLAMA_EXTERNAL_RUNTIME_MANUAL
 		local cases = {
 			{ function(w) w.binary = { nil, "not installed" } end, "server executable resolution", "not installed" },
 			{ function(w) w.binary = { "/stock/ollama", nil, "homebrew" } end, manual, "false" },

@@ -115,7 +115,7 @@ helpers.describe("keystats privacy — the posture is read, not re-typed", funct
 
 	it("does not hardcode the four defaults in the driver", function()
 		local code = unit_code("local function new_live_tracker(")
-		local KEY = require("settings.engine.keys").KEY
+		local KEY = require("settings._generated.keys").KEY
 		for _, entry in ipairs({
 			{ "METRICS_ENABLED",                    "metrics.enabled" },
 			{ "METRICS_PRIVATE_FILTER_ENABLED",     "metrics.private_filter_enabled" },

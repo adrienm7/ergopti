@@ -351,7 +351,7 @@ local function with_category_file(committed, body, change_label)
 		end }
 		local hotstrings = helpers.load_with_stubs("hotstrings.ui.menu.hotstrings")
 		package.loaded["menu.engine.manifest_menu"] = assert(require("menu.engine.renderer").new({
-			platform = "hs", manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+			platform = "hs", manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 			json_decode = function(bytes)
 				local document = hs.json.decode(bytes)
 				if change_label then document.hotstring_file_commands[1].i18n = "fixture.category.file.command" end
@@ -420,7 +420,7 @@ local function with_common_section_frame(body)
 		"hotstrings.ui.menu.custom", "hotstrings.ui.menu.management" }, function()
 		local translator = require("core.i18n.engine.i18n")
 		local renderer = assert(require("menu.engine.renderer").new({ platform = "hs",
-			manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 			json_decode = require("core.fs.adapters.json_codec").decode, i18n = translator, logger = require("core.logger.engine.logger"),
 		}))
 		package.loaded["menu.engine.manifest_menu"] = renderer

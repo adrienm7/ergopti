@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 
 local OWNED_MODULES = {
 	"settings.engine.paths", "core.logger.engine.logger", "core.fs.adapters.file_system", "core.text.engine.utils",
-	"core.text.engine.utils_core", "core.fs.engine.app_dirs", "core.logger.engine.log_folders", "lfs", "core.text.engine.toml.codec",
+	"core.text.engine.utils_core", "core.fs._generated.app_dirs", "core.logger.engine.log_folders", "lfs", "core.text.engine.toml.codec",
 	"core.text.engine.toml_codec", "core.text.engine.toml_codec.codec", "core.text.engine.toml_codec.record_scanner", "core.text.engine.toml_codec.key_path",
 	"core.text.engine.toml_codec.bom", "core.text.engine.toml_codec.basic_string", "core.lifecycle.engine.compat.utf8",
 }
@@ -57,7 +57,7 @@ local function fixture(callback)
 			state.codec = require("core.text.engine.toml.codec")
 			state.config = root .. "/config/"
 			-- Named after the application, so the resolver keeps it as is.
-			state.logs = root .. "/logs/" .. require("core.fs.engine.app_dirs").macos.folder_name .. "/"
+			state.logs = root .. "/logs/" .. require("core.fs._generated.app_dirs").macos.folder_name .. "/"
 			state.line = function(key, value)
 				return key .. " = " .. state.codec.encode_value(value)
 			end

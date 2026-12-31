@@ -29,7 +29,7 @@ M.REGISTRY = Json.decode_lossless(shared_text("layouts/data/keycodes/physical_ke
 
 --- The macOS emulation table of one corpus file, a new copy each time.
 --- @param name string "emulation" or "neo2_emulation".
-function M.emulation_table(name) return Json.decode(shared_text(CORPUS .. name .. ".json")).macos end
+function M.emulation_table(name) return Json.decode(shared_text(CORPUS .. "_generated/" .. name .. ".json")).macos end
 
 -- The shipped Ergopti layout: its Q key types z on a chord, which the corpus' one does not.
 local ERGOPTI = require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/ergopti/ergopti.keylayout"

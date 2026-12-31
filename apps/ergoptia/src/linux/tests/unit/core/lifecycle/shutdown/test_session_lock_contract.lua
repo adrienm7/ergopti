@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 
 local MODULE = "core.lifecycle.engine.shutdown.session_lock"
 local MARKER = "ERGOPTI_SESSION_LOCK_FD"
-local FOLDER = "/run/user/1/" .. require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = "/run/user/1/" .. require("core.fs._generated.app_dirs").linux.folder_name
 local LOCK = FOLDER .. "/ergopti.lock"
 local GATE = "/shared/restart.gate"
 -- Linux's own numbers (asm-generic fcntl.h, file.h, errno-base.h).

@@ -19,7 +19,7 @@
 local M = {}
 
 local FileSystem = require("core.fs.adapters.file_system")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 -- Under the user's own caches, not the temporary folder of one login shell.
 local RELATIVE = "/" .. AppDirs.macos.cache_relative .. "/proxy_relay_refusal"

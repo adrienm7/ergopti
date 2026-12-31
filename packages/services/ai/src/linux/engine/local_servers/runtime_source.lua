@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local M={}
-local KEY=require("settings.engine.keys").KEY
+local KEY=require("settings._generated.keys").KEY
 local TableUtil=require("core.text.engine.table_util")
 -- Two reads of one source, compared as the writer compares them: an absent
 -- file has no bytes (the writer's preimage carries "", a preference read nil).

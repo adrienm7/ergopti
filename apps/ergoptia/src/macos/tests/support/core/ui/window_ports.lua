@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local M = {}
 
 --- The brand the shared title policy puts before a window's own title.
-M.BRAND = require("core.fs.engine.app_dirs").macos.folder_name .. " — "
+M.BRAND = require("core.fs._generated.app_dirs").macos.folder_name .. " — "
 
 --- Builds a logger whose given levels are recorded.
 --- @param levels table Level names, in any order.

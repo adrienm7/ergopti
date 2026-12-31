@@ -194,7 +194,7 @@ class Imports(TempCase):
     """The builder reads the product identifiers without leaving a trace beside them."""
 
     def test_importing_leaves_no_bytecode_in_the_shared_data(self):
-        identifiers = ROOT / rel("ergoptia.shared", "core", "text", "data")
+        identifiers = ROOT / rel("ergoptia.shared", "core", "text", "_generated")
         copy = self.tmp / TOOL.relative_to(ROOT)
         copy.parent.mkdir(parents=True)
         shutil.copy(TOOL, copy)

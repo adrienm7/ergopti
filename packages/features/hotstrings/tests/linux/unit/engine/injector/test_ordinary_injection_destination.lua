@@ -6,7 +6,7 @@
 --- Executes Main's actual character-handler body with the real focus guard.
 --- An ordinary expansion must carry the owner captured before its match log.
 --- ==============================================================================
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local helpers = require("tests.helpers")
 local fixture = require("tests.support.core.text_owner_fixture")
 

@@ -19,7 +19,7 @@
 local M = {}
 
 local NativePath = require("core.fs.engine.native_path")
-local ids = require("core.text.engine.repo_paths").ids
+local ids = require("core.text._generated.repo_paths").ids
 
 local parent = assert(ids["ergoptia.shared"]:match("^(.+)/[^/]+$"), "the shared tree has no parent folder")
 for _, tree in ipairs({ "ergoptia.windows", "ergoptia.macos", "ergoptia.linux" }) do

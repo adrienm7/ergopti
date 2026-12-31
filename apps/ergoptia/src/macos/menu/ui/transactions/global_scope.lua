@@ -26,7 +26,7 @@ local Composition = require("settings.engine.scope.composition")
 local Participant = require("settings.engine.scope.participant")
 local Logger = require("core.logger.engine.logger")
 local EmulationReload = require("settings.engine.scope.layout_emulation_reload")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local LOG = "menu.global_scope"
 
 --- The remap engine's part of one scope, as an asynchronous participant: its

@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 
 -- The shown name of the « plus » layout, from the products manifest.
-local PLUS = require("core.text.engine.repo_paths").products["layout.display_plus"]
+local PLUS = require("core.text._generated.repo_paths").products["layout.display_plus"]
 
 local MODULE, INSTALL = "layouts.engine.input_sources", "layouts.engine.registry.install"
 local USER, SYSTEM = "/u/Library/Keyboard Layouts/", "/Library/Keyboard Layouts/"

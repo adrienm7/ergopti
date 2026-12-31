@@ -220,7 +220,7 @@ end
 --- @return boolean proved
 --- @return string detail
 local function rename_window_proof()
-	local stem = require("core.text.engine.repo_paths").products["app.tarball_stem"]
+	local stem = require("core.text._generated.repo_paths").products["app.tarball_stem"]
 	local bundle = Updater.LINUX_ASSET_NAME
 	if type(stem) ~= "string" or bundle:sub(1, #stem) ~= stem then
 		return false, "the Linux bundle " .. tostring(bundle) .. " is not named after the product stem"

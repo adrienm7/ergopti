@@ -77,7 +77,7 @@ source "${SRC_DRIVER}/install/messages.sh"
 
 # The external hosts are declared once, in common/core/text/data/identifiers.json. Both
 # layouts carry the generated shell copy in the common tree beside the driver.
-. "${DRIVERS_ROOT}/${SRC_COMMON_NAME}/core/text/data/identifiers.sh"
+. "${DRIVERS_ROOT}/${SRC_COMMON_NAME}/core/text/_generated/identifiers.sh"
 
 # A release tarball carries the private runtime prefix every package runs
 # (linux/runtime: LuaJIT, luv, luafilesystem, luaposix, curl, sqlite3, openssl,

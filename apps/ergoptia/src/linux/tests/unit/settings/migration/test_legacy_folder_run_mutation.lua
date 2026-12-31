@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local MemoryTree = require("tests.lua.settings.legacy_folder_migration_contract")
 local Migration = require("settings.engine.migration.legacy_folder_migration")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local LOG = "settings.engine.migration.legacy_folder_migration"
 local FORMER = AppDirs.migration.former_linux

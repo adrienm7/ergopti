@@ -50,7 +50,7 @@ end
 --- @param table_name string|nil A JSON file of the corpus; the emulation fixture when nil.
 --- @return function source
 function M.composed(table_name)
-	local emulation = shared_json(CORPUS .. (table_name or "emulation.json")).linux
+	local emulation = shared_json(CORPUS .. (table_name or "_generated/emulation.json")).linux
 	return function(id)
 		return { id = id, text = Files.read(Paths.shared(CORPUS .. "source.keylayout")), convention = "iso",
 			composer = true, emulation = emulation }

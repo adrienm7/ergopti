@@ -22,7 +22,7 @@ local INFORMATIONAL = { "ERGOPTI_LAUNCHER_VERSION", "ERGOPTI_CONFIG_DIR", "ERGOP
 
 helpers.describe("launcher environment: its names", function()
 	helpers.it("are reported one by one, the managed ones first", function()
-		local consent = require("core.text.engine.identifiers").macos_host.update_consent_token_env
+		local consent = require("core.text._generated.identifiers").macos_host.update_consent_token_env
 		local expected = table.move(MANAGED, 1, #MANAGED, 1, {})
 		expected[#expected + 1] = consent
 		helpers.assert_eq(Environment.managed_keys(), expected)

@@ -22,7 +22,7 @@ local LOG = "menu.ui.builder.component_status_rows"
 --- The declared command of each problem code.
 --- @return table code -> command id
 local function commands_by_code()
-	local COMMAND = require("settings.engine.keys").COMMAND
+	local COMMAND = require("settings._generated.keys").COMMAND
 	return {
 		windows_lgi = COMMAND.COMPONENT_PROBLEM_WINDOWS_LGI,
 		windows_webkit = COMMAND.COMPONENT_PROBLEM_WINDOWS_WEBKIT,

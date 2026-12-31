@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local ColorHex = require("core.ui.engine.color_hex")
-local Theme = require("core.ui.engine.native_theme_data")
+local Theme = require("core.ui._generated.native_theme_data")
 local Tint = require("core.ui.engine.tooltip.tint")
 
 local function near(actual, expected, what)

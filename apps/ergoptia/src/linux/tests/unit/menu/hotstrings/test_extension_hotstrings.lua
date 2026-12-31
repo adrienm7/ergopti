@@ -142,7 +142,7 @@ local function with_extension_frame(body, paused)
 	local ok, err = pcall(function()
 		local translator = require("core.i18n.engine.i18n")
 		local renderer = assert(require("menu.engine.renderer").new({ platform = "linux",
-			manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 			json_decode = require("core.text.engine.json").decode, i18n = translator, logger = require("core.logger.engine.shim"),
 		}))
 		package.loaded["menu.engine.manifest_menu"] = renderer

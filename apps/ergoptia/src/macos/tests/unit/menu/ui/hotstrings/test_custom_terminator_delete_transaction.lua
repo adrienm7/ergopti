@@ -67,7 +67,7 @@ local function with_fixture(outcome, callback)
 		package.loaded["core.ui.engine.dialog_util"] = { block_alert = function() return "button.delete" end }
 		local command_renderer = assert(require("menu.engine.renderer").new({
 			platform = "hs",
-			manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 			json_decode = require("core.fs.adapters.json_codec").decode,
 			i18n = { get = function(key) return key end, section = function(key) return key end },
 			logger = require("core.logger.engine.logger"),

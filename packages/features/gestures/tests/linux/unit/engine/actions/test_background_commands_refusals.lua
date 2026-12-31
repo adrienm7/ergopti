@@ -59,7 +59,7 @@ end
 --- @param world table
 --- @return string The private folder of the results.
 local function actions_folder(world)
-	return world.root .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/actions"
+	return world.root .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name .. "/actions"
 end
 
 --- @param world table
@@ -102,7 +102,7 @@ helpers.describe("Background command refusals", function()
 		helpers.assert_eq(refused, false)
 		helpers.assert_contains(world.errors[1], "neither XDG_RUNTIME_DIR nor an absolute HOME is set")
 		helpers.assert_eq(started, true)
-		local folder = require("core.fs.engine.app_dirs").linux.folder_name
+		local folder = require("core.fs._generated.app_dirs").linux.folder_name
 		local stat = assert(uv.fs_stat(world.root .. "/.cache/" .. folder .. "/actions"))
 		helpers.assert_eq(stat.mode % 512, 448, "the folder is private")
 		drain(world)

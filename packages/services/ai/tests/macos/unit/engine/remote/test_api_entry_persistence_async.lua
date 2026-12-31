@@ -271,7 +271,7 @@ helpers.describe("LLM API persistence transaction", function()
 					end }
 					local renderer = assert(require("menu.engine.renderer").new({
 						platform = "hs",
-						manifest_path = function() return helpers.driver_root() .. "../common/menu/data/menu_manifest.json" end,
+						manifest_path = function() return helpers.driver_root() .. "../common/menu/_generated/menu_manifest.json" end,
 						json_decode = require("core.fs.adapters.json_codec").decode,
 						i18n = { get = package.loaded["core.i18n.engine.i18n"].get, section = function() return {} end },
 						logger = helpers.make_logger_stub(),

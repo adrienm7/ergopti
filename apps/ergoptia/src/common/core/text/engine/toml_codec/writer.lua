@@ -174,7 +174,7 @@ M.preparation_admission = preparation_lookup
 
 local math_type = math.type
 local OperationReporter = require("diagnostics.engine.operation_reporter")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 
 

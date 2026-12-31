@@ -13,7 +13,7 @@
 
 local M = {}
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
 
 --- The settings the policy reads, by role.

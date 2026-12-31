@@ -253,7 +253,7 @@ end)
 local function contextual_native_fixture(body)
 	isolated(function()
 		for _, name in ipairs({ "core.ui.ui.webview_manager", "shortcuts.ui.action_picker.bridge", "core.ui.ui.webkit_host",
-			"core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core", "core.ui.engine.window_titles", "core.ui.engine.webview.presentation",
+			"core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core", "core.ui._generated.window_titles", "core.ui.engine.webview.presentation",
 			"apps.engine.program_provider_picker" }) do package.loaded[name] = nil end
 		package.loaded["core.logger.engine.shim"] = helpers.make_logger_stub()
 		package.loaded["core.process.adapters.program_providers"] = {}
@@ -315,7 +315,7 @@ local function contextual_native_fixture(body)
 			return "<html>inert boundary fixture</html>"
 		end
 		local picker = require("shortcuts.ui.action_picker.bridge")
-		local titles = require("core.ui.engine.window_titles")
+		local titles = require("core.ui._generated.window_titles")
 		function state.open(suffix, id)
 			return picker.open({ presentation_id = id or "tap_hold_action", presentation_suffix = suffix,
 				items = {}, current = "__native__", allow_native = true, native_label = "original native label" }, function()

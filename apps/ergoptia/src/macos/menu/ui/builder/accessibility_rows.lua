@@ -18,7 +18,7 @@
 
 local M = {}
 
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 local EventTapGate = require("keyboard.adapters.event_tap_gate")
 local i18n = require("core.i18n.engine.i18n")
 

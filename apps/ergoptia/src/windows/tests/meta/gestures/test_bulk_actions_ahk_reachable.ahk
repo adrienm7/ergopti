@@ -43,7 +43,7 @@
 _GBA_ManifestPath() {
 	SplitPath(A_ScriptDir, , &WinDir)
 	SplitPath(WinDir, , &EpDir)
-	return EpDir . "\common\menu\data\menu_manifest.json"
+	return EpDir . "\common\menu\_generated\menu_manifest.json"
 }
 
 _GBA_IsForPlatform(Entry, Platform) {

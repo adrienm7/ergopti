@@ -687,9 +687,9 @@ end
 --- @param home string The private HOME.
 --- @return table env
 function M.launcher_environment(app_root, home)
-	local stem = require("core.text.engine.repo_paths").products["app.file_stem"]
+	local stem = require("core.text._generated.repo_paths").products["app.file_stem"]
 	local bundle = app_root .. "/" .. stem .. ".app"
-	local AppDirs = require("core.fs.engine.app_dirs")
+	local AppDirs = require("core.fs._generated.app_dirs")
 	local logs = home .. "/" .. AppDirs.macos.relative
 	return {
 		ERGOPTI_KEYBOARD_GEOMETRY_V1 = require("tests.support.layouts.keyboard_geometry").launcher_value(),
@@ -1146,7 +1146,7 @@ local function install_natives(hs, env, arch, machine_root)
 	hs.processInfo.processID = hs.processInfo.processID or E2E_PROCESS_ID
 	-- Hammerspoon always names its own bundle.
 	hs.processInfo.bundleID = hs.processInfo.bundleID
-		or require("core.text.engine.identifiers").bundle_ids.hammerspoon
+		or require("core.text._generated.identifiers").bundle_ids.hammerspoon
 	hs.window = hs.window or {}
 	hs.window.list = function()
 		if M.menu_open_until_ns == nil or hs.timer.absoluteTime() >= M.menu_open_until_ns then return {} end

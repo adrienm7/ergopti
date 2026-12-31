@@ -149,7 +149,7 @@ end
 --- @return string|nil bytes, string|table|nil names_or_reason, boolean|nil empty
 local function build(env)
 	local Export = require("core.logger.engine.log_export")
-	local AppDirs = require("core.fs.engine.app_dirs")
+	local AppDirs = require("core.fs._generated.app_dirs")
 	local logs_dir, default_dir = env.logs_dir(), env.default_dir()
 	local folders = { logs = logs_dir, default = default_dir, crash_reports = logs_dir .. "/" .. AppDirs.crash_reports_dir }
 	local listing = { platform = "linux", today = os.date("%Y-%m-%d") }

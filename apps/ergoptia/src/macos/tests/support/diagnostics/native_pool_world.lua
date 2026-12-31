@@ -13,7 +13,7 @@
 local helpers = require("tests.helpers")
 local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
-local ids = require("core.text.engine.repo_paths").ids
+local ids = require("core.text._generated.repo_paths").ids
 local repo = driver:sub(1, #driver - #ids["ergoptia.macos"] - 1)
 local FOLDER = repo .. "/" .. ids.tools .. "/diagnostics/macos/windows/"
 

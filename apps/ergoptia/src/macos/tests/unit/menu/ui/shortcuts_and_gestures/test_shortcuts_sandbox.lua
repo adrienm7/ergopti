@@ -96,7 +96,7 @@ helpers.describe("menu_shortcuts: extension sandbox uses the Lua 5.4 load contra
 				require("menu.ui.builder.utils")
 				local extension_renderer = assert(require("menu.engine.renderer").new({
 					platform = "hs",
-					manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+					manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 					json_decode = require("core.fs.adapters.json_codec").decode,
 					i18n = package.loaded["core.i18n.engine.i18n"],
 					logger = package.loaded["core.logger.engine.logger"],
@@ -365,7 +365,7 @@ helpers.describe("Shortcut extension presentation boundary", function()
 			local Renderer, Json = require("menu.engine.renderer"), require("core.fs.adapters.json_codec")
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				local projected = assert(Renderer.new({ platform = platform,
-					manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+					manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 					json_decode = Json.decode, i18n = native_i18n, logger = require("core.logger.engine.logger") }))
 				helpers.assert_eq(projected.template_rows(expected.section, {}, {}, {}), expected.projections[platform])
 			end

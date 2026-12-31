@@ -48,9 +48,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const OWNERS = new Set([
 	'tools/test/test-macos-config-folder.cjs',
 	'apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml',
-	'apps/ergoptia/src/common/core/fs/engine/app_dirs.lua',
+	'apps/ergoptia/src/common/core/fs/_generated/app_dirs.lua',
 	'apps/ergoptia/src/windows/_generated/app_dirs.ahk',
-	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift',
+	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/AppDirs.generated.swift',
 	'apps/ergoptia/src/common/settings/engine/migration/legacy_folder_migration_core.lua',
 	'apps/ergoptia/src/common/tests/lua/settings/legacy_folder_migration_contract.lua',
 	'apps/ergoptia/src/common/tests/corpus/paths/legacy_folder_migration_vectors.json',

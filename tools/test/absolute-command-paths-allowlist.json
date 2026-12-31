@@ -187,7 +187,7 @@
 			"reason": "shell-script-path-fakes"
 		},
 		{
-			"file": "{ergoptia.shared}/core/text/data/identifiers.sh",
+			"file": "{ergoptia.shared}/core/text/_generated/identifiers.sh",
 			"count": 1,
 			"reason": "shell-script-path-fakes"
 		}

@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local M = {}
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Logger = require("core.logger.engine.shim")
 local Timings = require("core.timing.engine.timings")
 local ShellRunner = require("core.process.adapters.shell_runner")

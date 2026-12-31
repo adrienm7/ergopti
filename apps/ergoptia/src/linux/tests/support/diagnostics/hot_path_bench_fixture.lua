@@ -12,7 +12,7 @@
 ---    bench that forgot to sort them prints another figure.
 --- ==============================================================================
 
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 
 local M = {}
 

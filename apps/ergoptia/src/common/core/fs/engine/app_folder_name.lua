@@ -9,7 +9,7 @@
 --- the same function; the names come from the generated app_dirs data.
 --- ==============================================================================
 
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local M = {}
 

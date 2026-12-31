@@ -299,7 +299,7 @@ Test("custom word expanders: actual Add dialog checks its result after its nativ
 ; @return {Array} The frame entries visible on "ahk", in declared order.
 _HSDT_ShippedAhkDelayFrame() {
 	global _SharedDir
-	Root := JsonParse(FSReadUtf8Exact(_SharedDir . "\menu\data\menu_manifest.json"))
+	Root := JsonParse(FSReadUtf8Exact(_SharedDir . "\menu\_generated\menu_manifest.json"))
 	Frame := []
 	for Entry in Root["hotstrings_delays_frame"]
 		if _MR_IsForAhk(Entry)

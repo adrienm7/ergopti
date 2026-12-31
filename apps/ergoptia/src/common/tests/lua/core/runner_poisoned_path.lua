@@ -29,7 +29,7 @@
 local M = {}
 
 -- Repository paths come from the manifest projection, never typed here.
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 
 -- The programs a user commonly replaces or aliases, and the ones the drivers
 -- run most: a bare spelling of any of them reaches a fake.

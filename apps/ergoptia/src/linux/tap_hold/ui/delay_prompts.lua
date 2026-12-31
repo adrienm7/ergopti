@@ -106,7 +106,7 @@ function M.new(edit_guard, changed)
 				if value == nil then return nil end
 				-- The shared value check names the accepted range in its refusal.
 				local ms = read_typed(ValueCheck.KEY.TAP_HOLDS_STICKY_TIMEOUT_MS, value,
-					require("menu.engine.manifest_reader").default_for(require("settings.engine.keys").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS))
+					require("menu.engine.manifest_reader").default_for(require("settings._generated.keys").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS))
 				if ms == nil then return false end
 				return commit_typed(guard, function() return setter(ms, guard) end)
 			end) == true

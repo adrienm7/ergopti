@@ -25,7 +25,7 @@
  * Their code-line copies per file are held to
  * tools/lint/baselines/identifier-literal-baseline.json, which may only go down
  * (`--shrink` writes a lower count back). The Lua sites of macOS and Linux read
- * common/core/text/engine/identifiers.lua, the shell scripts common/core/text/data/identifiers.sh
+ * common/core/text/_generated/identifiers.lua, the shell scripts common/core/text/_generated/identifiers.sh
  * (tools/test/test-shell-identifiers-sourcing.cjs), the Node tools
  * tools/lib/product/identifiers.cjs and the Swift tests Identifiers.generated.swift.
  * What stays in the baseline has no generated copy to read (AHK, PowerShell,
@@ -295,7 +295,7 @@ const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$
 // Tests, vendored code, generated copies and the maintainer's diagnostics may
 // spell identifiers; so may the example extension users copy as one file.
 const IDENTIFIER_EXEMPT =
-	/(^|\/)(tests?|vendor|node_modules|_generated|diagnostics)\/|^apps\/ergoptia\/src\/(common\/extensions\/|common\/core\/text\/engine\/identifiers\.lua|common\/core\/text\/data\/identifiers\.(py|sh))|^tools\/test\/|_test\.(py|go)$|\.generated\.swift$/;
+	/(^|\/)(tests?|vendor|node_modules|_generated|diagnostics)\/|^apps\/ergoptia\/src\/(common\/extensions\/)|^tools\/test\/|_test\.(py|go)$|\.generated\.swift$/;
 const COMMENT_LINE = /^\s*(--|;|\/\/|#|\*|\/\*)/;
 
 const KIND_PATTERNS = {
@@ -402,7 +402,7 @@ for (const [file, kinds] of Object.entries(identifierScan.counts)) {
 		if (count > allowed)
 			failures.push(
 				`${file}: ${count} typed ${kind} literal(s), baseline ${allowed} — derive them from ` +
-					`${IDENTIFIERS_REL} (Lua: require("core.text.engine.identifiers"))`
+					`${IDENTIFIERS_REL} (Lua: require("core.text._generated.identifiers"))`
 			);
 	}
 }

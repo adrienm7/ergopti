@@ -118,7 +118,7 @@ function M.new(options)
 	end
 	local app_dirs = options.app_dirs
 	if app_dirs == nil then
-		local loaded, value = pcall(require, "core.fs.engine.app_dirs")
+		local loaded, value = pcall(require, "core.fs._generated.app_dirs")
 		if not loaded then return nil, "application_directory_unreadable" end
 		app_dirs = value
 	end

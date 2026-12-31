@@ -87,7 +87,7 @@
     },
     {
       "git_blob": "9bb61b5412ca46ea09c15c3610b23722001d4f3c",
-      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/AppDirs.generated.swift",
       "sha256": "3f7386a84fb211d9408386d59883a86cebbab2956e8eef6c521002be16f9b4b7"
     },
     {
@@ -157,7 +157,7 @@
     },
     {
       "git_blob": "dfe09ffca3aa11fa8937f97ce509b2b06b99b08b",
-      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/ManagedBootstrapPolicy.generated.swift",
       "sha256": "05b93d2a87b39d46f50125aa6ea8d1db775506ffb307d0e8f14d90a8b2827eba"
     },
     {
@@ -257,8 +257,8 @@
     },
     {
       "git_blob": "bf5514f742eb132daafc3aefe0eae1037b72ba60",
-      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateChannels.generated.swift",
-      "sha256": "aaad7e93c15f39bfdc0ff3df8224c6e14afe9cf7abb798d393dcc4738fb94ee3"
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/UpdateChannels.generated.swift",
+      "sha256": "3bb102d8e0d97934fda0f09ef8e838c0645eb72d3b24e472962d6c6897631d79"
     },
     {
       "git_blob": "57fb3e644a5e275bbc53a2066765dc286a2fa082",
@@ -282,7 +282,7 @@
     },
     {
       "git_blob": "0b743e3bc90dbdd65af1f60169e2763be84e681c",
-      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/WindowTitles.generated.swift",
       "sha256": "a2024365c1d65b727da2fc12ce1ddc7122ab7b86c21e447ef469b7f8c418d8a7"
     },
     {

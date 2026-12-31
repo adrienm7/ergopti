@@ -22,7 +22,7 @@
 local Logger = require("core.logger.engine.shim")
 local Json = require("core.text.engine.json")
 local FileSystem = require("core.fs.adapters.file_system")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local M = {}
 

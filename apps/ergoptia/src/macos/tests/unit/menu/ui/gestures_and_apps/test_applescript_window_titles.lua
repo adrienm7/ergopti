@@ -84,8 +84,8 @@ end
 --- @param composer function|nil Private policy delegate, otherwise the real module.
 --- @param callback function Receives (Dialogs, Menu, Context, world).
 local function with_world(strings, composer, callback)
-	helpers.with_stub_scope({ "core.ui.engine.dialog_util", "tap_hold.ui.menu_tap_holds", "core.i18n.engine.i18n", "core.ui.engine.window_titles" }, function()
-		if composer then package.loaded["core.ui.engine.window_titles"] = { compose = composer } end
+	helpers.with_stub_scope({ "core.ui.engine.dialog_util", "tap_hold.ui.menu_tap_holds", "core.i18n.engine.i18n", "core.ui._generated.window_titles" }, function()
+		if composer then package.loaded["core.ui._generated.window_titles"] = { compose = composer } end
 		local world = { scripts = {}, focuses = 0, writes = 0 }
 		local native = {
 			focus = function() world.focuses = world.focuses + 1; return true end,

@@ -18,7 +18,7 @@
 ---    start() removes a leftover one.
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local Logger = require("core.logger.engine.logger")
 local Native = require("core.ui.adapters.dock_tile")
 local TimerScheduler = require("core.events.timer_scheduler")

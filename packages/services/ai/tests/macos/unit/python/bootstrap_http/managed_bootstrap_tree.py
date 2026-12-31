@@ -167,7 +167,7 @@ class ProductTree:
         self.write("core/network/data/http/redirect_policy.json", {"buffered_get": REDIRECT_POLICY})
         self.write("core/network/data/download_retry.json", RETRY_POLICY)
         self.write("core/network/adapters/python_network_proxy_policy.py", PROXY_POLICY)
-        self.write("core/text/data/identifiers.py", IDENTIFIERS)
+        self.write("core/text/_generated/identifiers.py", IDENTIFIERS)
         self.write_file(self.driver / "core/network/adapters/native_http.py", NATIVE_ENGINE)
 
     def write(self, relative, content):

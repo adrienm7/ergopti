@@ -16,7 +16,7 @@ local OWNED = {
 	"core.ui.engine.dialog_util", "shortcuts.adapters.mouse_control", "platform.focus.window_info",
 	"platform.focus.window_manager", "platform.focus.running_application", "onboarding.adapters.tcc_grant",
 	"core.process.adapters.shell_runner", "core.process.adapters.task_environment", "core.lifecycle.engine.launcher_environment",
-	"core.timing.engine.deferred_work", "diagnostics.engine.runtime_log", "core.fs.engine.file_selection", "core.ui.engine.window_titles",
+	"core.timing.engine.deferred_work", "diagnostics.engine.runtime_log", "core.fs.engine.file_selection", "core.ui._generated.window_titles",
 }
 
 --- Runs real business owners with only their native calls recorded.

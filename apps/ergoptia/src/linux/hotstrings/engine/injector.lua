@@ -34,7 +34,7 @@ local M = {}
 -- =========================================
 -- =========================================
 
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Logger = require("core.logger.engine.shim")
 local Perf = require("core.logger.engine.perf_counters")
 local EvdevCodes = require("platform.input.evdev_codes")

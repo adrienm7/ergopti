@@ -26,7 +26,7 @@ const SWIFT = [
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift',
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift',
-	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift',
+	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/ManagedBootstrapPolicy.generated.swift',
 	'apps/ergoptia/src/macos/tests/support/core/native_http_fixture_main.swift'
 ];
 const HEADERS = [

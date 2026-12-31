@@ -61,11 +61,11 @@ const GENERATED = [
 	`${WINDOWS}/_generated/terminators.ahk`,
 	`${SHARED}/layouts/engine/layers/terminators_catalogue.lua`,
 	`${WINDOWS}/_generated/prompt_builder.ahk`,
-	repoPaths.rel('ergoptia.docs', 'design/feature-requirements.md'),
+	repoPaths.rel('ergoptia.docs', '_generated/feature-requirements.md'),
 	`${WINDOWS}/_generated/llm_profiles_data.ahk`,
 	repoPaths.rel('lab.ui', 'metrics_typing/_generated/keycode_data.js'),
-	`${SHARED}/menu/data/menu_manifest.json`,
-	`${SHARED}/menu/data/startup_tray_projection.ahk`
+	`${SHARED}/menu/_generated/menu_manifest.json`,
+	`${SHARED}/menu/_generated/startup_tray_projection.ahk`
 ];
 
 /**

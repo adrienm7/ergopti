@@ -33,7 +33,7 @@
 
 local M = {}
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Logger      = require("core.logger.engine.logger")
 local Paths       = require("core.fs.engine.paths")
 local NativePath  = require("core.fs.engine.native_path")

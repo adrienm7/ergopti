@@ -122,7 +122,7 @@ class Pieces(unittest.TestCase):
             ("bash", "-c", proof.RUN_IN_INSTALLATION, "proof", "/r", "-e"),
         )
         self.assertIn(
-            'require("core.fs.engine.app_dirs").linux.relative', command.call_args.args[6]
+            'require("core.fs._generated.app_dirs").linux.relative', command.call_args.args[6]
         )
         self.assertEqual(command.call_args.kwargs, {"env": environment})
 

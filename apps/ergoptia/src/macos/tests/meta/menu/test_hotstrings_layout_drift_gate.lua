@@ -211,7 +211,7 @@ local CANONICAL_LAYOUT_MENU = {
 --- Reads and decodes the shared menu_manifest.json.
 --- @return table Decoded manifest.
 local function read_manifest()
-	local fh = io.open(helpers.shared("menu/data/menu_manifest.json"), "r")
+	local fh = io.open(helpers.shared("menu/_generated/menu_manifest.json"), "r")
 	helpers.assert_true(fh ~= nil, "Cannot open menu_manifest.json")
 	local raw = fh:read("*a")
 	fh:close()

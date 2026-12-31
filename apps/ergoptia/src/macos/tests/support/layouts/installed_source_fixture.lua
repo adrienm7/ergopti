@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 
 local NAME = "layouts.adapters.installed_physical_source"
-local APP = require("core.text.engine.repo_paths").products["app.file_stem"]
+local APP = require("core.text._generated.repo_paths").products["app.file_stem"]
 local LAUNCHER = "/Apps/E.app/Contents/MacOS/" .. APP
 
 --- Loads a fresh port module with a logger that counts its errors.

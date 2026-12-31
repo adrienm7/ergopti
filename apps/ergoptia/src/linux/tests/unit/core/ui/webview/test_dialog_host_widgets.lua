@@ -10,7 +10,7 @@
 local h = require("tests.helpers")
 local Host = h.load_module("core.ui.ui.dialog_host")
 --- The product's display name, as the app folders spell it.
-local PRODUCT = require("core.fs.engine.app_dirs").macos.folder_name
+local PRODUCT = require("core.fs._generated.app_dirs").macos.folder_name
 
 local OK, CANCEL, EXTRA, DELETED = -5, -6, 1, -4
 

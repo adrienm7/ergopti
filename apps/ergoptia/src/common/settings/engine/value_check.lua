@@ -317,7 +317,7 @@ end
 --- since a misspelt key would read as nil.
 M.KEY = setmetatable({}, {
 	__index = function(_, name)
-		local key = require("settings.engine.value_schema_data").keys[name]
+		local key = require("settings._generated.value_schema_data").keys[name]
 		if key == nil then error("value_check: no declared key named " .. tostring(name), 2) end
 		return key
 	end,
@@ -327,7 +327,7 @@ M.KEY = setmetatable({}, {
 --- The generated declarations (value_schema_data.lua), required on first use.
 --- @return table schema
 function M.schema()
-	return require("settings.engine.value_schema_data")
+	return require("settings._generated.value_schema_data")
 end
 
 --- The declaration of a setting of the shared schema.

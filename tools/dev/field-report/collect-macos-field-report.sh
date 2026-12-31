@@ -101,8 +101,8 @@ REPO_ROOT="${REPO_ROOT%.}"
 # The collector keeps going after a failed step, but never without the shared
 # identifiers: a missing file stops it here.
 set -e
-# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=../../../apps/ergoptia/src/common/core/text/_generated/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/common/core/text/_generated/identifiers.sh"
 # shellcheck source=macos-field-shell-checks.sh
 . "$REPO_ROOT/tools/dev/field-report/machine/macos-field-shell-checks.sh"
 # shellcheck source=field-report-git.sh

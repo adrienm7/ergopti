@@ -19,7 +19,7 @@ local function scenario(body)
 	local world = { on = true, limit = 100, reset_on_nav = false }
 	package.loaded["ai.engine.settings.settings"] = {
 		get = function(leaf)
-			if leaf == require("settings.engine.keys").LEAF.CONTEXT_LENGTH then
+			if leaf == require("settings._generated.keys").LEAF.CONTEXT_LENGTH then
 				if world.raises then error("store unavailable") end
 				return world.limit
 			end

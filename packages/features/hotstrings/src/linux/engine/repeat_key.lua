@@ -38,7 +38,7 @@ local Preferences = require("hotstrings.engine.matcher.preferences")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local TextUtils = require("core.text.engine.utils_core")
 local Terminators = require("layouts.engine.layers.terminators")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "hotstrings.repeat_key"
 

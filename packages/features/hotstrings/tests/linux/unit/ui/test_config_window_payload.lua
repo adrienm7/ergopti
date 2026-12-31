@@ -91,7 +91,7 @@ end)
 
 helpers.describe("config window payload: page chrome", function()
 	helpers.it("labels the color presets, falling back to their keys", function()
-		local presets = require("core.ui.engine.native_theme_data").hotstring_palette
+		local presets = require("core.ui._generated.native_theme_data").hotstring_palette
 		local first = presets[1]
 		for _, case in ipairs({
 			{ stub = { get = function(key) return "translated " .. key end }, want = "translated " .. first.i18n },

@@ -47,7 +47,7 @@ class Rosters(Base):
                 "OwnedRuntimeInstallJournal",
                 "OwnedRuntimeServiceLifecycleLock",
                 "LauncherConstants",
-                "Identifiers.generated",
+                "_generated/Identifiers.generated",
             ),
         )
         self.assertEqual(
@@ -59,7 +59,7 @@ class Rosters(Base):
                 "OwnedRuntimeInstallWorker",
                 "OwnedRuntimePublisherIdentity",
                 "LauncherConstants",
-                "Identifiers.generated",
+                "_generated/Identifiers.generated",
             ),
         )
         extra = (

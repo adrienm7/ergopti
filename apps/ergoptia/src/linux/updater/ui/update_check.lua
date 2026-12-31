@@ -36,7 +36,7 @@ local Json         = require("core.text.engine.json")
 local Logger       = require("core.logger.engine.shim")
 local CheckSession = require("updater.engine.check_session")
 local Installation = require("core.lifecycle.engine.installation")
-local Identifiers  = require("core.text.engine.identifiers")
+local Identifiers  = require("core.text._generated.identifiers")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "bridge.update_check"

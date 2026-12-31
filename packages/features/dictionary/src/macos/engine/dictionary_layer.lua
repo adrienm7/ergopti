@@ -35,7 +35,7 @@ local Dictionary = require("dictionary.engine")
 local Codec = require("core.text.engine.toml_codec.codec")
 local Conflicts = require("hotstrings.engine.language_conflicts")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local Manifest = require("menu.engine.manifest_reader")
 local Logger = require("core.logger.engine.logger")
 

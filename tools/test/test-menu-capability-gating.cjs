@@ -41,7 +41,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 // The drivers' tree, whose root holds common; every path below is relative to it.
 const DRIVERS = path.dirname(SHARED_DIR);
-const manifest = JSON.parse(fs.readFileSync(shared('menu/data/menu_manifest.json'), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(shared('menu/_generated/menu_manifest.json'), 'utf8'));
 const CAPABILITY = 'remap_runtime';
 const REASON_HEAD_MAX = 32;
 

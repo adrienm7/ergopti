@@ -4,7 +4,7 @@
  * ============================================================================
  * MODULE: Phone Parity Table Generator
  * DESCRIPTION:
- * Writes {ergoptia.docs}/phone-parity-table.md: every computer feature,
+ * Writes {ergoptia.docs}/_generated/phone-parity-table.md: every computer feature,
  * bindable action and navigation layer entry of the platform parity table,
  * and whether the Android and iOS keyboards have it, could have it or cannot,
  * from the rules of phone_parity.toml. `--check` fails when the table is stale,
@@ -27,7 +27,7 @@ const platformParity = require('./codegen-platform-parity.cjs');
 const ROOT = repoPaths.findRepoRoot(__dirname);
 const RULES_FILE = repoPaths.rel('ergoptia.shared', 'settings/data/features/phone_parity.toml');
 const SELF = repoPaths.rel('tools.codegen', 'settings/codegen-phone-parity.cjs');
-const OUT_MD = repoPaths.rel('ergoptia.docs', 'phone-parity-table.md');
+const OUT_MD = repoPaths.rel('ergoptia.docs', '_generated/phone-parity-table.md');
 const PHONES = { android: 'Android', ios: 'iOS' };
 const COMPUTERS = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
 const STATUSES = {

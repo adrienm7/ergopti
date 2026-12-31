@@ -378,7 +378,7 @@ function M._number_row_live() return require("layouts.engine.emulation.number_ro
 --- @return string|nil order
 function M._number_row_order_written(rows)
 	for _, row in ipairs(rows or {}) do
-		if row.section == "layout" and row.key == require("settings.engine.keys").LEAF.DIRECT_ACCESS_DIGITS and type(row.value) == "string" then
+		if row.section == "layout" and row.key == require("settings._generated.keys").LEAF.DIRECT_ACCESS_DIGITS and type(row.value) == "string" then
 			return row.value
 		end
 	end

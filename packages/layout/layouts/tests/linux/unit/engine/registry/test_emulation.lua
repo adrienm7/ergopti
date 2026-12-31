@@ -414,7 +414,7 @@ local KEY_APOSTROPHE = 40
 --- fixture's Linux table on top (common/tests/corpus/layouts/source/).
 local function source_fixture(table_)
 	local corpus = "tests/corpus/layouts/source/"
-	local emulation = table_ or Json.decode(read_all(Paths.shared(corpus .. "emulation.json"))).linux
+	local emulation = table_ or Json.decode(read_all(Paths.shared(corpus .. "_generated/emulation.json"))).linux
 	return fixture({ emulated_layout = "composed", ergopti_base = true }, {
 		source = function(id)
 			if id ~= "composed" then return nil, "not composed" end
@@ -429,7 +429,7 @@ helpers.describe("layout emulation (Linux): a layout source's records", function
 	-- from the hotstrings' buffer, the text typed before the press.
 	helpers.it("types a layout's repeat and magic keys from the text typed before (layout-context-keys)", function()
 		local corpus = "tests/corpus/layouts/source/"
-		local M, record = source_fixture(Json.decode(read_all(Paths.shared(corpus .. "context_emulation.json"))).linux)
+		local M, record = source_fixture(Json.decode(read_all(Paths.shared(corpus .. "_generated/context_emulation.json"))).linux)
 		helpers.assert_true(M.reload(), "the composed layout and its table load")
 		record.before = "book"
 		helpers.assert_true(press(M, KEY_INTL), "the repeat key is the emulation's")
@@ -534,7 +534,7 @@ helpers.describe("layout emulation (Linux): a layout source's records", function
 	end)
 
 	helpers.it("refuses a malformed table: the system layout types every key (source-emulation)", function()
-		local table_ = Json.decode(read_all(Paths.shared("tests/corpus/layouts/source/emulation.json"))).linux
+		local table_ = Json.decode(read_all(Paths.shared("tests/corpus/layouts/source/_generated/emulation.json"))).linux
 		table_.version = 2
 		local M, record = source_fixture(table_)
 		helpers.assert_true(not M.reload(), "the reload fails")
@@ -557,7 +557,7 @@ end)
 local KEY_CAPSLOCK, KEY_RIGHTALT, KEY_Y, KEY_H, KEY_EQUAL = 58, 100, 21, 35, 13
 
 local function neo_table()
-	return Json.decode(read_all(Paths.shared("tests/corpus/layouts/source/neo2_emulation.json"))).linux
+	return Json.decode(read_all(Paths.shared("tests/corpus/layouts/source/_generated/neo2_emulation.json"))).linux
 end
 
 --- The hook's question for a Caps Lock or AltGr press.
@@ -609,7 +609,7 @@ helpers.describe("layout emulation (Linux): Neo 2's Mod3 and Mod4 on Caps Lock a
 	end)
 
 	helpers.it("leaves Caps Lock and AltGr their roles for the Ergopti layouts (ergopti-emulation-unchanged)", function()
-		local pinned = Json.decode(read_all(Paths.shared("tests/corpus/layouts/source/ergopti_emulation.json")))
+		local pinned = Json.decode(read_all(Paths.shared("tests/corpus/layouts/source/_generated/ergopti_emulation.json")))
 		for file, tables in pairs(pinned) do
 			local M = source_fixture(tables.linux)
 			helpers.assert_true(M.reload(), file .. ": the table loads")

@@ -66,11 +66,11 @@ _LMLS_SharedDir() {
 ; settings rows and are filtered out here exactly as _LLM_MenuLayout_Rows()
 ; filters them at runtime.
 _LMLS_ManifestRows(Source := unset) {
-	path := _LMLS_SharedDir() . "\menu\data\menu_manifest.json"
+	path := _LMLS_SharedDir() . "\menu\_generated\menu_manifest.json"
 	content := IsSet(Source) ? Source : ""
 	if !IsSet(Source)
 		try content := FileRead(path, "UTF-8")
-	Assert(content != "", "common/menu/data/menu_manifest.json must be readable")
+	Assert(content != "", "common/menu/_generated/menu_manifest.json must be readable")
 	parsed := JsonParse(content)
 	Assert(parsed is Map && parsed.Has("llm_menu"), "menu_manifest.json must have an 'llm_menu' array")
 	Rows := []
@@ -308,7 +308,7 @@ _LMLS_SourceRowIndex(Parts, Id) {
 }
 
 _LMLS_InventorySourceControl(Kind) {
-	Path := _LMLS_SharedDir() . "\menu\data\menu_manifest.json"
+	Path := _LMLS_SharedDir() . "\menu\_generated\menu_manifest.json"
 	Source := FileRead(Path, "UTF-8")
 	_LMLS_CurrentInventoryPolicy(_LMLS_ManifestRows(Source))
 	if Kind == "current"

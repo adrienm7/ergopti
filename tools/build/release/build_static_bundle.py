@@ -53,7 +53,7 @@ from bundle_key_template import TemplateError, without_keys
 # The executable name is declared once in common/core/text/data/identifiers.json.
 _IDENTIFIERS = (
     Path(__file__).resolve().parent.parent.parent.parent
-    / "apps/ergoptia/src/common/core/text/data/identifiers.py"
+    / "apps/ergoptia/src/common/core/text/_generated/identifiers.py"
 )
 sys.path.insert(0, str(_IDENTIFIERS.parent))
 _bytecode_default = sys.dont_write_bytecode

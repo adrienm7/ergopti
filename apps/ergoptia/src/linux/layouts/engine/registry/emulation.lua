@@ -55,7 +55,7 @@
 ---    installed is left to that layout (layouts/engine/game_keys_focus.lua).
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local Emulation = require("layouts.engine.composer.keylayout_emulation")
 local EmulationLevels = require("layouts.engine.composer.emulation_levels")
 local GameKeys = require("layouts.engine.emulation.game_keys")

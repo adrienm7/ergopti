@@ -168,7 +168,7 @@ local function with_info_menu(options, callback)
 	profiles._reset()
 	local renderer = assert(require("menu.engine.renderer").new({
 		platform = "linux",
-		manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 		json_decode = function(raw)
 			local root = assert(require("core.text.engine.json").decode(raw))
 			if options.label then root.llm_display_menu[2].i18n = options.label end
@@ -746,4 +746,4 @@ helpers.describe("LLM retained Info Bar admission", function()
 end)
 
 require("tests.lua.pred_indent_default_contract")(helpers,
-	require("menu.engine.manifest_reader").default_for(require("settings.engine.keys").KEY.LLM_DISPLAY_PRED_INDENT))
+	require("menu.engine.manifest_reader").default_for(require("settings._generated.keys").KEY.LLM_DISPLAY_PRED_INDENT))

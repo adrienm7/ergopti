@@ -58,8 +58,8 @@ end
 --- Reads and decodes the whole shared menu manifest.
 --- @return table The decoded manifest.
 local function manifest()
-	local fh = io.open(DRIVER_ROOT .. "../common/menu/data/menu_manifest.json", "r")
-	helpers.assert_true(fh ~= nil, "common/menu/data/menu_manifest.json must be readable")
+	local fh = io.open(DRIVER_ROOT .. "../common/menu/_generated/menu_manifest.json", "r")
+	helpers.assert_true(fh ~= nil, "common/menu/_generated/menu_manifest.json must be readable")
 	local raw = fh:read("*a")
 	fh:close()
 	return hs.json.decode(raw)
@@ -71,8 +71,8 @@ end
 --- as menu_layout.lua filters them at runtime.
 --- @return table Ordered list of manifest rows.
 local function manifest_rows()
-	local fh = io.open(DRIVER_ROOT .. "../common/menu/data/menu_manifest.json", "r")
-	helpers.assert_true(fh ~= nil, "common/menu/data/menu_manifest.json must be readable")
+	local fh = io.open(DRIVER_ROOT .. "../common/menu/_generated/menu_manifest.json", "r")
+	helpers.assert_true(fh ~= nil, "common/menu/_generated/menu_manifest.json must be readable")
 	local raw = fh:read("*a")
 	fh:close()
 	local data = hs.json.decode(raw)

@@ -105,7 +105,7 @@ const { appPath } = require('../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const manifest = JSON.parse(
-	fs.readFileSync(appPath('common', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'menu', '_generated', 'menu_manifest.json'), 'utf8')
 );
 
 const EXT = { ahk: '.ahk', hs: '.lua', linux: '.lua' };
@@ -1308,16 +1308,16 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 			'withdraw native include',
 			mutateSource(
 				helper,
-				'#Include ../../common/menu/data/startup_tray_projection.ahk',
-				'; #Include ../../common/menu/data/startup_tray_projection.ahk'
+				'#Include ../../common/menu/_generated/startup_tray_projection.ahk',
+				'; #Include ../../common/menu/_generated/startup_tray_projection.ahk'
 			)
 		],
 		[
 			'quoted include decoy',
 			mutateSource(
 				helper,
-				'#Include ../../common/menu/data/startup_tray_projection.ahk',
-				'QuotedInclude := "#Include ../../common/menu/data/startup_tray_projection.ahk"'
+				'#Include ../../common/menu/_generated/startup_tray_projection.ahk',
+				'QuotedInclude := "#Include ../../common/menu/_generated/startup_tray_projection.ahk"'
 			)
 		],
 		[
@@ -1408,7 +1408,7 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 		],
 		[
 			'foreign output owner',
-			"shared('menu/data/startup_tray_projection.ahk')",
+			"shared('menu/_generated/startup_tray_projection.ahk')",
 			"shared('menu/data/foreign.ahk')"
 		],
 		[

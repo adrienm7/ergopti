@@ -11,7 +11,7 @@ local helpers = require("tests.helpers")
 local eq = helpers.assert_eq
 
 local RUNTIME = "keyboard.adapters.system_switcher_runtime"
-local App = require("core.text.engine.identifiers").app
+local App = require("core.text._generated.identifiers").app
 local CONTENTS = "/Applications/" .. App.bundle .. "/Contents"
 local HEX = string.rep("0123456789abcdef", 4)
 

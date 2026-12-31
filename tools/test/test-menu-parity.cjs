@@ -79,7 +79,7 @@ const {
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', '_generated', 'menu_manifest.json');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
@@ -3492,16 +3492,16 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 			'withdraw native include',
 			mutateSource(
 				helper,
-				'#Include ../../common/menu/data/startup_tray_projection.ahk',
-				'; #Include ../../common/menu/data/startup_tray_projection.ahk'
+				'#Include ../../common/menu/_generated/startup_tray_projection.ahk',
+				'; #Include ../../common/menu/_generated/startup_tray_projection.ahk'
 			)
 		],
 		[
 			'quoted include decoy',
 			mutateSource(
 				helper,
-				'#Include ../../common/menu/data/startup_tray_projection.ahk',
-				'QuotedInclude := "#Include ../../common/menu/data/startup_tray_projection.ahk"'
+				'#Include ../../common/menu/_generated/startup_tray_projection.ahk',
+				'QuotedInclude := "#Include ../../common/menu/_generated/startup_tray_projection.ahk"'
 			)
 		],
 		[
@@ -3592,7 +3592,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 		],
 		[
 			'foreign output owner',
-			"shared('menu/data/startup_tray_projection.ahk')",
+			"shared('menu/_generated/startup_tray_projection.ahk')",
 			"shared('menu/data/foreign.ahk')"
 		],
 		[
@@ -6401,7 +6401,9 @@ function languageParentSource(source, driver) {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(
+		readSourceFile(path.join(base, 'common/menu/_generated/menu_manifest.json'))
+	);
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'debug'),
 		[{ type: 'group', id: 'debug', i18n: 'menu.debug.title', rows: [] }]
@@ -6654,7 +6656,9 @@ function languageParentSource(source, driver) {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(
+		readSourceFile(path.join(base, 'common/menu/_generated/menu_manifest.json'))
+	);
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'configuration'),
 		[
@@ -6961,7 +6965,9 @@ function languageParentSource(source, driver) {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(
+		readSourceFile(path.join(base, 'common/menu/_generated/menu_manifest.json'))
+	);
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'metrics'),
 		[
@@ -7238,7 +7244,9 @@ function languageParentSource(source, driver) {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(
+		readSourceFile(path.join(base, 'common/menu/_generated/menu_manifest.json'))
+	);
 	const hand = JSON.parse(
 		readSourceFile(path.join(base, 'common/tests/corpus/menus/linux_about_parent.json'))
 	);

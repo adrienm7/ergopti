@@ -116,7 +116,7 @@ check('the TCP list-walk deadline comes from the shared LLM timing', () => {
 	const timing = require('smol-toml').parse(
 		read(repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml'))
 	).llm.managed_proxy_probe_timeout_ms;
-	const generated = read(path.join(sources, 'LauncherTimings.generated.swift'));
+	const generated = read(path.join(sources, '_generated/LauncherTimings.generated.swift'));
 	assert.ok(
 		generated.includes(
 			`static let managedProxyProbeTimeout = RegistryDuration(section: "llm", key: "managed_proxy_probe_timeout_ms", milliseconds: ${timing})`
@@ -643,7 +643,7 @@ try {
 	});
 
 	check('the Swift worker reads the same stages from its generated policy', () => {
-		const generated = read(path.join(sources, 'ManagedBootstrapPolicy.generated.swift'));
+		const generated = read(path.join(sources, '_generated/ManagedBootstrapPolicy.generated.swift'));
 		assert.ok(
 			generated.includes(
 				`static let pacUnavailableFallbackStages: Set<String> = ${JSON.stringify(fallbackStages)}`

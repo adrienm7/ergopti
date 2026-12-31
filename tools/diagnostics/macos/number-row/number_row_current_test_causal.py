@@ -11,7 +11,7 @@ from types import ModuleType
 
 OWNER_PATH = "tools/diagnostics/macos/number-row/number_row_current_test_causal.py"
 NETWORK_PATH = "tools/diagnostics/macos/number-row/number_row_current_network_causal.py"
-NETWORK_SHA = "7a21ad8d34117d34f8f95cf521f3e2e95c86b1a032ec0f3f9536f21e1bde78ec"
+NETWORK_SHA = "378dd5cb8cdd19713b52717f133943400a99760d3541768b178a93d8c10e2691"
 TEST_PATH = (
     "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
 )
@@ -22,7 +22,7 @@ CURRENT_TEST_SHA = "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c
 CURRENT_TEST_BLOB = "157fee6c27d9640325db55bee2a404ecc39fcc53"
 CURRENT_ASSERTION_LINE = 339
 ROSTER_PATH = "tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw"
-ROSTER_SHA = "bad15c789d5d4bf3620f06d821603d6e67eea0420aca5562d936c88da159249f"
+ROSTER_SHA = "eff1f0cb0d2a4cd83e6d68b3e794e72bfc5444ce8e4f8da6309f18337cd03cbe"
 LAUNCHER = "apps/ergoptia/src/macos/launcher/"
 TARGET_ROOTS = (
     LAUNCHER + "Sources/CPOSIXCompatibility/",

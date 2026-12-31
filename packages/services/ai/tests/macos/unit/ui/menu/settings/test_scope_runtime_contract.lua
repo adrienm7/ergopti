@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local Manifest = require("menu.engine.manifest_reader")
 local Preferences = require("settings.engine.preferences.preferences")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local UNOWNED = {
 	llm_backend = true, llm_model_mlx = true, llm_model_ollama = true, llm_active_profile = true,

@@ -28,7 +28,7 @@ local Shell = require("core.process.adapters.shell_runner")
 local Paths = require("settings.engine.paths")
 local Writer = require("core.text.engine.toml_codec.writer")
 local Codec = require("core.text.engine.toml_codec")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "shortcuts.engine.chatgpt"

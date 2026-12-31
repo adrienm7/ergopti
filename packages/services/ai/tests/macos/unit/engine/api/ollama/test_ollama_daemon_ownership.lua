@@ -53,7 +53,7 @@ helpers.describe("Ollama daemon early exits", function()
 			local options = supervised()
 			world.api.ensure_running(options)
 			world.daemons[1].exit()
-			local reason = require("diagnostics.engine.adapter_errors").OLLAMA_SERVER_EXITED_BEFORE_PUBLICATION
+			local reason = require("diagnostics._generated.adapter_errors").OLLAMA_SERVER_EXITED_BEFORE_PUBLICATION
 			helpers.assert_eq({ outcome(options), world.api.startup_idle(), world.daemon_exits }, { { false, reason }, true, 0 })
 			world.expect_logs({ "error: Ollama " .. reason .. " did not commit (result: false)" })
 			world.daemons[1].exit()

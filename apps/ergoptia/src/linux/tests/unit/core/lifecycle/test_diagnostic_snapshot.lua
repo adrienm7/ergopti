@@ -21,7 +21,7 @@ local assert_true = helpers.assert_true
 local json     = require("core.text.engine.json")
 local Paths    = require("core.fs.engine.paths")
 local Snapshot = require("diagnostics.engine.snapshot")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 
 
@@ -238,7 +238,7 @@ VERSION_ID='42'
 		assert_eq("3/5", values.features_enabled)
 		assert_eq("812", values.boot_ms)
 		-- The logs folder always ends in the application folder (default or override).
-		assert_true(type(values.logs_dir) == "string" and values.logs_dir:find(require("core.fs.engine.app_dirs").linux.folder_name, 1, true) ~= nil,
+		assert_true(type(values.logs_dir) == "string" and values.logs_dir:find(require("core.fs._generated.app_dirs").linux.folder_name, 1, true) ~= nil,
 			"logs_dir must name the resolved logs folder: " .. tostring(values.logs_dir))
 		assert_eq("4242", Collector.pid(env))
 	end)

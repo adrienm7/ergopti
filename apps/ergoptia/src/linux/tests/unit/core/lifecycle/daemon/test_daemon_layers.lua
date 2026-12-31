@@ -260,7 +260,7 @@ helpers.describe("an output that does not commit", function()
 	end
 
 	helpers.it("only warns for a stale programmable publication that cleaned up", function()
-		local stale = require("diagnostics.engine.adapter_errors").PROGRAMMABLE_PUBLICATION_STALE
+		local stale = require("diagnostics._generated.adapter_errors").PROGRAMMABLE_PUBLICATION_STALE
 		World.ready({ mappings = RAN, injection_result = { ok = false, cleanup_ok = true, error = stale } }, function(world)
 			world.type("btw")
 			helpers.assert_true(world.logged("warn", "did not commit"))

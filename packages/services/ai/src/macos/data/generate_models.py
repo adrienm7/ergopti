@@ -31,7 +31,7 @@ from typing import Any, Dict, Optional, Union
 import requests
 
 # The hosts are declared once in common/core/text/data/identifiers.json.
-_IDENTIFIERS = Path(__file__).resolve().parents[3] / "common/core/text/data/identifiers.py"
+_IDENTIFIERS = Path(__file__).resolve().parents[3] / "common/core/text/_generated/identifiers.py"
 sys.path.insert(0, str(_IDENTIFIERS.parent))
 _bytecode_default = sys.dont_write_bytecode
 sys.dont_write_bytecode = True  # a cache beside the shared data would ship in the bundles

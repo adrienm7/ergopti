@@ -90,7 +90,7 @@ helpers.describe("update offer admission", function()
 
 	helpers.it("opens the app update window of this release and downloads its address", function()
 		offered(function(world)
-			local Identifiers = require("core.text.engine.identifiers")
+			local Identifiers = require("core.text._generated.identifiers")
 			helpers.assert_eq(world.window.kind, "app_update")
 			helpers.assert_eq(world.window.label, Identifiers.app.display_name .. " v2.0.0")
 			helpers.assert_eq(world.downloads[1].url, "https://x.invalid/a")

@@ -35,10 +35,10 @@ const REGISTRY = [
 	[`${PRODUCTS.products.app.former[0].folder}_ansi`, 'ansi']
 ];
 const INPUTS = [
-	['emulation_source.toml', 'emulation.json'],
-	['source.toml', 'source_emulation.json'],
-	['neo2_source.toml', 'neo2_emulation.json'],
-	['context_source.toml', 'context_emulation.json']
+	['emulation_source.toml', '_generated/emulation.json'],
+	['source.toml', '_generated/source_emulation.json'],
+	['neo2_source.toml', '_generated/neo2_emulation.json'],
+	['context_source.toml', '_generated/context_emulation.json']
 ];
 
 /** A compiler that echoes what it was given. */
@@ -69,7 +69,7 @@ function expected() {
 	const ergopti = { 'ergopti.toml': tables({ read: 'ergopti source' }) };
 	for (const [id, convention] of REGISTRY)
 		ergopti[`${id}/${id}.keylayout`] = tables({ imported: `keys of ${id}`, id, convention });
-	out['ergopti_emulation.json'] = json(ergopti);
+	out['_generated/ergopti_emulation.json'] = json(ergopti);
 	return out;
 }
 
@@ -106,7 +106,7 @@ test('the Ergopti tables are keyed by the file each is read from', (t) => {
 	const repo = load(t);
 	const { renderErgopti } = require(repo.path(SCRIPT));
 	const { compiler } = require(repo.path(`${repoPath('{tools.lib}')}/layouts/layout-source.cjs`));
-	assert.equal(renderErgopti(compiler), expected()['ergopti_emulation.json']);
+	assert.equal(renderErgopti(compiler), expected()['_generated/ergopti_emulation.json']);
 });
 
 // ==========================================

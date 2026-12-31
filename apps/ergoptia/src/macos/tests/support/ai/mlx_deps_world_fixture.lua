@@ -22,7 +22,7 @@ local LogFixture = require("tests.support.ai.agt_log_fixture")
 local M = {}
 
 M.HOME = "/Users/fixture"
-M.VENV = M.HOME .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative .. "/mlx-venv"
+M.VENV = M.HOME .. "/" .. require("core.fs._generated.app_dirs").macos.support_relative .. "/mlx-venv"
 M.PYTHON = M.VENV .. "/bin/python"
 M.FINGERPRINT = M.VENV .. "/.last_sync_hash"
 local PTY_WRAPPER = "/tmp/fixture-pty-wrapper.py"

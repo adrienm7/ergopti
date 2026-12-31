@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local World = require("tests.unit.keyboard.engine.onboarding_steps.karabiner_onboarding_world")
 
 local PINNED = "Karabiner-Elements-16.0.0.dmg"

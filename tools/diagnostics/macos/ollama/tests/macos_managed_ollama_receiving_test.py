@@ -193,11 +193,11 @@ class StandaloneCompilerControls(unittest.TestCase):
             retained = {str(path): (fd, expected) for path, fd, _, expected in context._inputs}
             for name in (
                 "ManagedCertificateAuthorities.swift",
-                "ManagedBootstrapPolicy.generated.swift",
+                "_generated/ManagedBootstrapPolicy.generated.swift",
             ):
                 relative = "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/" + name
                 original = self.sources / relative
-                copied = self.subject.work / name
+                copied = self.subject.work / Path(name).name
                 expected = hashlib.sha256(original.read_bytes()).hexdigest()
                 self.assertIn(str(copied), arguments)
                 self.assertEqual(copied.read_bytes(), original.read_bytes())

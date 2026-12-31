@@ -15,7 +15,7 @@ return function(helpers, Json, ports)
 		handle:close()
 		return text
 	end
-	local KEYLAYOUT = corpus("composed.keylayout")
+	local KEYLAYOUT = corpus("_generated/composed.keylayout")
 	local DECLARATION = corpus("composition.json")
 	local SOURCE = corpus("source.toml", "source")
 	local SOURCE_KEYLAYOUT = corpus("source.keylayout", "source")
@@ -25,7 +25,7 @@ return function(helpers, Json, ports)
 	local SOURCE_PATH = ports.config_dir .. "layout_composer/layout_source.toml"
 	local EMULATION_PATH = ports.config_dir .. "layout_composer/layout_source_emulation.json"
 	-- The table the shared compiler writes for this platform (source_emulation.json).
-	local EMULATION_TABLES = Json.decode(corpus("source_emulation.json", "source"))
+	local EMULATION_TABLES = Json.decode(corpus("_generated/source_emulation.json", "source"))
 	local function emulation_text(platform, change)
 		local table_ = Json.decode(Json.encode(EMULATION_TABLES[platform]))
 		if change then change(table_) end

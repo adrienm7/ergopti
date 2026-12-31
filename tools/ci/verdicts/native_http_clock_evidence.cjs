@@ -14,7 +14,7 @@ const SWIFT = Object.freeze([
 		'ManagedHTTPWorker.swift',
 		'ManagedPACSource.swift',
 		'ManagedCertificateAuthorities.swift',
-		'ManagedBootstrapPolicy.generated.swift'
+		'_generated/ManagedBootstrapPolicy.generated.swift'
 	].map((name) => MAC + 'launcher/Sources/ErgoptiPlus/' + name),
 	MAC + 'tests/support/core/native_http_fixture_main.swift'
 ]);

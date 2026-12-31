@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local OWNERS = { "hs", "tests.stubs.hs", "core.ui.engine.dialog_util", "core.logger.engine.logger",
 	"core.events.timer_scheduler", "core.process.adapters.shell_runner", "platform.focus.running_application",
-	"core.text.engine.utils", "core.text.engine.utils_core", "core.lifecycle.engine.compat.utf8", "core.ui.engine.window_titles",
+	"core.text.engine.utils", "core.text.engine.utils_core", "core.lifecycle.engine.compat.utf8", "core.ui._generated.window_titles",
 	"diagnostics.engine.reports.error_description", "core.text.engine.number_policy", "gestures.engine.action_confirm",
 	"shortcuts.adapters.mouse_control", "platform.focus.window_info", "platform.focus.window_manager", "core.i18n.engine.i18n" }
 

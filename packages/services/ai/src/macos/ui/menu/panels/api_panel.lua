@@ -806,7 +806,7 @@ function M.build(ctx)
 		if not boundary_rows then return "", {} end
 		for _, row in ipairs(boundary_rows) do rows[#rows + 1] = row end
 	end
-	local test_row = ManifestMenu.command_row("llm_api_active_commands", require("settings.engine.keys").COMMAND.API_TEST_ACTIVE, {
+	local test_row = ManifestMenu.command_row("llm_api_active_commands", require("settings._generated.keys").COMMAND.API_TEST_ACTIVE, {
 		api_test_active = function()
 			if not runtime_unpaused() then return false end
 			local probed_id = active_entry.id
@@ -864,7 +864,7 @@ function M.build(ctx)
 	-- the AHK tray's "remove active" semantics. Disabled when nothing is
 	-- configured so the user does not chase a no-op click. Test sits above
 	-- it: the destructive action stays last.
-	local remove_row = ManifestMenu.command_row("llm_api_active_commands", require("settings.engine.keys").COMMAND.API_REMOVE_ACTIVE, {
+	local remove_row = ManifestMenu.command_row("llm_api_active_commands", require("settings._generated.keys").COMMAND.API_REMOVE_ACTIVE, {
 		api_remove_active = function()
 			if _mutation_owner ~= nil then return false end
 			-- Confirm before destroying — the saved token is gone for good once

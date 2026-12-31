@@ -16,7 +16,7 @@
 --- 3. Pure: the environment reader and the driver folder are parameters.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local M = {}
 

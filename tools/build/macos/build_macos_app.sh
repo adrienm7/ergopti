@@ -131,8 +131,8 @@ MINIMUM_MACOS="$(node "$REPO_ROOT/tools/build/release/release-minimum-system.cjs
 # The outer app prohibits duplicate instances. Give the embedded GUI runtime a
 # dedicated Ergopti-owned identity while keeping it isolated from stock HS.
 # The names, bundle ids and hosts are declared once in common/core/text/data/identifiers.json.
-# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=../../../apps/ergoptia/src/common/core/text/_generated/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/common/core/text/_generated/identifiers.sh"
 # One owner of the file digest: shasum escapes the digest of a name holding a
 # backslash, which sha256_file_digest strips (the checkout path is the user's).
 . "$REPO_ROOT/apps/ergoptia/src/macos/ai/engine/network-retry.sh"

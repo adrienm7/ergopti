@@ -18,7 +18,7 @@ local M = {}
 local Paths = require("core.fs.engine.paths")
 
 -- The generated folder below common, the generator's OUTPUT_DIR.
-local FOLDER = "menu/data/row_icons/"
+local FOLDER = "menu/_generated/row_icons/"
 
 --- The flag of a locale.
 --- @param code string Locale code, e.g. "fr".

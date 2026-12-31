@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Installer = helpers.load_module("updater.engine.installer")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local PublicNames = require("updater.engine.public_names")
 local CommonFolder = require("core.fs.engine.common_folder")
 

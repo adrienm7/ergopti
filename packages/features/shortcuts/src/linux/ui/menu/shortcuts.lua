@@ -192,7 +192,7 @@ local function wrap_symbol_rows(ctx, sc)
 	local ready = choices ~= nil
 	local states = choices and choices.states or {}
 	local custom = choices and choices.custom or {}
-	local COMMAND = require("settings.engine.keys").COMMAND
+	local COMMAND = require("settings._generated.keys").COMMAND
 	local function mutate(change)
 		if not ready then return false end
 		local committed = sc.commit_wrap_choices(change)
@@ -359,8 +359,8 @@ local function _build_shortcuts(ctx)
 			and type(sc.is_caps_word_active()) == "boolean"
 	end
 	local selection_rows = {}
-	local caps_row = ManifestMenu.check_row("selection_caps_word_control", require("settings.engine.keys").COMMAND.SELECTION_CAPS_WORD, {
-		[require("settings.engine.keys").COMMAND.SELECTION_CAPS_WORD] = function()
+	local caps_row = ManifestMenu.check_row("selection_caps_word_control", require("settings._generated.keys").COMMAND.SELECTION_CAPS_WORD, {
+		[require("settings._generated.keys").COMMAND.SELECTION_CAPS_WORD] = function()
 			if not caps_word_ready() or sc.toggle_caps_word() ~= true then return false end
 			Logger.info(LOG, "CapsWord toggled: %s", tostring(sc.is_caps_word_active()))
 			require("menu.ui.builder.feature_notice").feature(i18n_safe("sg_actions.caps_word"), sc.is_caps_word_active() == true)
@@ -406,9 +406,9 @@ local function _build_shortcuts(ctx)
 	if not helper_boundary then return {} end
 	for _, row in ipairs(helper_boundary) do selection_rows[#selection_rows + 1] = row end
 	local helper_methods = {
-		[require("settings.engine.keys").COMMAND.SELECTION_SELECT_WORD] = "select_word",
-		[require("settings.engine.keys").COMMAND.SELECTION_SELECT_LINE] = "select_line",
-		[require("settings.engine.keys").COMMAND.SELECTION_PASTE_PLAIN] = "paste_plain",
+		[require("settings._generated.keys").COMMAND.SELECTION_SELECT_WORD] = "select_word",
+		[require("settings._generated.keys").COMMAND.SELECTION_SELECT_LINE] = "select_line",
+		[require("settings._generated.keys").COMMAND.SELECTION_PASTE_PLAIN] = "paste_plain",
 	}
 	local helper_getters = {
 		selection_select_word_ready = function() return case_ready(helper_methods.selection_select_word) end,
@@ -480,8 +480,8 @@ local function _build_shortcuts(ctx)
 				return committed
 			end
 			local rows = ManifestMenu.template_rows("keyboard_group_scope_controls", {
-				[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function() return apply_group_scope("recommended") end,
-				[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = function() return apply_group_scope("clear") end,
+				[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = function() return apply_group_scope("recommended") end,
+				[require("settings._generated.keys").COMMAND.SCOPE_CLEAR] = function() return apply_group_scope("clear") end,
 			}, {
 				-- A pause does not refuse it: a pause stops typing, not configuration (EDD-1).
 				["keyboard_group_ready"] = function() return true end,
@@ -630,7 +630,7 @@ local function _build_shortcuts(ctx)
 			end,
 		})
 	end
-	group_builders[require("settings.engine.keys").LEAF.SCRIPT_CONTROL] = function()
+	group_builders[require("settings._generated.keys").LEAF.SCRIPT_CONTROL] = function()
 		local ok_chords, Chords = pcall(require, "shortcuts.engine.script_chords")
 		local ok_gestures, Gestures = pcall(require, "gestures.engine.manager")
 		if not ok_chords or not ok_gestures then
@@ -668,7 +668,7 @@ local function _build_shortcuts(ctx)
 		for key, value in pairs(ctx) do chords_ctx[key] = value end
 		chords_ctx.commands = {}
 		for key, value in pairs(ctx.commands or {}) do chords_ctx.commands[key] = value end
-		chords_ctx.commands[require("settings.engine.keys").COMMAND.SCRIPT_CONTROL_TOGGLE] = function()
+		chords_ctx.commands[require("settings._generated.keys").COMMAND.SCRIPT_CONTROL_TOGGLE] = function()
 			local read, current = false, nil
 			if type(Chords.chords_enabled) == "function" then read, current = pcall(Chords.chords_enabled) end
 			local called, committed = false, false
@@ -684,8 +684,8 @@ local function _build_shortcuts(ctx)
 			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 			return true
 		end
-		chords_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function() return apply_chords_scope("recommended") end
-		chords_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = function() return apply_chords_scope("clear") end
+		chords_ctx.commands[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = function() return apply_chords_scope("recommended") end
+		chords_ctx.commands[require("settings._generated.keys").COMMAND.SCOPE_CLEAR] = function() return apply_chords_scope("clear") end
 		chords_ctx.state_getters = {}
 		for key, value in pairs(ctx.state_getters or {}) do chords_ctx.state_getters[key] = value end
 		chords_ctx.state_getters["script_control_enabled"] = function() return chords_on end
@@ -766,10 +766,10 @@ local function _build_shortcuts(ctx)
 		for key, value in pairs(ctx.commands or {}) do cw_ctx.commands[key] = value end
 		cw_ctx.state_getters = {}
 		for key, value in pairs(ctx.state_getters or {}) do cw_ctx.state_getters[key] = value end
-		cw_ctx.commands[require("settings.engine.keys").COMMAND.CAPS_WORD_IDLE_TIMEOUT] = function(seconds)
+		cw_ctx.commands[require("settings._generated.keys").COMMAND.CAPS_WORD_IDLE_TIMEOUT] = function(seconds)
 			return changed(AutoOff.set_idle_timeout_seconds(seconds))
 		end
-		cw_ctx.state_getters[require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS] = function()
+		cw_ctx.state_getters[require("settings._generated.keys").KEY.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS] = function()
 			return settings.idle_timeout_seconds
 		end
 		providers_cw["caps_word_key_kinds"] = function()
@@ -848,9 +848,9 @@ local function _build_shortcuts(ctx)
 		if committed == true and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		return committed
 	end
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function() return apply_shortcuts_scope("recommended") end
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = function() return apply_shortcuts_scope("clear") end
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUTS_TOGGLE] = function()
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = function() return apply_shortcuts_scope("recommended") end
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.SCOPE_CLEAR] = function() return apply_shortcuts_scope("clear") end
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.SHORTCUTS_TOGGLE] = function()
 		local read, current = false, nil
 		if type(sc.is_enabled) == "function" then read, current = pcall(sc.is_enabled) end
 		local called, committed = false, false
@@ -866,7 +866,7 @@ local function _build_shortcuts(ctx)
 		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		return true
 	end
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.EDIT_CHATGPT_URL] = function()
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.EDIT_CHATGPT_URL] = function()
 		local ok_chatgpt, ChatGPT = pcall(require, "shortcuts.engine.chatgpt")
 		if not ok_chatgpt or type(ChatGPT.get_url) ~= "function"
 			or type(ChatGPT.set_url) ~= "function" then
@@ -898,18 +898,18 @@ local function _build_shortcuts(ctx)
 	for key, value in pairs(ctx.state_getters or {}) do sc_ctx.state_getters[key] = value end
 	-- « Éditer le fichier… » runs the catalogue's open_personal_shortcuts, the
 	-- action AltGr+Delete runs: the file is created from its template first.
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.EDIT_SHORTCUTS] = function()
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.EDIT_SHORTCUTS] = function()
 		-- A catalogue action id, not a program: the owned-runtimes scan reads a
 		-- literal passed straight to an execute_* call as a program it starts.
 		local action_id = "open_personal_shortcuts"
 		return require("gestures.engine.manager").execute_action(action_id)
 	end
 	-- The user's workflows open in their shared window (ui/user_workflows_bridge).
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
 		return require("shortcuts.ui.user_workflows_bridge").open()
 	end
 	-- The double taps and sequences open in their shared window.
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUT_SEQUENCES_OPEN] = function()
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.SHORTCUT_SEQUENCES_OPEN] = function()
 		return require("shortcuts.ui.sequences_editor").open()
 	end
 	sc_ctx.state_getters["shortcuts_enabled"] = function() return enabled end
@@ -955,10 +955,10 @@ local function _build_shortcuts(ctx)
 			and type(sc.is_wrap_on_type_enabled) == "function" and type(sc.set_wrap_on_type_enabled) == "function"
 	end
 	if type(sc.is_wrap_on_type_enabled) == "function" then
-		sc_ctx.feature_rows[require("settings.engine.keys").KEY.SHORTCUTS_WRAP_TEXT_IF_SELECTED] = function()
+		sc_ctx.feature_rows[require("settings._generated.keys").KEY.SHORTCUTS_WRAP_TEXT_IF_SELECTED] = function()
 			local on = sc.is_wrap_on_type_enabled()
 			local rows = ManifestMenu.template_rows("shortcut_wrap_live_control", {
-				[require("settings.engine.keys").COMMAND.SHORTCUT_WRAP_ON_TYPE] = function()
+				[require("settings._generated.keys").COMMAND.SHORTCUT_WRAP_ON_TYPE] = function()
 					if not wrap_on_type_ready() then return false end
 					local current = sc.is_wrap_on_type_enabled()
 					if type(current) ~= "boolean" or not wrap_on_type_ready() then return false end

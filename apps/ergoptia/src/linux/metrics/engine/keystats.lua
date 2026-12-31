@@ -323,8 +323,8 @@ local _script_paused = false
 -- relaxed silently tightened again, which is the harmless direction. The master
 -- switch is the other direction: off means off, and it did not stay off.
 local Preferences = require("metrics.engine.preferences")
-local KEY  = require("settings.engine.keys").KEY
-local LEAF = require("settings.engine.keys").LEAF
+local KEY  = require("settings._generated.keys").KEY
+local LEAF = require("settings._generated.keys").LEAF
 
 --- Persists a boolean, or clears it when it matches the shipped default.
 --- @param key string A config_keys.KEY value.

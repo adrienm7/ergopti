@@ -71,7 +71,7 @@ _KCF_EdgeFixturesReplay() {
 Test("keylayout canonical form: every edge fixture parses to its form or is refused (PAR-76)", _KCF_EdgeFixturesReplay)
 
 _KCF_RealComposerLayoutReplays() {
-	Text := FileRead(_SharedDir . "\tests\corpus\layouts\composer\composed.keylayout", "UTF-8")
+	Text := FileRead(_SharedDir . "\tests\corpus\layouts\composer\_generated\composed.keylayout", "UTF-8")
 	AssertEqual("", _KCF_Difference(_KCF_Corpus("composed.canonical.json")["canonical"], Keylayout_ParseCanonical(Text)))
 }
 Test("keylayout canonical form: the real composer layout reads to the pinned form (PAR-76)", _KCF_RealComposerLayoutReplays)

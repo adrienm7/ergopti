@@ -215,7 +215,7 @@ end
 -- The real child-process owners: an earlier suite module may leave a stand-in
 -- that "succeeds" at once without spawning anything, and every case here is
 -- about a real child (CI 43024025237: each attempt ended "done" at once).
-local PROCESS_OWNERS = { "core.process.adapters.owned_process", "core.process.adapters.shell_runner", "diagnostics.engine.adapter_errors" }
+local PROCESS_OWNERS = { "core.process.adapters.owned_process", "core.process.adapters.shell_runner", "diagnostics._generated.adapter_errors" }
 
 -- What fresh() replaces for one case.
 local CASE_MODULES = { "ai.engine.api.api_remote", "ai.engine.local_servers.catalogue",

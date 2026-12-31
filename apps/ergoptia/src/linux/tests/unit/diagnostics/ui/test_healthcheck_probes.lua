@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 
 -- The application folder under every XDG base, from the shared registry.
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 -- Two samples of the /proc files the processor probe reads, 1500 ticks apart:
 -- 700 of them idle, 75 spent by the daemon, whose command name holds a space

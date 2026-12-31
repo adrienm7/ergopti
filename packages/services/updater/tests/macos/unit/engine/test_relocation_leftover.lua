@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local Leftover = require("updater.engine.relocation_leftover")
 
 -- The application's bundle name comes from the products manifest.
-local APP = require("core.text.engine.repo_paths").products["app.file_stem"] .. ".app"
+local APP = require("core.text._generated.repo_paths").products["app.file_stem"] .. ".app"
 
 --- Runs announce over a fake environment and notifier.
 local function announce(value, notify_result)

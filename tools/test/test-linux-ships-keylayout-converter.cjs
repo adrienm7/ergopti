@@ -316,7 +316,7 @@ check('the build requires the system XKB installer where the Lua module looks fo
 	// The version is named once, in identifiers.json, and the module reads it.
 	assert.ok(
 		read(SYSTEM_MODULE).includes(
-			'M.VERSION = require("core.text.engine.identifiers").linux_desktop.xkb_system_version'
+			'M.VERSION = require("core.text._generated.identifiers").linux_desktop.xkb_system_version'
 		),
 		`${SYSTEM_MODULE} installs the version identifiers.json names`
 	);

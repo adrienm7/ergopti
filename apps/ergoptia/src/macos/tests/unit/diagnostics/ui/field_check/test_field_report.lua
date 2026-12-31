@@ -33,7 +33,7 @@ end
 
 helpers.describe("field report: the macOS row", function()
 	helpers.it("stands just before Tests and is routed by the builder", function()
-		local manifest = read_json(helpers.shared("menu/data/menu_manifest.json"))
+		local manifest = read_json(helpers.shared("menu/_generated/menu_manifest.json"))
 		local at
 		for index, row in ipairs(manifest.debug_menu) do if row.id == "field_report" then at = index end end
 		helpers.assert_not_nil(at, "the Debug menu declares the field report row")

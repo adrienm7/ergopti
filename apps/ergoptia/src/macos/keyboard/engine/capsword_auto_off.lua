@@ -26,7 +26,7 @@ local Logger   = require("core.logger.engine.logger")
 local Manifest = require("menu.engine.manifest_reader")
 local Policy   = require("keyboard.engine.caps_word_auto_off")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "capsword"
 local PLATFORM = "hs"

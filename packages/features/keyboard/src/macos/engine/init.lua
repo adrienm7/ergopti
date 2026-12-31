@@ -5232,7 +5232,7 @@ function M.set_tap_hold_timeout(ms)
 	end
 	local committed = commit_state_mutation(function(candidate)
 		candidate.tap_hold_timeout_ms = value
-	end, nil, require("settings.engine.keys").KEY.TAP_HOLDS_TIMEOUT_MS)
+	end, nil, require("settings._generated.keys").KEY.TAP_HOLDS_TIMEOUT_MS)
 	if committed then Logger.debug(LOG, "Tap/hold timeout: %d ms.", value) end
 	return committed
 end
@@ -5257,7 +5257,7 @@ function M.set_lone_modifier_tap_max_ms(ms)
 	end
 	local committed = commit_state_mutation(function(candidate)
 		candidate.lone_modifier_tap_max_ms = value
-	end, nil, require("settings.engine.keys").KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS)
+	end, nil, require("settings._generated.keys").KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS)
 	if committed then Logger.debug(LOG, "Lone modifier tap window: %d ms.", value) end
 	return committed
 end
@@ -5281,7 +5281,7 @@ function M.set_sticky_timeout(ms)
 	end
 	local committed = commit_state_mutation(function(candidate)
 		candidate.sticky_timeout_ms = value
-	end, nil, require("settings.engine.keys").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS)
+	end, nil, require("settings._generated.keys").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS)
 	if committed then Logger.debug(LOG, "Sticky timeout: %d ms.", value) end
 	return committed
 end
@@ -5300,14 +5300,14 @@ function M.set_simultaneous_threshold(ms)
 	if not require_state("set_simultaneous_threshold") then return false end
 	local value = ms
 	local admitted, reason = require("settings.engine.value_check").check_whole_scaled(
-		require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS, ms, 1)
+		require("settings._generated.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS, ms, 1)
 	if not admitted then
 		Logger.error(LOG, "set_simultaneous_threshold: value '%s' refused (%s) — ignoring.", tostring(ms), tostring(reason))
 		return false
 	end
 	local committed = commit_state_mutation(function(candidate)
 		candidate.simultaneous_threshold_ms = value
-	end, nil, require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
+	end, nil, require("settings._generated.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
 	if committed then Logger.debug(LOG, "Simultaneous threshold: %d ms.", value) end
 	return committed
 end
@@ -5330,7 +5330,7 @@ function M.set_combo_symmetric(value)
 	local normalized = value == true
 	local committed = commit_state_mutation(function(candidate)
 		candidate.combo_symmetric = normalized
-	end, nil, require("settings.engine.keys").KEY.MOD_COMBOS_SYMMETRIC)
+	end, nil, require("settings._generated.keys").KEY.MOD_COMBOS_SYMMETRIC)
 	if committed then Logger.debug(LOG, "Combo symmetric: %s.", tostring(normalized)) end
 	return committed
 end
@@ -5358,7 +5358,7 @@ function M.set_tap_holds_enabled(value)
 	end
 	local committed = commit_state_mutation(function(candidate)
 		candidate.tap_holds_enabled = value
-	end, nil, require("settings.engine.keys").KEY.TAP_HOLDS_ENABLED)
+	end, nil, require("settings._generated.keys").KEY.TAP_HOLDS_ENABLED)
 	if committed then Logger.info(LOG, "Tap-Holds feature: %s.", value and "on" or "off") end
 	return committed
 end
@@ -5550,7 +5550,7 @@ function M.set_key_combinations_enabled(value)
 	end
 	local committed = commit_state_mutation(function(candidate)
 		candidate.key_combinations_enabled = value
-	end, nil, require("settings.engine.keys").KEY.CATEGORY_ENABLED_KEY_COMBINATIONS)
+	end, nil, require("settings._generated.keys").KEY.CATEGORY_ENABLED_KEY_COMBINATIONS)
 	if committed then Logger.info(LOG, "Key combinations: %s.", value and "on" or "off") end
 	return committed
 end
@@ -5841,7 +5841,7 @@ end
 -- The bulk scope of the Tap-Hold submenu. The key combinations are drawn in
 -- the Shortcuts group with a switch of their own, so the Tap-Hold restore and
 -- clear rows must leave them, and that switch, as the user set them.
-local BULK_SCOPE_TAP_HOLDS = require("settings.engine.keys").KEY.TAP_HOLDS
+local BULK_SCOPE_TAP_HOLDS = require("settings._generated.keys").KEY.TAP_HOLDS
 
 --- Resolves a bulk command's scope, refusing an unknown one through its callback.
 --- @param label string Stable operation label.
@@ -5910,7 +5910,7 @@ end
 
 --- The remap file's top-level tables, each owned by the manifest scope whose
 --- prefixes declare it: the keys by tap_holds, the chords by shortcuts.
-local REMAP_SCOPE_SECTIONS = { tap_holds = require("settings.engine.keys").KEY.TAP_HOLDS, shortcuts = require("settings.engine.keys").KEY.MOD_COMBOS, key_combinations = require("settings.engine.keys").KEY.MOD_COMBOS }
+local REMAP_SCOPE_SECTIONS = { tap_holds = require("settings._generated.keys").KEY.TAP_HOLDS, shortcuts = require("settings._generated.keys").KEY.MOD_COMBOS, key_combinations = require("settings._generated.keys").KEY.MOD_COMBOS }
 
 --- Applies the remap part of a manifest scope as one exact transaction: a
 --- verified backup of tap_hold.toml, a save that only replaces those
@@ -5943,13 +5943,13 @@ function M.apply_scope(request, on_done)
 		return false
 	end
 	Logger.debug(LOG, "Remap scope %s '%s' transaction requested.", request.scope, request.mode)
-	local sibling = request.scope == require("settings.engine.keys").KEY.TAP_HOLDS and request.mode == "recommended"
+	local sibling = request.scope == require("settings._generated.keys").KEY.TAP_HOLDS and request.mode == "recommended"
 		and require("keyboard.engine.layers.scope_layer").import() or nil
 	return apply_bulk_settings_transaction(label, function(candidate)
 		local target = request.mode == "recommended"
 			and Config.build_recommended_state(M.TAP_HOLD_KEYS, M.MOD_COMBOS)
 			or Config.build_default_state(M.TAP_HOLD_KEYS, M.MOD_COMBOS)
-		if section == require("settings.engine.keys").KEY.MOD_COMBOS then
+		if section == require("settings._generated.keys").KEY.MOD_COMBOS then
 			-- The shared combination scope keeps its switch on clear, including
 			-- when composed into Shortcuts; restore imports the neutral-on gate.
 			if request.mode ~= "clear" then
@@ -5963,11 +5963,11 @@ function M.apply_scope(request, on_done)
 		end
 		-- The manifest rows of the scope, each with its state field.
 		local fields = {
-			[require("settings.engine.keys").KEY.TAP_HOLDS_ENABLED] = "tap_holds_enabled",
+			[require("settings._generated.keys").KEY.TAP_HOLDS_ENABLED] = "tap_holds_enabled",
 			-- config-key-literal-ok: the value is the remap state field, named like its leaf
-			[require("settings.engine.keys").KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS] = "lone_modifier_tap_max_ms",
+			[require("settings._generated.keys").KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS] = "lone_modifier_tap_max_ms",
 			-- config-key-literal-ok: the value is the remap state field, named like its leaf
-			[require("settings.engine.keys").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS] = "sticky_timeout_ms",
+			[require("settings._generated.keys").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS] = "sticky_timeout_ms",
 		}
 		for _, row in ipairs(Manifest.scope_plan(request.scope, request.mode).operations) do
 			local path = row.section .. "." .. row.key

@@ -16,7 +16,7 @@
 local helpers = require("tests.helpers")
 local Contract = require("tests.lua.settings.legacy_folder_migration_contract")
 local Migration = require("settings.engine.migration.legacy_folder_migration")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 Contract.run(helpers, helpers.driver_root() .. "/../common")
 

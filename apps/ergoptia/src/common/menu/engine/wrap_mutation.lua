@@ -7,7 +7,7 @@
 --- acknowledges them. Input readers retain the prior view until acknowledgement.
 --- ==============================================================================
 
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local M = {}
 local FIELDS = { "wrap_symbol_states", "custom_wrap_symbols" }

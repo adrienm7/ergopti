@@ -8,7 +8,7 @@
 --- ==============================================================================
 local helpers = require("tests.helpers")
 local World = require("tests.support.hotstrings.selected_output_world")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 --- Asserts that preparation fails and leaves a revoked stage behind.
 local function refused(text, arrange, verify)

@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 
 -- The application's file name comes from the products manifest.
-local APP_NAME = require("core.text.engine.repo_paths").products["app.file_stem"]
+local APP_NAME = require("core.text._generated.repo_paths").products["app.file_stem"]
 local World = require("tests.unit.updater.engine.auto_check_world")
 
 local with_world, wrote, texts = World.with_world, World.wrote, World.texts

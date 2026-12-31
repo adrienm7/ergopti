@@ -74,7 +74,7 @@ function M.new(options)
 	local function assignment_source(source, mutation, action)
 		if mutation.publishes_assignment ~= true then return source end
 		local row
-		if mutation.section == require("settings.engine.keys").KEY.SHORTCUTS_KEYBOARD then
+		if mutation.section == require("settings._generated.keys").KEY.SHORTCUTS_KEYBOARD then
 			row = Assignment.operation(mutation.key, action, function(key) return key == mutation.key end, gestures.is_assignable)
 		else
 			row = Manifest.sparse_operation(mutation.section .. "." .. mutation.key, action)
@@ -295,7 +295,7 @@ function M.new(options)
 		-- Physical assignments belong to their joint scope publication owner.
 		-- Namespace refusal includes malformed keys, before any admission or mutation.
 		if PhysicalSlots.is_namespace(binding:match("^keyboard__(.*)$"))
-			or mutation.section == require("settings.engine.keys").KEY.SHORTCUTS_KEYBOARD and PhysicalSlots.is_namespace(mutation.key) then return false end
+			or mutation.section == require("settings._generated.keys").KEY.SHORTCUTS_KEYBOARD and PhysicalSlots.is_namespace(mutation.key) then return false end
 		for _, name in ipairs({ "read", "apply", "restore" }) do if type(mutation[name]) ~= "function" then return false end end
 		return options.admission("Private program parameter edit", function()
 			-- A pause admits the edit: the paused driver runs no parameterized

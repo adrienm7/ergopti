@@ -40,7 +40,7 @@
 
 local M = {}
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local Json = require("core.text.engine.json")
 
 -- Each preference: the a11y_prefs.js name it seeds, the feature path that

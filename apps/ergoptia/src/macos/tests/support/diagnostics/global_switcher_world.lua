@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
-local ids = require("core.text.engine.repo_paths").ids
+local ids = require("core.text._generated.repo_paths").ids
 local repo = driver:sub(1, #driver - #ids["ergoptia.macos"] - 1)
 local SCRIPT = repo .. "/" .. ids.tools .. "/diagnostics/native_global_switcher/global-switcher.lua"
 

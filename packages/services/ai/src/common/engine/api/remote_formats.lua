@@ -43,7 +43,7 @@
 
 local M = {}
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 
 

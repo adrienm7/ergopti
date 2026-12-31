@@ -259,11 +259,11 @@ local function _build_tap_holds(ctx)
 			SettingEditors.offer({ family = "tap_hold", key = key_id, slot = "tap" }, edit_tap)
 			SettingEditors.offer({ family = "tap_hold", key = key_id, slot = "hold" }, edit_hold)
 			local key_rows = ManifestMenu.template_rows("tap_hold_key_rows", {
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_NATIVE] = function() changed(Writer.set_native(key_id)) end,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_TAP] = function() return edit_tap() end,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return edit_hold() end,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY] = function() return delay_prompts.key(key_id, ms, global_ms) end,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY_USE_GLOBAL] = function() return reset_delay(key_id) end,
+				[require("settings._generated.keys").COMMAND.TAP_HOLD_KEY_NATIVE] = function() changed(Writer.set_native(key_id)) end,
+				[require("settings._generated.keys").COMMAND.TAP_HOLD_KEY_TAP] = function() return edit_tap() end,
+				[require("settings._generated.keys").COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return edit_hold() end,
+				[require("settings._generated.keys").COMMAND.TAP_HOLD_KEY_DELAY] = function() return delay_prompts.key(key_id, ms, global_ms) end,
+				[require("settings._generated.keys").COMMAND.TAP_HOLD_KEY_DELAY_USE_GLOBAL] = function() return reset_delay(key_id) end,
 			}, {
 				["tap_hold_key_configured"] = function() return configured end,
 				["tap_hold_key_tap_caption"] = function() return tap_label end,
@@ -305,7 +305,7 @@ local function _build_tap_holds(ctx)
 			if require("menu.engine.capabilities").read("remap_runtime") == false
 				and type(ctx.on_reload) == "function" then
 				for _, row in ipairs(ManifestMenu.template_rows("tap_hold_runtime_reload_rows", {
-					[require("settings.engine.keys").COMMAND.TAP_HOLD_RUNTIME_RELOAD] = function()
+					[require("settings._generated.keys").COMMAND.TAP_HOLD_RUNTIME_RELOAD] = function()
 						-- The daemon owns the reload, as for the tray's Reload row: a
 						-- refusal that is not a reload already in flight is said.
 						Logger.info(LOG, "Reload requested from the Tap-Holds menu to start the capture again…")
@@ -342,7 +342,7 @@ local function _build_tap_holds(ctx)
 			-- The windows offered are the feature's preset_values, the one list the
 			-- three drivers read; 0 is Off, the strict tap-hold.
 			local offered = require("tap_hold.engine.lone_tap").choices(require("menu.engine.manifest_reader")
-				.find_entry_by_path(require("settings.engine.keys").KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS))
+				.find_entry_by_path(require("settings._generated.keys").KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS))
 			local choices = {}
 			for _, ms in ipairs(offered) do
 				choices[#choices + 1] = {
@@ -375,7 +375,7 @@ local function _build_tap_holds(ctx)
 	for key, value in pairs(ctx.commands or {}) do render_ctx.commands[key] = value end
 	-- The feature switch is persisted in config.toml ([tap_holds] enabled), as
 	-- the Windows toggle is; turning it on also lifts a runtime « Disable all ».
-	render_ctx.commands[require("settings.engine.keys").COMMAND.TAPHOLDS_TOGGLE] = function()
+	render_ctx.commands[require("settings._generated.keys").COMMAND.TAPHOLDS_TOGGLE] = function()
 		local want = not feature_on
 		local ok = Writer.set_enabled(want)
 		if ok and want then ok = th.set_enabled(true) end
@@ -390,15 +390,15 @@ local function _build_tap_holds(ctx)
 		changed(committed)
 		return committed
 	end
-	render_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function() return apply_scope("recommended") end
-	render_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = function() return apply_scope("clear") end
+	render_ctx.commands[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = function() return apply_scope("recommended") end
+	render_ctx.commands[require("settings._generated.keys").COMMAND.SCOPE_CLEAR] = function() return apply_scope("clear") end
 	render_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end
 	render_ctx.state_getters["tapholds_enabled"] = function() return feature_on end
 
 	-- The navigation layer: Ergopti Studio on the source's nav layer, applied
 	-- through keyboard/engine/layers/nav_layer_save.lua.
-	render_ctx.commands[require("settings.engine.keys").COMMAND.EDIT_NAV_LAYER] = function()
+	render_ctx.commands[require("settings._generated.keys").COMMAND.EDIT_NAV_LAYER] = function()
 		if type(ctx.webview) ~= "table" or type(ctx.webview.show) ~= "function" then
 			Logger.error(LOG, "No webview manager in the menu context — Ergopti Studio cannot open.")
 			return
@@ -406,11 +406,11 @@ local function _build_tap_holds(ctx)
 		require("layouts.ui.layout_manager.bridge").open_editor_window(ctx.webview, { nav = true })
 	end
 
-	render_ctx.commands[require("settings.engine.keys").COMMAND.HOME_ROW_OPEN] = function()
+	render_ctx.commands[require("settings._generated.keys").COMMAND.HOME_ROW_OPEN] = function()
 		return require("core.ui.ui.webview_manager").open_app("home_row")
 	end
 
-	render_ctx.commands[require("settings.engine.keys").COMMAND.KEYBOARDS_EDITOR_OPEN] = function()
+	render_ctx.commands[require("settings._generated.keys").COMMAND.KEYBOARDS_EDITOR_OPEN] = function()
 		return require("core.ui.ui.webview_manager").open_app("keyboards_editor")
 	end
 

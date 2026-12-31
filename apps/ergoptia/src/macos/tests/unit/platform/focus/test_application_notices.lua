@@ -13,7 +13,7 @@ local World = require("tests.support.platform.focus_world")
 
 local MODULE = "platform.focus.application_notifier"
 local PORT = "platform.system.notifier"
-local TITLES = "core.ui.engine.window_titles"
+local TITLES = "core.ui._generated.window_titles"
 
 --- Runs body with a composer that marks the titles it made.
 local function with_notifier(world, body)

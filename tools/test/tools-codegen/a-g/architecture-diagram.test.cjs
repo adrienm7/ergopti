@@ -111,7 +111,7 @@ const BODY = `graph TD
 
 const document = (mermaid) =>
 	[
-		`<!-- ${repoPath('{ergoptia.docs}')}/architecture.md -->`,
+		`<!-- ${repoPath('{ergoptia.docs}')}/_generated/architecture.md -->`,
 		'<!-- AUTO-GENERATED — do not edit by hand. Run: npm run gen:diagram -->',
 		'',
 		'# Architecture Overview',
@@ -317,13 +317,16 @@ test('the Markdown wrapper carries no date, only the diagram and its provenance'
 test('running the script writes the document and reports the counts', (t) => {
 	const { tree, gen } = setup(t);
 	assert.ok(
-		!tree.exists(`${repoPath('{ergoptia.docs}')}/architecture.md`),
+		!tree.exists(`${repoPath('{ergoptia.docs}')}/_generated/architecture.md`),
 		'requiring must not write'
 	);
 	const run = tree.run(SCRIPT);
 	assert.equal(run.status, 0, run.stderr);
 	assert.equal(tree.run(SCRIPT).status, 0, 'a second run finds its folder already there');
-	assert.equal(tree.read(`${repoPath('{ergoptia.docs}')}/architecture.md`), document(BODY));
+	assert.equal(
+		tree.read(`${repoPath('{ergoptia.docs}')}/_generated/architecture.md`),
+		document(BODY)
+	);
 	assert.equal(
 		run.stdout,
 		[

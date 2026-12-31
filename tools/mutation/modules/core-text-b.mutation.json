@@ -6,8 +6,8 @@
 			"mutate": [
 				"{ergoptia.shared}/core/text/engine/[n-z]*.lua",
 				"{ergoptia.shared}/core/text/engine/[n-z]*/**/*.lua",
-				"!{ergoptia.shared}/core/text/engine/unicode_case/data.lua",
-				"!{ergoptia.shared}/core/text/engine/repo_paths.lua"
+				"!{ergoptia.shared}/core/text/_generated/unicode_case_data.lua",
+				"!{ergoptia.shared}/core/text/_generated/repo_paths.lua"
 			],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/text/**/*.lua",
@@ -25,8 +25,8 @@
 			"mutate": [
 				"{ergoptia.shared}/core/text/engine/[n-z]*.lua",
 				"{ergoptia.shared}/core/text/engine/[n-z]*/**/*.lua",
-				"!{ergoptia.shared}/core/text/engine/unicode_case/data.lua",
-				"!{ergoptia.shared}/core/text/engine/repo_paths.lua"
+				"!{ergoptia.shared}/core/text/_generated/unicode_case_data.lua",
+				"!{ergoptia.shared}/core/text/_generated/repo_paths.lua"
 			],
 			"tests": [
 				"{ergoptia.linux}/tests/unit/core/text/**/*.lua",

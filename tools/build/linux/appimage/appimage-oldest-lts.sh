@@ -38,8 +38,8 @@ OLDEST_LTS_IMAGE="ubuntu:22.04"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd -P)"
 # The external hosts are declared once in common/core/text/data/identifiers.json.
-# shellcheck source=../../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$PROJECT_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=../../../../apps/ergoptia/src/common/core/text/_generated/identifiers.sh
+. "$PROJECT_ROOT/apps/ergoptia/src/common/core/text/_generated/identifiers.sh"
 BUILD_ROOT="$PROJECT_ROOT/build/linux"
 SELF="tools/build/linux/appimage/appimage-oldest-lts.sh"
 SMOKE_USER="catalogue"

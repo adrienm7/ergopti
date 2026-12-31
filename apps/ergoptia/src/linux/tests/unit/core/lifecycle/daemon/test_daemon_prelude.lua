@@ -29,7 +29,7 @@ helpers.describe("the usage text", function()
 				"XKBLAYOUT", "qwerty | azerty", "grab" }) do
 				helpers.assert_true(text:find(option, 1, true) ~= nil, option)
 			end
-			local dirs = require("core.fs.engine.app_dirs")
+			local dirs = require("core.fs._generated.app_dirs")
 			helpers.assert_true(text:find("~/" .. dirs.linux.config_fallback .. "/" .. dirs.linux.folder_name .. "/"
 				.. dirs.config.hotstrings_dir .. "/", 1, true) ~= nil, "the default catalogue folder")
 			for _, call in ipairs(world.called("print")) do helpers.assert_true(call[1] ~= nil) end

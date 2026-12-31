@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 
-local Names = require("core.text.engine.identifiers").product_names
+local Names = require("core.text._generated.identifiers").product_names
 local ProductNames = require("core.i18n.engine.product_names")
 
 helpers.describe("common/core/i18n/engine/product_names.lua", function()

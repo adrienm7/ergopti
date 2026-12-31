@@ -108,7 +108,7 @@ def _positive_timeout(value):
 
 def _dev_source_names(root):
     """The developer source-mode names declared once in common/core/text/data/identifiers.json."""
-    path = root.parent / "common/core/text/data/identifiers.py"
+    path = root.parent / "common/core/text/_generated/identifiers.py"
     spec = importlib.util.spec_from_file_location("_ergopti_identifiers", path)
     if spec is None or spec.loader is None:
         raise NativeHTTPError("unavailable")

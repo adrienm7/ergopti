@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local LOGGER = "core.logger.engine.shim"
-local NAMES = require("core.text.engine.identifiers").product_names
+local NAMES = require("core.text._generated.identifiers").product_names
 
 --- Loads a module bound to a recording logger, then restores the registry.
 local function with_logger(name, body)

@@ -52,7 +52,7 @@ SOURCES = (
     "common/core/network/data/proxy_policy.json",
     "common/core/network/data/download_retry.json",
     "common/ai/data/managed_python_release.json",
-    "common/core/text/data/identifiers.sh",
+    "common/core/text/_generated/identifiers.sh",
     "macos/uv.lock",
     "macos/pyproject.toml",
 )

@@ -1649,7 +1649,7 @@ refused with the shared range message.
 
 - The shared entry grammar owns it: an override passes the inherit marker
   (`ValueCheck.INHERIT` in `value_check.lua`, `INHERIT` in `value_check.js`
-  and `ui/value_check.js`, `ValueCheckInherit()` in AHK) as its default, and a
+  and `ui/_generated/value_check.js`, `ValueCheckInherit()` in AHK) as its default, and a
   blank number answers `{ ok, inherit = true }` with no value.
   `value_check_vectors.json` (`override` vectors) replays it on the three
   ports and in JS.
@@ -1781,7 +1781,7 @@ campaign, `2026-11-21-pickers-prompts`): validating an empty numeric prompt
 resets the setting to its default on Windows, macOS and Linux, as macOS's AI
 settings already did (« Leave blank to reset »). Windows refused it as empty
 and Linux with the range sentence. The shared entry grammar owns the rule:
-`parse_entry(entry, text, default)` (`value_check.js`, `ui/value_check.js`,
+`parse_entry(entry, text, default)` (`value_check.js`, `ui/_generated/value_check.js`,
 `value_check.lua`, `ValueCheckParseEntry`) answers a blank integer or decimal
 with `{ ok, value = default, reset = true }` when its caller passes the
 setting's default, and still refuses it as `empty` without one;

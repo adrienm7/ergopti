@@ -606,7 +606,7 @@ CryptoWipe(Bytes) {
 
 
 ; Port dispatch map (ADAPTER_CRYPTO) — the single-source-of-truth contract
-; surface, verified against common/core/ports/contracts.json by
+; surface, verified against common/core/ports/_generated/contracts.json by
 ; tools/test/test-port-compliance.cjs.
 global ADAPTER_CRYPTO := Map(
 		"sha256", CryptoSha256

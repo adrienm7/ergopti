@@ -12,13 +12,13 @@ local helpers = require("tests.helpers")
 
 local shared = helpers.driver_root() .. "/../common"
 local Export = dofile(shared .. "/core/logger/engine/log_export.lua")
-local Data = dofile(shared .. "/core/logger/engine/log_export_data.lua")
+local Data = dofile(shared .. "/core/logger/_generated/log_export_data.lua")
 
 local W = "<text withheld>"
 
-local Files = require("core.fs.engine.app_dirs").files
+local Files = require("core.fs._generated.app_dirs").files
 local DAILY, ERRORS = Files.unified_prefix, Files.errors_prefix
-local ARCHIVE_PREFIX = require("core.text.engine.repo_paths").products["layout.display"] .. "-logs_"
+local ARCHIVE_PREFIX = require("core.text._generated.repo_paths").products["layout.display"] .. "-logs_"
 
 --- The daily log's name for one date, or its errors mirror's.
 local function daily(date, prefix)

@@ -13,7 +13,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Manifest = require("menu.engine.manifest_reader")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "ai.engine.settings.navigation_settings"
 local KEY = ConfigKeys.KEY.LLM_NAVIGATION_VAL_MODIFIERS

@@ -12,7 +12,7 @@
 --- ==============================================================================
 
 -- The application folder names, from the generated app_dirs table.
-local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 local ManagerBridge = require("layouts.engine.manager_bridge")
 
@@ -318,8 +318,8 @@ end)
 
 helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 	helpers.it("the Studio window title is exactly « Ergopti Lab » in every locale (window-title-product-name)", function()
-		package.loaded["core.ui.engine.window_titles"] = nil
-		local WindowTitles = require("core.ui.engine.window_titles")
+		package.loaded["core.ui._generated.window_titles"] = nil
+		local WindowTitles = require("core.ui._generated.window_titles")
 		local Json = require("core.text.engine.json")
 		local Paths = require("core.fs.engine.paths")
 		local key = WindowTitles.key_for_app("layout_editor_window")

@@ -30,7 +30,7 @@ end
 --- Runs body with a receiver over doubled owners registered where it checks them.
 local function with_receiver(platform, body)
 	local names = {
-		"core.ui.engine.window_titles", "menu.engine.native_presentation_core",
+		"core.ui._generated.window_titles", "menu.engine.native_presentation_core",
 		"test.native_title.i18n", "test.native_title.locale", "test.native_title.core", "test.native_title.receiver",
 	}
 	local previous = {}

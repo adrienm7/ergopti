@@ -86,7 +86,7 @@ helpers.describe("api_token_store: background calls", function()
 	end)
 
 	helpers.it("returns a reference only for a child that exited with success", function()
-		local exited = require("diagnostics.engine.adapter_errors").PROCESS_EXITED_UNSUCCESSFULLY
+		local exited = require("diagnostics._generated.adapter_errors").PROCESS_EXITED_UNSUCCESSFULLY
 		local cases = {
 			{ result = { exit_code = 1, error = exited, stderr = "no bus\n" }, reason = "no bus" },
 			{ result = { exit_code = 2, error = exited }, reason = "exit status 2" },

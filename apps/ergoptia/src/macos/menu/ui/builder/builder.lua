@@ -20,7 +20,7 @@ local PhaseStats = require("metrics.engine.perf.phase_stats")
 local Paths      = require("core.fs.engine.paths")
 local LOG        = "builder"
 local i18n       = require("core.i18n.engine.i18n")
-local COMMAND    = require("settings.engine.keys").COMMAND
+local COMMAND    = require("settings._generated.keys").COMMAND
 -- The single reader of menu_manifest.json. See load_manifest below for why this
 -- module no longer has one of its own.
 local ManifestMenu = require("menu.engine.manifest_menu")
@@ -505,7 +505,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 		-- parent row's `action`, which AppKit never sends for an item that
 		-- opens a submenu, so the Hotstrings master could not be switched from
 		-- the menu bar at all.
-		[require("settings.engine.keys").COMMAND.HOTSTRINGS_TOGGLE]      = function()
+		[require("settings._generated.keys").COMMAND.HOTSTRINGS_TOGGLE]      = function()
 			if ctx.paused then
 				Logger.warn(LOG, "Hotstrings switch refused: the script is paused.")
 				return false
@@ -514,7 +514,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 		end,
 		-- The quick search over the hotstrings: a search window, so it opens
 		-- while paused, as the editor does (EDD-1).
-		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"),
+		[require("settings._generated.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"),
 	}
 	-- « Restore recommended » and « Clear » run the Hotstrings scope owner, which
 	-- asks first and changes config.toml and the override file as one
@@ -768,13 +768,13 @@ function M.generate(ctx, menu_mods, actions)
 				{ __index = ctx }))
 		end,
 		-- What every key does now, drawn: its own window, from what the engines hold.
-		[require("settings.engine.keys").COMMAND.KEYBOARD_MAP] = function() return require("menu.ui.keyboard_map").rows() end,
+		[require("settings._generated.keys").COMMAND.KEYBOARD_MAP] = function() return require("menu.ui.keyboard_map").rows() end,
 		["tap_holds"]       = function() return module_rows("tap_holds") end,
 		["gestures"]        = function() return module_rows("gestures") end,
 		-- Ergopti Studio opens the layout editor window, the same one as the
 		-- layout submenu's « Create or edit a layout… » row.
-		[require("settings.engine.keys").COMMAND.ERGOPTI_STUDIO] = function()
-			local command = require("settings.engine.keys").COMMAND.ERGOPTI_STUDIO
+		[require("settings._generated.keys").COMMAND.ERGOPTI_STUDIO] = function()
+			local command = require("settings._generated.keys").COMMAND.ERGOPTI_STUDIO
 			local row = ManifestMenu.command_row("top_level", command, {
 				-- Required on click: the window module is not loaded to draw the tray.
 				[command] = function() return require("layouts.ui.layout_manager").editor_menu_command()() end,
@@ -782,15 +782,15 @@ function M.generate(ctx, menu_mods, actions)
 			return row and { row } or {}
 		end,
 		-- The typing trainer opens its own window on the layout the app emulates.
-		[require("settings.engine.keys").COMMAND.TYPING_TRAINER] = function()
-			local command = require("settings.engine.keys").COMMAND.TYPING_TRAINER
+		[require("settings._generated.keys").COMMAND.TYPING_TRAINER] = function()
+			local command = require("settings._generated.keys").COMMAND.TYPING_TRAINER
 			local row = ManifestMenu.command_row("top_level", command, {
 				-- Required on click: the window module is not loaded to draw the tray.
 				[command] = function() return require("layouts.ui.ergotype").menu_command()() end,
 			})
 			return row and { row } or {}
 		end,
-		[require("settings.engine.keys").COMMAND.ACCESSIBILITY_MISSING] = require("menu.ui.builder.accessibility_rows").missing_rows,
+		[require("settings._generated.keys").COMMAND.ACCESSIBILITY_MISSING] = require("menu.ui.builder.accessibility_rows").missing_rows,
 		["apps"]            = function() return module_rows("apps") end,
 		["configuration"]   = function()
 			local root, top, section, parent, fields = configuration_source(ManifestMenu, "hs")
@@ -805,21 +805,21 @@ function M.generate(ctx, menu_mods, actions)
 			local cfg_ctx = {}
 			for key, value in pairs(ctx or {}) do cfg_ctx[key] = value end
 			cfg_ctx.commands = {
-				[require("settings.engine.keys").COMMAND.SCOPE_RESTORE]       = restore,
-				[require("settings.engine.keys").COMMAND.SCOPE_CLEAR]         = clear,
-				[require("settings.engine.keys").COMMAND.CLEAN_UNUSED_KEYS]   = clean,
-				[require("settings.engine.keys").COMMAND.CONFIG_FOLDER]       = actions.open_paths,
-				[require("settings.engine.keys").COMMAND.SETUP_WIZARD]        = actions.show_setup_wizard,
+				[require("settings._generated.keys").COMMAND.SCOPE_RESTORE]       = restore,
+				[require("settings._generated.keys").COMMAND.SCOPE_CLEAR]         = clear,
+				[require("settings._generated.keys").COMMAND.CLEAN_UNUSED_KEYS]   = clean,
+				[require("settings._generated.keys").COMMAND.CONFIG_FOLDER]       = actions.open_paths,
+				[require("settings._generated.keys").COMMAND.SETUP_WIZARD]        = actions.show_setup_wizard,
 				-- Self-contained: the shared edit flow reads and writes its own setting.
-				[require("settings.engine.keys").COMMAND.PROXY_OVERRIDE]      = function() require("core.network.proxy_override").run() end,
-				[require("settings.engine.keys").COMMAND.NETWORK_CONNECTIONS] = function()
+				[require("settings._generated.keys").COMMAND.PROXY_OVERRIDE]      = function() require("core.network.proxy_override").run() end,
+				[require("settings._generated.keys").COMMAND.NETWORK_CONNECTIONS] = function()
 					return require("updater.adapters.update_launcher").open_page(require("updater.engine").network_document_url())
 				end,
-				[require("settings.engine.keys").LEAF.CONFIRM_QUIT]           = actions.toggle_confirm_quit,
-				[require("settings.engine.keys").LEAF.DOCK_ICON_WITH_WINDOWS] = actions.toggle_dock_icon,
+				[require("settings._generated.keys").LEAF.CONFIRM_QUIT]           = actions.toggle_confirm_quit,
+				[require("settings._generated.keys").LEAF.DOCK_ICON_WITH_WINDOWS] = actions.toggle_dock_icon,
 			}
 			-- Each macOS privacy grant with its live status and the drag panel.
-			cfg_ctx.commands[require("settings.engine.keys").COMMAND.PERMISSIONS_ASSISTANT] = function()
+			cfg_ctx.commands[require("settings._generated.keys").COMMAND.PERMISSIONS_ASSISTANT] = function()
 				return require("onboarding.ui.permission_dialog.assistant").open()
 			end
 			cfg_ctx.state_getters = {
@@ -926,7 +926,7 @@ function M.generate(ctx, menu_mods, actions)
 			local LevelSetting = require("core.logger.engine.level_setting")
 			local LoggerCore = require("core.logger.engine")
 			local log_entry = require("menu.engine.manifest_reader").find_entry_by_path(
-				require("settings.engine.keys").KEY.SCRIPT_LOG_LEVEL)
+				require("settings._generated.keys").KEY.SCRIPT_LOG_LEVEL)
 			local dbg_ctx = {}
 			for key, value in pairs(ctx or {}) do dbg_ctx[key] = value end
 			dbg_ctx.commands = {
@@ -935,9 +935,9 @@ function M.generate(ctx, menu_mods, actions)
 				[COMMAND.DETAILED_LOG] = function()
 					return actions.set_log_level(LevelSetting.detailed_toggle_target(active_level_name, log_entry, LoggerCore))
 				end,
-				[require("settings.engine.keys").COMMAND.OPEN_LOGS]      = actions.open_logs,
-				[require("settings.engine.keys").COMMAND.OPEN_TODAY_LOG] = actions.open_today_log,
-				[require("settings.engine.keys").COMMAND.OPEN_ERROR_LOG] = actions.open_error_log,
+				[require("settings._generated.keys").COMMAND.OPEN_LOGS]      = actions.open_logs,
+				[require("settings._generated.keys").COMMAND.OPEN_TODAY_LOG] = actions.open_today_log,
+				[require("settings._generated.keys").COMMAND.OPEN_ERROR_LOG] = actions.open_error_log,
 				[COMMAND.EXPORT_LOGS] = function() require("diagnostics.ui.log_export").export() end,
 				["healthcheck"]    = function() healthcheck.show_window({ state = ctx.state }) end,
 				[COMMAND.FIELD_REPORT] = function() require("diagnostics.ui.field_check").run_field_report() end,
@@ -949,9 +949,9 @@ function M.generate(ctx, menu_mods, actions)
 				[COMMAND.FIELD_CHECK_KEY_ACCOUNTING] = function() require("diagnostics.ui.field_check").run(COMMAND.FIELD_CHECK_KEY_ACCOUNTING) end,
 				[COMMAND.COMPOSER_CHECK] = function() require("diagnostics.ui.field_check").run(COMMAND.COMPOSER_CHECK) end,
 				[COMMAND.AI_RUNTIME_BENCHMARK] = function() require("ai.ui.benchmark").run() end,
-				[require("settings.engine.keys").COMMAND.REPORT_BUG]      = function() require("diagnostics.ui.healthcheck.report").report_bug({ state = ctx.state }) end,
-				[require("settings.engine.keys").COMMAND.SUGGEST_FEATURE] = function() require("diagnostics.ui.healthcheck.report").suggest_feature() end,
-				[require("settings.engine.keys").LEAF.SHOW_ERROR_DIALOG] = actions.toggle_error_dialog,
+				[require("settings._generated.keys").COMMAND.REPORT_BUG]      = function() require("diagnostics.ui.healthcheck.report").report_bug({ state = ctx.state }) end,
+				[require("settings._generated.keys").COMMAND.SUGGEST_FEATURE] = function() require("diagnostics.ui.healthcheck.report").suggest_feature() end,
+				[require("settings._generated.keys").LEAF.SHOW_ERROR_DIALOG] = actions.toggle_error_dialog,
 			}
 			dbg_ctx.state_getters = {}
 			for key, value in pairs(ctx.state_getters or {}) do dbg_ctx.state_getters[key] = value end

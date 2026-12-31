@@ -30,7 +30,7 @@ DEPENDENCIES = {
 PINS = (
     "apps/ergoptia/src/macos/platform/focus/application_notifier.lua",
     "apps/ergoptia/src/common/platform/focus/application_notifier_core.lua",
-    "apps/ergoptia/src/common/core/ui/engine/window_titles.lua",
+    "apps/ergoptia/src/common/core/ui/_generated/window_titles.lua",
     rel("lab.ui", "apps.manifest.json"),
     "tools/diagnostics/macos/processes/macos_owned_process.py",
     "tools/diagnostics/native_hs_program_providers/run_native.py",
@@ -40,7 +40,7 @@ PINS = (
 )
 # The fixture reads the expected application caption from the generated product
 # names, in the shared tree that holds the notifier core (PINS[1]).
-PINS = PINS + (str(PurePosixPath(PINS[1]).parents[2] / "core/text/engine/repo_paths.lua"),)
+PINS = PINS + (str(PurePosixPath(PINS[1]).parents[2] / "core/text/_generated/repo_paths.lua"),)
 NOTIFY_SOURCE = "e1559c20e0b695dfd185807575e4ecb9accce0dabdfd7a0bff87066bf10f34d1"
 
 

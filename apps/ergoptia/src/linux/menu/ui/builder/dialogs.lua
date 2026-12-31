@@ -11,7 +11,7 @@
 
 local M = {}
 
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 local Logger = require("core.logger.engine.shim")
 local Modal = require("core.ui.ui.modal")
 local NativeDialog = require("core.ui.ui.native_dialog")
@@ -221,8 +221,8 @@ local function slot_binding_rows(slot_label, bound, binding, assign, ref)
 	local function pick() open_action_picker(slot_label, bound, binding, assign) end
 	local function clear() assign("none") end
 	local rows = ManifestMenu.template_rows("slot_binding_frame", {
-		[require("settings.engine.keys").COMMAND.SLOT_BINDING_PICK] = pick,
-		[require("settings.engine.keys").COMMAND.SLOT_BINDING_CLEAR] = clear,
+		[require("settings._generated.keys").COMMAND.SLOT_BINDING_PICK] = pick,
+		[require("settings._generated.keys").COMMAND.SLOT_BINDING_CLEAR] = clear,
 	}, {
 		["slot_binding_has_action"] = function() return bound ~= "none" end,
 	}, {})
@@ -272,7 +272,7 @@ end
 local function ask_choice(title, text, ok_label, extra_label, cancel_label)
 	assert(type(extra_label) == "string" and extra_label ~= "", "a three-way question needs its extra label")
 	local Shell = require("core.process.adapters.shell_runner")
-	local Errors = require("diagnostics.engine.adapter_errors")
+	local Errors = require("diagnostics._generated.adapter_errors")
 	local command = NativeDialog.command() .. " --question --title=" .. shell_quote(WindowTitles.compose(title))
 		.. " --text=" .. shell_quote(text)
 		.. " --ok-label=" .. shell_quote(ok_label)

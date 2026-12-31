@@ -24,7 +24,7 @@ local function _build_typing_trainer(ctx)
 		Logger.error(LOG, "The menu manifest is unavailable — the typing trainer row is not drawn.")
 		return nil
 	end
-	local command = require("settings.engine.keys").COMMAND.TYPING_TRAINER
+	local command = require("settings._generated.keys").COMMAND.TYPING_TRAINER
 	return ManifestMenu.command_row("top_level", command, {
 		[command] = function()
 			-- Loudly, not silently: a row that cannot open its window must say so.

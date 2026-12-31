@@ -6,7 +6,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local Preferences = require("settings.engine.preferences.preferences")
 local Logger = require("core.logger.engine.logger")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local LOG = "menu_llm.scope"
 
 local clone = TableUtil.deep_copy

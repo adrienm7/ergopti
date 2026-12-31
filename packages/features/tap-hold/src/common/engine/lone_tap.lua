@@ -31,7 +31,7 @@ local ValueCheck = require("settings.engine.value_check")
 local M = {}
 
 -- The setting's declaration in the shared value schema owns its bounds.
-local KEY = require("settings.engine.keys").KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS
+local KEY = require("settings._generated.keys").KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS
 
 --- Validates the configured window against its shared declaration (0 or a
 --- whole number of milliseconds up to the declared maximum), raising a

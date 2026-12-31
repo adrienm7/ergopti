@@ -24,7 +24,7 @@
 ---    and the hotstrings also stay off in hotstrings.disabled_apps.
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local TextUtils = require("core.text.engine.utils_core")
 local Logger = require("core.logger.engine.shim")
 local GameKeys = require("layouts.engine.emulation.game_keys")

@@ -11,7 +11,7 @@
 local M = {}
 
 local MODULE = "core.text.engine.utils_core"
-local CASE_DATA = "core.text.engine.unicode_case.data"
+local CASE_DATA = "core.text._generated.unicode_case_data"
 local Compat = require("core.lifecycle.engine.compat.utf8")
 
 --- Loads a private copy of the module.

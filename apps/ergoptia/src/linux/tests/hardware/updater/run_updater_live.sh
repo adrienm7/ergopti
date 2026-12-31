@@ -117,8 +117,8 @@ NEW="$(sed -n 's/^version=//p' "${LIB}/_shared/build_stamp.txt")"
 # Where that daemon writes its logs: state, not data (settings/engine/paths.lua),
 # in the folder its own installed registry names. It is the newest published
 # release, which may predate this checkout's folder name, so the name is read
-# from the installed _shared/core/fs/engine/app_dirs.lua (LUA_PATH above), not spelled.
-LOGS="${XDG_STATE_HOME}/$(luajit -e 'io.write(require("core.fs.engine.app_dirs").linux.relative)')" \
+# from the installed _shared/core/fs/_generated/app_dirs.lua (LUA_PATH above), not spelled.
+LOGS="${XDG_STATE_HOME}/$(luajit -e 'io.write(require("core.fs._generated.app_dirs").linux.relative)')" \
 	|| { CAUSE_STATUS=$?; echo "FAIL the installed logs folder could not be read"; exit 1; }
 for _ in $(seq 1 40); do
 	grep -qs "daemon starting (version ${NEW}," "${LOGS}/"*.log && break

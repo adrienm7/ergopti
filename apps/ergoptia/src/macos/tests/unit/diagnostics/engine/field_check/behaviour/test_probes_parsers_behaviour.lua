@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Probes = require("diagnostics.engine.field_check.probes")
 
 helpers.describe("field probes: identities", function()

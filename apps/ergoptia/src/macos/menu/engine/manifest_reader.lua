@@ -22,7 +22,7 @@
 
 local Logger = require("core.logger.engine.logger")
 local NativePath = require("core.fs.engine.native_path")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 -- The backend default is hardware-derived: resolved on the first read that includes it.
 local BACKEND_PATH = ConfigKeys.KEY.LLM_MODELS_SELECTED

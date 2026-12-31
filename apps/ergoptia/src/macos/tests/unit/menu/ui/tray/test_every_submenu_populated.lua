@@ -305,7 +305,7 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 		-- The row of the missing permission is drawn only by the waiting tray.
 		collect(WAITING_MENU[3])
 		local drawn, missing = 0, {}
-		for _, entry in ipairs(Ref.bindable_rows(read("menu/data/menu_manifest.json"))) do
+		for _, entry in ipairs(Ref.bindable_rows(read("menu/_generated/menu_manifest.json"))) do
 			if Ref.for_platform(entry.item, "hs") or entry.item.unavailable == "grey" then
 				local key = entry.menu_key .. "/" .. entry.row
 				if untagged[key] then

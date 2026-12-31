@@ -43,7 +43,7 @@ end
 
 helpers.describe("field check apple shortcuts: the listing", function()
 	helpers.it("names the test shortcut after the application", function()
-		local app = require("core.text.engine.identifiers").product_names.app
+		local app = require("core.text._generated.identifiers").product_names.app
 		helpers.assert_eq(Check.TEST_SHORTCUT, app .. " Field Test")
 		helpers.assert_eq(Check.PARENT, "gestures")
 	end)

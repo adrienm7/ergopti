@@ -9,7 +9,7 @@
 local helpers = require("tests.helpers")
 local doubles = require("tests.support.menu.menu_mut_doubles")
 
-local STATE = require("core.text.engine.identifiers").linux_desktop.compose_state_file
+local STATE = require("core.text._generated.identifiers").linux_desktop.compose_state_file
 
 --- Runs the body with the row module bound to a recording logger.
 --- @param body function (Row, lines)

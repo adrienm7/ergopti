@@ -24,7 +24,7 @@
 ---    path are parameters, so every branch is tested without Hammerspoon.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local DevSourceRoot = require("core.lifecycle.engine.dev_source_root")
 
 local M = {}

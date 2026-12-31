@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.ai.agent_outcome_world")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 
 local S1, S2 = Keys.LLM_AGENT_SYSTEM1, Keys.LLM_AGENT_SYSTEM2
 local MODE, APPS = Keys.LLM_AGENT_MODE, Keys.LLM_AGENT_DISABLED_APPS

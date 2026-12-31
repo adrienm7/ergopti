@@ -12,7 +12,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 local INDEX = { layouts = { { id = "ergol", name = "Ergo-L", homepage = "https://ergol.org" } } }
 
@@ -586,8 +586,8 @@ end)
 
 helpers.describe("Ergopti Studio keystats bridge (Linux)", function()
 	helpers.it("the Studio window title is exactly « Ergopti Lab » in every locale (window-title-product-name)", function()
-		package.loaded["core.ui.engine.window_titles"] = nil
-		local WindowTitles = require("core.ui.engine.window_titles")
+		package.loaded["core.ui._generated.window_titles"] = nil
+		local WindowTitles = require("core.ui._generated.window_titles")
 		local Json = require("core.text.engine.json")
 		local Paths = require("core.fs.engine.paths")
 		local key = WindowTitles.key_for_app("layout_editor_window")

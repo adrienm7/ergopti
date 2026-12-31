@@ -14,7 +14,7 @@
 
 local helpers = require("tests.helpers")
 local Admission = require("core.lifecycle.engine.reload.instance_admission")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 helpers.describe("instance admission: identity", function()
 	helpers.it("names its three decisions", function()

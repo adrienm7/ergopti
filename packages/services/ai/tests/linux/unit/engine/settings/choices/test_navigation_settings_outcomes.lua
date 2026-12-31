@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 
 local NAME = "ai.engine.settings.navigation_settings"
 local VAL, NAV = Keys.LLM_NAVIGATION_VAL_MODIFIERS, Keys.LLM_NAVIGATION_NAV_MODIFIERS

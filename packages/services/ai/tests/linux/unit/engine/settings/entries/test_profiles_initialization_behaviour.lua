@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local World = require("tests.support.ai.profiles_world")
 local Bridge = require("ai.engine.bridge")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 
 local case = World.case
 local EMPTY_MODEL = "the configured Ollama model must be nonempty"

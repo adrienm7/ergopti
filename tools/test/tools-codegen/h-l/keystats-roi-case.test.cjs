@@ -150,7 +150,7 @@ test('a retained scalar that Unicode does not change was never measured', () => 
 // ===================================
 
 const LUA = `${repoPath('{metrics}')}/_generated/privacy/roi_case.lua`;
-const CORPUS = `${repoPath('{ergoptia.shared}')}/tests/corpus/keystats/roi_lowercase_vectors.json`;
+const CORPUS = `${repoPath('{ergoptia.shared}')}/tests/corpus/keystats/_generated/roi_lowercase_vectors.json`;
 
 test('the Lua profile names its host and maps exactly the lowered letters', (t) => {
 	const outputs = codegen.render(profile(), UNICODE);
@@ -182,7 +182,7 @@ test('the command writes both files, and --check refuses a stale one', (t) => {
 	const box = sandbox(t, [script], {
 		[`${repoPath('{ergoptia.shared}')}/metrics/data/keystats_roi_lowercase.json`]:
 			JSON.stringify(profile()),
-		[`${repoPath('{ergoptia.shared}')}/core/text/engine/unicode_case/data.lua`]: UNICODE,
+		[`${repoPath('{ergoptia.shared}')}/core/text/_generated/unicode_case_data.lua`]: UNICODE,
 		[LUA]: 'stale',
 		[CORPUS]: 'stale'
 	});

@@ -12,7 +12,7 @@
  *
  * This test asserts (a) the generator resolves the real ports/domain/adapter
  * directories with a sane non-zero count, and (b) the committed
- * apps/ergoptia/docs/architecture.md is in sync with what the generator
+ * apps/ergoptia/docs/_generated/architecture.md is in sync with what the generator
  * would emit. The committed file's only volatile part is the timestamp in the
  * wrapper header; the Mermaid body is deterministic, so comparing the body is
  * stable across days.

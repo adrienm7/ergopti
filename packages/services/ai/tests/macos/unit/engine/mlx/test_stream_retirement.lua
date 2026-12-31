@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 require("core.logger.engine")
 
 local OWNED = {
-	"core.fs.engine.app_dirs", "settings.engine.paths", "core.lifecycle.engine.launcher_environment", "core.logger.engine.log_folders",
+	"core.fs._generated.app_dirs", "settings.engine.paths", "core.lifecycle.engine.launcher_environment", "core.logger.engine.log_folders",
 	"core.ui.engine.notifications", "core.text.engine.json", "ai.engine.prediction.progressive_reveal",
 	"ai.engine.api.mlx", "ai.engine.api.mlx_fetch", "ai.engine.api.mlx_discovery",
 	"ai.engine.local_servers.mlx_stream_retirement",

@@ -24,7 +24,7 @@ local i18n        = require("core.i18n.engine.i18n")
 local Manifest    = require("menu.engine.manifest_reader")
 local TapKeys     = require("shortcuts.engine.tap_keys")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local RefusalRetry = require("shortcuts.engine.refusal_retry")
 
 local LOG = "shortcuts.bindings"

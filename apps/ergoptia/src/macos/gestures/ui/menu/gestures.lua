@@ -20,7 +20,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local MenuUtils = require("menu.ui.builder.utils")
 local dialog        = require("core.ui.engine.dialog_util")
 local i18n          = require("core.i18n.engine.i18n")
-local WindowTitles  = require("core.ui.engine.window_titles")
+local WindowTitles  = require("core.ui._generated.window_titles")
 local LabelValue = require("core.i18n.engine.label_value")
 local ManifestMenu  = require("menu.engine.manifest_menu")
 local SettingEditors = require("keyboard.engine.setting_editors")
@@ -397,10 +397,10 @@ function M.build(ctx)
 		local modeSubmenu
 		if slot:match("swipe") then
 			modeSubmenu = ManifestMenu.template_rows("gesture_slot_mode_commands", {
-				[require("settings.engine.keys").COMMAND.GESTURE_MODE_SINGLE] = function()
+				[require("settings._generated.keys").COMMAND.GESTURE_MODE_SINGLE] = function()
 					return commit_gesture_row_value("get_mode", "set_mode", slot, "x1", "mode")
 				end,
-				[require("settings.engine.keys").COMMAND.GESTURE_MODE_INCREMENTAL] = function()
+				[require("settings._generated.keys").COMMAND.GESTURE_MODE_INCREMENTAL] = function()
 					return commit_gesture_row_value("get_mode", "set_mode", slot, "incremental", "mode")
 				end,
 			}, {
@@ -436,7 +436,7 @@ function M.build(ctx)
 		local function pick() open_action_chooser(slot, names(), current) end
 		SettingEditors.offer({ family = "gesture", slot = slot }, pick)
 		local slot_commands = {
-			[require("settings.engine.keys").COMMAND.GESTURE_SLOT_CHANGE_ACTION] = function()
+			[require("settings._generated.keys").COMMAND.GESTURE_SLOT_CHANGE_ACTION] = function()
 				-- A refused schedule is reported; an accepted one only opens the
 				-- picker later, so it is not a publication receipt.
 				if DeferredWork.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"),
@@ -574,10 +574,10 @@ function M.build(ctx)
 			local pinch = gestures.system_pinch_enabled()
 			local open_settings = gestures.open_system_gestures
 			local children = ManifestMenu.template_rows("gesture_system_macos_children", {
-				[require("settings.engine.keys").COMMAND.GESTURE_SYSTEM_OPEN_ENABLED_PINCH] = function(...) return open_settings(...) end,
-				[require("settings.engine.keys").COMMAND.GESTURE_SYSTEM_OPEN_DISABLED_PINCH] = function(...) return open_settings(...) end,
-				[require("settings.engine.keys").COMMAND.GESTURE_SYSTEM_OPEN_UNKNOWN_PINCH] = function(...) return open_settings(...) end,
-				[require("settings.engine.keys").COMMAND.GESTURE_SYSTEM_REFRESH] = function()
+				[require("settings._generated.keys").COMMAND.GESTURE_SYSTEM_OPEN_ENABLED_PINCH] = function(...) return open_settings(...) end,
+				[require("settings._generated.keys").COMMAND.GESTURE_SYSTEM_OPEN_DISABLED_PINCH] = function(...) return open_settings(...) end,
+				[require("settings._generated.keys").COMMAND.GESTURE_SYSTEM_OPEN_UNKNOWN_PINCH] = function(...) return open_settings(...) end,
+				[require("settings._generated.keys").COMMAND.GESTURE_SYSTEM_REFRESH] = function()
 					return gestures.refresh_system_gestures(ctx.updateMenu)
 				end,
 			}, {
@@ -623,11 +623,11 @@ function M.build(ctx)
 	-- renderer builds them from the declaration, right after the switch, and
 	-- this driver registers only the behavior.
 	render_ctx.commands = {}
-	render_ctx.commands[require("settings.engine.keys").COMMAND.GESTURES_TOGGLE] = toggle_gestures
-	render_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = cmd_scope_restore
-	render_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = cmd_scope_clear
-	render_ctx.commands[require("settings.engine.keys").COMMAND.SYSTEM_GESTURE_SETTINGS] = gestures.open_system_gestures
-	render_ctx.commands[require("settings.engine.keys").COMMAND.GESTURE_RECOMMENDED_INFO] = cmd_recommended_info
+	render_ctx.commands[require("settings._generated.keys").COMMAND.GESTURES_TOGGLE] = toggle_gestures
+	render_ctx.commands[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = cmd_scope_restore
+	render_ctx.commands[require("settings._generated.keys").COMMAND.SCOPE_CLEAR] = cmd_scope_clear
+	render_ctx.commands[require("settings._generated.keys").COMMAND.SYSTEM_GESTURE_SETTINGS] = gestures.open_system_gestures
+	render_ctx.commands[require("settings._generated.keys").COMMAND.GESTURE_RECOMMENDED_INFO] = cmd_recommended_info
 
 	local gm = ManifestMenu.build("gestures_menu", "Gestures", dyn_handlers, nil, render_ctx, providers)
 	local item = receive(gm, { gestures_enabled = function() return state.gestures or nil end })

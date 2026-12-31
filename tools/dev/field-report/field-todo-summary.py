@@ -54,7 +54,7 @@ _SHARED_IDS = [path_id for path_id in IDS if path_id.endswith(".shared")]
 if len(_SHARED_IDS) != 1:
     raise SystemExit(f"expected one .shared path id, found {_SHARED_IDS}")
 PRODUCT_NAMES = runpy.run_path(
-    os.path.join(REPO_ROOT, rel(_SHARED_IDS[0], "core/text/data/identifiers.py"))
+    os.path.join(REPO_ROOT, rel(_SHARED_IDS[0], "core/text/_generated/identifiers.py"))
 )["PRODUCT_NAMES"]
 _PLACEHOLDER = re.compile(r"\{@([a-z][a-z0-9_]*)\}")
 

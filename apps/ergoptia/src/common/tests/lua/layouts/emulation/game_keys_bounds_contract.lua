@@ -39,14 +39,14 @@ local function load_cases(helpers)
 	end)
 
 	helpers.it("refuses to load over a manifest that declares no choices", function()
-		local path = require("settings.engine.keys").KEY.LAYOUT_GAME_KEYS
+		local path = require("settings._generated.keys").KEY.LAYOUT_GAME_KEYS
 		for _, features in ipairs({ {}, { { path = path } }, { { path = path, enum_values = {} } },
 			{ { path = path, enum_values = "physical" } } }) do
-			local ok, failure = load_with("settings.engine.features.manifest_data", { features = features })
+			local ok, failure = load_with("settings._generated.manifest_data", { features = features })
 			helpers.assert_eq(ok, false)
 			helpers.assert_true(failure:find("no layout.game_keys choices", 1, true) ~= nil, failure)
 		end
-		local ok = load_with("settings.engine.features.manifest_data",
+		local ok = load_with("settings._generated.manifest_data",
 			{ features = { { path = path, enum_values = { "physical" } } } })
 		helpers.assert_eq(ok, true)
 	end)

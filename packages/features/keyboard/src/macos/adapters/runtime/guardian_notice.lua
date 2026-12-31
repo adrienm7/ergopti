@@ -29,7 +29,7 @@
 ---    announces itself twice.
 --- ==============================================================================
 
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local M = {}
 

@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 local ids = RepoPaths.ids
 local repo = driver:sub(1, #driver - #ids["ergoptia.macos"] - 1)
 local SCRIPT = repo .. "/" .. ids.tools .. "/diagnostics/native_notification_constructors/fixture.lua"
@@ -141,7 +141,7 @@ local function run(faults)
 	}
 	env.package = { path = "kept" }
 	env.require = function(name)
-		if name == "core.text.engine.repo_paths" then return RepoPaths end
+		if name == "core.text._generated.repo_paths" then return RepoPaths end
 		assert(name == "platform.focus.application_notifier", "unexpected module " .. name)
 		return notifier(world)
 	end

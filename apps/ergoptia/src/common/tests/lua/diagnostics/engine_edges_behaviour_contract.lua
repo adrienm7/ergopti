@@ -147,7 +147,7 @@ return function(helpers, shared_root)
 		helpers.it("dumps an empty table as no entry and titles the report", function()
 			helpers.assert_eq(IssueReport.dump({ k = {} }), "k: (none)")
 			local first = IssueReport.markdown({ warn_count = 0, err_count = 0 }, ""):match("^[^\n]*")
-			local name = require("core.text.engine.identifiers").app.display_name
+			local name = require("core.text._generated.identifiers").app.display_name
 			helpers.assert_eq(first, "# " .. name .. " diagnostics")
 		end)
 	end)

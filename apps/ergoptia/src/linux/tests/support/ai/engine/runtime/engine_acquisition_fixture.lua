@@ -19,7 +19,7 @@ local function with_owner(body, options)
 	local names = { "core.network.adapters.http_client", "ai.engine.settings.enable_admission", "ai.ui.enable_refusal",
 		"ai.engine.prediction.engine", "ai.engine.settings.profiles", "ai.engine.local_servers.model_inventory", "ai.engine.preferences",
 		"ai.engine.local_servers.local_servers", "ai.engine.settings.api_entries", "platform.input.keyboard_hook",
-		"core.process.adapters.shell_runner", "core.i18n.engine.i18n", "core.ui.engine.window_titles", "ai.engine.local_servers.runtime_factory" }
+		"core.process.adapters.shell_runner", "core.i18n.engine.i18n", "core.ui._generated.window_titles", "ai.engine.local_servers.runtime_factory" }
 	local previous = {}
 	for _, name in ipairs(names) do previous[name] = package.loaded[name] end
 	local world = { calls = {}, commits = {}, rejects = {}, changes = 0, cancels = {}, cancel_ok = true }
@@ -114,7 +114,7 @@ local function with_owner(body, options)
 			end,
 		}
 		package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
-		package.loaded["core.ui.engine.window_titles"] = { compose = function(value) return value end }
+		package.loaded["core.ui._generated.window_titles"] = { compose = function(value) return value end }
 		local Hook = helpers.load_module("platform.input.keyboard_hook")
 		package.loaded["ai.ui.enable_refusal"] = nil
 		return Hook

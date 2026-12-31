@@ -245,7 +245,7 @@ end
 --- @param words table The other words.
 --- @return boolean
 local function is_own_program(program, words)
-	local own = require("core.fs.engine.app_dirs").linux.folder_name
+	local own = require("core.fs._generated.app_dirs").linux.folder_name
 	for _, word in ipairs({ program, words[1] or "" }) do
 		local name = (NativePath.basename(word) or ""):lower()
 		-- The command, an AppImage named after it and its version, or the name the
@@ -277,7 +277,7 @@ function M.plan(request)
 		id = base .. "-" .. suffix
 		name = request.name .. " (" .. suffix .. ")"
 	end
-	local root = request.data_home .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/" .. catalogue.profile_folder .. "/" .. id
+	local root = request.data_home .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name .. "/" .. catalogue.profile_folder .. "/" .. id
 	local profile = root .. "/profile"
 	local window_class = catalogue.window_class_prefix .. id
 	local plan = {

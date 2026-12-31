@@ -312,7 +312,7 @@ local function with_slot_frame(locale, mutation, body)
 			get_locale = function() return locale end }
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = "linux",
-			manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 			json_decode = json.decode,
 			i18n = { get = translate, section = translate },
 			logger = helpers.make_logger_stub(),
@@ -465,7 +465,7 @@ helpers.describe("Linux rendered AI source refusal", function()
 					config = function() return path end,
 					config_home = function() return assert(path:match("^(.*)/[^/]+$")) end,
 					-- The storage adapter keeps storage.json in the default configuration folder.
-					default_config_dir = function() return assert(path:match("^(.*)/[^/]+$")) .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name end,
+					default_config_dir = function() return assert(path:match("^(.*)/[^/]+$")) .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name end,
 				}
 				package.loaded["ai.engine.preferences"] = nil
 				local llm, calls = fake_llm(false)

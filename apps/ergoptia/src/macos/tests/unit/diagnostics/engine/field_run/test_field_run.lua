@@ -26,7 +26,7 @@
 --- ==============================================================================
 
 -- The application folder names, from the generated app_dirs table.
-local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
@@ -284,7 +284,7 @@ helpers.describe("field run: developer source mode only", function()
 		local source = assert(helpers.read_driver_unit('require("diagnostics.engine.field_run.field_run").start('))
 		-- The installed signed app takes the clone only from ERGOPTI_FIELD_RUN_ROOT, which its launcher admits.
 		local root = source:find('local field_run_root = require("core.lifecycle.engine.dev_source").is_active() and '
-			.. 'require("core.lifecycle.engine.dev_source").root()\n\tor os.getenv(require("core.text.engine.identifiers").field_report.environment)', 1, true)
+			.. 'require("core.lifecycle.engine.dev_source").root()\n\tor os.getenv(require("core.text._generated.identifiers").field_report.environment)', 1, true)
 		helpers.assert_not_nil(root, "the root must come from developer source mode or the collector's variable only")
 		local gate = source:find('if type(field_run_root) == "string" and field_run_root ~= "" then', 1, true)
 		local start = source:find('require("diagnostics.engine.field_run.field_run").start(', 1, true)

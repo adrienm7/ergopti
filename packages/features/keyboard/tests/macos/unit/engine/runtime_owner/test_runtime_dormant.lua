@@ -57,7 +57,7 @@ helpers.describe("runtime-selected Karabiner paths", function()
 		helpers.assert_eq(paths.CLI, paths.OWNED.CLI)
 		-- The folder names come from the generated app_dirs data, the runtime's
 		-- single source: typed copies kept the names the runtime rename replaced.
-		local owned = require("core.fs.engine.app_dirs").owned_runtime
+		local owned = require("core.fs._generated.app_dirs").owned_runtime
 		helpers.assert_eq(paths.CLI, "/Library/Application Support/" .. owned.macos_system_folder_name
 			.. "/Runtime/bin/ergoptia_remap_cli")
 		helpers.assert_eq(paths.config_file_for("owned"), "~/Library/Application Support/"

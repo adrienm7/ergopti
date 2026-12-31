@@ -8,7 +8,7 @@
 --- remain individually unavailable without closing authoritative file gates.
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local M = {}
 local FIELDS = { personal_file_delay = "delay", personal_file_priority = "priority",
 	personal_file_color = "color", personal_file_tooltip = "show_tooltip" }

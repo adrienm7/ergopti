@@ -46,7 +46,7 @@
 
 local M = {}
 
-local AdapterErrors = require("diagnostics.engine.adapter_errors")
+local AdapterErrors = require("diagnostics._generated.adapter_errors")
 local Logger = require("core.logger.engine.logger")
 local Update = require("keyboard.adapters.runtime.vhid_update")
 

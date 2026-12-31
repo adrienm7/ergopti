@@ -20,7 +20,7 @@ local SHORTCUT_OWNERS = {
 	"shortcuts.ui.menu.utils",
 	"platform.input.send_input",
 	"menu.engine.native_presentation",
-	"core.ui.engine.window_titles",
+	"core.ui._generated.window_titles",
 	"menu.engine.native_presentation_core",
 	"core.i18n.engine.locale",
 	"core.i18n.engine.core",
@@ -157,7 +157,7 @@ helpers.describe("HS-033 shortcut prompt settlement propagation", function()
 			package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 			package.loaded["menu.engine.manifest_menu"] = assert(require("menu.engine.renderer").new({
 				platform = "hs",
-				manifest_path = function() return helpers.driver_root() .. "../common/menu/data/menu_manifest.json" end,
+				manifest_path = function() return helpers.driver_root() .. "../common/menu/_generated/menu_manifest.json" end,
 				json_decode = function(raw) return require("core.text.engine.json").decode(raw) end,
 				i18n = {get = function(key) return key end, section = function(key) return key end},
 				logger = package.loaded["core.logger.engine.logger"],

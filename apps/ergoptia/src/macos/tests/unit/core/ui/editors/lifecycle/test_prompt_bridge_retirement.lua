@@ -18,8 +18,8 @@ local function with_editor(scenario)
 		return helpers.with_stub_scope({
 			"ai.ui.prompt_editor", "core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.events.timer_scheduler", "core.ui.adapters.webview_result",
 			"core.timing.engine.deferred_work", "core.fs.engine.paths", "core.logger.engine.logger", "core.i18n.engine.locale", "core.logger.engine.log_folders",
-			"core.i18n.engine.core", "core.text.engine.json", "core.fs.adapters.json_codec", "diagnostics.engine.reports.redact", "core.ui.engine.window_titles",
-			"core.ui.engine.webview.presentation", "core.lifecycle.engine.launcher_environment", "core.logger.adapters.log_transport", "core.fs.engine.app_dirs",
+			"core.i18n.engine.core", "core.text.engine.json", "core.fs.adapters.json_codec", "diagnostics.engine.reports.redact", "core.ui._generated.window_titles",
+			"core.ui.engine.webview.presentation", "core.lifecycle.engine.launcher_environment", "core.logger.adapters.log_transport", "core.fs._generated.app_dirs",
 			"core.ui.engine.webview.i18n_seed", "tests.support.core.native_webview_close_fixture",
 		}, function()
 			local h = { windows = {}, retained = {}, deferred = {}, callbacks = {}, bridges = {}, saves = 0, unbinds = 0, errors = {}, native_delete_calls = 0 }

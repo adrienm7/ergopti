@@ -160,8 +160,8 @@ test('a runner that no longer marks the end of its tests is refused', async () =
 
 test('the runner still says which tests a module keeps', async () => {
 	await inSuite(
-		suite({ [TEST]: A, 'support/module_tests.ahk': 'IsModuleTest(File) => false\n' }, [
-			'#Include support/module_tests.ahk'
+		suite({ [TEST]: A, 'support/_generated/module_tests.ahk': 'IsModuleTest(File) => false\n' }, [
+			'#Include support/_generated/module_tests.ahk'
 		]),
 		(tests) => assert.match(openRunner(tests).write([TEST]), /^IsModuleTest\(\*\) => true$/m)
 	);

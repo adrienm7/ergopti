@@ -799,7 +799,7 @@ local INPUT_MODULES = {
 	"platform.input.text_sender", "platform.input.keyboard_geometry", "ai.engine.prediction.app_filter",
 	"hotstrings.engine.matcher.engine", "hotstrings.engine.matcher", "core.text.engine.utils", "core.text.engine.utils_core",
 	"core.lifecycle.engine.compat.utf8", "platform.input.keycodes.core", "layouts.engine.layers.control_signals", "tap_hold.engine.one_shot_shift_core",
-	"core.text.engine.unicode_case", "core.text.engine.unicode_case.init", "core.text.engine.unicode_case.data", "diagnostics.engine.reports.error_description", "core.text.engine.number_policy",
+	"core.text.engine.unicode_case", "core.text.engine.unicode_case.init", "core.text._generated.unicode_case_data", "diagnostics.engine.reports.error_description", "core.text.engine.number_policy",
 	"core.logger.engine.shim", "hotstrings.engine.catalogue.personal_files", "core.fs.engine.native_path", "core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.basic_string",
 	"keyboard.engine", "shortcuts.engine.keyboard_shortcuts",
 }

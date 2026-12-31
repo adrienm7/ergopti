@@ -28,7 +28,7 @@ const SOURCE = `${SRC}/common/core/timing/data/constants.toml`;
 const OUT = {
 	lua: `${SRC}/macos/_generated/registry_limits.lua`,
 	ahk: `${SRC}/windows/_generated/registry_limits.ahk`,
-	swift: `${SRC}/macos/launcher/Sources/${PRODUCTS.products.app.former[0].file_stem}/LauncherTimings.generated.swift`,
+	swift: `${SRC}/macos/launcher/Sources/${PRODUCTS.products.app.former[0].file_stem}/_generated/LauncherTimings.generated.swift`,
 	sh: `${SRC}/linux/_generated/launch_timings.sh`
 };
 const MAX_MS = 4294967;

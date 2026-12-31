@@ -16,27 +16,11 @@ yarn.lock
 # them (tools/build/generators/generators.cjs lists every output; test-prettier-ignore
 # keeps this list complete).
 **/_generated/
-# Feature inventory projections are owned by codegen-feature-inventory.cjs.
-**/docs/feature-inventory.md
-# Owned by codegen-user-features.cjs.
-**/docs/features.md
-**/docs/features.fr.md
-**/docs/behavior-inventory.md
-apps/ergoptia/src/common/core/ports/contracts.json
 apps/ergoptia/src/common/metrics/data/metrics_general_category_aliases.json
-apps/ergoptia/src/common/tests/corpus/keystats/roi_lowercase_vectors.json
-**/corpus/layouts/source/emulation.json
-**/corpus/layouts/source/source_emulation.json
-**/corpus/layouts/source/neo2_emulation.json
-**/corpus/layouts/source/ergopti_emulation.json
-**/corpus/layouts/source/context_emulation.json
 apps/ergoptia/src/common/core/network/native/go/native_http/managed_ollama_bootstrap.json
 apps/ergoptia/src/common/core/network/native/go/native_http/managed_ollama_environment.json
 apps/ergoptia/src/common/core/network/native/go/native_http/proxy_policy.json
-apps/ergoptia/src/common/menu/data/menu_manifest.json
-apps/ergoptia/src/common/ui/value_check.js
 apps/ergoptia/src/macos/ai/engine/managed-python-downloads.json
-**/docs/architecture.md
 **/docs/design/owned-runtimes.md
 # Owned by codegen-commit-scopes.cjs, which writes the commit scope list.
 .commitlintrc.json
@@ -328,19 +312,9 @@ docs/tooling/repo-paths.md
 .github/workflows/remap-runtime-build.yml
 .github/workflows/probe-macos-tis-cache.yml
 .github/workflows/rename-drill.yml
-# Owned by codegen-feature-requirements.cjs since it joined the generator registry.
-**/docs/design/feature-requirements.md
-# Owned by codegen-platform-parity.cjs.
-**/docs/platform-parity-table.md
-**/docs/phone-parity-table.md
 # Formatted by codegen-user-feature-lists.cjs, which writes their table of features.
 apps/ergoptia/README.md
 docs/gallery.md
-**/docs/feature-inventory.md
-# Owned by codegen-user-features.cjs.
-**/docs/features.md
-**/docs/features.fr.md
-packages/features/actions/catalog/_generated/availability.md
 packages/layout/layouts/catalog/common/index.json
 
 # The Claude skills tree is a generated mirror of .agents/skills

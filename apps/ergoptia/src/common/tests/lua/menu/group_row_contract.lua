@@ -136,7 +136,7 @@ local function with_physical_parent(driver, language, body)
 	local captions = assert(Json.decode(assert(file:read("*a"))))
 	assert(file:close())
 	local menu = assert(Renderer.new({ platform = driver == "macos" and "hs" or "linux",
-		manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 		json_decode = Json.decode, i18n = { get = function(key) return captions[key] or key end,
 			section = function(key) return captions[key] or key end },
 		logger = { error = function() end, warn = function() end } }))

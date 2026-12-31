@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local Port = require("tests.support.ai.profile_outcome_port")
 local World = require("tests.support.ai.settings_outcome_world")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 local Registry = require("ai.engine.settings.profile_registry_codec")
 
 local USERS, APPS = Keys.LLM_USER_PROFILES, Keys.LLM_APP_PROFILE_OVERRIDES

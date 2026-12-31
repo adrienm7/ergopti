@@ -15,12 +15,12 @@ local MODULES = { "diagnostics.ui.log_export", "core.logger.engine.logger", "cor
 	"core.fs.engine.zip_writer", "diagnostics.adapters.log_export_files", "clipboard.adapters.clipboard",
 	"diagnostics.ui.healthcheck.report", "platform.focus.application_notifier" }
 
-local AppDirs = require("core.fs.engine.app_dirs")
-local PREFIX = require("core.logger.engine.log_export_data").name_prefix
+local AppDirs = require("core.fs._generated.app_dirs")
+local PREFIX = require("core.logger._generated.log_export_data").name_prefix
 
 local STAMP = { year = 2027, month = 1, day = 5, hour = 4, min = 3, sec = 2 }
 local LOG_NAME = AppDirs.files.unified_prefix .. "2027-01-05" .. AppDirs.files.extension
-local ARCHIVE = PREFIX .. "2027-01-05_04-03-02" .. require("core.logger.engine.log_export_data").extension
+local ARCHIVE = PREFIX .. "2027-01-05_04-03-02" .. require("core.logger._generated.log_export_data").extension
 
 --- Loads the export with recording effects over one logs folder.
 --- @param setup table Overrides of the scripted world.

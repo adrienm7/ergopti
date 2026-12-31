@@ -1370,8 +1370,8 @@ core-shared	{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	130	stat
 core-shared	{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	160	statement	retire(record, "page_nonce")	do end	
 core-shared	{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	181	statement	retire(record, "timer")	do end	
 core-shared	{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	241	statement	pcall(callback)	do end	
-core-shared	{ergoptia.shared}/core/ui/engine/window_titles.lua	97	statement	error("window_titles: no UI app " .. tostring(name), 2)	do end	
-core-shared	{ergoptia.shared}/core/ui/engine/window_titles.lua	98	statement	error("window_titles: the UI app ids are read-only", 2)	do end	
+core-shared	{ergoptia.shared}/core/ui/_generated/window_titles.lua	97	statement	error("window_titles: no UI app " .. tostring(name), 2)	do end	
+core-shared	{ergoptia.shared}/core/ui/_generated/window_titles.lua	98	statement	error("window_titles: the UI app ids are read-only", 2)	do end	
 core-text-a	{ergoptia.shared}/core/text/engine/json.lua	24	statement	error("JSON null is immutable", 2)	do end	
 core-text-a	{ergoptia.shared}/core/text/engine/json.lua	367	statement	error("JSON source receipts are immutable", 2)	do end	
 core-text-b	{ergoptia.shared}/core/text/engine/toml_codec/writer.lua	617	statement	table.insert(L, line)	do end	
@@ -2041,7 +2041,7 @@ diagnostics-windows	{ergoptia.windows}/platform/system/vision/screen_vision.ahk	
 diagnostics-windows	{ergoptia.windows}/platform/system/vision/screen_vision.ahk	187	assignment	Removed := 0	(removed)	
 diagnostics-windows	{ergoptia.windows}/platform/system/vision/screen_vision.ahk	211	assignment	Limit := Integer(Newest[1]) - TimingsGet("screen_vision", "capture_keep_requests")	(removed)	
 diagnostics-windows	{ergoptia.windows}/platform/system/vision/screen_vision.ahk	224	statement	LoggerError("ScreenVision", "The screen vision worker exited ({1}).", ExitCode)	(removed)	
-diagnostics	{ergoptia.shared}/diagnostics/engine/adapter_errors.lua	152	statement	error("adapter_errors is read-only", 2)	do end	
+diagnostics	{ergoptia.shared}/diagnostics/_generated/adapter_errors.lua	152	statement	error("adapter_errors is read-only", 2)	do end	
 diagnostics	{ergoptia.shared}/diagnostics/engine/control_driver_control.lua	354	statement	write(M.result_text(spec, fields))	do end	
 diagnostics	{ergoptia.shared}/diagnostics/engine/field_run/in_app.lua	203	statement	opts.logger.info(opts.log, "In-app field run %s requested from the menu.", id)	do end	
 diagnostics	{ergoptia.shared}/diagnostics/engine/field_run/session_core.lua	75	assignment	deadline = spec.deadline_seconds.default	do end	

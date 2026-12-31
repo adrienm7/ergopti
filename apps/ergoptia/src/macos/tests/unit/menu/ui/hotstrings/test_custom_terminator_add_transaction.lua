@@ -104,7 +104,7 @@ local function with_fixture(outcome, callback, locale)
 		}
 		local command_renderer = assert(require("menu.engine.renderer").new({
 			platform = "hs",
-			manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 			json_decode = function(raw)
 				local value = require("core.fs.adapters.json_codec").decode(raw)
 				if outcome == "config_shared_label" and type(value.hotstrings_delays_menu) == "table" then

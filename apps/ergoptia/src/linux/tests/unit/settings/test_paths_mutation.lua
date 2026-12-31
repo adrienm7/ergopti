@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 local Doubles = require("tests.support.settings.module_doubles")
 
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local CONFIG_KEY, LOGS_KEY = "paths.config_dir", "paths.logs_dir"
 local DEFAULT_CONFIG, DEFAULT_LOGS = "/cfg/" .. FOLDER, "/state/" .. FOLDER .. "/logs"
 local BASES = { HOME = "/home/u", XDG_CONFIG_HOME = "/cfg", XDG_DATA_HOME = "/data", XDG_CACHE_HOME = "/cache",
@@ -278,7 +278,7 @@ helpers.describe("user directories: logs folder", function()
 			helpers.assert_eq({ Paths.is_app_folder_name(FOLDER), Paths.is_app_folder_name("logs"), Paths.is_app_folder_name(nil) },
 				{ true, false, false })
 			-- A former Linux folder name is the application's too (2026-12-16).
-			local former = require("core.fs.engine.app_dirs").migration.former_linux[1]
+			local former = require("core.fs._generated.app_dirs").migration.former_linux[1]
 			helpers.assert_eq(Paths.normalize_logs_dir("/x/" .. former), "/x/" .. former)
 		end)
 	end)

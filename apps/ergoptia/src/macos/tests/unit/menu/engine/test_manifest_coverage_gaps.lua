@@ -42,7 +42,7 @@ local FIRST_EXPLAINED_PATH = "script.alt_gr_is_kana_remap"
 -- is an absence macOS must ship. Counting against them, not against a floor,
 -- keeps a table that collapsed to a handful from passing the split assertions
 -- while staying exact when a parity decision legitimately removes a setting.
-local MANIFEST_DATA = "settings.engine.features.manifest_data"
+local MANIFEST_DATA = "settings._generated.manifest_data"
 
 
 

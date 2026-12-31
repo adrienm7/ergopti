@@ -34,7 +34,7 @@
 
 local M = {}
 
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local Core = require("settings.engine.migration.legacy_folder_migration_core")
 local NativePath = require("core.fs.engine.native_path")
 local Rows = require("settings.engine.migration.legacy_folder_rows")

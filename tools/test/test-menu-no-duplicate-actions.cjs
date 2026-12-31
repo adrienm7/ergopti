@@ -46,7 +46,7 @@ const MANIFEST = path.join(
 	'src',
 	'common',
 	'menu',
-	'data',
+	'_generated',
 	'menu_manifest.json'
 );
 const PLATFORMS = ['ahk', 'hs', 'linux'];

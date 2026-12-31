@@ -5,7 +5,7 @@
  * MODULE: Architecture Diagram Generator
  * DESCRIPTION:
  * Auto-generates a Mermaid architecture diagram from port specs, domain specs,
- * and adapter file listings. Writes the output to docs/architecture.md.
+ * and adapter file listings. Writes the output to docs/_generated/architecture.md.
  *
  * FEATURES & RATIONALE:
  * 1. Source-driven: reads spec file names and adapter listings directly from
@@ -39,7 +39,7 @@ const { REPO_ROOT, shared } = require('../../lib/paths.cjs');
 // repo root) pointed at nothing, so the diagram silently regenerated empty.
 const PORTS_DIR = shared('core', 'ports');
 const DOMAIN_DIR = shared('core', 'text', 'data', 'domain');
-const OUT_FILE = path.join(REPO_ROOT, 'apps', 'ergoptia', 'docs', 'architecture.md');
+const OUT_FILE = path.join(REPO_ROOT, 'apps', 'ergoptia', 'docs', '_generated/architecture.md');
 const DRIVERS_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src');
 
 // Prefix used in Mermaid node IDs to avoid reserved-keyword collisions
@@ -272,12 +272,12 @@ function wrapMarkdown(mermaid) {
 	// daily is a gate people learn to re-run and commit past without reading, and
 	// the next time it fires for a real reason it gets the same treatment.
 	//
-	// The information is not lost: `git log -1 apps/ergoptia/docs/architecture.md`
+	// The information is not lost: `git log -1 apps/ergoptia/docs/_generated/architecture.md`
 	// gives the date it was last regenerated, and gives it accurately, which the
 	// stamp did not — it recorded when the generator ran, not when the output
 	// last changed.
 	return [
-		'<!-- apps/ergoptia/docs/architecture.md -->',
+		'<!-- apps/ergoptia/docs/_generated/architecture.md -->',
 		'<!-- AUTO-GENERATED — do not edit by hand. Run: npm run gen:diagram -->',
 		'',
 		'# Architecture Overview',

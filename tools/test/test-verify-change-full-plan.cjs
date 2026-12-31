@@ -261,7 +261,7 @@ for (const gate of ['report-style', 'ahk-encoding', 'ahk-suite', 'ahk-parse', 'a
 for (const file of [
 	repoPaths.rel('ergoptia.docs', 'memory/windows-ahk.md'),
 	'.agents/skills/verify-change/SKILL.md',
-	repoPaths.rel('ergoptia.docs', 'architecture.md'),
+	repoPaths.rel('ergoptia.docs', '_generated/architecture.md'),
 	'docs/audits/ahk/report.md',
 	'docs/audits/performance/probe.json'
 ]) {

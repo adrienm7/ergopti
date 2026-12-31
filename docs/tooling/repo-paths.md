@@ -15,7 +15,7 @@ baselines that only shrink.
 | Node tools, gates, build | `const { rel, abs, expand } = require('#paths')`; `require('#products').name('app', 'file_stem')`. `#paths` is a package.json subpath import.           |
 | Site (SvelteKit) | `vite.config.js` reads `kit.files.src` from the manifest; `kit.files.assets` is `.site-static/`, which `tools/build/site/build-site-static.cjs` (predev, prebuild) assembles from the manifest's `public` map, so URLs survive a folder move. |
 | Python                   | `tools/lib/_generated/repo_paths.py` (`IDS`, `PRODUCTS`, `repo_root()`, `rel()`); `tools/lib/paths.py` derives from it.                                 |
-| Lua                      | `common/core/text/engine/repo_paths.lua` (`ids`, `products`).                                                                                          |
+| Lua                      | `common/core/text/_generated/repo_paths.lua` (`ids`, `products`).                                                                                          |
 | AutoHotkey               | `windows/_generated/repo_paths.ahk` (`RepoPaths.Ids`, `RepoPaths.Products`, `RepoPaths.RepoRoot()`, `RepoPaths.Abs()`).                                 |
 | Shell                    | `tools/lib/repo_root.sh` (`repo_root` marker walk) then `. tools/lib/_generated/paths.env` (`P_<ID>`, `PRODUCT_<PRODUCT>_<FIELD>`).                     |
 | PowerShell               | `Import-Module tools/lib/RepoPaths.psm1` (`Get-RepoRoot`, `Get-RepoPath`).                                                                              |

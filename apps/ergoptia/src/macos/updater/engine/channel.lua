@@ -27,7 +27,7 @@ local M = {}
 local Logger  = require("core.logger.engine.logger")
 local Updater = require("updater.engine")
 local UpdateLauncher = require("updater.adapters.update_launcher")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "updater.channel"
 

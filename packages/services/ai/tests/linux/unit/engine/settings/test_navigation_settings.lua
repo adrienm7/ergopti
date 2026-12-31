@@ -124,7 +124,7 @@ helpers.describe("tray (linux): shared prediction modifier rows", function()
 				package.loaded["settings.engine.paths"] = { config = function() return path end,
 					config_home = function() return assert(path:match("^(.*)/[^/]+$")) end,
 					-- The storage adapter keeps storage.json in the default configuration folder.
-					default_config_dir = function() return assert(path:match("^(.*)/[^/]+$")) .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name end }
+					default_config_dir = function() return assert(path:match("^(.*)/[^/]+$")) .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name end }
 				package.loaded["onboarding.ui.menu_start_at_login"] = {
 					enabled = function() return false end,
 					command_available = function() return true end,
@@ -137,7 +137,7 @@ helpers.describe("tray (linux): shared prediction modifier rows", function()
 					package.loaded["core.i18n.engine.i18n"], i18n = localized, localized
 				end
 				local native_menu = assert(require("menu.engine.renderer").new({
-					platform = "linux", manifest_path = function() return helpers.driver_root() .. "/../common/menu/data/menu_manifest.json" end,
+					platform = "linux", manifest_path = function() return helpers.driver_root() .. "/../common/menu/_generated/menu_manifest.json" end,
 					json_decode = function(raw)
 						local root = assert(Json.decode(raw))
 						if variant == "reverse" then root.llm_navigation_rows[1], root.llm_navigation_rows[2] = root.llm_navigation_rows[2], root.llm_navigation_rows[1]; root.llm_navigation_rows[1].i18n = "button.cancel" end
@@ -226,7 +226,7 @@ helpers.describe("tray (linux): shared prediction modifier rows", function()
 		local input = assert(io.open(root .. "core/i18n/data/locale_order.json", "r"))
 		local locales = assert(Json.decode(input:read("*a"))).order; input:close()
 		helpers.assert_eq(#locales, 21)
-		local manifest_file = assert(io.open(helpers.driver_root() .. "/../common/menu/data/menu_manifest.json", "r"))
+		local manifest_file = assert(io.open(helpers.driver_root() .. "/../common/menu/_generated/menu_manifest.json", "r"))
 		local definitions = assert(Json.decode(manifest_file:read("*a"))).llm_navigation_rows; manifest_file:close()
 		local corpus_file = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/menus/llm_navigation_rows.json", "r"))
 		local expected = assert(Json.decode(corpus_file:read("*a"))).rows; corpus_file:close()

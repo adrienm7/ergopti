@@ -15,7 +15,7 @@ local ConfigOutdated = require("settings.engine.migration.outdated")
 local Manifest = require("menu.engine.manifest_reader")
 local AppIdentity = require("ai.engine.policy.app_identity")
 local NEVER_MS = require("ai.engine.request_plan.debounce").NEVER_MS
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
 
 -- Exported so the menu offers the same choice the file stores.

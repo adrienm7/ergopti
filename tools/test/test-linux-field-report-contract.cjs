@@ -56,9 +56,9 @@ const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/field-report/collect-linux-field-report.sh';
 const FIELD_GIT = 'tools/dev/field-report/field-report-git.sh';
 const MAC_SCRIPT = 'tools/dev/field-report/collect-macos-field-report.sh';
-const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.sh';
+const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/_generated/identifiers.sh';
 const IDENTIFIERS_JSON = 'apps/ergoptia/src/common/core/text/data/identifiers.json';
-const APP_DIRS = 'apps/ergoptia/src/common/core/fs/engine/app_dirs.lua';
+const APP_DIRS = 'apps/ergoptia/src/common/core/fs/_generated/app_dirs.lua';
 const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
 const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
 const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
@@ -325,7 +325,7 @@ runChecks(
 			for (const text of [collector, fs.readFileSync(path.join(ROOT, MAC_SCRIPT), 'utf8')]) {
 				assert.match(
 					text,
-					/^\. "\$REPO_ROOT\/apps\/ergoptia\/src\/common\/core\/text\/data\/identifiers\.sh"$/m
+					/^\. "\$REPO_ROOT\/apps\/ergoptia\/src\/common\/core\/text\/_generated\/identifiers\.sh"$/m
 				);
 				assert.match(text, /^\. "\$REPO_ROOT\/tools\/dev\/field-report\/field-report-git\.sh"$/m);
 			}
@@ -335,7 +335,7 @@ runChecks(
 
 		check("the logs folder and file names are the driver's own", () => {
 			assert.match(collector, /require\("settings\.engine\.paths"\)\.get_logs_dir\(\)/);
-			assert.match(collector, /require\("core.fs.engine.app_dirs"\)/);
+			assert.match(collector, /require\("core.fs._generated.app_dirs"\)/);
 			assert.doesNotMatch(
 				collector.replace(/^\s*#.*$/gm, ''),
 				new RegExp(`${LOG_FILES.main}|\\.local/state|${LOG_FILES.bootstrap.replace('.', '\\.')}`),

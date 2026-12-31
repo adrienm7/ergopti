@@ -98,7 +98,7 @@ helpers.describe("AI agent settings state", function()
 	helpers.it("starts each setting at its manifest default", function()
 		with_world(nil, function(_, runner)
 			local Manifest = require("menu.engine.manifest_reader")
-			local Keys = require("settings.engine.keys")
+			local Keys = require("settings._generated.keys")
 			runner.reset()
 			for key, path in pairs({
 				llm_agent_system1 = Keys.KEY.LLM_AGENT_SYSTEM1, llm_agent_system2 = Keys.KEY.LLM_AGENT_SYSTEM2,

@@ -32,7 +32,7 @@
 local M = {}
 
 -- The package's file names and wire markers (_shared/core/text/data/identifiers.json).
-local Names = require("core.text.engine.identifiers").bytecode_package
+local Names = require("core.text._generated.identifiers").bytecode_package
 M.MANIFEST = Names.manifest
 M.BUNDLE = Names.bundle
 local FORMAT = Names.format

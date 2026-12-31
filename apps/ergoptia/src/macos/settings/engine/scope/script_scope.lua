@@ -6,7 +6,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local Runtime = require("settings.engine.scope.script_scope_runtime")
 local Transaction = require("settings.engine.scope.transaction")
 local Fenced = require("settings.engine.scope.fenced_transaction")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 --- Native settings alias of each directly declared script row.
 local ALIAS_NAMES = {

@@ -69,7 +69,7 @@ local text_acts = require("shortcuts.engine.actions.text")
 
 local Keycodes               = require("platform.input.keycodes")
 local ControlSentinels       = require("hotstrings.engine.expander.control_sentinels")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 -- The control-sentinel listener slot the wheel bindings track the layer with.
 local LAYER_WHEEL_LISTENER = "shortcuts.layer_wheel"

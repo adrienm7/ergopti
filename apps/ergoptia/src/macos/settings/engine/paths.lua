@@ -51,7 +51,7 @@ local NativePath = require("core.fs.engine.native_path")
 local text_utils = require("core.text.engine.utils")
 local FileSystem = require("core.fs.adapters.file_system")
 local TomlCodec  = require("core.text.engine.toml.codec")
-local AppDirs    = require("core.fs.engine.app_dirs")
+local AppDirs    = require("core.fs._generated.app_dirs")
 local LogFolders = require("core.logger.engine.log_folders")
 local LOG        = "config_paths"
 

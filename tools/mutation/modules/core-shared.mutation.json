@@ -2729,14 +2729,14 @@
 			"reason": "One nil and two nils read the same to every caller of the menu face."
 		},
 		{
-			"file": "{ergoptia.shared}/core/ui/engine/window_titles.lua",
+			"file": "{ergoptia.shared}/core/ui/_generated/window_titles.lua",
 			"source": "if type(app_id) ~= \"string\" or type(presentation_id) ~= \"string\" or type(platform) ~= \"string\" then return nil end",
 			"original": "type(app_id) ~= \"string\" or type(presentation_id) ~= \"string\" or type(platform) ~= \"string\"",
 			"replacement": "false",
 			"reason": "A non-string identity or platform matches no declaration, so the later lookups answer nil anyway."
 		},
 		{
-			"file": "{ergoptia.shared}/core/ui/engine/window_titles.lua",
+			"file": "{ergoptia.shared}/core/ui/_generated/window_titles.lua",
 			"source": "if type(app_id) ~= \"string\" or type(presentation_id) ~= \"string\" or type(platform) ~= \"string\" then return nil end",
 			"original": "or",
 			"replacement": "and",
@@ -2744,7 +2744,7 @@
 			"reason": "Neither the table of the apps nor an app holds a key that is not a text: another type of either identity finds nothing and answers nil."
 		},
 		{
-			"file": "{ergoptia.shared}/core/ui/engine/window_titles.lua",
+			"file": "{ergoptia.shared}/core/ui/_generated/window_titles.lua",
 			"source": "if type(app_id) ~= \"string\" or type(presentation_id) ~= \"string\" or type(platform) ~= \"string\" then return nil end",
 			"original": "or",
 			"replacement": "and",
@@ -2752,14 +2752,14 @@
 			"reason": "An app holds no key that is not a text and no platform is named by another type: either one finds nothing and answers nil."
 		},
 		{
-			"file": "{ergoptia.shared}/core/ui/engine/window_titles.lua",
+			"file": "{ergoptia.shared}/core/ui/_generated/window_titles.lua",
 			"source": "if type(presentation_id) ~= \"string\" or type(kind) ~= \"string\" or type(platform) ~= \"string\" then return nil end",
 			"original": "type(presentation_id) ~= \"string\" or type(kind) ~= \"string\" or type(platform) ~= \"string\"",
 			"replacement": "false",
 			"reason": "A non-string identity or platform matches no declaration, so the later lookups answer nil anyway."
 		},
 		{
-			"file": "{ergoptia.shared}/core/ui/engine/window_titles.lua",
+			"file": "{ergoptia.shared}/core/ui/_generated/window_titles.lua",
 			"source": "if type(presentation_id) ~= \"string\" or type(kind) ~= \"string\" or type(platform) ~= \"string\" then return nil end",
 			"original": "or",
 			"replacement": "and",
@@ -2767,7 +2767,7 @@
 			"reason": "The native table holds no key that is not a text, and every entry has a kind: a missing identity or kind finds nothing and answers nil."
 		},
 		{
-			"file": "{ergoptia.shared}/core/ui/engine/window_titles.lua",
+			"file": "{ergoptia.shared}/core/ui/_generated/window_titles.lua",
 			"source": "if type(presentation_id) ~= \"string\" or type(kind) ~= \"string\" or type(platform) ~= \"string\" then return nil end",
 			"original": "or",
 			"replacement": "and",

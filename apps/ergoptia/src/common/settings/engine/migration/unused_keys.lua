@@ -55,7 +55,7 @@ local BOM           = string.char(0xEF, 0xBB, 0xBF)
 local math_type     = math.type
 
 local RootCleanup = require("core.text.engine.toml_codec.cleanup_roots")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local root_receipts = setmetatable({}, { __mode = "k" })
 
 local function protected_root(root)

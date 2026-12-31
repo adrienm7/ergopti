@@ -45,7 +45,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local ScriptChords = require("keyboard.engine.layers.script_chords")
 local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local AiActions = require("shortcuts.engine.ai_actions")
 
 local LOG = "shortcuts.engine.script_chords"

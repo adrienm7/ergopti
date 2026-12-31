@@ -77,7 +77,7 @@ local function reader_stubs(calls, decoded, mark)
 	end }
 	stubs["ai.engine.preferences"] = { mark_config_read = function(got_decoded, key, got_mark, admit)
 		helpers.assert_true(got_decoded == decoded and got_mark == mark, "preferences arguments")
-		helpers.assert_eq(key, require("settings.engine.keys").KEY.LLM_MODELS_SELECTED)
+		helpers.assert_eq(key, require("settings._generated.keys").KEY.LLM_MODELS_SELECTED)
 		calls[#calls + 1] = "ai.engine.preferences"
 		accepts = { admit("ollama"), admit("other") }
 	end }

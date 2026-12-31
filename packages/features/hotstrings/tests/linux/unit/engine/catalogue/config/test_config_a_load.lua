@@ -272,7 +272,7 @@ end)
 helpers.describe("common autocorrection without an acknowledged override file", function()
 	helpers.it("loads everything else at start and reports it missing", function()
 		local Manifest = require("menu.engine.manifest_reader")
-		local Keys = require("settings.engine.keys")
+		local Keys = require("settings._generated.keys")
 		local id = Manifest.declared_section_entries(Keys.KEY.HOTSTRINGS_AUTOCORRECTION)[1].id
 		World.run(function(w)
 			World.write(w.config_path, "[hotstrings.groups]\nautocorrection = true\nsfb = true\n"

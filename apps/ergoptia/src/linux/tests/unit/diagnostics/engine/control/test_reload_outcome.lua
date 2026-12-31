@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 
 -- The application folder under every XDG base, from the shared registry.
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local Json = require("core.text.engine.json")
 local Policy = require("diagnostics.engine.control_driver_control")
 local DriverControl = require("core.lifecycle.engine.driver_control")

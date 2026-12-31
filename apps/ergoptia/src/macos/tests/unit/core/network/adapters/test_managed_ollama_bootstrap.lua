@@ -2,7 +2,7 @@
 --- Actual shared choices and the production adapter; native ports are modeled.
 
 -- The application folder names, from the generated app_dirs table.
-local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 local TARGET = "/owned/home/Library/Application Support/" .. APP_FOLDER .. "/ollama-native-http"
 local SOURCE = "/Applications/Ollama.app/Contents/Resources/ollama"

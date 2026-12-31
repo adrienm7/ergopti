@@ -12,7 +12,7 @@
 --- ==============================================================================
 
 local Conflicts = require("hotstrings.engine.language_conflicts")
-local LEAF = require("settings.engine.keys").LEAF
+local LEAF = require("settings._generated.keys").LEAF
 local LanguageMenu = require("hotstrings.engine.language_menu")
 local Languages = require("hotstrings.engine.languages")
 local LocaleTable = require("_generated.locale_table")

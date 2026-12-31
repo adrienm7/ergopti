@@ -169,7 +169,7 @@ end)
 helpers.describe("installer bytecode and origin", function()
 	helpers.it("(install-compile) runs the shipped compiler on the activated root", function()
 		in_scratch(function(dir)
-			local compiler = require("core.text.engine.identifiers").bytecode_package.compiler
+			local compiler = require("core.text._generated.identifiers").bytecode_package.compiler
 			local folder = (dir .. "/" .. compiler):match("^(.*)/")
 			sh("mkdir -p \"" .. folder .. "\"")
 			write(dir .. "/" .. compiler, "local f = io.open(arg[1] .. '/compiled', 'w') f:write(arg[1]) f:close()\n")

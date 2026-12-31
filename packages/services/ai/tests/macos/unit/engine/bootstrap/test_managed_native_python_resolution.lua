@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.ai.bootstrap_unit_fixture")
 
-local APP = require("core.fs.engine.app_dirs").macos.support_relative
+local APP = require("core.fs._generated.app_dirs").macos.support_relative
 local ARM = "cpython-3.11.18-macos-aarch64-none/bin/python3.11"
 local INTEL = "cpython-3.11.18-macos-x86_64-none/bin/python3.11"
 local SECOND = 1e9
@@ -28,7 +28,7 @@ local function with_resolver(world, callback)
 	local ok, failure = xpcall(function()
 		Fixture.with_module("ai.engine.bootstrap.managed_native_python", {
 			["ai.adapters.python_interpreter"] = { resolve = function() return world.system end },
-			["core.lifecycle.engine.core.managed_python_locator"] = locator,
+			["core.lifecycle._generated.managed_python_locator"] = locator,
 			["ai.adapters.native_python_probe"] = {
 				get = function(...)
 					world.gets[#world.gets + 1] = table.pack(...)

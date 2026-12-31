@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 
 -- The application folder under every XDG base, from the shared registry.
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local Json = require("core.text.engine.json")
 local Policy = require("diagnostics.engine.control_driver_control")
 local DriverControl = require("core.lifecycle.engine.driver_control")
@@ -232,7 +232,7 @@ helpers.describe("Linux local driver control", function()
 			local parts = { "$" .. base }
 			for _, segment in ipairs(SPEC.folders[platform].segments) do
 				-- Each OS spells its own application folder (`Ergopti` on macOS).
-				parts[#parts + 1] = segment == "{app}" and require("core.fs.engine.app_dirs")[platform].folder_name or segment
+				parts[#parts + 1] = segment == "{app}" and require("core.fs._generated.app_dirs")[platform].folder_name or segment
 			end
 			return table.concat(parts, "/")
 		end

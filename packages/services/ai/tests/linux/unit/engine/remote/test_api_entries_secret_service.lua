@@ -491,7 +491,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 	helpers.it("keeps the stored items' application value across a product rename (linux-api-key-secret-service)", function()
 		-- 1.2.0 renamed the product (Ergopti+ to Ergoptia): items stored before
 		-- carry application=ErgoptiPlus and must stay found after the rename.
-		local Identifiers = require("core.text.engine.identifiers")
+		local Identifiers = require("core.text._generated.identifiers")
 		local product = Identifiers.app.name
 		Identifiers.app.name = "Ergoptia"
 		local tool, dir = stand_in("exit 0")

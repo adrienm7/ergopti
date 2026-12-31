@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The hotstrings settings window offers the same 14 colours on the three
 --- drivers, from one source (common/core/ui/data/native_theme.toml, generated into
---- common/core/ui/engine/native_theme_data.lua). This contract holds the macOS and Linux
+--- common/core/ui/_generated/native_theme_data.lua). This contract holds the macOS and Linux
 --- drivers to that list: the names and their order are the Windows picker's,
 --- every colour is a six-digit hex and names itself through a locale key.
 ---
@@ -27,7 +27,7 @@ local EXPECTED_NAMES = {
 --- Registers the palette checks.
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
-	local palette = require("core.ui.engine.native_theme_data").hotstring_palette
+	local palette = require("core.ui._generated.native_theme_data").hotstring_palette
 	helpers.describe("hotstring colour palette", function()
 		helpers.it("offers the 14 colours of the Windows picker, in its order", function()
 			local names = {}

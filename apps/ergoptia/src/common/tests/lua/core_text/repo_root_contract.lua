@@ -11,7 +11,7 @@
 local M = {}
 
 local RepoRoot = require("core.text.engine.repo_root")
-local ids = require("core.text.engine.repo_paths").ids
+local ids = require("core.text._generated.repo_paths").ids
 
 -- A tracked file that sits at the repository root in every layout.
 local ROOT_FILE = "manifest/paths.json"

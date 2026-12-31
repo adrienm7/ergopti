@@ -132,7 +132,7 @@ local function menu_controls(Settings, paused, reordered)
 	local observations = { writes = 0, redraws = 0 }
 	local renderer = assert(require("menu.engine.renderer").new({
 		platform = "linux",
-		manifest_path = function() return paths.shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return paths.shared("menu/_generated/menu_manifest.json") end,
 		json_decode = function(raw)
 			local value = assert(require("core.text.engine.json").decode(raw))
 			if reordered == "config_shared_label" then

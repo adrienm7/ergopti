@@ -166,7 +166,7 @@ assert(Shell.run(prepare), "the live daemon configuration must be prepared befor
 -- The AI configured as a user would leave it after "Add an API": enabled, the
 -- API backend selected, one entry in the private keys file.
 if LLM_PORT then
-	local config_dir = home .. "/.config/" .. require("core.fs.engine.app_dirs").linux.folder_name
+	local config_dir = home .. "/.config/" .. require("core.fs._generated.app_dirs").linux.folder_name
 	os.execute("mkdir -p '" .. config_dir .. "'")
 	local keys = io.open(config_dir .. "/api_keys.json", "w")
 	keys:write(string.format('{"version":1,"active_id":"live","entries":[{"id":"live","provider":"openai_compat",'

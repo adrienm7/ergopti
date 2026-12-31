@@ -457,7 +457,7 @@ helpers.describe("tray_menu: a missing logo file is said, not swapped (tray-05)"
 		luv.fs_rmdir(root .. "/tray")
 		luv.fs_rmdir(root)
 		helpers.assert_eq(paused_icon, "", "a paused daemon drawn with the running logo looks running")
-		helpers.assert_eq(paused_missing, root .. "/tray/data/ergopti_tray_paused.png",
+		helpers.assert_eq(paused_missing, root .. "/tray/_generated/ergopti_tray_paused.png",
 			"the missing file is named for the log")
 		helpers.assert_eq(running_icon, running)
 		helpers.assert_eq(running_missing, nil)
@@ -468,7 +468,7 @@ helpers.describe("tray_menu: a missing logo file is said, not swapped (tray-05)"
 		local logger = helpers.make_logger_stub()
 		logger.error = function(_, message, ...) errors[#errors + 1] = string.format(message, ...) end
 		package.loaded["core.logger.engine.shim"] = logger
-		local missing = "/usr/lib/ergopti/_shared/tray/data/ergopti_tray_paused.png"
+		local missing = "/usr/lib/ergopti/_shared/tray/_generated/ergopti_tray_paused.png"
 		package.loaded["tray.protocol"] = {
 			resolve_tray_icon = function(_, paused)
 				if paused then return "", missing end

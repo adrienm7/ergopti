@@ -10,7 +10,7 @@
 
 local M = {}
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local MANAGED_KEYS = {
 	"ERGOPTI_KEYBOARD_GEOMETRY_V1",

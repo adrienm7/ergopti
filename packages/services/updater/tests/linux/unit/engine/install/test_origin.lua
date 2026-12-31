@@ -16,7 +16,7 @@ local Installer = helpers.load_module("updater.engine.installer")
 local InstallOrigin = helpers.load_module("updater.engine.install_origin")
 local DaemonRestart = helpers.load_module("core.lifecycle.engine.reload.daemon_restart")
 local Restarter = helpers.load_module("updater.engine.restarter")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local MOUNT = "/tmp/.mount_ErgoptMCHmGI"
 local APPIMAGE = "/home/user/Applications/Ergoptia-x86_64.AppImage"

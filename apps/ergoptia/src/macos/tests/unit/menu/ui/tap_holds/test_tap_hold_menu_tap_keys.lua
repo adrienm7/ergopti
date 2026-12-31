@@ -197,7 +197,7 @@ helpers.describe("a tap key's pick", function()
 			helpers.assert_eq({ prompt.binding, prompt.action, prompt.spec, prompt.picked, prompt.commit },
 				{ "tap_key__left", "typed", "text", "collected", "commit port" })
 			helpers.assert_eq(prompt.publication.publishes_assignment, true)
-			helpers.assert_eq(prompt.publication.section, require("settings.engine.keys").KEY.SHORTCUTS_TAP_KEYS)
+			helpers.assert_eq(prompt.publication.section, require("settings._generated.keys").KEY.SHORTCUTS_TAP_KEYS)
 			helpers.assert_eq(prompt.publication.key, "left")
 			world.ctx.updateMenu = nil
 			helpers.assert_eq(deferred.work(), true)

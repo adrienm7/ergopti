@@ -43,7 +43,7 @@ local LOG = "core.ui.ui.webview_manager"
 local UNFOCUSED_APPS = { error_dialog = true }
 
 -- The generated shared policy owns branding for every native host.
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 
 -- These receipts prepare page content only; GTK keeps the app's generic caption.
 local ContextLookupOwner = rawget(WindowTitles, "presentation_for_app")
@@ -76,7 +76,7 @@ function M.prepare_app_contextual_title(presentation_id, suffix, source_opts)
 	local core_get, core_current = rawget(Core, "get"), rawget(Core, "current_locale")
 	local function owners_live()
 		return request_plain() and getmetatable(M) == nil and rawget(package.loaded, "core.ui.ui.webview_manager") == M
-			and getmetatable(WindowTitles) == nil and rawget(package.loaded, "core.ui.engine.window_titles") == WindowTitles
+			and getmetatable(WindowTitles) == nil and rawget(package.loaded, "core.ui._generated.window_titles") == WindowTitles
 			and getmetatable(Presentation) == nil and rawget(package.loaded, "core.ui.engine.webview.presentation") == Presentation
 			and getmetatable(I18n) == nil and rawget(package.loaded, "core.i18n.engine.i18n") == I18n
 			and getmetatable(Locale) == nil and rawget(package.loaded, "core.i18n.engine.locale") == Locale
@@ -619,7 +619,7 @@ function M.show(app_name, active_locale, contextual_receipt)
 		local ok, I18n = pcall(require, "core.i18n.engine.i18n")
 		active_locale = ok and type(I18n.get_locale) == "function" and I18n.get_locale() or nil
 		if type(active_locale) ~= "string" or active_locale == "" then
-			active_locale = require("core.text.engine.identifiers").locales.system_fallback
+			active_locale = require("core.text._generated.identifiers").locales.system_fallback
 		end
 	end
 

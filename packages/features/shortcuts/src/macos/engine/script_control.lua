@@ -50,7 +50,7 @@ local ScriptChords = require("keyboard.engine.layers.script_chords")
 local AiActions = require("shortcuts.engine.ai_actions")
 local ChordCatalogue = require("keyboard.engine.layers.script_chord_catalogue")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "shortcuts.script_control"
 

@@ -615,7 +615,7 @@ for (const [id, reference] of Object.entries(REFERENCE)) {
 		fs.readFileSync(path.join(CORPUS_DIR, 'composition.json'), 'utf8')
 	);
 	const corpus = JSON.parse(fs.readFileSync(path.join(CORPUS_DIR, 'vectors.json'), 'utf8'));
-	const committed = fs.readFileSync(path.join(CORPUS_DIR, 'composed.keylayout'), 'utf8');
+	const committed = fs.readFileSync(path.join(CORPUS_DIR, '_generated/composed.keylayout'), 'utf8');
 	const built = buildOrFail(declaration, 'corpus composition');
 	if (built) {
 		const compiled = Composer.serialize(built, TABLE);

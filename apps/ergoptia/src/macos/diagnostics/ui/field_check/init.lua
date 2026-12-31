@@ -67,7 +67,7 @@ M.SHARED_ROWS = {
 }
 
 --- The « Lancer le field report » row and the title of its report (the row's own label).
-M.FIELD_REPORT_ROW = require("settings.engine.keys").COMMAND.FIELD_REPORT
+M.FIELD_REPORT_ROW = require("settings._generated.keys").COMMAND.FIELD_REPORT
 M.FIELD_REPORT_TITLE = "menu.debug." .. M.FIELD_REPORT_ROW
 
 --- Reads and decodes one bundled JSON declaration; a missing or broken file raises.

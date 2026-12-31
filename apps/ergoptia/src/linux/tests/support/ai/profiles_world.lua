@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 local RecordingLogger = require("tests.support.ai.engine.runtime.recording_logger")
 
 local M = {}

@@ -46,7 +46,7 @@ class CanonicalCorpusTests(unittest.TestCase):
                     self.assertEqual(parsed.to_canonical(), vector["canonical"])
 
     def test_the_composer_layout_parses_to_the_pinned_canonical_form(self):
-        text = (COMPOSER_DIR / "composed.keylayout").read_text(encoding="utf-8")
+        text = (COMPOSER_DIR / "_generated/composed.keylayout").read_text(encoding="utf-8")
         pinned = json.loads((CORPUS_DIR / "composed.canonical.json").read_text(encoding="utf-8"))[
             "canonical"
         ]

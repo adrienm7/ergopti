@@ -86,7 +86,7 @@ local function choose(parameter, clicked, refusal, picked)
 	end, section = function(key) return key end }
 	local renderer = assert(require("menu.engine.renderer").new({
 		platform = "hs",
-		manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 		json_decode = require("core.text.engine.json").decode,
 		i18n = package.loaded["core.i18n.engine.i18n"], logger = helpers.make_logger_stub(),
 	}))
@@ -193,7 +193,7 @@ local function with_status_refresh(options, callback)
 			section = function(key) return strings[key] or key end }
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = options.platform or "hs",
-			manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 			json_decode = require("core.text.engine.json").decode, i18n = i18n, logger = helpers.make_logger_stub(),
 		}))
 		local fixture = { corpus = corpus, strings = strings, renderer = renderer, root = renderer.get_root(),

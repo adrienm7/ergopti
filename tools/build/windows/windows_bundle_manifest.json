@@ -143,7 +143,7 @@
 		{
 			"name": "other-driver-data",
 			"globs": [
-				"apps/ergoptia/src/common/tray/data/**",
+				"apps/ergoptia/src/common/tray/**/*.png",
 				"apps/ergoptia/src/common/ai/adapters/python/**",
 				"apps/ergoptia/src/common/ai/data/managed_python_release.json",
 				"apps/ergoptia/src/common/layouts/data/keycodes/evdev.json",

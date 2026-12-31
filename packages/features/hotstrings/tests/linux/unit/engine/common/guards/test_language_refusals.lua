@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local Conflicts = require("hotstrings.engine.language_conflicts")
 
-local MANIFEST = "settings.engine.features.manifest_data"
+local MANIFEST = "settings._generated.manifest_data"
 local MODULE = "hotstrings.engine.language_conflicts"
 
 --- Loads a private copy of the module over another manifest.

@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Keys = require("settings.engine.keys")
+local Keys = require("settings._generated.keys")
 local VersionLabel = require("updater.engine.version_label")
 local Schedule = require("updater.engine.schedule")
 local LastCheck = require("updater.engine.last_check")

@@ -56,7 +56,7 @@ local TITLE_KEYS = {
 }
 
 local SEPARATOR = "---"
-local MANIFEST_RELATIVE = "menu/data/menu_manifest.json"
+local MANIFEST_RELATIVE = "menu/_generated/menu_manifest.json"
 
 
 

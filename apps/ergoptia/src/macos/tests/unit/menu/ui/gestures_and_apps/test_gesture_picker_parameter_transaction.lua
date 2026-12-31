@@ -74,7 +74,7 @@ local function with_picker(options, callback)
 		-- only the original fixture's parent-provider capture controlled.
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = "hs",
-			manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 			json_decode = require("core.text.engine.json").decode,
 			i18n = package.loaded["core.i18n.engine.i18n"], logger = logger,
 		}))

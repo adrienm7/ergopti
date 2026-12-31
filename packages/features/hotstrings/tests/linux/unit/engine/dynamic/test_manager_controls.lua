@@ -14,8 +14,8 @@ local World = require("tests.support.hotstrings.dynamic_manager_world")
 local Engine = require("hotstrings.engine.dynamic.core")
 local Prefix = require("hotstrings.engine.dynamic.prefix_rules")
 
-local SECONDS = require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS
-local CODE = require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED
+local SECONDS = require("settings._generated.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS
+local CODE = require("settings._generated.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED
 
 local function family(id) return "hotstrings.dynamic." .. id .. ".enabled" end
 

@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Keys = require("settings.engine.keys")
+local Keys = require("settings._generated.keys")
 local World = require("tests.unit.updater.ui.menu_about.menu_about_world")
 
 local function built(body, setup)

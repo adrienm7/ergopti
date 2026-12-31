@@ -33,7 +33,7 @@ function M.with_manifest(content, logger, callback)
 			package.loaded["core.logger.engine.logger"] = logger or helpers.make_logger_stub()
 			local renderer = helpers.load_with_stubs("menu.engine.manifest_menu")
 			package.loaded["core.fs.engine.paths"].shared = function(relative)
-				assert(relative == "menu/data/menu_manifest.json", "unexpected manifest fixture path")
+				assert(relative == "menu/_generated/menu_manifest.json", "unexpected manifest fixture path")
 				return path
 			end
 			renderer.invalidate_cache()

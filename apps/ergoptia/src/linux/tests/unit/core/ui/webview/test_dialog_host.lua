@@ -325,7 +325,7 @@ h.describe("tray three-way question (dialog-extra-button)", function()
 	--- @param result table { ok, output, reason, status } exec_checked returns.
 	--- @return string|nil answer, string|nil command
 	local function choose(result)
-		local Errors = require("diagnostics.engine.adapter_errors")
+		local Errors = require("diagnostics._generated.adapter_errors")
 		local Shell = require("core.process.adapters.shell_runner")
 		local saved_modal, saved_dialogs = package.loaded["core.ui.ui.modal"], package.loaded["menu.ui.builder.dialogs"]
 		package.loaded["core.ui.ui.modal"] = { run = function(fn) return fn() end }
@@ -349,7 +349,7 @@ h.describe("tray three-way question (dialog-extra-button)", function()
 		local answer, command = choose({ ok = true, output = "" })
 		h.assert_eq(answer, "ok")
 		h.assert_true(command:find(" --question ", 1, true) ~= nil, command)
-		local caption = require("core.text.engine.utils_core").shell_quote(require("core.ui.engine.window_titles").compose("T"))
+		local caption = require("core.text.engine.utils_core").shell_quote(require("core.ui._generated.window_titles").compose("T"))
 		h.assert_true(command:find("--title=" .. caption, 1, true) ~= nil, "the caption is branded: " .. command)
 		h.assert_true(command:find("--ok-label='Use'", 1, true) ~= nil, command)
 		h.assert_true(command:find("--extra-button='Uninstall'", 1, true) ~= nil, command)
@@ -508,7 +508,7 @@ h.describe("owned dialog host launch modes (dialog-host-shared-names)", function
 		local package_root = base .. "/ergopti"
 		copy_module("core.ui.ui.dialog_host", package_root)
 		copy_resolver(package_root)
-		copy_module("core.text.engine.identifiers", package_root .. "/_shared")
+		copy_module("core.text._generated.identifiers", package_root .. "/_shared")
 		copy_shared_probe(package_root .. "/_shared")
 		local bare_code, bare = run_guarded(CLEAN .. " LUA_PATH=';;'", package_root .. "/" .. host_relative)
 		local exported = package_root .. "/?.lua;" .. package_root .. "/_shared/?.lua;;"
@@ -526,7 +526,7 @@ h.describe("owned dialog host launch modes (dialog-host-shared-names)", function
 		local install = base .. "/a;b?c"
 		copy_module("core.ui.ui.dialog_host", install .. "/linux")
 		copy_module("core.lifecycle.engine.literal_module_loader", install .. "/linux")
-		copy_module("core.text.engine.identifiers", install .. "/_shared")
+		copy_module("core.text._generated.identifiers", install .. "/_shared")
 		local code, recorded = run_guarded(CLEAN .. " LUA_PATH=';;' ERGOPTI_LITERAL_DRIVER_ROOT=" .. quote(install .. "/linux")
 			.. " ERGOPTI_LITERAL_SHARED_ROOT=" .. quote(install .. "/_shared"), install .. "/linux/" .. host_relative)
 		os.execute("rm -rf " .. quote(base))

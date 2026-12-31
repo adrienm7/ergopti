@@ -26,7 +26,7 @@ local M = {}
 
 local hs = hs
 local Logger = require("core.logger.engine.logger")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local LOG = "hotstrings.adapters.template_desktop"
 

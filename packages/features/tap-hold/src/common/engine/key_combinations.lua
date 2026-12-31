@@ -16,7 +16,7 @@ local M = {
 -- KEY_COMBINATION_CHORD_REFUSED_ACTIONS.
 M.CHORD_REFUSED_EVERYWHERE = { one_shot_shift = true, sticky_shift = true }
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local function id(value)
 	return type(value) == "string" and value:match("^[a-z][a-z0-9_]*$") ~= nil
 end
@@ -157,7 +157,7 @@ function M.chord_settings(values)
 	assert(type(values) == "table", "declared chord settings required")
 	-- The shared value schema owns the bounds: a whole number of milliseconds.
 	local delay = require("settings.engine.value_check").require_value(nil,
-		require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS, values.simultaneous_threshold_ms)
+		require("settings._generated.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS, values.simultaneous_threshold_ms)
 	assert(type(values.combo_symmetric) == "boolean", "chord symmetry must be an exact boolean")
 	return { simultaneous_threshold_ms = delay, combo_symmetric = values.combo_symmetric }
 end

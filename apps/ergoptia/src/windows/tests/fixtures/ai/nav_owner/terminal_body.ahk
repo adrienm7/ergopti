@@ -11,7 +11,7 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\library_standins.ahk
-#Include %A_LineFile%\..\..\..\..\support\terminal_registration_fixtures.ahk
+#Include %A_LineFile%\..\..\..\..\support\_generated\terminal_registration_fixtures.ahk
 
 
 

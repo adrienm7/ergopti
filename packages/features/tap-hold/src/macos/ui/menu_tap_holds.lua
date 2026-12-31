@@ -45,8 +45,8 @@ local LOG         = "menu.tap_holds"
 
 local i18n        = require("core.i18n.engine.i18n")
 local text_utils  = require("core.text.engine.utils")
-local WindowTitles = require("core.ui.engine.window_titles")
-local ConfigKeys = require("settings.engine.keys")
+local WindowTitles = require("core.ui._generated.window_titles")
+local ConfigKeys = require("settings._generated.keys")
 
 local ValueCheck = require("settings.engine.value_check")
 local TitleStatus = require("menu.ui.title_status")

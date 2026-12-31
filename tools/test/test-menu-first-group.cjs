@@ -45,7 +45,7 @@ const MANIFEST = path.join(
 	'src',
 	'common',
 	'menu',
-	'data',
+	'_generated',
 	'menu_manifest.json'
 );
 

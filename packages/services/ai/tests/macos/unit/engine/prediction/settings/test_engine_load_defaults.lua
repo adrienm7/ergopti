@@ -94,7 +94,7 @@ helpers.describe("prediction engine: the state it starts in", function()
 
 	helpers.it("waits for hotstrings as the manifest says until the menu chooses", function()
 		Runtime.with_engine({}, function(world)
-			local keys = require("settings.engine.keys")
+			local keys = require("settings._generated.keys")
 			local entry = require("menu.engine.manifest_reader")
 				.find_entry_by_path(keys.KEY.LLM_TRIGGER_WHILE_HOTSTRING_TOOLTIP)
 			helpers.assert_type(entry.default, "string")

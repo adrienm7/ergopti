@@ -16,7 +16,7 @@
 
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local uv = require("luv")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local ProcessRunner = require("core.process.adapters.runner")

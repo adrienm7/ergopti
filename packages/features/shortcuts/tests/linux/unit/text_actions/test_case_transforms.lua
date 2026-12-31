@@ -324,7 +324,7 @@ helpers.describe("CapsWord selection checkbox ownership", function()
 	for _, vector in ipairs(corpus.platforms) do
 		helpers.it("keeps the existing " .. vector.platform .. " platform boundary (selection-caps-word)", function()
 			local renderer = assert(require("menu.engine.renderer").new({ platform = vector.platform,
-				manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+				manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 				json_decode = require("core.text.engine.json").decode, i18n = require("core.i18n.engine.i18n"),
 				logger = require("core.logger.engine.shim"),
 			}))
@@ -462,7 +462,7 @@ helpers.describe("shared selection case command ownership", function()
 	for _, vector in ipairs(corpus.platforms) do
 		helpers.it("keeps " .. vector.platform .. " selection command placement (selection-case-command)", function()
 			local renderer = assert(require("menu.engine.renderer").new({ platform = vector.platform,
-				manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+				manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 				json_decode = require("core.text.engine.json").decode, i18n = require("core.i18n.engine.i18n"), logger = require("core.logger.engine.shim"),
 			}))
 			local commands, getters = {}, {}
@@ -631,7 +631,7 @@ helpers.describe("shared selection helper command ownership", function()
 	for _, vector in ipairs(corpus.platforms) do
 		helpers.it("preserves " .. vector.platform .. " placement (selection-helper-command)", function()
 			local renderer = assert(require("menu.engine.renderer").new({ platform = vector.platform,
-				manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+				manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 				json_decode = require("core.text.engine.json").decode, i18n = require("core.i18n.engine.i18n"), logger = require("core.logger.engine.shim"),
 			}))
 			local commands, getters, calls = {}, {}, 0
@@ -853,7 +853,7 @@ helpers.describe("shared selection presentation boundaries", function()
 		local native_platform, count = platform, expected_count
 		helpers.it("keeps the truthful " .. native_platform .. " boundary projection without an action", function()
 			local renderer = assert(require("menu.engine.renderer").new({ platform = native_platform,
-				manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+				manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 				json_decode = require("core.text.engine.json").decode, i18n = require("core.i18n.engine.i18n"), logger = require("core.logger.engine.shim"),
 			}))
 			for _, section in ipairs(fragments) do

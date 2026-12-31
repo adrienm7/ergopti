@@ -13,14 +13,14 @@ COMPANION_PATH = "tools/diagnostics/macos/number-row/number_row_current_network_
 CORE_PATH = "tools/diagnostics/macos/number-row/number_row_native_causal.py"
 POSITIVE_PATH = "tools/diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py"
 FIXED_SOURCE_PINS = {
-    CORE_PATH: "8163e2f3794b502a84ab7745592c995efe5d8e7edc9cf38693c84f9b159f302e",
+    CORE_PATH: "6fe116a62349ca65ddb07b157d670b2a6c966b31c06eb36d36bad1869cd99ae8",
     POSITIVE_PATH: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-    "tools/diagnostics/macos/number-row/generate_number_row_source_composition.py": "3ee9d462389eda9d2fa2ffbbb622c4f2b43c6782f79519b249a04adf9eb9f06d",
-    "tools/diagnostics/macos/number-row/prepare_number_row_native_causal.py": "b7855406b2fef3dbabe40582f608da0605451ac64372be648fcdda845621dd21",
-    "tools/diagnostics/macos/number-row/tests/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
-    "tools/diagnostics/macos/number-row/tests/test_number_row_source_composition.py": "128322539031e7f3b79f71910055eee72b88c327947e58829c4f6439dc606fb9",
+    "tools/diagnostics/macos/number-row/generate_number_row_source_composition.py": "3215746ffa93fa6d14004ab13564ab7d995ca27de9f7735a801bf7d5c5b68b8b",
+    "tools/diagnostics/macos/number-row/prepare_number_row_native_causal.py": "5ab628d69945f04e98c3cf0afe00ea1f9c35773d044315d44de90a38e8848ae5",
+    "tools/diagnostics/macos/number-row/tests/test_number_row_native_causal.py": "2fbf2919b1f4874cdc4f772dd53a19fb9313ad62de2eca4f8de0e6f2d8400406",
+    "tools/diagnostics/macos/number-row/tests/test_number_row_source_composition.py": "dfac98eae65feaa161edb70c3560fe230d95c93295a02e77eb2e732fb7de91df",
     "tools/diagnostics/macos/xctest/tis_evidence_transport.cjs": "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8",
-    "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471",
+    "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": "015b731b97eea9bbff8b51ab854e75f530da4afe0c2702d942fb0deb82941ba6",
     "tools/diagnostics/fixtures/number-row-native-causal/g5-source-approvals.json.raw": "2e69bd4901a50172c5e5bcba0ca0af1947bca699618d67af81085d8446b8d52e",
 }
 

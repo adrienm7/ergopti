@@ -286,7 +286,7 @@ local function lifecycle_specs(world)
 		},
 		["updater.engine"] = { is_local_source = function() return false end },
 		["platform.focus.running_application"] = { by_bundle_id = function() return nil end },
-		["core.text.engine.identifiers"] = { field_report = { environment = "ERGOPTI_FIELD_RUN_ROOT" } },
+		["core.text._generated.identifiers"] = { field_report = { environment = "ERGOPTI_FIELD_RUN_ROOT" } },
 	}
 end
 
@@ -311,7 +311,7 @@ local function environment_specs(world)
 		["core.fs.adapters.legacy_folder_migration"] = { stop_on_failure = function() return false end },
 		["core.fs.adapters.storage"] = { get = function() return nil end },
 		["core.fs.adapters.toml_cache"] = { stats = function() return { hits = 1, misses = 2, writes = 3, enabled = true } end },
-		["core.fs.engine.app_dirs"] = { macos = { cache_relative = "Library/Caches/Probe" } },
+		["core.fs._generated.app_dirs"] = { macos = { cache_relative = "Library/Caches/Probe" } },
 		["core.fs.engine.dir"] = { entries = function(path) return world.dirs[path] or {} end },
 		["core.fs.engine.native_path"] = {
 			directory_prefix = function(path) return path:match("^(.*/)") end,
@@ -379,7 +379,7 @@ local function service_specs(world, options)
 			find_entry_by_path = function() return { default = "INFO" } end,
 			default_for = function(key) return "default:" .. key end,
 		},
-		["settings.engine.keys"] = {
+		["settings._generated.keys"] = {
 			KEY = { SCRIPT_LOG_LEVEL = "log_level", HOTSTRINGS_TRIGGER_CHAR = "trigger_char",
 				LLM_ENABLED = "llm_enabled", LAYOUT_VIRTUAL_KEYBOARD = "virtual_keyboard" },
 			LEAF = { LOG_LEVEL = "log_level_leaf" },

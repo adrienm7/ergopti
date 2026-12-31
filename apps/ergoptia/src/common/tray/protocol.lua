@@ -41,7 +41,7 @@ local WholeFile = require("core.fs.engine.whole_file")
 --- tools/test/test-linux-tray-icon-assets.cjs.
 local ICONS = {
 	active = "/tray/data/ergopti_tray.png",
-	paused = "/tray/data/ergopti_tray_paused.png",
+	paused = "/tray/_generated/ergopti_tray_paused.png",
 }
 
 --- Finds the bundled tray icon of a pause state.

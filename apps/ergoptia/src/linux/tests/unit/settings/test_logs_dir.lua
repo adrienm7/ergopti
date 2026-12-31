@@ -29,7 +29,7 @@
 local helpers = require("tests.helpers")
 
 -- The application folder under every XDG base, from the shared registry.
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 --- Runs `body` with controlled environment variables and bootstrap storage.
 --- @param env table Variables returned by os.getenv (others fall through).
@@ -70,7 +70,7 @@ helpers.describe("logs folder resolution (logs-dir-resolver)", function()
 		with_paths({ XDG_STATE_HOME = "/state" }, {}, function(paths, _, values)
 			for _, root in ipairs({ "/", "///" }) do
 				helpers.assert_true(paths.set_logs_dir(root))
-				local app = "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+				local app = "/" .. require("core.fs._generated.app_dirs").linux.folder_name
 				helpers.assert_eq(values["paths.logs_dir"], app)
 				helpers.assert_eq(paths.get_logs_dir(), app)
 			end

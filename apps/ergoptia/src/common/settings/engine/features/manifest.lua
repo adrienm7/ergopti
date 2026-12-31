@@ -22,7 +22,7 @@
 ---    partial manifest.
 --- ==============================================================================
 
-local Data = require("settings.engine.features.manifest_data")
+local Data = require("settings._generated.manifest_data")
 local TableUtil = require("core.text.engine.table_util")
 
 local M = {}

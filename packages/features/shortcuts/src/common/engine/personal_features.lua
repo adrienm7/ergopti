@@ -29,7 +29,7 @@
 
 local M = {}
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 --- Config prefix of the saved switches: [shortcuts.personal].
 M.PATH_PREFIX = ConfigKeys.KEY.SHORTCUTS .. "." .. ConfigKeys.LEAF.PERSONAL

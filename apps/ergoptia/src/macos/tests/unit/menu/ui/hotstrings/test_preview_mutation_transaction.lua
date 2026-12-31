@@ -15,7 +15,7 @@ local helpers = require("tests.helpers")
 --- a new preview switch moves the expectation with it.
 --- @return number
 local function frame_rows()
-	local fh = assert(io.open(require("core.fs.engine.paths").shared("menu/data/menu_manifest.json"), "rb"))
+	local fh = assert(io.open(require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json"), "rb"))
 	local manifest = assert(require("core.fs.adapters.json_codec").decode(fh:read("*a")))
 	fh:close()
 	local count = 0
@@ -76,7 +76,7 @@ local function with_fixture(outcome, callback, translate, declaration_label, sel
 		translate = translate or function(key) return key end
 		package.loaded["core.i18n.engine.i18n"] = { get = translate }
 		local renderer = assert(require("menu.engine.renderer").new({ platform = "hs",
-			manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 			json_decode = function(raw)
 				local decoded = require("core.fs.adapters.json_codec").decode(raw)
 				if declaration_label and decoded[section] then

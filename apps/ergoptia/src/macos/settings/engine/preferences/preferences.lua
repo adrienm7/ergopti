@@ -65,7 +65,7 @@ local Logger    = require("core.logger.engine.logger")
 local FileSystem = require("core.fs.adapters.file_system")
 local MetadataCommandStats = require("diagnostics.adapters.metadata_command_stats")
 local Manifest = require("menu.engine.manifest_reader")
-local LEAF = require("settings.engine.keys").LEAF
+local LEAF = require("settings._generated.keys").LEAF
 local HotstringLanguages = require("hotstrings.engine.languages")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local ChoiceCatalogue = require("hotstrings.engine.matcher.choice_catalogue")
@@ -88,7 +88,7 @@ local InlineUpdates = require("core.text.engine.toml_codec.inline_updates")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
 local LOG       = "preferences"
 local OperationReporter = require("diagnostics.engine.operation_reporter")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local MetricsState = require("metrics.engine.state_keys")
 
 
@@ -155,7 +155,7 @@ local KEY_MAP = {
 	dynamichotstrings_enabled            = { sec = "hotstrings", path = "dynamic", key = "enabled"      },
 	dynamichotstrings_user_code_enabled  = { sec = "hotstrings", path = "dynamic.user_code", key = "enabled" },
 	dynamichotstrings_user_code_time_activation_seconds = {
-		sec = "hotstrings", path = "dynamic.user_code", key = require("settings.engine.keys").LEAF.TIME_ACTIVATION_SECONDS,
+		sec = "hotstrings", path = "dynamic.user_code", key = require("settings._generated.keys").LEAF.TIME_ACTIVATION_SECONDS,
 	},
 	-- The manifest keeps hotstrings.dynamic.date as a feature row: mapping the
 	-- boolean onto the row itself saved a bare `date = false` (field ledger L20).
@@ -260,7 +260,7 @@ local KEY_MAP = {
 	-- ── Shortcuts ──────────────────────────────────────────────────────────
 	shortcuts                            = { sec = "shortcuts", key = "enabled"              },
 	chatgpt_url                          = { sec = "shortcuts"                                },
-	script_control_enabled               = { sec = "shortcuts", path = require("settings.engine.keys").LEAF.SCRIPT_CONTROL, key = "chords_enabled" },
+	script_control_enabled               = { sec = "shortcuts", path = require("settings._generated.keys").LEAF.SCRIPT_CONTROL, key = "chords_enabled" },
 	caps_word_idle_timeout_seconds       = { sec = "shortcuts", path = "caps_word", key = ConfigKeys.LEAF.IDLE_TIMEOUT_SECONDS },
 	caps_word_terminators                = { sec = "shortcuts", path = "caps_word", key = "terminators" },
 
@@ -1655,7 +1655,7 @@ local function prepare_inline_updates(source, updates, root)
 		for _, row in ipairs(updates) do
 			local path = require("core.text.engine.toml_codec.key_path").parse(row.section, true)
 			if path then path[#path + 1] = row.key end
-			if path and #path == 3 and path[1] == "llm" and path[2] == "models" and path[3] == require("settings.engine.keys").LEAF.USER_MODELS then
+			if path and #path == 3 and path[1] == "llm" and path[2] == "models" and path[3] == require("settings._generated.keys").LEAF.USER_MODELS then
 				-- A scope's neutral list is not an explicit obsolete-entry cleanup.
 				assert(row.delete or type(row.value) == "table" and next(row.value) == nil,
 					"Obsolete user model list 'llm.models.user_models' requires manual source cleanup before replacement")

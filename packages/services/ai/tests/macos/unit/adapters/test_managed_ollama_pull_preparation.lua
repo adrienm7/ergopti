@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local APP_DIRS = require("core.fs.engine.app_dirs").macos
+local APP_DIRS = require("core.fs._generated.app_dirs").macos
 local Pull = require("tests.support.ai.managed_pull_receipt_fixture")
 local PYTHON = Pull.PYTHON
 local RETRY = Pull.RETRY

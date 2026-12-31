@@ -87,7 +87,7 @@ local function run_action(label, outcome, options)
 
 	local native_renderer = assert(require("menu.engine.renderer").new({
 		platform = "hs",
-		manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 		json_decode = function(raw)
 			local value = require("core.fs.adapters.json_codec").decode(raw)
 			if options.reorder then

@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local function message_of(err) return (tostring(err):gsub("^.-:%d+: ", "")) end
 -- Loaded with the real logger before any case swaps the logging shim.
 require("settings.engine.scope.owner")
-require("settings.engine.keys")
+require("settings._generated.keys")
 require("menu.engine.manifest_reader")
 
 local KEY = "script.confirm_quit"

@@ -25,14 +25,14 @@ const { loadLayoutSource } = require('../../lib/layouts/layout-source.cjs');
 const ROOT = path.resolve(__dirname, '../../..');
 const CORPUS = 'apps/ergoptia/src/common/tests/corpus/layouts/source';
 const OUTPUTS = [
-	['emulation_source.toml', 'emulation.json'],
-	['source.toml', 'source_emulation.json'],
-	['neo2_source.toml', 'neo2_emulation.json'],
-	['context_source.toml', 'context_emulation.json']
+	['emulation_source.toml', '_generated/emulation.json'],
+	['source.toml', '_generated/source_emulation.json'],
+	['neo2_source.toml', '_generated/neo2_emulation.json'],
+	['context_source.toml', '_generated/context_emulation.json']
 ];
 const PLATFORMS = ['macos', 'linux', 'windows'];
 // The Ergopti layouts: the structured source and the registry's .keylayout files.
-const ERGOPTI_OUTPUT = 'ergopti_emulation.json';
+const ERGOPTI_OUTPUT = '_generated/ergopti_emulation.json';
 const ERGOPTI_SOURCE = repoPaths.rel('layouts.registry', 'ergopti', 'sources', 'ergopti.toml');
 const ERGOPTI_REGISTRY = [
 	['ergopti', 'iso'],

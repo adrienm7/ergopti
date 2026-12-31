@@ -201,7 +201,7 @@ helpers.describe("system actions commands (system-handlers)", function()
 	helpers.it("asks a question naming the action, with its two buttons", function()
 		with_actions({}, function(Actions)
 			local quote = require("core.process.adapters.shell_runner").quote
-			local Titles = require("core.ui.engine.window_titles")
+			local Titles = require("core.ui._generated.window_titles")
 			local message = Fixture.text("dialog.confirm_action.message"):gsub("{1}", function() return "Empty 100%" end)
 			local expected = require("core.ui.ui.native_dialog").command()
 				.. " --question --no-markup --default-cancel --title="

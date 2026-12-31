@@ -36,7 +36,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 local ShortcutCatalogue = require("shortcuts.engine.catalogue")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "shortcuts.engine.tap_keys"
 

@@ -18,7 +18,7 @@ local M = {}
 local helpers = require("tests.helpers")
 local Doubles = require("tests.support.settings.module_doubles")
 
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 --- The instant every backup name of a scenario carries.
 M.STAMP = "20260102-030405"

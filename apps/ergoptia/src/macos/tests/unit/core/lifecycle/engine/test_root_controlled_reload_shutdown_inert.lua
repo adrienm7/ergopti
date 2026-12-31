@@ -17,7 +17,7 @@ local helpers = require("tests.helpers")
 local EXPANSION_DELAY = require("menu.engine.manifest_reader").default_for("hotstrings.expansion_delay")
 -- The declared log level the root chunk restores at boot (init.lua), read the
 -- same way.
-local LOG_LEVEL_PATH = require("settings.engine.keys").KEY.SCRIPT_LOG_LEVEL
+local LOG_LEVEL_PATH = require("settings._generated.keys").KEY.SCRIPT_LOG_LEVEL
 local LOG_LEVEL_ENTRY = require("menu.engine.manifest_reader").find_entry_by_path(LOG_LEVEL_PATH)
 
 local MODULE_NAMES = {

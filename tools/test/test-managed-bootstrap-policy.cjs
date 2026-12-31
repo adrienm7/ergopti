@@ -17,7 +17,7 @@ const serveEnvironment = fs.readFileSync(
 const generated = fs.readFileSync(
 	path.join(
 		root,
-		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift'
+		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/ManagedBootstrapPolicy.generated.swift'
 	),
 	'utf8'
 );
@@ -178,7 +178,7 @@ function topLevelPolicyTypes(source) {
 function assertPolicyOwners(sources) {
 	const expected = new Map([
 		['ManagedBootstrapPolicy', 'ManagedBootstrapDownload.swift'],
-		['ManagedNetworkBootstrapPolicy', 'ManagedBootstrapPolicy.generated.swift']
+		['ManagedNetworkBootstrapPolicy', '_generated/ManagedBootstrapPolicy.generated.swift']
 	]);
 	const actual = new Map([...expected.keys()].map((name) => [name, []]));
 	for (const [file, source] of sources) {
@@ -197,7 +197,7 @@ assert.throws(() => assertPolicyOwners(duplicate));
 controls++;
 const oldCollision = new Map(sources);
 oldCollision.set(
-	'ManagedBootstrapPolicy.generated.swift',
+	'_generated/ManagedBootstrapPolicy.generated.swift',
 	generated.replace('enum ManagedNetworkBootstrapPolicy', 'enum ManagedBootstrapPolicy')
 );
 assert.throws(() => assertPolicyOwners(oldCollision));
@@ -207,7 +207,7 @@ for (const name of ['ManagedBootstrapPolicy', 'ManagedNetworkBootstrapPolicy']) 
 	const file =
 		name === 'ManagedBootstrapPolicy'
 			? 'ManagedBootstrapDownload.swift'
-			: 'ManagedBootstrapPolicy.generated.swift';
+			: '_generated/ManagedBootstrapPolicy.generated.swift';
 	missing.set(
 		file,
 		missing.get(file).replace(new RegExp('\\b' + name + '\\b', 'g'), 'UnrelatedPolicy')

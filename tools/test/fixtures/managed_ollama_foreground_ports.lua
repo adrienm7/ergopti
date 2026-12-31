@@ -93,7 +93,7 @@ function M.new(root, production, options)
 		["ai.engine.api.ollama"] = "macos/ai/engine/api/ollama.lua",
 		["ai.engine.request_plan.token_budget"] = "common/ai/engine/request_plan/token_budget.lua",
 		["ai.engine.request_plan.ports"] = "common/ai/engine/request_plan/ports.lua",
-		["diagnostics.engine.adapter_errors"] = "common/diagnostics/engine/adapter_errors.lua",
+		["diagnostics._generated.adapter_errors"] = "common/diagnostics/_generated/adapter_errors.lua",
 		["ai.adapters.managed_ollama_daemon"] = "macos/ai/adapters/managed_ollama_daemon.lua",
 		["core.process.adapters.owned_program_runner"] = "macos/core/process/adapters/owned_program_runner.lua",
 		["_generated.registry_limits"] = "macos/_generated/registry_limits.lua",
@@ -114,7 +114,7 @@ function M.new(root, production, options)
 	-- closed adapter error ids); provide the same real module it requires.
 	local manager_environment = setmetatable({
 		require = environment.require, operation = state.operation,
-		Errors = environment.require("diagnostics.engine.adapter_errors"),
+		Errors = environment.require("diagnostics._generated.adapter_errors"),
 		owns_operation = function() return state.live end,
 		retain_current_waiters = function() return true end,
 		observe_command_settlement = function(handle) state.observed = handle; return true end,

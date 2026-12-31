@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local desk = require("tests.unit.shortcuts.engine.keyboard.keyboard_shortcuts_desk")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local SLOT = "physical_ctrl_KeyJ"
 

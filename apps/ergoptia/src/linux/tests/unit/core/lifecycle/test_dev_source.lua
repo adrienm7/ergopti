@@ -29,7 +29,7 @@ end
 
 helpers.describe("Linux developer source mode", function()
 	helpers.it("shares the developer variable with the macOS app", function()
-		helpers.assert_eq(DevSource.ENVIRONMENT, require("core.text.engine.identifiers").dev_source.environment)
+		helpers.assert_eq(DevSource.ENVIRONMENT, require("core.text._generated.identifiers").dev_source.environment)
 	end)
 
 	helpers.it("is inactive without the launcher's root", function()

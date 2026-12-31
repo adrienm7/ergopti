@@ -149,7 +149,7 @@ function M.register(helpers, shared)
 		-- ergopti-emulation-unchanged: a layout holding no custom modifier on Caps
 		-- Lock or AltGr leaves both keys to the OS and emulates no dead key.
 		helpers.it("leaves Caps Lock and AltGr to the OS for the Ergopti layouts", function()
-			local pinned = Json.decode(read_all(shared(corpus .. "ergopti_emulation.json")))
+			local pinned = Json.decode(read_all(shared(corpus .. "_generated/ergopti_emulation.json")))
 			local checked = 0
 			for file, tables in pairs(pinned) do
 				for platform, table_ in pairs(tables) do

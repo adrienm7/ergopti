@@ -147,7 +147,7 @@ helpers.describe("tray (linux): a pause keeps every feature row live", function(
 		local mb = helpers.load_module("menu.ui.builder.builder")
 		local items = mb.build({ config = fake_config(), _version = "local", on_quit = function() end })
 		-- The tray header names the app, as the shipped active brand ({@app}) does.
-		helpers.assert_eq(items[1].title, require("core.text.engine.identifiers").product_names.app .. " — local")
+		helpers.assert_eq(items[1].title, require("core.text._generated.identifiers").product_names.app .. " — local")
 	end)
 end)
 

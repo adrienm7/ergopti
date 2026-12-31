@@ -19,7 +19,7 @@ local RegistryCodec = require("ai.engine.settings.profile_registry_codec")
 local AppOverrides = require("ai.engine.policy.app_profile_overrides")
 local Json = require("core.text.engine.json")
 local Codec = require("core.text.engine.toml_codec")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
 
 local LOG = "ai.engine.settings.profile_settings"

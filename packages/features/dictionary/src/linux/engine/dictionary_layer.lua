@@ -33,7 +33,7 @@ local Logger = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local EvdevCodes = require("platform.input.evdev_codes")
-local LEAF = require("settings.engine.keys").LEAF
+local LEAF = require("settings._generated.keys").LEAF
 
 local LOG = "dictionary.layer"
 

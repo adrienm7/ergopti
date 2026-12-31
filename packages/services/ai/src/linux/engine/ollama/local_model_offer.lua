@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local M = {}
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Policy = require("ai.engine.ollama.local_model_policy")
 local Logger = require("core.logger.engine.shim")
 local I18n = require("core.i18n.engine.i18n")
@@ -43,7 +43,7 @@ end
 --- @return boolean|nil nil when no native question could be shown.
 local function confirm(title, text, opts)
 	local Shell = require("core.process.adapters.shell_runner")
-	title = require("core.ui.engine.window_titles").compose(title)
+	title = require("core.ui._generated.window_titles").compose(title)
 	local command = require("core.ui.ui.native_dialog").command() .. " --question --no-markup --default-cancel --title="
 		.. Shell.quote(title) .. " --text=" .. Shell.quote(text)
 		.. " --ok-label=" .. Shell.quote(I18n.get("menu.llm.btn_download"))

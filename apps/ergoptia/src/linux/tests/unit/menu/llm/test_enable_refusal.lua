@@ -17,11 +17,11 @@ file:close()
 
 local function with_notice(tool, body)
 	local names = { "core.i18n.engine.i18n", "core.process.adapters.shell_runner", "platform.input.keyboard_hook",
-		"platform.system.notifier", "ai.ui.enable_refusal", "core.ui.engine.window_titles" }
+		"platform.system.notifier", "ai.ui.enable_refusal", "core.ui._generated.window_titles" }
 	local previous = {}
 	for _, name in ipairs(names) do previous[name] = package.loaded[name] end
 	local world = { order = {}, commands = {}, notifications = {}, captions = {}, release_ok = true, restore_ok = true }
-	package.loaded["core.ui.engine.window_titles"] = { compose = function(caption)
+	package.loaded["core.ui._generated.window_titles"] = { compose = function(caption)
 		world.captions[#world.captions + 1] = caption
 		world.composed_title = "Caption policy % ' — " .. caption
 		return world.composed_title

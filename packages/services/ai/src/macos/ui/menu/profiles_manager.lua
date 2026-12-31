@@ -22,7 +22,7 @@ local RowEntries = require("menu.engine.rows.row_entries")
 local AppProfileOverrides = require("ai.engine.policy.app_profile_overrides")
 local PreferencesTransaction = require("settings.ui.menu.preferences_transaction")
 local TimerScheduler = require("core.events.timer_scheduler")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "menu_llm.profiles"
 

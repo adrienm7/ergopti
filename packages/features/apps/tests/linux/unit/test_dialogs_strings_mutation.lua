@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Dialogs = require("apps.dialogs")
 local Strings = require("apps.strings")
 local quote = require("core.text.engine.utils_core").shell_quote
-local APP = require("core.text.engine.identifiers").product_names.app
+local APP = require("core.text._generated.identifiers").product_names.app
 
 local function work_dir()
 	local pipe = assert(io.popen(helpers.program("mktemp") .. " -d"))
@@ -240,7 +240,7 @@ helpers.describe("Bundled app strings", function()
 			local get = Strings.load(dir)
 			helpers.assert_eq({ get("a", false) }, { "A false {2}" })
 			helpers.assert_eq(get("a", "p%1", "q"), "A p%1 q")
-			local app = require("core.text.engine.identifiers").product_names.app
+			local app = require("core.text._generated.identifiers").product_names.app
 			helpers.assert_eq(get("n"), app .. " {name} {3}")
 		end)
 	end)

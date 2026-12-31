@@ -310,10 +310,10 @@ helpers.describe("shared custom profile child: native macOS owner", function()
 		options = options or {}
 		options.user_profiles = {{ id = "user_custom", label = "Custom" }}
 		with_profiles_fixture(options, function(fixture)
-			local document = read_json("menu/data/menu_manifest.json")
+			local document = read_json("menu/_generated/menu_manifest.json")
 			local i18n = package.loaded["core.i18n.engine.i18n"]
 			local renderer = assert(Renderer.new({
-				platform = "hs", manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+				platform = "hs", manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 				json_decode = function() return document end, i18n = i18n, logger = package.loaded["core.logger.engine.logger"],
 			}))
 			local binding = package.loaded["menu.engine.manifest_menu"]
@@ -456,11 +456,11 @@ helpers.describe("shared profile section headings: actual macOS provider", funct
 	local expected = read_json("tests/corpus/menus/profile_section_headings.json")
 	local function with_headings(custom, body)
 		with_profiles_fixture({user_profiles = custom and {{id="user_canonical",label="Canonical"}} or {}}, function(fixture)
-			local document = read_json("menu/data/menu_manifest.json")
+			local document = read_json("menu/_generated/menu_manifest.json")
 			local i18n = package.loaded["core.i18n.engine.i18n"]
 			i18n.section = function(key) return require("menu.engine.labels").decorate_section(i18n.get(key)) end
 			local renderer = assert(require("menu.engine.renderer").new({platform="hs",
-				manifest_path=function() return helpers.shared("menu/data/menu_manifest.json") end,
+				manifest_path=function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 				json_decode=function() return document end,i18n=i18n,logger=package.loaded["core.logger.engine.logger"]}))
 			local binding = package.loaded["menu.engine.manifest_menu"]
 			binding.template_rows, binding.render_rows = renderer.template_rows, renderer.render_rows

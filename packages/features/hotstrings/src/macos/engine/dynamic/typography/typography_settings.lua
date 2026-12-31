@@ -11,8 +11,8 @@
 local Layer = require("hotstrings.engine.dynamic.typography.layer")
 local Manifest = require("menu.engine.manifest_reader")
 local Logger = require("core.logger.engine.logger")
-local KEY = require("settings.engine.keys").KEY
-local LEAF = require("settings.engine.keys").LEAF
+local KEY = require("settings._generated.keys").KEY
+local LEAF = require("settings._generated.keys").LEAF
 
 local M = {}
 

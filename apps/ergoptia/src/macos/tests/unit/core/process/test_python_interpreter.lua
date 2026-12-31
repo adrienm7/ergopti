@@ -12,7 +12,7 @@
 --- ==============================================================================
 
 -- The application folder names, from the generated app_dirs table.
-local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 local CPU = { x86_64 = 0x01000007, arm64 = 0x0100000C }

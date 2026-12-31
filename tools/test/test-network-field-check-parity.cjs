@@ -93,7 +93,7 @@ check('every step has a label in every locale', () => {
 });
 
 check('the menu row is declared once, for every platform, without a platform reason', () => {
-	const manifest = JSON.parse(read('common', 'menu', 'data', 'menu_manifest.json'));
+	const manifest = JSON.parse(read('common', 'menu', '_generated', 'menu_manifest.json'));
 	const rows = [];
 	(function walk(node) {
 		if (Array.isArray(node)) node.forEach(walk);

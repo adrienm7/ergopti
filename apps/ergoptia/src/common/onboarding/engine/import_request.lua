@@ -25,7 +25,7 @@ local M = {}
 local LOG = "onboarding.import_request"
 
 --- The Storage key of the pending request.
-M.STORAGE_KEY = require("core.text.engine.identifiers").hotstring_import.request_key
+M.STORAGE_KEY = require("core.text._generated.identifiers").hotstring_import.request_key
 
 --- The import answer of a finish payload.
 --- @param answers table The page's answers.

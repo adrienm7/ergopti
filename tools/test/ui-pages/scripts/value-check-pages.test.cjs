@@ -22,7 +22,7 @@ const { loadWindowScript } = require('../support/mutation-ui-script.cjs');
 const { createSuite } = require('../support/mutation-suite.cjs');
 
 const { test, run } = createSuite('value-check-pages');
-const check = loadWindowScript('value_check.js').ErgoptiValueCheck;
+const check = loadWindowScript('_generated/value_check.js').ErgoptiValueCheck;
 const vectors = JSON.parse(
 	fs.readFileSync(shared('settings', 'data', 'value_schema', 'value_check_vectors.json'), 'utf8')
 );

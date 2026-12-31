@@ -97,7 +97,7 @@ helpers.describe("field check definitions: edges", function()
 
 	helpers.it("lists a login item whose name starts with the product's", function()
 		Engine.with_checks(function(Checks)
-			local brand = require("core.text.engine.identifiers").app.name:sub(1, -2)
+			local brand = require("core.text._generated.identifiers").app.name:sub(1, -2)
 			local entries = Checks.parse_btm("Records for UID 501\n #1:\n  Name: " .. brand .. "\n", "501")
 			helpers.assert_eq(#entries, 1)
 		end)

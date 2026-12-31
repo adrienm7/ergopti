@@ -152,7 +152,7 @@ def config_folder(environment, root):
     """Return the configuration folder one installation names in its own registry."""
     logs = command(
         bash_executable(), "-c", RUN_IN_INSTALLATION, "proof", str(root), "-e",
-        'io.write(require("core.fs.engine.app_dirs").linux.relative)', env=environment,
+        'io.write(require("core.fs._generated.app_dirs").linux.relative)', env=environment,
     )  # fmt: skip
     return Path(environment["XDG_CONFIG_HOME"]) / Path(logs).parts[0]
 

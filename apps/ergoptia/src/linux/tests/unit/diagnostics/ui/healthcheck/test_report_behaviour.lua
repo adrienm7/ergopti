@@ -267,7 +267,7 @@ helpers.describe("diagnostics exports (linux): delivery without a window", funct
 
 	helpers.it("titles the page with the window's name and announces the file and the component", function()
 		local out = deliver({ component = "lgi", locale = "fr" })
-		local title = "T:" .. require("core.ui.engine.window_titles").key_for_app("healthcheck")
+		local title = "T:" .. require("core.ui._generated.window_titles").key_for_app("healthcheck")
 		helpers.assert_eq(out.result, true)
 		helpers.assert_eq(out.dir, DIR)
 		helpers.assert_contains(out.html, '<html lang="fr">')

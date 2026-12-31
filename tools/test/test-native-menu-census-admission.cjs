@@ -122,7 +122,7 @@ function reset() {
 	])
 		write(owner, fs.readFileSync(path.join(ROOT, owner)));
 	write(
-		'apps/ergoptia/src/common/menu/data/menu_manifest.json',
+		'apps/ergoptia/src/common/menu/_generated/menu_manifest.json',
 		JSON.stringify({
 			top_level: [{ id: 'llm' }],
 			llm_menu: [{ id: 'llm_toggle' }]
@@ -328,7 +328,7 @@ try {
 	const retired = 'macos/ui/menu/menu_llm/live_mode_panel.lua';
 	// The menu declarations live in the tray-menu source.
 	const menuSource = 'apps/ergoptia/src/common/menu/data/menu.toml';
-	const generated = 'apps/ergoptia/src/common/menu/data/menu_manifest.json';
+	const generated = 'apps/ergoptia/src/common/menu/_generated/menu_manifest.json';
 	const lexer = 'tools/lib/drivers/script-source.cjs';
 	const retiredFixture = () => {
 		reset();

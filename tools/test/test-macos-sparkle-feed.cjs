@@ -52,7 +52,10 @@ const aboutSource = fs.readFileSync(
 	'utf8'
 );
 const menuManifest = JSON.parse(
-	fs.readFileSync(path.join(root, 'apps/ergoptia/src/common/menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(
+		path.join(root, 'apps/ergoptia/src/common/menu/_generated/menu_manifest.json'),
+		'utf8'
+	)
 );
 const frequencyDeclaration = menuManifest.about_update_frequency_menu?.find(
 	(row) => row.id === 'update_check_interval'
@@ -2318,7 +2321,7 @@ try {
 			'tools/build/macos/launcher_localizations.py',
 			repoPaths.rel('tools.build', 'release/release-minimum-system.cjs'),
 			repoPaths.rel('updater', 'data/minimum_system.json'),
-			'apps/ergoptia/src/common/core/text/data/identifiers.sh',
+			'apps/ergoptia/src/common/core/text/_generated/identifiers.sh',
 			'apps/ergoptia/src/macos/ai/engine/network-retry.sh',
 			'apps/ergoptia/src/common/core/network/data/route_origins.json',
 			repoPaths.rel('i18n', 'data/locale_order.json'),

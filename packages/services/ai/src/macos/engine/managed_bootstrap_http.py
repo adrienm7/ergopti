@@ -30,7 +30,7 @@ DOWNLOAD_RETRY = SHARED_ROOT / "core/network/data/download_retry.json"
 PROXY_POLICY = SHARED_ROOT / "core/network/adapters/python_network_proxy_policy.py"
 PYTHON_RELEASE = SHARED_ROOT / "ai/data/managed_python_release.json"
 NATIVE_ENGINE = DRIVER_ROOT / "core/network/adapters/native_http.py"
-IDENTIFIERS = SHARED_ROOT / "core/text/data/identifiers.py"
+IDENTIFIERS = SHARED_ROOT / "core/text/_generated/identifiers.py"
 
 
 class BootstrapFailure(Exception):

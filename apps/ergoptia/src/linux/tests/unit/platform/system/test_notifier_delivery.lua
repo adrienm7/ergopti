@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local Session = require("tests.support.platform.system_session")
 local Shell = require("core.process.adapters.shell_runner")
 local Timings = require("core.timing.engine.timings")
-local APP = require("core.text.engine.identifiers").app.display_name
+local APP = require("core.text._generated.identifiers").app.display_name
 
 local TTL = string.format("--expire-time=%d", Timings.ms("ui", "notification_ttl_ms"))
 

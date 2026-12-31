@@ -712,7 +712,7 @@ function declaredLinuxUninstallCaptionOwner(unit) {
 function closedModuleExport(unit, lex, rootPositions) {
 	if (!unit) return false;
 	const imports = {
-		WindowTitles: 'core.ui.engine.window_titles',
+		WindowTitles: 'core.ui._generated.window_titles',
 		NumberRowPolicy: 'layouts.engine.layout.number_row_policy',
 		ParameterLabel: 'shortcuts.engine.actions.parameter_label',
 		MenuCounts: 'shortcuts.engine.menu_counts',
@@ -822,7 +822,7 @@ function closedModuleExport(unit, lex, rootPositions) {
 				}
 				// The generated menu command ids, read through their one constant table.
 				if (name.value === 'COMMAND') {
-					at = take(at, 'local COMMAND = require("settings.engine.keys").COMMAND');
+					at = take(at, 'local COMMAND = require("settings._generated.keys").COMMAND');
 					if (at === null) return false;
 					continue;
 				}

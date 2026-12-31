@@ -57,7 +57,7 @@ helpers.describe("macOS i18n: system language", function()
 		helpers.it("falls back to the shared language with " .. case.name, function()
 			with_i18n(nil, function(i18n, w)
 				case.act(w)
-				local locales = require("core.text.engine.identifiers").locales
+				local locales = require("core.text._generated.identifiers").locales
 				local saved = locales.system_fallback
 				locales.system_fallback = "zz"
 				local code = i18n.detect_system_locale()

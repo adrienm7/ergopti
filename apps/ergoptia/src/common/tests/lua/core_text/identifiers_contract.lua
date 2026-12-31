@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Generated Identifiers Contract
 --- DESCRIPTION:
---- Holds the names the Lua drivers load (common/core/text/engine/identifiers.lua)
+--- Holds the names the Lua drivers load (common/core/text/_generated/identifiers.lua)
 --- to the declarations they are generated from: core/text/data/identifiers.json
 --- and the product names of manifest/products.json. A stale or edited
 --- projection would point a driver at a bundle, a host or a device that the
@@ -25,13 +25,13 @@ end
 --- @param shared function Resolves a path under common.
 function M.register(helpers, shared)
 	local Json = require("core.text.engine.json")
-	local Identifiers = require("core.text.engine.identifiers")
+	local Identifiers = require("core.text._generated.identifiers")
 
 	-- The group only AutoHotkey reads, and the one that comes from the products.
 	local WINDOWS_GROUP, PRODUCTS_GROUP = "windows_vendor", "product_names"
 	-- The products manifest lies beside the paths manifest.
 	local PRODUCTS = require("core.text.engine.repo_root").from_tree(
-		(require("core.text.engine.repo_paths").manifest_rel:gsub("[^/]+$", "products.json")))
+		(require("core.text._generated.repo_paths").manifest_rel:gsub("[^/]+$", "products.json")))
 
 	helpers.describe("generated identifiers", function()
 		helpers.it("hold every declared group, name for name", function()

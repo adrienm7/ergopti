@@ -5,7 +5,7 @@
  * MODULE: Linux Tray Menu Row Icon Generator
  * DESCRIPTION:
  * Writes the images the Linux tray draws on the left of a menu row, under
- * apps/ergoptia/src/common/menu/data/row_icons/:
+ * apps/ergoptia/src/common/menu/_generated/row_icons/:
  *   flags/<code>.png  byte copies of the site image flags/<code>.png, the flag the
  *                     Windows language rows draw (from its .bmp sidecar) and
  *                     the website shows;
@@ -49,7 +49,7 @@ const OUTPUT_DIR = path.join(
 	'src',
 	'common',
 	'menu',
-	'data',
+	'_generated',
 	'row_icons'
 );
 

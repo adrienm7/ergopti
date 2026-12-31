@@ -113,7 +113,7 @@ helpers.describe("Linux daily notes (linux-take-note)", function()
 	-- shortcut chords' reason, which says nothing of where the Linux note goes.
 	helpers.it("linux-take-note: the Windows-only note settings say where the Linux note goes (snu-08)", function()
 		local found = 0
-		for _, entry in ipairs(require("settings.engine.features.manifest_data").features) do
+		for _, entry in ipairs(require("settings._generated.manifest_data").features) do
 			if type(entry) == "table" and entry.section == "shortcuts.take_note" then
 				helpers.assert_eq(entry.reason_key, "platform_reason.take_note_settings_are_windows", entry.path)
 				found = found + 1

@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Parser = helpers.load_module("updater.engine.release_parser")
 local Sources = helpers.load_module("updater.engine.release_sources")
 local MinimumSystem = helpers.load_module("updater.engine.minimum_system")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Json = require("core.text.engine.json")
 
 local RELEASE = '{"tag_name":"v2","body":"a\\r\\nb","html_url":"https://h.test/v2","published_at":"2026-01-02",'

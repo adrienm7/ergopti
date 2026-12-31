@@ -96,6 +96,7 @@
 	"tests:startup": "windows",
 	"tests:stubs": "macos",
 	"tests:support": "linux+macos+windows",
+	"tests:support/_generated": "windows",
 	"tests:support/ai": "linux+macos+windows",
 	"tests:support/apps": "linux+macos",
 	"tests:support/core": "linux+macos+windows",

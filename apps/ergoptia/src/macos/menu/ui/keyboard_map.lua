@@ -10,7 +10,7 @@
 
 local M = {}
 
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 local DeferredWork = require("core.timing.engine.deferred_work")
 local ManifestMenu = require("menu.engine.manifest_menu")
 

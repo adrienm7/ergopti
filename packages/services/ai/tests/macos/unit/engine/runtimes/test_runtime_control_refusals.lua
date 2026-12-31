@@ -335,7 +335,7 @@ helpers.describe("runtime control live collaborators", function()
 		world.host.files["/drv/.venv-mtplx/bin/mtplx"] = "file"
 		world.host.files["/drv/.venv-mtplx/.last_sync_hash"] = "file"
 		world.host.files["/Users/me/Library/Application Support/"
-			.. require("core.fs.engine.app_dirs").macos.folder_name
+			.. require("core.fs._generated.app_dirs").macos.folder_name
 			.. "/mtplx-models/org--m/.mtplx-source.json"] = "file"
 	end
 

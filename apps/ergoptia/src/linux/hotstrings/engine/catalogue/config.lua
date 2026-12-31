@@ -53,10 +53,10 @@ local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_
 local PersonalAdoption = require("settings.engine.preferences.personal_file_adoption")
 local ManifestReader = require("menu.engine.manifest_reader")
 local Preferences = require("hotstrings.engine.matcher.preferences")
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 local NativePath = require("core.fs.engine.native_path")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.catalogue.config"

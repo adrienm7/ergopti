@@ -10,7 +10,7 @@
 --- restarter both need the names, and neither needs the other.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local M = {}
 

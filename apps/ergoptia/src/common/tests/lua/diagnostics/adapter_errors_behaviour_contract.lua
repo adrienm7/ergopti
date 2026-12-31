@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 return function(helpers)
-	local Errors = require("diagnostics.engine.adapter_errors")
+	local Errors = require("diagnostics._generated.adapter_errors")
 
 	helpers.describe("adapter errors: behaviour", function()
 		helpers.it("names the unknown constant and blames the line that read it", function()

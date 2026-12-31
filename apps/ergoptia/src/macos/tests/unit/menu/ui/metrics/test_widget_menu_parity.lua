@@ -12,7 +12,7 @@ local Json = require("core.text.engine.json")
 local handle = assert(io.open(helpers.shared("tests/corpus/metrics/widget_menu_vectors.json"), "rb"))
 local fixture = assert(Json.decode(handle:read("*a")))
 handle:close()
-handle = assert(io.open(helpers.shared("menu/data/menu_manifest.json"), "rb"))
+handle = assert(io.open(helpers.shared("menu/_generated/menu_manifest.json"), "rb"))
 local declared = assert(Json.decode(handle:read("*a"))).metrics_menu
 handle:close()
 
@@ -72,7 +72,7 @@ helpers.describe("shared checked and section-header templates", function()
 	local function with_rows(platform, rows, callback)
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = platform,
-			manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 			json_decode = Json.decode,
 			i18n = {
 				get = function(key) return key end,
@@ -161,7 +161,7 @@ helpers.describe("shared checked and section-header templates", function()
 	end
 
 	helpers.it("retains every existing id-less header declaration (template-header)", function()
-		local file = assert(io.open(helpers.shared("menu/data/menu_manifest.json"), "rb"))
+		local file = assert(io.open(helpers.shared("menu/_generated/menu_manifest.json"), "rb"))
 		local manifest = assert(Json.decode(file:read("*a")))
 		file:close()
 		-- Every section_header a definition holds, nested ones included: counted

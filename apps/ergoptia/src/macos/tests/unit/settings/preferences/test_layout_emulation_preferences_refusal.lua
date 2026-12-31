@@ -25,7 +25,7 @@ local function with_writer(body)
 	end)
 end
 
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 
 helpers.describe("layout emulation preferences fail closed", function()
 	for _, answer in ipairs({ false, "nil", "true" }) do

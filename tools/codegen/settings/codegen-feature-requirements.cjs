@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Feature Requirements Table Generator
  * DESCRIPTION:
- * Writes {ergoptia.docs}/design/feature-requirements.md, the feature × OS × requirement
+ * Writes {ergoptia.docs}/_generated/feature-requirements.md, the feature × OS × requirement
  * table, from the `requires` declarations of common/settings/data/features/manifest.toml
  * and the vocabulary of common/settings/data/features/requirements.toml.
  *

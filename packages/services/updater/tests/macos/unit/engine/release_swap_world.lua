@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 
 -- The application's file name comes from the products manifest.
-local APP_NAME = require("core.text.engine.repo_paths").products["app.file_stem"]
+local APP_NAME = require("core.text._generated.repo_paths").products["app.file_stem"]
 local Ports = require("tests.support.updater.release_swap_ports")
 
 local M = {}

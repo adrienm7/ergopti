@@ -25,11 +25,11 @@ const {
 } = require('../lib/drivers/config-key-tokens.cjs');
 const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 
-const REQUIRE = 'require("settings.engine.keys")';
+const REQUIRE = 'require("settings._generated.keys")';
 const tokens = (source) => scriptTokens(source, '.lua');
 const strings = (code) =>
 	collapseConfigKeys(code)
-		.filter(({ kind, value }) => kind === 'string' && value !== 'settings.engine.keys')
+		.filter(({ kind, value }) => kind === 'string' && value !== 'settings._generated.keys')
 		.map(({ value }) => value);
 
 assert.equal(resolve('KEY', 'LLM_ENABLED'), 'llm.enabled');

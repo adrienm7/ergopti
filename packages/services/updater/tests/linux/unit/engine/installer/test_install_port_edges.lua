@@ -64,6 +64,6 @@ helpers.describe("installer port edges", function()
 		local context = installer.resolve("/opt/../usr/share/app/manager.lua",
 			function() return false end, function() return nil end)
 		helpers.assert_eq(context.kind, "package")
-		helpers.assert_eq(context.reason, require("diagnostics.engine.adapter_errors").UPDATER_PACKAGE_OWNED)
+		helpers.assert_eq(context.reason, require("diagnostics._generated.adapter_errors").UPDATER_PACKAGE_OWNED)
 	end)
 end)

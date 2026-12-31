@@ -4,7 +4,7 @@
 --- MODULE: Unicode Case Conversion (shared)
 --- DESCRIPTION:
 --- Converts text with the complete Unicode default case mappings, generated
---- into core/text/engine/unicode_case/data.lua, and implements the selection case
+--- into core/text/_generated/unicode_case_data.lua, and implements the selection case
 --- actions' rules once for the macOS and Linux drivers. Lua's string.upper and
 --- string.lower work on bytes and leave every non-ASCII letter unchanged, which
 --- broke the selection transforms on both drivers.
@@ -18,7 +18,7 @@
 
 local M = {}
 
-local Data = require("core.text.engine.unicode_case.data")
+local Data = require("core.text._generated.unicode_case_data")
 local Utf8 = require("core.lifecycle.engine.compat.utf8")
 
 -- A lead byte and every continuation byte after it: one character on well-formed

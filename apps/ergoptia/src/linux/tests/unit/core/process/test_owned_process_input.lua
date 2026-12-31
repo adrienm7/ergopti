@@ -10,7 +10,7 @@
 
 local h = require("tests.helpers")
 local World = require("tests.support.core.process_world")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local FAILED = Errors.PROCESS_STDIN_FEED_FAILED
 -- The native pipe: any userdata serves, no call reaches it.

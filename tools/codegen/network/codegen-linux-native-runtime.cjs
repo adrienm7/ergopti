@@ -542,7 +542,7 @@ function render(data, read) {
 			')'
 	];
 	// Neither the installer nor the build script spells the host: both source
-	// common/core/text/data/identifiers.sh and expand it at run time.
+	// common/core/text/_generated/identifiers.sh and expand it at run time.
 	const githubPrefix = `https://${JSON.parse(read(IDENTIFIERS)).hosts.github}/`;
 	const luvRepository = luvSource.url.slice(githubPrefix.length);
 	if (

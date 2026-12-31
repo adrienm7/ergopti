@@ -190,7 +190,7 @@ const PIPELINE = [
 			const { ok, stderr } = runNpmScript('codegen:feature-requirements');
 			return { ok, detail: ok ? undefined : stderr };
 		},
-		generated: [repoPaths.rel('ergoptia.docs', 'design/feature-requirements.md')]
+		generated: [repoPaths.rel('ergoptia.docs', '_generated/feature-requirements.md')]
 	},
 	{
 		name: 'codegen:llm-profiles-data:ahk — regenerate llm_profiles_data.ahk',
@@ -215,8 +215,8 @@ const PIPELINE = [
 			return { ok, detail: ok ? undefined : stderr };
 		},
 		generated: [
-			'apps/ergoptia/src/common/menu/data/menu_manifest.json',
-			'apps/ergoptia/src/common/menu/data/startup_tray_projection.ahk'
+			'apps/ergoptia/src/common/menu/_generated/menu_manifest.json',
+			'apps/ergoptia/src/common/menu/_generated/startup_tray_projection.ahk'
 		]
 	},
 

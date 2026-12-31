@@ -437,7 +437,7 @@ local function with_delete_fixture(options, body)
 		}
 		local renderer = assert(ManifestRenderer.new({
 			platform = "hs",
-			manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 			json_decode = json.decode,
 			i18n = package.loaded["core.i18n.engine.i18n"],
 			logger = package.loaded["core.logger.engine.logger"],

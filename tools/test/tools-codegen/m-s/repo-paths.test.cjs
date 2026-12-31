@@ -23,7 +23,7 @@ const SCRIPT = `${repoPath('{tools.codegen}')}/repository/codegen-repo-paths.cjs
 const OUT = {
 	python: 'kit/lib/_generated/repo_paths.py',
 	shell: 'kit/lib/_generated/paths.env',
-	lua: 'app/shared/core/text/engine/repo_paths.lua',
+	lua: 'app/shared/core/text/_generated/repo_paths.lua',
 	ahk: 'app/win/_generated/repo_paths.ahk',
 	docs: 'notes/tooling/repo-paths.md'
 };
@@ -167,7 +167,7 @@ test('the Lua table holds the manifest, the ids and the products', (t) => {
 		...rows(IDS),
 		...rows(NAMES)
 	]);
-	assert.match(box.read(OUT.lua), /^--- shared\/core\/text\/engine\/repo_paths\.lua\n/);
+	assert.match(box.read(OUT.lua), /^--- shared\/core\/text\/_generated\/repo_paths\.lua\n/);
 });
 
 test('the AutoHotkey class starts with a BOM and lists both maps', (t) => {

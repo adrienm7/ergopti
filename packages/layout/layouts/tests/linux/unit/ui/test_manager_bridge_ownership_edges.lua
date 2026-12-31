@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 
-local APP = require("settings.engine.keys").COMMAND.LAYOUT_MANAGER
+local APP = require("settings._generated.keys").COMMAND.LAYOUT_MANAGER
 
 --- A daemon state over a recording manager, shell and registry.
 --- @param settings table|nil

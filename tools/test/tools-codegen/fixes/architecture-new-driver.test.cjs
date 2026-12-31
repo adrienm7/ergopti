@@ -24,7 +24,7 @@ test('a new driver folder is drawn without an edit (architecture-new-driver)', (
 	tree.write(`${repoPath('{ergoptia}')}/src/freebsd/keyboard/adapters/clock.lua`, '');
 	const run = tree.run(SCRIPT);
 	assert.equal(run.status, 0, run.stderr);
-	const doc = tree.read(`${repoPath('{ergoptia.docs}')}/architecture.md`);
+	const doc = tree.read(`${repoPath('{ergoptia.docs}')}/_generated/architecture.md`);
 	assert.match(doc, /subgraph FREEBSD_Adapters\["Freebsd Adapters — freebsd\/adapters\/"\]/);
 	assert.match(doc, /FREEBSD_clock\["Clock\.lua"\]/);
 	const gen = require(path.join(tree.root, SCRIPT));

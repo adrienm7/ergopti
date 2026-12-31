@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local NAME = "onboarding.ui.menu_start_at_login"
 local TAG = "onboarding.ui.menu_start_at_login"
 local TITLE = "menu.global.start_at_login"
-local EXECUTABLE = "/fixture/" .. require("core.text.engine.identifiers").app.name
+local EXECUTABLE = "/fixture/" .. require("core.text._generated.identifiers").app.name
 
 local FAKED = { NAME, "keyboard.adapters.karabiner.lease_helper", "core.process.adapters.shell_runner",
 	"core.logger.engine.logger", "core.i18n.engine.i18n", "core.ui.engine.dialog_util",

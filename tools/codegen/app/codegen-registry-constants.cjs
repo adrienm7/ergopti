@@ -42,7 +42,9 @@ const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SOURCE_REL = 'common/core/timing/data/constants.toml';
 const OUTPUT_LUA = appPath('macos/_generated/registry_limits.lua');
 const OUTPUT_AHK = appPath('windows/_generated/registry_limits.ahk');
-const OUTPUT_SWIFT = appPath('macos/launcher/Sources/ErgoptiPlus/LauncherTimings.generated.swift');
+const OUTPUT_SWIFT = appPath(
+	'macos/launcher/Sources/ErgoptiPlus/_generated/LauncherTimings.generated.swift'
+);
 const OUTPUT_SHELL = appPath('linux/_generated/launch_timings.sh');
 // usleep takes a 32-bit microsecond count: the longest duration it can carry.
 const MAX_LAUNCHER_MS = Math.floor(0xffffffff / 1000);
@@ -248,7 +250,7 @@ const swiftRows = Object.entries(launcher)
 	)
 	.join('\n');
 
-const swift = `// Sources/ErgoptiPlus/LauncherTimings.generated.swift
+const swift = `// Sources/ErgoptiPlus/_generated/LauncherTimings.generated.swift
 // AUTO-GENERATED from ${SOURCE_REL}.
 // DO NOT EDIT BY HAND — run \`npm run codegen:registry-constants\` to refresh.
 

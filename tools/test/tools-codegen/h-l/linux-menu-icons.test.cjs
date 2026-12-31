@@ -24,7 +24,7 @@ const repoPaths = require(path.join(REPO, `${repoPath('{tools.lib}')}/repo-paths
 const SCRIPT = `${repoPath('{tools.codegen}')}/menu/codegen-linux-menu-icons.cjs`;
 const FLAGS = repoPaths.rel('site_img', 'flags');
 const LOCALES = `${repoPath('{i18n}')}/data/locales`;
-const OUT = `${repoPath('{ergoptia.shared}')}/menu/data/row_icons`;
+const OUT = `${repoPath('{ergoptia.shared}')}/menu/_generated/row_icons`;
 
 // ==========================
 // ==========================

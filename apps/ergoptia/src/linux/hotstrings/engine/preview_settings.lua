@@ -36,7 +36,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local Preferences = require("hotstrings.engine.matcher.preferences")
 local ManifestReader = require("menu.engine.manifest_reader")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "hotstrings.preview_settings"
 

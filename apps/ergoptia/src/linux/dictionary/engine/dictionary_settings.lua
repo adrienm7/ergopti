@@ -26,8 +26,8 @@ local Paths = require("settings.engine.paths")
 local Writer = require("core.text.engine.toml_codec.writer")
 local Codec = require("core.text.engine.toml_codec")
 local ConfigOutdated = require("settings.engine.migration.outdated")
-local KEY = require("settings.engine.keys").KEY
-local LEAF = require("settings.engine.keys").LEAF
+local KEY = require("settings._generated.keys").KEY
+local LEAF = require("settings._generated.keys").LEAF
 local TableUtil = require("core.text.engine.table_util")
 
 local LOG = "dictionary.settings"

@@ -27,7 +27,7 @@ const { TREES_REL } = require('../paths.cjs');
 const PACKAGES = rel('packages');
 const DRIVERS = ['windows', 'macos', 'linux'];
 // AutoHotkey loads a file only by a literal #Include: this generated file holds them.
-const MODULE_TESTS = `${TREES_REL}/windows/tests/support/module_tests.ahk`;
+const MODULE_TESTS = `${TREES_REL}/windows/tests/support/_generated/module_tests.ahk`;
 // The Python tests of a module are its own: no driver's runner reads them.
 const KEPT_TEST = new RegExp(
 	`^${PACKAGES}/[^/]+/([^/]+)/tests/(windows|macos|linux)/unit/(.+\\.(?:ahk|lua))$`
@@ -122,13 +122,14 @@ function runnerRelative(folder, file) {
  */
 function windowsSuite() {
 	const support = path.posix.dirname(MODULE_TESTS);
+	const tests = path.posix.join(support, '../..');
 	const source = (file) => fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
 	const kept = source(MODULE_TESTS).matchAll(/^#Include (\S+)$/gm);
 	return [
-		source(path.posix.join(support, '../run_all.ahk')),
+		source(path.posix.join(tests, 'run_all.ahk')),
 		...Array.from(kept, ([, include]) => {
 			const named = runnerPath(path.posix.join(support, include));
-			return `#Include ${path.posix.relative(path.posix.dirname(support), named)}`;
+			return `#Include ${path.posix.relative(tests, named)}`;
 		}),
 		''
 	].join('\n');

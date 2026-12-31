@@ -54,7 +54,7 @@
 
 local M = {}
 
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 -- The configuration folder, relative to HOME, the boots read their files from.
 local CONFIG_REL = AppDirs.config.macos_relative
@@ -114,7 +114,7 @@ end
 local function stage_app(repo, root)
 	-- Contents/Resources mirrors the repository root: the app folder and the
 	-- registry keep their manifest paths below it (layouts/engine/registry/registry.lua).
-	local ids = require("core.text.engine.repo_paths").ids
+	local ids = require("core.text._generated.repo_paths").ids
 	local resources = root .. "/Ergoptia.app/Contents/Resources/"
 	local app = resources .. ids["ergoptia.shared"]:match("^(.*)/[^/]+$")
 	local static = resources .. ids["ergoptia"]:match("^(.*)/[^/]+$")
@@ -130,7 +130,7 @@ local function stage_app(repo, root)
 	run("find " .. q(app) .. " -name '*.md' -type f -exec rm -f {} +")
 	run("cp -R " .. q(repo .. "/" .. registry) .. " " .. q(registry_parent .. "/"))
 	local newest = nil
-	local bundles = repo .. "/" .. require("core.text.engine.repo_paths").ids["layouts.macos_bundles"]
+	local bundles = repo .. "/" .. require("core.text._generated.repo_paths").ids["layouts.macos_bundles"]
 	local listing = io.popen("ls " .. q(bundles))
 	for name in listing:lines() do
 		if name:match("^Ergopti_v[%d.]+%.bundle$") and (newest == nil or name > newest) then newest = name end

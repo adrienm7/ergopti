@@ -18,7 +18,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 --- Builds the real Shortcuts submenu over doubles and returns its commands.
 --- @param apply function|nil The menu context's apply_shortcuts_scope.
@@ -73,7 +73,7 @@ end
 --- @param id string Row id.
 --- @return table|nil row
 local function declared(id)
-	local file = assert(io.open(require("core.fs.engine.paths").shared("menu/data/menu_manifest.json"), "rb"))
+	local file = assert(io.open(require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json"), "rb"))
 	local text = assert(file:read("*a"))
 	assert(file:close())
 	for _, row in ipairs(require("core.text.engine.json").decode(text).shortcuts_menu) do

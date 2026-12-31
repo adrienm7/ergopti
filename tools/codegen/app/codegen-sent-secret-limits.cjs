@@ -28,10 +28,7 @@ const { luaLiteral } = require('../../lib/lua-literal.cjs');
 const SOURCE = repoPaths.abs('ergoptia.shared', 'diagnostics', 'data', 'redaction.json');
 const LUA_OUTPUT = repoPaths.abs(
 	'ergoptia.shared',
-	'diagnostics',
-	'engine',
-	'reports',
-	'sent_secret_limits.lua'
+	'diagnostics/_generated/sent_secret_limits.lua'
 );
 const AHK_OUTPUT = repoPaths.abs('ergoptia.windows', '_generated', 'sent_secret_limits.ahk');
 const KEYS = ['long_piece', 'max_text', 'min_piece', 'min_whole'];
@@ -77,7 +74,7 @@ function limitsOf(rules) {
  */
 function renderOutputs(rules) {
 	const limits = limitsOf(rules);
-	const lua = `--- common/diagnostics/engine/reports/sent_secret_limits.lua
+	const lua = `--- common/diagnostics/_generated/sent_secret_limits.lua
 --- AUTO-GENERATED from common/diagnostics/data/redaction.json (sent_secrets, secret_placeholder).
 --- DO NOT EDIT BY HAND — run \`${RUN_HINT}\` to refresh.
 

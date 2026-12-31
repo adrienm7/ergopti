@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Include Forms of a Written Runner
  * DESCRIPTION:
- * A test a module keeps, listed in support/module_tests.ahk, hands over its
+ * A test a module keeps, listed in support/_generated/module_tests.ahk, hands over its
  * sources like any other when a runner leaves it out; and an include the runner
  * cannot resolve stops it with its line, never skipped silently.
  * ==============================================================================
@@ -50,8 +50,8 @@ const including = (lines, files = {}) =>
 
 test('a left-out test a module keeps still brings the sources it includes', () => {
 	const runner = written({
-		'run_all.ahk': `#Include ${KEPT}\n#Include support/module_tests.ahk\n${END}\n`,
-		'support/module_tests.ahk': `#Include %A_LineFile%\\${up(3).replaceAll('/', '\\')}module\\tests\\windows\\unit\\test_kept.ahk\n`,
+		'run_all.ahk': `#Include ${KEPT}\n#Include support/_generated/module_tests.ahk\n${END}\n`,
+		'support/_generated/module_tests.ahk': `#Include %A_LineFile%\\${up(4).replaceAll('/', '\\')}module\\tests\\windows\\unit\\test_kept.ahk\n`,
 		[`${up(1)}module/tests/windows/unit/test_kept.ahk`]: `#Include %A_LineFile%/${up(5)}tests/core/beside.ahk\ntest("m", () => 3)\n`,
 		'core/beside.ahk': 'Beside() => 1\n'
 	});

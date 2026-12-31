@@ -18,7 +18,7 @@ local read, write = Fixture.read, Fixture.write
 local Session = require("tests.unit.keyboard.tap_hold.writer.session")
 local session, logged, replaced = Session.session, Session.logged, Session.replaced
 
-local APP = require("core.text.engine.identifiers").product_names.app
+local APP = require("core.text._generated.identifiers").product_names.app
 local NOTE = "# tap_hold.toml — written by the " .. APP .. " tray menu.\n#\n"
 	.. "# Only the keys you changed are listed. Every other key keeps its value from\n"
 	.. "# the shared defaults, which the driver lays under this file key by key.\n"

@@ -45,7 +45,7 @@ local Codec      = require("core.text.engine.toml_codec")
 local Preferences = require("settings.engine.preferences.preferences")
 local ConfigPaths = require("settings.engine.paths")
 local ShortcutCatalogue = require("shortcuts.engine.catalogue")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "shortcuts.tap_keys"
 

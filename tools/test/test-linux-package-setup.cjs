@@ -121,11 +121,11 @@ try {
 		const script = path.join(bundle, 'install.sh');
 		const installDirectory = path.join(bundle, 'linux/install');
 		provideShellMessages(installDirectory);
-		fs.mkdirSync(path.join(bundle, '_shared/core/text/data'), { recursive: true });
+		fs.mkdirSync(path.join(bundle, '_shared/core/text/_generated'), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh'), script);
 		fs.copyFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.sh'),
-			path.join(bundle, '_shared/core/text/data/identifiers.sh')
+			path.join(ROOT, 'apps/ergoptia/src/common/core/text/_generated/identifiers.sh'),
+			path.join(bundle, '_shared/core/text/_generated/identifiers.sh')
 		);
 		const commonFolder = path.join(bundle, 'linux', 'core', 'fs', 'engine', 'common_folder.sh');
 		fs.mkdirSync(path.dirname(commonFolder), { recursive: true });

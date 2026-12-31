@@ -20,7 +20,7 @@ local M = {}
 
 local NativeDialog = require("core.ui.ui.native_dialog")
 local TextUtils = require("core.text.engine.utils_core")
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 
 local RECEIPT = "ERGOPTI_DIALOG_STATUS="
 

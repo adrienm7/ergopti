@@ -196,7 +196,7 @@ helpers.describe("driver control: daemon start", function()
 	helpers.it("publishes its session from the shipped declaration and asks its own boot", function()
 		with_ports(function(ports, root)
 			local asked = 0
-			local parent = root .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+			local parent = root .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name
 			local folder = parent .. "/control"
 			assert(uv.fs_mkdir(parent, PRIVATE))
 			assert(uv.fs_mkdir(folder, PRIVATE))

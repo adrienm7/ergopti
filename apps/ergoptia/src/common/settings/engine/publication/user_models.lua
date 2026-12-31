@@ -10,7 +10,7 @@
 local M = {}
 local Outdated = require("settings.engine.migration.outdated")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 M.PATH = { "llm", "models", ConfigKeys.LEAF.USER_MODELS }
 M.REASON = "a saved model record needs nonempty plain string backend and name fields"
 

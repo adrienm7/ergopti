@@ -12,7 +12,7 @@ local Prompt = h.load_module("core.ui.ui.text_prompt")
 local Shell = require("core.process.adapters.shell_runner")
 local NativeDialog = require("core.ui.ui.native_dialog")
 local Logger = require("core.logger.engine.shim")
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 
 --- Runs a case with every dialog seam recorded.
 --- @param script table { child = async result, refuse = boolean }

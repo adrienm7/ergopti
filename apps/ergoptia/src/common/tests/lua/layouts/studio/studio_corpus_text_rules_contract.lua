@@ -12,7 +12,7 @@
 local M = {}
 
 local CorpusText = require("layouts.engine.composer.studio_corpus_text")
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 
 local SHA = string.rep("0a", 32)
 local OTHER = string.rep("1b", 32)

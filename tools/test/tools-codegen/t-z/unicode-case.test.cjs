@@ -22,7 +22,7 @@ const { sandbox, withSandbox } = require('../helpers/script-tree-apps.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/hotstrings/codegen-unicode-case.cjs`;
 const FOLD = `${repoPath('{tools.codegen}')}/unicode/CaseFolding-17.0.0.txt`;
-const LUA = `${repoPath('{ergoptia.shared}')}/core/text/engine/unicode_case/data.lua`;
+const LUA = `${repoPath('{ergoptia.shared}')}/core/text/_generated/unicode_case_data.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/unicode_title.ahk`;
 const COPY = [SCRIPT, FOLD];
 // The Windows _generated folder is committed; the script does not create it.
@@ -194,7 +194,7 @@ test('the character classes hold exactly their Unicode properties', () => {
 test('the Lua file declares its Unicode version and tells how to refresh it', () => {
 	const { tables, lua } = outputs();
 	assert.equal(tables.unicode_version, '17.0');
-	assert.ok(lua.startsWith('--- common/core/text/engine/unicode_case/data.lua\n'));
+	assert.ok(lua.startsWith('--- common/core/text/_generated/unicode_case_data.lua\n'));
 	assert.ok(lua.includes('run `npm run codegen:unicode-case` to refresh'));
 	assert.ok(lua.endsWith('\t},\n}\n'));
 	assert.ok(lua.includes('["\\009"] = true'));

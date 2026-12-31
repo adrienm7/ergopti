@@ -119,7 +119,7 @@ replays the corpus against the page.
 ## Menu commands
 
 `menu_command` runs one row of the tray menu, named by its `menu_item`
-reference in `common/menu/data/menu_manifest.json`, the single source of the
+reference in `common/menu/_generated/menu_manifest.json`, the single source of the
 rows: `<menu_key>/<row>` (the row id, or the config path of a feature row),
 plus `:on`, `:off` or `:toggle` for a check, toggle or feature row and
 `=<value>` for a choice. A submenu, a list or a picker row is refused; one

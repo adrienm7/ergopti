@@ -1,7 +1,7 @@
 --- tests/unit/gestures/engine/engine/test_click_retirement.lua
 
 --- Real manager/lifecycle with explicit native process admission and settlement.
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local helpers = require("tests.helpers")
 local function with_manager(body)
 	local saved = {}; for name, value in pairs(package.loaded) do saved[name] = value end

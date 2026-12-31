@@ -19,7 +19,7 @@ local Json = require("core.text.engine.json")
 --- @param read_shared function read_shared(relative path) -> text
 return function(helpers, read_shared)
 	local Redact = require("diagnostics.engine.reports.redact")
-	local limits = require("diagnostics.engine.reports.sent_secret_limits")
+	local limits = require("diagnostics._generated.sent_secret_limits")
 	local corpus = assert(Json.decode(read_shared("tests/corpus/diagnostics/sent_secret_vectors.json")))
 	local rules = assert(Json.decode(read_shared("diagnostics/data/redaction.json")))
 

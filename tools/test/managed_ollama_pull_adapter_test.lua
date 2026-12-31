@@ -5,7 +5,7 @@ local root = assert(source:match("^(.*)/tools/test/managed_ollama_pull_adapter_t
 package.path = root .. "/apps/ergoptia/src/macos/?.lua;"
 	.. root .. "/apps/ergoptia/src/common/?.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
-local APP = require("core.fs.engine.app_dirs").macos.folder_name
+local APP = require("core.fs._generated.app_dirs").macos.folder_name
 local Json = require("core.text.engine.json")
 local NONCE = "12345678-abcd-4321-abcd-123456789abc"
 local raw, removed, inode = "", false, 2

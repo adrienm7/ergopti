@@ -149,7 +149,7 @@ function M.run(helpers, corpus_path)
 				section = function(key) return translations[key] or key end }
 			for _, platform in ipairs({ "hs", "linux" }) do
 				local renderer = assert(Renderer.new({ platform = platform,
-					manifest_path = function() return shared .. "menu/data/menu_manifest.json" end,
+					manifest_path = function() return shared .. "menu/_generated/menu_manifest.json" end,
 					json_decode = Json.decode, i18n = i18n,
 					logger = { warn = function() end, error = function() end } }))
 				local attempts = 0
@@ -221,7 +221,7 @@ function M.run(helpers, corpus_path)
 			local i18n = { get = function(key) return translations[key] or key end,
 				section = function(key) return translations[key] or key end }
 			local renderer = assert(Renderer.new({ platform = "linux",
-				manifest_path = function() return shared .. "menu/data/menu_manifest.json" end,
+				manifest_path = function() return shared .. "menu/_generated/menu_manifest.json" end,
 				json_decode = Json.decode, i18n = i18n,
 				logger = { warn = function() end, error = function() end } }))
 			local commands = { number_row_mode = function() return false end, number_row_edges = function() return false end }

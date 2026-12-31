@@ -36,7 +36,7 @@
 local helpers = require("tests.helpers")
 
 -- The application folder under every XDG base, from the shared registry.
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 -- Rebound rather than required: `infra.manifest_menu` captures the i18n MODULE
 -- TABLE when it is loaded, and tests/unit/core/i18n/test_persistence.lua wipes
@@ -1089,7 +1089,7 @@ helpers.describe("linux-absent-module templates: actual native branches", functi
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				local renderer = assert(require("menu.engine.renderer").new({
 					platform = platform,
-					manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+					manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 					json_decode = require("core.text.engine.json").decode,
 					i18n = i18n,
 					logger = require("core.logger.engine.shim"),
@@ -1259,7 +1259,7 @@ helpers.describe("llm-control-boundaries: actual Linux trigger provider", functi
 			local expected = control_boundary_corpus()
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				local renderer = assert(require("menu.engine.renderer").new({ platform = platform,
-					manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+					manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 					json_decode = require("core.text.engine.json").decode, i18n = i18n, logger = require("core.logger.engine.shim") }))
 				for _, boundary in pairs(expected.boundaries) do
 					helpers.assert_eq(renderer.template_rows(boundary.section, {}, {}, {}), boundary.projections[platform])
@@ -1869,7 +1869,7 @@ helpers.describe("Gestures Infos row opens the explanation in a dialog", functio
 		local unquoted = commands[1]:gsub("'\\''", "'")
 		-- Titled after the Linux gestures, behind the product name, not the
 		-- « Gestes » notification title; the shared note is split into paragraphs.
-		local title = require("core.ui.engine.window_titles").compose(i18n.get("menu.gestures.info_title_linux"))
+		local title = require("core.ui._generated.window_titles").compose(i18n.get("menu.gestures.info_title_linux"))
 		for _, expected in ipairs({ note, reason, "--title='" .. title .. "'",
 			"--ok-label='" .. i18n.get("menu.gestures.system_settings") .. "'",
 			"--cancel-label='" .. i18n.get("button.ok") .. "'", "--default-cancel" }) do

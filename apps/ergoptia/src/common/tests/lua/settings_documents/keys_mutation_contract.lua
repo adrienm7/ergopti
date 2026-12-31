@@ -10,7 +10,7 @@
 --- misspelt constant and a write raise at the line that made them.
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local Json = require("core.text.engine.json")
 local NativePath = require("core.fs.engine.native_path")
 local source = debug.getinfo(1, "S").source:gsub("^@", "")
@@ -62,7 +62,7 @@ local function declared_names()
 		end
 	end
 	collect_schema(decoded("settings/data/config_schema/config.schema.json"), add)
-	collect_menu(decoded("menu/data/menu_manifest.json"), add, commands)
+	collect_menu(decoded("menu/_generated/menu_manifest.json"), add, commands)
 	for _, path in ipairs(decoded("settings/data/config_schema/config_key_extras.json").paths) do add(path) end
 	return keys, leaves, commands
 end

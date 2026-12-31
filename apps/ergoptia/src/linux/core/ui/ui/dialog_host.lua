@@ -56,7 +56,7 @@ end
 local M = {}
 
 -- The test guard's variable names (common/core/text/data/identifiers.json).
-local LinuxDesktop = require("core.text.engine.identifiers").linux_desktop
+local LinuxDesktop = require("core.text._generated.identifiers").linux_desktop
 
 local FileChooser = require("core.ui.ui.dialog_file_chooser")
 

@@ -24,7 +24,7 @@ const profile = JSON.parse(
 	)
 );
 const unicode = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/common/core/text/engine/unicode_case/data.lua')
+	path.join(ROOT, 'apps/ergoptia/src/common/core/text/_generated/unicode_case_data.lua')
 );
 const projected = Codegen.project(profile, unicode);
 

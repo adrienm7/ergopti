@@ -32,7 +32,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 local DRIVER_ROOT = helpers.driver_root()
 
@@ -1014,7 +1014,7 @@ end)
 
 helpers.describe("linux-logger-one-daily-log", function()
 	local IDENTITY = { home = "/home/fixture-user", user = "fixture-user" }
-	local RETIRED = require("core.fs.engine.app_dirs").files.retired_topical_logs
+	local RETIRED = require("core.fs._generated.app_dirs").files.retired_topical_logs
 
 	--- A private directory per case so a file left by an earlier case cannot
 	--- make a missing deletion look like a pass.
@@ -1098,7 +1098,7 @@ helpers.describe("linux-bootstrap-log", function()
 		local ok, err = xpcall(function()
 			helpers.assert_true(Bootstrap.append("privacy_admission_refused", { dir = dir }))
 			helpers.assert_true(Bootstrap.append("second_instance_yielded", { dir = dir }))
-			local content = read_file(dir .. "/" .. require("core.fs.engine.app_dirs").files.bootstrap_log)
+			local content = read_file(dir .. "/" .. require("core.fs._generated.app_dirs").files.bootstrap_log)
 			helpers.assert_not_nil(content, "the pre-configuration log must exist")
 			helpers.assert_contains(content, "[ERROR] [bootstrap] Privacy initialization refused; daemon not started.")
 			-- A second start yielding to the live daemon is the single-owner rule
@@ -1129,7 +1129,7 @@ helpers.describe("linux-bootstrap-log", function()
 	end)
 
 	helpers.it("linux-bootstrap-log: the file name is the shared declaration the Windows driver reads too", function()
-		local name = require("core.fs.engine.app_dirs").files.bootstrap_log
+		local name = require("core.fs._generated.app_dirs").files.bootstrap_log
 		helpers.assert_eq(name, "bootstrap.log")
 		local logger = read_file(DRIVER_ROOT .. "/../windows/core/logger/engine/logger.ahk")
 		helpers.assert_contains(logger, "AppDirsLogBootstrapName()")

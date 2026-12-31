@@ -76,7 +76,7 @@ function M.run(helpers, shared_root)
 			local env = { LOCALAPPDATA = "C:\\Users\\u\\AppData\\Local", HOME = "/Users/u", XDG_RUNTIME_DIR = "/run/user/1000/" }
 			local getenv = function(name) return env[name] end
 			-- The application's folder names, from the generated app_dirs table.
-			local AppDirs = require("core.fs.engine.app_dirs")
+			local AppDirs = require("core.fs._generated.app_dirs")
 			local app, xdg_app = AppDirs.macos.folder_name, AppDirs.linux.folder_name
 			helpers.assert_eq(Policy.folder(spec, "windows", getenv, app, "\\"),
 				"C:\\Users\\u\\AppData\\Local\\" .. app .. "\\control")

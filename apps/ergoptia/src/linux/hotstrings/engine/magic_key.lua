@@ -38,7 +38,7 @@ local Preferences = require("hotstrings.engine.matcher.preferences")
 local ManifestReader = require("menu.engine.manifest_reader")
 local Terminators = require("layouts.engine.layers.terminators")
 local ConfigOutdated = require("settings.engine.migration.outdated")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local MagicKeyRules = require("hotstrings.engine.magic_key_rules")
 
 local LOG = "magic_key"

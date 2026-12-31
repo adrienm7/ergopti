@@ -443,7 +443,7 @@ end
 function M.resync_label()
 	local called, settings = pcall(function() return _deps and _deps.chat_settings() end)
 	local code = called and type(settings) == "table" and settings.resync_key
-		or require("menu.engine.manifest_reader").default_for(require("settings.engine.keys").KEY.LAYOUT_GAME_CHAT_RESYNC_KEY)
+		or require("menu.engine.manifest_reader").default_for(require("settings._generated.keys").KEY.LAYOUT_GAME_CHAT_RESYNC_KEY)
 	return "AltGr+" .. GameChat.label(code)
 end
 

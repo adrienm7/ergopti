@@ -364,7 +364,7 @@ end)
 -- ======================================
 -- ======================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local APP, NAME = Identifiers.app.display_name, Identifiers.product_names.app .. " focus"
 
 --- One extension record as the worker writes it.

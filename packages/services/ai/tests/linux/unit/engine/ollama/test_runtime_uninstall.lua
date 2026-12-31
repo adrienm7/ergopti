@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 require("tests.lua.ai.ollama_uninstall_contract").register(helpers, require("core.fs.engine.paths").shared)
 
 local Ports = require("ai.engine.ollama.runtime_uninstall_ports")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 --- A scripted engine and the dependencies of the Linux ports.
 --- @param world table Overrides.

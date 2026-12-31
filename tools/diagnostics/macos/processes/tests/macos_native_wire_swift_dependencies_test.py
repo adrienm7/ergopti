@@ -23,7 +23,7 @@ RECIPE_INPUTS = (
     "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
     "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift",
     "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift",
-    "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
+    "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/ManagedBootstrapPolicy.generated.swift",
     "apps/ergoptia/src/macos/tests/support/core/native_http_fixture_main.swift",
     "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/CPOSIXCompatibility.h",
     "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedProgramCompatibility.h",
@@ -135,9 +135,9 @@ class StandaloneSwiftDependencies(unittest.TestCase):
             for name in (
                 "ManagedHTTPWorker.swift",
                 "ManagedCertificateAuthorities.swift",
-                "ManagedBootstrapPolicy.generated.swift",
+                "_generated/ManagedBootstrapPolicy.generated.swift",
             ):
-                copied = private / name
+                copied = private / Path(name).name
                 original = self.module.MAC / "launcher/Sources/ErgoptiPlus" / name
                 self.assertIn(str(copied), arguments)
                 self.assertEqual(copied.read_bytes(), original.read_bytes())
@@ -255,7 +255,7 @@ class StandaloneSwiftDependencies(unittest.TestCase):
         self.missing_source("ManagedCertificateAuthorities.swift")
 
     def test_missing_real_generated_policy_retires_before_compiler(self):
-        self.missing_source("ManagedBootstrapPolicy.generated.swift")
+        self.missing_source("_generated/ManagedBootstrapPolicy.generated.swift")
 
     def test_missing_public_umbrella_dependency_retires_before_compiler(self):
         for name in (

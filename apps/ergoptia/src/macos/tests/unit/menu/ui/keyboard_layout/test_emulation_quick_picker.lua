@@ -17,7 +17,7 @@ local Recents = require("layouts.engine.emulation.recents")
 local EmulationRows = require("layouts.engine.emulation.menu")
 local SessionWindow = require("tests.support.session_window_fixture")
 
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 local MODULES = { "layouts.engine.registry.emulation_preferences", "settings.engine.preferences.preferences",
 	"core.logger.engine.logger", "core.logger.engine.shim" }
 

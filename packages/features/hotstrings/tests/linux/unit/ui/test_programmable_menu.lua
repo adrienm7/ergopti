@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local Seams = require("tests.support.hotstrings.seams")
 
-local KEYS = require("settings.engine.keys").KEY
+local KEYS = require("settings._generated.keys").KEY
 local ENABLED = KEYS.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED
 local TIME = KEYS.HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS
 local SOURCE = "/home/someone/my hotstrings.lua"

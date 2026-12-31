@@ -18,7 +18,7 @@
 local M = {}
 
 local Keyboards = require("tap_hold.engine.keyboards")
-local LEAF = require("settings.engine.keys").LEAF
+local LEAF = require("settings._generated.keys").LEAF
 local Logger = require("core.logger.engine.logger")
 local Outdated = require("settings.engine.migration.outdated")
 local TableUtil = require("core.text.engine.table_util")

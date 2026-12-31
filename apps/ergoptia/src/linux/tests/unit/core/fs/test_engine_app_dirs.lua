@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 local Toml = require("core.text.engine.toml_codec.codec")
 local Paths = require("core.fs.engine.paths")
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 local RepoRoot = require("core.text.engine.repo_root")
 
 local function read(path)
@@ -117,7 +117,7 @@ local EXPECTED = {
 }
 
 helpers.describe("generated application folders (engine-app-dirs)", function()
-	local generated = require("core.fs.engine.app_dirs")
+	local generated = require("core.fs._generated.app_dirs")
 
 	for _, section in ipairs({ "files", "macos", "linux", "config", "owned_runtime", "migration" }) do
 		helpers.it("holds exactly the declared " .. section .. " values", function()

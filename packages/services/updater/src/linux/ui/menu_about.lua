@@ -51,7 +51,7 @@ end
 --- @param up table The updater module.
 --- @return table row A provider row with its items.
 local function _channel_picker(ctx, up)
-	return ManifestMenu.choice_row("about_update_channel_menu", require("settings.engine.keys").COMMAND.UPDATE_CHANNEL, {
+	return ManifestMenu.choice_row("about_update_channel_menu", require("settings._generated.keys").COMMAND.UPDATE_CHANNEL, {
 		update_channel = function(id)
 			local ok, committed = pcall(up.set_channel, id)
 			if not ok or committed ~= true then return false end
@@ -66,7 +66,7 @@ local function _channel_picker(ctx, up)
 			return true
 		end,
 	}, {
-		[require("settings.engine.keys").KEY.UPDATER_CHANNEL] = function() return up.get_channel() end,
+		[require("settings._generated.keys").KEY.UPDATER_CHANNEL] = function() return up.get_channel() end,
 		installed_build = function() return not Installation.is_source_run() end,
 	})
 end
@@ -98,10 +98,10 @@ end
 --- @param up table Native updater owner.
 --- @return table row Shared choice provider data.
 local function _frequency_picker(ctx, up)
-	return ManifestMenu.choice_row("about_update_frequency_menu", require("settings.engine.keys").COMMAND.UPDATE_CHECK_INTERVAL, {
+	return ManifestMenu.choice_row("about_update_frequency_menu", require("settings._generated.keys").COMMAND.UPDATE_CHECK_INTERVAL, {
 		update_check_interval = function(seconds) return _set_interval(ctx, up, seconds) end,
 	}, {
-		[require("settings.engine.keys").KEY.UPDATER_CHECK_INTERVAL_SECONDS] = function()
+		[require("settings._generated.keys").KEY.UPDATER_CHECK_INTERVAL_SECONDS] = function()
 			return Schedule.snap_interval(up.get_check_interval(), up.TIMING)
 		end,
 		installed_build = function() return not Installation.is_source_run() end,
@@ -113,12 +113,12 @@ end
 --- @param up table Native updater owner.
 --- @return table row Shared choice provider data.
 local function _mode_picker(ctx, up)
-	return ManifestMenu.choice_row("about_update_mode_menu", require("settings.engine.keys").COMMAND.UPDATE_MODE, {
+	return ManifestMenu.choice_row("about_update_mode_menu", require("settings._generated.keys").COMMAND.UPDATE_MODE, {
 		update_mode = function(choice)
 			return _set_interval(ctx, up, Schedule.interval_for_mode(choice, up.get_check_interval()))
 		end,
 	}, {
-		[require("settings.engine.keys").KEY.UPDATER_CHECK_INTERVAL_SECONDS] = function()
+		[require("settings._generated.keys").KEY.UPDATER_CHECK_INTERVAL_SECONDS] = function()
 			return Schedule.mode_choice(up.get_check_interval(), up.TIMING)
 		end,
 		installed_build = function() return not Installation.is_source_run() end,
@@ -193,8 +193,8 @@ local function _about_update_rows(ctx)
 			end,
 		}
 	elseif source_run then
-		local source_row = ManifestMenu.command_row("about_source_menu", require("settings.engine.keys").COMMAND.ABOUT_SOURCE_CHECK, {
-			[require("settings.engine.keys").COMMAND.ABOUT_SOURCE_CHECK] = function() return false end,
+		local source_row = ManifestMenu.command_row("about_source_menu", require("settings._generated.keys").COMMAND.ABOUT_SOURCE_CHECK, {
+			[require("settings._generated.keys").COMMAND.ABOUT_SOURCE_CHECK] = function() return false end,
 		}, { ["about_source_release_ready"] = function() return not source_run end })
 		if source_row then out[#out + 1] = source_row end
 	else
@@ -364,7 +364,7 @@ local function _build_about(ctx)
 	local render_ctx = {}
 	for key, value in pairs(ctx) do render_ctx[key] = value end
 	render_ctx.commands = {
-		[require("settings.engine.keys").COMMAND.START_AT_LOGIN] = function()
+		[require("settings._generated.keys").COMMAND.START_AT_LOGIN] = function()
 			if not require("onboarding.ui.menu_start_at_login").toggle() then
 				show_error(i18n_safe("dialog.start_at_login.failed"), i18n_safe("menu.global.start_at_login"))
 			end
@@ -375,8 +375,8 @@ local function _build_about(ctx)
 		-- never sees and call that an About box — while updater/ui/changelog/ was written,
 		-- registered in webview_manager's bridge table and given a window title,
 		-- with no caller anywhere. The page existed and nothing could reach it.
-		[require("settings.engine.keys").COMMAND.ABOUT_CHANGELOG] = function() _open_release_notes(ctx) end,
-		[require("settings.engine.keys").COMMAND.ABOUT_RELEASES_PAGE] = function()
+		[require("settings._generated.keys").COMMAND.ABOUT_CHANGELOG] = function() _open_release_notes(ctx) end,
+		[require("settings._generated.keys").COMMAND.ABOUT_RELEASES_PAGE] = function()
 			if type(ctx.updater) ~= "table" then
 				Logger.error(LOG, "No updater module — the releases page URL is unknown.")
 				return

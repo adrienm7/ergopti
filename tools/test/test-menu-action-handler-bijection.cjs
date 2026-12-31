@@ -86,7 +86,7 @@ assert.equal(
 );
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', '_generated', 'menu_manifest.json');
 
 // Frozen baselines — declared rows with no handler named, on 2026-08-01.
 // 2026-08-04: hs 20 → 16, linux 27 → 10. Two different kinds of progress, and

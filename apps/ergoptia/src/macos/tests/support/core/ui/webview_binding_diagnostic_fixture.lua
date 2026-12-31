@@ -11,7 +11,7 @@ local helpers = require("tests.helpers")
 
 local OWNED = { "core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.timing.engine.deferred_work", "core.logger.engine.logger",
 	"core.fs.adapters.json_codec", "core.events.timer_scheduler", "core.i18n.engine.locale", "core.text.engine.json", "core.i18n.engine.core",
-	"core.ui.engine.webview.i18n_seed", "core.ui.engine.webview.presentation", "core.ui.engine.window_titles", "core.ui.adapters.webview_result", "hs.json", "lfs" }
+	"core.ui.engine.webview.i18n_seed", "core.ui.engine.webview.presentation", "core.ui._generated.window_titles", "core.ui.adapters.webview_result", "hs.json", "lfs" }
 
 --- Runs one diagnostic transaction with native messages and completions held apart.
 --- @param scenario function Assertions over the controlled observation.

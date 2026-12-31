@@ -92,11 +92,11 @@ const CURATED_READS = [
 	},
 	{
 		reader: 'ergoptia/src/macos/menu/ui/init.lua',
-		needles: ['MenubarLogo.choose(Paths.shared("tray/data/")'],
+		needles: ['MenubarLogo.choose(Paths.shared("tray/")'],
 		targets: [
 			`${SHARED_ROOT}/tray/data/ergopti_tray.png`,
-			`${SHARED_ROOT}/tray/data/ergopti_tray_paused.png`,
-			`${SHARED_ROOT}/tray/data/ergopti_tray_black.png`,
+			`${SHARED_ROOT}/tray/_generated/ergopti_tray_paused.png`,
+			`${SHARED_ROOT}/tray/_generated/ergopti_tray_black.png`,
 			`${SHARED_ROOT}/tray/data/ergopti_tray_white.png`
 		],
 		why: 'the menu bar icon passes the logo folder to the logo chooser'
@@ -104,16 +104,16 @@ const CURATED_READS = [
 	{
 		reader: 'ergoptia/src/macos/menu/ui/menubar_logo.lua',
 		needles: [
-			'"ergopti_tray.png"',
-			'"ergopti_tray_paused.png"',
-			'"ergopti_tray_black.png"',
-			'"ergopti_tray_white.png"',
+			'"data/ergopti_tray.png"',
+			'"_generated/ergopti_tray_paused.png"',
+			'"_generated/ergopti_tray_black.png"',
+			'"data/ergopti_tray_white.png"',
 			'logo_dir .. (paused and files.paused or files.active)'
 		],
 		targets: [
 			`${SHARED_ROOT}/tray/data/ergopti_tray.png`,
-			`${SHARED_ROOT}/tray/data/ergopti_tray_paused.png`,
-			`${SHARED_ROOT}/tray/data/ergopti_tray_black.png`,
+			`${SHARED_ROOT}/tray/_generated/ergopti_tray_paused.png`,
+			`${SHARED_ROOT}/tray/_generated/ergopti_tray_black.png`,
 			`${SHARED_ROOT}/tray/data/ergopti_tray_white.png`
 		],
 		why: 'the logo chooser joins one of four logo names to the logo folder'
@@ -418,13 +418,13 @@ const CURATED_READS = [
 	{
 		reader: 'ergoptia/src/macos/ai/engine/bootstrap/managed_native_python.lua',
 		needles: [
-			'require("core.lifecycle.engine.core.managed_python_locator")',
+			'require("core.lifecycle._generated.managed_python_locator")',
 			'require("ai.adapters.native_python_probe")',
 			'require("core.events.timer_scheduler")',
 			'require("ai.engine.bootstrap.retry_generated")'
 		],
 		targets: [
-			'ergoptia/src/common/core/lifecycle/engine/core/managed_python_locator.lua',
+			'ergoptia/src/common/core/lifecycle/_generated/managed_python_locator.lua',
 			'ergoptia/src/macos/ai/adapters/native_python_probe.lua',
 			'ergoptia/src/macos/core/events/timer_scheduler.lua',
 			'ergoptia/src/macos/ai/engine/bootstrap/retry_generated.lua'

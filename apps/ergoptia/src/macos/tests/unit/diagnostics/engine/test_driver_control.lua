@@ -11,7 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local Json = require("core.text.engine.json")
 local Policy = require("diagnostics.engine.control_driver_control")
 
@@ -104,7 +104,7 @@ end
 --- @param options table Native fault controls.
 --- @param callback function Receives the module and independently observable native state.
 local function with_native_world(options, callback)
-	helpers.with_stub_scope({ "core.lifecycle.engine.driver_control", "core.logger.engine.logger", "core.fs.adapters.file_system", "core.process.adapters.shell_runner", "core.events.timer_scheduler", "core.fs.engine.app_dirs" }, function()
+	helpers.with_stub_scope({ "core.lifecycle.engine.driver_control", "core.logger.engine.logger", "core.fs.adapters.file_system", "core.process.adapters.shell_runner", "core.events.timer_scheduler", "core.fs._generated.app_dirs" }, function()
 		local state = { files = {}, stops = 0, starts = 0, created = 0, running = false, options = options }
 		state.errors = {}
 		local module

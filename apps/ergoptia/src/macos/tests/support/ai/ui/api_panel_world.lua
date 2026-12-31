@@ -157,7 +157,7 @@ end
 local function install_renderer()
 	local Renderer = require("menu.engine.renderer")
 	local translate = package.loaded["core.i18n.engine.i18n"].get
-	local manifest = helpers.shared("menu/data/menu_manifest.json")
+	local manifest = helpers.shared("menu/_generated/menu_manifest.json")
 	local options = { platform = "hs", logger = helpers.make_logger_stub() }
 	options.i18n = { get = translate, section = function() return {} end }
 	options.json_decode = require("core.fs.adapters.json_codec").decode

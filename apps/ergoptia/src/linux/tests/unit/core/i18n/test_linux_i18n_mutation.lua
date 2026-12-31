@@ -51,7 +51,7 @@ helpers.describe("Linux i18n: session language", function()
 
 	helpers.it("falls back to the shared system fallback", function()
 		with_i18n(nil, function(i18n)
-			local locales = require("core.text.engine.identifiers").locales
+			local locales = require("core.text._generated.identifiers").locales
 			local saved = locales.system_fallback
 			locales.system_fallback = "zz"
 			local none, unknown = detect(i18n, {}), detect(i18n, { LANG = "ja_JP" })

@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Keys = require("settings.engine.keys")
+local Keys = require("settings._generated.keys")
 local COMMAND = Keys.COMMAND
 
 

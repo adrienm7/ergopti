@@ -25,7 +25,7 @@ local PrivacyPolicy = require("ai.engine.policy.trigger_policy")
 local Preferences = require("settings.engine.preferences.preferences")
 local ConfigPaths = require("settings.engine.paths")
 local SettingsManager = require("ai.ui.menu.settings_manager")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local Manifest = require("menu.engine.manifest_reader")
 
 local LOG = "menu_llm.trigger_panel"

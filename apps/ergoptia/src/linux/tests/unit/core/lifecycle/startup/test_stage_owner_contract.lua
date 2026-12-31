@@ -253,7 +253,7 @@ helpers.describe("stage owner: what reaping reports", function()
 
 	helpers.it("reads the infix literally and only after a dot", function()
 		-- A shared infix may hold punctuation, which a Lua pattern would interpret.
-		local owner = lonely({ ["core.text.engine.identifiers"] = { linux_stage = { infix = "er-go" } } })
+		local owner = lonely({ ["core.text._generated.identifiers"] = { linux_stage = { infix = "er-go" } } })
 		local ours = owner.stage_path("a"):gsub("4242", "200")
 		local outcome = reap(owner, { now = 50000, max_age_ms = 1,
 			directory = directory_of({ ours, "aer-go-200-9.tmp", "a.ergo-200-9.tmp" }, { kind = "file", modified = 0 }) })

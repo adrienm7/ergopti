@@ -466,7 +466,7 @@ const WINDOWS_EXCLUSIONS = {
 // The engine that delivers the physical slots a user already saved stays.
 const canonicalMenu = require('../lib/menu/menu-source.cjs').readMenuTables(parseToml);
 const generatedMenu = JSON.parse(
-	fs.readFileSync(path.join(ROOT, SP, 'common/menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(path.join(ROOT, SP, 'common/menu/_generated/menu_manifest.json'), 'utf8')
 );
 for (const [name, menu] of [
 	['canonical', canonicalMenu],

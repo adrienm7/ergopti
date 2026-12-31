@@ -193,7 +193,7 @@ TooltipRWindowRedrawNow(Hwnd) {
 }
 
 ; Port dispatch map (ADAPTER_TOOLTIP_RENDERER) — the single-source-of-truth
-; contract surface, verified against common/core/ports/contracts.json by
+; contract surface, verified against common/core/ports/_generated/contracts.json by
 ; tools/test/test-port-compliance.cjs.
 global ADAPTER_TOOLTIP_RENDERER := Map(
     "hide", TooltipRHide,

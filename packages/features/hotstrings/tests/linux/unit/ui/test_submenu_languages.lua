@@ -338,7 +338,7 @@ helpers.describe("dictionary group and ports (linux)", function()
 		writes(function(world) return ports(world, "dictionary_languages").set_languages({ "en" }) end,
 			"dictionary_set", { "languages", { "en" } })
 		writes(function(world) return ports(world, "dictionary_languages").set_disabled_apps({ "x" }) end,
-			"dictionary_set", { require("settings.engine.keys").LEAF.DISABLED_APPS, { "x" } })
+			"dictionary_set", { require("settings._generated.keys").LEAF.DISABLED_APPS, { "x" } })
 	end)
 
 	helpers.it("keeps the context's feature rows, commands and readers in its group", function()

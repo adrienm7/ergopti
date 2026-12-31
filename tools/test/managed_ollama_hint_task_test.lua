@@ -3,7 +3,7 @@
 local root, production = assert(arg[1]), assert(arg[2])
 package.path = production .. "/apps/ergoptia/src/common/?.lua;" .. production .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
-local APP = require("core.fs.engine.app_dirs").macos.folder_name
+local APP = require("core.fs._generated.app_dirs").macos.folder_name
 local Json = require("core.text.engine.json")
 local directory, driver = "/private/home/Library/Application Support/" .. APP .. "/ollama-native-http", "/private/source/macos"
 local checks, cases = 0, 0

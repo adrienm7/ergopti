@@ -705,7 +705,7 @@ helpers.describe("llm-control-boundaries: actual live prompt owner", function()
 			local expected = control_boundary_corpus()
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				local renderer = assert(require("menu.engine.renderer").new({ platform = platform,
-					manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+					manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 					json_decode = require("core.fs.adapters.json_codec").decode, i18n = native, logger = require("core.logger.engine.logger") }))
 				for _, boundary in pairs(expected.boundaries) do
 					helpers.assert_eq(renderer.template_rows(boundary.section, {}, {}, {}), boundary.projections[platform])

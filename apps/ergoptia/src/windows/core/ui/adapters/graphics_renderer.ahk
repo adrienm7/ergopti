@@ -349,7 +349,7 @@ GR_Hide(Handle) {
 }
 
 ; Port dispatch map (ADAPTER_GRAPHICS_RENDERER) — the single-source-of-truth contract
-; surface, verified against common/core/ports/contracts.json by
+; surface, verified against common/core/ports/_generated/contracts.json by
 ; tools/test/test-port-compliance.cjs.
 global ADAPTER_GRAPHICS_RENDERER := Map(
     "createWindow", GR_CreateWindow,

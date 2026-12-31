@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 -- The application's version field, named after the project's layout brand
 local VERSION_FIELD = Identifiers.product_names.layout:lower() .. "_version"

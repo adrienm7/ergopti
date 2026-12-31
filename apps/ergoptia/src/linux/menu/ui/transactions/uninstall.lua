@@ -16,7 +16,7 @@
 --- ==============================================================================
 
 local M = {}
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 
 local ShellRunner = require("core.process.adapters.shell_runner")
 local Paths = require("core.fs.engine.paths")
@@ -85,7 +85,7 @@ end
 --- @return string Shell-quoted arguments, each with a leading space.
 local function erase_arguments(locations, incomplete)
 	local quote = ShellRunner.quote
-	local AppDirs = require("core.fs.engine.app_dirs")
+	local AppDirs = require("core.fs._generated.app_dirs")
 	local names = { AppDirs.linux.folder_name }
 	for _, former in ipairs(AppDirs.migration.former_linux) do names[#names + 1] = former end
 	local secrets = require("ai.engine.settings.api_token_store").APPLICATION_ATTRIBUTES

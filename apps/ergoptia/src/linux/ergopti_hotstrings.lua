@@ -220,7 +220,7 @@ local function print_usage()
 	print("Usage: luajit ergopti_hotstrings.lua [OPTIONS]")
 	print("")
 	print("  --config <path>     TOML file or directory of definitions.")
-	local app_dirs = require("core.fs.engine.app_dirs")
+	local app_dirs = require("core.fs._generated.app_dirs")
 	print("                      Default: ~/" .. app_dirs.linux.config_fallback .. "/" .. app_dirs.linux.folder_name
 		.. "/" .. app_dirs.config.hotstrings_dir .. "/")
 	print("  --device <path>     evdev device (e.g. /dev/input/event3).")
@@ -1662,10 +1662,10 @@ local function main()
 		end
 		local user_preferences = require("hotstrings.engine.matcher.preferences")
 		if dyn_hotstrings.set_user_code_time_activation(
-			user_preferences.get(require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS)) ~= true then
+			user_preferences.get(require("settings._generated.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS)) ~= true then
 			error("canonical programmable-hotstring interval did not commit before hook startup")
 		end
-		if dyn_hotstrings.set_user_code_enabled(user_preferences.get(require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED)) ~= true then
+		if dyn_hotstrings.set_user_code_enabled(user_preferences.get(require("settings._generated.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED)) ~= true then
 			Logger.error(LOG, "Programmable hotstrings remain closed after source admission refusal.")
 		end
 	end
@@ -1886,7 +1886,7 @@ local function main()
 					typed_trigger   = MagicKey.get(),
 					replacement     = repeated.replacement,
 					backspace_count = repeated.backspace_count,
-					group           = require("settings.engine.keys").COMMAND.REPEAT_KEY,
+					group           = require("settings._generated.keys").COMMAND.REPEAT_KEY,
 					-- The repeated word stays in the matcher (a second repeat, a
 					-- shipped correction), as on Windows and macOS.
 					final_result    = false,
@@ -2008,7 +2008,7 @@ local function main()
 					_undoable = nil
 					engine:reset(false, nil, nil, "gone")
 					local report = ok_delivery and type(delivery) == "table" and delivery.cleanup_ok == true
-						and delivery_error == require("diagnostics.engine.adapter_errors").PROGRAMMABLE_PUBLICATION_STALE and Logger.warn or Logger.error
+						and delivery_error == require("diagnostics._generated.adapter_errors").PROGRAMMABLE_PUBLICATION_STALE and Logger.warn or Logger.error
 					report(LOG, "Expansion output did not commit — logical state invalidated: %s.",
 						tostring(delivery_error))
 				end
@@ -3413,7 +3413,7 @@ local function main()
 					-- "hotstrings_config": that name has a bridge in BRIDGE_MODULES but
 					-- no page on disk, so the window opened and rendered
 					-- "Error: app 'hotstrings_config' not found".
-					webview_manager.show(require("settings.engine.keys").COMMAND.HOTSTRINGS_CONFIG_WINDOW)
+					webview_manager.show(require("settings._generated.keys").COMMAND.HOTSTRINGS_CONFIG_WINDOW)
 				else
 					Logger.warn(LOG, "No settings window available — a custom delimiter cannot be added.")
 				end

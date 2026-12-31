@@ -36,7 +36,7 @@ local function vocabulary_cases(helpers)
 	end)
 
 	helpers.it("answers a declared key by its constant and refuses any other name or write", function()
-		local data = require("settings.engine.value_schema_data")
+		local data = require("settings._generated.value_schema_data")
 		helpers.assert_eq(MS, "tap_holds.sticky_timeout_ms")
 		helpers.assert_true(rawequal(ValueCheck.schema(), data))
 		helpers.assert_true(rawequal(ValueCheck.declaration(MS), data.settings[MS]))

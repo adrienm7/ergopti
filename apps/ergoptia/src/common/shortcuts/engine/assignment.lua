@@ -2,7 +2,7 @@
 
 --- Keeps explicit ordinary keyboard assignments distinct from neutral absence.
 --- Scope clear/restoration and fresh templates retain their sparse semantics.
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local PhysicalSlots = require("shortcuts.engine.physical_slots")
 

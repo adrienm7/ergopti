@@ -102,7 +102,7 @@ helpers.describe("field probe ports: crash reports", function()
 	end)
 
 	helpers.it("names each owned process newest first and counts the others", function()
-		local former = require("core.text.engine.identifiers").macos_former.bundle:gsub("%.app$", "")
+		local former = require("core.text._generated.identifiers").macos_former.bundle:gsub("%.app$", "")
 		local run = crash_counts({ since = NOW - 1000, mac = {
 			{ "Python-1.ips", 40 }, { former:lower() .. "-1.ips", 20 }, { "Karabiner-x.ips", 60 }, { "Ollama_1.ips", 50 },
 			{ app.name .. "-1.ips", 30 }, { "Hammerspoon-1.ips", 10 }, { "Safari.ips", 5 }, { "my-python.ips", 5 },

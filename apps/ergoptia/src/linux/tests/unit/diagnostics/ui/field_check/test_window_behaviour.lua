@@ -187,7 +187,7 @@ helpers.describe("field check window behaviour", function()
 				return "delivered"
 			end },
 			["core.ui.ui.native_dialog"] = { command = function() return "zenity" end },
-			["core.ui.engine.window_titles"] = { compose = function(title) return "App " .. title end },
+			["core.ui._generated.window_titles"] = { compose = function(title) return "App " .. title end },
 			["core.ui.ui.modal"] = { run = function(fn)
 				world.modal = (world.modal or 0) + 1
 				return fn()

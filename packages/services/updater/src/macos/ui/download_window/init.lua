@@ -38,7 +38,7 @@ local i18n       = require("core.i18n.engine.i18n")
 local text_utils = require("core.text.engine.utils")
 local JavaScript = require("updater.ui.download_window.javascript")
 local PendingQueue = require("updater.ui.download_window.pending_queue")
-local NativeTheme = require("core.ui.engine.native_theme_data")
+local NativeTheme = require("core.ui._generated.native_theme_data")
 
 local LOG = "download_window"
 

@@ -116,7 +116,7 @@ helpers.describe("personal prefix mappings: triggers and families", function()
 				{ "+3361>+3361" })
 		end
 		local default = require("menu.engine.manifest_reader").default_for(
-			require("settings.engine.keys").KEY.HOTSTRINGS_TRIGGER_CHAR)
+			require("settings._generated.keys").KEY.HOTSTRINGS_TRIGGER_CHAR)
 		helpers.assert_eq(Prefix.build({ phone_number = "61" })[1].trigger, "61" .. default)
 	end)
 

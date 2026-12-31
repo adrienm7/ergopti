@@ -226,7 +226,7 @@ local function exercise_gesture_transaction(save_mode, target, mutation_mode)
 		-- fixture still captures provider data for its original mutation assertions.
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = "hs",
-			manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 			json_decode = require("core.text.engine.json").decode,
 			i18n = package.loaded["core.i18n.engine.i18n"], logger = helpers.make_logger_stub(),
 		}))

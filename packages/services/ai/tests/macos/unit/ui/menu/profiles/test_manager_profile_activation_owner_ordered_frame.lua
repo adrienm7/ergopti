@@ -42,11 +42,11 @@ helpers.describe("complete ordered profile frame: actual macOS owner", function(
 		options = options or {}
 		if options.custom then options.user_profiles = { { id = "user_canonical", label = "Canonical" } } end
 		with_profiles_fixture(options, function(fixture)
-			local document = read("menu/data/menu_manifest.json")
+			local document = read("menu/_generated/menu_manifest.json")
 			local i18n = package.loaded["core.i18n.engine.i18n"]
 			i18n.section = function(key) return "— " .. i18n.get(key) .. " —" end
 			local Menu = assert(require("menu.engine.renderer").new({ platform = "hs",
-				manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+				manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 				json_decode = function() return document end, i18n = i18n, logger = package.loaded["core.logger.engine.logger"] }))
 			local binding = package.loaded["menu.engine.manifest_menu"]
 			binding.template_rows, binding.render_rows = Menu.template_rows, Menu.render_rows

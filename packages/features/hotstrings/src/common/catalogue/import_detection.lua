@@ -29,7 +29,7 @@ local M = {}
 local LOG = "hotstrings.import_detection"
 
 --- The catalogue, relative to the shared root.
-M.CATALOGUE = require("core.text.engine.identifiers").hotstring_import.sources_file
+M.CATALOGUE = require("core.text._generated.identifiers").hotstring_import.sources_file
 
 --- Names read from a folder a pattern looks into.
 M.MAX_LISTED = 1000

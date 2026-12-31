@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Desk = require("tests.support.shortcuts.menu_desk")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local TOGGLE = ConfigKeys.COMMAND.SHORTCUTS_TOGGLE
 local WRAP = ConfigKeys.LEAF.WRAP_TEXT_IF_SELECTED

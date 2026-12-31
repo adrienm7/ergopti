@@ -21,12 +21,12 @@
 
 local M = {}
 
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Logger = require("core.logger.engine.shim")
 local Modal = require("core.ui.ui.modal")
 local NativeDialog = require("core.ui.ui.native_dialog")
 local Shell = require("core.process.adapters.shell_runner")
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 
 local LOG = "core.ui.ui.choice_prompt"
 

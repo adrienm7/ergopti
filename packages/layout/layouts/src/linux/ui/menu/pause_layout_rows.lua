@@ -20,7 +20,7 @@ local ManifestMenu = require("menu.engine.manifest_menu")
 local Policy = require("layouts.engine.layout.pause_switch_policy")
 
 local LOG = "layouts.ui.menu.pause_layout_rows"
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local COMMAND, LEAF = ConfigKeys.COMMAND, ConfigKeys.LEAF
 
 --- Builds the three switching rows.

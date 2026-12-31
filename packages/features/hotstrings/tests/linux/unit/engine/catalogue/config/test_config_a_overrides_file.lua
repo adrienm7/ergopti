@@ -15,7 +15,7 @@ local COMMON = "[hotstrings.groups]\nautocorrection = true\n[hotstrings.modules.
 
 local function common_section()
 	local Manifest = require("menu.engine.manifest_reader")
-	local Keys = require("settings.engine.keys")
+	local Keys = require("settings._generated.keys")
 	return assert(Manifest.declared_section_entries(Keys.KEY.HOTSTRINGS_AUTOCORRECTION)[1]).id
 end
 

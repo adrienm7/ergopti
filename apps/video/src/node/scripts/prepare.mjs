@@ -296,7 +296,8 @@ const windowsActions = allActions
 	.map((a) => ({ id: a.id, label: t(`sg_actions.${a.id}`) }));
 
 const gestureSlots = Object.values(
-	JSON.parse(readFileSync(join(SHARED_ROOT, 'menu/data/menu_manifest.json'), 'utf-8')).gesture_slots
+	JSON.parse(readFileSync(join(SHARED_ROOT, 'menu/_generated/menu_manifest.json'), 'utf-8'))
+		.gesture_slots
 ).reduce((sum, slots) => sum + slots.length, 0);
 
 // ======= Tap-hold keys every system has, and option labels =======
@@ -345,7 +346,7 @@ const MENU_SUBMENUS = {
 	debug: 'debug_menu'
 };
 const menuManifest = JSON.parse(
-	readFileSync(join(SHARED_ROOT, 'menu/data/menu_manifest.json'), 'utf-8')
+	readFileSync(join(SHARED_ROOT, 'menu/_generated/menu_manifest.json'), 'utf-8')
 );
 const featureTree = readToml(join(SHARED_ROOT, 'settings/data/features/manifest.toml')).features;
 /**

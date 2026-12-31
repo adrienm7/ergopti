@@ -12,7 +12,7 @@ local M = {}
 local helpers = require("tests.helpers")
 
 -- The application folder under every XDG base, from the shared registry.
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local uv = require("luv")
 
 --- Checks the public storage API after one actual updater fixture lifetime.

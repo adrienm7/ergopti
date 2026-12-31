@@ -60,7 +60,7 @@ function M.severity(code)
 	return M.SEVERITIES[code] or "ERROR"
 end
 
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local NativePath = require("core.fs.engine.native_path")
 
 

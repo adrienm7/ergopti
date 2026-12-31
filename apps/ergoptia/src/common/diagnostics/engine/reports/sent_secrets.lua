@@ -25,7 +25,7 @@ local WORD_BYTE = "[A-Za-z0-9_]"
 
 -- The limits and the placeholder of redaction.json, which explains them. Read from
 -- the generated mirror: a file that cannot be read must not switch the masking off.
-local LIMITS = require("diagnostics.engine.reports.sent_secret_limits")
+local LIMITS = require("diagnostics._generated.sent_secret_limits")
 
 
 

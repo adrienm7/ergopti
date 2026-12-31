@@ -9,7 +9,7 @@
 --- daemon the resulting HTTPS_PROXY.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local M = {}
 
 --- The registry origin, with no path, query or credentials.

@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 
 -- The application's file name comes from the products manifest.
-local APP_NAME = require("core.text.engine.repo_paths").products["app.file_stem"]
+local APP_NAME = require("core.text._generated.repo_paths").products["app.file_stem"]
 local Fixture = require("tests.unit.updater.engine.release_installer_fixture")
 
 local with_installer, logged = Fixture.with_installer, Fixture.logged

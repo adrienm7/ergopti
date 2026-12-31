@@ -300,7 +300,7 @@ def main():
         Path(rel("i18n", "data/locales/en.json")),
         # The launcher fills the product names from the generated identifiers
         # beside the locales (core/text/data next to core/i18n/data/locales).
-        Path(rel("ergoptia.shared", "core/text/data/identifiers.py")),
+        Path(rel("ergoptia.shared", "core/text/_generated/identifiers.py")),
     ]
     hashes = {}
     for relative in sources:

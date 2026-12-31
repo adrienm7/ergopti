@@ -70,7 +70,7 @@ end)
 local function with_keyboard(refused, body)
 	local f = { calls = {} }
 	Recorder.with_modules({ "menu.ui.keyboard_map" }, {
-		["settings.engine.keys"] = { COMMAND = { KEYBOARD_MAP = "keyboard.map.command" } },
+		["settings._generated.keys"] = { COMMAND = { KEYBOARD_MAP = "keyboard.map.command" } },
 		["menu.engine.manifest_menu"] = { command_row = function(section, id, commands)
 			f.section, f.id, f.commands = section, id, commands
 			if refused then return nil end
@@ -184,10 +184,10 @@ helpers.describe("menu-bar logo choice", function()
 		with_logo(function(logo)
 			helpers.assert_eq(logo.MISSING_TITLE, "\226\154\160\239\184\142")
 			for _, case in ipairs({
-				{ "v1", false, "/logos/ergopti_tray.png" },
-				{ "v1", true, "/logos/ergopti_tray_paused.png" },
-				{ "v2", false, "/logos/ergopti_tray_white.png" },
-				{ "v2", true, "/logos/ergopti_tray_black.png" },
+				{ "v1", false, "/logos/data/ergopti_tray.png" },
+				{ "v1", true, "/logos/_generated/ergopti_tray_paused.png" },
+				{ "v2", false, "/logos/data/ergopti_tray_white.png" },
+				{ "v2", true, "/logos/_generated/ergopti_tray_black.png" },
 			}) do
 				local probed = {}
 				local path, missing = logo.choose("/logos/", case[1], case[2], function(candidate)

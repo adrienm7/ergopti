@@ -81,7 +81,7 @@ function M.detect_system_locale(available, getenv)
 		if code == language then return code end
 	end
 	-- Declared once in common/core/text/data/identifiers.json (locales.system_fallback).
-	return require("core.text.engine.identifiers").locales.system_fallback
+	return require("core.text._generated.identifiers").locales.system_fallback
 end
 
 -- =========================================

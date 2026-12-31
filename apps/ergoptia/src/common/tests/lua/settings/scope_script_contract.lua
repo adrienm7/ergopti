@@ -16,7 +16,7 @@ return function(helpers, driver)
 		local quote = require("core.text.engine.utils_core").shell_quote
 		local function shell(command) local result = os.execute(command); assert(result == true or result == 0) end
 		-- The Linux settings store lives in the XDG configuration folder of app_dirs.
-		local linux_folder = require("core.fs.engine.app_dirs").linux.folder_name
+		local linux_folder = require("core.fs._generated.app_dirs").linux.folder_name
 		shell("mkdir -p -- " .. quote(prefix .. "/" .. linux_folder))
 		local function write(path, bytes) local file = assert(io.open(path, "wb")); assert(file:write(bytes)); assert(file:close()) end
 		local function read(path) local file = io.open(path, "rb"); if not file then return nil end

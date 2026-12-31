@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local Port = require("tests.support.ai.profile_outcome_port")
 local World = require("tests.support.ai.settings_outcome_world")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 local Overrides = require("ai.engine.policy.app_profile_overrides")
 local Json = require("core.text.engine.json")
 

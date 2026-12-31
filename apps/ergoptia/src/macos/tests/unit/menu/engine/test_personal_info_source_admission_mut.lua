@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Source = require("menu.engine.frames.personal_info_source")
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 
 local FACADE = "menu.engine.manifest_menu"
 local KEY = "personal_info_editor_frame"

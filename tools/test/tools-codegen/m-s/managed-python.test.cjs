@@ -214,7 +214,7 @@ test('the shell selection exports the download of the native architecture', () =
 	const script = codegen.render(data, identifiers)[codegen.SHELL_OUTPUT];
 	withTree({}, (root) => {
 		put(root, 'a/b/c/release.sh', script);
-		put(root, 'common/core/text/data/identifiers.sh', `ERGOPTI_HOST_GITHUB='${HOST}'\n`);
+		put(root, 'common/core/text/_generated/identifiers.sh', `ERGOPTI_HOST_GITHUB='${HOST}'\n`);
 		const probe = (arch) =>
 			spawnSync(
 				bashExecutable(),

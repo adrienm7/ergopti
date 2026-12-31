@@ -257,7 +257,7 @@ local function shipped_cases()
 		local Manifest = require("menu.engine.manifest_reader")
 		local kept = Manifest.default_for
 		Manifest.default_for = function(key)
-			if key == require("settings.engine.keys").KEY.TAP_HOLDS_ENABLED then return true end
+			if key == require("settings._generated.keys").KEY.TAP_HOLDS_ENABLED then return true end
 			return kept(key)
 		end
 		local unset, off = load({}).enabled, load({}, { tap_holds = { enabled = false } }).enabled

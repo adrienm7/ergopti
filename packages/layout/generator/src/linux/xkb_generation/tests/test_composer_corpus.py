@@ -26,7 +26,7 @@ KEY_BRACKET_LEFT = 33
 
 
 def corpus_text() -> str:
-    return (CORPUS_DIR / "composed.keylayout").read_text(encoding="utf-8")
+    return (CORPUS_DIR / "_generated/composed.keylayout").read_text(encoding="utf-8")
 
 
 class ComposerCorpusTests(unittest.TestCase):

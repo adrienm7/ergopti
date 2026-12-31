@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.unit.shortcuts.manager.manager_fixture")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local CASES = {
 	{ method = "transform_uppercase", id = ConfigKeys.COMMAND.UPPERCASE_SELECTION, record = "to_uppercase",

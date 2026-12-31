@@ -28,7 +28,7 @@
 local IssueLink = require("diagnostics.engine.reports.issue_link")
 local Redact = require("diagnostics.engine.reports.redact")
 local Share = require("diagnostics.engine.healthcheck.share")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local M = {}
 

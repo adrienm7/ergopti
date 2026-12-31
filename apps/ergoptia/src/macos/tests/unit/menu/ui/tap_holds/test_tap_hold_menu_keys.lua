@@ -133,7 +133,7 @@ helpers.describe("a key's delay rows", function()
 			world.values.tap_timeout = { tab = 700 }
 			world.answer = "400"
 			helpers.assert_eq(delay_rows(world).set.fn(), true)
-			local title = require("core.ui.engine.window_titles").compose("Key title")
+			local title = require("core.ui._generated.window_titles").compose("Key title")
 			helpers.assert_eq(world.dialogs, { 'display dialog "Key delay, global 250" default answer "700" with title "'
 				.. title .. '" buttons {"button.cancel", "button.ok"} default button "button.ok"' })
 			helpers.assert_eq(world.focused, 1)

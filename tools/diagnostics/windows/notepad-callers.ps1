@@ -39,7 +39,7 @@ function New-OwnedRunner {
     foreach ($Line in [IO.File]::ReadAllLines($RunnerPath)) {
         if ($Line -notmatch '^#Include\s+(.+)$') { continue }
         $RelativeInclude = $Matches[1].Trim()
-        if ($RelativeInclude -match '^(unit|meta|e2e)/' -or $RelativeInclude -eq 'support/module_tests.ahk') { continue }
+        if ($RelativeInclude -match '^(unit|meta|e2e)/' -or $RelativeInclude -eq 'support/_generated/module_tests.ahk') { continue }
         if ($RelativeInclude -match '[%<>]' -or $RelativeInclude.Contains("`r") -or $RelativeInclude.Contains("`n") -or $RelativeInclude.StartsWith('*')) { throw 'Unsupported dynamic/optional include in the canonical test graph.' }
         $IncludePath = [IO.Path]::GetFullPath((Join-Path $TestsRoot $RelativeInclude))
         if ((!$IncludePath.StartsWith($WindowsRoot + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) -and !$IncludePath.StartsWith($SharedModulesRoot + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) -or [IO.Path]::GetExtension($IncludePath) -ine '.ahk' -or [IO.Path]::GetFileName($IncludePath) -ieq 'Ergoptia.ahk') { throw 'The canonical include leaves the headless Windows/shared module graph.' }

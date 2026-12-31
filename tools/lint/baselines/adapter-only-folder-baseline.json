@@ -1,11 +1,11 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 1542,
-		"total": 14803,
-		"number_constant": 2045,
-		"word_list": 691,
-		"text": 11003,
+		"files": 1539,
+		"total": 14789,
+		"number_constant": 2036,
+		"word_list": 688,
+		"text": 11001,
 		"regex": 1064
 	},
 	"files": {
@@ -1525,10 +1525,6 @@
 			"number_constant": 2,
 			"text": 77
 		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift": {
-			"text": 2,
-			"word_list": 1
-		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/CatalogUpdateUserDriver.swift": {
 			"text": 2
 		},
@@ -1554,9 +1550,6 @@
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/KeyboardGeometry.swift": {
 			"number_constant": 1
 		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LauncherTimings.generated.swift": {
-			"number_constant": 2
-		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift": {
 			"number_constant": 5,
 			"text": 2,
@@ -1567,10 +1560,6 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift": {
 			"text": 3,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift": {
-			"number_constant": 7,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift": {

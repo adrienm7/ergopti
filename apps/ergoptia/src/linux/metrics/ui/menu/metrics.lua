@@ -125,9 +125,9 @@ local function _manifest_metrics_rows(ctx, k)
 	-- declaratively instead of re-deriving the condition at each call site.
 	local getters = {
 		keystats_enabled      = function() return type(k.is_enabled) == "function" and k.is_enabled() end,
-		metrics_filter_private = privacy(require("settings.engine.keys").LEAF.PRIVATE_FILTER_ENABLED),
-		metrics_filter_secure  = privacy(require("settings.engine.keys").LEAF.SECURE_FILTER_ENABLED),
-		metrics_filter_sysauth = privacy(require("settings.engine.keys").LEAF.SYSTEM_AUTH_FILTER_ENABLED),
+		metrics_filter_private = privacy(require("settings._generated.keys").LEAF.PRIVATE_FILTER_ENABLED),
+		metrics_filter_secure  = privacy(require("settings._generated.keys").LEAF.SECURE_FILTER_ENABLED),
+		metrics_filter_sysauth = privacy(require("settings._generated.keys").LEAF.SYSTEM_AUTH_FILTER_ENABLED),
 		-- The manifest gates the color row on the widget being visible: choosing
 		-- how to color something that is not on screen is a control with no
 		-- subject. Without this getter the resolver logs an error and falls back to
@@ -325,7 +325,7 @@ local function _manifest_metrics_rows(ctx, k)
 	-- 2026-08-07: the label and the graying are the manifest's, so this driver
 	-- supplies only the window each one opens; the `check` rows' label and tick
 	-- are the manifest's too, so this supplies only the toggle.
-	local Leaf = require("settings.engine.keys").LEAF
+	local Leaf = require("settings._generated.keys").LEAF
 	local wpm_widget_port = {
 		toggle = cmd_wpm_widget,
 		toggle_colors = cmd_widget_colors,
@@ -352,7 +352,7 @@ local function _manifest_metrics_rows(ctx, k)
 	-- The migration readout, as the one row a `list` provider returns: its label
 	-- is the progress itself.
 	local providers = {
-		[require("settings.engine.keys").COMMAND.VAULT_NOTICE] = function()
+		[require("settings._generated.keys").COMMAND.VAULT_NOTICE] = function()
 			return TransferHost.notice_rows(function(commands, getters)
 				return ManifestMenu.template_rows("metrics_vault_notice_rows", commands, getters)
 			end)

@@ -67,7 +67,7 @@ end
 --- @return string|nil directory Native owned location, not a trust statement.
 function M.native_managed_install_dir()
 	local home = home_directory()
-	return home and home .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative .. "/ollama-native-http" or nil
+	return home and home .. "/" .. require("core.fs._generated.app_dirs").macos.support_relative .. "/ollama-native-http" or nil
 end
 
 --- Reports whether the runtime's executable file is in its install folder, by

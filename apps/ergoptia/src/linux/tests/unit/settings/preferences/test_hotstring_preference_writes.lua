@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.hotstrings.preference_world")
-local Keys = require("settings.engine.keys")
+local Keys = require("settings._generated.keys")
 local Manifest = require("menu.engine.manifest_reader")
 local Codec = require("core.text.engine.toml_codec")
 local Writer = require("core.text.engine.toml_codec.writer")

@@ -194,7 +194,7 @@ local function menu_cases()
 			local open = function() end
 			local others = ports.others_rows(open)
 			helpers.assert_eq(others.frame, "layout_emulation_others_commands")
-			helpers.assert_eq(others.commands[require("settings.engine.keys").COMMAND.LAYOUT_EMULATION_OTHERS], open)
+			helpers.assert_eq(others.commands[require("settings._generated.keys").COMMAND.LAYOUT_EMULATION_OTHERS], open)
 		end)
 	end)
 
@@ -203,7 +203,7 @@ local function menu_cases()
 			["menu.ui.compose_input_method_row"] = { rows = function(ports) return { ports.t("composed") } end } }
 		with_menu({ stubs = stubs }, function(world)
 			local commands = build(world, { on_menu_changed = false, mine = "kept" })
-			helpers.assert_eq(commands[require("settings.engine.keys").COMMAND.SCOPE_CLEAR](), false)
+			helpers.assert_eq(commands[require("settings._generated.keys").COMMAND.SCOPE_CLEAR](), false)
 			helpers.assert_eq({ world.shown, world.redraws, world.ctx.mine }, { { { "layouts.linux_rows_not_applied" } }, 0, "kept" })
 			helpers.assert_eq(world.providers.compose_input_method(), { "composed" })
 		end)

@@ -22,7 +22,7 @@ local helpers = require("tests.helpers")
 local leaks   = require("tests.lua.menu.off_platform")
 
 local PLATFORM      = "linux"
-local MANIFEST_PATH = "../common/menu/data/menu_manifest.json"
+local MANIFEST_PATH = "../common/menu/_generated/menu_manifest.json"
 
 
 -- Every string the fixture menu can ask for. Keyed exactly as the manifest names
@@ -39,7 +39,7 @@ local TRANSLATIONS = {
 local function write_fixture_manifest()
 	local tmp_dir = os.tmpname()
 	os.remove(tmp_dir)
-	local manifest_dir = tmp_dir .. "/menu/data"
+	local manifest_dir = tmp_dir .. "/menu/_generated"
 	os.execute('mkdir -p "' .. manifest_dir .. '"')
 
 	local fh = io.open(manifest_dir .. "/menu_manifest.json", "w")
@@ -71,7 +71,7 @@ local function render_fixture()
 	local dir = write_fixture_manifest()
 	local R = Renderer.new({
 		platform      = PLATFORM,
-		manifest_path = function() return dir .. "/menu/data/menu_manifest.json" end,
+		manifest_path = function() return dir .. "/menu/_generated/menu_manifest.json" end,
 		json_decode   = require("core.text.engine.json").decode,
 		i18n          = {
 			get     = function(key) return TRANSLATIONS[key] or key end,
@@ -169,8 +169,8 @@ local function render_declared()
 	local Renderer = helpers.load_module("menu.engine.renderer")
 	local tmp_dir = os.tmpname()
 	os.remove(tmp_dir)
-	os.execute('mkdir -p "' .. tmp_dir .. '/menu/data"')
-	local fh = assert(io.open(tmp_dir .. "/menu/data/menu_manifest.json", "w"))
+	os.execute('mkdir -p "' .. tmp_dir .. '/menu/_generated"')
+	local fh = assert(io.open(tmp_dir .. "/menu/_generated/menu_manifest.json", "w"))
 	fh:write([[
 {
 	"declared_menu": [
@@ -190,7 +190,7 @@ local function render_declared()
 	}
 	local R = Renderer.new({
 		platform      = PLATFORM,
-		manifest_path = function() return tmp_dir .. "/menu/data/menu_manifest.json" end,
+		manifest_path = function() return tmp_dir .. "/menu/_generated/menu_manifest.json" end,
 		json_decode   = require("core.text.engine.json").decode,
 		i18n          = {
 			get     = function(key) return strings[key] or key end,

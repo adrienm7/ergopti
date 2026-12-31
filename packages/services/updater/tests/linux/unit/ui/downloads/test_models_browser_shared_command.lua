@@ -16,7 +16,7 @@ local helpers = require("tests.helpers")
 --- @param callback function Receives native rows and observable browser ports.
 local function with_browser(callback)
 	local names = { "menu.ui.builder.builder", "ai.ui.menu.backend_rows", "menu.engine.manifest_menu", "core.fs.engine.paths", "core.i18n.engine.i18n",
-		"core.ui.engine.window_titles", "shortcuts.engine.actions.parameter_label", "hotstrings.engine.extensions", "hotstrings.engine.languages",
+		"core.ui._generated.window_titles", "shortcuts.engine.actions.parameter_label", "hotstrings.engine.extensions", "hotstrings.engine.languages",
 		"_generated.locale_table", "hotstrings.engine.magic_key",
 		"hotstrings.engine.preview_settings", "hotstrings.engine.repeat_key", "core.ui.ui.modal",
 		"core.ui.ui.text_prompt", "ai.engine.policy.trigger_policy", "updater.engine.version", "core.lifecycle.engine.installation",
@@ -186,7 +186,7 @@ helpers.describe("the page removes an installed model as on Windows and macOS", 
 	local function installed(f)
 		-- The fixture's blank dialog owners: the question runs inline, titled as given.
 		package.loaded["core.ui.ui.modal"].run = function(fn) return fn() end
-		package.loaded["core.ui.engine.window_titles"].compose = function(title) return title end
+		package.loaded["core.ui._generated.window_titles"].compose = function(title) return title end
 		local deletes = {}
 		f.ctx.llm.is_enabled = function() return true end
 		f.ctx.llm.get_models = function() return { "qwen:2b", "gemma:1b" } end

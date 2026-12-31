@@ -12,7 +12,7 @@ local Recorder = require("tests.support.menu.builder_recorder_mut")
 
 local MODULE = "menu.ui.builder.canvas_badge"
 local LOG = "canvas_badge: "
-local CAPTION = require("core.text.engine.identifiers").product_names.app
+local CAPTION = require("core.text._generated.identifiers").product_names.app
 local WHITE, BLACK = { white = 1 }, { white = 0 }
 
 --- Runs a body over a fresh badge and its native, manifest and measure doubles.

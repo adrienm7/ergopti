@@ -31,7 +31,7 @@ const lua = fs.readFileSync(
 	'utf8'
 );
 const manifest = JSON.parse(
-	fs.readFileSync(appPath('common', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'menu', '_generated', 'menu_manifest.json'), 'utf8')
 );
 
 const errors = [];

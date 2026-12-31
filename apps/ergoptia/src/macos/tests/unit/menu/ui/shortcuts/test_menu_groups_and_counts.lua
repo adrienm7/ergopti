@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local Desk = require("tests.support.shortcuts.menu_desk")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local COMMAND = ConfigKeys.COMMAND
 local case, logged = Desk.case, Desk.logged

@@ -48,7 +48,7 @@ local Actions   = require("gestures.engine.actions")
 local Conflicts = require("gestures.engine.conflicts")
 local Sensitivity = require("gestures.engine.sensitivity")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 
 

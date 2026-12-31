@@ -79,7 +79,7 @@ helpers.describe("Ollama superseded start receipts", function()
 				daemon.on_start = function() daemon.exit(); return true end
 			end)
 			world.api.ensure_running()
-			local reason = require("diagnostics.engine.adapter_errors").OLLAMA_SERVER_EXITED_BEFORE_PUBLICATION
+			local reason = require("diagnostics._generated.adapter_errors").OLLAMA_SERVER_EXITED_BEFORE_PUBLICATION
 			world.expect_logs({ "error: Ollama " .. reason .. " did not commit" })
 			helpers.assert_eq(world.api.startup_idle(), true)
 		end)

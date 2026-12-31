@@ -145,7 +145,8 @@ const SCANNED = [
 		.filter((name) => name.endsWith('.swift'))
 		.map((name) => `${BUILD}/owned-runtime-installer/${name}`),
 	...fs
-		.readdirSync(path.join(ROOT, LAUNCHER))
+		.readdirSync(path.join(ROOT, LAUNCHER), { recursive: true })
+		.map((name) => name.split(path.sep).join('/'))
 		.filter((name) => name.endsWith('.swift'))
 		.map((name) => `${LAUNCHER}/${name}`)
 ];

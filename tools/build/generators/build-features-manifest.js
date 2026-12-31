@@ -13,7 +13,7 @@
 //   apps/ergoptia/src/common/_generated/config_template.toml  (three drivers, once)
 //   apps/ergoptia/src/windows/_generated/features_manifest.ahk
 //   apps/ergoptia/src/windows/_generated/config_template.toml  (projection)
-//   apps/ergoptia/src/common/settings/engine/features/manifest_data.lua  (macOS + Linux, once)
+//   apps/ergoptia/src/common/settings/_generated/manifest_data.lua  (macOS + Linux, once)
 //   apps/ergoptia/src/macos/_generated/features_manifest.lua  (projection call)
 //   apps/ergoptia/src/macos/_generated/config_template.toml    (projection)
 //   apps/ergoptia/src/linux/_generated/features_manifest.lua  (projection call)
@@ -49,11 +49,11 @@ const OUT_LINUX_DIR = resolve(REPO_ROOT, 'apps/ergoptia/src/linux/_generated');
 const OUT_SHARED_CONFIG_TEMPLATE = shared('_generated/config_template.toml');
 const OUT_SHARED_LUA_DATA = resolve(
 	REPO_ROOT,
-	'apps/ergoptia/src/common/settings/engine/features/manifest_data.lua'
+	'apps/ergoptia/src/common/settings/_generated/manifest_data.lua'
 );
 
 // The two Lua drivers share one generated manifest table
-// (common/settings/engine/features/manifest_data.lua); each driver's own file only asks
+// (common/settings/_generated/manifest_data.lua); each driver's own file only asks
 // common/settings/engine/features/manifest.lua for its projection.
 const LUA_PLATFORMS = ['hs', 'linux'];
 
@@ -666,7 +666,7 @@ function sharedLuaRow(f) {
 
 function renderSharedLuaData(manifest, sections, features) {
 	const lines = [];
-	lines.push('--- common/settings/engine/features/manifest_data.lua');
+	lines.push('--- common/settings/_generated/manifest_data.lua');
 	lines.push('--- AUTO-GENERATED from common/settings/data/features/manifest.toml.');
 	lines.push('--- DO NOT EDIT BY HAND — run `npm run build:manifest` to refresh.');
 	lines.push('---');
@@ -717,7 +717,7 @@ function renderLuaDriverManifest(platform) {
 		'--- DO NOT EDIT BY HAND — run `npm run build:manifest` to refresh.',
 		'---',
 		"--- This driver's features manifest: the table the macOS and Linux drivers share",
-		'--- (common/settings/engine/features/manifest_data.lua), projected for this driver when it',
+		'--- (common/settings/_generated/manifest_data.lua), projected for this driver when it',
 		'--- loads. Nothing else is declared here.',
 		'',
 		`return require("settings.engine.features.manifest").for_platform("${platform}")`,

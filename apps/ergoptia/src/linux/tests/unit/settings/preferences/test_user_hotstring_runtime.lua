@@ -163,7 +163,7 @@ local function with_configuration_scope(f, body)
 			config = function(relative) return relative and directory .. "/" .. relative or directory end,
 			home = function() return directory end, config_home = function() return directory end,
 			-- The storage adapter keeps storage.json in the default configuration folder.
-			default_config_dir = function() return directory .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name end,
+			default_config_dir = function() return directory .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name end,
 			data_home = function() return directory end }, { __index = NativeConfigPaths })
 		package.loaded["hotstrings.engine.loader"] = { find_toml_files = function() return {} end,
 			list_subdirs = function() return {} end, read_file = function() return nil end,

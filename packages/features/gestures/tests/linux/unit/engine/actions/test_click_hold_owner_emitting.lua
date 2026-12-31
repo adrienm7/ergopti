@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local PROCESS = "core.process.adapters.owned_process"
 local CLOCK = "core.logger.engine.monotonic"
 local LOGGER = "core.logger.engine.shim"
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 --- Runs a body against a click-hold owner whose helpers the case controls.
 --- @param body function Receives the owner and the world.

@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Mutation = require("menu.engine.wrap_mutation")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local function fresh()
 	return { wrap_symbol_states = { a = true }, custom_wrap_symbols = { { left = "(", right = ")" } }, other = 1 }

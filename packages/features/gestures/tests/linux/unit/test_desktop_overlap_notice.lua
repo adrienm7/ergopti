@@ -215,7 +215,7 @@ helpers.describe("overlap warning", function()
 			helpers.assert_eq(world.queued[1].delay, 0)
 			world.queued[1].fn()
 			local command = world.commands[1]
-			local title = require("core.ui.engine.window_titles").compose("menu.gestures.conflict_title")
+			local title = require("core.ui._generated.window_titles").compose("menu.gestures.conflict_title")
 			helpers.assert_true(command:find("dialog-host --list", 1, true) == 1, command)
 			helpers.assert_true(command:find(" --column=<dialog.action_picker.label>", 1, true) ~= nil, command)
 			helpers.assert_true(command:find(" --title=<" .. title .. ">", 1, true) ~= nil, command)

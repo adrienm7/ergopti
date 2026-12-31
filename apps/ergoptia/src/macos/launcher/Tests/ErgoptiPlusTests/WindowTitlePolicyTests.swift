@@ -133,7 +133,7 @@ final class WindowTitlePolicyTests: XCTestCase {
 			"\(cases.count)", "The real generator must emit every private policy")
 		for (index, policy) in cases.enumerated() {
 			let fixture = root.appendingPathComponent(String(index))
-			let artifact = fixture.appendingPathComponent("apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift")
+			let artifact = fixture.appendingPathComponent("apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/WindowTitles.generated.swift")
 			XCTAssertTrue(FileManager.default.fileExists(atPath: artifact.path), "The generator owns the actual Swift artifact")
 			let main = fixture.appendingPathComponent("main.swift")
 			try """

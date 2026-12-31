@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Scope = require("tests.support.layouts.registry_engine_scope")
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 
 local MODULE = "layouts.engine.registry.emulation_preferences"
 local OUTDATED = "settings.engine.migration.outdated"

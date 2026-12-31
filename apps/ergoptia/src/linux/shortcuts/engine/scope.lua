@@ -8,7 +8,7 @@ local Writer = require("core.text.engine.toml_codec.writer")
 local Codec = require("core.text.engine.toml_codec")
 local Parents = require("settings.engine.migration.obsolete_parents")
 local Logger = require("core.logger.engine.shim")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local LOG = "shortcuts.engine.scope"
 local _owner, _sequence = nil, 0
 require("settings.engine.scope.registry").register("shortcuts_scope", function() return _owner ~= nil and _owner.pending() == true end)

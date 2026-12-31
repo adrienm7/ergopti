@@ -43,11 +43,11 @@ local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_
 local ScopeFile = require("settings.engine.scope.file")
 local Shell = require("core.process.adapters.shell_runner")
 local Logger = require("core.logger.engine.shim")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "hotstrings.engine.catalogue.scope"
 local REPEAT_PATH = ConfigKeys.KEY.HOTSTRINGS_REPEAT_KEY_ENABLED
-local BASE_DELAY_PATH = require("settings.engine.keys").KEY.HOTSTRINGS_EXPANSION_DELAY
+local BASE_DELAY_PATH = require("settings._generated.keys").KEY.HOTSTRINGS_EXPANSION_DELAY
 local NativePath = require("core.fs.engine.native_path")
 local TableUtil = require("core.text.engine.table_util")
 local SystemCommands = require("core.process.engine.system_commands")

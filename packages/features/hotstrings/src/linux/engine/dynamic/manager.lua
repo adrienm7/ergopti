@@ -34,7 +34,7 @@ local UserCode = require("hotstrings.engine.dynamic.user_code")
 -- Shared TOML decoder — this module owns no bespoke parser.
 local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.dynamic.manager"
@@ -794,7 +794,7 @@ function M.preview_candidates(buffer, start_is_boundary)
 	local user = UserCode.preview(buffer)
 	if user then
 		rows[#rows + 1] = { trigger = user.suffix .. _trigger_char, replacement = user.preview,
-			group = DYNAMIC_GROUP, section = require("settings.engine.keys").LEAF.USER_CODE, fires = true }
+			group = DYNAMIC_GROUP, section = require("settings._generated.keys").LEAF.USER_CODE, fires = true }
 	end
 	if not M.is_rule_enabled(DYNAMIC_GROUP, PERSONAL_SECTION) then return rows end
 

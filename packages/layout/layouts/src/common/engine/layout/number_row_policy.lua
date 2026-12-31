@@ -6,7 +6,7 @@
 -- retain physical descriptors, emission, persistence and lifecycle ownership.
 -- ============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local M = {}
 

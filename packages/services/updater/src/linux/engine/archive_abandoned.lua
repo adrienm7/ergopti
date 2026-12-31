@@ -14,7 +14,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local LOG = "updater.engine.archive_abandoned"
 
-local NAMES = require("core.text.engine.identifiers").linux_archive
+local NAMES = require("core.text._generated.identifiers").linux_archive
 M.MARK = "." .. NAMES.abandoned_mark
 local FOLDER_HEX_CHARS = 32
 

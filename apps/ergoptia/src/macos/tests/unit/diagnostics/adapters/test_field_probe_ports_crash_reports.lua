@@ -38,7 +38,7 @@ helpers.describe("field run crash report port", function()
 			.. '"termination":{"namespace":"CODESIGNING"}}')
 		write(reports .. "/ollama-2026-10-30.hang", "hang\n")
 		-- The embedded engine reports under its executable's name, told apart from the launcher's.
-		local engine = require("core.text.engine.identifiers").app.engine_executable
+		local engine = require("core.text._generated.identifiers").app.engine_executable
 		write(reports .. "/" .. engine .. "-2026-10-30-205213.ips", "{}\n")
 		write(reports .. "/Safari-2026-10-30.ips", "{}\n")
 		write(reports .. "/Hammerspoon-2026-10-01.ips", "{}\n")

@@ -257,7 +257,7 @@ REQUIRED_FILES=(
 	# fail the build rather than the user's first launch.
 	"linux/_generated/features_manifest.lua"
 	"_shared/settings/engine/features/manifest.lua"
-	"_shared/settings/engine/features/manifest_data.lua"
+	"_shared/settings/_generated/manifest_data.lua"
 	"linux/_generated/gesture_emit_actions.lua"
 	"linux/_generated/locale_table.lua"
 	"linux/_generated/config_template.toml"
@@ -276,19 +276,19 @@ REQUIRED_FILES=(
 	"_shared/tray/protocol.lua"
 	# The tray logo. Without it the icon silently falls back to a generic glyph.
 	"_shared/tray/data/ergopti_tray.png"
-	"_shared/tray/data/ergopti_tray_paused.png"
+	"_shared/tray/_generated/ergopti_tray_paused.png"
 	"_shared/core/lifecycle/engine/compat/base64.lua"
 	"_shared/core/lifecycle/engine/compat/utf8.lua"
 	"_shared/layouts/engine/layers/terminators.lua"
 	"_shared/layouts/engine/layers/terminators_catalogue.lua"
 	# The logs folder and log names: the logger sink cannot start without it.
-	"_shared/core/fs/engine/app_dirs.lua"
+	"_shared/core/fs/_generated/app_dirs.lua"
 	# Whether a logs folder name is the application's, current or former.
 	"_shared/core/fs/engine/app_folder_name.lua"
 	# Application and bundle names, service labels and external hosts.
-	"_shared/core/text/engine/identifiers.lua"
+	"_shared/core/text/_generated/identifiers.lua"
 	# Their shell copy: install.sh and the Ollama installer source it.
-	"_shared/core/text/data/identifiers.sh"
+	"_shared/core/text/_generated/identifiers.sh"
 	"_shared/platform/input/keycodes/evdev.lua"
 	"_shared/updater/engine/version_core.lua"
 	"_shared/updater/engine/release_sources.lua"
@@ -342,7 +342,7 @@ REQUIRED_FILES=(
 	"_shared/updater/data/channels.json"
 	"_shared/core/text/engine/json.lua"
 	"_shared/core/text/engine/unicode_case/init.lua"
-	"_shared/core/text/engine/unicode_case/data.lua"
+	"_shared/core/text/_generated/unicode_case_data.lua"
 	"_shared/keyboard/engine/wrap_pair.lua"
 	# What ends CapsWord on its own; the shortcuts manager loads it.
 	"_shared/keyboard/engine/caps_word_auto_off.lua"
@@ -351,7 +351,7 @@ REQUIRED_FILES=(
 	"_shared/platform/input/send_input.lua"
 	"_shared/shortcuts/engine/brightness_actions.lua"
 	"_shared/shortcuts/engine/brightness_actions_data.lua"
-	"_shared/core/ui/engine/native_theme_data.lua"
+	"_shared/core/ui/_generated/native_theme_data.lua"
 	"_shared/shortcuts/data/actions/brightness.json"
 	"_shared/shortcuts/data/actions/send_keys.json"
 	"_shared/shortcuts/data/actions/tap_keys.json"
@@ -366,7 +366,7 @@ REQUIRED_FILES=(
 	"_shared/ai/data/defaults.json"
 	"_shared/ai/data/profiles.json"
 	"_shared/settings/data/features/manifest.schema.json"
-	"_shared/menu/data/menu_manifest.json"
+	"_shared/menu/_generated/menu_manifest.json"
 	"_shared/hotstrings/data/catalogue/defaults.toml"
 	"_shared/ui/host_bridge.js"
 	"_shared/ui/i18n.js"

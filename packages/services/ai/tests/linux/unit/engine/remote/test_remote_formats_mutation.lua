@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 
 local Formats = require("ai.engine.api.remote_formats")
-local PRODUCT = require("core.text.engine.identifiers").product_names.app
+local PRODUCT = require("core.text._generated.identifiers").product_names.app
 
 local NULL = setmetatable({}, { __name = "json null" })
 

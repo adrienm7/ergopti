@@ -65,7 +65,7 @@ local WindowInfo     = require("platform.focus.window_info")
 local SystemInfo     = require("platform.system.info")
 local TimerScheduler = require("core.events.timer_scheduler")
 local TextUtils = require("core.text.engine.utils_core")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "llm.agent_runner"
 

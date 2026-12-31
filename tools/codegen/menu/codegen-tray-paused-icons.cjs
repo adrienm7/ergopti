@@ -46,18 +46,18 @@ const { packIco, unpackIco, samePictures } = require('../app/codegen-windows-app
 
 const ROOT = repoPaths.REPO_ROOT;
 const LOGO_SVG = repoPaths.abs('site_img', 'logo', 'logo_simple.svg');
-const TRAY_DATA = path.join(ROOT, SHARED_REL, 'tray', 'data');
+const TRAY = path.join(ROOT, SHARED_REL, 'tray');
 
 /** Each badged output and the artwork it is drawn on. */
 const OUTPUTS = Object.freeze([
 	{
 		source: repoPaths.abs('site_img', 'logo', 'logo_simple_disabled.png'),
-		output: path.join(TRAY_DATA, 'ergopti_tray_paused.png'),
+		output: path.join(TRAY, '_generated/ergopti_tray_paused.png'),
 		kind: 'png'
 	},
 	{
 		source: repoPaths.abs('site_img', 'logo', 'logo_black.png'),
-		output: path.join(TRAY_DATA, 'ergopti_tray_black.png'),
+		output: path.join(TRAY, '_generated/ergopti_tray_black.png'),
 		kind: 'png'
 	},
 	{

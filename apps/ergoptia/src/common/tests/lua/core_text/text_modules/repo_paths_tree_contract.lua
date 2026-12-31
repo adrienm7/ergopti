@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Repository Paths Tree Contract
 --- DESCRIPTION:
---- Pins the generated core/text/engine/repo_paths.lua to the two manifests its
+--- Pins the generated core/text/_generated/repo_paths.lua to the two manifests its
 --- consumers name folders and products by, and the refusals of
 --- core/text/engine/repo_root.lua that repo_root_contract.lua leaves open: a
 --- layout whose trees are not siblings, and the exact paths and messages.
@@ -12,7 +12,7 @@
 local M = {}
 
 local ROOT_MODULE = "core.text.engine.repo_root"
-local PATHS_MODULE = "core.text.engine.repo_paths"
+local PATHS_MODULE = "core.text._generated.repo_paths"
 
 local TREES = { "ergoptia.windows", "ergoptia.macos", "ergoptia.linux" }
 local LINUX_TREE = "ergoptia.linux"

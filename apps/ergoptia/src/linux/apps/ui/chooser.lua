@@ -17,7 +17,7 @@
 --- ==============================================================================
 
 local M = {}
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 local ConfigPaths = require("settings.engine.paths")
 local AppParameter = require("apps.engine.parameter")
 local NativePath = require("core.fs.engine.native_path")

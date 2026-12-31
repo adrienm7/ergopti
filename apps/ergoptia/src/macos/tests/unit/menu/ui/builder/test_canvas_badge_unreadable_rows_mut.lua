@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Recorder = require("tests.support.menu.builder_recorder_mut")
 
 local MODULE = "menu.ui.builder.canvas_badge"
-local CAPTION = require("core.text.engine.identifiers").product_names.app
+local CAPTION = require("core.text._generated.identifiers").product_names.app
 
 --- Builds one badge over these rows and returns what it asked and published.
 --- @param rows table Root rows.

@@ -131,7 +131,7 @@ helpers.describe("api_token_store: missing or silent ports", function()
 	end)
 
 	helpers.it("labels the item with the application's name", function()
-		local Identifiers = require("core.text.engine.identifiers")
+		local Identifiers = require("core.text._generated.identifiers")
 		local world = World.new_world()
 		local calls = {}
 		with_logged_store(world, function(store)
