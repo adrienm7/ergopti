@@ -3,6 +3,7 @@ package keyboard;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -35,6 +36,9 @@ final class StatusSpeed {
 	private final NotificationManager all;
 	private final Bitmap icon, graph;
 	private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
+	/** What a touch does, asked of Android once and not at every number. */
+	private final PendingIntent opens, dismisses;
+	private final Notification.Action stops;
 	private boolean stands;
 
 	StatusSpeed(Context c) {
@@ -47,6 +51,9 @@ final class StatusSpeed {
 			Shared.Tuning.LIVE_GRAPH_HEIGHT,
 			Bitmap.Config.ARGB_8888
 		);
+		opens = Told.page(c, Reglages.STATS);
+		dismisses = Told.dismissed(c);
+		stops = new Notification.Action.Builder(null, Shared.Texts.NOTICES_STOP, Told.stop(c)).build();
 		NotificationChannel channel = new NotificationChannel(
 			CHANNEL,
 			Shared.Texts.NOTICES_CHANNEL_LIVE,
@@ -74,9 +81,9 @@ final class StatusSpeed {
 			.setShowWhen(false)
 			.setLocalOnly(true)
 			.setTimeoutAfter(STAYS)
-			.setContentIntent(Told.page(c, Reglages.STATS))
-			.setDeleteIntent(Told.dismissed(c))
-			.addAction(new Notification.Action.Builder(null, Shared.Texts.NOTICES_STOP, Told.stop(c)).build());
+			.setContentIntent(opens)
+			.setDeleteIntent(dismisses)
+			.addAction(stops);
 		// An older Android reads neither.
 		b.getExtras().putBoolean(PROMOTED, chip);
 		if (chip && Build.VERSION.SDK_INT >= 36) chip(b, String.valueOf(speed));
