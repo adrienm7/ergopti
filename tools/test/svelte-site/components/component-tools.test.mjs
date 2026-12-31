@@ -451,6 +451,21 @@ async function compareCatalogue() {
 		'compare.honest.lead'
 	])
 		assert.ok(lines.includes(t(key)), key);
+	const parts = [
+		{ title: 'Writing', features: ['layers'] },
+		{ title: 'Keys', features: ['tap_hold'] }
+	];
+	const parted = await on('fr', 'CompareCatalogue', { id: 'apps', parts, ours, entries }, '/', {
+		stubs: sectionStubs()
+	});
+	assert.deepEqual(texts(parted.out, 'h3'), ['Writing', 'Keys'], 'a table for each part');
+	assert.deepEqual(
+		given(parted.out, 'FeatureTable').map(({ label, features }) => [label, features]),
+		[
+			['Writing', ['layers']],
+			['Keys', ['tap_hold']]
+		]
+	);
 }
 
 await run('tool comparison components', async () => {

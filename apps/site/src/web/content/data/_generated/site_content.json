@@ -8490,6 +8490,10 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- The emojis of a new Unicode version: change the versions in `make-emoji.mjs`, among the tools of the Android\n  application, then run it. It writes `list.txt`, `words.txt` and `names/`.\n- A setting: add its row in `settings/pages.json`, with its default. The check refuses an application that reads it\n  with another one.\n- A choice in a list: add its `id` and its `name` in the JSON file; Android finds both at the next build. An id is\n  stored on the phones, so it never changes afterwards."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/repository/codegen-competitors-readme.cjs`.\n\n- **[Gboard](https://www.android.com/gboard/)**, compared with Gboard 2.3.19 (iOS); Android version not shown on 2026-12-31 (Android, iOS; proprietary, free).\n  - The keyboard of Google, on Android and on iPhone.\n  - Does better: Translates while the text is typed.\n  - Does better: Rewrites a text and changes its tone, on some phones.\n  - Deliberate difference: Ergoptia answers an abbreviation by itself; here the full text is a suggestion to tap.\n  - Deliberate difference: Ergoptia reads and writes layouts of any kind; here the page names a list to choose from.\n- **[Microsoft SwiftKey](https://support.microsoft.com/en-us/swiftkey-keyboard/)**, compared with SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS) on 2026-12-31 (Android, iOS; proprietary, free).\n  - The keyboard of Microsoft, which learns the words of its user.\n  - Does better: With an account, the words it learned follow to another phone.\n  - Does better: Translates from the keyboard, on Android.\n  - Does better: Rewrites a text in another tone.\n  - Deliberate difference: Ergoptia has no account: its settings go to another phone as a file.\n  - Deliberate difference: Ergoptia shows no ads.\n- **[Samsung Keyboard](https://www.samsung.com/us/support/answer/ANS10001592/)**, compared with Samsung Keyboard 5.9.31.3 on 2026-12-31 (Android; license not stated, free, on Galaxy phones).\n  - The keyboard already on Galaxy phones and tablets.\n  - Does better: Already on the phone, with nothing to install.\n  - Does better: Translates from the keyboard.\n  - Does better: Reads whole words written with a finger or a stylus.\n  - Deliberate difference: Ergoptia works on Android phones of any brand.\n  - Deliberate difference: Ergoptia changes a layout by itself; here another app of Samsung does it.\n- **[iPhone keyboard](https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios)**, compared with Built into iOS 27.3.1 on 2026-12-31 (iOS; license not stated, free, part of iOS).\n  - The keyboard already on every iPhone.\n  - Does better: Already on the phone, with nothing to install.\n  - Does better: Its text replacements follow to the other devices of the same person.\n  - Does better: Dictation works without the Internet in many languages.\n  - Deliberate difference: Ergoptia keeps a history of what was copied; here only the last copy is offered.\n  - Deliberate difference: Ergoptia has hundreds of layouts, and each key can be changed.\n- **[HeliBoard](https://github.com/HeliBorg/HeliBoard)**, compared with HeliBoard 4.2 on 2026-12-31 (Android; open-source, free).\n  - An open-source Android keyboard that never uses the Internet.\n  - Does better: Never asks for access to the Internet.\n  - Deliberate difference: Ergoptia reads a word drawn with a finger by itself; here a closed library has to be added.\n  - Deliberate difference: Ergoptia has its dictionaries inside; here they are added one by one.\n- **[FlorisBoard](https://florisboard.org/)**, compared with FlorisBoard 0.5.2 on 2026-12-31 (Android; open-source, free).\n  - An open-source Android keyboard with many themes, still in beta.\n  - Does better: Never asks for access to the Internet.\n  - Does better: Its themes can be shared as extensions.\n  - Deliberate difference: Ergoptia corrects and suggests words; here both are planned.\n- **[AnySoftKeyboard](https://anysoftkeyboard.github.io/)**, compared with AnySoftKeyboard 1.14-r1 on 2026-12-31 (Android; open-source, free).\n  - An open-source Android keyboard with many languages to install.\n  - Does better: Never asks for access to the Internet.\n  - Does better: Dozens of languages, each as a pack to install.\n  - Deliberate difference: Ergoptia has its languages inside, with nothing more to install.\n- **[Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard)**, compared with Unexpected Keyboard 2.3.0 on 2026-12-31 (Android; open-source, free).\n  - A light open-source Android keyboard, made for programmers.\n  - Does better: Every key takes up to eight more signs, one in each direction.\n  - Does better: Never asks for access to the Internet.\n  - Deliberate difference: Ergoptia reads a word drawn with a finger; here that is only asked for.\n  - Deliberate difference: Ergoptia changes a key from its settings; here a layout is written as code.\n- **[Typewise](https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025)**, compared with Typewise 4.4.50 (Android), 4.4.8 (iOS) on 2026-12-31 (Android, iOS; proprietary, free; more with a subscription or a single payment).\n  - A keyboard of large hexagonal keys.\n  - Does better: On iPhone, translates and rewrites a text.\n  - Deliberate difference: Ergoptia has every feature for free; here several languages at once are paid for.\n- **[FUTO Keyboard](https://keyboard.futo.tech/)**, compared with FUTO Keyboard 0.1.30 on 2026-12-31 (Android; source-available, one payment, left to the good will of each).\n  - An Android keyboard that never uses the Internet, dictation included.\n  - Does better: Never asks for access to the Internet.\n  - Does better: Its own dictation works without the Internet.\n  - Deliberate difference: Ergoptia is free, and its code can be changed and sold; here only a use without profit may change it.\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -8538,6 +8542,10 @@
 						{
 							"heading": "Comment ajouter…",
 							"markdown": "- Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de\n  l’application Android, puis le lancer. Il écrit `list.txt`, `words.txt` et `names/`.\n- Un réglage : ajouter sa ligne dans `settings/pages.json`, avec sa valeur de départ. Le test refuse une application qui\n  le lit avec une autre.\n- Un choix dans une liste : ajouter son `id` et son `name` dans le fichier JSON ; Android trouve les deux à la\n  construction suivante. Un id est enregistré sur les téléphones : il ne change plus ensuite."
+						},
+						{
+							"heading": "Concurrents",
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Gboard](https://www.android.com/gboard/)**, comparé dans sa version Gboard 2.3.19 (iOS) ; version Android non indiquée, le 2026-12-31 (Android, iOS ; propriétaire, gratuit).\n  - Le clavier de Google, sur Android et sur iPhone.\n  - Fait mieux : Traduit pendant la frappe.\n  - Fait mieux : Reformule un texte et change son ton, sur certains téléphones.\n  - Différence voulue : Ergoptia développe une abréviation tout seul ; ici, le texte entier est une suggestion à toucher.\n  - Différence voulue : Ergoptia accepte toute disposition ; ici, la page donne une liste où choisir.\n- **[Microsoft SwiftKey](https://support.microsoft.com/en-us/swiftkey-keyboard/)**, comparé dans sa version SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS), le 2026-12-31 (Android, iOS ; propriétaire, gratuit).\n  - Le clavier de Microsoft, qui apprend les mots de chacun.\n  - Fait mieux : Avec un compte, les mots appris suivent sur un autre téléphone.\n  - Fait mieux : Traduit depuis le clavier, sur Android.\n  - Fait mieux : Reformule un texte sur un autre ton.\n  - Différence voulue : Ergoptia n’a pas de compte : ses réglages passent d’un téléphone à l’autre dans un fichier.\n  - Différence voulue : Ergoptia n’affiche aucune publicité.\n- **[Samsung Keyboard](https://www.samsung.com/us/support/answer/ANS10001592/)**, comparé dans sa version Samsung Keyboard 5.9.31.3, le 2026-12-31 (Android ; licence non indiquée, gratuit, sur les téléphones Galaxy).\n  - Le clavier déjà présent sur les téléphones et tablettes Galaxy.\n  - Fait mieux : Déjà sur le téléphone, sans rien installer.\n  - Fait mieux : Traduit depuis le clavier.\n  - Fait mieux : Lit des mots entiers écrits au doigt ou au stylet.\n  - Différence voulue : Ergoptia fonctionne sur les téléphones Android de toute marque.\n  - Différence voulue : Ergoptia modifie lui-même une disposition ; ici, une autre application de Samsung s’en charge.\n- **[iPhone keyboard](https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios)**, comparé dans sa version Built into iOS 27.3.1, le 2026-12-31 (iOS ; licence non indiquée, gratuit, fourni avec iOS).\n  - Le clavier déjà présent sur chaque iPhone.\n  - Fait mieux : Déjà sur le téléphone, sans rien installer.\n  - Fait mieux : Ses remplacements de texte suivent sur les autres appareils de la même personne.\n  - Fait mieux : La dictée fonctionne sans Internet dans de nombreuses langues.\n  - Différence voulue : Ergoptia garde un historique des copies ; ici, seule la dernière est proposée.\n  - Différence voulue : Ergoptia a des centaines de dispositions, et chaque touche peut être changée.\n- **[HeliBoard](https://github.com/HeliBorg/HeliBoard)**, comparé dans sa version HeliBoard 4.2, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre qui n’utilise jamais Internet.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Différence voulue : Ergoptia lit tout seul un mot tracé au doigt ; ici, il faut ajouter une bibliothèque fermée.\n  - Différence voulue : Ergoptia contient ses dictionnaires ; ici, ils s’ajoutent un par un.\n- **[FlorisBoard](https://florisboard.org/)**, comparé dans sa version FlorisBoard 0.5.2, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre aux nombreux thèmes, encore en version bêta.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Fait mieux : Ses thèmes se partagent sous forme d’extensions.\n  - Différence voulue : Ergoptia corrige et suggère des mots ; ici, les deux sont prévus.\n- **[AnySoftKeyboard](https://anysoftkeyboard.github.io/)**, comparé dans sa version AnySoftKeyboard 1.14-r1, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre, aux nombreuses langues à installer.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Fait mieux : Des dizaines de langues, chacune à installer en plus.\n  - Différence voulue : Ergoptia contient ses langues, sans rien de plus à installer.\n- **[Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard)**, comparé dans sa version Unexpected Keyboard 2.3.0, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre et léger, pensé pour programmer.\n  - Fait mieux : Chaque touche porte jusqu’à huit signes de plus, un par direction.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Différence voulue : Ergoptia lit un mot tracé au doigt ; ici, c’est seulement demandé.\n  - Différence voulue : Ergoptia change une touche depuis ses réglages ; ici, une disposition s’écrit comme du code.\n- **[Typewise](https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025)**, comparé dans sa version Typewise 4.4.50 (Android), 4.4.8 (iOS), le 2026-12-31 (Android, iOS ; propriétaire, gratuit ; davantage par abonnement ou en un paiement).\n  - Un clavier à grandes touches hexagonales.\n  - Fait mieux : Sur iPhone, traduit et reformule un texte.\n  - Différence voulue : Ergoptia donne toutes ses fonctions gratuitement ; ici, écrire en plusieurs langues à la fois est payant.\n- **[FUTO Keyboard](https://keyboard.futo.tech/)**, comparé dans sa version FUTO Keyboard 0.1.30, le 2026-12-31 (Android ; code consultable, un seul paiement, laissé au bon vouloir de chacun).\n  - Un clavier Android qui n’utilise jamais Internet, dictée comprise.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Fait mieux : Sa propre dictée fonctionne sans Internet.\n  - Différence voulue : Ergoptia est gratuit, et son code peut être modifié et vendu ; ici, seul un usage sans profit permet de le modifier."
 						}
 					]
 				}
@@ -40960,6 +40968,199 @@
 			]
 		},
 		{
+			"id": "anysoftkeyboard",
+			"name": "AnySoftKeyboard",
+			"url": "https://anysoftkeyboard.github.io/",
+			"version": "AnySoftKeyboard 1.14-r1",
+			"version_source": "https://github.com/AnySoftKeyboard/AnySoftKeyboard/releases/tag/1.14-r1",
+			"vendor": "Menny Even-Danan and contributors",
+			"platforms": [
+				"android"
+			],
+			"licence": "open-source",
+			"spdx": "Apache-2.0",
+			"price": "free",
+			"source": "https://anysoftkeyboard.github.io/about/",
+			"checked": "2026-12-31",
+			"category": "phone-keyboard",
+			"released": "2026-12-10",
+			"modules": [
+				{
+					"module": "touch-keyboard",
+					"summary": "An open-source Android keyboard with many languages to install.",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Automatic correction can be customized or turned off entirely.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/README.md",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-typing",
+							"support": "yes",
+							"fact": "Gesture typing is built in and must be enabled in the settings, where it is labeled BETA.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "word-suggestions",
+							"support": "yes",
+							"fact": "Word suggestions and next-word suggestions are listed features.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/README.md",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "several-languages",
+							"support": "yes",
+							"fact": "Word lists can be freely mixed: for example, a French layout with suggestions for German and Russian.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/README.md",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "A clipboard list lets the user pick the text to paste and can be emptied.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/ime/app/src/main/res/values/strings.xml",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "text-expansion",
+							"support": "yes",
+							"fact": "A built-in abbreviations dictionary creates shortcuts for words and sentences.",
+							"source": "https://f-droid.org/en/packages/com.menny.android.anysoftkeyboard/",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "emoji-search",
+							"support": "yes",
+							"fact": "The option 'Suggest Emojis by tag typing' searches emojis by tag when typing starts with a colon.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "gif-search",
+							"support": "partial",
+							"fact": "The emoji popup has an option to insert an image or GIF; the page does not mention a GIF search.",
+							"source": "https://github.com/AnySoftKeyboard/AnySoftKeyboard/releases/tag/1.10-r2",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "dictation",
+							"support": "partial",
+							"fact": "Voice input is offered, and the app asks the user to install a voice input app when none is present.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "one-hand-mode",
+							"support": "yes",
+							"fact": "The keyboard can be moved to one side for one-handed typing.",
+							"source": "https://anysoftkeyboard.github.io/",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "split-keyboard",
+							"support": "yes",
+							"fact": "The keyboard can be split for two thumbs.",
+							"source": "https://anysoftkeyboard.github.io/",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "keyboard-resizing",
+							"support": "yes",
+							"fact": "Key height factors can be set separately for portrait and landscape, from 0.5 to 2.0.",
+							"source": "https://github.com/AnySoftKeyboard/AnySoftKeyboard/wiki/Frequently-Asked-Questions",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "themes",
+							"support": "yes",
+							"fact": "You can pick a theme, match the colors of each app or follow Android's dark mode.",
+							"source": "https://anysoftkeyboard.github.io/",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "number-row",
+							"support": "yes",
+							"fact": "The common top row can be set to a preset with numbers.",
+							"source": "https://github.com/AnySoftKeyboard/AnySoftKeyboard/wiki/Frequently-Asked-Questions",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-gestures",
+							"support": "yes",
+							"fact": "The settings let the user define the action of swipes up, down, left and right, of space bar swipes and of two-finger swipes.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/ime/app/src/main/res/values/strings.xml",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "physical-keyboard",
+							"support": "yes",
+							"fact": "Physical keyboards are supported, with options such as Alt + Space to switch to the next layout.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "sync",
+							"support": "partial",
+							"fact": "App settings, user words, next words and abbreviations can be backed up and restored.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/ime/app/src/main/res/values/strings.xml",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "offline",
+							"support": "yes",
+							"fact": "The wiki states that the app does not have the Internet permission.",
+							"source": "https://github.com/AnySoftKeyboard/AnySoftKeyboard/wiki/Why-Does-AnySoftKeyboard-Requires-Extra-Permissions",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "ads",
+							"support": "no",
+							"fact": "An in-app notice states: 'no tracking, no ads'.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "per-application-rules",
+							"support": "partial",
+							"fact": "The keyboard can remember the alphabet layout used in each app and adapt its colors to the active app.",
+							"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml",
+							"version": "AnySoftKeyboard 1.14-r1",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"Never asks for access to the Internet.",
+						"Dozens of languages, each as a pack to install."
+					],
+					"we_differ": [
+						"Ergoptia has its languages inside, with nothing more to install."
+					]
+				}
+			]
+		},
+		{
 			"id": "apple-writing-tools",
 			"name": "Apple Intelligence Writing Tools",
 			"url": "https://www.apple.com/apple-intelligence/",
@@ -44379,6 +44580,390 @@
 			]
 		},
 		{
+			"id": "florisboard",
+			"name": "FlorisBoard",
+			"url": "https://florisboard.org/",
+			"version": "FlorisBoard 0.5.2",
+			"version_source": "https://github.com/florisboard/florisboard/releases",
+			"vendor": "The FlorisBoard Contributors",
+			"platforms": [
+				"android"
+			],
+			"licence": "open-source",
+			"spdx": "Apache-2.0",
+			"price": "free",
+			"source": "https://florisboard.org/",
+			"checked": "2026-12-31",
+			"category": "phone-keyboard",
+			"modules": [
+				{
+					"module": "touch-keyboard",
+					"summary": "An open-source Android keyboard with many themes, still in beta.",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "no",
+							"fact": "Word suggestions and spell checking are not included in the current releases.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/README.md",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-typing",
+							"support": "yes",
+							"fact": "An 'Enable glide typing' setting lets you type a word by sliding your finger through its letters.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "word-suggestions",
+							"support": "no",
+							"fact": "Word suggestions and spell checking are not included in the current releases and are a goal for version 0.6.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/README.md",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "An integrated clipboard manager with history is a highlighted feature.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/main/README.md",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "emoji-search",
+							"support": "partial",
+							"fact": "Emojis can be suggested while typing with the :emoji_name syntax; search in the emoji panel is still an unchecked item on the roadmap.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "gif-search",
+							"support": "no",
+							"fact": "Stickers/GIFs are listed among features that may be added or dismissed.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/main/ROADMAP.md",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "dictation",
+							"support": "partial",
+							"fact": "A 'Voice input' action opens the device's voice input provider; built-in voice-to-text is only a backlog idea on the roadmap.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "handwriting",
+							"support": "no",
+							"fact": "Handwriting is listed among features that may be added or dismissed.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/main/ROADMAP.md",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "one-hand-mode",
+							"support": "yes",
+							"fact": "A one-handed/compact mode for large devices is a listed feature.",
+							"source": "https://f-droid.org/en/packages/dev.patrickgold.florisboard/",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "floating-keyboard",
+							"support": "partial",
+							"fact": "Floating window support was added in the pre-release 0.6.0-alpha01, not in the stable version.",
+							"source": "https://github.com/florisboard/florisboard/releases/tag/v0.6.0-alpha01",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "keyboard-resizing",
+							"support": "yes",
+							"fact": "The settings include 'Keyboard height' and 'Bottom offset'.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "themes",
+							"support": "yes",
+							"fact": "Full theme customization with day and night theme presets is a listed feature.",
+							"source": "https://f-droid.org/en/packages/dev.patrickgold.florisboard/",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "number-row",
+							"support": "yes",
+							"fact": "A setting shows a number row above the character layout.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-gestures",
+							"support": "yes",
+							"fact": "Actions can be customized for swipes up, down, left and right, on the space bar and on the delete key.",
+							"source": "https://f-droid.org/en/packages/dev.patrickgold.florisboard/",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "physical-keyboard",
+							"support": "partial",
+							"fact": "A setting shows the on-screen keyboard while a physical keyboard is used; 'proper physical keyboard support' is still unchecked on the roadmap.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/main/ROADMAP.md",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "translation",
+							"support": "no",
+							"fact": "Text translation is listed among features that may be added or dismissed.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/main/ROADMAP.md",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "sync",
+							"support": "partial",
+							"fact": "Preferences and customizations can be saved to and restored from a backup archive.",
+							"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "offline",
+							"support": "yes",
+							"fact": "The official list of all requested permissions contains only vibration and notifications, not internet access.",
+							"source": "https://docs.florisboard.org/permissions",
+							"version": "FlorisBoard 0.5.2",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"Never asks for access to the Internet.",
+						"Its themes can be shared as extensions."
+					],
+					"we_differ": [
+						"Ergoptia corrects and suggests words; here both are planned."
+					]
+				}
+			]
+		},
+		{
+			"id": "futo-keyboard",
+			"name": "FUTO Keyboard",
+			"url": "https://keyboard.futo.tech/",
+			"version": "FUTO Keyboard 0.1.30",
+			"version_source": "https://gitlab.futo.org/keyboard/latinime/-/tags?format=atom",
+			"vendor": "FUTO Holdings, Inc.",
+			"platforms": [
+				"android"
+			],
+			"licence": "source-available",
+			"price": "one payment, left to the good will of each",
+			"source": "https://docs.keyboard.futo.tech/print.html",
+			"checked": "2026-12-31",
+			"category": "phone-keyboard",
+			"released": "2026-08-04",
+			"modules": [
+				{
+					"module": "touch-keyboard",
+					"summary": "An Android keyboard that never uses the Internet, dictation included.",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Mistyped words can be corrected automatically on space or punctuation.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-typing",
+							"support": "yes",
+							"fact": "Words can be written by swiping from key to key.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "word-suggestions",
+							"support": "yes",
+							"fact": "The suggestion bar shows words while typing; next-word suggestions outside English are limited.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "several-languages",
+							"support": "yes",
+							"fact": "Multilingual typing gives autocorrect and predictions for two or more languages without switching layouts.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "The app's text describes an optional clipboard history with pinned items and search.",
+							"source": "https://gitlab.futo.org/keyboard/latinime/-/raw/0.1.30/java/res/values/strings-uix.xml",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "text-expansion",
+							"support": "partial",
+							"fact": "A personal dictionary entry can have a shortcut; typing it offers the entry in the suggestions.",
+							"source": "https://gitlab.futo.org/keyboard/latinime/-/raw/0.1.30/java/res/values/strings.xml",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "emoji-search",
+							"support": "yes",
+							"fact": "The release notes list the addition of emoji search, first in English.",
+							"source": "https://gitlab.futo.org/keyboard/latinime/-/tags?page=2",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "gif-search",
+							"support": "no",
+							"fact": "FUTO says GIF search is not on its roadmap, for privacy and offline reasons.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "dictation",
+							"support": "yes",
+							"fact": "Built-in voice input works offline; languages other than English need a downloaded multilingual model.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "one-hand-mode",
+							"support": "yes",
+							"fact": "The keyboard modes menu includes One Hand.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "split-keyboard",
+							"support": "yes",
+							"fact": "The keyboard modes menu includes Split.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "floating-keyboard",
+							"support": "yes",
+							"fact": "The keyboard modes menu includes Float.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "keyboard-resizing",
+							"support": "yes",
+							"fact": "Height and width can be changed in an interactive resizing interface.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "themes",
+							"support": "yes",
+							"fact": "Users can choose a theme, make one from a picture, or use the advanced theme editor.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "number-row",
+							"support": "yes",
+							"fact": "A number row can be turned on in supported layouts.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "custom-layouts",
+							"support": "yes",
+							"fact": "Users can create layouts in YAML from the Developer Settings menu.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-gestures",
+							"support": "partial",
+							"fact": "The swipe behavior can be chosen for the spacebar and the backspace key only, as far as the guide describes.",
+							"source": "https://docs.keyboard.futo.tech/print.html",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "physical-keyboard",
+							"support": "partial",
+							"fact": "An option hides the onscreen keyboard when a USB keyboard is detected; no other feature was found.",
+							"source": "https://gitlab.futo.org/keyboard/latinime/-/raw/0.1.30/java/res/values/strings-uix.xml",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "sync",
+							"support": "partial",
+							"fact": "Settings, clipboard and learned words can be exported to a file and imported again by hand; no automatic sync was found.",
+							"source": "https://gitlab.futo.org/keyboard/latinime/-/raw/0.1.30/java/res/values/strings-uix.xml",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "offline",
+							"support": "yes",
+							"fact": "The app does not request the network permission and cannot make network requests on its own.",
+							"source": "https://keyboard.futo.tech/privacy",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "ads",
+							"support": "no",
+							"fact": "The official site says that payments help the keyboard remain ad-free.",
+							"source": "https://keyboard.futo.tech/",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "screen-reader-support",
+							"support": "yes",
+							"fact": "The release notes list improved TalkBack support and a fix for a TalkBack crash.",
+							"source": "https://gitlab.futo.org/keyboard/latinime/-/tags?page=2",
+							"version": "FUTO Keyboard 0.1.30",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"Never asks for access to the Internet.",
+						"Its own dictation works without the Internet."
+					],
+					"we_differ": [
+						"Ergoptia is free, and its code can be changed and sold; here only a use without profit may change it."
+					]
+				}
+			]
+		},
+		{
 			"id": "gallium",
 			"name": "Gallium",
 			"url": "https://github.com/GalileoBlues/Gallium",
@@ -44447,6 +45032,215 @@
 					"we_differ": [
 						"Gallium is English only, while Ergopti targets French and English.",
 						"Gallium puts more work on pinky and ring fingers than Colemak, per its README."
+					]
+				}
+			]
+		},
+		{
+			"id": "gboard",
+			"name": "Gboard",
+			"url": "https://www.android.com/gboard/",
+			"version": "Gboard 2.3.19 (iOS); Android version not shown",
+			"version_source": "https://apps.apple.com/us/app/gboard-the-google-keyboard/id1091700242",
+			"vendor": "Google LLC",
+			"platforms": [
+				"android",
+				"ios"
+			],
+			"licence": "proprietary",
+			"price": "free",
+			"source": "https://www.android.com/gboard/",
+			"checked": "2026-12-31",
+			"category": "phone-keyboard",
+			"modules": [
+				{
+					"module": "touch-keyboard",
+					"summary": "The keyboard of Google, on Android and on iPhone.",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Misspelled words may be corrected as you type, and Backspace undoes the correction; the iPhone help page says the same.",
+							"source": "https://support.google.com/gboard/answer/7068415?hl=en&co=GENIE.Platform%3DAndroid",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-typing",
+							"support": "yes",
+							"fact": "You can slide a finger from letter to letter to write words, on Android and on iPhone or iPad, but not in all languages.",
+							"source": "https://support.google.com/gboard/answer/2811346?hl=en&co=GENIE.Platform%3DiOS",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "word-suggestions",
+							"support": "yes",
+							"fact": "Suggestions appear at the top of the keyboard while you type, in supported languages.",
+							"source": "https://support.google.com/gboard/answer/7068415?hl=en&co=GENIE.Platform%3DiOS",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "several-languages",
+							"support": "partial",
+							"fact": "On Android it corrects and suggests from any enabled language without manual switching; the iPhone help page only says that up to 3 languages are supported at a time.",
+							"source": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin&hl=en&gl=US",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "On Android, a clipboard keeps copied items for a short time and pinned items for longer.",
+							"source": "https://support.google.com/gboard/answer/10742542?hl=en&co=GENIE.Platform%3DAndroid",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "text-expansion",
+							"support": "partial",
+							"fact": "On Android, a personal dictionary entry can have a shortcut, which brings up the full text as a suggestion to tap.",
+							"source": "https://tech.yahoo.com/apps/articles/androids-gboard-tons-hidden-tricks-163015311.html",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "emoji-search",
+							"support": "yes",
+							"fact": "The App Store and Google Play pages both list emoji search; it is not supported on Android Go devices.",
+							"source": "https://apps.apple.com/us/app/gboard-the-google-keyboard/id1091700242",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "gif-search",
+							"support": "yes",
+							"fact": "The App Store and Google Play pages both list GIF search; it is not supported on Android Go devices.",
+							"source": "https://apps.apple.com/us/app/gboard-the-google-keyboard/id1091700242",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "dictation",
+							"support": "yes",
+							"fact": "You can tap the microphone and speak to write, on Android and on iPhone or iPad, though not in all languages.",
+							"source": "https://support.google.com/gboard/answer/2781851?hl=en&co=GENIE.Platform%3DiOS",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "handwriting",
+							"support": "partial",
+							"fact": "Handwriting works on Android in supported languages but is not yet available on iPhone or iPad.",
+							"source": "https://support.google.com/gboard/answer/9108773?hl=en&co=GENIE.Platform%3DiOS",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "morse-code",
+							"support": "yes",
+							"fact": "A US English Morse code layout with dot and dash keys is available on Android and on iPhone or iPad.",
+							"source": "https://support.google.com/gboard/answer/9011881?hl=en&co=GENIE.Platform%3DiOS",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "one-hand-mode",
+							"support": "yes",
+							"fact": "On large phones with Android, the keyboard can be pinned to the left or right.",
+							"source": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin&hl=en&gl=US",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "split-keyboard",
+							"support": "partial",
+							"fact": "Google documents a split on-screen keyboard for the Pixel Tablet, not for every device.",
+							"source": "https://support.google.com/googlepixeltablet/answer/13555948?hl=en",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "floating-keyboard",
+							"support": "yes",
+							"fact": "On Android, the keyboard can float and be moved.",
+							"source": "https://tech.yahoo.com/apps/articles/androids-gboard-tons-hidden-tricks-163015311.html",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "keyboard-resizing",
+							"support": "yes",
+							"fact": "The page of the Android app says that its keys can be resized.",
+							"source": "https://www.android.com/gboard/",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "themes",
+							"support": "yes",
+							"fact": "You can choose a theme, or use a photo or color as the background, on Android and on iPhone or iPad.",
+							"source": "https://support.google.com/gboard/answer/6102154?hl=en&co=GENIE.Platform%3DiOS",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "number-row",
+							"support": "yes",
+							"fact": "On Android, a setting always shows the number row.",
+							"source": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin&hl=en&gl=US",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-gestures",
+							"support": "partial",
+							"fact": "Sliding on the space bar moves the cursor and sliding left from delete removes words; the page mentions no way to assign other actions.",
+							"source": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin&hl=en&gl=US",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "physical-keyboard",
+							"support": "partial",
+							"fact": "On the Pixel Tablet, the Gboard toolbar menu can show the keyboard shortcuts, while layout and modifier key settings belong to Android.",
+							"source": "https://support.google.com/googlepixeltablet/answer/13555948?hl=en",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "translation",
+							"support": "yes",
+							"fact": "You can translate text while typing, with a live preview, on Android and on iPhone or iPad.",
+							"source": "https://support.google.com/gboard/answer/7421372?hl=en&co=GENIE.Platform%3DiOS",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "ai-features",
+							"support": "partial",
+							"fact": "Writing tools proofread, rephrase, change tone, lengthen or shorten text, but only on listed Android devices.",
+							"source": "https://support.google.com/gboard/answer/16515540?hl=en&co=GENIE.Platform%3DAndroid",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "screen-reader-support",
+							"support": "partial",
+							"fact": "Google documents typing with Gboard while the TalkBack screen reader is on; on the App Store the developer has not indicated accessibility features.",
+							"source": "https://support.google.com/accessibility/android/answer/6006598?hl=en",
+							"version": "Gboard 2.3.19 (iOS); Android version not shown",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"Translates while the text is typed.",
+						"Rewrites a text and changes its tone, on some phones."
+					],
+					"we_differ": [
+						"Ergoptia answers an abbreviation by itself; here the full text is a suggestion to tap.",
+						"Ergoptia reads and writes layouts of any kind; here the page names a list to choose from."
 					]
 				}
 			]
@@ -45295,6 +46089,197 @@
 			]
 		},
 		{
+			"id": "heliboard",
+			"name": "HeliBoard",
+			"url": "https://github.com/HeliBorg/HeliBoard",
+			"version": "HeliBoard 4.2",
+			"vendor": "HeliBorg and contributors",
+			"platforms": [
+				"android"
+			],
+			"licence": "open-source",
+			"spdx": "GPL-3.0-only",
+			"price": "free",
+			"source": "https://f-droid.org/en/packages/helium314.keyboard/",
+			"checked": "2026-12-31",
+			"category": "phone-keyboard",
+			"modules": [
+				{
+					"module": "touch-keyboard",
+					"summary": "An open-source Android keyboard that never uses the Internet.",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "The setting 'Auto-correction' makes the space bar and punctuation automatically correct mistyped words.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-typing",
+							"support": "partial",
+							"fact": "Glide typing works only after the user loads a closed-source library that is not included in the app.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "word-suggestions",
+							"support": "yes",
+							"fact": "Dictionaries can be added for suggestions and spell check.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "several-languages",
+							"support": "yes",
+							"fact": "Multilingual typing lets you type in multiple languages without switching manually; the secondary language must share the main language's script and have a dictionary.",
+							"source": "https://github.com/HeliBorg/HeliBoard/wiki/1.-Languages",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "Clipboard history is a listed feature.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "text-expansion",
+							"support": "yes",
+							"fact": "A personal dictionary entry can have a shortcut, and an 'Auto-correct shortcuts' setting lets autocorrect expand shortcuts.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "emoji-search",
+							"support": "yes",
+							"fact": "Emoji search is available inline and separately, and requires an emoji dictionary.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "dictation",
+							"support": "partial",
+							"fact": "The app has a 'Voice input' toolbar key; the page does not describe a speech engine of its own.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "one-hand-mode",
+							"support": "yes",
+							"fact": "One-handed mode is a listed feature.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "split-keyboard",
+							"support": "yes",
+							"fact": "Split keyboard is a listed feature; the F-Droid page adds that it needs a large enough screen.",
+							"source": "https://f-droid.org/en/packages/helium314.keyboard/",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "floating-keyboard",
+							"support": "yes",
+							"fact": "Version 4.0 added a floating keyboard.",
+							"source": "https://f-droid.org/en/packages/helium314.keyboard/",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "keyboard-resizing",
+							"support": "yes",
+							"fact": "A 'Keyboard height scale' setting changes the keyboard height.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "themes",
+							"support": "yes",
+							"fact": "Style, colors and background image can be customized.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "number-row",
+							"support": "yes",
+							"fact": "A setting always shows a number row.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "custom-layouts",
+							"support": "yes",
+							"fact": "Custom layouts are text files the user can edit, copy and share, and add directly in the app.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/layouts.md",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-gestures",
+							"support": "partial",
+							"fact": "Settings exist for the horizontal and vertical space bar swipes and for the delete key swipe; the page shows no choice of action for other keys.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "physical-keyboard",
+							"support": "partial",
+							"fact": "Version 4.2 added an option to toggle hardware keyboard support, described as 'still buggy'.",
+							"source": "https://f-droid.org/en/packages/helium314.keyboard/",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "sync",
+							"support": "partial",
+							"fact": "Settings and learned word / history data can be backed up and restored, through a file.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "offline",
+							"support": "yes",
+							"fact": "The app does not use the internet permission and describes itself as 100% offline.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "per-application-rules",
+							"support": "partial",
+							"fact": "A setting 'Remember language per app' keeps the language chosen in each app.",
+							"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml",
+							"version": "HeliBoard 4.2",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"Never asks for access to the Internet."
+					],
+					"we_differ": [
+						"Ergoptia reads a word drawn with a finger by itself; here a closed library has to be added.",
+						"Ergoptia has its dictionaries inside; here they are added one by one."
+					]
+				}
+			]
+		},
+		{
 			"id": "interception-tools",
 			"name": "Interception Tools",
 			"url": "https://gitlab.com/interception/linux/tools",
@@ -45349,6 +46334,183 @@
 					],
 					"we_differ": [
 						"Ergoptia is a complete application rather than a building block, on all three systems."
+					]
+				}
+			]
+		},
+		{
+			"id": "ios-keyboard",
+			"name": "iPhone keyboard",
+			"url": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios",
+			"version": "Built into iOS 27.3.1",
+			"version_source": "https://support.apple.com/en-us/100100",
+			"vendor": "Apple",
+			"platforms": [
+				"ios"
+			],
+			"price": "free, part of iOS",
+			"source": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios",
+			"checked": "2026-12-31",
+			"category": "phone-keyboard",
+			"released": "2026-12-21",
+			"modules": [
+				{
+					"module": "touch-keyboard",
+					"summary": "The keyboard already on every iPhone.",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Auto-Correction can be turned on or off in Settings > General > Keyboard.",
+							"source": "https://support.apple.com/guide/iphone/select-edit-and-move-text-iph1a9cae52c/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-typing",
+							"support": "yes",
+							"fact": "QuickPath types a word by sliding from letter to letter, but it is not available for all languages.",
+							"source": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "word-suggestions",
+							"support": "yes",
+							"fact": "Predictive text offers words, emoji and information as you type, though not in every language.",
+							"source": "https://support.apple.com/guide/iphone/use-predictive-text-iphd4ea90231/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "several-languages",
+							"support": "partial",
+							"fact": "Two languages can be typed without switching keyboards, for supported languages only.",
+							"source": "https://support.apple.com/guide/iphone/add-or-change-keyboards-iph73b71eb/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "no",
+							"fact": "iOS 27 shows a paste button above the keyboard, but only for the most recent copied item.",
+							"source": "https://engadget.com/2352725/ios-27-coolest-new-features-released-in-2026",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "text-expansion",
+							"support": "yes",
+							"fact": "Text replacements turn a shortcut into a longer text, for example \"omw\" into \"On my way!\".",
+							"source": "https://support.apple.com/guide/iphone/use-shorthand-for-frequently-used-text-iph6d01d862/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "emoji-search",
+							"support": "yes",
+							"fact": "Emoji can be searched in the \"Search Emoji\" field of the emoji keyboard.",
+							"source": "https://support.apple.com/en-us/102507",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "gif-search",
+							"support": "partial",
+							"fact": "GIFs are searched with #images inside the Messages app, which Apple does not present as a keyboard feature.",
+							"source": "https://support.apple.com/en-us/118278",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "dictation",
+							"support": "yes",
+							"fact": "Dictation is turned on in the keyboard settings, but may not be available in all languages or regions.",
+							"source": "https://support.apple.com/guide/iphone/dictate-text-iph2c0651d2/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "handwriting",
+							"support": "partial",
+							"fact": "Handwriting keyboards are listed only for Cantonese, Simplified Chinese, Traditional Chinese and Japanese.",
+							"source": "https://www.apple.com/ios/feature-availability/",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "one-hand-mode",
+							"support": "yes",
+							"fact": "A left-handed or right-handed layout moves the keys closer to the thumb.",
+							"source": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "split-keyboard",
+							"support": "partial",
+							"fact": "The keyboard can be split only on iPhone Duo, when it is open in landscape.",
+							"source": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "number-row",
+							"support": "partial",
+							"fact": "The English keyboard has no number row, but some others such as Vietnamese VNI show one.",
+							"source": "https://www.idownloadblog.com/2026/08/13/how-to-get-a-number-row-on-your-iphone-keyboard/",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "physical-keyboard",
+							"support": "yes",
+							"fact": "With a Magic Keyboard, auto-correction, auto-capitalization, the period shortcut and modifier keys have their own settings.",
+							"source": "https://support.apple.com/guide/iphone/change-typing-assistance-options-iph6e86c4826/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "translation",
+							"support": "partial",
+							"fact": "Selected text can be replaced with its translation in supported apps, from the text menu and not from the keyboard.",
+							"source": "https://support.apple.com/guide/iphone/translate-text-in-apps-iphab4dcff1d/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "ai-features",
+							"support": "partial",
+							"fact": "Writing Tools rewrites selected text and changes its tone, on iPhone 15 Pro, 15 Pro Max or iPhone 16 models and later, in supported languages.",
+							"source": "https://support.apple.com/guide/iphone/writing-tools-write-improve-summarize-iph6f08da1d2/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "sync",
+							"support": "yes",
+							"fact": "iCloud can keep the personal dictionary, including text replacements, up to date on other devices.",
+							"source": "https://support.apple.com/guide/iphone/use-shorthand-for-frequently-used-text-iph6d01d862/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "screen-reader-support",
+							"support": "yes",
+							"fact": "VoiceOver works with the onscreen keyboard and offers several typing styles.",
+							"source": "https://support.apple.com/guide/iphone/use-the-onscreen-keyboard-iph3e2e3d1d/ios",
+							"version": "Built into iOS 27.3.1",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"Already on the phone, with nothing to install.",
+						"Its text replacements follow to the other devices of the same person.",
+						"Dictation works without the Internet in many languages."
+					],
+					"we_differ": [
+						"Ergoptia keeps a history of what was copied; here only the last copy is offered.",
+						"Ergoptia has hundreds of layouts, and each key can be changed."
 					]
 				}
 			]
@@ -50632,6 +51794,198 @@
 			]
 		},
 		{
+			"id": "samsung-keyboard",
+			"name": "Samsung Keyboard",
+			"url": "https://www.samsung.com/us/support/answer/ANS10001592/",
+			"version": "Samsung Keyboard 5.9.31.3",
+			"vendor": "Samsung Electronics Co., Ltd.",
+			"platforms": [
+				"android"
+			],
+			"price": "free, on Galaxy phones",
+			"source": "https://galaxystore.samsung.com/api/detail/com.samsung.android.honeyboard",
+			"checked": "2026-12-31",
+			"category": "phone-keyboard",
+			"released": "2026-11-30",
+			"modules": [
+				{
+					"module": "touch-keyboard",
+					"summary": "The keyboard already on Galaxy phones and tablets.",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Auto replace swaps the word being typed for the most likely one when you press space or Enter.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10013525/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-typing",
+							"support": "yes",
+							"fact": "You can glide a finger across the letters instead of tapping each one.",
+							"source": "https://www.samsung.com/ae/support/mobile-devices/boost-your-typing-efficiency-with-samsung-keyboard",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "word-suggestions",
+							"support": "yes",
+							"fact": "Predictive text suggests words while you type.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10001592/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "You can select text or images saved in the clipboard and paste them.",
+							"source": "https://galaxystore.samsung.com/api/detail/com.samsung.android.honeyboard",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "text-expansion",
+							"support": "partial",
+							"fact": "Typing a shortcut shows its full phrase in the bar of suggestions, where it is tapped.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10013525/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "gif-search",
+							"support": "yes",
+							"fact": "A 2020 Samsung article says you can type a keyword to search for GIFs and stickers from the keyboard.",
+							"source": "https://news.samsung.com/global/how-to-get-the-best-out-of-samsung-keyboard",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "dictation",
+							"support": "yes",
+							"fact": "The toolbar microphone turns speech into text with Samsung voice input or Google Voice Typing.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10001592/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "handwriting",
+							"support": "yes",
+							"fact": "Handwriting mode turns what you write with a finger or an S Pen into typed text.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10001592/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "one-hand-mode",
+							"support": "yes",
+							"fact": "One-handed mode moves the keyboard to the right or left side of the screen.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10001592/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "split-keyboard",
+							"support": "yes",
+							"fact": "Split mode works in landscape view or on wider devices such as a tablet or Z Fold.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10001592/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "floating-keyboard",
+							"support": "yes",
+							"fact": "Floating mode turns the keyboard into a small pop-up on the screen.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10001592/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "keyboard-resizing",
+							"support": "yes",
+							"fact": "The keyboard can be resized by dragging the handles on its sides.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10001592/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "themes",
+							"support": "yes",
+							"fact": "Samsung says the keyboard's themes can be changed in its settings.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10001592/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "number-row",
+							"support": "yes",
+							"fact": "You can choose whether number keys are included on the keyboard.",
+							"source": "https://galaxystore.samsung.com/api/detail/com.samsung.android.honeyboard",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "custom-layouts",
+							"support": "partial",
+							"fact": "Keys can be added, deleted and rearranged, but only with the separate Keys Cafe module of Good Lock.",
+							"source": "https://www.samsung.com/in/support/mobile-devices/explore-good-lock-and-how-its-applications-enhance-your-samsung-device/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-gestures",
+							"support": "partial",
+							"fact": "A setting offers no swipe, swipe to type or cursor control.",
+							"source": "https://www.samsung.com/nz/support/mobile-devices/enabling-swype-mode-in-samsung-keyboard-settings/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "physical-keyboard",
+							"support": "yes",
+							"fact": "On Galaxy tablets the keyboard toolbar can be shown while an external keyboard is connected.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10002016/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "translation",
+							"support": "yes",
+							"fact": "A Translate function in the keyboard translates the text you enter from one language to another.",
+							"source": "https://www.samsung.com/in/support/mobile-devices/useful-features-of-the-samsung-keyboard-on-your-galaxy-phone",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "ai-features",
+							"support": "partial",
+							"fact": "Writing assist offers chat translation, composer, and style and grammar tools, but only on listed Galaxy models.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10001592/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "per-application-rules",
+							"support": "partial",
+							"fact": "You can choose which apps receive text corrections; no other per-app keyboard setting is mentioned.",
+							"source": "https://www.samsung.com/us/support/answer/ANS10001592/",
+							"version": "Samsung Keyboard 5.9.31.3",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"Already on the phone, with nothing to install.",
+						"Translates from the keyboard.",
+						"Reads whole words written with a finger or a stylus."
+					],
+					"we_differ": [
+						"Ergoptia works on Android phones of any brand.",
+						"Ergoptia changes a layout by itself; here another app of Samsung does it."
+					]
+				}
+			]
+		},
+		{
 			"id": "sparkle",
 			"name": "Sparkle",
 			"url": "https://sparkle-project.org/",
@@ -50716,6 +52070,224 @@
 					],
 					"they_do_better": [],
 					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "swiftkey",
+			"name": "Microsoft SwiftKey",
+			"url": "https://support.microsoft.com/en-us/swiftkey-keyboard/",
+			"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+			"version_source": "https://play.google.com/store/apps/details?id=com.touchtype.swiftkey&hl=en&gl=US",
+			"vendor": "Microsoft",
+			"platforms": [
+				"android",
+				"ios"
+			],
+			"licence": "proprietary",
+			"price": "free",
+			"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/microsoft-swiftkey-keyboard-download-and-installation-help",
+			"checked": "2026-12-31",
+			"category": "phone-keyboard",
+			"modules": [
+				{
+					"module": "touch-keyboard",
+					"summary": "The keyboard of Microsoft, which learns the words of its user.",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Autocorrect can be turned on or off on both Android and iOS.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-does-the-spacebar-work-with-autocorrect-in-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-typing",
+							"support": "yes",
+							"fact": "Flow lets you write by gliding a finger from letter to letter on Android, iPhone and iPad.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/what-is-flow-and-how-do-i-enable-it-with-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "word-suggestions",
+							"support": "yes",
+							"fact": "A prediction bar above the keys offers three word choices, including the next word.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-does-the-microsoft-swiftkey-prediction-bar-work",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "several-languages",
+							"support": "yes",
+							"fact": "It detects the language being typed among up to five on Android and two on iOS, without switching when they share a layout.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-use-microsoft-swiftkey-keyboard-with-more-than-one-language",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "Copied clips expire after 1 hour unless pinned on Android or saved on iOS, where up to 30 clips can be stored.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-does-the-clipboard-work-with-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "text-expansion",
+							"support": "partial",
+							"fact": "On Android a saved clip can have a shortcut that offers its full text in the prediction bar; the iOS instructions on this page do not describe shortcuts.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-does-the-clipboard-work-with-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "emoji-search",
+							"support": "yes",
+							"fact": "Emoji can be searched by text on Android and iOS, in a listed set of languages.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-do-i-use-emoji-search-with-microsoft-swiftkey",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "gif-search",
+							"support": "yes",
+							"fact": "GIFs can be searched from the keyboard on Android and iOS.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-add-and-search-for-gifs-in-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "dictation",
+							"support": "yes",
+							"fact": "Voice typing is available on Android and iOS; the iOS section says only English is supported.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-do-i-use-voice-to-text-with-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "one-hand-mode",
+							"support": "yes",
+							"fact": "A compact keyboard can be moved to the left or right side on Android and on iPhone, except the first iPhone SE.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-change-your-keyboard-mode-on-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "split-keyboard",
+							"support": "partial",
+							"fact": "Android has a Thumb mode that splits the keyboard; on iOS the App Store notes list a split mode only for iPhone Duo.",
+							"source": "https://apps.apple.com/us/app/microsoft-swiftkey-ai-keyboard/id911813648",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "floating-keyboard",
+							"support": "partial",
+							"fact": "The keyboard can float on Android, but Microsoft says this is not supported on iOS.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-do-i-undock-float-my-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "keyboard-resizing",
+							"support": "partial",
+							"fact": "The keyboard can be resized by dragging its borders on Android, but there is no resize option on iOS.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-resize-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "themes",
+							"support": "yes",
+							"fact": "Free themes are available on Android and iOS, but they cannot be moved from one system to the other.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/which-themes-are-available-for-my-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "number-row",
+							"support": "yes",
+							"fact": "A number row can be turned on or off on Android and iOS; it is off by default on iOS.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-do-i-turn-the-number-row-on-off-in-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-gestures",
+							"support": "partial",
+							"fact": "On Android you choose between swipe typing and a fixed set of gestures (delete a word, minimize, capitalize); these gestures are not supported on iOS.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/what-gestures-can-i-use-on-my-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "physical-keyboard",
+							"support": "partial",
+							"fact": "On Android it has its own physical keyboard settings and shortcuts, such as Ctrl plus a number to insert a prediction; on iOS the layout settings are outside the app.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-use-microsoft-swiftkey-keyboard-with-physical-external-bluetooth-keyboards",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "translation",
+							"support": "partial",
+							"fact": "Microsoft Translator works in the keyboard for over 60 languages on Android, but is not supported on iOS.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-use-microsoft-translator-with-your-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "ai-features",
+							"support": "yes",
+							"fact": "Tone rewrites text in professional, casual, polite or social post style on Android and iOS, and requires a Microsoft account.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-use-tone-in-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "sync",
+							"support": "yes",
+							"fact": "Learned words and downloaded themes synchronize through an account, but settings, clipboard items and photo themes do not.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/what-is-the-microsoft-swiftkey-account",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "ads",
+							"support": "yes",
+							"fact": "Google Play labels the Android app 'Contains ads'; the page does not say where ads appear.",
+							"source": "https://play.google.com/store/apps/details?id=com.touchtype.swiftkey&hl=en&gl=US",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "yes",
+							"fact": "The app has a 'Typing stats' section that shows, among other things, the size of your vocabulary.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/microsoft-swiftkey-keyboard-data-portal",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "screen-reader-support",
+							"support": "yes",
+							"fact": "It is optimized for TalkBack on Android and VoiceOver on iOS; swipe typing is disabled with Explore by Touch and not fully supported with VoiceOver.",
+							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/accessibility-in-microsoft-swiftkey-keyboard",
+							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"With an account, the words it learned follow to another phone.",
+						"Translates from the keyboard, on Android.",
+						"Rewrites a text in another tone."
+					],
+					"we_differ": [
+						"Ergoptia has no account: its settings go to another phone as a file.",
+						"Ergoptia shows no ads."
+					]
 				}
 			]
 		},
@@ -51452,6 +53024,116 @@
 			]
 		},
 		{
+			"id": "typewise",
+			"name": "Typewise",
+			"url": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+			"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+			"vendor": "Typewise AG",
+			"platforms": [
+				"android",
+				"ios"
+			],
+			"licence": "proprietary",
+			"price": "free; more with a subscription or a single payment",
+			"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+			"checked": "2026-12-31",
+			"category": "phone-keyboard",
+			"modules": [
+				{
+					"module": "touch-keyboard",
+					"summary": "A keyboard of large hexagonal keys.",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "The store page describes a smart autocorrect that learns what you type.",
+							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "word-suggestions",
+							"support": "yes",
+							"fact": "Word predictions are offered, and personalized suggestions are part of PRO.",
+							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "several-languages",
+							"support": "yes",
+							"fact": "PRO allows typing in multiple languages without switching.",
+							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "text-expansion",
+							"support": "yes",
+							"fact": "PRO lets users create their own text replacements.",
+							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "themes",
+							"support": "yes",
+							"fact": "Themes are available, and PRO adds 16 more.",
+							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "custom-layouts",
+							"support": "partial",
+							"fact": "The iOS version history lists ready-made layouts (Dvorak, Colemak, Neo2) and customizable long-press characters on the period and question mark keys, not a full layout editor.",
+							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-gestures",
+							"support": "yes",
+							"fact": "PRO lets users change the swiping behavior; the page gives no detail of the choices.",
+							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "translation",
+							"support": "partial",
+							"fact": "The iPhone listing says the keyboard can translate; the Android listing does not mention it.",
+							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "ai-features",
+							"support": "partial",
+							"fact": "The iPhone listing says it can proofread, adjust tonality, shorten and extend text; the Android listing does not mention it.",
+							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "offline",
+							"support": "yes",
+							"fact": "The vendor says the keyboard runs locally on the device; its separate Offline app page says some \"online features\" exist only in the main app.",
+							"source": "https://play.google.com/store/apps/details?id=ch.icoaching.typewise&hl=en&gl=US",
+							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"On iPhone, translates and rewrites a text."
+					],
+					"we_differ": [
+						"Ergoptia has every feature for free; here several languages at once are paid for."
+					]
+				}
+			]
+		},
+		{
 			"id": "typinator",
 			"name": "Typinator",
 			"url": "https://www.ergonis.com/products/typinator/",
@@ -52019,6 +53701,175 @@
 					],
 					"we_differ": [
 						"Ergopti Lab works on every system and measures a layout as it is edited."
+					]
+				}
+			]
+		},
+		{
+			"id": "unexpected-keyboard",
+			"name": "Unexpected Keyboard",
+			"url": "https://github.com/Julow/Unexpected-Keyboard",
+			"version": "Unexpected Keyboard 2.3.0",
+			"version_source": "https://github.com/Julow/Unexpected-Keyboard/releases/tag/2.3.0",
+			"vendor": "Jules Aguillon and contributors",
+			"platforms": [
+				"android"
+			],
+			"licence": "open-source",
+			"spdx": "GPL-3.0-only",
+			"price": "free",
+			"source": "https://f-droid.org/en/packages/juloo.keyboard2/",
+			"checked": "2026-12-31",
+			"category": "phone-keyboard",
+			"modules": [
+				{
+					"module": "touch-keyboard",
+					"summary": "A light open-source Android keyboard, made for programmers.",
+					"features": [
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "The option 'Autocomplete with the space bar' enters the best suggestion when space is pressed, and suggestions include spell checking.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/2.3.0/res/values/strings.xml",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-typing",
+							"support": "no",
+							"fact": "The feature request is still open; in October 2023 the maintainer wrote that they would not personally spend time on the implementation but were not against it.",
+							"source": "https://github.com/Julow/Unexpected-Keyboard/issues/484",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "word-suggestions",
+							"support": "yes",
+							"fact": "A setting enables word completion and spell checking.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/2.3.0/res/values/strings.xml",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "The clipboard pane shows recently copied text and pinned items.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/res/values/strings.xml",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "text-expansion",
+							"support": "partial",
+							"fact": "A custom key can type an arbitrary string or run a macro; the documentation does not describe typed abbreviations that expand.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/doc/Possible-key-values.md",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "emoji-search",
+							"support": "partial",
+							"fact": "Emojis are proposed in the suggestion bar; the request for a search in the emoji pane is still open.",
+							"source": "https://github.com/Julow/Unexpected-Keyboard/issues/1212",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "dictation",
+							"support": "partial",
+							"fact": "A voice typing key starts a voice typing provider installed on the device.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/doc/Possible-key-values.md",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "one-hand-mode",
+							"support": "no",
+							"fact": "The maintainer wrote in April 2026 that there is no one-handed mode and that a contribution would be accepted.",
+							"source": "https://github.com/Julow/Unexpected-Keyboard/issues/1171",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "split-keyboard",
+							"support": "yes",
+							"fact": "Version 2.1.0 added a split layout on tablets and in landscape.",
+							"source": "https://f-droid.org/en/packages/juloo.keyboard2/",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "keyboard-resizing",
+							"support": "yes",
+							"fact": "The keyboard height is adjustable in the settings.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/2.3.0/res/values/strings.xml",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "themes",
+							"support": "yes",
+							"fact": "Several built-in themes can be chosen, such as Dark, Light, ePaper, Monet and Dracula.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/res/values/strings.xml",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "number-row",
+							"support": "yes",
+							"fact": "A number row can be shown with or without symbols.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/res/values/strings.xml",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "custom-layouts",
+							"support": "yes",
+							"fact": "You can define your own layout in XML from the settings, or with a web-based editor.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/doc/Custom-layouts.md",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "swipe-gestures",
+							"support": "yes",
+							"fact": "A custom layout sets what each key does when swiped in each of eight directions.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/doc/Custom-layouts.md",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "physical-keyboard",
+							"support": "partial",
+							"fact": "A setting chooses whether the on-screen keyboard is hidden or shown when a physical keyboard is connected.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/2.3.0/res/values/strings.xml",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "offline",
+							"support": "yes",
+							"fact": "Version 2.3.0 removed the internet permission; version 2.2.1, still suggested on F-Droid, requests it.",
+							"source": "https://github.com/Julow/Unexpected-Keyboard/releases/tag/2.3.0",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						},
+						{
+							"key": "ads",
+							"support": "no",
+							"fact": "The README states that the application contains no ads.",
+							"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/README.md",
+							"version": "Unexpected Keyboard 2.3.0",
+							"checked": "2026-12-31"
+						}
+					],
+					"they_do_better": [
+						"Every key takes up to eight more signs, one in each direction.",
+						"Never asks for access to the Internet."
+					],
+					"we_differ": [
+						"Ergoptia reads a word drawn with a finger; here that is only asked for.",
+						"Ergoptia changes a key from its settings; here a layout is written as code."
 					]
 				}
 			]
@@ -53329,6 +55180,246 @@
 			"best_for": "French and English typing on several systems, corrections included."
 		},
 		{
+			"module": "touch-keyboard",
+			"systems": [
+				"android"
+			],
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "phone-correction"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "word-suggestions"
+				},
+				{
+					"key": "swipe-typing",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "swipe-typing"
+				},
+				{
+					"key": "several-languages",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "phone-correction"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "phone-hotstrings"
+				},
+				{
+					"key": "emoji-search",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "emojis"
+				},
+				{
+					"key": "gif-search",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "gif-search"
+				},
+				{
+					"key": "dictation",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "dictation"
+				},
+				{
+					"key": "handwriting",
+					"support": "partial",
+					"missing": [],
+					"planned": [],
+					"limit": "One letter at a time",
+					"guide": "finger-writing"
+				},
+				{
+					"key": "morse-code",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "morse-keyboard"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "phone-layouts"
+				},
+				{
+					"key": "number-row",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "keyboard-shapes"
+				},
+				{
+					"key": "keyboard-resizing",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "keyboard-size"
+				},
+				{
+					"key": "one-hand-mode",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "one-hand"
+				},
+				{
+					"key": "split-keyboard",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "split-keyboard"
+				},
+				{
+					"key": "floating-keyboard",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "one-hand"
+				},
+				{
+					"key": "themes",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "keyboard-themes"
+				},
+				{
+					"key": "swipe-gestures",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "key-slides"
+				},
+				{
+					"key": "physical-keyboard",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "real-keyboard"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "clipboard-history"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "phone-per-application"
+				},
+				{
+					"key": "typing-statistics",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "typing-statistics"
+				},
+				{
+					"key": "ai-features",
+					"support": "no",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": null
+				},
+				{
+					"key": "screen-reader-support",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": "phone-screen-reader"
+				},
+				{
+					"key": "sync",
+					"support": "partial",
+					"missing": [],
+					"planned": [],
+					"limit": "By a file, not by itself",
+					"guide": "phone-backup"
+				},
+				{
+					"key": "offline",
+					"support": "partial",
+					"missing": [],
+					"planned": [],
+					"limit": "The GIFs, and the dictation of some phones, use the Internet",
+					"guide": "phone-correction"
+				},
+				{
+					"key": "translation",
+					"support": "no",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": null
+				},
+				{
+					"key": "ads",
+					"support": "no",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": null
+				},
+				{
+					"key": "open-source",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null,
+					"guide": null
+				}
+			]
+		},
+		{
 			"module": "workflows",
 			"systems": [
 				"windows",
@@ -53496,12 +55587,14 @@
 			"A group of macros can be limited to some applications.": "Un groupe de macros peut être limité à certaines applications.",
 			"A key cannot be moved: it ranks layouts that already exist.": "On ne peut pas déplacer une touche : il classe des dispositions déjà connues.",
 			"A key or a shortcut can type a text or open an application.": "Une touche ou un raccourci peut écrire un texte ou ouvrir une application.",
+			"A keyboard of large hexagonal keys.": "Un clavier à grandes touches hexagonales.",
 			"A large classroom-oriented platform.": "Une grande plateforme pensée pour la classe.",
 			"A larger version of the same analyzer, with twelve layouts and about 85 texts.": "Une version plus large du même analyseur, avec douze dispositions et environ 85 textes.",
 			"A launcher whose snippets come free with it.": "Un lanceur d’applications dont les extraits sont gratuits.",
 			"A layout for a Mac, made with the mouse.": "Une disposition pour Mac, faite à la souris.",
 			"A layout has to be described with all its layers, which takes longer.": "Une disposition se décrit avec toutes ses couches, ce qui prend plus de temps.",
 			"A library shared by a team, with the Business plan.": "Une bibliothèque partagée par toute une équipe, avec la formule Business.",
+			"A light open-source Android keyboard, made for programmers.": "Un clavier Android libre et léger, pensé pour programmer.",
 			"A long-running community, standardized by AFNOR (1.1) and built into Linux and Windows 11.": "Une communauté de longue date, une norme AFNOR (1.1), et une présence d’origine dans Linux et Windows 11.",
 			"A long-standing text expander for Mac, now on Windows too.": "Un logiciel d’abréviations de longue date sur Mac, désormais aussi sur Windows.",
 			"A low one-time price.": "Un petit prix payé une seule fois.",
@@ -53563,7 +55656,9 @@
 			"Advanced functions": "Fonctions avancées",
 			"Alfred 6": "Alfred 6",
 			"Already on every keyboard and computer in France: nothing to learn or install.": "Déjà sur tous les claviers et tous les ordinateurs de France : rien à apprendre ni à installer.",
+			"Already on the phone, with nothing to install.": "Déjà sur le téléphone, sans rien installer.",
 			"Already there, with nothing to install.": "Déjà là, sans rien installer.",
+			"An Android keyboard that never uses the Internet, dictation included.": "Un clavier Android qui n’utilise jamais Internet, dictée comprise.",
 			"An AutoHotkey correction is a pair written by hand; ours also corrects mistakes nobody listed.": "Une correction AutoHotkey est une règle écrite à la main ; la nôtre corrige aussi des fautes que personne n’a listées.",
 			"An English layout that penalizes lateral stretches.": "Une disposition pour l’anglais qui pénalise les extensions latérales.",
 			"An abbreviation has 32 characters at most.": "Une abréviation a 32 caractères au plus.",
@@ -53573,12 +55668,16 @@
 			"An app that sets the keyboard, the trackpad and the mouse of a Mac.": "Une application qui règle le clavier, le pavé tactile et la souris d’un Mac.",
 			"An application-aware remapper for Linux.": "Un outil de remappage pour Linux qui tient compte de l’application.",
 			"An early optimizer, built on an effort model of three-letter sequences.": "Un optimiseur ancien, fondé sur un modèle d’effort des suites de trois lettres.",
+			"An open-source Android keyboard that never uses the Internet.": "Un clavier Android libre qui n’utilise jamais Internet.",
+			"An open-source Android keyboard with many languages to install.": "Un clavier Android libre, aux nombreuses langues à installer.",
+			"An open-source Android keyboard with many themes, still in beta.": "Un clavier Android libre aux nombreux thèmes, encore en version bêta.",
 			"An optimizer in the browser, beside a playground with the same measures.": "Un optimiseur dans le navigateur, à côté d’un analyseur aux mêmes mesures.",
 			"An optimizer that runs in the browser and handles layers, modifiers and thumbs.": "Un optimiseur qui fonctionne dans le navigateur et gère les couches, les touches de modification et les pouces.",
 			"An optimizer that uses the graphics card to try many layouts at once.": "Un optimiseur qui utilise la carte graphique pour essayer beaucoup de dispositions à la fois.",
 			"Analysis article": "Article d’analyse",
 			"Anchored changelog; 1.0 (build 2000) ended the private beta.": "Un journal des versions avec une ancre par version ; la 1.0 (build 2000) a mis fin à la bêta privée.",
 			"Animates a window as the fingers move.": "Anime une fenêtre pendant que les doigts bougent.",
+			"AnySoftKeyboard 1.14-r1": "AnySoftKeyboard 1.14-r1",
 			"Anything macOS exposes can be scripted, for people who want to build their own tools.": "Tout ce que macOS rend accessible peut être automatisé, pour qui veut fabriquer ses propres outils.",
 			"App polish": "Finitions de l’application",
 			"Apple support": "Assistance Apple",
@@ -53606,8 +55705,10 @@
 			"Built into Linux, with installers for Windows and macOS; designed for compact boards.": "Présente d’origine dans Linux, avec des installateurs pour Windows et macOS ; conçue pour les claviers compacts.",
 			"Built into Linux; a clear design rationale.": "Présente d’origine dans Linux ; des choix de conception clairement expliqués.",
 			"Built into Windows 11 and Linux: no driver needed there.": "Présent d’origine dans Windows 11 et Linux : pas de pilote à installer.",
+			"Built into iOS 27.3.1": "Built into iOS 27.3.1",
 			"Built into macOS 27": "Built into macOS 27",
 			"Built-in AI help to write and find snippets.": "Une aide intégrée de l’IA pour écrire et trouver des extraits.",
+			"By a file, not by itself": "Par un fichier, pas tout seul",
 			"Bépo 1.1 (AFNOR NF Z71-300) 1.1rc2": "Bépo 1.1 (AFNOR NF Z71-300) 1.1rc2",
 			"Bépo 1.1, part of the French standard NF Z71-300.": "Le bépo 1.1, qui fait partie de la norme française NF Z71-300.",
 			"Bépo is optimized for French only, while Ergopti also optimizes English and code.": "Le bépo n’est optimisé que pour le français, alors qu’Ergopti l’est aussi pour l’anglais et le code.",
@@ -53681,12 +55782,14 @@
 			"Designing the letters of a layout and seeing each effect.": "Concevoir les lettres d’une disposition en voyant l’effet de chaque choix.",
 			"Designing the letters of a layout, then generating variants.": "Concevoir les lettres d’une disposition, puis en générer des variantes.",
 			"Development history": "Histoire de la conception",
+			"Dictation works without the Internet in many languages.": "La dictée fonctionne sans Internet dans de nombreuses langues.",
 			"Didactic onboarding and keyboard-only UI across the whole app.": "Une prise en main guidée, et toute l’application s’utilise au clavier.",
 			"Didactic onboarding and migration from nine other tools.": "Une prise en main qui explique, et la reprise des extraits de neuf autres outils.",
 			"Distinguishes best and current confidence and focuses the weakest key.": "Distingue la meilleure maîtrise et la maîtrise actuelle, et insiste sur la touche la plus faible.",
 			"Distributed through Keyman; the research did not list the platforms, so none is listed.": "Distribuée par Keyman ; nos recherches n’ont pas relevé les systèmes : aucun n’est donc indiqué.",
 			"Does little alone: the pieces that change keys are added.": "Fait peu de choses seul : il faut y ajouter les pièces qui changent les touches.",
 			"Download and requirements": "Téléchargement et configuration requise",
+			"Dozens of languages, each as a pack to install.": "Des dizaines de langues, chacune à installer en plus.",
 			"Drawing a keyboard or a set of keycaps.": "Dessiner un clavier ou un jeu de capuchons de touches.",
 			"Draws any shape of keyboard, with its colors and legends.": "Dessine toutes les formes de clavier, avec leurs couleurs et leurs inscriptions.",
 			"Dvorak buys high alternation at the cost of few rolls, while Ergopti maximizes rolls without sacrificing alternation.": "Dvorak obtient beaucoup d’alternance au prix de peu de roulements, alors qu’Ergopti maximise les roulements sans sacrifier l’alternance.",
@@ -53735,10 +55838,19 @@
 			"Ergopti types accented letters directly.": "Ergopti tape directement les lettres accentuées.",
 			"Ergoptia adds curated catalogs, autocorrection and key features, and runs on macOS and Linux.": "Ergoptia ajoute des catalogues choisis avec soin, l’autocorrection et des fonctions pour les touches, et fonctionne sur macOS et Linux.",
 			"Ergoptia adds what a remapper does not cover: hotstrings and autocorrection, local AI predictions, typing metrics and trackpad gestures, set from a menu.": "Ergoptia ajoute ce qu’un outil de remappage ne fait pas : abréviations et autocorrection, prédictions d’une IA locale, statistiques de frappe et gestes du pavé tactile, réglés depuis un menu.",
+			"Ergoptia answers an abbreviation by itself; here the full text is a suggestion to tap.": "Ergoptia développe une abréviation tout seul ; ici, le texte entier est une suggestion à toucher.",
 			"Ergoptia brings the same keyboard and text features to all three systems from one menu.": "Ergoptia apporte les mêmes fonctions de clavier et de texte sur les trois systèmes, depuis un seul menu.",
+			"Ergoptia changes a key from its settings; here a layout is written as code.": "Ergoptia change une touche depuis ses réglages ; ici, une disposition s’écrit comme du code.",
+			"Ergoptia changes a layout by itself; here another app of Samsung does it.": "Ergoptia modifie lui-même une disposition ; ici, une autre application de Samsung s’en charge.",
+			"Ergoptia corrects and suggests words; here both are planned.": "Ergoptia corrige et suggère des mots ; ici, les deux sont prévus.",
 			"Ergoptia covers Windows and macOS with the same feature set, and adds hotstrings, predictions and metrics.": "Ergoptia apporte les mêmes fonctions sur Windows et macOS, et ajoute abréviations, prédictions et statistiques.",
 			"Ergoptia focuses on typing itself: hotstrings, autocorrection, predictions, tap-holds and metrics.": "Ergoptia se concentre sur la frappe : abréviations, autocorrection, prédictions, tap-holds et statistiques.",
 			"Ergoptia goes beyond one-to-one remaps: tap-holds, layers, hotstrings, predictions and metrics, and the same on macOS and Linux.": "Ergoptia va plus loin que le remplacement d’une touche par une autre : tap-holds, couches, abréviations, prédictions et statistiques, et la même chose sur macOS et Linux.",
+			"Ergoptia has every feature for free; here several languages at once are paid for.": "Ergoptia donne toutes ses fonctions gratuitement ; ici, écrire en plusieurs langues à la fois est payant.",
+			"Ergoptia has hundreds of layouts, and each key can be changed.": "Ergoptia a des centaines de dispositions, et chaque touche peut être changée.",
+			"Ergoptia has its dictionaries inside; here they are added one by one.": "Ergoptia contient ses dictionnaires ; ici, ils s’ajoutent un par un.",
+			"Ergoptia has its languages inside, with nothing more to install.": "Ergoptia contient ses langues, sans rien de plus à installer.",
+			"Ergoptia has no account: its settings go to another phone as a file.": "Ergoptia n’a pas de compte : ses réglages passent d’un téléphone à l’autre dans un fichier.",
 			"Ergoptia installs a remapping engine only on the user's click (maintainer decision).": "Ergoptia n’installe un moteur de remappage qu’à la demande, d’un clic (décision du projet).",
 			"Ergoptia is a complete application rather than a building block, on all three systems.": "Ergoptia est une application complète, pas une brique à assembler, et sur les trois systèmes.",
 			"Ergoptia is a finished, tested application on top of it, with the same features on Windows and Linux.": "Ergoptia est une application finie et testée construite dessus, avec les mêmes fonctions sur Windows et Linux.",
@@ -53746,14 +55858,21 @@
 			"Ergoptia is an end-user application with menus and defaults rather than a configuration language.": "Ergoptia est une application pour tout le monde, avec des menus et des réglages d’origine, pas un langage de configuration.",
 			"Ergoptia is free and open source, and its gestures, tap-holds and hotstrings also run on Windows and Linux.": "Ergoptia est gratuite et libre, et ses gestes, ses tap-holds et ses abréviations fonctionnent aussi sur Windows et Linux.",
 			"Ergoptia is free and open source, runs on Linux, and also handles keys and gestures.": "Ergoptia est gratuite et libre, fonctionne sur Linux, et gère aussi les touches et les gestes.",
+			"Ergoptia is free, and its code can be changed and sold; here only a use without profit may change it.": "Ergoptia est gratuit, et son code peut être modifié et vendu ; ici, seul un usage sans profit permet de le modifier.",
 			"Ergoptia is free, open source and local-first: no account, and typing data stays on the machine.": "Ergoptia est gratuite, libre et locale : aucun compte, et les frappes restent sur l’ordinateur.",
 			"Ergoptia is free, open source, available on Linux, and ships curated catalogs instead of an empty snippet list.": "Ergoptia est gratuite, libre, disponible sur Linux, et fournit des catalogues choisis avec soin au lieu d’une liste vide.",
 			"Ergoptia is open source, local-first and also on Linux, with keyboard features beyond text.": "Ergoptia est libre, locale et aussi sur Linux, avec des fonctions de clavier au-delà du texte.",
+			"Ergoptia keeps a history of what was copied; here only the last copy is offered.": "Ergoptia garde un historique des copies ; ici, seule la dernière est proposée.",
 			"Ergoptia manages an Ollama runtime itself rather than competing with it.": "Ergoptia gère elle-même un moteur Ollama, sans chercher à le concurrencer.",
 			"Ergoptia needs no programmable keyboard: it brings layers and tap-holds to any built-in or office keyboard, plus text features firmware cannot offer.": "Ergoptia ne demande pas de clavier programmable : elle apporte couches et tap-holds à n’importe quel clavier, intégré ou de bureau. S’y ajoutent des fonctions de texte qu’un micrologiciel ne peut pas offrir.",
+			"Ergoptia reads a word drawn with a finger by itself; here a closed library has to be added.": "Ergoptia lit tout seul un mot tracé au doigt ; ici, il faut ajouter une bibliothèque fermée.",
+			"Ergoptia reads a word drawn with a finger; here that is only asked for.": "Ergoptia lit un mot tracé au doigt ; ici, c’est seulement demandé.",
+			"Ergoptia reads and writes layouts of any kind; here the page names a list to choose from.": "Ergoptia accepte toute disposition ; ici, la page donne une liste où choisir.",
 			"Ergoptia ships curated French and English hotstring catalogs and autocorrection out of the box, tuned for typing flow rather than snippet libraries.": "Ergoptia fournit des catalogues d’abréviations et une autocorrection, en français et en anglais, choisis avec soin et prêts à l’emploi. Ils sont pensés pour la frappe, et non comme une bibliothèque d’extraits.",
 			"Ergoptia ships ready-made features (hotstrings, tap-holds, layers, gestures) configured from one menu instead of hand-written rules.": "Ergoptia propose des fonctions prêtes à l’emploi (abréviations, tap-holds, couches, gestes), réglées depuis un seul menu plutôt que par des règles écrites à la main.",
+			"Ergoptia shows no ads.": "Ergoptia n’affiche aucune publicité.",
 			"Ergoptia stays focused on typing and is free, open source and cross-platform.": "Ergoptia se concentre sur la frappe ; elle est gratuite, libre, et fonctionne sur les trois systèmes.",
+			"Ergoptia works on Android phones of any brand.": "Ergoptia fonctionne sur les téléphones Android de toute marque.",
 			"Ergoptia works on ordinary keyboards and adds hotstrings, predictions and metrics on the computer.": "Ergoptia fonctionne avec les claviers ordinaires et ajoute sur l’ordinateur abréviations, prédictions et statistiques.",
 			"Ergoptia's macOS driver builds on Karabiner rules plus Hammerspoon.": "Le pilote macOS d’Ergoptia s’appuie sur des règles Karabiner et sur Hammerspoon.",
 			"Ergotype builds its drills from the project's corpora for the chosen layout.": "Ergotype tire ses exercices des corpus du projet, pour la disposition choisie.",
@@ -53771,6 +55890,7 @@
 			"Ergotype trains on the user's own layout and links to the project's layout analysis; Monkeytype is the better pure speed test.": "Ergotype entraîne sur la disposition de chacun et mène à l’analyse des dispositions du projet ; pour mesurer seulement sa vitesse, Monkeytype est meilleur.",
 			"Espanso 2.4.1 (git tag)": "Espanso 2.4.1 (tag git)",
 			"Espanso is configured in YAML files; Ergoptia ships its catalog and a menu, no file editing needed.": "Espanso se règle dans des fichiers YAML ; Ergoptia fournit son catalogue et un menu, sans fichier à modifier.",
+			"Every key takes up to eight more signs, one in each direction.": "Chaque touche porte jusqu’à huit signes de plus, un par direction.",
 			"Everything is written as code.": "Tout s’écrit sous forme de code.",
 			"Everything is written in a text file: there is no settings window.": "Tout s’écrit dans un fichier texte : il n’y a pas de fenêtre de réglages.",
 			"Exact behavior at exactly the term boundary is not documented.": "Son comportement exactement à la limite du délai n’est pas documenté.",
@@ -53782,6 +55902,7 @@
 			"Expansion settings": "Réglages du développement",
 			"Expansion, boundary, clipboard and Secure Input behavior": "Développement, début des mots, presse-papiers et saisie sécurisée",
 			"FAQ": "Questions fréquentes",
+			"FUTO Keyboard 0.1.30": "FUTO Keyboard 0.1.30",
 			"Fast one-minute tests and social competitions with rankings.": "Des tests rapides d’une minute et des compétitions entre joueurs, avec classements.",
 			"Fast, with weights that can be changed and a picture of the heat map.": "Rapide, avec des poids modifiables et une image de la carte de chaleur.",
 			"Finding out whether a figure is good or bad.": "Savoir si un chiffre est bon ou mauvais.",
@@ -53791,6 +55912,7 @@
 			"Firmware is listed as the official form; the OS bundles are not detailed per system in the research.": "Le micrologiciel est indiqué comme forme officielle ; nos recherches ne détaillent pas les paquets système par système.",
 			"Five search methods, and a seed that gives the same result again.": "Cinq méthodes de recherche, et une graine qui redonne le même résultat.",
 			"Fixed text only: no date, form or script.": "Du texte fixe seulement : ni date, ni formulaire, ni script.",
+			"FlorisBoard 0.5.2": "FlorisBoard 0.5.2",
 			"Focused n-gram drills.": "Des exercices ciblés sur des suites de lettres.",
 			"Follows a layout as it is really typed: Shift, AltGr and chained dead keys included.": "Suit une disposition telle qu’on la tape vraiment : Maj, AltGr et touches mortes enchaînées compris.",
 			"Follows dead keys exactly, even when one leads to another.": "Suit exactement les touches mortes, même quand l’une mène à une autre.",
@@ -53819,6 +55941,7 @@
 			"French lesson series.": "Des leçons en français.",
 			"Gallium is English only, while Ergopti targets French and English.": "Gallium ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Gallium puts more work on pinky and ring fingers than Colemak, per its README.": "Gallium fait plus travailler les auriculaires et les annulaires que Colemak, d’après son README.",
+			"Gboard 2.3.19 (iOS); Android version not shown": "Gboard 2.3.19 (iOS) ; version Android non indiquée",
 			"Generating letters in the browser, then adjusting them by hand.": "Générer des lettres dans le navigateur, puis les ajuster à la main.",
 			"Generator that produced it": "Générateur qui l’a produite",
 			"Global options such as prior idle and concurrency combine with per-action ones.": "Les options générales, comme la pause préalable et la simultanéité, se combinent avec celles de chaque action.",
@@ -53840,6 +55963,7 @@
 			"Has an online simulator to test a configuration.": "A un simulateur en ligne pour essayer une configuration.",
 			"Has an opposite-shift drill.": "A un exercice sur l’usage du Maj de l’autre main.",
 			"Has texts of code as well as prose, French included.": "Propose des textes de code en plus de la prose, dont du français.",
+			"HeliBoard 4.2": "HeliBoard 4.2",
 			"Historical Firefox lack of support": "Absence de prise en charge, autrefois, dans Firefox",
 			"History": "Histoire",
 			"Hotstring case-conformance and word-boundary vectors": "Cas de test pour la casse et le début des mots des hotstrings",
@@ -53938,6 +56062,7 @@
 			"Its model is described at length, with every parameter.": "Son modèle est décrit en détail, avec chaque paramètre.",
 			"Its open pipeline runs from measured human typing preferences to a layout, with a peer-reviewed method.": "Sa méthode ouverte va des préférences de frappe mesurées chez des personnes jusqu’à la disposition, avec une publication relue par des pairs.",
 			"Its opposite-hand variant taps on timeout by default, unlike the hold-on-timeout of most tools.": "Sa variante de la main opposée donne par défaut un appui bref une fois le délai passé, alors que la plupart des outils donnent un appui long.",
+			"Its own dictation works without the Internet.": "Sa propre dictée fonctionne sans Internet.",
 			"Its page names Windows 10 and older, not Windows 11.": "Sa page cite Windows 10 et les versions plus anciennes, pas Windows 11.",
 			"Its rules can depend on the letters typed before.": "Ses règles peuvent dépendre des lettres déjà tapées.",
 			"Its rules for one application are experimental.": "Ses règles par application sont expérimentales.",
@@ -53946,8 +56071,10 @@
 			"Its score uses the distance, the same-finger bigrams and the change of hand; stretches and scissors stay out.": "Sa note repose sur la distance, les bigrammes d’un même doigt et le changement de main ; les extensions latérales et les ciseaux n’y entrent pas.",
 			"Its settings are text files, hard to approach.": "Ses réglages sont des fichiers texte, difficiles d’accès.",
 			"Its source code is not public.": "Son code source n’est pas public.",
+			"Its text replacements follow to the other devices of the same person.": "Ses remplacements de texte suivent sur les autres appareils de la même personne.",
 			"Its texts are German and English.": "Ses textes sont en allemand et en anglais.",
 			"Its texts are fixed: French, English or both.": "Ses textes sont fixes : français, anglais ou les deux.",
+			"Its themes can be shared as extensions.": "Ses thèmes se partagent sous forme d’extensions.",
 			"Its three sample texts are in English.": "Ses trois textes d’exemple sont en anglais.",
 			"Its tutorial uses a compact press and release notation that maps directly to tests.": "Son tutoriel note les appuis et les relâchements sous une forme courte, qui se traduit directement en tests.",
 			"Its virtual device merges internal and external keyboards, which can break disable-touchpad-while-typing.": "Son clavier virtuel réunit le clavier intégré et les claviers externes, ce qui peut gêner la désactivation du pavé tactile pendant la frappe.",
@@ -54054,6 +56181,7 @@
 			"Needs a very old version of .NET.": "Demande une très ancienne version de .NET.",
 			"Neither Windows nor Linux.": "Ni Windows ni Linux.",
 			"Neo 2 2": "Neo 2 2",
+			"Never asks for access to the Internet.": "Ne demande jamais l’accès à Internet.",
 			"Never expands in password fields.": "N’agit jamais dans les champs de mot de passe.",
 			"Never expands in secure password fields on its platform.": "Ne développe jamais rien dans les champs de mot de passe sécurisés de son système.",
 			"No Linux version.": "Aucune version Linux.",
@@ -54096,6 +56224,7 @@
 			"On Windows, nothing expands inside a word.": "Sur Windows, rien n’est remplacé à l’intérieur d’un mot.",
 			"On Windows, one keyboard cannot have settings of its own.": "Sur Windows, un clavier ne peut pas avoir ses propres réglages.",
 			"On all keyboards at once, a letter can only hold a modifier.": "Pour tous les claviers à la fois, une lettre ne peut que devenir un modificateur.",
+			"On iPhone, translates and rewrites a text.": "Sur iPhone, traduit et reformule un texte.",
 			"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.": "Sur macOS et Linux, toutes les touches d’un clavier choisi peuvent changer, lettres comprises.",
 			"On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.": "Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.",
 			"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.": "Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.",
@@ -54107,6 +56236,7 @@
 			"One layer": "Une seule couche",
 			"One layer, without dead keys.": "Une seule couche, sans touches mortes.",
 			"One layout is written for Windows, macOS and Linux.": "Une même disposition s’exporte pour Windows, macOS et Linux.",
+			"One letter at a time": "Une lettre à la fois",
 			"One navigation layer, where other tools allow as many as needed.": "Une seule couche de navigation, là où d’autres outils en acceptent autant que l’on veut.",
 			"One of the widest sets of measures, and an active project.": "L’un des ensembles de mesures les plus larges, et un projet actif.",
 			"One person who works on both Mac and Windows.": "Une personne qui travaille à la fois sur Mac et sur Windows.",
@@ -54190,6 +56320,7 @@
 			"Reading how a typing effort model is built.": "Lire comment se construit un modèle d’effort.",
 			"Reads Kalamine layouts only.": "Ne lit que les dispositions Kalamine.",
 			"Reads pinch gestures.": "Reconnaît le pincement.",
+			"Reads whole words written with a finger or a stylus.": "Lit des mots entiers écrits au doigt ou au stylet.",
 			"Ready-made corrections and abbreviations in French and English, each family with its own switch.": "Des corrections et des abréviations toutes prêtes en français et en anglais, chaque famille avec son interrupteur.",
 			"Ready-made extensions exist, called Spoons.": "Des extensions prêtes à l’emploi existent, les Spoons.",
 			"Recommended family": "Famille recommandée",
@@ -54211,6 +56342,8 @@
 			"Results are lists of figures without charts or explanations.": "Les résultats sont des listes de chiffres, sans graphique ni explication.",
 			"Results can be sent to a public table of layouts.": "Les résultats peuvent rejoindre un tableau public de dispositions.",
 			"Results change as soon as a key moves.": "Les résultats changent dès qu’une touche bouge.",
+			"Rewrites a text and changes its tone, on some phones.": "Reformule un texte et change son ton, sur certains téléphones.",
+			"Rewrites a text in another tone.": "Reformule un texte sur un autre ton.",
 			"Rocket Typist 3.0": "Rocket Typist 3.0",
 			"Rules can depend on the application and on the keyboard.": "Les règles peuvent dépendre de l’application et du clavier.",
 			"Runs a macro at a set time.": "Lance une macro à une heure choisie.",
@@ -54224,6 +56357,7 @@
 			"Runs on the keyboard, so nothing is installed on the host; runtime keymap editing with ZMK Studio.": "Tourne dans le clavier : rien à installer sur l’ordinateur ; les touches se modifient à chaud avec ZMK Studio.",
 			"Runtime options such as EndChars and MouseReset": "Options réglables pendant l’exécution, comme EndChars et MouseReset",
 			"SFU tables and design goals": "Tableaux de SFU et objectifs de conception",
+			"Samsung Keyboard 5.9.31.3": "Samsung Keyboard 5.9.31.3",
 			"Scores millions of arrangements a second, from the real position of the keys.": "Note des millions d’arrangements par seconde, d’après la position réelle des touches.",
 			"Sends the modifier speculatively for mod-click.": "Envoie le modificateur sans attendre, pour les clics avec modificateur.",
 			"Separators, Backspace handling, backends and timing defaults": "Séparateurs, Retour arrière, méthodes d’écriture et délais par défaut",
@@ -54269,6 +56403,7 @@
 			"Supports regex abbreviations on Mac.": "Accepte les abréviations en expressions régulières sur Mac.",
 			"Supports regex triggers.": "Accepte des déclencheurs écrits en expressions régulières.",
 			"Swapping a few keys on Windows, without a file.": "Échanger quelques touches sur Windows, sans fichier.",
+			"SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
 			"Switches automatically to clipboard paste for long replacements.": "Passe de lui-même par le presse-papiers pour les longs textes.",
 			"Syncs through ordinary online storage, such as Dropbox or iCloud Drive.": "Se synchronise par un stockage en ligne ordinaire, comme Dropbox ou iCloud Drive.",
 			"Tap-holds and a navigation layer inside Ergoptia, our own app.": "Des tap-holds et une couche de navigation dans Ergoptia, notre application.",
@@ -54286,6 +56421,7 @@
 			"The Ergo-L analyzer as a command-line tool, for Kalamine layouts.": "L’analyseur d’Ergo-L sous forme d’outil en ligne de commande, pour les dispositions Kalamine.",
 			"The Fable of the Keys": "The Fable of the Keys",
 			"The French default.": "La disposition par défaut en France.",
+			"The GIFs, and the dictation of some phones, use the Internet": "Les GIF, et la dictée de certains téléphones, utilisent Internet",
 			"The GNU terminal typing tutor.": "Le cours de frappe de GNU, dans le terminal.",
 			"The KDE desktop tutor.": "Le cours de frappe du bureau KDE.",
 			"The Windows automation language Ergoptia itself uses on Windows.": "Le langage d’automatisation qu’Ergoptia utilise elle-même sur Windows.",
@@ -54309,6 +56445,10 @@
 			"The genetic program that produced the Halmak layout.": "Le programme génétique qui a produit la disposition Halmak.",
 			"The global reference.": "La référence mondiale.",
 			"The improved AZERTY of the French standard.": "L’AZERTY amélioré de la norme française.",
+			"The keyboard already on Galaxy phones and tablets.": "Le clavier déjà présent sur les téléphones et tablettes Galaxy.",
+			"The keyboard already on every iPhone.": "Le clavier déjà présent sur chaque iPhone.",
+			"The keyboard of Google, on Android and on iPhone.": "Le clavier de Google, sur Android et sur iPhone.",
+			"The keyboard of Microsoft, which learns the words of its user.": "Le clavier de Microsoft, qui apprend les mots de chacun.",
 			"The keys are drawn in the text file, so it can be read at a glance.": "Les touches sont dessinées dans le fichier texte, qui se lit donc d’un coup d’œil.",
 			"The keys around the letters": "Les touches autour des lettres",
 			"The last exercise only": "Le dernier exercice seulement",
@@ -54345,10 +56485,14 @@
 			"Third-party listing": "Fiche d’un site tiers",
 			"Touchégg 2.0.18": "Touchégg 2.0.18",
 			"Trackpad gestures, mouse buttons and keys in the same window.": "Gestes du pavé tactile, boutons de la souris et touches dans la même fenêtre.",
+			"Translates from the keyboard, on Android.": "Traduit depuis le clavier, sur Android.",
+			"Translates from the keyboard.": "Traduit depuis le clavier.",
+			"Translates while the text is typed.": "Traduit pendant la frappe.",
 			"Tries far fewer arrangements a second than the fastest tools, such as Oxeylyzer.": "Essaie bien moins d’arrangements par seconde que les outils les plus rapides, comme Oxeylyzer.",
 			"Trigger, word boundary and case propagation rules": "Règles des déclencheurs, du début des mots et de la casse",
 			"Two factors only: rolls, redirects and longer sequences are not measured.": "Deux facteurs seulement : ni les roulements, ni les redirections, ni les longues suites ne sont mesurés.",
 			"Types a text on several layouts and compares the distance, the fingers and the hands.": "Tape un texte sur plusieurs dispositions et compare la distance, les doigts et les mains.",
+			"Typewise 4.4.50 (Android), 4.4.8 (iOS)": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
 			"Typinator 6.0 (TidBITS)": "Typinator 6.0 (TidBITS)",
 			"Typing effort model": "Modèle d’effort de frappe",
 			"Typing reliability details": "Détails sur la fiabilité de la frappe",
@@ -54358,6 +56502,7 @@
 			"Understanding where Halmak comes from.": "Comprendre d’où vient Halmak.",
 			"Understanding why Colemak-DH moved its keys.": "Comprendre pourquoi Colemak-DH a déplacé ses touches.",
 			"Undoing an expansion with Backspace is not built in.": "Annuler un remplacement avec Retour arrière n’est pas prévu d’origine.",
+			"Unexpected Keyboard 2.3.0": "Unexpected Keyboard 2.3.0",
 			"Uniform statistics": "Statistiques uniformes",
 			"Universal, and assumed by shortcuts and programming documentation.": "Universel, et supposé par les raccourcis et la documentation de programmation.",
 			"Up to five layouts side by side, on any text.": "Jusqu’à cinq dispositions côte à côte, sur n’importe quel texte.",
@@ -54385,6 +56530,7 @@
 			"Windows only, and every text goes through the clipboard.": "Sur Windows uniquement, et chaque texte passe par le presse-papiers.",
 			"Windows only.": "Sur Windows uniquement.",
 			"Windows, iPhone and iPad need a yearly plan.": "Windows et iOS demandent une formule annuelle.",
+			"With an account, the words it learned follow to another phone.": "Avec un compte, les mots appris suivent sur un autre téléphone.",
 			"Word break or match": "Séparation des mots ou correspondance",
 			"Word lists in 14 languages, French included.": "Des listes de mots dans 14 langues, dont le français.",
 			"Workman author critique": "Critique par l’auteur de Workman",
@@ -54422,7 +56568,10 @@
 			"free plan; Premium tier (price not stated)": "offre gratuite ; offre Premium (prix non indiqué)",
 			"free under its terms of use": "gratuit selon ses conditions d’utilisation",
 			"free up to 10 snippets; Pro one-time in-app purchase (USD 19.95 on macOS)": "gratuit jusqu’à 10 extraits ; Pro en achat intégré unique (19,95 USD sur macOS)",
+			"free, on Galaxy phones": "gratuit, sur les téléphones Galaxy",
+			"free, part of iOS": "gratuit, fourni avec iOS",
 			"free; Pro $2.99/month billed yearly; Business $6.99/user/month billed yearly": "gratuit ; Pro 2,99 $ par mois, facturé à l’année ; Business 6,99 $ par utilisateur et par mois, facturé à l’année",
+			"free; more with a subscription or a single payment": "gratuit ; davantage par abonnement ou en un paiement",
 			"free; paid Keyviz Pro tier (price not stated)": "gratuit ; offre payante Keyviz Pro (prix non indiqué)",
 			"from $39.99; Basic one-time Mac-only, Advanced/Business yearly": "à partir de 39,99 $ ; Basic en une fois, sur Mac seulement ; Advanced et Business à l’année",
 			"genkey v1.2.1 (git tag)": "genkey v1.2.1 (tag git)",
@@ -54440,6 +56589,7 @@
 			"no version found": "aucune version trouvée",
 			"not stated on the pages read": "non indiqué sur les pages lues",
 			"offline package": "paquet hors ligne",
+			"one payment, left to the good will of each": "un seul paiement, laissé au bon vouloir de chacun",
 			"one-time €39 lifetime license; 14-day free trial without account": "39 € en une fois, licence à vie ; essai gratuit de 14 jours sans compte",
 			"sold with PCD Maltron keyboards": "vendu avec les claviers PCD Maltron",
 			"the repository itself is GPL-3.0": "le dépôt lui-même est sous GPL-3.0",

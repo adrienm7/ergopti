@@ -25,11 +25,13 @@ const NAMES = ['CompareCatalogue', 'LabTool', 'Legal', 'Reading', 'ToolFamily'];
 
 const FAMILY = { features: ['f'], tools: [{ id: 't' }], more: [{ href: '/h', words: 'w' }] };
 const CATALOGUE = { features: ['f'], entries: [{ id: 'e' }] };
+const PARTS = { parts: [{ title: 'P', features: ['f'] }], entries: [{ id: 'e' }] };
 const PAGE = { page: { title: 'T' } };
 
 /** Each page's folder, the component it shows, the data it gets and what it passes on. */
 const WRAPPERS = [
 	['compare/apps', 'CompareCatalogue', CATALOGUE, { id: 'apps', ...CATALOGUE }],
+	['compare/phone-keyboards', 'CompareCatalogue', PARTS, { id: 'phones', ...PARTS }],
 	['compare/trainers', 'CompareCatalogue', CATALOGUE, { id: 'trainers', ...CATALOGUE }],
 	['compare/editors', 'ToolFamily', FAMILY, { id: 'editors', ...FAMILY }],
 	['compare/optimizers', 'ToolFamily', FAMILY, { id: 'optimizers', ...FAMILY }],

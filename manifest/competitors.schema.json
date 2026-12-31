@@ -160,7 +160,8 @@
 						"typing-trainer",
 						"layout",
 						"layout-analyzer",
-						"layout-optimizer"
+						"layout-optimizer",
+						"phone-keyboard"
 					],
 					"description": "What the product is; the site groups its comparison tables by it. Only a layout may leave the price out, when no page states one."
 				},

@@ -10,8 +10,12 @@
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
 
-	/** @type {{id: string, features: string[], ours: object, entries: object[]}} */
-	let { id, features, ours, entries } = $props();
+	/**
+	 * One table of `features`, or one for each of the `parts` when a line would be too long.
+	 * @type {{id: string, features?: string[], parts?: {title: string, features: string[]}[],
+	 *   ours: object, entries: object[]}}
+	 */
+	let { id, features, parts = [{ features }], ours, entries } = $props();
 	const { t } = pageTranslator();
 </script>
 
@@ -28,12 +32,15 @@
 	title={t('compare.table.title')}
 	lead={t('compare.table.lead')}
 >
-	<FeatureTable
-		label={t(`compare.subnav.${id}`)}
-		{features}
-		ours={{ ...ours, page: ours.route }}
-		{entries}
-	/>
+	{#each parts as part, i (i)}
+		{#if part.title}<h3>{part.title}</h3>{/if}
+		<FeatureTable
+			label={part.title ?? t(`compare.subnav.${id}`)}
+			features={part.features}
+			ours={{ ...ours, page: ours.route }}
+			{entries}
+		/>
+	{/each}
 </Section>
 
 <Section

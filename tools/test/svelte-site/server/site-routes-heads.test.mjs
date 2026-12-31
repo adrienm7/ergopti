@@ -108,6 +108,25 @@ test('the comparisons of products list them by category and feature', async () =
 	}
 });
 
+test('the phone keyboards are compared part by part, in one order for every table', async () => {
+	const { load } = await loadRoute(`${PAGES}/compare/phone-keyboards/+page.server.js`, {
+		'#lib/server/catalogue.server.js': {
+			catalogueEntries: (...args) => args,
+			ourEntry: (...args) => args
+		}
+	});
+	const { head, parts, ours, entries } = load({ params: { lang: 'fr' } });
+	assert.deepEqual(head, headOf('fr', '/compare/phone-keyboards', 'compare.phones'));
+	assert.deepEqual(
+		parts.map(({ features }) => features[0]),
+		['autocorrection', 'custom_layouts', 'clipboard_history']
+	);
+	const all = parts.flatMap(({ features }) => features);
+	assert.equal(new Set(all).size, all.length, 'no column twice');
+	assert.deepEqual(ours, ['fr', 'touch-keyboard', all]);
+	assert.deepEqual(entries, ['fr', ['phone-keyboard'], all]);
+});
+
 /** A page that compares the tools of one family. */
 const FAMILIES = [
 	{

@@ -64,6 +64,7 @@ const TRANSLATED_ROUTES = Object.freeze([
 	...APP_PAGES,
 	'/compare',
 	'/compare/apps',
+	'/compare/phone-keyboards',
 	'/compare/trainers',
 	...PAIR_ROUTES,
 	'/compare/analyzers',

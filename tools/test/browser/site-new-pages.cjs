@@ -80,7 +80,11 @@ const PAGE_SCRIPTS = Object.freeze({
 });
 const STILL_MS = 1500;
 /** The pages with a wide table of named products. */
-const TABLE_PAGES = Object.freeze(['/compare/apps', '/compare/trainers']);
+const TABLE_PAGES = Object.freeze([
+	'/compare/apps',
+	'/compare/phone-keyboards',
+	'/compare/trainers'
+]);
 
 /** The menu of every page's header. */
 const MENU = '#site-menu';

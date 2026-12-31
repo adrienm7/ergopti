@@ -841,6 +841,7 @@
 			"expanders": "Abréviations",
 			"remappers": "Remappage",
 			"apps": "Applications",
+			"phones": "Téléphones",
 			"trainers": "Entraînement"
 		},
 		"families": {
@@ -853,6 +854,7 @@
 			"expanders": "Ils remplacent une abréviation par un texte entier.",
 			"remappers": "Ils changent ce que fait une touche.",
 			"apps": "Elles remplacent du texte, changent des touches ou automatisent.",
+			"phones": "Ils écrivent sur un téléphone, à un doigt ou à deux.",
 			"trainers": "Ils enseignent une disposition et entraînent les doigts."
 		},
 		"layouts": {
@@ -962,6 +964,17 @@
 			"heading": "Les applications, et ce qu’elles font mieux.",
 			"lead": "D’après les pages de chaque projet, avec la version et le jour."
 		},
+		"phones": {
+			"title": "Claviers de téléphone comparés : Gboard, SwiftKey et d’autres",
+			"description": "Gboard, SwiftKey, Samsung, iPhone et les claviers libres d’Android comparés : écriture, touches et vie privée, avec la source de chaque réponse.",
+			"heading": "Les claviers de téléphone, côte à côte.",
+			"lead": "D’après les pages de chaque projet, avec la version et le jour.",
+			"parts": {
+				"writing": "L’écriture",
+				"keys": "Les touches",
+				"around": "Autour du clavier"
+			}
+		},
 		"trainers": {
 			"title": "Entraînement à la frappe comparé : Monkeytype, Keybr et d’autres",
 			"description": "Dispositions personnalisées, français, leçons adaptées, statistiques et publicité : les sites d’entraînement comparés, avec leurs sources.",
@@ -1038,6 +1051,24 @@
 			"scripts": "Scripts",
 			"case_propagation": "Suit les majuscules",
 			"sync": "Synchronisation",
+			"word_suggestions": "Suggère des mots",
+			"swipe_typing": "Mots tracés au doigt",
+			"several_languages": "Plusieurs langues à la fois",
+			"dictation": "Dictée",
+			"handwriting": "Écriture au doigt",
+			"morse_code": "Morse",
+			"emoji_search": "Recherche d’emojis",
+			"gif_search": "Recherche de GIF",
+			"number_row": "Rangée de chiffres",
+			"keyboard_resizing": "Taille réglable",
+			"one_hand_mode": "Une main",
+			"split_keyboard": "En deux moitiés",
+			"floating_keyboard": "En fenêtre",
+			"themes": "Thèmes",
+			"swipe_gestures": "Glissés au choix",
+			"physical_keyboard": "Avec un vrai clavier",
+			"translation": "Traduit",
+			"screen_reader_support": "Lecteur d’écran",
 			"open_source": "Code ouvert"
 		},
 		"os": {

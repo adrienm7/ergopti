@@ -841,6 +841,7 @@
 			"expanders": "Text expansion",
 			"remappers": "Remapping",
 			"apps": "Apps",
+			"phones": "Phone keyboards",
 			"trainers": "Typing trainers"
 		},
 		"families": {
@@ -853,6 +854,7 @@
 			"expanders": "They replace an abbreviation with a whole text.",
 			"remappers": "They change what a key does.",
 			"apps": "They expand text, remap keys or automate.",
+			"phones": "They write on a phone, with one finger or two.",
 			"trainers": "They teach a layout and train the fingers."
 		},
 		"layouts": {
@@ -962,6 +964,17 @@
 			"heading": "Apps, with what they do better.",
 			"lead": "Read on each project's own pages, with the version and the day."
 		},
+		"phones": {
+			"title": "Phone keyboards compared: Gboard, SwiftKey and more",
+			"description": "Gboard, SwiftKey, Samsung, iPhone and the open-source keyboards of Android compared: writing, keys and privacy, with sources for every answer.",
+			"heading": "Phone keyboards, side by side.",
+			"lead": "Read on the pages of each project, with the version and the day.",
+			"parts": {
+				"writing": "Writing",
+				"keys": "The keys",
+				"around": "Around the keyboard"
+			}
+		},
 		"trainers": {
 			"title": "Typing trainers compared: Monkeytype, Keybr and more",
 			"description": "Typing trainers compared on custom layouts, French, adaptive lessons, statistics and ads, with sources, and what each does better than {@trainer}.",
@@ -1038,6 +1051,24 @@
 			"scripts": "Scripts",
 			"case_propagation": "Follows capitals",
 			"sync": "Sync",
+			"word_suggestions": "Suggests words",
+			"swipe_typing": "Words drawn with a finger",
+			"several_languages": "Several languages at once",
+			"dictation": "Dictation",
+			"handwriting": "Handwriting",
+			"morse_code": "Morse code",
+			"emoji_search": "Emoji search",
+			"gif_search": "GIF search",
+			"number_row": "Row of digits",
+			"keyboard_resizing": "Changes size",
+			"one_hand_mode": "One hand",
+			"split_keyboard": "In two halves",
+			"floating_keyboard": "In a window",
+			"themes": "Themes",
+			"swipe_gestures": "Chosen slides",
+			"physical_keyboard": "With a real keyboard",
+			"translation": "Translates",
+			"screen_reader_support": "Screen reader",
 			"open_source": "Open source"
 		},
 		"os": {

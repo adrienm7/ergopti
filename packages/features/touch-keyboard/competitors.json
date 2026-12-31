@@ -1,0 +1,1597 @@
+{
+	"schema": 1,
+	"systems": ["android", "ios"],
+	"ergopti": [
+		{
+			"key": "autocorrection",
+			"user_features": ["phone-correction"],
+			"fact": "Space ends the word and corrects it, and the bar shows the correction first.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "word-suggestions",
+			"user_features": ["word-suggestions"],
+			"fact": "The bar offers the end of the word, then the next one.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "swipe-typing",
+			"user_features": ["swipe-typing"],
+			"fact": "One finger slides from letter to letter without lifting, and the word is written.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "several-languages",
+			"user_features": ["phone-correction"],
+			"fact": "Space ends the word and corrects it, and the bar shows the correction first.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "text-expansion",
+			"user_features": ["phone-hotstrings"],
+			"fact": "A few letters and the ★ key write the whole word, and the bar shows it first.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "emoji-search",
+			"user_features": ["emojis"],
+			"fact": "Every emoji is there, found by a word and ranked by use.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "gif-search",
+			"user_features": ["gif-search"],
+			"fact": "A search finds a GIF or a meme on the site you choose.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "dictation",
+			"user_features": ["dictation"],
+			"fact": "What is said aloud is written.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "handwriting",
+			"user_features": ["finger-writing"],
+			"limit": "One letter at a time",
+			"fact": "A finger draws one letter at a time, large, and the letter is written.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "morse-code",
+			"user_features": ["morse-keyboard"],
+			"fact": "One key or two write in Morse code, and the bar shows the letter as it forms.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "custom-layouts",
+			"user_features": ["phone-layouts"],
+			"fact": "The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "number-row",
+			"user_features": ["keyboard-shapes"],
+			"fact": "From the keyboard of a computer to letters in columns.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "keyboard-resizing",
+			"user_features": ["keyboard-size"],
+			"fact": "The height of the keys, their gaps and the margins around them can be set.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "one-hand-mode",
+			"user_features": ["one-hand"],
+			"fact": "The keyboard moves to one side, or floats in a window.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "split-keyboard",
+			"user_features": ["split-keyboard"],
+			"fact": "On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "floating-keyboard",
+			"user_features": ["one-hand"],
+			"fact": "The keyboard moves to one side, or floats in a window.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "themes",
+			"user_features": ["keyboard-themes"],
+			"fact": "Ready themes, light or dark, change every color at once.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "swipe-gestures",
+			"user_features": ["key-slides"],
+			"fact": "Sliding on Space moves the cursor, and sliding on a letter gives its other signs.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "physical-keyboard",
+			"user_features": ["real-keyboard"],
+			"fact": "A Bluetooth or USB keyboard types with the same layout.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "clipboard-history",
+			"user_features": ["clipboard-history"],
+			"fact": "Copied texts and pictures stay at hand, to paste them again.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "per-application-rules",
+			"user_features": ["phone-per-application"],
+			"fact": "One application can have its own layout, and fewer corrections, suggestions or hotstrings.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "typing-statistics",
+			"user_features": ["typing-statistics"],
+			"fact": "The speed and the mistakes are measured, on the device only.",
+			"source": "{packages}/services/metrics/user-features.json"
+		},
+		{
+			"key": "ai-features",
+			"user_features": ["ai-rewriting"],
+			"fact": "Rewriting a text with an AI is on the computers, and planned on the phones.",
+			"source": "{packages}/services/ai/user-features.json"
+		},
+		{
+			"key": "screen-reader-support",
+			"user_features": ["phone-screen-reader"],
+			"fact": "Every key has a name that a screen reader says.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "sync",
+			"user_features": ["phone-backup"],
+			"limit": "By a file, not by itself",
+			"fact": "The settings leave as a file, and come back on another phone.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "offline",
+			"user_features": ["phone-correction"],
+			"limit": "The GIFs, and the dictation of some phones, use the Internet",
+			"fact": "Space ends the word and corrects it, and the bar shows the correction first.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "translation",
+			"absent": true,
+			"fact": "The phone keyboard does not translate a text.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "ads",
+			"ruled_out_by": ["ads"],
+			"fact": "No ads.",
+			"source": "manifest/user-features.json"
+		},
+		{
+			"key": "open-source",
+			"project": ["free"],
+			"fact": "Free and open source under the MIT license.",
+			"source": "LICENSE"
+		}
+	],
+	"competitors": [
+		{
+			"id": "gboard",
+			"product": {
+				"name": "Gboard",
+				"url": "https://www.android.com/gboard/",
+				"version": "Gboard 2.3.19 (iOS); Android version not shown",
+				"version_source": "https://apps.apple.com/us/app/gboard-the-google-keyboard/id1091700242",
+				"vendor": "Google LLC",
+				"platforms": ["android", "ios"],
+				"licence": "proprietary",
+				"price": "free",
+				"source": "https://www.android.com/gboard/",
+				"checked": "2026-12-31",
+				"category": "phone-keyboard"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Misspelled words may be corrected as you type, and Backspace undoes the correction; the iPhone help page says the same.",
+					"source": "https://support.google.com/gboard/answer/7068415?hl=en&co=GENIE.Platform%3DAndroid"
+				},
+				{
+					"key": "swipe-typing",
+					"support": "yes",
+					"fact": "You can slide a finger from letter to letter to write words, on Android and on iPhone or iPad, but not in all languages.",
+					"source": "https://support.google.com/gboard/answer/2811346?hl=en&co=GENIE.Platform%3DiOS"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "yes",
+					"fact": "Suggestions appear at the top of the keyboard while you type, in supported languages.",
+					"source": "https://support.google.com/gboard/answer/7068415?hl=en&co=GENIE.Platform%3DiOS"
+				},
+				{
+					"key": "several-languages",
+					"support": "partial",
+					"fact": "On Android it corrects and suggests from any enabled language without manual switching; the iPhone help page only says that up to 3 languages are supported at a time.",
+					"source": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin&hl=en&gl=US"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "On Android, a clipboard keeps copied items for a short time and pinned items for longer.",
+					"source": "https://support.google.com/gboard/answer/10742542?hl=en&co=GENIE.Platform%3DAndroid"
+				},
+				{
+					"key": "text-expansion",
+					"support": "partial",
+					"fact": "On Android, a personal dictionary entry can have a shortcut, which brings up the full text as a suggestion to tap.",
+					"source": "https://tech.yahoo.com/apps/articles/androids-gboard-tons-hidden-tricks-163015311.html"
+				},
+				{
+					"key": "emoji-search",
+					"support": "yes",
+					"fact": "The App Store and Google Play pages both list emoji search; it is not supported on Android Go devices.",
+					"source": "https://apps.apple.com/us/app/gboard-the-google-keyboard/id1091700242"
+				},
+				{
+					"key": "gif-search",
+					"support": "yes",
+					"fact": "The App Store and Google Play pages both list GIF search; it is not supported on Android Go devices.",
+					"source": "https://apps.apple.com/us/app/gboard-the-google-keyboard/id1091700242"
+				},
+				{
+					"key": "dictation",
+					"support": "yes",
+					"fact": "You can tap the microphone and speak to write, on Android and on iPhone or iPad, though not in all languages.",
+					"source": "https://support.google.com/gboard/answer/2781851?hl=en&co=GENIE.Platform%3DiOS"
+				},
+				{
+					"key": "handwriting",
+					"support": "partial",
+					"fact": "Handwriting works on Android in supported languages but is not yet available on iPhone or iPad.",
+					"source": "https://support.google.com/gboard/answer/9108773?hl=en&co=GENIE.Platform%3DiOS"
+				},
+				{
+					"key": "morse-code",
+					"support": "yes",
+					"fact": "A US English Morse code layout with dot and dash keys is available on Android and on iPhone or iPad.",
+					"source": "https://support.google.com/gboard/answer/9011881?hl=en&co=GENIE.Platform%3DiOS"
+				},
+				{
+					"key": "one-hand-mode",
+					"support": "yes",
+					"fact": "On large phones with Android, the keyboard can be pinned to the left or right.",
+					"source": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin&hl=en&gl=US"
+				},
+				{
+					"key": "split-keyboard",
+					"support": "partial",
+					"fact": "Google documents a split on-screen keyboard for the Pixel Tablet, not for every device.",
+					"source": "https://support.google.com/googlepixeltablet/answer/13555948?hl=en"
+				},
+				{
+					"key": "floating-keyboard",
+					"support": "yes",
+					"fact": "On Android, the keyboard can float and be moved.",
+					"source": "https://tech.yahoo.com/apps/articles/androids-gboard-tons-hidden-tricks-163015311.html"
+				},
+				{
+					"key": "keyboard-resizing",
+					"support": "yes",
+					"fact": "The page of the Android app says that its keys can be resized.",
+					"source": "https://www.android.com/gboard/"
+				},
+				{
+					"key": "themes",
+					"support": "yes",
+					"fact": "You can choose a theme, or use a photo or color as the background, on Android and on iPhone or iPad.",
+					"source": "https://support.google.com/gboard/answer/6102154?hl=en&co=GENIE.Platform%3DiOS"
+				},
+				{
+					"key": "number-row",
+					"support": "yes",
+					"fact": "On Android, a setting always shows the number row.",
+					"source": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin&hl=en&gl=US"
+				},
+				{
+					"key": "swipe-gestures",
+					"support": "partial",
+					"fact": "Sliding on the space bar moves the cursor and sliding left from delete removes words; the page mentions no way to assign other actions.",
+					"source": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin&hl=en&gl=US"
+				},
+				{
+					"key": "physical-keyboard",
+					"support": "partial",
+					"fact": "On the Pixel Tablet, the Gboard toolbar menu can show the keyboard shortcuts, while layout and modifier key settings belong to Android.",
+					"source": "https://support.google.com/googlepixeltablet/answer/13555948?hl=en"
+				},
+				{
+					"key": "translation",
+					"support": "yes",
+					"fact": "You can translate text while typing, with a live preview, on Android and on iPhone or iPad.",
+					"source": "https://support.google.com/gboard/answer/7421372?hl=en&co=GENIE.Platform%3DiOS"
+				},
+				{
+					"key": "ai-features",
+					"support": "partial",
+					"fact": "Writing tools proofread, rephrase, change tone, lengthen or shorten text, but only on listed Android devices.",
+					"source": "https://support.google.com/gboard/answer/16515540?hl=en&co=GENIE.Platform%3DAndroid"
+				},
+				{
+					"key": "screen-reader-support",
+					"support": "partial",
+					"fact": "Google documents typing with Gboard while the TalkBack screen reader is on; on the App Store the developer has not indicated accessibility features.",
+					"source": "https://support.google.com/accessibility/android/answer/6006598?hl=en"
+				}
+			],
+			"better": [
+				"Translates while the text is typed.",
+				"Rewrites a text and changes its tone, on some phones."
+			],
+			"taken": [],
+			"differences": [
+				"{@app} answers an abbreviation by itself; here the full text is a suggestion to tap.",
+				"{@app} reads and writes layouts of any kind; here the page names a list to choose from."
+			],
+			"summary": "The keyboard of Google, on Android and on iPhone."
+		},
+		{
+			"id": "swiftkey",
+			"product": {
+				"name": "Microsoft SwiftKey",
+				"url": "https://support.microsoft.com/en-us/swiftkey-keyboard/",
+				"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
+				"version_source": "https://play.google.com/store/apps/details?id=com.touchtype.swiftkey&hl=en&gl=US",
+				"vendor": "Microsoft",
+				"platforms": ["android", "ios"],
+				"licence": "proprietary",
+				"price": "free",
+				"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/microsoft-swiftkey-keyboard-download-and-installation-help",
+				"checked": "2026-12-31",
+				"category": "phone-keyboard"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Autocorrect can be turned on or off on both Android and iOS.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-does-the-spacebar-work-with-autocorrect-in-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "swipe-typing",
+					"support": "yes",
+					"fact": "Flow lets you write by gliding a finger from letter to letter on Android, iPhone and iPad.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/what-is-flow-and-how-do-i-enable-it-with-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "yes",
+					"fact": "A prediction bar above the keys offers three word choices, including the next word.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-does-the-microsoft-swiftkey-prediction-bar-work"
+				},
+				{
+					"key": "several-languages",
+					"support": "yes",
+					"fact": "It detects the language being typed among up to five on Android and two on iOS, without switching when they share a layout.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-use-microsoft-swiftkey-keyboard-with-more-than-one-language"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "Copied clips expire after 1 hour unless pinned on Android or saved on iOS, where up to 30 clips can be stored.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-does-the-clipboard-work-with-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "text-expansion",
+					"support": "partial",
+					"fact": "On Android a saved clip can have a shortcut that offers its full text in the prediction bar; the iOS instructions on this page do not describe shortcuts.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-does-the-clipboard-work-with-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "emoji-search",
+					"support": "yes",
+					"fact": "Emoji can be searched by text on Android and iOS, in a listed set of languages.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-do-i-use-emoji-search-with-microsoft-swiftkey"
+				},
+				{
+					"key": "gif-search",
+					"support": "yes",
+					"fact": "GIFs can be searched from the keyboard on Android and iOS.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-add-and-search-for-gifs-in-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "dictation",
+					"support": "yes",
+					"fact": "Voice typing is available on Android and iOS; the iOS section says only English is supported.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-do-i-use-voice-to-text-with-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "one-hand-mode",
+					"support": "yes",
+					"fact": "A compact keyboard can be moved to the left or right side on Android and on iPhone, except the first iPhone SE.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-change-your-keyboard-mode-on-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "split-keyboard",
+					"support": "partial",
+					"fact": "Android has a Thumb mode that splits the keyboard; on iOS the App Store notes list a split mode only for iPhone Duo.",
+					"source": "https://apps.apple.com/us/app/microsoft-swiftkey-ai-keyboard/id911813648"
+				},
+				{
+					"key": "floating-keyboard",
+					"support": "partial",
+					"fact": "The keyboard can float on Android, but Microsoft says this is not supported on iOS.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-do-i-undock-float-my-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "keyboard-resizing",
+					"support": "partial",
+					"fact": "The keyboard can be resized by dragging its borders on Android, but there is no resize option on iOS.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-resize-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "themes",
+					"support": "yes",
+					"fact": "Free themes are available on Android and iOS, but they cannot be moved from one system to the other.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/which-themes-are-available-for-my-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "number-row",
+					"support": "yes",
+					"fact": "A number row can be turned on or off on Android and iOS; it is off by default on iOS.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-do-i-turn-the-number-row-on-off-in-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "swipe-gestures",
+					"support": "partial",
+					"fact": "On Android you choose between swipe typing and a fixed set of gestures (delete a word, minimize, capitalize); these gestures are not supported on iOS.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/what-gestures-can-i-use-on-my-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "physical-keyboard",
+					"support": "partial",
+					"fact": "On Android it has its own physical keyboard settings and shortcuts, such as Ctrl plus a number to insert a prediction; on iOS the layout settings are outside the app.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-use-microsoft-swiftkey-keyboard-with-physical-external-bluetooth-keyboards"
+				},
+				{
+					"key": "translation",
+					"support": "partial",
+					"fact": "Microsoft Translator works in the keyboard for over 60 languages on Android, but is not supported on iOS.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-use-microsoft-translator-with-your-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "ai-features",
+					"support": "yes",
+					"fact": "Tone rewrites text in professional, casual, polite or social post style on Android and iOS, and requires a Microsoft account.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-use-tone-in-microsoft-swiftkey-keyboard"
+				},
+				{
+					"key": "sync",
+					"support": "yes",
+					"fact": "Learned words and downloaded themes synchronize through an account, but settings, clipboard items and photo themes do not.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/what-is-the-microsoft-swiftkey-account"
+				},
+				{
+					"key": "ads",
+					"support": "yes",
+					"fact": "Google Play labels the Android app 'Contains ads'; the page does not say where ads appear.",
+					"source": "https://play.google.com/store/apps/details?id=com.touchtype.swiftkey&hl=en&gl=US"
+				},
+				{
+					"key": "typing-statistics",
+					"support": "yes",
+					"fact": "The app has a 'Typing stats' section that shows, among other things, the size of your vocabulary.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/microsoft-swiftkey-keyboard-data-portal"
+				},
+				{
+					"key": "screen-reader-support",
+					"support": "yes",
+					"fact": "It is optimized for TalkBack on Android and VoiceOver on iOS; swipe typing is disabled with Explore by Touch and not fully supported with VoiceOver.",
+					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/accessibility-in-microsoft-swiftkey-keyboard"
+				}
+			],
+			"better": [
+				"With an account, the words it learned follow to another phone.",
+				"Translates from the keyboard, on Android.",
+				"Rewrites a text in another tone."
+			],
+			"taken": [],
+			"differences": [
+				"{@app} has no account: its settings go to another phone as a file.",
+				"{@app} shows no ads."
+			],
+			"summary": "The keyboard of Microsoft, which learns the words of its user."
+		},
+		{
+			"id": "samsung-keyboard",
+			"product": {
+				"name": "Samsung Keyboard",
+				"url": "https://www.samsung.com/us/support/answer/ANS10001592/",
+				"version": "Samsung Keyboard 5.9.31.3",
+				"vendor": "Samsung Electronics Co., Ltd.",
+				"platforms": ["android"],
+				"price": "free, on Galaxy phones",
+				"source": "https://galaxystore.samsung.com/api/detail/com.samsung.android.honeyboard",
+				"checked": "2026-12-31",
+				"category": "phone-keyboard",
+				"released": "2026-11-30"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Auto replace swaps the word being typed for the most likely one when you press space or Enter.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10013525/"
+				},
+				{
+					"key": "swipe-typing",
+					"support": "yes",
+					"fact": "You can glide a finger across the letters instead of tapping each one.",
+					"source": "https://www.samsung.com/ae/support/mobile-devices/boost-your-typing-efficiency-with-samsung-keyboard"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "yes",
+					"fact": "Predictive text suggests words while you type.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10001592/"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "You can select text or images saved in the clipboard and paste them.",
+					"source": "https://galaxystore.samsung.com/api/detail/com.samsung.android.honeyboard"
+				},
+				{
+					"key": "text-expansion",
+					"support": "partial",
+					"fact": "Typing a shortcut shows its full phrase in the bar of suggestions, where it is tapped.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10013525/"
+				},
+				{
+					"key": "gif-search",
+					"support": "yes",
+					"fact": "A 2020 Samsung article says you can type a keyword to search for GIFs and stickers from the keyboard.",
+					"source": "https://news.samsung.com/global/how-to-get-the-best-out-of-samsung-keyboard"
+				},
+				{
+					"key": "dictation",
+					"support": "yes",
+					"fact": "The toolbar microphone turns speech into text with Samsung voice input or Google Voice Typing.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10001592/"
+				},
+				{
+					"key": "handwriting",
+					"support": "yes",
+					"fact": "Handwriting mode turns what you write with a finger or an S Pen into typed text.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10001592/"
+				},
+				{
+					"key": "one-hand-mode",
+					"support": "yes",
+					"fact": "One-handed mode moves the keyboard to the right or left side of the screen.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10001592/"
+				},
+				{
+					"key": "split-keyboard",
+					"support": "yes",
+					"fact": "Split mode works in landscape view or on wider devices such as a tablet or Z Fold.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10001592/"
+				},
+				{
+					"key": "floating-keyboard",
+					"support": "yes",
+					"fact": "Floating mode turns the keyboard into a small pop-up on the screen.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10001592/"
+				},
+				{
+					"key": "keyboard-resizing",
+					"support": "yes",
+					"fact": "The keyboard can be resized by dragging the handles on its sides.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10001592/"
+				},
+				{
+					"key": "themes",
+					"support": "yes",
+					"fact": "Samsung says the keyboard's themes can be changed in its settings.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10001592/"
+				},
+				{
+					"key": "number-row",
+					"support": "yes",
+					"fact": "You can choose whether number keys are included on the keyboard.",
+					"source": "https://galaxystore.samsung.com/api/detail/com.samsung.android.honeyboard"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "partial",
+					"fact": "Keys can be added, deleted and rearranged, but only with the separate Keys Cafe module of Good Lock.",
+					"source": "https://www.samsung.com/in/support/mobile-devices/explore-good-lock-and-how-its-applications-enhance-your-samsung-device/"
+				},
+				{
+					"key": "swipe-gestures",
+					"support": "partial",
+					"fact": "A setting offers no swipe, swipe to type or cursor control.",
+					"source": "https://www.samsung.com/nz/support/mobile-devices/enabling-swype-mode-in-samsung-keyboard-settings/"
+				},
+				{
+					"key": "physical-keyboard",
+					"support": "yes",
+					"fact": "On Galaxy tablets the keyboard toolbar can be shown while an external keyboard is connected.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10002016/"
+				},
+				{
+					"key": "translation",
+					"support": "yes",
+					"fact": "A Translate function in the keyboard translates the text you enter from one language to another.",
+					"source": "https://www.samsung.com/in/support/mobile-devices/useful-features-of-the-samsung-keyboard-on-your-galaxy-phone"
+				},
+				{
+					"key": "ai-features",
+					"support": "partial",
+					"fact": "Writing assist offers chat translation, composer, and style and grammar tools, but only on listed Galaxy models.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10001592/"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "partial",
+					"fact": "You can choose which apps receive text corrections; no other per-app keyboard setting is mentioned.",
+					"source": "https://www.samsung.com/us/support/answer/ANS10001592/"
+				}
+			],
+			"better": [
+				"Already on the phone, with nothing to install.",
+				"Translates from the keyboard.",
+				"Reads whole words written with a finger or a stylus."
+			],
+			"taken": [],
+			"differences": [
+				"{@app} works on Android phones of any brand.",
+				"{@app} changes a layout by itself; here another app of Samsung does it."
+			],
+			"summary": "The keyboard already on Galaxy phones and tablets."
+		},
+		{
+			"id": "ios-keyboard",
+			"product": {
+				"name": "iPhone keyboard",
+				"url": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios",
+				"version": "Built into iOS 27.3.1",
+				"version_source": "https://support.apple.com/en-us/100100",
+				"vendor": "Apple",
+				"platforms": ["ios"],
+				"price": "free, part of iOS",
+				"source": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios",
+				"checked": "2026-12-31",
+				"category": "phone-keyboard",
+				"released": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Auto-Correction can be turned on or off in Settings > General > Keyboard.",
+					"source": "https://support.apple.com/guide/iphone/select-edit-and-move-text-iph1a9cae52c/ios"
+				},
+				{
+					"key": "swipe-typing",
+					"support": "yes",
+					"fact": "QuickPath types a word by sliding from letter to letter, but it is not available for all languages.",
+					"source": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "yes",
+					"fact": "Predictive text offers words, emoji and information as you type, though not in every language.",
+					"source": "https://support.apple.com/guide/iphone/use-predictive-text-iphd4ea90231/ios"
+				},
+				{
+					"key": "several-languages",
+					"support": "partial",
+					"fact": "Two languages can be typed without switching keyboards, for supported languages only.",
+					"source": "https://support.apple.com/guide/iphone/add-or-change-keyboards-iph73b71eb/ios"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "no",
+					"fact": "iOS 27 shows a paste button above the keyboard, but only for the most recent copied item.",
+					"source": "https://engadget.com/2352725/ios-27-coolest-new-features-released-in-2026"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "Text replacements turn a shortcut into a longer text, for example \"omw\" into \"On my way!\".",
+					"source": "https://support.apple.com/guide/iphone/use-shorthand-for-frequently-used-text-iph6d01d862/ios"
+				},
+				{
+					"key": "emoji-search",
+					"support": "yes",
+					"fact": "Emoji can be searched in the \"Search Emoji\" field of the emoji keyboard.",
+					"source": "https://support.apple.com/en-us/102507"
+				},
+				{
+					"key": "gif-search",
+					"support": "partial",
+					"fact": "GIFs are searched with #images inside the Messages app, which Apple does not present as a keyboard feature.",
+					"source": "https://support.apple.com/en-us/118278"
+				},
+				{
+					"key": "dictation",
+					"support": "yes",
+					"fact": "Dictation is turned on in the keyboard settings, but may not be available in all languages or regions.",
+					"source": "https://support.apple.com/guide/iphone/dictate-text-iph2c0651d2/ios"
+				},
+				{
+					"key": "handwriting",
+					"support": "partial",
+					"fact": "Handwriting keyboards are listed only for Cantonese, Simplified Chinese, Traditional Chinese and Japanese.",
+					"source": "https://www.apple.com/ios/feature-availability/"
+				},
+				{
+					"key": "one-hand-mode",
+					"support": "yes",
+					"fact": "A left-handed or right-handed layout moves the keys closer to the thumb.",
+					"source": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios"
+				},
+				{
+					"key": "split-keyboard",
+					"support": "partial",
+					"fact": "The keyboard can be split only on iPhone Duo, when it is open in landscape.",
+					"source": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios"
+				},
+				{
+					"key": "number-row",
+					"support": "partial",
+					"fact": "The English keyboard has no number row, but some others such as Vietnamese VNI show one.",
+					"source": "https://www.idownloadblog.com/2026/08/13/how-to-get-a-number-row-on-your-iphone-keyboard/"
+				},
+				{
+					"key": "physical-keyboard",
+					"support": "yes",
+					"fact": "With a Magic Keyboard, auto-correction, auto-capitalization, the period shortcut and modifier keys have their own settings.",
+					"source": "https://support.apple.com/guide/iphone/change-typing-assistance-options-iph6e86c4826/ios"
+				},
+				{
+					"key": "translation",
+					"support": "partial",
+					"fact": "Selected text can be replaced with its translation in supported apps, from the text menu and not from the keyboard.",
+					"source": "https://support.apple.com/guide/iphone/translate-text-in-apps-iphab4dcff1d/ios"
+				},
+				{
+					"key": "ai-features",
+					"support": "partial",
+					"fact": "Writing Tools rewrites selected text and changes its tone, on iPhone 15 Pro, 15 Pro Max or iPhone 16 models and later, in supported languages.",
+					"source": "https://support.apple.com/guide/iphone/writing-tools-write-improve-summarize-iph6f08da1d2/ios"
+				},
+				{
+					"key": "sync",
+					"support": "yes",
+					"fact": "iCloud can keep the personal dictionary, including text replacements, up to date on other devices.",
+					"source": "https://support.apple.com/guide/iphone/use-shorthand-for-frequently-used-text-iph6d01d862/ios"
+				},
+				{
+					"key": "screen-reader-support",
+					"support": "yes",
+					"fact": "VoiceOver works with the onscreen keyboard and offers several typing styles.",
+					"source": "https://support.apple.com/guide/iphone/use-the-onscreen-keyboard-iph3e2e3d1d/ios"
+				}
+			],
+			"better": [
+				"Already on the phone, with nothing to install.",
+				"Its text replacements follow to the other devices of the same person.",
+				"Dictation works without the Internet in many languages."
+			],
+			"taken": [],
+			"differences": [
+				"{@app} keeps a history of what was copied; here only the last copy is offered.",
+				"{@app} has hundreds of layouts, and each key can be changed."
+			],
+			"summary": "The keyboard already on every iPhone."
+		},
+		{
+			"id": "heliboard",
+			"product": {
+				"name": "HeliBoard",
+				"url": "https://github.com/HeliBorg/HeliBoard",
+				"version": "HeliBoard 4.2",
+				"vendor": "HeliBorg and contributors",
+				"platforms": ["android"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0-only",
+				"price": "free",
+				"source": "https://f-droid.org/en/packages/helium314.keyboard/",
+				"checked": "2026-12-31",
+				"category": "phone-keyboard"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "The setting 'Auto-correction' makes the space bar and punctuation automatically correct mistyped words.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "swipe-typing",
+					"support": "partial",
+					"fact": "Glide typing works only after the user loads a closed-source library that is not included in the app.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "yes",
+					"fact": "Dictionaries can be added for suggestions and spell check.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md"
+				},
+				{
+					"key": "several-languages",
+					"support": "yes",
+					"fact": "Multilingual typing lets you type in multiple languages without switching manually; the secondary language must share the main language's script and have a dictionary.",
+					"source": "https://github.com/HeliBorg/HeliBoard/wiki/1.-Languages"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "Clipboard history is a listed feature.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "A personal dictionary entry can have a shortcut, and an 'Auto-correct shortcuts' setting lets autocorrect expand shortcuts.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "emoji-search",
+					"support": "yes",
+					"fact": "Emoji search is available inline and separately, and requires an emoji dictionary.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md"
+				},
+				{
+					"key": "dictation",
+					"support": "partial",
+					"fact": "The app has a 'Voice input' toolbar key; the page does not describe a speech engine of its own.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "one-hand-mode",
+					"support": "yes",
+					"fact": "One-handed mode is a listed feature.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md"
+				},
+				{
+					"key": "split-keyboard",
+					"support": "yes",
+					"fact": "Split keyboard is a listed feature; the F-Droid page adds that it needs a large enough screen.",
+					"source": "https://f-droid.org/en/packages/helium314.keyboard/"
+				},
+				{
+					"key": "floating-keyboard",
+					"support": "yes",
+					"fact": "Version 4.0 added a floating keyboard.",
+					"source": "https://f-droid.org/en/packages/helium314.keyboard/"
+				},
+				{
+					"key": "keyboard-resizing",
+					"support": "yes",
+					"fact": "A 'Keyboard height scale' setting changes the keyboard height.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "themes",
+					"support": "yes",
+					"fact": "Style, colors and background image can be customized.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md"
+				},
+				{
+					"key": "number-row",
+					"support": "yes",
+					"fact": "A setting always shows a number row.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "yes",
+					"fact": "Custom layouts are text files the user can edit, copy and share, and add directly in the app.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/layouts.md"
+				},
+				{
+					"key": "swipe-gestures",
+					"support": "partial",
+					"fact": "Settings exist for the horizontal and vertical space bar swipes and for the delete key swipe; the page shows no choice of action for other keys.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "physical-keyboard",
+					"support": "partial",
+					"fact": "Version 4.2 added an option to toggle hardware keyboard support, described as 'still buggy'.",
+					"source": "https://f-droid.org/en/packages/helium314.keyboard/"
+				},
+				{
+					"key": "sync",
+					"support": "partial",
+					"fact": "Settings and learned word / history data can be backed up and restored, through a file.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md"
+				},
+				{
+					"key": "offline",
+					"support": "yes",
+					"fact": "The app does not use the internet permission and describes itself as 100% offline.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/main/README.md"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "partial",
+					"fact": "A setting 'Remember language per app' keeps the language chosen in each app.",
+					"source": "https://raw.githubusercontent.com/HeliBorg/HeliBoard/v4.2/app/src/main/res/values/strings.xml"
+				}
+			],
+			"better": ["Never asks for access to the Internet."],
+			"taken": [],
+			"differences": [
+				"{@app} reads a word drawn with a finger by itself; here a closed library has to be added.",
+				"{@app} has its dictionaries inside; here they are added one by one."
+			],
+			"summary": "An open-source Android keyboard that never uses the Internet."
+		},
+		{
+			"id": "florisboard",
+			"product": {
+				"name": "FlorisBoard",
+				"url": "https://florisboard.org/",
+				"version": "FlorisBoard 0.5.2",
+				"version_source": "https://github.com/florisboard/florisboard/releases",
+				"vendor": "The FlorisBoard Contributors",
+				"platforms": ["android"],
+				"licence": "open-source",
+				"spdx": "Apache-2.0",
+				"price": "free",
+				"source": "https://florisboard.org/",
+				"checked": "2026-12-31",
+				"category": "phone-keyboard"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "no",
+					"fact": "Word suggestions and spell checking are not included in the current releases.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/README.md"
+				},
+				{
+					"key": "swipe-typing",
+					"support": "yes",
+					"fact": "An 'Enable glide typing' setting lets you type a word by sliding your finger through its letters.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "no",
+					"fact": "Word suggestions and spell checking are not included in the current releases and are a goal for version 0.6.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/README.md"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "An integrated clipboard manager with history is a highlighted feature.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/main/README.md"
+				},
+				{
+					"key": "emoji-search",
+					"support": "partial",
+					"fact": "Emojis can be suggested while typing with the :emoji_name syntax; search in the emoji panel is still an unchecked item on the roadmap.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "gif-search",
+					"support": "no",
+					"fact": "Stickers/GIFs are listed among features that may be added or dismissed.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/main/ROADMAP.md"
+				},
+				{
+					"key": "dictation",
+					"support": "partial",
+					"fact": "A 'Voice input' action opens the device's voice input provider; built-in voice-to-text is only a backlog idea on the roadmap.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "handwriting",
+					"support": "no",
+					"fact": "Handwriting is listed among features that may be added or dismissed.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/main/ROADMAP.md"
+				},
+				{
+					"key": "one-hand-mode",
+					"support": "yes",
+					"fact": "A one-handed/compact mode for large devices is a listed feature.",
+					"source": "https://f-droid.org/en/packages/dev.patrickgold.florisboard/"
+				},
+				{
+					"key": "floating-keyboard",
+					"support": "partial",
+					"fact": "Floating window support was added in the pre-release 0.6.0-alpha01, not in the stable version.",
+					"source": "https://github.com/florisboard/florisboard/releases/tag/v0.6.0-alpha01"
+				},
+				{
+					"key": "keyboard-resizing",
+					"support": "yes",
+					"fact": "The settings include 'Keyboard height' and 'Bottom offset'.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "themes",
+					"support": "yes",
+					"fact": "Full theme customization with day and night theme presets is a listed feature.",
+					"source": "https://f-droid.org/en/packages/dev.patrickgold.florisboard/"
+				},
+				{
+					"key": "number-row",
+					"support": "yes",
+					"fact": "A setting shows a number row above the character layout.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "swipe-gestures",
+					"support": "yes",
+					"fact": "Actions can be customized for swipes up, down, left and right, on the space bar and on the delete key.",
+					"source": "https://f-droid.org/en/packages/dev.patrickgold.florisboard/"
+				},
+				{
+					"key": "physical-keyboard",
+					"support": "partial",
+					"fact": "A setting shows the on-screen keyboard while a physical keyboard is used; 'proper physical keyboard support' is still unchecked on the roadmap.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/main/ROADMAP.md"
+				},
+				{
+					"key": "translation",
+					"support": "no",
+					"fact": "Text translation is listed among features that may be added or dismissed.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/main/ROADMAP.md"
+				},
+				{
+					"key": "sync",
+					"support": "partial",
+					"fact": "Preferences and customizations can be saved to and restored from a backup archive.",
+					"source": "https://raw.githubusercontent.com/florisboard/florisboard/v0.5.2/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "offline",
+					"support": "yes",
+					"fact": "The official list of all requested permissions contains only vibration and notifications, not internet access.",
+					"source": "https://docs.florisboard.org/permissions"
+				}
+			],
+			"better": [
+				"Never asks for access to the Internet.",
+				"Its themes can be shared as extensions."
+			],
+			"taken": [],
+			"differences": ["{@app} corrects and suggests words; here both are planned."],
+			"summary": "An open-source Android keyboard with many themes, still in beta."
+		},
+		{
+			"id": "anysoftkeyboard",
+			"product": {
+				"name": "AnySoftKeyboard",
+				"url": "https://anysoftkeyboard.github.io/",
+				"version": "AnySoftKeyboard 1.14-r1",
+				"version_source": "https://github.com/AnySoftKeyboard/AnySoftKeyboard/releases/tag/1.14-r1",
+				"vendor": "Menny Even-Danan and contributors",
+				"platforms": ["android"],
+				"licence": "open-source",
+				"spdx": "Apache-2.0",
+				"price": "free",
+				"source": "https://anysoftkeyboard.github.io/about/",
+				"checked": "2026-12-31",
+				"category": "phone-keyboard",
+				"released": "2026-12-10"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Automatic correction can be customized or turned off entirely.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/README.md"
+				},
+				{
+					"key": "swipe-typing",
+					"support": "yes",
+					"fact": "Gesture typing is built in and must be enabled in the settings, where it is labeled BETA.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "yes",
+					"fact": "Word suggestions and next-word suggestions are listed features.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/README.md"
+				},
+				{
+					"key": "several-languages",
+					"support": "yes",
+					"fact": "Word lists can be freely mixed: for example, a French layout with suggestions for German and Russian.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/README.md"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "A clipboard list lets the user pick the text to paste and can be emptied.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/ime/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "A built-in abbreviations dictionary creates shortcuts for words and sentences.",
+					"source": "https://f-droid.org/en/packages/com.menny.android.anysoftkeyboard/"
+				},
+				{
+					"key": "emoji-search",
+					"support": "yes",
+					"fact": "The option 'Suggest Emojis by tag typing' searches emojis by tag when typing starts with a colon.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "gif-search",
+					"support": "partial",
+					"fact": "The emoji popup has an option to insert an image or GIF; the page does not mention a GIF search.",
+					"source": "https://github.com/AnySoftKeyboard/AnySoftKeyboard/releases/tag/1.10-r2"
+				},
+				{
+					"key": "dictation",
+					"support": "partial",
+					"fact": "Voice input is offered, and the app asks the user to install a voice input app when none is present.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "one-hand-mode",
+					"support": "yes",
+					"fact": "The keyboard can be moved to one side for one-handed typing.",
+					"source": "https://anysoftkeyboard.github.io/"
+				},
+				{
+					"key": "split-keyboard",
+					"support": "yes",
+					"fact": "The keyboard can be split for two thumbs.",
+					"source": "https://anysoftkeyboard.github.io/"
+				},
+				{
+					"key": "keyboard-resizing",
+					"support": "yes",
+					"fact": "Key height factors can be set separately for portrait and landscape, from 0.5 to 2.0.",
+					"source": "https://github.com/AnySoftKeyboard/AnySoftKeyboard/wiki/Frequently-Asked-Questions"
+				},
+				{
+					"key": "themes",
+					"support": "yes",
+					"fact": "You can pick a theme, match the colors of each app or follow Android's dark mode.",
+					"source": "https://anysoftkeyboard.github.io/"
+				},
+				{
+					"key": "number-row",
+					"support": "yes",
+					"fact": "The common top row can be set to a preset with numbers.",
+					"source": "https://github.com/AnySoftKeyboard/AnySoftKeyboard/wiki/Frequently-Asked-Questions"
+				},
+				{
+					"key": "swipe-gestures",
+					"support": "yes",
+					"fact": "The settings let the user define the action of swipes up, down, left and right, of space bar swipes and of two-finger swipes.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/ime/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "physical-keyboard",
+					"support": "yes",
+					"fact": "Physical keyboards are supported, with options such as Alt + Space to switch to the next layout.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "sync",
+					"support": "partial",
+					"fact": "App settings, user words, next words and abbreviations can be backed up and restored.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/main/ime/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "offline",
+					"support": "yes",
+					"fact": "The wiki states that the app does not have the Internet permission.",
+					"source": "https://github.com/AnySoftKeyboard/AnySoftKeyboard/wiki/Why-Does-AnySoftKeyboard-Requires-Extra-Permissions"
+				},
+				{
+					"key": "ads",
+					"support": "no",
+					"fact": "An in-app notice states: 'no tracking, no ads'.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "partial",
+					"fact": "The keyboard can remember the alphabet layout used in each app and adapt its colors to the active app.",
+					"source": "https://raw.githubusercontent.com/AnySoftKeyboard/AnySoftKeyboard/1.14-r1/ime/app/src/main/res/values/strings.xml"
+				}
+			],
+			"better": [
+				"Never asks for access to the Internet.",
+				"Dozens of languages, each as a pack to install."
+			],
+			"taken": [],
+			"differences": ["{@app} has its languages inside, with nothing more to install."],
+			"summary": "An open-source Android keyboard with many languages to install."
+		},
+		{
+			"id": "unexpected-keyboard",
+			"product": {
+				"name": "Unexpected Keyboard",
+				"url": "https://github.com/Julow/Unexpected-Keyboard",
+				"version": "Unexpected Keyboard 2.3.0",
+				"version_source": "https://github.com/Julow/Unexpected-Keyboard/releases/tag/2.3.0",
+				"vendor": "Jules Aguillon and contributors",
+				"platforms": ["android"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0-only",
+				"price": "free",
+				"source": "https://f-droid.org/en/packages/juloo.keyboard2/",
+				"checked": "2026-12-31",
+				"category": "phone-keyboard"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "The option 'Autocomplete with the space bar' enters the best suggestion when space is pressed, and suggestions include spell checking.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/2.3.0/res/values/strings.xml"
+				},
+				{
+					"key": "swipe-typing",
+					"support": "no",
+					"fact": "The feature request is still open; in October 2023 the maintainer wrote that they would not personally spend time on the implementation but were not against it.",
+					"source": "https://github.com/Julow/Unexpected-Keyboard/issues/484"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "yes",
+					"fact": "A setting enables word completion and spell checking.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/2.3.0/res/values/strings.xml"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "The clipboard pane shows recently copied text and pinned items.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/res/values/strings.xml"
+				},
+				{
+					"key": "text-expansion",
+					"support": "partial",
+					"fact": "A custom key can type an arbitrary string or run a macro; the documentation does not describe typed abbreviations that expand.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/doc/Possible-key-values.md"
+				},
+				{
+					"key": "emoji-search",
+					"support": "partial",
+					"fact": "Emojis are proposed in the suggestion bar; the request for a search in the emoji pane is still open.",
+					"source": "https://github.com/Julow/Unexpected-Keyboard/issues/1212"
+				},
+				{
+					"key": "dictation",
+					"support": "partial",
+					"fact": "A voice typing key starts a voice typing provider installed on the device.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/doc/Possible-key-values.md"
+				},
+				{
+					"key": "one-hand-mode",
+					"support": "no",
+					"fact": "The maintainer wrote in April 2026 that there is no one-handed mode and that a contribution would be accepted.",
+					"source": "https://github.com/Julow/Unexpected-Keyboard/issues/1171"
+				},
+				{
+					"key": "split-keyboard",
+					"support": "yes",
+					"fact": "Version 2.1.0 added a split layout on tablets and in landscape.",
+					"source": "https://f-droid.org/en/packages/juloo.keyboard2/"
+				},
+				{
+					"key": "keyboard-resizing",
+					"support": "yes",
+					"fact": "The keyboard height is adjustable in the settings.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/2.3.0/res/values/strings.xml"
+				},
+				{
+					"key": "themes",
+					"support": "yes",
+					"fact": "Several built-in themes can be chosen, such as Dark, Light, ePaper, Monet and Dracula.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/res/values/strings.xml"
+				},
+				{
+					"key": "number-row",
+					"support": "yes",
+					"fact": "A number row can be shown with or without symbols.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/res/values/strings.xml"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "yes",
+					"fact": "You can define your own layout in XML from the settings, or with a web-based editor.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/doc/Custom-layouts.md"
+				},
+				{
+					"key": "swipe-gestures",
+					"support": "yes",
+					"fact": "A custom layout sets what each key does when swiped in each of eight directions.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/doc/Custom-layouts.md"
+				},
+				{
+					"key": "physical-keyboard",
+					"support": "partial",
+					"fact": "A setting chooses whether the on-screen keyboard is hidden or shown when a physical keyboard is connected.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/2.3.0/res/values/strings.xml"
+				},
+				{
+					"key": "offline",
+					"support": "yes",
+					"fact": "Version 2.3.0 removed the internet permission; version 2.2.1, still suggested on F-Droid, requests it.",
+					"source": "https://github.com/Julow/Unexpected-Keyboard/releases/tag/2.3.0"
+				},
+				{
+					"key": "ads",
+					"support": "no",
+					"fact": "The README states that the application contains no ads.",
+					"source": "https://raw.githubusercontent.com/Julow/Unexpected-Keyboard/master/README.md"
+				}
+			],
+			"better": [
+				"Every key takes up to eight more signs, one in each direction.",
+				"Never asks for access to the Internet."
+			],
+			"taken": [],
+			"differences": [
+				"{@app} reads a word drawn with a finger; here that is only asked for.",
+				"{@app} changes a key from its settings; here a layout is written as code."
+			],
+			"summary": "A light open-source Android keyboard, made for programmers."
+		},
+		{
+			"id": "typewise",
+			"product": {
+				"name": "Typewise",
+				"url": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+				"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
+				"vendor": "Typewise AG",
+				"platforms": ["android", "ios"],
+				"licence": "proprietary",
+				"price": "free; more with a subscription or a single payment",
+				"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
+				"checked": "2026-12-31",
+				"category": "phone-keyboard"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "The store page describes a smart autocorrect that learns what you type.",
+					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "yes",
+					"fact": "Word predictions are offered, and personalized suggestions are part of PRO.",
+					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
+				},
+				{
+					"key": "several-languages",
+					"support": "yes",
+					"fact": "PRO allows typing in multiple languages without switching.",
+					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "PRO lets users create their own text replacements.",
+					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
+				},
+				{
+					"key": "themes",
+					"support": "yes",
+					"fact": "Themes are available, and PRO adds 16 more.",
+					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "partial",
+					"fact": "The iOS version history lists ready-made layouts (Dvorak, Colemak, Neo2) and customizable long-press characters on the period and question mark keys, not a full layout editor.",
+					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
+				},
+				{
+					"key": "swipe-gestures",
+					"support": "yes",
+					"fact": "PRO lets users change the swiping behavior; the page gives no detail of the choices.",
+					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
+				},
+				{
+					"key": "translation",
+					"support": "partial",
+					"fact": "The iPhone listing says the keyboard can translate; the Android listing does not mention it.",
+					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
+				},
+				{
+					"key": "ai-features",
+					"support": "partial",
+					"fact": "The iPhone listing says it can proofread, adjust tonality, shorten and extend text; the Android listing does not mention it.",
+					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
+				},
+				{
+					"key": "offline",
+					"support": "yes",
+					"fact": "The vendor says the keyboard runs locally on the device; its separate Offline app page says some \"online features\" exist only in the main app.",
+					"source": "https://play.google.com/store/apps/details?id=ch.icoaching.typewise&hl=en&gl=US"
+				}
+			],
+			"better": ["On iPhone, translates and rewrites a text."],
+			"taken": [],
+			"differences": [
+				"{@app} has every feature for free; here several languages at once are paid for."
+			],
+			"summary": "A keyboard of large hexagonal keys."
+		},
+		{
+			"id": "futo-keyboard",
+			"product": {
+				"name": "FUTO Keyboard",
+				"url": "https://keyboard.futo.tech/",
+				"version": "FUTO Keyboard 0.1.30",
+				"version_source": "https://gitlab.futo.org/keyboard/latinime/-/tags?format=atom",
+				"vendor": "FUTO Holdings, Inc.",
+				"platforms": ["android"],
+				"licence": "source-available",
+				"price": "one payment, left to the good will of each",
+				"source": "https://docs.keyboard.futo.tech/print.html",
+				"checked": "2026-12-31",
+				"category": "phone-keyboard",
+				"released": "2026-08-04"
+			},
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Mistyped words can be corrected automatically on space or punctuation.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "swipe-typing",
+					"support": "yes",
+					"fact": "Words can be written by swiping from key to key.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "word-suggestions",
+					"support": "yes",
+					"fact": "The suggestion bar shows words while typing; next-word suggestions outside English are limited.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "several-languages",
+					"support": "yes",
+					"fact": "Multilingual typing gives autocorrect and predictions for two or more languages without switching layouts.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "The app's text describes an optional clipboard history with pinned items and search.",
+					"source": "https://gitlab.futo.org/keyboard/latinime/-/raw/0.1.30/java/res/values/strings-uix.xml"
+				},
+				{
+					"key": "text-expansion",
+					"support": "partial",
+					"fact": "A personal dictionary entry can have a shortcut; typing it offers the entry in the suggestions.",
+					"source": "https://gitlab.futo.org/keyboard/latinime/-/raw/0.1.30/java/res/values/strings.xml"
+				},
+				{
+					"key": "emoji-search",
+					"support": "yes",
+					"fact": "The release notes list the addition of emoji search, first in English.",
+					"source": "https://gitlab.futo.org/keyboard/latinime/-/tags?page=2"
+				},
+				{
+					"key": "gif-search",
+					"support": "no",
+					"fact": "FUTO says GIF search is not on its roadmap, for privacy and offline reasons.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "dictation",
+					"support": "yes",
+					"fact": "Built-in voice input works offline; languages other than English need a downloaded multilingual model.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "one-hand-mode",
+					"support": "yes",
+					"fact": "The keyboard modes menu includes One Hand.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "split-keyboard",
+					"support": "yes",
+					"fact": "The keyboard modes menu includes Split.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "floating-keyboard",
+					"support": "yes",
+					"fact": "The keyboard modes menu includes Float.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "keyboard-resizing",
+					"support": "yes",
+					"fact": "Height and width can be changed in an interactive resizing interface.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "themes",
+					"support": "yes",
+					"fact": "Users can choose a theme, make one from a picture, or use the advanced theme editor.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "number-row",
+					"support": "yes",
+					"fact": "A number row can be turned on in supported layouts.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "yes",
+					"fact": "Users can create layouts in YAML from the Developer Settings menu.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "swipe-gestures",
+					"support": "partial",
+					"fact": "The swipe behavior can be chosen for the spacebar and the backspace key only, as far as the guide describes.",
+					"source": "https://docs.keyboard.futo.tech/print.html"
+				},
+				{
+					"key": "physical-keyboard",
+					"support": "partial",
+					"fact": "An option hides the onscreen keyboard when a USB keyboard is detected; no other feature was found.",
+					"source": "https://gitlab.futo.org/keyboard/latinime/-/raw/0.1.30/java/res/values/strings-uix.xml"
+				},
+				{
+					"key": "sync",
+					"support": "partial",
+					"fact": "Settings, clipboard and learned words can be exported to a file and imported again by hand; no automatic sync was found.",
+					"source": "https://gitlab.futo.org/keyboard/latinime/-/raw/0.1.30/java/res/values/strings-uix.xml"
+				},
+				{
+					"key": "offline",
+					"support": "yes",
+					"fact": "The app does not request the network permission and cannot make network requests on its own.",
+					"source": "https://keyboard.futo.tech/privacy"
+				},
+				{
+					"key": "ads",
+					"support": "no",
+					"fact": "The official site says that payments help the keyboard remain ad-free.",
+					"source": "https://keyboard.futo.tech/"
+				},
+				{
+					"key": "screen-reader-support",
+					"support": "yes",
+					"fact": "The release notes list improved TalkBack support and a fix for a TalkBack crash.",
+					"source": "https://gitlab.futo.org/keyboard/latinime/-/tags?page=2"
+				}
+			],
+			"better": [
+				"Never asks for access to the Internet.",
+				"Its own dictation works without the Internet."
+			],
+			"taken": [],
+			"differences": [
+				"{@app} is free, and its code can be changed and sold; here only a use without profit may change it."
+			],
+			"summary": "An Android keyboard that never uses the Internet, dictation included."
+		}
+	]
+}

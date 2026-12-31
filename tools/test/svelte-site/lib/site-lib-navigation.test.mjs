@@ -62,6 +62,7 @@ function tables(navigation) {
 		['apps', '/compare/apps'],
 		['expanders', '/compare/text-expanders'],
 		['remappers', '/compare/remappers'],
+		['phones', '/compare/phone-keyboards'],
 		['trainers', '/compare/trainers']
 	]);
 	assert.deepEqual(

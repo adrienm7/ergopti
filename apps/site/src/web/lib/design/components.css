@@ -1174,15 +1174,20 @@
 	}
 
 	.matrix .yes {
-		--sign: '✓ ';
+		--sign: '✓\00a0';
 	}
 
 	.matrix .partial {
-		--sign: '◐ ';
+		--sign: '~\00a0';
+		white-space: nowrap;
 	}
 
 	.matrix .no {
-		--sign: '✕ ';
+		--sign: '✕\00a0';
+	}
+
+	.matrix .reasons {
+		white-space: normal;
 	}
 
 	.differences:has(:checked) + * .same {

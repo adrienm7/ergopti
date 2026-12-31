@@ -26,6 +26,7 @@
 	"compare": "/compare",
 	"compareApps": "/compare/apps",
 	"compareTrainers": "/compare/trainers",
+	"comparePhones": "/compare/phone-keyboards",
 	"compareAnalyzers": "/compare/analyzers",
 	"compareOptimizers": "/compare/optimizers",
 	"compareEditors": "/compare/editors",
