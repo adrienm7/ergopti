@@ -1,0 +1,527 @@
+[
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])core\\.fs\\.engine\\.app_dirs(?![\\w.]*\\w)",
+		"new": "core.fs._generated.app_dirs"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w.])core\\.fs\\.engine\\.app_dirs(?![\\w.]*\\w)",
+		"new": "core.fs._generated.app_dirs"
+	},
+	{
+		"files": "**/*.py",
+		"pattern": "(?<![\\w.])core\\.fs\\.engine\\.app_dirs(?![\\w.]*\\w)",
+		"new": "core.fs._generated.app_dirs"
+	},
+	{
+		"files": "**/*.sh",
+		"pattern": "(?<![\\w.])core\\.fs\\.engine\\.app_dirs(?![\\w.]*\\w)",
+		"new": "core.fs._generated.app_dirs"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/fs/engine/app_dirs\\.lua(?![\\w])",
+		"new": "core/fs/_generated/app_dirs.lua"
+	},
+	{
+		"files": "**/*.sh",
+		"pattern": "(?<![\\w-])core/fs/engine/app_dirs\\.lua(?![\\w])",
+		"new": "core/fs/_generated/app_dirs.lua"
+	},
+	{
+		"files": "**/*.md",
+		"pattern": "(?<![\\w-])core/fs/engine/app_dirs\\.lua(?![\\w])",
+		"new": "core/fs/_generated/app_dirs.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "'core',\\s*'fs',\\s*'engine',\\s*'app_dirs\\.lua'",
+		"new": "'core', 'fs', '_generated', 'app_dirs.lua'"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])core\\.lifecycle\\.engine\\.core\\.managed_python_locator(?![\\w.]*\\w)",
+		"new": "core.lifecycle._generated.managed_python_locator"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w.])core\\.lifecycle\\.engine\\.core\\.managed_python_locator(?![\\w.]*\\w)",
+		"new": "core.lifecycle._generated.managed_python_locator"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/lifecycle/engine/core/managed_python_locator\\.lua(?![\\w])",
+		"new": "core/lifecycle/_generated/managed_python_locator.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "'core',\\s*'lifecycle',\\s*'engine',\\s*'core',\\s*'managed_python_locator\\.lua'",
+		"new": "'core', 'lifecycle', '_generated', 'managed_python_locator.lua'"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])core\\.logger\\.engine\\.log_export_data(?![\\w.]*\\w)",
+		"new": "core.logger._generated.log_export_data"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])core/logger/engine/log_export_data\\.lua(?![\\w])",
+		"new": "core/logger/_generated/log_export_data.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/logger/engine/log_export_data\\.lua(?![\\w])",
+		"new": "core/logger/_generated/log_export_data.lua"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])core/ports/contracts\\.json(?![\\w])",
+		"new": "core/ports/_generated/contracts.json"
+	},
+	{
+		"files": "**/*.ahk",
+		"pattern": "(?<![\\w-])core/ports/contracts\\.json(?![\\w])",
+		"new": "core/ports/_generated/contracts.json"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/ports/contracts\\.json(?![\\w])",
+		"new": "core/ports/_generated/contracts.json"
+	},
+	{
+		"files": "**/*.md",
+		"pattern": "(?<![\\w-])core/ports/contracts\\.json(?![\\w])",
+		"new": "core/ports/_generated/contracts.json"
+	},
+	{
+		"files": "**/*.ahk",
+		"pattern": "(?<![\\w-])core\\\\ports\\\\contracts\\.json(?![\\w])",
+		"new": "core\\ports\\_generated\\contracts.json"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/text/data/identifiers\\.py(?![\\w])",
+		"new": "core/text/_generated/identifiers.py"
+	},
+	{
+		"files": "**/*.py",
+		"pattern": "(?<![\\w-])core/text/data/identifiers\\.py(?![\\w])",
+		"new": "core/text/_generated/identifiers.py"
+	},
+	{
+		"files": "**/*.py",
+		"pattern": "\"core\",\\s*\"text\",\\s*\"data\",\\s*\"identifiers\\.py\"",
+		"new": "\"core\", \"text\", \"_generated\", \"identifiers.py\""
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])core/text/data/identifiers\\.sh(?![\\w])",
+		"new": "core/text/_generated/identifiers.sh"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/text/data/identifiers\\.sh(?![\\w])",
+		"new": "core/text/_generated/identifiers.sh"
+	},
+	{
+		"files": "**/*.py",
+		"pattern": "(?<![\\w-])core/text/data/identifiers\\.sh(?![\\w])",
+		"new": "core/text/_generated/identifiers.sh"
+	},
+	{
+		"files": "**/*.sh",
+		"pattern": "(?<![\\w-])core/text/data/identifiers\\.sh(?![\\w])",
+		"new": "core/text/_generated/identifiers.sh"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "'core',\\s*'text',\\s*'data',\\s*'identifiers\\.sh'",
+		"new": "'core', 'text', '_generated', 'identifiers.sh'"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])core\\.text\\.engine\\.identifiers(?![\\w.]*\\w)",
+		"new": "core.text._generated.identifiers"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w.])core\\.text\\.engine\\.identifiers(?![\\w.]*\\w)",
+		"new": "core.text._generated.identifiers"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])core/text/engine/identifiers\\.lua(?![\\w])",
+		"new": "core/text/_generated/identifiers.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/text/engine/identifiers\\.lua(?![\\w])",
+		"new": "core/text/_generated/identifiers.lua"
+	},
+	{
+		"files": "**/*.sh",
+		"pattern": "(?<![\\w-])core/text/engine/identifiers\\.lua(?![\\w])",
+		"new": "core/text/_generated/identifiers.lua"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])core\\.text\\.engine\\.repo_paths(?![\\w.]*\\w)",
+		"new": "core.text._generated.repo_paths"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])core/text/engine/repo_paths\\.lua(?![\\w])",
+		"new": "core/text/_generated/repo_paths.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/text/engine/repo_paths\\.lua(?![\\w])",
+		"new": "core/text/_generated/repo_paths.lua"
+	},
+	{
+		"files": "**/*.py",
+		"pattern": "(?<![\\w-])core/text/engine/repo_paths\\.lua(?![\\w])",
+		"new": "core/text/_generated/repo_paths.lua"
+	},
+	{
+		"files": "**/*.md",
+		"pattern": "(?<![\\w-])core/text/engine/repo_paths\\.lua(?![\\w])",
+		"new": "core/text/_generated/repo_paths.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "'core',\\s*'text',\\s*'engine',\\s*'repo_paths\\.lua'",
+		"new": "'core', 'text', '_generated', 'repo_paths.lua'"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])core\\.text\\.engine\\.unicode_case\\.data(?![\\w.]*\\w)",
+		"new": "core.text._generated.unicode_case_data"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])core/text/engine/unicode_case/data\\.lua(?![\\w])",
+		"new": "core/text/_generated/unicode_case_data.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/text/engine/unicode_case/data\\.lua(?![\\w])",
+		"new": "core/text/_generated/unicode_case_data.lua"
+	},
+	{
+		"files": "**/*.sh",
+		"pattern": "(?<![\\w-])core/text/engine/unicode_case/data\\.lua(?![\\w])",
+		"new": "core/text/_generated/unicode_case_data.lua"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])core\\.ui\\.engine\\.native_theme_data(?![\\w.]*\\w)",
+		"new": "core.ui._generated.native_theme_data"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])core/ui/engine/native_theme_data\\.lua(?![\\w])",
+		"new": "core/ui/_generated/native_theme_data.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/ui/engine/native_theme_data\\.lua(?![\\w])",
+		"new": "core/ui/_generated/native_theme_data.lua"
+	},
+	{
+		"files": "**/*.sh",
+		"pattern": "(?<![\\w-])core/ui/engine/native_theme_data\\.lua(?![\\w])",
+		"new": "core/ui/_generated/native_theme_data.lua"
+	},
+	{
+		"files": "**/*.toml",
+		"pattern": "(?<![\\w-])core/ui/engine/native_theme_data\\.lua(?![\\w])",
+		"new": "core/ui/_generated/native_theme_data.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "'core',\\s*'ui',\\s*'engine',\\s*'native_theme_data\\.lua'",
+		"new": "'core', 'ui', '_generated', 'native_theme_data.lua'"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])core\\.ui\\.engine\\.window_titles(?![\\w.]*\\w)",
+		"new": "core.ui._generated.window_titles"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w.])core\\.ui\\.engine\\.window_titles(?![\\w.]*\\w)",
+		"new": "core.ui._generated.window_titles"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])core/ui/engine/window_titles\\.lua(?![\\w])",
+		"new": "core/ui/_generated/window_titles.lua"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])diagnostics\\.engine\\.adapter_errors(?![\\w.]*\\w)",
+		"new": "diagnostics._generated.adapter_errors"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])diagnostics/engine/adapter_errors\\.lua(?![\\w])",
+		"new": "diagnostics/_generated/adapter_errors.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])diagnostics/engine/adapter_errors\\.lua(?![\\w])",
+		"new": "diagnostics/_generated/adapter_errors.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "'diagnostics',\\s*'engine',\\s*'adapter_errors\\.lua'",
+		"new": "'diagnostics', '_generated', 'adapter_errors.lua'"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])diagnostics\\.engine\\.reports\\.sent_secret_limits(?![\\w.]*\\w)",
+		"new": "diagnostics._generated.sent_secret_limits"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])diagnostics/engine/reports/sent_secret_limits\\.lua(?![\\w])",
+		"new": "diagnostics/_generated/sent_secret_limits.lua"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])menu/data/menu_manifest\\.json(?![\\w])",
+		"new": "menu/_generated/menu_manifest.json"
+	},
+	{
+		"files": "**/*.ahk",
+		"pattern": "(?<![\\w-])menu/data/menu_manifest\\.json(?![\\w])",
+		"new": "menu/_generated/menu_manifest.json"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])menu/data/menu_manifest\\.json(?![\\w])",
+		"new": "menu/_generated/menu_manifest.json"
+	},
+	{
+		"files": "**/*.js",
+		"pattern": "(?<![\\w-])menu/data/menu_manifest\\.json(?![\\w])",
+		"new": "menu/_generated/menu_manifest.json"
+	},
+	{
+		"files": "**/*.mjs",
+		"pattern": "(?<![\\w-])menu/data/menu_manifest\\.json(?![\\w])",
+		"new": "menu/_generated/menu_manifest.json"
+	},
+	{
+		"files": "**/*.sh",
+		"pattern": "(?<![\\w-])menu/data/menu_manifest\\.json(?![\\w])",
+		"new": "menu/_generated/menu_manifest.json"
+	},
+	{
+		"files": "**/*.md",
+		"pattern": "(?<![\\w-])menu/data/menu_manifest\\.json(?![\\w])",
+		"new": "menu/_generated/menu_manifest.json"
+	},
+	{
+		"files": "**/*.ahk",
+		"pattern": "(?<![\\w-])menu\\\\data\\\\menu_manifest\\.json(?![\\w])",
+		"new": "menu\\_generated\\menu_manifest.json"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "'menu',\\s*'data',\\s*'menu_manifest\\.json'",
+		"new": "'menu', '_generated', 'menu_manifest.json'"
+	},
+	{
+		"files": "**/*.ahk",
+		"pattern": "(?<![\\w-])menu/data/startup_tray_projection\\.ahk(?![\\w])",
+		"new": "menu/_generated/startup_tray_projection.ahk"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])menu/data/startup_tray_projection\\.ahk(?![\\w])",
+		"new": "menu/_generated/startup_tray_projection.ahk"
+	},
+	{
+		"files": "**/*.js",
+		"pattern": "(?<![\\w-])menu/data/startup_tray_projection\\.ahk(?![\\w])",
+		"new": "menu/_generated/startup_tray_projection.ahk"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])menu/data/row_icons/apps/",
+		"new": "menu/_generated/row_icons/apps/"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])menu/data/row_icons/flags/",
+		"new": "menu/_generated/row_icons/flags/"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])menu/data/row_icons/flags/",
+		"new": "menu/_generated/row_icons/flags/"
+	},
+	{
+		"files": "**/*.md",
+		"pattern": "(?<![\\w-])menu/data/row_icons/flags/",
+		"new": "menu/_generated/row_icons/flags/"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])platform\\.input\\.keycodes\\.key_names_data(?![\\w.]*\\w)",
+		"new": "platform._generated.key_names_data"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])platform/input/keycodes/key_names_data\\.lua(?![\\w])",
+		"new": "platform/_generated/key_names_data.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "'platform',\\s*'input',\\s*'keycodes',\\s*'key_names_data\\.lua'",
+		"new": "'platform', '_generated', 'key_names_data.lua'"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])settings\\.engine\\.features\\.manifest_data(?![\\w.]*\\w)",
+		"new": "settings._generated.manifest_data"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])settings/engine/features/manifest_data\\.lua(?![\\w])",
+		"new": "settings/_generated/manifest_data.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])settings/engine/features/manifest_data\\.lua(?![\\w])",
+		"new": "settings/_generated/manifest_data.lua"
+	},
+	{
+		"files": "**/*.js",
+		"pattern": "(?<![\\w-])settings/engine/features/manifest_data\\.lua(?![\\w])",
+		"new": "settings/_generated/manifest_data.lua"
+	},
+	{
+		"files": "**/*.sh",
+		"pattern": "(?<![\\w-])settings/engine/features/manifest_data\\.lua(?![\\w])",
+		"new": "settings/_generated/manifest_data.lua"
+	},
+	{
+		"files": "**/*.md",
+		"pattern": "(?<![\\w-])settings/engine/features/manifest_data\\.lua(?![\\w])",
+		"new": "settings/_generated/manifest_data.lua"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])settings\\.engine\\.keys(?![\\w.]*\\w)",
+		"new": "settings._generated.keys"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w.])settings\\.engine\\.keys(?![\\w.]*\\w)",
+		"new": "settings._generated.keys"
+	},
+	{
+		"files": "**/*.js",
+		"pattern": "(?<![\\w.])settings\\.engine\\.keys(?![\\w.]*\\w)",
+		"new": "settings._generated.keys"
+	},
+	{
+		"files": "**/*.md",
+		"pattern": "(?<![\\w.])settings\\.engine\\.keys(?![\\w.]*\\w)",
+		"new": "settings._generated.keys"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])settings/engine/keys\\.lua(?![\\w])",
+		"new": "settings/_generated/keys.lua"
+	},
+	{
+		"files": "**/*.md",
+		"pattern": "(?<![\\w-])settings/engine/keys\\.lua(?![\\w])",
+		"new": "settings/_generated/keys.lua"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w.])settings\\.engine\\.value_schema_data(?![\\w.]*\\w)",
+		"new": "settings._generated.value_schema_data"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])settings/engine/value_schema_data\\.lua(?![\\w])",
+		"new": "settings/_generated/value_schema_data.lua"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "'settings',\\s*'engine',\\s*'value_schema_data\\.lua'",
+		"new": "'settings', '_generated', 'value_schema_data.lua'"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])tests/corpus/keystats/roi_lowercase_vectors\\.json(?![\\w])",
+		"new": "tests/corpus/keystats/_generated/roi_lowercase_vectors.json"
+	},
+	{
+		"files": "**/*.ahk",
+		"pattern": "(?<![\\w-])tests\\\\corpus\\\\keystats\\\\roi_lowercase_vectors\\.json(?![\\w])",
+		"new": "tests\\corpus\\keystats\\_generated\\roi_lowercase_vectors.json"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])tests/corpus/layouts/composer/composed\\.keylayout(?![\\w])",
+		"new": "tests/corpus/layouts/composer/_generated/composed.keylayout"
+	},
+	{
+		"files": "**/*.ahk",
+		"pattern": "(?<![\\w-])tests\\\\corpus\\\\layouts\\\\composer\\\\composed\\.keylayout(?![\\w])",
+		"new": "tests\\corpus\\layouts\\composer\\_generated\\composed.keylayout"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])tests/corpus/layouts/source/emulation\\.json(?![\\w])",
+		"new": "tests/corpus/layouts/source/_generated/emulation.json"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])tray/data/ergopti_tray_black\\.png(?![\\w])",
+		"new": "tray/_generated/ergopti_tray_black.png"
+	},
+	{
+		"files": "**/*.lua",
+		"pattern": "(?<![\\w-])tray/data/ergopti_tray_paused\\.png(?![\\w])",
+		"new": "tray/_generated/ergopti_tray_paused.png"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])tray/data/ergopti_tray_paused\\.png(?![\\w])",
+		"new": "tray/_generated/ergopti_tray_paused.png"
+	},
+	{
+		"files": "**/*.sh",
+		"pattern": "(?<![\\w-])tray/data/ergopti_tray_paused\\.png(?![\\w])",
+		"new": "tray/_generated/ergopti_tray_paused.png"
+	},
+	{
+		"files": "**/*.md",
+		"pattern": "(?<![\\w-])tray/data/ergopti_tray_paused\\.png(?![\\w])",
+		"new": "tray/_generated/ergopti_tray_paused.png"
+	},
+	{
+		"files": "**/*.cjs",
+		"pattern": "(?<![\\w-])ui/value_check\\.js(?![\\w])",
+		"new": "ui/_generated/value_check.js"
+	},
+	{
+		"files": "**/*.js",
+		"pattern": "(?<![\\w-])ui/value_check\\.js(?![\\w])",
+		"new": "ui/_generated/value_check.js"
+	},
+	{
+		"files": "**/*.ahk",
+		"pattern": "(?<![\\w-])ui\\\\value_check\\.js(?![\\w])",
+		"new": "ui\\_generated\\value_check.js"
+	}
+]
