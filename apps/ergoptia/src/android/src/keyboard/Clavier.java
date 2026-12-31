@@ -20,6 +20,7 @@ import android.view.inputmethod.SurroundingText;
 import android.widget.AdapterView;
 import android.widget.FrameLayout;
 import android.widget.ListView;
+import ergopti.hotstrings.Exchange;
 import ergopti.taphold.Event;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +33,7 @@ public class Clavier
 		KeyboardView.Host,
 		Emojis.Host,
 		ClipPage.Host,
+		OwnForm.Host,
 		Clips.Place,
 		ClipTips.To,
 		Captures.Host,
@@ -705,7 +707,6 @@ public class Clavier
 	@Override
 	public void onConfigurationChanged(android.content.res.Configuration c) {
 		closeList();
-		selected.stop();
 		if (attached(c) != attached) plugged(c);
 		turning = true;
 		try {
@@ -1078,7 +1079,6 @@ public class Clavier
 		super.onFinishInputView(end);
 		settle();
 		closeList();
-		selected.stop();
 		if (autofills != null) autofills.clear();
 		remember();
 		if (learnedWords.isDone()) learned().save();
@@ -1167,21 +1167,6 @@ public class Clavier
 			view.invalidate();
 		}
 	};
-
-	/** Lets the keys write in `s`, with no page above them; null gives them back to the application. */
-	void aside(PageInput s) {
-		typing = s;
-		drawable();
-		read = null;
-	}
-
-	boolean writes(PageInput s) {
-		return typing == s;
-	}
-
-	View keys() {
-		return view;
-	}
 
 	/** The keys, the capital and the bar follow a text changed otherwise. */
 	void followed() {
@@ -1483,7 +1468,9 @@ public class Clavier
 			}
 		}
 		if (typing != null || numbers) {
-			put(0, ch);
+			Hotstrings.Edit e = list instanceof OwnForm && ((OwnForm) list).expands() ? fired(before(), ch, true) : null;
+			if (e == null) put(0, ch);
+			else put(e.remove, e.insert);
 			return;
 		}
 		if (chosen) {
@@ -1766,11 +1753,11 @@ public class Clavier
 		v = capsWord.apply(v);
 		capsShown();
 		if (v.equals(Hotstrings.MAGIC)) {
-			if (selected.making()) {
-				selected.save();
+			String text = chosen && prose && typing == null ? selected.text() : "";
+			if (!text.isEmpty()) {
+				hotstring(text);
 				return;
 			}
-			if (chosen && prose && typing == null && selected.make()) return;
 		}
 		if (Way.is(v)) {
 			way().takes(v.substring(1));
@@ -1866,10 +1853,6 @@ public class Clavier
 		brushed = null;
 		broken = null;
 		if (way != null) way.end();
-		if (selected.making()) {
-			selected.save();
-			return;
-		}
 		if (combined(null, Board.ENTER)) return;
 		if (typing != null) {
 			((Page) list).entered();
@@ -2156,6 +2139,7 @@ public class Clavier
 		else if (a.equals("copy")) tool(2);
 		else if (a.equals("paste")) tool(3);
 		else if (a.equals("clips")) clips();
+		else if (a.equals("addhotstring")) hotstring();
 		else if (a.equals("speak")) speak();
 		else if (a.equals("voice")) voice();
 		else if (a.equals("stand")) stands();
@@ -2500,10 +2484,6 @@ public class Clavier
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
 		view.ready(!secret && typing == null && usable(hotstrings) && expansion(before(), Hotstrings.MAGIC, false) != null);
-		if (selected.making()) {
-			selected.ask(l);
-			return;
-		}
 		if (suites != null) suites.offers(l);
 		if (physical.offers(l)) return;
 		if (!notice.isEmpty()) {
@@ -2817,7 +2797,7 @@ public class Clavier
 		done();
 	}
 
-	/** A word the bar offers: a long press asks whether to learn it, or to forget it for good. */
+	/** A word the bar offers: a long press learns it, forgets it for good, or makes a hotstring of it. */
 	private abstract class Word extends Tip {
 
 		Word(final String s) {
@@ -2830,12 +2810,12 @@ public class Clavier
 		}
 	}
 
-	/** The word just typed, between quotes beside its correction: a long press learns it, unless it is known. */
+	/** The word just typed, between quotes beside its correction: a long press learns it unless it is known, or makes a hotstring of it. */
 	private abstract class AsTyped extends Tip {
 
 		AsTyped(final String s) {
 			super("", "« " + s + " »", null);
-			if (learnable(s)) held = new Runnable() {
+			held = new Runnable() {
 				public void run() {
 					held(s, false);
 				}
@@ -2875,6 +2855,24 @@ public class Clavier
 					learned().ban(s);
 					words.forget(s);
 					tips();
+				}
+			}
+		);
+		held(l, s);
+	}
+
+	/** What a long press on a copied text offers. */
+	@Override
+	public void held(String text) {
+		held(new ArrayList<Tip>(), text);
+	}
+
+	/** Shows what a long press offers, with the hotstring that would write this text, and the way back. */
+	private void held(List<Tip> l, final String text) {
+		l.add(
+			new Tip("", Shared.Texts.OWN_NEW, null) {
+				public void run() {
+					hotstring(text.trim());
 				}
 			}
 		);
@@ -3790,6 +3788,46 @@ public class Clavier
 		clips.tidy();
 		list = new ClipPage(this, clips, this, view.colors, view.getWidth());
 		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.high()));
+	}
+
+	/** Asks for a hotstring of what is selected, else of the word before the cursor, else of what was copied last. */
+	private void hotstring() {
+		String copied = "";
+		for (Clips.Clip c : clips.all)
+			if (c.picture.isEmpty() && !c.sensitive && c.text.length() <= Shared.Typing.SELECTION_LONGEST) {
+				copied = c.text;
+				break;
+			}
+		hotstring(OwnForm.first(selected.text(), before(), copied));
+	}
+
+	/** Opens the form that adds a hotstring writing this text. */
+	void hotstring(String text) {
+		if (secret) {
+			said(Shared.Texts.OWN_NOT_HERE);
+			return;
+		}
+		view.stop();
+		closeList();
+		raise();
+		OwnForm form = new OwnForm(this, this, view.colors, view.getWidth(), Mine.read(Store.mine(this)), text);
+		list = form;
+		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.high()));
+		form.begin();
+	}
+
+	@Override
+	public void keep(Exchange.Entry added, List<Exchange.Entry> replaced) {
+		List<Exchange.Entry> all = new ArrayList<Exchange.Entry>();
+		for (Exchange.Entry e : Mine.read(Store.mine(this))) {
+			boolean stays = true;
+			for (Exchange.Entry r : replaced) stays &= !r.trigger.equals(e.trigger);
+			if (stays) all.add(e);
+		}
+		all.add(added);
+		Store.prefs(this).edit().putString("mine", Mine.write(all)).apply();
+		close();
+		said(Shared.Texts.OWN_ADDED_NOW.replace("{trigger}", added.trigger));
 	}
 
 	@Override

@@ -352,7 +352,7 @@ public class PhysicalTest extends Bench {
 				public void run() {}
 			}
 		);
-		k.aside(s);
+		k.typing(s);
 		k.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, 30));
 		Assert.assertFalse(v.alone);
 	}

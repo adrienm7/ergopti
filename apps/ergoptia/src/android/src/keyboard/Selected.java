@@ -3,7 +3,6 @@ package keyboard;
 import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
-import ergopti.hotstrings.Exchange;
 import java.text.Normalizer;
 import java.util.List;
 
@@ -18,9 +17,6 @@ final class Selected {
 	private static final char NO_BREAK = '\u00a0';
 
 	private final Clavier k;
-	/** The abbreviation being typed for `text`, or null. */
-	private PageInput input;
-	private String text;
 
 	Selected(Clavier k) {
 		this.k = k;
@@ -61,6 +57,11 @@ final class Selected {
 
 	// ----- The bar -----
 
+	/** The text a hotstring is made of; nothing when none is selected, or when the bar offers nothing for one. */
+	String text() {
+		return Store.prefs(k).getBoolean(ON, Shared.Defaults.SELECTED) ? selection().trim() : "";
+	}
+
 	private String selection() {
 		InputConnection c = k.field();
 		CharSequence s = c == null ? null : c.getSelectedText(0);
@@ -74,7 +75,7 @@ final class Selected {
 		if (s.trim().isEmpty()) return false;
 		Tip star = new Tip("", "Hotstring", null) {
 			public void run() {
-				make();
+				k.hotstring(text());
 			}
 		};
 		star.left = Hotstrings.MAGIC;
@@ -126,73 +127,9 @@ final class Selected {
 		k.followed();
 	}
 
-	// ----- A hotstring of the selection -----
-
-	boolean making() {
-		return input != null && k.writes(input);
-	}
-
-	/** Asks for the abbreviation of the selection. False when nothing is selected. */
-	boolean make() {
-		String s = Store.prefs(k).getBoolean(ON, Shared.Defaults.SELECTED) ? selection().trim() : "";
-		if (s.isEmpty()) return false;
-		text = s;
-		input = new PageInput(
-			k.keys(),
-			new Runnable() {
-				public void run() {
-					k.followed();
-				}
-			}
-		);
-		k.aside(input);
-		k.followed();
-		return true;
-	}
-
-	/** The bar while the abbreviation is typed: what it will write, and the way out. */
-	void ask(List<Tip> l) {
-		final String s = input.toString().trim();
-		l.add(
-			new Tip("", "Annuler", null) {
-				public void run() {
-					stop();
-					k.followed();
-				}
-			}
-		);
-		l.add(
-			new Tip("", s.isEmpty() ? "Abréviation à taper…" : s + Hotstrings.MAGIC + " → " + one(text), null) {
-				public void run() {
-					save();
-				}
-			}
-		);
-	}
-
 	/** A text on one line, short enough for the bar. */
 	static String one(String s) {
 		String t = s.replaceAll("\\s+", " ");
 		return t.length() > SHOWN ? t.substring(0, SHOWN).trim() + "…" : t;
-	}
-
-	/** Keeps the hotstring; one of the same abbreviation gives its place. */
-	void save() {
-		String s = input.toString().trim();
-		if (s.isEmpty()) return;
-		String key = s + Hotstrings.MAGIC;
-		List<Exchange.Entry> all = Mine.read(Store.mine(k));
-		for (int i = all.size() - 1; i >= 0; i--) if (all.get(i).trigger.equals(key)) all.remove(i);
-		all.add(new Exchange.Entry(key, text));
-		Store.prefs(k).edit().putString("mine", Mine.write(all)).apply();
-		stop();
-		k.said(key + " écrit maintenant ce texte");
-	}
-
-	void stop() {
-		if (input == null) return;
-		if (making()) k.aside(null);
-		input = null;
-		text = null;
 	}
 }

@@ -13,6 +13,8 @@ final class ClipTips {
 		void picture(Clips.Clip k);
 		/** Writes this text in place of the last letters. */
 		void instead(int letters, String text);
+		/** A copied text that the bar offers was held. */
+		void held(String text);
 	}
 
 	private static final int PARTS = 3;
@@ -137,6 +139,12 @@ final class ClipTips {
 		};
 		t.icon = icon;
 		t.whole = icon.equals(Icons.CODE);
+		// A code serves once, and nothing private is written by an abbreviation.
+		if (!t.whole && !icon.equals(Icons.LOCK)) t.held = new Runnable() {
+			public void run() {
+				to.held(text);
+			}
+		};
 		return t;
 	}
 }

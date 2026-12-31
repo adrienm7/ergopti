@@ -105,9 +105,9 @@ public class EnterTest extends Bench {
 	@Test
 	public void onAnotherPageOrTurnedOffItIsPlain() throws Exception {
 		open(LINES, EditorInfo.IME_ACTION_SEND);
-		k.aside(new PageInput(v, () -> {}));
+		k.act("addhotstring");
 		Assert.assertEquals(Icons.ENTER, sign());
-		k.aside(null);
+		k.close();
 		Assert.assertEquals(Icons.SEND, sign());
 		Store.prefs(k).edit().putBoolean(Enter.ON, false).commit();
 		open(LINES, EditorInfo.IME_ACTION_SEND);

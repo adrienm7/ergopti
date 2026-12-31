@@ -186,13 +186,27 @@ final class TypistLimitsTests: XCTestCase {
 		XCTAssertEqual(typist.addresses?.all, ["anne@exemple.fr"], "without its @, it is an address no more")
 	}
 
+	/// A copied text may become a hotstring, unless it is a code or private.
+	func testACopiedTextMakesAHotstring() throws {
+		let typist = try typist(words: nil)
+		func answers(_ text: String, isPrivate: Bool = false) -> [Typist.Answer] {
+			var tip = Tip(label: text, kind: .copied(text), removed: "")
+			tip.isPrivate = isPrivate
+			return typist.answers(tip)
+		}
+		XCTAssertEqual(answers("bien à toi"), [.hotstring("bien à toi"), .keep])
+		XCTAssertEqual(answers("bien à toi", isPrivate: true), [])
+		XCTAssertEqual(answers("482913"), [])
+		XCTAssertEqual(typist.answers(Tip(label: "3", kind: .sum, removed: "")), [])
+	}
+
 	func testAnAddressNoLongerWantedIsForgotten() throws {
 		let typist = try typist(words: Fixtures.words())
 		typist.addresses = Addresses(["anne@exemple.fr", "paul@exemple.fr"], rules: .init(most: 5, shortest: 1, domains: []))
 		typist.options.isAddress = true
 		type("anne", typist)
 		let tip = try XCTUnwrap(typist.tips().first)
-		XCTAssertEqual(typist.answers(tip), [.forget("anne@exemple.fr"), .keep])
+		XCTAssertEqual(typist.answers(tip), [.forget("anne@exemple.fr"), .hotstring("anne@exemple.fr"), .keep])
 		typist.answer(.forget(tip.label), tip)
 		XCTAssertEqual(typist.addresses?.all, ["paul@exemple.fr"])
 		XCTAssertEqual(typist.tips(), [])
@@ -321,7 +335,7 @@ final class TypistLimitsTests: XCTestCase {
 		typist.moved()
 		let tips = typist.tips()
 		let typed = try XCTUnwrap(tips.first { $0.label == "« reglle »" })
-		XCTAssertEqual(typist.answers(typed), [.learn("reglle"), .keep])
+		XCTAssertEqual(typist.answers(typed), [.learn("reglle"), .hotstring("reglle"), .keep])
 		for tip in tips where tip != typed { XCTAssertEqual(typist.answers(tip), [], tip.label) }
 		XCTAssertEqual(typist.answers(Tip(label: "x", kind: .instead(after: "x"), removed: "x")), [])
 		typist.answer(.keep, typed)

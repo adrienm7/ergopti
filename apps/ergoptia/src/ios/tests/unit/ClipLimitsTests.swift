@@ -21,6 +21,7 @@ final class ClipLimitsTests: XCTestCase {
 		var all = try clips()
 		all.add("mot\nde passe", isSensitive: true, now: 0)
 		func shown(masks: Bool) -> [Tip] { all.offers(1, hasParts: true, cleans: true, hasSensitive: true, masks: masks) }
+		XCTAssertEqual(shown(masks: false).map(\.isPrivate), [true], "no hotstring is made of it")
 		XCTAssertEqual(shown(masks: false).map(\.label), ["mot de passe"])
 		XCTAssertEqual(shown(masks: true).map(\.label), [Clips.dots])
 		XCTAssertEqual(shown(masks: true).map(\.kind), [.copied("mot\nde passe")], "the dots write the copy itself")

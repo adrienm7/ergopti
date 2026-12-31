@@ -224,6 +224,35 @@ final class KeyboardModelTests: XCTestCase {
 		empty.take(without)
 		XCTAssertEqual(field.before, "oui ")
 	}
+	/// The bar and ★ make a hotstring of the selected text, and leave it as it is.
+	func testASelectedTextMakesAHotstring() throws {
+		for (isOn, selected) in [(true, "12 rue des Lilas"), (false, "12 rue des Lilas"), (true, nil)] as [(Bool, String?)] {
+			let model = try model { $0["selected"] = .flag(isOn) }
+			field.before = "oui "
+			model.start(.text)
+			field.selected = selected
+			let isOffered = isOn && selected != nil
+			XCTAssertEqual(model.typist.tips().first?.kind == .adds(selected ?? ""), isOffered)
+			XCTAssertEqual(model.press(Key(kind: .star), time: 0), isOffered ? .addHotstring : nil)
+			if isOffered { XCTAssertEqual([field.selected, field.before], [selected, "oui "]) }
+		}
+		XCTAssertEqual(try model().act("addhotstring", time: 0), .addHotstring)
+	}
+	/// Other hotstrings of the user write from the next key on.
+	func testAddedHotstringsWriteAtOnce() throws {
+		let model = try model()
+		field.before = ""
+		model.start(.text)
+		var settings = model.settings
+		settings.hotstrings = [Settings.Own(trigger: "zq★", output: "ajouté")]
+		let hotstrings = Hotstrings()
+		hotstrings.add("zq★", "ajouté", .immediate, priority: Hotstrings.ownPriority)
+		model.use(hotstrings, of: settings)
+		for key in ["z", "q"] { model.typist.type(key) }
+		_ = model.press(Key(kind: .star), time: 0)
+		XCTAssertTrue(field.before.hasPrefix("ajouté"), field.before)
+		XCTAssertEqual(model.settings.hotstrings, settings.hotstrings)
+	}
 	/// Nearly a second between two letters: the word is meant, for who asks for it.
 	func testAWordSpelledSlowlyIsMeant() throws {
 		for (isOn, apart, written) in [(true, 1.0, "maisno "), (false, 1.0, "maison "), (true, 0.2, "maison ")] {

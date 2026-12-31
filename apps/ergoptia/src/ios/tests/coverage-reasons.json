@@ -84,7 +84,7 @@
 				"why": "comma"
 			},
 			{
-				"at": "case .pad, .signals: preconditionFailure(\"\\(tip.kind) is no text\")",
+				"at": "case .adds, .pad, .signals: preconditionFailure(\"\\(tip.kind) is no text\")",
 				"missed": 1,
 				"why": "caller"
 			}

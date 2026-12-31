@@ -61,6 +61,8 @@ public struct Tip: Equatable, Sendable {
 		case lesson
 		/// The selected text changed: the text to write in its place, which the label only names.
 		case changed(String)
+		/// Not a text: the way to a hotstring that writes this one, which is selected.
+		case adds(String)
 		/// Not a text: the way back to the digits of a field that takes only them.
 		case pad
 		/// Not a text either: the signals that wait on the big keys, and what they lead to.
@@ -73,6 +75,8 @@ public struct Tip: Equatable, Sendable {
 	public let removed: String
 	/// The key the user chose to end a word, when it writes this one.
 	fileprivate(set) var taker: Typist.Options.Taker?
+	/// Whether it is a private copy, which nothing keeps.
+	var isPrivate = false
 
 	init(label: String, kind: Kind, removed: String) { (self.label, self.kind, self.removed) = (label, kind, removed) }
 
@@ -274,7 +278,7 @@ public final class Typist {
 	public var options = Options()
 	/// The dead key that waits for its letter.
 	public private(set) var deadKey: String?
-	let hotstrings: Hotstrings
+	var hotstrings: Hotstrings { didSet { lessons = Lessons(hotstrings) } }
 	let words: WordService?
 	let rules: TypingRules
 	private weak var target: TextTarget?
@@ -1075,7 +1079,10 @@ public final class Typist {
 		guard options.takesWords else { return [] }
 		if options.changesSelection, options.isProse, let text = target?.selected {
 			let changes = Selection.changes(text, rules.selection)
-			if !changes.isEmpty { return changes.map { Tip(label: $0.label, kind: .changed($0.text), removed: "") } }
+			if !changes.isEmpty {
+				return [Tip(label: "Hotstring", kind: .adds(text), removed: "")]
+					+ changes.map { Tip(label: $0.label, kind: .changed($0.text), removed: "") }
+			}
 		}
 		let line = line
 		if let around = around(line) { return around }
@@ -1170,31 +1177,35 @@ public final class Typist {
 		}
 	}
 
+	/// Whether the bar offers to make a hotstring of what is selected.
+	var offersHotstring: Bool { target?.selected != nil && tips().contains { if case .adds = $0.kind { true } else { false } } }
+
 	/// What a long press on an offer may do.
 	public enum Answer: Equatable, Sendable {
 		/// The word is one of the user's own from now on.
 		case learn(String)
 		/// It is never offered again.
 		case forget(String)
+		/// A hotstring will write it.
+		case hotstring(String)
 		/// Nothing changes.
 		case keep
 	}
 
-	/// What a long press on an offer asks, or nothing when it does nothing.
+	/// What a long press on an offer asks, or nothing when it does nothing. A code serves once, and nothing private is
+	/// written by an abbreviation.
 	public func answers(_ tip: Tip) -> [Answer] {
 		switch tip.kind {
-		case .word: return learning(tip.label) + [.forget(tip.label), .keep]
-		case .address: return [.forget(tip.label), .keep]
+		case .word: return learning(tip.label) + [.forget(tip.label), .hotstring(tip.label), .keep]
+		case .address: return [.forget(tip.label), .hotstring(tip.label), .keep]
+		case .copied(let text): return tip.isWhole || tip.isPrivate ? [] : [.hotstring(text), .keep]
 		case .keep: return typed(tip.removed)
 		case .instead(let after): return mended[tip.removed + after].map { tip.label == "« \($0) »" ? typed($0) : [] } ?? []
 		default: return []
 		}
 	}
 
-	private func typed(_ word: String) -> [Answer] {
-		let answers = learning(word)
-		return answers.isEmpty ? [] : answers + [.keep]
-	}
+	private func typed(_ word: String) -> [Answer] { learning(word) + [.hotstring(word), .keep] }
 
 	private func learning(_ word: String) -> [Answer] {
 		guard options.learns, let words, words.takes(word), !words.knows(word), !names.has(word) else { return [] }
@@ -1206,7 +1217,8 @@ public final class Typist {
 		switch answer {
 		case .learn(let word): words?.keep(word)
 		case .forget(let text): if tip.kind == .address { addresses?.forget(text) } else { words?.ban(text) }
-		case .keep: break
+		// The screen opens the form.
+		case .hotstring, .keep: break
 		}
 	}
 
@@ -1245,7 +1257,7 @@ public final class Typist {
 			// iOS selects nothing for a keyboard: Shift still finds the text before the cursor.
 			recased = text
 			return
-		case .pad, .signals: preconditionFailure("\(tip.kind) is no text")
+		case .adds, .pad, .signals: preconditionFailure("\(tip.kind) is no text")
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .address:
 			put(tip.removed.utf16.count, tip.label)

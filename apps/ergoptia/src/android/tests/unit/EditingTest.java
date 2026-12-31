@@ -142,37 +142,6 @@ public class EditingTest extends Bench {
 		Assert.assertFalse(bar(), bar().contains(":Hotstring;"));
 	}
 
-	/** A text selected, ★, an abbreviation, ★: from then on the abbreviation writes the text. */
-	@Test
-	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
-	public void hotstringOfTheSelection() throws Exception {
-		start(1170);
-		ready();
-		k.f.commitText("12 rue des Lilas\n44000 Nantes", 1);
-		select(0, 29);
-		k.value("★");
-		Assert.assertEquals(":Annuler;:Abréviation à taper…;", bar());
-		write("adr");
-		Assert.assertEquals(":Annuler;:adr★ → 12 rue des Lilas…;", bar());
-		eq("12 rue des Lilas\n44000 Nantes");
-		lay();
-		shot(fr, "selection_hotstring");
-		Assert.assertEquals("The way out has room", 2, ((java.util.List<?>) g("tipBoxes")).size());
-		k.value("★");
-		org.robolectric.shadows.ShadowLooper.idleMainLooper();
-		select(29, 29);
-		k.f.e.clear();
-		write("adr★");
-		eq("12 rue des Lilas\n44000 Nantes ");
-		// Given up: the keys write in the application again.
-		select(0, 5);
-		k.value("★");
-		tip("Annuler").run();
-		select(30, 30);
-		write("ok");
-		eq("12 rue des Lilas\n44000 Nantes ok");
-	}
-
 	/** The button that reads the text aloud says that a password never is. */
 	@Test
 	public void aPasswordIsNotReadAloud() throws Exception {
@@ -185,7 +154,7 @@ public class EditingTest extends Bench {
 		Assert.assertTrue(bar(), bar().contains("La lecture est coupée dans les mots de passe"));
 	}
 
-	/** Nothing selected, no field or no abbreviation: nothing is written, nor kept. */
+	/** Nothing selected, no field or an option turned off: there is no text for a hotstring. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void nothingToMakeAHotstringOf() throws Exception {
@@ -193,32 +162,25 @@ public class EditingTest extends Bench {
 		ready();
 		k.f.commitText("un texte", 1);
 		Selected s = new Selected(k);
-		Assert.assertFalse("nothing is selected", s.make());
-		String mine = Store.mine(k);
+		Assert.assertEquals("nothing is selected", "", s.text());
 		select(3, 8);
-		k.value("★");
-		k.value("★");
-		Assert.assertEquals(":Annuler;:Abréviation à taper…;", bar());
-		Assert.assertEquals(mine, Store.mine(k));
-		tip("Annuler").run();
-		select(8, 8);
-		select(3, 8);
+		Assert.assertEquals("texte", s.text());
 		Tip change = tip("« »");
 		Fake field = k.f;
 		k.f = null;
 		change.run();
-		Assert.assertFalse("no field", s.make());
+		Assert.assertEquals("no field", "", s.text());
 		k.f = field;
 		eq("un texte");
 		Store.prefs(k).edit().putBoolean(Selected.ON, false).commit();
-		Assert.assertFalse("turned off", s.make());
+		Assert.assertEquals("turned off", "", s.text());
 		Store.prefs(k).edit().putBoolean(Selected.ON, true).commit();
 		StringBuilder all = new StringBuilder();
 		for (int i = 0; i < 6000; i++) all.append('a');
 		k.f.e.clear();
 		k.f.commitText(all, 1);
 		select(0, 6000);
-		Assert.assertFalse("too long to be read at each move", s.make());
+		Assert.assertEquals("too long to be read at each move", "", s.text());
 	}
 
 	private static String grown(String text, int start, int end) {

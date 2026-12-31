@@ -73,8 +73,15 @@ public class RandomTest extends Bench {
 		}
 	}
 
+	/** Whether the form that adds a hotstring is over the keys. */
+	private boolean formed() {
+		return fr.getChildAt(fr.getChildCount() - 1) instanceof OwnForm;
+	}
+
 	/** Everything the keyboard can do to a text. */
 	void change(Random r) throws Exception {
+		// The form that ★ opens over a selection takes what is typed: it is given up before long, for the field to change again.
+		if (formed() && r.nextInt(3) == 0) k.close();
 		int what = r.nextInt(20);
 		int n = k.f.e.length();
 		if (what < 9) k.value(SNIPPETS[r.nextInt(SNIPPETS.length)]);
@@ -128,8 +135,8 @@ public class RandomTest extends Bench {
 				did.append(" [").append(k.f.e).append("]");
 				whole(did.toString(), k.f.e);
 			}
-			// ★ over a selection asks for its abbreviation: that is given up first, or Undo would go there.
-			for (Tip t : new ArrayList<>(v.tips)) if (t.label.equals("Annuler")) t.run();
+			// Undo would go in the form that ★ opened over a selection.
+			if (formed()) k.close();
 			String to = k.f.e.toString();
 			for (int i = 0; i < 60; i++) k.tool(0);
 			Assert.assertEquals(did.toString(), from, k.f.e.toString());

@@ -215,6 +215,8 @@ public struct Settings: Equatable, Sendable {
 		var forgottenTouches: Date?
 		/// The same for the typing statistics.
 		var forgottenStatistics: Date?
+		/// When the last hotstring taken from the keyboard was added there.
+		var addedTaken: Double?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
 		var turns: [String: Int]?
 		/// The layouts used last, the last one first.
@@ -502,7 +504,7 @@ public struct Settings: Equatable, Sendable {
 		saved = other.saved
 		(saved.forgotten, saved.forgottenAddresses, saved.forgottenCopies) = (now.forgotten, now.forgottenAddresses, now.forgottenCopies)
 		(saved.forgottenStatistics, saved.forgottenTouches) = (now.forgottenStatistics, now.forgottenTouches)
-		saved.turns = now.turns
+		(saved.addedTaken, saved.turns) = (now.addedTaken, now.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 
@@ -510,7 +512,8 @@ public struct Settings: Equatable, Sendable {
 	public mutating func reset() {
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
-			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns)
+			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics,
+			addedTaken: saved.addedTaken, turns: saved.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

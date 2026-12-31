@@ -223,47 +223,20 @@ public class AidsLimitsTest extends Bench {
 	}
 
 	@Test
-	public void aHotstringOfTheSelection() throws Exception {
+	public void theTextOfAHotstring() throws Exception {
 		start(1170);
 		ready();
 		Selected s = (Selected) f(k, "selected");
-		Assert.assertFalse(s.making());
-		Assert.assertFalse("nothing is selected", s.make());
 		selects("   ");
-		Assert.assertFalse("spaces alone", s.make());
+		Assert.assertEquals("spaces alone", "", s.text());
 		selects(new String(new char[6000]).replace('\0', 'a'));
-		Assert.assertFalse("a whole page", s.make());
+		Assert.assertEquals("a whole page", "", s.text());
 		prefs().edit().putBoolean(Selected.ON, false).commit();
 		selects("bonne journée");
-		Assert.assertFalse("turned off", s.make());
+		Assert.assertEquals("turned off", "", s.text());
 		Assert.assertFalse(s.offer(new ArrayList<Tip>()));
-		prefs().edit().putBoolean(Selected.ON, true).putString("mine", "bj★ = ancien\nqs★ = qui sait\nno line\n").commit();
-		Assert.assertTrue(s.make());
-		Assert.assertTrue(s.making());
-		Assert.assertTrue(bar(), bar().contains("Abréviation à taper…"));
-		s.save();
-		Assert.assertTrue("nothing typed yet", s.making());
-		k.value("b");
-		for (String v : new String[] { " ", "=", " ", "c" }) k.value(v);
-		Assert.assertTrue(bar(), bar().contains("b = c★ → bonne journée"));
-		for (int i = 0; i < 4; i++) k.back();
-		k.value("j");
-		Assert.assertTrue(bar(), bar().contains("bj★ → bonne journée"));
-		s.save();
-		Assert.assertFalse(s.making());
-		List<String> kept = new ArrayList<>();
-		for (ergopti.hotstrings.Exchange.Entry e : Mine.read(Store.mine(k)))
-			kept.add(e.trigger + " " + e.output + " " + e.flags);
-		Assert.assertEquals("[qs★ qui sait 3, bj★ bonne journée 3]", kept.toString());
-		// Another page took the keys: they are not taken from it.
-		selects("autre");
-		Assert.assertTrue(s.make());
-		PageInput other = new PageInput(k.keys(), () -> {});
-		k.aside(other);
-		Assert.assertFalse(s.making());
-		s.stop();
-		Assert.assertTrue(k.writes(other));
-		k.aside(null);
+		prefs().edit().putBoolean(Selected.ON, true).commit();
+		Assert.assertEquals("bonne journée", s.text());
 	}
 
 	/** The application goes, or tells nothing of its text: what was asked changes what it can. */

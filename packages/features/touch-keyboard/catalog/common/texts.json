@@ -254,6 +254,7 @@
 		"new": "Nouvelle hotstring",
 		"change": "Changer la hotstring",
 		"trigger": "Abréviation, par exemple adr",
+		"triggerShort": "Abréviation",
 		"output": "Texte complet",
 		"needsBoth": "Il faut une abréviation et un texte",
 		"final": "Résultat final",
@@ -290,6 +291,18 @@
 		"written": "Hotstrings enregistrées dans un fichier",
 		"damaged": "Rien n’a changé : ce fichier est abîmé à la ligne {line}",
 		"unread": "Rien n’a changé : le fichier ne s’ouvre pas ({why})",
-		"unwritten": "Le fichier n’a pas pu être écrit ({why})"
+		"unwritten": "Le fichier n’a pas pu être écrit ({why})",
+		"star": "Ajouter ★",
+		"addOne": "Ajouter",
+		"replaceOne": "Remplacer",
+		"cancel": "Fermer sans ajouter",
+		"free": "Abréviation libre",
+		"taken": "Déjà utilisée : {text}",
+		"shorter": "{trigger} part avant la fin de celle-ci",
+		"longer": "Celle-ci part avant la fin de {trigger}",
+		"proposed": "Prendre {trigger} comme abréviation",
+		"addedNow": "{trigger} écrit maintenant ce texte",
+		"notHere": "Pas de nouvelle hotstring dans un champ secret",
+		"keyboardOnly": "Sans l’accès complet, iOS garde dans le clavier celles qui y sont ajoutées : elles s’écrivent, mais cette page ne les voit pas."
 	}
 }

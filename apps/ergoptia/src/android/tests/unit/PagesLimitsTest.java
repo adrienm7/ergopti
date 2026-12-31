@@ -210,7 +210,7 @@ public class PagesLimitsTest extends Bench {
 		press(p, "Changer le nom");
 		press(p, "Annuler");
 		Assert.assertEquals(name, clips().all.get(0).name);
-		Assert.assertTrue(k.writes((PageInput) in(p, "search")));
+		Assert.assertSame(in(p, "search"), f(k, "typing"));
 		actions(p, 0);
 		press(p, "Groupe");
 		press(p, "Aucun groupe");
@@ -293,7 +293,7 @@ public class PagesLimitsTest extends Bench {
 		p.filtered();
 		settle();
 		for (int i = 0; i < 2; i++) ((View) in(p, "field")).performClick();
-		Assert.assertTrue(k.writes((PageInput) in(p, "search")));
+		Assert.assertSame(in(p, "search"), f(k, "typing"));
 		actions(p, 0);
 		press(p, "Groupe");
 		press(p, "Aucun groupe");

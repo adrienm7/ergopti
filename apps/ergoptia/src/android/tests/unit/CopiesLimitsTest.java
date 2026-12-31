@@ -57,6 +57,12 @@ public class CopiesLimitsTest implements Clips.Place, ClipTips.To {
 		done.add("picture " + k.mime);
 	}
 
+	@Override
+	public void held(String text) {
+		done.add("held " + text);
+	}
+
+	@Override
 	public void instead(int letters, String text) {
 		done.add(letters + " " + text);
 	}

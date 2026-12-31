@@ -68,6 +68,10 @@ enum Store {
 	/// The same numbers for the app to show: the keyboard writes them there only with full access.
 	private static var sharedStatisticsFile: URL { shared.appendingPathComponent(statisticsName) }
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
+	/// The hotstrings added over the keys, and the same for the app to take: the keyboard writes them there only with full access.
+	private static let addedName = "added.json"
+	private static var addedFile: URL { ownFolder.appendingPathComponent(addedName) }
+	private static var sharedAddedFile: URL { shared.appendingPathComponent(addedName) }
 	private static var thumbsFile: URL { ownFolder.appendingPathComponent("thumbs.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
@@ -175,6 +179,35 @@ enum Store {
 	static func date(_ file: URL) -> Date? {
 		try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
 	}
+
+	// ======= Hotstrings added over the keys =======
+
+	/// Those the app has not taken yet, for the keyboard, which gives them to the app as soon as iOS lets it.
+	static func added(_ settings: Settings, isShared: Bool) -> AddedHotstrings {
+		let added = settings.left(of: json(addedFile, AddedHotstrings.self) ?? AddedHotstrings())
+		if isShared, !added.isEmpty, sharedAdded() != added {
+			do { try save(added, isShared: true) } catch { log.error("the hotstrings added are not given to the app: \(error)") }
+		}
+		return added
+	}
+
+	/// Keeps one more.
+	/// - Returns: All those the app has not taken yet.
+	static func add(_ entry: Settings.Own, inPlaceOf replaced: [Settings.Own], _ settings: Settings, isShared: Bool) throws -> AddedHotstrings {
+		var added = added(settings, isShared: false)
+		added.add(entry, inPlaceOf: replaced, now: Date().timeIntervalSinceReferenceDate)
+		try save(added, isShared: isShared)
+		return added
+	}
+
+	private static func save(_ added: AddedHotstrings, isShared: Bool) throws {
+		let json = try JSONEncoder().encode(added)
+		try json.write(to: addedFile, options: .atomic)
+		if isShared { try json.write(to: sharedAddedFile, options: .atomic) }
+	}
+
+	/// What the keyboard gave the app last. It is a copy: the keyboard writes it again.
+	static func sharedAdded() -> AddedHotstrings { json(sharedAddedFile, AddedHotstrings.self, movesAside: false) ?? AddedHotstrings() }
 
 	// ======= Layouts =======
 

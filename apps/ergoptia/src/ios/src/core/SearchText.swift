@@ -1,6 +1,6 @@
 // apps/ergoptia/src/ios/src/core/SearchText.swift
 
-/// What is typed in the search of a page: the keys write there instead of the application.
+/// What is typed in a field of a page, its search most often: the keys write there instead of the application.
 public final class SearchText: TextTarget {
 	public private(set) var before = ""
 	public private(set) var after = ""
@@ -10,11 +10,28 @@ public final class SearchText: TextTarget {
 	/// Called by Enter, which ends no line here.
 	public var onEnter: (() -> Void)?
 
-	public init() {}
+	/// Whether it is a text and no search: the hotstrings write in it, and Enter begins a line.
+	public let isText: Bool
+
+	public init(isText: Bool = false) { self.isText = isText }
 
 	public var text: String { before + after }
 
+	/// The text as a drawn field shows it: the bar of a cursor tells where the keys write now.
+	public func shown(isLive: Bool) -> String { isLive ? "\(before)|\(after)" : text }
+
+	/// Takes the place of all there was.
+	public func set(_ text: String) {
+		(before, after) = (text, "")
+		onChange?(text)
+	}
+
 	public func insert(_ text: String) {
+		if isText {
+			before += text
+			onChange?(self.text)
+			return
+		}
 		let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
 		before += lines.joined()
 		if lines.count > 1 { onEnter?() } else { onChange?(self.text) }

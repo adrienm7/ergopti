@@ -374,21 +374,14 @@ public class GlideTest extends Bench {
 		Assert.assertEquals(written, k.f.e.length());
 	}
 
-	/** The search of a page takes its letters one by one: a finger that slides there is a tap. */
+	/** The field of a page takes its letters one by one: a finger that slides there is a tap. */
 	@Test
 	public void aSearchIsNotDrawn() throws Exception {
 		open();
 		Assert.assertTrue(v.drawable);
-		k.aside(
-			new PageInput(
-				v,
-				new Runnable() {
-					public void run() {}
-				}
-			)
-		);
+		k.act("addhotstring");
 		Assert.assertFalse(v.drawable);
-		k.aside(null);
+		k.close();
 		Assert.assertTrue(v.drawable);
 	}
 

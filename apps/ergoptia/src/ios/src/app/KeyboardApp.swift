@@ -8,7 +8,12 @@ struct KeyboardApp: App {
 	@StateObject private var model = AppModel()
 
 	var body: some Scene {
-		WindowGroup { HomeView().environmentObject(model) }
+		WindowGroup {
+			HomeView().environmentObject(model)
+				.onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+					model.takeAdded()
+				}
+		}
 	}
 }
 
@@ -75,6 +80,7 @@ final class AppModel: ObservableObject {
 				try Store.save(slower: slower > 0 ? slower : 1)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
+			if settings.take(Store.sharedAdded()) { try Store.save(settings) }
 			Store.followBackups(settings)
 			previous = Store.previous(catalog)
 			self.settings = settings
@@ -111,6 +117,12 @@ final class AppModel: ObservableObject {
 			try Store.save(picture: GroundView.prepared(photo))
 		}
 	#endif
+
+	/// Takes the hotstrings added over the keys while the app was away.
+	func takeAdded() {
+		var settings = settings
+		if settings.take(Store.sharedAdded()) { self.settings = settings }
+	}
 
 	/// Follows the screen. A phone that was folded or opened shows another keyboard, so the pages change the sizes of that
 	/// one; a phone that was only turned leaves the way the user picked.

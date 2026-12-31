@@ -60,6 +60,8 @@ public enum KeyAction: Equatable, Sendable {
 	case deleteWordForward
 	/// Types with the layout used before this one.
 	case lastLayout
+	/// Opens the form that adds a hotstring.
+	case addHotstring
 }
 
 /// The state of the keyboard between two touches: its page, its layers, its
@@ -174,6 +176,13 @@ public final class KeyboardModel {
 		typist.options.sums = settings.flag("sums")
 		typist.options.recases = settings.flag("shiftCase")
 		(typist.options.knowsAddresses, typist.options.learnsAddresses) = (settings.flag("mail"), settings.flag("mailLearn"))
+	}
+
+	/// Writes with other hotstrings of the user's own from now on.
+	public func use(_ hotstrings: Hotstrings, of settings: Settings) {
+		self.settings.hotstrings = settings.hotstrings
+		hotstrings.links = settings.number("hotLinks")
+		typist.hotstrings = hotstrings
 	}
 
 	/// Changes a setting over the keys, and notes it among those the keyboard keeps for itself.
@@ -585,6 +594,7 @@ public final class KeyboardModel {
 	public func act(_ action: String, time: Double) -> KeyAction? {
 		switch action {
 		case "lastlayout": return .lastLayout
+		case "addhotstring": return .addHotstring
 		case "deletestart", "deleteend":
 			typist.eraseLine(toEnd: action == "deleteend")
 			capitalize()
@@ -625,7 +635,10 @@ public final class KeyboardModel {
 		case .space:
 			typist.type(typist.layout.value("Space", level ?? self.level) ?? " ")
 			leaveSigns()
-		case .star: typist.type(Hotstrings.magic)
+		case .star:
+			// Over a selection it makes a hotstring of it: nothing there is an abbreviation to end.
+			if typist.offersHotstring { return .addHotstring }
+			typist.type(Hotstrings.magic)
 		case .tab: typist.type("\t")
 		case .enter: typist.enter()
 		case .back:

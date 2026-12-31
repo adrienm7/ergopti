@@ -134,5 +134,8 @@ public class ReadingEdgesTest {
 		public void picture(Clips.Clip k) {}
 
 		public void instead(int letters, String text) {}
+
+		@Override
+		public void held(String text) {}
 	}
 }

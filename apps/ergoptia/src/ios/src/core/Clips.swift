@@ -146,7 +146,10 @@ public struct Clips: Sendable {
 	public func offers(_ now: Double, hasParts: Bool, cleans: Bool, hasSensitive: Bool, masks: Bool) -> [Tip] {
 		guard let clip = fresh(now) else { return [] }
 		if clip.isSensitive == true {
-			return hasSensitive ? [Tip(label: masks ? Clips.dots : Clips.brief(clip.text), kind: .copied(clip.text), removed: "")] : []
+			guard hasSensitive else { return [] }
+			var tip = Tip(label: masks ? Clips.dots : Clips.brief(clip.text), kind: .copied(clip.text), removed: "")
+			tip.isPrivate = true
+			return [tip]
 		}
 		let whole = cleans ? rules.clean(clip.text) : clip.text
 		let parts = hasParts ? rules.parts(of: whole).prefix(Clips.mostParts).map { Tip(label: $0.text, kind: .copied($0.text), removed: "") } : []

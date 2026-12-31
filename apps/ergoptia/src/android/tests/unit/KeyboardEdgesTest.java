@@ -779,7 +779,7 @@ public class KeyboardEdgesTest extends Bench {
 		}
 	}
 
-	/** The star over a selection begins an abbreviation: only in prose, not in a page, and when the user wants it. */
+	/** The star over a selection asks for a hotstring of it: only in prose, not in a page, and when the user wants it. */
 	@Test
 	public void theStarOverASelection() throws Exception {
 		open();
@@ -793,9 +793,8 @@ public class KeyboardEdgesTest extends Bench {
 			if (how.equals("page")) put("typing", new PageInput(v, () -> {}));
 			p.edit().putBoolean(ReflectionHelpers.getStaticField(Selected.class, "ON"), !how.equals("off")).commit();
 			k.value(Hotstrings.MAGIC);
-			Selected x = (Selected) of("selected");
-			assertEquals(how, how.equals("prose"), x.making());
-			x.stop();
+			assertEquals(how, how.equals("prose"), of("list") instanceof OwnForm);
+			k.close();
 			put("typing", null);
 			put("prose", prose);
 			put("chosen", false);

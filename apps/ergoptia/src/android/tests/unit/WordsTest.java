@@ -335,11 +335,13 @@ public class WordsTest extends Bench {
 			for (int j = 0; j < x.getJSONArray("answers").length(); j++) {
 				String answer = x.getJSONArray("answers").getString(j);
 				expected.append(
-					answer.equals("keep") ? ":Garder;" : (answer.equals("learn") ? ":Apprendre « " : ":Oublier « ") + word + " »;"
+					answer.equals("keep")
+						? ":Garder;"
+						: answer.equals("hotstring")
+							? ":" + Shared.Texts.OWN_NEW + ";"
+							: (answer.equals("learn") ? ":Apprendre « " : ":Oublier « ") + word + " »;"
 				);
 			}
-			Assert.assertEquals(x.toString(), expected.length() > 0, held.held != null);
-			if (held.held == null) continue;
 			held.held.run();
 			Assert.assertEquals(x.toString(), expected.toString(), bar());
 			v.tips.get(v.tips.size() - 1).run();
@@ -374,11 +376,11 @@ public class WordsTest extends Bench {
 		android.graphics.RectF r = new android.graphics.RectF(tipBox(0));
 		press(0, r);
 		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
-		Assert.assertEquals(":Oublier « bonjour »;:Garder;", bar());
+		Assert.assertEquals(":Oublier « bonjour »;:" + Shared.Texts.OWN_NEW + ";:Garder;", bar());
 		eq("bonj");
 		shot(fr, "forget");
 		press(1, r);
-		v.tips.get(1).run();
+		v.tips.get(2).run();
 		Assert.assertTrue(bar(), bar().contains(":bonjour;"));
 		// A short press writes it once the finger leaves; it is drawn again by then.
 		shot(fr, "forget_kept");

@@ -182,7 +182,7 @@ final class TypistTests: XCTestCase {
 		let tips = typist.tips()
 		XCTAssertEqual(tips.first?.label, "« regle »")
 		// Held, what was typed may be learned; another word is known, and what nothing corrected was typed so.
-		XCTAssertEqual(typist.answers(tips[0]), [.learn("regle"), .keep])
+		XCTAssertEqual(typist.answers(tips[0]), [.learn("regle"), .hotstring("regle"), .keep])
 		XCTAssertEqual(typist.answers(tips[1]), [])
 		XCTAssertEqual(typist.answers(Tip(label: "maison", kind: .instead(after: "son"), removed: "mai")), [])
 		typist.take(tips[0])

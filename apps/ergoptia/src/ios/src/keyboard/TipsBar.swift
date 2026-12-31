@@ -223,11 +223,12 @@ final class TipsBar: UIView {
 		switch answer {
 		case .learn: "Apprendre"
 		case .forget: "Oublier"
+		case .hotstring: Texts.Own.new
 		case .keep: "Garder"
 		}
 	}
 
-	/// Asks whether to learn or to forget an offer, in its place, until the next key.
+	/// Asks whether to learn or to forget an offer, or to make a hotstring of it, in its place, until the next key.
 	private func ask(_ tip: Tip, _ answers: [Typist.Answer]) {
 		shown = nil
 		func button(_ answer: Typist.Answer) -> UIButton {
@@ -235,6 +236,7 @@ final class TipsBar: UIView {
 			let (text, id) = switch answer {
 			case .learn(let word): ("\(name) « \(word) »", "tip-learn")
 			case .forget(let word): ("\(name) « \(word) »", "tip-forget")
+			case .hotstring: (name, "tip-hotstring")
 			case .keep: (name, "tip-keep")
 			}
 			var configuration = UIButton.Configuration.plain()

@@ -322,7 +322,7 @@ Off until it is turned on.
 
 ### Abbreviations on the phone
 
-A few letters and the ★ key write the whole word, and the bar shows it first. Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed. A list of English abbreviations can be turned on. Your own come from the file of a computer and go back to it: what the phone cannot do is named, and nothing you already have is replaced without asking.
+A few letters and the ★ key write the whole word, and the bar shows it first. Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed. A small form over the keys adds one without leaving the application, from the last word, the selected text or a held suggestion. A list of English abbreviations can be turned on. Your own come from the file of a computer and go back to it: what the phone cannot do is named, and nothing you already have is replaced without asking.
 
 For example: bjr★ writes “bonjour”.
 

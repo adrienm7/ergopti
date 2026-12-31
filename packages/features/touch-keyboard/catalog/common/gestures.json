@@ -114,6 +114,10 @@
 			"name": "Presse-papiers"
 		},
 		{
+			"id": "addhotstring",
+			"name": "Ajouter une hotstring"
+		},
+		{
 			"id": "voice",
 			"name": "Dictée"
 		},

@@ -1,0 +1,24 @@
+{
+	"_comment": "What the form over the keys starts with, for every phone keyboard: the text selected, else the last word before the cursor without the signs around it, else what was copied last.",
+	"cases": [
+		{
+			"selected": " 12 rue des Lilas\n",
+			"before": "un mot",
+			"copied": "autre",
+			"text": "12 rue des Lilas"
+		},
+		{ "selected": "", "before": "un mot", "copied": "autre", "text": "mot" },
+		{
+			"selected": "",
+			"before": "un essai « anticonstitutionnellement ! ",
+			"copied": "",
+			"text": "anticonstitutionnellement"
+		},
+		{ "selected": "", "before": "(aujourd’hui)", "copied": "", "text": "aujourd’hui" },
+		{ "selected": "", "before": "écrire à ada@exemple.fr", "copied": "", "text": "ada@exemple.fr" },
+		{ "selected": "", "before": "une ligne\nl’autre", "copied": "", "text": "l’autre" },
+		{ "selected": "", "before": "le 𝕏2 ", "copied": "", "text": "𝕏2" },
+		{ "selected": "", "before": " … 😀 ", "copied": "bien à toi\n", "text": "bien à toi" },
+		{ "selected": "  ", "before": "", "copied": "", "text": "" }
+	]
+}

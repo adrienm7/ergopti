@@ -241,6 +241,7 @@ public enum Texts {
 		public static let new: String = "Nouvelle hotstring"
 		public static let change: String = "Changer la hotstring"
 		public static let trigger: String = "Abréviation, par exemple adr"
+		public static let triggerShort: String = "Abréviation"
 		public static let output: String = "Texte complet"
 		public static let needsBoth: String = "Il faut une abréviation et un texte"
 		public static let final: String = "Résultat final"
@@ -278,6 +279,18 @@ public enum Texts {
 		public static let damaged: String = "Rien n’a changé : ce fichier est abîmé à la ligne {line}"
 		public static let unread: String = "Rien n’a changé : le fichier ne s’ouvre pas ({why})"
 		public static let unwritten: String = "Le fichier n’a pas pu être écrit ({why})"
+		public static let star: String = "Ajouter ★"
+		public static let addOne: String = "Ajouter"
+		public static let replaceOne: String = "Remplacer"
+		public static let cancel: String = "Fermer sans ajouter"
+		public static let free: String = "Abréviation libre"
+		public static let taken: String = "Déjà utilisée : {text}"
+		public static let shorter: String = "{trigger} part avant la fin de celle-ci"
+		public static let longer: String = "Celle-ci part avant la fin de {trigger}"
+		public static let proposed: String = "Prendre {trigger} comme abréviation"
+		public static let addedNow: String = "{trigger} écrit maintenant ce texte"
+		public static let notHere: String = "Pas de nouvelle hotstring dans un champ secret"
+		public static let keyboardOnly: String = "Sans l’accès complet, iOS garde dans le clavier celles qui y sont ajoutées : elles s’écrivent, mais cette page ne les voit pas."
 	}
 
 	public enum Learned {

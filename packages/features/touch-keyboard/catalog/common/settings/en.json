@@ -947,6 +947,7 @@
 		}
 	},
 	"texts": {
+		"Abréviation": "Abbreviation",
 		"Mes hotstrings": "My hotstrings",
 		"Une abréviation, puis Espace ou une ponctuation, écrit le texte complet. Finie par ★, elle part tout de suite.": "An abbreviation, then Space or a punctuation mark, writes the whole text. Ended by ★, it goes at once.",
 		"Ajouter une hotstring": "Add a hotstring",
@@ -989,6 +990,18 @@
 		"Rien n’a changé : le fichier ne s’ouvre pas ({why})": "Nothing changed: the file does not open ({why})",
 		"Le fichier n’a pas pu être écrit ({why})": "The file could not be written ({why})",
 		"Résultat final": "Final result",
-		"Le résultat ne sera pas re-analysé comme déclencheur.": "The result will not be re-parsed as a trigger."
+		"Le résultat ne sera pas re-analysé comme déclencheur.": "The result will not be re-parsed as a trigger.",
+		"Ajouter ★": "Add ★",
+		"Ajouter": "Add",
+		"Remplacer": "Replace",
+		"Fermer sans ajouter": "Close without adding",
+		"Abréviation libre": "Free abbreviation",
+		"Déjà utilisée : {text}": "Already used: {text}",
+		"{trigger} part avant la fin de celle-ci": "{trigger} fires before the end of this one",
+		"Celle-ci part avant la fin de {trigger}": "This one fires before the end of {trigger}",
+		"Prendre {trigger} comme abréviation": "Use {trigger} as the abbreviation",
+		"{trigger} écrit maintenant ce texte": "{trigger} now writes this text",
+		"Pas de nouvelle hotstring dans un champ secret": "No new hotstring in a secret field",
+		"Sans l’accès complet, iOS garde dans le clavier celles qui y sont ajoutées : elles s’écrivent, mais cette page ne les voit pas.": "Without full access, iOS keeps those added in the keyboard there: they are written, but this page does not see them."
 	}
 }

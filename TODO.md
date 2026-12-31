@@ -90,8 +90,8 @@ from the shared catalog.
       vectors prepared at build time are kept only if they find more on real questions; no AI model in the application.
 - [ ] **The phone applications in the 21 languages** (`phone_translations`, on `phone-language-files`): French only
       today; the last pass comes once the features above are written.
-- [ ] **Personal hotstrings from a computer to a phone and back, and the « final result » mark on phones**
-      (`android-typing-rest`).
+- [ ] **The page of the personal hotstrings of the computers in the application of both phones** (`android-typing-rest`),
+      in the same file `personal_hotstrings.toml`. The keyboards already add one with a form over their keys.
 - [ ] **The demonstration extension ships in no application** and becomes the example of a page « Create an extension »,
       in French and English (`leftovers-rest`).
 - [ ] **Our own copy of the German and Dutch noun lists** outside the Git tree, with their authors and license, refreshed

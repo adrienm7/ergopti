@@ -151,6 +151,7 @@ final class SharedCasesTests: XCTestCase {
 		switch answer {
 		case .learn: "learn"
 		case .forget: "forget"
+		case .hotstring: "hotstring"
 		case .keep: "keep"
 		}
 	}
@@ -172,7 +173,7 @@ final class SharedCasesTests: XCTestCase {
 			guard case .learn(let word)? = answers.first else { continue }
 			typist.answer(answers[0], tip)
 			XCTAssertTrue(words.knows(word), "\(word) is known from now on")
-			XCTAssertEqual(typist.answers(tip), [], "\(word) is learned once")
+			XCTAssertEqual(typist.answers(tip), [.hotstring(word), .keep], "\(word) is learned once")
 		}
 	}
 

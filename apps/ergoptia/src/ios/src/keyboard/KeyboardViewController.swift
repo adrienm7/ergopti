@@ -7,32 +7,6 @@ import UIKit
 
 /// The keyboard as iOS starts it: gives the model the text of the app, and the screen what the model says.
 final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate, PageHost {
-	/// The field of the app, as the model writes in it.
-	/// iOS calls a keyboard on its main thread alone, which the shared code cannot know.
-	private final class Target: TextTarget, @unchecked Sendable {
-		private let proxy: @MainActor () -> UITextDocumentProxy
-		/// The search of a page, which takes the keys while it is open.
-		var search: SearchText?
-
-		init(_ proxy: @escaping @MainActor () -> UITextDocumentProxy) { self.proxy = proxy }
-
-		var before: String { search?.before ?? MainActor.assumeIsolated { proxy().documentContextBeforeInput ?? "" } }
-		var after: String { search?.after ?? MainActor.assumeIsolated { proxy().documentContextAfterInput ?? "" } }
-		var selected: String? { search == nil ? MainActor.assumeIsolated { proxy().selectedText } : nil }
-		func insert(_ text: String) {
-			if let search { return search.insert(text) }
-			MainActor.assumeIsolated { proxy().insertText(text) }
-		}
-		func move(_ characters: Int) {
-			if let search { return search.move(characters) }
-			MainActor.assumeIsolated { proxy().adjustTextPosition(byCharacterOffset: characters) }
-		}
-		func deleteBackward() {
-			if let search { return search.deleteBackward() }
-			MainActor.assumeIsolated { proxy().deleteBackward() }
-		}
-	}
-
 	/// What the big keys tell besides what a press does, on the main thread too.
 	private final class Teller: BigKeysScreen, @unchecked Sendable {
 		private weak var owner: KeyboardViewController?
@@ -53,7 +27,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private let remains = Remains()
 	private let opening = Opening()
-	private lazy var target = Target { [unowned self] in textDocumentProxy }
+	private lazy var target = FieldTarget { [unowned self] in textDocumentProxy }
 	private var model: KeyboardModel!
 	private var words: WordService!
 	private var keys: KeyboardView!
@@ -115,6 +89,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			Store.followBackups(settings)
 			choices = Store.choices()
 			settings.follow(choices)
+			settings.follow(Store.added(settings, isShared: hasFullAccess))
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
 			laps.end("settings")
 			let wasDamaged = Store.hasDamagedWords
@@ -253,6 +228,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar.answers = { [weak self] in self?.model.typist.answers($0) ?? [] }
 		bar.onAnswer = { [weak self] answer, tip in
 			self?.model.typist.answer(answer, tip)
+			if case .hotstring(let text) = answer { self?.addHotstring(text) }
 			self?.changed()
 		}
 		bar.onButton = { [weak self] kind in self?.press(kind) }
@@ -290,6 +266,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	private func take(_ tip: Tip) {
+		if case .adds(let text) = tip.kind {
+			addHotstring(text)
+			return changed()
+		}
 		if case .copied = tip.kind { read?.use() }
 		model.take(tip)
 		changed()
@@ -688,6 +668,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .moveLine(let by): move(lineLength(by))
 		case .deleteForward: deleteForward(1)
 		case .deleteWordForward: deleteForward(model.nextWord)
+		case .addHotstring: addHotstring()
 		case .lastLayout: if let last = model.settings.recentLayouts.dropFirst().first { use(layout: last) }
 		}
 	}
@@ -753,18 +734,21 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let isSearching = target.search != nil
 		if !isSearching, !page.isList || pageView?.tag != page.tag { closePage() }
 		if pageView == nil, page.isList {
-			let view = makePage(page)
-			view.tag = page.tag
-			view.host = self
-			view.translatesAutoresizingMaskIntoConstraints = false
-			self.view.addSubview(view)
-			pageView = view
-			place()
+			put(makePage(page), page.tag)
 			DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Memory.log("on a page") }
 		}
 		keys.isHidden = pageView != nil && !isSearching
 		bar.isHidden = isSearching || (pageView == nil && !keys.look.sizes.hasBar)
 		bar.isBesideKeys = pageView == nil
+	}
+
+	private func put(_ page: PageView, _ tag: Int) {
+		page.tag = tag
+		page.host = self
+		page.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(page)
+		pageView = page
+		place()
 	}
 
 	private func closePage() {
@@ -790,7 +774,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let shown = model.page
 		target.search = text
 		listen()
-		if text != nil { model.start(.search) } else {
+		if let text {
+			// The text of a hotstring goes through the others, and nothing else changes it.
+			var manners = FieldManners()
+			(manners.isCode, manners.hasCapitals) = (text.isText, false)
+			model.start(text.isText ? .text : .search, manners)
+		} else {
 			startField()
 			// Closing the search goes back to the list it was opened from.
 			if let list = [Page.emojis, .clips, .layouts].first(where: { $0.tag == page.tag }), !shown.isList { model.show(list) }
@@ -868,6 +857,44 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		} catch {
 			fatalError("the layouts cannot be read: \(error)")
 		}
+	}
+
+	// ======= Hotstrings of the user =======
+
+	/// Opens the form that adds a hotstring.
+	/// - Parameter text: What it writes; by default what is selected, the word before the cursor or the last copy.
+	private func addHotstring(_ text: String? = nil) {
+		guard textDocumentProxy.isSecureTextEntry != true else {
+			saying = Texts.Own.notHere
+			return
+		}
+		let copied = hasFullAccess ? clips.all.first { $0.picture == nil && $0.isSensitive != true }?.text : nil
+		let first = text ?? OwnDraft.first(selected: target.selected ?? "", before: target.before, copied: copied ?? "")
+		let form = OwnForm(OwnDraft(model.settings.hotstrings, output: first), look: look)
+		form.onAdd = { [weak self, weak form] entry, replaced in
+			guard let self, let form else { return }
+			keep(entry, inPlaceOf: replaced)
+			pageSearches(form, nil)
+		}
+		closePage()
+		put(form, OwnForm.tag)
+		form.begin()
+	}
+
+	/// Keeps a hotstring, which the keys write at once.
+	private func keep(_ entry: Settings.Own, inPlaceOf replaced: [Settings.Own]) {
+		var settings = model.settings
+		do {
+			settings.follow(try Store.add(entry, inPlaceOf: replaced, settings, isShared: hasFullAccess))
+		} catch {
+			Store.log.error("hotstring not kept: \(error)")
+			saying = Texts.Own.unwritten.with("why", error.localizedDescription)
+			return
+		}
+		hotstrings = Self.keptHotstrings.value(for: settings) { Store.hotstrings(settings) }
+		hotstrings.read()
+		model.use(hotstrings, of: settings)
+		saying = Texts.Own.addedNow.with("trigger", entry.trigger)
 	}
 
 	// ======= Copied texts =======

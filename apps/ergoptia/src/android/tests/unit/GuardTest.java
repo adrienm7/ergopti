@@ -461,10 +461,10 @@ public class GuardTest {
 		);
 		t.k.onConfigurationChanged(turned);
 		Assert.assertSame(t.k.f, t.k.getCurrentInputConnection());
-		// The same while the bar takes the abbreviation of a hotstring.
+		// The same while the form of a hotstring takes the keys.
 		write("un texte");
 		Selection.setSelection(t.k.f.e, 0, 8);
-		Assert.assertTrue(((Selected) part("selected")).make());
+		t.k.hotstring("un texte");
 		Assert.assertNotSame(t.k.f, t.k.getCurrentInputConnection());
 		t.k.onConfigurationChanged(turned);
 		Assert.assertSame(t.k.f, t.k.getCurrentInputConnection());

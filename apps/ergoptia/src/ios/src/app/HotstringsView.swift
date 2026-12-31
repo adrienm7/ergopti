@@ -57,7 +57,7 @@ struct HotstringsView: View {
 		} header: {
 			Text(Texts.Own.title).aroundRows()
 		} footer: {
-			Text(Texts.Own.intro).aroundRows()
+			Text("\(Texts.Own.intro)\n\n\(Texts.Own.keyboardOnly)").aroundRows()
 		}
 		OwnFileRows()
 		Section {

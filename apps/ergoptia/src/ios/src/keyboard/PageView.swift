@@ -38,11 +38,13 @@ class PageView: UIView {
 	///   - hint: What the search looks for.
 	///   - buttons: What stands beside the search.
 	///   - footer: What stands under the list, away during a search.
-	init(look: Look, hint: String, buttons: [UIView] = [], footer: UIView? = nil) {
+	///   - isSearched: Whether it has a search at all: a form has fields of its own.
+	init(look: Look, hint: String, buttons: [UIView] = [], footer: UIView? = nil, isSearched: Bool = true) {
 		(self.look, self.hint, self.footer) = (look, hint, footer)
 		super.init(frame: .zero)
 		backgroundColor = UIColor(look.palette.back)
 		clipsToBounds = true
+		header.isHidden = !isSearched
 		column.axis = .vertical
 		column.translatesAutoresizingMaskIntoConstraints = false
 		header.spacing = PageView.gap
@@ -127,25 +129,8 @@ class PageView: UIView {
 	}
 
 	private func showField() {
-		let palette = look.palette
-		let dress = palette.dress(.character)
-		var configuration = UIButton.Configuration.filled()
-		configuration.baseBackgroundColor = UIColor(dress.fill)
-		configuration.background.cornerRadius = look.corner
-		configuration.image = UIImage(systemName: question == nil ? "magnifyingglass" : "pencil")
-		configuration.imagePadding = PageView.gap
-		configuration.contentInsets = .init(top: 0, leading: PageView.gap * 2, bottom: 0, trailing: PageView.gap)
-		configuration.titleLineBreakMode = .byTruncatingHead
-		configuration.baseForegroundColor = UIColor(dress.ink)
-		// The bar of a cursor tells where the keys write now.
-		var text = AttributedString(search.map { "\($0.before)|\($0.after)" } ?? hint)
-		text.font = .systemFont(ofSize: PageView.textSize)
-		configuration.attributedTitle = text
-		if search != nil {
-			configuration.background.strokeColor = UIColor(palette.mark)
-			configuration.background.strokeWidth = 2
-		}
-		field.configuration = configuration
+		dress(
+			field, search?.shown(isLive: true) ?? hint, symbol: question == nil ? "magnifyingglass" : "pencil", isLive: search != nil)
 		field.accessibilityLabel = question?.hint ?? hint
 		header.arrangedSubviews[1].accessibilityLabel = question == nil ? Texts.Keyboard.closeSearch : Texts.Keyboard.changeNothing
 		field.accessibilityValue = search?.text
@@ -153,6 +138,28 @@ class PageView: UIView {
 	}
 
 	// ======= Parts =======
+
+	/// Draws a field where our keys write, ringed while they do.
+	func dress(_ field: UIButton, _ shown: String, symbol: String? = nil, isLive: Bool) {
+		let palette = look.palette
+		let dress = palette.dress(.character)
+		var configuration = UIButton.Configuration.filled()
+		configuration.baseBackgroundColor = UIColor(dress.fill)
+		configuration.background.cornerRadius = look.corner
+		configuration.image = symbol.flatMap { UIImage(systemName: $0) }
+		configuration.imagePadding = PageView.gap
+		configuration.contentInsets = .init(top: 0, leading: PageView.gap * 2, bottom: 0, trailing: PageView.gap)
+		configuration.titleLineBreakMode = .byTruncatingHead
+		configuration.baseForegroundColor = UIColor(dress.ink)
+		var text = AttributedString(shown)
+		text.font = .systemFont(ofSize: PageView.textSize)
+		configuration.attributedTitle = text
+		if isLive {
+			configuration.background.strokeColor = UIColor(palette.mark)
+			configuration.background.strokeWidth = 2
+		}
+		field.configuration = configuration
+	}
 
 	/// A button of a page, drawn as those of the bar.
 	func button(_ symbol: String, _ name: String, id: String, isChosen: Bool = false, _ act: @escaping () -> Void) -> UIButton {
