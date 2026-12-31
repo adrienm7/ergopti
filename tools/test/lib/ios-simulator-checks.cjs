@@ -281,6 +281,12 @@ function checkParts() {
 	);
 	assert.match(source, /slides = slower > 1 \? 3 : 1$/m, 'Apple silicon drags a slider once');
 	assert.equal(source.match(/\.adjust\(/g).length, 1, 'a slider is dragged by slide alone');
+	// The field shows a letter some time after its key is let go: read at once, it lacked the last one (run 52938327436).
+	assert.equal(
+		source.match(/XCTAssertEqual\(text\(/g).length,
+		1,
+		'a text is compared by expect alone, which waits for it'
+	);
 	const tests = testsOf(source);
 	assert.equal(tests.length, source.match(/\bfunc test/g).length, 'each test is read');
 	for (const names of [apple, intel]) {
