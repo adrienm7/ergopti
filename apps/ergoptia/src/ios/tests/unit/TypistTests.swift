@@ -134,6 +134,17 @@ final class TypistTests: XCTestCase {
 		XCTAssertEqual(field.before, "a")
 	}
 
+	/// A web page, or the start of a paragraph in some applications, shows nothing before the cursor: the key did nothing.
+	func testBackspaceErasesWhereTheApplicationShowsNothing() throws {
+		let hidden = Hidden(isShown: false)
+		let typist = try Fixtures.model(hidden, nil).typist
+		hidden.text = "abc"
+		typist.back()
+		XCTAssertEqual(hidden.text, "ab")
+		typist.backWord()
+		XCTAssertEqual(hidden.text, "a", "a word cannot be told: one letter goes")
+	}
+
 	func testAWordIsRemovedWithTheSpacesAfterIt() throws {
 		let typist = try typist()
 		field.before = "un été  "

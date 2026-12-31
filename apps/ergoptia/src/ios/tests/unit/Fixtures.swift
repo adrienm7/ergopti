@@ -41,7 +41,7 @@ enum Fixtures {
 
 	/// A keyboard with its own settings, a few of them changed.
 	static func model(
-		_ field: Field, _ words: WordService?, families: [String] = ["french_magickey"], pause: Pause = NoPause(), touches: Data? = nil,
+		_ field: TextTarget, _ words: WordService?, families: [String] = ["french_magickey"], pause: Pause = NoPause(), touches: Data? = nil,
 		_ change: (inout Settings) -> Void = { _ in }
 	) throws -> KeyboardModel {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
@@ -126,4 +126,18 @@ final class Field: TextTarget {
 		let at = text.index(text.startIndex, offsetBy: before.count + characters)
 		(before, after) = (String(text[..<at]), String(text[at...]))
 	}
+}
+
+/// The text of an application, which may show none of it.
+final class Hidden: TextTarget {
+	var text = ""
+	let isShown: Bool
+	init(isShown: Bool) { self.isShown = isShown }
+
+	var before: String { isShown ? text : "" }
+	let after = ""
+	let selected: String? = nil
+	func insert(_ new: String) { text += new }
+	func deleteBackward() { _ = text.popLast() }
+	func move(_ characters: Int) {}
 }

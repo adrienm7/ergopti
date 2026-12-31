@@ -406,6 +406,8 @@ public final class Typist {
 		(changed.written, changed.removed) = (changed.written + text.unicodeScalars.count, changed.removed + remove)
 		var left = remove
 		var text = text
+		// An application may show nothing of what stands before: Backspace still erases there.
+		if remove == 1, text.isEmpty, target.before.isEmpty { return target.deleteBackward() }
 		for character in target.before.reversed() where left > 0 {
 			target.deleteBackward()
 			left -= character.utf16.count
@@ -761,6 +763,9 @@ public final class Typist {
 		}
 		slides(over: gone)
 	}
+
+	/// Whether the application shows text before the cursor on its line: without any, a word cannot be told.
+	public var hasLine: Bool { !line.isEmpty }
 
 	/// Removes the word before the cursor.
 	public func backWord() {
