@@ -35,6 +35,7 @@ const {
 	carryDerivedPins,
 	followQuotes,
 	quotedLines,
+	resealCopied,
 	resealPins,
 	respelledLines,
 	restampTranslations,
@@ -196,7 +197,9 @@ function replay(group, opts, names) {
 	node(...format);
 	node(repoPaths.abs('tools', 'agents/sync-skills.cjs'), 'write');
 	restampTranslations(ROOT, before, target);
-	console.log(`Hash pins resealed: ${resealPins(ROOT, before, target)}`);
+	const copy = () => node(repoPaths.abs('tools', 'build/mounts/build-module-mounts.cjs'));
+	console.log(`Hash pins resealed: ${resealCopied(ROOT, before, target, copy)}`);
+	stageAll();
 	carryDerivedPins(ROOT, derived, derivedPins(), target);
 	console.log(`After the derived pins: ${resealPins(ROOT, before, target)}`);
 	if (opts.gen) {
