@@ -302,9 +302,7 @@ public class WordsPageTest extends Options {
 		p.edit().putBoolean(Learned.ON, false).commit();
 		a.show(Reglages.WORDS);
 		settle(a);
-		Assert.assertNotNull(
-			says(root(), "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus.")
-		);
+		Assert.assertNotNull(says(root(), "L’apprentissage est désactivé dans les réglages : ces mots ne servent plus."));
 	}
 
 	/** The words of a file join those known: the larger count stays, and what was sent away here stays away. */

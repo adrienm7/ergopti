@@ -155,7 +155,8 @@ assert.match('L’application ne demande pas l’accès à Internet', PROMISE);
 /** What every phone keyboard shares: the only thing of that id at any depth, or undefined. */
 function named(data, id) {
 	if (data === null || typeof data !== 'object') return undefined;
-	if (data.id === id && !Array.isArray(data.in)) return data;
+	// A page or a section may bear the name of its setting, and has no value of its own
+	if (data.id === id && ('default' in data || 'on' in data)) return data;
 	return Object.values(data)
 		.map((part) => named(part, id))
 		.find(Boolean);
@@ -203,7 +204,11 @@ const languages = /String\[\]\[\] ALL = \{([\s\S]*?)\n\t\};/.exec(source('Langua
 const corrected = [...languages.matchAll(/\{ "\w+", "([^"]+)" \}/g)].map(([, name]) => name);
 assert.equal(corrected.length, 7, 'the page says seven languages');
 
-const pages = strings(source('Reglages'), 'PAGES');
+assert.match(source('Reglages'), /String\[\] PAGES = Shared\.Menu\.PAGES_TITLE;/);
+const pages = settings.menu.flatMap(({ title, pages: inside }) => [
+	title,
+	...inside.map((page) => page.title)
+]);
 assert.match(source('Store'), /SHAPES = Shared\.Shapes\.KEYBOARDS_ID;/);
 const shapes = shared('features', 'touch-keyboard', 'catalog', 'common', 'shapes.json').keyboards
 	.length;

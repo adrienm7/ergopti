@@ -2293,7 +2293,7 @@
 				"layout": {
 					"title": "Choisir la disposition",
 					"text": "Elle se cherche par son nom. Un appui sur le nom affiché à gauche de la barre ouvre la même liste. Un appui long sur une disposition montre sa source et ses mesures.",
-					"menu": "Disposition"
+					"menu": "Langues et claviers"
 				},
 				"shape": {
 					"title": "Choisir une forme",
@@ -2303,7 +2303,7 @@
 				"languages": {
 					"title": "Indiquer les langues écrites",
 					"text": "Il suffit d’activer les langues écrites : leurs mots arrivent d’eux-mêmes. Les corrections et les mots proposés suivent la langue de la phrase.",
-					"menu": "Suggestions"
+					"menu": "Mots et correction"
 				},
 				"hotstrings": {
 					"title": "Ajouter une abréviation",
@@ -2313,12 +2313,12 @@
 				"theme": {
 					"title": "Choisir un thème",
 					"text": "« Système » est clair ou sombre, comme le téléphone.",
-					"menu": "Thème et fond"
+					"menu": "Apparence"
 				},
 				"backup": {
 					"title": "Sauvegarder les réglages",
 					"text": "Un fichier exporté permet de les retrouver sur un autre téléphone.",
-					"menu": "Sauvegarde"
+					"menu": "Sauvegarde et réglages"
 				}
 			}
 		},

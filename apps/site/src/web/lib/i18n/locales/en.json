@@ -2293,7 +2293,7 @@
 				"layout": {
 					"title": "Choose your layout",
 					"text": "Search it by name, or press the name at the left of the bar to open the same list. Hold a layout to see its source and its measures.",
-					"menu": "Disposition"
+					"menu": "Langues et claviers"
 				},
 				"shape": {
 					"title": "Choose a shape",
@@ -2303,7 +2303,7 @@
 				"languages": {
 					"title": "Say what you write",
 					"text": "Turn on those you write: their words come by themselves. Corrections and suggestions follow the language of the sentence.",
-					"menu": "Suggestions"
+					"menu": "Mots et correction"
 				},
 				"hotstrings": {
 					"title": "Add an abbreviation",
@@ -2313,12 +2313,12 @@
 				"theme": {
 					"title": "Choose a theme",
 					"text": "“Système” is light or dark, as your phone is.",
-					"menu": "Thème et fond"
+					"menu": "Apparence"
 				},
 				"backup": {
 					"title": "Save your settings",
 					"text": "Export them to a file, to find them again on another phone.",
-					"menu": "Sauvegarde"
+					"menu": "Sauvegarde et réglages"
 				}
 			}
 		},

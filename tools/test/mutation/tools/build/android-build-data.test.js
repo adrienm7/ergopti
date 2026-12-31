@@ -26,7 +26,7 @@ import { sandbox, toolOf } from './lib/phone-tools.js';
 
 const require = createRequire(import.meta.url);
 const { assetsSandbox, item, BOARD } = require('../../../lib/mutation-android-tools-assets.cjs');
-const { plantSharedData, TOUCH } = require('../../../lib/mutation-android-tools-data.cjs');
+const { MENU, plantSharedData, TOUCH } = require('../../../lib/mutation-android-tools-data.cjs');
 const source = (name) => require(repoPaths.abs('ergoptia.android', 'tools', name));
 
 /** The class make-data.cjs writes, some shared files replaced; or a call that fails. */
@@ -39,7 +39,9 @@ function shared(t, files) {
 	});
 	return exports.sharedClass;
 }
-const pages = (...rows) => ({ 'settings/pages': { pages: { main: [{ rows }] }, stored: [] } });
+const pages = (...rows) => ({
+	'settings/pages': { ...MENU, pages: { main: [{ rows }] }, stored: [] }
+});
 
 test('a shared value becomes a constant of its own kind', (t) => {
 	const text = shared(t, {
@@ -83,6 +85,22 @@ test('a setting with a list that is gone, two defaults or two owners stops the b
 	assert.throws(shared(t, pages(row('oneHand', true), row('one_hand', true))), {
 		message: 'settings: one_hand and oneHand are both Shared.Defaults.ONE_HAND'
 	});
+});
+
+test('a page no menu opens and a button that opens none stop the build', (t) => {
+	const settings = { ...MENU, pages: { main: [], lost: [] }, stored: [] };
+	assert.throws(shared(t, { 'settings/pages': settings }), {
+		message: 'settings: no way to lost in the menu'
+	});
+	assert.throws(shared(t, { 'settings/pages': { ...settings, pages: {}, buttons: ['gone'] } }), {
+		message: 'settings: a button leads to no page: gone'
+	});
+	const text = shared(t, pages())();
+	for (const line of [
+		'static final String[] PAGES_ID = { "main" };',
+		'static final String[] BUTTONS = { "main" };'
+	])
+		assert.ok(text.includes(line), line);
 });
 
 test('the settings file knows the usual value of what does not follow another setting', (t) => {

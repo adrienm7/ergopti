@@ -73,8 +73,14 @@ const SHARED = {
 	}
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
+/** One page, which the only button of the bar opens. */
+const MENU = {
+	menu: [{ id: 'main', title: 'Main', help: 'All of it', words: 'everything', pages: [] }],
+	buttons: ['main']
+};
 const PAGES = {
 	stored: [{ id: 'wallpaper', default: '' }],
+	...MENU,
 	pages: {
 		main: [
 			{
@@ -134,4 +140,4 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	);
 }
 
-module.exports = { plantSharedData, TOUCH };
+module.exports = { MENU, plantSharedData, TOUCH };
