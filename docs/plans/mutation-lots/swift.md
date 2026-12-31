@@ -150,6 +150,8 @@ confirms them or not.
 | A write past the file size limit writes what still fits (deduced)                   | set the limit to zero to get a refusal                                                  |
 | A role's ignored SIGTERM reaches the children it starts (deduced)                   | a script of a test ends its own children with SIGKILL                                   |
 | `xctest` is not the program named by the first argument (deduced)                   | ask the Security framework for the running program                                      |
+| Each `SecStaticCode` of the running process keeps its program open (deduced)        | count open files with `openFileCount()`, which leaves that program out                  |
+| A pipe cannot be locked with `flock`, which Linux allows (deduced)                  | expect the refusal of the lock there, and the one of the kind on Linux                  |
 | A protection space may not keep a scheme in capitals (deduced)                      | the PAC test reads what the Mac kept                                                    |
 
 `OwnedRuntimeBuildValidationEntry` refuses every artifact below `/private/var` or
@@ -177,8 +179,7 @@ alone:
 | `ManagedOllamaAPIWorker.swift:245`        | 45          | 0            | 30                |
 | `InstalledPhysicalSourceBridge.swift:134` | 175         | 25           | 30                |
 
-To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
-before the first guard seems to be reported as a refusal; a request of about
+To look at, not proven: a request of about
 12 MB to `OwnedProgramWorker` takes minutes, its line decoder reading the whole
 buffer again after each 4 KB.
 
@@ -344,7 +345,7 @@ counts the mutants that lead to a call only a Mac answers.
 
 The 28 files `OwnedRuntime*`, `OwnedVirtualHID*` and `OwnedVHD*` (`ReportProtocol` had
 no survivor to begin with). Tests only, except the
-four repairs below that the maintainer allowed. Two tools made them possible, both for Linux only (a Mac
+five repairs below that the maintainer allowed. Two tools made them possible, both for Linux only (a Mac
 skips those tests):
 
 - `AdministratorRoom.swift`: a copy of the test process in a namespace and a root
@@ -358,11 +359,11 @@ skips those tests):
 A removed lock is judged without a race too: the test takes the object's own lock
 (through `Mirror`), and the call on another thread must wait for it.
 
-### Faults found, four of them repaired
+### Faults found, five of them repaired
 
-The first four concern code that runs as administrator or starts a helper. Each has a
-commit and a test of its own (`OwnedRuntimeFaultProofTests.swift`), seen red on the
-code before it. None has run on a real Mac yet: try them there first.
+The first four concern code that runs as administrator or starts a helper. Each of the
+five has a commit and a test of its own (`OwnedRuntimeFaultProofTests.swift`, and
+`OwnedRuntimeConsoleTurnsTests.swift` for the fifth), seen red on the code before it. None has run on a real Mac yet: try them there first.
 
 1. `OwnedRuntimeInstallScratch.init` (`067f22f5e9`): a refused copy closed its folder
    numbers twice, the second time perhaps under another thread. `deinit` alone closes
@@ -376,11 +377,13 @@ code before it. None has run on a real Mac yet: try them there first.
 4. `OwnedVirtualHIDDaemonReportStageOwner.retire` (`7560471b27`): an entry removed just
    before a failed look at its folder never had its number closed. The next try does.
 
-The last two are noted only, not repaired:
+5. `OwnedRuntimeUserConsoleOwner.run()` (`1cd88a8c0e`): a stop asked after
+   `requestStart()` and before the child exists was recorded as the failure
+   `admission`. It is no failure any more. Nothing reads `failure()` today, so a user
+   saw nothing of it.
 
-5. `OwnedRuntimeUserConsoleOwner.run()`: a stop asked after `requestStart()` and
-   before the child is prepared is recorded as the failure `admission`. Nothing reads
-   `failure()` today, so a user sees nothing.
+Noted only, not repaired:
+
 6. Never read or never called: `OwnedRuntimePublisherSignature.information(_:role:)`,
    `OwnedRuntimeInstalledPublisher.fixtureObserveOriginalTree`,
    `scriptReturned` of the report's main operation, `publisherAttempted` and
@@ -396,10 +399,10 @@ lines of the file in `swift.survivors.tsv` at `cd196e4de7`, which the older lane
 judged; the other columns are this branch, on Linux. The score leaves out what the compiler
 refuses and what is declared equivalent, one by one, with its reason.
 
-A timeout counted here only when it happened twice. The lane of the repository takes
-one, and this machine stalled once: two mutants declared equivalent then came out as
+A timeout counted here only when it happened twice, as the lane of the repository does
+since. It took one before, and this machine stalled once: two mutants declared equivalent then came out as
 « timeout ». All 492 timeouts were judged again under that rule: 432 stayed, 58 became
-ordinary kills, and those two came out as equivalent again. The rule is not in the lane yet.
+ordinary kills, and those two came out as equivalent again.
 
 | File                                              | Before | Survived | Never reached | Equivalent | Score       |
 | ------------------------------------------------- | ------ | -------- | ------------- | ---------- | ----------- |
