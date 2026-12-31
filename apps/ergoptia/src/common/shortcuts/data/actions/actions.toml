@@ -1503,7 +1503,7 @@ platform = "all"
 [sg_actions.emulated_layout_choose]
 # The layout stored for the binding, « None » included.
 platform = "all"
-parameter = "emulated_layout"
+parameter = "layout_choice"
 
 [sg_actions.learned_words]
 # The words the computer learned (common/ui/learned_words).

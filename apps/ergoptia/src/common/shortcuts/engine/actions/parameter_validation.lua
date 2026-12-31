@@ -51,7 +51,7 @@ function M.validate(spec, value, ports)
 	-- a row the manifest does not hold is refused where the binding is loaded.
 	if spec == "menu_item" then return ports.menu_item(value) end
 	-- « None » reads as an id too.
-	if spec == "emulated_layout" then return require("layouts.engine.emulation.recents").is_id(value) end
+	if spec == "layout_choice" then return require("layouts.engine.emulation.recents").is_id(value) end
 	if UserActionParameter.KINDS[spec] then return UserActionParameter.parse(spec, value) ~= nil end
 	if type(value) ~= "string" or not value:match("^https?://%S+$") then return false end
 	if spec == "search_url" then

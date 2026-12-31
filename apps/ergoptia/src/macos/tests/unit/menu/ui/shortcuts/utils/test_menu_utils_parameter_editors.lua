@@ -229,7 +229,7 @@ helpers.describe("emulated layout editor", function()
 		local switch = { choices = function() return { { value = "none", label = "None" }, { value = "bepo", label = "Bépo" } } end }
 		Fixture.run({ script = { choose = { 2, false } }, modules = { ["layouts.engine.emulation.switch"] = switch } },
 			function(U, seen)
-				local function ask() return U.ask_parameter_value(GESTURES, "emulated_layout_choose", "emulated_layout", "T", "bepo") end
+				local function ask() return U.ask_parameter_value(GESTURES, "emulated_layout_choose", "layout_choice", "T", "bepo") end
 				helpers.assert_eq(ask(), "none")
 				helpers.assert_eq(seen.choose[1].labels, { "Bépo", "None" })
 				helpers.assert_nil(ask(), "canceled")

@@ -190,7 +190,7 @@ GestureValidateActionParameter(ActionName, Value, &ErrorText := "") {
 				return false
 		}
 		; The id only: whether the layout can be emulated is checked when it runs.
-		if (Spec == "emulated_layout") {
+		if (Spec == "layout_choice") {
 				if EmulationSwitch_IdIsValid(Value)
 						return true
 				ErrorText := t("dialog.gestures.param_err_emulated_layout")
@@ -281,7 +281,7 @@ GestureActionParameterPrompt(ActionName) {
 						return t("dialog.gestures.param_workflow")
 				case "menu_item":
 						return t("dialog.gestures.param_menu_item")
-				case "emulated_layout":
+				case "layout_choice":
 						return t("dialog.gestures.param_emulated_layout")
 				case "search_url":
 						return t("dialog.gestures.param_search_url")
@@ -378,7 +378,7 @@ GesturePromptActionParameter(BindingId, ActionName) {
 				return _GesturePickWorkflow(BindingId, ActionName, Title, Prompt, Existing)
 		if (Spec == "menu_item")
 				return _GesturePickMenuItem(BindingId, ActionName, Title, Prompt, Existing)
-		if (Spec == "emulated_layout")
+		if (Spec == "layout_choice")
 				return _GesturePickEmulatedLayout(BindingId, ActionName, Title, Prompt, Existing)
 		loop {
 				; The wrap-pair, shortcut and prompt-choice prompts list a catalogue under their text.

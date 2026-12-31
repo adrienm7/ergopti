@@ -167,7 +167,7 @@ function M.collect(gestures, action, spec, prior)
 	-- A row of the tray, listed by its menu path (menu/ui/command.lua).
 	if spec == "menu_item" then return require("menu.ui.command").ask(title, wording(), prior) end
 	-- A layout of the menu, by its name.
-	if spec == "emulated_layout" then
+	if spec == "layout_choice" then
 		return ChoicePrompt.pick(title, wording(), require("layouts.engine.emulation.switch").choices(), prior)
 	end
 	-- Escaped: a wrap-pair sample such as <…> would be read as Pango markup.

@@ -543,7 +543,7 @@ function M.ask_parameter_value(gestures, action, spec, title, prior)
 	if spec == "apple_shortcut" then return M.ask_apple_shortcut_parameter(gestures, action, title, prior) end
 	if spec == "workflow" then return M.ask_workflow_parameter(gestures, action, title, prior) end
 	if spec == "menu_item" then return M.ask_menu_item_parameter(gestures, action, title, prior) end
-	if spec == "emulated_layout" then return ask_emulated_layout_parameter(gestures, action, title, prior) end
+	if spec == "layout_choice" then return ask_emulated_layout_parameter(gestures, action, title, prior) end
 	local save_btn = i18n.get("button.save")
 	local prompt_ok, button, typed = pcall(dialog.text_prompt,
 		title, prompt, prior, save_btn, i18n.get("button.cancel"))

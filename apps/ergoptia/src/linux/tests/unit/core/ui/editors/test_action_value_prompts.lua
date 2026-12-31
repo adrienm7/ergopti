@@ -267,7 +267,7 @@ helpers.describe("value prompt: the right question for each action (Linux)", fun
 
 	helpers.it("picks an emulated layout by its name", function()
 		with_editor({ "ergol" }, function(editor, world)
-			helpers.assert_eq(editor.collect(world.gestures, "emulated_layout_choose", "emulated_layout", "bepo"), "ergol")
+			helpers.assert_eq(editor.collect(world.gestures, "emulated_layout_choose", "layout_choice", "bepo"), "ergol")
 			helpers.assert_eq({ world.asked[1][1], #world.asked }, { "choice", 1 })
 		end, { ["layouts.engine.emulation.switch"] = function()
 			return { choices = function() return { { value = "bepo", label = "Bépo" }, { value = "ergol", label = "Ergo-L" } } end }

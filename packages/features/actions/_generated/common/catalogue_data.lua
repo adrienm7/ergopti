@@ -384,7 +384,7 @@ return {
 		["eject_all_disks"] = { family = "sg", label_key = "sg_actions.eject_all_disks", platforms = { "hs", "linux" }, requires = { linux = { "tool:lsblk", "tool:udisksctl" } } },
 		["emoji_picker"] = { family = "sg", label_key = "sg_actions.emoji_picker", platforms = { "hs", "linux" } },
 		["empty_trash"] = { family = "sg", label_key = "sg_actions.empty_trash", confirm = true, platforms = { "hs", "linux" }, requires = { linux = { "tool:gio" } } },
-		["emulated_layout_choose"] = { family = "sg", label_key = "sg_actions.emulated_layout_choose", parameter = "emulated_layout", platforms = { "hs", "linux" } },
+		["emulated_layout_choose"] = { family = "sg", label_key = "sg_actions.emulated_layout_choose", parameter = "layout_choice", platforms = { "hs", "linux" } },
 		["emulated_layout_last"] = { family = "sg", label_key = "sg_actions.emulated_layout_last", platforms = { "hs", "linux" } },
 		["emulated_layout_next"] = { family = "sg", label_key = "sg_actions.emulated_layout_next", platforms = { "hs", "linux" } },
 		["emulated_layout_previous"] = { family = "sg", label_key = "sg_actions.emulated_layout_previous", platforms = { "hs", "linux" } },

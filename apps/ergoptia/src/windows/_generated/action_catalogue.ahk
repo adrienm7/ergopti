@@ -342,7 +342,7 @@ GestureActionCatalogueData() {
 	Actions["eject_all_disks"] := { Family: "sg", LabelKey: "sg_actions.eject_all_disks", Parameter: "", Confirm: false }
 	Actions["emoji_picker"] := { Family: "sg", LabelKey: "sg_actions.emoji_picker", Parameter: "", Confirm: false }
 	Actions["empty_trash"] := { Family: "sg", LabelKey: "sg_actions.empty_trash", Parameter: "", Confirm: true }
-	Actions["emulated_layout_choose"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_choose", Parameter: "emulated_layout", Confirm: false }
+	Actions["emulated_layout_choose"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_choose", Parameter: "layout_choice", Confirm: false }
 	Actions["emulated_layout_last"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_last", Parameter: "", Confirm: false }
 	Actions["emulated_layout_next"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_next", Parameter: "", Confirm: false }
 	Actions["emulated_layout_previous"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_previous", Parameter: "", Confirm: false }
