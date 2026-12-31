@@ -319,9 +319,9 @@ _LMR_ExportHost() {
 	try {
 		_KLRSource_LuaExportVendor(Vendor)
 		_LMDB_Watching(Map("FSRead", (*) => false), (*) =>
-			AssertEqual("the export step host identity cannot be read", LayoutEditorWindow_LuaExportHost(Vendor)))
+			AssertEqual(Identifiers.WindowsVendor.LUA_HOST_IDENTITY . " cannot be read", LayoutEditorWindow_LuaExportHost(Vendor)))
 		_LMDB_Watching(Map("FSReadBytesStrict", Locked), (*) => AssertEqual(
-			"the export step host executable cannot be read: locked by another program", LayoutEditorWindow_LuaExportHost(Vendor)))
+			Identifiers.WindowsVendor.LUA_HOST_EXE . " cannot be read: locked by another program", LayoutEditorWindow_LuaExportHost(Vendor)))
 		_LCB_Write(Dir . "step\input.json", "{}")
 		_LMDB_Watching(Map("FSDelete", (*) => false), (*) =>
 			AssertEqual(1, _LSR_Logged("could not be removed", () => _LayEdWin_RemoveExportInput(Dir . "step\input.json")).Length))

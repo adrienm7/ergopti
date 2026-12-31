@@ -50,14 +50,19 @@ _KFS_World(Source) {
 	return World
 }
 
-; Keeps the one-line hotkeys of a file and their criteria: a whole module loads
+; Keeps the functions of a file that create its hotkeys: a whole module loads
 ; collaborators no key needs. A file included by its full path stays: none is
 ; written in a shipped source, so it belongs to the tool that measures it.
 KeyFileOnlyHotkeys(Source) {
-	Kept := ""
-	Loop Parse, Source, "`n", "`r"
-		if RegExMatch(A_LoopField, "^(?:#HotIf\b|#Include [A-Za-z]:|[~$*^!+#<>]*[A-Za-z0-9]+::\s*\S)")
+	Kept := "", Creating := false
+	Loop Parse, Source, "`n", "`r" {
+		if RegExMatch(A_LoopField, "^\w+Hotkeys\(\) \{$")
+			Creating := true
+		if Creating || RegExMatch(A_LoopField, "^#Include [A-Za-z]:")
 			Kept .= A_LoopField . "`n"
+		if (A_LoopField == "}")
+			Creating := false
+	}
 	return Kept
 }
 
