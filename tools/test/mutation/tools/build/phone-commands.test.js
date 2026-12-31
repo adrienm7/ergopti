@@ -159,7 +159,7 @@ test('each iOS command makes the resources first, and the project on a Mac only'
 		measured: async (options) => asked.push(['measured', options]),
 		plain: () => asked.push(['plain'])
 	};
-	const fakes = { '../coverage/phones/swift.cjs': swift };
+	const fakes = { '../../coverage/phones/swift.cjs': swift };
 	for (const [args, platform] of [
 		[['unit'], 'linux'],
 		[['unit', '--raise'], 'linux'],

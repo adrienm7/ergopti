@@ -842,5 +842,10 @@
 		"file": "packages/analysis/corpus/tests/common/unit/conversion_corpus_mutation_test.py",
 		"old": "sys.path.insert(0, str(ROOT / rel(\"tools.build\")))\nsys.path.insert(0, str(Path(__file__).resolve().parents[6] / \"tools/build/tests\"))\n",
 		"new": "sys.path.insert(0, str(ROOT / rel(\"tools.build\", \"tests\")))\n"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/phone-commands.test.js",
+		"old": "'../coverage/phones/swift.cjs'",
+		"new": "'../../coverage/phones/swift.cjs'"
 	}
 ]
