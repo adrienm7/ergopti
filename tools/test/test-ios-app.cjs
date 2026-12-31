@@ -23,6 +23,7 @@
  * 7. « Our keyboard did not appear » was all a run said of an opening that was lost, whether iOS had not
  *    asked for ours or had not waited for it. The log says it (ios-openings.cjs).
  * 8. One Intel Mac took three hours for all the UI tests: they are cut in parts, which must hold each one.
+ * 9. A page used a name it had lost: Linux compiles no file with a screen, and no Mac was asked before dev.
  * ==============================================================================
  */
 
@@ -44,11 +45,13 @@ const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
 const { list, pack, program } = require('./lib/ipa-fixture.cjs');
 const {
+	checkBuild,
 	checkBusiest,
 	checkEarly,
 	checkHidden,
 	checkLines,
 	checkMemory,
+	checkNames,
 	checkOpenings,
 	checkParts,
 	checkQuiet,
@@ -149,7 +152,12 @@ function checkPackageJob() {
 	const { jobs, on } = YAML.parse(
 		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
 	);
-	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'figures', 'ipa']);
+	assert.deepEqual(on.workflow_dispatch.inputs.what.options, [
+		'simulator',
+		'build',
+		'figures',
+		'ipa'
+	]);
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
 	const { machine } = on.workflow_dispatch.inputs;
@@ -444,6 +452,8 @@ checkEarly();
 checkQuiet();
 checkTouchTimes();
 checkParts();
+checkBuild();
+checkNames();
 checkScope();
 checkPlan();
 checkJob();

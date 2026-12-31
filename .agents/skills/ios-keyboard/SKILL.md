@@ -40,7 +40,12 @@ admits (`tools/coverage/phones/`). The rules are those of skill
 `android-keyboard`: a test that checks a result, else the code goes, else a
 reason in `coverage-reasons.json`; `-- --places` and `-- --raise` work alike.
 
-`src/app/`, `src/keyboard/` and `src/shared/` need UIKit: only the simulator
+`src/app/`, `src/keyboard/` and `src/shared/` need UIKit: on Linux `test:ios`
+only finds in them a name nothing declares (`tools/lib/ios-names.cjs`). A name
+of Apple used for the first time goes in `tests/apple-names.txt`. A wrong
+argument or type is found by a Mac alone: `ios-keyboard.yml` with `what: build`
+says it in some minutes, and runs for each push of dev that reaches the app.
+Ask for it before any change of these folders is joined. Only the simulator
 run on Apple silicon notes which of their lines run, and it refuses nothing. The
 job « Add up the lines the simulators ran » lists them by file on the page of the
 run (`tools/coverage/phones/screens.cjs`), the parts added together. iOS starts
