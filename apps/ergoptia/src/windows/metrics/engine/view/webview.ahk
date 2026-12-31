@@ -1348,7 +1348,6 @@ _KLWV_PageSource(which, Entry, Epoch, View) {
 	catch as Err {
 		if _KLWV_OwnsDelivery(which, Entry, Epoch)
 			throw Err
-		return ""
 	}
 }
 

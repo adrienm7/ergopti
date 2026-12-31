@@ -5768,7 +5768,7 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/view/webview.ahk",
-			"source": "if entry.Get(\"full_build_retry_owner\", 0) = Owner {",
+			"source": "if entry && entry.Get(\"full_build_retry_owner\", 0) = Owner {",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The missing owner is only compared by identity with the Map of this retry, and neither number is that Map."

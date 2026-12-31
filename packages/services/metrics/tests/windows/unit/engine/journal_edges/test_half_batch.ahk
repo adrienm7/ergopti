@@ -80,6 +80,51 @@ Test("Half a batch: the next start writes readable rows after it (half-batch)",
 
 _HALF_Batch(Values) => "`n-- === ingest batch x (offset 0 -> 9, 1 entry(ies)) ===`nBEGIN TRANSACTION;`nINSERT INTO t VALUES (" . Values
 
+; What a file of the last batch keeps, and how many bytes go.
+_HALF_Judge(Path, Before, Last, Kept, PieceBytes := 9) {
+	FileDelete(Path), FileAppend(Before . Last, Path, "UTF-8-RAW")
+	Label := StrReplace(SubStr(Before . Last, -60), "`n", "~")
+	AssertExact(StrLen(Before . Last) - StrLen(Before . Kept), KL_DataSqlCutHalfBatch(Path, PieceBytes), Label)
+	AssertExact(Before . Kept, FileRead(Path, "UTF-8-RAW"), Label)
+}
+
+_HALF_Places(Home) {
+	Path := Keystats.data_sql_path
+	Whole := (Values) => _HALF_Batch(Values) . ");`nCOMMIT;`n"
+	; One, two and three texts before the last batch: only an odd count of quotes is an open one
+	for Before in ["-- h`nPRAGMA a;`n", "-- h`n" . Whole("'a'"), "-- h`n" . Whole("'a', 'b'"), "-- h`n" . Whole("'a', 'b', 'c'")] {
+		_HALF_Judge(Path, Before, Whole("'x'"), Whole("'x'"))
+		_HALF_Judge(Path, Before, _HALF_Batch("'x"), "")
+		; The end of a batch, but typed
+		_HALF_Judge(Path, Before, _HALF_Batch("'COMMIT;"), "")
+		_HALF_Judge(Path, Before, _HALF_Batch("'x', 'COMMIT;"), "")
+		_HALF_Judge(Path, Before, Whole("'x'") . "INSERT", Whole("'x'"))
+		_HALF_Judge(Path, Before, _HALF_Batch("'x'") . ");`n", "")
+		; The heading of a batch in other letters is a typed text
+		_HALF_Judge(Path, Before, Whole("'`n-- === INGEST BATCH y'"), Whole("'`n-- === INGEST BATCH y'"))
+	}
+	; Before the first batch each whole statement stays, and one letter more is half of the next
+	for Row in [["PRAGMA a;`nI", "PRAGMA a;`n"], ["PRAGMA a;I", "PRAGMA a;"], ["PRAGMA a;`nPRAGMA b;`n", "PRAGMA a;`nPRAGMA b;`n"],
+			["SELECT ';';`nx", "SELECT ';';`n"], ["PRAGMA a;`nSELECT 'b;", "PRAGMA a;`n"], ["SELECT 'a', 'b;", "SELECT 'a', 'b;"]]
+		_HALF_Judge(Path, "", Row[1], Row[2])
+	; A hole of zeros keeps its place
+	FileDelete(Path), FileAppend("PRAGMA a", Path, "UTF-8-RAW")
+	Fh := FileOpen(Path, "a", "UTF-8-RAW"), Fh.RawWrite(Buffer(4, 0)), Fh.Write(";`nSELECT"), Fh.Close()
+	AssertExact(6, KL_DataSqlCutHalfBatch(Path))
+	AssertEqual(14, FileGetSize(Path))
+}
+Test("Half a batch: only what follows the last whole one goes (half-batch)",
+	JournalHome_Run.Bind(_PGFL_Run.Bind(_HALF_Places)))
+
+_HALF_ShortRead() {
+	Said := ""
+	try _KL_ReadLedgerBytes({RawRead: (*) => 3}, 5)
+	catch Error as Err
+		Said := Err.Message
+	AssertEqual("data.sql could not be read to its end", Said)
+}
+Test("Half a batch: a file that is not read whole is not judged (half-batch)", _HALF_ShortRead)
+
 ; A power cut can leave the reserved end of the file as zeros.
 _HALF_Zeros(Home) {
 	Path := Keystats.data_sql_path, Before := FileRead(Path, "UTF-8")
@@ -99,7 +144,9 @@ _HALF_OlderDamage(Home) {
 		FileAppend(_HALF_Batch("'cut") . _HALF_Batch(Last), Path, "UTF-8-RAW")
 		Before := FileRead(Path, "UTF-8"), Said := _HALF_Start(Home)
 		AssertEqual(Before, FileRead(Path, "UTF-8"), "each byte stays")
+		AssertExact(0, KL_DataSqlCutHalfBatch(Path))
 		AssertContains(Said, "[WARN")
+		AssertFalse(InStr(Said, "Discarded"), "nothing was cut")
 		AssertContains(Said, "data.sql holds an open quote older than its last batch")
 		FileDelete(Path), FileAppend("-- heading`n", Path, "UTF-8")
 	}

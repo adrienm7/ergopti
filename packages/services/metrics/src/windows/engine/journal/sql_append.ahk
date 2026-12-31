@@ -76,36 +76,33 @@ KL_DataSqlRepairTail(Path, Receipt, FlushFn := 0) {
 ; @param PieceBytes {Integer} How much is read at a time.
 ; @returns {Integer} The discarded byte count.
 KL_DataSqlCutHalfBatch(Path, PieceBytes := KeystatsConst.DATA_SQL_SCAN_TAIL_BYTES, FlushFn := 0) {
-	static BATCH := KeystatsConst.BATCH_MARKER
-	; One character a byte: each mark looked for is one byte that no other letter holds
-	Fh := FileOpen(Path, "rw-w", "CP28591")
+	Fh := FileOpen(Path, "rw-w")
 	try {
-		Quotes := 0, Start := 0, Seen := ""
-		while Fh.Pos < Fh.Length {
-			At := Fh.Pos, Piece := _KL_ReadLedgerBytes(Fh, PieceBytes)
-			Quotes += _KL_CountQuotes(Piece)
-			; The mark of a batch can stand across two pieces
-			Seen := SubStr(Seen, 1 - StrLen(BATCH)) . Piece
-			if Mark := InStr(Seen, BATCH, true, -1)
-				Start := At + StrLen(Piece) - StrLen(Seen) + Mark - 1
+		Start := Fh.Length, Last := "", Mark := 0
+		while Start && !Mark {
+			Size := Min(PieceBytes, Start), Start -= Size, Fh.Pos := Start
+			Last := _KL_ReadLedgerBytes(Fh, Size) . Last
+			Mark := InStr(Last, KeystatsConst.BATCH_MARKER, true, -1)
 		}
-		Fh.Pos := Start
-		Last := _KL_ReadLedgerBytes(Fh, Fh.Length - Start), Within := _KL_CountQuotes(Last)
-		if Mod(Quotes - Within, 2) {
+		if Mark
+			Start += Mark - 1, Last := SubStr(Last, Mark)
+		Quotes := 0, Fh.Pos := 0
+		while Fh.Pos < Start
+			Quotes += _KL_CountQuotes(_KL_ReadLedgerBytes(Fh, Min(PieceBytes, Start - Fh.Pos)))
+		if Mod(Quotes, 2) {
 			LoggerWarn("Keystats", "data.sql holds an open quote older than its last batch; it is left as it is.")
 			return 0
 		}
-		End := StrLen(Last) + 1
-		loop
-			End := InStr(SubStr(Last, 1, End - 1), ";", true, -1)
-		until !End || !Mod(_KL_CountQuotes(SubStr(Last, 1, End)), 2)
+		End := InStr(Last, ";", , -1)
+		while End && Mod(_KL_CountQuotes(SubStr(Last, 1, End)), 2)
+			End := InStr(SubStr(Last, 1, End - 1), ";", , -1)
 		; Only its end makes a batch whole; before the first one, each statement is
-		if Start && !(SubStr(Last, 1, End) ~= "COMMIT;$")
+		if Mark && !(SubStr(SubStr(Last, 1, End), -7) == "COMMIT;")
 			End := 0
 		else if SubStr(Last, End + 1, 1) == "`n"
 			End += 1
 		; A file without one whole statement was not written here: it is not emptied
-		if !(Start + End) || _KL_Mig_TailIsTrivia(SubStr(Last, End + 1))
+		if !Start && !End || _KL_Mig_TailIsTrivia(SubStr(Last, End + 1))
 			return 0
 		if !KL_RollbackDataSqlAppend(Fh, Start + End, FlushFn)
 			throw Error("data.sql tail repair could not cut half a batch")
@@ -113,18 +110,19 @@ KL_DataSqlCutHalfBatch(Path, PieceBytes := KeystatsConst.DATA_SQL_SCAN_TAIL_BYTE
 	} finally Fh.Close()
 }
 
-; A piece of the ledger, one character a byte. A hole of zeros reads as blanks: a text
-; function of AutoHotkey would stop at the first.
-; @throws {Error} When less than was asked is given before the end of the file.
+; The next bytes of the ledger, one character each: the marks looked for are bytes that no
+; other letter of UTF-8 holds. A hole of zeros reads as blanks.
+; @throws {Error} When they are not all given.
 _KL_ReadLedgerBytes(Fh, Count) {
-	Wanted := Min(Count, Fh.Length - Fh.Pos), Bytes := Buffer(Wanted)
-	if Fh.RawRead(Bytes) != Wanted
+	Bytes := Buffer(Count)
+	if Fh.RawRead(Bytes) != Count
 		throw Error("data.sql could not be read to its end")
-	return Wanted ? RegExReplace(StrGet(Bytes, Wanted, "CP28591"), "\x00", " ") : ""
+	_KL_BlankZeros(Bytes)
+	return StrGet(Bytes, Count, "CP28591")
 }
 
 _KL_CountQuotes(Text) {
-	StrReplace(Text, "'", , true, &Count)
+	StrReplace(Text, "'", , , &Count)
 	return Count
 }
 

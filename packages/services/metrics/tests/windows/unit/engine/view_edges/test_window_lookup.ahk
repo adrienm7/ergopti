@@ -101,6 +101,16 @@ _VWL_Callers(Home) {
 }
 Test("Open window: one that closes right after it was found (window-lookup)", Dashboard_Run.Bind(_VWL_Callers))
 
+; What is asked for a page that is gone answers no, and nobody calls that an error.
+_VWL_Gone(Home) {
+	for Step in [() => KLWV_RunMaintenance("apps", 4, "nothing", 1, Home.Root), () => KLWV_OnHotstringUsageTerminal("apps", 4, 3, "failed"),
+			() => KLWV_SendRangeTerminal("apps", 4, 3, "failed"), () => KLWV_DeliverIncompleteFull("apps", 4, 0, Home.Root . "absent")] {
+		AssertExact(0, Step(), "step " . A_Index)
+		AssertEqual("", Dashboard_Logged(Home), "step " . A_Index)
+	}
+}
+Test("Open window: a page that is gone is no error (window-lookup)", Dashboard_Run.Bind(_VWL_Gone))
+
 ; The page of an open window that refuses to say its address is a fault of its own.
 _VWL_OpenPageRefuses(Home) {
 	for Step in [() => KLWV_OnNavigationCompleted("apps", 4), () => KLWV_DelayedFirstPush("apps", 4)] {
