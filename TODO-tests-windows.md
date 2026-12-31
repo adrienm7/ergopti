@@ -888,7 +888,7 @@ Account and tester actions (maintainer, from the PC):
       drive.
 - [ ] <!-- field-point: mutation_actions --> **Actions on a real computer:** battery, processor and memory figures on a laptop and on a desktop; move the mouse and click from the keyboard with a second monitor placed left of or above the main one (its place then has negative coordinates), and while Windows refuses the pointer's place, on the lock screen for instance; « New workflow… », then close the editor without saving; a user command whose output holds accents.
 - [ ] <!-- field-point: mutation_test_runners --> **The test runners on this system:** run `node tools/test/ahk-parallel.cjs`, then the same with `--rerun-failures`; `npm run test:ci-readers`; `node tools/test/fetch-real-ollama.cjs` then the proxy relay's « real daemon » case; the screen reader walk with NVDA.
-- [ ] <!-- field-point: mutation_ollama_network --> **Local AI and its network under Windows PowerShell:** local AI on: its server starts and a small model downloads; the same behind an automatic proxy script, then behind a proxy that asks for the Windows login.
+- [ ] <!-- field-point: mutation_ollama_network --> **Local AI and its network on an older Windows:** local AI on: its server starts and a small model downloads; the same behind an automatic proxy script, then behind a proxy that asks for the Windows login.
 
 ## Layout matrix: features still to add (code work)
 

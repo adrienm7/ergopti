@@ -1140,7 +1140,7 @@
 		},
 		{
 			"id": "mutation_ollama_network",
-			"title": "Local AI and its network under Windows PowerShell",
+			"title": "Local AI and its network on an older Windows",
 			"checks": [],
 			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
 		}
