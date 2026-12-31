@@ -3,10 +3,14 @@
 from pathlib import Path
 import hashlib
 import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 SOURCE = Path(__file__).parents[2] / "fixtures/vhd-daemon-report-reference-source.swift.txt"
-OUTPUT = Path(__file__).parents[4] / (
-    "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift"
+OUTPUT = repo_root() / (
+    rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift")
 )
 SOURCE_SHA256 = "224f9583a53ee5c08681f1814737e69203b699092663030e5e05b06feabf65b4"
 DAEMON = (

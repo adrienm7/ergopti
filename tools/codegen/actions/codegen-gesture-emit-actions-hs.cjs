@@ -25,7 +25,7 @@
  * created in the loop captures its own values. The consuming loop can therefore
  * be direct, and this file needs no factory indirection.
  *
- * USAGE:  node tools/codegen/actions/codegen-gesture-emit-actions-hs.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -36,7 +36,7 @@ const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const CATALOGUE = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 const OUT = appPath('macos', '_generated', 'gesture_emit_actions.lua');
 

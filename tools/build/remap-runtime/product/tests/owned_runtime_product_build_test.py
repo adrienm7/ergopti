@@ -13,6 +13,9 @@ import re
 import unittest
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import owned_runtime_product_build as product
 
@@ -159,7 +162,7 @@ class ProductionBuildControls(unittest.TestCase):
                 [argv[i + 1] for i, v in enumerate(argv) if v == "-I"],
                 [
                     str(self.root / "hs-lua-headers"),
-                    str(self.root / "tools/build/remap-runtime/publisher"),
+                    str(self.root / rel("tools.build", "remap-runtime/publisher")),
                 ],
             )
             self.assertIn("-bundle", argv)
@@ -408,7 +411,7 @@ class DaemonReportBuildControls(unittest.TestCase):
 class SwiftRosterClosureControls(unittest.TestCase):
     """Each Swift roster declares the generated identifiers it references."""
 
-    REPOSITORY = Path(__file__).resolve().parents[5]
+    REPOSITORY = repo_root()
 
     def test_rosters_using_identifiers_compile_their_declaration(self):
         # Run 41263664973: LauncherConstants used Identifiers without its file.

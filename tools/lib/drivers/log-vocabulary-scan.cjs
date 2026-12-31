@@ -17,7 +17,7 @@
  *                   (`Logger.evidence`, `LoggerEvidence`) and in the declared
  *                   evidence-record formatters
  *
- * One scanner serves the census (tools/audit/census-log-vocabulary.cjs) and
+ * One scanner serves the census ({tools}/audit/census-log-vocabulary.cjs) and
  * the closed-enum gate (test-logger-scalars-single-source.cjs), so the two
  * cannot disagree about what a literal is.
  *
@@ -30,6 +30,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('../repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -222,7 +223,7 @@ function formatterFields(text, name) {
  * would leave the scan when they moved out of the driver tree.
  */
 function sourceFiles(root, generated) {
-	const driver = 'apps/ergoptia/src';
+	const driver = repoPath('{ergoptia}/src');
 	const source = (f) => SCANNED_EXTENSIONS.test(f) && !EXCLUDED.test(f);
 	const scanned = (f) => source(f) && !generated.has(f);
 	const tracked = execFileSync('git', ['ls-files', '-z', driver], {

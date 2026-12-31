@@ -30,8 +30,11 @@ import json
 import sys
 from pathlib import Path
 
-# Make tools/lib importable (repo root on sys.path) for the shared-tree SSOT.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import repo_root  # noqa: E402  (the generated projection)
+
+# Make {tools.lib} importable (repo root on sys.path) for the shared-tree SSOT.
+sys.path.insert(0, str(repo_root()))
 from tools.lib.paths import shared  # noqa: E402
 
 

@@ -33,7 +33,7 @@
  * 5. Pure data, no runtime JSON: the Hammerspoon keystats requires a Lua table
  *    and never parses the registry on the capture path.
  *
- * USAGE:  node tools/codegen/layouts/codegen-hid-key-identity-hs.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -43,7 +43,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const REGISTRY = appPath('common', 'layouts', 'data', 'keycodes', 'physical_keys.json');
 const HID_USAGES = appPath('common', 'layouts', 'data', 'keycodes', 'hid_usages.json');
 const OUT = appPath('macos', '_generated', 'hid_key_identity.lua');

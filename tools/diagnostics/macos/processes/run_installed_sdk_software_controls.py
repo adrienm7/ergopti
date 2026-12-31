@@ -20,17 +20,30 @@ import time
 from types import SimpleNamespace
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 
 PROVENANCE_SHA256 = "0e354e63b8eb2fc97c6c1dc8b4e0c58cab70b8c7f58f6c8f965b1359f1b4a214"
 INPUTS = {
-    "tools/build/core_sdk/operational_core_source.py": "df6dd210228cddfa6fc62ace1dbb13e111f09f4d16f7437d9e1aa507e2fcd31c",
-    "tools/build/core_sdk/installed_cli_frontend.py": "2196da7a6681dd7b89ba2a6da3f2c819389b4d9b02f133b1db22648e3fbd2b58",
-    "tools/diagnostics/macos/processes/tests/installed_cli_frontend_test.py": "bfc14ddd907d99a25011b55b6ae6fe859153cbdc9a02343c49f4c1763de313fd",
-    "tools/diagnostics/macos/processes/tests/installed_hid_stop_test.py": "b7ae7f82ab745f0deb90e08526b490a1cbeca50e4cdaf6ee940bc70ce212bb3b",
-    "tools/diagnostics/macos/processes/tests/installed_hid_startup_test.py": "95fb68d1fc2365758f1f194e47d05a18f211c88bb2734db71a50eedd2272886c",
+    rel(
+        "tools.build", "core_sdk/operational_core_source.py"
+    ): "35b45858769a13378c7fd57d7a137224293ab025cb763bc4b2a6337dfb433215",
+    rel(
+        "tools.build", "core_sdk/installed_cli_frontend.py"
+    ): "2196da7a6681dd7b89ba2a6da3f2c819389b4d9b02f133b1db22648e3fbd2b58",
+    rel(
+        "tools", "diagnostics/macos/processes/tests/installed_cli_frontend_test.py"
+    ): "bfc14ddd907d99a25011b55b6ae6fe859153cbdc9a02343c49f4c1763de313fd",
+    rel(
+        "tools", "diagnostics/macos/processes/tests/installed_hid_stop_test.py"
+    ): "b7ae7f82ab745f0deb90e08526b490a1cbeca50e4cdaf6ee940bc70ce212bb3b",
+    rel(
+        "tools", "diagnostics/macos/processes/tests/installed_hid_startup_test.py"
+    ): "95fb68d1fc2365758f1f194e47d05a18f211c88bb2734db71a50eedd2272886c",
 }
-PREFIX = "tools/build/core_sdk/source/vendor/vendor/include/pqrs/osx/"
-FIXTURE_PREFIX = "tools/diagnostics/fixtures/installed_sdk/"
+PREFIX = rel("tools.build", "core_sdk/source/vendor/vendor/include/pqrs/osx/")
+FIXTURE_PREFIX = rel("tools", "diagnostics/fixtures/installed_sdk/")
 COUNTS = {"cli": 8, "hid-stop": 6, "hid-startup": 8}
 
 
@@ -125,7 +138,7 @@ def main():
         )
     fixed[FIXTURE_PREFIX + "provenance.json"] = PROVENANCE_SHA256
     inputs = {path: ordinary_input(repository / path, digest) for path, digest in fixed.items()}
-    helper_path = "tools/build/core_sdk/operational_core_source.py"
+    helper_path = rel("tools.build", "core_sdk/operational_core_source.py")
     helper = load(repository / helper_path, inputs[helper_path], "installed_sdk_software_source")
     build, factory, _, _, _ = helper._load_build(repository, deadline)
     projection = factory.prepare_sdk_owned_source(repository, pristine, deadline)
@@ -154,7 +167,7 @@ def main():
         "cli": (
             "installed_cli_frontend_test.py",
             SimpleNamespace(
-                supplier=repository / "tools/build/core_sdk/installed_cli_frontend.py",
+                supplier=repository / rel("tools.build", "core_sdk/installed_cli_frontend.py"),
                 legacy=fixture_root / "legacy_cli_before.cpp.txt",
                 parser_include=vendor,
             ),
@@ -190,7 +203,7 @@ def main():
                 "Software source changed before execution",
             )
         filename, arguments = definitions[name]
-        path = "tools/diagnostics/macos/processes/tests/" + filename
+        path = rel("tools", "diagnostics/macos/processes/tests/") + filename
         actor = load(repository / path, inputs[path], "installed_sdk_software_" + name)
         actor.OPTIONS = arguments
         suite = unittest.defaultTestLoader.loadTestsFromModule(actor)

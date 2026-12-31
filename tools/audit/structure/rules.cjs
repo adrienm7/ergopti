@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Plan Target Rules (Rule B, feature-first)
  * DESCRIPTION:
- * The target tree of docs/design/structure-plan.md, written as data so the
+ * The target tree of {docs}/design/structure-plan.md, written as data so the
  * move map is computed rather than typed. The top level of every driver and
  * of common is one folder per feature a user can name (hotstrings, layouts,
  * ai, metrics, …), plus core/ for the foundations every feature uses and

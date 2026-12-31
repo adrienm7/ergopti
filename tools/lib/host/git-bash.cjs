@@ -29,7 +29,7 @@
  *    name, and takes PATH's bash.
  * 4. A script given as text runs from a private file (spawnBashScript), so
  *    its arguments stay positional parameters and never become shell code.
- * 5. Run as a script (`node tools/lib/host/git-bash.cjs <script.sh> [args...]`) it
+ * 5. Run as a script (`node <this file> <script.sh> [args...]`) it
  *    runs that script with the same bash. npm hands every script line to
  *    cmd.exe on Windows, so an npm script that starts a bare "bash" reaches
  *    WSL from PowerShell; the npm scripts start their bash scripts this way.
@@ -38,6 +38,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('../repo-paths.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -132,7 +133,7 @@ function spawnBashScript(script, args, options = {}) {
  */
 function runScript(argv) {
 	if (argv.length === 0) {
-		console.error('usage: node tools/lib/host/git-bash.cjs <script.sh> [args...]');
+		console.error(repoPath('usage: node {tools.lib}/host/git-bash.cjs <script.sh> [args...]'));
 		return 2;
 	}
 	const bash = bashExecutable();

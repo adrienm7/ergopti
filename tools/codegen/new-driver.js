@@ -21,6 +21,7 @@
  * ==============================================================================
  */
 
+import repoPaths from '../lib/repo-paths.cjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -33,13 +34,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 /**
- * Root of the repository. This file lives in tools/codegen/, so the root is TWO
- * levels up — it was one, which resolved to tools/ and made every path below
- * point into a directory that does not exist.
- */
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
-
-/**
  * Where all drivers live.
  *
  * `static/drivers/` is the pre-reorg location. A husk of it still exists on some
@@ -48,14 +42,14 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
  * scaffold emitted ZERO adapters, and the generated adapters/README.md
  * cheerfully announced "Ports to implement (0)".
  */
-const DRIVERS_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src');
+const DRIVERS_DIR = repoPaths.abs('ergoptia', 'src');
 
 /** Spec sources. Both moved under common/core/ in the same reorg. */
 const PORTS_DIR = path.join(DRIVERS_DIR, 'common', 'core', 'ports');
 const DOMAIN_DIR = path.join(DRIVERS_DIR, 'common', 'core', 'text', 'data', 'domain');
 
 /** Sub-directories every driver is expected to contain (canonical mirror layout:
- *  see the driver READMEs and docs/memory). */
+ *  see the driver READMEs and {docs.memory}). */
 const DRIVER_SUBDIRS = [
 	'adapters',
 	'infra',
@@ -136,8 +130,8 @@ function buildAdapterStub(driverName, portName, lang) {
 	const c = COMMENT_PREFIX[lang];
 	const ext = FILE_EXT[lang];
 	const snakeName = toSnakeCase(portName);
-	const filePath = `apps/ergoptia/src/${driverName}/adapters/${snakeName}${ext}`;
-	const specRef = `apps/ergoptia/src/common/core/ports/${portName}.spec.js`;
+	const filePath = `${repoPaths.expand('{ergoptia}')}/src/${driverName}/adapters/${snakeName}${ext}`;
+	const specRef = `${repoPaths.expand('{ergoptia.shared}')}/core/ports/${portName}.spec.js`;
 
 	if (lang === 'lua') {
 		return [
@@ -279,7 +273,7 @@ function buildAdaptersReadme(driverName, ports, lang) {
 		`# ${driverName} — Adapters`,
 		``,
 		`Each file in this directory implements one port contract from`,
-		`\`apps/ergoptia/src/common/core/ports/\`.`,
+		`\`${repoPaths.expand('{ergoptia.shared}')}/core/ports/\`.`,
 		``,
 		`| File | Port | Spec | Status |`,
 		`|------|------|------|--------|`,
@@ -390,23 +384,23 @@ function main() {
 	console.log(`
 Done. Next steps:
 ─────────────────────────────────────────────────────────────────
-  [ ] Implement each adapter stub in apps/ergoptia/src/${driverName}/adapters/
+  [ ] Implement each adapter stub in ${repoPaths.expand('{ergoptia}')}/src/${driverName}/adapters/
       (${ports.length} files — one per port contract in common/core/ports/)
 
-  [ ] Satisfy the domain specs listed in apps/ergoptia/src/common/core/text/data/domain/
+  [ ] Satisfy the domain specs listed in ${repoPaths.expand('{ergoptia.shared}')}/core/text/data/domain/
       (${domains.length} specs: ${domains.join(', ')})
 
-  [ ] Add driver entry-point under apps/ergoptia/src/${driverName}/
+  [ ] Add driver entry-point under ${repoPaths.expand('{ergoptia}')}/src/${driverName}/
       (e.g. a main .${lang === 'lua' ? 'lua' : 'ahk'} file equivalent to linux/ergopti_hotstrings.lua)
 
-  [ ] Add tests under apps/ergoptia/src/${driverName}/tests/
+  [ ] Add tests under ${repoPaths.expand('{ergoptia}')}/src/${driverName}/tests/
 
   [ ] Run: npm run test:port-compliance
       to verify every adapter satisfies its contract
 
-  [ ] Update apps/ergoptia/src/${driverName}/README.md with real documentation
+  [ ] Update ${repoPaths.expand('{ergoptia}')}/src/${driverName}/README.md with real documentation
 
-  [ ] Update apps/ergoptia/src/${driverName}/adapters/README.md status column
+  [ ] Update ${repoPaths.expand('{ergoptia}')}/src/${driverName}/adapters/README.md status column
 ─────────────────────────────────────────────────────────────────`);
 }
 

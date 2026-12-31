@@ -1,3 +1,4 @@
+import repoPaths from '../../lib/repo-paths.cjs';
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
@@ -7,12 +8,12 @@ import { refusal, stripPersonalSection } from './personal-section.js';
 const { app } = createRequire(import.meta.url)('../../lib/product/identifiers.cjs');
 
 // Sync the private AHK file to the public repo location.
-// Reads the path from "apps/ergoptia/src/windows/.local_ahk_path" (gitignored).
+// Reads the path from "{ergoptia.windows}/.local_ahk_path" (gitignored).
 // If the file does not exist, this script is a no-op.
 // The personal section (2/ PERSONAL SHORTCUTS) is stripped before anything is
 // written, and nothing is written when it cannot be delimited for certain.
 
-const overrideFile = path.join('apps', 'ergoptia', 'src', 'windows', '.local_ahk_path');
+const overrideFile = path.join(repoPaths.expand('{ergoptia.windows}'), '.local_ahk_path');
 
 if (!fs.existsSync(overrideFile)) {
 	console.log('ℹ️  No .local_ahk_path found — skipping private AHK sync.');
@@ -31,7 +32,7 @@ if (!fs.existsSync(privatePath)) {
 	process.exit(1);
 }
 
-const publicPath = path.join('apps', 'ergoptia', 'src', 'windows', app.ahk);
+const publicPath = path.join(repoPaths.expand('{ergoptia.windows}'), app.ahk);
 
 // Normalize text before inspecting its first line so the private BOM cannot
 // move behind the generated date, and Windows saves cannot introduce CRLF.

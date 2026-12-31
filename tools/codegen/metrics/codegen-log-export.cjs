@@ -15,7 +15,7 @@
  * they were generated, and a drifted copy ships the user's text. The generated
  * files are committed, so no driver parses the TOML at runtime.
  *
- * USAGE:  node tools/codegen/metrics/codegen-log-export.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -26,7 +26,7 @@ const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const SOURCE = appPath('common/core/logger/data/log_export.toml');
 
 /** Prints a refusal and stops before any output is written. */

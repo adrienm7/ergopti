@@ -1,9 +1,10 @@
+import repoPaths from '../../lib/repo-paths.cjs';
 import fs from 'fs';
 import path from 'path';
 
 import { hasSectionTitle, refusal, stripPersonalSection } from './personal-section.js';
 
-const dirPath = 'apps/ergoptia/src/windows';
+const dirPath = repoPaths.expand('{ergoptia.windows}');
 const files = fs.readdirSync(dirPath).filter((f) => f.endsWith('.ahk'));
 
 // This code removes the personal configuration (section 2) from the AHK files

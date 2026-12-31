@@ -3,6 +3,7 @@
 /** Admit downloaded Common feature journals without replacing native qualification. */
 'use strict';
 
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { validateFeatureJournals } = require('../../test/lib/js-feature-results.cjs');
@@ -252,10 +253,12 @@ async function receiveUnit(inventory, env, readApi, readJournals, pause = WRITER
 async function main() {
 	if (process.argv.length !== 3)
 		throw new Error(
-			'Usage: node tools/ci/verdicts/validate-js-feature-results.cjs <downloaded-artifacts-directory>'
+			repoPath(
+				'Usage: node {tools.ci}/verdicts/validate-js-feature-results.cjs <downloaded-artifacts-directory>'
+			)
 		);
 	const { loadInventory } = require('../../test/lib/js-feature-inventory.cjs');
-	const inventory = loadInventory(path.resolve(__dirname, '..', '..', '..'));
+	const inventory = loadInventory(require('../../lib/repo-paths.cjs').REPO_ROOT);
 	const received = await receiveUnit(
 		inventory,
 		process.env,

@@ -11,8 +11,11 @@ from pathlib import Path
 import stat
 import sys
 
-BUILD_SHA = "df1ff882e97708979ce8cf41b6354dc9d7dbb54e877a27cc411c69a985fd49e9"
-FACTORY_SHA = "0c174db3b883dc25db0b933a9cf3c016bed90e77534735986968d9de4de888c7"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
+BUILD_SHA = "4d82ba71b7c0c904c1e27956ec896bc48e022ce23d88f20e0c4f575f530b3575"
+FACTORY_SHA = "c23b5632f91d95308fc301a30e492f73d687302140a1509e774c9459ec72fe83"
 _BUILD = None
 _BUILD_INPUT = None
 
@@ -42,7 +45,7 @@ def input_identity(info):
 def _load_build(repository, absolute_deadline):
     """Cache one authenticated issuer while rechecking its original physical input."""
     global _BUILD, _BUILD_INPUT
-    path = Path(repository) / "tools/build/remap-runtime/remap_runtime_build.py"
+    path = Path(repository) / rel("tools.build", "remap-runtime/remap_runtime_build.py")
     require(path.resolve(strict=True) == path and path.is_file(), "Build owner redirects")
     before = path.lstat()
     require(

@@ -5,7 +5,6 @@
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const root = path.resolve(__dirname, '../../..');
 
 /** Refuses either installed SDK owner when its exact lock binding is missing. */
 function pinnedVersion(actual, expected) {
@@ -50,7 +49,7 @@ function status(result) {
 // The browser download from Playwright's CDN gets bounded attempts of its own:
 // one stalled transfer must not hold the step until its timeout, and a rerun
 // skips the browsers an earlier attempt completed. The native packages before
-// it retry inside tools/ci/runner/ubuntu_apt.py, which resumes their archives.
+// it retry inside {tools.ci}/runner/ubuntu_apt.py, which resumes their archives.
 const BROWSER_ATTEMPTS = 3;
 const BROWSER_ATTEMPT_TIMEOUT_MS = 10 * 60 * 1000;
 const BROWSER_BACKOFF_MS = [15 * 1000, 30 * 1000];
@@ -92,7 +91,7 @@ function prepare(browsers, ports) {
 	const acquired = status(
 		ports.execute('sudo', [
 			'python3',
-			path.join(root, 'tools/ci/runner/ubuntu_apt.py'),
+			repoPaths.abs('tools.ci', 'runner/ubuntu_apt.py'),
 			'-y',
 			'--no-install-recommends',
 			...packages

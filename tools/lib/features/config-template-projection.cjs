@@ -29,6 +29,8 @@
 
 'use strict';
 
+const { expand: repoPath } = require('../repo-paths.cjs');
+
 /** Driver keys of the features manifest, in the order the shared file lists them. */
 const DRIVERS = ['ahk', 'hs', 'linux'];
 
@@ -74,7 +76,7 @@ const SHARED_BANNER = `# common/_generated/config_template.toml
 # A driver's view is those tables, each with its shared keys and its own
 # platform.<driver>. keys (prefix removed), in file order. That view is
 # <driver dir>/_generated/config_template.toml, rendered by
-# tools/lib/features/config-template-projection.cjs.
+# ${repoPath('{tools.lib}')}/features/config-template-projection.cjs.
 `;
 
 /**

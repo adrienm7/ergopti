@@ -11,6 +11,11 @@ import subprocess
 import tempfile
 import time
 import datetime
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--days", type=int, default=7)
@@ -24,12 +29,12 @@ if not (2 <= args.days <= 730 and 1 <= args.apps <= 64 and 1 <= args.events <= 5
     parser.error("Require days 2–730, apps 1–64, events 1–512")
 if args.days * args.apps * args.events * 9 > 8000000:
     parser.error("Workload exceeds eight million queried n-gram rows")
-root = pathlib.Path(__file__).resolve().parents[2]
+root = repo_root()
 with tempfile.TemporaryDirectory(prefix="ergopti-linux-metrics-") as temporary:
     database = pathlib.Path(temporary) / "synthetic.sqlite"
     with contextlib.closing(sqlite3.connect(database)) as connection:
         connection.executescript(
-            (root / "apps/ergoptia/src/common/metrics/data/db/schema.sql").read_text()
+            (root / rel("ergoptia.shared", "metrics/data/db/schema.sql")).read_text()
         )
         tables = [
             "ngram_chars",
@@ -70,7 +75,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-linux-metrics-") as temporary:
     result = subprocess.run(
         [
             "luajit",
-            str(root / "tools/bench/linux-metrics-reader.lua"),
+            str(root / rel("tools", "bench/linux-metrics-reader.lua")),
             str(root),
             str(database),
             str(args.days),

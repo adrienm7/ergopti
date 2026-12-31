@@ -4,7 +4,7 @@
 ==============================================================================
 MODULE: The Bash A Python Tool Spawns
 DESCRIPTION:
-The Python counterpart of tools/lib/host/git-bash.cjs: the bash that Python build
+The Python counterpart of {tools.lib}/host/git-bash.cjs: the bash that Python build
 and test scripts spawn.
 
 WHY A PATH LOOKUP IS WRONG ON WINDOWS:

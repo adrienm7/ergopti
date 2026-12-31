@@ -35,10 +35,10 @@ POSITIVE = f"{DIAGNOSTICS}/macos/number-row/keyboard_geometry_xctest_receipt.py"
 TRANSPORT = f"{DIAGNOSTICS}/macos/xctest/tis_evidence_transport.cjs"
 PINS = {
     RECIPE: "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471",
-    RECEIVER: "8163e2f3794b502a84ab7745592c995efe5d8e7edc9cf38693c84f9b159f302e",
+    RECEIVER: "b1a03914ba01332cf6135da1e19ee4a281d77bff04373d59e42feb08ed05d7ba",
     POSITIVE: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
     TRANSPORT: "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8",
-    f"{DIAGNOSTICS}/macos/number-row/tests/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
+    f"{DIAGNOSTICS}/macos/number-row/tests/test_number_row_native_causal.py": "d49da216bcbcf78083094519b80cfbae438b6fb0cc7e914010a7b34064932d3e",
     f"{FIXTURES}/fixture-manifest.json.raw": "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d",
 }
 NEEDLE = b"Data(bytes: currentBytes, count: CFDataGetLength(currentData)) == originalBytes"

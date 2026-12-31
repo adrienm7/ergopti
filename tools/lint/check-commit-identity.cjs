@@ -26,8 +26,8 @@
  * pushed range, so a free scope is refused before it reaches dev.
  *
  * USAGE:
- *   node tools/lint/check-commit-identity.cjs --pending [message-file]
- *   node tools/lint/check-commit-identity.cjs --range <base>..<head>
+ *   node <this file> --pending [message-file]
+ *   node <this file> --range <base>..<head>
  * ==============================================================================
  */
 

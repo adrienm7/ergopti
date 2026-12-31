@@ -25,7 +25,7 @@
  * 4. An HTML entity (`&#039;`) and an identifier that merely starts with hex
  *    digits (`#add-button`) are not colours.
  *
- * USAGE:  node tools/lint/hex-colours.cjs --census
+ * USAGE:  node <this file> --census
  * ==============================================================================
  */
 
@@ -261,7 +261,7 @@ function main() {
 		console.log(formatCensus(census(REPO_ROOT)));
 		return;
 	}
-	console.error('usage: node tools/lint/hex-colours.cjs --census');
+	console.error(repoPaths.expand('usage: node {tools.lint}/hex-colours.cjs --census'));
 	process.exit(2);
 }
 

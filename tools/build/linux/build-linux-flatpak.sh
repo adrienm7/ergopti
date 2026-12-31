@@ -38,7 +38,7 @@
 # uinput module is loaded. The sandbox cannot grant access to a device node the
 # user could not open on the host either. So a Flatpak install ALSO needs the
 # udev rule, the /etc/modules-load.d entry and the "input" + "uinput" group
-# membership that apps/ergoptia/src/linux/install.sh sets up:
+# membership that {ergoptia.linux}/install.sh sets up:
 #
 #     bash install.sh --setup-perms      # on the HOST, once, then log out
 #
@@ -63,10 +63,10 @@
 #     the Background portal or a user-created ~/.config/autostart entry.
 #
 # Usage:
-#   bash tools/build/linux/build-linux-flatpak.sh
+#   bash <this file>
 #     (stage the manifest and payload, then build the .flatpak bundle)
 #
-#   bash tools/build/linux/build-linux-flatpak.sh --skip-flatpak
+#   bash <this file> --skip-flatpak
 #     (stage and validate the structure only — needs no flatpak toolchain)
 
 set -euo pipefail
@@ -97,8 +97,8 @@ IFS= read -r -d '' PROJECT_ROOT < <(CDPATH= cd -Pe -- "${SCRIPT_DIR}/../../.." &
 . "$PROJECT_ROOT/manifest/_generated/paths.env"
 SHARED_RELATIVE="$P_ERGOPTIA_SHARED"
 # The external hosts are declared once in _shared/core/text/data/identifiers.json.
-# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$PROJECT_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=/dev/null
+. "$PROJECT_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
 # A caller that runs several builds at once gives each its own output directory.
 BUILD_DIR="${ERGOPTI_LINUX_BUILD_DIR:-$PROJECT_ROOT/build/linux}"
 case "$BUILD_DIR" in
@@ -128,7 +128,7 @@ echo ""
 # ----------------------------------------------------------------------
 if [ ! -d "$BUILD_DIR" ] || [ ! -f "$BUILD_DIR/linux/ergopti_hotstrings.lua" ]; then
   echo "[ERR] Driver bundle not found at $BUILD_DIR"
-  echo "      Run 'bash tools/build/linux/build-linux-driver.sh' first."
+  echo "      Run 'bash ${P_TOOLS_BUILD}/linux/build-linux-driver.sh' first."
   exit 1
 fi
 
@@ -292,9 +292,9 @@ cp -r "$BUILD_DIR/linux/." "$PAYLOAD_DIR/lib/ergopti/"
 # This SDK module receives sources and the canonical compiler owner only.
 # A host-built ELF must not enter /app before the SDK-built artifact replaces it.
 rm -f -- "$PAYLOAD_DIR/lib/ergopti/bin/libergopti_archive_publication.so" "$PAYLOAD_DIR/lib/ergopti/bin/ergopti-proxy-relay"
-mkdir -p "$PAYLOAD_DIR/tools/build/linux" "$PAYLOAD_DIR/tools/build/release"
-install -m 755 "$SCRIPT_DIR/build-linux-native-output.sh" "$PAYLOAD_DIR/tools/build/linux/build-linux-native-output.sh"
-install -m 755 "$SCRIPT_DIR/../release/build-proxy-relay.sh" "$PAYLOAD_DIR/tools/build/release/build-proxy-relay.sh"
+mkdir -p "$PAYLOAD_DIR/${P_TOOLS_BUILD}/linux" "$PAYLOAD_DIR/${P_TOOLS_BUILD}/release"
+install -m 755 "$SCRIPT_DIR/build-linux-native-output.sh" "$PAYLOAD_DIR/${P_TOOLS_BUILD}/linux/build-linux-native-output.sh"
+install -m 755 "$SCRIPT_DIR/../release/build-proxy-relay.sh" "$PAYLOAD_DIR/${P_TOOLS_BUILD}/release/build-proxy-relay.sh"
 # Both source the generated folder names from here; without them the SDK build stops.
 mkdir -p "$PAYLOAD_DIR/${P_TOOLS_LIB}/_generated"
 install -m 644 "$PROJECT_ROOT/${P_TOOLS_LIB}/_generated/paths.env" "$PAYLOAD_DIR/${P_TOOLS_LIB}/_generated/paths.env"
@@ -346,9 +346,9 @@ DESKTOP_FILE="$PAYLOAD_DIR/share/applications/${APP_ID}.desktop"
 # --tray for the same reason the packaged systemd units carry it: opts.tray
 # defaults to false and the whole menu block is gated on it, so a launcher
 # without it yields a daemon with no icon and no menu.
-# The entry and the metainfo below come from tools/lib/product/app-metadata.cjs, shared
+# The entry and the metainfo below come from {tools.lib}/product/app-metadata.cjs, shared
 # with the other packages and the macOS and Windows builds.
-APP_METADATA="$PROJECT_ROOT/tools/lib/product/app-metadata.cjs"
+APP_METADATA="$PROJECT_ROOT/${P_TOOLS_LIB}/product/app-metadata.cjs"
 node "$APP_METADATA" desktop-entry --exec "ergoptia --tray" --icon fr.ergopti.Ergoptia \
   > "$DESKTOP_FILE"
 echo "  Desktop entry: $(basename "$DESKTOP_FILE")"

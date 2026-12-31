@@ -3,6 +3,7 @@
 /** Plan human-readable Linux lots from their single authored map and mandatory coverage. */
 'use strict';
 
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -113,14 +114,19 @@ function selectLot(plan, lot, metadata) {
 }
 
 function loadPlan(root) {
-	const source = fs.readFileSync(path.join(root, '.github/linux-install-matrix.json'), 'utf8');
+	const source = fs.readFileSync(
+		path.join(root, repoPath('{github}/linux-install-matrix.json')),
+		'utf8'
+	);
 	const metadata = JSON.parse(source);
 	assert.equal(
 		source,
 		JSON.stringify(metadata, null, '\t') + '\n',
 		'Linux map must have canonical closed JSON bytes'
 	);
-	const coverage = JSON.parse(fs.readFileSync(path.join(root, '.github/linux-ci-coverage.json')));
+	const coverage = JSON.parse(
+		fs.readFileSync(path.join(root, repoPath('{github}/linux-ci-coverage.json')))
+	);
 	return validateMap(metadata, coverage);
 }
 
@@ -139,7 +145,9 @@ if (require.main === module) {
 		);
 	} else {
 		throw new Error(
-			'Usage: node tools/ci/scope/linux-install-matrix.cjs (with GITHUB_OUTPUT and COMPLETE) | distro <distro> <image|prep>'
+			repoPath(
+				'Usage: node {tools.ci}/scope/linux-install-matrix.cjs (with GITHUB_OUTPUT and COMPLETE) | distro <distro> <image|prep>'
+			)
 		);
 	}
 }

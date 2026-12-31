@@ -34,9 +34,8 @@ const { codeLines } = require('./feature-platform-reads.cjs');
 const { driverProductionFiles } = require('../drivers/driver-source-owner.cjs');
 const { gitPaths } = require('../host/git-paths.cjs');
 const { LOCALE_COUNT } = require('../text/locale-set.cjs');
-const { expand } = require('../repo-paths.cjs');
+const { REPO_ROOT: ROOT, expand } = require('../repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
 const OS = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 const STATUSES = ['supported', 'degraded', 'unavailable'];
 const REASON_KINDS = {
@@ -63,10 +62,10 @@ const SOURCE_EXTENSIONS = { windows: ['.ahk'], macos: ['.lua'], linux: ['.lua'] 
 // Key registries and the generated feature manifest spell every key once without
 // owning any behavior.
 const NOT_OWNERS = new Set([
-	'apps/ergoptia/src/common/settings/engine/keys.lua',
-	'apps/ergoptia/src/common/settings/engine/features/manifest_data.lua'
+	expand('{ergoptia.shared}/settings/engine/keys.lua'),
+	expand('{ergoptia.shared}/settings/engine/features/manifest_data.lua')
 ]);
-const SHARED_ROOT = 'apps/ergoptia/src/common/';
+const SHARED_ROOT = expand('{ergoptia.shared}/');
 
 // ====================================
 // ====================================
@@ -128,7 +127,7 @@ function loadSourceIndex() {
 				'--cached',
 				'-z',
 				'--',
-				`apps/ergoptia/src/${os}/_generated/`
+				`${expand('{ergoptia}')}/src/${os}/_generated/`
 			])
 				.map((rel) => rel.split(path.sep).join('/'))
 				.filter((rel) => isSource(rel) && /(action|emit|layer)/.test(path.posix.basename(rel)))

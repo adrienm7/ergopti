@@ -1,4 +1,4 @@
-# tools/update_locales_onboarding.ps1
+# {tools}/update_locales_onboarding.ps1
 #
 # ==============================================================================
 # Refreshes the onboarding wizard strings across every locale file except
@@ -66,7 +66,7 @@ $DeletedKeys = @(
 # Note: ``onboarding.welcome.title`` and ``onboarding.welcome.heading`` are
 # deliberately NOT listed here. Those two strings render BEFORE the user picks
 # a language, so they must be fully localised — they live in
-# tools/translate_welcome_keys.ps1 (per-locale table) and any value listed
+# {tools}/translate_welcome_keys.ps1 (per-locale table) and any value listed
 # here would clobber the real translation on every bulk-update run.
 $NewKeys = @{
 	"onboarding.gestures.open_settings"        = "Open touchpad settings"

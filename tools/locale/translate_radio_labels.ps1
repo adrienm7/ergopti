@@ -1,4 +1,4 @@
-# tools/translate_radio_labels.ps1
+# {tools}/translate_radio_labels.ps1
 #
 # ==============================================================================
 # Authored translations for the four magic-key radio labels shown on Step 3 of

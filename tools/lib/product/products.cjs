@@ -7,7 +7,7 @@
  * Serves manifest/products.json, the one definition of every product name and
  * identifier, to the Node tools (`require('#products')`). `current` is what
  * ships today; `target` is the settled rename that
- * tools/maintainer/rename-product.cjs applies.
+ * {tools.maintainer}/rename-product.cjs applies.
  *
  * FEATURES & RATIONALE:
  * 1. Fail fast: a product without a current display name or slug, or a

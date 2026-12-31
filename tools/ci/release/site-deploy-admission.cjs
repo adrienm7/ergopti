@@ -149,7 +149,7 @@ async function readCurrentRun(env, readApi) {
 	const workflow = await readApi(prefix + '/workflows/' + workflowId);
 	refuse(
 		number(workflow.id) === workflowId &&
-			workflow.path === '.github/workflows/ci.yml' &&
+			workflow.path === repoPaths.expand('{github.workflows}/ci.yml') &&
 			workflow.name === env.GITHUB_WORKFLOW,
 		'current run is not canonical CI.'
 	);
@@ -458,7 +458,7 @@ async function admitProducer(selection, readApi, report = () => {}, plan = null)
 	const workflow = await readApi(prefix + '/workflows/' + number(run.workflow_id));
 	refuse(
 		number(workflow.id) === number(run.workflow_id) &&
-			workflow.path === '.github/workflows/ci.yml' &&
+			workflow.path === repoPaths.expand('{github.workflows}/ci.yml') &&
 			workflow.name === 'CI',
 		'producer workflow is not canonical CI.'
 	);

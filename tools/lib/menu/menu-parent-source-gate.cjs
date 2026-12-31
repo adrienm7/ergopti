@@ -27,24 +27,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('../repo-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 
-const SHARED_PATH = path.resolve(
-	__dirname,
-	'..',
-	'..',
-	'..',
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'menu',
-	'engine',
-	'frames',
-	'parent_source.lua'
-);
+const SHARED_PATH = repoAbs('ergoptia.shared', 'menu/engine/frames/parent_source.lua');
 const IMPORT = 'local ParentSource = require("menu.engine.frames.parent_source")';
 
 /** The physical SECTIONS line of each section. */

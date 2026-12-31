@@ -4,7 +4,7 @@
 MODULE: Windows Script Assemblies Builder
 DESCRIPTION:
 Compiles the C# the shipped PowerShell workers once compiled at run time with
-Add-Type (apps/ergoptia/src/windows/platform/script_native/script_assemblies, listed by its
+Add-Type ({ergoptia.windows}/platform/script_native/script_assemblies, listed by its
 assemblies.json) into one assembly each, beside the script that loads it. The
 Windows CI jobs run it with the screen vision build, before the AHK suites and
 the static bundle; a source run on Windows runs it once after a checkout or a
@@ -12,8 +12,8 @@ change to those sources.
 
 FEATURES & RATIONALE:
 1. Build time, not run time: a script that compiles C# when it starts is a
-	loader technique antivirus engines score (tools/ci/security/windows-exe-av-surface.json
-	inline_csharp_compile, tools/ci/security/shipped-av-surface.json).
+	loader technique antivirus engines score ({tools.ci}/security/windows-exe-av-surface.json
+	inline_csharp_compile, {tools.ci}/security/shipped-av-surface.json).
 2. Same compiler as before: the .NET Framework 4 csc.exe Windows PowerShell 5.1
 	compiled these sources with, so the language level (C# 5) stays the same.
 3. Explicit references: /noconfig and the framework assemblies by path, so the

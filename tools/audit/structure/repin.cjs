@@ -19,7 +19,7 @@
  * 2. Refusal on ambiguity: two files with the same bytes before the step and
  *    different bytes after it make a pin of that hash undecidable; the step
  *    stops instead of guessing.
- * 3. History stays: files no structure step rewrites (docs/audits, the plan's
+ * 3. History stays: files no structure step rewrites ({docs.audits}, the plan's
  *    own records, vendored code) keep the hashes they recorded.
  * 4. Derived pins: a hash of a value built from a file (a producer with one
  *    region restored) is listed in edits.cjs DERIVED_PINS with its derivation,
@@ -30,9 +30,9 @@
  *    refused.
  *
  * USAGE:
- *   node tools/audit/structure/repin.cjs [--base <rev>] [--moves <file>] [--check]
+ *   node <this file> [--base <rev>] [--moves <file>] [--check]
  *     [--derived-before <values>] [--requalify-out <records>] [--history <values>]
- *   node tools/audit/structure/repin.cjs --derive-out <values>
+ *   node <this file> --derive-out <values>
  *   Compares the working tree with <rev> (HEAD by default), rewrites the pins
  *   and prints one line per re-pinned file. <file> is the JSON list of
  *   [old, new] moves apply-step --moves-out= wrote; --check rewrites nothing
@@ -56,9 +56,9 @@ const Edits = require('./edits.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 // The plan's committed move map: old path, new path and step, by line.
-const MOVE_MAP = 'docs/design/structure-plan/move-map.tsv';
+const MOVE_MAP = repoPaths.expand('{docs}/design/structure-plan/move-map.tsv');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const PIN = /\b[0-9a-f]{64}\b/g;
 const MAX_ROUNDS = 10;
 

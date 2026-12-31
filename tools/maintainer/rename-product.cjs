@@ -16,11 +16,11 @@
  * with no other edit (maintainer decisions, 2026-12-16).
  *
  * USAGE:
- *   node tools/maintainer/rename-product.cjs --product app --name Newname [--apply]
+ *   node <this file> --product app --name Newname [--apply]
  *   (the same) --product app --to-target [--apply]
  *   (the same) --product lab --set display="New Lab" [--apply]
- *   node tools/maintainer/rename-product.cjs --reverse-dns-to-target [--apply]
- * docs/tooling/rename-product.md documents it.
+ *   node <this file> --reverse-dns-to-target [--apply]
+ * {docs.tooling}/rename-product.md documents it.
  * ==============================================================================
  */
 

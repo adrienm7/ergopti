@@ -7,7 +7,7 @@
  * Generates `@ergopti/editor _generated/layout_editor/key_tables.js`, the three key
  * tables the layout source compiler (layout_composer/source_compiler.js) takes
  * as its `tables` argument, so the layout editor page compiles a source the
- * way the Node tooling does (tools/lib/layouts/layout-source.cjs keyTables()):
+ * way the Node tooling does ({tools.lib}/layouts/layout-source.cjs keyTables()):
  *   - common/layouts/data/mac_keycodes.json (macKeycodes);
  *   - common/layouts/data/keycodes/physical_keys.json (physicalKeys);
  *   - common/layouts/data/keycodes/hid_usages.json (hidUsages).

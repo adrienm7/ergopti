@@ -1,24 +1,11 @@
 // Finite source evidence for the two real personal-information editor leaves.
 // This proves only the guarded helper and direct receiving chain, never runtime authority.
 'use strict';
+const { abs: repoAbs } = require('../repo-paths.cjs');
 const fs = require('node:fs');
-const path = require('node:path');
 const { luaBlocks, memoizeBySource, scriptTokens } = require('../drivers/script-source.cjs');
 
-const SHARED_PATH = path.resolve(
-	__dirname,
-	'..',
-	'..',
-	'..',
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'menu',
-	'engine',
-	'frames',
-	'personal_info_source.lua'
-);
+const SHARED_PATH = repoAbs('ergoptia.shared', 'menu/engine/frames/personal_info_source.lua');
 const SHARED_IMPORT =
 	'local PersonalInfoSource = require("menu.engine.frames.personal_info_source")';
 const PORT_BODY = 'return PersonalInfoSource.read(ManifestMenu)';

@@ -10,7 +10,7 @@
 # resume point). A pick that is already on the branch (empty) is skipped.
 #
 # USAGE:
-#   bash tools/dev/coordinator/cherry-pick-list.sh <list-file> [resume-after-sha]
+#   bash <this file> <list-file> [resume-after-sha]
 # ==============================================================================
 
 set -uo pipefail

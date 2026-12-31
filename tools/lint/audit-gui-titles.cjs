@@ -7,12 +7,12 @@
  * inline show_webview title options. Dynamic inputs remain counted explicitly.
  */
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath } = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { brandSource, fillCatalogue } = require('../lib/product/products.cjs');
-const ROOT = path.resolve(__dirname, '../..');
 const BRAND = new RegExp(`^\\s*${brandSource()}(?![A-Za-z])`);
-const MANIFEST = 'apps/ergoptia/src/common/ui/apps.manifest.json';
+const MANIFEST = repoPath('{lab.ui}/apps.manifest.json');
 
 /**
  * The product names of the shared title policy (apps.manifest.json
@@ -423,7 +423,7 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 }
 
 function main(root = ROOT) {
-	const localeDir = path.join(root, 'apps/ergoptia/src/common/core/i18n/data/locales');
+	const localeDir = path.join(root, repoPath('{i18n}/data/locales'));
 	const locales = Object.fromEntries(
 		fs
 			.readdirSync(localeDir)
@@ -443,7 +443,7 @@ function main(root = ROOT) {
 		['macos', '.lua'],
 		['linux', '.lua']
 	]) {
-		const tree = path.join(root, 'apps/ergoptia/src', platform);
+		const tree = path.join(root, repoPath('{ergoptia}/src'), platform);
 		const files = walk(tree, extension);
 		if (files.length === 0)
 			throw new Error(
@@ -451,7 +451,7 @@ function main(root = ROOT) {
 			);
 		for (const file of files) {
 			const relative = path
-				.relative(path.join(root, 'apps/ergoptia/src'), file)
+				.relative(path.join(root, repoPath('{ergoptia}/src')), file)
 				.split(path.sep)
 				.join('/');
 			const result = auditSource(

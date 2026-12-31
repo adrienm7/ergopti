@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Suite ordinal renumbering
  * DESCRIPTION:
- * Renumbers every check of tools/test/features/<feature>/suite.json from 1,
+ * Renumbers every check of {tools.test}/features/<feature>/suite.json from 1,
  * contiguously, after an integration batch brought two checks onto the same
  * ordinal (test-js-feature-inventory.cjs refuses collisions and gaps). Within a
  * file the file order is kept, since the inventory requires increasing ordinals
@@ -12,7 +12,7 @@
  * the ordinal digits change.
  *
  * USAGE:
- *   node tools/dev/coordinator/renumber-suite-ordinals.cjs [features-folder]
+ *   node <this file> [features-folder]
  *   The folder defaults to the repository's features folder; its gate passes
  *   a scratch one.
  * ==============================================================================
@@ -20,13 +20,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '../../..');
 const FEATURES = process.argv[2]
 	? path.resolve(process.argv[2])
-	: path.join(ROOT, 'tools/test/features');
+	: repoAbs('tools.test', 'features');
 
 const files = fs
 	.readdirSync(FEATURES)

@@ -9,147 +9,150 @@ import stat
 import sys
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 # The final successor freezes all of these concrete reviewed dependencies.
 # An incomplete preparation must refuse; it never loads mutable author drafts.
 DEPENDENCIES = (
     (
-        "tools/build/remap-runtime/remap_runtime_auth.hpp",
+        rel("tools.build", "remap-runtime/remap_runtime_auth.hpp"),
         "f6b921d8ce74938463b6d28dc50bda457755da1602f62c9e52e8bba760604a75",
     ),
     (
-        "tools/build/remap-runtime/remap_runtime_auth_policy.hpp",
+        rel("tools.build", "remap-runtime/remap_runtime_auth_policy.hpp"),
         "ae249e28e16805ca8502d4f11eccbbab972394f1a776b120442f200593698ff6",
     ),
     (
-        "tools/build/remap-runtime/remap_runtime_auth_transport.py",
+        rel("tools.build", "remap-runtime/remap_runtime_auth_transport.py"),
         "47c8ef77a3e6262d87daf447554429f7e06df82630edbf05d37d814930682067",
     ),
     (
-        "tools/build/remap-runtime/remap_runtime_identity.hpp",
+        rel("tools.build", "remap-runtime/remap_runtime_identity.hpp"),
         "c80131954487b83c4942611468c28a5d06524f35bcd1b95946ea94da851583c5",
     ),
     (
-        "tools/build/remap-runtime/remap_runtime_inventory.hpp",
+        rel("tools.build", "remap-runtime/remap_runtime_inventory.hpp"),
         "5a033ca40c506b654f62fd3e1a0b9eee7a74396c8fd68f2319aba38173e92515",
     ),
     (
-        "tools/build/remap-runtime/remap_runtime_parent.hpp",
+        rel("tools.build", "remap-runtime/remap_runtime_parent.hpp"),
         "04bd8cc05fa0eeb104a45ace09743d83f7acb2fe61485a31551187d9f82e4d61",
     ),
     (
-        "tools/build/remap-runtime/remap_runtime_parent_policy.hpp",
+        rel("tools.build", "remap-runtime/remap_runtime_parent_policy.hpp"),
         "813a111b62a1b96d05fc084f9977ae4a7e0d532563dc2ccf09111a743f94cd49",
     ),
     (
-        "tools/build/remap-runtime/remap_runtime_patch.py",
+        rel("tools.build", "remap-runtime/remap_runtime_patch.py"),
         "58b7d57ce76029cf50f05961973faa7f7f278ff0171ced27dd5ceb0da33b2536",
     ),
     (
-        "tools/build/remap-runtime/remap_runtime_producer.py",
+        rel("tools.build", "remap-runtime/remap_runtime_producer.py"),
         "af762af70a07fe78e5102e8d221c2df7f1718d4b0c5cb3c4d766f2a77aae4b24",
     ),
     (
-        "tools/build/remap-runtime/remap_runtime_queue_fence.hpp",
+        rel("tools.build", "remap-runtime/remap_runtime_queue_fence.hpp"),
         "fd8893ef0b9f954a7fcabc7aadf29815874c9cc2695dd3157916e2cea3bd3c97",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-key-element.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-key-element.hpp"),
         "4b6ae1b95a8291b659ef51deb580db505af5bf4581fd0c55139bb12c07b6be8f",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-key-state.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-key-state.hpp"),
         "24fee2a46ce5c09147e70dbb93a2c1fab436a3331e66a2e2c406e23182668e33",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-keyboard-type-observation.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-keyboard-type-observation.hpp"),
         "80055d7c2fd98391291373d1c4cdff22e9d87ee836199463d3720b241e1bc5c5",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-observation-control.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-observation-control.hpp"),
         "f04c8a83d219e738c9c6c0651fd20dea9615d94507679a21dc80b0e2a7f93e75",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-raw-capture.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-raw-capture.hpp"),
         "a9c196cd92941b34defe5958bc533ee6a3d03ae0c1a21a4a6cf151f4eb747cf8",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-ack.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-ack.hpp"),
         "56546b08290982c089011c7785645e280536faa0d3a1bf3726d273e18160cd2e",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-baseline-client.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-baseline-client.hpp"),
         "6c27aea80ea3e1336c976b7eab4f4a1c488d186b327a34cbede5640494fa3ad0",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-baseline-pages.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-baseline-pages.hpp"),
         "daa994eba30dc7f185e1d6829ce1254885bc409fc8cb2bece4780fa015e2358c",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-baseline-probe.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-baseline-probe.hpp"),
         "909be52acbfa699fb6a99179296de23698f302e560ecf5e72024b4ba57924f7a",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-cli.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-cli.hpp"),
         "70551af3a98e47a738976aa1b52df817f3340f7ac2d7d1839b5428502d95f414",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-clock.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-clock.hpp"),
         "103f83fa0efcc78c523866a843afbc8734a4c09be19b917be76973ec2501239f",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-input.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-input.hpp"),
         "9f0fed97f839db09b178146ec05c169b7ac3b01ec3034a6ce7e408c04be4a0f5",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-inventory.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-inventory.hpp"),
         "06f1e4d585ae3f25acb6450ab13dd3d008d3ab70583f47d7f9a42cd140e84629",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-key-policy.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-key-policy.hpp"),
         "37e68f4e75bda3a720d64e0d768f4689dd52cdc315429af88b94a259b6824c57",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-native-binding.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-native-binding.hpp"),
         "ead9f3113c8c606e25dc6709483f14d1f452f82da0b23e0f4f946fe81f052220",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-native-boundary.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-native-boundary.hpp"),
         "2771835578c9df7a0a593b8cbc36f2d0e9598ae6d6df5ff07d40e9091cd16a9d",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-native-control.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-native-control.hpp"),
         "e8dc5925cd9a5cd2e46b727e1f2e9bccde189e2e0c77bb8c64dd0d70764802fb",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-native-fault.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-native-fault.hpp"),
         "589f4c5492e9f60d0a8b13b6a90626ace79af4b7a6cb7ddef21e597c771cb0d8",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-protocol.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-protocol.hpp"),
         "e8c094404c52f4153b9200736459240e35636ee2d7e898637746d31f73d6707a",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-readiness.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-readiness.hpp"),
         "0e676e74055b32677f4e701b9a7aa9f01b44306347c279633a723787fcc21b0e",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-runtime.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-runtime.hpp"),
         "352674e69f7fdd8d8078f28893bf9da0766afa81fc6fa9e4ddac107c999b7e97",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-session.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-session.hpp"),
         "1ba5ba646ca7e0c04198b7065901a209b83b0782f8e0ffd6ac9898a9d1db7983",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274-stream-source.hpp",
+        rel("tools", "diagnostics/hs274/native/hs274-stream-source.hpp"),
         "a0683d92cfd08b2695492b1f7a40d7b5689e7c524623794a54f712db6a28e09f",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274_raw_patch.py",
+        rel("tools", "diagnostics/hs274/native/hs274_raw_patch.py"),
         "1d2562d0c563c5ad0c657bbccfe55ee02d66b8219386c76f1c750ccf98914ce4",
     ),
     (
-        "tools/diagnostics/hs274/native/hs274_stream_patch.py",
+        rel("tools", "diagnostics/hs274/native/hs274_stream_patch.py"),
         "e82320890282a0c3fc7b76d08a3459ebda83f83eb89b76277c0481295dc588ec",
     ),
 )
@@ -417,20 +420,20 @@ def capture_dependencies(repository, absolute_deadline):
         == tuple(
             sorted(
                 (
-                    "tools/build/remap-runtime/remap_runtime_patch.py",
-                    "tools/build/remap-runtime/remap_runtime_producer.py",
-                    "tools/build/remap-runtime/remap_runtime_queue_fence.hpp",
-                    "tools/build/remap-runtime/remap_runtime_auth_transport.py",
-                    "tools/diagnostics/hs274/native/hs274_raw_patch.py",
-                    "tools/diagnostics/hs274/native/hs274_stream_patch.py",
-                    "tools/build/remap-runtime/remap_runtime_parent.hpp",
-                    "tools/build/remap-runtime/remap_runtime_identity.hpp",
-                    "tools/build/remap-runtime/remap_runtime_inventory.hpp",
-                    "tools/build/remap-runtime/remap_runtime_parent_policy.hpp",
-                    "tools/build/remap-runtime/remap_runtime_auth.hpp",
-                    "tools/build/remap-runtime/remap_runtime_auth_policy.hpp",
+                    rel("tools.build", "remap-runtime/remap_runtime_patch.py"),
+                    rel("tools.build", "remap-runtime/remap_runtime_producer.py"),
+                    rel("tools.build", "remap-runtime/remap_runtime_queue_fence.hpp"),
+                    rel("tools.build", "remap-runtime/remap_runtime_auth_transport.py"),
+                    rel("tools", "diagnostics/hs274/native/hs274_raw_patch.py"),
+                    rel("tools", "diagnostics/hs274/native/hs274_stream_patch.py"),
+                    rel("tools.build", "remap-runtime/remap_runtime_parent.hpp"),
+                    rel("tools.build", "remap-runtime/remap_runtime_identity.hpp"),
+                    rel("tools.build", "remap-runtime/remap_runtime_inventory.hpp"),
+                    rel("tools.build", "remap-runtime/remap_runtime_parent_policy.hpp"),
+                    rel("tools.build", "remap-runtime/remap_runtime_auth.hpp"),
+                    rel("tools.build", "remap-runtime/remap_runtime_auth_policy.hpp"),
                 )
-                + tuple("tools/diagnostics/hs274/native/" + name for name in STREAM_HEADERS)
+                + tuple(rel("tools", "diagnostics/hs274/native/") + name for name in STREAM_HEADERS)
             )
         ),
         "dependency_unreleased",
@@ -458,18 +461,23 @@ def _assemble_outputs(originals, dependencies, absolute_deadline):
     )
     by_path = {row.path: row for row in dependencies}
     provider = load_fixed(
-        "fixed_owned_source_provider", by_path["tools/build/remap-runtime/remap_runtime_patch.py"]
+        "fixed_owned_source_provider",
+        by_path[rel("tools.build", "remap-runtime/remap_runtime_patch.py")],
     )
-    load_fixed("hs274_raw_patch", by_path["tools/diagnostics/hs274/native/hs274_raw_patch.py"])
+    load_fixed(
+        "hs274_raw_patch", by_path[rel("tools", "diagnostics/hs274/native/hs274_raw_patch.py")]
+    )
     producer = load_fixed(
-        "fixed_owned_producer", by_path["tools/build/remap-runtime/remap_runtime_producer.py"]
+        "fixed_owned_producer",
+        by_path[rel("tools.build", "remap-runtime/remap_runtime_producer.py")],
     )
     stream = load_fixed(
-        "fixed_owned_source_stream", by_path["tools/diagnostics/hs274/native/hs274_stream_patch.py"]
+        "fixed_owned_source_stream",
+        by_path[rel("tools", "diagnostics/hs274/native/hs274_stream_patch.py")],
     )
     transport = load_fixed(
         "fixed_owned_source_transport",
-        by_path["tools/build/remap-runtime/remap_runtime_auth_transport.py"],
+        by_path[rel("tools.build", "remap-runtime/remap_runtime_auth_transport.py")],
     )
     wanted = dict(provider.PARENT_PREIMAGES)
     wanted[provider.PARENT_LIFECYCLE_PREIMAGE[0]] = provider.PARENT_LIFECYCLE_PREIMAGE[1]
@@ -500,7 +508,7 @@ def _assemble_outputs(originals, dependencies, absolute_deadline):
         for path, _ in (*provider.PARENT_PREIMAGES, provider.PARENT_LIFECYCLE_PREIMAGE)
     }
     headers = {
-        path: by_path["tools/build/remap-runtime/" + Path(path).name].data
+        path: by_path[rel("tools.build", "remap-runtime/") + Path(path).name].data
         for path, _ in provider.PARENT_HEADER_PREIMAGES
     }
     prepared = provider.assemble_parent_lifecycle_namespace(
@@ -527,7 +535,7 @@ def _assemble_outputs(originals, dependencies, absolute_deadline):
     prepared.update(
         transport.assemble_owned_auth_transport(
             vendor_inputs,
-            by_path["tools/build/remap-runtime/remap_runtime_auth.hpp"].data,
+            by_path[rel("tools.build", "remap-runtime/remap_runtime_auth.hpp")].data,
             absolute_deadline,
         )
     )
@@ -538,10 +546,10 @@ def _assemble_outputs(originals, dependencies, absolute_deadline):
         )
     )
     prepared["src/share/remap_runtime_auth.hpp"] = by_path[
-        "tools/build/remap-runtime/remap_runtime_auth.hpp"
+        rel("tools.build", "remap-runtime/remap_runtime_auth.hpp")
     ].data
     prepared["src/share/remap_runtime_auth_policy.hpp"] = by_path[
-        "tools/build/remap-runtime/remap_runtime_auth_policy.hpp"
+        rel("tools.build", "remap-runtime/remap_runtime_auth_policy.hpp")
     ].data
     functions = (
         lambda source: producer.owned_stream_monitor(stream.stream_monitor(source)),
@@ -575,14 +583,14 @@ def _assemble_outputs(originals, dependencies, absolute_deadline):
         deadline(absolute_deadline)
         prepared[path] = transform(originals[path].decode("utf-8")).encode("utf-8")
     prepared["src/share/ergopti-owned-native-inventory.hpp"] = by_path[
-        "tools/build/remap-runtime/remap_runtime_inventory.hpp"
+        rel("tools.build", "remap-runtime/remap_runtime_inventory.hpp")
     ].data
     prepared["src/share/ergopti-owned-queue-fence.hpp"] = by_path[
-        "tools/build/remap-runtime/remap_runtime_queue_fence.hpp"
+        rel("tools.build", "remap-runtime/remap_runtime_queue_fence.hpp")
     ].data
     for name in STREAM_HEADERS:
         path = "src/share/" + name
-        source = by_path["tools/diagnostics/hs274/native/" + name].data
+        source = by_path[rel("tools", "diagnostics/hs274/native/") + name].data
         owned_projection = {
             "hs274-stream-runtime.hpp": producer.owned_stream_runtime,
             "hs274-stream-source.hpp": producer.owned_inventory_source,
@@ -622,11 +630,11 @@ def _assemble_outputs(originals, dependencies, absolute_deadline):
 # projection. The original 32-input/57-output auth renderer remains intact.
 VHD_DEPENDENCIES = (
     (
-        "tools/build/remap-runtime/virtual-device/remap_runtime_vhd.hpp",
+        rel("tools.build", "remap-runtime/virtual-device/remap_runtime_vhd.hpp"),
         "7ee00c0419f08e3930fa0a1e58b84bf9af808f26458074ee6e3fd0bc354cd91b",
     ),
     (
-        "tools/build/remap-runtime/virtual-device/remap_runtime_vhd_transport.py",
+        rel("tools.build", "remap-runtime/virtual-device/remap_runtime_vhd_transport.py"),
         "109dd254c01a0ae649b8a52b651ada507aaf51ba0500137ce090dbc1805a753a",
     ),
 )
@@ -648,8 +656,8 @@ def capture_vhd_dependencies(repository, absolute_deadline):
         type(VHD_DEPENDENCIES) is tuple
         and tuple(path for path, _ in VHD_DEPENDENCIES)
         == (
-            "tools/build/remap-runtime/virtual-device/remap_runtime_vhd.hpp",
-            "tools/build/remap-runtime/virtual-device/remap_runtime_vhd_transport.py",
+            rel("tools.build", "remap-runtime/virtual-device/remap_runtime_vhd.hpp"),
+            rel("tools.build", "remap-runtime/virtual-device/remap_runtime_vhd_transport.py"),
         ),
         "dependency_unreleased",
         "Official broker dependency scope differs",
@@ -690,7 +698,7 @@ def _assemble_vhd_outputs(originals, dependencies, absolute_deadline):
     by_path = {row.path: row for row in dependencies}
     transport = load_fixed(
         "fixed_official_vhd_source_transport",
-        by_path["tools/build/remap-runtime/virtual-device/remap_runtime_vhd_transport.py"],
+        by_path[rel("tools.build", "remap-runtime/virtual-device/remap_runtime_vhd_transport.py")],
     )
     require(
         tuple(path for path, _ in transport.PREIMAGES)
@@ -708,7 +716,7 @@ def _assemble_vhd_outputs(originals, dependencies, absolute_deadline):
     }
     changed = transport.assemble_vhd_transport(
         selected,
-        by_path["tools/build/remap-runtime/virtual-device/remap_runtime_vhd.hpp"].data,
+        by_path[rel("tools.build", "remap-runtime/virtual-device/remap_runtime_vhd.hpp")].data,
         absolute_deadline,
     )
     require(
@@ -722,7 +730,7 @@ def _assemble_vhd_outputs(originals, dependencies, absolute_deadline):
     grabber = "src/apps/CoreService/include/core_service/daemon/device_grabber.hpp"
     producer = load_fixed(
         "fixed_owned_inventory_producer",
-        by_path["tools/build/remap-runtime/remap_runtime_producer.py"],
+        by_path[rel("tools.build", "remap-runtime/remap_runtime_producer.py")],
     )
     base[grabber] = producer.owned_inventory_grabber(base[grabber].decode("utf-8")).encode("utf-8")
     require(
@@ -731,7 +739,7 @@ def _assemble_vhd_outputs(originals, dependencies, absolute_deadline):
         "Official broker header already owned",
     )
     base[VHD_NATIVE_HEADER] = by_path[
-        "tools/build/remap-runtime/virtual-device/remap_runtime_vhd.hpp"
+        rel("tools.build", "remap-runtime/virtual-device/remap_runtime_vhd.hpp")
     ].data
     require(
         len(base) == 65 and all(base[path] == data for path, data in old_unchanged.items()),
@@ -751,7 +759,8 @@ def prepare_owned_source(repository, upstream, absolute_deadline):
     )
     by_path = {row.path: row for row in dependencies}
     provider = load_fixed(
-        "fixed_owned_source_provider", by_path["tools/build/remap-runtime/remap_runtime_patch.py"]
+        "fixed_owned_source_provider",
+        by_path[rel("tools.build", "remap-runtime/remap_runtime_patch.py")],
     )
     inventory = tuple(
         (row.path, row.mode, row.git_oid, row.sha256)
@@ -809,9 +818,9 @@ def prepare_owned_source(repository, upstream, absolute_deadline):
     return projection
 
 
-SDK_SOURCE_PATH = "tools/build/core_sdk/sdk_source.py"
+SDK_SOURCE_PATH = rel("tools.build", "core_sdk/sdk_source.py")
 SDK_SOURCE_SHA256 = "54ab2ce2b532eb620ed06885523de904a6af820355814e9057f0c70badab59a9"
-SDK_SOURCE_PREFIX = "tools/build/core_sdk/source/"
+SDK_SOURCE_PREFIX = rel("tools.build", "core_sdk/source/")
 
 
 def capture_sdk_dependencies(repository, absolute_deadline):
@@ -972,7 +981,7 @@ def revalidate_owned_source(projection, absolute_deadline):
     provider_row = next(
         row
         for row in projection.dependencies
-        if row.path == "tools/build/remap-runtime/remap_runtime_patch.py"
+        if row.path == rel("tools.build", "remap-runtime/remap_runtime_patch.py")
     )
     provider = load_fixed("fixed_owned_source_revalidation_provider", provider_row)
     require(
@@ -1074,7 +1083,7 @@ def _staged_expectations(projection, absolute_deadline=None):
         (
             row
             for row in projection.dependencies
-            if row.path == "tools/build/remap-runtime/virtual-device/remap_runtime_vhd.hpp"
+            if row.path == rel("tools.build", "remap-runtime/virtual-device/remap_runtime_vhd.hpp")
         ),
         None,
     )

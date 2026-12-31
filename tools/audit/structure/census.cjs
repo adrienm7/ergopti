@@ -9,15 +9,15 @@
  * the size bounds, and the folder paths that exist on some drivers only.
  *
  * It is a measurement shared by three consumers: the structure plan
- * (tools/audit/structure/plan.cjs) that writes the appendices of
- * docs/design/structure-plan.md, the ratchet test
- * tools/test/test-structure-folder-bounds.cjs, and anyone running it by hand.
+ * ({tools}/audit/structure/plan.cjs) that writes the appendices of
+ * {docs}/design/structure-plan.md, the ratchet test
+ * {tools.test}/test-structure-folder-bounds.cjs, and anyone running it by hand.
  * It reads the Git index only, so personal or runtime files never move a
  * number.
  *
  * USAGE:
- *   node tools/audit/structure/census.cjs            print the summary
- *   node tools/audit/structure/census.cjs --json     print the full census
+ *   node <this file>            print the summary
+ *   node <this file> --json     print the full census
  * ==============================================================================
  */
 
@@ -27,7 +27,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { TREES_REL } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const BASE = TREES_REL;
 const DRIVERS = ['windows', 'macos', 'linux'];
 const TREES = [...DRIVERS, 'common'];

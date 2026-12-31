@@ -12,19 +12,17 @@ from types import ModuleType
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
 from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
-OWNER_PATH = "tools/diagnostics/macos/number-row/number_row_current_test_causal.py"
-NETWORK_PATH = "tools/diagnostics/macos/number-row/number_row_current_network_causal.py"
+OWNER_PATH = rel("tools", "diagnostics/macos/number-row/number_row_current_test_causal.py")
+NETWORK_PATH = rel("tools", "diagnostics/macos/number-row/number_row_current_network_causal.py")
 NETWORK_SHA = "9148ed2d255726ea6bedc864fe687ab335377243e20f1eceea6659ea2be2ea9a"
-TEST_PATH = (
-    "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
-)
+TEST_PATH = rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift")
 # Independently reviewed fixture v3 (maintainer review, 2026-12-30); neither a
 # transcript nor an approval may select another test image or move the
 # permitted causal assertion.
 CURRENT_TEST_SHA = "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c9bd2"
 CURRENT_TEST_BLOB = "157fee6c27d9640325db55bee2a404ecc39fcc53"
 CURRENT_ASSERTION_LINE = 339
-ROSTER_PATH = "tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw"
+ROSTER_PATH = rel("tools", "diagnostics/fixtures/number-row-current-test/build-inputs.json.raw")
 ROSTER_SHA = "a3946b46614fdc9ddcc99b17f9f906b941ca1a5b1b1c23e18a9c659d1727a853"
 LAUNCHER = rel("ergoptia.macos", "launcher/")
 TARGET_ROOTS = (
@@ -37,9 +35,9 @@ CONTROL_INPUTS = {
     LAUNCHER + "Package.resolved": "dependency-lock",
     # The approved roster is a record of its own date: it keeps the two files the
     # retired release exceptions were read from.
-    ".github/ci/dev_release_qualification_exceptions.json": "qualification-policy",
-    ".github/ci/stable_release_qualification_exception.json": "qualification-policy",
-    "apps/ergoptia/src/common/tests/corpus/layouts/number_row_levels.json": (
+    rel("github", "ci/dev_release_qualification_exceptions.json"): "qualification-policy",
+    rel("github", "ci/stable_release_qualification_exception.json"): "qualification-policy",
+    rel("ergoptia.shared", "tests/corpus/layouts/number_row_levels.json"): (
         "selected-test-runtime-fixture"
     ),
 }

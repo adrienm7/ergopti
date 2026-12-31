@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/generate_appcast.sh
+# {tools}/generate_appcast.sh
 #
 # ==============================================================================
 # SCRIPT: Sparkle appcast generator

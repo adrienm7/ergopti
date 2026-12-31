@@ -3,7 +3,7 @@
 """Latency of the Linux daemon in a real desktop session, as medians and p95.
 
 The real daemon runs unchanged over the container kernel model
-(apps/ergoptia/src/linux/tests/hardware/core/virtual_kernel_preload.c) in an X
+({ergoptia.linux}/tests/hardware/core/virtual_kernel_preload.c) in an X
 session (Xvfb, openbox, the accessibility bus, a focused GTK field) with a
 StatusNotifier host standing in for the panel. Every path is timed from
 outside the daemon, at the boundary a user feels:
@@ -25,7 +25,7 @@ outside the daemon, at the boundary a user feels:
 - the daemon's own spans (PerfCounters evidence line at shutdown).
 
 Usage (root, in a private mount namespace, as the container proofs run):
-  unshare --mount --propagation private python3 tools/bench/linux-session-bench.py \
+  unshare --mount --propagation private python3 {tools}/bench/linux-session-bench.py \
       [--runs N] [--keys N] [--json out.json]
 Needs what tests/hardware/run_container_proofs.sh needs for X11 (Xvfb,
 openbox, dbus-launch, at-spi2-core, luajit with luv, lgi and lfs, gcc,
@@ -44,9 +44,13 @@ import sys
 import tempfile
 import threading
 import time
+from pathlib import Path
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-HARDWARE = ROOT / "apps/ergoptia/src/linux/tests/hardware"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
+HARDWARE = ROOT / rel("ergoptia.linux", "tests/hardware")
 sys.path.insert(0, str(HARDWARE))
 
 import container_session as cs  # noqa: E402
@@ -401,7 +405,7 @@ def registry_ms(section, key):
     and of the hot-path slow threshold."""
     import tomllib
 
-    path = ROOT / "apps/ergoptia/src/common/core/timing/data/constants.toml"
+    path = ROOT / rel("ergoptia.shared", "core/timing/data/constants.toml")
     return tomllib.loads(path.read_text())[section][key]
 
 

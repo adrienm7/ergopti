@@ -4,11 +4,12 @@
 // The generated AHK is a shared immutable startup projection, never a native
 // fallback catalogue and never runtime admission of an unreadable live root.
 const crypto = require('node:crypto');
+const { expand: repoPath } = require('../repo-paths.cjs');
 const { LOCALE_COUNT } = require('../text/locale-set.cjs');
 const { fillText } = require('../product/products.cjs');
 const { validateChildTemplates, validateMenuAvailability } = require('./menu-row-availability.cjs');
-const SOURCE = 'apps/ergoptia/src/common/menu/data/startup_tray.toml';
-const OUTPUT = 'apps/ergoptia/src/common/menu/data/startup_tray_projection.ahk';
+const SOURCE = repoPath('{ergoptia.shared}/menu/data/startup_tray.toml');
+const OUTPUT = repoPath('{ergoptia.shared}/menu/data/startup_tray_projection.ahk');
 function refuse() {
 	throw new Error('Canonical startup projection refused.');
 }

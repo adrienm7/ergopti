@@ -30,7 +30,7 @@ PIN_POLICY = Path(__file__).with_name("ubuntu-keyring.json")
 ORIGIN_MAX_BYTES = 65536
 # The cross-run archive cache, used only when a workflow has created it. Its
 # restored/ half holds the previous run's archives, its used/ half collects the
-# archives this run installed (.github/workflows/ci-linux.yml, E2E rows).
+# archives this run installed ({github.workflows}/ci-linux.yml, E2E rows).
 DEB_CACHE = Path("/var/cache/ergopti-ubuntu-apt-debs")
 
 

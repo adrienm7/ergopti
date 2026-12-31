@@ -15,7 +15,10 @@ import subprocess
 import sys
 import time
 
-LAUNCHER = "apps/ergoptia/src/macos/launcher/"
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
+LAUNCHER = rel("ergoptia.macos", "launcher/")
 STATE = "automation-query-publisher.json"
 # Unresolved reservations must outlive business failure and retain native owners.
 _RETAINED_COMPILERS = {}
@@ -62,7 +65,7 @@ def context(root):
 
 def snapshot(root, sha):
     # Use the observer's exact input set, not a caller-supplied census.
-    observer_path = "tools/diagnostics/program_actions/run_signed_query_probe.py"
+    observer_path = rel("tools", "diagnostics/program_actions/run_signed_query_probe.py")
     require(
         git(root, "show", sha + ":" + observer_path) == (root / observer_path).read_bytes(),
         "observer_source_mismatch",
@@ -94,8 +97,8 @@ def snapshot(root, sha):
         hashes[relative] = digest(path)
     # Pin this publisher and the build owner as additional compiler proof.
     for relative in (
-        "tools/build/remap-runtime/publisher/automation_query_ci_publisher.py",
-        "tools/build/macos/build_macos_app.sh",
+        rel("tools.build", "remap-runtime/publisher/automation_query_ci_publisher.py"),
+        rel("tools.build", "macos/build_macos_app.sh"),
     ):
         require(
             git(root, "show", sha + ":" + relative) == (root / relative).read_bytes(),
@@ -158,7 +161,8 @@ def state(root, directory):
 def native_run(root, arguments, output, timeout=600):
     """Use the qualified native inherited-PGID owner, including interruption cleanup."""
     ownership = load_module(
-        root / "tools/diagnostics/macos/processes/macos_owned_process.py", "query_compiler_custody"
+        root / rel("tools", "diagnostics/macos/processes/macos_owned_process.py"),
+        "query_compiler_custody",
     )
     native = ownership.NativeProcessGroups()
     group = None
@@ -282,9 +286,9 @@ def compile_product(root, directory, runner=native_run):
         "compiler_sha256": compiler_hash,
         "compiler_arguments": common + ["--product", "ErgoptiPlus"],
         "publisher_sha256": digest(
-            root / "tools/build/remap-runtime/publisher/automation_query_ci_publisher.py"
+            root / rel("tools.build", "remap-runtime/publisher/automation_query_ci_publisher.py")
         ),
-        "builder_sha256": digest(root / "tools/build/macos/build_macos_app.sh"),
+        "builder_sha256": digest(root / rel("tools.build", "macos/build_macos_app.sh")),
     }
     write_once(directory / STATE, proof)
     print(product)
