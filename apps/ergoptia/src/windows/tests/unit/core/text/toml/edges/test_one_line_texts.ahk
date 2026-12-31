@@ -88,7 +88,8 @@ _TOLT_Nul() {
 		["[s:" . Entry("a") . "`n" . Entry("b") . "]", Entry("a") . " # c" . None . "d" . None . "`n" . Entry("b")],
 		["[s:`n" . Entry("b") . "|i:1]", '"a#' . None . '" = { output = "x" }`n' . Entry("b")],
 		; Another control character, refused by TOML too, in a line whose comment holds the NUL.
-		["[s:`n" . Entry("b") . "|i:1]", Entry("a" . Chr(1)) . " # " . None . "`n" . Entry("b")]])
+		["[s:`n" . Entry("b") . "|i:1]", Entry("a" . Chr(1)) . " # " . None . "`n" . Entry("b")],
+		["[s:a" . Chr(1) . "]", "a" . Chr(1)]])
 	AssertEqual("`n" . Entry("b"), TOML_OneLineTexts(Entry("a" . None) . "`n" . Entry("b")), "a reader of lines meets every line after it")
 }
 Test("hotstring texts: a line cut by a NUL is left blank and hides none after it (one-line-texts)", _TOLT_Nul)
