@@ -1,0 +1,145 @@
+From ecaf43beef1a6f3e8a279d475dbe2cedeb4aba4e Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 13:59:10 +0000
+Subject: [PATCH 1/3] test(menu): count no row for a refused command or parent
+
+---
+ apps/ergoptia/src/windows/tests/run_all.ahk   |  1 +
+ ...t_manifest_menu_refused_rows_behaviour.ahk | 44 +++++++++++++++++++
+ 2 files changed, 45 insertions(+)
+ create mode 100644 apps/ergoptia/src/windows/tests/unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk
+
+diff --git a/apps/ergoptia/src/windows/tests/run_all.ahk b/apps/ergoptia/src/windows/tests/run_all.ahk
+index 7c7c331258..42052a8c86 100644
+--- a/apps/ergoptia/src/windows/tests/run_all.ahk
++++ b/apps/ergoptia/src/windows/tests/run_all.ahk
+@@ -1605,6 +1605,7 @@ _LogBootProgress("keystats modules + tests included")
+ #Include unit/menu/engine/manifest/test_manifest_menu_entry_rows_behaviour.ahk
+ #Include unit/menu/engine/manifest/test_manifest_menu_greyed_captions_behaviour.ahk
+ #Include unit/menu/engine/manifest/test_manifest_menu_refusal_logs_behaviour.ahk
++#Include unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk
+ #Include unit/menu/engine/manifest/test_manifest_menu_owner_guards_behaviour.ahk
+ #Include unit/menu/engine/manifest/test_manifest_menu_extension_recipe_behaviour.ahk
+ #Include unit/menu/engine/manifest/test_manifest_menu_replacement_behaviour.ahk
+diff --git a/apps/ergoptia/src/windows/tests/unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk b/apps/ergoptia/src/windows/tests/unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk
+new file mode 100644
+index 0000000000..03d12b6f5c
+--- /dev/null
++++ b/apps/ergoptia/src/windows/tests/unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk
+@@ -0,0 +1,44 @@
++﻿; tests/unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk
++
++; ==============================================================================
++; MODULE: Manifest Menu Refused Rows Tests
++; DESCRIPTION:
++; What the renderer answers and logs about a command or a parent it refuses to
++; draw: no row is counted, and the refusal is not blamed on another list.
++; ==============================================================================
++
++#Requires AutoHotkey v2.0
++
++_MMRR_Command(Root) {
++	Item := Map("type", "command", "id", "c", "i18n", "k.title"), Root["m"] := [Item]
++	Target := Menu()
++	AssertEqual("0", String(_MR_RenderCommand(Target, Item, "m", Map(), Map())), "a command without its owner is no row")
++	AssertEqual(0, TrayMenuItemCount(Target))
++	AssertEqual("1", String(_MR_RenderCommand(Target, Item, "m", Map("c", (*) => 0), Map())), "control: it is one with it")
++	Numbered := Map("type", "command", "id", "c", "i18n", "k.numbered", "caption_format", "numbered", "caption_getter", "n")
++	Root["m"] := [Numbered]
++	Draw(Getters) => String(_MR_RenderCommand(Target, Numbered, "m", Map("c", (*) => 0), Getters))
++	AssertEqual("0", Draw(Map("n", () => "7", "other", "text")), "nor is a numbered one whose readers are not all functions")
++	AssertEqual(1, TrayMenuItemCount(Target))
++	AssertEqual("1", Draw(Map("n", () => "7")), "control: its readers are")
++	MenuDispatcher_PruneMenu(Target)
++}
++Test("manifest refused rows: a refused command counts for no row",
++	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRR_Command))
++
++_MMRR_Parent(Root) {
++	Item := Map("type", "group", "id", "g", "i18n", "k.value", "caption_getters", ["n"], "disabled_reason_key", "k.why",
++		"disabled_when", ["ready"])
++	Root["m"] := [Item]
++	Child := Menu(), Child.Add("inside", (*) => 0)
++	Target := Menu(), Answer := ""
++	Draw(Value) => _MR_RenderGroup(Target, Item, "Cat", Map("g", () => Child), "m", Map("n", () => Value, "ready", () => 1))
++	Text := _MMDG_Lines(() => Answer := Draw(5))
++	AssertEqual("0", String(Answer), "a parent whose caption is refused is not drawn")
++	AssertEqual(0, TrayMenuItemCount(Target))
++	AssertFalse(InStr(Text, "produced a non-row entry"), "and no list is blamed for it: " . Text)
++	AssertEqual("1", String(Draw("7")), "control: a text caption draws it")
++	AssertEqual(1, TrayMenuItemCount(Target))
++}
++Test("manifest refused rows: a refused parent is not reported as the bad row of a list",
++	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRR_Parent))
+-- 
+2.43.0
+
+
+From 6f9e75e05e5f63a6ee10c4005c9ccfa47de7c0ee Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:08:41 +0000
+Subject: [PATCH 2/3] test(menu): leave out a row whose count policy cannot
+ apply
+
+---
+ .../test_manifest_menu_refused_rows_behaviour.ahk  | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/apps/ergoptia/src/windows/tests/unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk b/apps/ergoptia/src/windows/tests/unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk
+index 03d12b6f5c..5c34b429a8 100644
+--- a/apps/ergoptia/src/windows/tests/unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk
++++ b/apps/ergoptia/src/windows/tests/unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk
+@@ -42,3 +42,17 @@ _MMRR_Parent(Root) {
+ }
+ Test("manifest refused rows: a refused parent is not reported as the bad row of a list",
+ 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRR_Parent))
++
++_MMRR_CountedTitle(Root) {
++	Title := Map("type", "section_header", "i18n", "k.a"), Calls := {N: 0}
++	Action := Map("type", "action", "id", "act")
++	Root["m"] := [Title, Action, Map("type", "command", "id", "c", "i18n", "k.title")]
++	Draw() => _MMFX_Native(MenuRenderer_Build("m", "Cat", Map("act", (*) => Calls.N += 1), , , Map("c", (*) => 0)))
++	AssertEqual("— Aye —/g|Title|", Draw(), "control: the title is drawn")
++	AssertEqual(1, Calls.N, "control: the action is asked for its rows")
++	Title["caption_count_policy"] := Map(), Action["caption_count_policy"] := Map()
++	AssertEqual("Title|", Draw(), "a title that declares a count it cannot show is left out")
++	AssertEqual(1, Calls.N, "and so is an action, before its owner runs")
++}
++Test("manifest refused rows: a count policy on a row that shows no count refuses the row",
++	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRR_CountedTitle))
+-- 
+2.43.0
+
+
+From ce059bcd4d6a0e1b90746045bb31252c975d7aae Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 15:24:05 +0000
+Subject: [PATCH 3/3] test(menu): drop the entry of a line that left the menu
+ renderer
+
+---
+ tools/mutation/modules/menu-windows-engine.mutation.json | 8 --------
+ 1 file changed, 8 deletions(-)
+
+diff --git a/tools/mutation/modules/menu-windows-engine.mutation.json b/tools/mutation/modules/menu-windows-engine.mutation.json
+index 21f66ef172..6606118be6 100644
+--- a/tools/mutation/modules/menu-windows-engine.mutation.json
++++ b/tools/mutation/modules/menu-windows-engine.mutation.json
+@@ -499,14 +499,6 @@
+ 			"occurrence": 2,
+ 			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known header field is never read."
+ 		},
+-		{
+-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+-			"source": "Selected := false, Matches := 0",
+-			"original": "false",
+-			"replacement": "true",
+-			"occurrence": 2,
+-			"reason": "`Matches` counts the same assignments, so when no row matched the refusal on `Matches != 1` comes before anything reads this value."
+-		},
+ 		{
+ 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+ 			"source": "|| Type(Entry.Get(\"i18n\", \"\")) != \"String\" || Entry.Get(\"i18n\", \"\") == \"\"",
+-- 
+2.43.0
+
