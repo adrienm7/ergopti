@@ -38,6 +38,13 @@ local function register_reading(helpers)
 			"success dictionary.words Next-word model of fr read in 7 ms." })
 	end)
 
+	helpers.it("says which models are on this device, for the menu", function()
+		local owner, world = following({ "fr" })
+		eq({ owner.model_stored("fr"), owner.model_stored("en") }, { true, false })
+		world.models.fr = nil
+		eq(owner.model_stored("fr"), false, "a model deleted is no longer here")
+	end)
+
 	helpers.it("reads the models one after the other, none left behind", function()
 		local _, world = following({ "fr", "en" })
 		world.slices = 2

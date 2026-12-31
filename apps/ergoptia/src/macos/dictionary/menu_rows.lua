@@ -81,7 +81,7 @@ function M.languages(ctx)
 	})
 end
 
---- « Modèle du mot suivant »: a checkbox per language written that has a model, its size said.
+--- « Modèle du mot suivant »: a checkbox per language written that has a model, its size said until it is here.
 --- @param ctx table Menu context.
 --- @return table rows
 function M.next_word(ctx)
@@ -96,6 +96,7 @@ function M.next_word(ctx)
 		name = function(code) return Languages.name(code, LocaleTable) end,
 		next_word = settings.next_word,
 		model_bytes = function(code) return sizes[code] end,
+		model_present = require("dictionary.engine.word_owner").model_stored,
 		set_next_word = function(list) return commit(ctx, require("settings.engine.keys").LEAF.NEXT_WORD, list) end,
 	})
 end

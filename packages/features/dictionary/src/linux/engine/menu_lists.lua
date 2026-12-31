@@ -44,7 +44,7 @@ function M.languages(menu)
 	end)
 end
 
---- « Modèle du mot suivant »: a checkbox per language written that has a model, its size said.
+--- « Modèle du mot suivant »: a checkbox per language written that has a model, its size said until it is here.
 --- @param menu table See M.languages.
 --- @return table rows
 function M.next_word(menu)
@@ -52,6 +52,7 @@ function M.next_word(menu)
 		local sizes = require("dictionary.engine").model_sizes(data_dir, read)
 		return {
 			next_word = settings.next_word, model_bytes = function(code) return sizes[code] end,
+			model_present = require("dictionary.engine.word_owner").model_stored,
 			set_next_word = function(list) return changed(LEAF.NEXT_WORD, list) end,
 		}
 	end)

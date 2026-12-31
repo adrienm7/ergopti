@@ -199,7 +199,7 @@ local function list(calls, overrides)
 		name = function(code) return code:upper() end,
 		set_languages = function(value) calls[#calls + 1] = { "languages", value }; return "languages saved" end,
 		set_disabled_apps = function(value) calls[#calls + 1] = { "apps", value }; return "apps saved" end,
-		next_word = {}, model_bytes = function() return nil end,
+		next_word = {}, model_bytes = function() return nil end, model_present = function() return false end,
 		set_next_word = function(value) calls[#calls + 1] = { "models", value }; return "models saved" end }
 	for key, value in pairs(overrides or {}) do opts[key] = value end
 	return opts
@@ -323,6 +323,13 @@ local function model_cases()
 			"[de], 1 Mo", "a small file never reads as none")
 	end)
 
+	helpers.it("names the language alone once its model is on the device, its size before", function()
+		local rows = MenuRows.model_rows(list({}, { next_word = { "fr" }, model_bytes = function(code) return MODELS[code] end,
+			model_present = function(code) return code == "fr" end }))
+		helpers.assert_eq({ rows[1].items[1].label, rows[1].items[2].label }, { "[de], 2 Mo", "[fr]" },
+			"nothing is left to download for French")
+	end)
+
 	helpers.it("offers the models of the languages of the computer while the setting follows it", function()
 		local rows = MenuRows.model_rows(list({}, { languages = { "system" }, locales = { "fr-FR", "sv-SE" },
 			model_bytes = function(code) return MODELS[code] end }))
@@ -332,7 +339,7 @@ local function model_cases()
 	end)
 
 	helpers.it("refuses the models without their writer, their sizes or the models kept", function()
-		for _, port in ipairs({ "set_next_word", "model_bytes" }) do
+		for _, port in ipairs({ "set_next_word", "model_bytes", "model_present" }) do
 			for _, wrong in ipairs({ false, true, {} }) do
 				local opts = list({})
 				opts[port] = wrong or nil

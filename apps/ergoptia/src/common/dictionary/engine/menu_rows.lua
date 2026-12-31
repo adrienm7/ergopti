@@ -9,7 +9,8 @@
 --- and a checkbox per language with words, then « Désactiver dans <application> » for
 --- the window in front, and between them the languages that wait for their words; and
 --- for the `hotstring_dictionary_next_word` list row: « Modèle du mot suivant », a
---- checkbox per language written that has a model. Windows builds the same rows in
+--- checkbox per language written that has a model, its size said until it is on the
+--- device. Windows builds the same rows in
 --- windows/dictionary/menu_rows.ahk.
 --- Pure data: the drivers' renderers materialise the rows and own the writes.
 --- ==============================================================================
@@ -117,15 +118,16 @@ end
 local MEGABYTE = 1000 * 1000
 
 --- The rows of the `hotstring_dictionary_next_word` list: one row whose checkboxes are the languages written that have
---- a next-word model, each with its size; none while no such language is written. Windows grays the list row instead
+--- a next-word model, each with the size to download until its model is on the device, then by its name alone; none
+--- while no such language is written. Windows grays the list row instead
 --- (menu.toml), since its word engine reads no model.
 --- @param opts table { t, available = sorted language codes, languages = the setting, locales = the locale names
 ---   this computer is set to, label = function(code) -> row label, name = function(code) -> name in a summary,
 ---   next_word = codes whose next-word model is kept, model_bytes = function(code) -> its size or nil when none,
----   set_next_word = function(list) }
+---   model_present = function(code) -> whether its model is on the device, set_next_word = function(list) }
 --- @return table rows
 function M.model_rows(opts)
-	for _, port in ipairs({ "set_next_word", "model_bytes" }) do
+	for _, port in ipairs({ "set_next_word", "model_bytes", "model_present" }) do
 		if type(opts[port]) ~= "function" then error("The next-word rows need their " .. port .. " port.") end
 	end
 	if type(opts.next_word) ~= "table" then error("The next-word rows need the next-word models kept.") end
@@ -139,8 +141,11 @@ function M.model_rows(opts)
 			local checked = holds(opts.next_word, code)
 			if checked then names[#names + 1] = opts.name(code) end
 			local size = ("%d"):format(math.ceil(bytes / MEGABYTE))
+			-- Once the model is on the device, nothing is left to download: the row names the language alone.
+			local label = opts.model_present(code) and opts.label(code)
+				or (fill(t("menu.hotstrings.dictionary.next_word_item"), opts.label(code)):gsub("{2}", size))
 			items[#items + 1] = {
-				label = (fill(t("menu.hotstrings.dictionary.next_word_item"), opts.label(code)):gsub("{2}", size)),
+				label = label,
 				checked = checked,
 				action = function() return opts.set_next_word(M.toggled(opts.next_word, code)) end,
 			}

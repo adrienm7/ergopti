@@ -161,6 +161,13 @@ local function wanted(code)
 	return false
 end
 
+--- Whether the next-word model of a language is on this device (the menu says its size until it is).
+--- @param code string A language code.
+--- @return boolean
+function M.model_stored(code)
+	return _models ~= nil and _models:stored(code) ~= nil
+end
+
 --- The languages wanted that do not answer yet, in the order chosen.
 --- @return table { coming = codes whose words come or load, failed = codes whose download failed and is tried again
 ---   later, missing = codes this version has no words for }

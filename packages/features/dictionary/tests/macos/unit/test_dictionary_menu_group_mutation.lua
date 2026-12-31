@@ -47,7 +47,7 @@ local function with_rows(body)
 		lines = lines, events = {}, saves = true, applies = true,
 		settings = { correct = "auto", correct_send = true, completion = false, learn = true, languages = { "fr" },
 			disabled_apps = { "com.example.Mail" }, next_word = { "fr" } },
-		waiting = { coming = {}, failed = {}, missing = {} },
+		waiting = { coming = {}, failed = {}, missing = {} }, stored_models = {},
 		front = { pid = 42, bundle_id = "com.example.Notes" }, front_name = "Notes",
 	}
 	world.ctx = {
@@ -84,7 +84,8 @@ local function with_rows(body)
 			available_languages = function() return { "en", "fr" } end,
 			model_sizes = function() return { fr = 1969744 } end,
 		},
-		["dictionary.engine.word_owner"] = { waiting = function() return world.waiting end },
+		["dictionary.engine.word_owner"] = { waiting = function() return world.waiting end,
+			model_stored = function(code) return world.stored_models[code] == true end },
 		["platform.focus.window_info"] = {
 			frontmost_application = function() return world.front end,
 			frontmost_application_name = function() return world.front_name end,
@@ -145,6 +146,9 @@ local function register_shown_row_cases()
 			helpers.assert_eq(shown(Rows.languages(world.ctx)),
 				{ languages, { label = "Off in Notes", checked = false } })
 			helpers.assert_eq(shown(Rows.next_word(world.ctx)), { models }, "English has no model")
+			world.stored_models.fr = true
+			models.items[1].label = names.fr.flag .. " " .. names.fr.name
+			helpers.assert_eq(shown(Rows.next_word(world.ctx)), { models }, "nothing left to download")
 			world.front, world.front_name = { pid = 43, bundle_id = "com.example.Mail" }, nil
 			helpers.assert_eq(shown(Rows.languages(world.ctx))[2], { label = "Off in com.example.Mail", checked = true },
 				"an unnamed application shows its identifier")

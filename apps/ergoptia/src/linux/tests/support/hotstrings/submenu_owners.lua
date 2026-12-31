@@ -259,7 +259,8 @@ local function languages(world, modules)
 		end,
 	}
 	modules["dictionary.engine.dictionary_layer"] = { on_config_changed = setter("layer_changed") }
-	modules["dictionary.engine.word_owner"] = { waiting = function() return world.words_waiting end }
+	modules["dictionary.engine.word_owner"] = { waiting = function() return world.words_waiting end,
+		model_stored = function() return false end }
 	modules["layouts.engine.emulation.game_keys"] = {
 		app_key = function(platform, app) return platform .. ":" .. tostring(app) end,
 	}
