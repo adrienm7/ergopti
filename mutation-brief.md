@@ -125,7 +125,7 @@ others: 22 files, « Tests that fail beside themselves » in `docs/plans/mutatio
 `origin/mutation/diagnostics-menu-lua-fin`. Judge again, without a cache, the mutants those tests reach: `only_doubtful.cjs`
 of this branch keeps just them (`ERGOPTI_ONLY=<list of the 22> node -r <outside>/only_doubtful.cjs tools/mutation/run.cjs …`).
 
-## The tool to use from now on: `690dd10b18` (31 December, contains `95df8d3d6c`)
+## The tool to use from now on: `d06cc7883d` (31 December, contains `690dd10b18`)
 
 `mutation/tools-maintainer-mutation-fin`, merge it before your next Windows run. One changed row of a table in a Windows test file no
 longer voids the kept kills, kept verdicts stay valid, and `--prove-kept` stops and names the statement when no kept kill holds.
