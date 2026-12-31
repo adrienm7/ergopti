@@ -13564,12 +13564,8 @@
 			"long_file": 2,
 			"long_function": 1
 		},
-		"tools/test/compiled-upgrade-contract.cjs": {
-			"dead_export": 2
-		},
 		"tools/test/desktop-ci-evidence.cjs": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -13754,7 +13750,6 @@
 		},
 		"tools/test/linux-ci-evidence.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-feature-parity.cjs": {
@@ -13762,17 +13757,13 @@
 			"long_function": 1
 		},
 		"tools/test/linux-managed-http-evidence.cjs": {
-			"complex_function": 4,
-			"dead_export": 1
+			"complex_function": 4
 		},
 		"tools/test/linux-unit-failure-excerpt.cjs": {
 			"complex_function": 1
 		},
 		"tools/test/linux-updater-archive-evidence.cjs": {
 			"duplicate_block": 1
-		},
-		"tools/test/macos-layout-bundle-native.cjs": {
-			"dead_export": 1
 		},
 		"tools/test/managed_ollama_cleanup_owner_test.lua": {
 			"long_file": 3,

@@ -1910,7 +1910,7 @@
 		},
 		{
 			"id": "windows-key-combination-publisher",
-			"ordinal": 1491,
+			"ordinal": 1493,
 			"name": "the supplemental Windows key combination probe accepts only the PAC helper its lane published",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-publisher.cjs"],
@@ -1918,7 +1918,7 @@
 		},
 		{
 			"id": "windows-key-combination-command",
-			"ordinal": 1493,
+			"ordinal": 1495,
 			"name": "the supplemental Windows key combination probe runs whole on a planted runtime and says why it refuses",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-command.cjs"],

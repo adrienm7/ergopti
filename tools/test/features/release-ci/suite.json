@@ -639,6 +639,14 @@
 			"platforms": ["linux"],
 			"requires": ["python"],
 			"exclusive": true
+		},
+		{
+			"id": "outside-lots-releases",
+			"ordinal": 1489,
+			"name": "what a release, an update and a lane leave as proof is refused once one field of it is wrong",
+			"cmd": "node",
+			"args": ["--test", "tools/test/outside_lots/releases/*/*.test.cjs"],
+			"repro": "npm run test:outside-lots-releases"
 		}
 	]
 }

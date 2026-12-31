@@ -585,7 +585,7 @@
 		},
 		{
 			"id": "shipped-shell-apps",
-			"ordinal": 1489,
+			"ordinal": 1490,
 			"name": "macOS app scripts publish whole files and never replace those of the user",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=apps"],
@@ -593,7 +593,7 @@
 		},
 		{
 			"id": "shipped-shell-cloner",
-			"ordinal": 1492,
+			"ordinal": 1494,
 			"name": "macOS App Cloner makes a whole clone or leaves nothing",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=cloner"],
