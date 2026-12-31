@@ -13,8 +13,6 @@ A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 82, occurrence 1: `true` -> `false`: survived (older code: 23c61e35ff or before)
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 84, occurrence 1: `false` -> `true`: survived (older code: 23c61e35ff or before)
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 200, occurrence 1: `append(0xDC00 + cp % 0x400)` -> `do end`: survived (older code: 23c61e35ff or before)
-- STALE equivalent: packages/services/metrics/src/common/privacy/vault_codec.lua: type(a) ~= "string" or type(b) ~= "string" or #a ~= #b -> false (older code: 23c61e35ff or before)
-- STALE equivalent: packages/services/metrics/src/common/privacy/vault_codec.lua: false -> true (older code: 23c61e35ff or before)
 - `packages/services/metrics/src/common/transfer/backup_job.lua` line 99, occurrence ?: `"{}"` -> `""`: survived (older code: 23c61e35ff or before)
 - `packages/services/metrics/src/common/transfer/backup_job.lua` line 104, occurrence 1: `File.is_device_folder(value.purge_due)` -> `true`: survived (older code: 23c61e35ff or before)
 - `packages/services/metrics/src/common/transfer/backup_job.lua` line 210, occurrence 1: `or` -> `and`: survived (older code: 23c61e35ff or before)
