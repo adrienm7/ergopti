@@ -202,6 +202,15 @@ _A0720WV_ConfigurationHandlers() {
 		"_UpdateCheck_OnWebMessage", true)
 }
 
+; Whether a handler reads the pause, itself or through the fence of its window: a
+; window that also shows an update of the app lets that one go on.
+_A0720WV_ReadsThePause(Body) {
+	if InStr(Body, "A_IsSuspended")
+		return true
+	return RegExMatch(Body, "\b(\w+_PauseFenced)\(\)", &Fence)
+		&& InStr(_StripFullLineComments(_DriverFuncBody(Fence[1])), "A_IsSuspended") > 0
+}
+
 _A0720WV_EveryHandlerIsSuspendGuarded() {
 	Checked := 0
 	Configuration := _A0720WV_ConfigurationHandlers()
@@ -214,7 +223,7 @@ _A0720WV_EveryHandlerIsSuspendGuarded() {
 		else if InStr(Body, "_Updater_ReadManualBridgeMessage(")
 			_A0720WV_ManualBridgeHasSuspendPolicy(Fn, Body)
 		else
-			Assert(InStr(Body, "A_IsSuspended") > 0,
+			Assert(_A0720WV_ReadsThePause(Body),
 				Fn . " must gate on A_IsSuspended: WebMessageReceived is a COM callback and bypasses native Suspend, which only disarms hotkeys, so a paused driver would still let a page click write config, re-register hotstrings or launch an elevated install")
 		Checked += 1
 	}
