@@ -472,7 +472,8 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **Windows lots measured before 669597c3c7:** a kill of the AutoHotkey batch could be false (0 to 4 of 4,000 where
         it was checked). Prove the kept kills once with `--prove-kept`.
   - [ ] **`packages/features/touch-keyboard/src/node/index.js`:** measure it once `site-v2-rest` is on `dev`, which rewrites it.
-  - [ ] **A test that goes red under load:** `test_encryptor_gaps.ahk`, « each failure says what happened »; find the cause.
+  - [ ] **Two tests that go red under load:** `test_encryptor_gaps.ahk`, « each failure says what happened », and
+        `test_notepad_callers_receiving.ahk`, whose window is refused the focus while other tests run; find the cause.
   - [ ] **`logger.ahk`:** a repeat streak opened between the clock reading and the closing of the due streaks closes at once.
   - [ ] **Metrics, Windows:** `journal/purge_receipts.ahk:24` calls `json_extract` without `json_valid` (read, not reproduced).
   - [ ] **Five Windows statistics tests red inside the mutation tool only:** `test_hotpath_latency_statistics`,
