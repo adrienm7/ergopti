@@ -727,91 +727,14 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	37	survived	condition	!String(cString: number.objCType).contains("d")	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	38	survived	condition	NSNumber(value: number.uint64Value).compare(number) == .orderedSame	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	37	survived	string	"d"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	331	uncovered	statement	events.append(pollfd(fd: ergopti_owned_listener_event_descriptor(channel), events: Int16(POLLIN), revents: 0))	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	331	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	498	survived	condition	request.listenerEvent	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	499	uncovered	condition	admissionRemaining()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	499	uncovered	condition	admissionRemaining()	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	499	survived	condition	admissionRemaining()	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	499	uncovered	return	refuseBeforeChild(ETIMEDOUT)	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	501	uncovered	condition	error == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	501	uncovered	condition	error == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	502	uncovered	condition	admissionRemaining()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	502	uncovered	condition	admissionRemaining()	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	501	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	501	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	503	uncovered	return	refuseBeforeChild(error == 0 ? ESTALE : error)	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	503	uncovered	condition	error == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	503	uncovered	condition	error == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	503	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	503	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	505	uncovered	assignment	childEnvironment["ERGOPTI_OLLAMA_LISTENER_EVENT"] = String(sessionName.dropFirst(7).dropLast(5))	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	505	uncovered	string	"ERGOPTI_OLLAMA_LISTENER_EVENT"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	505	uncovered	number	7	8
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	505	uncovered	number	5	6
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	506	uncovered	assignment	childEnvironment["ERGOPTI_OLLAMA_LISTENER_SOCKET"] = String(cString: path)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	506	uncovered	string	"ERGOPTI_OLLAMA_LISTENER_SOCKET"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	567	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	584	survived	condition	request.listenerEvent && active && !listenerBound && !cancelled	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	584	survived	condition	request.listenerEvent && active && !listenerBound && !cancelled	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	584	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	584	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	584	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	584	uncovered	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	584	uncovered	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	condition	remaining() != nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	condition	remaining() != nil	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	condition	sessionAdmitted(empty: false)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	condition	sessionAdmitted(empty: false)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	condition	bootstrapAdmitted(empty: false)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	condition	bootstrapAdmitted(empty: false)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	condition	outgoingAdmitted()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	condition	outgoingAdmitted()	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	585	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	586	uncovered	assignment	cancelled = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	586	uncovered	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	586	uncovered	statement	_ = ergopti_owned_program_cancel(retained)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	586	uncovered	statement	wait()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	588	uncovered	number	7	8
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	588	uncovered	number	5	6
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	591	uncovered	condition	received < 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	591	uncovered	condition	received < 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	591	uncovered	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	591	uncovered	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	591	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	591	uncovered	assignment	cancelled = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	591	uncovered	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	592	uncovered	condition	received == 1	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	592	uncovered	condition	received == 1	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	592	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	592	uncovered	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	593	uncovered	assignment	listenerBound = remaining() != nil && sessionAdmitted(empty: false) && bootstrapAdmitted(empty: false) && outgoingAdmitted()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	593	uncovered	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	593	uncovered	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	593	uncovered	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	593	uncovered	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	593	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	593	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	595	uncovered	condition	!listenerBound || !send("V1 LISTENER_BOUND " + nonce)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	595	uncovered	condition	!listenerBound || !send("V1 LISTENER_BOUND " + nonce)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	595	uncovered	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	595	uncovered	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	595	uncovered	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	595	uncovered	string	"V1 LISTENER_BOUND "	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	595	uncovered	assignment	cancelled = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	595	uncovered	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	598	uncovered	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	604	uncovered	assignment	cancelled = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	604	uncovered	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	605	uncovered	condition	!pendingSent	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	605	uncovered	condition	!pendingSent	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	605	uncovered	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	605	uncovered	assignment	pendingSent = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	605	uncovered	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	605	uncovered	statement	_ = send("V1 PENDING \(EIO)")	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	605	uncovered	string	"V1 PENDING \(EIO)"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	606	uncovered	statement	wait()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	502	survived	condition	admissionRemaining()	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	503	survived	condition	error == 0	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	503	survived	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	593	survived	logic	&&	||
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	593	survived	logic	&&	||
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift	593	survived	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportClock.swift	8	survived	comparison	>=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportClock.swift	8	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	22	uncovered	statement	_ = script.executeAndReturnError(&error)	

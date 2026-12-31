@@ -275,7 +275,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 
 | File                                              | Score            | Survived | Never reached | Not run | Measure  |
 | ------------------------------------------------- | ---------------- | -------- | ------------- | ------- | -------- |
-| `OwnedSuspendedImageGuardian.swift`               | 93.10 % of 1420  | 14       | 84            | 5       | 31 Dec   |
+| `OwnedSuspendedImageGuardian.swift`               | 99.16 % of 1429  | 11       | 1             | 0       | 31 Dec   |
 | `RemapLeaseGuardian.swift`                        | 68.60 % of 1573  | 351      | 143           | 0       | this run |
 | `RemapLeaseWorker.swift`                          | 74.75 % of 1865  | 322      | 149           | 2       | this run |
 | `OwnedAutomationQueryWorker.swift`                | 91.06 % of 1275  | 3        | 111           | 4       | 31 Dec   |
@@ -575,17 +575,16 @@ Tests in new files; two small faults found and repaired, told at the end. Every 
 configuration was judged by a second reader who tried to refute it. One came later
 (`OwnedSuspendedImageGuardian` 321, the third `&&`): its reason is that of `SuspendedImageProxyRelay` 233.
 
-The fourteen files are at **95.63 %** (9,434 dead of 9,865 judged), measured 31 December with
-`--check-equivalents`. `OwnedSuspendedImageGuardian` was measured before
-its listener channel ran on Linux (part 2): part of its group (b) can now be judged here, and it is to
-be measured again. What is not dead is in one of four groups:
+The fourteen files are at **96.51 %** (9,529 dead of 9,874 judged), measured 31 December with
+`--check-equivalents`. What is not dead is in one of five groups:
 
 | Group                                       | Mutants              |
 | ------------------------------------------- | -------------------- |
 | (a) a test on Linux can still kill it       | 0                    |
-| (b) only a Mac can judge it                 | 399 and 28 never run |
-| (c) equivalent, declared with its proof     | 651                  |
+| (b) only a Mac can judge it                 | 314 and 23 never run |
+| (c) equivalent, declared with its proof     | 660                  |
 | (d) needs a change of the launcher's source | 22                   |
+| (e) an instant that no test can choose      | 8                    |
 
 **(a) How a refusal of the system is ordered.** An earlier version of this page said that no test
 could order `openpty`, `fsync` or a socket option to fail without a source change. That was wrong.
@@ -598,18 +597,15 @@ what a call answers, and in which order, with no change of the launcher.
   stay without a stand-in, or the test would judge the stand-in.
 - `OwnedAutomationQueryWorker` 22, 299, 627, 649 to 719, 744 to 764: Apple Events, the opening
   of the Shortcuts service and the signature of a program.
-- `OwnedSuspendedImageGuardian` 331, 491 to 506, 567, 584 to 611: what follows the admission of the
-  signed image, above all the proof that the engine listens.
 - `OwnedSuspendedImageGuardian` 37 and 38, `OwnedProgramWorker` 30, `ManagedBootstrapDownload` 55:
   the kinds of number that Apple's JSON gives. A version written 0.99999999999999999999 would tell.
-- `ManagedOllamaAPIWorker` 216, 323, 348: the process list and a stop asked from outside
+- `ManagedOllamaAPIWorker` 323 and 348: the process list and a stop asked from outside
   (`ManagedOllamaRoleTests/testEachStopSignalCancelsIt`).
 - `LoggerDatagramWorker` 1246: urgent data on a socket.
 
-**A test is missing there**: none covers an engine that really confirms that it listens
-(`V1 LISTENER_BOUND`). The peer must be the admitted image itself, so a script or a second program
-cannot play it. One way: a copy of `/bin/zsh` as the engine, which opens the port with its module
-`zsh/net/socket`. It is not written, because nobody could run it here.
+The proof that an engine listens (`V1 LISTENER_BOUND`) is judged on Linux since part 2 opened the
+channel there: `SuspendedImageListenerBoundTests` starts a copy of Perl as the admitted image, which
+reaches the channel itself. On a Mac it copies `/usr/bin/perl5.*`; no Mac has run it yet.
 
 **(d) Changes of the source**, not made, for the maintainer to decide:
 
@@ -619,6 +615,9 @@ cannot play it. One way: a copy of `/bin/zsh` as the engine, which opens the por
 - `ManagedHTTPWorker` 272 to 277 (4 mutants): the answer is the network of the machine. Smallest
   change: pass in the function that reads the network store, with Apple's as its default. This file
   is under a reviewed reference that only the maintainer renews.
+
+**(e) An instant.** `OwnedSuspendedImageGuardian` 499, 502, 503 and 593: the time runs out, or a
+file changes, between two looks a few microseconds apart. No test can place the change there on purpose.
 
 Two pitfalls for whoever adds a test:
 
