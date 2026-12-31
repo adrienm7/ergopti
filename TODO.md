@@ -428,10 +428,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         letter typed late, a slow roll taken for a shortcut. Only the grave ones are repaired (decided on 29
         December).
   - [ ] **`swift` is not on `dev` before the trial on a real Mac** its page describes.
-  - [ ] **The AI menu of macOS, a line nothing reaches**: `restore_preference` in `ai/ui/menu/trigger_orchestrator.lua` falls
-        back on a function no caller uses. Remove it, with its equivalent in `ai-macos-menu.mutation.json`.
-  - [ ] **macOS, MLX: a failed deletion of a model is announced under the title « Deleted »**: a title of its own, 21
-        languages ([ai-macos-models](docs/plans/mutation-lots/ai-macos-models.md), with the rarer faults left).
   - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
         ([core-shared](docs/plans/mutation-lots/core-shared.md)); on macOS, the MLX warm-up, the token waiters of `remote.lua`
         and `fetch_parallel` of `ollama.lua` ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md); on Linux, the prediction
@@ -459,8 +455,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
   - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
         `epoch` of a direct capture. Remove them.
-  - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
-        a protected callback and cannot fail; the game subcategories are not translated.
   - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
         them back under Wine, then drop its three entries of `ahk-wine-ledger.json`.
   - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
