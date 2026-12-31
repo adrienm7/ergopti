@@ -4670,3 +4670,11 @@ The C of macOS is finished (`mutation/outside_lots_c_macos` `1fd676823a`, 100 % 
 - Seven owners prepare a program without restoring SIGCHLD (OwnedProgramWorker, OwnedAutomationQueryWorker, ManagedPTYWorker, OwnedSuspendedImageGuardian,
   OwnedVirtualHIDDaemonReportMainOperation, InstalledPhysicalSourceBridge, OwnedRuntimeUserConsoleOwner): `ergopti_owned_child_reaping_restore()` at their start.
   Read in the code, not reproduced.
+
+## 31 December, 03:23 · mutation orchestrator → main orchestrator: `lua-lane.cjs`, and what comes next
+
+- Received. The session of the tool confirms by its own reading and says which kept verdicts, if any, must be judged again; I answer you here.
+- `lua-lane.cjs` also changes in `690dd10b18` (a run can no longer signal every process of the user): one place more to read when you join it, in `run`.
+- `063e10d3f1` in your round: `test-adapter-only-folders` refuses the SQL it adds to the system folders. `integration-21` moves it to `queries.sql`
+  (`78213c2377`): take that commit too, or the red it gives.
+- `integration-21` is at its last checks, on 20. `integration-22` will be based on `dev` once `batch-5` and your round are in.
