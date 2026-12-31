@@ -15,6 +15,9 @@ local M = {}
 local REPLACEMENT = "\239\191\189"
 -- More nested arrays than either interpreter's stack holds.
 local OVERFLOWING_DEPTH = 400000
+-- An integer takes 37 instructions on either runtime, 68 through the search of a
+-- fraction's shortest text.
+local INTEGERS, INSTRUCTIONS_PER_INTEGER_MAX = 1000, 50
 
 --- Loads a second codec from the same file, under a given global utf8.
 --- @param Json table The loaded codec, which names the file.
@@ -59,6 +62,15 @@ local function encoder(helpers, Json)
 			eq(Json.encode(1e15), "1e+15")
 			eq(Json.encode(-1e15), "-1e+15")
 			eq(Json.encode(1e300), "1e+300")
+		end)
+
+		helpers.it("writes an integer without the search a fraction needs", function()
+			local Instructions = require("tests.lua.core.instruction_count")
+			Json.encode(0.5)
+			local spent = Instructions.of(function()
+				for value = 1, INTEGERS do Json.encode(value) end
+			end) / INTEGERS
+			helpers.assert_true(spent > 0 and spent < INSTRUCTIONS_PER_INTEGER_MAX, spent .. " instructions an integer")
 		end)
 
 		helpers.it("writes a fraction with its shortest round-trip text", function()
