@@ -9,7 +9,6 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\lifecycle\engine\boot_hotkey_window.ahk
 
 global _ManagedNetworkWindowsContract := 0
 global _ManagedNetworkWindowsPorts := 0
