@@ -117,6 +117,7 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 
 ## Older items: check that each is done, then remove it
 
+- [ ] Delete the remote branch `publish_word_inputs` (its release exists; deleting is refused to this session, 403).
 - [ ] **Create the ~740 Windows hotkeys from the script** (maintainer, 29 Dec 22:27: "Oui, on crée les raccourcis autrement"; replaces the earlier choice to measure first): session windows-repairs prepares a replayable rewrite now, applied right after the restructuring, landing with the tests below.
 - [ ] **Tests of a key struck while the driver starts** (maintainer, 29 Dec 22:26: a must, so that the Rust engine is checked for the same fault): branch `windows-start-keys`, session windows-repairs. A black-box test whose driver command is a parameter, a fast test of the cause, the case written in the V3 contract, the same question on Linux and macOS. Red on today's driver: lands with the cure.
 - [ ] **Two installers for each phone system** (maintainer, 29 Dec 22:50; the CI builds and publishes both; AI models never inside, even in the offline one, always a separate download): a build option gives a light APK/.ipa (languages downloaded) and an offline one (all data inside); same identifier and signature, one installs over the other. Session of `phone-language-files`; the first .ipa of `ios-sideload` is the offline one.
