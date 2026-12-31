@@ -206,7 +206,7 @@
 			"source": ".map((glob) => ({ glob, start: MOVES.test(glob) ? '' : glob.split(WILDCARD)[0] }));",
 			"original": "MOVES.test(glob)",
 			"replacement": "true",
-			"reason": "an empty start only skips the quick refusal: matchesGlob then judges every file, and a pattern MOVES does not hold matches no file that opens otherwise than it is written (4.3 million random pairs gave one answer)"
+			"reason": "an empty start only skips the quick refusal: matchesGlob then judges every file, and a pattern MOVES does not hold matches no file that opens otherwise than it is written (4.3 million random pairs gave one answer), but for the letter case, which matchesGlob ignores on macOS and Windows and git paths never do"
 		},
 		{
 			"file": "{tools}/mutation/node-checks.cjs",
