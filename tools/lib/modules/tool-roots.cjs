@@ -44,9 +44,7 @@ const KEPT = Object.freeze({
 	[repoPaths.rel('tools.test', 'run-js-suite.cjs')]: COMMAND,
 	[repoPaths.rel('tools.test', 'run-python-tests.cjs')]: COMMAND,
 	[repoPaths.rel('tools.test', 'run-site-gate.cjs')]: COMMAND,
-	[repoPaths.rel('tools.test', 'run-rename-drill.cjs')]: COMMAND,
-	[repoPaths.rel('tools.build', 'mutation_support.py')]:
-		'the tests of several folders import it from here'
+	[repoPaths.rel('tools.test', 'run-rename-drill.cjs')]: COMMAND
 });
 
 /**

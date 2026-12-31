@@ -13,6 +13,7 @@ its subject.
 - `app-windows-semantic-markup/`: the HTML of the application's windows.
 - `browser/`: checks that open a real browser.
 - `ci/`: what CI runs, when, and how it reports.
+- `ci_readers/`: the readers of the workflows, of the test lists and of their reports.
 - `contracts/`: modules, settings and platforms that must agree.
 - `coverage/`: how much of the code the checks run, measured and held to a floor.
 - `editor-package/`: the layout editor package.
@@ -34,6 +35,7 @@ its subject.
 - `network/`: downloads, proxies and certificates.
 - `page-mutation/`: the same for the code of the windows.
 - `pages/`: the windows of the application.
+- `push_gates/`: which checks a push runs, and which results it may reuse.
 - `python-network/`: the Python network adapters.
 - `release/`: packages, updates and field runs.
 - `screen-reader/`: what a screen reader says.
