@@ -1,0 +1,57 @@
+# .github/workflows/publish-word-inputs.yml
+
+# Publishes copies of two word lists the dictionaries are built from, because their
+# own addresses serve a file that changes. Nothing is published unless each list is,
+# byte for byte, the one the dictionaries were built with. The release is a
+# prerelease that is never "latest", so the update check keeps reading the releases
+# of the app.
+#
+# It runs once, from its own branch. PAT_ERGOPTI creates the tag, which the
+# repository's tag rule refuses to the default token.
+
+name: Publish word inputs
+
+on:
+  push:
+    branches: [publish_word_inputs]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Fetch, check and publish the word lists
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TAG: word-inputs-2026-12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the lists and check every byte
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/lists"
+          cd "$RUNNER_TEMP/lists"
+          curl --fail --silent --show-error --location --retry 5 --output german-nouns-7b34ca76.csv \
+            https://raw.githubusercontent.com/gambolputty/german-nouns/main/german_nouns/nouns.csv
+          curl --fail --silent --show-error --location --retry 5 --output kaikki-dutch-6e3335a4.jsonl \
+            https://kaikki.org/dictionary/Dutch/kaikki.org-dictionary-Dutch.jsonl
+          sha256sum --check --strict <<'SUMS'
+          7b34ca76bb753fa5d3d2b683ecc987824ae874b375ac999a797074fafba2768e  german-nouns-7b34ca76.csv
+          6e3335a4bcf9739cae0a7490beb1f31d8e8dcec61475fc701a6cfe63cdd65438  kaikki-dutch-6e3335a4.jsonl
+          SUMS
+          gzip -9n ./*
+          sha256sum ./*
+
+      - name: Create their release
+        env:
+          GH_TOKEN: ${{ secrets.PAT_ERGOPTI }}
+        run: |
+          set -euo pipefail
+          [ -n "$GH_TOKEN" ] || { echo '::error::PAT_ERGOPTI is not set: the tag cannot be created.'; exit 1; }
+          taken="$(git ls-remote --tags origin "refs/tags/$TAG")"
+          [ -z "$taken" ] || { echo "::error::$TAG already exists; new lists take a new release."; exit 1; }
+          gh release create "$TAG" "$RUNNER_TEMP"/lists/*.gz --repo "$GITHUB_REPOSITORY" --target main \
+            --title 'Word inputs, December 2026' --prerelease --latest=false --notes-file .github/word-inputs-notes.md
