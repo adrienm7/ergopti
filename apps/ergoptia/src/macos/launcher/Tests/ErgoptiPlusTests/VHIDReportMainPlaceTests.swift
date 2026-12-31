@@ -287,7 +287,7 @@ final class VHIDReportMainPlaceTests: XCTestCase {
 	func testPlacesOfSeveralThreadsAreAllCounted() throws {
 		desk.fixture.users = (0, 0)
 		let result = Desk.crowd(make: { [desk] in Channel.acquire(from: desk!.issuer) }, end: { $0.retire() })
-		XCTAssertEqual(result.refused, 0); XCTAssertEqual(result.kept, 0)
+		XCTAssertEqual(result.lost, 0); XCTAssertEqual(result.refused, 0); XCTAssertEqual(result.kept, 0)
 		desk.fixture.users = (501, 501)
 	}
 
