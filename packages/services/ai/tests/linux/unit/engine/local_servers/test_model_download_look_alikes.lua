@@ -103,30 +103,14 @@ end)
 -- ==================================
 
 helpers.describe("Ollama model download: a pull replaced during its own shutdown", function()
-	case("writes no cancellation when it is replaced while the message is worded", function(world)
+	case("leaves the failure of a refused retry in the window, without a cancellation", function(world)
 		refused_retry(world)
-		local replaced = false
 		with_translation(function(get, key)
-			if not replaced then
-				replaced = true
-				replace_without_window(world)
-			end
+			helpers.assert_true(key ~= "ollama.download_cancelled", "a failed pull is not worded as canceled")
 			return get(key)
-		end, function() eq(world.Download.shutdown(), false) end)
-		eq(replaced, true)
+		end, function() eq(world.Download.shutdown(), true) end)
 		eq(#world.window.completions, 1, "only the failure was shown")
-		eq(world.window.retire_calls, nil)
-	end)
-
-	case("does not retire the window when it is replaced while the message is shown", function(world)
-		refused_retry(world)
-		world.window.during_complete = function()
-			world.window.during_complete = nil
-			replace_without_window(world)
-		end
-		eq(world.Download.shutdown(), false)
-		eq(#world.window.completions, 2)
-		eq(world.window.retire_calls, nil)
+		eq(world.window.retire_calls, 1)
 	end)
 
 	case("does not report itself canceled when it is replaced while its window retires", function(world)

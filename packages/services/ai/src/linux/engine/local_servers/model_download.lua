@@ -263,8 +263,6 @@ end
 
 function dispatch(request)
 	if not settled(request) or request.cancelled or _retained ~= request then return false end
-	-- Reopened only here: a retry its transport takes back stays a failed pull.
-	request.terminal = false
 	request.acquiring = true
 	request.operation, request.retire, request.settled = nil, nil, nil
 	_attempt_serial = _attempt_serial + 1
@@ -540,7 +538,12 @@ function M.retry(expected)
 	request.remote_error = nil
 	request.saw_success = false
 	request.digest_retries = 0
-	return dispatch(request)
+	local attempt = request.attempt
+	request.terminal = false
+	local sent = dispatch(request)
+	-- A transport that no longer confirmed its closure took the retry back.
+	if request.attempt == attempt then request.terminal = true end
+	return sent
 end
 
 --- Reports whether a pull owns a live transport.
