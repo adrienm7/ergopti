@@ -278,6 +278,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Before any APK goes to the maintainer**: his is very probably 0.50.0, code 82, 5e55cce8f4 (his words: « je crois »), without erasing by words. The next APK needs a higher code and name in android/data/release.json, and the SAME signing key, or Android refuses to install over it (then he must export his settings first): compare the certificate of the new APK with his before sending. Sounds: he likes the 25 and wants many more (aim 60, given to phone_feedback).
 - [ ] **`phone_notifications` lands only with its texts**: the privacy page and the FAQ « Quelles permissions demande-t-il ? » in the same landing, once the maintainer approved them. The check was green without them.
 - [ ] **Phones' joint tip** (android-actions-rest, expected late afternoon of 31 December): start `ios-keyboard.yml` (apple) and `android-emulator.yml`, then send it to every phone session, `common_search` and coverage-phones.
+- [ ] **OwnedAutomationQueryWorker.swift**: the maintainer agreed on 31 December to regroup the doubled session check; swift part 1 does it on `mutation/swift-fin`.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
