@@ -16,8 +16,11 @@ local quote, read, scratch = World.quote, World.read, World.scratch
 
 --- The number of descriptors this interpreter holds open.
 local function open_descriptors()
+	-- Counted in this process: a child could look before popen closed this side's copy of its pipe.
+	local uv = require("luv")
+	local listing = assert(uv.fs_scandir("/proc/self/fd"))
 	local count = 0
-	for _ in World.output_of(helpers.program("ls") .. " /proc/$PPID/fd"):gmatch("[^\n]+") do count = count + 1 end
+	while uv.fs_scandir_next(listing) do count = count + 1 end
 	return count
 end
 
