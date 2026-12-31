@@ -1,0 +1,35 @@
+From 75a071dce417c699cf7e36c5c73234506791c50f Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 11:10:18 +0000
+Subject: [PATCH] docs(repo): plan the launcher for V3 and iOS dates for 2.0
+
+---
+ TODO.md | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/TODO.md b/TODO.md
+index 525a524deb..ef2890852d 100644
+--- a/TODO.md
++++ b/TODO.md
+@@ -96,6 +96,9 @@ from the shared catalog.
+       in French and English (`leftovers-rest`).
+ - [ ] **Our own copy of the German and Dutch noun lists** outside the Git tree, with their authors and license, refreshed
+       by one command before a release (`words-languages-rest`).
++- [ ] **V3: the application becomes a launcher too**, as Raycast or Alfred: files, applications, bookmarks, calendar and
++      settings found from one bar on the three computers. It builds on the common search package and the Rust engine;
++      it goes to `TODO_v3.md` as soon as that file is on `dev`.
+ - [ ] **After 2.0:** Japanese, whose letters are converted rather than corrected, written once in the common Rust engine;
+       the menu of a user's own extension on Windows.
+ 
+@@ -198,7 +201,7 @@ it only shrinks.
+       folded while a text is typed, with « Tailles à part, écran déplié » on and off. A simulator of it is not on the
+       build machine, and the tests take an iPad for its inner screen.
+ 
+-Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core.
++Dates, CapsWord and typography while typing on iOS are in 2.0 (`docs/plans/common_features.md`).
+ 
+ ## Site and user documentation
+ 
+-- 
+2.43.0
+
