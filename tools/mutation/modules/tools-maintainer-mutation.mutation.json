@@ -203,10 +203,10 @@
 		},
 		{
 			"file": "{tools}/mutation/config.cjs",
-			"source": ".map((glob) => ({ glob, start: normalize(glob) === glob ? glob.split(WILDCARD)[0] : '' }));",
-			"original": "normalize(glob) === glob",
-			"replacement": "false",
-			"reason": "an empty start only skips the quick refusal: matchesGlob is then asked for every file, and it refuses each one that does not open with the literal start of a normalized pattern"
+			"source": ".map((glob) => ({ glob, start: MOVES.test(glob) ? '' : glob.split(WILDCARD)[0] }));",
+			"original": "MOVES.test(glob)",
+			"replacement": "true",
+			"reason": "an empty start only skips the quick refusal: matchesGlob then judges every file, and a pattern MOVES does not hold matches no file that opens otherwise than it is written (4.3 million random pairs gave one answer)"
 		},
 		{
 			"file": "{tools}/mutation/node-checks.cjs",
