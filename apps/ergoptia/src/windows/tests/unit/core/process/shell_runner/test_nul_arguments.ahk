@@ -6,10 +6,9 @@
 ; A Windows command line is a NUL-terminated string, and AutoHotkey's
 ; Loop Parse stops at the first NUL code unit, so an argument holding one
 ; reached the child shortened: "keep" NUL "drop" arrived as "keep" while the
-; caller believed the whole value was passed. The executable path and the
-; synchronous shell command have the same boundary. Every spawn entry must
-; refuse such input before any child exists; a healthy control proves that the
-; same launch otherwise runs and transports its arguments unchanged.
+; caller believed the whole value was passed. The executable path has the same
+; boundary. Every spawn entry must refuse such input before any child exists; a
+; healthy control proves that the same launch otherwise runs and transports its arguments unchanged.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -109,31 +108,6 @@ _SRNUL_RegisterSpawnCases() {
 	}
 }
 _SRNUL_RegisterSpawnCases()
-
-; The synchronous entry hands a whole command string to cmd.exe through Run.
-; Truncation there runs the prefix and drops the capture redirection, so the
-; caller sees an empty result for a command that partly executed.
-_SRNUL_ExecRefusesNulCommand() {
-	; A directory is the side effect: it does not compete with the capture redirection.
-	Target := _FSWL_Path() . ".dir"
-	try {
-		Result := ShellRunner_Exec('mkdir "' . Target . '"' . Chr(0) . " & echo hidden")
-		Created := DirExist(Target) != ""
-		if Created
-			DirDelete(Target)
-		AssertEqual("", Result, "a refused NUL command must return the adapter's empty failure result")
-		AssertFalse(Created, "a NUL command must never execute its NUL-terminated prefix")
-		; cmd.exe keeps the space before the capture redirection in echo output.
-		AssertEqual("ok", Trim(ShellRunner_Exec("echo ok")), "a NUL-free command must still run and capture")
-		ShellRunner_Exec('mkdir "' . Target . '"')
-		AssertTrue(DirExist(Target) != "", "the NUL-free control command must still run")
-	} finally {
-		if DirExist(Target)
-			DirDelete(Target)
-	}
-}
-Test("shell runner: exec refuses a NUL command before cmd.exe runs (shell-nul-argv)",
-	_SRNUL_ExecRefusesNulCommand)
 
 _SRNUL_EnvironmentRejectsNul() {
 	for Position in ["leading", "middle", "trailing"] {

@@ -165,12 +165,14 @@
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts_and_gestures/**/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/gestures_and_apps/**/*.lua",
 				"{ergoptia.macos}/tests/unit/core/ui/editors/**/*.lua",
+				"{keyboard.package}/tests/macos/unit/engine/generator/test_relayed_actions.lua",
+				"{ai.package}/tests/macos/unit/engine/features/test_selection_translation_scope_ownership.lua",
 				"!{metrics}/tests/macos/unit/engine/keystats/*.lua",
 				"!{ergoptia.macos}/tests/unit/core/ui/tooltip/*.lua",
 				"!{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/*.lua",
 				"!{ergoptia.macos}/tests/unit/hotstrings/menu/groups/*.lua",
 				"!{ergoptia.macos}/tests/unit/menu/ui/hotstrings/*.lua",
-				"!{ai.package}/tests/macos/unit/**/*.lua",
+				"!{ai.package}/tests/macos/unit/**/!(test_selection_translation_scope_ownership).lua",
 				"!{ergoptia.macos}/tests/unit/hotstrings/**/*.lua"
 			]
 		}

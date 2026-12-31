@@ -14,7 +14,6 @@
 ; What the played machine offers; every field is one native port's answer.
 class _FailHostMachine {
 	__New() {
-		this.Admitted := true
 		this.Proxy := true
 		this.LogPath := "C:\logs\today.log"
 		this.LogOpener := true
@@ -28,7 +27,7 @@ class _FailHostMachine {
 		this.Probed := []
 	}
 
-	Ports() => Map("pause_admitted", () => this.Admitted, "proxy_available", () => this.Proxy,
+	Ports() => Map("proxy_available", () => this.Proxy,
 		"log_path", () => this.LogPath, "file_regular", (Path) => (this.Probed.Push(Path), this.LogRegular),
 		"folder_regular", (Path) => (this.Probed.Push(Path), this.FolderRegular),
 		"log_opener_available", () => this.LogOpener, "folder_opener_available", () => this.FolderOpener,
@@ -107,7 +106,7 @@ _FailHost_BeforeInit(Machine) {
 			ManagedNetworkFailureWindows_RenderAckTimeout]
 		AssertEqual("Error", _FailHost_Thrown(Fn), "nothing answers before the initialization")
 	Ports := Machine.Ports()
-	for Name in ["pause_admitted", "log_path", "clock", "show_notice"] {
+	for Name in ["proxy_available", "log_path", "clock", "show_notice"] {
 		Broken := Ports.Clone()
 		Broken.Delete(Name)
 		AssertEqual("TypeError", _FailHost_Thrown(ManagedNetworkFailureWindows_Init, _FailHost_Policy(), Broken), "without " . Name)
@@ -228,18 +227,27 @@ _FailHost_Snapshot(Machine) {
 }
 Test("failure host: each capability comes from its own native answer", () => _FailHost_In(_FailHost_Snapshot))
 
+; Runs Fn while the driver is paused, and resumes it whatever happens.
+_FailHost_During(Fn) {
+	WasSuspended := A_IsSuspended
+	try {
+		Suspend(true)
+		Fn.Call()
+	} finally Suspend(WasSuspended)
+}
+
 _FailHost_Currency(Machine) {
 	AssertEqual(1, _ManagedNetworkWindows_Current(_FailHost_Live))
 	for Value in [false, "true", 2, 0]
 		AssertEqual(0, _ManagedNetworkWindows_Current(_FailHost_Answering(Value)), "an owner that answers " . Value)
 	AssertEqual(0, _ManagedNetworkWindows_Current(0), "no owner")
-	Machine.Admitted := false
-	AssertEqual(0, _ManagedNetworkWindows_Current(_FailHost_Live), "a paused driver")
-	Paused := _ManagedNetworkWindows_Snapshot(_FailHost_Live, (*) => true, (*) => "C:\out")
-	for Name, Value in Paused["capabilities"]
-		AssertEqual(0, Value, "a paused driver offers no " . Name)
+	Over := _ManagedNetworkWindows_Snapshot((*) => false, (*) => true, (*) => "C:\out")
+	for Name, Value in Over["capabilities"]
+		AssertEqual(0, Value, "a request that is over offers no " . Name)
 	AssertEqual(0, Machine.Probed.Length, "and probes nothing")
-	Machine.Admitted := true
+	_FailHost_During(() => AssertEqual(1, _ManagedNetworkWindows_Current(_FailHost_Live), "a pause refuses nothing by itself"))
+	_FailHost_During(() => AssertEqual(1, _ManagedNetworkWindows_Snapshot(_FailHost_Live, (*) => true, 0)["capabilities"]["retry_available"],
+		"nor does it take the retry away"))
 	; An owner replaced while the capabilities were read gets none of them.
 	Asked := 0
 	Replaced := _ManagedNetworkWindows_Snapshot((*) => (Asked += 1, Asked == 1), (*) => true, (*) => "C:\out")
@@ -247,7 +255,7 @@ _FailHost_Currency(Machine) {
 		AssertEqual(0, Value, "a replaced owner has no " . Name)
 	AssertEqual("", Replaced["log_path"] . Replaced["download_folder"], "nor any path")
 }
-Test("failure host: only the current owner of a driver that is not paused has capabilities",
+Test("failure host: only the current owner has capabilities, during a pause too",
 	() => _FailHost_In(_FailHost_Currency))
 
 
@@ -309,12 +317,11 @@ _FailHost_Notice(Machine) {
 	AssertEqual(1, CoreCapturedLogCount(Lines, "[WARNING] [ManagedDownload]", "native notice"), "the missing page is logged")
 	Machine.NoticeResult := "shown"
 	AssertEqual(0, ManagedNetworkFailureWindows_ShowNotice("network.failure.proxy", _FailHost_Live), "only true is shown")
-	Machine.Admitted := false
-	Lines := CoreCapturedLog(() => Answers.Push(ManagedNetworkFailureWindows_ShowNotice("network.failure.proxy", _FailHost_Live)))
-	AssertEqual(0, Answers[2], "nothing while paused")
+	Lines := CoreCapturedLog(() => Answers.Push(ManagedNetworkFailureWindows_ShowNotice("network.failure.proxy", (*) => false)))
+	AssertEqual(0, Answers[2], "nothing for a request that is over")
 	AssertEqual(0, Lines.Length, "nor in the log")
 	AssertEqual(2, Machine.Opened.Length)
-	Machine.Admitted := true, Asked := 0
+	Asked := 0
 	AssertEqual(0, ManagedNetworkFailureWindows_ShowNotice("network.failure.proxy", (*) => (Asked += 1, Asked == 1)),
 		"an owner replaced meanwhile")
 	AssertEqual(2, Machine.Opened.Length, "sees no notice")

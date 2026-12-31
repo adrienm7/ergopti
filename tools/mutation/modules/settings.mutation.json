@@ -33,6 +33,48 @@
 				"{apps.package}/tests/macos/unit/**/*.lua",
 				"{dictionary.package}/tests/macos/unit/**/*.lua"
 			]
+		},
+		{
+			"lane": "linux",
+			"mutate": [
+				"{ergoptia.shared}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{i18n.package}/src/{common,linux}/**/*.lua",
+				"{ergoptia.linux}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{dictionary.package}/src/{common,linux}/**/*.lua",
+				"{apps.package}/src/{common,linux}/**/*.lua",
+				"!**/*_data.lua",
+				"!**/encryptor*.lua"
+			],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua",
+				"{apps.package}/tests/linux/unit/**/*.lua",
+				"{dictionary.package}/tests/linux/unit/**/*.lua",
+				"{gestures}/tests/linux/unit/engine/config/test_manager_binding_judgment.lua",
+				"{hotstrings}/tests/linux/unit/engine/engine/test_priority_override_collision.lua",
+				"{layouts}/tests/linux/unit/ui/test_layout_menu_edges.lua",
+				"{metrics}/tests/linux/unit/engine/keystats/test_keystats_recording_edges.lua",
+				"{shortcuts}/tests/linux/unit/actions/test_take_note_refusals.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.shared}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{i18n.package}/src/{common,macos}/**/*.lua",
+				"{ergoptia.macos}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{dictionary.package}/src/{common,macos}/**/*.lua",
+				"{apps.package}/src/{common,macos}/**/*.lua",
+				"!**/*_data.lua",
+				"!**/encryptor*.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua",
+				"{ergoptia.macos}/tests/unit/platform/system/test_accessibility_copies*.lua",
+				"{apps.package}/tests/macos/unit/**/*.lua",
+				"{dictionary.package}/tests/macos/unit/**/*.lua",
+				"{gestures}/tests/macos/unit/engine/actions/test_actions.lua",
+				"{gestures}/tests/macos/unit/engine/navigation/test_open_app_action.lua"
+			]
 		}
 	],
 	"equivalents": [
@@ -223,7 +265,7 @@
 			"source": "local own_file = (SourceIdentity.normalize(own_source, source_directory) or \"\"):match(\"/([^/]+/settings/engine/migration/migrate%.lua)$\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The fallback is only matched against a pattern that asks for \u00ab /\u2026/migrate.lua \u00bb: the empty text and the replaced one both answer nil."
+			"reason": "The fallback is only matched against a pattern that asks for « /…/migrate.lua »: the empty text and the replaced one both answer nil."
 		},
 		{
 			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",

@@ -35,22 +35,6 @@ _SRY_Points(Fn) {
 ; ===============================
 ; ===============================
 
-_SRY_Nothing() {
-	Runs := 0
-	Said(Command) {
-		Runs := 0
-		return UpdaterDoubles_With([[RunWait, (*) => Runs += 1], [_SR_RecordExit, (*) => 0]], () => _SRY_Log(() => ShellRunner_Exec(Command)))
-	}
-	AssertEqual("", Said(""))
-	AssertEqual(0, Runs, "an empty command starts no shell")
-	AssertEqual("[ERROR] exec() refused for 'tool.exe': the command contains NUL, which a native command line cannot carry.`n",
-		Said("tool.exe secret" . Chr(0)))
-	AssertEqual(0, Runs, "a command Windows would cut is not run")
-	Said("tool.exe")
-	AssertEqual(1, Runs)
-}
-Test("command request: an empty or cut command runs nothing", _SRY_Nothing)
-
 _SRY_Exits() {
 	static Runs := 0
 	Program := "often_" . ++Runs . "_" . A_TickCount

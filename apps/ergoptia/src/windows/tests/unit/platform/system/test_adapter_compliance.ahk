@@ -642,31 +642,6 @@ Test("KS_ScanScancodeForChar: callable, returns a Map with scan + vk", _KS_ScanS
 ; macos/core/process/adapters/shell_runner.lua so domain modules share the same surface
 ; on both drivers. Tests assert the contract without exercising real OS side-effects.
 
-_SR_Exec_EmptyStringReturnsEmpty() {
-	AssertEqual("", ShellRunner_Exec(""))
-}
-Test("ShellRunner_Exec: empty command returns empty string", _SR_Exec_EmptyStringReturnsEmpty)
-
-_SR_Exec_NonStringReturnsEmpty() {
-	AssertEqual("", ShellRunner_Exec(0))
-}
-Test("ShellRunner_Exec: non-string command returns empty string", _SR_Exec_NonStringReturnsEmpty)
-
-_SR_Exec_SimpleCommand_ReturnsString() {
-	; "echo hello" is a cmd.exe builtin — always available, zero side-effects.
-	local out := ShellRunner_Exec("echo hello")
-	AssertTrue(Type(out) = "String", "ShellRunner_Exec must return a String")
-	AssertTrue(InStr(out, "hello"), "stdout must contain the echoed text")
-}
-Test("ShellRunner_Exec: simple echo returns trimmed stdout", _SR_Exec_SimpleCommand_ReturnsString)
-
-_SR_Exec_FailedCommand_ReturnsString() {
-	; An invalid command must not throw — it must return "" gracefully.
-	local out := ShellRunner_Exec("ergopti_nonexistent_cmd_xyz")
-	AssertTrue(Type(out) = "String", "ShellRunner_Exec must return a String even on failure")
-}
-Test("ShellRunner_Exec: invalid command does not throw, returns String", _SR_Exec_FailedCommand_ReturnsString)
-
 _SR_Spawn_ReturnsHandle() {
 	; spawn() must return a Map-like object with start() and terminate().
 	local h := ShellRunner_Spawn("cmd.exe", ["/c", "echo test"])

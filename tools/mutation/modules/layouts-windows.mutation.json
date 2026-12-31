@@ -4,7 +4,12 @@
 		{
 			"lane": "windows",
 			"mutate": ["{ergoptia.windows}/layouts/**/*.ahk"],
-			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{layouts}/tests/windows/unit/**/*.ahk",
+				"{hotstrings}/tests/windows/unit/engine/expander/test_{game_chat_mode,game_chat_vision_loop,kbd_register}.ahk",
+				"{hotstrings}/tests/windows/unit/engine/preview/test_shows.ahk"
+			]
 		}
 	],
 	"equivalents": [

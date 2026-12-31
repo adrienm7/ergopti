@@ -9,23 +9,20 @@
 ; aborted the ENTIRE driver's boot (AHK v2 tokenises the whole compilation unit
 ; before running anything, and Ergoptia.ahk #Includes this adapter).
 ;
-; Six distinct sub-bugs were bundled in that one fix; each gets its own
-; assertion here so none of them can silently regress:
+; Several distinct sub-bugs were bundled in that one fix; each gets its own
+; assertion here so none of them can silently regress (one more was in a
+; synchronous runner the driver no longer has):
 ;   1. Fat-arrow multi-statement handle.start/terminate bodies -> boot-crash.
-;   2. ShellRunner_Exec's RunWait command must wrap the WHOLE
-;      "Cmd > TmpFile 2>&1" tail in one extra outer quote pair, or cmd.exe's
-;      /c never strips the wrapping quotes and the redirection silently never
-;      applies.
-;   3. ShellRunner_Spawn escaped a literal quote inside an Arg with a no-op
+;   2. ShellRunner_Spawn escaped a literal quote inside an Arg with a no-op
 ;      backtick-quote (discarded inside a single-quoted AHK v2 literal)
 ;      instead of doubling it.
-;   4. ShellRunner_Spawn built its command with no shell in the picture (a
+;   3. ShellRunner_Spawn built its command with no shell in the picture (a
 ;      bare Run(), no A_ComSpec /c), so redirection never worked.
-;   5. Missing `global` declarations on _SR_TaskCounter (ShellRunner_Spawn)
+;   4. Missing `global` declarations on _SR_TaskCounter (ShellRunner_Spawn)
 ;      and _SR_PollRunning (_SR_EnsurePoller, _SR_Poll) let AHK v2's
 ;      auto-local scoping shadow the module globals, throwing on the very
 ;      first read/increment.
-;   6. terminate() called Map.Delete() on a key that might never have been
+;   5. terminate() called Map.Delete() on a key that might never have been
 ;      inserted (start() never ran), throwing "Item has no value".
 ;
 ; Needles containing a literal quote or backtick are built via Chr() instead
@@ -74,65 +71,7 @@ Test("shell_runner: no fat-arrow multi-statement handle.start/terminate bodies (
 
 ; ======================================================================
 ; ======================================================================
-; ======= 2/ ShellRunner_Exec wraps the whole redirection tail =========
-; ======================================================================
-; ======================================================================
-
-_TSRBC_ExecOuterQuoteWrap() {
-	Body := _DriverFuncBody("ShellRunner_Exec")
-	Assert(Body != "", "ShellRunner_Exec must exist in core/process/adapters/shell_runner.ahk")
-
-	; The bug: quoting only Cmd and closing the quote BEFORE the redirection
-	; makes the last character of the /c argument a digit, not a quote, so
-	; cmd.exe never strips the wrapping quotes.
-	BuggyNeedle := "' . Cmd . '" . Chr(34) . " > " . Chr(34)
-	Assert(InStr(Body, BuggyNeedle) == 0,
-		"ShellRunner_Exec must not close the quote right after Cmd and before the "
-		. "redirection — cmd.exe's /c only strips a quote pair when the FIRST and "
-		. "LAST characters of the whole argument are quotes (shell-runner-quote-wrap)")
-
-	; The fix: the ENTIRE tail (Cmd, redirection, TmpFile, 2>&1) is wrapped in one
-	; outer quote pair that closes only at the very end, right after "2>&1".
-	FixedNeedle := "2>&1" . Chr(34)
-	Assert(InStr(Body, FixedNeedle) > 0,
-		"ShellRunner_Exec's RunWait command must end with a closing quote right after "
-		. "2>&1 so the outer quote pair wraps the whole redirection tail (shell-runner-quote-wrap)")
-}
-Test("shell_runner: ShellRunner_Exec wraps the whole redirection tail in one outer quote pair (shell-runner-quote-wrap)",
-	_TSRBC_ExecOuterQuoteWrap)
-
-
-
-
-; ======================================================================
-; ======================================================================
-; ======= 2b/ ShellRunner_Exec owns its capture directory =============
-; ======================================================================
-
-_TSRBC_ExecUsesExclusiveCaptureOwner() {
-	Body := _DriverFuncBody("ShellRunner_Exec")
-	Assert(Body != "", "ShellRunner_Exec must exist in core/process/adapters/shell_runner.ahk")
-
-	; The synchronous path used A_TickCount as a shared filename.  Two Ergopti
-	; processes could then read, overwrite, or delete each other's capture.  The
-	; allocator creates a directory atomically, so this caller must derive both
-	; the output path and its cleanup from that owned directory (AHK-901).
-	AssertContains(Body, "CaptureDir := _SR_AcquireCaptureDirectory()",
-		"ShellRunner_Exec must acquire an exclusive capture directory before redirecting output")
-	AssertContains(Body, 'TmpFile := CaptureDir . "output.tmp"',
-		"ShellRunner_Exec must put its capture file below the directory it owns")
-	AssertContains(Body, '_SR_CaptureRemove(Map("TmpFile", TmpFile, "CaptureDir", CaptureDir))',
-		"ShellRunner_Exec must delegate the exact file and directory it owns to the checked native remover")
-}
-Test("shell_runner: synchronous capture owns an exclusive directory (AHK-901)",
-	_TSRBC_ExecUsesExclusiveCaptureOwner)
-
-
-
-
-; ======================================================================
-; ======================================================================
-; ======= 3/ ShellRunner_Spawn doubles quotes, does not backtick-escape=
+; ======= 2/ ShellRunner_Spawn doubles quotes, does not backtick-escape=
 ; ======================================================================
 ; ======================================================================
 
@@ -159,7 +98,7 @@ Test("shell_runner: ShellRunner_Spawn escapes Arg quotes by doubling, not backti
 
 ; ======================================================================
 ; ======================================================================
-; ======= 4/ ShellRunner_Spawn routes through A_ComSpec /c =============
+; ======= 3/ ShellRunner_Spawn routes through A_ComSpec /c =============
 ; ======================================================================
 ; ======================================================================
 
@@ -182,7 +121,7 @@ Test("shell_runner: ShellRunner_Spawn routes the command through A_ComSpec /c (s
 
 ; ======================================================================
 ; ======================================================================
-; ======= 5/ global declarations guard against auto-local shadowing ====
+; ======= 4/ global declarations guard against auto-local shadowing ====
 ; ======================================================================
 ; ======================================================================
 
@@ -214,7 +153,7 @@ Test("shell_runner: _SR_TaskCounter/_SR_PollRunning are declared global where as
 
 ; ======================================================================
 ; ======================================================================
-; ======= 6/ terminate() claims exact task before Map.Delete ===========
+; ======= 5/ terminate() claims exact task before Map.Delete ===========
 ; ======================================================================
 ; ======================================================================
 

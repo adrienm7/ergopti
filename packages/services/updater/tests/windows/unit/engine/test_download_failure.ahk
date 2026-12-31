@@ -301,13 +301,13 @@ _TDFA_Configure() {
 	Check(Install) {
 		global _UpdaterManagedFailureContract, _UpdaterManagedFailurePresenter, _UpdaterManagedFailureRetireFn
 		Contract := {Classify: (*) => 0, Actions: (*) => 0}, Presenter := (*) => true, Retire := (*) => 0
-		for Pair in [[{Actions: (*) => 0}, Presenter], [{Classify: (*) => 0}, Presenter], [Contract, 0]]
+		for Pair in [[{Actions: (*) => 0}, Presenter, Retire], [{Classify: (*) => 0}, Presenter, Retire], [Contract, 0, Retire]]
 			AssertThrows(Updater_ConfigureManagedFailurePresenter.Bind(Pair*), "an incomplete failure window is refused at the start")
 		AssertEqual(0, _UpdaterManagedFailureContract)
 		Updater_ConfigureManagedFailurePresenter(Contract, Presenter, Retire)
 		AssertTrue(_UpdaterManagedFailureContract == Contract && _UpdaterManagedFailurePresenter == Presenter
 			&& _UpdaterManagedFailureRetireFn == Retire)
-		try Updater_ConfigureManagedFailurePresenter(Contract, 0)
+		try Updater_ConfigureManagedFailurePresenter(Contract, 0, Retire)
 		catch TypeError as Failure
 			AssertContains(Failure.Message, "failure presenter")
 	}

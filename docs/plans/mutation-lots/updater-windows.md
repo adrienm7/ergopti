@@ -51,12 +51,12 @@ To try on a real machine, none of it was tried:
 - a pause in the middle of a download;
 - the new version coming back paused, and the chord that resumes;
 - a manual check during a pause;
-- an install that fails during a pause.
+- an install that fails during a pause: the window with Retry opens, and Retry
+  installs again; the same from the Versions window and after a failed check;
+- the percentage and the Cancel of the progress window during a pause.
 
-Known limits, read in the code and not tried: a failure during a pause is told in
-a message box, since the window with Retry waits for the resume; the progress
-window (`UpdateDownloadProgressWindow`, AI lot) holds its percentage and its
-Cancel until the resume.
+The two limits this page had (a failure told in a message box, a progress window
+that held its percentage and its Cancel) are repaired: see `repairs-updater.md`.
 
 ## Decisions taken
 
@@ -76,18 +76,15 @@ Cancel until the resume.
 
 ## Product work left
 
-macOS, not established that a user can meet it:
-`apps/ergoptia/src/macos/updater/ui/update_check.lua`, `M.open` (lines 241 to 243)
-with `release_controller` (115) and `settle_retired_window` (132). An opening
-asked while the former window is being taken apart is refused in silence and
-not played again.
+None. The refused opening of the macOS check window (`M.open` of
+`updater/ui/update_check.lua`) is answered: see `repairs-updater.md`.
 
 ## Pitfalls
 
 - A test belongs to the file that calls `Test(...)`: a wrapper defined in another
   file registers the test there, and a run of the new file alone skips it.
-- A stopped AutoHotkey run can leave `.ergopti_native_retirement_child_*.ahk` in
-  `apps/ergoptia/src/windows/tests`; `check-scans` then fails. Delete it.
+- A stopped AutoHotkey run no longer leaves `.ergopti_native_retirement_child_*.ahk`
+  in `apps/ergoptia/src/windows/tests`; delete one an older run left.
 - A push and a measure together slow each other; the push then leaves hundreds of
   AutoHotkey files unrun. Run those with
   `node tools/test/run-ahk-wine-suite.cjs --files=<list> --budget=5400`.

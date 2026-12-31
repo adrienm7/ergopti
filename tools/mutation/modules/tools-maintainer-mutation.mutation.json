@@ -45,6 +45,7 @@
 				"{tools}/mutation/modules/ui-pages.stryker.mjs",
 				"{tools}/social-preview/page.cjs",
 				"{tools}/mutation/config.cjs",
+				"{tools}/mutation/uncovered-tests.cjs",
 				"{tools}/mutation/modules/analyzer-scores.harness.cjs",
 				"{tools}/mutation/modules/analyzer-scores.stryker.mjs",
 				"{tools}/mutation/modules/svelte-site/values.mjs",
@@ -200,6 +201,13 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "the default only feeds the validation, which 1 and 2 both pass, and the returned entry spreads the original object, so a missing occurrence stays missing whatever the default is"
+		},
+		{
+			"file": "{tools}/mutation/config.cjs",
+			"source": ".map((glob) => ({ glob, start: MOVES.test(glob) ? '' : glob.split(WILDCARD)[0] }));",
+			"original": "MOVES.test(glob)",
+			"replacement": "true",
+			"reason": "an empty start only skips the quick refusal: matchesGlob then judges every file, and a pattern MOVES does not hold matches no file that opens otherwise than it is written (4.3 million random pairs gave one answer), but for the letter case, which matchesGlob ignores on macOS and Windows and git paths never do"
 		},
 		{
 			"file": "{tools}/mutation/node-checks.cjs",

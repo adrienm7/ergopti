@@ -1062,7 +1062,6 @@ _Updater_RecoveryRepublishPoll(*) {
 		_UpdaterRecoveryHandoffPending := true
 		try LoggerInfo("Updater", "Recovery driver atomically republished canonical executable '{1}'.", TargetPath)
 		_Updater_RecoveryReadySignalPoll()
-		return
 	} catch as Err {
 		AttemptCount := ++_UpdaterRecoveryPublishAttemptCount
 		DelayMs := _Updater_RecoveryRetryDelay(AttemptCount)
@@ -1551,7 +1550,7 @@ _Updater_StagingFailureNotice(Failure, Tag) {
 
 ; Configures only native callbacks. The UI translates the shared contract's
 ; safe report; neither the envelope nor the retained owner is a page payload.
-Updater_ConfigureManagedFailurePresenter(Contract, Presenter, RetireFn := (*) => 0) {
+Updater_ConfigureManagedFailurePresenter(Contract, Presenter, RetireFn) {
 	global _UpdaterManagedFailureContract, _UpdaterManagedFailurePresenter
 	global _UpdaterManagedFailureRetireFn
 	if !HasMethod(Contract, "Classify") || !HasMethod(Contract, "Actions")

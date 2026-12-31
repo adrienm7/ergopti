@@ -13,7 +13,7 @@
 
 _MNW_TestState() {
 	Owner := Map("request", "first", "private_url", "https://user:secret@example.test/private")
-	return Map("owner", Owner, "paused", false, "proxy_available", true,
+	return Map("owner", Owner, "proxy_available", true,
 		"log_path", "C:\private\ergopti.log", "log_exists", true,
 		"log_opener", true, "folder_opener", false, "opens", [],
 		"retries", 0, "retired_before_retry", false, "timers", [], "scripts", [],
@@ -54,8 +54,7 @@ _MNW_Retry(State, Owner) {
 }
 
 _MNW_Ports(State) {
-	return Map("pause_admitted", () => !State["paused"] && !A_IsSuspended,
-		"proxy_available", () => State["proxy_available"], "log_path", _MNW_LogPath.Bind(State),
+	return Map("proxy_available", () => State["proxy_available"], "log_path", _MNW_LogPath.Bind(State),
 		"file_regular", (Path) => State["log_exists"] && Path == State["log_path"],
 		"folder_regular", (Path) => false,
 		"log_opener_available", () => State["log_opener"],
@@ -330,13 +329,22 @@ Test("managed Windows failures: reentrant publication preserves the successor fa
 
 _MNW_PauseAdmission(State) {
 	Session := _MNW_NewSession(State, _MNW_ProxyReceipt())
-	State["paused"] := true
-	AssertTrue(!Session.Handle(_MNW_Action(Session, "retry")))
-	AssertTrue(!Session.Handle(_MNW_Action(Session, "proxy_settings")))
-	AssertEqual(0, State["retries"])
-	AssertEqual(0, State["opens"].Length)
+	Waiting := ManagedDownloadFailureSession()
+	Retries := []
+	AssertTrue(Waiting.Publish(_MNW_ProxyReceipt(), State["owner"], (*) => !A_IsSuspended, () => (Retries.Push(1), true)))
+	WasSuspended := A_IsSuspended
+	try {
+		Suspend(true)
+		AssertTrue(!Waiting.Handle(_MNW_Action(Waiting, "retry")))
+		AssertTrue(!Waiting.Handle(_MNW_Action(Waiting, "proxy_settings")))
+		AssertEqual(0, Retries.Length + State["opens"].Length, "a request that waits for the end of a pause refuses both")
+		AssertTrue(Session.Handle(_MNW_Action(Session, "proxy_settings")))
+		AssertTrue(Session.Handle(_MNW_Action(Session, "retry")))
+		AssertEqual(1, State["retries"], "another one acts during it")
+		AssertEqual(1, State["opens"].Length)
+	} finally Suspend(WasSuspended)
 }
-Test("managed Windows failures: pause admission gates retry and settings", (*) => _MNW_Scope(_MNW_PauseAdmission))
+Test("managed Windows failures: a pause gates only the request that waits for its end", (*) => _MNW_Scope(_MNW_PauseAdmission))
 
 _MNW_ProtocolRefusals(State) {
 	Session := _MNW_NewSession(State)
@@ -619,14 +627,16 @@ _MNW_AckTimerUnavailable(State) {
 Test("managed Windows failures: unavailable native timer retires the exact presenter", (*) => _MNW_Scope(_MNW_AckTimerUnavailable))
 
 _MNW_PausedExpiry(State) {
+	; The request waits for the end of a pause, as the test of an API key does.
 	Window := _MNW_Window(State)
+	Admission := Window.Failure.IsCurrentFn
+	Window.Failure.IsCurrentFn := (*) => !A_IsSuspended && Admission.Call()
 	OldRetry := _MNW_Action(Window.Failure, "retry")
 	Owner := State["owner"]
 	Work := _MNW_RunPendingRender(Window, State)
 	WasSuspended := A_IsSuspended
 	try {
 		Suspend(true)
-		State["paused"] := true
 		State["clock"] += 5000
 		AssertTrue(A_IsSuspended)
 		AssertTrue(!Window._RenderAcknowledgementExpired(Work), "pause suppresses the notice")
@@ -635,10 +645,7 @@ _MNW_PausedExpiry(State) {
 		AssertEqual(0, Window.RenderWork)
 		AssertEqual(0, State["notices"].Length)
 		AssertTrue(State["owner"] == Owner)
-	} finally {
-		State["paused"] := false
-		Suspend(WasSuspended)
-	}
+	} finally Suspend(WasSuspended)
 	AssertTrue(!Window.Failure.Handle(OldRetry), "resume cannot revive timer-less consent")
 	AssertEqual(0, State["retries"])
 }

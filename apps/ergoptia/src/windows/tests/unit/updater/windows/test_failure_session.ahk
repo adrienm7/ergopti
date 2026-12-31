@@ -165,9 +165,6 @@ _UFS_RefusalsOf(State, Kind, Publish) {
 	AssertEqual(false, Publish.Call(Session, 0, _UFS_Yes), Kind . ": a failure needs its request")
 	AssertEqual(false, Publish.Call(Session, Owner, 0), Kind . ": a failure needs its admission")
 	AssertEqual(false, Publish.Call(Session, Owner, (*) => false), Kind . ": a retired request publishes nothing")
-	State["paused"] := true
-	AssertEqual(false, Publish.Call(Session, Owner, _UFS_Yes), Kind . ": nothing is published while paused")
-	State["paused"] := false
 	AssertTrue(Session.Report == Held && Session.Owner == Owner, Kind . ": the failure held is untouched")
 	AssertEqual(1, Session.Epoch, Kind)
 	Session.Close()
