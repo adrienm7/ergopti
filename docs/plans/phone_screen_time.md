@@ -83,7 +83,7 @@ a maker without a page that was read is absent rather than guessed.
 ## 4. Still to do
 
 - iOS: the grayed row, then the report extension and the EU reading, once the
-  entitlement is decided.
+  entitlement is decided (`phone_screen_time_apple.md`, not sent).
 - Show `metrics_apps` in the web frame, with its goals and categories.
 - Shared core: `android` and `ios` accepted by `devices.os`, one list from
   application to category for all systems.
