@@ -58,6 +58,7 @@ helpers.describe("MLX warmup superseded while it arms its hard timeout", functio
 			inside_next_arming(function() pause(world, api) end)
 			api.warmup("m", nil)
 			helpers.assert_eq({ sent(world), #world.live() }, { 0, 0 })
+			helpers.assert_eq(world.logged("error", "timer of a superseded warmup"), 0, "the timer left")
 			resume(world, api)
 			helpers.assert_eq(sent(world), 1)
 			last_post(world).answer(200, READY_BODY)
@@ -189,6 +190,73 @@ helpers.describe("MLX warmup asked during a pause", function()
 			api.mark_load_failed("m", false)
 			helpers.assert_eq(api.warmup("m", nil), false)
 			helpers.assert_eq(api.resume_warmup(), true)
+		end)
+	end)
+
+	helpers.it("answers for a ready model that was switched off, without a pause to restore", function()
+		with_routes(function(world, api)
+			api.warmup("m", nil)
+			last_post(world).answer(200, READY_BODY)
+			api.stop_warmup()
+			helpers.assert_eq(api.warmup("m", nil), true)
+			helpers.assert_eq(sent(world), 1)
+		end)
+	end)
+end)
+
+helpers.describe("MLX warmup paused again while its resume sends it", function()
+	helpers.it("is sent once more by the next resume", function()
+		with_routes(function(world, api)
+			api.warmup("m", nil)
+			pause(world, api)
+			local client = world.warmup_client
+			local post = client.post
+			client.post = function(...)
+				client.post = post
+				local accepted = post(...)
+				pause(world, api)
+				return accepted
+			end
+			resume(world, api)
+			helpers.assert_eq({ sent(world), #world.live() }, { 2, 0 }, "the second pause holds")
+			resume(world, api)
+			helpers.assert_eq(sent(world), 3)
+		end)
+	end)
+
+	helpers.it("waits for the next resume when the pause lands before it is sent", function()
+		with_routes(function(world, api, double)
+			api.warmup("m", nil)
+			pause(world, api)
+			local reopen = double.resume
+			double.resume = function()
+				double.resume = reopen
+				pause(world, api)
+				return reopen()
+			end
+			resume(world, api)
+			helpers.assert_eq({ sent(world), #world.live() }, { 1, 0 }, "nothing is sent during the pause")
+			resume(world, api)
+			helpers.assert_eq(sent(world), 2)
+		end)
+	end)
+
+	helpers.it("is discovered once more when the pause lands in the discovery", function()
+		with_routes(function(world, api, double)
+			api.warmup("m", nil)
+			pause(world, api)
+			double.discovered = false
+			local discover = double.discover
+			double.discover = function(...)
+				double.discover = discover
+				local accepted = discover(...)
+				pause(world, api)
+				return accepted
+			end
+			resume(world, api)
+			local asked = double.calls.discover
+			resume(world, api)
+			helpers.assert_eq(double.calls.discover, asked + 1)
 		end)
 	end)
 end)

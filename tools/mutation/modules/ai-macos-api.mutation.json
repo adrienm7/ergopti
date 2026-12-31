@@ -970,7 +970,7 @@
 			"source": "consume_reoffered_snapshot()",
 			"original": "consume_reoffered_snapshot()",
 			"replacement": "do end",
-			"occurrence": 3,
+			"occurrence": 1,
 			"reason": "No snapshot is held here: a pause clears the in-flight flag when it takes one, and the request sent while one is held consumes it before warmup returns."
 		},
 		{

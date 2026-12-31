@@ -346,9 +346,8 @@ local function cancel_warmup_timer(slot_name)
 			_warmup_timeout = nil
 		elseif slot_name == "retry" then
 			_warmup_retry_timer = nil
-		else
-			_warmup_resume_timer = nil
 		end
+		-- A resume handle stays: its readers ask it whether it is committed or live.
 		return true
 	end
 	local ok, settled_or_err = xpcall(function()
@@ -359,8 +358,6 @@ local function cancel_warmup_timer(slot_name)
 			_warmup_timeout = nil
 		elseif slot_name == "retry" and _warmup_retry_timer == handle then
 			_warmup_retry_timer = nil
-		elseif slot_name == "resume" and _warmup_resume_timer == handle then
-			_warmup_resume_timer = nil
 		end
 		return true
 	end
@@ -388,12 +385,14 @@ end
 --- Schedules one generation-fenced warmup retry with exact timer ownership.
 --- @param model_name string Model identifier.
 --- @param profile table|nil Active profile.
---- @return boolean settled True when the retry timer was armed, or when a pause or a
----         reset superseded this warmup meanwhile; false when nothing will retry it.
+---
+--- The warmup stays wanted once the timer is armed. When nothing will retry it, it
+--- ends here; when a pause or a reset superseded it meanwhile, its state is theirs.
 local function schedule_warmup_retry(model_name, profile)
 	if cancel_warmup_timer("retry") ~= true then
 		Logger.error(LOG, "Warmup retry refused — predecessor retry cleanup remains pending.")
-		return false
+		_warmup_active = false
+		return
 	end
 	local retry_generation = _warmup_gen
 	local retry_handle
@@ -410,18 +409,17 @@ local function schedule_warmup_retry(model_name, profile)
 			M.warmup(model_name, profile)
 		end)
 	end, debug.traceback)
-	if superseded_while_arming(retry_committed, retry_handle, retry_generation) then return true end
+	if superseded_while_arming(retry_committed, retry_handle, retry_generation) then return end
 	if type(retry_handle) == "table" and retry_handle.timer ~= nil then
 		_warmup_retry_timer = retry_handle
 	end
 	if not schedule_ok or retry_committed ~= true then
 		Logger.error(LOG, "Warmup retry timer did not commit: %s.",
 			tostring(schedule_ok and retry_handle or schedule_err))
-		return false
+		_warmup_active = false
+		return
 	end
 	_warmup_retry_timer = retry_handle
-	_warmup_active = true
-	return true
 end
 
 -- Permanent load-failure surface. Warmup retries on every non-200, which is correct
@@ -810,6 +808,7 @@ local function activate_warmup_snapshot(snapshot, pause_epoch)
 		and _warmup_settlement_recovery.snapshot == snapshot then
 		_warmup_settlement_recovery = nil
 	end
+	local generation = _warmup_gen
 	local discovery_ok, discovery_result = xpcall(function()
 		if type(ApiMlxDiscovery.resume) ~= "function" then return false end
 		return ApiMlxDiscovery.resume()
@@ -819,6 +818,8 @@ local function activate_warmup_snapshot(snapshot, pause_epoch)
 			tostring(discovery_result))
 		return false, false
 	end
+	-- An observer of the discovery paused or reset the warmup meanwhile: its state is newer.
+	if generation ~= _warmup_gen then return true, true end
 
 	_warmup_stopped = false
 	if snapshot and snapshot.was_active == true
@@ -832,7 +833,8 @@ local function activate_warmup_snapshot(snapshot, pause_epoch)
 		end
 		return false, cleanup_settled
 	end
-	if _warmup_pause_snapshot == snapshot then _warmup_pause_snapshot = nil end
+	-- A pause that landed inside the warmup restores from this same snapshot.
+	if not _warmup_stopped then _warmup_pause_snapshot = nil end
 	Logger.debug(LOG, "resume_warmup() — self-retry chain re-enabled.")
 	return true, true
 end
@@ -1206,23 +1208,21 @@ end
 --- @return boolean accepted True when warmup is complete or owns a continuation.
 function M.warmup(model_name, profile)
 	local reoffered_snapshot = _warmup_pause_snapshot
-	local function consume_reoffered_snapshot()
-		-- A snapshot of an explicit stop outlives this call: resume restores it.
-		if not reoffered_snapshot or _warmup_pause_snapshot ~= reoffered_snapshot
-			or reoffered_snapshot.was_stopped == true then return end
-		if _warmup_stopped then
-			-- The pause still lasts: its resume starts from this snapshot, without the
-			-- warmup that was just answered.
-			reoffered_snapshot.was_active = false
-		else
+	--- Drops the pause intention this call has served. While a pause lasts it keeps the
+	--- snapshot its resume starts from, without a warmup that was answered already.
+	--- @param answered boolean|nil True when nothing is left to warm up.
+	local function consume_reoffered_snapshot(answered)
+		if not _warmup_stopped then
 			_warmup_pause_snapshot = nil
+		elseif answered and reoffered_snapshot then
+			reoffered_snapshot.was_active = false
 		end
 	end
 	-- Skip if the backend already answered a previous warmup successfully — the
 	-- model is loaded, no need to re-prime
 	if _is_ready then
 		_warmup_active = false
-		consume_reoffered_snapshot()
+		consume_reoffered_snapshot(true)
 		Logger.debug(LOG, "MLX warmup skipped — backend already ready.")
 		return true
 	end
@@ -1230,7 +1230,7 @@ function M.warmup(model_name, profile)
 	-- model would spin forever and the user has already been shown the error.
 	if _load_failed then
 		_warmup_active = false
-		consume_reoffered_snapshot()
+		consume_reoffered_snapshot(true)
 		Logger.debug(LOG, "MLX warmup skipped — model '%s' already marked as failed to load.", tostring(model_name))
 		return false
 	end
@@ -1437,9 +1437,7 @@ function M.warmup(model_name, profile)
 			_warmup_gen = _warmup_gen + 1
 			Logger.warn(LOG, "Warmup POST timed out after %.0fs — unblocking and retrying in %.0fs (gen %d).",
 				WARMUP_POST_TIMEOUT_SEC, WARMUP_RETRY_DELAY_SEC, _warmup_gen)
-			if schedule_warmup_retry(model_name, profile) ~= true then
-				_warmup_active = false
-			end
+			schedule_warmup_retry(model_name, profile)
 		end)
 	end, debug.traceback)
 	if superseded_while_arming(timeout_committed, _wt_handle, my_warmup_gen) then return false end
@@ -1519,9 +1517,7 @@ function M.warmup(model_name, profile)
 				-- Retry automatically so the user does not have to manually trigger
 				-- set_llm_enabled / set_llm_model after a slow model load or a
 				-- generation-thread crash during the server hot-swap window.
-				if schedule_warmup_retry(model_name, profile) ~= true then
-					_warmup_active = false
-				end
+				schedule_warmup_retry(model_name, profile)
 			end
 	end
 	local post_ok, post_result = xpcall(function()

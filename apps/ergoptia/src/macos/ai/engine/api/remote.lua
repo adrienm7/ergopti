@@ -1478,7 +1478,7 @@ end
 --- @param format string Provider wire format.
 --- @param response table HTTP response.
 --- @return boolean valid True only for a provider-shaped models catalogue.
---- @return string reason Privacy-safe refusal reason.
+--- @return string|nil reason Privacy-safe refusal reason.
 local function models_response_is_valid(format, response)
 	if type(response) ~= "table" or response.ok ~= true then
 		return false, "HTTP request failed"
@@ -1486,7 +1486,7 @@ local function models_response_is_valid(format, response)
 	-- Backboard lists no models: its probe is the creation of the assistant
 	if format == "backboard" then
 		if type(response.assistant_id) ~= "string" then return false, "assistant id is missing" end
-		return true, "ok"
+		return true
 	end
 	if type(response.body) ~= "string" or response.body == "" then
 		return false, "response body is empty"
@@ -1501,7 +1501,7 @@ local function models_response_is_valid(format, response)
 	if not Json.is_array(decoded[catalogue_key]) then
 		return false, "models catalogue is missing"
 	end
-	return true, "ok"
+	return true
 end
 
 
