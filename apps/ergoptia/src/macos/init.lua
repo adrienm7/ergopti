@@ -1753,9 +1753,7 @@ Boot.stage("Shortcuts pre-start")
 
 -- Before the script-control tap, the menu and the Karabiner rules read any chord.
 local chords_held_ok, chords_held_err = pcall(pause_handoff.hold_chords, shortcuts)
-if not chords_held_ok then
-	Logger.error(LOG, "The script chords of the pause before the reload could not be held: %s.", tostring(chords_held_err))
-end
+if not chords_held_ok then Logger.error(LOG, "The script chords of the pause could not be held: %s.", tostring(chords_held_err)) end
 
 local prestart_committed = StartupTransaction.run({
 	{
