@@ -122,6 +122,11 @@ from the shared catalog.
       « — non disponible sur iOS »; one list draws both, and a gate compares them.
 - [ ] **A catalog of navigation layers**, on computers and phones: Ergopti's at first, those of other projects such as
       Miryoku where their license allows, and the user's own. A layer is a file apart from the layout, with an entry of its own.
+      A layout file may also carry its own layer. The choice is kept by layout: its own, none, one of the catalog, the
+      user's own, or an import.
+- [ ] **The page of personal hotstrings drawn again**: icons in place of the big buttons, the search on one line, a calm
+      list in place of the table, one scale of spaces. While an abbreviation is typed nothing expands, on every system, and
+      a button ★ stands at the right of its field.
 - [ ] **Usability before protection by default, everywhere**: the keyboard already reads all that is typed, so a useful
       local feature is on at first, without a warning or a question; the privacy page alone says the facts. Password
       fields stay apart, and nothing leaves the device without the user's choice. List the settings that are off out of
