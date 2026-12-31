@@ -431,9 +431,8 @@ wpm_widget_graph = true
 # ===================================
 
 # The three privacy filters are declared once
-# and read by every driver. What differs is the DETECTION, not the setting:
-# private_filter_enabled means InPrivate Edge / Incognito Chrome on Windows and
-# the equivalent Safari/Chrome check on macOS.
+# and read by every driver. private_filter_enabled reads the title of the window,
+# from one list of words; an Incognito window of Chrome does not always have one.
 private_filter_enabled = true
 secure_filter_enabled = true
 system_auth_filter_enabled = true

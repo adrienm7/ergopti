@@ -118,7 +118,7 @@ Portal: https://www.microsoft.com/wdsi/filesubmission, signed in with a Microsof
 > Like every text expander and key remapper it reads and rewrites key presses with the operating
 > system's keyboard input mechanisms; AutoHotkey, on which it is built, does the same. Its optional
 > typing statistics are off by default, stay on the user's computer and are never uploaded;
-> password fields and private windows are skipped. The project runs no server and collects no
+> the password fields and private windows it recognizes are skipped. The project runs no server and collects no
 > telemetry. Its network requests are update checks against the GitHub API (turn-off available),
 > layout files from the same repository, and, only if the user enables the optional AI features,
 > downloads of the local Ollama runtime and models from their official sources. On first launch it

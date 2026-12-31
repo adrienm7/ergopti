@@ -53,7 +53,11 @@ if CoreState.private_filter_enabled and CoreState.is_private_window then return 
 
 `is_private_window` is updated by Accessibility watchers bound to the active browser (focused-window changes) and its focused window (title changes).
 
-**AHK driver:** `MF_ShouldFilter()` runs regex patterns against window titles, matching localised private-mode strings for Chrome, Firefox, Edge, Safari, Brave, and Opera across EN/FR/DE.
+**AHK driver:** `MF_ShouldFilter()` asks `MF_IsPrivateTitle()` about the title of the window.
+
+The three drivers read one list of words, `private_windows.json` of the metrics package: Firefox's own titles in each language, the names Chrome gives to the mode, and « InPrivate » of Edge.
+
+**Known limit:** Chrome adds no word to the title of an Incognito window that shows a page (`WindowMetadataController` of Chromium; seen with a real Chromium 159 on Linux, where only the blank « New Incognito Tab » says it). Windows and Linux therefore do not recognize it, and what is typed there is recorded.
 
 ### 2.3 System Auth Dialog Filter (default: ON)
 
@@ -87,7 +91,7 @@ The `typing` event written to `today.log` and `data.sql` contains a `text` colum
 This is a **deliberate trade-off** made at the architecture level:
 
 - The `text` field enables the ergonomic metrics dashboard to display a sample of recent typing for context.
-- It is only populated for keystrokes that passed all four guards — so password fields, auth dialogs, and private browsing windows contribute zero characters to it.
+- It is only populated for keystrokes that passed all four guards — so password fields, auth dialogs, and the private browsing windows that are recognized (§2.2) contribute zero characters to it.
 - The `events` array contains per-character metadata (keycode, delay, hold-time, synthetic flag) which also holds the raw character in the `r` subfield.
 
 **Implication:** Ordinary text typed in non-sensitive contexts (documents, terminals, IDE, etc.) is recorded. Whoever has statistics on has a **metrics vault** that seals it (§3.1); whoever wants no record at all turns the statistics off.

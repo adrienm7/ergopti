@@ -428,7 +428,7 @@ Réglages : Entourer avec un signe · Parenthèses et crochets · Guillemets et 
 
 ### Des mots appris
 
-Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.
+Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée reconnue. Celles de Chrome ne le sont pas toujours. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.
 
 Par exemple : Après deux fois le nom d’une rue, ses premières lettres suffisent.
 
@@ -440,7 +440,7 @@ Réglages : Apprendre mes mots · Proposer un mot après · Proposer aussi le mo
 
 Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît. Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur l’appareil et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier du téléphone peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application. Dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.
 
-- Windows, macOS, Linux : Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé.
+- Windows, macOS, Linux : Ce qui est copié dans un champ de mot de passe ou une fenêtre privée reconnue. Celles de Chrome ne le sont pas toujours. Ce que copie un gestionnaire de mots de passe n’est jamais gardé.
 - iOS : Seulement les copies qu’un gestionnaire de mots de passe signale comme privées. Elles sont effacées à la première ouverture du clavier après leur heure.
 
 Réglages : Garder les copies sensibles pendant · Garder ce qui est copié dans une fenêtre privée (comme copie sensible) · Garder les copies sensibles · Les proposer dans la barre · Les masquer · Garder aussi les fenêtres privées · Retenir les mots de passe tapés
@@ -1107,7 +1107,7 @@ Un second tableau montre où passent les heures de la journée. Par application,
 
 ### Les moments privés laissés de côté
 
-Les mots de passe et les champs privés ne sont pas mesurés. Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi. Toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.
+Les mots de passe et les champs privés ne sont pas mesurés. Sur l’ordinateur, la navigation privée reconnue et les authentifications du système sont laissées de côté aussi. Les fenêtres privées de Chrome ne sont pas toujours reconnues. Toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.
 
 Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · Ignorer les authentifications système · Ne jamais écrire le texte tapé en clair · Ignorer des applications
 

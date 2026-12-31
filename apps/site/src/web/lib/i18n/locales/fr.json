@@ -2003,7 +2003,7 @@
 				},
 				"skipped": {
 					"title": "Les moments privés sont ignorés",
-					"text": "Les mots de passe, la navigation privée et les authentifications du système sont ignorés dès le départ. D’autres applications peuvent s’y ajouter."
+					"text": "Les mots de passe, la navigation privée reconnue et les authentifications du système sont ignorés dès le départ. Celle de Chrome n’est pas toujours reconnue. D’autres applications peuvent s’y ajouter."
 				},
 				"encrypted": {
 					"title": "Chiffrées, au choix",

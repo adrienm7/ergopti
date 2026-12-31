@@ -1077,14 +1077,14 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.",
+					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window it recognizes. Those of Chrome are not always recognized. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": ["learn", "vocabulary", "personal"]
 				},
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.",
+					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée reconnue. Celles de Chrome ne le sont pas toujours. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": ["apprentissage", "vocabulaire", "personnel"]
 				}
@@ -1382,22 +1382,22 @@
 				"windows": {
 					"state": "done",
 					"note": {
-						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
-						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+						"en": "What is copied in a password field or a recognized private window. Those of Chrome are not always recognized. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée reconnue. Celles de Chrome ne le sont pas toujours. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
 					}
 				},
 				"macos": {
 					"state": "done",
 					"note": {
-						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
-						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+						"en": "What is copied in a password field or a recognized private window. Those of Chrome are not always recognized. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée reconnue. Celles de Chrome ne le sont pas toujours. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
 					}
 				},
 				"linux": {
 					"state": "done",
 					"note": {
-						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
-						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+						"en": "What is copied in a password field or a recognized private window. Those of Chrome are not always recognized. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée reconnue. Celles de Chrome ne le sont pas toujours. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
 					}
 				},
 				"android": "done",

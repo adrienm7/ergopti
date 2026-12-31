@@ -45,6 +45,8 @@ Elle utilise le réseau dans ces cas :
 
 {network}
 
+Les statistiques ignorent les champs de mot de passe et les fenêtres de navigation privée qu’elles reconnaissent. Celles de Chrome ne sont pas toujours reconnues : mettez l’application en pause pour y taper sans rien enregistrer.
+
 Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effacer, choisissez Désinstaller dans le menu, puis « Tout effacer ».
 
 ## Les widgets du bureau
@@ -64,7 +66,7 @@ L’application garde ce qui est copié, pour le retrouver et le coller plus tar
 - **Les textes :** 30 jours.
 - **Les images :** 7 jours, 50 au plus.
 - **Les codes courts**, comme ceux reçus par message : une heure.
-- **Ce qui est copié dans un champ de mot de passe ou une fenêtre privée reconnue :** une heure.
+- **Ce qui est copié dans un champ de mot de passe ou une fenêtre privée reconnue :** une heure. Les fenêtres privées de Chrome ne sont pas toujours reconnues.
 
 L’historique contient 1 000 copies au plus, sans compter les copies épinglées. Un texte de plus de 100 000 caractères ou une image de plus de 16 Mo n’y entre pas. Toutes ces limites se règlent dans le menu. Une copie épinglée reste jusqu’à sa suppression.
 

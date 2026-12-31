@@ -64,7 +64,7 @@ program does, with nothing that tells it apart: it is kept with the application 
 in front. A password manager of the other device is known only by the marks that
 come with its copy.
 
-A copy made in a password field or in a private window is **sensitive**: kept
+A copy made in a password field or in a private window it recognizes is **sensitive**: kept
 one hour by default (a setting, « never » included), shown as such, and found by
 its place and time only, never by its words. The setting « private windows » turns
 these off altogether.

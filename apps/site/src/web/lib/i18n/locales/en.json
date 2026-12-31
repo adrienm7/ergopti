@@ -2003,7 +2003,7 @@
 				},
 				"skipped": {
 					"title": "Private moments are skipped",
-					"text": "Password fields, private browsing and system sign-in are ignored from the start. You can add the apps of your choice."
+					"text": "Password fields, the private browsing it recognizes and system sign-in are ignored from the start. That of Chrome is not always recognized. You can add the apps of your choice."
 				},
 				"encrypted": {
 					"title": "Encrypted, if you want",

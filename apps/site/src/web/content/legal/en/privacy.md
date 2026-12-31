@@ -45,6 +45,8 @@ It uses the network in these cases:
 
 {network}
 
+The metrics ignore password fields and the private browsing windows they recognize. Those of Chrome are not always recognized: pause the app to type there without recording anything.
+
 You can encrypt the typed text that the metrics keep. To erase everything, choose Uninstall in the menu, then “Erase everything”.
 
 ## The widgets of the desktop
@@ -64,7 +66,7 @@ The app keeps what is copied, to find it and paste it later. The history is on b
 - **Texts:** 30 days.
 - **Pictures:** 7 days, 50 at most.
 - **Short codes**, such as those received in a message: one hour.
-- **What is copied in a password field or a private window it recognizes:** one hour.
+- **What is copied in a password field or a private window it recognizes:** one hour. Private windows of Chrome are not always recognized.
 
 The history holds 1,000 copies at most, not counting the pinned ones. A text of more than 100,000 characters or a picture of more than 16 MB does not enter it. All these limits can be changed in the menu. A pinned copy stays until it is removed.
 

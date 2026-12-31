@@ -428,7 +428,7 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.
+A word typed several times is offered from then on. Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window it recognizes. Those of Chrome are not always recognized. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.
 
 For example: After typing a street name twice, its first letters are enough.
 
@@ -440,7 +440,7 @@ Settings: Learn my words · Offer a word after · Also offer the next word · Ac
 
 A copied password stays in the history for one hour, encrypted, then goes away. What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application. In a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.
 
-- Windows, macOS, Linux: What is copied in a password field or a private window. What a password manager copies is never kept.
+- Windows, macOS, Linux: What is copied in a password field or a recognized private window. Those of Chrome are not always recognized. What a password manager copies is never kept.
 - iOS: Only the copies a password manager marks as private. They are erased the next time the keyboard opens after their hour.
 
 Settings: Keep the sensitive copies for · Keep what is copied in a private window (as a sensitive copy) · Keep the sensitive copies · Offer them in the bar · Hide them · Also keep private windows · Keep the passwords typed
@@ -1107,7 +1107,7 @@ A second dashboard shows where the hours of the day go. By application, by categ
 
 ### Private moments left out
 
-Passwords and private fields are not measured. On a computer, private browsing and system sign-in are left out too. Any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.
+Passwords and private fields are not measured. On a computer, the private browsing it recognizes and system sign-in are left out too. Private windows of Chrome are not always recognized. Any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.
 
 Settings: Ignore private browsing · Ignore password fields · Ignore system authentication · Never write the typed text in clear · Ignore applications
 
