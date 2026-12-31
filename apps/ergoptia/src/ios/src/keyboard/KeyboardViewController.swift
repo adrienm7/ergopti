@@ -115,6 +115,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			Store.followBackups(settings)
 			choices = Store.choices()
 			settings.follow(choices)
+			made = Store.made()
+			keepMade(settings.left(made))
+			settings.follow(made)
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
 			laps.end("settings")
 			let wasDamaged = Store.hasDamagedWords
@@ -127,11 +130,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 				rules: try Store.rules(), words: words, wraps: try Store.wraps(), target: target)
 			laps.end("layout")
 			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
-			if settings.flag("stats") {
+			if settings.flag("stats"), !settings.flag("paused") {
 				typist.counter = TypingCounter(Store.statistics(settings), rules: try Store.statisticsRules())
 			}
 			model = try KeyboardModel(
 				settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence(), touches: Store.touches(settings))
+			countPhrases(of: typist, settings)
 			model.thumbs = Store.thumbs(settings)
 			model.screen = teller
 		} catch {
@@ -238,7 +242,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func build() {
 		for view in view.subviews { view.removeFromSuperview() }
 		pageView = nil
-		target.search = nil
+		(target.search, naming) = (nil, nil)
 		pagePlace = []
 		read = nil
 		// A new model knows nothing of the screen yet.
@@ -250,11 +254,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar.isBelow = model.settings.flag("barBelow")
 		keys.lentWidth = bar.lentWidth
 		bar.onTip = { [weak self] in self?.take($0) }
-		bar.answers = { [weak self] in self?.model.typist.answers($0) ?? [] }
-		bar.onAnswer = { [weak self] answer, tip in
-			self?.model.typist.answer(answer, tip)
-			self?.changed()
-		}
+		bar.answers = { [weak self] in self?.answers($0) ?? [] }
+		bar.onAnswer = { [weak self] in self?.answer($0, $1) }
 		bar.onButton = { [weak self] kind in self?.press(kind) }
 		view.backgroundColor = UIColor(look.palette.back)
 		ground.frame = view.bounds
@@ -291,6 +292,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func take(_ tip: Tip) {
 		if case .copied = tip.kind { read?.use() }
+		if case .phrase(let step) = tip.kind { return follow(step) }
 		model.take(tip)
 		changed()
 	}
@@ -327,6 +329,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		model.bigKeysLeave()
 		model.typist.leave()
 		model.leaveAlone(false)
+		if naming != nil { closePage() }
 		saveStatistics()
 		do {
 			// The user may have asked to forget them while this keyboard was open: they are read again without what goes.
@@ -340,7 +343,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			if let addresses { try Store.save(addresses) }
 			if hasFullAccess {
 				let known = words.known
-				try Store.save(Store.Known(words: known.words, banned: known.banned, addresses: addresses?.all ?? [], isDamaged: Store.hasDamagedWords))
+				try Store.save(Store.Known(words: known.words, banned: known.banned, addresses: addresses?.all ?? [], isDamaged: Store.hasDamagedWords, made: made))
 			}
 		} catch { Store.log.error("what was learned is not kept: \(error)") }
 	}
@@ -482,7 +485,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	/// Counts the keys of this field, but for a password, which iOS should never give this keyboard, and for our own searches.
 	private func listen() {
-		model.typist.counter?.listens = target.search == nil && textDocumentProxy.isSecureTextEntry != true
+		let isSecret = textDocumentProxy.isSecureTextEntry == true
+		model.typist.counter?.listens = target.search == nil && !isSecret
+		model.typist.phrases?.isSecret = isSecret
 	}
 
 	/// What puts the speed back to 0 once the user stops.
@@ -503,6 +508,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		super.textDidChange(textInput)
 		guard isViewLoaded, model != nil, target.search == nil else { return }
 		if field != model.field || manners != model.manners { return start() }
+		model.typist.phrases?.fieldChanged(isEmpty: target.before.isEmpty && target.after.isEmpty)
 		model.capitalize()
 		changed()
 	}
@@ -514,7 +520,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar.isQuiet = model.takesQuiet ? model.isQuiet : nil
 		(bar.layoutName, bar.isWide) = (model.typist.layout.name, model.mode.isWide)
 		switch model.page {
-		case .letters: bar.show(numberTips() + copyTips() + namedTips() + model.tips())
+		case .letters where naming != nil: bar.show(PhraseWatch.tips(naming: naming!, target.before))
+		case .letters: bar.show(numberTips() + copyTips() + namedTips() + phraseTips() + model.tips())
 		case .signs: bar.show(numberTips() + (model.typist.sum().map { [$0] } ?? []))
 		case .numbers: bar.show(numberTips())
 		case .emojis, .clips, .layouts: bar.showPageButtons()
@@ -561,12 +568,98 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		return clips.named(target.before)
 	}
 
+	// ======= Phrases typed often =======
+
+	/// The hotstrings made over the keys that the app has not taken yet.
+	private var made = MadeHotstrings()
+	/// The phrase whose abbreviation the keys write now.
+	private var naming: String?
+	/// Whether the keys write in the search of a page.
+	private var isSearching: Bool { target.search != nil && naming == nil }
+
+	private func keepMade(_ new: MadeHotstrings) {
+		if new == made { return }
+		made = new
+		do { try Store.save(made) } catch { Store.log.error("a hotstring is not kept: \(error)") }
+	}
+
+	private func countPhrases(of typist: Typist, _ settings: Settings) {
+		typist.phrases = nil
+		let lock = PhraseBook.Lock(print: Vault.print, close: Vault.closed, open: Vault.opened)
+		do { typist.phrases = try Store.phrases(settings, lock: lock) } catch { Store.log.error("no phrase is counted: \(error)") }
+	}
+
+	/// The proposal, between two words of a text.
+	private func phraseTips() -> [Tip] { model.field == .text && !model.isInWord ? model.typist.phrases?.tips ?? [] : [] }
+
+	private func follow(_ step: Tip.PhraseStep) {
+		switch step {
+		case .make: name(model.typist.phrases?.proposed)
+		case .keep: return keepNamed()
+		case .cancel: endNaming()
+		case .refuse: model.typist.phrases?.answer()
+		case .never:
+			choose(.flag(false), for: "phrases")
+			countPhrases(of: model.typist, model.settings)
+			saying = Texts.Phrases.off
+		}
+		changed()
+	}
+
+	/// Has the keys write the abbreviation of a phrase.
+	private func name(_ phrase: String?) {
+		let text = SearchText()
+		// Once the key has done its work, which draws the bar again.
+		text.onEnter = { [weak self] in DispatchQueue.main.async { self?.keepNamed() } }
+		(naming, target.search) = (phrase, text)
+		listen()
+		model.start(.search)
+	}
+
+	private func endNaming() {
+		(naming, target.search) = (nil, nil)
+		listen()
+		startField()
+	}
+
+	private func keepNamed() {
+		guard let phrase = naming, let trigger = PhraseWatch.trigger(target.before + target.after) else { return changed() }
+		let own = Settings.Own(trigger: trigger, output: phrase)
+		var new = made
+		new.add(own, at: Date())
+		keepMade(new)
+		hotstrings.read()
+		hotstrings.add(own)
+		model.typist.phrases?.written.append(phrase)
+		model.typist.phrases?.answer()
+		endNaming()
+		saying = Texts.Phrases.made.with("trigger", trigger)
+		changed()
+	}
+
+	/// What a long press on an offer asks. A hotstring made over the keys is forgotten there too.
+	private func answers(_ tip: Tip) -> [Typist.Answer] {
+		if case .hotstring = tip.kind, let trigger = made.trigger(writing: tip.label) { return [.forget(trigger), .keep] }
+		return model.typist.answers(tip)
+	}
+
+	private func answer(_ answer: Typist.Answer, _ tip: Tip) {
+		if case .hotstring = tip.kind, case .forget(let trigger) = answer {
+			var new = made
+			new.remove(trigger)
+			keepMade(new)
+			load()
+			return start()
+		}
+		model.typist.answer(answer, tip)
+		changed()
+	}
+
 	/// What the bar says until the next key.
 	private var saying: String?
 
 	/// The keys, then the keyboard, as high as the settings and the screen as it is held let them be.
 	private func fitHeight() {
-		let isSearching = target.search != nil
 		// A hidden view draws nothing, however high a list makes it.
 		keysHeight.constant = isSearching ? keys.idealHeight : max(keys.idealHeight, pageView?.leastHeight ?? 0)
 		let (page, look) = (pageView, keys.look)
@@ -750,8 +843,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func showPage() {
 		let page = model.page
-		let isSearching = target.search != nil
-		if !isSearching, !page.isList || pageView?.tag != page.tag { closePage() }
+		if !isSearching, naming == nil || page.isList, !page.isList || pageView?.tag != page.tag { closePage() }
 		if pageView == nil, page.isList {
 			let view = makePage(page)
 			view.tag = page.tag
@@ -768,7 +860,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	private func closePage() {
-		target.search = nil
+		(target.search, naming) = (nil, nil)
 		listen()
 		pageView?.removeFromSuperview()
 		pageView = nil
@@ -833,6 +925,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		// The emoji goes to the application, even while the keys write in the search.
 		textDocumentProxy.insertText(written)
 		if target.search == nil { model.typist.moved() }
+		if model.settings.flag("paused") { return }
 		do {
 			var uses = Store.emojiUses()
 			Emojis.use(emoji.id, in: &uses, now: Date().timeIntervalSinceReferenceDate)

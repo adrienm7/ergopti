@@ -19,6 +19,7 @@ TAPER
 • Mots proposés : La barre propose la fin du mot, puis le mot suivant.
 • Des emojis avec leur recherche : Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.
 • Ce qui a été copié : Les textes et les images copiés restent à portée, pour être collés de nouveau. Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas.
+• Une hotstring pour ce qui est tapé souvent : Quand la même phrase a été tapée cinq fois, la barre propose d’en faire une hotstring.
 • Le résultat d’un calcul : Après le signe égal, le résultat vient tout seul.
 • Un signe autour du texte sélectionné : Une parenthèse, un guillemet ou une étoile tapé sur un texte sélectionné se met des deux côtés au lieu de le remplacer. iOS ne laisse pas le texte sélectionné.
 • Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
@@ -28,7 +29,6 @@ CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.
 • Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En français et en anglais seulement.
 • Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
-• Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
 
 STATISTIQUES
 • Statistiques de frappe : La vitesse et les erreurs sont mesurées, sur l’appareil seulement.

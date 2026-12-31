@@ -168,7 +168,7 @@ public final class KeyboardModel {
 		typist.options.changesSelection = settings.flag("selected")
 		typist.options.offersWhole = settings.flag("wordsWhole")
 		typist.options.erasesDrawn = settings.flag("glideBack")
-		typist.options.learns = settings.flag("learn")
+		(typist.options.learns, typist.options.isPaused) = (settings.flag("learn"), settings.flag("paused"))
 		typist.options.offersNext = settings.flag("learnNext")
 		typist.options.taker = settings.choice("learnTake")
 		typist.options.sums = settings.flag("sums")
@@ -329,9 +329,11 @@ public final class KeyboardModel {
 		typist.options.isAddress = field == .mail
 		if case .numbers = field, settings.flag("pad") { page = .numbers } else { page = .letters }
 		typist.options.takesWords = field == .text
+		typist.phrases?.leave()
+		typist.phrases?.listens = field == .text && !manners.isCode && !typist.options.isPaused
 		typist.startField()
 		bigKeys?.clear()
-		if case .numbers = field { aims?.start(learns: false) } else { aims?.start(learns: true) }
+		if case .numbers = field { aims?.start(learns: false) } else { aims?.start(learns: !typist.options.isPaused) }
 		follow()
 		(shift, altgr) = (.off, .off)
 		place()
@@ -464,7 +466,7 @@ public final class KeyboardModel {
 
 	/// Writes a sign that a long press offered.
 	public func pick(_ sign: String) {
-		if settings.flag("heldByUse"), settings.flag("learn") { heldUses.use(sign) }
+		if settings.flag("heldByUse"), settings.flag("learn"), !typist.options.isPaused { heldUses.use(sign) }
 		typist.type(sign)
 		used()
 	}
@@ -827,7 +829,7 @@ public final class KeyboardModel {
 				break
 			}
 			let (code, slid) = big.board.meant(key, stroke, level, in: typist.layout, turns: thumbs[isLeftHanded], isMirrored: isMirrored)
-			if let slid, !level.contains(.altgr), typist.options.learns {
+			if let slid, !level.contains(.altgr), typist.options.learns, !typist.options.isPaused {
 				thumbs[isLeftHanded].slid(slid.side, away: slid.away)
 			} else {
 				thumbs[isLeftHanded].settle()

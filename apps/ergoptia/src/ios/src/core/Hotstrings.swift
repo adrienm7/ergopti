@@ -131,6 +131,12 @@ public final class Hotstrings {
 		return String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
 	}
 
+	/// Adds one of the user's own.
+	public func add(_ own: Settings.Own) {
+		let isImmediate = own.trigger.hasSuffix(Hotstrings.magic)
+		add(own.trigger, own.output, isImmediate ? [.wordStart, .immediate] : .wordStart, priority: Hotstrings.ownPriority)
+	}
+
 	public func add(_ trigger: String, _ output: String, _ flags: Flags, priority: Int) {
 		let entry = Entry(
 			trigger: trigger, output: output, flags: flags, priority: priority, lower: Casing.lower(trigger),

@@ -126,7 +126,9 @@ It keeps these on the device:
 - **Touches:** where the fingers land on each key, without what is typed. The area of each key then follows the fingers.
 - **Copies,** only with the full access of iOS: texts for a month, pictures for a week, unless another choice is made. A copy that an app marks as private stays for one hour, encrypted, unless another choice is made.
 
-Full access is a choice made in the settings of iOS. It is used to read and keep the copies, and to show the learned words and the statistics in the app. Without it, the keyboard writes in the same way.
+Full access is a choice made in the settings of iOS. It is used to read and keep the copies, and to show the learned words, the statistics and the hotstrings made on the keyboard in the app. Without it, the keyboard writes in the same way.
+
+The keyboard notices a phrase typed five times to suggest a hotstring. This option is on from the start and is turned off in the settings. It first keeps a fingerprint and a number, not the phrase. The fifth time, it keeps the phrase, encrypted, on the device, until you answer. Nothing is kept in a password field. A private window is counted like the others: iOS does not tell the keyboard about it.
 
 In a password field, iOS shows its own keyboard. The option for the names of the contacts, off at first, keeps these names in memory only: they are written nowhere.
 
@@ -134,7 +136,7 @@ The app asks for the permission to send notifications when you turn on the first
 
 The learning of words, addresses and touches can be turned off, and so can the statistics. Each also has its button to forget everything, on the page of its settings: the keyboard then erases that data the next time it opens. Uninstalling the app erases everything it kept on the device.
 
-The backups of iOS also hold this data and the settings, so that they come back on a new device. Private copies are never in them.
+The backups of iOS also hold this data and the settings, so that they come back on a new device. Private copies and the phrases noticed are never in them.
 
 - **In iCloud,** the backup is encrypted, but Apple keeps the keys too. With “Advanced Data Protection”, to be turned on in the settings of iOS, only the trusted devices have them. [What Apple says](https://support.apple.com/en-us/102651).
 - **On a computer,** the backup is not encrypted at first: whoever opens that computer can read it. A password encrypts it. [What Apple says](https://support.apple.com/en-us/108353).

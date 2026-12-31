@@ -75,6 +75,10 @@ final class AppModel: ObservableObject {
 			(counted, statisticsRules) = (Store.sharedStatistics(), try Store.statisticsRules())
 			notices = try Store.notices()
 			var settings = try Store.settings(catalog)
+			if let made = known?.known.made, settings.left(made) != MadeHotstrings() {
+				settings.take(made)
+				try Store.save(settings)
+			}
 			#if DEBUG || MEASURED
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)

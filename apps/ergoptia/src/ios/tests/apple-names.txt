@@ -75,6 +75,8 @@ FileDocument
 FileWrapper
 ForEach
 GridItem
+HKDF
+HMAC
 HStack
 Image
 Label
@@ -96,6 +98,7 @@ Picker
 ProposedViewSize
 ReadConfiguration
 RoundedRectangle
+SHA256
 Scene
 ScrollViewReader
 SecItemAdd

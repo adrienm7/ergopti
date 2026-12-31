@@ -278,7 +278,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Chercher une abréviation](#hotstring-search) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Retour arrière annule](#expansion-undo) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des signes autour d’une sélection](#wrap-selection) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
-| [Une hotstring pour ce qui est tapé souvent](#repeated-phrases) | Non | Non | Non | Oui | Pas encore |
+| [Une hotstring pour ce qui est tapé souvent](#repeated-phrases) | Non | Non | Non | Oui | Oui |
 | [Le résultat d’un calcul](#phone-sums) | Oui | Oui | Oui | Oui | Oui |
 | [Un signe autour du texte sélectionné](#phone-wrap) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des mots appris](#learned-words) | Oui | Oui | Oui | Oui | Oui |
@@ -1102,7 +1102,7 @@ Réglages : Mode · Modèle rapide qui repère une action possible dans le texte
 | [Des widgets sur l’écran d’accueil](#home-screen-widgets) | Non | Non | Non | Oui | Pas encore |
 | [La vitesse pendant la frappe](#speed-display) | Oui | Oui | Oui | Oui | Oui |
 | [La vitesse hors du clavier du téléphone](#phone-speed-outside) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
-| [Une pause du comptage et de l’apprentissage](#pause-learning) | Non | Non | Non | Oui | Pas encore |
+| [Une pause du comptage et de l’apprentissage](#pause-learning) | Non | Non | Non | Oui | Oui |
 | [Des notifications choisies une par une](#phone-notifications) | Non | Non | Non | Oui | Oui |
 
 <a id="typing-statistics"></a>

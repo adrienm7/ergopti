@@ -2882,8 +2882,7 @@
 						"id": "paused",
 						"label": "Pause du comptage et de l’apprentissage",
 						"help": "Rien de ce qui est tapé n’est compté ni appris tant qu’elle dure. Aussi dans les réglages rapides d’Android",
-						"default": false,
-						"platforms": ["android"]
+						"default": false
 					}
 				]
 			},

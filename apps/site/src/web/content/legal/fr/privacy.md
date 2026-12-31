@@ -126,7 +126,9 @@ Il garde ceci sur l’appareil :
 - **Les appuis :** l’endroit où les doigts se posent sur chaque touche, sans ce qui est tapé. La zone de chaque touche suit ainsi les doigts.
 - **Les copies,** seulement avec l’accès complet d’iOS : les textes pendant un mois, les images pendant une semaine, sauf autre choix. Une copie qu’une application signale comme privée reste une heure, chiffrée, sauf autre choix.
 
-L’accès complet est un choix fait dans les réglages d’iOS. Il sert à lire et à garder les copies, et à montrer dans l’application les mots appris et les statistiques. Sans lui, le clavier écrit de la même façon.
+L’accès complet est un choix fait dans les réglages d’iOS. Il sert à lire et à garder les copies, et à montrer dans l’application les mots appris, les statistiques et les hotstrings faites sur le clavier. Sans lui, le clavier écrit de la même façon.
+
+Le clavier remarque une phrase tapée cinq fois pour proposer une hotstring. Cette option est active au départ et se coupe dans les réglages. Il garde d’abord une empreinte et un nombre, pas la phrase. À la cinquième fois, il garde la phrase, chiffrée, sur l’appareil, jusqu’à votre réponse. Rien n’est retenu dans un champ de mot de passe. Une fenêtre privée est comptée comme les autres : iOS ne la signale pas au clavier.
 
 Dans un champ de mot de passe, iOS met son propre clavier. L’option des noms des contacts, coupée au départ, garde ces noms en mémoire seulement : ils ne sont écrits nulle part.
 
@@ -134,7 +136,7 @@ L’application demande l’accord pour les notifications quand vous activez la 
 
 L’apprentissage des mots, des adresses et des appuis peut être coupé, comme les statistiques. Chacun a aussi son bouton pour tout oublier, sur la page de ses réglages : le clavier efface alors ces données à sa prochaine ouverture. Désinstaller l’application efface tout ce qu’elle a gardé sur l’appareil.
 
-Les sauvegardes d’iOS contiennent aussi ces données et les réglages, pour les retrouver sur un nouvel appareil. Les copies privées n’y sont jamais.
+Les sauvegardes d’iOS contiennent aussi ces données et les réglages, pour les retrouver sur un nouvel appareil. Les copies privées et les phrases remarquées n’y sont jamais.
 
 - **Dans iCloud,** la sauvegarde est chiffrée, mais Apple en garde aussi les clés. Avec la « Protection avancée des données », à activer dans les réglages d’iOS, seuls les appareils de confiance les ont. [Ce qu’en dit Apple](https://support.apple.com/fr-fr/102651).
 - **Sur un ordinateur,** la sauvegarde n’est pas chiffrée au départ : qui ouvre cet ordinateur peut la lire. Un mot de passe la chiffre. [Ce qu’en dit Apple](https://support.apple.com/fr-fr/108353).

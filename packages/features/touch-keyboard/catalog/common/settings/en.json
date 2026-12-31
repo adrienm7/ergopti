@@ -1089,6 +1089,10 @@
 		"Corriger": "Correct",
 		"Oublier": "Forget",
 		"Apprendre": "Learn",
-		"Garder": "Keep"
+		"Garder": "Keep",
+		"Annuler": "Cancel",
+		"Abréviation à taper…": "Type its abbreviation…",
+		"Sans = entre deux espaces": "Without = between two spaces",
+		"{trigger} écrit maintenant ce texte": "{trigger} now writes this text"
 	}
 }

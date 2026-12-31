@@ -65,6 +65,15 @@ public struct Tip: Equatable, Sendable {
 		case pad
 		/// Not a text either: the signals that wait on the big keys, and what they lead to.
 		case signals
+		/// Not a text either: an answer about a phrase typed often.
+		case phrase(PhraseStep)
+	}
+
+	public enum PhraseStep: Sendable {
+		/// Asks for the abbreviation, then keeps the hotstring.
+		case make, keep
+		/// Leaves this phrase alone, or all of them, or only its abbreviation.
+		case refuse, never, cancel
 	}
 
 	public let label: String
@@ -170,6 +179,8 @@ public final class Typist {
 		/// Whether Backspace just after a drawn word removes the whole of it.
 		public var erasesDrawn = true
 		public var learns = true
+		/// Whether nothing typed is learned for now; what is known already stays offered.
+		public var isPaused = false
 		public var sums = true
 		/// Whether Shift changes the case of the word at the cursor.
 		public var recases = true
@@ -326,6 +337,8 @@ public final class Typist {
 	public var names = Names()
 	/// What counts the keys; nil while the user does not want it.
 	public var counter: TypingCounter?
+	/// What counts the phrases typed often; nil while the user does not want it.
+	public var phrases: PhraseWatch?
 	/// How many characters were written and removed since a key or an offer began its work.
 	private var changed = (written: 0, removed: 0)
 
@@ -357,7 +370,7 @@ public final class Typist {
 
 	/// The field is left: an address that nothing ended is whole.
 	public func leave() {
-		if options.learnsAddresses, options.knowsAddresses, !address.isEmpty { addresses?.learn(address) }
+		if options.learnsAddresses, !options.isPaused, options.knowsAddresses, !address.isEmpty { addresses?.learn(address) }
 		address = ""
 	}
 
@@ -477,7 +490,15 @@ public final class Typist {
 			counter?.key()
 			return
 		}
-		counted { for scalar in value.unicodeScalars { type(one: String(scalar)) } }
+		counted { for scalar in value.unicodeScalars { strike(String(scalar)) } }
+	}
+
+	/// Types one character, and tells the phrases of the user what was written.
+	private func strike(_ key: String) {
+		guard let phrases, let target else { return type(one: key) }
+		let before = target.before
+		type(one: key)
+		phrases.struck(key, over: before, now: target.before)
 	}
 
 	/// Puts a sign on both sides of the selected text. iOS lets no keyboard select it again: the cursor stays after it.
@@ -715,7 +736,7 @@ public final class Typist {
 		(corrected, lesson) = (nil, nil)
 		words?.lift()
 		slid = ""
-		counted { type(one: "\n") }
+		counted { strike("\n") }
 	}
 
 	/// Whether the last Backspace took a replacement back.
@@ -826,7 +847,7 @@ public final class Typist {
 
 	/// Learns the word that ends a text, but for a name: those stay with the contacts.
 	private func learn(_ text: String) {
-		guard options.learns, options.isProse, let words else { return }
+		guard options.learns, !options.isPaused, options.isProse, let words else { return }
 		let word = words.word(text)
 		if isName(word) { return }
 		// The words before are learned with it: a name among them would be written down too.
@@ -1245,7 +1266,7 @@ public final class Typist {
 			// iOS selects nothing for a keyboard: Shift still finds the text before the cursor.
 			recased = text
 			return
-		case .pad, .signals: preconditionFailure("\(tip.kind) is no text")
+		case .pad, .signals, .phrase: preconditionFailure("\(tip.kind) is no text")
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .address:
 			put(tip.removed.utf16.count, tip.label)

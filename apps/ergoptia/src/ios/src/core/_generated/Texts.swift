@@ -273,6 +273,11 @@ public enum Texts {
 		public static let never: String = "Ne plus proposer"
 		public static let off: String = "Les phrases répétées ne sont plus proposées"
 		public static let take: String = "Phrase tapée souvent : en faire une hotstring"
+		public static let cancel: String = "Annuler"
+		public static let name: String = "Abréviation à taper…"
+		public static let unnamed: String = "Sans = entre deux espaces"
+		public static let named: String = "{trigger} → {phrase}"
+		public static let made: String = "{trigger} écrit maintenant ce texte"
 	}
 
 	public enum Learned {

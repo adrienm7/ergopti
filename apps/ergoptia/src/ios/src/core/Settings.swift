@@ -214,6 +214,8 @@ public struct Settings: Equatable, Sendable {
 		var forgottenTouches: Date?
 		/// The same for the typing statistics.
 		var forgottenStatistics: Date?
+		/// When the last hotstring made over the keys was, among those the app took.
+		var taken: Date?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
 		var turns: [String: Int]?
 		/// The layouts used last, the last one first.
@@ -419,6 +421,23 @@ public struct Settings: Equatable, Sendable {
 		set { saved.hotstrings = newValue }
 	}
 
+	/// The hotstrings made over the keys that the app has not taken.
+	public func left(_ made: MadeHotstrings) -> MadeHotstrings { made.left(since: saved.taken) }
+
+	/// Adds those made over the keys to the user's own.
+	public mutating func follow(_ made: MadeHotstrings) {
+		let owns = left(made).owns
+		if owns.isEmpty { return }
+		hotstrings = hotstrings.filter { own in !owns.contains { $0.trigger == own.trigger } } + owns
+	}
+
+	/// The same for good: the keyboard then forgets them, so that one removed in the app does not come back.
+	public mutating func take(_ made: MadeHotstrings) {
+		guard let last = left(made).last else { return }
+		follow(made)
+		saved.taken = last
+	}
+
 	/// The keys the user changed in a layout.
 	public func ownKeys(_ layout: String) -> Layout.Changes { saved.ownKeys?[layout] ?? [:] }
 
@@ -509,7 +528,7 @@ public struct Settings: Equatable, Sendable {
 		saved = other.saved
 		(saved.forgotten, saved.forgottenAddresses, saved.forgottenCopies) = (now.forgotten, now.forgottenAddresses, now.forgottenCopies)
 		(saved.forgottenStatistics, saved.forgottenTouches) = (now.forgottenStatistics, now.forgottenTouches)
-		saved.turns = now.turns
+		(saved.turns, saved.taken) = (now.turns, Date())
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 
@@ -517,7 +536,8 @@ public struct Settings: Equatable, Sendable {
 	public mutating func reset() {
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
-			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns)
+			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, taken: Date(),
+			turns: saved.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

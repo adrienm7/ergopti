@@ -70,6 +70,9 @@ enum Store {
 	private static var sharedStatisticsFile: URL { shared.appendingPathComponent(statisticsName) }
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
 	private static var thumbsFile: URL { ownFolder.appendingPathComponent("thumbs.json") }
+	private static var madeFile: URL { ownFolder.appendingPathComponent("made.json") }
+	/// In the folder that no backup takes.
+	private static var phrasesFile: URL { apartFolder.appendingPathComponent("phrases.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
 	private static var heldUsesFile: URL { ownFolder.appendingPathComponent("held.json") }
@@ -257,6 +260,29 @@ enum Store {
 		})
 	}
 
+	/// The hotstrings made over the keys.
+	static func made() -> MadeHotstrings { json(madeFile, MadeHotstrings.self) ?? MadeHotstrings() }
+
+	static func save(_ made: MadeHotstrings) throws { try JSONEncoder().encode(made).write(to: madeFile, options: .atomic) }
+
+	/// The phrases typed often, or nil when the user wants none: nothing stays of them then.
+	static func phrases(_ settings: Settings, lock: PhraseBook.Lock) throws -> PhraseWatch? {
+		guard settings.flag("phrases") else {
+			try PhraseBook.erase(phrasesFile)
+			return nil
+		}
+		forget(phrasesFile, asked: settings.forgotten)
+		let rules = try Phrases(json: data("phrases.json"))
+		func book() throws -> PhraseBook { try PhraseBook(rules, lock: lock, file: phrasesFile) }
+		let read: PhraseBook
+		do { read = try book() } catch {
+			log.error("the phrases cannot be read, counting begins again: \(error)")
+			try PhraseBook.erase(phrasesFile)
+			read = try book()
+		}
+		return PhraseWatch(rules, read, written: settings.hotstrings.map(\.output)) { log.error("a phrase is not kept: \($0)") }
+	}
+
 	/// The signs that go around a selection.
 	static func wraps() throws -> Wraps { try carried.wraps() }
 
@@ -332,6 +358,8 @@ enum Store {
 		var addresses: [String] = []
 		/// Whether the words learned before were damaged and set aside; nil from an earlier version.
 		var isDamaged: Bool?
+		/// The hotstrings made over the keys; nil from an earlier version.
+		var made: MadeHotstrings?
 	}
 
 	static func save(_ known: Known) throws { try JSONEncoder().encode(known).write(to: knownFile, options: .atomic) }

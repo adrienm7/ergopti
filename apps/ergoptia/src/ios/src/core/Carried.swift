@@ -52,9 +52,7 @@ public struct Carried: Sendable {
 	/// Gives the user's own hotstrings, then those of the families that are on.
 	public func fill(_ hotstrings: Hotstrings, _ settings: Settings) throws {
 		for own in settings.hotstrings {
-			let isImmediate = own.trigger.hasSuffix(Hotstrings.magic)
-			hotstrings.add(
-				own.trigger, own.output, isImmediate ? [.wordStart, .immediate] : .wordStart, priority: Hotstrings.ownPriority)
+			hotstrings.add(own)
 		}
 		for family in try families() where settings.isOn(family) {
 			try hotstrings.add(lines: text("hotstrings/\(family.id).tsv"))

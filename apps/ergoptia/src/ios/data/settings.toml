@@ -233,6 +233,7 @@ symbol = "chart.bar"
 rows = [
 	{ id = "stats" },
 	{ id = "statsBar", help = "Mots par minute des dernières secondes. iOS ne laisse aucun clavier afficher un nombre hors de ses touches : ni en haut de l’écran, ni dans une bulle" },
+	{ id = "paused", help = "Rien de ce qui est tapé n’est compté ni appris tant qu’elle dure" },
 	{ id = "slot:stats", label = "Voir les statistiques" },
 	{ id = "slot:forgetStats", type = "action", forgets = "statistics", label = "Effacer les statistiques", help = "Le clavier les efface à sa prochaine ouverture" },
 ]
@@ -288,6 +289,7 @@ rows = [
 	{ id = "hotCode" },
 	{ id = "hotLinks" },
 	{ id = "lessons" },
+	{ id = "phrases" },
 	{ id = "selected", help = "Majuscules, guillemets, accents, espaces. iOS ne laisse aucun clavier garder le texte sélectionné" },
 	{ id = "tipInput" },
 	{ id = "sums" },
@@ -439,6 +441,7 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 noticePhrase = "the proposal is in the bar of the keyboard"
 noticePhraseHour = "see noticePhrase"
 noticePhraseDays = "see noticePhrase"
+"slot:phrases" = "see noticePhrase"
 # The app plans a notification when it opens, long before its hour: the figures of the day would be old ones by then.
 # Whether the keyboard may plan it when it closes is to try on a real device.
 noticeDay = "old figures"
@@ -448,8 +451,6 @@ noticeWeek = "old figures"
 noticeWeekHour = "see noticeDay"
 noticeWeekDays = "see noticeDay"
 # Possible, and not written yet.
-phrases = "the phrases typed often come after the shared rules"
-"slot:phrases" = "see phrases"
 wordsGerman = "the country of German, which has no dictionary here yet"
 
 [skipped.after_2_0]

@@ -64,6 +64,7 @@ const SHARED = {
 	emoji: { usual: 'a' },
 	mail: { most: 1 },
 	notices: { rules: { days: 7 }, kinds: [] },
+	phrases: { most: 2 },
 	'settings/pages': {
 		pages: {
 			main: [
@@ -122,6 +123,7 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
 	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
 	box.plant(`${TOUCH}/tests/common/unit/notice_vectors.json`, 'notices');
+	box.plant(`${TOUCH}/tests/common/unit/phrase_vectors.json`, 'phrases');
 	box.plant(
 		`${products.name('app', 'slug')}.shared/tests/corpus/keylayout/edge_cases.json`,
 		'edges'
@@ -193,8 +195,8 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
 		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
 		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
-		...['magic_key_space.json', 'mail.json', 'notices.json', 'scores.tsv', 'settings.json'],
-		...['statistics.json', 'typing.json', 'words', 'wraps.json']
+		...['magic_key_space.json', 'mail.json', 'notices.json', 'phrases.json', 'scores.tsv'],
+		...['settings.json', 'statistics.json', 'typing.json', 'words', 'wraps.json']
 	]);
 	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });
 	assert.equal(box.read(`${CARRIED}/emoji-words.txt`), 'words of the emojis');
@@ -239,7 +241,7 @@ test('the tests get the cases of every system and the shared data', async (t) =>
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
 		...['cascade.cases.json', 'case.json', 'edge_cases.json', 'ergol.keylayout'],
 		...['ergopti.keylayout', 'learned_vectors.json', 'live_wpm_produced_text_vectors.json'],
-		...['notice_vectors.json', 'optimot.keylayout']
+		...['notice_vectors.json', 'optimot.keylayout', 'phrase_vectors.json']
 	]);
 	for (const name of CASES) assert.equal(box.read(`${OUT}/${name}.tsv`), name);
 	const shared = box.json(`${OUT}/shared.json`);

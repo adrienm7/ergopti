@@ -278,7 +278,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [Search the abbreviations](#hotstring-search) | Yes | Yes | Yes | Not yet | Not yet |
 | [Backspace takes it back](#expansion-undo) | Yes | Yes | Yes | In another form | In another form |
 | [Signs around a selection](#wrap-selection) | Yes | Yes | Yes | In another form | Not yet |
-| [A hotstring for what you type often](#repeated-phrases) | No | No | No | Yes | Not yet |
+| [A hotstring for what you type often](#repeated-phrases) | No | No | No | Yes | Yes |
 | [The result of a sum](#phone-sums) | Yes | Yes | Yes | Yes | Yes |
 | [A sign around the selected text](#phone-wrap) | In another form | In another form | In another form | Yes | Yes |
 | [Words it learns](#learned-words) | Yes | Yes | Yes | Yes | Yes |
@@ -1102,7 +1102,7 @@ Settings: Mode · Fast model that spots a possible action in what you type · Th
 | [Widgets on the home screen](#home-screen-widgets) | No | No | No | Yes | Not yet |
 | [The speed while typing](#speed-display) | Yes | Yes | Yes | Yes | Yes |
 | [The speed outside the phone keyboard](#phone-speed-outside) | In another form | In another form | In another form | Yes | Not possible |
-| [A pause for counting and learning](#pause-learning) | No | No | No | Yes | Not yet |
+| [A pause for counting and learning](#pause-learning) | No | No | No | Yes | Yes |
 | [Notifications chosen one by one](#phone-notifications) | No | No | No | Yes | Yes |
 
 <a id="typing-statistics"></a>

@@ -4,8 +4,8 @@ import CryptoKit
 import Foundation
 import Security
 
-/// What the private copies are written with: a key of this device alone, which no backup holds and which only opens while
-/// the device is unlocked. Without it nothing is written.
+/// What the private copies and the phrases typed often are written with: a key of this device alone, which no backup holds
+/// and which only opens while the device is unlocked. Without it nothing is written.
 enum Vault {
 	/// iOS gave no key: what is private is not kept rather than written in clear.
 	struct NoKey: Error {}
@@ -34,6 +34,14 @@ enum Vault {
 	static func closed(_ data: Data) throws -> Data {
 		guard let key else { throw NoKey() }
 		return try ChaChaPoly.seal(data, using: key).combined
+	}
+
+	/// A print of a text, which only this device can make and which gives nothing of the text back. Its key comes from the
+	/// other one, as one key has one use.
+	static func print(_ data: Data) throws -> Data {
+		guard let key else { throw NoKey() }
+		let own = HKDF<SHA256>.deriveKey(inputKeyMaterial: key, info: Data("phrases".utf8), outputByteCount: bits.bitCount / 8)
+		return Data(HMAC<SHA256>.authenticationCode(for: data, using: own))
 	}
 
 	/// What was closed, or nil when the key is another one: it can be read no more.

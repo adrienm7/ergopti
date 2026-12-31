@@ -283,6 +283,11 @@
 		"refuse": "Non merci",
 		"never": "Ne plus proposer",
 		"off": "Les phrases répétées ne sont plus proposées",
-		"take": "Phrase tapée souvent : en faire une hotstring"
+		"take": "Phrase tapée souvent : en faire une hotstring",
+		"cancel": "Annuler",
+		"name": "Abréviation à taper…",
+		"unnamed": "Sans = entre deux espaces",
+		"named": "{trigger} → {phrase}",
+		"made": "{trigger} écrit maintenant ce texte"
 	}
 }
