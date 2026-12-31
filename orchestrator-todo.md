@@ -82,13 +82,14 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
       its join as it is: start a complete CI on it.
 - [ ] **Dev run 53051287821, one red that holds the release** (00:12): « Generators and parity », the Linux bundle cut after 60 s on a stalled GitHub machine (2.5 s
       here): no fault of the product. Repair asked of `unstable-tests-causes` (one commit, for the next push of `dev`). One new try of that job alone, once
-      the run ends, needs the maintainer's yes (asked in the chat at 00:20).
+      the run ends, is ALLOWED by the maintainer (00:22): only if it is the last red that blocks.
 - [ ] **iOS: a real crash of the keyboard at opening** (1 of 41, in every iOS branch since 27 December): needsInputModeSwitchKey asked before the window exists; repaired
       by e543790ab3 of `phone_keyboards` (local, pushed next) → landing B.
 - [ ] **Windows Lua host for the next-word models**: pushed on `build/windows-lua-hosts` as a patch (tools/build/lua_host.patch, never merged) → give the run to the
       session of `words-languages-rest`, which commits the executable.
 - [ ] **`android-typing-rest` c325431fbb** pushed (hotstrings page, add from the keyboard, import and export with computers): landing C; send B's SHA to its session for
       its join, then emulators and one Mac; send it the SHA of `phone_layout_lab` (page frame) for the editor inside the applications.
+- [ ] **Android goes from alpha to beta** (maintainer, 1 January, 00:20): manifest/platforms.json and what is generated from it, with the next push of `dev`.
 - [ ] **« Windows lines run by a test »** (does not block the release): `unstable-tests-causes` c15fa2e3fe pushed; its next push brings the tests of the clipboard
       history, words and GIFs and two product repairs (forgotten copies that came back; a leaked picture) → computers' landing. Then `windows_coverage_join`
       (dev + `mutation/coverage_windows_end`) → landing C.
