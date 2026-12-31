@@ -29,6 +29,7 @@
 #Requires AutoHotkey v2.0
 
 #Include registry_download.ahk
+#Include %A_LineFile%\..\..\..\..\_generated\identifiers.ahk
 
 
 
