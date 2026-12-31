@@ -135,6 +135,14 @@ const plist = (prefix, suffix) =>
 		result.items.map((item) => [item.trigger, item.category]),
 		[['xok', ['Replies']]]
 	);
+	// An export whose whole name is the extension gives no category to file under.
+	const unnamed = read('alfred', '.alfredsnippets', {
+		'a.json': snippet({ keyword: 'ok', snippet: 'Fine' })
+	});
+	assert.deepEqual(
+		unnamed.items.map((item) => [item.trigger, item.category]),
+		[['ok', []]]
+	);
 }
 
 // A nested folder names the entry after its last folder.

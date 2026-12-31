@@ -70,7 +70,6 @@ const CASES = {
 		total: 3,
 		note: 'packaged_ollama_qualified=false',
 		refusal: 'LOGGER_NUMERIC_XCTEST refused; original logger and full suite remain unqualified.',
-		unavailable: 'Numeric logger tests unavailable.',
 		drift: 'Numeric logger inventory changed.',
 		special: 'Numeric logger source refused.'
 	},
@@ -83,7 +82,6 @@ const CASES = {
 		total: 36,
 		note: 'packaged_ollama_qualified=false',
 		refusal: 'LOGGER_ORIGINAL_XCTEST refused; daemon and full suite remain unqualified.',
-		unavailable: 'Original logger tests unavailable.',
 		drift: 'Original logger independent inventory changed.',
 		special: 'Original logger source refused.'
 	}

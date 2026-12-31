@@ -110,6 +110,24 @@ function keptChoices(now, saved, sections) {
 	);
 }
 
+/** A full or refused storage saves nothing, and the page goes on, its undo too. */
+async function refusedStorage() {
+	const p = await mount({ saved: { ...IDLE, keyboard: 'iso' } });
+	const before = JSON.stringify(p.saved());
+	const { setItem } = p.localStorage;
+	p.localStorage.setItem = () => {
+		throw new Error('QuotaExceededError');
+	};
+	await p.choose('la-keyboard', 'ansi');
+	assert.equal(value(p, 'la-keyboard'), 'ansi');
+	assert.equal(JSON.stringify(p.saved()), before);
+	await p.press('la-undo');
+	assert.equal(value(p, 'la-keyboard'), 'iso', 'the change was still a step');
+	p.localStorage.setItem = setItem;
+	await p.choose('la-keyboard', 'ansi');
+	assert.equal(p.saved().keyboard, 'ansi');
+}
+
 /** Everything a visit saved is read back and saved again as it was. */
 async function savedKept() {
 	await mount({ saved: IDLE });
@@ -268,6 +286,7 @@ async function savedRefused() {
 
 async function main() {
 	await savedKept();
+	await refusedStorage();
 	await savedRefused();
 	console.log('[OK] the Comparer’s saved conveniences');
 }

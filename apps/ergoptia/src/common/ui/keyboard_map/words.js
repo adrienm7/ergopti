@@ -56,9 +56,8 @@ const KeyboardMapWords = (function () {
 		);
 	}
 
-	/** t() for the layer editor's model, whose texts number their values. */
-	const translate = (key, ...values) =>
-		t(key, values.length === 1 && typeof values[0] === 'object' ? values[0] : { 1: values[0] });
+	/** t() for the layer editor's model, whose texts number their one value. */
+	const translate = (key, value) => t(key, { 1: value });
 
 	/** The word « Hold », as a drawn key breaks it and as it is said. */
 	const hold = () => t('layout_editor.board.hold');
@@ -204,7 +203,8 @@ const KeyboardMapWords = (function () {
 	/**
 	 * What says one map.
 	 * @param {object} map - KeyboardMapModel.read's result.
-	 * @param {function(string): string[]} holders - The keys that open a layer.
+	 * @param {function(string): string[]} [holders] - The keys that open a layer, for the
+	 *   entries of a layer (trigger); a page that shows no entry gives none.
 	 */
 	function speaker(map, holders) {
 		return KeyboardMapModel.bind({ map, holders }, SAYS);

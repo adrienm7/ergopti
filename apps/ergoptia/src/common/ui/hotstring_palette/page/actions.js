@@ -28,7 +28,6 @@
 	/** Opens the actions of the active result and moves the focus there. */
 	function openActions() {
 		var entry = results()[page.active];
-		if (!entry) return;
 		page.panel = entry;
 		page.panelActive = 0;
 		el('actions-title').textContent = fill('hotstring_palette.actions_label', entry.trigger);

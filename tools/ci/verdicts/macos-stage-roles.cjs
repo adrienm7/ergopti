@@ -610,10 +610,7 @@ function validateChain(chain, beforeStage, context) {
 		fields(row, ['stage', 'cells']);
 		assert.deepEqual(row.cells, validateCells(row.stage, row.cells, context));
 		// A stage runs after its own predecessors.
-		const priorAttempt = Math.max(
-			0,
-			...PREDECESSORS[row.stage].map((stage) => newest.get(stage) ?? 0)
-		);
+		const priorAttempt = Math.max(0, ...PREDECESSORS[row.stage].map((stage) => newest.get(stage)));
 		assert.ok(
 			row.cells.every((cell) => cell.attempt >= priorAttempt),
 			'Backward predecessor attempt lineage'

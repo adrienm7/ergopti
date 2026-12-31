@@ -343,6 +343,10 @@ async function anOrderCulpritIsFound(directory) {
 			tracked,
 			plan: others,
 			discovery: (listed) => listed.replace(/^1\.\.1$/m, '1..7'),
+			// As the runner does, a run with a red test ends with a failing status.
+			fail: ([listed, order]) =>
+				order === '--list-order' &&
+				fs.readFileSync(listed.slice('--list='.length), 'utf8').split('\n').includes(guilty),
 			receipt: (text, list) =>
 				list.includes(guilty)
 					? text.replace(`\nok ${list.length} - `, `\nnot ok ${list.length} - `)

@@ -138,28 +138,6 @@
 		},
 		{
 			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
-			"source": "return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);",
-			"original": "'win32'",
-			"replacement": "''",
-			"reason": "inputHash is reached only after sourceReceipt has required darwin, so the platform equals neither 'win32' nor the empty string and the second operand is false both ways."
-		},
-		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
-			"source": "return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);",
-			"original": "===",
-			"replacement": "!==",
-			"reason": "Under darwin, the only platform sourceReceipt admits before inputHash, platform === 'win32' is false and this Number(named.dev) comparison is never evaluated.",
-			"occurrence": 3
-		},
-		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
-			"source": "return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Under darwin, the only platform sourceReceipt admits before inputHash, platform === 'win32' is false and this Number(named.dev) comparison is never evaluated."
-		},
-		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
 			"source": "if (!line.trim()) continue;",
 			"original": "!line.trim()",
 			"replacement": "false",
@@ -511,20 +489,6 @@
 			"reason": "With no invalid line and no active case every start has its own ending among the pinned names, so starts and finishes are the same set and one full size implies the whole inventory."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
-			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Numeric logger tests unavailable.');",
-			"original": "!Object.hasOwn(sources, relative)",
-			"replacement": "false",
-			"reason": "INPUTS lists the numeric test file and each INPUTS entry has just been hashed into sources, so the key is always present and this refusal is unreachable."
-		},
-		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
-			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Numeric logger tests unavailable.');",
-			"original": "throw new Error('Numeric logger tests unavailable.');",
-			"replacement": "{}",
-			"reason": "INPUTS lists the numeric test file and each INPUTS entry has just been hashed into sources, so the key is always present and this refusal is unreachable."
-		},
-		{
 			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
 			"original": "root !== 'before' || bundle !== 'before' || suite !== null || active !== null",
@@ -699,20 +663,6 @@
 			"replacement": "||",
 			"reason": "With no invalid line and no active case the started and ended sets are equal and both sizes are checked, so 'either' and 'both' give the same answer.",
 			"occurrence": 1
-		},
-		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
-			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Original logger tests unavailable.');",
-			"original": "!Object.hasOwn(sources, relative)",
-			"replacement": "false",
-			"reason": "INPUTS lists both suite test files and each INPUTS entry has just been hashed into sources, so the key is always present and this refusal is unreachable."
-		},
-		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
-			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Original logger tests unavailable.');",
-			"original": "throw new Error('Original logger tests unavailable.');",
-			"replacement": "{}",
-			"reason": "INPUTS lists both suite test files and each INPUTS entry has just been hashed into sources, so the key is always present and this refusal is unreachable."
 		},
 		{
 			"file": "{tools}/diagnostics/native_pac_source_evidence.cjs",

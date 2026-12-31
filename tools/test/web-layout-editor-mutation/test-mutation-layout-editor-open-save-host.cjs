@@ -17,6 +17,7 @@ const test = require('node:test');
 const { shared } = require('../../lib/paths.cjs');
 const { boot } = require('../lib/mutation-layout-editor-page.cjs');
 const { typeOnKey } = require('../lib/mutation-layout-editor-open-save.cjs');
+const { layer, openSource } = require('../lib/mutation-layout-editor-tools.cjs');
 
 const NAV = fs.readFileSync(shared('layouts', 'data', 'layers.recommended.toml'), 'utf8');
 const NAME = 'My layout (based on Ergopti)';
@@ -134,6 +135,27 @@ test('a layer the layout lost is named as the version had it', async () => {
 	assert.deepEqual(
 		[...titles],
 		['nav', 'nav (Linux only)', 'nav (macOS only)', 'nav (Windows only)']
+	);
+});
+
+test('a dead key the layout lost keeps the name the version gave it', async () => {
+	const page = await openSource(
+		layer('base', [], 'KeyA = { dead_key = "hat" }') +
+			'[[dead_keys]]\nid = "hat"\nname = "Circumflex"\nterminator = "^"\nrules = []\n'
+	);
+	await saveVersion(page, 'before');
+	await page.selectKey('KeyA');
+	page.choose('#le-kind', 'text');
+	await typeOnKey(page, 'KeyA', 'a');
+	await page.openTool('dead_keys');
+	page.click('[data-dead="hat"]');
+	page.click('#le-dead-remove');
+	assert.equal(page.doc().dead_keys, undefined);
+	await page.openTool('versions');
+	page.click('#le-version-diff-0');
+	assert.deepEqual(
+		diffRows(page).map((row) => row.slice(1)),
+		[['Base', 'dead key Circumflex', 'a']]
 	);
 });
 

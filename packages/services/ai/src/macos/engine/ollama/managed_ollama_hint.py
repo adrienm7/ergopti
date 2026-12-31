@@ -99,9 +99,7 @@ def main():
         arch = platform.machine()
         if arch != args.architecture:
             raise POLICY.RuntimeRefusal("unavailable")
-        host = {"arm64": "macos-arm64", "x86_64": "macos-amd64"}.get(arch)
-        if host is None:
-            raise POLICY.RuntimeRefusal("unavailable")
+        host = {"arm64": "macos-arm64", "x86_64": "macos-amd64"}[arch]
         result = receive(
             DRIVER,
             os.environ.get("HOME"),

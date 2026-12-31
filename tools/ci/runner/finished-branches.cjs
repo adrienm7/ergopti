@@ -150,7 +150,7 @@ function lastPush(root, name) {
 
 function main([command]) {
 	const repository = process.env.GITHUB_REPOSITORY;
-	if (!/^[\w.-]+\/[\w.-]+$/.test(repository ?? '')) throw new Error('GITHUB_REPOSITORY is not set');
+	if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('GITHUB_REPOSITORY is not set');
 	if (!['list', 'remove'].includes(command)) throw new Error('usage: list | remove');
 	const cwd = repoPaths.REPO_ROOT;
 	const root = `repos/${repository}`;

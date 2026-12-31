@@ -295,3 +295,19 @@ test('a download asked by another tool is made, or its format said unavailable',
 		none.t('layout_editor.export.unavailable', { format: 'Linux XKB files (.zip)' })
 	);
 });
+
+test('an action asked for a layout that cannot be reported runs nothing and says why', async () => {
+	const { got, host } = app('macos');
+	const page = await boot({ host });
+	const layout = page.run(
+		'LAYOUT_ANALYSIS_PANEL.layoutFromEditorDoc(window.layoutEditor.current())'
+	);
+	page.run("LayoutSourceIO.capabilities = () => { throw { code: 'source_platform' }; };");
+	await page.editor.openLayout(layout, { action: 'install' });
+	await page.settle();
+	assert.equal(page.tabs().length, 2);
+	assert.equal(page.get('.le-export p').getAttribute('class'), 'le-message error');
+	assert.equal(page.question(), null);
+	assert.equal(page.message(), null);
+	assert.deepEqual(got, []);
+});

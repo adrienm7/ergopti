@@ -49,7 +49,8 @@ const base = recordOf(OLD, {
 	alike: entry('0', 'a'),
 	'gone-here': entry('0', 'a'),
 	'gone-there': entry('0', 'a'),
-	'gone-and-changed': entry('0', 'a')
+	'gone-and-changed': entry('0', 'a'),
+	'changed-and-gone': entry('0', 'a')
 });
 const ours = recordOf([...OLD, `${TESTS}/*.py`], {
 	same: entry('0', 'a'),
@@ -68,6 +69,7 @@ const theirs = recordOf([OLD[0], OLD[1], NEW], {
 	both: entry('2', 'c'),
 	alike: entry('1', 'c'),
 	'gone-here': entry('0', 'a'),
+	'changed-and-gone': entry('2', 'c'),
 	'new-there': entry('2', 'n')
 });
 const merged = Merge.mergeRecords(base, ours, theirs, 'blob');
@@ -79,6 +81,7 @@ assert.deepEqual(merged, {
 		alike: entry('1', 'c'),
 		both: entry(null, 'b', 'c'),
 		'gone-and-changed': entry(null, 'b'),
+		'changed-and-gone': entry(null, 'c'),
 		mine: wait('1', [NEW], 'a', 'b'),
 		'new-here': wait('1', [NEW], 'n'),
 		'new-there': wait('2', [`${TESTS}/*.py`], 'n'),

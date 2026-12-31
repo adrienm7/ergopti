@@ -127,6 +127,7 @@ for (const [before, after] of [
 	[`write('sources = "${UP}/${UP}/text/a"')`, `write('sources = "${UP}/${UP}/text/a"')`],
 	[`resolve(__dirname, '${UP}', '${UP}')`, `resolve(__dirname, '${UP}', '${UP}', '${UP}')`],
 	[`resolve(__dirname, '${UP}/${UP}')`, `resolve(__dirname, '${UP}/${UP}/${UP}')`],
+	[`resolve(__dirname, '${UP}/')`, `resolve(__dirname, '${UP}/${UP}/')`],
 	[
 		`resolve(__dirname, '${UP}/${UP}/out/new.txt')`,
 		`resolve(__dirname, '${UP}/${UP}/${UP}/out/new.txt')`

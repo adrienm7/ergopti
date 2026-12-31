@@ -818,7 +818,6 @@ def concurrent_owned_control_suite():
             for name, function in (
                 ("_BEGIN_PHASE", self.begin),
                 ("_FINISH_PHASE", self.finish),
-                ("_PHASE_READY", lambda h: False),
             ):
                 item = patch.object(self.builder, name, side_effect=function)
                 item.start()
@@ -967,9 +966,6 @@ def concurrent_owned_control_suite():
             with (
                 patch.object(self.builder, "_BEGIN_PHASE", side_effect=begin),
                 patch.object(self.builder, "_FINISH_PHASE", side_effect=finish),
-                patch.object(
-                    self.builder, "_PHASE_READY", side_effect=lambda h: h.name == "core_build"
-                ),
             ):
                 self.case.invoke()
             self.assertLess(

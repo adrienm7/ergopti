@@ -2374,27 +2374,6 @@
 		},
 		{
 			"file": "{tools}/diagnostics/number_row_native_causal.py",
-			"source": "if retained[producer] != inputs[producer] or retained[tests] != inputs[tests]:",
-			"original": "retained[producer] != inputs[producer] or retained[tests] != inputs[tests]",
-			"replacement": "False",
-			"reason": "The producer and test rows are not composable: current inputs and retained historical bytes are both already checked against the same recipe row, so they cannot differ."
-		},
-		{
-			"file": "{tools}/diagnostics/number_row_native_causal.py",
-			"source": "if retained[producer] != inputs[producer] or retained[tests] != inputs[tests]:",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The producer and test rows are not composable: current inputs and retained historical bytes are both already checked against the same recipe row, so they cannot differ."
-		},
-		{
-			"file": "{tools}/diagnostics/number_row_native_causal.py",
-			"source": "raise ValueError(\"original NumberRow producer/test control identity refused\")",
-			"original": "\"original NumberRow producer/test control identity refused\"",
-			"replacement": "\"\"",
-			"reason": "The producer and test rows are not composable: current inputs and retained historical bytes are both already checked against the same recipe row, so they cannot differ."
-		},
-		{
-			"file": "{tools}/diagnostics/number_row_native_causal.py",
 			"source": "with args.receipt.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",

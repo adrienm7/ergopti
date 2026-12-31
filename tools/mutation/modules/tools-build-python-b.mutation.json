@@ -468,13 +468,6 @@
 			"reason": "A relative default is refused like the empty one."
 		},
 		{
-			"file": "{tools}/build/core_sdk/run_core_sdk.py",
-			"source": "sys.exit(status)",
-			"original": "sys.exit(status)",
-			"replacement": "pass",
-			"reason": "main only returns 0, so the process exits 0 either way."
-		},
-		{
 			"file": "{tools}/build/core_sdk/sdk_source.py",
 			"source": "1,",
 			"original": "1",

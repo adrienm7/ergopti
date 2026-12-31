@@ -96,20 +96,6 @@
 		},
 		{
 			"file": "{tools.codegen}/actions/codegen-action-catalogue.cjs",
-			"source": "else if (JSON.stringify(known.item) !== JSON.stringify(item))",
-			"original": "JSON.stringify(known.item) !== JSON.stringify(item)",
-			"replacement": "false",
-			"reason": "The item at one sg_order position is derived only from that string and the headings before it, which are the same for both Lua drivers, so the comparison is never true."
-		},
-		{
-			"file": "{tools.codegen}/actions/codegen-action-catalogue.cjs",
-			"source": "throw new Error(`sg_order item ${order} differs between the Lua drivers`);",
-			"original": "throw new Error(`sg_order item ${order} differs between the Lua drivers`);",
-			"replacement": "{}",
-			"reason": "The branch is unreachable for the same reason: both drivers build the identical item for one sg_order position."
-		},
-		{
-			"file": "{tools.codegen}/actions/codegen-action-catalogue.cjs",
 			"source": "const claimed = platformsOf(row.platform, `${name}.${id}`);",
 			"original": "`${name}.${id}`",
 			"replacement": "``",
@@ -273,13 +259,6 @@
 		{
 			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
 			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
-			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
@@ -292,34 +271,6 @@
 			"replacement": "2",
 			"occurrence": 2,
 			"reason": "The answer for a name that comes after: sort() reads the sign alone, and 2 has the sign of 1."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
-			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
-			"original": "a[0] > b[0]",
-			"replacement": "true",
-			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
-			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
-			"original": "a[0] > b[0]",
-			"replacement": "false",
-			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
-			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
-			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
-			"original": ">",
-			"replacement": "<=",
-			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
@@ -458,20 +409,6 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-feature-inventory.cjs",
-			"source": "`- [ ] \\`${row.path}\\` (${row.family}; declared: ${available}${row.reason_key ? `; reason: \\`${row.reason_key}\\`` : '; reason: review section/platform implementation'})`",
-			"original": "row.reason_key",
-			"replacement": "true",
-			"reason": "A row absent on a system has fewer than three platforms, which render refuses without reason_key; only a repeated platform could evade this and the manifest schema requires uniqueItems."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-feature-inventory.cjs",
-			"source": "`- [ ] \\`${row.path}\\` (${row.family}; declared: ${available}${row.reason_key ? `; reason: \\`${row.reason_key}\\`` : '; reason: review section/platform implementation'})`",
-			"original": "'; reason: review section/platform implementation'",
-			"replacement": "''",
-			"reason": "The alternative is reachable only with repeated platforms, which the manifest schema (uniqueItems) refuses."
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-feature-inventory.cjs",
@@ -833,20 +770,6 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
-		},
-		{
-			"file": "{tools.codegen}/app/codegen-identifiers.cjs",
-			"source": "if (!SWIFT_ENUM[group]) fail(`group \"${group}\" has no Swift enum name.`);",
-			"original": "!SWIFT_ENUM[group]",
-			"replacement": "false",
-			"reason": "SWIFT_GROUPS and SWIFT_ENUM are constants and every Swift group has a name, so the refusal is unreachable."
-		},
-		{
-			"file": "{tools.codegen}/app/codegen-identifiers.cjs",
-			"source": "if (!SWIFT_ENUM[group]) fail(`group \"${group}\" has no Swift enum name.`);",
-			"original": "fail(`group \"${group}\" has no Swift enum name.`)",
-			"replacement": "void 0",
-			"reason": "SWIFT_GROUPS and SWIFT_ENUM are constants and every Swift group has a name, so fail is never reached."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-insertion-policy.cjs",
@@ -1471,7 +1394,6 @@
 			"replacement": "''",
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
 		},
-
 		{
 			"file": "{tools.codegen}/app/codegen-linux-shell-messages.cjs",
 			"source": "JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${code}.json`), 'utf8'))",
@@ -1825,13 +1747,6 @@
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-onboarding-catalogue.cjs",
-			"source": "if (Object.hasOwn(texts, id) && !sameValue(texts[id], translations)) {",
-			"original": "Object.hasOwn(texts, id) && !sameValue(texts[id], translations)",
-			"replacement": "false",
-			"reason": "One id is one file and section, so every read of it carries the same translations."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-onboarding-catalogue.cjs",
 			"source": "if (dot <= 0) throw new Error(`${entryPath} is not a manifest path`);",
 			"original": "0",
 			"replacement": "1",
@@ -1893,27 +1808,6 @@
 			"original": "dot > 0",
 			"replacement": "true",
 			"reason": "Every feature path holds a dot, so shortening a dotless parent can never reach one."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-onboarding-catalogue.cjs",
-			"source": "throw new Error(`${id}: two different translations share one id`);",
-			"original": "throw new Error(`${id}: two different translations share one id`);",
-			"replacement": "{}",
-			"reason": "One id is one file and section, so two different translations cannot share it."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-onboarding-catalogue.cjs",
-			"source": "throw new Error(`${where} has an unknown label segment`);",
-			"original": "throw new Error(`${where} has an unknown label segment`);",
-			"replacement": "{}",
-			"reason": "Every segment built here carries a key, a text, a text_ref or a template."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-onboarding-catalogue.cjs",
-			"source": "} else if (typeof segment.template === 'string') {",
-			"original": "typeof segment.template === 'string'",
-			"replacement": "true",
-			"reason": "Every segment built here carries a key, a text, a text_ref or a template."
 		},
 		{
 			"file": "{tools.codegen}/network/codegen-owned-runtimes.cjs",
@@ -2676,69 +2570,6 @@
 			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
 		},
 		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
-			"source": "if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {",
-			"original": "titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')",
-			"replacement": "false",
-			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
-			"source": "if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
-			"source": "if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {",
-			"original": "40",
-			"replacement": "41",
-			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
-			"source": "if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
-			"source": "if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {",
-			"original": "===",
-			"replacement": "!==",
-			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
-			"source": "throw new Error(`title-case exceptions unexpectedly few: ${titleExceptions.length}`);",
-			"original": "throw new Error(`title-case exceptions unexpectedly few: ${titleExceptions.length}`);",
-			"replacement": "{}",
-			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
-			"source": "if (/[\"`\\p{Cc}]/u.test(value))",
-			"original": "/[\"`\\p{Cc}]/u.test(value)",
-			"replacement": "false",
-			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
-			"source": "if (/[\"`\\p{Cc}]/u.test(value))",
-			"original": "/[\"`\\p{Cc}]/u",
-			"replacement": "/(?!)/",
-			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
-			"source": "throw new Error(`unexpected character in ${JSON.stringify(value)}`);",
-			"original": "throw new Error(`unexpected character in ${JSON.stringify(value)}`);",
-			"replacement": "{}",
-			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
-		},
-		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
 			"source": "for (const word of name.split(' ')) frequency.set(word, (frequency.get(word) || 0) + 1);",
 			"original": "0",
@@ -2755,13 +2586,6 @@
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
 			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
-			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
@@ -2774,41 +2598,6 @@
 			"replacement": "2",
 			"occurrence": 2,
 			"reason": "The answer for a word that comes after at equal counts: sort() reads the sign alone, and 2 has the sign of 1."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
-			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
-			"original": "a > b",
-			"replacement": "true",
-			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
-			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
-			"original": "a > b",
-			"replacement": "false",
-			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
-			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
-			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
-			"original": ">",
-			"replacement": "<=",
-			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
-		},
-		{
-			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
-			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
@@ -3184,13 +2973,6 @@
 		{
 			"file": "{tools}/agents/sync-skills.cjs",
 			"source": "if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {",
-			"original": "!relative || relative.startsWith('..') || path.isAbsolute(relative)",
-			"replacement": "false",
-			"reason": "canonical and mirror are resolve(root, two fixed names), so their relative path is always a non-empty, downward, relative path and the guard can never fire."
-		},
-		{
-			"file": "{tools}/agents/sync-skills.cjs",
-			"source": "if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {",
 			"original": "||",
 			"replacement": "&&",
 			"occurrence": 1,
@@ -3203,34 +2985,6 @@
 			"replacement": "&&",
 			"occurrence": 2,
 			"reason": "The two folders are fixed names under the root, so the path never climbs and is never absolute: the last two tests are both false."
-		},
-		{
-			"file": "{tools}/agents/sync-skills.cjs",
-			"source": "fail(`${label} must be a child of the repository root`);",
-			"original": "fail(`${label} must be a child of the repository root`)",
-			"replacement": "void 0",
-			"reason": "canonical and mirror are resolve(root, two fixed names), so their relative path is always a non-empty, downward, relative path and the guard can never fire."
-		},
-		{
-			"file": "{tools}/agents/sync-skills.cjs",
-			"source": "assertSafeDirectory(root, canonical, 'canonical skill directory');",
-			"original": "assertSafeDirectory(root, canonical, 'canonical skill directory')",
-			"replacement": "void 0",
-			"reason": "canonical and mirror are resolve(root, two fixed names), so their relative path is always a non-empty, downward, relative path and the guard can never fire."
-		},
-		{
-			"file": "{tools}/agents/sync-skills.cjs",
-			"source": "assertSafeDirectory(root, mirror, 'Claude mirror directory');",
-			"original": "assertSafeDirectory(root, mirror, 'Claude mirror directory')",
-			"replacement": "void 0",
-			"reason": "canonical and mirror are resolve(root, two fixed names), so their relative path is always a non-empty, downward, relative path and the guard can never fire."
-		},
-		{
-			"file": "{tools}/agents/sync-skills.cjs",
-			"source": "if (!fs.existsSync(directory)) return;",
-			"original": "!fs.existsSync(directory)",
-			"replacement": "false",
-			"reason": "It is only called on the target just created by mkdir and on directory entries just listed, so the directory always exists."
 		},
 		{
 			"file": "{tools}/kbd-dll.cjs",
@@ -3369,7 +3123,6 @@
 			"occurrence": 4,
 			"reason": "The answer for an n-gram that comes after at equal counts: sort() reads the sign alone, and 2 has the sign of 1."
 		},
-
 		{
 			"file": "{tools.codegen}/actions/codegen-slot-roles.cjs",
 			"source": "'utf8'",
@@ -3506,6 +3259,34 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Neither mark is the start of the other, so they are found at one place only when both are missing, which is refused before."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
+			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : 1)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
+			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
 		}
 	]
 }

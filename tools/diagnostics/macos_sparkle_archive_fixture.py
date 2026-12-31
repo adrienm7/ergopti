@@ -294,10 +294,7 @@ def private_directory(path):
         # Only a fixed fact is attached; the original type/message/errno survive.
         if reason == "metadata" and isinstance(failure, FileNotFoundError):
             reason = "missing"
-        try:
-            failure._sparkle_directory_reason = reason
-        except Exception:
-            pass
+        failure._sparkle_directory_reason = reason
         raise
 
 
@@ -581,10 +578,7 @@ def census(roots):
     except Exception as failure:
         # Retain the original exception type/errno and strict failure semantics.
         # Only this closed stage can cross the diagnostic boundary.
-        try:
-            failure._sparkle_census_stage = stage
-        except Exception:
-            pass
+        failure._sparkle_census_stage = stage
         raise
 
 

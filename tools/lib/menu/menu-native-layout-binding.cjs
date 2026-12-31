@@ -61,8 +61,8 @@ function nativeLayoutTemplatePublication(source, section, definition, ownership)
 		const functionAt = unit.tokens.findIndex(
 			(token, at) => at >= start && at < start + count && token.value === 'function'
 		);
+		// lex() refused every text whose blocks do not balance: this function has its end.
 		const end = unit.closes.get(functionAt);
-		if (end === undefined) return null;
 		return lex(unit.text.slice(unit.tokens[start + count - 1].end, unit.tokens[end].start));
 	};
 	const body = (signature) => bodyOf(lex(source), signature);

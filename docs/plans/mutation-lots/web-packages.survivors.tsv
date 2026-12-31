@@ -30,7 +30,6 @@ file	line	state	operator	original	replacement
 {packages}/features/keyboard-web/src/web/repeat_key.js	94	survived	statement	throw new TypeError('repeat_key: the buffer must be a string');	{}
 {packages}/features/keyboard-web/src/web/repeat_key.js	102	survived	condition	!buffer.endsWith(magicKey)	false
 {packages}/features/keyboard-web/src/web/freeze.js	27	survived	logic	&&	||
-{tap_hold.package}/src/web/events.js	284	survived	condition	self.layerDepth > 0	false
 {tap_hold.package}/src/web/events.js	356	survived	comparison	===	!==
 {tap_hold.package}/src/web/events.js	412	survived	condition	edge === REPEAT	false
 {tap_hold.package}/src/web/bindings.js	43	survived	boolean	true	false
@@ -58,7 +57,6 @@ file	line	state	operator	original	replacement
 {tap_hold.package}/src/web/output.js	88	survived	statement	self.keyRefs.set(key, refs)	void 0
 {tap_hold.package}/src/web/output.js	109	survived	statement	self.modifiersDown.delete(key)	void 0
 {tap_hold.package}/src/web/output.js	123	survived	condition	self.modifiersDown.size > 0	false
-{tap_hold.package}/src/web/output.js	173	survived	condition	self.layerDepth === 1	true
 {tap_hold.package}/src/web/strokes.js	46	survived	statement	throw new TypeError('read() takes the events the engine returned');	{}
 {tap_hold.package}/src/web/strokes.js	49	survived	condition	event.type !== 'down' && event.type !== 'up'	false
 {generator.kbd_dll}/reader.cjs	78	survived	condition	pe + 24 > b.length || b.readUInt32LE(pe) !== 0x00004550	false

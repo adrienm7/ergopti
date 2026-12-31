@@ -5,8 +5,8 @@
  * MODULE: Release File Readers Without The POSIX Open Flags
  * DESCRIPTION:
  * Windows has no O_NOFOLLOW and no O_NONBLOCK. Reads one file there with the readers
- * a release trusts: the bounded image and the site artifact ({tools.ci}), and the
- * published assets ({tools}/build).
+ * a release trusts: the bounded image and the site artifact ({tools.ci}), the
+ * published assets and the archives of macOS ({tools}/build).
  *
  * ROOT CAUSE ENCODED:
  * The Linux lanes always have both flags, so nothing showed that a reader still opens
@@ -84,3 +84,18 @@ for (const [name, [script, read, expected]] of Object.entries(READERS))
 		assert.throws(() => read(exports, link), /regular|ordinary/);
 		assert.equal(opened.length, 1, 'a link is refused before it is opened');
 	});
+
+test('a macOS archive is opened for reading only where the flags are missing', (t) => {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'no-flags-'));
+	t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+	const [file, link] = ['file.bin', 'link.bin'].map((name) => path.join(folder, name));
+	fs.writeFileSync(file, TEXT);
+	fs.symlinkSync(file, link);
+	const opened = [];
+	const { bytes } = load(tool('build', 'macos-release-publication.cjs'), {
+		fakes: { fs: windowsFs(opened), child_process: {} }
+	}).exports;
+	assert.equal(bytes(file).toString(), TEXT);
+	assert.throws(() => bytes(link), /not a nonempty regular file/);
+	assert.deepEqual(opened, [fs.constants.O_RDONLY, fs.constants.O_RDONLY]);
+});

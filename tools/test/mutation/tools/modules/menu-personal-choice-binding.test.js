@@ -234,6 +234,7 @@ test('the default section of macOS is one of the sections, each shown once', () 
 
 const ADMITTED = 'local personal_choices_admitted = true';
 const WITHDRAWN = 'personal_choices_admitted = false';
+const SHADOW = 'local personal_choices_admitted = true';
 const REFUSED = `if type(choice) ~= "table" then\n${WITHDRAWN}`;
 const FINAL = 'if not personal_choices_admitted then return nil end';
 
@@ -255,6 +256,14 @@ test('one choice that Linux cannot draw withdraws the whole submenu', () => {
 			REFUSED,
 			'if type(choice) ~= "table" then personal_choices_admitted, a = false, 1'
 		],
+		// Under a second name of the block, the written refusal no longer reaches the submenu.
+		before('the choice is refused before it is known', REFUSED, `${WITHDRAWN} ${SHADOW}`),
+		before('one refusal goes on', REFUSED, `if a then ${WITHDRAWN} other() end ${SHADOW}`),
+		before(
+			'one refusal does more',
+			REFUSED,
+			`if a then ${WITHDRAWN} other() return {} end ${SHADOW}`
+		),
 		before('the refusal is never reached', REFUSED, 'do return {} end'),
 		['the submenu starts refused', ADMITTED, ADMITTED.replace('true', 'false')],
 		['the submenu starts with a number', ADMITTED, ADMITTED.replace('true', '1')],

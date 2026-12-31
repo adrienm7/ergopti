@@ -1,21 +1,18 @@
 export function getLatestVersion(name, versionPrefix = null) {
 	let extractedVersions = getFilteredFileVersions(name, versionPrefix);
-	// Si aucun résultat pour le préfixe demandé, essayer des fallback
-	if ((!extractedVersions || extractedVersions.length === 0) && versionPrefix) {
+	// No version under the prefix: the closest shorter prefix answers.
+	if (extractedVersions.length === 0 && versionPrefix) {
 		let prefix = versionPrefix;
 		while (prefix.indexOf('.') !== -1) {
 			prefix = prefix.substring(0, prefix.lastIndexOf('.'));
 			extractedVersions = getFilteredFileVersions(name, prefix);
-			if (extractedVersions && extractedVersions.length > 0) break;
+			if (extractedVersions.length > 0) break;
 		}
-		// Enfin, si toujours rien, récupérer toutes les versions disponibles
-		if (!extractedVersions || extractedVersions.length === 0) {
-			extractedVersions = getFilteredFileVersions(name, null);
-		}
+		// None of them either: every version competes.
+		if (extractedVersions.length === 0) extractedVersions = getFilteredFileVersions(name, null);
 	}
-	// Trier les versions
-	const sortedVersions = sortVersions(extractedVersions || []);
-	// Retourner la dernière version (la plus élevée) ou null si aucune
+	const sortedVersions = sortVersions(extractedVersions);
+	// The highest one, or null when there is none.
 	return sortedVersions.length ? sortedVersions[sortedVersions.length - 1] : null;
 }
 

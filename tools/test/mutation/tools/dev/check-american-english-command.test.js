@@ -147,3 +147,19 @@ test('two American forms of one word are refused', () => {
 		message: 'american-english: "retint" has two American forms'
 	});
 });
+
+test('an American phrase of more words than the British one gets blanks of its own', () => {
+	const list = repoPaths.abs('tools.lint', 'american-english.toml');
+	const planted = '[phrases]\n"zork upon" = "zork a top of"\n';
+	const { findBritish } = load(repoPaths.rel('tools.lib', 'american-english.cjs'), {
+		fakes: {
+			fs: {
+				readFileSync: (file) => fs.readFileSync(file, 'utf8').replace('[phrases]\n', planted)
+			}
+		}
+	}).exports;
+	assert.match(fs.readFileSync(list, 'utf8'), /^\[phrases\]$/m);
+	assert.deepEqual(findBritish('It is zork\nupon it.', false), [
+		{ index: 6, british: 'zork\nupon', american: 'zork\na top of' }
+	]);
+});

@@ -340,6 +340,24 @@ class Differences(Case):
         self.assertIn("data", [row[5] for row in rows])
         self.assertIn("size", [row[5] for row in rows])
 
+    def test_a_failing_journal_never_adds_a_failure_to_a_changed_product(self):
+        root = self.base / "root"
+        put(root / "image", b"first", 0o755)
+        held = BUILD.product_snapshot(root / "image", root)
+        asked = []
+
+        def fail(event, **facts):
+            asked.append((event, facts["code"]))
+            raise ValueError("the journal failed")
+
+        journal = SimpleNamespace(disabled=False, closed=False, _append=fail)
+        (root / "image").write_bytes(b"other")
+        changed = BUILD.product_snapshot(root / "image", root)
+        token = BUILD._BOUNDARY_OBSERVER.set(journal)
+        self.addCleanup(BUILD._BOUNDARY_OBSERVER.reset, token)
+        BUILD._observe_product_difference(held, changed)
+        self.assertEqual([event for event, _ in asked], ["product_difference"], "it stops there")
+
     def test_a_replaced_product_is_refused_the_same_without_a_journal(self):
         root = self.base / "root"
         put(root / "image", b"first", 0o755)

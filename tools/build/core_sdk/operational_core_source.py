@@ -11,7 +11,7 @@ from pathlib import Path
 import stat
 import sys
 
-BUILD_SHA = "131046811049e2c9decce4d0be972efc1d58136df0d9c5c655814e14a115b368"
+BUILD_SHA = "b8cdd4e5af1478cb712c45af9493a7de8b89e41acc96e3f334f95891440bc62e"
 FACTORY_SHA = "7629d84c5b504b8cfee534bee3a57b8ac937a8a9149ed7a287e8c86acb051f47"
 _BUILD = None
 _BUILD_INPUT = None

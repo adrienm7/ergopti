@@ -67,9 +67,8 @@ function body(unit, name) {
 	const signature = `local function ${name}()`;
 	const at = positions(unit, signature);
 	if (at.length !== 1) return null;
-	const functionAt = at[0] + 1,
-		end = unit.closes.get(functionAt);
-	if (end === undefined) return null;
+	// lex() refused every text whose blocks do not balance: this function has its end.
+	const end = unit.closes.get(at[0] + 1);
 	const last = at[0] + scriptTokens(signature, '.lua').length - 1;
 	return lex(unit.source.slice(unit.tokens[last].end, unit.tokens[end].start));
 }
@@ -92,11 +91,10 @@ function soleBindings(unit, names, count = 1) {
 			}
 			if (token.value === 'function') {
 				let cursor = at + 1;
-				while (cursor < at + 8 && unit.tokens[cursor]?.value !== '(') cursor++;
-				if (unit.tokens[cursor]?.value === '(')
-					for (cursor++; cursor < unit.tokens.length && unit.tokens[cursor].value !== ')'; cursor++)
-						if (unit.tokens[cursor].kind === 'identifier' && unit.tokens[cursor].value === name)
-							return false;
+				while (cursor < unit.tokens.length && unit.tokens[cursor].value !== '(') cursor++;
+				for (cursor++; cursor < unit.tokens.length && unit.tokens[cursor].value !== ')'; cursor++)
+					if (unit.tokens[cursor].kind === 'identifier' && unit.tokens[cursor].value === name)
+						return false;
 			}
 			if (token.value !== name || ['.', ':'].includes(unit.tokens[at - 1]?.value)) continue;
 			let cursor = at + 1;
@@ -284,9 +282,7 @@ function retainedNativeDownloadProjection(source, constructorBody = false) {
 			)
 		)
 			return false;
-		const callbackEnd = unit.closes.get(cursor - 3);
-		if (callbackEnd === undefined) return false;
-		cursor = callbackEnd + 1;
+		cursor = unit.closes.get(cursor - 3) + 1;
 		if (!accept(', }, {}, {})')) return false;
 	}
 	return (

@@ -25,6 +25,7 @@ const path = require('node:path');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { compare } = require('../lib/quality/literal-ratchet.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
+const { CompiledTexts } = require('./coverage/compiled-texts.cjs');
 const { explain, readProfile } = require('./coverage/go.cjs');
 const { countsOf, floorProblems, judge, readFloor } = require('./coverage/floor.cjs');
 const { openLedger } = require('./coverage/ledger.cjs');
@@ -68,6 +69,17 @@ const SHOWN = `<script>
 {/if}
 `;
 
+const RUNES = `let count = $state(1);
+export const counter = {
+	get value() {
+		return count;
+	},
+	never() {
+		count = 0;
+	}
+};
+`;
+
 /** Writes a file under the planted checkout. */
 function plant(name, text) {
 	fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
@@ -82,10 +94,11 @@ plant(
 	"export function typed(value: number): string {\n\treturn value ? 'a' : 'b';\n}\n"
 );
 plant('Shown.svelte', SHOWN);
+plant('counter.svelte.js', RUNES);
 // A short page of the site, in a folder whose name an address writes otherwise.
 const PAGE = '[one]/page.js';
 plant(PAGE, 'export const csr = false;\nexport function load() {\n\treturn 1;\n}\n');
-const SOURCES = ['source.cjs', 'other.cjs', 'typed.ts', 'Shown.svelte', PAGE];
+const SOURCES = ['source.cjs', 'other.cjs', 'typed.ts', 'Shown.svelte', 'counter.svelte.js', PAGE];
 
 /** What one program executes of the planted sources: each unit by its line. */
 function executed(program, file = 'program.cjs', options = []) {
@@ -214,6 +227,34 @@ if (!body.includes('${many ? '<p>a</p>' : 'a and b'}')) throw new Error(body);`,
 	assert.deepEqual([one.branches, both.branches], [[9], [9]], 'one side each');
 }
 
+/** A script with runes, compiled for a render then for a page. */
+function testRunes() {
+	for (const [side, { code }] of readSource(RUNES, 'counter.svelte.js').compiled.entries()) {
+		plant('counter.mjs', code);
+		const { lines, functions } = executed(
+			"import { counter } from './counter.mjs';\nif (counter.value !== 1) throw new Error('lost');",
+			'count.mjs'
+		).named('counter.svelte.js');
+		assert.deepEqual([lines, functions], [[1, 2, 4], [3]], `side ${side}: nobody called never`);
+	}
+}
+
+/** A line whose glob the bundler replaced by its files is still told; one it dropped is not. */
+function testGlob() {
+	const code =
+		"const before = 1;\nconst files = import.meta.glob('./*.txt', {\n\tquery: '?raw'\n});\n";
+	const ran = "const before = 1;\nconst files = { './a.txt': () => 1 };\n";
+	const [first, second] = [0, code.indexOf('const files')];
+	const dropped = code.indexOf('query');
+	const segments = [first, second, dropped].map((at) => [at, at]);
+	const source = { file: 'Glob.svelte', text: code, compiled: [{ code, segments }] };
+	const [{ placed }] = new CompiledTexts([source]).placesIn('changed', ran, 'site/Glob.svelte');
+	assert.deepEqual(
+		[first, second, dropped].map((at) => placed(at)),
+		[[first], [ran.indexOf('const files')], []]
+	);
+}
+
 /** A program that leaves no right on what it writes is read all the same. */
 function testTightUmask() {
 	const { named } = executed("process.umask(0o777);\nrequire('./other.cjs')();");
@@ -340,6 +381,10 @@ function testCommittedFloor() {
 	const written = (files, total) => ({ files, totals: { files: 1, total, ...files[kept] } });
 	assert.deepEqual(floorProblems(written({ [kept]: { lines: 2 } }, 2), sources), []);
 	assert.match(floorProblems(written({ [kept]: { lines: 2 } }, 1), sources)[0], /totals/);
+	// The kinds are totaled in the order the first files name them, whatever that is.
+	const ordered = { files: { [kept]: { lines: 2, branches: 1 } } };
+	ordered.totals = { files: 1, total: 3, branches: 1, lines: 2 };
+	assert.deepEqual(floorProblems(ordered, sources), []);
 	assert.match(floorProblems(written({ [kept]: { lines: 0 } }, 0), sources)[0], /lines 0 is no/);
 	assert.match(floorProblems(written({ [kept]: { words: 2 } }, 2), sources)[0], /words 2 is no/);
 	const gone = { files: { gone: { lines: 1 } }, totals: { files: 1, total: 1, lines: 1 } };
@@ -411,6 +456,8 @@ testRequiredModule();
 testTypesAndChildren();
 testStartedByTheRunner();
 testComponent();
+testRunes();
+testGlob();
 testTightUmask();
 testCutReport();
 testPython();

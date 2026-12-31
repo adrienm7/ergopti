@@ -25,12 +25,6 @@
 		},
 		{
 			"file": "source_compiler.js",
-			"line": "(source.layers || []).forEach((layer) => {",
-			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
-			"mutants": [["[]", "[\"Stryker was here\"]"]]
-		},
-		{
-			"file": "source_compiler.js",
 			"line": "if (!pairs.length) return null;",
 			"reason": "With no pairs the loops change nothing and !rows.size returns null.",
 			"mutants": [["!pairs.length", "false"]]
@@ -43,12 +37,6 @@
 		},
 		{
 			"file": "source_compiler.js",
-			"line": "for (const layer of source.layers || []) {",
-			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
-			"mutants": [["[]", "[\"Stryker was here\"]"]]
-		},
-		{
-			"file": "source_compiler.js",
 			"line": "if (!actions.has(action)) actions.set(action, { output: '', next: stateOf(id) });",
 			"reason": "Rewrites an equal value; Map.set keeps the key position.",
 			"mutants": [["!actions.has(action)", "true"]]
@@ -58,24 +46,6 @@
 			"line": "for (const input of ruleInputs) if (!actions.has(input)) textAction(input, input, 'dead_keys');",
 			"reason": "The path is used only on a conflict, which !actions.has(input) rules out.",
 			"mutants": [["'dead_keys'", "\"\""]]
-		},
-		{
-			"file": "source_compiler.js",
-			"line": "if (seen.has(when.state)) continue;",
-			"reason": "Validation already refuses a repeated state, so no state is seen twice.",
-			"mutants": [["seen.has(when.state)", "false"]]
-		},
-		{
-			"file": "source_compiler.js",
-			"line": "if (states.has(state)) continue;",
-			"reason": "Validation already refuses a repeated state, so no state is seen twice.",
-			"mutants": [["states.has(state)", "false"]]
-		},
-		{
-			"file": "source_compiler.js",
-			"line": "const byId = new Map((source.dead_keys || []).map((dead) => [dead.id, dead]));",
-			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
-			"mutants": [["[]", "[\"Stryker was here\"]"]]
 		},
 		{
 			"file": "source_compiler.js",
@@ -97,12 +67,6 @@
 			"line": "if (own(emulated, 'text')) composing.push([emulated, LayoutSource.composeIdentity(mapping)]);",
 			"reason": "Without a text both the identity and emulated.text are undefined, so nothing is written.",
 			"mutants": [["own(emulated, 'text')", "true"]]
-		},
-		{
-			"file": "source_compiler.js",
-			"line": "const layers = (source.layers || []).map((layer) => {",
-			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
-			"mutants": [["[]", "[\"Stryker was here\"]"]]
 		},
 		{
 			"file": "source_compiler.js",
@@ -133,34 +97,9 @@
 		},
 		{
 			"file": "source_compiler.js",
-			"line": "for (const entry of tapHolds) if (own(entry.tap, 'magic')) magicIds.add(entry.tap.magic);",
-			"reason": "A tap with a magic key is refused earlier, and no mapping has a \"\" field.",
-			"mutants": [
-				["own(entry.tap, 'magic')", "false"],
-				["'magic'", "\"\""]
-			]
-		},
-		{
-			"file": "source_compiler.js",
-			"line": "for (const table of source.magic || [])",
-			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
-			"mutants": [["[]", "[\"Stryker was here\"]"]]
-		},
-		{
-			"file": "source_compiler.js",
 			"line": "for (const token of keys.split(/[ \\t]+/)) {",
 			"reason": "The extra empty tokens are skipped by the next line.",
 			"mutants": [["/[ \\t]+/", "/[ \\t]/"]]
-		},
-		{
-			"file": "source_compiler.js",
-			"line": "if (!own(FROM_TOKEN, name)) fail('source_import_modifier', `${path}:${token}`);",
-			"reason": "Unreachable: an earlier validation or parse already refuses every input that would reach it. (parseModel refuses any other modifier token.)",
-			"mutants": [
-				["!own(FROM_TOKEN, name)", "false"],
-				["'source_import_modifier'", "\"\""],
-				["`${path}:${token}`", "``"]
-			]
 		},
 		{
 			"file": "source_compiler.js",
@@ -185,12 +124,6 @@
 			"line": "if (name === undefined && neutral.next === '' && LayoutComposer.isPrintable(neutral.output))",
 			"reason": "A mapping with a next state has an empty output, which isPrintable already refuses.",
 			"mutants": [["neutral.next === ''", "true"]]
-		},
-		{
-			"file": "source_compiler.js",
-			"line": "readSelector(keys, `keyMapSelect[${position}].modifier[${index}]`)",
-			"reason": "Unreachable: an earlier validation or parse already refuses every input that would reach it. (parseModel refuses any other modifier token.)",
-			"mutants": [["`keyMapSelect[${position}].modifier[${index}]`", "``"]]
 		},
 		{
 			"file": "source_compiler.js",
@@ -459,18 +392,6 @@
 		},
 		{
 			"file": "layer_model.js",
-			"line": "a === data.layer ? -1 : b === data.layer ? 1 : a < b ? -1 : a > b ? 1 : 0",
-			"reason": "The sorted keys are distinct and V8 only tests result < 0.",
-			"mutants": [
-				["a < b", "a <= b"],
-				["a > b", "true"],
-				["a > b", "false"],
-				["a > b", "a <= b"],
-				["a > b", "a >= b"]
-			]
-		},
-		{
-			"file": "layer_model.js",
 			"line": "const tokens = String(label).trim().split(/\\s+/).filter(Boolean);",
 			"reason": "The extra empty tokens are removed by filter, or by the trim; an empty label joins to \"\".",
 			"mutants": [
@@ -687,30 +608,6 @@
 		},
 		{
 			"file": "target_compiler.js",
-			"line": "const missing = layerIds(layer).filter((id) => !own(tokens, id) || tokens[id] === null);",
-			"reason": "Every candidate gets a token or a refusal, so the refused ids are exactly those without a token.",
-			"mutants": [
-				[
-					"layerIds(layer).filter((id) => !own(tokens, id) || tokens[id] === null)",
-					"layerIds(layer)"
-				],
-				["!own(tokens, id) || tokens[id] === null", "true"]
-			]
-		},
-		{
-			"file": "target_compiler.js",
-			"line": "for (const id of missing) if (refused.has(id)) return refused.get(id);",
-			"reason": "Every candidate gets a token or a refusal, so the refused ids are exactly those without a token.",
-			"mutants": [["refused.has(id)", "true"]]
-		},
-		{
-			"file": "target_compiler.js",
-			"line": "return missing.length ? taken : 'modifier_not_in_target';",
-			"reason": "Every candidate gets a token or a refusal, so the refused ids are exactly those without a token.",
-			"mutants": [["'modifier_not_in_target'", "\"\""]]
-		},
-		{
-			"file": "target_compiler.js",
 			"line": "if (id === 'kana' && held.keys.every((key) => key === DEFAULT_KANA_KEY)) {",
 			"reason": "The Kana holder always has exactly one key.",
 			"mutants": [
@@ -745,18 +642,6 @@
 				["id !== 'kana'", "true"],
 				["'kana'", "\"\""]
 			]
-		},
-		{
-			"file": "target_compiler.js",
-			"line": "taken: 'xkb_level5_taken',",
-			"reason": "Unreachable: each planner refuses every missing id with a reason of its own.",
-			"mutants": [["'xkb_level5_taken'", "\"\""]]
-		},
-		{
-			"file": "target_compiler.js",
-			"line": "taken: 'klc_modifier_bits_taken',",
-			"reason": "Unreachable: each planner refuses every missing id with a reason of its own.",
-			"mutants": [["'klc_modifier_bits_taken'", "\"\""]]
 		},
 		{
 			"file": "target_export.js",

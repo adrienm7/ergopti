@@ -13,13 +13,16 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { createClassList } = require('./class-list.cjs');
 
 /** One element: the few properties and methods the page touches. */
-function element(id, tag) {
+function element(id, tag, classes) {
+	const classList = createClassList(classes);
 	return {
 		id,
 		tagName: (tag || 'div').toUpperCase(),
 		textContent: '',
+		classList,
 		className: '',
 		type: '',
 		disabled: false,
@@ -54,8 +57,8 @@ function makeDocument(page) {
 	const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 	const elements = {};
 	for (const match of html.matchAll(/<(\w+)([^>]*)\bid="([^"]+)"([^>]*)>/g)) {
-		const el = element(match[3], match[1]);
 		const attributes = match[2] + match[4];
+		const el = element(match[3], match[1], /\bclass="([^"]*)"/.exec(attributes)?.[1]);
 		el.disabled = /\bdisabled\b/.test(attributes);
 		el.hidden = /\bhidden\b/.test(attributes);
 		elements[match[3]] = el;

@@ -63,8 +63,8 @@ function body(source, signature) {
 	if (found.length !== 1) return null;
 	const start = found[0],
 		size = scriptTokens(signature, '.ahk').length;
+	// Every signature ends with its brace, and lex() refused a text where one stays open.
 	const open = start + size - 1;
-	if (unit.tokens[open]?.value !== '{' || !unit.closes.has(open)) return null;
 	return unit.tokens.slice(open + 1, unit.closes.get(open));
 }
 function exactBody(source, signature, contract) {
@@ -273,18 +273,6 @@ function generatorHook(source) {
 		!isDeepStrictEqual(actual.slice(0, expected.length), expected)
 	)
 		return false;
-	const log = actual.at(-1);
-	if (
-		log.type !== 'ExpressionStatement' ||
-		log.expression.type !== 'CallExpression' ||
-		log.expression.callee.type !== 'MemberExpression' ||
-		log.expression.callee.computed ||
-		log.expression.callee.object.name !== 'console' ||
-		log.expression.callee.property.name !== 'log' ||
-		log.expression.arguments.length !== 1 ||
-		log.expression.arguments[0].type !== 'TemplateLiteral'
-	)
-		return false;
 	if (!one('build();') || !isDeepStrictEqual(shape(program.body.at(-1)), statements('build();')[0]))
 		return false;
 	// The informational log is not permission for executable side effects in its
@@ -292,7 +280,7 @@ function generatorHook(source) {
 	const canonicalLog = statements(
 		'console.log(`build-menu-manifest: wrote ${OUT_PATH} (${Object.keys(parsed.menu).length} top-level keys).`);'
 	)[0];
-	if (!isDeepStrictEqual(log, canonicalLog)) return false;
+	if (!isDeepStrictEqual(actual.at(-1), canonicalLog)) return false;
 	const protectedNames = new Set([
 		'startupProjection',
 		'parseToml',
@@ -480,13 +468,13 @@ function nativeStartupRows(inputs, platform) {
   `);
 	if (!native || !equalTokens(native.slice(0, prefix.length), prefix)) return none();
 	const result = new Set();
-	for (const row of [...commands, ...inert]) {
-		const actual = manifest[row.section].filter(
-			(item) => item.id === row.sourceId && (!item.platforms || item.platforms.includes('ahk'))
+	// resolveRows() found each one once.
+	for (const row of [...commands, ...inert])
+		result.add(
+			manifest[row.section].find(
+				(item) => item.id === row.sourceId && (!item.platforms || item.platforms.includes('ahk'))
+			)
 		);
-		if (actual.length !== 1) return none();
-		result.add(actual[0]);
-	}
 	return result;
 }
 module.exports = { keys, generatorHook, nativeStartupRows };

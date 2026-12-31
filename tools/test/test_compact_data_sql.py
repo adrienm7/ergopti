@@ -346,6 +346,31 @@ class CompactionTests(unittest.TestCase):
             )
             self.assertFalse(self.path.with_suffix(".compact.tmp").exists())
 
+    def test_a_work_db_that_cannot_be_removed_leaves_the_compacted_ledger(self):
+        self.write(captured_batch(1, "retained"))
+        source = self.path.read_bytes()
+        work = self.path.parent / "_compact_work.db"
+        real_unlink = Path.unlink
+        asked = []
+
+        def deny_last_work_unlink(path, *args, **kwargs):
+            if path == work:
+                asked.append(path)
+                if len(asked) == 2:
+                    raise PermissionError(errno.EACCES, "still held", str(path))
+            return real_unlink(path, *args, **kwargs)
+
+        with (
+            patch.object(Path, "unlink", deny_last_work_unlink),
+            contextlib.redirect_stdout(io.StringIO()) as output,
+        ):
+            self.assertTrue(OWNER.compact_device(self.path, SCHEMA))
+        self.assertEqual([work, work], asked)
+        self.assertIn("Done. Backup kept", output.getvalue())
+        self.assertEqual([(1, "retained")], read_rows(self.path))
+        self.assertEqual(source, self.backup.read_bytes())
+        self.assertTrue(work.exists(), "the next run removes it before anything else")
+
     def test_public_cli_held_work_db_respects_native_delete_semantics(self):
         payload = "AUTHORITATIVE é漢😀 capture"
         self.write(captured_batch(1, payload))

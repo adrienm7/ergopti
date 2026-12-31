@@ -65,8 +65,8 @@ class Plain(PlainCase):
         self.assertEqual(core[-1], ASSET_FLAG)
         self.assertNotIn(ASSET_FLAG, self.commands["console_build"][0])
         self.assertEqual(
-            [(label, options["repository"]) for label, _, options in self.plists],
-            [("core", None), ("console", None)],
+            [(label, list(options)) for label, _, options in self.plists],
+            [("core", ["deadline"]), ("console", ["deadline"])],
         )
 
     def test_the_sink_captures_each_built_target(self):
@@ -281,7 +281,6 @@ class Drain(Coordinated):
             waited.append(operation.name)
             return real(operation)
 
-        self.ready = True
         with patch.object(BUILD, "_FINISH_PHASE", finish):
             self.images()
         self.assertEqual(waited, ["core_build", "console_build", "cli_build"])

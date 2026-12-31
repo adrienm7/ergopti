@@ -109,6 +109,16 @@ assert.deepEqual(grammarSections(sentences(), predicted, frequent, RULES), lines
 	const [heart, unseen, bare] = bytes(all.slice(1, all.indexOf('@grammar'))).slice(-3);
 	assert.equal(bare, heart);
 	assert.notEqual(unseen, heart, 'a word no text has is in a class of its own kind');
+	// Without a « pœsie », « poesie » keeps the class it has as the word it is.
+	const last = (word) =>
+		bytes(
+			grammarSections(texts, joined, new Map([...spelled, [word, 30]]), RULES).slice(
+				1,
+				all.indexOf('@grammar')
+			)
+		).at(-1);
+	assert.ok(last('poesie') >= FIRST_CLASS);
+	assert.equal(last('poesie'), last('pavise'));
 }
 
 // What stands before a number or a quote says nothing of the word after it.

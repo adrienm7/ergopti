@@ -376,9 +376,8 @@ def run(arguments, *, env=None, budget_seconds=20, pass_fds=()):
                             reaped, _ = os.waitpid(pid, 0)
                             if reaped != pid:
                                 raise RuntimeRefused("Native acquisition child retirement refused.")
-                except (RuntimeRefused, OSError) as error:
-                    if primary is None:
-                        primary = error
+                except (RuntimeRefused, OSError):
+                    # The failure that left no process is already the primary one.
                     if not warned:
                         sys.stderr.write(
                             "Native acquisition retirement pending; owned inputs retained.\n"
@@ -459,8 +458,7 @@ def directory_fd(path, *, create, use_root=True):
             try:
                 os.close(descriptor)
             except BaseException:
-                if primary is None:
-                    primary = RuntimeRefused("Native directory descriptor retirement refused.")
+                # It is still held only when the body refused: that stays the primary failure.
                 sys.stderr.write(
                     "Native directory descriptor retirement refused; owned inputs retained.\n"
                 )

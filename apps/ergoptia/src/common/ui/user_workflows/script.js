@@ -731,13 +731,10 @@ function bindButtons() {
 	});
 	document.getElementById('btn-export').addEventListener('click', function () {
 		if (!checkDocument()) return;
-		const workflow = current();
+		// The button is off while there is no workflow, and one of them is always selected.
 		_post({
 			action: 'export',
-			doc: {
-				schema_version: _catalogue.schema_version,
-				workflows: workflow ? [workflow] : _doc.workflows
-			}
+			doc: { schema_version: _catalogue.schema_version, workflows: [current()] }
 		});
 	});
 	document

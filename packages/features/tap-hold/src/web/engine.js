@@ -182,9 +182,7 @@ export class TapHoldEngine {
 	reset() {
 		/** @private key -> { downAt, cancelled, emitted, layer, tapped, ... } */
 		this.held = new Map();
-		/** @private */
-		this.layerDepth = 0;
-		/** @private */
+		/** @private The layer a hold keeps on, or null */
 		this.layerName = null;
 		/** @private key -> layer it was pressed on */
 		this.layerKeys = new Map();
@@ -287,7 +285,7 @@ export class TapHoldEngine {
 		}
 		for (const [key, layer] of this.layerKeys)
 			out.push({ type: 'layer_key', layer, key, edge: UP });
-		if (this.layerDepth > 0) out.push({ type: 'layer', layer: this.layerName, active: false });
+		if (this.layerName !== null) out.push({ type: 'layer', layer: this.layerName, active: false });
 		this.reset();
 		return out;
 	}
@@ -299,7 +297,7 @@ export class TapHoldEngine {
 	 */
 	snapshot(at) {
 		return {
-			layer: this.layerDepth > 0 ? this.layerName : null,
+			layer: this.layerName,
 			oneShotArmed: this.oneShotUntil !== null && at <= this.oneShotUntil,
 			undecided: this.undecided,
 			held: [...this.held.keys()],

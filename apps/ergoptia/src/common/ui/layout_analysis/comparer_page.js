@@ -456,7 +456,7 @@
 	 * Mounts the Comparer into an element: the site's page mounts it into its
 	 * <main>, the app's Studio window into its « Comparer » tab.
 	 * @param {HTMLElement} root - The element the Comparer fills.
-	 * @param {{host?: object, reportHeight?: boolean}} [options] - host: the
+	 * @param {{host?: object, reportHeight?: boolean}} options - host: the
 	 *   LAYOUT_ANALYSIS_HOST contract (window.LAYOUT_ANALYSIS_HOST when absent);
 	 *   reportHeight: post the page height to a framing parent (the site).
 	 * @returns {{setCorpus: function, addLayouts: function, compare: function, setFormat: function, onResults: function}}
@@ -466,8 +466,7 @@
 		if (!root || typeof root.append !== 'function')
 			throw new Error('layout_analysis: mount needs an element');
 		if (mounted) throw new Error('layout_analysis: the Comparer is already mounted');
-		const opts = options || {};
-		const HOST = opts.host || window.LAYOUT_ANALYSIS_HOST || {};
+		const HOST = options.host || window.LAYOUT_ANALYSIS_HOST || {};
 		root.classList.add('layout-analysis');
 		// A constant of this script, no user data: safe as markup.
 		root.innerHTML = window.LAYOUT_ANALYSIS_MARKUP;
@@ -1155,8 +1154,11 @@
 
 		/** The shortcut option: its source, its section choice and its report. */
 		function showShortcuts() {
-			// Shown at the end of an analysis, every result then has its plain one.
-			const typedResults = shortcutTyped ? state.results : [];
+			// A comparison made before the shortcuts were ticked, still shown while the
+			// typed one runs, has no plain result yet: it says no saving.
+			const typedResults = shortcutTyped
+				? state.results.filter((r) => plainResults.has(r.layout.id))
+				: [];
 			shortcutView.show({
 				on: state.plusTyping,
 				active: state.shortcutSource,
@@ -1745,7 +1747,7 @@
 		/** Creates an SVG element with attributes. */
 		function svgEl(tag, attributes) {
 			const node = document.createElementNS(SVG_NS, tag);
-			for (const [name, value] of Object.entries(attributes || {}))
+			for (const [name, value] of Object.entries(attributes))
 				node.setAttribute(name, String(value));
 			return node;
 		}
@@ -2323,7 +2325,7 @@
 				for (const k of group.keys) bad.add(k);
 				marked.push({ keys: group.keys, events });
 			}
-			const keyLabel = (code, layer) => levelText(layout, code, layer) || code;
+			const keyLabel = (code, layer) => levelText(layout, code, layer);
 			const fingerShort = (finger) => t(`layout_analysis.finger_short.${finger}`);
 			// The strip repeats the table below it for sighted readers.
 			const strip = el('ol', 'la-trace-strip');
@@ -3552,7 +3554,7 @@
 
 		/** Sorts rows by the column a tab table's sort names. */
 		function sortedBy(rows, columns, sort) {
-			const column = columns.find((c) => c.key === sort.key) || columns[0];
+			const column = columns.find((c) => c.key === sort.key);
 			return rows.slice().sort((a, b) => {
 				const x = column.value(a);
 				const y = column.value(b);
@@ -4118,9 +4120,9 @@
 			return row;
 		}
 
-		/** Where a bar row writes its layout's name: its button, else its header. */
+		/** Where the bar row of a layout writes its name: the button that opens it. */
 		function rowName(row) {
-			return row.querySelector('.la-chart-name') || row.firstChild;
+			return row.querySelector('.la-chart-name');
 		}
 
 		/**
@@ -4178,9 +4180,7 @@
 			if (own !== '') return own;
 			const cell = (layout.rows[code] || [])[level];
 			if (cell && typeof cell === 'object')
-				return (
-					KEY_LEGEND.deadKeyText(((layout.dead || {})[cell.dead] || {})[' '] || '') || cell.dead
-				);
+				return KEY_LEGEND.deadKeyText(layout.dead[cell.dead][' '] || '') || cell.dead;
 			return typeof cell === 'string' ? cell : '';
 		}
 
@@ -4382,18 +4382,10 @@
 			const board = E.layoutKeyboard(layout, result.keyboard, result.profile || undefined);
 			const modifiers = new Set(E.heldCodesOf(layout));
 			const shown = board.codes.filter((code) => !modifiers.has(code));
-			const value = (code) => {
-				const v = byCode[code];
-				// Stryker disable next-line ConditionalExpression,LogicalOperator: a fail-fast invariant; the engine gives every drawn code a finite value
-				if (typeof v !== 'number' || !Number.isFinite(v))
-					// Stryker disable next-line StringLiteral: the message of the invariant above, never thrown
-					throw new Error(`layout comparer: no heat value for ${code}`);
-				return v;
-			};
 			const extent =
 				options.extent !== undefined
 					? options.extent
-					: Math.max(...shown.map((code) => Math.abs(value(code))), 0);
+					: Math.max(...shown.map((code) => Math.abs(byCode[code])), 0);
 			const { geometry, remap } = KEYS.boardGeometry(board, {
 				skip: modifiers,
 				fingers: DATA.model.fingers
@@ -4421,11 +4413,11 @@
 						base: {
 							kind: 'dead',
 							state: cell.dead,
-							terminator: ((layout.dead || {})[cell.dead] || {})[' '] || ''
+							terminator: layout.dead[cell.dead][' '] || ''
 						}
 					};
 				else if (text) cells[code] = { base: typedCell(text) };
-				const v = value(code);
+				const v = byCode[code];
 				const share = extent > 0 ? Math.min(1, Math.abs(v) / extent) : 0;
 				const valueTitle = options.title(code, v, text || t('layout_analysis.level.none'));
 				const spoken = levelsSpoken(layout, code);
@@ -5110,7 +5102,7 @@
 				better,
 				placed.tables.map((m) => column(m)[id])
 			)(value);
-			return standing ? INFO.percentile(label, standing, better === 'none') : null;
+			return INFO.percentile(label, standing, better === 'none');
 		}
 
 		/** A cell of a movement or rhythm table: its share, then its percentile when placed. */
@@ -5418,7 +5410,7 @@
 			];
 			const redraw = () => renderMatrixPairs(layout, matrix, eventsText, signed);
 			const thead = sortableHead(columns, 'matrixSort', redraw);
-			const column = columns.find((c) => c.key === state.matrixSort.key) || columns[2];
+			const column = columns.find((c) => c.key === state.matrixSort.key);
 			const sorted = rows.sort((a, b) => {
 				const x = column.value(a);
 				const y = column.value(b);
@@ -6188,8 +6180,7 @@
 				jump.addEventListener('click', (event) => {
 					event.preventDefault();
 					heading.scrollIntoView({ block: 'start' });
-					const first = section.querySelector('input');
-					(first || heading).focus({ preventScroll: true });
+					section.querySelector('input').focus({ preventScroll: true });
 				});
 				jumps.push(jump);
 			}
@@ -6848,13 +6839,13 @@
 		 * The bars of the ideal finger load, one per finger, left hand then right,
 		 * each as tall as its share: a picture of the inputs beside it, which stay
 		 * the controls (the figure is hidden from assistive technology).
-		 * @param {object} values - finger id → share (%), possibly not a number.
+		 * @param {object} values - finger id → share (%).
 		 */
 		function drawIdealHands(values) {
 			const svg = $('la-ideal-hands');
 			svg.replaceChildren();
 			const fingers = Object.keys(E.defaultIdealLoad());
-			const shares = fingers.map((id) => (Number.isFinite(values[id]) ? values[id] : 0));
+			const shares = fingers.map((id) => values[id]);
 			const top = Math.max(20, ...shares);
 			const width = 20;
 			const base = 100;
@@ -8032,7 +8023,7 @@
 							text: measure(values[metric.id], 2, '%')
 						}));
 				},
-				analysers: () => (analysers ? analysers.summary() : null)
+				analysers: () => analysers.summary()
 			});
 			frame = AnswerPage.wire({
 				root,
@@ -8130,7 +8121,7 @@
 			// The blend compared last time named an own text that is no longer listed.
 			else if (saved.corpus === BLEND_ID && !linked.blend && !linked.corpus)
 				$('la-blend-status').textContent = t('layout_analysis.blend.lost');
-			if (opts.reportHeight) reportHeight();
+			if (options.reportHeight) reportHeight();
 			// The host's personal layouts (app data folder, site IndexedDB).
 			if (HOST.store)
 				HOST.store.list().then(

@@ -34,6 +34,13 @@ A few places are seen by one run and not by the next, so `--check` can name a fi
 one branch no change explains. Measure the check that runs it again before looking
 further (`--only=<check>`).
 
+### The place left
+
+One statement of the measured total runs in no test:
+`tools/diagnostics/number_row_current_network_causal.py`, line 325 and the side of
+line 306 that leads to it. It is dead code, but the digest of this file is sealed by the
+maintainer's review of the diagnostic: removing it needs that review renewed.
+
 ## What is measured
 
 Every tracked `.js`, `.cjs`, `.mjs`, `.ts`, `.svelte` and `.py` file, except those

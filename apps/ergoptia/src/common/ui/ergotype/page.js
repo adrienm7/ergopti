@@ -68,7 +68,7 @@
 
 	const { DEFAULT_LABELS, getGeometry, mountKeyviz } = window.KEYVIZ;
 	// This script's folder, for the scripts it loads on demand; none in a host
-	// that inlines its pages (it has no base URL), where they are refused.
+	// that inlines its pages (it has no base URL), where none is asked for.
 	const PAGE_BASE =
 		document.currentScript && document.currentScript.src
 			? new URL('.', document.currentScript.src).href
@@ -248,25 +248,15 @@
 	const DATA = window.LAYOUT_ANALYSIS_DATA;
 	const LIBRARY = window.LAYOUT_ANALYSIS_LIBRARY;
 
-	const scripts = new Map();
-	/** Loads one classic script of the shared tree, once, relative to this page. */
+	/** Loads one classic script of the shared tree, relative to this page. */
 	function loadScript(src) {
-		if (!scripts.has(src))
-			scripts.set(
-				src,
-				new Promise((resolve, reject) => {
-					const node = document.createElement('script');
-					if (!PAGE_BASE) {
-						reject(new Error(`typing trainer: no address to load ${src} from`));
-						return;
-					}
-					node.src = new URL(src, PAGE_BASE).href;
-					node.onload = resolve;
-					node.onerror = () => reject(new Error(`typing trainer: ${src} did not load`));
-					document.head.append(node);
-				})
-			);
-		return scripts.get(src);
+		return new Promise((resolve, reject) => {
+			const node = document.createElement('script');
+			node.src = new URL(src, PAGE_BASE).href;
+			node.onload = resolve;
+			node.onerror = () => reject(new Error(`typing trainer: ${src} did not load`));
+			document.head.append(node);
+		});
 	}
 
 	/** Loads scripts in order (each may use the previous ones). */
@@ -518,7 +508,7 @@
 			if (id.startsWith(EDITOR_PREFIX))
 				return state.editor.find((layout) => layout.trainId === id) || null;
 			if (id.startsWith(IMPORT_PREFIX))
-				return state.imported.find((layout) => layout.trainId === id) || null;
+				return state.imported.find((layout) => layout.trainId === id);
 			return byId.get(id) || null;
 		}
 
@@ -602,7 +592,6 @@
 
 		/** The fingers of the layout's fingering, the thumbs left out (they only press Space). */
 		function fillFingers() {
-			if (!state.layout) return;
 			const fingering = fingeringOf(state.layout);
 			const used = new Set(Object.values(fingering));
 			const fingers = DATA.model.fingers.filter(
@@ -895,13 +884,14 @@
 
 		// ----- Drawing -----
 
-		/** The next stroke to press: the second one once a dead key waits. */
+		/**
+		 * The next stroke to press: the second one once a dead key waits. The layout
+		 * types every character of a drill (KEYS.typableBy with these equivalences).
+		 */
 		function nextStroke(expected) {
-			if (expected === null) return null;
 			const typed = SESSION.accepted(expected, state.equivalences).find((char) =>
 				state.strokes.has(char)
 			);
-			if (typed === undefined) return null;
 			const strokes = state.strokes.get(typed);
 			const waiting = !readsText() && state.input.pending() !== null;
 			return waiting && strokes.length > 1 ? strokes[1] : strokes[0];
@@ -935,7 +925,7 @@
 			else if (snap.wrong) next.textContent = t(`${PREFIX}erase_first`);
 			else {
 				// A key the fingering does not place (none of the library's) is named without a finger.
-				const finger = stroke ? fingeringOf(state.layout)[stroke.code] : undefined;
+				const finger = fingeringOf(state.layout)[stroke.code];
 				next.textContent = finger
 					? t(`${PREFIX}next`, {
 							char: charName(snap.expected),

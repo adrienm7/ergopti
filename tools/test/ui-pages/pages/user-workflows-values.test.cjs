@@ -98,6 +98,17 @@ test('an answer for a step deleted meanwhile approves nothing', () => {
 	assert.equal(page.byId('import-banner').hidden, false, 'the other command still waits');
 });
 
+test('an answer for a step moved up meanwhile is still stored on it', () => {
+	const asked = step('open_url');
+	const page = open([{ kind: 'shell', command: 'true' }, asked]);
+	page.click('f-2-parameter-choose');
+	page.click(page.document.querySelectorAll('.btn-remove')[0]);
+	page.window.onParameterPicked({ target: 'open_url', value: 'https://b' });
+	assert.equal(asked.parameter, 'https://b');
+	assert.equal(page.document.getElementById('f-2-parameter-choose'), null);
+	assert.ok(page.byId('f-1-parameter-choose'), 'the step is drawn at its new place');
+});
+
 test('a step may run every workflow but its own', () => {
 	const page = open([step(CATALOGUE.workflow_action)], {}, [
 		workflow([], { id: 'wf_b', name: 'Beta' })

@@ -356,7 +356,7 @@ var LayoutSourceCompiler = (function () {
 					? `modifier_not_in_${format}`
 					: `sided_modifier_not_in_${platform}`;
 		};
-		(source.layers || []).forEach((layer) => {
+		source.layers.forEach((layer) => {
 			const selectors = [layer, ...(layer.alternatives || [])];
 			if (selectors.every((selector) => selectorKeys(selector, tokens) !== null)) return;
 			note(`layers.${layer.id}`, (layerReason || defaultReason)(layer));
@@ -502,7 +502,7 @@ var LayoutSourceCompiler = (function () {
 
 		const ruleInputs = LayoutSource.ruleInputsOf(source);
 		const layers = [];
-		for (const layer of source.layers || []) {
+		for (const layer of source.layers) {
 			const selectors = [layer, ...(layer.alternatives || [])].map((selector) =>
 				selectorKeys(selector, tokens)
 			);
@@ -719,23 +719,16 @@ var LayoutSourceCompiler = (function () {
 			);
 		};
 		const actions = [...model.actions].map(([id, neutral]) => {
-			const seen = new Set();
-			const whens = [];
-			for (const when of [{ state: NEUTRAL, ...neutral }, ...model.whens.get(id)]) {
-				if (seen.has(when.state)) continue;
-				seen.add(when.state);
-				whens.push(transition(when, `actions.${id}.${when.state}`));
-			}
+			// One transition a state: LayoutSource.validate keeps the states and rules unique.
+			const whens = [{ state: NEUTRAL, ...neutral }, ...model.whens.get(id)].map((when) =>
+				transition(when, `actions.${id}.${when.state}`)
+			);
 			return { id, whens };
 		});
-		const terminators = [];
-		const states = new Set();
-		for (const dead of source.dead_keys || []) {
-			const state = stateOf(dead.id);
-			if (states.has(state)) continue;
-			states.add(state);
-			terminators.push({ state, output: dead.terminator });
-		}
+		const terminators = (source.dead_keys || []).map((dead) => ({
+			state: stateOf(dead.id),
+			output: dead.terminator
+		}));
 		return {
 			canonical: {
 				schema: 1,
@@ -839,7 +832,7 @@ var LayoutSourceCompiler = (function () {
 	 * pressed. Every state a rule leads to is reached too, in source order.
 	 */
 	function emulatedDeadKeys(source, started) {
-		const byId = new Map((source.dead_keys || []).map((dead) => [dead.id, dead]));
+		const byId = new Map(source.dead_keys.map((dead) => [dead.id, dead]));
 		const reached = new Set();
 		const queue = [...started];
 		while (queue.length) {
@@ -849,7 +842,7 @@ var LayoutSourceCompiler = (function () {
 			for (const rule of byId.get(id).rules) if (own(rule, 'next')) queue.push(rule.next);
 		}
 		const result = {};
-		for (const dead of source.dead_keys || []) {
+		for (const dead of source.dead_keys) {
 			if (!reached.has(dead.id)) continue;
 			const entry = { terminator: dead.terminator, inputs: {}, dead_inputs: {} };
 			for (const rule of dead.rules) {
@@ -935,7 +928,7 @@ var LayoutSourceCompiler = (function () {
 		};
 		const nativeLayers = [];
 
-		const layers = (source.layers || []).map((layer) => {
+		const layers = source.layers.map((layer) => {
 			const selectors = [layer, ...(layer.alternatives || [])].map((selector) => ({
 				required: selector.required.slice(),
 				optional: selector.optional.slice()
@@ -1066,12 +1059,11 @@ var LayoutSourceCompiler = (function () {
 		for (const entry of layers)
 			for (const mapping of Object.values(entry.keys))
 				if (own(mapping, 'magic')) magicIds.add(mapping.magic);
-		for (const entry of tapHolds) if (own(entry.tap, 'magic')) magicIds.add(entry.tap.magic);
 		if (magicIds.size > 0) {
 			// The longest text a rule or fallback types: the drivers refuse a longer one.
 			emulation.magic_types_max = LayoutSource.CONTEXT_KEYS.types_max;
 			emulation.magic = {};
-			for (const table of source.magic || [])
+			for (const table of source.magic)
 				if (magicIds.has(table.id))
 					emulation.magic[table.id] = {
 						rules: table.rules.map((rule) => ({ after: rule.after, types: rule.types })),
@@ -1122,14 +1114,16 @@ var LayoutSourceCompiler = (function () {
 	// ======= 6/ Import ======
 	// ========================
 
-	/** Parse one modifierMap keys attribute into source modifier ids. */
-	function readSelector(keys, path) {
+	/**
+	 * Parse one modifierMap keys attribute into source modifier ids. The model's
+	 * reader (LayoutComposer.parseModel) refused any other token.
+	 */
+	function readSelector(keys) {
 		const selector = { required: [], optional: [] };
 		for (const token of keys.split(/[ \t]+/)) {
 			if (token === '') continue;
 			const optional = token.endsWith('?');
 			const name = optional ? token.slice(0, -1) : token;
-			if (!own(FROM_TOKEN, name)) fail('source_import_modifier', `${path}:${token}`);
 			(optional ? selector.optional : selector.required).push(FROM_TOKEN[name]);
 		}
 		return selector;
@@ -1278,10 +1272,8 @@ var LayoutSourceCompiler = (function () {
 
 		const layers = [];
 		const takenLayers = new Set();
-		model.selects.forEach((select, position) => {
-			const selectors = select.keys.map((keys, index) =>
-				readSelector(keys, `keyMapSelect[${position}].modifier[${index}]`)
-			);
+		model.selects.forEach((select) => {
+			const selectors = select.keys.map(readSelector);
 			const layer = { id: layerId(selectors[0], takenLayers, select.index), ...selectors[0] };
 			if (selectors.length > 1) layer.alternatives = selectors.slice(1);
 			layer.keys = {};

@@ -181,7 +181,7 @@
 
 	/** Draws everything again; the control that had the focus keeps it. */
 	function render() {
-		const { kind, entry } = (document.activeElement && document.activeElement.dataset) || {};
+		const { kind, entry } = document.activeElement.dataset;
 		const reader = KeyboardMapView.reader(map, state);
 		const say = speaker(map, reader.holders);
 		shown = { map, reader, say, state };

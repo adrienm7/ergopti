@@ -210,7 +210,7 @@ var LayoutEditorPage = (function () {
 	/** Creates an element; attributes starting with "on" bind listeners. */
 	function el(tag, attributes, children) {
 		const node = document.createElement(tag);
-		for (const [name, value] of Object.entries(attributes || {})) {
+		for (const [name, value] of Object.entries(attributes)) {
 			if (value === undefined || value === null || value === false) continue;
 			if (name.startsWith('on')) node.addEventListener(name.slice(2), value);
 			else if (name === 'text') node.textContent = value;
@@ -279,7 +279,7 @@ var LayoutEditorPage = (function () {
 	function select(options, value, onchange, attributes) {
 		return el(
 			'select',
-			Object.assign({ onchange: (event) => onchange(event.target.value) }, attributes || {}),
+			Object.assign({ onchange: (event) => onchange(event.target.value) }, attributes),
 			options.map(([id, label]) => el('option', { value: id, selected: id === value }, label))
 		);
 	}
@@ -333,17 +333,16 @@ var LayoutEditorPage = (function () {
 	}
 
 	function actionLabel(id) {
-		const data = LAYER_EDITOR_DATA;
-		return data ? LayerModel.actionCaption(id, data, t).name : id;
+		return LayerModel.actionCaption(id, LAYER_EDITOR_DATA, t).name;
 	}
 
 	// How key names read: the OS scope being edited, else the host's OS, else
 	// OS-neutral names (the website states no OS); the base layer's characters
-	// are the legends of character keys (set by each render).
+	// are the legends of character keys. Each render sets it before it names a key.
 	let keyView = null;
 
 	function keyName(code) {
-		const name = keyView ? LayerModel.keyLegend(code, keyView) : code;
+		const name = LayerModel.keyLegend(code, keyView);
 		if (name !== code) return name;
 		// A key each OS names its own way (Meta) when the view states no OS.
 		const names = LayoutEditorModel.PLATFORMS.map((os) =>
@@ -653,9 +652,7 @@ var LayoutEditorPage = (function () {
 		 * types nothing there.
 		 */
 		function keyChar(d, layer, code) {
-			const found = layer
-				? LayoutEditorModel.mappingAt(d, layer, code, state.platform || null)
-				: null;
+			const found = LayoutEditorModel.mappingAt(d, layer, code, state.platform || null);
 			const text = found ? legend(found.mapping, d) : '';
 			return text || keyName(code);
 		}
@@ -843,8 +840,7 @@ var LayoutEditorPage = (function () {
 						step('edit_history.step.rename')
 					);
 				} else render();
-				const tab = root.querySelector(`.le-layout-tab[data-tab="${index}"]`);
-				if (tab) tab.focus();
+				root.querySelector(`.le-layout-tab[data-tab="${index}"]`).focus();
 			};
 			return el('input', {
 				type: 'text',
@@ -947,7 +943,7 @@ var LayoutEditorPage = (function () {
 		 * read is named, the others open.
 		 */
 		async function importTabs(input) {
-			const files = [...(input.files || [])];
+			const files = [...input.files];
 			input.value = '';
 			await importFiles(files);
 		}
@@ -1025,7 +1021,6 @@ var LayoutEditorPage = (function () {
 		/** Shows the store's state without a render (a render would schedule another save). */
 		function showAutosave() {
 			const node = root.querySelector('#le-autosave');
-			if (!node) return;
 			node.textContent = autosaveText();
 			node.className = `le-autosave ${state.workspace.status}`;
 		}
@@ -1445,7 +1440,7 @@ var LayoutEditorPage = (function () {
 				if (!carries(event) || intoField(event)) return;
 				event.preventDefault();
 				root.classList.remove('le-drop-active');
-				const files = Array.from(event.dataTransfer.files || []);
+				const files = Array.from(event.dataTransfer.files);
 				if (files.length > 0) {
 					importFiles(files);
 					return;
@@ -1535,7 +1530,7 @@ var LayoutEditorPage = (function () {
 				const base = name.replace(/\.[^.]+$/, '');
 				started = LayoutSourceIO.startFromDocument(
 					LAYOUT_FORMATS.toSource(result.layout),
-					LayoutSourceIO.identifierFrom(result.layout.id || base, 'layout'),
+					LayoutSourceIO.identifierFrom(result.layout.id, 'layout'),
 					result.layout.name || base
 				);
 			} catch (error) {
@@ -1658,7 +1653,7 @@ var LayoutEditorPage = (function () {
 		 * compiled for its driver, or refused when its driver cannot take the
 		 * source (the export report's row, as « Emulate without installing »
 		 * reads it). The picker greys a refused source with why, never omits it.
-		 * @returns {{keylayout: string, emulation?: string}|{refused: true}|undefined}
+		 * @returns {{keylayout: string, emulation: string}|{refused: true}|undefined}
 		 */
 		function compiledForHost() {
 			if (!host.emulate) return undefined;
@@ -1666,9 +1661,7 @@ var LayoutEditorPage = (function () {
 			if (!row || row.status === 'unavailable') return { refused: true };
 			// A compiler refusal of a source its report admits is a defect: the save says it.
 			const payload = LayoutSourceIO.installPayload(doc(), host.platform);
-			const compiled = { keylayout: payload.keylayout };
-			if (payload.emulation !== undefined) compiled.emulation = payload.emulation;
-			return compiled;
+			return { keylayout: payload.keylayout, emulation: payload.emulation };
 		}
 
 		function saveSource() {
@@ -1734,8 +1727,7 @@ var LayoutEditorPage = (function () {
 			const opener = focusAnchor(document.activeElement);
 			state.confirm = { text, onYes, opener };
 			render();
-			const cancel = root.querySelector('#le-confirm-no');
-			if (cancel) cancel.focus();
+			root.querySelector('#le-confirm-no').focus();
 		}
 
 		function adoptConverted(converted) {
@@ -2121,14 +2113,16 @@ var LayoutEditorPage = (function () {
 		 * What a mapping does, in words a screen reader can say: the text it
 		 * types, a dead key by its name (its bare accent alone is easy to miss),
 		 * an action, a chord, a repeat or magic key, or « disabled ».
+		 * @param {object} mapping
+		 * @param {object} source - The document that holds the mapping: it names its dead key.
 		 */
-		function spokenMapping(mapping, d = doc()) {
+		function spokenMapping(mapping, source) {
 			const kind = LayoutEditorModel.kindOf(mapping);
 			if (kind === 'dead_key') {
-				const dead = (d.dead_keys || []).find((entry) => entry.id === mapping.dead_key);
-				return tl('board.dead_key', { name: (dead && dead.name) || mapping.dead_key });
+				const dead = source.dead_keys.find((entry) => entry.id === mapping.dead_key);
+				return tl('board.dead_key', { name: dead.name || mapping.dead_key });
 			}
-			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, d);
+			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, source);
 			if (CONTEXT_KINDS.includes(kind)) return tl(`kind.${kind}`);
 			return tl('board.disabled');
 		}
@@ -2143,7 +2137,7 @@ var LayoutEditorPage = (function () {
 			return LayoutEditorModel.layers(doc())
 				.map((layer) => {
 					const found = LayoutEditorModel.mappingAt(doc(), layer.id, code, state.platform || null);
-					return found ? `${layerName(layer)} ${spokenMapping(found.mapping)}` : null;
+					return found ? `${layerName(layer)} ${spokenMapping(found.mapping, doc())}` : null;
 				})
 				.filter(Boolean);
 		}
@@ -2563,7 +2557,7 @@ var LayoutEditorPage = (function () {
 
 		/** A version's time in the page's language (« 25 Nov 2026, 14:05 »). */
 		function versionTime(at) {
-			return new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
+			return new Intl.DateTimeFormat(document.documentElement.lang, {
 				dateStyle: 'medium',
 				timeStyle: 'short'
 			}).format(new Date(at));
@@ -2697,7 +2691,7 @@ var LayoutEditorPage = (function () {
 		/** What one side of a difference types, in words, for the differences table. */
 		function differenceCell(d, change, own) {
 			const mapping = LayoutEditorView.typedMapping(d, change, own);
-			return mapping ? spokenMapping(mapping, d) || legend(mapping, d) : tl('versions.unmapped');
+			return mapping ? spokenMapping(mapping, d) : tl('versions.unmapped');
 		}
 
 		/**
@@ -2733,8 +2727,7 @@ var LayoutEditorPage = (function () {
 			const layerTitle = (d, id) => {
 				const level = LayoutEditorView.levelOf(id, LayoutSourceIO.LEVEL_LAYERS, levelLayer);
 				if (level && d === now) return tl(`fill.level.${level.id}`);
-				const layer = (d.layers || []).find((entry) => entry.id === id);
-				return layer ? layerLabel(layer) : id;
+				return layerLabel(d.layers.find((entry) => entry.id === id));
 			};
 			const rows = found.map((change) => {
 				// A layer the version had and the layout lost is named as the version named it.
@@ -3057,8 +3050,7 @@ var LayoutEditorPage = (function () {
 
 		/** What a dead key types alone, or '' when it types nothing alone. */
 		function deadTerminator(id) {
-			const dead = (doc().dead_keys || []).find((entry) => entry.id === id);
-			return dead && dead.terminator ? dead.terminator : '';
+			return doc().dead_keys.find((entry) => entry.id === id).terminator;
 		}
 
 		/** A board key chosen (a click, Enter or Space): the key edited, or the key to act as. */
@@ -3080,7 +3072,6 @@ var LayoutEditorPage = (function () {
 
 		/** KbdEdit's drop: a key dragged onto another swaps the two, Ctrl (or Alt) copies. */
 		function moveKey(from, to, keep) {
-			if (!editableLayer()) return;
 			apply(
 				(d) =>
 					LayoutEditorModel.transferMapping(d, state.layer, from, to, state.platform || null, keep),
@@ -3165,7 +3156,6 @@ var LayoutEditorPage = (function () {
 		 * name and tooltip, never by colour alone; the shortcut view shows no colours.
 		 */
 		function paintBoard() {
-			if (!boardDrawn) return;
 			const { KEYS, options, config } = boardDrawn;
 			const heat = state.shortcutView ? null : state.heat;
 			const keys = {};
@@ -3340,7 +3330,7 @@ var LayoutEditorPage = (function () {
 				...data.keys.filter((k) => k.kind === 'key' && !k.geometry)
 			];
 			const mediaRow = LayoutEditorBoardKeys.buttons(el, media, {
-				sign: (code) => (keyView ? LayerModel.keySign(code, keyView) : ''),
+				sign: (code) => LayerModel.keySign(code, keyView),
 				says: (code) => `${keyName(code)} ${does(code)}`.trimEnd(),
 				selected: state.selected,
 				choose: (code) => {
@@ -3408,7 +3398,7 @@ var LayoutEditorPage = (function () {
 							code,
 							state.platform || null
 						);
-						return el('td', { text: found ? spokenMapping(found.mapping) : '' });
+						return el('td', { text: found ? spokenMapping(found.mapping, doc()) : '' });
 					})
 				])
 			);
@@ -3690,7 +3680,7 @@ var LayoutEditorPage = (function () {
 		 * @param {string} id - A table the layout has.
 		 */
 		function magicRules(id) {
-			const table = (doc().magic || []).find((entry) => entry.id === id);
+			const table = doc().magic.find((entry) => entry.id === id);
 			const named = step('edit_history.step.magic_key', { name: id });
 			const after = el('input', {
 				type: 'text',
@@ -3913,7 +3903,7 @@ var LayoutEditorPage = (function () {
 					return notify('error', problemText({ code: 'codepoint_invalid', path: raw }));
 				const wanted = point === null ? raw : String.fromCodePoint(point);
 				const found = [];
-				for (const layer of doc().layers || [])
+				for (const layer of doc().layers)
 					for (const [code, mapping] of Object.entries(layer.keys))
 						if (typeof mapping.text === 'string' && mapping.text.includes(wanted))
 							found.push(`${layer.id} · ${keyName(code)}`);
@@ -4025,14 +4015,10 @@ var LayoutEditorPage = (function () {
 		function magnify(text, dead) {
 			state.magnified = text || '';
 			state.magnifiedDead = Boolean(dead);
-			const node = root.querySelector('#le-magnifier');
-			if (!node) return;
+			const redraw = () => root.querySelector('#le-magnifier').replaceWith(magnifier());
 			if (state.magnified && !UnicodeNames.available() && !state.nameSearch.failed)
-				return withNames(() => {
-					const current = root.querySelector('#le-magnifier');
-					if (current) current.replaceWith(magnifier());
-				});
-			node.replaceWith(magnifier());
+				return withNames(redraw);
+			redraw();
 		}
 
 		function copyText(text) {
@@ -5123,6 +5109,7 @@ var LayoutEditorPage = (function () {
 				})
 			];
 			if (current) {
+				const spoken = (mapping) => spokenMapping(mapping, doc());
 				const input = el('input', { type: 'text', id: 'le-rule-input', size: 4 });
 				const output = el('input', { type: 'text', id: 'le-rule-output', size: 6 });
 				const chain = select(
@@ -5137,7 +5124,7 @@ var LayoutEditorPage = (function () {
 						{ class: 'le-rules', id: 'le-rules' },
 						current.rules.map((rule) =>
 							el('tr', {}, [
-								el('td', { text: LayoutEditorView.ruleInput(rule, visible, spokenMapping) }),
+								el('td', { text: LayoutEditorView.ruleInput(rule, visible, spoken) }),
 								el('td', { text: rule.next ? `→ ${rule.next}` : visible(rule.text) }),
 								el(
 									'td',
@@ -5349,8 +5336,7 @@ var LayoutEditorPage = (function () {
 						state.presses = [];
 						state.typist = null;
 						render();
-						const field = root.querySelector('#le-preview-input');
-						if (field) field.focus();
+						root.querySelector('#le-preview-input').focus();
 					}
 				})
 			]);
@@ -5364,8 +5350,7 @@ var LayoutEditorPage = (function () {
 		}
 
 		function renderPreviewOnly() {
-			const output = root.querySelector('#le-preview-output');
-			if (output) output.textContent = shown().text;
+			root.querySelector('#le-preview-output').textContent = shown().text;
 		}
 
 		// ============================
@@ -5765,7 +5750,7 @@ var LayoutEditorPage = (function () {
 				el(
 					'p',
 					{ class: 'le-checks' },
-					(doc().layers || []).map((layer) =>
+					doc().layers.map((layer) =>
 						checkbox(`le-sticker-layer-${layer.id}`, layer.id, chosen.includes(layer.id), (on) => {
 							const next = new Set(stickerLevels());
 							if (on) next.add(layer.id);
@@ -6145,7 +6130,7 @@ var LayoutEditorPage = (function () {
 		/** Keeps the chip just under the sticky toolbar, whose height follows its wrapping. */
 		function placeScoreChip() {
 			const bar = root.querySelector('.le-toolbar');
-			if (bar) root.style.setProperty('--le-toolbar-height', `${bar.offsetHeight}px`);
+			root.style.setProperty('--le-toolbar-height', `${bar.offsetHeight}px`);
 		}
 
 		// The live analysis (layout_analysis/analysis_panel.js), when the page loads it.
@@ -6229,7 +6214,7 @@ var LayoutEditorPage = (function () {
 		function renameRestoredStarts() {
 			if (typeof host.startFrom !== 'string') return Promise.resolve();
 			return loadFillSources().then(() => {
-				const entry = (state.fillSources || []).find((source) => source.id === host.startFrom);
+				const entry = state.fillSources.find((source) => source.id === host.startFrom);
 				if (!entry) return;
 				const name = tl('start.copy_name', { name: entry.name });
 				let renamed = false;
@@ -6265,7 +6250,7 @@ var LayoutEditorPage = (function () {
 				// locale's arrival renames that document without touching it (i18n:applied).
 				const opened = replacements;
 				return loadFillSources().then(() => {
-					const entry = (state.fillSources || []).find((source) => source.id === host.startFrom);
+					const entry = state.fillSources.find((source) => source.id === host.startFrom);
 					const touched = replacements !== opened || state.dirty || state.history.canUndo();
 					if (!entry || touched) return;
 					try {
@@ -6369,8 +6354,7 @@ var LayoutEditorPage = (function () {
 				}
 				render();
 				if (!asked) return;
-				const tab = root.querySelector('#le-tool-tab-export');
-				if (tab) tab.scrollIntoView({ block: 'nearest' });
+				root.querySelector('#le-tool-tab-export').scrollIntoView({ block: 'nearest' });
 				if (!exportActions) return;
 				if (asked.action === 'download') exportActions.download(asked.format);
 				else if (exportActions[asked.action]) exportActions[asked.action]();

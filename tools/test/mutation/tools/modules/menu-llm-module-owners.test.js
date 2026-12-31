@@ -356,6 +356,7 @@ test('the agent is built by one call, after the renderer was found', () => {
 	const MODULE = 'require("ai.ui.menu.agent_rows")';
 	refusesEach(check('closedNativeControl', 'agentCaller'), caller, [
 		['another prompt', 'TextPrompt.ask_async', 'Other.ask_async'],
+		['another way to say an error', 'Logger.error(', 'Other.error('],
 		before('a call more', `return ${MODULE}`, 'other()'),
 		before('a condition more', `return ${MODULE}`, 'if a then b = 1 end'),
 		before('a loop', `return ${MODULE}`, 'for _, a in ipairs(b) do end'),
@@ -388,6 +389,7 @@ test('each place that gives a name a new value is found, and no read of it', () 
 		["a, b'x'.c = 1", ['assignment']],
 		['a, b:c(1).d = 1', ['assignment']],
 		["a, b:c'x'.d = 1", ['assignment']],
+		['a, b[c[1]] = 1', ['assignment']],
 		['local t = { b = function() a = 1 end }', ['assignment']]
 	])
 		assert.deepEqual(events(source), found, source);

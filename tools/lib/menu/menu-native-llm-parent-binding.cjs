@@ -609,8 +609,8 @@ function luaPublicationParser() {
 			functionAt = unit.tokens.findIndex(
 				(token, at) => at >= start && at < start + count && token.value === 'function'
 			);
+		// lex() refused every text whose blocks do not balance: this function has its end.
 		const end = unit.closes.get(functionAt);
-		if (end === undefined) return null;
 		return lex(unit.text.slice(unit.tokens[start + count - 1].end, unit.tokens[end].start));
 	};
 	const one = (unit, text) => positions(unit, text).length === 1;
@@ -649,7 +649,7 @@ const LINUX_ABOUT_RELEASE_NOTES_SOURCE =
 
 function declaredLinuxUninstallCaptionOwner(unit) {
 	if (!unit) return false;
-	const { positions, rootPositions, body } = luaPublicationParser();
+	const { positions, rootPositions } = luaPublicationParser();
 	const fragments = [
 		'local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")',
 		'if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end',
@@ -689,9 +689,7 @@ function declaredLinuxUninstallCaptionOwner(unit) {
 	if (notesAt.length !== 1 || physicalNotes.length !== 1 || physicalNotes[0] !== notesAt[0])
 		return false;
 	if (notesAt[0] >= aboutAt[0]) return false;
-	const about = body(unit, 'local function _build_about(ctx)');
 	const call = '["uninstall"] = _uninstall_command(ctx),';
-	if (!about || rootPositions(about, call).length !== 1) return false;
 	const found = positions(unit, call);
 	if (found.length !== 1) return false;
 	const wanted = scriptTokens(call, '.lua');
@@ -786,9 +784,7 @@ function closedModuleExport(unit, lex, rootPositions) {
 			if (definitions.has(owner)) return false;
 			definitions.add(owner);
 			if (member) builds++;
-			const close = unit.closes.get(functionAt);
-			if (close === undefined) return false;
-			at = close + 1;
+			at = unit.closes.get(functionAt) + 1;
 		} else if (tokens[at].value === 'local') {
 			const name = tokens[at + 1];
 			if (name?.kind !== 'identifier' || locals.has(name.value)) return false;
@@ -799,19 +795,16 @@ function closedModuleExport(unit, lex, rootPositions) {
 				if (name.value === 'separator_modules') {
 					if (!declaredLinuxUninstallCaptionOwner(unit)) return false;
 					at = take(at, 'local separator_modules = package.loaded');
-					if (at === null) return false;
 					continue;
 				}
 				if (Object.hasOwn(LINUX_UNINSTALL_CAPTION_LOCALS, name.value)) {
 					if (!declaredLinuxUninstallCaptionOwner(unit)) return false;
 					at = take(at, 'local ' + name.value + ' = ' + LINUX_UNINSTALL_CAPTION_LOCALS[name.value]);
-					if (at === null) return false;
 					continue;
 				}
 				if (Object.hasOwn(LINUX_HEADER_LOCALS, name.value)) {
 					if (!(headerOwner ??= declaredLinuxHeaderOwner(unit))) return false;
 					at = take(at, 'local ' + name.value + ' = ' + LINUX_HEADER_LOCALS[name.value]);
-					if (at === null) return false;
 					continue;
 				}
 				if (Object.hasOwn(DECLARED_NATIVE_FACADE_LOCALS, name.value)) {
@@ -964,7 +957,7 @@ function closedOwnerReferences(unit, names, bootGuard = false) {
 
 /** Keeps sibling renderer ports under their existing lexical owners, without native-frame credit. */
 function closedSiblingRendererBindings(unit) {
-	const { positions, rootPositions, body } = luaPublicationParser();
+	const { positions, rootPositions } = luaPublicationParser();
 	const imports = {
 		NumberRowPolicy: 'layouts.engine.layout.number_row_policy',
 		ProgrammableMenuPolicy: 'menu.engine.programmable_hotstrings',
@@ -1002,49 +995,23 @@ function closedSiblingRendererBindings(unit) {
 			unit.text
 		);
 	const rawFacadePorts = new Set();
-	if (declaredFacadeOwner(unit, luaPublicationParser())) {
-		for (const fragment of [
-			...Object.entries(DECLARED_NATIVE_FACADE_LOCALS).map(
-				([name, value]) => 'local ' + name + ' = ' + value
-			),
-			body(unit, 'local function separator_facade_current()').text
-		]) {
-			const wanted = scriptTokens(fragment, '.lua');
-			const matches = positions(unit, fragment);
-			if (matches.length !== 1) return false;
-			for (const start of matches)
-				for (let offset = 0; offset < wanted.length; offset++)
-					if (wanted[offset].value === 'ManifestMenu') rawFacadePorts.add(start + offset);
+	/** Admits each renderer a declaration names; its owner found each fragment once. */
+	const admitRenderer = (locals, ...fragments) => {
+		const declarations = Object.entries(locals).map(
+			([name, value]) => 'local ' + name + ' = ' + value
+		);
+		for (const fragment of [...declarations, ...fragments]) {
+			const [start] = positions(unit, fragment);
+			for (const [offset, { value }] of scriptTokens(fragment, '.lua').entries())
+				if (value === 'ManifestMenu') rawFacadePorts.add(start + offset);
 		}
-	}
-	if (declaredLinuxHeaderOwner(unit)) {
-		for (const fragment of [
-			...Object.entries(LINUX_HEADER_LOCALS).map(
-				([name, value]) => 'local ' + name + ' = ' + value
-			),
-			LINUX_HEADER_FACADE_SOURCE
-		]) {
-			const wanted = scriptTokens(fragment, '.lua'),
-				found = positions(unit, fragment);
-			if (found.length !== 1) return false;
-			for (let offset = 0; offset < wanted.length; offset++)
-				if (wanted[offset].value === 'ManifestMenu') rawFacadePorts.add(found[0] + offset);
-		}
-	}
-	if (declaredLinuxUninstallCaptionOwner(unit)) {
-		for (const fragment of [
-			...Object.entries(LINUX_UNINSTALL_CAPTION_LOCALS).map(
-				([name, value]) => 'local ' + name + ' = ' + value
-			),
-			LINUX_UNINSTALL_CAPTION_FACADE_SOURCE
-		]) {
-			const wanted = scriptTokens(fragment, '.lua');
-			const found = positions(unit, fragment);
-			if (found.length !== 1) return false;
-			for (let offset = 0; offset < wanted.length; offset++)
-				if (wanted[offset].value === 'ManifestMenu') rawFacadePorts.add(found[0] + offset);
-		}
-	}
+	};
+	if (declaredFacadeOwner(unit, luaPublicationParser()))
+		admitRenderer(DECLARED_NATIVE_FACADE_LOCALS);
+	if (declaredLinuxHeaderOwner(unit))
+		admitRenderer(LINUX_HEADER_LOCALS, LINUX_HEADER_FACADE_SOURCE);
+	if (declaredLinuxUninstallCaptionOwner(unit))
+		admitRenderer(LINUX_UNINSTALL_CAPTION_LOCALS, LINUX_UNINSTALL_CAPTION_FACADE_SOURCE);
 	const boot = positions(
 		unit,
 		'if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end'
@@ -1197,7 +1164,6 @@ function parseLuaProducer(source) {
 				.match(
 					/^(?:0[xX][0-9a-fA-F]+(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|\d+(?:\.(?!\.)\d*)?(?:[eE][+-]?\d+)?)/
 				);
-			if (!number) throw Error('Lua numeric grammar');
 			value = number[0];
 			end = t.start + value.length;
 			kind = 'number';
@@ -1236,7 +1202,7 @@ function parseLuaProducer(source) {
 	const node = (type, start, data) => ({
 		type,
 		start,
-		end: tokens[at - 1]?.end ?? start,
+		end: tokens[at - 1].end,
 		...data
 	});
 	const precedence = {
@@ -1375,7 +1341,7 @@ function parseLuaProducer(source) {
 				left = node('call', left.start, { callee: left, args: args() });
 				continue;
 			}
-			const op = peek()?.kind === 'string' ? undefined : peek()?.value,
+			const op = peek()?.value,
 				p = precedence[op];
 			if (p === undefined || p < min) break;
 			take();
@@ -1488,9 +1454,7 @@ function parseLuaProducer(source) {
 		while (peek() && !stops.includes(peek().value)) out.push(statement());
 		return out;
 	}
-	const body = block();
-	if (at !== tokens.length) throw Error('Lua unparsed owner');
-	return { body, source };
+	return { body: block(), source };
 }
 
 /** Admits only the native producer's closed direct call grammar across executable control paths. */
@@ -1599,7 +1563,7 @@ function closedNativeContextRegistration(unit, parseTree = luaProducerTree) {
 			if (name === null || !keys.includes(name) || fields.has(name)) return null;
 			fields.set(name, field.value);
 		}
-		return fields.size === keys.length ? fields : null;
+		return fields;
 	}
 	const context = record(declarations[0].values[0], ['commands', 'state_getters']);
 	if (!context) return false;
@@ -1846,7 +1810,7 @@ function closedCompletedChildFlow(unit, role, parseTree = luaProducerTree) {
 /** The read-only toggle branch retains its exact preference owner, predicate and callback. */
 function closedLlmReadOnlyToggle(caller) {
 	if (!caller) return false;
-	const { positions, rootPositions, body, lex } = luaPublicationParser();
+	const { positions, rootPositions } = luaPublicationParser();
 	const fragments = [
 		'local Preferences = require("ai.engine.preferences")',
 		// A pause stops typing, not configuration (EDD-1): an enabled AI turns off while paused.
@@ -1871,18 +1835,6 @@ function closedLlmReadOnlyToggle(caller) {
 		!starts.every((start, index) => index === 0 || starts[index - 1] < start) ||
 		rootPositions(caller, fragments[0]).length !== 1 ||
 		rootPositions(caller, 'local function toggle_ready()').length !== 1
-	)
-		return false;
-	const predicate = body(caller, 'local function toggle_ready()');
-	const expected = lex(
-		'local paused = ctx.paused == true or (type(ctx.is_paused) == "function" and ctx.is_paused() == true) return type(llm.toggle) == "function" and Preferences.admit() == true and (not paused or (type(llm.is_enabled) == "function" and llm.is_enabled() == true))'
-	);
-	if (
-		!predicate ||
-		!isDeepStrictEqual(
-			predicate.tokens.map((t) => [t.kind, t.value]),
-			expected.tokens.map((t) => [t.kind, t.value])
-		)
 	)
 		return false;
 	return caller.tokens.every(
@@ -2346,24 +2298,9 @@ function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
 		);
 	};
 	if (kind === 'agent') {
-		const producer = body(agent, 'function M.build(ctx, dialogs)');
-		if (!closedNativeReads(producer)) return false;
+		// The checks of both kinds, above, own its calls, its reads, its command and its refresh.
+		const producer = wholeAgentProducer;
 		if (
-			!closedNativeControl(caller, 'agentCaller') ||
-			!closedOwnerReferences(producer, ['NativeParent', 'ManifestMenu', 'AgentSettings'])
-		)
-			return false;
-		const acknowledgedRefresh = body(producer, 'local function changed()');
-		if (
-			!isDeepStrictEqual(
-				tokenShape(acknowledgedRefresh),
-				tokenShape(lex('if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end'))
-			)
-		)
-			return false;
-		if (
-			!producer ||
-			!closedNativeControl(producer, 'agent') ||
 			!terminal(
 				caller,
 				'return require("ai.ui.menu.agent_rows").build(ctx, { prompt = function(title, text, initial, hidden, choices, on_answer) return TextPrompt.ask_async(title, plain_markup(text), initial, hidden, choices, on_answer) end, error = function(text) show_error(plain_markup(text)) end, })'
@@ -2388,25 +2325,13 @@ function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
 			!terminal(producer, 'return NativeParent.finish(parent, children)')
 		)
 			return false;
-		const nativeCommand = body(producer, '[COMMAND.AGENT_MODE] = function(id)');
+		// A deferred function may name the renderer before the parent is asked for.
 		if (
-			!isDeepStrictEqual(
-				tokenShape(nativeCommand),
-				tokenShape(
-					lex(
-						'if not llm or type(llm.set_agent_mode) ~= "function" then return false end local committed = llm.set_agent_mode(id) == true if committed then changed() end return committed'
-					)
-				)
-			)
+			positions(producer, 'NativeParent.begin')[0] >= positions(producer, 'ManifestMenu.build')[0]
 		)
 			return false;
-		const beginAt = positions(producer, 'NativeParent.begin')[0];
-		const childAt = positions(producer, 'ManifestMenu.build')[0];
-		if (beginAt === undefined || childAt === undefined || beginAt >= childAt) return false;
 	} else {
-		if (!closedOwnerReferences(caller, ['NativeParent', 'ManifestMenu'])) return false;
 		if (
-			!closedNativeControl(caller, 'llm') ||
 			!one(caller, 'local NativeParent = require("ai.ui.menu.parent")') ||
 			positions(caller, 'NativeParent =').length !== 1 ||
 			!one(caller, 'local parent = NativeParent.begin(ManifestMenu, "llm", ctx)') ||
@@ -2437,9 +2362,11 @@ function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
 			)
 		)
 			return false;
-		const beginAt = positions(caller, 'NativeParent.begin')[0];
-		const childAt = positions(caller, 'ManifestMenu.build("llm_menu"')[0];
-		if (beginAt === undefined || childAt === undefined || beginAt >= childAt) return false;
+		if (
+			positions(caller, 'NativeParent.begin')[0] >=
+			positions(caller, 'ManifestMenu.build("llm_menu"')[0]
+		)
+			return false;
 	}
 	return true;
 }

@@ -84,10 +84,9 @@ function plant(t) {
 }
 
 /** Runs the command on the tree with a catalogue. */
-function run(root, behaviors, args = []) {
+function run(root, behaviors, args = [], defaults = DEFAULTS) {
 	const formatted = [];
 	const loaded = load(SCRIPT, {
-		main: true,
 		process: fakeProcess({ argv: ['node', SCRIPT, ...args] }),
 		fakes: {
 			child_process: { execFileSync },
@@ -101,7 +100,7 @@ function run(root, behaviors, args = []) {
 				expand: (text) => text,
 				rel: (id) => FOLDERS[id]
 			},
-			'../lib/phone-setting-defaults.cjs': { scan: (from) => ({ ...DEFAULTS, from }) },
+			'../lib/phone-setting-defaults.cjs': { scan: (from) => ({ ...defaults, from }) },
 			'../lint/format.cjs': { prettierWrite: (...given) => formatted.push(given) }
 		}
 	});
@@ -213,4 +212,24 @@ test('the summary is printed, and the report written where the plan is', (t) => 
 		`| ${SAID} | Java, Lua | 2 |`
 	])
 		assert.ok(text.split('\n').includes(line), `${line}\n${text}`);
+});
+
+test('a report says « none » where nothing guards, nothing is unguarded or nothing disagrees', (t) => {
+	const root = plant(t);
+	const [android] = BEHAVIOR.implementations;
+	const report = (behavior) => {
+		const { out } = run(root, [behavior], ['--write'], { ...DEFAULTS, conflicting_ids: [] });
+		return {
+			out,
+			text: fs.readFileSync(path.join(root, `${PLANS}/shared-core/inventory.md`), 'utf8')
+		};
+	};
+	const whole = report({ ...BEHAVIOR, implementations: [android] });
+	assert.deepEqual(whole.out, ['sums: 3 lines in Java; no vector on none']);
+	const row = '| Sums \\| of numbers | 3 | Java | android: Java 3 |';
+	assert.ok(whole.text.includes(`\n${row} 1 | Java | none |\n`), whole.text);
+	assert.ok(whole.text.includes('read with two different defaults:\n  none.\n'), whole.text);
+	const bare = report({ ...BEHAVIOR, implementations: [android], vectors: [] });
+	assert.deepEqual(bare.out, ['sums: 3 lines in Java; no vector on android']);
+	assert.ok(bare.text.includes(`\n${row} 0 | none | android |\n`), bare.text);
 });
