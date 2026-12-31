@@ -20,7 +20,7 @@ if ($CorpusPath -eq '') {
 	$CorpusPath = Join-Path $RepoRoot 'apps\ergoptia\src\common\tests\corpus\keep_awake\auto_click_match_vectors.json'
 }
 if ($RefusalPath -eq '') {
-	$RefusalPath = Join-Path $RepoRoot 'apps\ergoptia\src\common\tests\corpus\keep_awake\auto_click_refusal_vectors.json'
+	$RefusalPath = Join-Path (Split-Path $CorpusPath -Parent) 'auto_click_refusal_vectors.json'
 }
 foreach ($Path in @($AssemblyPath, $CorpusPath, $RefusalPath)) {
 	if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "The replay input is missing: $Path." }
