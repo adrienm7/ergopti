@@ -1,0 +1,1925 @@
+{
+	"description": "Questions drawn by codegen-quick-times.cjs, at the instant of quick_times.cases.json: every text of « typed » asks the same and has the one answer « expected ». Do not edit; run the tool.",
+	"vectors": [
+		{
+			"language": "fr",
+			"typed": [
+				"8 h Bogota à Helsinki =",
+				"8 h à Bogota à Helsinki =",
+				"8 h Bogota Helsinki =",
+				"à Helsinki 8 h Bogota =",
+				"8 h à Bogota, quelle heure à Helsinki =",
+				"quelle heure à Helsinki quand il est 8 h à Bogota ? =",
+				"quand il est 8 h à Bogota quelle heure est-il à Helsinki =",
+				"8 h Bogota -> Helsinki =",
+				"heure Helsinki 8 h Bogota=",
+				"combien de 8 h Bogota à Helsinki =",
+				"8 h heure de Bogota en heure de Helsinki ="
+			],
+			"expected": "15:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"10 h 15 Madrid à Séoul =",
+				"10 h 15 à Madrid à Séoul =",
+				"10 h 15 Madrid Séoul =",
+				"à Séoul 10 h 15 Madrid =",
+				"10 h 15 à Madrid, quelle heure à Séoul =",
+				"quelle heure à Séoul quand il est 10 h 15 à Madrid ? =",
+				"quand il est 10 h 15 à Madrid quelle heure est-il à Séoul =",
+				"10 h 15 Madrid -> Séoul =",
+				"heure Séoul 10 h 15 Madrid=",
+				"combien de 10 h 15 Madrid à Séoul =",
+				"10 h 15 heure de Madrid en heure de Séoul ="
+			],
+			"expected": "18:15"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"4 h 30 Sydney à Auckland =",
+				"4 h 30 à Sydney à Auckland =",
+				"4 h 30 Sydney Auckland =",
+				"à Auckland 4 h 30 Sydney =",
+				"4 h 30 à Sydney, quelle heure à Auckland =",
+				"quelle heure à Auckland quand il est 4 h 30 à Sydney ? =",
+				"quand il est 4 h 30 à Sydney quelle heure est-il à Auckland =",
+				"4 h 30 Sydney -> Auckland =",
+				"heure Auckland 4 h 30 Sydney=",
+				"combien de 4 h 30 Sydney à Auckland =",
+				"4 h 30 heure de Sydney en heure de Auckland ="
+			],
+			"expected": "06:30"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"4 h 15 Mumbai à Berlin =",
+				"4 h 15 à Mumbai à Berlin =",
+				"4 h 15 Mumbai Berlin =",
+				"à Berlin 4 h 15 Mumbai =",
+				"4 h 15 à Mumbai, quelle heure à Berlin =",
+				"quelle heure à Berlin quand il est 4 h 15 à Mumbai ? =",
+				"quand il est 4 h 15 à Mumbai quelle heure est-il à Berlin =",
+				"4 h 15 Mumbai -> Berlin =",
+				"heure Berlin 4 h 15 Mumbai=",
+				"combien de 4 h 15 Mumbai à Berlin =",
+				"4 h 15 heure de Mumbai en heure de Berlin ="
+			],
+			"expected": "23:45 (hier)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"10 h Montréal à Pékin =",
+				"10 h à Montréal à Pékin =",
+				"10 h Montréal Pékin =",
+				"à Pékin 10 h Montréal =",
+				"10 h à Montréal, quelle heure à Pékin =",
+				"quelle heure à Pékin quand il est 10 h à Montréal ? =",
+				"quand il est 10 h à Montréal quelle heure est-il à Pékin =",
+				"10 h Montréal -> Pékin =",
+				"heure Pékin 10 h Montréal=",
+				"combien de 10 h Montréal à Pékin =",
+				"10 h heure de Montréal en heure de Pékin ="
+			],
+			"expected": "23:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"17 h New York à Johannesburg =",
+				"17 h à New York à Johannesburg =",
+				"17 h New York Johannesburg =",
+				"à Johannesburg 17 h New York =",
+				"17 h à New York, quelle heure à Johannesburg =",
+				"quelle heure à Johannesburg quand il est 17 h à New York ? =",
+				"quand il est 17 h à New York quelle heure est-il à Johannesburg =",
+				"17 h New York -> Johannesburg =",
+				"heure Johannesburg 17 h New York=",
+				"combien de 17 h New York à Johannesburg =",
+				"17 h heure de New York en heure de Johannesburg ="
+			],
+			"expected": "00:00 (demain)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"21 h Helsinki à Mumbai =",
+				"21 h à Helsinki à Mumbai =",
+				"21 h Helsinki Mumbai =",
+				"à Mumbai 21 h Helsinki =",
+				"21 h à Helsinki, quelle heure à Mumbai =",
+				"quelle heure à Mumbai quand il est 21 h à Helsinki ? =",
+				"quand il est 21 h à Helsinki quelle heure est-il à Mumbai =",
+				"21 h Helsinki -> Mumbai =",
+				"heure Mumbai 21 h Helsinki=",
+				"combien de 21 h Helsinki à Mumbai =",
+				"21 h heure de Helsinki en heure de Mumbai ="
+			],
+			"expected": "00:30 (demain)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3 h 15 Tokyo à Auckland =",
+				"3 h 15 à Tokyo à Auckland =",
+				"3 h 15 Tokyo Auckland =",
+				"à Auckland 3 h 15 Tokyo =",
+				"3 h 15 à Tokyo, quelle heure à Auckland =",
+				"quelle heure à Auckland quand il est 3 h 15 à Tokyo ? =",
+				"quand il est 3 h 15 à Tokyo quelle heure est-il à Auckland =",
+				"3 h 15 Tokyo -> Auckland =",
+				"heure Auckland 3 h 15 Tokyo=",
+				"combien de 3 h 15 Tokyo à Auckland =",
+				"3 h 15 heure de Tokyo en heure de Auckland ="
+			],
+			"expected": "07:15"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"16 h Johannesburg à Rome =",
+				"16 h à Johannesburg à Rome =",
+				"16 h Johannesburg Rome =",
+				"à Rome 16 h Johannesburg =",
+				"16 h à Johannesburg, quelle heure à Rome =",
+				"quelle heure à Rome quand il est 16 h à Johannesburg ? =",
+				"quand il est 16 h à Johannesburg quelle heure est-il à Rome =",
+				"16 h Johannesburg -> Rome =",
+				"heure Rome 16 h Johannesburg=",
+				"combien de 16 h Johannesburg à Rome =",
+				"16 h heure de Johannesburg en heure de Rome ="
+			],
+			"expected": "15:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"14 h 45 Rome à Chicago =",
+				"14 h 45 à Rome à Chicago =",
+				"14 h 45 Rome Chicago =",
+				"à Chicago 14 h 45 Rome =",
+				"14 h 45 à Rome, quelle heure à Chicago =",
+				"quelle heure à Chicago quand il est 14 h 45 à Rome ? =",
+				"quand il est 14 h 45 à Rome quelle heure est-il à Chicago =",
+				"14 h 45 Rome -> Chicago =",
+				"heure Chicago 14 h 45 Rome=",
+				"combien de 14 h 45 Rome à Chicago =",
+				"14 h 45 heure de Rome en heure de Chicago ="
+			],
+			"expected": "07:45"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0 h 30 Lagos à New York =",
+				"0 h 30 à Lagos à New York =",
+				"0 h 30 Lagos New York =",
+				"à New York 0 h 30 Lagos =",
+				"0 h 30 à Lagos, quelle heure à New York =",
+				"quelle heure à New York quand il est 0 h 30 à Lagos ? =",
+				"quand il est 0 h 30 à Lagos quelle heure est-il à New York =",
+				"0 h 30 Lagos -> New York =",
+				"heure New York 0 h 30 Lagos=",
+				"combien de 0 h 30 Lagos à New York =",
+				"0 h 30 heure de Lagos en heure de New York ="
+			],
+			"expected": "18:30 (hier)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"6 h Madrid à Montréal =",
+				"6 h à Madrid à Montréal =",
+				"6 h Madrid Montréal =",
+				"à Montréal 6 h Madrid =",
+				"6 h à Madrid, quelle heure à Montréal =",
+				"quelle heure à Montréal quand il est 6 h à Madrid ? =",
+				"quand il est 6 h à Madrid quelle heure est-il à Montréal =",
+				"6 h Madrid -> Montréal =",
+				"heure Montréal 6 h Madrid=",
+				"combien de 6 h Madrid à Montréal =",
+				"6 h heure de Madrid en heure de Montréal ="
+			],
+			"expected": "00:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"11 h 45 Lagos à New York =",
+				"11 h 45 à Lagos à New York =",
+				"11 h 45 Lagos New York =",
+				"à New York 11 h 45 Lagos =",
+				"11 h 45 à Lagos, quelle heure à New York =",
+				"quelle heure à New York quand il est 11 h 45 à Lagos ? =",
+				"quand il est 11 h 45 à Lagos quelle heure est-il à New York =",
+				"11 h 45 Lagos -> New York =",
+				"heure New York 11 h 45 Lagos=",
+				"combien de 11 h 45 Lagos à New York =",
+				"11 h 45 heure de Lagos en heure de New York ="
+			],
+			"expected": "05:45"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 h Chicago à Lima =",
+				"2 h à Chicago à Lima =",
+				"2 h Chicago Lima =",
+				"à Lima 2 h Chicago =",
+				"2 h à Chicago, quelle heure à Lima =",
+				"quelle heure à Lima quand il est 2 h à Chicago ? =",
+				"quand il est 2 h à Chicago quelle heure est-il à Lima =",
+				"2 h Chicago -> Lima =",
+				"heure Lima 2 h Chicago=",
+				"combien de 2 h Chicago à Lima =",
+				"2 h heure de Chicago en heure de Lima ="
+			],
+			"expected": "03:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"17 h Berlin à Bogota =",
+				"17 h à Berlin à Bogota =",
+				"17 h Berlin Bogota =",
+				"à Bogota 17 h Berlin =",
+				"17 h à Berlin, quelle heure à Bogota =",
+				"quelle heure à Bogota quand il est 17 h à Berlin ? =",
+				"quand il est 17 h à Berlin quelle heure est-il à Bogota =",
+				"17 h Berlin -> Bogota =",
+				"heure Bogota 17 h Berlin=",
+				"combien de 17 h Berlin à Bogota =",
+				"17 h heure de Berlin en heure de Bogota ="
+			],
+			"expected": "11:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"9 h Auckland à Bangkok =",
+				"9 h à Auckland à Bangkok =",
+				"9 h Auckland Bangkok =",
+				"à Bangkok 9 h Auckland =",
+				"9 h à Auckland, quelle heure à Bangkok =",
+				"quelle heure à Bangkok quand il est 9 h à Auckland ? =",
+				"quand il est 9 h à Auckland quelle heure est-il à Bangkok =",
+				"9 h Auckland -> Bangkok =",
+				"heure Bangkok 9 h Auckland=",
+				"combien de 9 h Auckland à Bangkok =",
+				"9 h heure de Auckland en heure de Bangkok ="
+			],
+			"expected": "03:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"17 h 30 Johannesburg à Singapour =",
+				"17 h 30 à Johannesburg à Singapour =",
+				"17 h 30 Johannesburg Singapour =",
+				"à Singapour 17 h 30 Johannesburg =",
+				"17 h 30 à Johannesburg, quelle heure à Singapour =",
+				"quelle heure à Singapour quand il est 17 h 30 à Johannesburg ? =",
+				"quand il est 17 h 30 à Johannesburg quelle heure est-il à Singapour =",
+				"17 h 30 Johannesburg -> Singapour =",
+				"heure Singapour 17 h 30 Johannesburg=",
+				"combien de 17 h 30 Johannesburg à Singapour =",
+				"17 h 30 heure de Johannesburg en heure de Singapour ="
+			],
+			"expected": "23:30"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 h New York à Madrid =",
+				"12 h à New York à Madrid =",
+				"12 h New York Madrid =",
+				"à Madrid 12 h New York =",
+				"12 h à New York, quelle heure à Madrid =",
+				"quelle heure à Madrid quand il est 12 h à New York ? =",
+				"quand il est 12 h à New York quelle heure est-il à Madrid =",
+				"12 h New York -> Madrid =",
+				"heure Madrid 12 h New York=",
+				"combien de 12 h New York à Madrid =",
+				"12 h heure de New York en heure de Madrid ="
+			],
+			"expected": "18:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"10 h 30 Helsinki à Mumbai =",
+				"10 h 30 à Helsinki à Mumbai =",
+				"10 h 30 Helsinki Mumbai =",
+				"à Mumbai 10 h 30 Helsinki =",
+				"10 h 30 à Helsinki, quelle heure à Mumbai =",
+				"quelle heure à Mumbai quand il est 10 h 30 à Helsinki ? =",
+				"quand il est 10 h 30 à Helsinki quelle heure est-il à Mumbai =",
+				"10 h 30 Helsinki -> Mumbai =",
+				"heure Mumbai 10 h 30 Helsinki=",
+				"combien de 10 h 30 Helsinki à Mumbai =",
+				"10 h 30 heure de Helsinki en heure de Mumbai ="
+			],
+			"expected": "14:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"16 h 15 Séoul à Lima =",
+				"16 h 15 à Séoul à Lima =",
+				"16 h 15 Séoul Lima =",
+				"à Lima 16 h 15 Séoul =",
+				"16 h 15 à Séoul, quelle heure à Lima =",
+				"quelle heure à Lima quand il est 16 h 15 à Séoul ? =",
+				"quand il est 16 h 15 à Séoul quelle heure est-il à Lima =",
+				"16 h 15 Séoul -> Lima =",
+				"heure Lima 16 h 15 Séoul=",
+				"combien de 16 h 15 Séoul à Lima =",
+				"16 h 15 heure de Séoul en heure de Lima ="
+			],
+			"expected": "02:15"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"18 h 30 Dubaï à Singapour =",
+				"18 h 30 à Dubaï à Singapour =",
+				"18 h 30 Dubaï Singapour =",
+				"à Singapour 18 h 30 Dubaï =",
+				"18 h 30 à Dubaï, quelle heure à Singapour =",
+				"quelle heure à Singapour quand il est 18 h 30 à Dubaï ? =",
+				"quand il est 18 h 30 à Dubaï quelle heure est-il à Singapour =",
+				"18 h 30 Dubaï -> Singapour =",
+				"heure Singapour 18 h 30 Dubaï=",
+				"combien de 18 h 30 Dubaï à Singapour =",
+				"18 h 30 heure de Dubaï en heure de Singapour ="
+			],
+			"expected": "22:30"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 h 30 Tokyo à Los Angeles =",
+				"12 h 30 à Tokyo à Los Angeles =",
+				"12 h 30 Tokyo Los Angeles =",
+				"à Los Angeles 12 h 30 Tokyo =",
+				"12 h 30 à Tokyo, quelle heure à Los Angeles =",
+				"quelle heure à Los Angeles quand il est 12 h 30 à Tokyo ? =",
+				"quand il est 12 h 30 à Tokyo quelle heure est-il à Los Angeles =",
+				"12 h 30 Tokyo -> Los Angeles =",
+				"heure Los Angeles 12 h 30 Tokyo=",
+				"combien de 12 h 30 Tokyo à Los Angeles =",
+				"12 h 30 heure de Tokyo en heure de Los Angeles ="
+			],
+			"expected": "19:30 (hier)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 h Pékin à Lagos =",
+				"5 h à Pékin à Lagos =",
+				"5 h Pékin Lagos =",
+				"à Lagos 5 h Pékin =",
+				"5 h à Pékin, quelle heure à Lagos =",
+				"quelle heure à Lagos quand il est 5 h à Pékin ? =",
+				"quand il est 5 h à Pékin quelle heure est-il à Lagos =",
+				"5 h Pékin -> Lagos =",
+				"heure Lagos 5 h Pékin=",
+				"combien de 5 h Pékin à Lagos =",
+				"5 h heure de Pékin en heure de Lagos ="
+			],
+			"expected": "22:00 (hier)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"0 h 30 Dubaï à Johannesburg =",
+				"0 h 30 à Dubaï à Johannesburg =",
+				"0 h 30 Dubaï Johannesburg =",
+				"à Johannesburg 0 h 30 Dubaï =",
+				"0 h 30 à Dubaï, quelle heure à Johannesburg =",
+				"quelle heure à Johannesburg quand il est 0 h 30 à Dubaï ? =",
+				"quand il est 0 h 30 à Dubaï quelle heure est-il à Johannesburg =",
+				"0 h 30 Dubaï -> Johannesburg =",
+				"heure Johannesburg 0 h 30 Dubaï=",
+				"combien de 0 h 30 Dubaï à Johannesburg =",
+				"0 h 30 heure de Dubaï en heure de Johannesburg ="
+			],
+			"expected": "22:30 (hier)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"18 h 15 Singapour à Chicago =",
+				"18 h 15 à Singapour à Chicago =",
+				"18 h 15 Singapour Chicago =",
+				"à Chicago 18 h 15 Singapour =",
+				"18 h 15 à Singapour, quelle heure à Chicago =",
+				"quelle heure à Chicago quand il est 18 h 15 à Singapour ? =",
+				"quand il est 18 h 15 à Singapour quelle heure est-il à Chicago =",
+				"18 h 15 Singapour -> Chicago =",
+				"heure Chicago 18 h 15 Singapour=",
+				"combien de 18 h 15 Singapour à Chicago =",
+				"18 h 15 heure de Singapour en heure de Chicago ="
+			],
+			"expected": "04:15"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 h Lima à Pékin =",
+				"5 h à Lima à Pékin =",
+				"5 h Lima Pékin =",
+				"à Pékin 5 h Lima =",
+				"5 h à Lima, quelle heure à Pékin =",
+				"quelle heure à Pékin quand il est 5 h à Lima ? =",
+				"quand il est 5 h à Lima quelle heure est-il à Pékin =",
+				"5 h Lima -> Pékin =",
+				"heure Pékin 5 h Lima=",
+				"combien de 5 h Lima à Pékin =",
+				"5 h heure de Lima en heure de Pékin ="
+			],
+			"expected": "18:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"15 h 45 Montréal à Mumbai =",
+				"15 h 45 à Montréal à Mumbai =",
+				"15 h 45 Montréal Mumbai =",
+				"à Mumbai 15 h 45 Montréal =",
+				"15 h 45 à Montréal, quelle heure à Mumbai =",
+				"quelle heure à Mumbai quand il est 15 h 45 à Montréal ? =",
+				"quand il est 15 h 45 à Montréal quelle heure est-il à Mumbai =",
+				"15 h 45 Montréal -> Mumbai =",
+				"heure Mumbai 15 h 45 Montréal=",
+				"combien de 15 h 45 Montréal à Mumbai =",
+				"15 h 45 heure de Montréal en heure de Mumbai ="
+			],
+			"expected": "02:15 (demain)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"17 h Johannesburg à Lagos =",
+				"17 h à Johannesburg à Lagos =",
+				"17 h Johannesburg Lagos =",
+				"à Lagos 17 h Johannesburg =",
+				"17 h à Johannesburg, quelle heure à Lagos =",
+				"quelle heure à Lagos quand il est 17 h à Johannesburg ? =",
+				"quand il est 17 h à Johannesburg quelle heure est-il à Lagos =",
+				"17 h Johannesburg -> Lagos =",
+				"heure Lagos 17 h Johannesburg=",
+				"combien de 17 h Johannesburg à Lagos =",
+				"17 h heure de Johannesburg en heure de Lagos ="
+			],
+			"expected": "16:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"4 h 15 Lagos à Londres =",
+				"4 h 15 à Lagos à Londres =",
+				"4 h 15 Lagos Londres =",
+				"à Londres 4 h 15 Lagos =",
+				"4 h 15 à Lagos, quelle heure à Londres =",
+				"quelle heure à Londres quand il est 4 h 15 à Lagos ? =",
+				"quand il est 4 h 15 à Lagos quelle heure est-il à Londres =",
+				"4 h 15 Lagos -> Londres =",
+				"heure Londres 4 h 15 Lagos=",
+				"combien de 4 h 15 Lagos à Londres =",
+				"4 h 15 heure de Lagos en heure de Londres ="
+			],
+			"expected": "03:15"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"20 h New York à Chicago =",
+				"20 h à New York à Chicago =",
+				"20 h New York Chicago =",
+				"à Chicago 20 h New York =",
+				"20 h à New York, quelle heure à Chicago =",
+				"quelle heure à Chicago quand il est 20 h à New York ? =",
+				"quand il est 20 h à New York quelle heure est-il à Chicago =",
+				"20 h New York -> Chicago =",
+				"heure Chicago 20 h New York=",
+				"combien de 20 h New York à Chicago =",
+				"20 h heure de New York en heure de Chicago ="
+			],
+			"expected": "19:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"23 h Séoul à Athènes =",
+				"23 h à Séoul à Athènes =",
+				"23 h Séoul Athènes =",
+				"à Athènes 23 h Séoul =",
+				"23 h à Séoul, quelle heure à Athènes =",
+				"quelle heure à Athènes quand il est 23 h à Séoul ? =",
+				"quand il est 23 h à Séoul quelle heure est-il à Athènes =",
+				"23 h Séoul -> Athènes =",
+				"heure Athènes 23 h Séoul=",
+				"combien de 23 h Séoul à Athènes =",
+				"23 h heure de Séoul en heure de Athènes ="
+			],
+			"expected": "16:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"17 h Bogota à Lima =",
+				"17 h à Bogota à Lima =",
+				"17 h Bogota Lima =",
+				"à Lima 17 h Bogota =",
+				"17 h à Bogota, quelle heure à Lima =",
+				"quelle heure à Lima quand il est 17 h à Bogota ? =",
+				"quand il est 17 h à Bogota quelle heure est-il à Lima =",
+				"17 h Bogota -> Lima =",
+				"heure Lima 17 h Bogota=",
+				"combien de 17 h Bogota à Lima =",
+				"17 h heure de Bogota en heure de Lima ="
+			],
+			"expected": "17:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 h Auckland à Montréal =",
+				"12 h à Auckland à Montréal =",
+				"12 h Auckland Montréal =",
+				"à Montréal 12 h Auckland =",
+				"12 h à Auckland, quelle heure à Montréal =",
+				"quelle heure à Montréal quand il est 12 h à Auckland ? =",
+				"quand il est 12 h à Auckland quelle heure est-il à Montréal =",
+				"12 h Auckland -> Montréal =",
+				"heure Montréal 12 h Auckland=",
+				"combien de 12 h Auckland à Montréal =",
+				"12 h heure de Auckland en heure de Montréal ="
+			],
+			"expected": "18:00 (hier)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"11 h 45 Tokyo à Bangkok =",
+				"11 h 45 à Tokyo à Bangkok =",
+				"11 h 45 Tokyo Bangkok =",
+				"à Bangkok 11 h 45 Tokyo =",
+				"11 h 45 à Tokyo, quelle heure à Bangkok =",
+				"quelle heure à Bangkok quand il est 11 h 45 à Tokyo ? =",
+				"quand il est 11 h 45 à Tokyo quelle heure est-il à Bangkok =",
+				"11 h 45 Tokyo -> Bangkok =",
+				"heure Bangkok 11 h 45 Tokyo=",
+				"combien de 11 h 45 Tokyo à Bangkok =",
+				"11 h 45 heure de Tokyo en heure de Bangkok ="
+			],
+			"expected": "09:45"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"19 h 45 Mumbai à Singapour =",
+				"19 h 45 à Mumbai à Singapour =",
+				"19 h 45 Mumbai Singapour =",
+				"à Singapour 19 h 45 Mumbai =",
+				"19 h 45 à Mumbai, quelle heure à Singapour =",
+				"quelle heure à Singapour quand il est 19 h 45 à Mumbai ? =",
+				"quand il est 19 h 45 à Mumbai quelle heure est-il à Singapour =",
+				"19 h 45 Mumbai -> Singapour =",
+				"heure Singapour 19 h 45 Mumbai=",
+				"combien de 19 h 45 Mumbai à Singapour =",
+				"19 h 45 heure de Mumbai en heure de Singapour ="
+			],
+			"expected": "22:15"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"10 h Los Angeles à Sydney =",
+				"10 h à Los Angeles à Sydney =",
+				"10 h Los Angeles Sydney =",
+				"à Sydney 10 h Los Angeles =",
+				"10 h à Los Angeles, quelle heure à Sydney =",
+				"quelle heure à Sydney quand il est 10 h à Los Angeles ? =",
+				"quand il est 10 h à Los Angeles quelle heure est-il à Sydney =",
+				"10 h Los Angeles -> Sydney =",
+				"heure Sydney 10 h Los Angeles=",
+				"combien de 10 h Los Angeles à Sydney =",
+				"10 h heure de Los Angeles en heure de Sydney ="
+			],
+			"expected": "05:00 (demain)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"18 h 45 Bogota à Auckland =",
+				"18 h 45 à Bogota à Auckland =",
+				"18 h 45 Bogota Auckland =",
+				"à Auckland 18 h 45 Bogota =",
+				"18 h 45 à Bogota, quelle heure à Auckland =",
+				"quelle heure à Auckland quand il est 18 h 45 à Bogota ? =",
+				"quand il est 18 h 45 à Bogota quelle heure est-il à Auckland =",
+				"18 h 45 Bogota -> Auckland =",
+				"heure Auckland 18 h 45 Bogota=",
+				"combien de 18 h 45 Bogota à Auckland =",
+				"18 h 45 heure de Bogota en heure de Auckland ="
+			],
+			"expected": "12:45 (demain)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 h Bangkok à Lagos =",
+				"2 h à Bangkok à Lagos =",
+				"2 h Bangkok Lagos =",
+				"à Lagos 2 h Bangkok =",
+				"2 h à Bangkok, quelle heure à Lagos =",
+				"quelle heure à Lagos quand il est 2 h à Bangkok ? =",
+				"quand il est 2 h à Bangkok quelle heure est-il à Lagos =",
+				"2 h Bangkok -> Lagos =",
+				"heure Lagos 2 h Bangkok=",
+				"combien de 2 h Bangkok à Lagos =",
+				"2 h heure de Bangkok en heure de Lagos ="
+			],
+			"expected": "20:00 (hier)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"12 h Mumbai à Johannesburg =",
+				"12 h à Mumbai à Johannesburg =",
+				"12 h Mumbai Johannesburg =",
+				"à Johannesburg 12 h Mumbai =",
+				"12 h à Mumbai, quelle heure à Johannesburg =",
+				"quelle heure à Johannesburg quand il est 12 h à Mumbai ? =",
+				"quand il est 12 h à Mumbai quelle heure est-il à Johannesburg =",
+				"12 h Mumbai -> Johannesburg =",
+				"heure Johannesburg 12 h Mumbai=",
+				"combien de 12 h Mumbai à Johannesburg =",
+				"12 h heure de Mumbai en heure de Johannesburg ="
+			],
+			"expected": "08:30"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 h Singapour à Pékin =",
+				"5 h à Singapour à Pékin =",
+				"5 h Singapour Pékin =",
+				"à Pékin 5 h Singapour =",
+				"5 h à Singapour, quelle heure à Pékin =",
+				"quelle heure à Pékin quand il est 5 h à Singapour ? =",
+				"quand il est 5 h à Singapour quelle heure est-il à Pékin =",
+				"5 h Singapour -> Pékin =",
+				"heure Pékin 5 h Singapour=",
+				"combien de 5 h Singapour à Pékin =",
+				"5 h heure de Singapour en heure de Pékin ="
+			],
+			"expected": "05:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"15 h 30 Auckland à Nairobi =",
+				"15 h 30 à Auckland à Nairobi =",
+				"15 h 30 Auckland Nairobi =",
+				"à Nairobi 15 h 30 Auckland =",
+				"15 h 30 à Auckland, quelle heure à Nairobi =",
+				"quelle heure à Nairobi quand il est 15 h 30 à Auckland ? =",
+				"quand il est 15 h 30 à Auckland quelle heure est-il à Nairobi =",
+				"15 h 30 Auckland -> Nairobi =",
+				"heure Nairobi 15 h 30 Auckland=",
+				"combien de 15 h 30 Auckland à Nairobi =",
+				"15 h 30 heure de Auckland en heure de Nairobi ="
+			],
+			"expected": "05:30"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"21 h Los Angeles à Paris =",
+				"21 h à Los Angeles à Paris =",
+				"21 h Los Angeles Paris =",
+				"à Paris 21 h Los Angeles =",
+				"21 h à Los Angeles, quelle heure à Paris =",
+				"quelle heure à Paris quand il est 21 h à Los Angeles ? =",
+				"quand il est 21 h à Los Angeles quelle heure est-il à Paris =",
+				"21 h Los Angeles -> Paris =",
+				"heure Paris 21 h Los Angeles=",
+				"combien de 21 h Los Angeles à Paris =",
+				"21 h heure de Los Angeles en heure de Paris ="
+			],
+			"expected": "06:00 (demain)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"13 h Lagos à Bogota =",
+				"13 h à Lagos à Bogota =",
+				"13 h Lagos Bogota =",
+				"à Bogota 13 h Lagos =",
+				"13 h à Lagos, quelle heure à Bogota =",
+				"quelle heure à Bogota quand il est 13 h à Lagos ? =",
+				"quand il est 13 h à Lagos quelle heure est-il à Bogota =",
+				"13 h Lagos -> Bogota =",
+				"heure Bogota 13 h Lagos=",
+				"combien de 13 h Lagos à Bogota =",
+				"13 h heure de Lagos en heure de Bogota ="
+			],
+			"expected": "07:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"8 h 45 Singapour à Johannesburg =",
+				"8 h 45 à Singapour à Johannesburg =",
+				"8 h 45 Singapour Johannesburg =",
+				"à Johannesburg 8 h 45 Singapour =",
+				"8 h 45 à Singapour, quelle heure à Johannesburg =",
+				"quelle heure à Johannesburg quand il est 8 h 45 à Singapour ? =",
+				"quand il est 8 h 45 à Singapour quelle heure est-il à Johannesburg =",
+				"8 h 45 Singapour -> Johannesburg =",
+				"heure Johannesburg 8 h 45 Singapour=",
+				"combien de 8 h 45 Singapour à Johannesburg =",
+				"8 h 45 heure de Singapour en heure de Johannesburg ="
+			],
+			"expected": "02:45"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"19 h Rome à Berlin =",
+				"19 h à Rome à Berlin =",
+				"19 h Rome Berlin =",
+				"à Berlin 19 h Rome =",
+				"19 h à Rome, quelle heure à Berlin =",
+				"quelle heure à Berlin quand il est 19 h à Rome ? =",
+				"quand il est 19 h à Rome quelle heure est-il à Berlin =",
+				"19 h Rome -> Berlin =",
+				"heure Berlin 19 h Rome=",
+				"combien de 19 h Rome à Berlin =",
+				"19 h heure de Rome en heure de Berlin ="
+			],
+			"expected": "19:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"19 h 15 Chicago à Londres =",
+				"19 h 15 à Chicago à Londres =",
+				"19 h 15 Chicago Londres =",
+				"à Londres 19 h 15 Chicago =",
+				"19 h 15 à Chicago, quelle heure à Londres =",
+				"quelle heure à Londres quand il est 19 h 15 à Chicago ? =",
+				"quand il est 19 h 15 à Chicago quelle heure est-il à Londres =",
+				"19 h 15 Chicago -> Londres =",
+				"heure Londres 19 h 15 Chicago=",
+				"combien de 19 h 15 Chicago à Londres =",
+				"19 h 15 heure de Chicago en heure de Londres ="
+			],
+			"expected": "01:15 (demain)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"2 h Athènes à Montréal =",
+				"2 h à Athènes à Montréal =",
+				"2 h Athènes Montréal =",
+				"à Montréal 2 h Athènes =",
+				"2 h à Athènes, quelle heure à Montréal =",
+				"quelle heure à Montréal quand il est 2 h à Athènes ? =",
+				"quand il est 2 h à Athènes quelle heure est-il à Montréal =",
+				"2 h Athènes -> Montréal =",
+				"heure Montréal 2 h Athènes=",
+				"combien de 2 h Athènes à Montréal =",
+				"2 h heure de Athènes en heure de Montréal ="
+			],
+			"expected": "19:00 (hier)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"17 h Athènes à Rome =",
+				"17 h à Athènes à Rome =",
+				"17 h Athènes Rome =",
+				"à Rome 17 h Athènes =",
+				"17 h à Athènes, quelle heure à Rome =",
+				"quelle heure à Rome quand il est 17 h à Athènes ? =",
+				"quand il est 17 h à Athènes quelle heure est-il à Rome =",
+				"17 h Athènes -> Rome =",
+				"heure Rome 17 h Athènes=",
+				"combien de 17 h Athènes à Rome =",
+				"17 h heure de Athènes en heure de Rome ="
+			],
+			"expected": "16:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3 h 15 Bangkok à Mumbai =",
+				"3 h 15 à Bangkok à Mumbai =",
+				"3 h 15 Bangkok Mumbai =",
+				"à Mumbai 3 h 15 Bangkok =",
+				"3 h 15 à Bangkok, quelle heure à Mumbai =",
+				"quelle heure à Mumbai quand il est 3 h 15 à Bangkok ? =",
+				"quand il est 3 h 15 à Bangkok quelle heure est-il à Mumbai =",
+				"3 h 15 Bangkok -> Mumbai =",
+				"heure Mumbai 3 h 15 Bangkok=",
+				"combien de 3 h 15 Bangkok à Mumbai =",
+				"3 h 15 heure de Bangkok en heure de Mumbai ="
+			],
+			"expected": "01:45"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"19 h Helsinki à Singapour =",
+				"19 h à Helsinki à Singapour =",
+				"19 h Helsinki Singapour =",
+				"à Singapour 19 h Helsinki =",
+				"19 h à Helsinki, quelle heure à Singapour =",
+				"quelle heure à Singapour quand il est 19 h à Helsinki ? =",
+				"quand il est 19 h à Helsinki quelle heure est-il à Singapour =",
+				"19 h Helsinki -> Singapour =",
+				"heure Singapour 19 h Helsinki=",
+				"combien de 19 h Helsinki à Singapour =",
+				"19 h heure de Helsinki en heure de Singapour ="
+			],
+			"expected": "01:00 (demain)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3 h 45 Londres à Bangkok =",
+				"3 h 45 à Londres à Bangkok =",
+				"3 h 45 Londres Bangkok =",
+				"à Bangkok 3 h 45 Londres =",
+				"3 h 45 à Londres, quelle heure à Bangkok =",
+				"quelle heure à Bangkok quand il est 3 h 45 à Londres ? =",
+				"quand il est 3 h 45 à Londres quelle heure est-il à Bangkok =",
+				"3 h 45 Londres -> Bangkok =",
+				"heure Bangkok 3 h 45 Londres=",
+				"combien de 3 h 45 Londres à Bangkok =",
+				"3 h 45 heure de Londres en heure de Bangkok ="
+			],
+			"expected": "10:45"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"16 h 30 Athènes à Chicago =",
+				"16 h 30 à Athènes à Chicago =",
+				"16 h 30 Athènes Chicago =",
+				"à Chicago 16 h 30 Athènes =",
+				"16 h 30 à Athènes, quelle heure à Chicago =",
+				"quelle heure à Chicago quand il est 16 h 30 à Athènes ? =",
+				"quand il est 16 h 30 à Athènes quelle heure est-il à Chicago =",
+				"16 h 30 Athènes -> Chicago =",
+				"heure Chicago 16 h 30 Athènes=",
+				"combien de 16 h 30 Athènes à Chicago =",
+				"16 h 30 heure de Athènes en heure de Chicago ="
+			],
+			"expected": "08:30"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"7 h 30 Nairobi à Lagos =",
+				"7 h 30 à Nairobi à Lagos =",
+				"7 h 30 Nairobi Lagos =",
+				"à Lagos 7 h 30 Nairobi =",
+				"7 h 30 à Nairobi, quelle heure à Lagos =",
+				"quelle heure à Lagos quand il est 7 h 30 à Nairobi ? =",
+				"quand il est 7 h 30 à Nairobi quelle heure est-il à Lagos =",
+				"7 h 30 Nairobi -> Lagos =",
+				"heure Lagos 7 h 30 Nairobi=",
+				"combien de 7 h 30 Nairobi à Lagos =",
+				"7 h 30 heure de Nairobi en heure de Lagos ="
+			],
+			"expected": "05:30"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"18 h Athènes à Nairobi =",
+				"18 h à Athènes à Nairobi =",
+				"18 h Athènes Nairobi =",
+				"à Nairobi 18 h Athènes =",
+				"18 h à Athènes, quelle heure à Nairobi =",
+				"quelle heure à Nairobi quand il est 18 h à Athènes ? =",
+				"quand il est 18 h à Athènes quelle heure est-il à Nairobi =",
+				"18 h Athènes -> Nairobi =",
+				"heure Nairobi 18 h Athènes=",
+				"combien de 18 h Athènes à Nairobi =",
+				"18 h heure de Athènes en heure de Nairobi ="
+			],
+			"expected": "19:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"8 h Mumbai à Johannesburg =",
+				"8 h à Mumbai à Johannesburg =",
+				"8 h Mumbai Johannesburg =",
+				"à Johannesburg 8 h Mumbai =",
+				"8 h à Mumbai, quelle heure à Johannesburg =",
+				"quelle heure à Johannesburg quand il est 8 h à Mumbai ? =",
+				"quand il est 8 h à Mumbai quelle heure est-il à Johannesburg =",
+				"8 h Mumbai -> Johannesburg =",
+				"heure Johannesburg 8 h Mumbai=",
+				"combien de 8 h Mumbai à Johannesburg =",
+				"8 h heure de Mumbai en heure de Johannesburg ="
+			],
+			"expected": "04:30"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"3 h Los Angeles à Berlin =",
+				"3 h à Los Angeles à Berlin =",
+				"3 h Los Angeles Berlin =",
+				"à Berlin 3 h Los Angeles =",
+				"3 h à Los Angeles, quelle heure à Berlin =",
+				"quelle heure à Berlin quand il est 3 h à Los Angeles ? =",
+				"quand il est 3 h à Los Angeles quelle heure est-il à Berlin =",
+				"3 h Los Angeles -> Berlin =",
+				"heure Berlin 3 h Los Angeles=",
+				"combien de 3 h Los Angeles à Berlin =",
+				"3 h heure de Los Angeles en heure de Berlin ="
+			],
+			"expected": "12:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"5 h 45 Nairobi à Rome =",
+				"5 h 45 à Nairobi à Rome =",
+				"5 h 45 Nairobi Rome =",
+				"à Rome 5 h 45 Nairobi =",
+				"5 h 45 à Nairobi, quelle heure à Rome =",
+				"quelle heure à Rome quand il est 5 h 45 à Nairobi ? =",
+				"quand il est 5 h 45 à Nairobi quelle heure est-il à Rome =",
+				"5 h 45 Nairobi -> Rome =",
+				"heure Rome 5 h 45 Nairobi=",
+				"combien de 5 h 45 Nairobi à Rome =",
+				"5 h 45 heure de Nairobi en heure de Rome ="
+			],
+			"expected": "03:45"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"22 h 45 Bangkok à Sydney =",
+				"22 h 45 à Bangkok à Sydney =",
+				"22 h 45 Bangkok Sydney =",
+				"à Sydney 22 h 45 Bangkok =",
+				"22 h 45 à Bangkok, quelle heure à Sydney =",
+				"quelle heure à Sydney quand il est 22 h 45 à Bangkok ? =",
+				"quand il est 22 h 45 à Bangkok quelle heure est-il à Sydney =",
+				"22 h 45 Bangkok -> Sydney =",
+				"heure Sydney 22 h 45 Bangkok=",
+				"combien de 22 h 45 Bangkok à Sydney =",
+				"22 h 45 heure de Bangkok en heure de Sydney ="
+			],
+			"expected": "02:45 (demain)"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"13 h Helsinki à Singapour =",
+				"13 h à Helsinki à Singapour =",
+				"13 h Helsinki Singapour =",
+				"à Singapour 13 h Helsinki =",
+				"13 h à Helsinki, quelle heure à Singapour =",
+				"quelle heure à Singapour quand il est 13 h à Helsinki ? =",
+				"quand il est 13 h à Helsinki quelle heure est-il à Singapour =",
+				"13 h Helsinki -> Singapour =",
+				"heure Singapour 13 h Helsinki=",
+				"combien de 13 h Helsinki à Singapour =",
+				"13 h heure de Helsinki en heure de Singapour ="
+			],
+			"expected": "19:00"
+		},
+		{
+			"language": "fr",
+			"typed": [
+				"8 h 45 Pékin à Lagos =",
+				"8 h 45 à Pékin à Lagos =",
+				"8 h 45 Pékin Lagos =",
+				"à Lagos 8 h 45 Pékin =",
+				"8 h 45 à Pékin, quelle heure à Lagos =",
+				"quelle heure à Lagos quand il est 8 h 45 à Pékin ? =",
+				"quand il est 8 h 45 à Pékin quelle heure est-il à Lagos =",
+				"8 h 45 Pékin -> Lagos =",
+				"heure Lagos 8 h 45 Pékin=",
+				"combien de 8 h 45 Pékin à Lagos =",
+				"8 h 45 heure de Pékin en heure de Lagos ="
+			],
+			"expected": "01:45"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2:00 Montréal to New York =",
+				"2:00 in Montréal to New York =",
+				"2:00 Montréal New York =",
+				"to New York 2:00 Montréal =",
+				"2:00 in Montréal, what time in New York =",
+				"what time is it in New York when it is 2:00 in Montréal ? =",
+				"when it is 2:00 in Montréal what time is it in New York =",
+				"2:00 Montréal -> New York =",
+				"2:00 Montréal time in New York time="
+			],
+			"expected": "02:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"7:00 Paris to Singapore =",
+				"7:00 in Paris to Singapore =",
+				"7:00 Paris Singapore =",
+				"to Singapore 7:00 Paris =",
+				"7:00 in Paris, what time in Singapore =",
+				"what time is it in Singapore when it is 7:00 in Paris ? =",
+				"when it is 7:00 in Paris what time is it in Singapore =",
+				"7:00 Paris -> Singapore =",
+				"7:00 Paris time in Singapore time="
+			],
+			"expected": "14:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5:00 Johannesburg to New York =",
+				"5:00 in Johannesburg to New York =",
+				"5:00 Johannesburg New York =",
+				"to New York 5:00 Johannesburg =",
+				"5:00 in Johannesburg, what time in New York =",
+				"what time is it in New York when it is 5:00 in Johannesburg ? =",
+				"when it is 5:00 in Johannesburg what time is it in New York =",
+				"5:00 Johannesburg -> New York =",
+				"5:00 Johannesburg time in New York time="
+			],
+			"expected": "22:00 (yesterday)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5:00 Auckland to Athens =",
+				"5:00 in Auckland to Athens =",
+				"5:00 Auckland Athens =",
+				"to Athens 5:00 Auckland =",
+				"5:00 in Auckland, what time in Athens =",
+				"what time is it in Athens when it is 5:00 in Auckland ? =",
+				"when it is 5:00 in Auckland what time is it in Athens =",
+				"5:00 Auckland -> Athens =",
+				"5:00 Auckland time in Athens time="
+			],
+			"expected": "18:00 (yesterday)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"22:45 Mumbai to Dubai =",
+				"22:45 in Mumbai to Dubai =",
+				"22:45 Mumbai Dubai =",
+				"to Dubai 22:45 Mumbai =",
+				"22:45 in Mumbai, what time in Dubai =",
+				"what time is it in Dubai when it is 22:45 in Mumbai ? =",
+				"when it is 22:45 in Mumbai what time is it in Dubai =",
+				"22:45 Mumbai -> Dubai =",
+				"22:45 Mumbai time in Dubai time="
+			],
+			"expected": "21:15"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0:15 Seoul to Berlin =",
+				"0:15 in Seoul to Berlin =",
+				"0:15 Seoul Berlin =",
+				"to Berlin 0:15 Seoul =",
+				"0:15 in Seoul, what time in Berlin =",
+				"what time is it in Berlin when it is 0:15 in Seoul ? =",
+				"when it is 0:15 in Seoul what time is it in Berlin =",
+				"0:15 Seoul -> Berlin =",
+				"0:15 Seoul time in Berlin time="
+			],
+			"expected": "16:15 (yesterday)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"14:30 Lagos to Montréal =",
+				"14:30 in Lagos to Montréal =",
+				"14:30 Lagos Montréal =",
+				"to Montréal 14:30 Lagos =",
+				"14:30 in Lagos, what time in Montréal =",
+				"what time is it in Montréal when it is 14:30 in Lagos ? =",
+				"when it is 14:30 in Lagos what time is it in Montréal =",
+				"14:30 Lagos -> Montréal =",
+				"14:30 Lagos time in Montréal time="
+			],
+			"expected": "08:30"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"14:00 New York to Johannesburg =",
+				"14:00 in New York to Johannesburg =",
+				"14:00 New York Johannesburg =",
+				"to Johannesburg 14:00 New York =",
+				"14:00 in New York, what time in Johannesburg =",
+				"what time is it in Johannesburg when it is 14:00 in New York ? =",
+				"when it is 14:00 in New York what time is it in Johannesburg =",
+				"14:00 New York -> Johannesburg =",
+				"14:00 New York time in Johannesburg time="
+			],
+			"expected": "21:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"4:00 Johannesburg to New York =",
+				"4:00 in Johannesburg to New York =",
+				"4:00 Johannesburg New York =",
+				"to New York 4:00 Johannesburg =",
+				"4:00 in Johannesburg, what time in New York =",
+				"what time is it in New York when it is 4:00 in Johannesburg ? =",
+				"when it is 4:00 in Johannesburg what time is it in New York =",
+				"4:00 Johannesburg -> New York =",
+				"4:00 Johannesburg time in New York time="
+			],
+			"expected": "21:00 (yesterday)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"22:00 Paris to Dubai =",
+				"22:00 in Paris to Dubai =",
+				"22:00 Paris Dubai =",
+				"to Dubai 22:00 Paris =",
+				"22:00 in Paris, what time in Dubai =",
+				"what time is it in Dubai when it is 22:00 in Paris ? =",
+				"when it is 22:00 in Paris what time is it in Dubai =",
+				"22:00 Paris -> Dubai =",
+				"22:00 Paris time in Dubai time="
+			],
+			"expected": "01:00 (tomorrow)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"23:00 Singapore to Seoul =",
+				"23:00 in Singapore to Seoul =",
+				"23:00 Singapore Seoul =",
+				"to Seoul 23:00 Singapore =",
+				"23:00 in Singapore, what time in Seoul =",
+				"what time is it in Seoul when it is 23:00 in Singapore ? =",
+				"when it is 23:00 in Singapore what time is it in Seoul =",
+				"23:00 Singapore -> Seoul =",
+				"23:00 Singapore time in Seoul time="
+			],
+			"expected": "00:00 (tomorrow)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"11:00 Johannesburg to Paris =",
+				"11:00 in Johannesburg to Paris =",
+				"11:00 Johannesburg Paris =",
+				"to Paris 11:00 Johannesburg =",
+				"11:00 in Johannesburg, what time in Paris =",
+				"what time is it in Paris when it is 11:00 in Johannesburg ? =",
+				"when it is 11:00 in Johannesburg what time is it in Paris =",
+				"11:00 Johannesburg -> Paris =",
+				"11:00 Johannesburg time in Paris time="
+			],
+			"expected": "10:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"19:00 Chicago to Seoul =",
+				"19:00 in Chicago to Seoul =",
+				"19:00 Chicago Seoul =",
+				"to Seoul 19:00 Chicago =",
+				"19:00 in Chicago, what time in Seoul =",
+				"what time is it in Seoul when it is 19:00 in Chicago ? =",
+				"when it is 19:00 in Chicago what time is it in Seoul =",
+				"19:00 Chicago -> Seoul =",
+				"19:00 Chicago time in Seoul time="
+			],
+			"expected": "10:00 (tomorrow)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"23:00 Lima to Rome =",
+				"23:00 in Lima to Rome =",
+				"23:00 Lima Rome =",
+				"to Rome 23:00 Lima =",
+				"23:00 in Lima, what time in Rome =",
+				"what time is it in Rome when it is 23:00 in Lima ? =",
+				"when it is 23:00 in Lima what time is it in Rome =",
+				"23:00 Lima -> Rome =",
+				"23:00 Lima time in Rome time="
+			],
+			"expected": "05:00 (tomorrow)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"7:00 Mumbai to Beijing =",
+				"7:00 in Mumbai to Beijing =",
+				"7:00 Mumbai Beijing =",
+				"to Beijing 7:00 Mumbai =",
+				"7:00 in Mumbai, what time in Beijing =",
+				"what time is it in Beijing when it is 7:00 in Mumbai ? =",
+				"when it is 7:00 in Mumbai what time is it in Beijing =",
+				"7:00 Mumbai -> Beijing =",
+				"7:00 Mumbai time in Beijing time="
+			],
+			"expected": "09:30"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2:30 Bangkok to Nairobi =",
+				"2:30 in Bangkok to Nairobi =",
+				"2:30 Bangkok Nairobi =",
+				"to Nairobi 2:30 Bangkok =",
+				"2:30 in Bangkok, what time in Nairobi =",
+				"what time is it in Nairobi when it is 2:30 in Bangkok ? =",
+				"when it is 2:30 in Bangkok what time is it in Nairobi =",
+				"2:30 Bangkok -> Nairobi =",
+				"2:30 Bangkok time in Nairobi time="
+			],
+			"expected": "22:30 (yesterday)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"11:00 New York to Helsinki =",
+				"11:00 in New York to Helsinki =",
+				"11:00 New York Helsinki =",
+				"to Helsinki 11:00 New York =",
+				"11:00 in New York, what time in Helsinki =",
+				"what time is it in Helsinki when it is 11:00 in New York ? =",
+				"when it is 11:00 in New York what time is it in Helsinki =",
+				"11:00 New York -> Helsinki =",
+				"11:00 New York time in Helsinki time="
+			],
+			"expected": "18:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2:30 Bangkok to Berlin =",
+				"2:30 in Bangkok to Berlin =",
+				"2:30 Bangkok Berlin =",
+				"to Berlin 2:30 Bangkok =",
+				"2:30 in Bangkok, what time in Berlin =",
+				"what time is it in Berlin when it is 2:30 in Bangkok ? =",
+				"when it is 2:30 in Bangkok what time is it in Berlin =",
+				"2:30 Bangkok -> Berlin =",
+				"2:30 Bangkok time in Berlin time="
+			],
+			"expected": "20:30 (yesterday)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"9:00 Singapore to Auckland =",
+				"9:00 in Singapore to Auckland =",
+				"9:00 Singapore Auckland =",
+				"to Auckland 9:00 Singapore =",
+				"9:00 in Singapore, what time in Auckland =",
+				"what time is it in Auckland when it is 9:00 in Singapore ? =",
+				"when it is 9:00 in Singapore what time is it in Auckland =",
+				"9:00 Singapore -> Auckland =",
+				"9:00 Singapore time in Auckland time="
+			],
+			"expected": "14:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"22:00 Lagos to Los Angeles =",
+				"22:00 in Lagos to Los Angeles =",
+				"22:00 Lagos Los Angeles =",
+				"to Los Angeles 22:00 Lagos =",
+				"22:00 in Lagos, what time in Los Angeles =",
+				"what time is it in Los Angeles when it is 22:00 in Lagos ? =",
+				"when it is 22:00 in Lagos what time is it in Los Angeles =",
+				"22:00 Lagos -> Los Angeles =",
+				"22:00 Lagos time in Los Angeles time="
+			],
+			"expected": "13:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"21:00 Chicago to Seoul =",
+				"21:00 in Chicago to Seoul =",
+				"21:00 Chicago Seoul =",
+				"to Seoul 21:00 Chicago =",
+				"21:00 in Chicago, what time in Seoul =",
+				"what time is it in Seoul when it is 21:00 in Chicago ? =",
+				"when it is 21:00 in Chicago what time is it in Seoul =",
+				"21:00 Chicago -> Seoul =",
+				"21:00 Chicago time in Seoul time="
+			],
+			"expected": "12:00 (tomorrow)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"21:00 Singapore to Paris =",
+				"21:00 in Singapore to Paris =",
+				"21:00 Singapore Paris =",
+				"to Paris 21:00 Singapore =",
+				"21:00 in Singapore, what time in Paris =",
+				"what time is it in Paris when it is 21:00 in Singapore ? =",
+				"when it is 21:00 in Singapore what time is it in Paris =",
+				"21:00 Singapore -> Paris =",
+				"21:00 Singapore time in Paris time="
+			],
+			"expected": "14:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"13:00 Helsinki to Bangkok =",
+				"13:00 in Helsinki to Bangkok =",
+				"13:00 Helsinki Bangkok =",
+				"to Bangkok 13:00 Helsinki =",
+				"13:00 in Helsinki, what time in Bangkok =",
+				"what time is it in Bangkok when it is 13:00 in Helsinki ? =",
+				"when it is 13:00 in Helsinki what time is it in Bangkok =",
+				"13:00 Helsinki -> Bangkok =",
+				"13:00 Helsinki time in Bangkok time="
+			],
+			"expected": "18:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"10:00 Los Angeles to Chicago =",
+				"10:00 in Los Angeles to Chicago =",
+				"10:00 Los Angeles Chicago =",
+				"to Chicago 10:00 Los Angeles =",
+				"10:00 in Los Angeles, what time in Chicago =",
+				"what time is it in Chicago when it is 10:00 in Los Angeles ? =",
+				"when it is 10:00 in Los Angeles what time is it in Chicago =",
+				"10:00 Los Angeles -> Chicago =",
+				"10:00 Los Angeles time in Chicago time="
+			],
+			"expected": "12:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"19:45 Tokyo to Singapore =",
+				"19:45 in Tokyo to Singapore =",
+				"19:45 Tokyo Singapore =",
+				"to Singapore 19:45 Tokyo =",
+				"19:45 in Tokyo, what time in Singapore =",
+				"what time is it in Singapore when it is 19:45 in Tokyo ? =",
+				"when it is 19:45 in Tokyo what time is it in Singapore =",
+				"19:45 Tokyo -> Singapore =",
+				"19:45 Tokyo time in Singapore time="
+			],
+			"expected": "18:45"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"14:00 London to Montréal =",
+				"14:00 in London to Montréal =",
+				"14:00 London Montréal =",
+				"to Montréal 14:00 London =",
+				"14:00 in London, what time in Montréal =",
+				"what time is it in Montréal when it is 14:00 in London ? =",
+				"when it is 14:00 in London what time is it in Montréal =",
+				"14:00 London -> Montréal =",
+				"14:00 London time in Montréal time="
+			],
+			"expected": "09:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"20:45 London to Johannesburg =",
+				"20:45 in London to Johannesburg =",
+				"20:45 London Johannesburg =",
+				"to Johannesburg 20:45 London =",
+				"20:45 in London, what time in Johannesburg =",
+				"what time is it in Johannesburg when it is 20:45 in London ? =",
+				"when it is 20:45 in London what time is it in Johannesburg =",
+				"20:45 London -> Johannesburg =",
+				"20:45 London time in Johannesburg time="
+			],
+			"expected": "22:45"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"7:00 Bangkok to Johannesburg =",
+				"7:00 in Bangkok to Johannesburg =",
+				"7:00 Bangkok Johannesburg =",
+				"to Johannesburg 7:00 Bangkok =",
+				"7:00 in Bangkok, what time in Johannesburg =",
+				"what time is it in Johannesburg when it is 7:00 in Bangkok ? =",
+				"when it is 7:00 in Bangkok what time is it in Johannesburg =",
+				"7:00 Bangkok -> Johannesburg =",
+				"7:00 Bangkok time in Johannesburg time="
+			],
+			"expected": "02:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"16:30 Beijing to Sydney =",
+				"16:30 in Beijing to Sydney =",
+				"16:30 Beijing Sydney =",
+				"to Sydney 16:30 Beijing =",
+				"16:30 in Beijing, what time in Sydney =",
+				"what time is it in Sydney when it is 16:30 in Beijing ? =",
+				"when it is 16:30 in Beijing what time is it in Sydney =",
+				"16:30 Beijing -> Sydney =",
+				"16:30 Beijing time in Sydney time="
+			],
+			"expected": "19:30"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"10:15 Singapore to Berlin =",
+				"10:15 in Singapore to Berlin =",
+				"10:15 Singapore Berlin =",
+				"to Berlin 10:15 Singapore =",
+				"10:15 in Singapore, what time in Berlin =",
+				"what time is it in Berlin when it is 10:15 in Singapore ? =",
+				"when it is 10:15 in Singapore what time is it in Berlin =",
+				"10:15 Singapore -> Berlin =",
+				"10:15 Singapore time in Berlin time="
+			],
+			"expected": "03:15"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"17:15 Athens to Dubai =",
+				"17:15 in Athens to Dubai =",
+				"17:15 Athens Dubai =",
+				"to Dubai 17:15 Athens =",
+				"17:15 in Athens, what time in Dubai =",
+				"what time is it in Dubai when it is 17:15 in Athens ? =",
+				"when it is 17:15 in Athens what time is it in Dubai =",
+				"17:15 Athens -> Dubai =",
+				"17:15 Athens time in Dubai time="
+			],
+			"expected": "19:15"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"14:00 Lima to New York =",
+				"14:00 in Lima to New York =",
+				"14:00 Lima New York =",
+				"to New York 14:00 Lima =",
+				"14:00 in Lima, what time in New York =",
+				"what time is it in New York when it is 14:00 in Lima ? =",
+				"when it is 14:00 in Lima what time is it in New York =",
+				"14:00 Lima -> New York =",
+				"14:00 Lima time in New York time="
+			],
+			"expected": "14:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12:15 Dubai to Tokyo =",
+				"12:15 in Dubai to Tokyo =",
+				"12:15 Dubai Tokyo =",
+				"to Tokyo 12:15 Dubai =",
+				"12:15 in Dubai, what time in Tokyo =",
+				"what time is it in Tokyo when it is 12:15 in Dubai ? =",
+				"when it is 12:15 in Dubai what time is it in Tokyo =",
+				"12:15 Dubai -> Tokyo =",
+				"12:15 Dubai time in Tokyo time="
+			],
+			"expected": "17:15"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1:00 Montréal to Singapore =",
+				"1:00 in Montréal to Singapore =",
+				"1:00 Montréal Singapore =",
+				"to Singapore 1:00 Montréal =",
+				"1:00 in Montréal, what time in Singapore =",
+				"what time is it in Singapore when it is 1:00 in Montréal ? =",
+				"when it is 1:00 in Montréal what time is it in Singapore =",
+				"1:00 Montréal -> Singapore =",
+				"1:00 Montréal time in Singapore time="
+			],
+			"expected": "14:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"10:30 Lima to Paris =",
+				"10:30 in Lima to Paris =",
+				"10:30 Lima Paris =",
+				"to Paris 10:30 Lima =",
+				"10:30 in Lima, what time in Paris =",
+				"what time is it in Paris when it is 10:30 in Lima ? =",
+				"when it is 10:30 in Lima what time is it in Paris =",
+				"10:30 Lima -> Paris =",
+				"10:30 Lima time in Paris time="
+			],
+			"expected": "16:30"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"8:45 Dubai to Seoul =",
+				"8:45 in Dubai to Seoul =",
+				"8:45 Dubai Seoul =",
+				"to Seoul 8:45 Dubai =",
+				"8:45 in Dubai, what time in Seoul =",
+				"what time is it in Seoul when it is 8:45 in Dubai ? =",
+				"when it is 8:45 in Dubai what time is it in Seoul =",
+				"8:45 Dubai -> Seoul =",
+				"8:45 Dubai time in Seoul time="
+			],
+			"expected": "13:45"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"17:00 Nairobi to Auckland =",
+				"17:00 in Nairobi to Auckland =",
+				"17:00 Nairobi Auckland =",
+				"to Auckland 17:00 Nairobi =",
+				"17:00 in Nairobi, what time in Auckland =",
+				"what time is it in Auckland when it is 17:00 in Nairobi ? =",
+				"when it is 17:00 in Nairobi what time is it in Auckland =",
+				"17:00 Nairobi -> Auckland =",
+				"17:00 Nairobi time in Auckland time="
+			],
+			"expected": "03:00 (tomorrow)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"15:15 Helsinki to Chicago =",
+				"15:15 in Helsinki to Chicago =",
+				"15:15 Helsinki Chicago =",
+				"to Chicago 15:15 Helsinki =",
+				"15:15 in Helsinki, what time in Chicago =",
+				"what time is it in Chicago when it is 15:15 in Helsinki ? =",
+				"when it is 15:15 in Helsinki what time is it in Chicago =",
+				"15:15 Helsinki -> Chicago =",
+				"15:15 Helsinki time in Chicago time="
+			],
+			"expected": "07:15"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"9:00 Montréal to London =",
+				"9:00 in Montréal to London =",
+				"9:00 Montréal London =",
+				"to London 9:00 Montréal =",
+				"9:00 in Montréal, what time in London =",
+				"what time is it in London when it is 9:00 in Montréal ? =",
+				"when it is 9:00 in Montréal what time is it in London =",
+				"9:00 Montréal -> London =",
+				"9:00 Montréal time in London time="
+			],
+			"expected": "14:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"5:15 Nairobi to Paris =",
+				"5:15 in Nairobi to Paris =",
+				"5:15 Nairobi Paris =",
+				"to Paris 5:15 Nairobi =",
+				"5:15 in Nairobi, what time in Paris =",
+				"what time is it in Paris when it is 5:15 in Nairobi ? =",
+				"when it is 5:15 in Nairobi what time is it in Paris =",
+				"5:15 Nairobi -> Paris =",
+				"5:15 Nairobi time in Paris time="
+			],
+			"expected": "03:15"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"10:30 Madrid to London =",
+				"10:30 in Madrid to London =",
+				"10:30 Madrid London =",
+				"to London 10:30 Madrid =",
+				"10:30 in Madrid, what time in London =",
+				"what time is it in London when it is 10:30 in Madrid ? =",
+				"when it is 10:30 in Madrid what time is it in London =",
+				"10:30 Madrid -> London =",
+				"10:30 Madrid time in London time="
+			],
+			"expected": "09:30"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"6:00 Johannesburg to Rome =",
+				"6:00 in Johannesburg to Rome =",
+				"6:00 Johannesburg Rome =",
+				"to Rome 6:00 Johannesburg =",
+				"6:00 in Johannesburg, what time in Rome =",
+				"what time is it in Rome when it is 6:00 in Johannesburg ? =",
+				"when it is 6:00 in Johannesburg what time is it in Rome =",
+				"6:00 Johannesburg -> Rome =",
+				"6:00 Johannesburg time in Rome time="
+			],
+			"expected": "05:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"13:00 Johannesburg to Mumbai =",
+				"13:00 in Johannesburg to Mumbai =",
+				"13:00 Johannesburg Mumbai =",
+				"to Mumbai 13:00 Johannesburg =",
+				"13:00 in Johannesburg, what time in Mumbai =",
+				"what time is it in Mumbai when it is 13:00 in Johannesburg ? =",
+				"when it is 13:00 in Johannesburg what time is it in Mumbai =",
+				"13:00 Johannesburg -> Mumbai =",
+				"13:00 Johannesburg time in Mumbai time="
+			],
+			"expected": "16:30"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"10:45 Athens to Sydney =",
+				"10:45 in Athens to Sydney =",
+				"10:45 Athens Sydney =",
+				"to Sydney 10:45 Athens =",
+				"10:45 in Athens, what time in Sydney =",
+				"what time is it in Sydney when it is 10:45 in Athens ? =",
+				"when it is 10:45 in Athens what time is it in Sydney =",
+				"10:45 Athens -> Sydney =",
+				"10:45 Athens time in Sydney time="
+			],
+			"expected": "19:45"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"16:45 London to Chicago =",
+				"16:45 in London to Chicago =",
+				"16:45 London Chicago =",
+				"to Chicago 16:45 London =",
+				"16:45 in London, what time in Chicago =",
+				"what time is it in Chicago when it is 16:45 in London ? =",
+				"when it is 16:45 in London what time is it in Chicago =",
+				"16:45 London -> Chicago =",
+				"16:45 London time in Chicago time="
+			],
+			"expected": "10:45"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"19:15 Mumbai to Sydney =",
+				"19:15 in Mumbai to Sydney =",
+				"19:15 Mumbai Sydney =",
+				"to Sydney 19:15 Mumbai =",
+				"19:15 in Mumbai, what time in Sydney =",
+				"what time is it in Sydney when it is 19:15 in Mumbai ? =",
+				"when it is 19:15 in Mumbai what time is it in Sydney =",
+				"19:15 Mumbai -> Sydney =",
+				"19:15 Mumbai time in Sydney time="
+			],
+			"expected": "00:45 (tomorrow)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2:00 Sydney to Auckland =",
+				"2:00 in Sydney to Auckland =",
+				"2:00 Sydney Auckland =",
+				"to Auckland 2:00 Sydney =",
+				"2:00 in Sydney, what time in Auckland =",
+				"what time is it in Auckland when it is 2:00 in Sydney ? =",
+				"when it is 2:00 in Sydney what time is it in Auckland =",
+				"2:00 Sydney -> Auckland =",
+				"2:00 Sydney time in Auckland time="
+			],
+			"expected": "04:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"20:30 Rome to Johannesburg =",
+				"20:30 in Rome to Johannesburg =",
+				"20:30 Rome Johannesburg =",
+				"to Johannesburg 20:30 Rome =",
+				"20:30 in Rome, what time in Johannesburg =",
+				"what time is it in Johannesburg when it is 20:30 in Rome ? =",
+				"when it is 20:30 in Rome what time is it in Johannesburg =",
+				"20:30 Rome -> Johannesburg =",
+				"20:30 Rome time in Johannesburg time="
+			],
+			"expected": "21:30"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"11:00 Sydney to Los Angeles =",
+				"11:00 in Sydney to Los Angeles =",
+				"11:00 Sydney Los Angeles =",
+				"to Los Angeles 11:00 Sydney =",
+				"11:00 in Sydney, what time in Los Angeles =",
+				"what time is it in Los Angeles when it is 11:00 in Sydney ? =",
+				"when it is 11:00 in Sydney what time is it in Los Angeles =",
+				"11:00 Sydney -> Los Angeles =",
+				"11:00 Sydney time in Los Angeles time="
+			],
+			"expected": "16:00 (yesterday)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0:15 Mumbai to Berlin =",
+				"0:15 in Mumbai to Berlin =",
+				"0:15 Mumbai Berlin =",
+				"to Berlin 0:15 Mumbai =",
+				"0:15 in Mumbai, what time in Berlin =",
+				"what time is it in Berlin when it is 0:15 in Mumbai ? =",
+				"when it is 0:15 in Mumbai what time is it in Berlin =",
+				"0:15 Mumbai -> Berlin =",
+				"0:15 Mumbai time in Berlin time="
+			],
+			"expected": "19:45 (yesterday)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"2:15 Johannesburg to Sydney =",
+				"2:15 in Johannesburg to Sydney =",
+				"2:15 Johannesburg Sydney =",
+				"to Sydney 2:15 Johannesburg =",
+				"2:15 in Johannesburg, what time in Sydney =",
+				"what time is it in Sydney when it is 2:15 in Johannesburg ? =",
+				"when it is 2:15 in Johannesburg what time is it in Sydney =",
+				"2:15 Johannesburg -> Sydney =",
+				"2:15 Johannesburg time in Sydney time="
+			],
+			"expected": "11:15"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"0:30 Lagos to Bangkok =",
+				"0:30 in Lagos to Bangkok =",
+				"0:30 Lagos Bangkok =",
+				"to Bangkok 0:30 Lagos =",
+				"0:30 in Lagos, what time in Bangkok =",
+				"what time is it in Bangkok when it is 0:30 in Lagos ? =",
+				"when it is 0:30 in Lagos what time is it in Bangkok =",
+				"0:30 Lagos -> Bangkok =",
+				"0:30 Lagos time in Bangkok time="
+			],
+			"expected": "06:30"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"23:15 London to Johannesburg =",
+				"23:15 in London to Johannesburg =",
+				"23:15 London Johannesburg =",
+				"to Johannesburg 23:15 London =",
+				"23:15 in London, what time in Johannesburg =",
+				"what time is it in Johannesburg when it is 23:15 in London ? =",
+				"when it is 23:15 in London what time is it in Johannesburg =",
+				"23:15 London -> Johannesburg =",
+				"23:15 London time in Johannesburg time="
+			],
+			"expected": "01:15 (tomorrow)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"13:15 Sydney to Dubai =",
+				"13:15 in Sydney to Dubai =",
+				"13:15 Sydney Dubai =",
+				"to Dubai 13:15 Sydney =",
+				"13:15 in Sydney, what time in Dubai =",
+				"what time is it in Dubai when it is 13:15 in Sydney ? =",
+				"when it is 13:15 in Sydney what time is it in Dubai =",
+				"13:15 Sydney -> Dubai =",
+				"13:15 Sydney time in Dubai time="
+			],
+			"expected": "06:15"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"12:00 Auckland to Berlin =",
+				"12:00 in Auckland to Berlin =",
+				"12:00 Auckland Berlin =",
+				"to Berlin 12:00 Auckland =",
+				"12:00 in Auckland, what time in Berlin =",
+				"what time is it in Berlin when it is 12:00 in Auckland ? =",
+				"when it is 12:00 in Auckland what time is it in Berlin =",
+				"12:00 Auckland -> Berlin =",
+				"12:00 Auckland time in Berlin time="
+			],
+			"expected": "00:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"22:30 London to Singapore =",
+				"22:30 in London to Singapore =",
+				"22:30 London Singapore =",
+				"to Singapore 22:30 London =",
+				"22:30 in London, what time in Singapore =",
+				"what time is it in Singapore when it is 22:30 in London ? =",
+				"when it is 22:30 in London what time is it in Singapore =",
+				"22:30 London -> Singapore =",
+				"22:30 London time in Singapore time="
+			],
+			"expected": "06:30 (tomorrow)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"10:30 Helsinki to Mumbai =",
+				"10:30 in Helsinki to Mumbai =",
+				"10:30 Helsinki Mumbai =",
+				"to Mumbai 10:30 Helsinki =",
+				"10:30 in Helsinki, what time in Mumbai =",
+				"what time is it in Mumbai when it is 10:30 in Helsinki ? =",
+				"when it is 10:30 in Helsinki what time is it in Mumbai =",
+				"10:30 Helsinki -> Mumbai =",
+				"10:30 Helsinki time in Mumbai time="
+			],
+			"expected": "14:00"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"1:15 Tokyo to Los Angeles =",
+				"1:15 in Tokyo to Los Angeles =",
+				"1:15 Tokyo Los Angeles =",
+				"to Los Angeles 1:15 Tokyo =",
+				"1:15 in Tokyo, what time in Los Angeles =",
+				"what time is it in Los Angeles when it is 1:15 in Tokyo ? =",
+				"when it is 1:15 in Tokyo what time is it in Los Angeles =",
+				"1:15 Tokyo -> Los Angeles =",
+				"1:15 Tokyo time in Los Angeles time="
+			],
+			"expected": "08:15 (yesterday)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"18:00 Lima to Singapore =",
+				"18:00 in Lima to Singapore =",
+				"18:00 Lima Singapore =",
+				"to Singapore 18:00 Lima =",
+				"18:00 in Lima, what time in Singapore =",
+				"what time is it in Singapore when it is 18:00 in Lima ? =",
+				"when it is 18:00 in Lima what time is it in Singapore =",
+				"18:00 Lima -> Singapore =",
+				"18:00 Lima time in Singapore time="
+			],
+			"expected": "07:00 (tomorrow)"
+		},
+		{
+			"language": "en",
+			"typed": [
+				"16:45 Chicago to Los Angeles =",
+				"16:45 in Chicago to Los Angeles =",
+				"16:45 Chicago Los Angeles =",
+				"to Los Angeles 16:45 Chicago =",
+				"16:45 in Chicago, what time in Los Angeles =",
+				"what time is it in Los Angeles when it is 16:45 in Chicago ? =",
+				"when it is 16:45 in Chicago what time is it in Los Angeles =",
+				"16:45 Chicago -> Los Angeles =",
+				"16:45 Chicago time in Los Angeles time="
+			],
+			"expected": "14:45"
+		}
+	]
+}

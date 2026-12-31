@@ -147,6 +147,7 @@ local KEY_MAP = {
 	typed_sums                           = { sec = "hotstrings"                                        },
 	quick_units                          = { sec = "hotstrings"                                        },
 	quick_currencies                          = { sec = "hotstrings"                                        },
+	quick_times                          = { sec = "hotstrings"                                        },
 	backspace_restore_enabled            = { sec = "hotstrings"                                        },
 	backspace_restore_window_ms          = { sec = "hotstrings"                                        },
 	arrow_resets_word                    = { sec = "hotstrings"                                        },

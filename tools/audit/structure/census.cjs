@@ -59,7 +59,7 @@ const EXEMPT = [
 	},
 	{ re: /\.app(\/|$)/, why: 'macOS application bundle layout' },
 	{ re: /(^|\/)tests\/corpus(\/|$)/, why: 'data corpus, one vector per file' },
-	{ re: /(^|\/)data\/locales$/, why: 'one catalogue per supported locale' },
+	{ re: /(^|\/)data\/(.+\/)?locales$/, why: 'one catalogue per supported locale' },
 	{
 		re: /^common\/menu\/data\/row_icons\/flags$/,
 		why: 'one generated menu flag per supported locale (codegen-linux-menu-icons.cjs)'

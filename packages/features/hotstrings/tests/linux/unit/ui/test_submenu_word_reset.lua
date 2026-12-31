@@ -19,6 +19,7 @@ local ARROWS, REMINDER = "menu.hotstrings.cascade_max_arrows:", "menu.hotstrings
 local SUMS = "menu.hotstrings.typed_sums:"
 local UNITS = "menu.hotstrings.quick_units:"
 local CURRENCIES = "menu.hotstrings.quick_currencies:"
+local TIMES = "menu.hotstrings.quick_times:"
 
 --- The parameters submenu.
 local function params(world) return at(world.rows(), "menu.hotstrings.params").menu end
@@ -94,6 +95,7 @@ helpers.describe("new-word rows (linux)", function()
 			helpers.assert_eq(ticked(world, SUMS), { "menu.hotstrings.typed_sums.write" })
 			helpers.assert_eq(ticked(world, UNITS), { "menu.hotstrings.typed_sums.off" })
 			helpers.assert_eq(ticked(world, CURRENCIES), { "menu.hotstrings.typed_sums.offer" })
+			helpers.assert_eq(ticked(world, TIMES), { "menu.hotstrings.typed_sums.offer" })
 		end)
 	end)
 
@@ -106,6 +108,7 @@ helpers.describe("new-word rows (linux)", function()
 			{ SUMS, "menu.hotstrings.typed_sums.offer", "set_answer_mode", "typed_sums", "offer" },
 			{ UNITS, "menu.hotstrings.typed_sums.write", "set_answer_mode", "quick_units", "write" },
 			{ CURRENCIES, "menu.hotstrings.typed_sums.off", "set_answer_mode", "quick_currencies", "off" },
+			{ TIMES, "menu.hotstrings.typed_sums.off", "set_answer_mode", "quick_times", "off" },
 		}
 		for _, case in ipairs(cases) do
 			World.run(nil, function(world)

@@ -928,7 +928,8 @@ Answers_After(Before, &Mode, &Variant) {
 	static Answerers := Map(
 		ConfigLeaf.TYPED_SUMS, (Text, *) => TypedSum_Written(Text, TypedSum_DecimalComma(), TypedSum_Data().Names),
 		ConfigLeaf.QUICK_UNITS, Converted.Bind("units"),
-		ConfigLeaf.QUICK_CURRENCIES, Converted.Bind("currencies"))
+		ConfigLeaf.QUICK_CURRENCIES, Converted.Bind("currencies"),
+		ConfigLeaf.QUICK_TIMES, Converted.Bind("times"))
 	Converted(Kind, Text, &Whose) {
 		Language := _TypographyLayer_Setting(ConfigKey.HOTSTRINGS_TYPOGRAPHY_LANGUAGE)
 		return QuickAnswers_Written(Text, TypedSum_DecimalComma(), QuickAnswers_Prepared(Language, Kind), &Whose)

@@ -57,6 +57,11 @@ const HOTSTRING_GENERATORS = [
 		script: 'codegen/hotstrings/codegen-quick-answers.cjs',
 		outputs: ['{hotstrings}/tests/common/unit/_generated/quick_answers_random.cases.json']
 	},
+	// The hours of one city asked in another, in every order too.
+	{
+		script: 'codegen/hotstrings/codegen-quick-times.cjs',
+		outputs: ['{hotstrings}/tests/common/unit/_generated/quick_times_random.cases.json']
+	},
 	// The words the user types, learned by the engine of the dictionary package.
 	{
 		script: 'codegen/dictionary/codegen-learned.cjs',

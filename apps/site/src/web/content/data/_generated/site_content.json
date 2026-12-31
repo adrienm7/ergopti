@@ -15079,6 +15079,44 @@
 					}
 				},
 				{
+					"path": "hotstrings.quick_times",
+					"id": "quick_times",
+					"family": "setting",
+					"type": "enum",
+					"default": "offer",
+					"recommended": "offer",
+					"enum_values": [
+						"offer",
+						"write",
+						"off"
+					],
+					"active_by_default": false,
+					"label": "Time elsewhere (time New York =)",
+					"label_key": "menu.hotstrings.quick_times",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
 					"path": "hotstrings.backspace_restore_enabled",
 					"id": "backspace_restore_enabled",
 					"family": "setting",
@@ -54717,11 +54755,11 @@
 			"macos": 309,
 			"linux": 289
 		},
-		"settings": 434,
+		"settings": 435,
 		"settings_per_os": {
-			"windows": 320,
-			"macos": 396,
-			"linux": 376
+			"windows": 321,
+			"macos": 397,
+			"linux": 377
 		},
 		"settings_modules": 43,
 		"layouts": 7,

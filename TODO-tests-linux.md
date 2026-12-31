@@ -392,6 +392,12 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       Orca says it and Tab writes the amount and `EUR` alone; `en euros, 25 $ ça fait =` gives the same; `10k yens en
       euros =` counts ten thousand yens; `100 € de courses =` shows nothing; nothing in a password field. With the network
       off the answer is the same. Off: nothing, and the units still answer. The setting is kept after a restart.
+- [ ] <!-- field-point: quick_times --> **Time elsewhere after « = »** (`hotstrings.quick_times`, offered by
+      default, Hotstrings > Parameters > Quick answers), typography French, in a GTK editor and a browser field:
+      after `heure New York =` the bubble shows the hour there and « New York, États-Unis », Orca says it and Tab writes
+      the hour alone; it is the one a world clock shows. `15 h Paris à New York =` gives `09:00`, `23:30 Paris Tokyo =`
+      an hour with « (demain) », `15 h à New York =` the hour here; `rendez-vous à 15 h =` shows nothing; nothing in a
+      password field. Off: nothing, and the units still answer. The setting is kept after a restart.
 - [ ] <!-- field-point: preview_announcements --> Screen-reader switch of the previews (2026-11-21): with Orca
       on, Hotstrings > Preview bubbles > « Read previews to the screen reader » ticked by default: a preview and a
       finished AI prediction are said; uncheck it: both still draw and nothing is said; check it again: said again,

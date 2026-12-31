@@ -32,8 +32,11 @@ local ENDINGS = { ["."] = true, ["!"] = true, ["?"] = true, [":"] = true, [";"] 
 
 -- What parts two words, the comma of Chinese and Japanese too, or shortens one as « ק״מ »,
 -- without being one.
-local BREAKS = { ["-"] = true, ["‑"] = true, ["’"] = true, ["'"] = true, ['"'] = true, ["״"] = true, ["׳"] = true,
+local BREAKS = { ["-"] = true, ["‑"] = true, ["’"] = true, ["‘"] = true, ["'"] = true, ['"'] = true, ["״"] = true, ["׳"] = true,
 	["，"] = true, ["、"] = true }
+
+-- What shortens a word from the inside.
+local INSIDE = { ["."] = true, [":"] = true }
 
 local MINUSES = { ["-"] = true, ["−"] = true }
 local FRACTIONS = { ["½"] = 0.5, ["¼"] = 0.25, ["¾"] = 0.75, ["⅓"] = 1 / 3, ["⅔"] = 2 / 3 }
@@ -145,7 +148,11 @@ end
 
 --- Whether the sentence or the line before the question ends at `at`.
 local function is_ending(t, at)
-	return t[at] == "\n" or t[at] == "\r" or (ENDINGS[t[at]] and SPACES[t[at + 1]]) == true
+	if t[at] == "\n" or t[at] == "\r" then return true end
+	-- « 3 p.m. in Paris », « 5 ft. 10 in », « kl. 15 »: the point of a shortened word ends nothing.
+	local is_shortened = t[at] == "." and is_letter(t[at - 1])
+		and (t[at - 2] == "." or is_digit(t[at + 2]) and not (is_letter(t[at - 2]) and is_letter(t[at - 3])))
+	return (ENDINGS[t[at]] and SPACES[t[at + 1]] and not is_shortened) == true
 end
 
 --- The bounds of the question: after the last end of a sentence or line.
@@ -239,15 +246,31 @@ function Reader:word(at)
 	return at
 end
 
+--- Whether the comma at `at` is one after a number, « à 15 h 30, quelle heure »: never
+--- between two numbers.
+function Reader:is_pause(at)
+	return self.tight and #self.tokens > 0 and SPACES[self.t[at + 1]] and not is_digit(self.t[at + 2])
+end
+
+--- What joins or ends the word it touches.
+function Reader:past_joint(at)
+	local char, after = self.t[at], self.t[at + 1]
+	local is_last = SPACES[after] or at == self.finish
+	-- « Kazan' », « Turks- og Caicosøerne »
+	if BREAKS[char] then return (is_letter(after) or is_last) and at + 1 or nil end
+	-- « U.S. », « S:t Lucia »
+	if INSIDE[char] and is_letter(after) then return at + 1 end
+	-- « en miles, 10 km »: a comma parts two words, never two numbers.
+	return (char == "." or char == ",") and is_last and at + 1 or nil
+end
+
 --- What parts two words, or ends a shortened one, and is no word: « année-lumière »,
 --- « l'heure », « sq. ft », « m^2 ».
 function Reader:nothing(at)
 	local char, after = self.t[at], self.t[at + 1]
 	if char == "^" then return is_digit(after) and at + 1 or nil end
-	if not self:touched_word() then return nil end
-	if BREAKS[char] then return is_letter(after) and at + 1 or nil end
-	-- « en miles, 10 km »: a comma parts two words, never two numbers.
-	return (char == "." or char == ",") and (SPACES[after] or at == self.finish) and at + 1 or nil
+	if char == "," and self:is_pause(at) then return at + 1 end
+	return self:touched_word() and self:past_joint(at) or nil
 end
 
 function Reader:sign(at)
@@ -285,12 +308,14 @@ end
 --- @param fold table text_fold.json's map.
 --- @param before string The text up to the cursor.
 --- @param decimal string The decimal mark of the user's language, "," or ".".
+--- @param digits table words.json's map of the digits of other scripts, « ٣ » to « 3 ».
 --- @return table|nil tokens Nil when the text ends with no question.
-function M.read(fold, before, decimal)
+function M.read(fold, before, decimal, digits)
 	if before:sub(-1) ~= "=" and not before:match("=[^=]*$") then return nil end
 	local t = SumText.chars_of(before)
 	local from, finish = bounds(t)
 	if from == nil then return nil end
+	for index = from, finish do t[index] = digits[t[index]] or t[index] end
 	return M.tokens(fold, t, decimal, from, finish)
 end
 

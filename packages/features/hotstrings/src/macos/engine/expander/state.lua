@@ -166,6 +166,7 @@ function M.new(defaults, delays_default)
 		typed_sums                 = "off",
 		quick_units                = "off",
 		quick_currencies                = "off",
+		quick_times                = "off",
 		typed_sum_asked            = nil,
 		-- Whether an arrow key (hotstrings.arrow_resets_word) and a Cmd/Ctrl
 		-- shortcut (hotstrings.shortcut_resets_word) start a new word. Neutral

@@ -18,6 +18,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\quick_times.ahk
 
 ; The bounds of an answer that is written.
 global QUICK_LARGEST := 1e15
@@ -135,7 +136,7 @@ _Quick_Number(Chars, &At, Decimal) {
 class _QuickReader {
 	static Fractions := Map("½", 1 / 2, "¼", 1 / 4, "¾", 3 / 4, "⅓", 1 / 3, "⅔", 2 / 3)
 	static Raised := Map("²", "2", "³", "3")
-	static Breaks := Map("-", 1, "‑", 1, "’", 1, "'", 1, '"', 1, "״", 1, "׳", 1, "，", 1, "、", 1)
+	static Breaks := Map("-", 1, "‑", 1, "’", 1, "‘", 1, "'", 1, '"', 1, "״", 1, "׳", 1, "，", 1, "、", 1)
 	; The sign of a millionth, which _TypedSum_IsLetter calls no letter.
 	static Micro := "µ"
 	static Arrow := "->"
@@ -231,12 +232,20 @@ class _QuickReader {
 		Char := this.Char(At), After := this.Char(At + 1)
 		if (Char == "^")
 			return _TypedSum_IsDigit(After) ? At + 1 : 0
+		; « à 15 h 30, quelle heure »: never between two numbers.
+		if (Char == "," && this.Tight && this.Tokens.Length > 0 && _TypedSum_IsSpace(After) && !_TypedSum_IsDigit(this.Char(At + 2)))
+			return At + 1
 		if !this.TouchedWord()
 			return 0
+		IsLast := _TypedSum_IsSpace(After) || At == this.Finish
 		if _QuickReader.Breaks.Has(Char)
-			return _TypedSum_IsLetter(After) ? At + 1 : 0
-		; « en miles, 10 km »: a comma parts two words, never two numbers.
-		return (Char == "." || Char == ",") && (_TypedSum_IsSpace(After) || At == this.Finish) ? At + 1 : 0
+			; « Kazan' », « Turks- og Caicosøerne »
+			return _TypedSum_IsLetter(After) || IsLast ? At + 1 : 0
+		; « U.S. », « S:t Lucia »
+		if ((Char == "." || Char == ":") && _TypedSum_IsLetter(After))
+			return At + 1
+		; « en miles, 10 km »: a comma parts two words.
+		return (Char == "." || Char == ",") && IsLast ? At + 1 : 0
 	}
 
 	Sign(At) {
@@ -255,10 +264,24 @@ class _QuickReader {
 	}
 }
 
+; Whether the point at At ends a shortened word, « 3 p.m. in Paris », « 5 ft. 10 in »,
+; « kl. 15 », and no sentence.
+_Quick_IsShortened(Chars, At) {
+	IsLetterAt(Index) => _TypedSum_IsLetter(_TypedSum_At(Chars, Index))
+	if (Chars[At] != "." || !IsLetterAt(At - 1))
+		return false
+	return _TypedSum_At(Chars, At - 2) == "."
+		|| (_TypedSum_IsDigit(_TypedSum_At(Chars, At + 2)) && !(IsLetterAt(At - 2) && IsLetterAt(At - 3)))
+}
+
 ; Whether the sentence or the line before the question ends at At.
 _Quick_IsEnding(Chars, At) {
 	static Endings := Map(".", 1, "!", 1, "?", 1, ":", 1, ";", 1, "…", 1)
-	return Chars[At] == "`n" || Chars[At] == "`r" || (Endings.Has(Chars[At]) && _TypedSum_IsSpace(_TypedSum_At(Chars, At + 1)))
+	if (Chars[At] == "`n" || Chars[At] == "`r")
+		return true
+	if (!Endings.Has(Chars[At]) || !_TypedSum_IsSpace(_TypedSum_At(Chars, At + 1)))
+		return false
+	return !_Quick_IsShortened(Chars, At)
 }
 
 ; The next index from At, by Step, that is neither a space nor one of Signs.
@@ -284,6 +307,9 @@ _Quick_Question(Fold, Before, Decimal) {
 	From := _Quick_Past(Chars, From + 1, 1, "¿")
 	if (From > Finish)
 		return 0
+	Digits := _Quick_Words()["digits"]
+	loop Finish - From + 1
+		Chars[From + A_Index - 1] := Digits.Get(Chars[From + A_Index - 1], Chars[From + A_Index - 1])
 	Reader := _QuickReader(Fold, Chars, Decimal, From, Finish)
 	return Reader.IsUnsure ? 0 : Reader.Tokens
 }
@@ -301,7 +327,28 @@ _Quick_Question(Fold, Before, Decimal) {
 ; Every way a question can be read as numbers, names and words that say nothing.
 class _QuickLexicon {
 	__New(Fold) {
-		this.FoldMap := Fold, this.ByFirst := Map(), this.Words := Map(), this.Tried := 0
+		this.FoldMap := Fold, this.ByFirst := Map(), this.Words := Map(), this.Finders := [], this.Tried := 0
+	}
+
+	; Adds a list of names too long to be put in one by one.
+	; @param Finder {Object} { Find(Tokens, At, With(Length, Entry)), HasWord(Word), EachWord(With) }.
+	AddFinder(Finder) => this.Finders.Push(Finder)
+
+	; Whether a name holds this word.
+	Knows(Word) {
+		if this.Words.Has(Word)
+			return true
+		for Finder in this.Finders {
+			if Finder.HasWord(Word)
+				return true
+		}
+		return false
+	}
+
+	; Adds words that change nothing; those of IsLink are links too.
+	AddFillers(Words, IsLink := Map()) {
+		for Word in Words
+			this.Add(Word, { Kind: "filler", Id: "", Rank: 0, Cost: IsLink.Has(Word) ? _Quick_Rule("unused_cost") : 0 })
 	}
 
 	TokensOf(Name) {
@@ -345,8 +392,7 @@ class _QuickLexicon {
 			IsLink[Word] := true
 			this.Add(Word, { Kind: "link", Id: "", Rank: 0, Cost: 0 })
 		}
-		for Word in Words["fillers"]
-			this.Add(Word, { Kind: "filler", Id: "", Rank: 0, Cost: IsLink.Has(Word) ? _Quick_Rule("unused_cost") : 0 })
+		this.AddFillers(Words["fillers"], IsLink)
 		for Word in Words["ones"]
 			this.Add(Word, { Kind: "one", Id: "", Rank: 0, Cost: 0, Value: 1.0 })
 		for Word, Times in Words["times"]
@@ -366,42 +412,63 @@ class _QuickLexicon {
 		return Cost
 	}
 
+	; Every place that words which say nothing lead to from From, with what they cost at
+	; least: « il est » said in one name or in two words is one way.
+	PastFillers(Tokens, From) {
+		Costs := Map(From, 0), Index := From
+		while (Index <= Tokens.Length) {
+			for Phrase in Costs.Has(Index) ? this.ByFirst.Get(Tokens[Index].Fold, []) : [] {
+				More := Phrase.Entry.Kind == "filler" ? _QuickLexicon.Cost(Phrase, Tokens, Index) : -1
+				if (More < 0)
+					continue
+				After := Index + Phrase.Tokens.Length
+				Costs[After] := Min(Costs.Get(After, Costs[Index] + More), Costs[Index] + More)
+			}
+			Index += 1
+		}
+		return Costs
+	}
+
 	; Calls Found(Items, Cost) for every way to read the tokens whole.
 	Read(Tokens, Found) {
 		this.Tried := 0
-		this.Walk(Tokens, 1, 0, [], Found)
+		this.Walk({ Tokens: Tokens, Items: [], Found: Found, Silent: Map() }, 1, 0)
 	}
 
-	Walk(Tokens, At, Cost, Items, Found) {
+	Walk(Reading, From, Cost) {
 		this.Tried += 1
 		if (this.Tried > _Quick_Rule("tried"))
 			return
-		if (At > Tokens.Length) {
-			Found(Items, Cost)
-			return
+		if !Reading.Silent.Has(From)
+			Reading.Silent[From] := this.PastFillers(Reading.Tokens, From)
+		for At, More in Reading.Silent[From] {
+			if (At > Reading.Tokens.Length)
+				Reading.Found.Call(Reading.Items, Cost + More)
+			else
+				this.EachItem(Reading, At, Cost + More)
 		}
-		Token := Tokens[At]
-		for Phrase in this.ByFirst.Get(Token.Fold, []) {
-			More := _QuickLexicon.Cost(Phrase, Tokens, At)
-			if (More < 0)
-				continue
-			IsKept := Phrase.Entry.Kind != "filler"
-			if IsKept
-				Items.Push(Phrase.Entry)
-			this.Walk(Tokens, At + Phrase.Tokens.Length, Cost + More, Items, Found)
-			if IsKept
-				Items.Pop()
-		}
-		if (Token.Number != "")
-			this.WalkNumber(Tokens, At + 1, Cost, Items, Found, Token.Number, Token.Tight)
-		if (Token.Minus && At < Tokens.Length)
-			this.WalkNumber(Tokens, At + 2, Cost, Items, Found, -Tokens[At + 1].Number, Token.Tight)
 	}
 
-	WalkNumber(Tokens, After, Cost, Items, Found, Value, Tight) {
-		Items.Push({ Kind: "number", Value: Value, Tight: Tight })
-		this.Walk(Tokens, After, Cost, Items, Found)
-		Items.Pop()
+	; Goes on with every item that stands at At.
+	EachItem(Reading, At, Cost) {
+		Tokens := Reading.Tokens, Token := Tokens[At]
+		for Phrase in this.ByFirst.Get(Token.Fold, []) {
+			More := Phrase.Entry.Kind == "filler" ? -1 : _QuickLexicon.Cost(Phrase, Tokens, At)
+			if (More >= 0)
+				this.Step(Reading, At + Phrase.Tokens.Length, Cost + More, Phrase.Entry)
+		}
+		for Finder in this.Finders
+			Finder.Find(Tokens, At, (Length, Entry) => this.Step(Reading, At + Length, Cost, Entry))
+		if (Token.Number != "")
+			this.Step(Reading, At + 1, Cost, { Kind: "number", Value: Token.Number, Tight: Token.Tight, Typed: Token.Typed })
+		if (Token.Minus && At < Tokens.Length)
+			this.Step(Reading, At + 2, Cost, { Kind: "number", Value: -Tokens[At + 1].Number, Tight: Token.Tight, Typed: "" })
+	}
+
+	Step(Reading, After, Cost, Item) {
+		Reading.Items.Push(Item)
+		this.Walk(Reading, After, Cost)
+		Reading.Items.Pop()
 	}
 
 	; Whether two words, as characters, differ by one letter added, left out, changed or swapped.
@@ -421,7 +488,7 @@ class _QuickLexicon {
 	Repairs(Tokens, With) {
 		Unknown := 0
 		for Token in Tokens {
-			if (Token.Number != "" || Token.Minus || this.Words.Has(Token.Fold))
+			if (Token.Number != "" || Token.Minus || this.Knows(Token.Fold))
 				continue
 			if Unknown
 				return
@@ -432,15 +499,21 @@ class _QuickLexicon {
 		Token := Tokens[Unknown], Typed := _TypedSum_Chars(Token.Fold)
 		if (Typed.Length < _Quick_Rule("repaired_from"))
 			return
-		for Word in this.Words {
-			if (StrLen(Word) < _Quick_Rule("repaired_from") || Abs(StrLen(Word) - StrLen(Token.Fold)) > 2)
-				continue
+		Tried := Map()
+		Attempt(Word) {
+			if (Tried.Has(Word) || StrLen(Word) < _Quick_Rule("repaired_from") || Abs(StrLen(Word) - StrLen(Token.Fold)) > 2)
+				return
+			Tried[Word] := true
 			Letters := _TypedSum_Chars(Word)
 			if (Letters.Length < _Quick_Rule("repaired_from") || !_QuickLexicon.IsOneSlip(Typed, Letters))
-				continue
+				return
 			Tokens[Unknown] := { Fold: Word, Typed: Word, Number: "", Minus: false, Tight: Token.Tight }
 			With(Tokens)
 		}
+		for Word in this.Words
+			Attempt(Word)
+		for Finder in this.Finders
+			Finder.EachWord(Attempt)
 		Tokens[Unknown] := Token
 	}
 }
@@ -559,7 +632,7 @@ class _QuickUnits {
 		return Parts
 	}
 
-	; What the items ask, 0 for nothing: { Amount, From, To, Rank }.
+	; What the items ask, 0 for nothing: { Id, Amount, From, To, Rank, Cost }.
 	Meaning(Items) {
 		Parts := _QuickUnits.PartsOf(Items, &First)
 		Quantity := First ? this.Quantity(Parts, First) : 0
@@ -579,7 +652,8 @@ class _QuickUnits {
 		Unit := this.ById[Target.Id]
 		if (Unit.Dimension != Quantity.Unit.Dimension || Unit.Id == Quantity.Unit.Id)
 			return 0
-		return { Amount: Quantity.Amount, From: Quantity.Unit, To: Unit, Rank: Quantity.Rank + Target.Rank }
+		return { Id: Quantity.Amount . " " . Quantity.Unit.Id . " " . Unit.Id, Amount: Quantity.Amount, From: Quantity.Unit,
+			To: Unit, Rank: Quantity.Rank + Target.Rank, Cost: 0 }
 	}
 }
 
@@ -595,7 +669,7 @@ class _QuickUnits {
 
 ; Keeps the best of the readings: { Id, Cost, Meaning, IsTied }.
 _Quick_Weigh(Best, Meaning, Cost) {
-	Id := Meaning.Amount . " " . Meaning.From.Id . " " . Meaning.To.Id
+	Id := Meaning.Id
 	if (Best.Id == Id) {
 		Best.Cost := Min(Best.Cost, Cost)
 		return
@@ -610,11 +684,11 @@ _Quick_Weigh(Best, Meaning, Cost) {
 _Quick_Best(Prepared, Tokens) {
 	Best := { Id: "", Cost: 0, Meaning: 0, IsTied: false }
 	Found(Items, Cost) {
-		Meaning := Prepared.Units.Meaning(Items)
+		Meaning := Prepared.Rule.Meaning(Items)
 		if Meaning
-			_Quick_Weigh(Best, Meaning, Cost)
+			_Quick_Weigh(Best, Meaning, Cost + Meaning.Cost)
 	}
-	Prepared.Lexicon.Read(Tokens, Found)
+	Prepared.Rule.Lexicon().Read(Tokens, Found)
 	return Best
 }
 
@@ -627,7 +701,7 @@ _Quick_Repaired(Prepared, Tokens) {
 		if (Best.Id != "")
 			Seen[Best.Id] := Best
 	}
-	Prepared.Lexicon.Repairs(Tokens, With)
+	Prepared.Rule.Lexicon().Repairs(Tokens, With)
 	if (Seen.Count != 1)
 		return { Id: "", IsTied: false }
 	for , Best in Seen
@@ -678,35 +752,64 @@ _Quick_Value(Meaning, Decimal) {
 	return StrReplace(Text == "-0" ? "0" : Text, ".", Decimal)
 }
 
+; The rule of a conversion: what its items mean, and what it answers.
+class _QuickConversion {
+	; @param Languages {Array} { Code, Words = those of words.json }, the user's first.
+	__New(Kind, Lexicon, Languages) {
+		global _QuickRates, _SharedDir
+		this.Kept := Lexicon, this.Language := Languages[1].Code
+		for Language in Languages {
+			Lexicon.AddWords(Language.Words)
+			Language.Glued := Language.Words.Get("glued", [])
+			Language.Names := _Quick_Read(_SharedDir . "\hotstrings\data\locales\" . Language.Code . ".json")[Kind]
+		}
+		Data := _Quick_Data(Kind . ".json")
+		if (Kind == "currencies") {
+			_QuickRates := _QuickRates || _Quick_Data("rates.json")
+			Data := _Quick_Priced(Data, _QuickRates)
+		}
+		this.Units := _QuickUnits(Lexicon, Data, Languages)
+	}
+
+	IsAsked(Tokens) => true
+	Lexicon() => this.Kept
+	Meaning(Items) => this.Units.Meaning(Items)
+
+	Answer(Meaning, Decimal, Clock, &Shown) {
+		Value := _Quick_Value(Meaning, Decimal)
+		Shown := Meaning.From.Variant || Meaning.To.Variant
+		return Value == "" ? "" : Value . " " . Meaning.To.SignIn.Get(this.Language, Meaning.To.Sign)
+	}
+}
+
+_Quick_Read(Path) => JsonParse(FileRead(Path, "UTF-8"))
+
+; A file of the data of the quick answers.
+_Quick_Data(Name) {
+	global _SharedDir
+	return _Quick_Read(_SharedDir . "\hotstrings\data\quick_answers\" . Name)
+}
+
 /**
  * What a kind of question needs to be read in a language, from the shipped data, once.
  * @param {String} Language The language the user writes in; English is read too.
- * @param {String} Kind "units" or "currencies".
+ * @param {String} Kind "units", "currencies" or "times".
  * @returns {Object} For QuickAnswers_Of.
  */
 QuickAnswers_Prepared(Language, Kind := "units") {
-	global _QuickPrepared, _QuickRates, _SharedDir
+	global _QuickPrepared
 	static English := "en"
 	Asked := Kind . " " . Language
 	if _QuickPrepared.Has(Asked)
 		return _QuickPrepared[Asked]
-	Folder := _SharedDir . "\hotstrings\data\quick_answers\"
-	Read(Path) => JsonParse(FileRead(Path, "UTF-8"))
 	Words := _Quick_Words()["languages"]
 	Codes := (Language == English || !Words.Has(Language)) ? [English] : [Language, English]
-	Lexicon := _QuickLexicon(TextTargetFold())
 	Languages := []
-	for Code in Codes {
-		Lexicon.AddWords(Words[Code])
-		Languages.Push({ Code: Code, Glued: Words[Code].Get("glued", []), Names: Read(_SharedDir . "\hotstrings\data\locales\" . Code . ".json")[Kind] })
-	}
-	Data := Read(Folder . Kind . ".json")
-	if (Kind == "currencies") {
-		_QuickRates := _QuickRates || Read(Folder . "rates.json")
-		Data := _Quick_Priced(Data, _QuickRates)
-	}
-	return _QuickPrepared[Asked] := { Language: Codes[1], Lexicon: Lexicon,
-		Units: _QuickUnits(Lexicon, Data, Languages) }
+	for Code in Codes
+		Languages.Push({ Code: Code, Words: Words[Code] })
+	Lexicon := _QuickLexicon(TextTargetFold())
+	return _QuickPrepared[Asked] := { Fold: Lexicon.FoldMap,
+		Rule: Kind == "times" ? _QuickTimes(Lexicon, Languages) : _QuickConversion(Kind, Lexicon, Languages) }
 }
 
 /**
@@ -715,32 +818,29 @@ QuickAnswers_Prepared(Language, Kind := "units") {
  * @param {Boolean} DecimalComma Whether the user's language parts decimals with a comma.
  * @param {Object} Prepared Of QuickAnswers_Prepared.
  * @param {VarRef} Variant Set to whose unit was read, « US », where another country gives
- *   its name to another size.
+ *   its name to another size; to the currency and the day of its rate; to the places whose
+ *   hour was read.
+ * @param {Object} Clock What the hours are read on, _QuickClock when left out.
  * @returns {String} "" when the text ends with no question.
  */
-QuickAnswers_Of(Before, DecimalComma, Prepared, &Variant := "") {
+QuickAnswers_Of(Before, DecimalComma, Prepared, &Variant := "", Clock := _QuickClock) {
 	Variant := ""
 	Decimal := DecimalComma ? "," : "."
-	Tokens := _Quick_Question(Prepared.Lexicon.FoldMap, Before, Decimal)
-	if !Tokens
+	Tokens := _Quick_Question(Prepared.Fold, Before, Decimal)
+	if (!Tokens || !Prepared.Rule.IsAsked(Tokens))
 		return ""
 	Best := _Quick_Best(Prepared, Tokens)
 	if (Best.Id == "")
 		Best := _Quick_Repaired(Prepared, Tokens)
-	if (Best.Id == "" || Best.IsTied)
-		return ""
-	Value := _Quick_Value(Best.Meaning, Decimal)
-	Unit := Best.Meaning.To
-	Variant := Best.Meaning.From.Variant || Unit.Variant
-	return Value == "" ? "" : Value . " " . Unit.SignIn.Get(Prepared.Language, Unit.Sign)
+	return Best.Id == "" || Best.IsTied ? "" : Prepared.Rule.Answer(Best.Meaning, Decimal, Clock, &Variant)
 }
 
 /**
  * The answer after the same space as stands before « = », as TypedSum_Written.
- * @param {VarRef} Variant As QuickAnswers_Of.
+ * @param {VarRef} Variant As QuickAnswers_Of; so is Clock.
  * @returns {String} "" when the text ends with no question.
  */
-QuickAnswers_Written(Before, DecimalComma, Prepared, &Variant := "") {
-	Answer := QuickAnswers_Of(Before, DecimalComma, Prepared, &Variant)
+QuickAnswers_Written(Before, DecimalComma, Prepared, &Variant := "", Clock := _QuickClock) {
+	Answer := QuickAnswers_Of(Before, DecimalComma, Prepared, &Variant, Clock)
 	return Answer == "" ? "" : _TypedSum_SpaceBefore(Before) . Answer
 }

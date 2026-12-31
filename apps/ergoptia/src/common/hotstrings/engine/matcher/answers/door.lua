@@ -4,7 +4,8 @@
 --- MODULE: Answers After « = »
 --- DESCRIPTION:
 --- The one door « = » opens on a computer: what each answerer makes of the text
---- before it, a sum (typed_sum.lua) or a question about units or currencies (quick_answers.lua).
+--- before it, a sum (typed_sum.lua) or a question about units, currencies or hours
+--- (quick_answers.lua).
 --- The macOS expander and the Linux daemon call it; quick_answers.ahk holds the
 --- same order.
 ---
@@ -44,6 +45,7 @@ local ANSWERERS = {
 	{ leaf = "typed_sums", after = sum_after },
 	{ leaf = "quick_units", after = conversion("units") },
 	{ leaf = "quick_currencies", after = conversion("currencies") },
+	{ leaf = "quick_times", after = conversion("times") },
 }
 
 -- The leaves of [hotstrings] that hold their choices, in the order of the menu.

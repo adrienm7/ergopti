@@ -673,6 +673,41 @@
 			}
 		},
 		{
+			"id": "time-answers",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"covers": {
+				"settings": ["hotstrings.quick_times"]
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_later"
+				},
+				"ios": {
+					"reason": "phone_later"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Time elsewhere",
+					"summary": "Ask for the time in another city in your text, end it with an equals sign, and the answer is ready to write.",
+					"details": "More than a thousand cities and every country that has one time, by name, in the order you like: “time in Tokyo =”, “3 pm London to Sydney =”, “what time is it in New York =”. Summer time is counted. An hour with one city is the hour there, and the answer is yours. The answer offered names the cities and their countries, and says when it is tomorrow or yesterday. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
+					"example": "3 pm London to Sydney = offers 2:00 AM (tomorrow).",
+					"keywords": ["time", "time zone", "world clock", "city", "jet lag"]
+				},
+				"fr": {
+					"name": "Heure ailleurs",
+					"summary": "Demander l’heure d’une autre ville dans son texte, finir par un signe égal, et la réponse est prête à écrire.",
+					"details": "Plus de mille villes et tous les pays qui n’ont qu’une heure, par leur nom, dans l’ordre voulu : « heure Tokyo = », « 15 h Paris à New York = », « quelle heure est-il à Sydney = ». L’heure d’été est comptée. Une heure avec une seule ville est l’heure de là-bas, et la réponse est celle d’ici. La réponse proposée nomme les villes et leurs pays, et dit quand c’est demain ou hier. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
+					"example": "15 h Paris à New York = propose 09:00.",
+					"keywords": ["heure", "fuseau horaire", "décalage horaire", "ville", "horloge"]
+				}
+			}
+		},
+		{
 			"id": "word-start",
 			"category": "writing",
 			"importance": 3,

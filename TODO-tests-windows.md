@@ -482,6 +482,12 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       Narrator says it and Tab writes the amount and `EUR` alone; `en euros, 25 $ ça fait =` gives the same; `10k yens en
       euros =` counts ten thousand yens; `100 € de courses =` shows nothing; nothing in a password field. With the network
       off the answer is the same. Off: nothing, and the units still answer. The setting is kept after a restart.
+- [ ] <!-- field-point: quick_times --> Time elsewhere after « = » (hotstrings.quick_times, offered by
+      default, Hotstrings > Parameters > Quick answers), typography French, in Word, Edge and Notepad:
+      after `heure New York =` the bubble shows the hour there and « New York, États-Unis », Narrator says it and Tab writes
+      the hour alone; it is the one a world clock shows. `15 h Paris à New York =` gives `09:00`, `23:30 Paris Tokyo =`
+      an hour with « (demain) », `15 h à New York =` the hour here; `rendez-vous à 15 h =` shows nothing; nothing in a
+      password field. Off: nothing, and the units still answer. The setting is kept after a restart.
 - [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers (2026-11-13): the sticky delay row accepts 0 and shows « no time limit », and the one-shot
       Shift and `sticky_*` captures then wait with no InputHook timeout; `sticky_altgr` types the AltGr level on the
       Ergopti layout, through Kana on a Kana-style layout; a tap-hold key set to tap `sticky_altgr` and hold AltGr

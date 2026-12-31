@@ -3727,6 +3727,7 @@
 	"menu.hotstrings.header_quick_answers": "Szybkie odpowiedzi",
 	"menu.hotstrings.quick_units": "Przeliczanie jednostek (10 km na mile =)",
 	"menu.hotstrings.quick_currencies": "Przeliczanie walut (25 USD na EUR =)",
+	"menu.hotstrings.quick_times": "Godzina gdzie indziej (godzina Nowy Jork =)",
 	"menu.hotstrings.typed_sums": "Wynik obliczenia (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Pokaż, Tab go wpisuje",
 	"menu.hotstrings.typed_sums.write": "Wpisuj automatycznie",

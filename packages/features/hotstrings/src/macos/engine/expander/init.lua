@@ -113,6 +113,7 @@ M.DEFAULT_STATE = {
 	typed_sums                  = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_TYPED_SUMS),
 	quick_units                 = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_QUICK_UNITS),
 	quick_currencies                 = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_QUICK_CURRENCIES),
+	quick_times                 = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_QUICK_TIMES),
 	expansion_delay             = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY),
 	idle_reset_seconds          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_IDLE_RESET_SECONDS),
 	cascade_max_arrows          = Manifest.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_CASCADE_MAX_ARROWS),

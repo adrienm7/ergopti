@@ -3727,6 +3727,7 @@
 	"menu.hotstrings.header_quick_answers": "תשובות מהירות",
 	"menu.hotstrings.quick_units": "המרת יחידות (10 ק״מ למייל =)",
 	"menu.hotstrings.quick_currencies": "המרת מטבעות (25 דולר ליורו =)",
+	"menu.hotstrings.quick_times": "השעה במקום אחר (שעה ניו יורק =)",
 	"menu.hotstrings.typed_sums": "תוצאת חישוב (12.5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "הצגה, ו־Tab כותב אותה",
 	"menu.hotstrings.typed_sums.write": "כתיבה אוטומטית",

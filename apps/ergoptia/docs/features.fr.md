@@ -279,6 +279,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Retour arrière annule](#expansion-undo) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Conversion d’unités](#unit-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Conversion de devises](#currency-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
+| [Heure ailleurs](#time-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Des signes autour d’une sélection](#wrap-selection) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
 | [Le résultat d’un calcul](#phone-sums) | Oui | Oui | Oui | Oui | Oui |
 | [Un signe autour du texte sélectionné](#phone-wrap) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
@@ -413,6 +414,18 @@ Par exemple : 25 USD en EUR = propose le montant en euros et le jour du taux.
 - Android, iOS : Pas encore sur les téléphones.
 
 Réglages : Conversion de devises (25 USD en EUR =)
+
+<a id="time-answers"></a>
+
+### Heure ailleurs
+
+Demander l’heure d’une autre ville dans son texte, finir par un signe égal, et la réponse est prête à écrire. Plus de mille villes et tous les pays qui n’ont qu’une heure, par leur nom, dans l’ordre voulu : « heure Tokyo = », « 15 h Paris à New York = », « quelle heure est-il à Sydney = ». L’heure d’été est comptée. Une heure avec une seule ville est l’heure de là-bas, et la réponse est celle d’ici. La réponse proposée nomme les villes et leurs pays, et dit quand c’est demain ou hier. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.
+
+Par exemple : 15 h Paris à New York = propose 09:00.
+
+- Android, iOS : Pas encore sur les téléphones.
+
+Réglages : Heure ailleurs (heure New York =)
 
 <a id="wrap-selection"></a>
 
@@ -1609,7 +1622,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Conversion d’unités](#unit-answers), [Conversion de devises](#currency-answers), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Une autre disposition d’une seule touche](#layout-switch), [Tout dans un seul fichier chiffré](#full-backup)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Conversion d’unités](#unit-answers), [Conversion de devises](#currency-answers), [Heure ailleurs](#time-answers), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Une autre disposition d’une seule touche](#layout-switch), [Tout dans un seul fichier chiffré](#full-backup)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

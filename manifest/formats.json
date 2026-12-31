@@ -493,6 +493,27 @@
 			"data_keys": ["rates"]
 		},
 		{
+			"id": "hotstrings-quick-answers-places",
+			"files": ["{hotstrings.catalog}/common/quick_answers/places.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["zones", "signs", "places"]
+		},
+		{
+			"id": "hotstrings-quick-answers-place-names",
+			"files": ["{hotstrings.catalog}/common/quick_answers/locales/*.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["names", "index", "hours.days"]
+		},
+		{
+			"id": "hotstrings-quick-answers-time-words",
+			"files": ["{hotstrings.catalog}/common/quick_answers/time_words.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["languages"]
+		},
+		{
 			"id": "hotstrings-personal-info-defaults",
 			"files": ["{hotstrings.catalog}/common/personal_info/defaults.json"],
 			"version": 1,

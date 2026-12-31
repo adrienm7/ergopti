@@ -156,7 +156,7 @@ local function quantity_at(parts, at, units)
 end
 
 --- What the items ask.
---- @return table|nil meaning { base, from, to, rank }.
+--- @return table|nil meaning { id, base, from, to, rank }.
 function M.meaning(items, units)
 	local parts, first = parts_of(items)
 	local quantity = first and quantity_at(parts, first, units)
@@ -170,7 +170,8 @@ function M.meaning(items, units)
 	end
 	local unit = target and units[target.id]
 	if unit == nil or unit.dimension ~= quantity.unit.dimension or unit.id == quantity.unit.id then return nil end
-	return { base = quantity.base, from = quantity.unit, to = unit, rank = quantity.rank + target.rank }
+	return { id = quantity.base .. " " .. quantity.unit.id .. " " .. unit.id,
+		base = quantity.base, from = quantity.unit, to = unit, rank = quantity.rank + target.rank }
 end
 
 --- The value asked for, rounded.

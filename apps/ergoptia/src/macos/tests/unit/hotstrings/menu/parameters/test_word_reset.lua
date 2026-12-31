@@ -104,6 +104,8 @@ helpers.describe("the word reset choices", function()
 			state = "quick_units", expected = "offer" },
 		{ parent = "quick_currencies", pick = KEYS .. "typed_sums.offer", value = "quick_currencies",
 			state = "quick_currencies", expected = "offer" },
+		{ parent = "quick_times", pick = KEYS .. "typed_sums.offer", value = "quick_times",
+			state = "quick_times", expected = "offer" },
 		{ parent = "backspace_restore_window", pick = "500 ", value = "restore_window",
 			state = "backspace_restore_window_ms", expected = 500 },
 	}

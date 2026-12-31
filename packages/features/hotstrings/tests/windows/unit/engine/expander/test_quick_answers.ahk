@@ -11,10 +11,12 @@
 
 _QuickAnswer_Asked(Rule, Language, Typed) => Rule(Typed, Language == "fr", QuickAnswers_Prepared(Language))
 
-_QuickAnswer_Corpus(Name) {
+_QuickAnswer_File(Name) {
 	global _SharedDir
-	return JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\" . Name, "UTF-8"))["vectors"]
+	return JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\" . Name, "UTF-8"))
 }
+
+_QuickAnswer_Corpus(Name) => _QuickAnswer_File(Name)["vectors"]
 
 TestQuickAnswer_Cases() {
 	Vectors := _QuickAnswer_Corpus("quick_answers.cases.json")
@@ -66,6 +68,52 @@ _QuickAnswer_EachCurrency() {
 	}
 }
 
+; The clock of the cases about the hour, which never moves.
+_QuickAnswer_FixedClock(Data) {
+	Now := DateDiff(RegExReplace(Data["now"], "\D") . "00", "19700101000000", "Minutes")
+	Zone := _Quick_Data("places.json")["zones"][Data["here"]]
+	; The first parameter of a method is the clock itself.
+	return { Now: (*) => Now, OffsetAt: (_, Instant) => _QuickZone_OffsetAt(Zone, Instant) }
+}
+
+TestQuickAnswer_Times() {
+	Data := _QuickAnswer_File("quick_times.cases.json"), Vectors := Data["vectors"]
+	Clock := _QuickAnswer_FixedClock(Data)
+	AssertTrue(Vectors.Length > 0, "the file holds questions")
+	for Vector in Vectors {
+		Answer := QuickAnswers_Of(Vector["typed"], Vector["language"] == "fr",
+			QuickAnswers_Prepared(Vector["language"], "times"), &Shown, Clock)
+		AssertEqual(Vector["expected"] is String ? Vector["expected"] : "", Answer, Vector["typed"])
+		AssertEqual(Vector.Get("shown", ""), Shown, Vector["typed"])
+	}
+}
+
+TestQuickAnswer_TimeOrders() {
+	Clock := _QuickAnswer_FixedClock(_QuickAnswer_File("quick_times.cases.json"))
+	Vectors := _QuickAnswer_Corpus("_generated\quick_times_random.cases.json")
+	AssertTrue(Vectors.Length > 0, "the file holds questions")
+	for Vector in Vectors {
+		for Typed in Vector["typed"]
+			AssertEqual(Vector["expected"], QuickAnswers_Of(Typed, Vector["language"] == "fr",
+				QuickAnswers_Prepared(Vector["language"], "times"), , Clock), Typed)
+	}
+}
+
+TestQuickAnswer_Zones() {
+	Proof := _QuickAnswer_File("zone_offsets.cases.json"), Zones := _Quick_Data("places.json")["zones"]
+	AssertTrue(Proof["offsets"].Count > 0, "the file holds zones")
+	for Name, Offsets in Proof["offsets"] {
+		for Offset in Offsets
+			AssertEqual(Offset, _QuickZone_OffsetAt(Zones[Name], Proof["instants"][A_Index]), Name . " " . A_Index)
+	}
+}
+
+TestQuickAnswer_Clock() {
+	Now := _QuickClock.Now()
+	AssertTrue(Abs(DateDiff(A_NowUTC, "19700101000000", "Minutes") - Now) <= 1, "it is now")
+	AssertEqual(NativeTimeZoneOffsetMinutesEast(), _QuickClock.OffsetAt(Now))
+}
+
 TestQuickAnswer_Variant() {
 	Prepared := QuickAnswers_Prepared("en")
 	QuickAnswers_Of("1 gallon in liters =", false, Prepared, &Variant)
@@ -82,5 +130,9 @@ Test("(quick-answers) the shared cases", TestQuickAnswer_Cases)
 Test("(quick-answers) one answer in every order of the parts", TestQuickAnswer_Orders)
 Test("(quick-answers) what is typed keeps the space before « = »", TestQuickAnswer_Written)
 Test("(quick-answers) the currencies, at fixed rates", TestQuickAnswer_Currencies)
+Test("(quick-answers) the hour somewhere else, at a fixed one", TestQuickAnswer_Times)
+Test("(quick-answers) one hour in every order of the parts", TestQuickAnswer_TimeOrders)
+Test("(quick-answers) the offset of each zone, year after year", TestQuickAnswer_Zones)
+Test("(quick-answers) the clock of the computer", TestQuickAnswer_Clock)
 Test("(quick-answers) an American unit is told", TestQuickAnswer_Variant)
 Test("(quick-answers) a language without words is read in English", TestQuickAnswer_UnknownLanguage)

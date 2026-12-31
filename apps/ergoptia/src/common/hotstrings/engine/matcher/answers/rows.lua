@@ -21,6 +21,7 @@ M.WIRING = {
 	{ id = COMMAND.TYPED_SUMS, setting = KEY.HOTSTRINGS_TYPED_SUMS },
 	{ id = COMMAND.QUICK_UNITS, setting = KEY.HOTSTRINGS_QUICK_UNITS },
 	{ id = COMMAND.QUICK_CURRENCIES, setting = KEY.HOTSTRINGS_QUICK_CURRENCIES },
+	{ id = COMMAND.QUICK_TIMES, setting = KEY.HOTSTRINGS_QUICK_TIMES },
 }
 
 --- Gives a menu its commands and its state getters.

@@ -643,6 +643,20 @@ enum_values = ["offer", "write", "off"]
 platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.quick_currencies"
 
+# The same for a question about the hour somewhere else, « heure New York = »,
+# « 15 h Paris à New York = », by the rules of the time zones that ship with the version
+# (places.json); an offer names the city and its country.
+[[features.hotstrings]]
+id = "quick_times"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "offer"
+recommended = "offer"
+family = "setting"
+type = "enum"
+enum_values = ["offer", "write", "off"]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.quick_times"
+
 # Whether a Backspace pressed right after an expansion undoes it: the output
 # goes and the text typed for it comes back, the terminator that fired it
 # included: « adn » then Space types « ADN » and a Space, and Backspace leaves

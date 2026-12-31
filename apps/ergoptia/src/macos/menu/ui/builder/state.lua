@@ -369,6 +369,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			{ fn = "set_typed_sums",                  val = state.typed_sums },
 			{ fn = "set_quick_units",                 val = state.quick_units },
 			{ fn = "set_quick_currencies",                 val = state.quick_currencies },
+			{ fn = "set_quick_times",                 val = state.quick_times },
 			{ fn = "set_backspace_restore_enabled",   val = state.backspace_restore_enabled },
 			{ fn = "set_backspace_restore_window_ms", val = state.backspace_restore_window_ms },
 			{ fn = "set_arrow_resets_word",           val = state.arrow_resets_word },

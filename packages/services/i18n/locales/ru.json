@@ -3727,6 +3727,7 @@
 	"menu.hotstrings.header_quick_answers": "Быстрые ответы",
 	"menu.hotstrings.quick_units": "Перевод единиц (10 км в мили =)",
 	"menu.hotstrings.quick_currencies": "Перевод валют (25 USD в EUR =)",
+	"menu.hotstrings.quick_times": "Время в другом месте (время Нью-Йорк =)",
 	"menu.hotstrings.typed_sums": "Результат вычисления (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Показывать, Tab его пишет",
 	"menu.hotstrings.typed_sums.write": "Писать автоматически",

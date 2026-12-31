@@ -32,6 +32,9 @@ local COST = { UNUSED = 0.5, CASE = 1 }
 -- A word shorter than this is too close to others to be repaired.
 local REPAIRED_FROM = 5
 
+-- How many bytes one letter takes at most.
+local LONGEST_SIGN = 4
+
 -- How many ways to cut a question are tried: far more than one a person types has.
 local TRIED = 4000
 
@@ -50,7 +53,7 @@ Lexicon.__index = Lexicon
 
 --- @param fold table text_fold.json's map.
 function M.new(fold)
-	return setmetatable({ fold = fold, by_first = {}, words = {} }, Lexicon)
+	return setmetatable({ fold = fold, by_first = {}, words = {}, finders = {} }, Lexicon)
 end
 
 --- The folded spelling of a name, its words parted by a space.
@@ -86,6 +89,30 @@ function Lexicon:add_name(name, entry, is_sign, glued)
 	for _, word in ipairs(glued or {}) do self:add(word .. name, entry, is_sign) end
 end
 
+--- Adds a list of names too long to be put in one by one.
+--- @param finder table { find(tokens, at, found(length, entry)), has_word(word) -> boolean,
+---   each_word(with(word)) }.
+function Lexicon:add_finder(finder)
+	self.finders[#self.finders + 1] = finder
+end
+
+--- Whether a name holds this word.
+function Lexicon:knows(word)
+	if self.words[word] then return true end
+	for _, finder in ipairs(self.finders) do
+		if finder.has_word(word) then return true end
+	end
+	return false
+end
+
+--- Adds words that change nothing.
+--- @param is_link table|nil Those that are links too, by word.
+function Lexicon:add_fillers(words, is_link)
+	for _, word in ipairs(words) do
+		self:add(word, { kind = FILLER, rank = 0, cost = is_link and is_link[word] and COST.UNUSED or nil })
+	end
+end
+
 --- Adds the words of one language that change nothing or show what is asked for.
 --- @param words table { links, fillers, ones, times } of words.json.
 function Lexicon:add_words(words)
@@ -94,9 +121,7 @@ function Lexicon:add_words(words)
 		is_link[word] = true
 		self:add(word, { kind = M.KIND.LINK, rank = 0 })
 	end
-	for _, word in ipairs(words.fillers) do
-		self:add(word, { kind = FILLER, rank = 0, cost = is_link[word] and COST.UNUSED or nil })
-	end
+	self:add_fillers(words.fillers, is_link)
 	for _, word in ipairs(words.ones) do self:add(word, { kind = M.KIND.ONE, rank = 0 }) end
 	for word, times in pairs(words.times) do self:add(word, { kind = M.KIND.TIMES, rank = 0, value = times }) end
 end
@@ -122,34 +147,59 @@ local function phrase_cost(phrase, tokens, at)
 	return cost
 end
 
+--- Every place that words which say nothing lead to from `at`, with what they cost at least:
+--- « il est » said in one name or in two words is one way.
+--- @return table costs By index, `at` included.
+function Lexicon:past_fillers(tokens, at)
+	local costs = { [at] = 0 }
+	for index = at, #tokens do
+		for _, phrase in ipairs(costs[index] and self.by_first[tokens[index].fold] or {}) do
+			local more = phrase.entry.kind == FILLER and phrase_cost(phrase, tokens, index)
+			local after = index + #phrase.words
+			if more then costs[after] = math.min(costs[after] or math.huge, costs[index] + more) end
+		end
+	end
+	return costs
+end
+
 --- Calls `found(items, cost)` for every way to read the tokens whole.
 --- @param tokens table Of quick_answers/text.lua.
 --- @param found function items: array of { kind, id, value }.
 function Lexicon:read(tokens, found)
-	local items, tried = {}, 0
+	local items, tried, silent = {}, 0, {}
 	local walk
 
 	local function step(at, length, cost, item)
-		if item then items[#items + 1] = item end
+		items[#items + 1] = item
 		walk(at + length, cost)
-		if item then items[#items] = nil end
+		items[#items] = nil
 	end
 
-	walk = function(at, cost)
-		tried = tried + 1
-		if tried > TRIED then return end
+	local function each_item(at, cost)
 		local token = tokens[at]
-		if token == nil then return found(items, cost) end
 		for _, phrase in ipairs(self.by_first[token.fold] or {}) do
-			local more = phrase_cost(phrase, tokens, at)
-			local entry = phrase.entry
-			if more then step(at, #phrase.words, cost + more, entry.kind ~= FILLER and entry or nil) end
+			local more = phrase.entry.kind ~= FILLER and phrase_cost(phrase, tokens, at)
+			if more then step(at, #phrase.words, cost + more, phrase.entry) end
 		end
-		if token.number then step(at, 1, cost, { kind = M.KIND.NUMBER, value = token.number, tight = token.tight }) end
+		for _, finder in ipairs(self.finders) do
+			finder.find(tokens, at, function(length, entry) step(at, length, cost, entry) end)
+		end
+		if token.number then step(at, 1, cost, { kind = M.KIND.NUMBER, value = token.number, tight = token.tight, typed = token.typed }) end
 		local after = tokens[at + 1]
 		if token.minus and after then
 			step(at, 2, cost, { kind = M.KIND.NUMBER, value = -after.number, tight = token.tight })
 		end
+	end
+
+	walk = function(from, cost)
+		tried = tried + 1
+		if tried > TRIED then return end
+		silent[from] = silent[from] or self:past_fillers(tokens, from)
+		for at = from, #tokens do
+			if silent[from][at] then each_item(at, cost + silent[from][at]) end
+		end
+		local last = silent[from][#tokens + 1]
+		if last then found(items, cost + last) end
 	end
 
 	walk(1, 0)
@@ -181,7 +231,7 @@ end
 function Lexicon:repairs(tokens, with)
 	local unknown = nil
 	for index, token in ipairs(tokens) do
-		if not token.number and not token.minus and not self.words[token.fold] then
+		if not token.number and not token.minus and not self:knows(token.fold) then
 			if unknown then return false end
 			unknown = index
 		end
@@ -190,13 +240,19 @@ function Lexicon:repairs(tokens, with)
 	local typed = SumText.chars_of(tokens[unknown].fold)
 	if #typed < REPAIRED_FROM then return false end
 	local token = tokens[unknown]
-	for word in pairs(self.words) do
+	local tried = {}
+	local function try(word)
+		-- Bytes first: a long list is not cut into letters for nothing.
+		if tried[word] or #word < REPAIRED_FROM or math.abs(#word - #token.fold) > LONGEST_SIGN then return end
+		tried[word] = true
 		local letters = SumText.chars_of(word)
 		if #letters >= REPAIRED_FROM and math.abs(#letters - #typed) <= 1 and is_one_slip(typed, letters) then
 			tokens[unknown] = { fold = word, typed = word, tight = token.tight }
 			with(tokens)
 		end
 	end
+	for word in pairs(self.words) do try(word) end
+	for _, finder in ipairs(self.finders) do finder.each_word(try) end
 	tokens[unknown] = token
 	return true
 end

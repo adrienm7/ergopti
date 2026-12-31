@@ -150,6 +150,21 @@ not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
+## City names (GeoNames)
+
+`hotstrings/data/quick_answers/places.json` and the files of
+`hotstrings/data/quick_answers/locales/` hold cities, their countries, their time
+zones and their names, chosen and shortened from the data of GeoNames
+(https://www.geonames.org) by
+`tools/codegen/hotstrings/codegen-quick-places.cjs`. Licensed under Creative
+Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+## Time zone rules (IANA Time Zone Database)
+
+The zones of `hotstrings/data/quick_answers/places.json` are read from the IANA
+Time Zone Database (https://www.iana.org/time-zones), which is in the public
+domain.
+
 ## Euro foreign exchange reference rates (European Central Bank)
 
 `hotstrings/data/quick_answers/rates.json` holds the euro foreign exchange

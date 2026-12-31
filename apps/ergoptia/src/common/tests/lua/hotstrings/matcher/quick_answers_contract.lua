@@ -10,7 +10,9 @@
 local M = {}
 
 local QuickAnswers = require("hotstrings.engine.matcher.answers.quick_answers")
+local Civil = require("core.timing.engine.civil")
 local SumData = require("tests.lua.typed_sum_data")
+local Zones = require("hotstrings.engine.matcher.answers.quick_answers.zones")
 
 local FOLDER = "tests/corpus/hotstrings/"
 
@@ -22,7 +24,13 @@ local LANGUAGES = { "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", 
 
 -- The rows of the menu whose names hold an example between brackets.
 local SUM_ROW, UNITS_ROW = "menu.hotstrings.typed_sums", "menu.hotstrings.quick_units"
-local CURRENCIES_ROW = "menu.hotstrings.quick_currencies"
+local CURRENCIES_ROW, TIMES_ROW = "menu.hotstrings.quick_currencies", "menu.hotstrings.quick_times"
+
+local PLACES_FILE = "hotstrings/data/quick_answers/places.json"
+local NAMES_FOLDER = "hotstrings/data/quick_answers/locales/"
+
+-- « Congo » is two countries, and answers nothing where they have no other name.
+local SHARED_NAME = "CG"
 
 -- Rates that never change, whatever ships: one euro is two dollars.
 local RATES_FILE = "hotstrings/data/quick_answers/rates.json"
@@ -149,6 +157,104 @@ local function run_currencies(helpers)
 	end)
 end
 
+--- The clock of the cases about the hour.
+--- @param data table quick_times.cases.json.
+local function fixed_clock(data)
+	local year, month, day, hour, minute = data.now:match("^(%d+)%-(%d+)%-(%d+)T(%d+):(%d+)Z$")
+	local now = Civil.days_from_civil(tonumber(year), tonumber(month), tonumber(day)) * 1440 + tonumber(hour) * 60 + tonumber(minute)
+	local zone = SumData.read(PLACES_FILE).zones[data.here]
+	return { now = function() return now end, offset_at = function(instant) return Zones.offset_at(zone, instant) end }
+end
+
+--- Every name of a place reads as the index of its language writes it.
+local function check_names(helpers, language)
+	local fold = SumData.read("core/text/data/text_fold.json").fold
+	local lexicon = require("hotstrings.engine.matcher.answers.quick_answers.lexicon").new(fold)
+	local english, own = SumData.read(NAMES_FOLDER .. "en.json"), SumData.read(NAMES_FOLDER .. language .. ".json")
+	for name in pairs(own.index) do helpers.assert_eq(lexicon:key(name), name, language) end
+	local places = SumData.read(PLACES_FILE).places
+	for place, name in pairs(own.names) do
+		local key = lexicon:key(name)
+		-- A country with several hours is named and never found.
+		if places[place] and place ~= SHARED_NAME then helpers.assert_true((own.index[key] or english.index[key]) ~= nil, language .. " finds " .. name) end
+	end
+end
+
+--- The questions about the hour somewhere else.
+local function run_times(helpers)
+	helpers.describe("quick answers: the shared cases about the hour", function()
+		local data = SumData.read(FOLDER .. "quick_times.cases.json")
+		local clock, prepared = fixed_clock(data), {}
+		for index, vector in ipairs(data.vectors) do
+			helpers.it(string.format("hour %d (%s): %q", index, vector.language, vector.typed), function()
+				local language = vector.language
+				prepared[language] = prepared[language] or QuickAnswers.prepare(SumData.read, language, "times")
+				local answer, shown = QuickAnswers.of(vector.typed, language == WITH_COMMA, prepared[language], clock)
+				helpers.assert_eq({ answer, shown }, { vector.expected, vector.shown })
+			end)
+		end
+
+		for index, vector in ipairs(SumData.read(FOLDER .. "_generated/quick_times_random.cases.json").vectors) do
+			helpers.it(string.format("drawn hour %d (%s): %q", index, vector.language, vector.typed[1]), function()
+				local language = vector.language
+				prepared[language] = prepared[language] or QuickAnswers.prepare(SumData.read, language, "times")
+				for _, typed in ipairs(vector.typed) do
+					helpers.assert_eq((QuickAnswers.of(typed, language == WITH_COMMA, prepared[language], clock)), vector.expected, typed)
+				end
+			end)
+		end
+
+		helpers.it("each zone has the offset the system gives it, year after year", function()
+			local proof, zones = SumData.read(FOLDER .. "zone_offsets.cases.json"), SumData.read(PLACES_FILE).zones
+			for zone, offsets in pairs(proof.offsets) do
+				for index, offset in ipairs(offsets) do
+					helpers.assert_eq(Zones.offset_at(zones[zone], proof.instants[index]), offset, zone .. " " .. index)
+				end
+			end
+		end)
+
+		helpers.it("each name of a place is read as it is written", function()
+			for _, file in ipairs(LANGUAGES) do check_names(helpers, file) end
+		end)
+
+		helpers.it("the example of each language answers", function()
+			for _, language in ipairs(LANGUAGES) do
+				local text = SumData.read("core/i18n/data/locales/" .. language .. ".json")[TIMES_ROW]
+				local answer = QuickAnswers.of(text:match("（(.-=)") or text:match("%((.-=)"), true, QuickAnswers.prepare(SumData.read, language, "times"), clock)
+				helpers.assert_true((answer or ""):find("^0?9[:.]30$") ~= nil, text .. " " .. tostring(answer))
+			end
+		end)
+
+		helpers.it("the places are read only for a question about the hour", function()
+			local read = {}
+			local rule = QuickAnswers.prepare(function(path)
+				read[path] = true
+				return SumData.read(path)
+			end, "en", "times")
+			helpers.assert_eq(QuickAnswers.of("x + 3 =", false, rule, clock), nil)
+			helpers.assert_eq(read[PLACES_FILE], nil)
+			helpers.assert_eq(QuickAnswers.of("time New York =", false, rule, clock), "09:30")
+			helpers.assert_eq(read[PLACES_FILE], true)
+		end)
+
+		helpers.it("the Windows port reads the limits of this one", function()
+			local rule = SumData.read("hotstrings/data/quick_answers/time_words.json").rule
+			for name, value in pairs(require("hotstrings.engine.matcher.answers.quick_answers.times").RULE) do
+				helpers.assert_eq(rule[name], value, name)
+			end
+		end)
+
+		helpers.it("the clock of the computer is read in minutes", function()
+			local system = require("hotstrings.engine.matcher.answers.quick_answers.times").SYSTEM_CLOCK
+			local now = system.now()
+			helpers.assert_eq(now, math.floor(now))
+			helpers.assert_true(math.abs(now * 60 - os.time()) < 120, "it is now")
+			local offset = system.offset_at(now)
+			helpers.assert_true(offset % 15 == 0 and math.abs(offset) <= 14 * 60, "an offset a zone has")
+		end)
+	end)
+end
+
 --- What the other ports and the menus share with the rule.
 local function run_shared(helpers)
 	helpers.describe("quick answers: what every port shares", function()
@@ -175,6 +281,7 @@ end
 function M.run(helpers)
 	run_units(helpers)
 	run_currencies(helpers)
+	run_times(helpers)
 	run_shared(helpers)
 end
 

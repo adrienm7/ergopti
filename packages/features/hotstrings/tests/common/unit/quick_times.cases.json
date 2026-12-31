@@ -1,0 +1,435 @@
+{
+	"description": "The answers to the questions about the hour somewhere else (quick_answers/times.lua), every system the same. now is the instant they are asked at and here the zone of the computer; typed is the text up to the cursor, expected what it answers (null: nothing), shown the places the offer names.",
+	"now": "2027-01-05T14:30Z",
+	"here": "Europe/Paris",
+	"vectors": [
+		{
+			"language": "fr",
+			"typed": "heure New York =",
+			"expected": "09:30",
+			"shown": "New York, États-Unis"
+		},
+		{
+			"language": "fr",
+			"typed": "quelle heure est-il à Tokyo =",
+			"expected": "23:30",
+			"shown": "Tokyo, Japon"
+		},
+		{
+			"language": "fr",
+			"typed": "il est quelle heure à Auckland ? =",
+			"expected": "03:30 (demain)",
+			"shown": "Auckland, Nouvelle-Zélande"
+		},
+		{ "language": "fr", "typed": "heure Japon =", "expected": "23:30", "shown": "Japon" },
+		{
+			"language": "fr",
+			"typed": "15 h Paris à New York =",
+			"expected": "09:00",
+			"shown": "Paris, France → New York, États-Unis"
+		},
+		{
+			"language": "fr",
+			"typed": "à New York, 15 h Paris =",
+			"expected": "09:00",
+			"shown": "Paris, France → New York, États-Unis"
+		},
+		{
+			"language": "fr",
+			"typed": "quelle heure à New York quand il est 15 h à Paris =",
+			"expected": "09:00",
+			"shown": "Paris, France → New York, États-Unis"
+		},
+		{
+			"language": "fr",
+			"typed": "15h30 à Tokyo =",
+			"expected": "07:30",
+			"shown": "Tokyo, Japon → ici"
+		},
+		{
+			"language": "fr",
+			"typed": "15 h ici à New York =",
+			"expected": "09:00",
+			"shown": "ici → New York, États-Unis"
+		},
+		{
+			"language": "fr",
+			"typed": "15 h en heure de New York =",
+			"expected": "09:00",
+			"shown": "ici → New York, États-Unis"
+		},
+		{
+			"language": "fr",
+			"typed": "23:30 Paris Tokyo =",
+			"expected": "07:30 (demain)",
+			"shown": "Paris, France → Tokyo, Japon"
+		},
+		{
+			"language": "fr",
+			"typed": "midi à Los Angeles =",
+			"expected": "21:00",
+			"shown": "Los Angeles, États-Unis → ici"
+		},
+		{
+			"language": "fr",
+			"typed": "15 h EST =",
+			"expected": "21:00",
+			"shown": "New York, États-Unis → ici"
+		},
+		{
+			"language": "fr",
+			"typed": "On se voit demain. heure new york =",
+			"expected": "09:30",
+			"shown": "New York, États-Unis"
+		},
+		{
+			"language": "fr",
+			"typed": "heure Bruxeles =",
+			"expected": "15:30",
+			"shown": "Bruxelles, Belgique"
+		},
+		{ "language": "fr", "typed": "15 h est =", "expected": null },
+		{ "language": "fr", "typed": "heure États-Unis =", "expected": null },
+		{ "language": "fr", "typed": "New York 15 h Paris =", "expected": null },
+		{ "language": "fr", "typed": "rendez-vous à 15 h à Paris =", "expected": null },
+		{ "language": "fr", "typed": "heure =", "expected": null },
+		{ "language": "fr", "typed": "Paris New York =", "expected": null },
+		{ "language": "fr", "typed": "Tokyo =", "expected": null },
+		{ "language": "fr", "typed": "25 h Paris à New York =", "expected": null },
+		{ "language": "fr", "typed": "15h75 Paris à New York =", "expected": null },
+		{ "language": "fr", "typed": "15 Paris à New York =", "expected": null },
+		{ "language": "en", "typed": "time in Tokyo =", "expected": "23:30", "shown": "Tokyo, Japan" },
+		{
+			"language": "en",
+			"typed": "LA time =",
+			"expected": "06:30",
+			"shown": "Los Angeles, United States"
+		},
+		{
+			"language": "en",
+			"typed": "3pm EST in London =",
+			"expected": "8:00 PM",
+			"shown": "New York, United States → London, United Kingdom"
+		},
+		{
+			"language": "en",
+			"typed": "3 p.m. in New York =",
+			"expected": "9:00 PM",
+			"shown": "New York, United States → here"
+		},
+		{
+			"language": "en",
+			"typed": "12 am London to Sydney =",
+			"expected": "11:00 AM",
+			"shown": "London, United Kingdom → Sydney, Australia"
+		},
+		{
+			"language": "en",
+			"typed": "9:30 am in Mumbai to PT =",
+			"expected": "8:00 PM (yesterday)",
+			"shown": "Mumbai, India → Los Angeles, United States"
+		},
+		{ "language": "en", "typed": "15 pm in London =", "expected": null },
+		{
+			"language": "de",
+			"typed": "15.30 Uhr in Tokio =",
+			"expected": "07:30",
+			"shown": "Tokio, Japan → hier"
+		},
+		{
+			"language": "de",
+			"typed": "wie spät ist es in New York =",
+			"expected": "09:30",
+			"shown": "New York, Vereinigte Staaten"
+		},
+		{
+			"language": "cs",
+			"typed": "kolik je hodin v New Yorku =",
+			"expected": "9:30",
+			"shown": "New York, Spojené státy"
+		},
+		{
+			"language": "da",
+			"typed": "hvad er klokken i Tokyo =",
+			"expected": "23.30",
+			"shown": "Tokyo, Japan"
+		},
+		{
+			"language": "ru",
+			"typed": "время в Москве =",
+			"expected": "17:30",
+			"shown": "Москва, Россия"
+		},
+		{
+			"language": "ja",
+			"typed": "東京15時はニューヨークで何時 =",
+			"expected": "1:00",
+			"shown": "東京, 日本 → ニューヨーク, アメリカ"
+		},
+		{
+			"language": "zh",
+			"typed": "北京时间下午3点是纽约几点 =",
+			"expected": "上午2:00",
+			"shown": "北京, 中国 → 纽约, 美国"
+		},
+		{
+			"language": "ko",
+			"typed": "서울 오후 3시 뉴욕 =",
+			"expected": "오전 1:00",
+			"shown": "서울, 대한민국 → 뉴욕, 미국"
+		},
+		{ "language": "he", "typed": "מה השעה בטוקיו =", "expected": "23:30", "shown": "טוקיו, יפן" },
+		{
+			"language": "de",
+			"typed": "Wie spät ist es gerade in Seattle =",
+			"expected": "06:30",
+			"shown": "Seattle, Vereinigte Staaten"
+		},
+		{
+			"language": "de",
+			"typed": "15 Uhr in Nairobi, wie spät ist das bei uns =",
+			"expected": "13:00",
+			"shown": "Nairobi, Kenia → hier"
+		},
+		{
+			"language": "es",
+			"typed": "qué hora es ahora en Reikiavik =",
+			"expected": "14:30",
+			"shown": "Reikiavik, Islandia"
+		},
+		{
+			"language": "es",
+			"typed": "cuando en Bogotá son las 3 de la tarde qué hora es en Madrid =",
+			"expected": "9:00 p. m.",
+			"shown": "Bogotá, Colombia → Madrid, España"
+		},
+		{
+			"language": "it",
+			"typed": "che ore sono adesso a Osaka =",
+			"expected": "23:30",
+			"shown": "Osaka, Giappone"
+		},
+		{
+			"language": "it",
+			"typed": "se qui sono le 17 che ora è a Boston =",
+			"expected": "11:00",
+			"shown": "qui → Boston, Stati Uniti"
+		},
+		{
+			"language": "pt",
+			"typed": "que horas são em Maputo agora =",
+			"expected": "16:30",
+			"shown": "Maputo, Moçambique"
+		},
+		{
+			"language": "pt",
+			"typed": "15h de Brasília em Lisboa =",
+			"expected": "18:00",
+			"shown": "Brasília, Brasil → Lisboa, Portugal"
+		},
+		{
+			"language": "nl",
+			"typed": "hoe laat is het nu in Kaapstad =",
+			"expected": "16:30",
+			"shown": "Kaapstad, Zuid-Afrika"
+		},
+		{
+			"language": "nl",
+			"typed": "als het in Amsterdam 14.00 uur is, hoe laat is het dan in Los Angeles =",
+			"expected": "05:00",
+			"shown": "Amsterdam, Nederland → Los Angeles, Verenigde Staten"
+		},
+		{
+			"language": "da",
+			"typed": "hvad er klokken i Nuuk lige nu =",
+			"expected": "12.30",
+			"shown": "Nuuk, Grønland"
+		},
+		{
+			"language": "da",
+			"typed": "når klokken er 15 i København, hvad er den så i Toronto =",
+			"expected": "09.00",
+			"shown": "København, Danmark → Toronto, Canada"
+		},
+		{
+			"language": "no",
+			"typed": "hva er klokka i Houston nå =",
+			"expected": "08:30",
+			"shown": "Houston, USA"
+		},
+		{
+			"language": "no",
+			"typed": "kl 18 her, hva er klokka i Bangkok =",
+			"expected": "00:00 (i morgen)",
+			"shown": "her → Bangkok, Thailand"
+		},
+		{
+			"language": "sv",
+			"typed": "vad är klockan i Melbourne just nu =",
+			"expected": "01:30 (i morgon)",
+			"shown": "Melbourne, Australien"
+		},
+		{
+			"language": "sv",
+			"typed": "kl 16.00 i Stockholm, hur mycket är klockan i New York =",
+			"expected": "10:00",
+			"shown": "Stockholm, Sverige → New York, USA"
+		},
+		{
+			"language": "pl",
+			"typed": "która jest teraz godzina w Nowym Jorku =",
+			"expected": "09:30",
+			"shown": "Nowy Jork, Stany Zjednoczone"
+		},
+		{
+			"language": "pl",
+			"typed": "gdy w Warszawie jest 15:00, która godzina jest w Tokio =",
+			"expected": "23:00",
+			"shown": "Warszawa, Polska → Tokio, Japonia"
+		},
+		{
+			"language": "cs",
+			"typed": "kolik je teď hodin v Káhiře =",
+			"expected": "16:30",
+			"shown": "Káhira, Egypt"
+		},
+		{
+			"language": "cs",
+			"typed": "když je v Praze poledne, kolik je hodin v Denveru =",
+			"expected": "4:00",
+			"shown": "Praha, Česko → Denver, Spojené státy"
+		},
+		{
+			"language": "ru",
+			"typed": "который сейчас час в Найроби =",
+			"expected": "17:30",
+			"shown": "Найроби, Кения"
+		},
+		{
+			"language": "ru",
+			"typed": "сколько времени в Сеуле, когда в Москве 15:00 =",
+			"expected": "21:00",
+			"shown": "Москва, Россия → Сеул, Республика Корея"
+		},
+		{
+			"language": "uk",
+			"typed": "котра зараз година в Осаці =",
+			"expected": "23:30",
+			"shown": "Осака, Японія"
+		},
+		{
+			"language": "uk",
+			"typed": "якщо в Києві 14:00, котра година в Торонто =",
+			"expected": "07:00",
+			"shown": "Київ, Україна → Торонто, Канада"
+		},
+		{
+			"language": "tr",
+			"typed": "şu an Seul'de saat kaç =",
+			"expected": "23:30",
+			"shown": "Seul, Güney Kore"
+		},
+		{
+			"language": "tr",
+			"typed": "İstanbul'da saat 15.00 iken New York'ta saat kaç =",
+			"expected": "07:00",
+			"shown": "İstanbul, Türkiye → New York, Amerika Birleşik Devletleri"
+		},
+		{
+			"language": "ar",
+			"typed": "كم الساعة الآن في سياتل =",
+			"expected": "06:30",
+			"shown": "سياتل, الولايات المتحدة"
+		},
+		{
+			"language": "ar",
+			"typed": "إذا كانت الساعة ٣ عصرا في القاهرة كم تكون في لندن =",
+			"expected": "1:00 م",
+			"shown": "القاهرة, مصر → لندن, المملكة المتحدة"
+		},
+		{
+			"language": "he",
+			"typed": "מה השעה עכשיו בסידני =",
+			"expected": "1:30 (מחר)",
+			"shown": "סידני, אוסטרליה"
+		},
+		{
+			"language": "he",
+			"typed": "18:30 בלונדון =",
+			"expected": "19:30",
+			"shown": "לונדון, בריטניה → כאן"
+		},
+		{
+			"language": "hi",
+			"typed": "जब दिल्ली में शाम के 6 बजे हों तो लंदन में क्या समय होगा =",
+			"expected": "12:30 pm",
+			"shown": "दिल्ली, भारत → लंदन, यू॰के॰"
+		},
+		{
+			"language": "hi",
+			"typed": "दुबई का समय =",
+			"expected": "18:30",
+			"shown": "दुबई, संयुक्त अरब अमीरात"
+		},
+		{
+			"language": "ja",
+			"typed": "レイキャビクは今何時 =",
+			"expected": "14:30",
+			"shown": "レイキャビク, アイスランド"
+		},
+		{
+			"language": "ja",
+			"typed": "ニューヨークの15時は日本時間で何時 =",
+			"expected": "5:00 (明日)",
+			"shown": "ニューヨーク, アメリカ → 日本"
+		},
+		{
+			"language": "ko",
+			"typed": "지금 카이로 몇 시야 =",
+			"expected": "16:30",
+			"shown": "카이로, 이집트"
+		},
+		{
+			"language": "ko",
+			"typed": "서울이 오후 3시면 런던은 몇 시 =",
+			"expected": "오전 6:00",
+			"shown": "서울, 대한민국 → 런던, 영국"
+		},
+		{
+			"language": "zh",
+			"typed": "内罗毕现在几点 =",
+			"expected": "17:30",
+			"shown": "内罗毕, 肯尼亚"
+		},
+		{
+			"language": "zh",
+			"typed": "北京下午3点是纽约几点 =",
+			"expected": "上午2:00",
+			"shown": "北京, 中国 → 纽约, 美国"
+		},
+		{ "language": "fr", "typed": "Budget voyage Tokyo 2 400 € =", "expected": null },
+		{ "language": "fr", "typed": "Prix du billet New York aller-retour =", "expected": null },
+		{ "language": "fr", "typed": "quelle heure pour le dentiste demain =", "expected": null },
+		{ "language": "en", "typed": "Total hours billed Chicago office =", "expected": null },
+		{
+			"language": "en",
+			"typed": "Dinner at 7pm, New York Pizza on Main Street =",
+			"expected": null
+		},
+		{ "language": "en", "typed": "Call Sydney before noon, she has the keys =", "expected": null },
+		{ "language": "es", "typed": "Nos vemos a las 5 en la plaza de Madrid =", "expected": null },
+		{ "language": "it", "typed": "Cena a Roma con Giulia alle 20 =", "expected": null },
+		{ "language": "pt", "typed": "Morei três anos em Lisboa =", "expected": null },
+		{ "language": "nl", "typed": "Ik was gisteren in Londen =", "expected": null },
+		{ "language": "no", "typed": "Vi bor i Oslo og har det fint =", "expected": null },
+		{ "language": "pl", "typed": "Pociąg do Krakowa odjeżdża o 15:20 =", "expected": null },
+		{ "language": "cs", "typed": "Schůzka v Praze v 10 hodin u Petra =", "expected": null },
+		{ "language": "ru", "typed": "билет до Парижа 32000 руб =", "expected": null },
+		{ "language": "tr", "typed": "Ankara treni 15.30'da kalkıyor =", "expected": null },
+		{ "language": "ar", "typed": "اجتماع في دبي الساعة 10 صباحا مع أحمد =", "expected": null },
+		{ "language": "he", "typed": "מחיר טיסה ללונדון =", "expected": null },
+		{ "language": "ja", "typed": "大阪出張 2泊3日の費用 =", "expected": null },
+		{ "language": "ko", "typed": "런던에서 2년 살았어요 =", "expected": null },
+		{ "language": "zh", "typed": "明天10点开会 =", "expected": null }
+	]
+}

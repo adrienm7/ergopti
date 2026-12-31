@@ -74,7 +74,7 @@ _TypedSumWith(Body, Options := Map()) {
 	try {
 		Mode := Options.Get("mode", "write")
 		HSE_AnswerModes := Map(ConfigLeaf.TYPED_SUMS, Mode, ConfigLeaf.QUICK_UNITS, Mode,
-			ConfigLeaf.QUICK_CURRENCIES, Mode)
+			ConfigLeaf.QUICK_CURRENCIES, Mode, ConfigLeaf.QUICK_TIMES, Mode)
 		_TypedSumOffer.Offer := 0, _TypedSumOffer.Asked := 0
 		HSE_MagicKeySpaceEnabled := false
 		HSE_BackspaceRestoreWindowMs := ""
@@ -225,6 +225,7 @@ TestTypedSum_Nothing() {
 	AssertEqual("offer", ManifestDefaultFor(ConfigKey.HOTSTRINGS_TYPED_SUMS), "a computer starts by offering the result")
 	AssertEqual("offer", ManifestDefaultFor(ConfigKey.HOTSTRINGS_QUICK_UNITS), "and the answer about units")
 	AssertEqual("offer", ManifestDefaultFor(ConfigKey.HOTSTRINGS_QUICK_CURRENCIES), "and about currencies")
+	AssertEqual("offer", ManifestDefaultFor(ConfigKey.HOTSTRINGS_QUICK_TIMES), "and about hours")
 	AssertEqual("12 + 30 =", _TypedSumTyped("12 + 30 =", Map("mode", "offer")), "offered, nothing is typed by itself")
 	AssertEqual("f(2)+3 =", _TypedSumTyped("f(2)+3 ="), "what only looks like a sum")
 	AssertEqual("a = 3", _TypedSumTyped("a = 3"), "a lone letter")

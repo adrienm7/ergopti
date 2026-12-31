@@ -15,7 +15,8 @@
 ; common/hotstrings/engine/matcher/answers/door.lua.
 ; @returns {Array}
 HSE_AnswerModeKeys() {
-	return [ConfigLeaf.TYPED_SUMS, ConfigLeaf.QUICK_UNITS, ConfigLeaf.QUICK_CURRENCIES]
+	return [ConfigLeaf.TYPED_SUMS, ConfigLeaf.QUICK_UNITS, ConfigLeaf.QUICK_CURRENCIES,
+		ConfigLeaf.QUICK_TIMES]
 }
 
 ; The choices as the loader and the menu publish them. A key absent from the Map,

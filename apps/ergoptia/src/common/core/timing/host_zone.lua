@@ -9,13 +9,16 @@
 --- adapter, so the engine itself reads no clock and no zone.
 ---
 --- FEATURES & RATIONALE:
---- 1. The only OS reading of the zone: os.date and os.time are the Lua
+--- 1. The only OS reading of the zone and of its clock: os.date and os.time are the Lua
 ---    runtime's view of the host's TZ, the same on macOS and Linux.
 --- 2. Stateless: nothing to initialise, and a test hands its own fixed zone
 ---    instead of this one.
 --- ==============================================================================
 
 local M = {}
+
+--- @return integer seconds Since 1970 (UTC).
+function M.now() return os.time() end
 
 --- The local calendar fields of an instant on this device.
 --- @param seconds integer Seconds since 1970 (UTC).

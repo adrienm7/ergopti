@@ -278,6 +278,7 @@ local TEXT_OPTIONS = {
 	{ "set_typed_sums", "typed_sums" },
 	{ "set_quick_units", "quick_units" },
 	{ "set_quick_currencies", "quick_currencies" },
+	{ "set_quick_times", "quick_times" },
 	{ "set_backspace_restore_enabled", "backspace_restore_enabled" },
 	{ "set_backspace_restore_window_ms", "backspace_restore_window_ms" },
 	{ "set_arrow_resets_word", "arrow_resets_word" },

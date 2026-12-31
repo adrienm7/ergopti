@@ -378,7 +378,7 @@ function M.new(world)
 		dynamic = { on = true, count = 3, user_code = false, user_count = 0, families = {}, rules = {} },
 		word = { idle_seconds = 2, cascade_max_arrows = 3, click_resets_word = true, arrow_resets_word = false,
 			shortcut_resets_word = true, tap_hold_resets_word = false, backspace_restore_enabled = true,
-			magic_key_space_enabled = false, typed_sums = "write", quick_units = "off", quick_currencies = "offer",
+			magic_key_space_enabled = false, typed_sums = "write", quick_units = "off", quick_currencies = "offer", quick_times = "offer",
 			backspace_restore_window_ms = 500, reminder_mode = "strict" } }) do
 		world[key] = value
 	end

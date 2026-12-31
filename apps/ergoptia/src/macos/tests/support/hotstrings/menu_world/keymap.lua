@@ -27,6 +27,7 @@ local SETTINGS = {
 	{ "typed_sums", "get_typed_sums", "set_typed_sums", "write" },
 	{ "quick_units", "get_quick_units", "set_quick_units", "write" },
 	{ "quick_currencies", "get_quick_currencies", "set_quick_currencies", "write" },
+	{ "quick_times", "get_quick_times", "set_quick_times", "write" },
 	{ "restore", "is_backspace_restore_enabled", "set_backspace_restore_enabled", false },
 	{ "click", "is_click_resets_word_enabled", "set_click_resets_word", false },
 	{ "arrow", "is_arrow_resets_word_enabled", "set_arrow_resets_word", false },

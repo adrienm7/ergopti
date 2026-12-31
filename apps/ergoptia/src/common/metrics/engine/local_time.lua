@@ -26,6 +26,8 @@
 
 local M = {}
 
+local Civil = require("core.timing.engine.civil")
+
 -- The widest offset a row may carry, in minutes: what the host clock can
 -- report. A POSIX TZ allows hours 0-24 and minutes 0-59 (TZ=OWN-24 is +24:00),
 -- so the bound is 24:59; ISO 8601's +-18:00 refused every row written under
@@ -44,21 +46,6 @@ local SECONDS_PER_DAY = 86400
 -- ===============================
 -- ===============================
 
---- Days from 1970-01-01 to a civil date (proleptic Gregorian).
---- @param year integer
---- @param month integer 1 to 12.
---- @param day integer 1 to 31.
---- @return integer days
-local function days_from_civil(year, month, day)
-	local floor = math.floor
-	year = month <= 2 and year - 1 or year
-	local era = floor(year / 400)
-	local yoe = year - era * 400
-	local doy = floor((153 * (month + (month > 2 and -3 or 9)) + 2) / 5) + day - 1
-	local doe = yoe * 365 + floor(yoe / 4) - floor(yoe / 100) + doy
-	return era * 146097 + doe - 719468
-end
-
 --- Splits a "YYYY-MM-DD HH:MM:SS[.fff]" timestamp.
 --- @param ts string
 --- @return table|nil fields { year, month, day, hour, min, sec, fraction }
@@ -70,29 +57,13 @@ local function split(ts)
 		min = tonumber(min), sec = tonumber(sec), fraction = fraction }
 end
 
---- The civil date of a day count from 1970-01-01 (proleptic Gregorian).
---- @param days integer
---- @return integer year, integer month, integer day
-local function civil_from_days(days)
-	local floor = math.floor
-	days = days + 719468
-	local era = floor(days / 146097)
-	local doe = days - era * 146097
-	local yoe = floor((doe - floor(doe / 1460) + floor(doe / 36524) - floor(doe / 146096)) / 365)
-	local doy = doe - (365 * yoe + floor(yoe / 4) - floor(yoe / 100))
-	local mp = floor((5 * doy + 2) / 153)
-	local day = doy - floor((153 * mp + 2) / 5) + 1
-	local month = mp < 10 and mp + 3 or mp - 9
-	return yoe + era * 400 + (month <= 2 and 1 or 0), month, day
-end
-
 --- The UTC calendar fields of an instant, whole seconds.
 --- @param seconds integer
 --- @return table fields { year, month, day, hour, min, sec }
 local function utc_fields(seconds)
 	local days = math.floor(seconds / SECONDS_PER_DAY)
 	local rest = seconds - days * SECONDS_PER_DAY
-	local year, month, day = civil_from_days(days)
+	local year, month, day = Civil.civil_from_days(days)
 	return { year = year, month = month, day = day, hour = math.floor(rest / 3600),
 		min = math.floor(rest % 3600 / 60), sec = rest % 60 }
 end
@@ -109,7 +80,7 @@ end
 --- @param fields table split() output.
 --- @return integer epoch
 local function utc_epoch(fields)
-	return days_from_civil(fields.year, fields.month, fields.day) * SECONDS_PER_DAY
+	return Civil.days_from_civil(fields.year, fields.month, fields.day) * SECONDS_PER_DAY
 		+ fields.hour * 3600 + fields.min * 60 + fields.sec
 end
 
@@ -141,7 +112,7 @@ function M.offset_at(epoch, zone)
 	check_zone(zone)
 	local seconds = math.floor(epoch)
 	local here, utc = zone.local_fields(seconds), utc_fields(seconds)
-	local days = days_from_civil(here.year, here.month, here.day) - days_from_civil(utc.year, utc.month, utc.day)
+	local days = Civil.days_from_civil(here.year, here.month, here.day) - Civil.days_from_civil(utc.year, utc.month, utc.day)
 	return days * 1440 + (here.hour - utc.hour) * 60 + (here.min - utc.min)
 end
 
@@ -171,7 +142,7 @@ end
 --- @return string day "YYYY-MM-DD".
 function M.day_before(epoch, count, zone)
 	local here = M.local_fields(epoch, zone)
-	local year, month, day = civil_from_days(days_from_civil(here.year, here.month, here.day) - count)
+	local year, month, day = Civil.civil_from_days(Civil.days_from_civil(here.year, here.month, here.day) - count)
 	return string.format("%04d-%02d-%02d", year, month, day)
 end
 

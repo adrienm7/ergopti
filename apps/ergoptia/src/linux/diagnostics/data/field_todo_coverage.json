@@ -437,6 +437,12 @@
 			"not_testable": "A field run types no text: a person asks conversions in a real editor and a browser, and reads the amount, the day of the rates and what Tab writes."
 		},
 		{
+			"id": "quick_times",
+			"title": "Time elsewhere after « = »: the hour of a city with its country, typed by Tab or by itself, by its own setting",
+			"checks": [],
+			"not_testable": "A field run types no text: a person asks hours in a real editor and a browser, and reads the hour, the places and what Tab writes."
+		},
+		{
 			"id": "small_native_units",
 			"title": "Daily note refusals logged and the Windows-only note settings’ reason (SNU-08, SNU-09)",
 			"checks": [],

@@ -23,12 +23,11 @@
 
 local Util = require("hotstrings.engine.template.util")
 local Case = require("core.text.engine.unicode_case")
+local Civil = require("core.timing.engine.civil")
 
 local M = {}
 
-local SECONDS_PER_DAY = 86400
-local THURSDAY = 4
-local DAYS_IN_MONTH = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
+local SECONDS_PER_DAY = Civil.SECONDS_PER_DAY
 local UNIT_SECONDS = { s = 1, min = 60, h = 3600, d = SECONDS_PER_DAY, w = 7 * SECONDS_PER_DAY }
 
 
@@ -41,82 +40,21 @@ local UNIT_SECONDS = { s = 1, min = 60, h = 3600, d = SECONDS_PER_DAY, w = 7 * S
 -- =============================================
 -- =============================================
 
-local function floor_div(a, b) return math.floor(a / b) end
-
-local function is_leap(year)
-	return year % 4 == 0 and (year % 100 ~= 0 or year % 400 == 0)
-end
-
-local function month_length(year, month)
-	if month == 2 and is_leap(year) then return 29 end
-	return DAYS_IN_MONTH[month]
-end
-
---- Days since 1970-01-01 of a civil date.
-local function days_from_civil(year, month, day)
-	if month <= 2 then year = year - 1 end
-	local era = floor_div(year, 400)
-	local year_of_era = year - era * 400
-	local shifted = month > 2 and month - 3 or month + 9
-	local day_of_year = floor_div(153 * shifted + 2, 5) + day - 1
-	local day_of_era = year_of_era * 365 + floor_div(year_of_era, 4) - floor_div(year_of_era, 100) + day_of_year
-	return era * 146097 + day_of_era - 719468
-end
-
---- The civil date of a day count since 1970-01-01.
-local function civil_from_days(days)
-	days = days + 719468
-	local era = floor_div(days, 146097)
-	local day_of_era = days - era * 146097
-	local year_of_era = floor_div(day_of_era - floor_div(day_of_era, 1460) + floor_div(day_of_era, 36524)
-		- floor_div(day_of_era, 146096), 365)
-	local day_of_year = day_of_era - (365 * year_of_era + floor_div(year_of_era, 4) - floor_div(year_of_era, 100))
-	local shifted = floor_div(5 * day_of_year + 2, 153)
-	local day = day_of_year - floor_div(153 * shifted + 2, 5) + 1
-	local month = shifted < 10 and shifted + 3 or shifted - 9
-	local year = year_of_era + era * 400
-	if month <= 2 then year = year + 1 end
-	return year, month, day
-end
-
---- Weekday of a day count: 0 is Sunday.
-local function weekday_of(days)
-	local value = (days + THURSDAY) % 7
-	return value
-end
-
-local function weeks_in_year(year)
-	local function p(y) return (y + floor_div(y, 4) - floor_div(y, 100) + floor_div(y, 400)) % 7 end
-	if p(year) == 4 or p(year - 1) == 3 then return 53 end
-	return 52
-end
-
---- ISO 8601 week number.
-local function iso_week(year, month, day)
-	local days = days_from_civil(year, month, day)
-	local iso_weekday = (weekday_of(days) + 6) % 7 + 1
-	local day_of_year = days - days_from_civil(year, 1, 1) + 1
-	local week = floor_div(day_of_year - iso_weekday + 10, 7)
-	if week < 1 then return weeks_in_year(year - 1) end
-	if week > weeks_in_year(year) then return 1 end
-	return week
-end
-
 --- Adds a signed amount of one unit to a civil time table.
 local function add(now, amount, unit)
 	local year, month, day = now.year, now.month, now.day
 	if unit == "m" or unit == "y" then
 		local months = (year * 12 + month - 1) + (unit == "y" and amount * 12 or amount)
-		year, month = floor_div(months, 12), months % 12 + 1
-		day = math.min(day, month_length(year, month))
+		year, month = Civil.floor_div(months, 12), months % 12 + 1
+		day = math.min(day, Civil.month_length(year, month))
 		return { year = year, month = month, day = day, hour = now.hour, min = now.min, sec = now.sec }
 	end
-	local total = days_from_civil(year, month, day) * SECONDS_PER_DAY + now.hour * 3600 + now.min * 60 + now.sec
+	local total = Civil.days_from_civil(year, month, day) * SECONDS_PER_DAY + now.hour * 3600 + now.min * 60 + now.sec
 		+ amount * UNIT_SECONDS[unit]
-	local days = floor_div(total, SECONDS_PER_DAY)
+	local days = Civil.floor_div(total, SECONDS_PER_DAY)
 	local rest = total - days * SECONDS_PER_DAY
-	local y, m, d = civil_from_days(days)
-	return { year = y, month = m, day = d, hour = floor_div(rest, 3600), min = floor_div(rest % 3600, 60), sec = rest % 60 }
+	local y, m, d = Civil.civil_from_days(days)
+	return { year = y, month = m, day = d, hour = Civil.floor_div(rest, 3600), min = Civil.floor_div(rest % 3600, 60), sec = rest % 60 }
 end
 
 
@@ -132,7 +70,7 @@ end
 --- The days from a weekday to the next (direction 1) or previous (-1) wanted
 --- one, never zero: from a Monday, the next Monday is a week away.
 local function days_to_weekday(now, wanted, direction)
-	local distance = ((wanted - weekday_of(days_from_civil(now.year, now.month, now.day))) * direction) % 7
+	local distance = ((wanted - Civil.weekday_of(Civil.days_from_civil(now.year, now.month, now.day))) * direction) % 7
 	return direction * (distance == 0 and 7 or distance)
 end
 
@@ -157,14 +95,14 @@ end
 --- @param time table
 --- @return integer
 function M.weekday(time)
-	return weekday_of(days_from_civil(time.year, time.month, time.day))
+	return Civil.weekday_of(Civil.days_from_civil(time.year, time.month, time.day))
 end
 
 --- The ISO week number of a civil time.
 --- @param time table
 --- @return integer
 function M.week(time)
-	return iso_week(time.year, time.month, time.day)
+	return Civil.iso_week(time.year, time.month, time.day)
 end
 
 local function two(value) return string.format("%02d", value) end
@@ -173,7 +111,7 @@ local function twelve_hour(hour) return (hour + 11) % 12 + 1 end
 
 --- The number of the day in its year.
 local function day_of_year(time)
-	return days_from_civil(time.year, time.month, time.day) - days_from_civil(time.year, 1, 1) + 1
+	return Civil.days_from_civil(time.year, time.month, time.day) - Civil.days_from_civil(time.year, 1, 1) + 1
 end
 
 --- Each format token: fn(time, locale, beside_day) -> text. `beside_day` says a day
@@ -181,7 +119,7 @@ end
 local TOKENS = {
 	YYYY = function(time) return string.format("%04d", time.year) end,
 	YY = function(time) return two(time.year % 100) end,
-	Q = function(time) return plain(floor_div(time.month - 1, 3) + 1) end,
+	Q = function(time) return plain(Civil.floor_div(time.month - 1, 3) + 1) end,
 	MM = function(time) return two(time.month) end,
 	M = function(time) return plain(time.month) end,
 	MMMM = function(time, locale, beside_day)
