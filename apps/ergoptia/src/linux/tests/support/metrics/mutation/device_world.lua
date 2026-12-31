@@ -48,7 +48,9 @@ local function exporter_of(world, options)
 			return {
 				path = "/metrics/data.sql",
 				prepare = function()
-					if options.prepare then return options.prepare[1], options.prepare[2] end
+					world.prepares = (world.prepares or 0) + 1
+					local answer = world.prepare or options.prepare
+					if answer then return answer[1], answer[2], answer[3] end
 					return true
 				end,
 				step = function()
@@ -74,6 +76,10 @@ local function importer_of(world)
 			world.importers, world.given = world.importers + 1, given
 			return {
 				step = function() world.imports = world.imports + 1 return world.import_status end,
+				restore = function(_, identity)
+					world.restores, world.restored = (world.restores or 0) + 1, identity
+					return world.restore_status
+				end,
 				reread = function() world.rereads = world.rereads + 1 return world.can_reread end,
 			}
 		end,

@@ -88,6 +88,8 @@ M.META = {
 	size = "linux_ledger_size",
 	-- How many purge rows the store held when data.sql was last regenerated
 	purges = "linux_ledger_purges",
+	-- The highest row number of the data.sql being read back into a store that lost it
+	restore = "linux_ledger_restore",
 	-- No meta row: the name meta_query answers the store's purge row count under
 	purge_rows = "linux_ledger_purge_rows",
 }
@@ -387,6 +389,8 @@ function M.new(opts)
 	--- Whether this store may replace a file it never recorded writing. A new or lost
 	--- store must hold the file's first row, unless a purge explains its absence:
 	--- regenerating would otherwise drop rows only the file has.
+	--- @return boolean allowed
+	--- @return boolean|nil lost Whether the store is known not to hold that row.
 	local function may_replace(purge_rows)
 		local size = fs.size(self.path)
 		if purge_rows > 0 or not size then return true end
@@ -397,7 +401,8 @@ function M.new(opts)
 		if not name then return true end
 		local rows = store.query_rows(string.format("SELECT count(*) FROM %s WHERE id=%s AND ts='%s';", name, id,
 			SqliteCommand.escape_literal(ts)))
-		return rows ~= nil and rows[1] == "1"
+		if rows == nil then return false end
+		return rows[1] == "1", rows[1] == "0"
 	end
 
 	local function start_rebuild(reason)
@@ -423,6 +428,8 @@ function M.new(opts)
 	--- whether data.sql can be extended or must be regenerated.
 	--- @return boolean ok
 	--- @return string|nil reason
+	--- @return boolean|nil lost True when the store lost the rows data.sql has: they are
+	---   to be read back before this file is written again (ledger_import restore).
 	function self:prepare()
 		if not fs.mkdir(folder) then return false, "cannot create " .. folder end
 		-- The store regenerates this file whenever its size is not the recorded
@@ -459,9 +466,14 @@ function M.new(opts)
 			-- regenerated for means it still holds text a purge erased
 			if (tonumber(recorded.purge_rows) or 0) <= (tonumber(recorded.purges) or 0) then return true end
 		end
-		if recorded.device ~= self.device_id and not may_replace(tonumber(recorded.purge_rows) or 0) then
-			prepared = false
-			return false, "the store holds none of what data.sql has; the file is kept"
+		if recorded.device ~= self.device_id then
+			-- Half read back, the store holds the first row and not the last
+			local allowed, lost = false, true
+			if not recorded.restore then allowed, lost = may_replace(tonumber(recorded.purge_rows) or 0) end
+			if not allowed then
+				prepared = false
+				return false, "the store holds none of what data.sql has; the file is kept", lost
+			end
 		end
 		local ok, reason = start_rebuild((size == nil and "no ledger yet")
 			or (state and "a purge erased stored text") or "its recorded size does not match")

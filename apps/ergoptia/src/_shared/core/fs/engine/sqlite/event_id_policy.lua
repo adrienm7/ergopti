@@ -14,4 +14,7 @@ local M = {}
 -- otherwise a later allocation can round onto an already acknowledged ID.
 M.MAX_EXACT_LUA_CURSOR = 2 ^ 53 - 1
 
+--- Meta key of the next number a Linux store gives to a row.
+M.LINUX_CURSOR_KEY = "linux_next_event_id"
+
 return M

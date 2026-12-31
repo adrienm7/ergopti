@@ -34,7 +34,8 @@ local LOG = "metrics.engine.journal.device_ledger"
 --- export; no query is spawned otherwise). `importer` replays the other devices'
 --- ledgers once this one is exported; `import_after` is the monotonic instant of
 --- the next scan while all are caught up. `retry_at` is the instant a refused
---- export is started again.
+--- export is started again. `restoring` is what start() was given while the store
+--- takes its lost rows back from data.sql, with no exporter yet.
 local _state = { exporter = nil, refusal = nil, saw_migration = false, pending = false, importer = nil, import_after = 0,
 	retry_at = nil }
 
@@ -60,6 +61,7 @@ local _on_purge = nil
 function M.reset(store, on_purge)
 	_store, _on_purge = store, on_purge
 	_state.exporter, _state.refusal, _state.retry_at, _state.erased, _state.rewritten = nil, nil, nil, nil, nil
+	_state.restoring = nil
 	VaultPass.reset()
 end
 
@@ -117,6 +119,7 @@ end
 --- Creates the importer of the other devices' ledgers (ledger_import).
 --- @param identity table This device's identity.
 --- @param metrics_dir string|nil Override of <config>/metrics (tests).
+--- @return boolean ready
 local function start_import(identity, metrics_dir)
 	local LedgerImport = require("metrics.engine.ledger_import")
 	local LedgerRebuild = require("metrics.engine.ledger_rebuild")
@@ -127,15 +130,15 @@ local function start_import(identity, metrics_dir)
 	if type(schema) ~= "string" or not Digest.streaming then
 		Logger.error(LOG, "Foreign metrics import refused (%s); other devices' metrics are not shown.",
 			type(schema) ~= "string" and "schema.sql is unreadable" or "no streaming SHA-256")
-		return
+		return false
 	end
 	local store = { query_rows = _store.query_rows, exec_sql = _store.exec_sql }
 	_state.importer = LedgerImport.new({
 		metrics_dir = metrics_dir or require("settings.engine.paths").config("metrics"),
 		local_device_id = identity.device_id, schema = schema, store = store,
 		fs = LedgerImport.native_ports(), digest_stream = Digest.stream,
-		rebuild = function(device_id)
-			return LedgerRebuild.render({ store = store, device_id = device_id, schema = schema,
+		rebuild = function(device_id, up_to)
+			return LedgerRebuild.render({ store = store, device_id = device_id, schema = schema, up_to = up_to,
 				decrypt = TextCipher.decrypt,
 				statement = _store.derived_statement })
 		end,
@@ -148,12 +151,14 @@ local function start_import(identity, metrics_dir)
 	})
 	_state.import_after = 0
 	Logger.info(LOG, "Foreign metrics import ready.")
+	return true
 end
 
 --- Creates and prepares the exporter of this device's ledger.
 --- @param identity table Resolved identity.
 --- @param metrics_dir string|nil Override of <config>/metrics (tests).
-function M.start(identity, metrics_dir)
+--- @param read_back boolean|nil True once the lost rows were read back: not twice.
+function M.start(identity, metrics_dir, read_back)
 	local ledger = Ledger.new({
 		metrics_dir = metrics_dir or require("settings.engine.paths").config("metrics"),
 		identity = identity,
@@ -164,9 +169,13 @@ function M.start(identity, metrics_dir)
 		-- The safety copy still holds what was erased until it gets this file
 		after_purge = function() return TransferHost.service().backup.purged(identity.device_id) end,
 	})
-	local prepared, reason = ledger:prepare()
+	local prepared, reason, lost = ledger:prepare()
 	if not prepared then
-		return M.refuse(reason)
+		if not lost or read_back or not start_import(identity, metrics_dir) then return M.refuse(reason) end
+		_state.restoring = { identity = identity, metrics_dir = metrics_dir }
+		_state.refusal = "the history in data.sql is being read back"
+		Logger.info(LOG, "The metrics store lost the rows of data.sql; reading them back.")
+		return
 	end
 	_state.exporter, _state.pending = ledger, true
 	Logger.info(LOG, "Metrics ledger ready: %s.", ledger.path)
@@ -289,9 +298,23 @@ local function import_step()
 	_state.import_after = status == "more" and 0 or now + Timings.ms("keystats", "ledger_import_interval_ms")
 end
 
+--- Takes the lost rows back from data.sql, one bounded slice at a time, then starts
+--- the exporter. A refusal is tried again at the pace of the foreign scan.
+local function restore_step()
+	if TextMigration.is_running() or TextCipher.is_waiting() or not InputActivity.config_folder_quiet() then return end
+	local now, given = Monotonic.now_ms(), _state.restoring
+	if now < _state.import_after then return end
+	local state = _state.importer:restore(given.identity)
+	if state == "failed" then _state.import_after = now + Timings.ms("keystats", "ledger_import_interval_ms") end
+	if state ~= "done" then return end
+	_state.restoring, _state.refusal = nil, nil
+	M.start(given.identity, given.metrics_dir, true)
+end
+
 --- One tick of the export, then of the import. The store must be available and
 --- hold no flush in flight.
 function M.pump()
+	if _state.restoring then return restore_step() end
 	if not _state.exporter then return end
 	if TextMigration.is_running() then _state.saw_migration = true; return end
 	if _state.erased then return M.erase_step() end

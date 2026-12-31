@@ -309,18 +309,19 @@ end
 local function _reservation_sql(count)
 	return string.format([[
 BEGIN IMMEDIATE;
-INSERT OR IGNORE INTO meta (key, value) VALUES ('linux_next_event_id', '1');
+INSERT OR IGNORE INTO meta (key, value) VALUES ('%s', '1');
 UPDATE meta SET value = CAST(value AS INTEGER) + %d
-WHERE key = 'linux_next_event_id'
+WHERE key = '%s'
   AND instr(value, char(0)) = 0
   AND trim(value) <> '' AND trim(value) NOT GLOB '*[^0-9]*'
   AND CAST(value AS INTEGER) > 0
   AND typeof(CAST(value AS INTEGER) + %d) = 'integer'
   AND CAST(value AS INTEGER) <= %d - %d;
 SELECT CAST(value AS INTEGER) - %d FROM meta
-WHERE key = 'linux_next_event_id' AND changes() = 1;
+WHERE key = '%s' AND changes() = 1;
 COMMIT;
-]], count, count, EventIdPolicy.MAX_EXACT_LUA_CURSOR, count, count)
+]], EventIdPolicy.LINUX_CURSOR_KEY, count, EventIdPolicy.LINUX_CURSOR_KEY, count,
+		EventIdPolicy.MAX_EXACT_LUA_CURSOR, count, count, EventIdPolicy.LINUX_CURSOR_KEY)
 end
 
 local function _reserve_event_ids(count)

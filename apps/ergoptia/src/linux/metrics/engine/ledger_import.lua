@@ -39,6 +39,10 @@
 ---    of a verified prefix is kept while the file's identity (inode, size,
 ---    modification time) is unchanged, so a large first import hashes each
 ---    byte once. A changed file is re-verified from byte 0, as macOS does.
+--- 5. A store that lost this device's rows takes them back from its own data.sql,
+---    through the same proof, grammar and slices. The rows recorded since the loss
+---    get numbers above the file's in the first slice, and the counts of the file's
+---    rows are added to theirs once, in the transaction that removes the mark.
 --- ==============================================================================
 
 local M = {}
@@ -72,6 +76,9 @@ M.IMPORT_BYTES_PER_STEP = Timings.count("limits", "ledger_import_step_bytes")
 
 --- Meta key marking a device whose raw rows are ahead of its aggregates.
 M.PENDING_PREFIX = "linux_ledger_import_pending:"
+
+-- Where an empty store starts numbering its rows (journal/sqlite_writer.lua)
+local NEXT_ID_KEY = require("core.fs.engine.sqlite.event_id_policy").LINUX_CURSOR_KEY
 
 --- Meta key of a device with sealed rows no key opens here; its value is the keys
 --- that were tried (text_cipher.readable_keys).
@@ -157,22 +164,38 @@ function M.last_complete_batch(chunk)
 	end
 end
 
---- Whether a ledger ends after a complete batch: only day markers and blank lines
---- may follow it. A tool that copies the file can leave it cut in a statement.
+--- Reads the end of a file, more of it each time, until `judge` has an answer.
 --- @param size integer Bytes of the file.
 --- @param read fun(offset:integer, length:integer):string|nil
---- @return boolean whole False too when the file cannot be read.
-local function ends_whole(size, read)
-	local length = 0
+--- @param judge fun(tail:string):any Nil when it needs more of the file.
+--- @return any answer Nil too when the file cannot be read.
+local function from_the_end(size, read, judge)
+	local length, answer = 0, nil
 	repeat
 		length = math.min(size, math.max(M.IMPORT_BYTES_PER_STEP, 2 * length))
 		local tail = read(size - length, length)
-		if type(tail) ~= "string" or #tail ~= length then return false end
-		local rest = tail:match("^.*\nCOMMIT;\n(.*)$")
-		local statement = (rest or tail):gsub("%-%-[^\n]*\n", ""):find("%S")
-		if rest or statement then return not statement end
-	until length == size
-	return false
+		if type(tail) ~= "string" or #tail ~= length then return nil end
+		answer = judge(tail)
+	until answer ~= nil or length == size
+	return answer
+end
+
+--- Whether the end of a ledger follows a complete batch: only day markers and blank
+--- lines may. A tool that copies the file can leave it cut in a statement.
+local function ends_whole(tail)
+	local rest = tail:match("^.*\nCOMMIT;\n(.*)$")
+	local statement = (rest or tail):gsub("%-%-[^\n]*\n", ""):find("%S")
+	if rest or statement then return not statement end
+	return nil
+end
+
+--- The highest row number of a Linux ledger, which the header of its last batch states.
+local function last_row_id(tail)
+	local last = nil
+	for id in tail:gmatch("\n%-%- === ingest batch [^\n]* %-> (%d+), %d+ entry%(ies%)%) ===\nBEGIN TRANSACTION;\n") do
+		last = tonumber(id)
+	end
+	return last
 end
 
 --- Reads one single-quoted SQL string at `pos`, doubled quotes included.
@@ -264,6 +287,23 @@ local function forget_rows(device_id, columns)
 	return table.concat(out, "\n")
 end
 
+--- Moves the rows of a device, and the numbers it will give, above a number.
+--- @param device_id string
+--- @param columns table M.raw_columns() of the shared schema.
+--- @param above integer
+--- @return string sql
+local function renumber_rows(device_id, columns, above)
+	local owner = "device_id='" .. SqliteCommand.escape_literal(device_id) .. "'"
+	local out = { string.format("INSERT OR IGNORE INTO meta (key, value) VALUES ('%s', '1');", NEXT_ID_KEY),
+		string.format("UPDATE meta SET value=CAST(value AS INTEGER)+%.0f WHERE key='%s';", above, NEXT_ID_KEY) }
+	for name in pairs(columns) do
+		-- Through negative numbers: no row may take the number of one not moved yet
+		out[#out + 1] = string.format("UPDATE %s SET id=-id WHERE %s;", name, owner)
+		out[#out + 1] = string.format("UPDATE %s SET id=%.0f-id WHERE %s;", name, above, owner)
+	end
+	return table.concat(out, "\n")
+end
+
 --- Admits a run of complete ledger batches.
 --- @param chunk string Ledger text ending at a batch boundary.
 --- @param device_id string The folder's device id.
@@ -340,7 +380,8 @@ end
 ---   store { query_rows, exec_sql },
 ---   fs { list(path), read(path) -> content, status, stat(path) -> { size, ino, mtime }|nil,
 ---        read_range(path, offset, length) -> string|nil },
----   digest_stream fun():table|nil, rebuild fun(device_id):string,number,
+---   digest_stream fun():table|nil, rebuild fun(device_id, up_to:integer|nil):string,number
+---     (`up_to`: what the rows up to that number add, instead of the whole device),
 ---   media_rebuild fun(device_id):string, readable_keys fun():string,
 ---   now_ts fun():string, logger table }
 --- @return table importer
@@ -361,7 +402,8 @@ function M.new(opts)
 	local function warn_once(device_id, reason)
 		if refused[device_id] ~= reason then
 			refused[device_id] = reason
-			logger.warn(LOG, "Foreign ledger %s not imported: %s.", device_id, reason)
+			logger.warn(LOG, device_id == opts.local_device_id and "This device's ledger %s is not read back: %s."
+				or "Foreign ledger %s not imported: %s.", device_id, reason)
 		end
 	end
 
@@ -378,11 +420,20 @@ function M.new(opts)
 		return tonumber(size), digest
 	end
 
-	--- Whether a device's raw rows moved since its aggregates were rebuilt. A store that
-	--- cannot answer is asked again at the next scan.
-	local function pending(device_id)
-		local lines = store.query_rows(Queries.render("meta.get", "cli_json", { key = M.PENDING_PREFIX .. device_id }))
-		return lines ~= nil and #lines > 0
+	--- The meta key of the mark that a device's raw rows are ahead of its aggregates.
+	local function mark_key(device_id)
+		return device_id == opts.local_device_id and MetricsLedger.META.restore or M.PENDING_PREFIX .. device_id
+	end
+
+	--- That mark.
+	--- @return string|false|nil mark False without one; nil when the store cannot answer,
+	---   which is asked again at the next scan.
+	local function mark_of(device_id)
+		local lines = store.query_rows(Queries.render("meta.get", "cli_json", { key = mark_key(device_id) }))
+		if lines == nil or #lines == 0 then return lines and false end
+		-- The catalogue quotes a value as JSON
+		local decoded, mark = pcall(Json.decode, lines[1])
+		return decoded and type(mark) == "string" and mark or nil
 	end
 
 	--- Proves the committed prefix, a bounded slice per call.
@@ -421,8 +472,10 @@ function M.new(opts)
 
 	--- Registers the device and applies one slice of its ledger.
 	--- @param replayed boolean True for the first slice of a file that replaces the one imported.
+	--- @param own table|nil { up_to, opening }: of this device's own file, the mark of its
+	---   rows and what the first slice runs before them.
 	--- @return string state "idle", "more" or "failed".
-	local function import_slice(device_id, path, stat, offset, descriptor, replayed)
+	local function import_slice(device_id, path, stat, offset, descriptor, replayed, own)
 		local known = verified[device_id]
 		if offset >= stat.size then return "idle" end
 		local length = math.min(M.IMPORT_BYTES_PER_STEP, stat.size - offset)
@@ -440,7 +493,7 @@ function M.new(opts)
 			local function read(at, count)
 				return at + count <= #chunk and chunk:sub(at + 1, at + count) or fs.read_range(path, at, count)
 			end
-			if not ends_whole(stat.size, read) then
+			if from_the_end(stat.size, read, ends_whole) ~= true then
 				warn_once(device_id, "its file is cut short; its rows are kept until the whole file is back")
 				return "failed"
 			end
@@ -465,11 +518,11 @@ function M.new(opts)
 			string.format("INSERT OR IGNORE INTO devices (device_id, name, os, os_version, host_signature, created_at, updated_at) "
 				.. "VALUES ('%s','%s','%s','%s','%s','%s','%s');", q(device_id), q(descriptor.name), q(descriptor.os),
 				q(descriptor.os_version), q(descriptor.host_signature), q(descriptor.created_at), now),
-			replayed and forget_rows(device_id, columns) or "",
+			replayed and forget_rows(device_id, columns) or own and own.opening or "",
 			table.concat(statements, "\n"),
 			Queries.render("devices.import_watermark", "cli_json", {
 				size = applied, digest = digest, updated_at = now_ts, device_id = device_id }),
-			Queries.render("meta.set", "cli_json", { key = M.PENDING_PREFIX .. device_id, value = "1" }),
+			Queries.render("meta.set", "cli_json", { key = mark_key(device_id), value = own and own.up_to or "1" }),
 			"COMMIT;",
 		}
 		if store.exec_sql(table.concat(script, "\n")) ~= true then
@@ -482,10 +535,14 @@ function M.new(opts)
 		return "idle"
 	end
 
-	--- Rebuilds the aggregates of a caught-up device whose raw rows moved.
+	--- Rebuilds the aggregates of a caught-up device whose raw rows moved. Of this device,
+	--- adds what the rows read back count to what was counted since.
 	local function rebuild(device_id)
-		if not pending(device_id) then return "idle" end
-		local ok, sql, unread = pcall(opts.rebuild, device_id)
+		local mark = mark_of(device_id)
+		if not mark then return "idle" end
+		local own = device_id == opts.local_device_id
+		local up_to = own and assert(tonumber(mark), "the mark of the rows read back is a row number") or nil
+		local ok, sql, unread = pcall(opts.rebuild, device_id, up_to)
 		if not ok or type(sql) ~= "string" then
 			warn_once(device_id, "its aggregates cannot be rebuilt (" .. tostring(ok and unread or sql) .. ")")
 			return "failed"
@@ -496,22 +553,23 @@ function M.new(opts)
 			warn_once(device_id, "its media keys cannot be counted")
 		end
 		local unread_key = SqliteCommand.escape_literal(M.UNREAD_PREFIX .. device_id)
-		local mark = string.format("DELETE FROM meta WHERE key='%s';\n", unread_key)
+		local unread_mark = string.format("DELETE FROM meta WHERE key='%s';\n", unread_key)
 		if unread > 0 then
 			logger.warn(LOG, "Device %s: %d sealed row(s) no key opens here; the recovery code of its vault opens them.",
 				device_id, unread)
-			mark = string.format("INSERT OR REPLACE INTO meta(key,value) VALUES('%s','%s');\n", unread_key,
+			unread_mark = string.format("INSERT OR REPLACE INTO meta(key,value) VALUES('%s','%s');\n", unread_key,
 				SqliteCommand.escape_literal(opts.readable_keys()))
 		end
-		local script = "BEGIN IMMEDIATE;\n" .. sql .. "\n" .. mark
-			.. string.format("DELETE FROM meta WHERE key='%s';\n", SqliteCommand.escape_literal(M.PENDING_PREFIX .. device_id))
+		local script = "BEGIN IMMEDIATE;\n" .. sql .. "\n" .. (own and "" or unread_mark)
+			.. string.format("DELETE FROM meta WHERE key='%s';\n", SqliteCommand.escape_literal(mark_key(device_id)))
 			.. Queries.render("meta.rev_bump", "cli_json") .. "\nCOMMIT;"
 		if store.exec_sql(script) ~= true then
 			warn_once(device_id, "the store refused its rebuilt aggregates")
 			return "failed"
 		end
 		refused[device_id] = nil
-		logger.info(LOG, "Imported the metrics of device %s.", device_id)
+		logger.info(LOG, own and "Read the metrics of this device (%s) back from its data.sql."
+			or "Imported the metrics of device %s.", device_id)
 		return "rebuilt"
 	end
 
@@ -546,6 +604,39 @@ function M.new(opts)
 		return store.exec_sql(string.format("INSERT OR REPLACE INTO meta(key,value) SELECT '%s'||substr(key,%d),'1' FROM meta "
 			.. "WHERE substr(key,1,%d)='%s' AND value<>'%s';", M.PENDING_PREFIX, #M.UNREAD_PREFIX + 1, #M.UNREAD_PREFIX,
 			M.UNREAD_PREFIX, SqliteCommand.escape_literal(opts.readable_keys()))) == true
+	end
+
+	--- Reads this device's own ledger back into a store that lost its rows, one bounded
+	--- slice at a time. The caller keeps the exporter away from the file until "done".
+	--- @param descriptor table This device's identity.
+	--- @return string state "more", "done" or "failed".
+	function self:restore(descriptor)
+		local device_id = opts.local_device_id
+		local path = by_root .. "/" .. device_id .. "/data.sql"
+		local stat, mark = fs.stat(path), mark_of(device_id)
+		local offset, digest = watermark(device_id)
+		if not stat or mark == nil or not offset then return "failed" end
+		local own = { up_to = mark, opening = "" }
+		if not mark then
+			local last = from_the_end(stat.size, function(at, length) return fs.read_range(path, at, length) end, last_row_id)
+			if not last then
+				warn_once(device_id, "no batch states its last row")
+				return "failed"
+			end
+			own.up_to, own.opening = string.format("%.0f", last), renumber_rows(device_id, columns, last)
+			offset, digest = 0, nil
+		end
+		local state = prove(device_id, path, stat, offset, digest)
+		if state == "replay" then
+			-- The file changed since: its rows already here are ignored by their numbers
+			verified[device_id], verifying[device_id] = nil, nil
+			offset = 0
+			state = prove(device_id, path, stat, 0, nil)
+		end
+		if state ~= "proved" then return state end
+		local slice = import_slice(device_id, path, stat, offset, descriptor, false, own)
+		if slice ~= "idle" then return slice end
+		return rebuild(device_id) == "rebuilt" and "done" or "failed"
 	end
 
 	--- Advances every foreign device by one bounded slice.

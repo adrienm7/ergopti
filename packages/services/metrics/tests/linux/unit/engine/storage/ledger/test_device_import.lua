@@ -177,3 +177,94 @@ helpers.describe("device ledger: saved copies after a purge", function()
 		end)
 	end)
 end)
+
+helpers.describe("device ledger: a store that lost the rows of data.sql", function()
+	local LOST = { false, "the rows are gone", true }
+
+	--- A device ledger whose exporter found the store without the file's rows.
+	local function losing(body, options)
+		options = options or {}
+		options.prepare = LOST
+		World.with(options, function(Ledger, world, lines)
+			Ledger.reset(world.store, world.on_purge)
+			Ledger.start(IDENTITY, "/metrics")
+			body(Ledger, world, lines)
+		end)
+	end
+
+	helpers.it("reads them back slice by slice, then starts the exporter", function()
+		losing(function(Ledger, world, lines)
+			helpers.assert_eq(Ledger.status("linux-pump"),
+				{ available = false, device_id = "linux-pump", refusal = "the history in data.sql is being read back" })
+			helpers.assert_eq(Isolated.count(lines, "error", ""), 0)
+			world.restore_status = "more"
+			Ledger.pump()
+			Ledger.pump()
+			helpers.assert_eq({ world.restores, world.restored, world.steps, world.imports }, { 2, IDENTITY, 0, 0 })
+			world.restore_status, world.prepare = "done", { true }
+			Ledger.pump()
+			helpers.assert_eq({ world.prepares, Ledger.status("linux-pump").available, Ledger.status("linux-pump").refusal }, { 2, true })
+			helpers.assert_eq(world.exporter_given.metrics_dir, "/metrics")
+			Ledger.pump()
+			helpers.assert_eq({ world.restores, world.steps }, { 3, 1 })
+		end)
+	end)
+
+	helpers.it("waits for the keyboard, the migration and the key store", function()
+		losing(function(Ledger, world)
+			world.restore_status = "more"
+			for field, waits in pairs({ quiet = false, migrating = true, waiting = true }) do
+				local before = world[field]
+				world[field] = waits
+				Ledger.pump()
+				world[field] = before
+				helpers.assert_nil(world.restores, field)
+			end
+			Ledger.pump()
+			helpers.assert_eq(world.restores, 1)
+		end)
+	end)
+
+	helpers.it("tries a refused reading again at the scan interval", function()
+		losing(function(Ledger, world)
+			world.restore_status = "failed"
+			Ledger.pump()
+			world.now = world.now + World.INTERVAL - 1
+			Ledger.pump()
+			helpers.assert_eq(world.restores, 1)
+			world.now = world.now + 1
+			Ledger.pump()
+			helpers.assert_eq(world.restores, 2)
+			helpers.assert_eq(world.prepares, 1)
+		end)
+	end)
+
+	helpers.it("gives up when the rows read back are still not the file's", function()
+		losing(function(Ledger, world, lines)
+			world.restore_status = "done"
+			Ledger.pump()
+			Ledger.pump()
+			helpers.assert_eq({ world.restores, world.prepares, Ledger.status("x").refusal }, { 1, 2, "the rows are gone" })
+			helpers.assert_eq(Isolated.count(lines, "error", "the rows are gone"), 1)
+		end)
+	end)
+
+	helpers.it("refuses at once without what reading them needs, and forgets the reading at a reset", function()
+		losing(function(Ledger, world)
+			helpers.assert_eq(Ledger.status("x").refusal, "the rows are gone")
+			Ledger.pump()
+			helpers.assert_nil(world.restores)
+		end, { no_schema = true })
+		losing(function(Ledger, world)
+			Ledger.reset(world.store)
+			Ledger.pump()
+			helpers.assert_nil(world.restores)
+		end)
+	end)
+
+	helpers.it("asks the rebuild for the rows read back alone", function()
+		losing(function(_, world)
+			helpers.assert_eq({ world.given.rebuild("linux-pump", 7).up_to, world.given.rebuild("other").up_to }, { 7 })
+		end)
+	end)
+end)

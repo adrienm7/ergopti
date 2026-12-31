@@ -145,13 +145,13 @@ helpers.describe("ledger purges: a store that never wrote the file it finds", fu
 	end
 
 	for label, change in pairs({
-		["without its first row"] = function(world) world.first_row = 0 end,
-		["holding several rows like it"] = function(world) world.first_row = 2 end,
-		["that cannot be asked"] = function(world) world.first_row = nil end,
+		["without its first row"] = { function(world) world.first_row = 0 end, true },
+		["holding several rows like it"] = { function(world) world.first_row = 2 end, false },
+		["that cannot be asked"] = { function(world) world.first_row = nil end },
 	}) do
 		helpers.it("keeps the file, in front of a store " .. label, function()
-			started(change, function(world, answer, exporter)
-				helpers.assert_eq(answer, { false, KEPT })
+			started(change[1], function(world, answer, exporter)
+				helpers.assert_eq(answer, { false, KEPT, change[2] }, "and says whether the rows are lost")
 				helpers.assert_eq({ exporter:step() }, { "failed", "the ledger was not prepared" })
 				exporter:request_rebuild()
 				helpers.assert_eq(world.files[World.FILE], OLD_FILE)
@@ -159,6 +159,17 @@ helpers.describe("ledger purges: a store that never wrote the file it finds", fu
 			end)
 		end)
 	end
+
+	helpers.it("keeps the file while its rows are being read back, even in front of its first row or a purge", function()
+		for _, purge_rows in ipairs({ 0, 1 }) do
+			started(function(world)
+				world.first_row, world.purge_rows, world.meta.linux_ledger_restore = 1, purge_rows, "7"
+			end, function(world, answer)
+				helpers.assert_eq(answer, { false, KEPT, true })
+				helpers.assert_nil(world.asked, "nothing is left to ask")
+			end)
+		end
+	end)
 
 	helpers.it("writes the file again when the store holds its first row", function()
 		started(function(world) world.first_row = 1 end, function(world, answer)
@@ -207,7 +218,7 @@ helpers.describe("ledger purges: a store that never wrote the file it finds", fu
 	helpers.it("looks for the first row in the head of a long file alone", function()
 		started(function(world) world.files[World.FILE], world.first_row = OLD_FILE .. string.rep("x", 1000000), 0 end,
 			function(world, answer)
-				helpers.assert_eq(answer, { false, KEPT })
+				helpers.assert_eq(answer, { false, KEPT, true })
 				helpers.assert_eq(world.ranges[2], { World.FILE, 0, 8 * Version.HEAD_BYTES })
 			end)
 	end)

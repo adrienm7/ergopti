@@ -76,12 +76,14 @@ end
 --- @param table_name string Raw table.
 --- @param columns table Column names.
 --- @param device_id string Device partition.
+--- @param up_to integer|nil Highest row number read; every row without it.
 --- @return table rows Array of { column = value }.
-local function read_rows(store, table_name, columns, device_id)
+local function read_rows(store, table_name, columns, device_id, up_to)
 	local parts = {}
 	for index, column in ipairs(columns) do parts[index] = "hex(coalesce(" .. column .. ",''))" end
-	local lines = store.query_rows(string.format("SELECT %s FROM %s WHERE device_id='%s' ORDER BY ts, id;",
-		table.concat(parts, " || ' ' || "), table_name, SqliteCommand.escape_literal(device_id)))
+	local lines = store.query_rows(string.format("SELECT %s FROM %s WHERE device_id='%s'%s ORDER BY ts, id;",
+		table.concat(parts, " || ' ' || "), table_name, SqliteCommand.escape_literal(device_id),
+		up_to and string.format(" AND id<=%.0f", up_to) or ""))
 	if lines == nil then error("cannot read " .. table_name .. " of the imported device", 0) end
 	local rows = {}
 	for _, line in ipairs(lines) do
@@ -164,7 +166,7 @@ local function walk_system(batch, date, action, meta, timestamp)
 end
 
 --- Walks every raw row of one device into a fresh walker batch.
---- @param opts table { store, device_id, decrypt fun(value, quiet):string }
+--- @param opts table { store, device_id, decrypt fun(value, quiet):string, up_to? }
 --- @return table batch, number unread Sealed rows no key opens here.
 function M.walk_device(opts)
 	local store, device_id, decrypt = opts.store, opts.device_id, opts.decrypt
@@ -181,7 +183,7 @@ function M.walk_device(opts)
 		if offset == nil and legacy_utc then legacy_rows = legacy_rows + 1 end
 		return LocalTime.local_ts(row.ts, offset, legacy_utc, current_offset)
 	end
-	for _, row in ipairs(read_rows(store, "events_typing", { "ts", "date", "app", "layout", "events_json", "utc_offset_min" }, device_id)) do
+	for _, row in ipairs(read_rows(store, "events_typing", { "ts", "date", "app", "layout", "events_json", "utc_offset_min" }, device_id, opts.up_to)) do
 		local plaintext = decrypt(row.events_json, true)
 		local sealed = plaintext == "" and row.events_json ~= ""
 		if sealed then unread = unread + 1 end
@@ -203,15 +205,15 @@ function M.walk_device(opts)
 	for _, name in ipairs({ "max_keystroke_delay_ms", "think_pause_ms", "burst_gap_ms", "session_gap_ms",
 		"auto_repeat_max_delay_ms" }) do timings[name] = Timings.ms("keystats", name) end
 	local Walker = SharedWalker.new({ timings = timings, finger_of = function() return nil end })
-	for _, row in ipairs(read_rows(store, "events_app_switch", { "ts", "prev_app", "next_app", "duration_ms", "utc_offset_min" }, device_id)) do
+	for _, row in ipairs(read_rows(store, "events_app_switch", { "ts", "prev_app", "next_app", "duration_ms", "utc_offset_min" }, device_id, opts.up_to)) do
 		Walker.walk_app_switch(batch, { timestamp = lived(row), prev_app = row.prev_app ~= "" and row.prev_app or nil,
 			next_app = row.next_app ~= "" and row.next_app or nil, duration_ms = tonumber(row.duration_ms) or 0 })
 	end
-	for _, row in ipairs(read_rows(store, "events_window_switch", { "ts", "app", "prev_title", "duration_ms", "utc_offset_min" }, device_id)) do
+	for _, row in ipairs(read_rows(store, "events_window_switch", { "ts", "app", "prev_title", "duration_ms", "utc_offset_min" }, device_id, opts.up_to)) do
 		Walker.walk_window_switch(batch, { timestamp = lived(row), app = row.app ~= "" and row.app or nil,
 			prev_title = row.prev_title, duration_ms = tonumber(row.duration_ms) or 0 })
 	end
-	for _, row in ipairs(read_rows(store, "events_system", { "ts", "date", "action", "metadata_json", "utc_offset_min" }, device_id)) do
+	for _, row in ipairs(read_rows(store, "events_system", { "ts", "date", "action", "metadata_json", "utc_offset_min" }, device_id, opts.up_to)) do
 		local ok, meta = pcall(Json.decode, row.metadata_json ~= "" and row.metadata_json or "{}")
 		if not ok or type(meta) ~= "table" then meta = {} end
 		-- The date column is the device's own local day on every OS; ts is UTC
@@ -223,7 +225,7 @@ function M.walk_device(opts)
 	-- Windows records its Wi-Fi changes as network_change rows (its own rebuild
 	-- counts them with the legacy wifi_change rows above).
 	local NetworkTransitions = require("metrics.engine.system.network_transitions")
-	for _, row in ipairs(read_rows(store, "events_network", { "ts", "date", "kind", "meta_json", "utc_offset_min" }, device_id)) do
+	for _, row in ipairs(read_rows(store, "events_network", { "ts", "date", "kind", "meta_json", "utc_offset_min" }, device_id, opts.up_to)) do
 		if row.kind == "network_change" then
 			local ok, meta = pcall(Json.decode, row.meta_json ~= "" and row.meta_json or "{}")
 			if ok and NetworkTransitions.is_wifi_change(meta) then
@@ -264,8 +266,10 @@ function M.derived_tables(schema)
 end
 
 --- Renders the partition rebuild: every derived row of the device deleted,
---- then the rows of a fresh walk.
---- @param opts table { store, device_id, decrypt, schema, statement fun(kind, device_id, ...):string|nil }
+--- then the rows of a fresh walk. With `up_to`, nothing is deleted: what the rows up
+--- to that number count is added to the partition.
+--- @param opts table { store, device_id, decrypt, schema, statement fun(kind, device_id, ...):string|nil,
+---   up_to integer|nil }
 --- @return string sql Statements without BEGIN/COMMIT.
 --- @return number unread Sealed rows no key opens here.
 function M.render(opts)
@@ -273,7 +277,7 @@ function M.render(opts)
 	local device_id, statement = opts.device_id, opts.statement
 	local out = {}
 	local quoted = SqliteCommand.escape_literal(device_id)
-	for _, name in ipairs(M.derived_tables(opts.schema)) do
+	for _, name in ipairs(opts.up_to and {} or M.derived_tables(opts.schema)) do
 		out[#out + 1] = string.format("DELETE FROM %s WHERE device_id='%s';", name, quoted)
 	end
 	local function add(sql) if type(sql) == "string" and sql ~= "" then out[#out + 1] = sql end end
