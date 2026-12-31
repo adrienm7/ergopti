@@ -50,7 +50,9 @@ function repository(files, asked = []) {
 			mode: UnitScope.SCOPED,
 			reason: 'planted tests',
 			rows: [UnitScope.allRows(lane)[0]],
-			files: ['z.' + lane, 'a.' + lane]
+			files: ['z', 'a'].map(
+				(name) => (lane === 'windows' ? '' : 'tests/') + 'meta/' + name + '.' + lane
+			)
 		}),
 		commonChecks: () => new Set()
 	};
@@ -206,7 +208,7 @@ function oneLaneChanged() {
 		mode: 'scoped',
 		rows: [first],
 		whole: [],
-		files: ['a.linux', 'z.linux']
+		files: ['tests/meta/a.linux', 'tests/meta/z.linux']
 	});
 	assert.equal(result.out.common_site, 'false');
 	assert.match(result.summary[0], /Features touched: hotstrings\./);
