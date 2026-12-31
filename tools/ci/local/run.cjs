@@ -13,7 +13,8 @@
  *    lanes, rows and lots it touches, here as there.
  * 2. A job green on a commit is not run again on that commit. Only a clean copy
  *    of the commit is tested, so nothing else can change its result.
- * 3. What did not run is printed with its reason, and the run is then never
+ * 3. The Windows unit tests run whole under Wine beside their rows (wine-suite.cjs).
+ * 4. What did not run is printed with its reason, and the run is then never
  *    called green: it ends with its own exit code.
  *
  * USAGE:
@@ -42,6 +43,7 @@ const { SHELF } = require('./actions.cjs');
 const { docker, emptyFolder, openBox } = require('./job-box.cjs');
 const { STATE, walkPipeline, wantedJobs } = require('./pipeline.cjs');
 const { runJob } = require('./run-job.cjs');
+const WineSuite = require('./wine-suite.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const ENTRY = repoPaths.rel('github.workflows', 'ci.yml');
@@ -220,7 +222,8 @@ async function runInBox(task, { asked, place, name, file }) {
 		if (fs.existsSync(folder)) emptyFolder(folder);
 		fs.mkdirSync(folder, { recursive: true });
 		const store = place.at('artifacts');
-		return await runJob({ ...task, folder, log, shelf, store, owner: name }, open);
+		return await (task.onHost?.({ folder, log }) ??
+			runJob({ ...task, folder, log, shelf, store, owner: name }, open));
 	} catch (error) {
 		fs.writeSync(log, `\nci:local: ${error.stack}\n`);
 		return { result: 'failure', outputs: {}, notHere: [], failed: [error.message] };
@@ -280,16 +283,19 @@ async function main(argv) {
 	const journal = new Journal();
 	const slots = Slots.startSlotServer(asked.jobs);
 	const environment = { [Slots.ADDRESS_VARIABLE]: slots.address };
+	const start = starter({ asked, place, journal, environment });
 	try {
 		await walkPipeline({
 			read,
 			entry: ENTRY,
 			github,
 			inputs: asked.isComplete ? { os_lanes: 'all', scope: 'complete', base: 'dev' } : {},
-			wanted: wantedJobs(read, ENTRY, asked.only),
-			start: starter({ asked, place, journal, environment }),
+			wanted: wantedJobs(read, ENTRY, asked.only, [WineSuite.ID]),
+			start,
 			report: (entry) => journal.report(entry)
 		});
+		if (WineSuite.isWineSuiteWanted(asked.only, journal.entries))
+			await start(WineSuite.wineSuite(asked.head));
 	} finally {
 		slots.stop();
 	}

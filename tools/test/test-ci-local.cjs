@@ -23,6 +23,7 @@ const { evaluate, holds, interpolate } = require('../ci/local/expressions.cjs');
 const { STATE, rowsOf, walkPipeline, wantedJobs } = require('../ci/local/pipeline.cjs');
 const { assignmentsOf, runJob } = require('../ci/local/run-job.cjs');
 const { EXIT, summarize } = require('../ci/local/run.cjs');
+const { isWineSuiteWanted } = require('../ci/local/wine-suite.cjs');
 const { hostCases } = require('./lib/ci-local-host-cases.cjs');
 const { RUNNER_IMAGE } = require('./lib/common-job-tools.cjs');
 
@@ -254,6 +255,8 @@ async function graph() {
 	const only = await walked([], [], /^lane/);
 	assert.deepEqual(only.started, ['plan', 'lane/row/1', 'lane/row/2']);
 	await assert.rejects(walked([], [], /^nothing$/), /No job of the workflows matches/);
+	const read = (file) => FILES[file];
+	assert.equal(wantedJobs(read, 'entry.yml', /^beside$/, ['beside']).size, 0);
 }
 
 /** A folder that stands for a container: the steps run on this host. */
@@ -394,6 +397,20 @@ async function stepsNotHere(run) {
 	);
 }
 
+/** The Windows tests run under Wine when the CI would start their rows, or when asked for. */
+function wineSuiteBesideItsRows() {
+	const row = (state) => [{ id: 'windows/test-ahk/3', state }];
+	assert.ok(isWineSuiteWanted(null, row(STATE.notHere)));
+	assert.ok(!isWineSuiteWanted(null, row(STATE.skipped)), 'the CI leaves the rows out');
+	assert.ok(!isWineSuiteWanted(null, [{ id: 'windows/package', state: STATE.notHere }]));
+	assert.ok(isWineSuiteWanted(/^windows\/wine/, []));
+	assert.ok(!isWineSuiteWanted(/^linux/, row(STATE.notHere)));
+	// Its rows are the ones of the real workflows.
+	const read = (file) => fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8');
+	const entry = repoPaths.rel('github.workflows', 'ci.yml');
+	assert.ok(wantedJobs(read, entry, /^windows\/test-ahk$/).has('windows/test-ahk'));
+}
+
 /** Only a run where every job ran green ends green. */
 function verdict() {
 	const print = console.log;
@@ -427,6 +444,7 @@ async function main() {
 	assert.deepEqual(assignmentsOf('a=b=c\nd<<E\n1\n2\nE\n'), { a: 'b=c', d: '1\n2' });
 	assert.throws(() => assignmentsOf('no value'), /Invalid format/);
 	verdict();
+	wineSuiteBesideItsRows();
 	if (process.platform === 'win32') return;
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-local-'));
 	try {
