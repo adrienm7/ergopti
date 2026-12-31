@@ -725,10 +725,6 @@
 			"sample": " could not start",
 			"systems": ["linux", "macos"]
 		},
-		"text:ea1f67bba55c132a": {
-			"sample": "Masquer l’aperçu du clavier",
-			"systems": ["android", "ios"]
-		},
 		"text:ea524b0d3defca63": {
 			"sample": "HTTP header contains a forbidden byte",
 			"systems": ["linux", "macos"]
