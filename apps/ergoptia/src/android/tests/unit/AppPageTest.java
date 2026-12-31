@@ -149,6 +149,7 @@ public class AppPageTest extends Bench {
 		Assert.assertTrue(a.web.getWebViewClient().shouldOverrideUrlLoading(a.web, asked("https://example.org/")));
 		WebSettings s = a.web.getSettings();
 		Assert.assertFalse(s.getAllowFileAccess() || s.getAllowContentAccess());
+		Assert.assertTrue(s.getDomStorageEnabled());
 	}
 
 	@Test

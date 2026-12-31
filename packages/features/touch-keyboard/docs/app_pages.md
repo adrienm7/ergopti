@@ -21,6 +21,8 @@ in `catalog/common/app_pages.json`, the page's side in `src/web/app_page.js`, an
   written in the document is refused when the page is built.
 - It never writes the settings of the keyboard. It says what the user asked for, and the application checks it before it
   changes anything.
+- What it keeps in `localStorage` is only how its screen looks (a panel left open): it goes in no backup, and the system
+  may clear it. An unfinished work goes through `keep`.
 - It lives in a process of its own on Android, which ends with it: the keyboard never carries a web engine.
 
 ## Messages

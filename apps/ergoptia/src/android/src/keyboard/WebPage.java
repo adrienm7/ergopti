@@ -135,6 +135,8 @@ abstract class WebPage extends Activity {
 		}
 		web.setBackgroundColor(ui.page);
 		web.getSettings().setJavaScriptEnabled(true);
+		// Without it, a page that keeps the state of its panels stops at its first line.
+		web.getSettings().setDomStorageEnabled(true);
 		web.getSettings().setAllowFileAccess(false);
 		web.getSettings().setAllowContentAccess(false);
 		web.setWebViewClient(new Files());
