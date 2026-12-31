@@ -26,8 +26,8 @@
 --- 4. One quoting rule: the sink cannot require adapters/shell_runner (that module
 ---    requires the logger, so it would be a load-time cycle), so it quotes inline.
 ---    This pins the two implementations together.
---- 5. Portable: the behavioural tests point log_dir at an already-existing temp
----    directory, so they exercise the real write path on Linux and on the
+--- 5. Portable: the behavioral tests point log_dir at a temporary directory of
+---    their own, so they exercise the real write path on Linux and on the
 ---    Windows box where this suite is also run.
 --- ==============================================================================
 
@@ -36,12 +36,20 @@ local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local DRIVER_ROOT = helpers.driver_root()
 
---- An existing, writable directory. The sink probes writability by opening a
---- file, so pointing at a directory that already exists exercises the real
---- write path without depending on `mkdir -p` semantics.
-local function temp_dir()
-	local d = os.getenv("TMPDIR") or os.getenv("TEMP") or os.getenv("TMP") or "/tmp"
-	return (d:gsub("[/\\]$", ""))
+--- A new, writable directory of this process alone: two copies of this file may
+--- run at once, and a file left by an earlier case would hide a missing deletion.
+--- @param name string What the case is about.
+--- @return string dir
+--- @return function remove
+local function private_dir(name)
+	-- os.tmpname() reserves its name by creating the file, which stays until the end.
+	local reserved = os.tmpname()
+	local dir = reserved .. "-" .. name
+	os.execute("mkdir -p '" .. dir .. "'")
+	return dir, function()
+		os.execute("rm -rf '" .. dir .. "'")
+		os.remove(reserved)
+	end
 end
 
 --- Reads a whole file, or nil when it cannot be opened.
@@ -68,12 +76,6 @@ local function strip_comment_lines(src)
 		if not line:match("^%s*%-%-") then kept[#kept + 1] = line end
 	end
 	return table.concat(kept, "\n")
-end
-
---- Removes the two log files the sink may have created for a given date.
-local function cleanup(dir, date)
-	os.remove(dir .. "/Ergoptia_" .. date .. ".log")
-	os.remove(dir .. "/Ergoptia_errors_" .. date .. ".log")
 end
 
 --- Exercises the production preparation path with explicit stdio receipts.
@@ -589,10 +591,9 @@ helpers.describe("logger sink — output reaches disk", function()
 	helpers.it("an info line is written to the daily file", function()
 		local Sink   = helpers.load_module("core.logger.engine.sink")
 		local Logger = helpers.load_module("core.logger.engine")
-		local dir    = temp_dir()
+		local dir, remove = private_dir("info")
 		local date   = os.date("%Y-%m-%d")
 
-		cleanup(dir, date)
 		local active = Sink.install(Logger, { log_dir = dir, redaction_context = { home = "/home/fixture-user", user = "fixture-user" } })
 		helpers.assert_true(active, "the sink must report an active file sink for a writable dir")
 		helpers.assert_true(Sink.is_file_sink_active(), "is_file_sink_active() must agree")
@@ -601,7 +602,7 @@ helpers.describe("logger sink — output reaches disk", function()
 
 		local content = read_file(dir .. "/Ergoptia_" .. date .. ".log")
 		Sink.uninstall(Logger)
-		cleanup(dir, date)
+		remove()
 
 		helpers.assert_not_nil(content, "the daily log file must exist after an info call")
 		helpers.assert_contains(content, "marker-info-42",
@@ -611,10 +612,9 @@ helpers.describe("logger sink — output reaches disk", function()
 	helpers.it("an error line is mirrored into the errors-only file", function()
 		local Sink   = helpers.load_module("core.logger.engine.sink")
 		local Logger = helpers.load_module("core.logger.engine")
-		local dir    = temp_dir()
+		local dir, remove = private_dir("errors")
 		local date   = os.date("%Y-%m-%d")
 
-		cleanup(dir, date)
 		Sink.install(Logger, { log_dir = dir, redaction_context = { home = "/home/fixture-user", user = "fixture-user" } })
 
 		Logger.info("sink_test", "marker-plain")
@@ -623,7 +623,7 @@ helpers.describe("logger sink — output reaches disk", function()
 		local main   = read_file(dir .. "/Ergoptia_" .. date .. ".log")
 		local errors = read_file(dir .. "/Ergoptia_errors_" .. date .. ".log")
 		Sink.uninstall(Logger)
-		cleanup(dir, date)
+		remove()
 
 		helpers.assert_not_nil(errors, "the errors-only file must exist after an error call")
 		helpers.assert_contains(errors, "marker-fatal", "ERROR must reach the errors-only file")
@@ -636,10 +636,9 @@ helpers.describe("logger sink — output reaches disk", function()
 	helpers.it("install arms repeat collapsing once and uninstall disarms it", function()
 		local Sink   = helpers.load_module("core.logger.engine.sink")
 		local Logger = helpers.load_module("core.logger.engine")
-		local dir    = temp_dir()
+		local dir, remove = private_dir("repeats")
 		local date   = os.date("%Y-%m-%d")
 
-		cleanup(dir, date)
 		Sink.install(Logger, { log_dir = dir, redaction_context = { home = "/home/fixture-user", user = "fixture-user" } })
 		local armed = Logger.repeat_collapsing_enabled()
 		-- A second install is the documented idempotent no-op: it must not trip
@@ -651,7 +650,7 @@ helpers.describe("logger sink — output reaches disk", function()
 		local content = read_file(dir .. "/Ergoptia_" .. date .. ".log")
 		Sink.uninstall(Logger)
 		local disarmed = not Logger.repeat_collapsing_enabled()
-		cleanup(dir, date)
+		remove()
 
 		helpers.assert_true(armed, "install() is this driver's logger boot and must arm repeat collapsing")
 		helpers.assert_true(again_ok, "a second install() must stay a no-op")
@@ -664,16 +663,15 @@ helpers.describe("logger sink — output reaches disk", function()
 	helpers.it("uninstall clears the sink so the core stops emitting", function()
 		local Sink   = helpers.load_module("core.logger.engine.sink")
 		local Logger = helpers.load_module("core.logger.engine")
-		local dir    = temp_dir()
+		local dir, remove = private_dir("uninstalled")
 		local date   = os.date("%Y-%m-%d")
 
-		cleanup(dir, date)
 		Sink.install(Logger, { log_dir = dir, redaction_context = { home = "/home/fixture-user", user = "fixture-user" } })
 		Sink.uninstall(Logger)
 		Logger.info("sink_test", "marker-after-uninstall")
 
 		local content = read_file(dir .. "/Ergoptia_" .. date .. ".log")
-		cleanup(dir, date)
+		remove()
 
 		helpers.assert_true(content == nil or not content:find("marker%-after%-uninstall"),
 			"after uninstall the sink must not receive lines")
@@ -1016,21 +1014,15 @@ helpers.describe("linux-logger-one-daily-log", function()
 	local IDENTITY = { home = "/home/fixture-user", user = "fixture-user" }
 	local RETIRED = require("core.fs.engine.app_dirs").files.retired_topical_logs
 
-	--- A private directory per case so a file left by an earlier case cannot
-	--- make a missing deletion look like a pass.
-	local function private_dir(name)
-		local dir = temp_dir() .. "/ergopti-daily-" .. name .. "-" .. tostring(os.time()) .. tostring(math.random(1e6))
-		os.execute("mkdir -p '" .. dir .. "'")
-		return dir
-	end
-
 	local function write(path, text)
 		local handle = assert(io.open(path, "wb"))
 		handle:write(text)
 		handle:close()
 	end
 
-	local function with_sink(dir, body)
+	local function with_sink(name, body, prepare)
+		local dir, remove = private_dir(name)
+		if prepare then prepare(dir) end
 		local Sink   = helpers.load_module("core.logger.engine.sink")
 		local Logger = helpers.load_module("core.logger.engine")
 		local ok, err = xpcall(function()
@@ -1038,12 +1030,12 @@ helpers.describe("linux-logger-one-daily-log", function()
 			body(Sink, Logger, dir)
 		end, debug.traceback)
 		Sink.uninstall(Logger)
-		os.execute("rm -rf '" .. dir .. "'")
+		remove()
 		if not ok then error(err, 0) end
 	end
 
 	helpers.it("linux-logger-one-daily-log: a tagged line reaches the daily log and no topical file", function()
-		with_sink(private_dir("route"), function(_, Logger, dir)
+		with_sink("route", function(_, Logger, dir)
 			Logger.info("hotstrings.engine.injector", "marker-hotstrings")
 			Logger.info("metrics.engine.keystats", "marker-keystats")
 			Logger.info("ai.engine.local_servers.inference", "marker-llm")
@@ -1058,17 +1050,18 @@ helpers.describe("linux-logger-one-daily-log", function()
 	end)
 
 	helpers.it("linux-logger-one-daily-log: install deletes exactly the retired regular files", function()
-		local dir = private_dir("cleanup")
 		helpers.assert_true(#RETIRED == 13, "the thirteen retired topical names are declared")
-		for _, name in ipairs(RETIRED) do write(dir .. "/" .. name, "2000-01-01 10:00:00:000 [INFO] [x] old\n") end
 		local today = "Ergoptia_" .. os.date("%Y-%m-%d") .. ".log"
-		write(dir .. "/" .. today, "2000-01-01 10:00:00:000 [INFO] [x] kept\n")
-		write(dir .. "/Ergoptia_notes.txt", "user notes\n")
-		-- A link named like a retired file is not a file the sweep owns.
-		os.remove(dir .. "/" .. RETIRED[1])
-		write(dir .. "/link-target.txt", "linked\n")
-		os.execute("ln -s '" .. dir .. "/link-target.txt' '" .. dir .. "/" .. RETIRED[1] .. "'")
-		with_sink(dir, function()
+		local function prepare(dir)
+			for _, name in ipairs(RETIRED) do write(dir .. "/" .. name, "2000-01-01 10:00:00:000 [INFO] [x] old\n") end
+			write(dir .. "/" .. today, "2000-01-01 10:00:00:000 [INFO] [x] kept\n")
+			write(dir .. "/Ergoptia_notes.txt", "user notes\n")
+			-- A link named like a retired file is not a file the sweep owns.
+			os.remove(dir .. "/" .. RETIRED[1])
+			write(dir .. "/link-target.txt", "linked\n")
+			os.execute("ln -s '" .. dir .. "/link-target.txt' '" .. dir .. "/" .. RETIRED[1] .. "'")
+		end
+		with_sink("cleanup", function(_, _, dir)
 			for index, name in ipairs(RETIRED) do
 				if index > 1 then helpers.assert_eq(read_file(dir .. "/" .. name), nil, name .. " must be deleted") end
 			end
@@ -1076,7 +1069,7 @@ helpers.describe("linux-logger-one-daily-log", function()
 			helpers.assert_eq(read_file(dir .. "/link-target.txt"), "linked\n")
 			helpers.assert_eq(read_file(dir .. "/Ergoptia_notes.txt"), "user notes\n", "a user file is kept")
 			helpers.assert_contains(read_file(dir .. "/" .. today), "kept", "today's daily log is kept")
-		end)
+		end, prepare)
 	end)
 end)
 
@@ -1094,7 +1087,7 @@ helpers.describe("linux-bootstrap-log", function()
 	local Bootstrap = helpers.load_module("core.logger.engine.bootstrap_log")
 
 	helpers.it("linux-bootstrap-log: a known code appends one closed-vocabulary line", function()
-		local dir = temp_dir() .. "/ergopti-bootstrap-" .. tostring(os.time()) .. tostring(math.random(1e6))
+		local dir, remove = private_dir("bootstrap")
 		local ok, err = xpcall(function()
 			helpers.assert_true(Bootstrap.append("privacy_admission_refused", { dir = dir }))
 			helpers.assert_true(Bootstrap.append("second_instance_yielded", { dir = dir }))
@@ -1110,12 +1103,12 @@ helpers.describe("linux-bootstrap-log", function()
 			for _ in content:gmatch("[^\n]+") do lines = lines + 1 end
 			helpers.assert_eq(lines, 2)
 		end, debug.traceback)
-		os.execute("rm -rf '" .. dir .. "'")
+		remove()
 		if not ok then error(err, 0) end
 	end)
 
 	helpers.it("linux-bootstrap-log: free text is refused, so a path or exception never reaches the file", function()
-		local written, reason = Bootstrap.append("/home/PrivateUser exploded", { dir = temp_dir() .. "/never-created" })
+		local written, reason = Bootstrap.append("/home/PrivateUser exploded", { dir = "/never-created" })
 		helpers.assert_eq(written, false)
 		helpers.assert_eq(reason, "unknown bootstrap code")
 	end)
