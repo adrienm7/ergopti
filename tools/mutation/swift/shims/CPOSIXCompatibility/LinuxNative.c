@@ -2,7 +2,7 @@
 //
 // The launcher's C entry points on Linux. flock and the process-exit monitor have
 // a kernel call with the same contract, and LinuxProcesses.c answers what the launcher asks
-// of processes and connections; the others (codesign, LOCAL_PEERPID peers) stop the process, so no test can pass on a made-up answer.
+// of processes and connections; the others (codesign, the installed configuration) stop the process, so no test can pass on a made-up answer.
 
 #define _GNU_SOURCE
 #include "CNeedsMac.h"
@@ -59,12 +59,3 @@ NEEDS_MAC(int, ergopti_owned_configuration_release, (ergopti_owned_configuration
 NEEDS_MAC(int, ergopti_owned_configuration_retired, (ergopti_owned_configuration *c))
 NEEDS_MAC(int, ergopti_owned_configuration_destroy, (ergopti_owned_configuration *c))
 
-// OwnedListenerEventCompatibility.h: the peer is identified through LOCAL_PEERPID
-NEEDS_MAC(int, ergopti_owned_listener_event_create, (ergopti_owned_listener_event **o))
-NEEDS_MAC(const char *, ergopti_owned_listener_event_path, (ergopti_owned_listener_event *e))
-NEEDS_MAC(int, ergopti_owned_listener_event_descriptor, (ergopti_owned_listener_event *e))
-NEEDS_MAC(int, ergopti_owned_listener_event_receive, (ergopti_owned_listener_event *e, ergopti_owned_program *p,
-	const char *x, int f, uint64_t d, uint64_t i, uint32_t r, const char *n))
-NEEDS_MAC(bool, ergopti_owned_listener_event_destroy, (ergopti_owned_listener_event **o))
-NEEDS_MAC(int, ergopti_listener_event_native_fixture, (const char *e, const char *m))
-NEEDS_MAC(int, ergopti_listener_event_peer_fixture, (const char *p, const char *n, const char *m))

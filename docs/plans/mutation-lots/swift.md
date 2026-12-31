@@ -1,6 +1,6 @@
 # Mutation lot swift (macOS launcher): handover
 
-One branch since 30 December: `mutation/swift-fin`. It holds dev `ce3962a68d` (joined on 31 December), the
+One branch since 30 December: `mutation/swift-fin`. It holds dev `ce3962a68d` (joined on 31 December) and part 2 up to `f04d267f69`, the
 mutation lane (`mutation/swift-lane` `f6817ffd69`) and the launcher lot
 (`mutation/swift-end` `3ba3aa57e5`, which contains `mutation/swift`). The three
 former branches bring nothing more. **It does not go to dev before the Mac run
@@ -22,10 +22,10 @@ Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `8118baec090bbcf02db0c7b3825e4ad5969aed88`; the commit after
-it changes this page only.
+The version to try is `50db05d875624c2d423efdd43e0198892c50fa9c`; the commits
+after it change no file of the launcher.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 8118baec090bbcf02db0c7b3825e4ad5969aed88 && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 50db05d875624c2d423efdd43e0198892c50fa9c && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -154,6 +154,8 @@ confirms them or not.
 | A write past the file size limit writes what still fits (deduced)                   | set the limit to zero to get a refusal                                                  |
 | A role's ignored SIGTERM reaches the children it starts (deduced)                   | a script of a test ends its own children with SIGKILL                                   |
 | `xctest` is not the program named by the first argument (deduced)                   | ask the Security framework for the running program                                      |
+| Each `SecStaticCode` of the running process keeps its program open (deduced)        | count open files with `openFileCount()`, which leaves that program out                  |
+| A pipe cannot be locked with `flock`, which Linux allows (deduced)                  | expect the refusal of the lock there, and the one of the kind on Linux                  |
 | A protection space may not keep a scheme in capitals (deduced)                      | the PAC test reads what the Mac kept                                                    |
 | `poll` with no event asked for reports nothing, not even a hang-up (deduced)        | ask for a read, then look for the hang-up                                               |
 | A lock on a named pipe is refused (deduced)                                         | remove the pipe before a wait for « no guardian left »                                  |
@@ -192,8 +194,7 @@ alone:
 | `ManagedOllamaAPIWorker.swift:245`        | 45          | 0            | 30                |
 | `InstalledPhysicalSourceBridge.swift:134` | 175         | 25           | 30                |
 
-To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
-before the first guard seems to be reported as a refusal; a request of about
+To look at, not proven: a request of about
 12 MB to `OwnedProgramWorker` takes minutes, its line decoder reading the whole
 buffer again after each 4 KB.
 
@@ -225,7 +226,8 @@ reason. Only a run on `eb9ecd6a6f` or later gives a score.
 | `RemapLeaseGuardian.swift`            | 89.93 % of 1479 | 1031   | 299       | 69       | 80            | 2       | `a4a56de8d7`, 30 December |
 | `RemapLeaseWorker.swift`              | 93.21 % of 1936 | 1436   | 184       | 60       | 58            | 2       | `fdaf5cce6d`, 30 December |
 | `main.swift`                          | 77.62 % of 724  | 478    | 84        | 46       | 116           | 46      | `f288109d9f`, 30 December |
-| `InstalledPhysicalSourceBridge.swift` | 89.44 % of 540  | 408    | 75        | 33       | 24            | 0       | `5b714af33c`, 30 December |
+| `InstalledPhysicalSourceBridge.swift` | 89.71 % of 544  | 407    | 81        | 32       | 24            | 0       | `4edac256a4`, 31 December |
+| `OwnedSuspendedImageGuardian.swift`   | 73.43 % of 1513 | 1008   | 103       | 306      | 96            | 0       | `4edac256a4`, 31 December |
 | `CatalogUpdateUserDriver.swift`       | 99.07 % of 107  | 106    | 0         | 0        | 1             | 0       | `27e6c23707`, 31 December |
 | `CopyHandover.swift`                  | 71.43 % of 14   | 10     | 0         | 0        | 4             | 0       | `27e6c23707`, 31 December |
 | `EmbeddedChildActivity.swift`         | 90.00 % of 10   | 9      | 0         | 0        | 1             | 0       | `27e6c23707`, 31 December |
@@ -271,7 +273,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `RemapLeaseGuardian.swift`                        | 68.60 % of 1573  | 351      | 143           | 0       | this run |
 | `RemapLeaseWorker.swift`                          | 74.75 % of 1865  | 322      | 149           | 2       | this run |
 | `OwnedAutomationQueryWorker.swift`                | 91.06 % of 1275  | 3        | 111           | 4       | 31 Dec   |
-| `ManagedPTYWorker.swift`                          | 100.00 % of 1285 | 0        | 0             | 3       | 31 Dec   |
+| `ManagedPTYWorker.swift`                          | 100.00 % of 1281 | 0        | 0             | 3       | 31 Dec   |
 | `ManagedHTTPWorker.swift`                         | 83.98 % of 1011  | 49       | 113           | 8       | 31 Dec   |
 | `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 68.19 % of 1185  | 311      | 66            | 0       | this run |
 | `OwnedVirtualHIDDaemonReportObserver.swift`       | 58.64 % of 880   | 260      | 104           | 0       | this run |
@@ -281,7 +283,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `OwnedVirtualHIDDaemonReportRequestChannel.swift` | 69.32 % of 779   | 167      | 72            | 0       | this run |
 | `OwnedRuntimeInstallWorker.swift`                 | 67.99 % of 731   | 154      | 80            | 0       | this run |
 | `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 61.09 % of 496   | 167      | 26            | 0       | this run |
-| `ManagedOllamaAPIWorker.swift`                    | 98.98 % of 785   | 8        | 0             | 0       | 31 Dec   |
+| `ManagedOllamaAPIWorker.swift`                    | 99.49 % of 781   | 4        | 0             | 0       | 31 Dec   |
 | `LoggerDatagramWorker.swift`                      | 99.77 % of 875   | 2        | 0             | 0       | 31 Dec   |
 | `ManagedBootstrapDownload.swift`                  | 99.63 % of 1087  | 4        | 0             | 0       | 31 Dec   |
 | `OwnedRuntimeInstallJournal.swift`                | 79.20 % of 827   | 151      | 21            | 0       | this run |
@@ -355,6 +357,154 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 the code and did not notice) and `uncovered` (no test here ran it). « Not run »
 counts the mutants that lead to a call only a Mac answers.
 
+## Administrator rights (part 2, 30 December)
+
+The 28 files `OwnedRuntime*`, `OwnedVirtualHID*` and `OwnedVHD*` (`ReportProtocol` had
+no survivor to begin with). Tests only, except the
+nine repairs below that the maintainer allowed. Two tools made them possible, both for Linux only (a Mac
+skips those tests):
+
+- `AdministratorRoom.swift`: a copy of the test process in a namespace and a root
+  folder of its own, where it is really the administrator. The cage of the lane
+  became the whole disk of a test for that (`cage.sh`).
+- `SystemCalls.swift`: that copy answers its own system calls, so a failure of the
+  disk, a file replaced between two looks or another account happens at one exact
+  call, in every run. « Only a race shows it » is no longer a reason to leave a
+  mutant.
+
+A removed lock is judged without a race too: the test takes the object's own lock
+(through `Mirror`), and the call on another thread must wait for it.
+
+### Faults found, nine of them repaired
+
+The first four concern code that runs as administrator or starts a helper. Each of the
+five has a commit and a test of its own (`OwnedRuntimeFaultProofTests.swift`, and
+`OwnedRuntimeConsoleTurnsTests.swift` for the fifth), seen red on the code before it. None has run on a real Mac yet: try them there first.
+
+1. `OwnedRuntimeInstallScratch.init` (`067f22f5e9`): a refused copy closed its folder
+   numbers twice, the second time perhaps under another thread. `deinit` alone closes
+   them now.
+2. `OwnedVirtualHIDDaemonReportMainOperation.queryPurpose` (`808aa44cbe`): a helper
+   that ignores the stop request outlived the launcher. It is now ended after a
+   bounded time.
+3. The same function (`11de3c941b`): when closing the launcher's own pipe ends failed
+   just after the helper was created, the helper stayed suspended for ever. It is now
+   ended before the function returns.
+4. `OwnedVirtualHIDDaemonReportStageOwner.retire` (`7560471b27`): an entry removed just
+   before a failed look at its folder never had its number closed. The next try does.
+
+5. `OwnedRuntimeUserConsoleOwner.run()` (`1cd88a8c0e`): a stop asked after
+   `requestStart()` and before the child exists was recorded as the failure
+   `admission`. It is no failure any more. Nothing reads `failure()` today, so a user
+   saw nothing of it.
+
+Four more were read in the code by the account of the C mutants, then reproduced and
+repaired here on 31 December, one commit and one test each. All four are proven on
+Linux only:
+
+6. `OwnedSuspendedImageGuardian` (`24717b3d85`, `SuspendedImageListenerDebtTests.swift`):
+   when the folder of its listener could no longer be changed, the guardian of the
+   local AI tried for ever to remove that listener and never ended, both when it
+   refused to start and at its normal end. It now tries during
+   `listener_release_grace_ms`, then leaves the folder; its normal end then answers 74.
+7. `InstalledPhysicalSourceBridge` (`7c2b3f1dbb`), `OwnedRuntimeUserConsoleOwner`
+   (`568ffe97ae`) and `OwnedVirtualHIDDaemonReportMainOperation` (`4edac256a4`): a
+   caller that ignores the end of its children (SIGCHLD) passes that on to the
+   launcher, and the system then forgets how a child ended. Each now asks for it again
+   before it starts one. Seven owners were named; the four others already did
+   (`prepareLeaseChildReaping`).
+
+The lane now runs the listener channel of the guardian on Linux (`235d435cc9`), so
+eight of its tests left `needs-mac-tests.json`.
+
+A helper of a test named as a member of NSObject (`copy()`) compiles on Linux and not
+on a Mac, where a test case is an NSObject: run 52882560565 built no launcher test for
+that. `npm run test:launcher-test-helper-names` refuses such a name on every system.
+
+Noted only, not repaired:
+
+8. Never read or never called: `OwnedRuntimePublisherSignature.information(_:role:)`,
+   `OwnedRuntimeInstalledPublisher.fixtureObserveOriginalTree`,
+   `scriptReturned` of the report's main operation, `publisherAttempted` and
+   `treeAttempted` of its stage, `routePath` of its request channel, `firstErrno` and
+   `closeError` of its observer. Their mutants are declared equivalent for that
+   reason and go away with them.
+
+### Measure
+
+Each file was measured again with the repaired lane, 10,509 mutants in all, and the
+declared equivalents were judged too (`--check-equivalents`). « Before » counts the
+lines of the file in `swift.survivors.tsv` at `cd196e4de7`, which the older lane had
+judged; the other columns are this branch, on Linux. The score leaves out what the compiler
+refuses and what is declared equivalent, one by one, with its reason.
+
+A timeout counted here only when it happened twice, as the lane of the repository does
+since. It took one before, and this machine stalled once: two mutants declared equivalent then came out as
+« timeout ». All 492 timeouts were judged again under that rule: 432 stayed, 58 became
+ordinary kills, and those two came out as equivalent again. `OwnedRuntimeUserConsoleOwner.swift` was
+measured again after its repair (`1cd88a8c0e`): the same mutants are left.
+
+| File                                              | Before | Survived | Never reached | Equivalent | Score       |
+| ------------------------------------------------- | ------ | -------- | ------------- | ---------- | ----------- |
+| `OwnedRuntimeBootstrapStageOwner.swift`           | 130    | 0        | 12            | 28         | 95.60 %     |
+| `OwnedRuntimeBuildValidationEntry.swift`          | 29     | 0        | 1             | 0          | 99.19 %     |
+| `OwnedRuntimeCoreExitObservation.swift`           | 18     | 0        | 0             | 5          | 100.00 %    |
+| `OwnedRuntimeCoreLaunchctl.swift`                 | 130    | 4        | 22            | 28         | 91.19 %     |
+| `OwnedRuntimeCorePlistCustody.swift`              | 152    | 1        | 13            | 33         | 97.07 %     |
+| `OwnedRuntimeCoreProvisionOwner.swift`            | 165    | 0        | 13            | 18         | 97.07 %     |
+| `OwnedRuntimeCoreServiceOwner.swift`              | 160    | 0        | 12            | 33         | 97.93 %     |
+| `OwnedRuntimeDownloadedHelper.swift`              | 33     | 0        | 0             | 9          | 100.00 %    |
+| `OwnedRuntimeFirstInstallOwner.swift`             | 39     | 0        | 0             | 3          | 100.00 %    |
+| `OwnedRuntimeIdleServiceEntry.swift`              | 1      | 0        | 0             | 0          | 100.00 %    |
+| `OwnedRuntimeInstallJournal.swift`                | 172    | 0        | 13            | 34         | 98.36 %     |
+| `OwnedRuntimeInstallMainOperation.swift`          | 18     | 0        | 4             | 4          | 98.44 %     |
+| `OwnedRuntimeInstallOwner.swift`                  | 42     | 8        | 4             | 9          | 96.85 %     |
+| `OwnedRuntimeInstallWorker.swift`                 | 234    | 7        | 41            | 22         | 93.20 %     |
+| `OwnedRuntimeInstalledPeerOwner.swift`            | 84     | 0        | 0             | 18         | 100.00 %    |
+| `OwnedRuntimePublisherIdentity.swift`             | 62     | 1        | 7             | 16         | 97.83 %     |
+| `OwnedRuntimeServiceLifecycleLock.swift`          | 118    | 0        | 18            | 16         | 94.30 %     |
+| `OwnedRuntimeServiceRepairEntry.swift`            | 1      | 0        | 0             | 0          | 100.00 %    |
+| `OwnedRuntimeUserConsoleOwner.swift`              | 144    | 0        | 23            | 32         | 94.78 %     |
+| `OwnedRuntimeVirtualHIDProvisionOwner.swift`      | 9      | 0        | 0             | 1          | 100.00 %    |
+| `OwnedVHDReportCapture.swift`                     | 15     | 0        | 0             | 4          | 100.00 %    |
+| `OwnedVirtualHIDDaemonReportClock.swift`          | 13     | 2        | 0             | 10         | 93.33 %     |
+| `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 377    | 0        | 3             | 57         | 99.74 %     |
+| `OwnedVirtualHIDDaemonReportObserver.swift`       | 364    | 0        | 0             | 83         | 100.00 %    |
+| `OwnedVirtualHIDDaemonReportProtocol.swift`       | 0      | 0        | 0             | 0          | 100.00 %    |
+| `OwnedVirtualHIDDaemonReportRequestChannel.swift` | 239    | 1        | 0             | 42         | 99.86 %     |
+| `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 193    | 1        | 13            | 25         | 97.06 %     |
+| `OwnedVirtualHIDDaemonReportWorker.swift`         | 45     | 7        | 0             | 4          | 95.27 %     |
+| **All**                                           | 2987   | 32       | 199           | 534        | **97.63 %** |
+
+### Left to a Mac, or to nobody
+
+Every line is in `swift.survivors.tsv`. None is declared equivalent.
+
+- **Access lists** (`acl_valid`, `acl_get_entry`, `acl_free`, in
+  `BootstrapStageOwner` 122–123, `CoreLaunchctl` 64, `CorePlistCustody` 138–140,
+  `CoreProvisionOwner` 118–119, `CoreServiceOwner` 306, `InstallJournal` 80–83,
+  `InstallWorker` 262, 279–293 and 392, `ServiceLifecycleLock` 137–139,
+  `ReportStageOwner` 79–81): Linux has no macOS access list, so no file here can
+  carry one.
+- **Apple's signature** (`CoreLaunchctl` 48–50, `InstallOwner` 22–33,
+  `InstallMainOperation` 53, `PublisherIdentity` 62, 238 and 256,
+  `BuildValidationEntry` 11, `ServiceLifecycleLock` 94–97, `InstallWorker` 44): the
+  Security framework itself, or a program signed as the launcher or the installer.
+- **AppleScript** (`InstallMainOperation` 61, `ReportMainOperation` 22): the
+  administrator prompt; a test for a Mac exists.
+- **The native configuration of the session** (`UserConsoleOwner` 19–38): needs a
+  user session of macOS.
+- **An empty character in a name** (`"\0"`: `CorePlistCustody` 121, `InstallWorker`
+  135 and 297, `ReportStageOwner` 118; the `/` of `InstallWorker` 135 too): Foundation
+  on Linux cuts or refuses such a name before the line is reached.
+- **`sun_len`** (`ReportRequestChannel` 139): the field does not exist on Linux.
+- **Nobody can show them on demand**: the same instant read twice from the clock
+  (`CoreLaunchctl` 122, 134, 150), a clock read in the very first nanosecond of a
+  second (`ReportClock` 8), a start that fails yet gives a process number
+  (`CoreLaunchctl` 114), no memory left for a few words (`ReportMainOperation` 180,
+  182), and seven locks of two private objects that live inside one call
+  (`ReportWorker` 110 to 150), whose absence only a rare race would show.
+
 ## The split of the survivors
 
 Three parts that share no source file; each session writes its tests in new files
@@ -406,14 +556,15 @@ Tests in new files; two small faults found and repaired, told at the end. Every 
 configuration was judged by a second reader who tried to refute it. One came later
 (`OwnedSuspendedImageGuardian` 321, the third `&&`): its reason is that of `SuspendedImageProxyRelay` 233.
 
-The fourteen files are at **95.59 %** (9,438 dead of 9,873 judged), measured 31 December with
-`--check-equivalents`. `ManagedOllamaAPIWorker` and `ManagedPTYWorker` were measured before
-`listenForStopSignals` took over their loop. What is not dead is in one of four groups:
+The fourteen files are at **95.63 %** (9,434 dead of 9,865 judged), measured 31 December with
+`--check-equivalents`. `OwnedSuspendedImageGuardian` was measured before
+its listener channel ran on Linux (part 2): part of its group (b) can now be judged here, and it is to
+be measured again. What is not dead is in one of four groups:
 
 | Group                                       | Mutants              |
 | ------------------------------------------- | -------------------- |
 | (a) a test on Linux can still kill it       | 0                    |
-| (b) only a Mac can judge it                 | 409 and 28 never run |
+| (b) only a Mac can judge it                 | 340 and 28 never run |
 | (c) equivalent, declared with its proof     | 651                  |
 | (d) needs a change of the launcher's source | 22                   |
 
@@ -459,7 +610,7 @@ Two pitfalls for whoever adds a test:
   now makes one harmless call first; 26 survivors died with that change alone.
 
 One mutant is in no group: the name of the queue in `LoggerDatagramWorker` 1142 is only shown by a
-debugger, and its entry would quote the product's name.
+debugger, and its entry would quote the product's name. CHECK
 
 ### Survivors that need Apple's code (network files)
 

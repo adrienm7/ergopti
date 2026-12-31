@@ -1845,7 +1845,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-taps",
-			"ordinal": 1466,
+			"ordinal": 1467,
 			"name": "behavior of the tap hold taps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-taps.cjs"],
@@ -1853,7 +1853,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-timing",
-			"ordinal": 1469,
+			"ordinal": 1470,
 			"name": "behavior of the tap hold timing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-timing.cjs"],
@@ -1861,7 +1861,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-s-chords",
-			"ordinal": 1470,
+			"ordinal": 1471,
 			"name": "behavior of the tap hold s chords",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-s-chords.cjs"],
@@ -1869,7 +1869,7 @@
 		},
 		{
 			"id": "word-grammar",
-			"ordinal": 1471,
+			"ordinal": 1472,
 			"name": "the grammar learned from the texts: a class for each word, and tables that prefer the plural after « les » for a noun never seen there",
 			"cmd": "node",
 			"args": ["tools/test/test-word-grammar.cjs"],
@@ -1877,7 +1877,7 @@
 		},
 		{
 			"id": "word-engine-host",
-			"ordinal": 1472,
+			"ordinal": 1473,
 			"name": "what a driver asks the words service is answered as recorded by Lua 5.4, LuaJIT and the Windows words host, which answers the shared word cases too, in its sandbox",
 			"cmd": "node",
 			"args": ["tools/test/test-word-engine-host.cjs"],
@@ -1885,7 +1885,7 @@
 		},
 		{
 			"id": "app-layout-vectors",
-			"ordinal": 1473,
+			"ordinal": 1474,
 			"name": "the layouts the phone keyboards read share one corpus that the Android and iPhone suites replay",
 			"cmd": "node",
 			"args": ["tools/test/test-app-layout-vectors.cjs"],
@@ -1893,7 +1893,7 @@
 		},
 		{
 			"id": "windows-key-combination-receivers",
-			"ordinal": 1476,
+			"ordinal": 1477,
 			"name": "the supplemental Windows key combination probe accepts whole, ordered and retained observations only",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-receivers.cjs"],
@@ -1901,7 +1901,7 @@
 		},
 		{
 			"id": "windows-key-combination-publisher",
-			"ordinal": 1478,
+			"ordinal": 1479,
 			"name": "the supplemental Windows key combination probe accepts only the PAC helper its lane published",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-publisher.cjs"],
@@ -1909,7 +1909,7 @@
 		},
 		{
 			"id": "windows-key-combination-command",
-			"ordinal": 1480,
+			"ordinal": 1481,
 			"name": "the supplemental Windows key combination probe runs whole on a planted runtime and says why it refuses",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-command.cjs"],

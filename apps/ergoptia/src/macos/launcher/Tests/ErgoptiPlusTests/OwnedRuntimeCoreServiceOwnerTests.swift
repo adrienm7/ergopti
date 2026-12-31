@@ -59,7 +59,7 @@ final class OwnedRuntimeCoreServiceOwnerTests: XCTestCase {
 		let fixture = fixture!, plist = fixture.services.appendingPathComponent(Fixture.corePlist)
 		return [
 			("no such job", { fixture.loaded = [] }), ("a job that waits", { fixture.endCore() }),
-			("a refused question", { fixture.instead = { _ in .init(status: 1, bytes: Data(Fixture.description(of: fixture.core).utf8)) } }),
+			("a refused question", { fixture.instead = { [unowned fixture] _ in .init(status: 1, bytes: Data(Fixture.description(of: fixture.core).utf8)) } }),
 			("an answer that is not text", { fixture.instead = { _ in .init(status: 0, bytes: Data([0xff, 0xfe])) } }),
 			("no answer", { fixture.instead = { _ in throw OwnedRuntimeInstallFailure.cleanupPending } }),
 			("another process", { fixture.instead = { _ in .init(status: 0, bytes: Data(Fixture.description(of: getppid()).utf8)) } }),

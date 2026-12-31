@@ -111,6 +111,7 @@ enum InstalledPhysicalSourceBridge {
 
 	/// No caller executable, arguments, descriptor or authority options are accepted.
 	static func run(_ system: System = System()) -> Int32 {
+		prepareLeaseChildReaping()
 		var pipeCloseRefused = false
 		func closePipe(_ descriptor: Int32) {
 			if Darwin.close(descriptor) != 0 { pipeCloseRefused = true }
