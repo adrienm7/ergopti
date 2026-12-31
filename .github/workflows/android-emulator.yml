@@ -11,6 +11,12 @@ name: Android emulator
 
 on:
   workflow_dispatch:
+    inputs:
+      systems:
+        description: 'The versions to try, by API number; fewer to try a repair again'
+        type: string
+        required: true
+        default: '26, 34, 35, 36'
 
 permissions:
   contents: read
@@ -77,10 +83,12 @@ jobs:
       # Each system answers for itself
       fail-fast: false
       matrix:
-        api: [26, 34, 35, 36]
+        api: ${{ fromJSON(format('[{0}]', inputs.systems)) }}
     env:
       # avdmanager and emulator do not agree on where a phone is kept by default
       ANDROID_AVD_HOME: ${{ github.workspace }}/.android-phones
+      # Typed by a person: the commands read it from here, and never as a part of themselves
+      API: ${{ matrix.api }}
       IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
     steps:
       - uses: actions/checkout@v4
@@ -116,7 +124,7 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
           # Before Android 12 no command plugs a keyboard: the phone has one of its own
-          if [ ${{ matrix.api }} -lt 31 ]; then echo 'hw.keyboard=yes' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"; fi
+          if [ "$API" -lt 31 ]; then echo 'hw.keyboard=yes' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"; fi
 
       - name: Start it
         id: phone

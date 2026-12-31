@@ -45,6 +45,8 @@ const { emptied, groups, roles, typed, uinput } = require(
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
 const { checkComparison } = require('./lib/android-comparison-checks.cjs');
+const { checkSystems } = require('./lib/android-emulator-workflow.cjs');
+const { checkFields } = require('./lib/android-fake-fields.cjs');
 const { checkPlaced } = require('./lib/android-fake-files.cjs');
 const { checkLink, checkStart } = require('./lib/android-fake-link.cjs');
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -181,27 +183,6 @@ function checkNumbers() {
 }
 
 const yaml = (key, file) => YAML.parse(fs.readFileSync(repoPaths.abs(key, file), 'utf8'));
-
-/** The oldest and the newest Android of the manifest are both tried. */
-function checkSystems() {
-	const text = fs.readFileSync(repoPaths.abs('ergoptia.android', 'AndroidManifest.xml'), 'utf8');
-	const [, oldest, newest] = /minSdkVersion="(\d+)" android:targetSdkVersion="(\d+)"/.exec(text);
-	const { jobs } = yaml('github.workflows', 'android-emulator.yml');
-	const tried = jobs.type.strategy.matrix.api;
-	for (const api of [oldest, newest]) assert.ok(tried.includes(Number(api)), `Android ${api}`);
-	const commands = jobs.type.steps.map(({ run }) => run ?? '').join('\n');
-	for (const script of [
-		'type-on-systems.cjs',
-		'type-with-keyboard.cjs',
-		'compare-keyboards.cjs',
-		'type-from-bundle.cjs',
-		'type-in-fields.cjs',
-		'measure-frames.cjs',
-		'measure-opening.cjs',
-		'restore-backup.cjs'
-	])
-		assert.ok(commands.includes(script), script);
-}
 
 /** Loads one script as a phone does: whatever is found in a folder of packages is as absent. */
 const LOAD_WITHOUT_PACKAGES = `
@@ -363,6 +344,7 @@ function checkLocalTransport() {
 checkStrokes();
 checkLink();
 checkPlaced();
+checkFields();
 checkStart(yaml('github.workflows', 'android-emulator.yml').jobs.type.steps);
 checkLocalTransport();
 checkSystemLayouts();
@@ -373,7 +355,7 @@ checkEmptyBelow();
 checkCrashes();
 checkComparison();
 checkNumbers();
-checkSystems();
+checkSystems(yaml('github.workflows', 'android-emulator.yml'));
 checkWithoutPackages();
 checkMeasures();
 checkBundleUpload();
