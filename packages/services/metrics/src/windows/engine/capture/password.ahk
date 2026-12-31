@@ -389,11 +389,13 @@ KL_ParsePasswordWorkerVerdict(Status, Result) {
 		if !Separator
 				return KL_PwVerdict(false)
 		SecureText := SubStr(Payload, 1, Separator - 1)
-		ElementId := SubStr(Payload, Separator + 1)
+		Lines := StrSplit(SubStr(Payload, Separator + 1), "`n")
+		; A browser built on Chromium adds the name of its window.
+		ElementId := Lines.Length = 1 || Lines.Length = 2 ? Lines[1] : ""
 		if ((SecureText != "0" && SecureText != "1")
-				|| ElementId = "" || InStr(ElementId, "`n") || InStr(ElementId, "`r"))
+				|| ElementId = "" || InStr(ElementId, "`r"))
 				return KL_PwVerdict(false)
-		return KL_PwVerdict(true, SecureText = "1", ElementId)
+		return KL_PwVerdict(true, SecureText = "1", ElementId, Lines.Length = 2 ? Lines[2] : "")
 }
 
 KL_OnPasswordWorkerTerminal(hwnd, FocusGeneration, CurrentHwndFn, ContextFn,
@@ -417,6 +419,8 @@ KL_OnPasswordWorkerTerminal(hwnd, FocusGeneration, CurrentHwndFn, ContextFn,
 						|| CurrentHwndFn.Call() != hwnd
 						|| !UIASW_ContextMatches(Context, Result, LiveContext))
 						return false
+				; Before the verdict that lets keys be recorded again.
+				KL_HearWindowName(LiveContext, Verdict.Get("window_name", ""))
 				KL_CommitPwCache(hwnd, A_TickCount,
 						Verdict.Get("secure", true), FocusGeneration,
 						Verdict.Get("element_id", ""))
@@ -424,6 +428,17 @@ KL_OnPasswordWorkerTerminal(hwnd, FocusGeneration, CurrentHwndFn, ContextFn,
 		} finally {
 				KL_ClearPendingPasswordDetect(hwnd, FocusGeneration)
 		}
+}
+
+; Hands the name of the window in front to the memory of the private windows, with the
+; title it has now: a page that changed in between tells nothing.
+KL_HearWindowName(Context, Name) {
+		if (Name = "")
+				return
+		Read := WIReadWindowTitle(Context["Hwnd"])
+		if Read.ok
+				PrivateMemory_Hear({ hwnd: Context["Hwnd"], process_name: Context["ProcName"],
+						title: Read.title }, Name)
 }
 
 ; Runs on a one-shot timer outside the keystroke callback. It performs no UIA
@@ -513,9 +528,10 @@ KL_IsFocusedFieldPassword() {
 
 ; Typed detector result. ``known=false`` means no trustworthy answer was
 ; obtained and the caller MUST preserve its conservative cache entry.
-KL_PwVerdict(Known, Secure := true, ElementId := "") {
+KL_PwVerdict(Known, Secure := true, ElementId := "", WindowName := "") {
 		return Map(
 				"known", Known ? true : false,
 				"secure", Secure ? true : false,
-				"element_id", ElementId)
+				"element_id", ElementId,
+				"window_name", WindowName)
 }

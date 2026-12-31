@@ -79,14 +79,14 @@ end
 --- Where the user is now.
 --- @return table place For the recorder.
 local function place()
-	local app, title = _run.foreground()
+	local app, title, spoken = _run.foreground()
 	app = app or ""
 	if app == "" then _run.app_missed = true else _run.app_named = true end
 	tell_notice()
 	-- An unanswered field check is not « no password »: it is kept as a sensitive copy.
 	local verdict = require("platform.focus.secure_field_detector").getVerdict()
 	return { app = app, label = label_of(app), secure = app ~= "" and SecureApps.is_secure_app(PLATFORM, app),
-		password = verdict ~= "insecure", private = title ~= nil and PrivateWindow.matches(title) }
+		password = verdict ~= "insecure", private = PrivateWindow.matches(title or "") or PrivateWindow.matches(spoken or "") }
 end
 
 --- The question to logind, for the user the daemon runs as.
@@ -238,6 +238,7 @@ end
 
 --- Starts the history.
 --- @param opts table { foreground = fn() -> application id or nil, window title or nil,
+---   the title it gives to screen readers or nil,
 ---   paused = fn() -> whether the driver is paused, on_notice = fn() called when what
 ---   the menu warns of changed (refusal, names_no_app), keys? = the key's port, for tests }
 function M.start(opts)

@@ -283,6 +283,7 @@ _KLSCR_ShutdownCloseNativeChain() {
 		AssertTrue(FocusOwner != "", "The genuine context privacy owner requires the real focus-cache state class")
 		AssertTrue(RegExMatch(FileRead(FocusOwner, "UTF-8"), "ms)^class MetricsFocusCache \{.*?^\}", &FocusClass) > 0)
 		Source .= FocusClass[0] . "`n"
+		Source .= "#Include " . _DriverProductionFileForSymbol("PrivateMemory_Has", _DriverDir) . "`n"
 		Source .= "#Include " . _DriverProductionFileForSymbol("KL_LogSession", _DriverDir) . "`n"
 		Source .= '#Include ' . A_ScriptDir . '\fixtures\metrics\shutdown_close_fixture.ahk' . "`n"
 		AssertTrue(FSWriteCreateDurable(Script, Source) != 0)

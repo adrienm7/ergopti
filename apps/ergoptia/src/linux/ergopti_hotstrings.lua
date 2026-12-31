@@ -1552,6 +1552,8 @@ local function main()
 		end,
 		publish_context = function(context)
 			_cached_app_id = context.app_id
+			-- Chrome marks its private windows in this title alone.
+			privacy_owners.named_window = context
 			keystats.set_private_window(keystats.is_private_window(context.title))
 			local password_app = keystats.is_unrecorded_app(context.app_id)
 			if password_app then keystats.suppress() else keystats.unsuppress() end
@@ -3823,7 +3825,9 @@ local function main()
 				-- Asked now: the polled window may be a quarter of a second old.
 				local info = window_info and window_info.getFocused() or {}
 				local app = info.appId ~= "" and info.appId or _cached_app_id
-				return app, info.windowTitle or _polled_window.title
+				local named = privacy_owners.named_window
+				return app, info.windowTitle or _polled_window.title,
+					named and named.app_id == app and named.title or nil
 			end, paused = script_actions.is_paused,
 				on_notice = function() if rebuild_tray_menu then rebuild_tray_menu() end end })
 		end)

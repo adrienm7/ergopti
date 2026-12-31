@@ -21,9 +21,15 @@ const SOURCE = `${repoPath('{metrics}')}/catalog/common/private_windows.json`;
 const LUA = `${repoPath('{metrics}')}/_generated/view/private_window_data.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/private_windows.ahk`;
 
-function plant(t, texts) {
+function plant(t, texts, tabs = ['New Incognito Tab']) {
 	const tree = makeTree(t, [SCRIPT]);
-	tree.write(SOURCE, JSON.stringify({ markers: texts.map((text) => ({ text })) }));
+	tree.write(
+		SOURCE,
+		JSON.stringify({
+			markers: texts.map((text) => ({ text })),
+			new_tabs: tabs.map((text) => ({ text }))
+		})
+	);
 	for (const output of [LUA, AHK]) tree.write(output, 'old');
 	return tree;
 }
@@ -36,7 +42,16 @@ test('projects the words into both languages, in their order', (t) => {
 	const ahk = tree.read(AHK);
 	assert.ok(ahk.startsWith('\uFEFF'), 'AutoHotkey reads the words as UTF-8 only with the mark');
 	assert.ok(ahk.includes('[\n\t\t"Navigation privée",\n\t\t"隐私浏览"\n\t]'));
+	assert.ok(
+		ahk.includes('PrivateWindowNewTabs() {\n\tstatic Texts := [\n\t\t"New Incognito Tab"\n\t]')
+	);
 	assert.equal(tree.run(SCRIPT, ['--check']).status, 0);
+});
+
+test('a blank tab whose title holds quotes is written without them', (t) => {
+	const tree = plant(t, ['Incognito'], ['صفحة "علامة"']);
+	assert.equal(tree.run(SCRIPT).status, 0);
+	assert.ok(tree.read(AHK).includes('\t\t"صفحة علامة"\n'));
 });
 
 test('--check names the stale file and leaves it alone', (t) => {
@@ -49,16 +64,19 @@ test('--check names the stale file and leaves it alone', (t) => {
 	assert.equal(tree.read(AHK), 'stale');
 });
 
-for (const [why, texts, message] of [
+for (const [why, texts, message, tabs] of [
 	['an empty list', [], 'No private window marker'],
 	['a word listed twice', ['Incognito', 'Incognito'], 'listed twice'],
 	['an empty word, which every title holds', [''], 'Invalid private window marker'],
 	['a word with a space around it', [' Incognito'], 'Invalid private window marker'],
 	['a quote', ['a"b'], 'Invalid private window marker'],
-	['a backtick', ['a`b'], 'Invalid private window marker']
+	['a backtick', ['a`b'], 'Invalid private window marker'],
+	['a list without a blank tab', ['Incognito'], 'No private window marker', []],
+	['a blank tab listed twice', ['Incognito'], 'listed twice', ['Tab', 'Tab']],
+	['a blank tab with a backtick', ['Incognito'], 'Invalid private window marker', ['a`b']]
 ])
 	test(`refuses ${why} without writing`, (t) => {
-		const tree = plant(t, texts);
+		const tree = plant(t, texts, tabs);
 		const run = tree.run(SCRIPT);
 		assert.equal(run.status, 1);
 		assert.ok(run.stderr.includes(message), run.stderr);

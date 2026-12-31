@@ -1,5 +1,5 @@
 {
-	"_description": "The words of a window title that mark a private window, one list for Windows, macOS and Linux: what is typed there is never recorded. A title is private when it holds one of them, whatever its case. firefox: browser-main-private-window-title of each translation of Firefox (it has none in Hindi, so the English one shows). chrome: what a real Chromium 159 started with --incognito wrote in each language. Of a page, only the name it gives to screen readers is marked, not its title; of the blank new tab, the title says it. other: marks the drivers already knew, of browsers built on these. tests/common/unit/private_window_vectors.json holds a title for each word. Change this file, then run npm run gen.",
+	"_description": "The words of a window title that mark a private window, one list for Windows, macOS and Linux: what is typed there is never recorded. A title is private when it holds one of them, whatever its case. firefox: browser-main-private-window-title of each translation of Firefox (it has none in Hindi, so the English one shows). chrome: what a real Chromium 159 started with --incognito wrote in each language. Of a page, only the name it gives to screen readers is marked, not its title; of the blank new tab, the title says it. new_tabs: how the title of its blank private tab begins, without the direction marks; Windows keeps a window that showed one as private until it closes, since the pages opened there say nothing. other: marks the drivers already knew, of browsers built on these. tests/common/unit/private_window_vectors.json holds a title for each word. Change this file, then run npm run gen.",
 	"markers": [
 		{
 			"text": "Private Browsing",
@@ -320,6 +320,100 @@
 			"text": "— Privé",
 			"browsers": ["other"],
 			"languages": ["fr"]
+		}
+	],
+	"new_tabs": [
+		{
+			"text": "New Incognito Tab",
+			"languages": ["en"]
+		},
+		{
+			"text": "Nouvel onglet de navigation privée",
+			"languages": ["fr"]
+		},
+		{
+			"text": "Neuer Inkognitotab",
+			"languages": ["de"]
+		},
+		{
+			"text": "Nueva pestaña de Incógnito",
+			"languages": ["es"]
+		},
+		{
+			"text": "Nueva pestaña de incógnito",
+			"languages": ["es"]
+		},
+		{
+			"text": "Nuova scheda Incognito",
+			"languages": ["it"]
+		},
+		{
+			"text": "Nova guia anônima",
+			"languages": ["pt"]
+		},
+		{
+			"text": "Novo separador anónimo",
+			"languages": ["pt"]
+		},
+		{
+			"text": "Nieuw incognitotabblad",
+			"languages": ["nl"]
+		},
+		{
+			"text": "Ny inkognitofane",
+			"languages": ["da", "no"]
+		},
+		{
+			"text": "Ny inkognitoflik",
+			"languages": ["sv"]
+		},
+		{
+			"text": "Nowa karta incognito",
+			"languages": ["pl"]
+		},
+		{
+			"text": "Nová anonymní karta",
+			"languages": ["cs"]
+		},
+		{
+			"text": "Новая вкладка инкогнито",
+			"languages": ["ru"]
+		},
+		{
+			"text": "Нова анонімна вкладка",
+			"languages": ["uk"]
+		},
+		{
+			"text": "Yeni Gizli Sekme",
+			"languages": ["tr"]
+		},
+		{
+			"text": "صفحة \"علامة تبويب للتصفح المتخفي\"",
+			"languages": ["ar"]
+		},
+		{
+			"text": "כרטיסייה פרטית חדשה",
+			"languages": ["he"]
+		},
+		{
+			"text": "नया गुप्त टैब",
+			"languages": ["hi"]
+		},
+		{
+			"text": "新しいシークレット タブ",
+			"languages": ["ja"]
+		},
+		{
+			"text": "새 시크릿 탭",
+			"languages": ["ko"]
+		},
+		{
+			"text": "新的无痕式标签页",
+			"languages": ["zh"]
+		},
+		{
+			"text": "新無痕分頁",
+			"languages": ["zh"]
 		}
 	]
 }

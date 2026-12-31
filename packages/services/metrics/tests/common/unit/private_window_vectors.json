@@ -595,5 +595,187 @@
 			"title": "गुप्त काल - Google Chrome",
 			"private": false
 		}
+	],
+	"names": [
+		{
+			"language": "en",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome (Incognito)",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"title": "Example page – Google Chrome",
+			"name": "Example page – Google Chrome (Navigation privée)",
+			"private": true
+		},
+		{
+			"language": "de",
+			"title": "Example page – Google Chrome",
+			"name": "Example page – Google Chrome (anonym)",
+			"private": true
+		},
+		{
+			"language": "es",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome (incógnito)",
+			"private": true
+		},
+		{
+			"language": "es",
+			"title": "Example page: Google Chrome",
+			"name": "Example page: Google Chrome (Incógnito)",
+			"private": true
+		},
+		{
+			"language": "it",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome (In incognito)",
+			"private": true
+		},
+		{
+			"language": "pt",
+			"title": "Example page: Google Chrome",
+			"name": "Example page: Google Chrome (Modo anônimo)",
+			"private": true
+		},
+		{
+			"language": "pt",
+			"title": "Example page: Google Chrome",
+			"name": "Example page: Google Chrome (Navegação anónima)",
+			"private": true
+		},
+		{
+			"language": "nl",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome (Incognito)",
+			"private": true
+		},
+		{
+			"language": "da",
+			"title": "Example page – Google Chrome",
+			"name": "Example page – Google Chrome (Inkognito)",
+			"private": true
+		},
+		{
+			"language": "no",
+			"title": "Example page – Google Chrome",
+			"name": "Example page – Google Chrome (Inkognito)",
+			"private": true
+		},
+		{
+			"language": "sv",
+			"title": "Example page – Google Chrome",
+			"name": "Example page – Google Chrome (Inkognito)",
+			"private": true
+		},
+		{
+			"language": "pl",
+			"title": "Example page – Google Chrome",
+			"name": "Example page – Google Chrome (Incognito)",
+			"private": true
+		},
+		{
+			"language": "cs",
+			"title": "Example page – Google Chrome",
+			"name": "Example page – Google Chrome (Anonymní režim)",
+			"private": true
+		},
+		{
+			"language": "ru",
+			"title": "Example page – Google Chrome",
+			"name": "Example page – Google Chrome (инкогнито)",
+			"private": true
+		},
+		{
+			"language": "uk",
+			"title": "Example page – Google Chrome",
+			"name": "Example page – Google Chrome (Анонімний перегляд)",
+			"private": true
+		},
+		{
+			"language": "tr",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome (Gizli mod)",
+			"private": true
+		},
+		{
+			"language": "ar",
+			"title": "‏‫‏‏صفحة \"Example page\": إصدار Google Chrome‬‏",
+			"name": "‏‏‏صفحة \"Example page\": إصدار Google Chrome (التصفح المتخفي)",
+			"private": true
+		},
+		{
+			"language": "he",
+			"title": "‏‫‏‏Example page –‏ Google Chrome‬‏",
+			"name": "‏‏‏Example page –‏ Google Chrome (גלישה בסתר)",
+			"private": true
+		},
+		{
+			"language": "hi",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome (गुप्त)",
+			"private": true
+		},
+		{
+			"language": "ja",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome（シークレット モード）",
+			"private": true
+		},
+		{
+			"language": "ko",
+			"title": "Example page - Chrome",
+			"name": "Example page - Chrome (시크릿 모드)",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome（无痕）",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome (無痕模式)",
+			"private": true
+		},
+		{
+			"language": "en",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome",
+			"private": false
+		},
+		{
+			"language": "en",
+			"title": "Incognito - Wikipedia - Google Chrome",
+			"name": "Incognito - Wikipedia - Google Chrome",
+			"private": false
+		},
+		{
+			"language": "en",
+			"title": "Example page - Google Chrome",
+			"name": "Example page - Google Chrome - High memory usage",
+			"private": false
+		},
+		{
+			"language": "en",
+			"title": "Example page - Google Chrome",
+			"name": "Incognito - Wikipedia - Google Chrome",
+			"private": false
+		},
+		{
+			"language": "en",
+			"title": "Example page - Google Chrome",
+			"name": "",
+			"private": false
+		},
+		{
+			"language": "en",
+			"title": "",
+			"name": "Incognito - Wikipedia - Google Chrome",
+			"private": false
+		}
 	]
 }

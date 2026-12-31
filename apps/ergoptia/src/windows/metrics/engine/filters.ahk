@@ -31,6 +31,7 @@
 #Requires Autohotkey v2.0+
 #Include %A_LineFile%\..\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\..\..\_generated\private_windows.ahk
+#Include %A_LineFile%\..\private_memory.ahk
 
 
 
@@ -473,6 +474,8 @@ _MF_RefreshFocusNonCritical(Force, AcquireFn, NowFn) {
 		; a direct test or caller from publishing after suspend without Stop running.
 		if A_IsSuspended
 			return false
+		if Candidate.valid
+			PrivateMemory_See(Candidate)
 		PublishResult := _MF_CommitFocusRefresh(RequestGeneration, Candidate)
 		_MF_ReportFocusProbeResult(PublishResult, Candidate)
 		return PublishResult.published && Candidate.valid
@@ -523,6 +526,14 @@ _MF_CancelFocusTimerNative(FocusTimerFn) {
 ; ======= 4/ Filter predicates =======
 ; ====================================
 ; ====================================
+
+/**
+ * Whether a window is private, by its title or by what was seen of it before.
+ * @param {Integer} Hwnd
+ * @param {String} Title Its title.
+ * @returns {Boolean}
+ */
+MF_IsPrivateWindow(Hwnd, Title) => MF_IsPrivateTitle(Title) || PrivateMemory_Has(Hwnd)
 
 /**
  * Whether a window title marks a private window: the list of the three systems, in any
@@ -898,6 +909,13 @@ MF_ShouldFilter() {
 				if memo.is_private
 						return true
 		}
+		if MetricsFilters.private_browsing {
+				if PrivateMemory_Has(s.hwnd)
+						return true
+				; Without the password filter nobody asks for the name of the window.
+				if !MetricsFilters.secure_field && PrivateMemory_IsChromium(cls)
+						try KL_IsFocusedFieldPassword()
+		}
 		return false
 }
 
@@ -929,7 +947,7 @@ MF_ShouldFilterFor(app, title) {
 				return true
 
 		; 3. Private browsing (title pattern match).
-		if (MetricsFilters.private_browsing && MF_IsPrivateTitle(title))
+		if (MetricsFilters.private_browsing && (MF_IsPrivateTitle(title) || PrivateMemory_HasTitle(app, title)))
 				return true
 		return false
 }

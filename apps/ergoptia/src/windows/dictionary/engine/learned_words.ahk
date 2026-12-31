@@ -380,7 +380,7 @@ LearnedWords_WindowTeaches() {
 	; The metrics may be off, and their cache with them: it is brought up to date here.
 	MF_RefreshFocus()
 	Front := MF_GetFocusSnapshot()
-	return Front.valid && !MF_IsPrivateTitle(Front.title)
+	return Front.valid && !MF_IsPrivateWindow(Front.hwnd, Front.title)
 }
 
 /** Forgets every state (tests). */

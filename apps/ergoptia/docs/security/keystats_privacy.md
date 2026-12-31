@@ -57,7 +57,7 @@ if CoreState.private_filter_enabled and CoreState.is_private_window then return 
 
 The three drivers read one list of words, `private_windows.json` of the metrics package: Firefox's own titles in each language, what Chrome writes in each language, and « InPrivate » of Edge.
 
-**Known limit (Windows):** Chrome adds no word to the title of an Incognito window that shows a page (`WindowMetadataController` of Chromium; seen with a real Chromium 159, where only the blank « New Incognito Tab » says it). Windows reads that title only, so what is typed there is recorded.
+**Known limit (Windows):** Chrome adds no word to the title of an Incognito window that shows a page (`WindowMetadataController` of Chromium; seen with a real Chromium 159, where only the blank « New Incognito Tab » says it). Windows therefore remembers such a window (`private_memory.ahk`) by either of two signs: it showed the blank private tab, or the name it gives to screen readers holds a mark after its title. The worker that asks whether the field is a password brings that name, never the way of a key. Both rules are replayed on what the real browser wrote in each language, but no real Chrome on Windows has been tried yet: until then, users are told that these windows are not always recognized. A window opened on a page before Ergoptia started has the second sign only.
 
 The name Chrome gives such a window for screen readers does say it, in each language. Linux judges that name: `_privacy_context_from_snapshot()` keeps it when the title of the window manager differs. macOS asks accessibility for the title of the window, to be tried on a real Mac.
 

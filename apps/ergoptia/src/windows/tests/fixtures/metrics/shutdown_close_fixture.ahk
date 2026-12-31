@@ -106,7 +106,7 @@ KL_FlushBuffer(*) {
 }
 
 MF_GetFocusSnapshot() {
-	return {valid: true, process_name: "ordinary.exe", title: "ordinary", class: "BrowserHost"}
+	return {valid: true, hwnd: 71, process_name: "ordinary.exe", title: "ordinary", class: "BrowserHost"}
 }
 
 KL_NowTimestamp() {
@@ -114,6 +114,9 @@ KL_NowTimestamp() {
 	if HasMethod(_KLSCF_TimestampPort, "Call")
 		_KLSCF_TimestampPort.Call()
 	return "2026-10-04 12:00:00.000"
+}
+
+LoggerInfo(*) {
 }
 
 LoggerWarn(*) {

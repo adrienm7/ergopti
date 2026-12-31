@@ -243,8 +243,10 @@ Case_WorkerWords() {
 	Same("0 1 ", Ask("failed", Map("Text", "0`nname")))
 	Same("0 1 ", Ask("ok", "0`nname"))
 	Same("0 1 ", Ask("ok", Map()))
-	for Text in ["0", "0x", "0name", "`nname", "2`nname", "00`nname", "0`n", "0`na`nb", "0`na`rb"]
+	for Text in ["0", "0x", "0name", "`nname", "2`nname", "00`nname", "0`n", "0`n`nb", "0`na`nb`nc", "0`na`rb"]
 		Same("0 1 ", Ask("ok", Map("Text", Text)), "answer " . A_Index)
+	Named := KL_ParsePasswordWorkerVerdict("ok", Map("Text", "0`nname`nPage (Incognito)"))
+	Same("1 0 name, Page (Incognito)", Named["known"] . " " . Named["secure"] . " " . Named["element_id"] . ", " . Named["window_name"])
 	Same("1 1 ", KL_PwVerdict(5)["known"] . " " . KL_PwVerdict(5)["secure"] . " " . KL_PwVerdict(5)["element_id"])
 	Same("0 0 e", KL_PwVerdict(0, "", "e")["known"] . " " . KL_PwVerdict(0, "", "e")["secure"] . " " . KL_PwVerdict(0, "", "e")["element_id"])
 }

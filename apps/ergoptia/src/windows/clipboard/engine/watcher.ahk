@@ -38,7 +38,7 @@ ClipboardWatch_Place() {
 			|| (Owner && SFD_IsSecureApp(WIGetProcessName(Owner)))
 		return ""
 	return Map("app", App, "label", ClipboardWatch_Label(Hwnd, App), "locked", false,
-		"password", SFD_WithholdsExpansion() ? true : false, "private", Hwnd ? MF_IsPrivateTitle(WMGetTitle(Hwnd)) : false)
+		"password", SFD_WithholdsExpansion() ? true : false, "private", Hwnd ? MF_IsPrivateWindow(Hwnd, WMGetTitle(Hwnd)) : false)
 }
 
 /**

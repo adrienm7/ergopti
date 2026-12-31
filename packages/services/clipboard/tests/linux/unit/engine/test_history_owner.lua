@@ -139,7 +139,7 @@ local function drive(world, Owner)
 		world.pass(0.5)
 	end
 	function world.start()
-		Owner.start({ foreground = function() return world.app, world.title end,
+		Owner.start({ foreground = function() return world.app, world.title, world.spoken end,
 			paused = function() return world.paused == true end, keys = world.keys,
 			on_notice = function() world.redrawn = (world.redrawn or 0) + 1 end })
 	end
@@ -308,9 +308,14 @@ helpers.describe("clipboard history on Linux: what is recorded", function()
 			world.copy({ text = "who knows" })
 			world.verdict, world.title = "insecure", "Mozilla Firefox Private Browsing"
 			world.copy({ text = "private" })
+			-- Chrome titles a page of its private windows as any other one.
+			world.title, world.spoken = "Bank - Google Chrome", "Bank - Google Chrome (Incognito)"
+			world.copy({ text = "private in Chrome" })
+			world.spoken = "Bank - Google Chrome"
+			world.copy({ text = "ordinary in Chrome" })
 			local clips = Owner.service().history.clips
-			helpers.assert_eq(#clips, 4)
-			for index, sensitive in ipairs({ true, true, true, false }) do
+			helpers.assert_eq(#clips, 6)
+			for index, sensitive in ipairs({ false, true, true, true, true, false }) do
 				helpers.assert_eq(clips[index].sensitive == true, sensitive, "copy " .. index)
 			end
 		end)

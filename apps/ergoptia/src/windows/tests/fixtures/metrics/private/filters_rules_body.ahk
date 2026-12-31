@@ -206,7 +206,7 @@ Case_SystemWindows() {
 }
 
 Case_PrivateWindows() {
-	for Title in ["News - InPrivate - Edge", "Incognito", "News (private browsing)", "Page (Private)", "Page — Navigation privée", "Privé", "Privater Modus"]
+	for Title in ["News - InPrivate - Edge", "Incognito", "News (private browsing)", "Page (Private)", "Page — Navigation privée", "Page - Privé", "Privater Modus"]
 		Same("1 1", Left("app.exe", Title), Title)
 	Same("1 1", Left("app.exe", "Privater Modus"), "the same title again")
 	for Title in ["Incognitos", "Private", "Unincognito", "InPrivately", "Private Browsings", "News"]

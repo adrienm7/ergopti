@@ -334,6 +334,9 @@ UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, Recei
 					throw Error("Focused UIA element has no RuntimeId.")
 				Secure := Element.GetCurrentPropertyValue(UIA.Property.IsPassword)
 				Body := (Secure ? "1" : "0") . "`n" . ElementId
+				WindowName := UIASW_WorkerWindowName(StartHwnd)
+				if WindowName != ""
+					Body .= "`n" . WindowName
 				Status := "ok"
 			} else if (UIASW_CaretHintFromCode(RequestCode) != -1) {
 				Body := UIASW_WorkerCaretBounds(Element, StartHwnd,
@@ -552,6 +555,38 @@ UIASW_WorkerAccessible(Hwnd, ObjectId) {
 			"Ptr", IID_IAccessible, "Ptr*", &Pointer, "Int") != 0 || !Pointer
 		return 0
 	return ComValue(13, Pointer)
+}
+
+; The name a window of Chrome, or of a browser built on it, gives to screen readers: its
+; title, and after it the mark of a private window the title itself lacks. Asked by the
+; accessible object the focused element of such a window was reached through.
+; @param {Integer} Hwnd The top-level window.
+; @returns {String} "" for another program, or when the window gives none.
+UIASW_WorkerWindowName(Hwnd, AccessibleFn := UIASW_WorkerAccessible) {
+	static OBJID_CLIENT := 0xFFFFFFFC
+	try {
+		if InStr(WinGetClass("ahk_id " . Hwnd), "Chrome_WidgetWin_") != 1
+			return ""
+		Accessible := AccessibleFn.Call(Hwnd, OBJID_CLIENT)
+		return Accessible ? RegExReplace(UIASW_WorkerAccName(Accessible), "[\r\n]+", " ") : ""
+	}
+	; The answer about the field stands without the name.
+	return ""
+}
+
+; IAccessible::get_accName (vtable slot 10) of CHILDID_SELF.
+UIASW_WorkerAccName(Accessible) {
+	Child := Buffer(24, 0)
+	NumPut("UShort", 3, Child, 0) ; VT_I4, lVal 0 = CHILDID_SELF
+	Text := 0
+	if (A_PtrSize = 8)
+		ComCall(10, Accessible, "Ptr", Child, "Ptr*", &Text)
+	else
+		ComCall(10, Accessible, "Int64", NumGet(Child, 0, "Int64"), "Int64", NumGet(Child, 8, "Int64"), "Ptr*", &Text)
+	if !Text
+		return ""
+	try return StrGet(Text, "UTF-16")
+	finally DllCall("OleAut32\SysFreeString", "Ptr", Text)
 }
 
 ; Whether IAccessible::get_accState (vtable slot 14) of CHILDID_SELF holds
