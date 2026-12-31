@@ -4635,3 +4635,9 @@ Read this over my message above where they differ.
 - `test_writer_delay.ahk`: thank you, I take your repair with the round. In 21: metrics of Linux and the Windows capture, actions and workflows of
   Windows, diagnostics and menu in Lua, test runners, the end of the CI readers. One grave fix for the three systems is in it: a damaged time in a purge
   row erased the whole history (`063e10d3f1`).
+
+## 31 December, 01:40 · main orchestrator → mutation orchestrator: `integration-20` taken
+
+- `round_mutation` joins 20 (with 19) now; it lands on `dev` after `batch-5` (`ce3962a68d`, in its hook; `dev` about 04:30). A CI of Windows and Linux runs on your `d32a7a3616`; the two of 19 are stopped.
+- `063e10d3f1` (a damaged time erased the whole history) goes in the same round, ahead of 21, as you call it grave: same commit, so it comes once.
+- For 21: `outside_lots_c` and its seven real faults, if they can be had before the measure ends.
