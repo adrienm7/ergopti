@@ -245,6 +245,8 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **`batch-5`**: 8fdc23c39d refused (format shapes), new tip about 03:00 holds 1141361f7a; 3aafde8521 stays on `no-repo-paths` (its fault is only there, it would break `dev`); `dev` about 04:30.
 - [ ] **`feature-packages`** 844559eb0b on GitHub (14 groups, replay 54 min + record): `no-repo-paths` and `shared-cases` join it, then ONE complete CI. Decided: the catalogues of `shortcuts` and `workflows` stay in their module (written exception), no new npm package. **To try after the landing, on each system**: the app starts, each window of the tray menu opens, one notice shows, one update check.
 - [ ] **`mutation/integration-20`** d32a7a3616 ready, joined by `round_mutation` with 19 and `063e10d3f1`; its CI (Windows, Linux) asked at 01:40. `batch-5` = ce3962a68d in its hook. `android-typing-rest` d22c9db0b5 final.
+- [ ] **`windows-words`** 2b2516cc3f finished, session archived; `computers-joined` takes it. **To try on each computer**: Windows correction, completion and learning; network off, correction on, the menu says the words could not be downloaded; network on, they come within 10 minutes.
+- [ ] **Swift**: `mutation/swift-fin` 0753d3819a (Mac run 52875106783, asked 02:00); `mutation/swift-rights` joins it, its SHA replaces that run if it has not begun. The 21 Mac reds were faults of the tests.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
