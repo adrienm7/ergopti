@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2274,
-		"total": 10675,
-		"app": 10110,
+		"files": 2271,
+		"total": 10665,
+		"app": 10100,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -2656,9 +2656,6 @@
 		"apps/ergoptia/src/windows/vendor/WebView2.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/vendor/ergopti_updater_download.ps1": {
-			"app": 2
-		},
 		"apps/ergoptia/src/windows/vendor/ergopti_updater_swap.ps1": {
 			"app": 2
 		},
@@ -3807,23 +3804,17 @@
 		"packages/services/updater/src/common/engine/release_sources.lua": {
 			"app": 1
 		},
-		"packages/services/updater/src/linux/engine/manager.lua": {
-			"app": 1
-		},
 		"packages/services/updater/src/macos/adapters/update_launcher.lua": {
 			"app": 2
 		},
 		"packages/services/updater/src/macos/engine/auto_check.lua": {
-			"app": 2
+			"app": 1
 		},
 		"packages/services/updater/src/macos/engine/release_installer.lua": {
 			"app": 8
 		},
-		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
-			"app": 2
-		},
 		"packages/services/updater/src/windows/engine/core.ahk": {
-			"app": 5
+			"app": 1
 		},
 		"packages/services/updater/src/windows/engine/self_update.ahk": {
 			"app": 2

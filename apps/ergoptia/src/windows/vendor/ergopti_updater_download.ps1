@@ -217,7 +217,8 @@ function Invoke-ErgoptiUpdaterDownload {
                     [System.Net.HttpWebRequest]::Create($Destination)
                 }
                 $Request.Method = 'GET'
-                $Request.UserAgent = 'ErgoptiPlus-Updater/1.0'
+                # The driver names the product and its version (proxy_override.ahk).
+                $Request.UserAgent = [Environment]::GetEnvironmentVariable('ERGOPTI_USER_AGENT', 'Process')
                 $Request.AllowAutoRedirect = $false
                 $Request.UseDefaultCredentials = $false
                 $Request.Credentials = $null
@@ -447,7 +448,7 @@ function Invoke-ErgoptiUpdaterArtifactDownload {
             max_response_bytes = $AuthenticatedSize; max_header_bytes = $Limits.max_header_bytes;
             connect_timeout_ms = $TimeoutMs; revocation_best_effort = $Limits.revocation_best_effort;
             response_path = (Join-Path $Directory 'artifact.bin'); header_path = (Join-Path $Directory 'headers.bin');
-            headers = @(); body = ''; user_agent = 'ErgoptiPlus-Updater/1.0'
+            headers = @(); body = ''; user_agent = [Environment]::GetEnvironmentVariable('ERGOPTI_USER_AGENT', 'Process')
         }
         . (Join-Path $PSScriptRoot 'ergopti_winhttp_transport.ps1')
         $Engine = New-ErgoptiWinHttpAttemptEngine $Parameters $Answer

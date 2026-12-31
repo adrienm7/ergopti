@@ -69,9 +69,10 @@ Test-Case 'a file is written whole to the disk, in the place of an earlier one' 
 }
 
 Test-Case 'the request is a plain one, that shares nothing' {
-	[void](Get-File)
+	$env:ERGOPTI_USER_AGENT = 'Some-Updater/2.1'
+	try { [void](Get-File) } finally { $env:ERGOPTI_USER_AGENT = $null }
 	$Asked = [Web]::Asked[0]
-	Assert-Equal @($Asked.Given, $Asked.Method, $Asked.UserAgent.EndsWith('Updater/1.0'), $Asked.AllowAutoRedirect, $Asked.UseDefaultCredentials, $Asked.Credentials, $Asked.PreAuthenticate, $Asked.KeepAlive, $Asked.Pipelined, $Asked.Proxy, $Asked.Timeout, $Asked.ReadWriteTimeout) @($true, 'GET', $true, $false, $false, $null, $false, $false, $false, $null, 5000, 5000)
+	Assert-Equal @($Asked.Given, $Asked.Method, $Asked.UserAgent, $Asked.AllowAutoRedirect, $Asked.UseDefaultCredentials, $Asked.Credentials, $Asked.PreAuthenticate, $Asked.KeepAlive, $Asked.Pipelined, $Asked.Proxy, $Asked.Timeout, $Asked.ReadWriteTimeout) @($true, 'GET', 'Some-Updater/2.1', $false, $false, $null, $false, $false, $false, $null, 5000, 5000)
 	Assert-Equal ($Asked.ConnectionGroupName -cmatch '^[A-Z][a-zA-Z]+Updater\.[0-9a-f]{32}$') $true $Asked.ConnectionGroupName
 	[void](Get-File -Timeout 60000 -Deadline 100)
 	Assert-Equal @([Web]::Asked[0].Timeout, [Web]::Asked[0].ReadWriteTimeout, [Web]::Told[1]) @(97, 97, 'read 0 65536 95') 'never longer than what is left'

@@ -77,7 +77,7 @@ _UpdTra_Asks(Prepare, Accept) {
 	AssertEqual("test://transport", Request.Url)
 	AssertTrue(Request.Async)
 	AssertEqual(Accept, Request.Headers["Accept"])
-	AssertTrue(RegExMatch(Request.Headers["User-Agent"], "^\S+-Updater/1\.0$"))
+	AssertEqual(Identifiers.App.NAME . "-Updater/" . Updater_CurrentVersion(), Request.Headers["User-Agent"])
 	AssertEqual(Prepare == _Updater_PrepareLatestAsyncTransport, Request.Headers.Has("If-None-Match"),
 		"only the kept list has a validator")
 	AssertEqual(4, Request.Timeouts.Length)

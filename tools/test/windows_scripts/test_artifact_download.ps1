@@ -14,15 +14,16 @@
 $First = 'GET https://release.example/a direct  body:False headers:True'
 
 Test-Case 'a file that comes whole is written whole' {
-	$Run = Invoke-Download (Send)
+	$env:ERGOPTI_USER_AGENT = 'Some-Updater/2.1'
+	try { $Run = Invoke-Download (Send) } finally { $env:ERGOPTI_USER_AGENT = $null }
 	Assert-Equal @($Run.said, $Run.size, $Run.file) @('', [int64]100, $Whole)
 	Assert-Equal @($World.Told) @('capability', $First) 'what was asked of the network'
 	Assert-Equal @($World.Asked) @('https://release.example/a 50000', 'https://release.example/a 50000') 'the route is chosen again once the system answered'
 	Assert-Equal $Run.captures 0 'the capture folder is gone'
 	Assert-Equal @($Run.state.Receipt.Count, $Run.state.CleanupDebt.Count, $Run.state.StagedExecutableOwned) @(0, 0, $true) 'the state'
 	$Asked = $World.Parameters
-	Assert-Equal @($Asked.started_tick, $Asked.deadline_ms, $Asked.max_response_bytes, $Asked.connect_timeout_ms, $Asked.body, ($Asked.user_agent -cmatch '^\w+-Updater/1\.0$')) @(
-		[int64]900, 60000, [int64]100, 3000, '', $true) 'the limits given to the engine'
+	Assert-Equal @($Asked.started_tick, $Asked.deadline_ms, $Asked.max_response_bytes, $Asked.connect_timeout_ms, $Asked.body, $Asked.user_agent) @(
+		[int64]900, 60000, [int64]100, 3000, '', 'Some-Updater/2.1') 'the limits and the name given to the engine'
 	$Limits = (Get-Content $Defaults -Raw | ConvertFrom-Json).archive_transfer.transport
 	Assert-Equal @($Asked.max_header_bytes, $Asked.revocation_best_effort) @($Limits.max_header_bytes, $Limits.revocation_best_effort) 'the limits of the shared file'
 	Assert-Equal ($Asked.response_path -cmatch '/out/curl\.[0-9a-f]{32}/artifact\.bin$' -and $Asked.header_path -cmatch '/out/curl\.[0-9a-f]{32}/headers\.bin$') $true 'the capture files'

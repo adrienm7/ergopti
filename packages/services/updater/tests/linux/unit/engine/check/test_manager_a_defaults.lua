@@ -11,6 +11,9 @@ local helpers = require("tests.helpers")
 
 -- The application's file name comes from the products manifest.
 local APP_NAME = require("core.text.engine.repo_paths").products["app.file_stem"]
+
+-- A release server is told the running version, not one written by hand.
+local AGENT = APP_NAME .. "-Updater-Linux/" .. require("updater.engine.version").VERSION
 local Fixture = require("tests.unit.updater.engine.check.manager_a_fixture")
 local Json = require("core.text.engine.json")
 
@@ -110,7 +113,7 @@ helpers.describe("an updater without a storage or a scheduler", function()
 	helpers.it("(a-user-agent) names itself to GitHub", function()
 		local h = Fixture.boot()
 		h.check()
-		helpers.assert_eq(h.last().headers["User-Agent"], APP_NAME .. "-Updater-Linux/1.0")
+		helpers.assert_eq(h.last().headers["User-Agent"], AGENT)
 	end)
 
 	helpers.it("(a-checksum-bound) reads at most 4096 bytes of an AppImage checksum", function()
@@ -125,7 +128,7 @@ helpers.describe("an updater without a storage or a scheduler", function()
 			m.download_release({ tag = "v2.0.0", download_url = "https://x/a", checksum_url = "https://x/a.sha256" })
 		end)
 		helpers.assert_eq(deps.max_checksum_bytes, 4096)
-		helpers.assert_eq(deps.headers["User-Agent"], APP_NAME .. "-Updater-Linux/1.0")
+		helpers.assert_eq(deps.headers["User-Agent"], AGENT)
 		helpers.assert_eq(h.manager.get_state(), "downloading")
 	end)
 end)

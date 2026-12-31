@@ -1428,6 +1428,12 @@ Updater_CurrentVersion() {
 	return Updater_DisplayVersion(BUNDLE_VERSION, Updater_IsLocalSource())
 }
 
+; How this driver names itself to a release server, which refuses a client without
+; a name: the product and the running version, each from its one owner.
+Updater_UserAgent() {
+	return Identifiers.App.NAME . "-Updater/" . Updater_CurrentVersion()
+}
+
 ; The version every surface shows (About row, diagnostics, crash reports) from a
 ; build stamp. Semver "+build" metadata (a commit or CI run id) is dropped here,
 ; at the single owner: it is not part of the release's identity, it made the
@@ -2372,7 +2378,7 @@ Updater_FetchLatestJson(Channel) {
 			+ UPDATER_HTTP_SEND_TIMEOUT_MS + UPDATER_HTTP_RECEIVE_TIMEOUT_MS)
 		Req.Open("GET", Url, true)
 		Req.SetRequestHeader("Accept", "application/vnd.github+json")
-		Req.SetRequestHeader("User-Agent", "ErgoptiPlus-Updater/1.0")
+		Req.SetRequestHeader("User-Agent", Updater_UserAgent())
 		; Always-finite timeouts — a 0 in any slot means "infinite" to WinHttp
 		; and lets a stalled DNS resolve freeze the AHK main thread (and all
 		; keyboard remapping) until the network recovers. See the constants at
@@ -3094,7 +3100,7 @@ _Updater_PrepareLatestAsyncTransport(Owner, FactoryFn := 0) {
 	Req.SetRequestHeader("Accept", "application/vnd.github+json")
 	if !_Updater_AsyncRequestOwned(Owner)
 		return 0
-	Req.SetRequestHeader("User-Agent", "ErgoptiPlus-Updater/1.0")
+	Req.SetRequestHeader("User-Agent", Updater_UserAgent())
 	if !_Updater_AsyncRequestOwned(Owner)
 		return 0
 	; The actual request owns full native routing; explicit factories retain
@@ -3147,7 +3153,7 @@ _Updater_PrepareReleasesListAsyncTransport(Owner, FactoryFn := 0, Accept := "app
 	Req.SetRequestHeader("Accept", Accept)
 	if !_Updater_AsyncRequestOwned(Owner)
 		return 0
-	Req.SetRequestHeader("User-Agent", "ErgoptiPlus-Updater/1.0")
+	Req.SetRequestHeader("User-Agent", Updater_UserAgent())
 	if !_Updater_AsyncRequestOwned(Owner)
 		return 0
 	; The actual request owns full native routing; explicit factories retain
@@ -3515,7 +3521,7 @@ Updater_FetchReleasesListJson(*) {
 			+ UPDATER_HTTP_SEND_TIMEOUT_MS + UPDATER_HTTP_RECEIVE_TIMEOUT_MS)
 		Req.Open("GET", Url, true)
 		Req.SetRequestHeader("Accept", "application/vnd.github+json")
-		Req.SetRequestHeader("User-Agent", "ErgoptiPlus-Updater/1.0")
+		Req.SetRequestHeader("User-Agent", Updater_UserAgent())
 		; Always-finite timeouts — a 0 in any slot means "infinite" to WinHttp
 		; and would let a stalled DNS resolve block the UI thread until the
 		; network recovers. See the constants at the top of this file.

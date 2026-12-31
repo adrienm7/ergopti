@@ -16,8 +16,8 @@ local World = require("tests.unit.updater.engine.auto_check_world")
 local with_world, wrote, texts = World.with_world, World.wrote, World.texts
 local NEW = World.NEW
 
--- The agent still spells a former product name: only its shape is stated here.
-local AGENT = "^%a+%-Updater%-macOS/1%.0$"
+-- A release server is told the running version, which is that of the world below.
+local AGENT = APP_NAME .. "-Updater-macOS/1.0.1-dev.140"
 
 --- One due request over a world already patched, answered with `result`.
 local function answered(world, result)
@@ -33,7 +33,7 @@ helpers.describe("automatic check: the request", function()
 			local api = world.requests[1]
 			helpers.assert_eq(api.url, World.URL)
 			helpers.assert_eq(api.headers.Accept, "application/vnd.github+json")
-			helpers.assert_true(api.headers["User-Agent"]:match(AGENT) ~= nil, api.headers["User-Agent"])
+			helpers.assert_eq(api.headers["User-Agent"], AGENT)
 			api.callback({ ok = false, status = 0, error = "down" })
 			local feed = world.requests[2]
 			helpers.assert_eq(feed.url, World.FEED_URL)

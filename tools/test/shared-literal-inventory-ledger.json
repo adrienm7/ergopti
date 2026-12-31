@@ -3,7 +3,6 @@
 	"cross_driver_divergent": {
 		"reason": "A constant name the drivers declare with different values, measured when Rule A was written; reconcile it, then share it.",
 		"entries": [
-			"USER_AGENT",
 			"BINDING_PREFIX",
 			"CATALOGUE_REL_PATH",
 			"MAGIC",
@@ -12,14 +11,14 @@
 			"CANCELLED",
 			"DRIVER_SUBPATH",
 			"FAILURE_DOWNLOAD",
-			"FAILURE_UNSUPPORTED"
+			"FAILURE_UNSUPPORTED",
+			"USER_AGENT"
 		]
 	},
 	"cross_driver_names": {
 		"reason": "A constant name two or three drivers each declare, measured when Rule A was written; it moves to common once.",
 		"entries": [
 			"NS_PER_MS",
-			"USER_AGENT",
 			"BINDING_PREFIX",
 			"CATALOGUE_REL_PATH",
 			"MAGIC",
@@ -45,6 +44,7 @@
 			"SCAN_MAX_DEPTH",
 			"UNKNOWN",
 			"UNKNOWN_PROMPT_KEY",
+			"USER_AGENT",
 			"WINDOW_TITLE_KEY"
 		]
 	},
@@ -382,8 +382,7 @@
 			"FILE_NAME",
 			"CATALOGUE_REL_PATH #2",
 			"INDICATOR_ID",
-			"WORK_PREFIX",
-			"USER_AGENT #2"
+			"WORK_PREFIX"
 		]
 	},
 	"macos+linux.lua_function": {
@@ -1159,7 +1158,6 @@
 			"MANAGED_PATHS_ENV",
 			"PREFERENCES_REL_PATH",
 			"COMMAND_ROOT",
-			"USER_AGENT #2",
 			"API_ENTRIES_NAME",
 			"EXECUTABLE_SUFFIX"
 		]
