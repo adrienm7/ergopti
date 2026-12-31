@@ -6369,6 +6369,8 @@
 				"chords[].does": ["string"],
 				"chords[].keys": ["string"],
 				"file": ["string"],
+				"heading": ["list"],
+				"heading[]": ["string"],
 				"keys": ["string"],
 				"layer": ["string"],
 				"limits": ["list"],

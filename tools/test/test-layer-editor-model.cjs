@@ -37,6 +37,7 @@ const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const TOML = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
@@ -462,6 +463,36 @@ if (w.icon !== 'W ←' || w.text !== 'Previous word')
 	const fn = (os) => Model.modifierName('fn', { data: DATA, os, legends: {}, t: (key) => key });
 	if (fn('macos') !== 'fn' || fn('windows') !== 'Fn' || fn('linux') !== 'Fn')
 		fail('the Fn modifier is not named as each OS writes it');
+}
+
+// The phones write a changed layer as this editor does: one table of cases for the three.
+{
+	const { cases } = JSON.parse(
+		fs.readFileSync(
+			repoPaths.abs(
+				'packages',
+				'features/touch-keyboard/tests/common/unit/layer_write_vectors.json'
+			),
+			'utf8'
+		)
+	);
+	const touch = (name) =>
+		JSON.parse(
+			fs.readFileSync(
+				repoPaths.abs('packages', `features/touch-keyboard/catalog/common/${name}.json`),
+				'utf8'
+			)
+		);
+	const { reads, layer } = touch('navigation');
+	for (const { name, text, keys, gives, phones } of cases) {
+		if (phones) continue;
+		const { doc, problem } = Model.readLayerFile(text, DATA);
+		for (const [code, value] of Object.entries(keys))
+			if (value === null) Model.makeNative(doc, layer, reads, code, DATA.platforms);
+			else Model.setBinding(doc, layer, reads, code, value);
+		const written = problem ? null : Model.serialize(doc, DATA).replace(/^(?:#.*\n)+\n/, '');
+		if (written !== gives) fail(`${name}: the editor writes ${JSON.stringify(written)}`);
+	}
 }
 
 if (errors.length > 0) {

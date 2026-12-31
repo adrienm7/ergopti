@@ -82,6 +82,11 @@
 					"macos",
 					"linux"
 				],
+				"packages/features/touch-keyboard/tests/common/unit/layer_write_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				],
 				"packages/features/touch-keyboard/tests/common/unit/line_edit_vectors.json": [
 					"windows",
 					"macos",

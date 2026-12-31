@@ -9,9 +9,11 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import org.json.JSONObject;
 
 /**
@@ -80,6 +82,8 @@ final class LayerFile {
 	final Map<String, Map<String, Binding>> layers = new TreeMap<String, Map<String, Binding>>();
 	/** The system whose entries the file is read for, by its place in the vocabulary. */
 	private final int system;
+	/** The tables as they were read, for the next file; null when the text is no layer file. */
+	private Map<String, Object> read = new LinkedHashMap<String, Object>();
 
 	/** Reads a file for one of the systems of the vocabulary; null is a file that is not there. */
 	LayerFile(String text, String platform) {
@@ -89,6 +93,7 @@ final class LayerFile {
 			read(new Reader(text).all);
 		} catch (Refused e) {
 			refuse("toml_invalid");
+			read = null;
 		}
 	}
 
@@ -115,15 +120,18 @@ final class LayerFile {
 	}
 
 	private void read(Map<String, Object> all) {
+		read = all;
 		if (all.isEmpty()) return;
 		Object meta = all.get(META),
 			version = meta instanceof Map ? table(meta).get(VERSION) : null;
 		if (version == null) {
 			refuse("schema_version_missing");
+			read = null;
 			return;
 		}
 		if (!(version instanceof Number) || ((Number) version).doubleValue() != Shared.LayerVocabulary.VERSION) {
 			refuse("schema_version_unsupported");
+			read = null;
 			return;
 		}
 		for (String key : table(meta).keySet()) if (!key.equals(VERSION)) refuse(FIELD, "", META, key, "");
@@ -131,9 +139,120 @@ final class LayerFile {
 		Object found = all.get(LAYERS);
 		if (found != null && !(found instanceof Map)) {
 			refuse(TYPE, "", "", LAYERS, "");
+			read = null;
 			return;
 		}
 		if (found != null) for (Map.Entry<String, Object> e : table(found).entrySet()) layer(e.getKey(), e.getValue());
+	}
+
+	/** Whether changing a key may write the file again: one that no loader reads is left as it is. */
+	boolean isWritable() {
+		return read != null;
+	}
+
+	/**
+	 * The file with other keys, written as the layer editor of the computers writes it. A change holds for the system
+	 * read here and leaves the others as they were; null gives a key its usual work back.
+	 */
+	String changed(String layer, Map<String, String> keys) {
+		if (!isWritable()) throw new IllegalStateException("no layer file: " + errors);
+		Map<String, Map<String, Map<String, Object>>> all = copy();
+		Map<String, Map<String, Object>> sections = all.get(layer);
+		if (sections == null) all.put(layer, (sections = new TreeMap<String, Map<String, Object>>()));
+		String own = Shared.LayerVocabulary.PLATFORMS[system];
+		for (Map.Entry<String, String> e : keys.entrySet()) {
+			String key = e.getKey(),
+				value = e.getValue();
+			Map<String, Object> every = made(sections, EVERY);
+			made(sections, own).remove(key);
+			if (value != null) {
+				if (!value.equals(every.get(key))) made(sections, own).put(key, value);
+				continue;
+			}
+			Object shared = every.remove(key);
+			if (shared == null) continue;
+			for (String other : Shared.LayerVocabulary.PLATFORMS)
+				if (!other.equals(own) && !made(sections, other).containsKey(key)) made(sections, other).put(key, shared);
+		}
+		return written(all);
+	}
+
+	private static Map<String, Object> made(Map<String, Map<String, Object>> sections, String name) {
+		Map<String, Object> table = sections.get(name);
+		if (table == null) sections.put(name, (table = new HashMap<String, Object>()));
+		return table;
+	}
+
+	/** Every layer by its sections, those that are no table left out. */
+	private Map<String, Map<String, Map<String, Object>>> copy() {
+		Map<String, Map<String, Map<String, Object>>> all = new TreeMap<String, Map<String, Map<String, Object>>>();
+		Object found = read.get(LAYERS);
+		if (found == null) return all;
+		for (Map.Entry<String, Object> layer : table(found).entrySet()) {
+			if (!(layer.getValue() instanceof Map)) continue;
+			Map<String, Map<String, Object>> sections = new TreeMap<String, Map<String, Object>>();
+			for (Map.Entry<String, Object> e : table(layer.getValue()).entrySet())
+				if (e.getValue() instanceof Map) sections.put(e.getKey(), new HashMap<String, Object>(table(e.getValue())));
+			all.put(layer.getKey(), sections);
+		}
+		return all;
+	}
+
+	private String written(Map<String, Map<String, Map<String, Object>>> all) {
+		StringBuilder b = new StringBuilder();
+		for (String line : Shared.Navigation.HEADING) b.append("# ").append(line).append('\n');
+		b.append("\n[").append(META).append("]\n").append(VERSION).append(" = ").append(Shared.LayerVocabulary.VERSION);
+		Object meta = read.get(META);
+		// What the file says of itself, its name for one, stays.
+		if (meta != null) for (Map.Entry<String, Object> e : table(meta).entrySet())
+			if (!e.getKey().equals(VERSION) && !(e.getValue() instanceof Map)) b.append('\n')
+				.append(quoted(e.getKey()))
+				.append(" = ")
+				.append(value(e.getValue()));
+		b.append('\n');
+		List<String> layers = new ArrayList<String>(all.keySet());
+		// The layer a held key opens comes first.
+		if (layers.remove(Shared.Navigation.LAYER)) layers.add(0, Shared.Navigation.LAYER);
+		for (String layer : layers) {
+			Map<String, Map<String, Object>> sections = all.get(layer);
+			for (String name : first(sections.keySet(), EVERY, Shared.LayerVocabulary.PLATFORMS)) {
+				Map<String, Object> keys = sections.get(name);
+				if (keys.isEmpty()) continue;
+				b.append("\n[").append(LAYERS).append('.').append(layer).append('.').append(name).append("]\n");
+				for (String key : first(keys.keySet(), null, Shared.LayerVocabulary.KEYS_CODE))
+					b.append(quoted(key))
+						.append(" = ")
+						.append(value(keys.get(key)))
+						.append('\n');
+			}
+		}
+		return b.toString();
+	}
+
+	/** Names in the order of a list, then the others by name. */
+	private static List<String> first(Set<String> names, String before, String[] order) {
+		List<String> all = new ArrayList<String>();
+		if (before != null && names.contains(before)) all.add(before);
+		for (String name : order) if (names.contains(name)) all.add(name);
+		for (String name : new TreeSet<String>(names)) if (!all.contains(name)) all.add(name);
+		return all;
+	}
+
+	private static String value(Object value) {
+		if (value instanceof String) return quoted((String) value);
+		if (!(value instanceof Double)) return String.valueOf(value);
+		double number = (Double) value;
+		return number == Math.rint(number) && Math.abs(number) < Long.MAX_VALUE ? "" + (long) number : "" + number;
+	}
+
+	private static String quoted(String text) {
+		StringBuilder b = new StringBuilder("\"");
+		for (char c : text.toCharArray()) {
+			if (c == '"' || c == '\\') b.append('\\').append(c);
+			else if (c < ' ' || c == 0x7f) b.append(String.format(Locale.ROOT, "\\u%04X", (int) c));
+			else b.append(c);
+		}
+		return b.append('"').toString();
 	}
 
 	@SuppressWarnings("unchecked")

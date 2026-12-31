@@ -30,6 +30,8 @@ public struct LayerVocabulary: Decodable {
 	let count: Count
 	/// Whether each key of the registry is one of the keyboard, by its code.
 	let keys: [String: Bool]
+	/// The keys of the registry, row by row.
+	let codes: [String]
 	let actions: [String: Action]
 
 	private enum CodingKeys: String, CodingKey {
@@ -46,7 +48,9 @@ public struct LayerVocabulary: Decodable {
 		primary = try box.decode([String].self, forKey: .primary)
 		limited = try box.decode([Limit].self, forKey: .limited)
 		count = try box.decode(Count.self, forKey: .count)
-		keys = Dictionary(uniqueKeysWithValues: try box.decode([KeyName].self, forKey: .keys).map { ($0.code, $0.typed) })
+		let names = try box.decode([KeyName].self, forKey: .keys)
+		codes = names.map(\.code)
+		keys = Dictionary(uniqueKeysWithValues: names.map { ($0.code, $0.typed) })
 		actions = Dictionary(uniqueKeysWithValues: try box.decode([Action].self, forKey: .actions).map { ($0.id, $0) })
 	}
 
@@ -85,12 +89,22 @@ public struct LayerFile {
 	private let words: LayerVocabulary
 	/// The system whose entries the file is read for, by its place in the vocabulary.
 	private let system: Int
+	/// The tables as they were read, for the next file; nil when the text is no layer file.
+	private var tables: LayerLines.Table? = LayerLines.Table()
+
+	/// Whether changing a key may write the file again: one that no loader reads is left as it is.
+	public var isWritable: Bool { tables != nil }
 
 	/// Reads a file for one of the systems of the vocabulary; nil is a file that is not there.
 	public init(_ text: String?, platform: String, words: LayerVocabulary) {
 		self.init(platform, words)
 		guard let text else { return }
-		if let lines = try? LayerLines(text, digits: words.digits) { open(lines.all) } else { refuse("toml_invalid") }
+		if let lines = try? LayerLines(text, digits: words.digits) {
+			open(lines.all)
+		} else {
+			refuse("toml_invalid")
+			tables = nil
+		}
 	}
 
 	/// Reads the same tables from an object, as a layout that carries its own layer holds them.
@@ -110,14 +124,19 @@ public struct LayerFile {
 
 	private mutating func open(_ all: LayerLines.Table) {
 		if all.values.isEmpty { return }
+		tables = nil
 		guard case .table(let head)? = all.values[Self.meta], let written = head.values[Self.version] else {
 			return refuse("schema_version_missing")
 		}
 		guard case .number(Double(words.version)) = written else { return refuse("schema_version_unsupported") }
 		for key in head.values.keys where key != Self.version { refuse(Self.field, section: Self.meta, key: key) }
 		for key in all.values.keys where key != Self.meta && key != Self.names { refuse(Self.field, key: key) }
-		guard let found = all.values[Self.names] else { return }
+		guard let found = all.values[Self.names] else {
+			tables = all
+			return
+		}
 		guard case .table(let table) = found else { return refuse(Self.type, key: Self.names) }
+		tables = all
 		for (id, value) in table.values { read(id, value) }
 	}
 
@@ -163,6 +182,65 @@ public struct LayerFile {
 			}
 		}
 		layers[id] = keys
+	}
+
+	/// The file with other keys, written as the layer editor of the computers writes it.
+	/// - Parameters:
+	///   - keys: What each key does from now on; nil gives it its usual work back. A change holds for the system read
+	///     here and leaves the others as they were.
+	///   - heading: The lines that say what the file is, those of navigation.json.
+	/// - Returns: nil for a file that is not one.
+	public func changed(_ layer: String, _ keys: [String: String?], heading: [String]) -> String? {
+		guard let tables else { return nil }
+		var all: [String: [String: [String: LayerLines.Value]]] = [:]
+		for (id, value) in inside(tables.values[Self.names]) { all[id] = inside(value).compactMapValues(within) }
+		var sections = all[layer] ?? [:]
+		let own = words.platforms[system]
+		for (key, value) in keys {
+			sections[own]?[key] = nil
+			let shared = sections[Self.every]?[key]
+			if let value {
+				if case .text(value)? = shared { continue }
+				sections[own, default: [:]][key] = .text(value)
+			} else if let shared {
+				sections[Self.every]?[key] = nil
+				for other in words.platforms where other != own && sections[other]?[key] == nil { sections[other, default: [:]][key] = shared }
+			}
+		}
+		all[layer] = sections
+		return written(all, about: inside(tables.values[Self.meta]), layer, heading)
+	}
+
+	private func within(_ value: LayerLines.Value?) -> [String: LayerLines.Value]? {
+		guard case .table(let table)? = value else { return nil }
+		return table.values
+	}
+
+	private func inside(_ value: LayerLines.Value?) -> [String: LayerLines.Value] { within(value) ?? [:] }
+
+	private func written(
+		_ all: [String: [String: [String: LayerLines.Value]]], about: [String: LayerLines.Value], _ first: String, _ heading: [String]
+	) -> String {
+		var lines = heading.map { "# " + $0 } + ["", "[\(Self.meta)]", "\(Self.version) = \(words.version)"]
+		// What the file says of itself, its name for one, stays.
+		for (key, value) in about.sorted(by: { $0.key < $1.key }) where key != Self.version && within(value) == nil {
+			lines.append(LayerLines.quoted(key) + " = " + value.written)
+		}
+		// The layer a held key opens comes first.
+		for id in Self.ordered(all.keys, [first]) {
+			let sections = all[id] ?? [:]
+			for name in Self.ordered(sections.keys, [Self.every] + words.platforms) {
+				guard let keys = sections[name], !keys.isEmpty else { continue }
+				lines += ["", "[\(Self.names).\(id).\(name)]"]
+				lines += Self.ordered(keys.keys, words.codes).map { LayerLines.quoted($0) + " = " + (keys[$0]?.written ?? "") }
+			}
+		}
+		return lines.joined(separator: "\n") + "\n"
+	}
+
+	/// Names in the order of a list, then the others by name.
+	private static func ordered(_ names: some Collection<String>, _ order: [String]) -> [String] {
+		order.filter(names.contains) + names.filter { !order.contains($0) }.sorted()
 	}
 
 	/// Why no system could read a value, or nil.
@@ -237,6 +315,16 @@ struct LayerLines {
 		/// A list or nothing fits no field of a layer file: it is refused as the wrong kind.
 		case table(Table), text(String), number(Double), flag(Bool), other
 
+		/// The value as a file writes it.
+		var written: String {
+			switch self {
+			case .text(let text): return LayerLines.quoted(text)
+			case .number(let number): return Int(exactly: number).map(String.init) ?? "\(number)"
+			case .flag(let flag): return "\(flag)"
+			case .table, .other: preconditionFailure("no value of a layer file")
+			}
+		}
+
 		init(from decoder: Decoder) throws {
 			let box = try decoder.singleValueContainer()
 			if let flag = try? box.decode(Bool.self) {
@@ -289,6 +377,17 @@ struct LayerLines {
 			guard isOver() else { throw Refused(why: "more after the value") }
 			guard table.values.updateValue(value, forKey: key) == nil else { throw Refused(why: "a key named twice") }
 		}
+	}
+
+	/// A text between its signs, with those no line holds escaped.
+	static func quoted(_ text: String) -> String {
+		let signs = text.unicodeScalars.map { sign -> String in
+			if sign == "\"" || sign == "\\" { return "\\" + String(sign) }
+			guard sign.value < 0x20 || sign.value == 0x7F else { return String(sign) }
+			let code = String(sign.value, radix: 16, uppercase: true)
+			return "\\u" + String(repeating: "0", count: 4 - code.count) + code
+		}
+		return "\"" + signs.joined() + "\""
 	}
 
 	private mutating func header() throws -> Table {

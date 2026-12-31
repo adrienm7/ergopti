@@ -1,0 +1,90 @@
+{
+	"_comment": "A layer file with other keys on the system the phones read (navigation.json, reads). The layer editor of the computers and both phone keyboards replay it (test-layer-editor-model.cjs, LayerFileTest.java, LayerFileTests.swift). keys gives each key its new action, or null for its usual work; gives is the file without its first comment, or null when nothing may be written. phones marks a case that the editor of the computers does not follow: it keeps no other field of _meta.",
+	"cases": [
+		{
+			"name": "a file that was empty",
+			"text": "",
+			"keys": {
+				"KeyA": "enter"
+			},
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.linux]\n\"KeyA\" = \"enter\"\n"
+		},
+		{
+			"name": "a key changed here stays as it was elsewhere",
+			"text": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"arrow_left\"\n\"KeyB\" = \"enter\"\n\n[layers.nav.macos]\n\"KeyB\" = \"tab\"\n",
+			"keys": {
+				"KeyA": "arrow_right"
+			},
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"arrow_left\"\n\"KeyB\" = \"enter\"\n\n[layers.nav.macos]\n\"KeyB\" = \"tab\"\n\n[layers.nav.linux]\n\"KeyA\" = \"arrow_right\"\n"
+		},
+		{
+			"name": "the value of every system leaves no copy",
+			"text": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"arrow_left\"\n\"KeyB\" = \"enter\"\n\n[layers.nav.macos]\n\"KeyB\" = \"tab\"\n\n[layers.nav.linux]\n\"KeyA\" = \"delete\"\n",
+			"keys": {
+				"KeyA": "arrow_left"
+			},
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"arrow_left\"\n\"KeyB\" = \"enter\"\n\n[layers.nav.macos]\n\"KeyB\" = \"tab\"\n"
+		},
+		{
+			"name": "a key given back here keeps its work elsewhere",
+			"text": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"arrow_left\"\n\"KeyB\" = \"enter\"\n\n[layers.nav.macos]\n\"KeyB\" = \"tab\"\n",
+			"keys": {
+				"KeyB": null
+			},
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"arrow_left\"\n\n[layers.nav.windows]\n\"KeyB\" = \"enter\"\n\n[layers.nav.macos]\n\"KeyB\" = \"tab\"\n"
+		},
+		{
+			"name": "a key without any work is given back",
+			"text": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"arrow_left\"\n\"KeyB\" = \"enter\"\n\n[layers.nav.macos]\n\"KeyB\" = \"tab\"\n",
+			"keys": {
+				"KeyC": null
+			},
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"arrow_left\"\n\"KeyB\" = \"enter\"\n\n[layers.nav.macos]\n\"KeyB\" = \"tab\"\n"
+		},
+		{
+			"name": "several keys, in the order of the keyboard",
+			"text": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"arrow_left\"\n\"KeyB\" = \"enter\"\n\n[layers.nav.macos]\n\"KeyB\" = \"tab\"\n",
+			"keys": {
+				"Slash": "keystroke:ctrl+Home,F5",
+				"Digit1": "repeat_count:2",
+				"KeyQ": "none"
+			},
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"arrow_left\"\n\"KeyB\" = \"enter\"\n\n[layers.nav.macos]\n\"KeyB\" = \"tab\"\n\n[layers.nav.linux]\n\"Digit1\" = \"repeat_count:2\"\n\"KeyQ\" = \"none\"\n\"Slash\" = \"keystroke:ctrl+Home,F5\"\n"
+		},
+		{
+			"name": "the layer of the held key comes first, the others stay",
+			"text": "[_meta]\nschema_version = 1\n[layers.app.linux]\n\"KeyA\" = \"tab\"\n[layers.nav.all]\n\"KeyA\" = \"enter\"",
+			"keys": {},
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n\n[layers.app.linux]\n\"KeyA\" = \"tab\"\n"
+		},
+		{
+			"name": "what is not understood stays",
+			"text": "[_meta]\nschema_version = 1\n[layers.nav.all]\n\"KeyZz\" = \"x \\\"y\\\" \\u0001\"\n\"KeyA\" = \"a_thing_to_come\"\n\"KeyB\" = 7\n\"KeyC\" = true\n",
+			"keys": {},
+			"gives": "[_meta]\nschema_version = 1\n\n[layers.nav.all]\n\"KeyA\" = \"a_thing_to_come\"\n\"KeyC\" = true\n\"KeyB\" = 7\n\"KeyZz\" = \"x \\\"y\\\" \\u0001\"\n"
+		},
+		{
+			"name": "what the file says of itself stays",
+			"phones": true,
+			"text": "[_meta]\nschema_version = 1\nname = \"Mine\"\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n",
+			"keys": {},
+			"gives": "[_meta]\nschema_version = 1\n\"name\" = \"Mine\"\n\n[layers.nav.all]\n\"KeyA\" = \"enter\"\n"
+		},
+		{
+			"name": "a file of a version to come is left alone",
+			"text": "[_meta]\nschema_version = 99\n",
+			"keys": {
+				"KeyA": "enter"
+			},
+			"gives": null
+		},
+		{
+			"name": "a text that is no layer file is left alone",
+			"text": "[_meta\n",
+			"keys": {
+				"KeyA": "enter"
+			},
+			"gives": null
+		}
+	]
+}

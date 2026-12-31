@@ -43,4 +43,31 @@ final class LayerFileTests: XCTestCase {
 		XCTAssertEqual(read.layers["own"]?["KeyA"]?.action, "word_prev")
 		XCTAssertEqual(read.errors.sorted(), ["invalid_value_type|own|all|KeyB|", "invalid_value_type|own|all|KeyC|"])
 	}
+
+	private struct Written: Decodable {
+		struct Case: Decodable {
+			let name, text: String
+			let keys: [String: String?]
+			let gives: String?
+		}
+		let cases: [Case]
+	}
+
+	/// The layer editor of the computers and Android write the same file (test-layer-editor-model.cjs, LayerFileTest.java).
+	func testTheFilesWritten() throws {
+		let words = try LayerVocabulary(json: Data(Fixtures.text("layer_vocabulary.json").utf8))
+		let rules = try NavigationRules(json: Data(Fixtures.text("navigation.json").utf8))
+		let url = Fixtures.out.appendingPathComponent("cases/layer_write_vectors.json")
+		let cases = try JSONDecoder().decode(Written.self, from: Data(contentsOf: url)).cases
+		XCTAssertGreaterThanOrEqual(cases.count, 11)
+		let head = rules.heading.map { "# \($0)\n" }.joined() + "\n"
+		for item in cases {
+			let file = LayerFile(item.text, platform: rules.reads, words: words)
+			XCTAssertEqual(file.isWritable, item.gives != nil, item.name)
+			let written = file.changed(rules.layer, item.keys, heading: rules.heading)
+			XCTAssertEqual(written, item.gives.map { head + $0 }, item.name)
+			let again = written.map { LayerFile($0, platform: rules.reads, words: words) }
+			XCTAssertEqual(again?.changed(rules.layer, [:], heading: rules.heading), written, item.name)
+		}
+	}
 }

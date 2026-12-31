@@ -24,6 +24,8 @@ public struct NavigationRules: Decodable {
 	let reads, layer: String
 	/// The layer the keyboard ships, by the name of its file.
 	public let file: String
+	/// The lines that begin the file of a layer changed here.
+	public let heading: [String]
 	let actions, selecting: [Pair]
 	/// The reason of an action no phone has, and of keys sent as they are.
 	let unknown, keys: String

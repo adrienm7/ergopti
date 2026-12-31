@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -86,5 +87,34 @@ public class LayerFileTest {
 			java.util.Arrays.asList("invalid_value_type|own|all|KeyB|", "invalid_value_type|own|all|KeyC|"),
 			read.errors
 		);
+	}
+
+	/** The layer editor of the computers and iOS write the same file (test-layer-editor-model.cjs, LayerFileTests.swift). */
+	@Test
+	public void theFilesWritten() throws Exception {
+		JSONArray cases = new JSONObject(
+			text("features/touch-keyboard/tests/common/unit/layer_write_vectors.json")
+		).getJSONArray("cases");
+		Assert.assertTrue("" + cases.length(), cases.length() >= 11);
+		for (int i = 0; i < cases.length(); i++) {
+			JSONObject x = cases.getJSONObject(i);
+			String name = x.getString("name");
+			LayerFile file = HeldLayer.read(x.getString("text"));
+			Assert.assertEquals(name, !x.isNull("gives"), file.isWritable());
+			if (!file.isWritable()) continue;
+			JSONObject keys = x.getJSONObject("keys");
+			Map<String, String> changes = new HashMap<String, String>();
+			for (Iterator<String> k = keys.keys(); k.hasNext(); ) {
+				String key = k.next();
+				changes.put(key, keys.isNull(key) ? null : keys.getString(key));
+			}
+			String written = file.changed(Shared.Navigation.LAYER, changes);
+			Assert.assertEquals(name, x.getString("gives"), written.replaceFirst("^(#.*\n)+\n", ""));
+			Assert.assertEquals(
+				name,
+				written,
+				HeldLayer.read(written).changed(Shared.Navigation.LAYER, new HashMap<String, String>())
+			);
+		}
 	}
 }

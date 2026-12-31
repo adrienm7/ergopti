@@ -1,10 +1,16 @@
 {
-	"_comment": "What a layer of the computers does on a phone (layers.toml, layer_actions.toml). reads is the system whose entries a phone reads, layer the layer a held key opens, file the one Ergopti ships. actions gives each action of the computers its action of gestures.json; without one, unknown names the line of whys that says so; keys names that of keys sent as they are. chords are keys written as they are that a phone has an action for. borrows: a key the layer leaves free takes what the layer puts on another one, which a phone does not show. selecting gives each move the one that selects, for « Sélectionner » kept on. limits says why an action of androidOnly waits for no finger on iOS; test-touch-keyboard-data.cjs holds the lists together.",
+	"_comment": "What a layer of the computers does on a phone (layers.toml, layer_actions.toml). reads is the system whose entries a phone reads, layer the layer a held key opens, file the one Ergopti ships. actions gives each action of the computers its action of gestures.json; without one, unknown names the line of whys that says so; keys names that of keys sent as they are. chords are keys written as they are that a phone has an action for. heading begins the file of a layer changed on a phone. borrows: a key the layer leaves free takes what the layer puts on another one, which a phone does not show. selecting gives each move the one that selects, for « Sélectionner » kept on. limits says why an action of androidOnly waits for no finger on iOS; test-touch-keyboard-data.cjs holds the lists together.",
 	"reads": "linux",
 	"layer": "nav",
 	"file": "ergopti",
 	"unknown": "phone",
 	"keys": "keys",
+	"heading": [
+		"A layer of the keyboard, written by its settings (layers.toml of the computers).",
+		"The keys are named by their place, as W3C KeyboardEvent.code does.",
+		"`all` applies on every system; an entry of one system replaces it there.",
+		"The phones read `linux`."
+	],
 	"actions": [
 		{
 			"id": "arrow_up",
