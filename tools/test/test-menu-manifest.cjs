@@ -360,8 +360,8 @@ function checkChoiceProjection() {
 			'tools/lib/paths.cjs',
 			...MANIFEST_DEPENDENCIES,
 			'tools/lib/_generated/config_keys.cjs',
-			'tools/lib/menu/menu-row-availability.cjs',
-			'tools/lib/menu/platforms-left-out.cjs',
+			repoPaths.rel('tools.lib', 'menu/menu-row-availability.cjs'),
+			repoPaths.rel('tools.lib', 'menu/platforms-left-out.cjs'),
 			repoPaths.rel('i18n', 'data/locales/en.json'),
 			repoPaths.rel('updater', 'data/channels.json'),
 			repoPaths.rel('lab.ui', 'update_channels.js'),
@@ -8713,8 +8713,8 @@ console.log(
 		}
 		for (const module of ['menu-row-availability.cjs', 'platforms-left-out.cjs'])
 			fs.copyFileSync(
-				path.join(candidate, 'tools/lib/menu', module),
-				path.join(fixture, 'tools/lib/menu', module)
+				path.join(candidate, repoPaths.rel('tools.lib', `menu/${module}`)),
+				path.join(fixture, repoPaths.rel('tools.lib', `menu/${module}`))
 			);
 		fs.cpSync(
 			path.join(base, 'node_modules/smol-toml'),
