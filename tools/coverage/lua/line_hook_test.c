@@ -212,16 +212,8 @@ static void many_sources(void)
 	ran("@Ba", 3);
 	/* Bytes above the letters of English. */
 	ran("@\xC3\xA9.lua", 4);
-	/* The very first bucket is written too. */
-	for (int source = 0; buckets[0] == NULL; ++source) {
-		snprintf(name, sizeof(name), "@first-%d.lua", source);
-		ran(name, 6);
-	}
-	char first[64];
-	snprintf(first, sizeof(first), "%s", buckets[0]->name + 1);
 	publish();
 	const char *text = published();
-	CHECK(strcmp(row_of(text, first), "6\t") == 0);
 	for (int source = 0; source < 1000; ++source) {
 		snprintf(name, sizeof(name), "%d.lua", source);
 		char wanted[32];
@@ -230,6 +222,29 @@ static void many_sources(void)
 	}
 	CHECK(strcmp(row_of(text, "Ba"), "1,3\t") == 0 && strcmp(row_of(text, "AB"), "2\t") == 0);
 	CHECK(strcmp(row_of(text, "\xC3\xA9.lua"), "4\t") == 0);
+}
+
+/* The first bucket is written as the last one is. */
+static void the_ends_of_the_table(void)
+{
+	begin();
+	static Source first = {.name = "@first.lua"}, last = {.name = "@last.lua"};
+	buckets[0] = &first;
+	buckets[BUCKETS - 1] = &last;
+	publish();
+	const char *text = published();
+	CHECK(strcmp(row_of(text, "first.lua"), "\t") == 0 && strcmp(row_of(text, "last.lua"), "\t") == 0);
+	buckets[0] = buckets[BUCKETS - 1] = NULL;
+}
+
+/* A file so long that its bits are more than an int counts loses none of its lines. */
+static void the_longest_file(void)
+{
+	begin();
+	ran("@far.lua", 1073741568);
+	ran("@far.lua", 2);
+	publish();
+	CHECK(strcmp(row_of(published(), "far.lua"), "2,1073741568\t") == 0);
 }
 
 static void where_it_writes(void)
@@ -315,6 +330,8 @@ static const CCase tests[] = {
 		{"what a process writes", what_a_process_writes},
 		{"long files", long_files},
 		{"many sources", many_sources},
+		{"the ends of the table", the_ends_of_the_table},
+		{"the longest file", the_longest_file},
 		{"where it writes", where_it_writes},
 		{"without an input", without_an_input},
 		{"started from nowhere", started_from_nowhere},
