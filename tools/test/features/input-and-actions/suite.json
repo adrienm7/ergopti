@@ -1621,7 +1621,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-dialogs",
-			"ordinal": 1365,
+			"ordinal": 1363,
 			"name": "behavior of the editor page s1 dialogs",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-dialogs.cjs"],
@@ -1629,7 +1629,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-labels",
-			"ordinal": 1367,
+			"ordinal": 1366,
 			"name": "behavior of the editor page s1 labels",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-labels.cjs"],
@@ -1677,7 +1677,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s2-typing",
-			"ordinal": 1442,
+			"ordinal": 1444,
 			"name": "behavior of the editor page s2 typing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s2-typing.cjs"],
@@ -1685,7 +1685,7 @@
 		},
 		{
 			"id": "js-mutation-editor-store-s4-survivors",
-			"ordinal": 1443,
+			"ordinal": 1445,
 			"name": "behavior of the editor store s4 survivors",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-store-s4-survivors.cjs"],
@@ -1693,7 +1693,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-s6-config",
-			"ordinal": 1445,
+			"ordinal": 1446,
 			"name": "behavior of the editor tools s6 config",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-s6-config.cjs"],
@@ -1701,7 +1701,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-s6-form",
-			"ordinal": 1446,
+			"ordinal": 1447,
 			"name": "behavior of the editor tools s6 form",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-s6-form.cjs"],
@@ -1853,7 +1853,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-timing",
-			"ordinal": 1466,
+			"ordinal": 1468,
 			"name": "behavior of the tap hold timing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-timing.cjs"],
@@ -1861,7 +1861,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-s-chords",
-			"ordinal": 1468,
+			"ordinal": 1469,
 			"name": "behavior of the tap hold s chords",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-s-chords.cjs"],
@@ -1869,7 +1869,7 @@
 		},
 		{
 			"id": "word-grammar",
-			"ordinal": 1469,
+			"ordinal": 1470,
 			"name": "the grammar learned from the texts: a class for each word, and tables that prefer the plural after « les » for a noun never seen there",
 			"cmd": "node",
 			"args": ["tools/test/test-word-grammar.cjs"],
@@ -1877,7 +1877,7 @@
 		},
 		{
 			"id": "word-engine-host",
-			"ordinal": 1470,
+			"ordinal": 1471,
 			"name": "what a driver asks the words service is answered as recorded by Lua 5.4, LuaJIT and the Windows words host, which answers the shared word cases too, in its sandbox",
 			"cmd": "node",
 			"args": ["tools/test/test-word-engine-host.cjs"],
@@ -1885,7 +1885,7 @@
 		},
 		{
 			"id": "app-layout-vectors",
-			"ordinal": 1475,
+			"ordinal": 1472,
 			"name": "the layouts the phone keyboards read share one corpus that the Android and iPhone suites replay",
 			"cmd": "node",
 			"args": ["tools/test/test-app-layout-vectors.cjs"],
@@ -1893,7 +1893,7 @@
 		},
 		{
 			"id": "windows-key-combination-receivers",
-			"ordinal": 1476,
+			"ordinal": 1475,
 			"name": "the supplemental Windows key combination probe accepts whole, ordered and retained observations only",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-receivers.cjs"],
@@ -1901,7 +1901,7 @@
 		},
 		{
 			"id": "windows-key-combination-publisher",
-			"ordinal": 1478,
+			"ordinal": 1477,
 			"name": "the supplemental Windows key combination probe accepts only the PAC helper its lane published",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-publisher.cjs"],
@@ -1909,7 +1909,7 @@
 		},
 		{
 			"id": "windows-key-combination-command",
-			"ordinal": 1480,
+			"ordinal": 1479,
 			"name": "the supplemental Windows key combination probe runs whole on a planted runtime and says why it refuses",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-command.cjs"],
@@ -1917,7 +1917,7 @@
 		},
 		{
 			"id": "word-settings-single-source",
-			"ordinal": 1481,
+			"ordinal": 1480,
 			"name": "the word settings of the computers have the ids, the answers and the defaults of the phone, and the Lua and AutoHotkey readings of them name the same ends of a word",
 			"cmd": "node",
 			"args": ["tools/test/test-word-settings-single-source.cjs"],

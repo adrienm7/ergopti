@@ -747,7 +747,7 @@
 		},
 		{
 			"id": "js-derived-cache",
-			"ordinal": 892,
+			"ordinal": 891,
 			"name": "a cached computation is reused only for the exact inputs that made it",
 			"cmd": "node",
 			"args": ["tools/test/test-derived-cache.cjs"],
@@ -787,7 +787,7 @@
 		},
 		{
 			"id": "js-ci-part-plan",
-			"ordinal": 922,
+			"ordinal": 921,
 			"name": "a dev push runs only what its files can break, carries every older red until it is green, and leaves no path unclassified",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-part-plan.cjs"],
@@ -1048,7 +1048,7 @@
 		},
 		{
 			"id": "lib-derived-cache",
-			"ordinal": 1012,
+			"ordinal": 1011,
 			"name": "tools/lib derived cache bound: the oldest entries beyond it, and only they, are dropped",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-derived-cache.cjs"],
@@ -1064,7 +1064,7 @@
 		},
 		{
 			"id": "lib-driver-roots",
-			"ordinal": 1015,
+			"ordinal": 1014,
 			"name": "tools/lib driver roots: a driver is a folder with its marker, the shared tree is none",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-driver-roots.cjs"],
@@ -1072,7 +1072,7 @@
 		},
 		{
 			"id": "lib-driver-source-owner",
-			"ordinal": 1017,
+			"ordinal": 1016,
 			"name": "tools/lib driver source owner: one production file answers, or the lookup says which do",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-driver-source-owner.cjs"],
@@ -1850,7 +1850,7 @@
 		},
 		{
 			"id": "menu-reader-memory",
-			"ordinal": 1141,
+			"ordinal": 1140,
 			"name": "Menu publication readers remember 64 MiB of source and no more",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-reader-memory.cjs"],
@@ -1866,7 +1866,7 @@
 		},
 		{
 			"id": "tools-ci-common-lot-scope",
-			"ordinal": 1144,
+			"ordinal": 1143,
 			"name": "each Common lot runs what its changed files call for, and a lot job refuses a foreign scope",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-common-lot-scope.cjs"],
@@ -1874,7 +1874,7 @@
 		},
 		{
 			"id": "tools-ci-ci-bounded-readers",
-			"ordinal": 1146,
+			"ordinal": 1145,
 			"name": "the pipeline reads a small file whole or not at all, and names the macOS Unit cells from well formed groups",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-bounded-readers.cjs"],
@@ -1882,7 +1882,7 @@
 		},
 		{
 			"id": "tools-ci-ci-manual-lanes",
-			"ordinal": 1148,
+			"ordinal": 1147,
 			"name": "a manual CI run selects its operating systems and its verdict refuses any gap",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-manual-lanes.cjs"],
@@ -1890,7 +1890,7 @@
 		},
 		{
 			"id": "tools-ci-ci-job-ledger",
-			"ordinal": 1150,
+			"ordinal": 1149,
 			"name": "a part of a narrowed run is proved or condemned only by the past run that did it",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-job-ledger.cjs"],
@@ -1898,7 +1898,7 @@
 		},
 		{
 			"id": "tools-ci-ci-part-decisions",
-			"ordinal": 1152,
+			"ordinal": 1151,
 			"name": "each part of a narrowed run is left out only on its own proof and the changes since",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-part-decisions.cjs"],
@@ -1906,7 +1906,7 @@
 		},
 		{
 			"id": "tools-ci-ci-linux-install-matrix",
-			"ordinal": 1154,
+			"ordinal": 1153,
 			"name": "the Linux install map chooses its lots and containers and refuses a malformed map",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-linux-install-matrix.cjs"],
@@ -1914,7 +1914,7 @@
 		},
 		{
 			"id": "tools-ci-github-api-limits",
-			"ordinal": 1156,
+			"ordinal": 1155,
 			"name": "the CI GitHub reader keeps its pauses, its request and its size limit",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-github-api-read-limits.cjs"],
@@ -1922,7 +1922,7 @@
 		},
 		{
 			"id": "tools-ci-ci-unit-admission",
-			"ordinal": 1158,
+			"ordinal": 1157,
 			"name": "the Common verdict counts each lot only as its one successful job and writer step",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-unit-admission.cjs"],
@@ -1930,7 +1930,7 @@
 		},
 		{
 			"id": "tools-ci-ci-unit-admission-command",
-			"ordinal": 1160,
+			"ordinal": 1159,
 			"name": "the Common verdict command prints what it received and fails with its reason",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-unit-admission-command.cjs"],
@@ -1938,7 +1938,7 @@
 		},
 		{
 			"id": "tools-ci-ci-feature-matrix-command",
-			"ordinal": 1162,
+			"ordinal": 1161,
 			"name": "the Common plan and each lot job receive exactly what they run",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-feature-matrix-command.cjs"],
@@ -1946,7 +1946,7 @@
 		},
 		{
 			"id": "tools-ci-ci-stable-signing-publication",
-			"ordinal": 1164,
+			"ordinal": 1163,
 			"name": "an unsigned stable exe is published only with its receipt, and every other case is refused",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-stable-signing-publication.cjs"],
@@ -1954,7 +1954,7 @@
 		},
 		{
 			"id": "tools-ci-ci-advisories",
-			"ordinal": 1166,
+			"ordinal": 1165,
 			"name": "the daily advisory check reads every pin and fails on an answer it cannot trust",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-advisories.cjs"],
@@ -1962,7 +1962,7 @@
 		},
 		{
 			"id": "tools-ci-ci-rerun-limits",
-			"ordinal": 1168,
+			"ordinal": 1167,
 			"name": "the wait for never started jobs keeps its limits, says why and asks GitHub for the re-run",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-rerun-limits.cjs"],
@@ -2324,7 +2324,7 @@
 		},
 		{
 			"id": "lib-locale-set",
-			"ordinal": 1363,
+			"ordinal": 1365,
 			"name": "tools/lib shipped locales: each code once, and any other list stops the tool",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-locale-set.cjs"],
@@ -2332,25 +2332,15 @@
 		},
 		{
 			"id": "american-english-command",
-			"ordinal": 1364,
+			"ordinal": 1367,
 			"name": "the American English command reads the files of each mode, rewrites them on demand and refuses a wrong use",
 			"cmd": "node",
 			"args": ["tools/test/test-american-english-command.cjs"],
 			"repro": "npm run test:american-english-command"
 		},
 		{
-			"id": "js-lua-coverage",
-			"ordinal": 1472,
-			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
-			"cmd": "node",
-			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
-			"repro": "npm run test:lua-coverage",
-			"platforms": ["linux"],
-			"requires": ["lua", "luajit", "cc"]
-		},
-		{
 			"id": "ci-branch-run",
-			"ordinal": 1473,
+			"ordinal": 1466,
 			"name": "a branch run executes only what its changes reach, names the reds of dev and proves nothing else",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-branch-run.cjs"],
@@ -2358,7 +2348,7 @@
 		},
 		{
 			"id": "js-push-base",
-			"ordinal": 1474,
+			"ordinal": 1467,
 			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-base.cjs"],
@@ -2366,7 +2356,7 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1477,
+			"ordinal": 1476,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
@@ -2374,7 +2364,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1479,
+			"ordinal": 1478,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2384,7 +2374,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1484,
+			"ordinal": 1481,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2395,7 +2385,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1487,
+			"ordinal": 1483,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2403,6 +2393,16 @@
 			"platforms": ["linux"],
 			"requires": ["python"],
 			"exclusive": true
+		},
+		{
+			"id": "js-lua-coverage",
+			"ordinal": 1484,
+			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
+			"cmd": "node",
+			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
+			"repro": "npm run test:lua-coverage",
+			"platforms": ["linux"],
+			"requires": ["lua", "luajit", "cc"]
 		}
 	]
 }

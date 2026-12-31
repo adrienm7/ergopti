@@ -72,7 +72,7 @@ final class TipsBar: UIView {
 		didSet {
 			if wordsPerMinute == oldValue { return }
 			speed.text = wordsPerMinute.map(String.init)
-			speed.accessibilityLabel = wordsPerMinute.map { Texts.Keyboard.speed.with("count", $0) }
+			speed.accessibilityLabel = wordsPerMinute.map { Texts.Keyboard.perMinute.with("count", $0) }
 			speedPlace.constant = wordsPerMinute == nil ? 0 : TipsBar.speedWidth
 		}
 	}

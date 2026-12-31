@@ -22,8 +22,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const Handoff = require('../ci/release/managed-ollama-handoff.cjs');
-const { API_PAGE_SIZE } = require('../ci/runner/github-api-page.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { API_PAGE_SIZE } = require('../ci/runner/github-api-page.cjs');
 const { assertSilentImport } = require('./lib/silent-import.cjs');
 const { CONTRACT, sha256, producerTree } = require('./fixtures/ollama-producer-tree.cjs');
 

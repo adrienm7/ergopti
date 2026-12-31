@@ -81,7 +81,6 @@ async function run() {
 	assert.equal(read('other/A.java'), MESSY);
 	assert.equal(checkChanged('app/src/A.java', 'other/A.java'), 0);
 
-	await wholeTree();
 	// A formatter that a signal ends has no status, and has checked nothing.
 	const dying = at('dying.cjs');
 	fs.writeFileSync(
@@ -96,6 +95,8 @@ async function run() {
 		if (options === undefined) delete process.env.NODE_OPTIONS;
 		else process.env.NODE_OPTIONS = options;
 	}
+	fs.rmSync(dying);
+	await wholeTree();
 
 	write('app/src/A.java', MESSY);
 	assert.equal(format.main(['--staged'], { root }), 1, 'A partly staged Java file is refused');

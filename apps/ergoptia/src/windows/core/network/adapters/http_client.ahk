@@ -451,8 +451,8 @@ class CurlAsyncRequest {
 		this.AllowWhileSuspended := !!Allowed
 	}
 
-	; Whether a pause stops this request now. The start's own suspension is no pause:
-	; whoever asks for the network while the hotkeys register is served.
+	; Whether a pause stops this request now. The start's own suspension is no pause: whoever asks
+	; for the network while the hotkeys register is served, with nothing to wait for.
 	_IsPaused() {
 		return DriverIsPaused() && !this.AllowWhileSuspended
 	}

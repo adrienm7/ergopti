@@ -1292,7 +1292,7 @@
 		},
 		{
 			"id": "web-layout-editor-mutation",
-			"ordinal": 1203,
+			"ordinal": 1204,
 			"name": "the layout editor, keyboard map, layout trial and home row pages keep every behavior their tests state",
 			"cmd": "node",
 			"args": ["tools/test/test-web-layout-editor-mutation.cjs"],
@@ -1580,7 +1580,7 @@
 		},
 		{
 			"id": "mutation-import-readers-markup",
-			"ordinal": 1366,
+			"ordinal": 1364,
 			"name": "Property lists, character references and rich text import as written, and truncated lists are refused.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-markup.cjs"],
@@ -1835,8 +1835,17 @@
 			"repro": "npm run test:site-reading-sources"
 		},
 		{
+			"id": "hotstrings-web-package",
+			"ordinal": 1487,
+			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstrings-web-package.cjs"],
+			"repro": "npm run test:hotstrings-web-package",
+			"platforms": ["linux"]
+		},
+		{
 			"id": "js-clipboard-history-rules",
-			"ordinal": 1467,
+			"ordinal": 1488,
 			"name": "clipboard history rules (kinds, parts, links without trackers, search and keeping, from the shared vectors)",
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-rules.cjs"],
@@ -1844,20 +1853,11 @@
 		},
 		{
 			"id": "js-clipboard-history-page",
-			"ordinal": 1471,
+			"ordinal": 1489,
 			"name": "clipboard history page (paste, paste together, parts, sensitive copies hidden, forgetting asked twice, Escape, blur, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-page.cjs"],
 			"repro": "npm run test:clipboard-history-page"
-		},
-		{
-			"id": "hotstrings-web-package",
-			"ordinal": 1489,
-			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
-			"cmd": "node",
-			"args": ["tools/test/test-hotstrings-web-package.cjs"],
-			"repro": "npm run test:hotstrings-web-package",
-			"platforms": ["linux"]
 		}
 	]
 }

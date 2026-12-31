@@ -18,7 +18,7 @@ public enum Texts {
 		public static let closeSearch: String = "Fermer la recherche"
 		public static let changeNothing: String = "Ne rien changer"
 		public static let wordCapitals: String = "Changer les majuscules du mot"
-		public static let speed: String = "{count} mots par minute"
+		public static let perMinute: String = "{count} mots par minute"
 	}
 
 	public enum Signs {

@@ -195,7 +195,7 @@
 		},
 		{
 			"id": "js-0205",
-			"ordinal": 217,
+			"ordinal": 216,
 			"name": "CI release re-runs (plan never republishes a tagged commit and bumps from every subject; the preflight resumes a half-published release or stops; the release and its feed publish what was gated)",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-release-reruns.cjs"],
@@ -408,7 +408,7 @@
 		{
 			"id": "module-template",
 			"always": true,
-			"ordinal": 909,
+			"ordinal": 908,
 			"name": "module template: pure common code, true OS parity, an index per code folder, generated files in _generated/ only",
 			"cmd": "node",
 			"args": ["tools/test/test-module-template.cjs"],
@@ -618,7 +618,7 @@
 		},
 		{
 			"id": "rename-folder",
-			"ordinal": 1444,
+			"ordinal": 1440,
 			"name": "the folder rename keeps identifiers and installed package trees on a planted checkout, and every pending move still plans on the live tree",
 			"cmd": "node",
 			"args": ["tools/test/test-rename-folder.cjs"],
@@ -626,23 +626,15 @@
 		},
 		{
 			"id": "module-roots",
-			"ordinal": 1447,
+			"ordinal": 1441,
 			"name": "every mounted Lua module resolves through the module roots table to the very package file its copy came from",
 			"cmd": "node",
 			"args": ["tools/test/test-module-roots.cjs"],
 			"repro": "npm run test:module-roots"
 		},
 		{
-			"id": "release-word-files",
-			"ordinal": 1485,
-			"name": "a release holds every word file its applications download, with the bytes they check, or it is not published",
-			"cmd": "node",
-			"args": ["tools/test/test-release-word-files.cjs"],
-			"repro": "npm run test:release-word-files"
-		},
-		{
 			"id": "android-tools-bundle",
-			"ordinal": 1486,
+			"ordinal": 1473,
 			"name": "the App Bundle is packed and signed by exact commands, keeps the numbers of its resources, and leaves no password behind",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-bundle.cjs"],
@@ -650,7 +642,7 @@
 		},
 		{
 			"id": "python-builders",
-			"ordinal": 1488,
+			"ordinal": 1485,
 			"name": "every Python test of the builders passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "build"],
@@ -658,6 +650,14 @@
 			"platforms": ["linux"],
 			"requires": ["python"],
 			"exclusive": true
+		},
+		{
+			"id": "release-word-files",
+			"ordinal": 1486,
+			"name": "a release holds every word file its applications download, with the bytes they check, or it is not published",
+			"cmd": "node",
+			"args": ["tools/test/test-release-word-files.cjs"],
+			"repro": "npm run test:release-word-files"
 		}
 	]
 }

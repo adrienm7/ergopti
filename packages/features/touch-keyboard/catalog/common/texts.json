@@ -13,7 +13,7 @@
 		"closeSearch": "Fermer la recherche",
 		"changeNothing": "Ne rien changer",
 		"wordCapitals": "Changer les majuscules du mot",
-		"speed": "{count} mots par minute"
+		"perMinute": "{count} mots par minute"
 	},
 	"signs": {
 		"letter": "une lettre",

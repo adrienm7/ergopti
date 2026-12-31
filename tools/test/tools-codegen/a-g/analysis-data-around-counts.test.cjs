@@ -50,7 +50,7 @@ test('the main file holds the committed model, boards, layouts and sources', () 
 test('each corpus file starts with the committed text up to its tables', () => {
 	assert.ok(corpora.length > 50);
 	for (const file of corpora) {
-		const head = (text) => text.slice(0, text.indexOf('layoutAnalysisCorpusTree("'));
+		const head = (text) => text.slice(0, text.indexOf('\nLAYOUT_ANALYSIS_CORPORA["'));
 		assert.ok(head(writes.get(file)).length > 0, file);
 		assert.equal(head(writes.get(file)), head(committed(file)));
 	}
