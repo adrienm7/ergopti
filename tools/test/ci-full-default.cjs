@@ -17,7 +17,6 @@ const { CONDITIONS: BESIDE } = require('./lib/ci-beside-jobs.cjs');
 const macPlans = require('../ci/verdicts/macos-stage-roles.cjs');
 const ROOT = raw.ROOT;
 const ENTRY_REL = raw.ENTRY_REL;
-const COMPLETE = "needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'";
 const LINUX_BOX = `${repoPaths.rel('github.workflows')}/ci-linux.yml`;
 const WINDOWS_BOX = `${repoPaths.rel('github.workflows')}/ci-windows.yml`;
 const JOBS = [
@@ -582,6 +581,16 @@ function refuse(message) {
 function requireEqual(actual, expected, label) {
 	if (actual !== expected) refuse(label);
 }
+/** Refuses a job where another step than the one admitted carries this id too. */
+function requireUniqueId(job, id, label) {
+	const carriers = raw.steps(job.body).filter((member) => raw.stepField(member.body, 'id') === id);
+	requireEqual(carriers.length, 1, label);
+}
+/** Refuses a job whose step `first` does not come before `second`; the caller finds each once. */
+function requireBefore(job, first, second, label) {
+	const names = raw.steps(job.body).map((member) => member.name);
+	requireEqual(names.slice(names.indexOf(first)).includes(second), true, label);
+}
 const LEASE_SILENCE_NATIVE_BODY = `    name: 'Native paired lease silence · \${{ matrix.architecture }}'\n    if: \${{ github.event_name == 'workflow_dispatch' && !inputs.release }}\n    runs-on: \${{ matrix.runner }}\n    timeout-minutes: 20\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - runner: macos-15\n            architecture: arm64\n          - runner: macos-15-intel\n            architecture: amd64\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version-file: '.node-version'\n      - name: Receive closed lease silence transcript controls\n        run: node ${repoPaths.rel('tools.test')}/test-lease-silence-xctest-evidence.cjs\n      - name: Execute the actual paired native silence control\n        shell: bash\n        run: bash ${repoPaths.rel('tools')}/diagnostics/run_lease_silence_native.sh '\${{ matrix.architecture }}'\n      - name: Retain exact paired-process native receiving\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: lease-silence-native-\${{ github.sha }}-\${{ matrix.architecture }}-\${{ github.run_id }}-\${{ github.run_attempt }}\n          retention-days: 7\n          if-no-files-found: error\n          path: |\n            \${{ runner.temp }}/lease-silence-native/source.json\n            \${{ runner.temp }}/lease-silence-native/verdict.json\n            \${{ runner.temp }}/lease-silence-native/xctest.log\n            \${{ runner.temp }}/lease-silence-native/swift-status.txt\n            \${{ runner.temp }}/lease-silence-native/script-status.txt\n            \${{ runner.temp }}/lease-silence-native/capture-status.txt`;
 function validateRaw(files) {
 	if (!Array.isArray(files)) refuse('workflow files must be an array');
@@ -641,19 +650,11 @@ function validateRaw(files) {
 				'ollama-native-producer',
 				'native producer exact build id'
 			);
-			const members = raw.steps(job.body);
-			requireEqual(
-				members.filter((member) => raw.stepField(member.body, 'id') === 'ollama-native-producer')
-					.length,
-				1,
-				'native producer unique build id'
-			);
-			requireEqual(
-				members.findIndex((member) => member.name === name) <
-					members.findIndex(
-						(member) => member.name === 'Seal the clean native source build for its receiving cell'
-					),
-				true,
+			requireUniqueId(job, 'ollama-native-producer', 'native producer unique build id');
+			requireBefore(
+				job,
+				name,
+				'Seal the clean native source build for its receiving cell',
 				'native producer precedes its sealed handoff'
 			);
 		}
@@ -664,20 +665,11 @@ function validateRaw(files) {
 				`set -euo pipefail\nnode ${repoPaths.rel('tools.ci')}/release/managed-ollama-handoff.cjs receive "$RUNNER_TEMP/managed-ollama-handoff"`,
 				'native admission exact command'
 			);
-			const members = raw.steps(job.body);
-			requireEqual(
-				members.filter((member) => raw.stepField(member.body, 'id') === 'ollama-native-build')
-					.length,
-				1,
-				'native admission unique build id'
-			);
-			requireEqual(
-				members.findIndex((member) => member.name === name) <
-					members.findIndex(
-						(member) =>
-							member.name === 'Receive actual native model create, pull, inference and retirement'
-					),
-				true,
+			requireUniqueId(job, 'ollama-native-build', 'native admission unique build id');
+			requireBefore(
+				job,
+				name,
+				'Receive actual native model create, pull, inference and retirement',
 				'native admission precedes model receiving'
 			);
 		}
@@ -731,21 +723,20 @@ function validateRaw(files) {
 		MACOS_STAGE_CELL: '${{ steps.stage-selection.outputs.cell }}',
 		MACOS_STAGE_RESULT: '${{ job.status }}'
 	});
+	const context = {
+		source_sha: 'a'.repeat(40),
+		run_id: '1',
+		event_name: 'workflow_dispatch',
+		release: false,
+		scenarios: ['clean']
+	};
 	// The Integration cell records exactly the one cell its stage plans.
 	const integrationRecord = macJobs['integration-hs'].steps.filter(
 		(step) => step.name === 'Record actual stage role outcome'
 	);
 	assert.equal(integrationRecord.length, 1, 'Integration keeps one actual receipt writer');
 	assert.deepEqual(integrationRecord[0].env, {
-		MACOS_STAGE_CELL: JSON.stringify(
-			macPlans.plan('integration', {
-				source_sha: 'a'.repeat(40),
-				run_id: '1',
-				event_name: 'push',
-				release: false,
-				scenarios: ['clean']
-			})[0]
-		),
+		MACOS_STAGE_CELL: JSON.stringify(macPlans.plan('integration', context)[0]),
 		MACOS_STAGE_RESULT: '${{ job.status }}'
 	});
 	// Each job names the stage it receives; Build admits E2E and the test build admits Build.
@@ -781,13 +772,6 @@ function validateRaw(files) {
 		expectedSilenceSteps,
 		'lease silence native exact source/artifact owner'
 	);
-	const context = {
-		source_sha: 'a'.repeat(40),
-		run_id: '1',
-		event_name: 'workflow_dispatch',
-		release: false,
-		scenarios: ['clean']
-	};
 	assert.deepEqual(
 		[...macPlans.applePlan('e2e', context), ...macPlans.plan('e2e', context)].filter(
 			(cell) => cell.role === 'lease-silence-native'

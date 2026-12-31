@@ -92,9 +92,7 @@ function escapeRegExp(value) {
  * @returns {string|null}
  */
 function readKey(lines, marker, keyIndent, what) {
-	const at = lines
-		.map((line, index) => (!isComment(line) && marker.test(line) ? index : -1))
-		.filter((index) => index >= 0);
+	const at = lines.flatMap((line, index) => (!isComment(line) && marker.test(line) ? [index] : []));
 	if (at.length === 0) return null;
 	if (at.length > 1) fail(`${what} appears ${at.length} times`);
 	const match = marker.exec(lines[at[0]]);
@@ -104,11 +102,11 @@ function readKey(lines, marker, keyIndent, what) {
 		.trim();
 	if (inline !== '' && !BLOCK_SCALAR.test(inline)) return inline;
 	const folded = [];
-	for (let index = at[0] + 1; index < lines.length; index++) {
-		const ind = indentOf(lines[index]);
+	for (const line of lines.slice(at[0] + 1)) {
+		const ind = indentOf(line);
 		if (ind === -1) continue;
 		if (ind <= keyIndent) break;
-		folded.push(lines[index].trim());
+		folded.push(line.trim());
 	}
 	return folded.join(' ');
 }
@@ -144,11 +142,10 @@ function sliceJobs(source, rel) {
 	let current = null;
 	const close = (end) => {
 		if (!current) return;
-		if (current.properties === 0)
-			fail(`${rel}:${current.line}: job '${current.id}' has no job-level key`);
+		if (!current.hasKey) fail(`${rel}:${current.line}: job '${current.id}' has no job-level key`);
 		current.body = trimTrailing(lines.slice(current.start, end), 2).join('\n');
 		delete current.start;
-		delete current.properties;
+		delete current.hasKey;
 		found.push(current);
 		current = null;
 	};
@@ -164,13 +161,13 @@ function sliceJobs(source, rel) {
 			if (ind !== 2 || !key)
 				fail(`${where}: expected a job key at two spaces, got '${line.trim()}'`);
 			close(index);
-			current = { id: key[1], file: rel, line: index + 1, start: index + 1, properties: 0 };
+			current = { id: key[1], file: rel, line: index + 1, start: index + 1, hasKey: false };
 			continue;
 		}
 		if (!current) fail(`${where}: '${line.trim()}' is indented under jobs: before any job key`);
 		// YAML takes the first key's column for the whole job; the checks read
 		// job keys at four spaces only, so any other column would hide them.
-		if (current.properties === 0 && ind !== 4) {
+		if (!current.hasKey && ind !== 4) {
 			fail(
 				`${where}: job '${current.id}' starts its keys at ${ind} spaces; job keys must sit at exactly 4`
 			);
@@ -182,7 +179,7 @@ function sliceJobs(source, rel) {
 						'write each job key plain and on its own line'
 				);
 			}
-			current.properties++;
+			current.hasKey = true;
 		}
 	}
 	close(index);
@@ -222,12 +219,12 @@ function needsOf(body) {
 	}
 	if (inline !== '') return [inline];
 	const listed = [];
-	for (let index = at + 1; index < lines.length; index++) {
-		const ind = indentOf(lines[index]);
+	for (const line of lines.slice(at + 1)) {
+		const ind = indentOf(line);
 		if (ind === -1) continue;
 		if (ind <= 4) break;
-		const entry = /^\s+-\s*([A-Za-z0-9_-]+)\s*$/.exec(lines[index]);
-		if (!entry) fail(`unreadable needs entry: ${lines[index].trim()}`);
+		const entry = /^\s+-\s*([A-Za-z0-9_-]+)\s*$/.exec(line);
+		if (!entry) fail(`unreadable needs entry: ${line.trim()}`);
 		listed.push(entry[1]);
 	}
 	return listed;
@@ -264,9 +261,9 @@ function sliceSteps(body) {
 		}
 	}
 	const found = [];
-	let start = -1;
+	let start = null;
 	const close = (stop) => {
-		if (start < 0) return;
+		if (start === null) return;
 		const stepLines = trimTrailing(lines.slice(start, stop), 6);
 		const named = stepLines.find((line, index) =>
 			index === 0 ? /^ {6}-\s+name:/.test(line) : /^ {8}name:/.test(line)
@@ -293,7 +290,7 @@ function sliceSteps(body) {
 			continue;
 		}
 		if (ind < 8) fail(`a steps line at ${ind} spaces: '${line.trim()}'`);
-		if (start < 0) fail(`'${line.trim()}' sits under steps: before the first step`);
+		if (start === null) fail(`'${line.trim()}' sits under steps: before the first step`);
 		if (ind === 8 && !STEP_PROPERTY.test(line)) {
 			fail(
 				`a step line the checks cannot read: '${line.trim()}'; write each step key plain and on its own line`
@@ -343,18 +340,15 @@ function runOf(body) {
 	const inline = lines[at].replace(/^\s*-?\s*run:/, '').trim();
 	if (inline !== '' && !BLOCK_SCALAR.test(inline)) return [inline];
 	const block = [];
-	for (let index = at + 1; index < lines.length; index++) {
-		const ind = indentOf(lines[index]);
+	for (const line of lines.slice(at + 1)) {
+		const ind = indentOf(line);
 		if (ind !== -1 && ind <= 8) break;
-		block.push(lines[index]);
+		block.push(line);
 	}
 	const first = block.find((line) => line.trim() !== '');
 	if (!first) fail(`step '${lines[0].trim()}' has an empty run: script`);
 	const indent = indentOf(first);
-	return trimTrailing(
-		block.map((line) => line.slice(indent)),
-		-1
-	);
+	return trimTrailing(block.map((line) => line.slice(indent)));
 }
 
 // ======================================
@@ -372,9 +366,7 @@ function runOf(body) {
  * @returns {string[]}
  */
 function scriptBlock(lines, opener) {
-	const at = lines
-		.map((line, index) => (line.trimStart().startsWith(opener) ? index : -1))
-		.filter((index) => index >= 0);
+	const at = lines.flatMap((line, index) => (line.trimStart().startsWith(opener) ? [index] : []));
 	if (at.length !== 1)
 		fail(`expected one script line starting with '${opener}', found ${at.length}`);
 	const start = at[0];
@@ -398,11 +390,11 @@ function blockExits(block, code) {
 	const last =
 		block.length === 1
 			? block[0].replace(/^[^{]*\{/, '').replace(/\}\s*$/, '')
-			: (block
+			: block
 					.slice(1, -1)
 					.filter((line) => line.trim() !== '' && !isComment(line))
-					.at(-1) ?? '');
-	return new RegExp(`(?:^|;)\\s*exit ${escapeRegExp(code)}$`).test(last.trim());
+					.at(-1);
+	return new RegExp(`(?:^|;)\\s*exit ${escapeRegExp(code)}$`).test(last?.trim());
 }
 
 // ======================================
@@ -425,8 +417,7 @@ function compositeSteps(text, rel) {
 	const at = lines.findIndex((line) => /^ {2}steps:\s*$/.test(line));
 	if (at < 0) fail(`${rel} has no runs.steps block at two spaces`);
 	const body = [];
-	for (let index = at + 1; index < lines.length; index++) {
-		const line = lines[index];
+	for (const line of lines.slice(at + 1)) {
 		const ind = indentOf(line);
 		if (ind !== -1 && ind <= 2 && !isComment(line)) break;
 		body.push(line);
@@ -438,13 +429,13 @@ function compositeSteps(text, rel) {
 
 /** Refuses a local `uses:` that neither the workflow reader nor the action reader follows. */
 function refuseUnreadCalls(lines, rel) {
-	let script = -1;
+	let script = null;
 	lines.forEach((line, index) => {
 		const ind = indentOf(line);
 		if (ind === -1) return;
 		// The lines of a block scalar are data: a script may print such a key.
-		if (script >= 0 && ind > script) return;
-		script = /:\s*[>|][-+]?\s*$/.test(line) ? ind : -1;
+		if (script !== null && ind > script) return;
+		script = /:\s*[>|][-+]?\s*$/.test(line) ? ind : null;
 		const followed = LOCAL_ACTION.test(line) || line.match(LOCAL_CALL) !== null;
 		if (ANY_LOCAL_USE.test(line) && !followed)
 			fail(`${rel}:${index + 1}: cannot follow the local call '${line.trim()}'`);
@@ -474,8 +465,8 @@ function inlineActions(text, rel, readAction) {
 			if (ind !== -1 && !isComment(lines[end]) && ind <= 6) break;
 			end++;
 		}
-		while (end > index + 1 && (indentOf(lines[end - 1]) === -1 || isComment(lines[end - 1]))) end--;
-		for (let copy = index + 1; copy < end; copy++) out.push(lines[copy]);
+		const own = trimTrailing(lines.slice(index + 1, end), Infinity);
+		out.push(...own);
 		const actionRel = `${call[1]}/action.yml`;
 		const action = readAction(actionRel, rel);
 		// Read at the column its steps take in the job.
@@ -487,7 +478,7 @@ function inlineActions(text, rel, readAction) {
 		if (steps.some((line) => LOCAL_ACTION.test(line)))
 			fail(`${actionRel} runs another local action; the loader inlines one level only`);
 		out.push('', `      # ci-pipeline: steps of ${actionRel}`, ...steps);
-		index = end - 1;
+		index += own.length;
 	}
 	return out.join('\n');
 }

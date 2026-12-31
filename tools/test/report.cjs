@@ -42,17 +42,11 @@ const { escapeTableCell } = require('../lib/text/text-escape.cjs');
 // =====================================
 
 function parseArgs(argv) {
-	const opts = { name: 'tests', json: '', cmd: [] };
-	let i = 0;
-	for (; i < argv.length; i++) {
-		const a = argv[i];
-		if (a === '--') {
-			opts.cmd = argv.slice(i + 1);
-			break;
-		} else if (a === '--name') opts.name = argv[++i];
-		else if (a === '--json') opts.json = argv[++i];
-	}
-	return opts;
+	const [own, cmd] = argv.includes('--')
+		? [argv.slice(0, argv.indexOf('--')), argv.slice(argv.indexOf('--') + 1)]
+		: [argv, []];
+	const option = (flag) => (own.includes(flag) ? own[own.indexOf(flag) + 1] : undefined);
+	return { name: option('--name') ?? 'tests', json: option('--json') ?? '', cmd };
 }
 
 // =====================================
@@ -70,16 +64,12 @@ function parseResults(out, timingOutput = out) {
 	const failures = [];
 	const timings = [];
 	const timing_errors = [];
-	let passed = 0,
-		failed = 0,
-		format = 'unknown';
+	let format = 'unknown';
 	const tapPlans = [],
 		luaPassedCounts = [],
 		luaFailedCounts = [];
 
-	const timingBytes = Buffer.isBuffer(timingOutput)
-		? timingOutput
-		: Buffer.from(timingOutput, 'utf8');
+	const timingBytes = Buffer.from(timingOutput);
 	const strict = new TextDecoder('utf-8', { fatal: true });
 	// Latin-1 preserves every original byte while locating ASCII row boundaries.
 	// Decode only selected machine rows, after complete child chunks are joined.
@@ -155,7 +145,7 @@ function parseResults(out, timingOutput = out) {
 		}
 		// Lua: "  FAIL some test — error"  (em-dash or hyphen separator)
 		const lua = line.match(/^\s*FAIL\s+(.+?)(?:\s+[—-]\s+.*)?$/);
-		if (lua && /^\s*FAIL\s/.test(line)) {
+		if (lua) {
 			failures.push(lua[1].trim());
 			format = 'lua';
 			continue;
@@ -168,24 +158,11 @@ function parseResults(out, timingOutput = out) {
 	const luaOnly = tapPlans.length === 0;
 	const tapPlan = tapOnly && tapPlans.length === 1 ? tapPlans[0] : null;
 	const luaPair = luaOnly && luaPassedCounts.length === 1 && luaFailedCounts.length === 1;
-	const luaPassed = luaPair ? luaPassedCounts[0] : null;
-	const luaFailed = luaPair ? luaFailedCounts[0] : null;
 	if (tapOnly && tapPlans.length) format = 'tap';
 	if (luaOnly && (luaPassedCounts.length || luaFailedCounts.length)) format = 'lua';
-	if (tapPlan) {
-		passed = Number(tapPlan[1]);
-		failed = Number(tapPlan[2]);
-		format = 'tap';
-	}
-
-	if (luaPassed) {
-		passed = Number(luaPassed[1]);
-		format = 'lua';
-	}
-	if (luaFailed) {
-		failed = Number(luaFailed[1]);
-		format = 'lua';
-	}
+	let totals = null;
+	if (tapPlan) totals = [tapPlan[1], tapPlan[2]];
+	if (luaPair) totals = [luaPassedCounts[0][1], luaFailedCounts[0][1]];
 
 	// De-duplicate failure names (the lua runner lists each failure twice:
 	// inline FAIL + DETAILED FAILURES). Keep first occurrence order.
@@ -193,17 +170,17 @@ function parseResults(out, timingOutput = out) {
 	const uniqueFailures = failures.filter((f) => (seen.has(f) ? false : (seen.add(f), true)));
 
 	// Terminal counts support this auxiliary summary; they do not qualify the native suite.
-	const counts_available = Boolean(tapPlan || (luaPassed && luaFailed));
+	const [passed, failed] = totals?.map(Number) ?? [null, null];
 	const slowest = slowestTests(lines, timings);
 	return {
 		failures: uniqueFailures,
-		passed: counts_available ? passed : null,
-		failed: counts_available ? failed : null,
+		passed,
+		failed,
 		not_executed,
 		not_executed_count:
 			tapPlan && tapPlan[3] !== undefined ? Number(tapPlan[3]) : not_executed.length,
 		format,
-		counts_available,
+		counts_available: totals !== null,
 		timings,
 		timing_errors,
 		slowest
@@ -278,13 +255,13 @@ function failureNotice(failures) {
 		`\n${count} failure detail${count === 1 ? '' : 's'} omitted because the annotation message budget was exceeded. Full details remain in the runner output.`;
 	let text = `${failures.length} failure detail${failures.length === 1 ? '' : 's'}:\n`;
 	const complete = text + failures.map((failure, index) => `${index + 1}. ${failure}\n`).join('');
-	if (Buffer.byteLength(ghEscape(complete), 'utf8') <= limit) return complete;
-	let bytes = Buffer.byteLength(ghEscape(text), 'utf8');
-	const reserve = Buffer.byteLength(ghEscape(footer(failures.length)), 'utf8');
+	if (Buffer.byteLength(ghEscape(complete)) <= limit) return complete;
+	let bytes = Buffer.byteLength(ghEscape(text));
+	const reserve = Buffer.byteLength(ghEscape(footer(failures.length)));
 	let omitted = 0;
 	for (const [index, failure] of failures.entries()) {
 		const line = `${index + 1}. ${failure}\n`;
-		const size = Buffer.byteLength(ghEscape(line), 'utf8');
+		const size = Buffer.byteLength(ghEscape(line));
 		if (bytes + size + reserve > limit) {
 			omitted++;
 			continue;
@@ -292,7 +269,16 @@ function failureNotice(failures) {
 		text += line;
 		bytes += size;
 	}
-	return omitted ? text + footer(omitted) : text;
+	return text + footer(omitted);
+}
+
+/** Writes a summary that changes no verdict: one that cannot be written is told. */
+function bestEffort(opts, write) {
+	try {
+		write();
+	} catch (error) {
+		process.stderr.write(`[report:${opts.name}] a summary was not written: ${error.message}\n`);
+	}
 }
 
 function emit(opts, res, code, signal = null) {
@@ -354,11 +340,7 @@ function emit(opts, res, code, signal = null) {
 							.join('\n')}\n</details>\n`
 					: '') +
 				(timingDetails ? `\n${timingDetails}\n` : '');
-			try {
-				fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
-			} catch {
-				/* best-effort */
-			}
+			bestEffort(opts, () => fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md));
 		}
 	}
 
@@ -379,21 +361,12 @@ function emit(opts, res, code, signal = null) {
 				? { timings: res.timings, timing_errors: res.timing_errors }
 				: {})
 		};
-		try {
-			fs.writeFileSync(opts.json, JSON.stringify(payload, null, 2));
-		} catch {
-			/* best-effort */
-		}
+		bestEffort(opts, () => fs.writeFileSync(opts.json, JSON.stringify(payload, null, 2)));
 	}
 
-	const tag =
-		res.failed > 0 || res.failures.length > 0 || code !== 0
-			? '\x1b[31mFAIL\x1b[0m'
-			: !res.counts_available
-				? '\x1b[33mINCOMPLETE\x1b[0m'
-				: notExecutedCount
-					? '\x1b[33mNOT EXECUTED\x1b[0m'
-					: '\x1b[32mPASS\x1b[0m';
+	// A run that is red, cut or without its totals has left a failing code by now.
+	const passing = notExecutedCount ? '\x1b[33mNOT EXECUTED\x1b[0m' : '\x1b[32mPASS\x1b[0m';
+	const tag = code !== 0 ? '\x1b[31mFAIL\x1b[0m' : passing;
 	process.stdout.write(
 		`\n[report:${opts.name}] ${tag} — ${counts} (exit ${code}, format ${res.format}).\n`
 	);
@@ -442,8 +415,8 @@ function main() {
 	const child = spawn(opts.cmd[0], opts.cmd.slice(1), { shell: false });
 	let buf = '';
 	const timingChunks = [];
-	const stdoutDecoder = new StringDecoder('utf8');
-	const stderrDecoder = new StringDecoder('utf8');
+	const stdoutDecoder = new StringDecoder();
+	const stderrDecoder = new StringDecoder();
 	let spawnFailed = false;
 	child.stdout.on('data', (d) => {
 		const text = stdoutDecoder.write(d);
