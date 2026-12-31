@@ -6668,6 +6668,8 @@
 				"keyboard.trace": ["number"],
 				"keyboard.wide": ["number"],
 				"keyboard.wordJump": ["number"],
+				"layerHold": ["table"],
+				"layerHold.overlap": ["number"],
 				"lessons": ["table"],
 				"lessons.found": ["number"],
 				"lessons.least": ["number"],

@@ -1,0 +1,132 @@
+{
+	"_comment": "A key held to open a layer (the space bar), and the other fingers: what is written and what acts, by the moment in ms. « events » are what the fingers do: down and end are those of the held key, land and lift those of another finger, by its number; between them the clock of the keyboard wakes when it asked to. « does » is what the keyboard must do, in order. Android (LayerHoldTest.java) and iOS (LayerHoldTests.swift) replay this table.",
+	"delay": 300,
+	"overlap": 80,
+	"cases": [
+		{
+			"name": "a tap writes a space",
+			"events": [
+				[0, "down"],
+				[80, "end"]
+			],
+			"does": ["80 taps"]
+		},
+		{
+			"name": "fast typing: the next letter lands before the space bar lifts",
+			"events": [
+				[0, "down"],
+				[90, "land 1"],
+				[120, "end"],
+				[170, "lift 1"]
+			],
+			"does": ["90 taps"]
+		},
+		{
+			"name": "a letter just before the delay is still typing",
+			"events": [
+				[0, "down"],
+				[299, "land 1"],
+				[400, "end"]
+			],
+			"does": ["299 taps"]
+		},
+		{
+			"name": "held alone and let go, it was a slow space",
+			"events": [
+				[0, "down"],
+				[700, "end"]
+			],
+			"does": ["300 opens", "700 closes", "700 taps"]
+		},
+		{
+			"name": "held, then another key: its action, and no space",
+			"events": [
+				[0, "down"],
+				[450, "land 1"],
+				[600, "lift 1"],
+				[800, "end"]
+			],
+			"does": ["300 opens", "530 acts 1", "800 closes"]
+		},
+		{
+			"name": "a quick press on the layer acts as soon as it lifts",
+			"events": [
+				[0, "down"],
+				[450, "land 1"],
+				[490, "lift 1"],
+				[800, "end"]
+			],
+			"does": ["300 opens", "490 acts 1", "800 closes"]
+		},
+		{
+			"name": "a slow space that rolls over the next letter is typing",
+			"events": [
+				[0, "down"],
+				[340, "land 1"],
+				[390, "end"],
+				[430, "lift 1"]
+			],
+			"does": ["300 opens", "390 closes", "390 taps", "390 types 1"]
+		},
+		{
+			"name": "several keys in a row, the later ones at once",
+			"events": [
+				[0, "down"],
+				[450, "land 1"],
+				[500, "lift 1"],
+				[600, "land 2"],
+				[650, "lift 2"],
+				[700, "end"]
+			],
+			"does": ["300 opens", "500 acts 1", "600 acts 2", "700 closes"]
+		},
+		{
+			"name": "two keys together both act",
+			"events": [
+				[0, "down"],
+				[450, "land 1"],
+				[470, "land 2"],
+				[700, "end"]
+			],
+			"does": ["300 opens", "470 acts 1", "470 acts 2", "700 closes"]
+		},
+		{
+			"name": "a slide moves the cursor and writes no space",
+			"events": [
+				[0, "down"],
+				[60, "slide"],
+				[200, "end"]
+			],
+			"does": []
+		},
+		{
+			"name": "a slide, then another key before the delay: the layer is meant",
+			"events": [
+				[0, "down"],
+				[60, "slide"],
+				[150, "land 1"],
+				[250, "end"]
+			],
+			"does": ["150 opens", "150 acts 1", "250 closes"]
+		},
+		{
+			"name": "the layer opened, then a slide",
+			"events": [
+				[0, "down"],
+				[400, "slide"],
+				[600, "end"]
+			],
+			"does": ["300 opens", "600 closes"]
+		},
+		{
+			"name": "a finger that lands once it was typing is no longer asked about",
+			"events": [
+				[0, "down"],
+				[90, "land 1"],
+				[400, "land 2"],
+				[500, "end"]
+			],
+			"does": ["90 taps"]
+		}
+	]
+}

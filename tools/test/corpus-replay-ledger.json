@@ -72,6 +72,11 @@
 					"macos",
 					"linux"
 				],
+				"packages/features/touch-keyboard/tests/common/unit/layer_hold_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				],
 				"packages/features/touch-keyboard/tests/common/unit/over_vectors.json": [
 					"windows",
 					"macos",

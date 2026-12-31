@@ -22,6 +22,10 @@ public enum Tuning {
 		public static let rise: Double = 0.55
 	}
 
+	public enum LayerHold {
+		public static let overlap: Int = 80
+	}
+
 	public enum Dictation {
 		public static let hastyMs: Int = 500
 		public static let hastyMost: Int = 3

@@ -8482,7 +8482,7 @@
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:touch-keyboard-data\n```\n\nIt holds the files to each other and to the catalogs they name. `tests/android/unit/wrap_vectors.json` holds the cases of a\nsign typed over a selection, `capital_vectors.json` those of the capital that Shift gives by itself, and\n`held_word_vectors.json` those of a long press on a word of the bar: the suite of each phone keyboard answers them."
+						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:touch-keyboard-data\n```\n\nIt holds the files to each other and to the catalogs they name. `tests/android/unit/wrap_vectors.json` holds the cases of a\nsign typed over a selection, `capital_vectors.json` those of the capital that Shift gives by itself, and\n`held_word_vectors.json` those of a long press on a word of the bar,\nand `tests/common/unit/layer_hold_vectors.json` those of a key held to open a layer while another finger types: the suite of each phone keyboard answers them."
 					},
 					{
 						"heading": "How to add…",
@@ -8530,7 +8530,7 @@
 						},
 						{
 							"heading": "Tests",
-							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:touch-keyboard-data\n```\n\nIl tient les fichiers entre eux et avec les catalogues qu’ils nomment.\nLes cas d’un signe tapé sur une sélection sont dans `tests/android/unit/wrap_vectors.json`. Ceux de la majuscule que Maj\ndonne de lui-même sont dans `capital_vectors.json`, ceux d’un appui long sur un mot de la barre dans\n`held_word_vectors.json`. Les tests de chaque clavier de téléphone y répondent."
+							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:touch-keyboard-data\n```\n\nIl tient les fichiers entre eux et avec les catalogues qu’ils nomment.\nLes cas d’un signe tapé sur une sélection sont dans `tests/android/unit/wrap_vectors.json`. Ceux de la majuscule que Maj\ndonne de lui-même sont dans `capital_vectors.json`, ceux d’un appui long sur un mot de la barre dans\n`held_word_vectors.json`. Ceux d’une touche tenue pour ouvrir une couche pendant qu’un autre\ndoigt tape sont dans `tests/common/unit/layer_hold_vectors.json`. Les tests de chaque clavier de téléphone y répondent."
 						},
 						{
 							"heading": "Comment ajouter…",

@@ -50,7 +50,7 @@ const SPEED_CASES = repoPaths.abs(
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
 /** The rules of the modes, then what stands over the letters, which Android replays too. */
-const TOUCH_CASES = ['modes', 'over'].map((name) =>
+const TOUCH_CASES = ['modes', 'over', 'layer_hold'].map((name) =>
 	repoPaths.abs('packages', `features/touch-keyboard/tests/common/unit/${name}_vectors.json`)
 );
 /** The characters that decide of the space after a hotstring, which every system reads. */
