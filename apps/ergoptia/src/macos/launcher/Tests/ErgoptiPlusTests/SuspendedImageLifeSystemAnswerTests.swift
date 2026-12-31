@@ -51,15 +51,11 @@ final class SuspendedImageLifeSystemAnswerTests: XCTestCase {
 		func start() throws { _ = try scene.inside(prepare: { $0.give(.actionsInit, .error(ENOMEM)) }) }
 		XCTAssertEqual(try scene.inside(prepare: { $0.give(.actionsInit, .error(ENOMEM)) }).said, ["V1 REFUSED \(ENOMEM)"])
 		for _ in 0..<20 { try start(3) }
-		var before = SystemAnswer.memoryInUse
-		for _ in 0..<200 { try start(3) }
-		XCTAssertLessThan(SystemAnswer.memoryInUse - before, 400_000, "the names")
+		XCTAssertLessThan(try SystemAnswer.growth(of: 200, below: 400_000) { try start(3) }, 400_000, "the names")
 		scene.request["store_mode"] = "environment"
 		scene.request["models_path"] = String(repeating: "m", count: 40_000)
 		for _ in 0..<20 { try start() }
-		before = SystemAnswer.memoryInUse
-		for _ in 0..<30 { try start() }
-		XCTAssertLessThan(SystemAnswer.memoryInUse - before, 400_000, "the environment")
+		XCTAssertLessThan(try SystemAnswer.growth(of: 30, below: 400_000) { try start() }, 400_000, "the environment")
 	}
 
 	/// The image is looked at once more at the release: another file under the held one is not let go.
