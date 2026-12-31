@@ -13,6 +13,7 @@ local sqlite, schema_sql = Store.sqlite, Store.schema_sql
 
 local Import = require("metrics.engine.ledger_import")
 local Rebuild = require("metrics.engine.ledger_rebuild")
+local MediaStore = require("metrics.engine.media.store")
 local Digest = require("core.network.engine.openssl_digest")
 local quote = require("core.text.engine.utils_core").shell_quote
 
@@ -49,9 +50,8 @@ local function fixture(options)
 	local db = dir .. "/metrics.sqlite"
 	local schema = schema_sql()
 	assert(sqlite(db, ".output /dev/null\n" .. schema))
-	if options.purge then
-		assert(sqlite(db, shared_sql("media_schema.sql") .. "\n" .. shared_sql("purge_schema.sql")))
-	end
+	assert(sqlite(db, shared_sql("media_schema.sql")))
+	if options.purge then assert(sqlite(db, shared_sql("purge_schema.sql"))) end
 	local folder = dir .. "/metrics/by_device/" .. FOREIGN
 	assert(os.execute("mkdir -p " .. quote(folder)))
 	write(folder .. "/device.json", string.format(
@@ -78,6 +78,7 @@ local function fixture(options)
 				decrypt = function(value) return options.decrypt and options.decrypt(value) or value end,
 				statement = require("metrics.engine.journal.sqlite_writer").derived_statement })
 		end,
+		media_rebuild = function(device_id) return MediaStore.rebuild_sql(device_id, 200) end,
 		readable_keys = function() return options.keys or "" end,
 		now_ts = function() return "2026-11-06 10:00:00.000" end,
 		logger = { info = function() end, debug = function() end,

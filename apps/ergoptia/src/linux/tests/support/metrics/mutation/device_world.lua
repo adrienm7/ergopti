@@ -14,6 +14,7 @@ local M = {}
 
 --- The scan interval the scripted timings answer.
 M.INTERVAL = 1000
+M.TAP_MS = 123
 
 local function fresh_world()
 	return { now = 50000, quiet = true, statuses = { "idle" }, steps = 0, retries = 0, rebuilds = 0, written = 0,
@@ -84,6 +85,7 @@ local function stubs_of(world, options)
 		["core.events.input_activity"] = { config_folder_quiet = function() return world.quiet end },
 		["core.logger.engine.monotonic"] = { now_ms = function() return world.now end },
 		["core.timing.engine.timings"] = { ms = function(section, key)
+			if section == "keystats" and key == "hold_threshold_ms" then return M.TAP_MS end
 			assert(section == "keystats" and key == "ledger_import_interval_ms", "an unexpected delay was asked")
 			return M.INTERVAL
 		end },

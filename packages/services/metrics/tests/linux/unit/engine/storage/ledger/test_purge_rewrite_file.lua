@@ -279,7 +279,7 @@ local function reader(world)
 	local importer = Import.new({ metrics_dir = world.dir .. "/metrics", local_device_id = OTHER,
 		schema = Store.schema_sql(), store = store, fs = Import.native_ports(),
 		digest_stream = require("core.network.engine.openssl_digest").stream,
-		rebuild = function() return "", 0 end, readable_keys = function() return "" end,
+		rebuild = function() return "", 0 end, media_rebuild = function() return "" end, readable_keys = function() return "" end,
 		now_ts = function() return Store.TS end,
 		logger = { info = function() end, debug = function() end, warn = note, error = note } })
 	return function()

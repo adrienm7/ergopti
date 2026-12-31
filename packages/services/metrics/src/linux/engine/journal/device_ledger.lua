@@ -139,6 +139,9 @@ local function start_import(identity, metrics_dir)
 				decrypt = TextCipher.decrypt,
 				statement = _store.derived_statement })
 		end,
+		media_rebuild = function(device_id)
+			return require("metrics.engine.media.store").rebuild_sql(device_id, Timings.ms("keystats", "hold_threshold_ms"))
+		end,
 		readable_keys = TextCipher.readable_keys,
 		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
 		logger = Logger,

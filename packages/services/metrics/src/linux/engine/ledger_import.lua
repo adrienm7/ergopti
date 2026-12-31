@@ -340,7 +340,8 @@ end
 ---   store { query_rows, exec_sql },
 ---   fs { list(path), read(path) -> content, status, stat(path) -> { size, ino, mtime }|nil,
 ---        read_range(path, offset, length) -> string|nil },
----   digest_stream fun():table|nil, rebuild fun(device_id):string,number, readable_keys fun():string,
+---   digest_stream fun():table|nil, rebuild fun(device_id):string,number,
+---   media_rebuild fun(device_id):string, readable_keys fun():string,
 ---   now_ts fun():string, logger table }
 --- @return table importer
 function M.new(opts)
@@ -488,6 +489,11 @@ function M.new(opts)
 		if not ok or type(sql) ~= "string" then
 			warn_once(device_id, "its aggregates cannot be rebuilt (" .. tostring(ok and unread or sql) .. ")")
 			return "failed"
+		end
+		-- On its own, for one media row nobody can read refuses them all; and first, for
+		-- the mark the second transaction removes asks for both.
+		if store.exec_sql("BEGIN IMMEDIATE;\n" .. opts.media_rebuild(device_id) .. "\nCOMMIT;") ~= true then
+			warn_once(device_id, "its media keys cannot be counted")
 		end
 		local unread_key = SqliteCommand.escape_literal(M.UNREAD_PREFIX .. device_id)
 		local mark = string.format("DELETE FROM meta WHERE key='%s';\n", unread_key)

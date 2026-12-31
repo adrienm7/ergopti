@@ -93,6 +93,8 @@ helpers.describe("device ledger: how the other devices are read", function()
 			helpers.assert_eq(render.device_id, "other")
 			helpers.assert_eq(render.statement, world.store.derived_statement)
 			helpers.assert_eq(render.schema, "schema text")
+			helpers.assert_eq(given.media_rebuild("other"),
+				require("metrics.engine.media.store").rebuild_sql("other", World.TAP_MS))
 		end)
 	end)
 

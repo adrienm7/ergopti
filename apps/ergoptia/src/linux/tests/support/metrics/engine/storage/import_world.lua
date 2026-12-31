@@ -188,6 +188,7 @@ function M.new(options)
 			if options.rebuild then return options.rebuild(device_id, world) end
 			return "SELECT 1;", 0
 		end,
+		media_rebuild = function() return "" end,
 		readable_keys = function() return world.keys end,
 		now_ts = function() return M.NOW end,
 		logger = { info = record(world.infos), debug = record(world.debugs), warn = record(world.warnings) },
