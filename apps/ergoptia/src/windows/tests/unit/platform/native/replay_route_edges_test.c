@@ -287,7 +287,9 @@ static void only_an_empty_place(void)
 	dusty.last_timestamp = 9;
 	dusty.has_timestamp = 1;
 	CHECK(ErgoptiReplay_Initialize(&dusty, OWNER) == ERGOPTI_REPLAY_OK);
-	CHECK(dusty.last_timestamp == 0 && dusty.has_timestamp == 0);
+	static ErgoptiReplay_State wanted = {.owner = OWNER, .initialized = 1};
+	wanted.storage_owner = (uintptr_t)&dusty;
+	CHECK(memcmp(&dusty, &wanted, sizeof(wanted)) == 0);
 	ErgoptiReplay_State *source = with_routes(&CHARACTER, 1);
 	ErgoptiReplay_State target = {0};
 	static const ErgoptiReplay_State empty;
@@ -319,6 +321,7 @@ static void an_answer_over_the_state(void)
 		{"starts at the last byte of the routes", (uintptr_t)(state->routes + 2) - 1, 1, true},
 		{"starts just after the routes", (uintptr_t)(state->routes + 2), 8, false},
 		{"nowhere", 0, 8, false},
+		{"nowhere, however large", 0, UINTPTR_MAX, false},
 		{"up to the last address", UINTPTR_MAX - 8, 8, false},
 		{"past the last address", UINTPTR_MAX - 8, 9, true}
 	};
@@ -329,6 +332,8 @@ static void an_answer_over_the_state(void)
 	}
 	ROW("no state");
 	CHECK(ErgoptiReplay_OverlapsStorage(NULL, rows, 8) == 0);
+	/* No state protects nothing, not even the first addresses. */
+	CHECK(ErgoptiReplay_OverlapsStorage(NULL, (const void *)8, 8) == 0);
 	CHECK(ErgoptiReplay_OverlapsStorage(NULL, (const void *)(UINTPTR_MAX - 8), 9) != 0);
 	/* A state at the end of the memory: its own span wraps, so nothing is surely apart. */
 	ErgoptiReplay_State before = *state;
@@ -344,6 +349,16 @@ static void an_answer_over_the_state(void)
 	CHECK(ErgoptiReplay_PrepareNativeEdge(state, OWNER, &snapshot, (ErgoptiReplay_NativeKeyEdge *)&snapshot.event) ==
 		ERGOPTI_REPLAY_INVALID_ARGUMENT);
 	CHECK(memcmp(state, &before, sizeof(before)) == 0 && memcmp(&snapshot, &kept, sizeof(kept)) == 0);
+	/* An event said to lie past the last address is refused before anything is read or written. */
+	ErgoptiReplay_NativeKeyEdge edge, untouched;
+	memset(&edge, 0xAA, sizeof(edge));
+	memset(&untouched, 0xAA, sizeof(untouched));
+	CHECK(ErgoptiReplay_PrepareNativeEdge(state, OWNER, (const ErgoptiReplay_Snapshot *)(UINTPTR_MAX - 167), &edge) ==
+		ERGOPTI_REPLAY_INVALID_ARGUMENT);
+	CHECK(memcmp(&edge, &untouched, sizeof(edge)) == 0);
+	/* Up to the last address it is still a place: the owner is asked, and refuses first. */
+	CHECK(ErgoptiReplay_PrepareNativeEdge(state, OWNER + 1, (const ErgoptiReplay_Snapshot *)(UINTPTR_MAX - 168), &edge) ==
+		ERGOPTI_REPLAY_OWNER_MISMATCH);
 	CHECK(ErgoptiReplay_Dispose(state, OWNER) == ERGOPTI_REPLAY_OK);
 	free(room);
 }
@@ -438,6 +453,7 @@ static void a_release_finds_its_press(void)
 		{"another scan", PRESS(), PRESS(.scan = 0x1F), false},
 		{"a scan lost", PRESS(), PRESS(.scan = 0), false},
 		{"a scan found", PRESS(.scan = 0), PRESS(), false},
+		{"the first scan", PRESS(.scan = 1), PRESS(.scan = 1), true},
 		{"by name alone", PRESS(.scan = 0), PRESS(.scan = 0), true},
 		{"another name alone", PRESS(.scan = 0), PRESS(.scan = 0, .vk = 0x42), false},
 		{"another origin", PRESS(), PRESS(.origin = ERGOPTI_REPLAY_OWNED_REPLAY), false},
@@ -458,6 +474,61 @@ static void a_release_finds_its_press(void)
 		if (rows[index].same) CHECK(pressed(state, up, &snapshot) == ERGOPTI_REPLAY_ORPHAN_EDGE);
 		finish(state);
 	}
+}
+
+/* What a press leaves behind is what its release will read. */
+static void a_press_is_kept_whole(void)
+{
+	ErgoptiReplay_State *state = with_routes(&CHARACTER, 1);
+	ErgoptiReplay_Snapshot snapshot;
+	CHECK(pressed(state, PRESS(.timestamp = 50, .source_id = 3), &snapshot) == ERGOPTI_REPLAY_OK);
+	const ErgoptiReplay_Hold *hold = &state->holds[0];
+	CHECK(hold->active == 1 && hold->origin == ERGOPTI_REPLAY_PHYSICAL && hold->source_id == 3);
+	CHECK(hold->vk == 0x41 && hold->scan == 0x1E && hold->status == ERGOPTI_REPLAY_OK);
+	CHECK(hold->generation == 1 && hold->layout_id == LAYOUT);
+	CHECK(memcmp(&hold->route, &CHARACTER, sizeof(CHARACTER)) == 0);
+	CHECK(state->has_timestamp == 1 && state->last_timestamp == 50);
+	finish(state);
+}
+
+/* A free place counts for nothing, whatever it still holds, and is emptied before its next use. */
+static void a_free_place_holds_nothing(void)
+{
+	ErgoptiReplay_State *state = with_routes(&CHARACTER, 1);
+	ErgoptiReplay_Snapshot snapshot;
+	state->holds[0].route = WITH(MODIFIER, changed.prefix_bit = 1);
+	CHECK(pressed(state, PRESS(.scan = 0x60), &snapshot) == ERGOPTI_REPLAY_UNREGISTERED);
+	CHECK(snapshot.modifiers_lr_before == 0 && snapshot.prefixes_before == 0);
+	static const ErgoptiReplay_Route none;
+	CHECK(memcmp(&snapshot.route, &none, sizeof(none)) == 0);
+	CHECK(memcmp(&state->holds[0].route, &none, sizeof(none)) == 0);
+	finish(state);
+}
+
+/* A refused event moves nothing: its answer shows the same keys held before and after. */
+static void a_refusal_shows_what_is_held(void)
+{
+	const ErgoptiReplay_Route routes[] = {DEAD_KEY, MODIFIER, PREFIX};
+	ErgoptiReplay_State *state = with_routes(routes, 3);
+	ErgoptiReplay_Snapshot snapshot;
+	CHECK(pressed(state, PRESS(.timestamp = 50, .scan = 0x29), &snapshot) == ERGOPTI_REPLAY_OK);
+	CHECK(pressed(state, PRESS(.timestamp = 50, .vk = 0xA0, .scan = 0x2A), &snapshot) == ERGOPTI_REPLAY_OK);
+	CHECK(pressed(state, PRESS(.timestamp = 50, .vk = 0xA5, .scan = 0x138), &snapshot) == ERGOPTI_REPLAY_OK);
+	const struct { const char *what; ErgoptiReplay_Event event; int32_t answer; } rows[] = {
+		{"an older event", PRESS(.timestamp = 49), ERGOPTI_REPLAY_STALE_EVENT},
+		{"another program", PRESS(.timestamp = 50, .origin = ERGOPTI_REPLAY_EXTERNAL_INJECTION), ERGOPTI_REPLAY_UNSUPPORTED},
+		{"a release of nothing", PRESS(.timestamp = 50, .key_up = 1), ERGOPTI_REPLAY_ORPHAN_EDGE},
+		{"a key down twice", PRESS(.timestamp = 50, .scan = 0x29), ERGOPTI_REPLAY_INVALID_EVENT}
+	};
+	for (size_t index = 0; index < COUNT(rows); ++index) {
+		ROW("%s", rows[index].what);
+		CHECK(pressed(state, rows[index].event, &snapshot) == rows[index].answer);
+		CHECK(snapshot.modifiers_lr_before == 0x10 && snapshot.modifiers_lr_after == 0x10);
+		CHECK(snapshot.prefixes_before == 1 && snapshot.prefixes_after == 1);
+		CHECK(snapshot.composition_before.dead_key_id == 7 && snapshot.composition_after.dead_key_id == 7);
+		CHECK(snapshot.composition_after.generation == 1 && snapshot.composition_after.layout_id == LAYOUT);
+	}
+	finish(state);
 }
 
 /* As many keys as the hand can hold, and one more. */
@@ -609,6 +680,9 @@ static const CCase tests[] = {
 		{"an event at each limit", an_event_at_each_limit},
 		{"an older event", an_older_event},
 		{"a release finds its press", a_release_finds_its_press},
+		{"a press is kept whole", a_press_is_kept_whole},
+		{"a free place holds nothing", a_free_place_holds_nothing},
+		{"a refusal shows what is held", a_refusal_shows_what_is_held},
 		{"every place is used", every_place_is_used},
 		{"each side of a modifier", each_side_of_a_modifier},
 		{"the scan goes first", the_scan_goes_first},

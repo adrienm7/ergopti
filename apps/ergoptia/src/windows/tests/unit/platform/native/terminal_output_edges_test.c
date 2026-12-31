@@ -10,6 +10,7 @@
 #include "c_cases.h"
 #include "terminal_output_plan.h"
 #include <stdbool.h>
+#include <sys/mman.h>
 
 enum { OWNER = 700, LAYOUT = 81, GENERATION = 5 };
 #define COUNT(table) (sizeof(table) / sizeof(table[0]))
@@ -156,6 +157,12 @@ static void a_character(void)
 		{"a scan too high", WITH(CHARACTER, s.event.scan = s.route.code = 512), INVALID, 0},
 		{"by its key", WITH(CHARACTER, s.route.axis = ERGOPTI_REPLAY_VK; s.route.code = 0x41), OK, 2},
 		{"by the highest key", WITH(CHARACTER, s.route.axis = ERGOPTI_REPLAY_VK; s.route.code = s.event.vk = 255), OK, 2},
+		{"by its key, without a scan", WITH(CHARACTER, s.route.axis = ERGOPTI_REPLAY_VK; s.route.code = 0x41; s.event.scan = 0), OK, 2},
+		{"by the first key", WITH(CHARACTER, s.route.axis = ERGOPTI_REPLAY_VK; s.route.code = s.event.vk = 1; s.event.scan = 0), OK, 2},
+		{"by the first scan", WITH(CHARACTER, s.event.scan = s.route.code = 1; s.event.vk = 0), OK, 2},
+		{"its key by no axis", WITH(CHARACTER, s.route.axis = 0; s.route.code = 0x41), INVALID, 0},
+		{"its key by an unknown axis", WITH(CHARACTER, s.route.axis = 3; s.route.code = 0x41), INVALID, 0},
+		{"the first layout", WITH(CHARACTER, s.observed_layout_id = 1), OK, 2},
 		{"by no key", WITH(CHARACTER, s.route.axis = ERGOPTI_REPLAY_VK; s.route.code = s.event.vk = 0), INVALID, 0},
 		{"the highest target key", WITH(CHARACTER, s.route.target_scan = 0; s.route.target_vk = 255), OK, 2},
 		{"the highest target scan", WITH(CHARACTER, s.route.target_scan = 511), OK, 2},
@@ -190,6 +197,23 @@ static void a_character(void)
 		{"a key that types nothing", CHARACTER, OK, 0}
 	};
 	judged(silent, COUNT(silent), 0);
+}
+
+/* Each side held answers to its own modifier, and to that one only. */
+static void each_side_held(void)
+{
+	static const struct { uint8_t held, asked; } sides[] = {
+		{0x01, 1}, {0x02, 1}, {0x04, 2}, {0x08, 2}, {0x10, 4}, {0x20, 4}, {0x40, 8}, {0x80, 8}
+	};
+	for (size_t index = 0; index < COUNT(sides); ++index)
+		for (uint8_t asked = 0; asked < 16; ++asked) {
+			ROW("held %02x, asked %u", sides[index].held, asked);
+			begin();
+			const ErgoptiReplay_Snapshot typed = WITH(CHARACTER, s.route.required_modifiers = asked;
+				s.modifiers_lr_before = s.modifiers_lr_after = sides[index].held);
+			CHECK(plan(&typed, 1) == (asked == sides[index].asked ? OK : DIAGNOSTIC));
+		}
+	end();
 }
 
 /* A key without a route types nothing, and nothing of a route may hang on it. */
@@ -346,6 +370,16 @@ static void each_modifier(void)
 		UNBELIEVABLE(MODIFIER), FALSE_ROUTE(MODIFIER)
 	};
 	judged(rows, COUNT(rows), 0);
+	/* A repeat that does press it goes out as a repeat. */
+	ROW("a repeat that presses");
+	const ErgoptiReplay_Snapshot repeated = WITH(MODIFIER, s.event.repeat = 1);
+	const ErgoptiOutput_Unit wanted = {.scan = 0x2A, .kind = ERGOPTI_OUTPUT_NATIVE_EDGE, .repeat = 1};
+	ErgoptiOutput_Unit unit;
+	uint32_t count = 0, dispatchable = 0;
+	begin();
+	CHECK(plan(&repeated, 0) == OK);
+	CHECK(ErgoptiOutput_Inspect(&g_state, OWNER, &g_key, &unit, 1, &count, &dispatchable) == OK);
+	CHECK(count == 1 && memcmp(&unit, &wanted, sizeof(wanted)) == 0);
 	const Fact spoken[] = {{"a modifier with a text", MODIFIER, INVALID, 0}};
 	judged(spoken, COUNT(spoken), 1);
 }
@@ -363,6 +397,7 @@ static void only_whole_characters(void)
 		{"two pairs", {0xD83D, 0xDE00, 0xD83D, 0xDE01}, 4, true}, {"a pair and a letter", {0xD83D, 0xDE00, 'a'}, 3, true},
 		{"half a pair", {0xD800}, 1, false}, {"half a pair at the end", {'a', 0xDBFF}, 2, false},
 		{"the second half alone", {0xDC00}, 1, false}, {"the last second half alone", {0xDFFF}, 1, false},
+		{"two second halves", {0xDC00, 0xDC00}, 2, false},
 		{"a pair cut by a letter", {0xD800, 'a'}, 2, false}, {"two first halves", {0xD800, 0xDBFF}, 2, false},
 		{"a pair cut by the next plane", {0xD800, 0xE000}, 2, false}, {"a wrong half after a pair", {0xD83D, 0xDE00, 0xDE00}, 3, false}
 	};
@@ -506,7 +541,8 @@ static void only_a_new_state(void)
 	ErgoptiOutput_Key key = {0};
 	CHECK(ErgoptiOutput_Inspect(&state, OWNER, &key, NULL, 0, &count, &dispatchable) == ERGOPTI_OUTPUT_NOT_INITIALIZED);
 	CHECK(ErgoptiOutput_Initialize(&state, OWNER) == OK);
-	CHECK(state.count == 0 && state.owner == OWNER);
+	static const ErgoptiOutput_State wanted = {.owner = OWNER, .initialized = 1};
+	CHECK(memcmp(&state, &wanted, sizeof(wanted)) == 0);
 	/* No plan yet: even a key of zeros opens nothing. */
 	CHECK(ErgoptiOutput_Inspect(&state, OWNER, &key, NULL, 0, &count, &dispatchable) == ERGOPTI_OUTPUT_STALE);
 }
@@ -520,6 +556,59 @@ static void ready(void)
 {
 	begin();
 	CHECK(ErgoptiOutput_Plan(&g_state, OWNER, 1, 1, &g_routes, &CHARACTER, WORD, 2, 1, &g_key) == OK);
+}
+
+/* A new plan owes nothing to the attempts of the one before. */
+static void a_plan_starts_without_an_attempt(void)
+{
+	ErgoptiOutput_Unit units[4];
+	uint32_t count = 0;
+	uint64_t attempt = 0;
+	ErgoptiReplay_Event edge;
+	ready();
+	CHECK(ErgoptiOutput_BeginAttempt(&g_state, OWNER, &g_key, units, 4, &count, &attempt) == OK);
+	CHECK(ErgoptiOutput_Acknowledge(&g_state, OWNER, &g_key, attempt, 4) == OK);
+	CHECK(ErgoptiOutput_Consume(&g_state, OWNER, &g_key, &edge) == OK);
+	CHECK(g_state.attempt_id == 1 && g_state.accepted == 4 && g_state.active == 0);
+	/* Even one left open would not keep the next key waiting. */
+	g_state.attempting = 1;
+	g_state.attempt_count = 4;
+	CHECK(ErgoptiOutput_Plan(&g_state, OWNER, 2, 2, &g_routes, &CHARACTER, WORD, 1, 1, &g_key) == OK);
+	CHECK(g_state.active == 1 && g_state.dispatchable == 1 && g_state.attempting == 0);
+	CHECK(g_state.attempt_id == 0 && g_state.attempt_count == 0 && g_state.accepted == 0 && g_state.count == 2);
+	/* The number of the attempts goes on. */
+	CHECK(ErgoptiOutput_BeginAttempt(&g_state, OWNER, &g_key, units, 4, &count, &attempt) == OK);
+	CHECK(attempt == 2 && count == 2);
+	end();
+}
+
+/* Only the owner of the plan of now may send it: a refusal hands out nothing. */
+static void who_may_send(void)
+{
+	ready();
+	static ErgoptiOutput_State before, blank;
+	const ErgoptiOutput_Key old = {g_key.token, g_key.sequence, g_key.plan_id + 1};
+	const struct { const char *what; ErgoptiOutput_State *state; uint64_t owner; const ErgoptiOutput_Key *key; int32_t answer; } rows[] = {
+		{"no state", NULL, OWNER, &g_key, INVALID},
+		{"before its start", &blank, OWNER, &g_key, ERGOPTI_OUTPUT_NOT_INITIALIZED},
+		{"no owner", &g_state, 0, &g_key, INVALID},
+		{"somebody else", &g_state, OWNER + 1, &g_key, ERGOPTI_OUTPUT_WRONG_OWNER},
+		{"no key", &g_state, OWNER, NULL, INVALID},
+		{"another plan", &g_state, OWNER, &old, ERGOPTI_OUTPUT_STALE}
+	};
+	before = g_state;
+	for (size_t index = 0; index < COUNT(rows); ++index) {
+		ROW("%s", rows[index].what);
+		ErgoptiOutput_Unit units[4];
+		memset(units, 0xAA, sizeof(units));
+		uint32_t count = 99;
+		uint64_t attempt = 99;
+		CHECK(ErgoptiOutput_BeginAttempt(rows[index].state, rows[index].owner, rows[index].key, units, 4, &count, &attempt) ==
+			rows[index].answer);
+		CHECK(count == 99 && attempt == 99 && units[0].utf16 == 0xAAAA);
+		CHECK(memcmp(&g_state, &before, sizeof(before)) == 0);
+	}
+	end();
 }
 
 static void only_what_is_left_is_sent(void)
@@ -641,12 +730,16 @@ static void the_packets(void)
 	CHECK(packets[0].flags == 11 && packets[1].flags == 8);
 	for (size_t index = 0; index < COUNT(unsound); ++index) {
 		ROW("unsound %zu", index);
-		/* The last unit alone is false: nothing of the ones before goes out. */
-		g_state.units[6] = unsound[index];
-		memset(packets, 0xAA, sizeof(packets));
-		count = 99;
-		CHECK(ErgoptiOutput_SerializeAttempt(&g_state, OWNER, &g_key, attempt, packets, 2, &count) == INVALID);
-		CHECK(count == 99 && packets[0].type == 0xAAAAAAAAu);
+		/* One unit alone is false, the first or the last: nothing of the other goes out. */
+		for (int place = 5; place < 7; ++place) {
+			g_state.units[5] = sound[5];
+			g_state.units[6] = sound[6];
+			g_state.units[place] = unsound[index];
+			memset(packets, 0xAA, sizeof(packets));
+			count = 99;
+			CHECK(ErgoptiOutput_SerializeAttempt(&g_state, OWNER, &g_key, attempt, packets, 2, &count) == INVALID);
+			CHECK(count == 99 && packets[0].type == 0xAAAAAAAAu && packets[1].type == 0xAAAAAAAAu);
+		}
 	}
 	end();
 }
@@ -709,8 +802,32 @@ static void packets_that_are_refused(void)
 	end();
 }
 
+/* A state may stand anywhere the host gives memory, at its lowest addresses too. */
+static void a_state_in_low_memory(void)
+{
+	ErgoptiOutput_Unit units[4];
+	ErgoptiOutput_Win32Input packets[4];
+	uint32_t count = 0;
+	uint64_t attempt = 0;
+	/* The kernel says how low: some hosts keep more of the first pages for themselves. */
+	static const uintptr_t lowest[] = {0x1000, 0x10000};
+	void *room = MAP_FAILED;
+	for (size_t index = 0; index < COUNT(lowest) && room == MAP_FAILED; ++index)
+		room = mmap((void *)lowest[index], sizeof(ErgoptiOutput_State), PROT_READ | PROT_WRITE,
+			MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+	CHECK(room != MAP_FAILED);
+	ErgoptiOutput_State *state = room;
+	ready();
+	*state = g_state;
+	CHECK(ErgoptiOutput_BeginAttempt(state, OWNER, &g_key, units, 4, &count, &attempt) == OK);
+	CHECK(SERIALIZED(packets, 4, &count) == OK && count == 4 && packets[0].scan == 'o' && packets[3].scan == 'k');
+	CHECK(munmap(room, sizeof(ErgoptiOutput_State)) == 0);
+	end();
+}
+
 static const CCase tests[] = {
 		{"a character", a_character},
+		{"each side held", each_side_held},
 		{"a key without a route", a_key_without_a_route},
 		{"a dead key opening", a_dead_key_opening},
 		{"a dead key closing", a_dead_key_closing},
@@ -720,9 +837,12 @@ static const CCase tests[] = {
 		{"a plan that is refused", a_plan_that_is_refused},
 		{"one plan after another", one_plan_after_another},
 		{"only a new state", only_a_new_state},
+		{"a plan starts without an attempt", a_plan_starts_without_an_attempt},
+		{"who may send", who_may_send},
 		{"only what is left is sent", only_what_is_left_is_sent},
 		{"a diagnosis is never sent", a_diagnosis_is_never_sent},
 		{"the packets", the_packets},
-		{"packets that are refused", packets_that_are_refused}
+		{"packets that are refused", packets_that_are_refused},
+		{"a state in low memory", a_state_in_low_memory}
 	};
 RUN_CASES(tests)
