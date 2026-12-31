@@ -55,6 +55,35 @@ _AMG_OwnEnvironment() {
 }
 Test("apps menu: a click starts the app with this driver's script and language (bundled-apps)", _AMG_OwnEnvironment)
 
+_AMG_ShortcutRefused() {
+	Started := []
+	Refuse(*) {
+		throw Error("the folder is read-only")
+	}
+	for App in BUNDLED_APPS {
+		if !App.Get("send_to", false)
+			continue
+		Asked := App
+		Log := _TIFW_Logged(() => BundledApps_Launch(Asked, _AMG_Env(""), (Exe, Args) => Started.Push(Exe), Refuse))
+		AssertContains(Log, "The Send To shortcut of '" . App["name"] . "' could not be written: the folder is read-only")
+	}
+	AssertTrue(Started.Length > 0, "the app opens without its drop target")
+}
+Test("apps menu: an app whose Send To shortcut is refused still opens (bundled-apps)", _AMG_ShortcutRefused)
+
+_AMG_RowsOpenTheirApp() {
+	Opened := [], Seams := _TXM_Seams()
+	try {
+		Seams.Stub(BundledApps_Launch, (App) => Opened.Push(App))
+		for Row in BundledApps_Rows()
+			Row["action"].Call(Row["label"], A_Index, "menu")
+	} finally Seams.Restore()
+	AssertEqual(BUNDLED_APPS.Length, Opened.Length)
+	for App in BUNDLED_APPS
+		AssertTrue(Opened[A_Index] == App, "row " . A_Index . " opens its own app")
+}
+Test("apps menu: each row opens its own app (bundled-apps)", _AMG_RowsOpenTheirApp)
+
 _AMG_CompiledStartsItself() {
 	Env := BundledApps_Environment()
 	Env["compiled"] := true

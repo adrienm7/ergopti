@@ -103,6 +103,22 @@ _TISL_FirstAction(Scope) {
 }
 _TISL_Case("an unbound slot is bound by its first action", Map(), _TISL_FirstAction)
 
+; The hotkey given to Windows runs the action of its own slot.
+_TISL_BoundPress(Scope) {
+	global KeyboardShortcutAssignments
+	Pressed := [], Handlers := []
+	Take(Chord, Callback, *) => (Handlers.Push(Callback), "held")
+	Scope.Stub(RunKeyboardShortcutAction, (Slot) => Pressed.Push(Slot))
+	Scope.Stub(HotkeyRegistrarBind, Take)
+	KeyboardShortcutApplyLive("primary_b", "tab_next")
+	Handlers[1].Call("^b")
+	KeyboardShortcutAssignments := Map("primary_b", "tab_next")
+	KeyboardShortcutsBindAll()
+	Handlers[2].Call("^b")
+	AssertEqual("primary_b,primary_b", _TIOK_Joined(Pressed), "bound live or at the start")
+}
+_TISL_Case("the hotkey of a slot runs that slot", Map(), _TISL_BoundPress)
+
 _TISL_FirstActionRefused(Scope) {
 	global CategoryEnabled
 	Log := _TISL_Logged("yes", () => KeyboardShortcutApplyLive("no_such_slot", "tab_next"))

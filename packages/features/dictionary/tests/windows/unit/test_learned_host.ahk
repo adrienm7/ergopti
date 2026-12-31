@@ -91,3 +91,40 @@ TestLearnedHost_FarDays() {
 	AssertEqual("b,a", _DT_Text(_LearnedTest_Words(Learned_Known(Memory, Limits))), "the latest word first")
 }
 Test("learned host: a day far in the past stays the older one", TestLearnedHost_FarDays)
+
+
+
+
+
+; =========================
+; =========================
+; ======= 3/ Limits =======
+; =========================
+; =========================
+
+TestLearnedLimits_Offers() {
+	Letters := _DCS_Charset(), Memory := Learned_Create(), Limits := { Times: 1, Shortest: 3, Longest: 40 }
+	for Word in ["maison", "maisons", "maisonnette"]
+		Learned_Restore(Memory, Letters, "", Word, 5 - A_Index, 1)
+	AssertEqual(3, Learned_Starting(Memory, Limits, Letters, "mai", 9).Length)
+	AssertEqual("maison maisons", _LearnedHost_Join(Learned_Starting(Memory, Limits, Letters, "mai", 2), " "),
+		"the most typed, no more than asked")
+	AssertEqual(0, Learned_Starting(Memory, Limits, Letters, "zzz", 9).Length, "nothing begins so")
+	_Learned_DropPair(Memory, "absent", "maison")
+	Learned_Restore(Memory, Letters, "la", "maison", 2, 1)
+	Pairs := Memory.PairCount
+	_Learned_DropPair(Memory, "la", "absent")
+	AssertEqual(Pairs, Memory.PairCount, "a pair nobody typed is not counted as forgotten")
+}
+Test("learned limits: words are offered up to the number asked", TestLearnedLimits_Offers)
+
+TestLearnedLimits_Addresses() {
+	Letters := _DCS_Charset(), Known := []
+	LearnedAddresses_Learn(Known, 5, "not an address")
+	AssertEqual(0, Known.Length)
+	for Address in ["ana@a.fr", "anna@b.fr", "anouk@c.fr"]
+		LearnedAddresses_Learn(Known, 5, Address)
+	AssertEqual("anouk@c.fr anna@b.fr", _LearnedHost_Join(LearnedAddresses_Starting(Known, Letters, "an", [], 2), " "),
+		"the last ones typed, no more than asked")
+}
+Test("learned limits: addresses are offered up to the number asked", TestLearnedLimits_Addresses)
