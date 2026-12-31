@@ -2658,52 +2658,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
-			"source": "if !Document.Has(\"ahk\") || !_ConfigUnusedKeysRetiredSection(\"ahk\")",
-			"original": "!Document.Has(\"ahk\") || !_ConfigUnusedKeysRetiredSection(\"ahk\")\n\t\t\t\t|| TomlConfigSectionSkipKind(\"ahk\") != \"obsolete\"",
-			"replacement": "(false)",
-			"reason": "RootPreview is true only when a record or a header of this same document lies under ahk, so Document.Has(\"ahk\") is true, and the two other operands judge the constant name ahk, which is always retired and obsolete; the three operands are false for every file, so this guard never returns."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
-			"source": "if !Document.Has(\"ahk\") || !_ConfigUnusedKeysRetiredSection(\"ahk\")",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "RootPreview is true only when a record or a header of this same document lies under ahk, so Document.Has(\"ahk\") is true, and the two other operands judge the constant name ahk, which is always retired and obsolete; the three operands are false for every file, so this guard never returns."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
-			"source": "return Map(\"status\", \"unsupported\", \"keys\", [])",
-			"original": "Map(\"status\", \"unsupported\", \"keys\", [])",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "This return is never reached: it needs a retired root preview of a document without ahk, or a build where ahk is not the obsolete root, while the preview is asked for only when a record or header of this document lies under ahk, so its content cannot be observed."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
-			"source": "return Map(\"status\", \"unsupported\", \"keys\", [])",
-			"original": "\"status\"",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "This return is never reached: it needs a retired root preview of a document without ahk, or a build where ahk is not the obsolete root, while the preview is asked for only when a record or header of this document lies under ahk, so its content cannot be observed."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
-			"source": "return Map(\"status\", \"unsupported\", \"keys\", [])",
-			"original": "\"unsupported\"",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "This return is never reached: it needs a retired root preview of a document without ahk, or a build where ahk is not the obsolete root, while the preview is asked for only when a record or header of this document lies under ahk, so its content cannot be observed."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
-			"source": "return Map(\"status\", \"unsupported\", \"keys\", [])",
-			"original": "\"keys\"",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "This return is never reached: it needs a retired root preview of a document without ahk, or a build where ahk is not the obsolete root, while the preview is asked for only when a record or header of this document lies under ahk, so its content cannot be observed."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
 			"source": "if SectionPath == \"\"",
 			"original": "SectionPath == \"\"",
 			"replacement": "(false)",
@@ -4888,22 +4842,6 @@
 			"original": "\"logical ownership was withdrawn after durable acknowledgment\"",
 			"replacement": "\"\"",
 			"reason": "The detail of a retained row is stored in the private PublicationDebt map and never read: the readers only ask whether the row exists or is the same object. The log takes its words from the Error thrown on the next line."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "return 0",
-			"original": "0",
-			"replacement": "\"\"",
-			"occurrence": 12,
-			"reason": "The answer is kept as the snapshot before the write, and its only reader, _ConfigDurableWriteEnd, asks « Before is Map », which the empty string fails as 0 does; the line itself needs a native read that throws, and FSReadWithStatus turns every refusal into a status."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "return 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 12,
-			"reason": "The answer is kept as the snapshot before the write, and its only reader, _ConfigDurableWriteEnd, asks « Before is Map », which 1 fails as 0 does; the line itself needs a native read that throws, and FSReadWithStatus turns every refusal into a status."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
