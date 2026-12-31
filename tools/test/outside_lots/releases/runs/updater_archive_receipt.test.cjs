@@ -119,7 +119,7 @@ test('a payload has bounds: its bytes, its files', () => {
 	const { readdirSync, lstatSync, readFileSync } = fs;
 	const megabytes = 1024 * 1024;
 	/** Inventories a folder that would hold files of these sizes. */
-	const inventory = (sizes) => {
+	const inventory = (sizes, isFile = true) => {
 		fs.readdirSync = () => sizes.map((_, index) => String(index).padStart(6, '0'));
 		fs.lstatSync = (place) => {
 			if (place === folder) return lstatSync(place);
@@ -127,7 +127,7 @@ test('a payload has bounds: its bytes, its files', () => {
 			return {
 				isSymbolicLink: () => false,
 				isDirectory: () => false,
-				isFile: () => true,
+				isFile: () => isFile,
 				mode: 0o644,
 				size
 			};
@@ -150,6 +150,9 @@ test('a payload has bounds: its bytes, its files', () => {
 			message: `A payload file is over MOST_FILE_BYTES (33554432): 000001: ${raise}.`
 		});
 		assert.match(inventory(Array(20000).fill(0)), /^[0-9a-f]{64}$/);
+		assert.throws(() => inventory([1], false), {
+			message: 'Native archive admission or physical closure refused.'
+		});
 		assert.throws(() => inventory(Array(20001).fill(0)), {
 			message: `The payload is over MOST_PAYLOAD_FILES (20000) at 020000: ${raise}.`
 		});
