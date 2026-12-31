@@ -45,7 +45,7 @@ const { emptied, groups, roles, typed, uinput } = require(
 );
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
-const { checkSystems } = require('./lib/android-emulator-workflow.cjs');
+const { checkComparison, checkSystems } = require('./lib/android-emulator-workflow.cjs');
 const { checkFields } = require('./lib/android-fake-fields.cjs');
 const { checkPlaced } = require('./lib/android-fake-files.cjs');
 const { checkLink, checkStart } = require('./lib/android-fake-link.cjs');
@@ -241,9 +241,6 @@ function checkCounted() {
 	const deeds = Compared.VISITS.flatMap((one) => one.deeds);
 	assert.equal(deeds.length, 6, 'what the two keyboards are compared on');
 	assert.equal(new Set(deeds).size, deeds.length);
-	const { steps } = yaml('github.workflows', 'android-emulator.yml').jobs.type;
-	const step = steps.find(({ run }) => run?.includes('compare-keyboards.cjs'));
-	assert.ok(Compared.GIVEN_MS < step['timeout-minutes'] * 60000, 'it ends before it is stopped');
 }
 
 /** The comparison on a phone that turns, or that stays upright. */
@@ -473,7 +470,9 @@ checkWorse();
 checkCounted();
 checkTurnsOfTheComparison();
 checkNumbers();
-checkSystems(yaml('github.workflows', 'android-emulator.yml'));
+const EMULATOR = yaml('github.workflows', 'android-emulator.yml');
+checkSystems(EMULATOR);
+checkComparison(EMULATOR);
 checkWithoutPackages();
 checkMeasures();
 checkBundleUpload();

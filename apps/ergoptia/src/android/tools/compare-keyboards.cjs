@@ -20,7 +20,8 @@
  *    touch brings it then, even with the bare keyboard. That is one failure to open, counted as such, and the
  *    page is left and opened again, so that one loss does not take the seven tries that follow.
  *
- * USAGE:  node {ergoptia.android}/tools/compare-keyboards.cjs   (after build-probe.cjs)
+ * USAGE:  node {ergoptia.android}/tools/compare-keyboards.cjs android|ours|bare   (after build-probe.cjs),
+ *         then judge
  * ==============================================================================
  */
 
@@ -39,8 +40,8 @@ const COMPARED = path.join(OUT, 'compared');
 const TIMES = 8;
 /** The time after which a keyboard still there, or still away, stays so. */
 const SETTLED_MS = 4000;
-/** The time it gives itself, under the twelve minutes of its step: stopped from outside, it would leave its page over the next test. */
-const GIVEN_MS = 600000;
+/** The time it gives itself, under the eight minutes of its step: stopped from outside, it would leave its page over the next test. */
+const GIVEN_MS = 360000;
 const ANEW = 'stays with a page made anew';
 /** The least a keyboard may be: what it does badly too is the part of Android. */
 const BARE = `${APP}.probe/probe.Plain`;
@@ -268,53 +269,81 @@ function worse(ours, other) {
  */
 const untried = (counts) => Object.keys(counts).filter((deed) => counts[deed].tried === 0);
 
-function main() {
+/** The keyboards tried, each by a run of its own: together they took nearly all the time one step has. */
+const WHO = {
+	android() {
+		const found = Phone.keyboards().find((id) => id !== SERVICE && /latin/i.test(id));
+		if (!found) throw new Error(`Android brings no other keyboard among ${Phone.keyboards()}`);
+		return found;
+	},
+	ours: () => SERVICE,
+	bare: () => BARE
+};
+const JUDGE = 'judge';
+const resultOf = (who) => path.join(COMPARED, `${who}.json`);
+
+/** Tries one keyboard, and keeps what it counted. */
+function tryOne(who) {
 	fs.mkdirSync(COMPARED, { recursive: true });
+	// The count of an earlier run must not be judged in the place of this one
+	fs.rmSync(resultOf(who), { force: true });
 	const api = Phone.api();
-	const other = Phone.keyboards().find((id) => id !== SERVICE && /latin/i.test(id));
-	if (!other) throw new Error(`Android brings no other keyboard among ${Phone.keyboards()}`);
+	const keyboard = WHO[who]();
 	const [gestures] = MODES;
 	Systems.useMode(gestures);
-	const table = {};
 	const end = Date.now() + GIVEN_MS;
-	const late = () => Date.now() > end;
-	const cut = [];
 	tellMore(api);
 	try {
-		for (const keyboard of [other, SERVICE, BARE]) {
-			shell('ime', 'enable', keyboard);
-			shell('ime', 'set', keyboard);
-			sleep(SETTLE_MS);
-			believed.push(`==== ${keyboard}`);
-			const visits = VISITS.filter(({ deeds }) => keyboard !== BARE || deeds.includes(ANEW));
-			const { counts, whole } = count(visits, api, late);
-			table[keyboard] = counts;
-			if (!whole) cut.push(keyboard);
-			for (const [deed, { good, tried }] of Object.entries(counts))
-				console.log(`Android ${api}  ${keyboard}  ${deed}: ${good} of ${tried}`);
-			putBack(api);
-		}
+		shell('ime', 'enable', keyboard);
+		shell('ime', 'set', keyboard);
+		sleep(SETTLE_MS);
+		const visits = VISITS.filter(({ deeds }) => keyboard !== BARE || deeds.includes(ANEW));
+		const { counts, whole } = count(visits, api, () => Date.now() > end);
+		fs.writeFileSync(resultOf(who), JSON.stringify({ keyboard, counts, whole }, null, '\t'));
+		for (const [deed, { good, tried }] of Object.entries(counts))
+			console.log(`Android ${api}  ${keyboard}  ${deed}: ${good} of ${tried}`);
+		if (!whole)
+			throw new Error(`${GIVEN_MS / 60000} minutes were not enough: ${keyboard} not wholly tried`);
 	} finally {
 		// Whatever stopped it, the phone is given back and what was seen is kept
-		fs.writeFileSync(path.join(COMPARED, 'believed.txt'), believed.join('\n'));
-		fs.writeFileSync(path.join(COMPARED, 'results.json'), JSON.stringify(table, null, '\t'));
+		fs.writeFileSync(path.join(COMPARED, `${who}-believed.txt`), believed.join('\n'));
 		putBack(api);
 	}
-	if (cut.length > 0)
-		throw new Error(
-			`${GIVEN_MS / 60000} minutes were not enough: ${cut.join(', ')} not wholly tried`
-		);
-	if (Object.values(table[other]).every(({ good }) => good === 0))
-		throw new Error(`${other} does nothing well: the comparison sees no keyboard`);
-	for (const keyboard of [other, SERVICE]) {
-		const never = untried(table[keyboard]);
+}
+
+/**
+ * Compares the keyboards once each was tried; one that was not, or not wholly, leaves nothing to compare.
+ * @param {Object<string, {keyboard: string, counts: object, whole: boolean}|null>} results What each run kept.
+ * @returns {string[]} The deeds our keyboard does less well than Android's own.
+ */
+function judge(results) {
+	for (const who of Object.keys(WHO))
+		if (!results[who]?.whole) throw new Error(`The keyboard « ${who} » was not wholly tried`);
+	const { android, ours } = results;
+	if (Object.values(android.counts).every(({ good }) => good === 0))
+		throw new Error(`${android.keyboard} does nothing well: the comparison sees no keyboard`);
+	for (const { keyboard, counts } of [android, ours]) {
+		const never = untried(counts);
 		if (never.length > 0) throw new Error(`${keyboard} never tried: ${never.join(', ')}`);
 	}
-	const faults = worse(table[SERVICE], table[other]);
-	for (const deed of faults) console.log(`RED  less often than ${other}: ${deed}`);
+	return worse(ours.counts, android.counts);
+}
+
+function main() {
+	const [, , what] = process.argv;
+	if (Object.hasOwn(WHO, what)) return tryOne(what);
+	if (what !== JUDGE) throw new Error(`Say which: ${[...Object.keys(WHO), JUDGE].join(', ')}`);
+	const kept = Object.keys(WHO).filter((who) => fs.existsSync(resultOf(who)));
+	const faults = judge(
+		Object.fromEntries(kept.map((who) => [who, JSON.parse(fs.readFileSync(resultOf(who), 'utf8'))]))
+	);
+	for (const deed of faults) console.log(`RED  less often than the keyboard of Android: ${deed}`);
 	if (faults.length > 0) process.exitCode = 1;
 }
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ GIVEN_MS, TIMES, VISITS, count, drawn, keyed, untried, worse });
+module.exports = Object.freeze({
+	...{ GIVEN_MS, JUDGE, TIMES, VISITS, WHO },
+	...{ count, drawn, judge, keyed, untried, worse }
+});
