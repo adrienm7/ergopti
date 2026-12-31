@@ -819,5 +819,27 @@
 		"file": "apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/test_bundle_exclusions.ahk",
 		"old": "\"\\windows_bundle_manifest.json\"",
 		"new": "\"\\windows\\windows_bundle_manifest.json\""
+	},
+	{
+		"file": "docs/design/structure-plan/2026-11/edits.json",
+		"old": "\"file\": \"tools/build/add-linux-legacy-update-probes.sh\"",
+		"new": "\"file\": \"tools/build/linux/add-linux-legacy-update-probes.sh\""
+	},
+	{
+		"file": "docs/design/structure-plan/2026-11/edits.json",
+		"old": "\"file\": \"tools/build/build-linux-flatpak.sh\"",
+		"new": "\"file\": \"tools/build/linux/build-linux-flatpak.sh\""
+	},
+	{
+		"file": "docs/design/structure-plan/2026-11/edits.json",
+		"old": "\"file\": \"tools/build/macos-bundle-manifest.json\"",
+		"new": "\"file\": \"tools/build/macos/macos-bundle-manifest.json\"",
+		"all": true
+	},
+	{
+		"file": "docs/design/structure-plan/2026-11/edits.json",
+		"old": "\"file\": \"tools/build/windows_bundle_manifest.json\"",
+		"new": "\"file\": \"tools/build/windows/windows_bundle_manifest.json\"",
+		"all": true
 	}
 ]
