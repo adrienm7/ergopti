@@ -3805,6 +3805,15 @@ choice_label_prefix = "menu.hotstrings.typed_sums."
 show_current_choice = true
 current_choice_label_value = true
 
+[[menu.hotstrings_params_group]]
+type = "choice"
+id = "quick_currencies"
+path = "hotstrings.quick_currencies"
+i18n = "menu.hotstrings.quick_currencies"
+choice_label_prefix = "menu.hotstrings.typed_sums."
+show_current_choice = true
+current_choice_label_value = true
+
 # When the hotstring engine forgets the current word: after a pause without
 # typing (the feature's preset_values, plus a free entry each
 # driver answers with its native prompt) and after a mouse click. Each driver

@@ -22,11 +22,12 @@ local SumText = require("hotstrings.engine.matcher.typed_sum.text")
 local Text = require("hotstrings.engine.matcher.quick_answers.text")
 
 -- What an item of a reading is.
-M.KIND = { NUMBER = "number", LINK = "link", ONE = "one" }
+M.KIND = { NUMBER = "number", LINK = "link", ONE = "one", TIMES = "times" }
 local FILLER = "filler"
 
--- What a reading costs: a sign whose capitals are not those typed, a slip.
-local COST = { CASE = 1, SLIP = 10 }
+-- What a reading costs: a word before what is asked for that is read as saying nothing,
+-- « $25 in yen »; a sign whose capitals are not those typed.
+local COST = { UNUSED = 0.5, CASE = 1 }
 
 -- A word shorter than this is too close to others to be repaired.
 local REPAIRED_FROM = 5
@@ -86,11 +87,18 @@ function Lexicon:add_name(name, entry, is_sign, glued)
 end
 
 --- Adds the words of one language that change nothing or show what is asked for.
---- @param words table { links, fillers, ones } of words.json.
+--- @param words table { links, fillers, ones, times } of words.json.
 function Lexicon:add_words(words)
-	for _, word in ipairs(words.links) do self:add(word, { kind = M.KIND.LINK, rank = 0 }) end
-	for _, word in ipairs(words.fillers) do self:add(word, { kind = FILLER, rank = 0 }) end
+	local is_link = {}
+	for _, word in ipairs(words.links) do
+		is_link[word] = true
+		self:add(word, { kind = M.KIND.LINK, rank = 0 })
+	end
+	for _, word in ipairs(words.fillers) do
+		self:add(word, { kind = FILLER, rank = 0, cost = is_link[word] and COST.UNUSED or nil })
+	end
 	for _, word in ipairs(words.ones) do self:add(word, { kind = M.KIND.ONE, rank = 0 }) end
+	for word, times in pairs(words.times) do self:add(word, { kind = M.KIND.TIMES, rank = 0, value = times }) end
 end
 
 
@@ -105,11 +113,11 @@ end
 
 --- What the phrase costs at `at`, nil when it does not stand there.
 local function phrase_cost(phrase, tokens, at)
-	local cost = 0
+	local cost = phrase.entry.cost or 0
 	for index, word in ipairs(phrase.words) do
 		local token = tokens[at + index - 1]
 		if token == nil or token.fold ~= word then return nil end
-		if phrase.typed and phrase.typed[index] ~= token.typed then cost = COST.CASE end
+		if phrase.typed and phrase.typed[index] ~= token.typed then cost = math.max(cost, COST.CASE) end
 	end
 	return cost
 end

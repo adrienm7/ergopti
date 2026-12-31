@@ -62,6 +62,7 @@ local OWNERS = {
 		getter = "is_magic_key_space_enabled" },
 	{ key = require("settings.engine.keys").LEAF.TYPED_SUMS, setter = "set_typed_sums", getter = "get_typed_sums" },
 	{ key = require("settings.engine.keys").LEAF.QUICK_UNITS, setter = "set_quick_units", getter = "get_quick_units" },
+	{ key = require("settings.engine.keys").LEAF.QUICK_CURRENCIES, setter = "set_quick_currencies", getter = "get_quick_currencies" },
 	{ key = require("settings.engine.keys").LEAF.BACKSPACE_RESTORE_ENABLED, setter = "set_backspace_restore_enabled",
 		getter = "is_backspace_restore_enabled" },
 	{ key = require("settings.engine.keys").LEAF.BACKSPACE_RESTORE_WINDOW_MS, setter = "set_backspace_restore_window_ms",

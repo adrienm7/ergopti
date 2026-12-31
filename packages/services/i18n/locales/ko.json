@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.magic_key_space_enabled": "★ 키로 확장한 뒤 공백 추가",
 	"menu.hotstrings.header_quick_answers": "빠른 답변",
 	"menu.hotstrings.quick_units": "단위 변환 (10 km를 마일로 =)",
+	"menu.hotstrings.quick_currencies": "통화 변환 (25달러를 유로로 =)",
 	"menu.hotstrings.typed_sums": "계산 결과 (12.5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "표시하고 Tab으로 입력",
 	"menu.hotstrings.typed_sums.write": "자동으로 입력",

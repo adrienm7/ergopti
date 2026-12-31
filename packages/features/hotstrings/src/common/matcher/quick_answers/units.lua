@@ -19,12 +19,15 @@
 local M = {}
 
 local Lexicon = require("hotstrings.engine.matcher.quick_answers.lexicon")
-local NUMBER, LINK, ONE = Lexicon.KIND.NUMBER, Lexicon.KIND.LINK, Lexicon.KIND.ONE
+local NUMBER, LINK, ONE, TIMES = Lexicon.KIND.NUMBER, Lexicon.KIND.LINK, Lexicon.KIND.ONE, Lexicon.KIND.TIMES
 
 M.UNIT = "unit"
 local UNIT = M.UNIT
 
 local DIGITS = 6
+
+-- How many significant digits an amount of money below one keeps.
+local SMALL_DIGITS = 2
 
 -- A name this short is a sign: its capitals say something.
 local SIGN_BYTES = 3
@@ -34,6 +37,26 @@ local TEMPERATURE = "temperature"
 
 -- « 1 h 30 »: what a number alone counts after a unit.
 local UNDER = { hour = "minute" }
+
+-- What an amount of money is measured in: euros.
+local MONEY = "money"
+
+--- The currencies as units of money, at the rates of one day.
+--- @param data table currencies.json.
+--- @param rates table rates.json: one euro is worth so many of each.
+--- @return table data As units.json; a currency without a rate is left out.
+function M.priced(data, rates)
+	local units = {}
+	for _, currency in ipairs(data.units) do
+		local rate = rates.rates[currency.id]
+		if rate then
+			units[#units + 1] = { id = currency.id, dimension = MONEY, factor = 1 / rate, sign = currency.sign,
+				digits = currency.digits, signs = currency.signs, names = currency.names,
+				variant = currency.id .. ", " .. rates.source .. " " .. rates.day }
+		end
+	end
+	return { units = units }
+end
 
 --- Which unit the data itself gives each name to, in one language.
 local function owners(lexicon, data, code)
@@ -77,10 +100,16 @@ end
 --- @return table parts, number|nil first The place of the first number.
 local function parts_of(items)
 	local parts, first = {}, nil
-	for index, item in ipairs(items) do
-		local is_one = item.kind == ONE
-		parts[index] = is_one and { kind = NUMBER, value = 1 } or item
-		if first == nil and parts[index].kind == NUMBER then first = index end
+	for _, item in ipairs(items) do
+		local before = parts[#parts]
+		if item.kind == TIMES and before and before.kind == NUMBER then
+			-- « 2 millions », « 10k »: one number.
+			parts[#parts] = { kind = NUMBER, value = before.value * item.value, tight = before.tight }
+		else
+			local is_number = item.kind == ONE or item.kind == TIMES
+			parts[#parts + 1] = is_number and { kind = NUMBER, value = item.value or 1 } or item
+			if first == nil and parts[#parts].kind == NUMBER then first = #parts end
+		end
 	end
 	return parts, first
 end
@@ -107,9 +136,10 @@ end
 --- @return table|nil quantity { base, unit, first, last, rank } In the base of the dimension.
 local function quantity_at(parts, at, units)
 	local before, number, after = parts[at - 1], parts[at], parts[at + 1]
-	if not (after and after.kind == UNIT) then
-		-- « $ 25 », « km 10 en miles »: the unit written first.
-		if not (before and before.kind == UNIT) then return nil end
+	local is_first = before and before.kind == UNIT
+	-- « $ 25 », « km 10 en miles », « $25 yen »: the unit written first.
+	if not (after and after.kind == UNIT) or is_first and number.tight then
+		if not is_first then return nil end
 		local unit = units[before.id]
 		return { base = base_of(number.value, unit), unit = unit, first = at - 1, last = at, rank = before.rank }
 	end
@@ -147,10 +177,14 @@ end
 --- @return number|nil value, number places How many decimals it is written with.
 function M.answer(meaning)
 	local value = (meaning.base - (meaning.to.offset or 0)) / meaning.to.factor
-	if value == 0 then return 0, 0 end
+	local digits = meaning.to.digits
+	if value == 0 then return 0, digits or 0 end
 	local magnitude = math.floor(math.log(math.abs(value)) / math.log(10)) + 1
-	local places = math.max(0, DIGITS - magnitude)
-	return value, places
+	if digits then
+		-- An amount below one keeps its first digits: 100 IDR are 0.005 EUR.
+		return value, magnitude > 0 and digits or math.max(digits, SMALL_DIGITS - magnitude)
+	end
+	return value, math.max(0, DIGITS - magnitude)
 end
 
 return M

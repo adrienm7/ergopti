@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.magic_key_space_enabled": "Spatie toevoegen na een uitbreiding met ★",
 	"menu.hotstrings.header_quick_answers": "Snelle antwoorden",
 	"menu.hotstrings.quick_units": "Eenheden omrekenen (10 km in mijl =)",
+	"menu.hotstrings.quick_currencies": "Valuta omrekenen (25 USD in EUR =)",
 	"menu.hotstrings.typed_sums": "Resultaat van een berekening (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Tonen, Tab schrijft het",
 	"menu.hotstrings.typed_sums.write": "Automatisch schrijven",

@@ -116,6 +116,9 @@ M.features = {
 		path = "hotstrings.quick_units", id = "quick_units", section = "hotstrings", default = "offer", type = "enum", description_key = "menu.hotstrings.quick_units", platforms = { "ahk", "hs", "linux" }, recommended = "offer", family = "setting", enum_values = { "offer", "write", "off" },
 	},
 	{
+		path = "hotstrings.quick_currencies", id = "quick_currencies", section = "hotstrings", default = "offer", type = "enum", description_key = "menu.hotstrings.quick_currencies", platforms = { "ahk", "hs", "linux" }, recommended = "offer", family = "setting", enum_values = { "offer", "write", "off" },
+	},
+	{
 		path = "hotstrings.backspace_restore_enabled", id = "backspace_restore_enabled", section = "hotstrings", default = true, type = "boolean", description_key = "menu.hotstrings.backspace_restore_enabled", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{

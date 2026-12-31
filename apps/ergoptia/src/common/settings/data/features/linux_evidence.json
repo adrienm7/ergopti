@@ -103,6 +103,7 @@
 				"hotstrings.magic_key_space_enabled",
 				"hotstrings.typed_sums",
 				"hotstrings.quick_units",
+				"hotstrings.quick_currencies",
 				"hotstrings.backspace_restore_enabled",
 				"hotstrings.backspace_restore_window_ms"
 			],

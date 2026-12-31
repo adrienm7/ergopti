@@ -30,6 +30,7 @@ _EDSC_Seed() {
 	_EDSC_Global("HSE_IdleResetSeconds", 11), _EDSC_Global("HSE_CascadeMaxArrows", 9)
 	_EDSC_Global("HSE_BackspaceRestoreWindowMs", 111), _EDSC_Global("HSE_ReminderMode", "strict"), _EDSC_Global("typed_sums", "off")
 	_EDSC_Global("quick_units", "off")
+	_EDSC_Global("quick_currencies", "off")
 }
 
 ; Runs one command and checks what it wrote and that no other value moved.
@@ -58,6 +59,7 @@ _EDSC_EachSetting() {
 		[() => SetHotstringsReminderMode("reminder", _EDSC_Writer, Notify, Rebuild), "reminder_mode", "HSE_ReminderMode", "reminder"],
 		[() => SetHotstringsAnswerMode("typed_sums", "write", _EDSC_Writer, Notify, Rebuild), "typed_sums", "typed_sums", "write"],
 		[() => SetHotstringsAnswerMode("quick_units", "write", _EDSC_Writer, Notify, Rebuild), "quick_units", "quick_units", "write"],
+		[() => SetHotstringsAnswerMode("quick_currencies", "write", _EDSC_Writer, Notify, Rebuild), "quick_currencies", "quick_currencies", "write"],
 		[() => SetHotstringsBackspaceRestoreWindowMs(900, _EDSC_Writer, Notify, Rebuild), "backspace_restore_window_ms",
 			"HSE_BackspaceRestoreWindowMs", 900],
 		[() => ToggleHotstringsBackspaceRestore(_EDSC_Writer, Notify, Rebuild), "backspace_restore_enabled",

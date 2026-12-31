@@ -629,6 +629,20 @@ enum_values = ["offer", "write", "off"]
 platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.quick_units"
 
+# The same for a question about money, « 25 USD en EUR = », at the euro reference
+# rates of the European Central Bank that ship with the version (rates.json); an offer
+# names the bank and the day.
+[[features.hotstrings]]
+id = "quick_currencies"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "offer"
+recommended = "offer"
+family = "setting"
+type = "enum"
+enum_values = ["offer", "write", "off"]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.quick_currencies"
+
 # Whether a Backspace pressed right after an expansion undoes it: the output
 # goes and the text typed for it comes back, the terminator that fired it
 # included: « adn » then Space types « ADN » and a Space, and Backspace leaves

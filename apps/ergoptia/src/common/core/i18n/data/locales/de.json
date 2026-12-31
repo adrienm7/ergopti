@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.magic_key_space_enabled": "Leerzeichen nach einer Ersetzung mit ★ einfügen",
 	"menu.hotstrings.header_quick_answers": "Schnelle Antworten",
 	"menu.hotstrings.quick_units": "Einheiten umrechnen (10 km in Meilen =)",
+	"menu.hotstrings.quick_currencies": "Währungen umrechnen (25 USD in EUR =)",
 	"menu.hotstrings.typed_sums": "Ergebnis einer Rechnung (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Anzeigen, Tab schreibt es",
 	"menu.hotstrings.typed_sums.write": "Automatisch schreiben",

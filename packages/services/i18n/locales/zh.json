@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.magic_key_space_enabled": "用 ★ 扩展后添加空格",
 	"menu.hotstrings.header_quick_answers": "快速回答",
 	"menu.hotstrings.quick_units": "单位换算（10 公里换算英里 =）",
+	"menu.hotstrings.quick_currencies": "货币换算（25美元换欧元 =）",
 	"menu.hotstrings.typed_sums": "计算结果（12.5 × 4 =）",
 	"menu.hotstrings.typed_sums.offer": "显示，按 Tab 写入",
 	"menu.hotstrings.typed_sums.write": "自动写入",

@@ -4,7 +4,7 @@
 --- MODULE: Answers After « = »
 --- DESCRIPTION:
 --- The one door « = » opens on a computer: what each answerer makes of the text
---- before it, a sum (typed_sum.lua) or a question about units (quick_answers.lua).
+--- before it, a sum (typed_sum.lua) or a question about units or currencies (quick_answers.lua).
 --- The macOS expander and the Linux daemon call it; quick_answers.ahk holds the
 --- same order.
 ---
@@ -20,24 +20,30 @@ local M = {}
 local QuickAnswers = require("hotstrings.engine.matcher.quick_answers")
 local TypedSum = require("hotstrings.engine.matcher.typed_sum")
 
--- What the units need, kept for the language they were last asked in.
-local _prepared = nil
+-- What each kind of question needs, kept for the language it was last asked in.
+local _prepared = {}
 
 local function sum_after(before, language, read_json)
 	return TypedSum.written(before, TypedSum.decimal_comma(language, read_json), TypedSum.names(read_json))
 end
 
-local function units_after(before, language, read_json)
-	if _prepared == nil or _prepared.asked ~= language then
-		_prepared = { asked = language, rule = QuickAnswers.prepare(read_json, language) }
+--- The answerer of one kind of quick_answers.lua.
+local function conversion(kind)
+	return function(before, language, read_json)
+		local prepared = _prepared[kind]
+		if prepared == nil or prepared.asked ~= language then
+			prepared = { asked = language, rule = QuickAnswers.prepare(read_json, language, kind) }
+			_prepared[kind] = prepared
+		end
+		return QuickAnswers.written(before, TypedSum.decimal_comma(language, read_json), prepared.rule)
 	end
-	return QuickAnswers.written(before, TypedSum.decimal_comma(language, read_json), _prepared.rule)
 end
 
 -- In the order they are asked: the first that answers wins.
 local ANSWERERS = {
 	{ leaf = "typed_sums", after = sum_after },
-	{ leaf = "quick_units", after = units_after },
+	{ leaf = "quick_units", after = conversion("units") },
+	{ leaf = "quick_currencies", after = conversion("currencies") },
 }
 
 -- The leaves of [hotstrings] that hold their choices, in the order of the menu.

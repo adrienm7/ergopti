@@ -479,6 +479,27 @@
 			"data_keys": ["units"]
 		},
 		{
+			"id": "hotstrings-quick-answers-currencies",
+			"files": ["{hotstrings.catalog}/common/quick_answers/currencies.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["units[].names"]
+		},
+		{
+			"id": "hotstrings-quick-answers-currency-names",
+			"files": ["{hotstrings.catalog}/common/quick_answers/currency_names/*.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["units"]
+		},
+		{
+			"id": "hotstrings-quick-answers-rates",
+			"files": ["{hotstrings.catalog}/common/quick_answers/rates.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["rates"]
+		},
+		{
 			"id": "hotstrings-personal-info-defaults",
 			"files": ["{hotstrings.catalog}/common/personal_info/defaults.json"],
 			"version": 1,

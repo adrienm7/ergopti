@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.magic_key_space_enabled": "Legg til et mellomrom etter en utvidelse med ★",
 	"menu.hotstrings.header_quick_answers": "Raske svar",
 	"menu.hotstrings.quick_units": "Omregning av enheter (10 km i miles =)",
+	"menu.hotstrings.quick_currencies": "Omregning av valuta (25 USD i EUR =)",
 	"menu.hotstrings.typed_sums": "Resultatet av en utregning (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Vis det, Tab skriver det",
 	"menu.hotstrings.typed_sums.write": "Skriv det automatisk",

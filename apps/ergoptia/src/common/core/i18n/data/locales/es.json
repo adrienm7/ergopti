@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.magic_key_space_enabled": "Añadir un espacio después de una expansión con ★",
 	"menu.hotstrings.header_quick_answers": "Respuestas rápidas",
 	"menu.hotstrings.quick_units": "Conversión de unidades (10 km en millas =)",
+	"menu.hotstrings.quick_currencies": "Conversión de monedas (25 USD en EUR =)",
 	"menu.hotstrings.typed_sums": "Resultado de un cálculo (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Mostrarlo, Tab lo escribe",
 	"menu.hotstrings.typed_sums.write": "Escribirlo automáticamente",

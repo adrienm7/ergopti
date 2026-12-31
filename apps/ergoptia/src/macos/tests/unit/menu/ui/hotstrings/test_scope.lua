@@ -143,7 +143,7 @@ local function fake_keymap(controls)
 	local km = { DELAY_KEY_TO_CATEGORY = { autocorrection = "autocorrection", rolls = "rolls" },
 		delays = {}, chosen = {}, previews = {}, reloads = {}, repeat_enabled = false, base = 0.9, trigger = "§",
 		idle_reset = 5, cascade = 2, reminder = "strict", click_resets = false, arrow_resets = false, shortcut_resets = false, tap_hold_resets = false,
-		magic_key_space = true, typed_sums = "off", quick_units = "write", backspace_restore = false, backspace_restore_window = 2000, projected = {} }
+		magic_key_space = true, typed_sums = "off", quick_units = "write", quick_currencies = "off", backspace_restore = false, backspace_restore_window = 2000, projected = {} }
 	km.get_terminator_defs = Terminators.get_terminator_defs
 	km.is_terminator_enabled = Terminators.is_terminator_enabled
 	km.add_custom_terminator = Terminators.add_custom_terminator
@@ -242,6 +242,8 @@ local function fake_keymap(controls)
 	function km.set_typed_sums(value) km.typed_sums = value; return true end
 	function km.get_quick_units() return km.quick_units end
 	function km.set_quick_units(value) km.quick_units = value; return true end
+	function km.get_quick_currencies() return km.quick_currencies end
+	function km.set_quick_currencies(value) km.quick_currencies = value; return true end
 	function km.is_backspace_restore_enabled() return km.backspace_restore end
 	function km.set_backspace_restore_enabled(value) km.backspace_restore = value; return true end
 	function km.get_backspace_restore_window_ms() return km.backspace_restore_window end

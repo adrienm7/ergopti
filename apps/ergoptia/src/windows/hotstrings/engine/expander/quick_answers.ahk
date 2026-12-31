@@ -25,7 +25,9 @@ global QUICK_LONGEST := 120
 ; How many digits stand between two signs of a number.
 global QUICK_THOUSANDS := 3
 
-; What a reading costs: a sign whose capitals are not those typed.
+; What a reading costs: a word before what is asked for that is read as saying nothing,
+; « $25 in yen »; a sign whose capitals are not those typed.
+global QUICK_COST_UNUSED := 0.5
 global QUICK_COST_CASE := 1
 
 ; A word shorter than this is too close to others to be repaired.
@@ -44,8 +46,14 @@ global QUICK_SIGN_BYTES := 3
 global QUICK_LARGEST := 1e15
 global QUICK_SMALLEST := 1e-9
 
-; What each language needs to be read, by language, once asked for.
+; How many significant digits an amount of money below one keeps: 100 IDR are 0.0051 EUR.
+global QUICK_SMALL_DIGITS := 2
+
+; What each kind of question needs to be read in a language, « units fr », once asked for.
 global _QuickPrepared := Map()
+
+; The rates the currencies are converted at, rates.json once asked for.
+global _QuickRates := 0
 
 
 
@@ -145,7 +153,7 @@ _Quick_Number(Chars, &At, Decimal) {
 class _QuickReader {
 	static Fractions := Map("½", 1 / 2, "¼", 1 / 4, "¾", 3 / 4, "⅓", 1 / 3, "⅔", 2 / 3)
 	static Raised := Map("²", "2", "³", "3")
-	static Breaks := Map("-", 1, "‑", 1, "’", 1, "'", 1, '"', 1, "״", 1, "׳", 1)
+	static Breaks := Map("-", 1, "‑", 1, "’", 1, "'", 1, '"', 1, "״", 1, "׳", 1, "，", 1, "、", 1)
 	; The sign of a millionth, which _TypedSum_IsLetter calls no letter.
 	static Micro := "µ"
 	static Arrow := "->"
@@ -170,7 +178,7 @@ class _QuickReader {
 	Char(At) => _TypedSum_At(this.Chars, At)
 
 	Add(FoldText, Typed, Number := "", Minus := false) {
-		this.Tokens.Push({ Fold: FoldText, Typed: Typed, Number: Number, Minus: Minus })
+		this.Tokens.Push({ Fold: FoldText, Typed: Typed, Number: Number, Minus: Minus, Tight: this.Tight })
 		this.Tight := true
 	}
 
@@ -245,7 +253,8 @@ class _QuickReader {
 			return 0
 		if _QuickReader.Breaks.Has(Char)
 			return _TypedSum_IsLetter(After) ? At + 1 : 0
-		return Char == "." && (_TypedSum_IsSpace(After) || At == this.Finish) ? At + 1 : 0
+		; « en miles, 10 km »: a comma parts two words, never two numbers.
+		return (Char == "." || Char == ",") && (_TypedSum_IsSpace(After) || At == this.Finish) ? At + 1 : 0
 	}
 
 	Sign(At) {
@@ -327,7 +336,7 @@ class _QuickLexicon {
 	}
 
 	; Adds one name. IsSign: its capitals say something, « Mb » is no « MB ».
-	; @param Entry {Object} { Kind, Id, Rank }: Rank says which of two ids goes first.
+	; @param Entry {Object} { Kind, Id, Rank, Cost }: Rank says which of two ids goes first.
 	Add(Name, Entry, IsSign := false) {
 		Tokens := this.TokensOf(Name)
 		if (Tokens.Length == 0)
@@ -349,22 +358,30 @@ class _QuickLexicon {
 
 	; Adds the words of one language that change nothing or show what is asked for.
 	AddWords(Words) {
-		for List, Kind in Map("links", "link", "fillers", "filler", "ones", "one") {
-			for Word in Words[List]
-				this.Add(Word, { Kind: Kind, Id: "", Rank: 0 })
+		global QUICK_COST_UNUSED
+		IsLink := Map()
+		for Word in Words["links"] {
+			IsLink[Word] := true
+			this.Add(Word, { Kind: "link", Id: "", Rank: 0, Cost: 0 })
 		}
+		for Word in Words["fillers"]
+			this.Add(Word, { Kind: "filler", Id: "", Rank: 0, Cost: IsLink.Has(Word) ? QUICK_COST_UNUSED : 0 })
+		for Word in Words["ones"]
+			this.Add(Word, { Kind: "one", Id: "", Rank: 0, Cost: 0, Value: 1.0 })
+		for Word, Times in Words["times"]
+			this.Add(Word, { Kind: "times", Id: "", Rank: 0, Cost: 0, Value: Float(Times) })
 	}
 
 	; What the phrase costs at At, -1 when it does not stand there.
 	static Cost(Phrase, Tokens, At) {
 		global QUICK_COST_CASE
-		Cost := 0
+		Cost := Phrase.Entry.Cost
 		for Word in Phrase.Tokens {
 			Index := At + A_Index - 1
 			if (Index > Tokens.Length || Tokens[Index].Fold !== Word.Fold)
 				return -1
 			if (Phrase.IsSign && Tokens[Index].Typed !== Word.Typed)
-				Cost := QUICK_COST_CASE
+				Cost := Max(Cost, QUICK_COST_CASE)
 		}
 		return Cost
 	}
@@ -397,13 +414,13 @@ class _QuickLexicon {
 				Items.Pop()
 		}
 		if (Token.Number != "")
-			this.WalkNumber(Tokens, At + 1, Cost, Items, Found, Token.Number)
+			this.WalkNumber(Tokens, At + 1, Cost, Items, Found, Token.Number, Token.Tight)
 		if (Token.Minus && At < Tokens.Length)
-			this.WalkNumber(Tokens, At + 2, Cost, Items, Found, -Tokens[At + 1].Number)
+			this.WalkNumber(Tokens, At + 2, Cost, Items, Found, -Tokens[At + 1].Number, Token.Tight)
 	}
 
-	WalkNumber(Tokens, After, Cost, Items, Found, Value) {
-		Items.Push({ Kind: "number", Value: Value })
+	WalkNumber(Tokens, After, Cost, Items, Found, Value, Tight) {
+		Items.Push({ Kind: "number", Value: Value, Tight: Tight })
 		this.Walk(Tokens, After, Cost, Items, Found)
 		Items.Pop()
 	}
@@ -443,7 +460,7 @@ class _QuickLexicon {
 			Letters := _TypedSum_Chars(Word)
 			if (Letters.Length < QUICK_REPAIRED_FROM || !_QuickLexicon.IsOneSlip(Typed, Letters))
 				continue
-			Tokens[Unknown] := { Fold: Word, Typed: Word, Number: "", Minus: false }
+			Tokens[Unknown] := { Fold: Word, Typed: Word, Number: "", Minus: false, Tight: Token.Tight }
 			With(Tokens)
 		}
 		Tokens[Unknown] := Token
@@ -473,9 +490,9 @@ class _QuickUnits {
 		for Language in Languages
 			Language.Owners := _QuickUnits.Owners(Lexicon, Data, Language.Code)
 		for Unit in Data["units"] {
-			Id := Unit["id"], Entry := { Kind: "unit", Id: Id, Rank: A_Index }
+			Id := Unit["id"], Entry := { Kind: "unit", Id: Id, Rank: A_Index, Cost: 0 }
 			this.ById[Id] := { Id: Id, Dimension: Unit["dimension"], Factor: Unit["factor"], Offset: Unit.Get("offset", 0),
-				Variant: Unit.Get("variant", ""), Sign: Unit["sign"], SignIn: Unit.Get("sign_in", Map()) }
+				Variant: Unit.Get("variant", ""), Digits: Unit.Get("digits", ""), Sign: Unit["sign"], SignIn: Unit.Get("sign_in", Map()) }
 			for Sign in Unit.Get("signs", [])
 				Lexicon.Add(Sign, Entry, true)
 			for Language in Languages {
@@ -529,9 +546,10 @@ class _QuickUnits {
 	; @returns {Object} { Amount, Unit, First, Last, Rank }.
 	Quantity(Parts, At) {
 		Unit := this.UnitAt(Parts, At + 1)
-		if !Unit {
-			; « $ 25 », « km 10 en miles »: the unit written first.
-			Unit := this.UnitAt(Parts, At - 1)
+		First := this.UnitAt(Parts, At - 1)
+		; « $ 25 », « km 10 en miles », « $25 yen »: the unit written first.
+		if (!Unit || (First && Parts[At].Tight)) {
+			Unit := First
 			return !Unit ? 0 : { Amount: _QuickUnits.BaseOf(Parts[At].Value, Unit), Unit: Unit, First: At - 1, Last: At,
 				Rank: Parts[At - 1].Rank }
 		}
@@ -548,15 +566,26 @@ class _QuickUnits {
 		return Sum
 	}
 
-	; What the items ask, 0 for nothing: { Amount, From, To, Rank }.
-	Meaning(Items) {
+	; The items, an article that stands for 1 (« a mile in feet ») and a number multiplied
+	; (« 2 millions », « 10k ») read as one number; First is that of the first.
+	static PartsOf(Items, &First) {
 		Parts := [], First := 0
 		for Item in Items {
-			; The article that stands for 1: « a mile in feet ».
-			Parts.Push(Item.Kind == "one" ? { Kind: "number", Value: 1.0 } : Item)
-			if (!First && Parts[A_Index].Kind == "number")
-				First := A_Index
+			Last := Parts.Length ? Parts[Parts.Length] : 0
+			if (Item.Kind == "times" && Last && Last.Kind == "number") {
+				Parts[Parts.Length] := { Kind: "number", Value: Last.Value * Item.Value, Tight: Last.Tight }
+				continue
+			}
+			Parts.Push(Item.Kind == "one" || Item.Kind == "times" ? { Kind: "number", Value: Item.Value, Tight: false } : Item)
+			if (!First && Parts[Parts.Length].Kind == "number")
+				First := Parts.Length
 		}
+		return Parts
+	}
+
+	; What the items ask, 0 for nothing: { Amount, From, To, Rank }.
+	Meaning(Items) {
+		Parts := _QuickUnits.PartsOf(Items, &First)
 		Quantity := First ? this.Quantity(Parts, First) : 0
 		if !Quantity
 			return 0
@@ -629,31 +658,63 @@ _Quick_Repaired(Prepared, Tokens) {
 		return Best
 }
 
+/**
+ * The currencies as units of money, at the rates of one day.
+ * @param {Map} Data currencies.json.
+ * @param {Map} Rates rates.json: one euro is worth so many of each.
+ * @returns {Map} As units.json; a currency without a rate is left out.
+ */
+_Quick_Priced(Data, Rates) {
+	Units := []
+	for Currency in Data["units"] {
+		Rate := Rates["rates"].Get(Currency["id"], 0)
+		if !Rate
+			continue
+		Currency["dimension"] := "money", Currency["factor"] := 1 / Rate
+		Currency["variant"] := Currency["id"] . ", " . Rates["source"] . " " . Rates["day"]
+		Units.Push(Currency)
+	}
+	return Map("units", Units)
+}
+
+; How many decimals a value is written with; Digits those of a currency, "" for a unit.
+_Quick_Places(Value, Digits) {
+	global QUICK_DIGITS, QUICK_SMALL_DIGITS
+	Magnitude := Floor(Ln(Abs(Value)) / Ln(10)) + 1
+	if (Digits == "")
+		return Max(0, QUICK_DIGITS - Magnitude)
+	return Magnitude > 0 ? Digits : Max(Digits, QUICK_SMALL_DIGITS - Magnitude)
+}
+
 ; Writes the value asked for, rounded, with the decimal mark of the language; "" past the bounds.
 _Quick_Value(Meaning, Decimal) {
-	global QUICK_DIGITS, QUICK_LARGEST, QUICK_SMALLEST
+	global QUICK_LARGEST, QUICK_SMALLEST
+	Digits := Meaning.To.Digits
 	Value := (Meaning.Amount - Meaning.To.Offset) / Meaning.To.Factor
 	if (Value == 0)
-		return "0"
+		return StrReplace(Format("{:." . (Digits || 0) . "f}", 0), ".", Decimal)
 	if (Abs(Value) >= QUICK_LARGEST || Abs(Value) < QUICK_SMALLEST)
 		return ""
-	Places := Max(0, QUICK_DIGITS - (Floor(Ln(Abs(Value)) / Ln(10)) + 1))
+	Places := _Quick_Places(Value, Digits)
 	Text := Format("{:." . Places . "f}", Value)
-	if (Places > 0)
+	; An amount of money keeps its zeros.
+	if (Places > 0 && Digits == "")
 		Text := RegExReplace(RegExReplace(Text, "0+$"), "\.$")
 	return StrReplace(Text == "-0" ? "0" : Text, ".", Decimal)
 }
 
 /**
- * What a language needs to be read, from the shipped data, once per language.
+ * What a kind of question needs to be read in a language, from the shipped data, once.
  * @param {String} Language The language the user writes in; English is read too.
+ * @param {String} Kind "units" or "currencies".
  * @returns {Object} For QuickAnswers_Of.
  */
-QuickAnswers_Prepared(Language) {
-	global _QuickPrepared, _SharedDir
-	static English := "en"
-	if _QuickPrepared.Has(Language)
-		return _QuickPrepared[Language]
+QuickAnswers_Prepared(Language, Kind := "units") {
+	global _QuickPrepared, _QuickRates, _SharedDir
+	static English := "en", Names := Map("units", "languages", "currencies", "currency_names")
+	Asked := Kind . " " . Language
+	if _QuickPrepared.Has(Asked)
+		return _QuickPrepared[Asked]
 	Folder := _SharedDir . "\hotstrings\data\quick_answers\"
 	Read(Path) => JsonParse(FileRead(Path, "UTF-8"))
 	Words := Read(Folder . "words.json")["languages"]
@@ -662,10 +723,15 @@ QuickAnswers_Prepared(Language) {
 	Languages := []
 	for Code in Codes {
 		Lexicon.AddWords(Words[Code])
-		Languages.Push({ Code: Code, Glued: Words[Code].Get("glued", []), Names: Read(Folder . "languages\" . Code . ".json")["units"] })
+		Languages.Push({ Code: Code, Glued: Words[Code].Get("glued", []), Names: Read(Folder . Names[Kind] . "\" . Code . ".json")["units"] })
 	}
-	return _QuickPrepared[Language] := { Language: Codes[1], Lexicon: Lexicon,
-		Units: _QuickUnits(Lexicon, Read(Folder . "units.json"), Languages) }
+	Data := Read(Folder . Kind . ".json")
+	if (Kind == "currencies") {
+		_QuickRates := _QuickRates || Read(Folder . "rates.json")
+		Data := _Quick_Priced(Data, _QuickRates)
+	}
+	return _QuickPrepared[Asked] := { Language: Codes[1], Lexicon: Lexicon,
+		Units: _QuickUnits(Lexicon, Data, Languages) }
 }
 
 /**

@@ -28,6 +28,8 @@ local CHOICES = {
 		answers = "offer, write or off" },
 	{ key = LEAF.QUICK_UNITS, path = KEY.HOTSTRINGS_QUICK_UNITS, accepts = Answers.is_mode,
 		answers = "offer, write or off" },
+	{ key = LEAF.QUICK_CURRENCIES, path = KEY.HOTSTRINGS_QUICK_CURRENCIES, accepts = Answers.is_mode,
+		answers = "offer, write or off" },
 }
 
 --- Resolves the choices into `settings`. A value of another shape is an outdated

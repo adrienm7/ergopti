@@ -87,7 +87,7 @@ local OUTDATED = {
 
 local LEAVES = { "idle_reset_seconds", "cascade_max_arrows", "backspace_restore_window_ms", "reminder_mode",
 	"click_resets_word", "arrow_resets_word", "shortcut_resets_word", "tap_hold_resets_word",
-	"backspace_restore_enabled", "magic_key_space_enabled", "typed_sums", "quick_units" }
+	"backspace_restore_enabled", "magic_key_space_enabled", "typed_sums", "quick_units", "quick_currencies" }
 
 helpers.describe("word reset refusals: outdated values and ownership", function()
 	for _, case in ipairs(OUTDATED) do
@@ -121,7 +121,7 @@ helpers.describe("word reset refusals: outdated values and ownership", function(
 			local good = { idle_reset_seconds = 2, cascade_max_arrows = 2, backspace_restore_window_ms = 2000,
 				reminder_mode = "strict", click_resets_word = false, arrow_resets_word = false,
 				shortcut_resets_word = false, tap_hold_resets_word = false, backspace_restore_enabled = false,
-				magic_key_space_enabled = true, typed_sums = "write", quick_units = "off" }
+				magic_key_space_enabled = true, typed_sums = "write", quick_units = "off", quick_currencies = "offer" }
 			local expected = {}
 			for _, leaf in ipairs(LEAVES) do expected["hotstrings." .. leaf] = true end
 			helpers.assert_eq(marks(good), expected)
@@ -231,7 +231,7 @@ helpers.describe("word reset refusals: a requested change", function()
 			helpers.assert_true(subject.set_idle_seconds(7))
 			helpers.assert_eq(subject.idle_seconds(), 7)
 			assert_said(world, "info " .. TAG, "hotstrings.idle_reset_seconds set to 7.")
-			for _, leaf in ipairs({ "typed_sums", "quick_units" }) do
+			for _, leaf in ipairs({ "typed_sums", "quick_units", "quick_currencies" }) do
 				helpers.assert_true(subject.set_answer_mode(leaf, "write"))
 				helpers.assert_eq(subject.answer_mode(leaf), "write")
 			end

@@ -146,6 +146,7 @@ local KEY_MAP = {
 	magic_key_space_enabled              = { sec = "hotstrings"                                        },
 	typed_sums                           = { sec = "hotstrings"                                        },
 	quick_units                          = { sec = "hotstrings"                                        },
+	quick_currencies                          = { sec = "hotstrings"                                        },
 	backspace_restore_enabled            = { sec = "hotstrings"                                        },
 	backspace_restore_window_ms          = { sec = "hotstrings"                                        },
 	arrow_resets_word                    = { sec = "hotstrings"                                        },

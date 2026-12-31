@@ -3447,6 +3447,8 @@
 				"languages.*.links[]": ["string"],
 				"languages.*.ones": ["list"],
 				"languages.*.ones[]": ["string"],
+				"languages.*.times": ["table"],
+				"languages.*.times.*": ["number"],
 				"schema_version": ["number"]
 			}
 		},
@@ -3458,6 +3460,44 @@
 				"units": ["table"],
 				"units.*": ["list"],
 				"units.*[]": ["string"]
+			}
+		},
+		"hotstrings-quick-answers-currencies": {
+			"version": 1,
+			"shape": {
+				"description": ["string"],
+				"schema_version": ["number"],
+				"units": ["list"],
+				"units[]": ["table"],
+				"units[].digits": ["number"],
+				"units[].id": ["string"],
+				"units[].names": ["table"],
+				"units[].names.*": ["list"],
+				"units[].names.*[]": ["string"],
+				"units[].sign": ["string"],
+				"units[].signs": ["list"],
+				"units[].signs[]": ["string"]
+			}
+		},
+		"hotstrings-quick-answers-currency-names": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"schema_version": ["number"],
+				"units": ["table"],
+				"units.*": ["list"],
+				"units.*[]": ["string"]
+			}
+		},
+		"hotstrings-quick-answers-rates": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"day": ["string"],
+				"rates": ["table"],
+				"rates.*": ["number"],
+				"schema_version": ["number"],
+				"source": ["string"]
 			}
 		},
 		"hotstrings-personal-info-defaults": {

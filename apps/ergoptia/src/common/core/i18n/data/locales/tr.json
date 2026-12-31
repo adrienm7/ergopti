@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.magic_key_space_enabled": "★ ile genişletmeden sonra boşluk ekle",
 	"menu.hotstrings.header_quick_answers": "Hızlı yanıtlar",
 	"menu.hotstrings.quick_units": "Birim dönüştürme (10 km mil =)",
+	"menu.hotstrings.quick_currencies": "Döviz çevirme (25 USD kaç EUR =)",
 	"menu.hotstrings.typed_sums": "Hesaplama sonucu (12,5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "Göster, Tab yazar",
 	"menu.hotstrings.typed_sums.write": "Kendiliğinden yaz",

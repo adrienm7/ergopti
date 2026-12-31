@@ -161,10 +161,11 @@ function M.new(defaults, delays_default)
 		-- (hotstrings.magic_key_space_enabled), seeded the same way.
 		magic_key_space_enabled    = false,
 		-- What « = » does after a sum (hotstrings.typed_sums) and after a question
-		-- about units (hotstrings.quick_units), seeded the same way, and the answer
+		-- about units (hotstrings.quick_units) or currencies, seeded the same way, and the answer
 		-- the last « = » typed asked for (typed_sums.lua).
 		typed_sums                 = "off",
 		quick_units                = "off",
+		quick_currencies                = "off",
 		typed_sum_asked            = nil,
 		-- Whether an arrow key (hotstrings.arrow_resets_word) and a Cmd/Ctrl
 		-- shortcut (hotstrings.shortcut_resets_word) start a new word. Neutral

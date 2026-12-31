@@ -447,6 +447,7 @@ Case_HotstringGroups() {
 		. Built["hotstrings_dictionary_group"].getters["dictionary"], "the choices of the dictionary come from its rows")
 	Expect("hotstrings.backspace_restore_window_ms: HSE_BackspaceRestoreWindowMsCurrent"
 		. "`nhotstrings.cascade_max_arrows: HSE_CascadeMaxArrowsCurrent`nhotstrings.idle_reset_seconds: HSE_IdleResetSecondsCurrent"
+		. "`nhotstrings.quick_currencies: HSE_AnswerModeCurrent quick_currencies"
 		. "`nhotstrings.quick_units: HSE_AnswerModeCurrent quick_units"
 		. "`nhotstrings.reminder_mode: HSE_ReminderModeCurrent`nhotstrings.typed_sums: HSE_AnswerModeCurrent typed_sums`nhotstrings_arrow_resets_word: HSE_WordResetFlagCurrent arrow_resets_word"
 		. "`nhotstrings_backspace_restore_enabled: HSE_BackspaceRestoreEnabledCurrent"

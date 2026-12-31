@@ -25,6 +25,12 @@ local SumText = require("hotstrings.engine.matcher.typed_sum.text")
 local FOLD_PATH = "core/text/data/text_fold.json"
 local FOLDER = "hotstrings/data/quick_answers/"
 
+-- What an answerer converts, and where its names are, below FOLDER.
+local KINDS = {
+	units = { list = "units.json", names = "languages/" },
+	currencies = { list = "currencies.json", names = "currency_names/" },
+}
+
 -- Read whatever the user's language is.
 local ENGLISH = "en"
 
@@ -34,23 +40,28 @@ local LARGEST, SMALLEST = 1e15, 1e-9
 --- What a language needs to be read, from the data.
 --- @param read_json function (path below common/) -> decoded document.
 --- @param language string The language the user writes in.
+--- @param kind string "units" or "currencies".
 --- @return table prepared For M.of.
-function M.prepare(read_json, language)
+function M.prepare(read_json, language, kind)
+	local paths = assert(KINDS[kind], "quick_answers: no kind is called " .. tostring(kind))
 	local words = read_json(FOLDER .. "words.json").languages
 	local codes = (language == ENGLISH or words[language] == nil) and { ENGLISH } or { language, ENGLISH }
 	local lexicon = Lexicon.new(read_json(FOLD_PATH).fold)
 	local languages = {}
 	for index, code in ipairs(codes) do
 		lexicon:add_words(words[code])
-		languages[index] = { code = code, glued = words[code].glued, names = read_json(FOLDER .. "languages/" .. code .. ".json") }
+		languages[index] = { code = code, glued = words[code].glued, names = read_json(FOLDER .. paths.names .. code .. ".json") }
 	end
-	return { language = codes[1], lexicon = lexicon, units = Units.install(lexicon, read_json(FOLDER .. "units.json"), languages) }
+	local data = read_json(FOLDER .. paths.list)
+	if kind == "currencies" then data = Units.priced(data, read_json(FOLDER .. "rates.json")) end
+	return { language = codes[1], lexicon = lexicon, units = Units.install(lexicon, data, languages) }
 end
 
---- Writes a value with the decimal mark of the language, without trailing zeros.
-local function written_value(value, places, decimal)
+--- Writes a value with the decimal mark of the language, without trailing zeros but those
+--- of an amount of money.
+local function written_value(value, places, decimal, is_money)
 	local text = string.format("%." .. places .. "f", value)
-	if places > 0 then text = text:gsub("0+$", ""):gsub("%.$", "") end
+	if places > 0 and not is_money then text = text:gsub("0+$", ""):gsub("%.$", "") end
 	if text == "-0" then text = "0" end
 	return (text:gsub("%.", decimal))
 end
@@ -69,7 +80,7 @@ end
 --- @param decimal_comma boolean Whether the user's language parts decimals with a comma.
 --- @param prepared table Of M.prepare.
 --- @return string|nil answer, string|nil variant Whose unit was read, « US », where another
----   country gives its name to another size.
+---   country gives its name to another size; the currency read and the day of its rate.
 function M.of(before, decimal_comma, prepared)
 	local decimal = decimal_comma and "," or "."
 	local lexicon, best = prepared.lexicon, {}
@@ -102,7 +113,7 @@ function M.of(before, decimal_comma, prepared)
 	if size ~= 0 and (size >= LARGEST or size < SMALLEST) then return nil end
 	local unit = best.meaning.to
 	local sign = unit.sign_in and unit.sign_in[prepared.language] or unit.sign
-	return written_value(value, places, decimal) .. " " .. sign, best.meaning.from.variant or unit.variant
+	return written_value(value, places, decimal, unit.digits ~= nil) .. " " .. sign, best.meaning.from.variant or unit.variant
 end
 
 --- The answer after the same space as stands before « = », as typed_sum.lua's M.written.

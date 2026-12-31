@@ -3726,6 +3726,7 @@
 	"menu.hotstrings.magic_key_space_enabled": "★ से हुए विस्तार के बाद स्पेस जोड़ें",
 	"menu.hotstrings.header_quick_answers": "त्वरित उत्तर",
 	"menu.hotstrings.quick_units": "इकाई रूपांतरण (10 किलोमीटर को मील में =)",
+	"menu.hotstrings.quick_currencies": "मुद्रा रूपांतरण (25 डॉलर को यूरो में =)",
 	"menu.hotstrings.typed_sums": "गणना का परिणाम (12.5 × 4 =)",
 	"menu.hotstrings.typed_sums.offer": "दिखाएँ, Tab उसे लिखता है",
 	"menu.hotstrings.typed_sums.write": "अपने आप लिखें",

@@ -4043,6 +4043,110 @@
 			}
 		},
 		{
+			"id": "currency-answers",
+			"module": "packages/features/hotstrings",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "planned",
+					"reason": {
+						"en": "Not on phones yet.",
+						"fr": "Pas encore sur les téléphones."
+					},
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "planned",
+					"reason": {
+						"en": "Not on phones yet.",
+						"fr": "Pas encore sur les téléphones."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "hotstrings.quick_currencies",
+					"name": {
+						"en": "Currency conversion (25 USD in EUR =)",
+						"fr": "Conversion de devises (25 USD en EUR =)"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Currency conversion",
+					"summary": "Ask for an amount in another currency in your text, end it with an equals sign, and the answer is ready to write.",
+					"details": "Thirty currencies, by code, sign or name, in the order you like: “25 USD in EUR =”, “how much is £20 in dollars =”. The rates are the euro reference rates of the European Central Bank that come with the version, and the answer offered shows their day. They inform; a bank or a card applies its own. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.",
+					"example": "25 USD in EUR = offers the amount in euros and the day of the rate.",
+					"keywords": [
+						"currency",
+						"money",
+						"exchange rate",
+						"dollar",
+						"euro"
+					]
+				},
+				"fr": {
+					"name": "Conversion de devises",
+					"summary": "Demander un montant dans une autre devise dans son texte, finir par un signe égal, et la réponse est prête à écrire.",
+					"details": "Trente devises, par code, signe ou nom, dans l’ordre voulu : « 25 USD en EUR = », « combien font 20 livres en dollars = ». Les taux sont les taux de référence de l’euro de la Banque centrale européenne fournis avec la version, et la réponse proposée montre leur jour. Ils informent ; une banque ou une carte applique les siens. Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé.",
+					"example": "25 USD en EUR = propose le montant en euros et le jour du taux.",
+					"keywords": [
+						"devise",
+						"monnaie",
+						"taux de change",
+						"dollar",
+						"euro"
+					]
+				}
+			}
+		},
+		{
 			"id": "wrap-selection",
 			"module": "packages/features/keyboard",
 			"category": "writing",
@@ -16988,6 +17092,7 @@
 						"clipboard-history",
 						"hotstring-search",
 						"unit-answers",
+						"currency-answers",
 						"phone-sums",
 						"learned-words",
 						"sensitive-copies",

@@ -278,6 +278,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [Search the abbreviations](#hotstring-search) | Yes | Yes | Yes | Not yet | Not yet |
 | [Backspace takes it back](#expansion-undo) | Yes | Yes | Yes | In another form | In another form |
 | [Unit conversion](#unit-answers) | Yes | Yes | Yes | Not yet | Not yet |
+| [Currency conversion](#currency-answers) | Yes | Yes | Yes | Not yet | Not yet |
 | [Signs around a selection](#wrap-selection) | Yes | Yes | Yes | In another form | Not yet |
 | [The result of a sum](#phone-sums) | Yes | Yes | Yes | Yes | Yes |
 | [A sign around the selected text](#phone-wrap) | In another form | In another form | In another form | Yes | Yes |
@@ -400,6 +401,18 @@ For example: 10 km in miles = gives 6.21371 mi.
 - Android, iOS: Not on phones yet.
 
 Settings: Unit conversion (10 km in miles =)
+
+<a id="currency-answers"></a>
+
+### Currency conversion
+
+Ask for an amount in another currency in your text, end it with an equals sign, and the answer is ready to write. Thirty currencies, by code, sign or name, in the order you like: “25 USD in EUR =”, “how much is £20 in dollars =”. The rates are the euro reference rates of the European Central Bank that come with the version, and the answer offered shows their day. They inform; a bank or a card applies its own. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent.
+
+For example: 25 USD in EUR = offers the amount in euros and the day of the rate.
+
+- Android, iOS: Not on phones yet.
+
+Settings: Currency conversion (25 USD in EUR =)
 
 <a id="wrap-selection"></a>
 
@@ -1596,7 +1609,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [Unit conversion](#unit-answers), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer), [Another layout with one key](#layout-switch), [Everything in one encrypted file](#full-backup)
+- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [Unit conversion](#unit-answers), [Currency conversion](#currency-answers), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer), [Another layout with one key](#layout-switch), [Everything in one encrypted file](#full-backup)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)

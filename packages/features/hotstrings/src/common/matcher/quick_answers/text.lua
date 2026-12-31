@@ -30,8 +30,10 @@ local LONGEST = 120
 -- What ends the sentence before the question, when a space follows it.
 local ENDINGS = { ["."] = true, ["!"] = true, ["?"] = true, [":"] = true, [";"] = true, ["…"] = true }
 
--- What parts two words, or shortens one as « ק״מ », without being one.
-local BREAKS = { ["-"] = true, ["‑"] = true, ["’"] = true, ["'"] = true, ['"'] = true, ["״"] = true, ["׳"] = true }
+-- What parts two words, the comma of Chinese and Japanese too, or shortens one as « ק״מ »,
+-- without being one.
+local BREAKS = { ["-"] = true, ["‑"] = true, ["’"] = true, ["'"] = true, ['"'] = true, ["״"] = true, ["׳"] = true,
+	["，"] = true, ["、"] = true }
 
 local MINUSES = { ["-"] = true, ["−"] = true }
 local FRACTIONS = { ["½"] = 0.5, ["¼"] = 0.25, ["¾"] = 0.75, ["⅓"] = 1 / 3, ["⅔"] = 2 / 3 }
@@ -244,7 +246,8 @@ function Reader:nothing(at)
 	if char == "^" then return is_digit(after) and at + 1 or nil end
 	if not self:touched_word() then return nil end
 	if BREAKS[char] then return is_letter(after) and at + 1 or nil end
-	return char == "." and (SPACES[after] or at == self.finish) and at + 1 or nil
+	-- « en miles, 10 km »: a comma parts two words, never two numbers.
+	return (char == "." or char == ",") and (SPACES[after] or at == self.finish) and at + 1 or nil
 end
 
 function Reader:sign(at)

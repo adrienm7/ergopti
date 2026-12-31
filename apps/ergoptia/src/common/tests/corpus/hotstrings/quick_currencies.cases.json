@@ -1,0 +1,150 @@
+{
+	"description": "Questions about money and their answers, at the fixed rates of the tests: one euro is 2 USD, 0.5 GBP, 160 JPY, 1 CHF, 20000 IDR, 10 SEK, 11 NOK, 8 CNY, 1.6 CAD; the others have no rate. shown: what an offer adds. Read with a decimal comma in French.",
+	"vectors": [
+		{
+			"language": "fr",
+			"typed": "25 USD en EUR =",
+			"expected": "12,50 EUR",
+			"shown": "USD, ECB 2026-12-31"
+		},
+		{
+			"language": "fr",
+			"typed": "25 $ en € =",
+			"expected": "12,50 EUR",
+			"shown": "USD, ECB 2026-12-31"
+		},
+		{
+			"language": "fr",
+			"typed": "combien font 100 euros en dollars =",
+			"expected": "200,00 USD",
+			"shown": "EUR, ECB 2026-12-31"
+		},
+		{
+			"language": "fr",
+			"typed": "en dollars, 100 euros ça fait combien ? =",
+			"expected": "200,00 USD",
+			"shown": "EUR, ECB 2026-12-31"
+		},
+		{
+			"language": "fr",
+			"typed": "10k € en $ =",
+			"expected": "20000,00 USD",
+			"shown": "EUR, ECB 2026-12-31"
+		},
+		{
+			"language": "fr",
+			"typed": "2 millions d'euros en dollars =",
+			"expected": "4000000,00 USD",
+			"shown": "EUR, ECB 2026-12-31"
+		},
+		{
+			"language": "fr",
+			"typed": "mille euros en dollars =",
+			"expected": "2000,00 USD",
+			"shown": "EUR, ECB 2026-12-31"
+		},
+		{
+			"language": "fr",
+			"typed": "50 livres en euros =",
+			"expected": "100,00 EUR",
+			"shown": "GBP, ECB 2026-12-31"
+		},
+		{
+			"language": "fr",
+			"typed": "100 dollars canadiens en euros =",
+			"expected": "62,50 EUR",
+			"shown": "CAD, ECB 2026-12-31"
+		},
+		{
+			"language": "en",
+			"typed": "$25 in yen =",
+			"expected": "2000 JPY",
+			"shown": "USD, ECB 2026-12-31"
+		},
+		{
+			"language": "en",
+			"typed": "$25 yen =",
+			"expected": "2000 JPY",
+			"shown": "USD, ECB 2026-12-31"
+		},
+		{
+			"language": "en",
+			"typed": "25 yen in $ =",
+			"expected": "0.31 USD",
+			"shown": "JPY, ECB 2026-12-31"
+		},
+		{
+			"language": "en",
+			"typed": "how much is £20 in dollars =",
+			"expected": "80.00 USD",
+			"shown": "GBP, ECB 2026-12-31"
+		},
+		{
+			"language": "en",
+			"typed": "100 idr to eur =",
+			"expected": "0.0050 EUR",
+			"shown": "IDR, ECB 2026-12-31"
+		},
+		{
+			"language": "en",
+			"typed": "a million dollars in euros =",
+			"expected": "500000.00 EUR",
+			"shown": "USD, ECB 2026-12-31"
+		},
+		{
+			"language": "en",
+			"typed": "0 usd in eur =",
+			"expected": "0.00 EUR",
+			"shown": "USD, ECB 2026-12-31"
+		},
+		{
+			"language": "sv",
+			"typed": "100 kronor i euro =",
+			"expected": "10.00 EUR",
+			"shown": "SEK, ECB 2026-12-31"
+		},
+		{
+			"language": "no",
+			"typed": "110 kroner i euro =",
+			"expected": "10.00 EUR",
+			"shown": "NOK, ECB 2026-12-31"
+		},
+		{
+			"language": "zh",
+			"typed": "100美元换人民币=",
+			"expected": "400.00 CNY",
+			"shown": "USD, ECB 2026-12-31"
+		},
+		{
+			"language": "ja",
+			"typed": "1万円は何ドル=",
+			"expected": "125.00 USD",
+			"shown": "JPY, ECB 2026-12-31"
+		},
+		{
+			"language": "fr",
+			"typed": "j'ai 25 euros =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "25 USD en CZK =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "10 km en miles =",
+			"expected": null
+		},
+		{
+			"language": "en",
+			"typed": "10 pounds in kg =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "prix : 25 euros par dollar investi =",
+			"expected": null
+		}
+	]
+}

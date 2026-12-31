@@ -22,13 +22,56 @@ local LANGUAGES = { "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", 
 
 -- The rows of the menu whose names hold an example between brackets.
 local SUM_ROW, UNITS_ROW = "menu.hotstrings.typed_sums", "menu.hotstrings.quick_units"
+local CURRENCIES_ROW = "menu.hotstrings.quick_currencies"
+
+-- Rates that never change, whatever ships: one euro is two dollars.
+local RATES_FILE = "hotstrings/data/quick_answers/rates.json"
+local RATES = { source = "ECB", day = "2026-12-31", rates = { EUR = 1, USD = 2, GBP = 0.5, JPY = 160, CHF = 1, IDR = 20000,
+	SEK = 10, NOK = 11, CNY = 8, CAD = 1.6 } }
+
+--- Reads the shared data, with RATES for the rates.
+local function read_fixed_rates(path)
+	return path == RATES_FILE and RATES or SumData.read(path)
+end
+
+-- How a question about 40 of one currency is typed, the asked one last, then first.
+local ASKED_LAST = { "40 %s in %s =", "40 %s %s =", "how much is 40 %s in %s ? =", "%s40 in %s =", "convert 40%s to %s=" }
+local ASKED_FIRST = { "in %s, 40 %s =", "%s 40 %s =", "how many %s is 40 %s =", "to %s 40%s=" }
+
+--- Checks that 40 of one currency are the same amount of another in every order.
+local function check_pair(helpers, from, to)
+	local money = QuickAnswers.prepare(read_fixed_rates, "en", "currencies")
+	local expected = 40 / RATES.rates[from] * RATES.rates[to]
+	-- The yen has no cents.
+	local near = to == "JPY" and 0.500001 or 0.005001
+	local function check(typed)
+		local value, sign = (QuickAnswers.of(typed, false, money) or typed):match("^([%d.]+) (%u+)$")
+		helpers.assert_eq(sign, to, typed)
+		helpers.assert_true(math.abs(value - expected) <= near, typed .. " " .. value)
+	end
+	for _, order in ipairs(ASKED_LAST) do check(order:format(from, to)) end
+	for _, order in ipairs(ASKED_FIRST) do check(order:format(to, from)) end
+end
+
+--- Checks the example each menu row shows, in every language.
+local function check_examples(helpers)
+	for _, language in ipairs(LANGUAGES) do
+		local texts = SumData.read("core/i18n/data/locales/" .. language .. ".json")
+		local units = QuickAnswers.prepare(SumData.read, language, "units")
+		helpers.assert_eq(QuickAnswers.of("10 km to miles =", false, units), "6.21371 mi", language)
+		helpers.assert_true(texts[SUM_ROW]:find("12[.,]5 × 4 =") ~= nil, language .. " shows a sum")
+		helpers.assert_eq(QuickAnswers.of(texts[UNITS_ROW]:match("%d.*="), false, units), "6.21371 mi", language)
+		local money = QuickAnswers.prepare(read_fixed_rates, language, "currencies")
+		helpers.assert_eq(QuickAnswers.of(texts[CURRENCIES_ROW]:match("%d.*="), false, money), "12.50 EUR", language)
+	end
+end
 
 --- @param helpers table The driver's test helpers.
 function M.run(helpers)
 	local prepared = {}
 
 	local function asked(rule, language, typed)
-		prepared[language] = prepared[language] or QuickAnswers.prepare(SumData.read, language)
+		prepared[language] = prepared[language] or QuickAnswers.prepare(SumData.read, language, "units")
 		return QuickAnswers[rule](typed, language == WITH_COMMA, prepared[language])
 	end
 
@@ -56,13 +99,30 @@ function M.run(helpers)
 		end)
 
 		helpers.it("every language reads its own names", function()
-			for _, language in ipairs(LANGUAGES) do
-				local answers = QuickAnswers.prepare(SumData.read, language)
-				helpers.assert_eq(QuickAnswers.of("10 km to miles =", false, answers), "6.21371 mi", language)
-				local texts = SumData.read("core/i18n/data/locales/" .. language .. ".json")
-				helpers.assert_true(texts[SUM_ROW]:find("12[.,]5 × 4 =") ~= nil, language .. " shows a sum")
-				local example = texts[UNITS_ROW]:match("%d.*=")
-				helpers.assert_eq(QuickAnswers.of(example, false, answers), "6.21371 mi", language .. ": " .. example)
+			check_examples(helpers)
+		end)
+
+		for index, vector in ipairs(SumData.read(FOLDER .. "quick_currencies.cases.json").vectors) do
+			helpers.it(string.format("currency %d (%s): %q", index, vector.language, vector.typed), function()
+				local answer, day = QuickAnswers.of(vector.typed, vector.language == WITH_COMMA,
+					QuickAnswers.prepare(read_fixed_rates, vector.language, "currencies"))
+				helpers.assert_eq({ answer, day }, { vector.expected, vector.shown })
+			end)
+		end
+
+		helpers.it("money gives one answer in every order of its parts, for every pair", function()
+			for from in pairs(RATES.rates) do
+				for to in pairs(RATES.rates) do
+					if from ~= to then check_pair(helpers, from, to) end
+				end
+			end
+		end)
+
+		helpers.it("the rates that ship name their day, and every currency has one", function()
+			local shipped = SumData.read(RATES_FILE)
+			helpers.assert_true(shipped.day:find("^%d%d%d%d%-%d%d%-%d%d$") ~= nil, shipped.day)
+			for _, currency in ipairs(SumData.read("hotstrings/data/quick_answers/currencies.json").units) do
+				helpers.assert_true((shipped.rates[currency.id] or 0) > 0, currency.id)
 			end
 		end)
 
@@ -79,7 +139,7 @@ function M.run(helpers)
 		end)
 
 		helpers.it("a language without words is read in English", function()
-			helpers.assert_eq(QuickAnswers.of("10 km to miles =", false, QuickAnswers.prepare(SumData.read, "xx")), "6.21371 mi")
+			helpers.assert_eq(QuickAnswers.of("10 km to miles =", false, QuickAnswers.prepare(SumData.read, "xx", "units")), "6.21371 mi")
 		end)
 	end)
 end

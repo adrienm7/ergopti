@@ -1,0 +1,415 @@
+{
+	"schema_version": 1,
+	"description": "The currencies « 25 USD en EUR = » converts, the likeliest first: those of rates.json. sign: what the answer writes; digits: how many decimals it keeps; signs: how it is written in every language; names: everyday words by language, which mean the currency of the people who speak it. The full names are those of Unicode CLDR, currency_names/<language>.json.",
+	"units": [
+		{
+			"id": "EUR",
+			"sign": "EUR",
+			"digits": 2,
+			"signs": ["EUR", "€"],
+			"names": {
+				"en": ["euro", "euros"],
+				"fr": ["euro", "euros"],
+				"de": ["Euro", "Euros"],
+				"es": ["euro", "euros"],
+				"it": ["euro"],
+				"pt": ["euro", "euros"],
+				"nl": ["euro", "euro's"],
+				"da": ["euro"],
+				"no": ["euro"],
+				"sv": ["euro"],
+				"pl": ["euro"],
+				"cs": ["euro", "eura", "eur"],
+				"ru": ["евро"],
+				"uk": ["євро"],
+				"tr": ["avro", "euro"],
+				"ar": ["يورو"],
+				"he": ["אירו", "יורו"],
+				"hi": ["यूरो"],
+				"ja": ["ユーロ"],
+				"ko": ["유로"],
+				"zh": ["欧元"]
+			}
+		},
+		{
+			"id": "USD",
+			"sign": "USD",
+			"digits": 2,
+			"signs": ["USD", "$", "US$", "$US"],
+			"names": {
+				"en": ["dollar", "dollars", "buck", "bucks"],
+				"fr": ["dollar", "dollars", "dollar américain", "dollars américains"],
+				"de": ["Dollar", "US-Dollar", "Dollars"],
+				"es": ["dólar", "dólares"],
+				"it": ["dollaro", "dollari"],
+				"pt": ["dólar", "dólares"],
+				"nl": ["dollar", "dollars"],
+				"da": ["dollar", "dollars"],
+				"no": ["dollar", "dollars"],
+				"sv": ["dollar", "dollars"],
+				"pl": ["dolar", "dolary", "dolarów", "dolara", "dolarach"],
+				"cs": ["dolar", "dolary", "dolarů", "dolaru", "dolarech"],
+				"ru": ["доллар", "доллары", "долларов", "доллара", "долларах"],
+				"uk": ["долар", "долари", "доларів", "долара", "доларах"],
+				"tr": ["dolar"],
+				"ar": ["دولار"],
+				"he": ["דולר", "דולרים"],
+				"hi": ["डॉलर"],
+				"ja": ["ドル"],
+				"ko": ["달러"],
+				"zh": ["美金", "美元", "刀"]
+			}
+		},
+		{
+			"id": "GBP",
+			"sign": "GBP",
+			"digits": 2,
+			"signs": ["GBP", "£"],
+			"names": {
+				"en": ["pound", "pounds", "quid", "sterling", "pounds sterling", "pound sterling"],
+				"fr": ["livre", "livres", "sterling"],
+				"de": ["Pfund", "Pfund Sterling"],
+				"es": ["libra", "libras"],
+				"it": ["sterlina", "sterline"],
+				"pt": ["libra", "libras"],
+				"nl": ["pond", "ponden"],
+				"da": ["pund"],
+				"no": ["pund"],
+				"sv": ["pund"],
+				"pl": ["funt", "funty", "funtów", "funta", "funtach"],
+				"cs": ["libra", "libry", "liber", "libru", "librách"],
+				"ru": ["фунт", "фунты", "фунтов", "фунта", "фунтах"],
+				"uk": ["фунт", "фунти", "фунтів", "фунта", "фунтах"],
+				"tr": ["sterlin"],
+				"ar": ["جنيه إسترليني", "استرليني"],
+				"he": ["פאונד", "ליש״ט"],
+				"hi": ["पाउंड"],
+				"ja": ["ポンド"],
+				"ko": ["파운드"],
+				"zh": ["英镑"]
+			}
+		},
+		{
+			"id": "JPY",
+			"sign": "JPY",
+			"digits": 0,
+			"signs": ["JPY", "¥", "￥", "JP¥"],
+			"names": {
+				"en": ["yen", "yens"],
+				"fr": ["yen", "yens"],
+				"de": ["Yen"],
+				"es": ["yen", "yenes"],
+				"it": ["yen"],
+				"pt": ["iene", "ienes"],
+				"nl": ["yen"],
+				"da": ["yen"],
+				"no": ["yen"],
+				"sv": ["yen"],
+				"pl": ["jen", "jeny", "jenów", "jenach"],
+				"cs": ["jen", "jeny", "jenů"],
+				"ru": ["иена", "иены", "иен", "йена", "йен", "йены"],
+				"uk": ["єна", "єни", "єн"],
+				"tr": ["yen"],
+				"ar": ["ين"],
+				"he": ["ין"],
+				"hi": ["येन"],
+				"ja": ["円", "日本円"],
+				"ko": ["엔"],
+				"zh": ["日元"]
+			}
+		},
+		{
+			"id": "CHF",
+			"sign": "CHF",
+			"digits": 2,
+			"signs": ["CHF", "Fr."],
+			"names": {
+				"en": ["franc", "francs"],
+				"fr": ["franc", "francs", "franc suisse"],
+				"de": ["Franken", "Schweizer Franken"],
+				"es": ["franco", "francos"],
+				"it": ["franco", "franchi"],
+				"pt": ["franco", "francos"],
+				"nl": ["frank"],
+				"pl": ["frank", "franki", "franków", "franka", "frankach"],
+				"cs": ["frank", "franky", "franků"],
+				"ru": ["франк", "франки", "франков"],
+				"uk": ["франк", "франки", "франків"],
+				"tr": ["frank"],
+				"ar": ["فرنك"],
+				"he": ["פרנק"],
+				"ja": ["フラン"],
+				"ko": ["프랑"],
+				"zh": ["瑞郎"]
+			}
+		},
+		{
+			"id": "CAD",
+			"sign": "CAD",
+			"digits": 2,
+			"signs": ["CAD", "C$", "CA$", "$CA"]
+		},
+		{
+			"id": "AUD",
+			"sign": "AUD",
+			"digits": 2,
+			"signs": ["AUD", "A$", "AU$"]
+		},
+		{
+			"id": "CNY",
+			"sign": "CNY",
+			"digits": 2,
+			"signs": ["CNY", "CN¥", "RMB"],
+			"names": {
+				"en": ["yuan", "yuans", "renminbi", "RMB"],
+				"fr": ["yuan", "yuans", "renminbi"],
+				"de": ["Yuan", "Renminbi"],
+				"es": ["yuan", "yuanes"],
+				"it": ["yuan"],
+				"pt": ["yuan"],
+				"nl": ["yuan"],
+				"da": ["yuan"],
+				"no": ["yuan"],
+				"sv": ["yuan"],
+				"pl": ["juan", "juany", "juanów"],
+				"cs": ["jüan", "jüany", "jüanů"],
+				"ru": ["юань", "юани", "юаней"],
+				"uk": ["юань", "юані", "юанів"],
+				"tr": ["yuan"],
+				"ar": ["يوان"],
+				"he": ["יואן"],
+				"hi": ["युआन"],
+				"ja": ["人民元", "元"],
+				"ko": ["위안"],
+				"zh": ["元", "块", "人民币"]
+			}
+		},
+		{
+			"id": "INR",
+			"sign": "INR",
+			"digits": 2,
+			"signs": ["INR", "₹"],
+			"names": {
+				"en": ["rupee", "rupees"],
+				"fr": ["roupie", "roupies"],
+				"de": ["Rupie", "Rupien"],
+				"es": ["rupia", "rupias"],
+				"it": ["rupia", "rupie"],
+				"pt": ["rupia", "rupias"],
+				"nl": ["roepie", "roepies"],
+				"hi": ["रुपये", "रुपया", "रुपए", "रुपयों"],
+				"ja": ["ルピー"],
+				"ko": ["루피"],
+				"zh": ["卢比"],
+				"ru": ["рупия", "рупии", "рупий"],
+				"uk": ["рупія", "рупії", "рупій"],
+				"ar": ["روبية"],
+				"he": ["רופי"]
+			}
+		},
+		{
+			"id": "SEK",
+			"sign": "SEK",
+			"digits": 2,
+			"signs": ["SEK"],
+			"names": {
+				"sv": ["kr", "krona", "kronor"]
+			}
+		},
+		{
+			"id": "NOK",
+			"sign": "NOK",
+			"digits": 2,
+			"signs": ["NOK"],
+			"names": {
+				"no": ["kr", "krone", "kroner"]
+			}
+		},
+		{
+			"id": "DKK",
+			"sign": "DKK",
+			"digits": 2,
+			"signs": ["DKK"],
+			"names": {
+				"da": ["kr", "krone", "kroner"]
+			}
+		},
+		{
+			"id": "PLN",
+			"sign": "PLN",
+			"digits": 2,
+			"signs": ["PLN", "zł"],
+			"names": {
+				"en": ["zloty", "zlotys"],
+				"fr": ["zloty", "zlotys"],
+				"de": ["Zloty"],
+				"pl": ["zł", "złoty", "złote", "złotych", "złotego"],
+				"es": ["zloty"],
+				"it": ["zloty"]
+			}
+		},
+		{
+			"id": "CZK",
+			"sign": "CZK",
+			"digits": 2,
+			"signs": ["CZK", "Kč"],
+			"names": {
+				"en": ["koruna", "korunas"],
+				"fr": ["couronne tchèque"],
+				"cs": ["Kč", "koruna", "koruny", "korun", "korunách"]
+			}
+		},
+		{
+			"id": "BRL",
+			"sign": "BRL",
+			"digits": 2,
+			"signs": ["BRL", "R$"],
+			"names": {
+				"en": ["real", "reais"],
+				"fr": ["real", "reals", "réal", "réaux"],
+				"pt": ["real", "reais"],
+				"es": ["real", "reales"],
+				"de": ["Real"]
+			}
+		},
+		{
+			"id": "MXN",
+			"sign": "MXN",
+			"digits": 2,
+			"signs": ["MXN", "MX$"],
+			"names": {
+				"en": ["peso", "pesos"],
+				"fr": ["peso", "pesos"],
+				"es": ["peso", "pesos"],
+				"pt": ["peso", "pesos"],
+				"de": ["Peso", "Pesos"],
+				"it": ["peso", "pesos"]
+			}
+		},
+		{
+			"id": "KRW",
+			"sign": "KRW",
+			"digits": 0,
+			"signs": ["KRW", "₩"],
+			"names": {
+				"en": ["won"],
+				"fr": ["won", "wons"],
+				"ko": ["원"],
+				"ja": ["ウォン"],
+				"zh": ["韩元"],
+				"de": ["Won"]
+			}
+		},
+		{
+			"id": "TRY",
+			"sign": "TRY",
+			"digits": 2,
+			"signs": ["TRY", "₺"],
+			"names": {
+				"en": ["lira", "liras"],
+				"fr": ["lire turque", "lires turques"],
+				"tr": ["lira", "TL", "₺"]
+			}
+		},
+		{
+			"id": "ILS",
+			"sign": "ILS",
+			"digits": 2,
+			"signs": ["ILS", "₪"],
+			"names": {
+				"en": ["shekel", "shekels"],
+				"fr": ["shekel", "shekels"],
+				"he": ["שקל", "שקלים", "ש״ח"],
+				"de": ["Schekel"]
+			}
+		},
+		{
+			"id": "ZAR",
+			"sign": "ZAR",
+			"digits": 2,
+			"signs": ["ZAR"],
+			"names": {
+				"en": ["rand", "rands"],
+				"fr": ["rand", "rands"],
+				"de": ["Rand"]
+			}
+		},
+		{
+			"id": "HUF",
+			"sign": "HUF",
+			"digits": 2,
+			"signs": ["HUF", "Ft"],
+			"names": {
+				"en": ["forint", "forints"],
+				"fr": ["forint", "forints"],
+				"de": ["Forint"]
+			}
+		},
+		{
+			"id": "RON",
+			"sign": "RON",
+			"digits": 2,
+			"signs": ["RON"],
+			"names": {
+				"en": ["leu", "lei"],
+				"fr": ["leu", "lei"]
+			}
+		},
+		{
+			"id": "THB",
+			"sign": "THB",
+			"digits": 2,
+			"signs": ["THB", "฿"],
+			"names": {
+				"en": ["baht", "bahts"],
+				"fr": ["baht", "bahts"]
+			}
+		},
+		{
+			"id": "ISK",
+			"sign": "ISK",
+			"digits": 2,
+			"signs": ["ISK"]
+		},
+		{
+			"id": "HKD",
+			"sign": "HKD",
+			"digits": 2,
+			"signs": ["HKD", "HK$"]
+		},
+		{
+			"id": "SGD",
+			"sign": "SGD",
+			"digits": 2,
+			"signs": ["SGD", "S$"]
+		},
+		{
+			"id": "NZD",
+			"sign": "NZD",
+			"digits": 2,
+			"signs": ["NZD", "NZ$"]
+		},
+		{
+			"id": "PHP",
+			"sign": "PHP",
+			"digits": 2,
+			"signs": ["PHP", "₱"]
+		},
+		{
+			"id": "IDR",
+			"sign": "IDR",
+			"digits": 2,
+			"signs": ["IDR"]
+		},
+		{
+			"id": "MYR",
+			"sign": "MYR",
+			"digits": 2,
+			"signs": ["MYR"],
+			"names": {
+				"en": ["ringgit"],
+				"fr": ["ringgit"]
+			}
+		}
+	]
+}

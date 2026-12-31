@@ -40,6 +40,32 @@ TestQuickAnswer_Written() {
 	AssertEqual("", _QuickAnswer_Asked(QuickAnswers_Written, "fr", "10 km ="))
 }
 
+TestQuickAnswer_Currencies() {
+	global _QuickPrepared, _QuickRates
+	SavedPrepared := _QuickPrepared, SavedRates := _QuickRates
+	_QuickPrepared := Map()
+	; Rates that never change, whatever ships.
+	_QuickRates := Map("source", "ECB", "day", "2026-12-31", "rates", Map("EUR", 1, "USD", 2, "GBP", 0.5, "JPY", 160,
+		"CHF", 1, "IDR", 20000, "SEK", 10, "NOK", 11, "CNY", 8, "CAD", 1.6))
+	try
+		_QuickAnswer_EachCurrency()
+	finally {
+		_QuickPrepared := SavedPrepared
+		_QuickRates := SavedRates
+	}
+}
+
+_QuickAnswer_EachCurrency() {
+	Vectors := _QuickAnswer_Corpus("quick_currencies.cases.json")
+	AssertTrue(Vectors.Length > 0, "the file holds questions")
+	for Vector in Vectors {
+		Answer := QuickAnswers_Of(Vector["typed"], Vector["language"] == "fr",
+			QuickAnswers_Prepared(Vector["language"], "currencies"), &Shown)
+		AssertEqual(Vector["expected"] is String ? Vector["expected"] : "", Answer, Vector["typed"])
+		AssertEqual(Vector.Get("shown", ""), Shown, Vector["typed"])
+	}
+}
+
 TestQuickAnswer_Variant() {
 	Prepared := QuickAnswers_Prepared("en")
 	QuickAnswers_Of("1 gallon in liters =", false, Prepared, &Variant)
@@ -55,5 +81,6 @@ TestQuickAnswer_UnknownLanguage() {
 Test("(quick-answers) the shared cases", TestQuickAnswer_Cases)
 Test("(quick-answers) one answer in every order of the parts", TestQuickAnswer_Orders)
 Test("(quick-answers) what is typed keeps the space before « = »", TestQuickAnswer_Written)
+Test("(quick-answers) the currencies, at fixed rates", TestQuickAnswer_Currencies)
 Test("(quick-answers) an American unit is told", TestQuickAnswer_Variant)
 Test("(quick-answers) a language without words is read in English", TestQuickAnswer_UnknownLanguage)

@@ -854,16 +854,6 @@ function M.build_management(ctx)
 		return commit_word_reset(ConfigKeys.LEAF.MAGIC_KEY_SPACE_ENABLED, "set_magic_key_space_enabled",
 			not magic_key_space)
 	end
-	-- What « = » after a sum or a question does.
-	local answers = { ConfigKeys.COMMAND.TYPED_SUMS, ConfigKeys.COMMAND.QUICK_UNITS }
-	for _, leaf in ipairs(answers) do
-		params_ctx.commands[leaf] = function(mode) return commit_word_reset(leaf, "set_" .. leaf, mode) end
-	end
-	local function current_answer_mode(leaf)
-		local read = ctx.keymap and ctx.keymap["get_" .. leaf]
-		if type(read) == "function" then return read() end
-		return ctx.state[leaf]
-	end
 	-- The Backspace undo and its window, plumbed as the click reset and the idle
 	-- reset: the window is a fixed choice plus a free entry checked by the shared
 	-- value check, which names the declared range in its refusal.
@@ -932,9 +922,12 @@ function M.build_management(ctx)
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_CASCADE_MAX_ARROWS] = current_cascade_max_arrows
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_REMINDER_MODE] = current_reminder_mode
 	params_ctx.state_getters["hotstrings_magic_key_space_enabled"] = function() return magic_key_space == true end
-	for _, leaf in ipairs(answers) do
-		params_ctx.state_getters["hotstrings." .. leaf] = function() return current_answer_mode(leaf) end
-	end
+	-- What « = » after a sum or a question does.
+	require("hotstrings.engine.answer_rows").install(params_ctx, function(leaf)
+		local read = ctx.keymap and ctx.keymap["get_" .. leaf]
+		if type(read) == "function" then return read() end
+		return ctx.state[leaf]
+	end, function(leaf, mode) return commit_word_reset(leaf, "set_" .. leaf, mode) end)
 	params_ctx.state_getters["hotstrings_backspace_restore_enabled"] = function() return backspace_restore_enabled == true end
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS] = current_backspace_restore_window
 	params_ctx.state_getters["hotstrings_click_resets_word"] = function() return click_enabled == true end

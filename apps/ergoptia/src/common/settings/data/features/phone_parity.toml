@@ -86,6 +86,10 @@ ios = { status = "partial", evidence = "ios/core/Settings.swift#families", reaso
 android = { status = "have", evidence = "android/Sum.java#ON = \"sums\"" }
 ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#settings.flag(\"sums\")" }
 
+[rules."hotstrings.quick_currencies"]
+android = { status = "could", reason = "The rule, its data and its cases are shared; the Java port of the keyboard is still to write. The keyboard never uses the Internet: the rates would be those of the version." }
+ios = { status = "could", reason = "The rule, its data and its cases are shared; the Swift port of the keyboard is still to write. The keyboard never uses the Internet: the rates would be those of the version." }
+
 [rules."hotstrings.quick_units"]
 android = { status = "could", reason = "The rule, its data and its cases are shared; the Java port of the keyboard is still to write." }
 ios = { status = "could", reason = "The rule, its data and its cases are shared; the Swift port of the keyboard is still to write." }

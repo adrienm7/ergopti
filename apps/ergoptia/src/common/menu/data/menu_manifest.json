@@ -4278,6 +4278,28 @@
 			]
 		},
 		{
+			"type": "choice",
+			"id": "quick_currencies",
+			"path": "hotstrings.quick_currencies",
+			"i18n": "menu.hotstrings.quick_currencies",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": "offer",
+					"i18n": "menu.hotstrings.typed_sums.offer"
+				},
+				{
+					"value": "write",
+					"i18n": "menu.hotstrings.typed_sums.write"
+				},
+				{
+					"value": "off",
+					"i18n": "menu.hotstrings.typed_sums.off"
+				}
+			]
+		},
+		{
 			"type": "---"
 		},
 		{

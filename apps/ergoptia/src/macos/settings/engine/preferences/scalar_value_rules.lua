@@ -57,6 +57,7 @@ local function listed_rules(deps)
 		end,
 		typed_sums = answer_rule("the result of a typed sum"),
 		quick_units = answer_rule("the answer about units"),
+		quick_currencies = answer_rule("the answer about currencies"),
 		backspace_restore_enabled = function(value)
 			if type(value) == "boolean" then return true end
 			return false, "the Backspace restore is not a boolean"

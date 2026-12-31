@@ -369,6 +369,26 @@
 		{
 			"language": "fr",
 			"typed": "en miles, 10 km =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "en miles, 10 km ça fait combien ? =",
+			"expected": "6,21371 mi"
+		},
+		{
+			"language": "zh",
+			"typed": "10公里，多少英里=",
+			"expected": "6.21371 mi"
+		},
+		{
+			"language": "fr",
+			"typed": "10 km, 5 miles =",
+			"expected": null
+		},
+		{
+			"language": "fr",
+			"typed": "acheter 2 kg de riz, 500 g de sucre =",
 			"expected": null
 		},
 		{
