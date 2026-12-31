@@ -9,7 +9,8 @@ struct FoundRows: View {
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
-		let found = model.finder.find(asked)
+		let exact = model.finder.find(asked)
+		let found = exact.isEmpty ? model.finder.maybe(asked) : exact
 		Section {
 			ForEach(Array(found.enumerated()), id: \.offset) { _, line in
 				let behind = model.finder.behind(line, model.settings)
@@ -30,7 +31,7 @@ struct FoundRows: View {
 				}
 			}
 		} header: {
-			Text(FoundRows.count(found.count)).aroundRows()
+			Text(exact.isEmpty && !found.isEmpty ? Texts.Finder.maybe : FoundRows.count(found.count)).aroundRows()
 		}
 	}
 

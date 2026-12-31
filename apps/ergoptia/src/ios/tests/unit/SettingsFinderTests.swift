@@ -39,6 +39,36 @@ final class SettingsFinderTests: XCTestCase {
 		}
 	}
 
+	/// What people ask, in their words, is among the first results on both phones.
+	func testTheWordsOfTheQuestionsFindTheirSetting() throws {
+		struct Question: Decodable { let query: String, typed: [String], expect: [String] }
+		struct Asked: Decodable { let fr: [Question] }
+		/// How many results stand before one has to slide.
+		let seen = 8
+		let asked = try JSONDecoder().decode(Asked.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases/settings_questions.json")))
+		XCTAssertGreaterThan(asked.fr.count, 25)
+		let finder = SettingsFinder(try catalog())
+		for question in asked.fr {
+			for word in question.typed {
+				let first = finder.find(word).prefix(seen)
+				let isFound = first.contains { line in
+					question.expect.contains { line.id.hasPrefix($0) || $0 == "page:\(line.page)" }
+				}
+				XCTAssertTrue(isFound, "\(question.query) / \(word): \(first.map(\.name))")
+			}
+		}
+	}
+
+	/// Words that no line holds together give the three nearest, never an empty page.
+	func testWhatIsNotFoundGivesTheNearest() throws {
+		let finder = SettingsFinder(try catalog())
+		XCTAssertTrue(finder.find("vibration licorne").isEmpty)
+		let near = finder.maybe("vibration licorne")
+		XCTAssertEqual(near.count, Tuning.Finder.maybe)
+		XCTAssertTrue(near.contains { $0.name.hasPrefix("Vibration") })
+		XCTAssertTrue(finder.maybe("zz").isEmpty)
+	}
+
 	func testALineThatIsHiddenLeadsToWhatHidesIt() throws {
 		let catalog = try catalog()
 		var settings = try Settings(catalog)

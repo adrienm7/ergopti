@@ -79,14 +79,17 @@ function builtPage({ id, title, help, words, part, reason }, given) {
 	const code = isCode(pages[id], system);
 	const placed = (row, when) =>
 		standing({ ...row, when: [...conditions(row.when), ...conditions(when)] }, given);
-	const sections = pages[id].map(({ id: name, title: called, help: says, when, rows }) => ({
-		id: name,
-		title: called,
-		help: says,
-		rows: rows
-			.filter((row) => isHere(row, own))
-			.flatMap((row) => (code ? [drawn(row, nameOf(row))] : placed(row, when)))
-	}));
+	const sections = pages[id].map(
+		({ id: name, title: called, help: says, words: also, when, rows }) => ({
+			id: name,
+			title: called,
+			help: says,
+			words: also,
+			rows: rows
+				.filter((row) => isHere(row, own))
+				.flatMap((row) => (code ? [drawn(row, nameOf(row))] : placed(row, when)))
+		})
+	);
 	return { ...page, isCode: code || undefined, sections };
 }
 

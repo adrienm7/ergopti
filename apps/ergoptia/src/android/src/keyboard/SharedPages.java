@@ -128,7 +128,8 @@ final class SharedPages {
 	void missing(JSONArray lines) throws JSONException {
 		for (int i = 0; lines != null && i < lines.length(); i++) {
 			JSONObject line = lines.getJSONObject(i);
-			if (line.has("reason")) ui.missing(line.getString("label"), line.getString("reason"));
+			String reason = line.optString("reason");
+			if (!reason.isEmpty()) ui.missing(line.getString("label"), reason);
 		}
 	}
 

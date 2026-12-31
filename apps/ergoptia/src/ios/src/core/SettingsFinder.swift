@@ -69,7 +69,7 @@ public struct SettingsFinder: Sendable {
 				section.rows.map {
 					Line(
 						id: $0.id, page: page.id, title: page.title, name: $0.label, help: $0.help ?? "", section: section.title,
-						words: ($0.names ?? []) + ($0.alsoNames ?? []), condition: $0.when, reason: $0.reason)
+						words: ($0.names ?? []) + ($0.alsoNames ?? []) + [section.words ?? ""], condition: $0.when, reason: $0.reason)
 				}
 			}
 		} + others
@@ -105,6 +105,21 @@ public struct SettingsFinder: Sendable {
 			return best.filter { $0.reason == nil } + best.filter { $0.reason != nil }
 		}
 		return []
+	}
+
+	/// The lines that answer best to a part of what was asked, for when nothing holds every word of it.
+	public func maybe(_ asked: String) -> [Line] {
+		let words = SettingsFinder.plain(asked).split(separator: " ").filter { $0.count >= Tuning.Finder.shortestPart }
+		var found: [Line] = []
+		for length in stride(from: Tuning.Finder.longestPart, through: Tuning.Finder.shortestPart, by: -1) {
+			for word in words {
+				for line in find(String(word.prefix(length))) where !found.contains(where: { ($0.id, $0.page) == (line.id, line.page) }) {
+					found.append(line)
+					if found.count == Tuning.Finder.maybe { return found }
+				}
+			}
+		}
+		return found
 	}
 
 	/// How well a line answers, nil when a word is missing.

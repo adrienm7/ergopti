@@ -138,6 +138,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let id: String
 		public let title: String
 		public let help: String?
+		/// The words of every day that find its rows.
+		public let words: String?
 		public let rows: [Row]
 	}
 
