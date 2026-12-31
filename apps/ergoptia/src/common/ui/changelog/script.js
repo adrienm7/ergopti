@@ -102,7 +102,7 @@ var _bridgeSession =
 // Upper bound for one load, from request to data or error. Mirrors
 // release_sources.ui_watchdog_sec in common/updater/data/defaults.json and
 // exceeds the hosts' proxy-resolution plus API plus feed budgets (pinned by
-// tools/test/test-changelog-network-resilience.cjs).
+// {tools.test}/test-changelog-network-resilience.cjs).
 var CHANGELOG_WATCHDOG_MS = 45000;
 // Per-request budget of the browser-preview fetch. Mirrors
 // release_sources.source_timeout_sec in the same defaults file.

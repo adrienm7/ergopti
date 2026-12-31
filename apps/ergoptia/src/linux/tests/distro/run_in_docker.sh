@@ -5,7 +5,7 @@
 # with the repository mounted read-only. The same entry point serves CI and a
 # developer's machine, so a red matrix entry reproduces locally with one line:
 #
-#   apps/ergoptia/src/linux/tests/distro/run_in_docker.sh fedora:latest
+#   <this file> fedora:latest
 #
 # ERGOPTI_E2E_DOCKER_ARGS adds docker-run arguments (a proxy, a CA bundle).
 

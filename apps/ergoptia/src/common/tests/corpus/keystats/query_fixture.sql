@@ -1,7 +1,7 @@
 -- common/tests/corpus/keystats/query_fixture.sql
 --
 -- Realistic keystats rows for the named-query catalogue proof
--- (tools/test/test-keystats-query-catalogue.cjs). Applied after schema.sql and
+-- ({tools.test}/test-keystats-query-catalogue.cjs). Applied after schema.sql and
 -- media_schema.sql. Two devices sync into one database over three days; one
 -- application name carries a quote, an accent and a NUL byte so the CLI
 -- transport (json_quote) is exercised; identical JSON blobs on both devices

@@ -1,5 +1,5 @@
 {
-	"_comment": "Conformance ledger — every shared behaviour a driver suite does NOT exercise, and why. A skip that is only prose is indistinguishable from a skip nobody remembers; each entry below is referenced by id from the skip site itself, and tools/test/test-conformance-skips-declared.cjs fails on a skip with no entry, an entry no skip references, or an entry missing a field.",
+	"_comment": "Conformance ledger — every shared behavior a driver suite does NOT exercise, and why. A skip that is only prose is indistinguishable from a skip nobody remembers; each entry below is referenced by id from the skip site itself, and {tools.test}/test-conformance-skips-declared.cjs fails on a skip with no entry, an entry no skip references, or an entry missing a field.",
 	"_status_values": {
 		"platform_gap": "The driver does not implement the behaviour at all. Closing the gap means writing the feature, not the test.",
 		"by_design": "The behaviour is deliberately somewhere else — another layer owns it, and replaying it here would test the wrong component.",

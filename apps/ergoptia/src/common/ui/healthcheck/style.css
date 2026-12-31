@@ -341,7 +341,7 @@ tr.muted td {
    every size the app opens it at, cannot hold its fixed panes: capped at a
    share of the window, the toolbar was all pinned buttons, and the day log
    option under them could not be reached. The document grows with its
-   content and scrolls instead (tools/test/browser/app-windows-zoom). */
+   content and scrolls instead ({tools.test}/browser/app-windows-zoom). */
 @media (max-width: 25em), (max-height: 18.75em) {
 	html,
 	body {

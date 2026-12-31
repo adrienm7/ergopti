@@ -13,6 +13,20 @@ import stat
 import sys
 import tempfile
 
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel  # noqa: E402  (the generated projection)
+
+sys.path.pop(0)
+
 SOURCE_C = "b1b09d8cb30ca679ef2c51a500006c1fa097d9e871fe2f9bed154cdc6c0484af"
 SOURCE_H = "d5350f97a6a43a99fc520d11dc496de42df7a523e38debf1af865f342439692c"
 NAME = "ergoptia-linux.tar.gz"
@@ -348,7 +362,7 @@ def main():
         "Canonical fixture parent required"
     )
     inputs_ledger = Ledger()
-    source = Path(args.source_root) / "apps/ergoptia/src/linux/updater/native"
+    source = Path(args.source_root) / rel("ergoptia.linux", "updater/native")
     inputs = [
         regular_input(inputs_ledger, source / "archive_publication.c", SOURCE_C, "native-source"),
         regular_input(inputs_ledger, source / "archive_publication.h", SOURCE_H, "native-header"),

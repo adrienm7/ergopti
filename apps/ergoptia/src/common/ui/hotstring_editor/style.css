@@ -1460,7 +1460,7 @@ details.tpl-panel[open] summary::before {
 /* The « saved » notice takes its own line under the list rather than
    floating over it: it stays until the next key, and on a narrow or zoomed
    window it covered a row's text for that long (WCAG 1.4.10,
-   tools/test/browser/app-windows-zoom). Hidden, it stays rendered and flat,
+   {tools.test}/browser/app-windows-zoom). Hidden, it stays rendered and flat,
    so its status region is already in the reader's tree when it shows. */
 #save-toast {
 	align-self: center;

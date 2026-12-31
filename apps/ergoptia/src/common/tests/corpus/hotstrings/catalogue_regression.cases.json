@@ -1,6 +1,6 @@
 {
 	"$schema": "https://ergopti.com/schema/corpus/hotstring_catalogue_regressions.v1.json",
-	"description": "Sentences typed against the SHIPPED hotstring catalogue, with what they must become. Each vector loads every rule of the sections it names together, so a rule firing inside another word shows up; without `sections`, it loads every section « Restore recommended » turns on. tools/test/test-hotstring-catalogue-regressions.cjs replays it through the engine of packages/hotstrings-web, key by key.",
+	"description": "Sentences typed against the SHIPPED hotstring catalogue, with what they must become. Each vector loads every rule of the sections it names together, so a rule firing inside another word shows up; without `sections`, it loads every section « Restore recommended » turns on. {tools.test}/test-hotstring-catalogue-regressions.cjs replays it through the engine of {packages}/hotstrings-web, key by key.",
 	"version": "1.0.0",
 	"field_semantics": {
 		"typed": "The keys, typed one by one; a space or punctuation ends a word, ★ is the magic key.",

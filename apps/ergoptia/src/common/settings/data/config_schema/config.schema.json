@@ -60,7 +60,7 @@
 
 	"$defs": {
 		"meta": {
-			"description": "File metadata. schema_version is the config version the drivers migrate from at boot (common/settings/data/config_schema/migrations.toml; docs/adr/009-config-versioning.md). A file without it is the registry's unstamped_version.",
+			"description": "File metadata. schema_version is the config version the drivers migrate from at boot (common/settings/data/config_schema/migrations.toml; {docs}/adr/009-config-versioning.md). A file without it is the registry's unstamped_version.",
 			"type": "object",
 			"additionalProperties": false,
 			"properties": {

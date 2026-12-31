@@ -1,5 +1,5 @@
 {
-	"_comment": "Closed log vocabulary shared by every driver. reason, phase, log_tag and evidence_field are closed enums: tools/codegen/settings/codegen-contracts-json.cjs projects them into common/core/ports/contracts.json and test-logger-scalars-single-source.cjs fails on any value a driver writes that is not listed here. Adding a value is a deliberate edit of this file, never a regeneration. evidence_record_formatters are the functions whose output an evidence line carries; their name= fields count as evidence fields. Seeded from docs/audits/2026-10-24-log-vocabulary-census.json.",
+	"_comment": "Closed log vocabulary shared by every driver. reason, phase, log_tag and evidence_field are closed enums: {tools.codegen}/settings/codegen-contracts-json.cjs projects them into common/core/ports/contracts.json and test-logger-scalars-single-source.cjs fails on any value a driver writes that is not listed here. Adding a value is a deliberate edit of this file, never a regeneration. evidence_record_formatters are the functions whose output an evidence line carries; their name= fields count as evidence fields. Seeded from {docs.audits}/2026-10-24-log-vocabulary-census.json.",
 	"reason": [
 		"",
 		"above_maximum",
@@ -735,19 +735,19 @@
 	],
 	"evidence_record_formatters": [
 		{
-			"file": "apps/ergoptia/src/common/diagnostics/engine/field_check/report.lua",
+			"file": "{ergoptia.shared}/diagnostics/engine/field_check/report.lua",
 			"function": "M.format_log_line"
 		},
 		{
-			"file": "apps/ergoptia/src/windows/diagnostics/engine/field_run/input_probe.ahk",
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
 			"function": "InputProbe_RowRecord"
 		},
 		{
-			"file": "apps/ergoptia/src/windows/diagnostics/engine/field_run/input_probe.ahk",
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
 			"function": "InputProbe_HookRecord"
 		},
 		{
-			"file": "apps/ergoptia/src/windows/layouts/ui/layout_manager/composer_check.ahk",
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer_check.ahk",
 			"function": "ComposerCheck_LogLine"
 		}
 	],

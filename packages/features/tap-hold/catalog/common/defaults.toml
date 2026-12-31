@@ -30,7 +30,7 @@
 # ids (left_ctrl/left_control, left_alt/left_option), with the SAME delay (none
 # of them ships a delay of its own: every key follows the one global delay, the
 # timing registry's tap_hold.default_activation_ms, until the user gives it one;
-# tools/test/test-tap-hold-threshold-parity.cjs pins the model) and in places
+# {tools.test}/test-tap-hold-threshold-parity.cjs pins the model) and in places
 # different actions — caps_lock holds ctrl under
 # [tap_hold.*] and cmd under [hs_tap_hold]. The shipped actions are a maintainer
 # decision recorded in the audit entry PAR-17; until it is taken, a change to one
@@ -254,7 +254,7 @@ hold_modifier = "alt"
 # It replaces three lists that each claimed to mirror a menu-manifest key,
 # `tap_hold_keys_catalog`, that never existed: Windows' _TH_KeyDefs, Linux's
 # KEY_ORDER and a macOS fallback whose `action = true`, meant as `fn = true`,
-# put Fn under the right hand. tools/test/test-tap-hold-key-catalog-single-source.cjs
+# put Fn under the right hand. {tools.test}/test-tap-hold-key-catalog-single-source.cjs
 # holds each column to its engine and each tray to this table.
 #
 # The Copilot key and the Menu key follow Right Ctrl, the place they take on

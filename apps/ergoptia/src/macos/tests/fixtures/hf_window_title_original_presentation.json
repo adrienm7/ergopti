@@ -29,7 +29,7 @@
 		"ja",
 		"ko"
 	],
-	"locale_order_sha256": "6af58e926745116893bcf770840bdc337dce67e053cda564b9ba987cbff56439",
+	"locale_order_sha256": "2185888b970ea52df57c2143b390e5b42db25d182388e6b347f74168e963e34a",
 	"locales": {
 		"da": {
 			"original_hf_native_label": "HuggingFace-login",

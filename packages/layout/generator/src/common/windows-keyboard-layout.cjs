@@ -1032,7 +1032,7 @@ function generate(canonical, context) {
 	const name = context.spec.dll_name;
 	const files = new Map();
 	// The C sources hold the six standard columns; a layout with Kana, Roya or Loya
-	// bits gets its DLL from the source (tools/kbd-dll.cjs), not from these.
+	// bits gets its DLL from the source ({tools}/kbd-dll.cjs), not from these.
 	if (bits.length)
 		return { model, files, klc: renderKlc(model, { ...context, fileName: `${name}.klc` }) };
 	files.set(`${name}.c`, renderC(model, { ...context, fileName: `${name}.c` }));

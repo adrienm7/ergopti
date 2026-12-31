@@ -13,7 +13,7 @@
 // ====================================
 
 // Delays of this page. A page script cannot read the timing registry, so each copy
-// is pinned to its [ui] key by tools/test/test-keystats-timings-single-source.cjs.
+// is pinned to its [ui] key by {tools.test}/test-keystats-timings-single-source.cjs.
 const FOCUS_DELAY_MS = 80; // [ui] hotstring_editor_focus_delay_ms
 const EDIT_FOCUS_DELAY_MS = 50; // [ui] hotstring_editor_edit_focus_delay_ms
 const ADD_ENTRY_DELAY_MS = 300; // [ui] hotstring_editor_add_entry_delay_ms
@@ -27,7 +27,7 @@ let TRIGGER_CHAR = '★';
 let STAR = '★';
 // The magic key as every UI shows it, « ★ (ù) » for another character
 // (common/hotstrings/data/magic_key.json display_format, pinned by
-// tools/test/test-magic-key-rules.cjs): never a bare ★ for another character,
+// {tools.test}/test-magic-key-rules.cjs): never a bare ★ for another character,
 // never that character alone.
 const MAGIC_KEY_DISPLAY_FORMAT = '★ ({char})';
 
@@ -1870,7 +1870,7 @@ function setDefaultPrio(value) {
 // ====================================
 // ====================================
 
-// The template language (packages/features/hotstrings/docs/hotstring-templates.md): the engine port and
+// The template language ({hotstrings}/docs/hotstring-templates.md): the engine port and
 // the picker model are built over the one registry, so the panel below lists
 // exactly what the drivers understand.
 const TPL_PANEL_KEY = 'ergopti.hotstring_editor.template_panel_open';

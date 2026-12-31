@@ -184,7 +184,7 @@
 						"name": "METRICS",
 						"kind": "value",
 						"signature": "METRICS",
-						"description": "Every metric: unit, direction and what it is a share of. The definitions\nare in packages/analysis/analyzer/docs/layout-analysis.md.",
+						"description": "Every metric: unit, direction and what it is a share of. The definitions\nare in {analyzer}/docs/layout-analysis.md.",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -195,7 +195,7 @@
 						"name": "GRADES",
 						"kind": "value",
 						"signature": "GRADES",
-						"description": "The graded costs (score_weights.json « grades », maintainer 2026-11-21):\neach factor table scales its metric's weight by the kind of event. An\nSFB by the rows its finger crosses (same row, one row, two or more); a\nrow jump (two fingers of one hand on different rows) by how far apart\nthe fingers are (adjacent, one finger between, index and pinky) times\nthe rows it crosses (one, two or more); the travel by the finger that\nmoves. Two tables are not factors (GRADE_KINDS): the alternation reward\non or off, and hand_run's progressive scale (the multiplier of a\nkeystroke by the length of the same-hand run it is in, one per length\nup to the last, then a linear growth). The definitions are in\npackages/analysis/analyzer/docs/layout-analysis.md, « Graded costs ».",
+						"description": "The graded costs (score_weights.json « grades », maintainer 2026-11-21):\neach factor table scales its metric's weight by the kind of event. An\nSFB by the rows its finger crosses (same row, one row, two or more); a\nrow jump (two fingers of one hand on different rows) by how far apart\nthe fingers are (adjacent, one finger between, index and pinky) times\nthe rows it crosses (one, two or more); the travel by the finger that\nmoves. Two tables are not factors (GRADE_KINDS): the alternation reward\non or off, and hand_run's progressive scale (the multiplier of a\nkeystroke by the length of the same-hand run it is in, one per length\nup to the last, then a linear growth). The definitions are in\n{analyzer}/docs/layout-analysis.md, « Graded costs ».",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -266,7 +266,7 @@
 						"name": "ACCESS_WEIGHTS",
 						"kind": "value",
 						"signature": "ACCESS_WEIGHTS",
-						"description": "The access weights: the costs of the way a character is reached (a held\nShift or AltGr, the AltGr layer, a dead key's extra press). The choice\nof ways reads the user's own (the other keystroke metrics choose by the\ndefaults), so an edit of one of them analyses again, and rescore()\nrefuses it (packages/analysis/analyzer/docs/layout-analysis.md, « Ways of typing »).",
+						"description": "The access weights: the costs of the way a character is reached (a held\nShift or AltGr, the AltGr layer, a dead key's extra press). The choice\nof ways reads the user's own (the other keystroke metrics choose by the\ndefaults), so an edit of one of them analyses again, and rescore()\nrefuses it ({analyzer}/docs/layout-analysis.md, « Ways of typing »).",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -1302,7 +1302,7 @@
 						"name": "markIndex",
 						"kind": "function",
 						"signature": "markIndex(total, reference)",
-						"description": "The mark of a total: an index on QWERTY, like Alt Alpha Ranker's\n(maintainer, 2026-11-24; packages/analysis/analyzer/docs/layout-analysis.md, « Mark »).\nA layout's cost is minus its total (the penalties less the rewards, in\npoints), and the mark is 100 × (2 − cost / QWERTY's cost) on the same\ncorpus, board and settings: QWERTY reads 100, a layout costing 23 %\nless than QWERTY reads 123, one costing nothing reads 200, and a net\nreward reads above 200, with no ceiling. The index is linear in the\ntotal, so it ranks as the total does and its differences are points\nscaled by one number; a ratio of costs would not survive a cost at or\nbelow 0, which the best layouts approach.",
+						"description": "The mark of a total: an index on QWERTY, like Alt Alpha Ranker's\n(maintainer, 2026-11-24; {analyzer}/docs/layout-analysis.md, « Mark »).\nA layout's cost is minus its total (the penalties less the rewards, in\npoints), and the mark is 100 × (2 − cost / QWERTY's cost) on the same\ncorpus, board and settings: QWERTY reads 100, a layout costing 23 %\nless than QWERTY reads 123, one costing nothing reads 200, and a net\nreward reads above 200, with no ceiling. The index is linear in the\ntotal, so it ranks as the total does and its differences are points\nscaled by one number; a ratio of costs would not survive a cost at or\nbelow 0, which the best layouts approach.",
 						"params": [
 							{
 								"name": "total",
@@ -3395,7 +3395,7 @@
 						"name": "incrementalObjective",
 						"kind": "function",
 						"signature": "incrementalObjective(engine, tables, analysis)",
-						"description": "The engine's global score as the objective, scored incrementally\n(LAYOUT_ANALYSIS.scoreSession): a swap walks only the n-grams of the\ncharacters it moves. The search tells it which layout it keeps\n(objective.accept), and each later layout is scored against that one.\nEqual to engineObjective up to float rounding (the property test of\ntools/test/test-layout-optimizer.cjs).",
+						"description": "The engine's global score as the objective, scored incrementally\n(LAYOUT_ANALYSIS.scoreSession): a swap walks only the n-grams of the\ncharacters it moves. The search tells it which layout it keeps\n(objective.accept), and each later layout is scored against that one.\nEqual to engineObjective up to float rounding (the property test of\n{tools.test}/test-layout-optimizer.cjs).",
 						"params": [
 							{
 								"name": "engine",

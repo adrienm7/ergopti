@@ -30,7 +30,7 @@ const config = {
 				base
 			},
 			// The site's source and public folders come from manifest/paths.json, so a
-			// folder move (tools/maintainer/move-folder.cjs) needs no edit here.
+			// folder move ({tools.maintainer}/move-folder.cjs) needs no edit here.
 			files: {
 				src: repoPaths.rel('site'),
 				// The public tree predev and prebuild assemble from the manifest's

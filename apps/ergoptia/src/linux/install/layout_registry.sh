@@ -11,7 +11,7 @@
 
 # The registry folder below a driver root: the "folder" of the registry settings
 # in common/layouts/data/defaults.json, which
-# tools/test/test-linux-install-layout-registry.cjs keeps equal to this value.
+# {tools.test}/test-linux-install-layout-registry.cjs keeps equal to this value.
 LAYOUT_REGISTRY_FOLDER="packages/layout/layouts/catalog/common"
 LAYOUT_REGISTRY_INDEX="index.json"
 
