@@ -1,0 +1,79 @@
+From aecb6cae2c18c6d64f74e71a02adca1a571735cd Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:33:37 +0000
+Subject: [PATCH] fix(mutation): give the Windows core lots the tests of the
+ packages
+
+The former core-windows configuration was widened by 9e0ac5906f after its split:
+the four lots it became still left those tests out. The equivalents of fs and text
+had met their own two folders alone; they now meet every test of the packages.
+---
+ tools/mutation/modules/core-windows-fs-text.mutation.json    | 1 +
+ tools/mutation/modules/core-windows-lifecycle.mutation.json  | 5 +++++
+ tools/mutation/modules/core-windows-net-logger.mutation.json | 5 +++++
+ tools/mutation/modules/core-windows-ui.mutation.json         | 5 +++++
+ 4 files changed, 16 insertions(+)
+
+diff --git a/tools/mutation/modules/core-windows-fs-text.mutation.json b/tools/mutation/modules/core-windows-fs-text.mutation.json
+index 93383b4918..ec77f1001a 100644
+--- a/tools/mutation/modules/core-windows-fs-text.mutation.json
++++ b/tools/mutation/modules/core-windows-fs-text.mutation.json
+@@ -6,6 +6,7 @@
+ 			"mutate": ["{ergoptia.windows}/core/fs/**/*.ahk", "{ergoptia.windows}/core/text/**/*.ahk"],
+ 			"tests": [
+ 				"{ergoptia.windows}/tests/unit/**/*.ahk",
++				"{packages}/**/tests/windows/unit/**/*.ahk",
+ 				"!{ergoptia.windows}/tests/unit/core/process/**"
+ 			]
+ 		}
+diff --git a/tools/mutation/modules/core-windows-lifecycle.mutation.json b/tools/mutation/modules/core-windows-lifecycle.mutation.json
+index b00e6f87ae..2bcdd01da8 100644
+--- a/tools/mutation/modules/core-windows-lifecycle.mutation.json
++++ b/tools/mutation/modules/core-windows-lifecycle.mutation.json
+@@ -6,6 +6,11 @@
+ 			"mutate": ["{ergoptia.windows}/core/lifecycle/**/*.ahk"],
+ 			"tests": [
+ 				"{ergoptia.windows}/tests/unit/**/*.ahk",
++				"{ai.package}/tests/windows/unit/prediction/bridge/test_bridge_initial_state.ahk",
++				"{ai.package}/tests/windows/unit/tooltip/*.ahk",
++				"{gestures}/tests/windows/unit/engine/test_restart_result_zero_is_success.ahk",
++				"{hotstrings}/tests/windows/unit/engine/engine/test_marker_substituted_in_replacement.ahk",
++				"{keyboard.package}/tests/windows/unit/engine/keys/test_timings_config.ahk",
+ 				"!{ergoptia.windows}/tests/unit/core/process/**"
+ 			]
+ 		}
+diff --git a/tools/mutation/modules/core-windows-net-logger.mutation.json b/tools/mutation/modules/core-windows-net-logger.mutation.json
+index 45a9641ddb..9bb94d01cd 100644
+--- a/tools/mutation/modules/core-windows-net-logger.mutation.json
++++ b/tools/mutation/modules/core-windows-net-logger.mutation.json
+@@ -13,6 +13,11 @@
+ 			],
+ 			"tests": [
+ 				"{ergoptia.windows}/tests/unit/**/*.ahk",
++				"{ai.package}/tests/windows/unit/prediction/bridge/test_bridge_initial_state.ahk",
++				"{ai.package}/tests/windows/unit/tooltip/*.ahk",
++				"{gestures}/tests/windows/unit/engine/test_restart_result_zero_is_success.ahk",
++				"{hotstrings}/tests/windows/unit/engine/engine/test_marker_substituted_in_replacement.ahk",
++				"{keyboard.package}/tests/windows/unit/engine/keys/test_timings_config.ahk",
+ 				"!{ergoptia.windows}/tests/unit/core/process/**"
+ 			]
+ 		}
+diff --git a/tools/mutation/modules/core-windows-ui.mutation.json b/tools/mutation/modules/core-windows-ui.mutation.json
+index e28dcd92bf..df94925e78 100644
+--- a/tools/mutation/modules/core-windows-ui.mutation.json
++++ b/tools/mutation/modules/core-windows-ui.mutation.json
+@@ -6,6 +6,11 @@
+ 			"mutate": ["{ergoptia.windows}/core/ui/**/*.ahk"],
+ 			"tests": [
+ 				"{ergoptia.windows}/tests/unit/**/*.ahk",
++				"{ai.package}/tests/windows/unit/prediction/bridge/test_bridge_initial_state.ahk",
++				"{ai.package}/tests/windows/unit/tooltip/*.ahk",
++				"{gestures}/tests/windows/unit/engine/test_restart_result_zero_is_success.ahk",
++				"{hotstrings}/tests/windows/unit/engine/engine/test_marker_substituted_in_replacement.ahk",
++				"{keyboard.package}/tests/windows/unit/engine/keys/test_timings_config.ahk",
+ 				"!{ergoptia.windows}/tests/unit/core/process/**"
+ 			]
+ 		}
+-- 
+2.43.0
+
