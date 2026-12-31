@@ -44,7 +44,7 @@
 function switch_tab(tab_name) {
 	app_state.current_tab = tab_name;
 
-	// The shown table's tab reads as selected, not by its colour alone (WCAG
+	// The shown table's tab reads as selected, not by its color alone (WCAG
 	// 1.4.1, 4.1.2), and is the one stop of the tab list (roving tabindex).
 	document.querySelectorAll('.tabs .tab-btn').forEach((btn) => {
 		const shown = btn.getAttribute('data-tab') === tab_name;
@@ -332,11 +332,11 @@ function gradient_color(value, stops) {
 }
 
 /**
- * The gradient colour as table text: mixed with --hue-ink-base by
+ * The gradient color as table text: mixed with --hue-ink-base by
  * --hue-ink-shade (style.css), black on the light appearance and white on
  * the dark one, so every stop holds 7:1 on the table (WCAG 1.4.6).
- * @param {string} color - A CSS colour from gradient_color.
- * @returns {string} A CSS colour.
+ * @param {string} color - A CSS color from gradient_color.
+ * @returns {string} A CSS color.
  */
 function gradient_ink(color) {
 	return `color-mix(in srgb, ${color}, var(--hue-ink-base) var(--hue-ink-shade))`;
@@ -712,7 +712,7 @@ function render_current_tab() {
 	} else if (app_state.current_tab === 'w') {
 		// For words, a repetition is the same word appearing twice consecutively.
 		// Word bigrams are stored in w_bg with a space separator (the actual separator
-		// key — space, tab, enter — is normalised away when the pair is logged).
+		// key — space, tab, enter — is normalized away when the pair is logged).
 		const wb_dict = app_state.data.w_bg || {};
 		data_arr.forEach((item) => {
 			const rep_key = item.key + ' ' + item.key;
@@ -857,7 +857,7 @@ const HEAT_KEY_POWER = 0.4;
  * view's hue, deeper with the count.
  * @param {number} count
  * @param {number} most - The largest count of the board.
- * @returns {{fill: string, ink: string}} CSS colours of the key and its label.
+ * @returns {{fill: string, ink: string}} CSS colors of the key and its label.
  */
 function heat_key_paint(count, most) {
 	if (!count) return { fill: 'var(--scale-card)', ink: 'var(--scale-muted)' };
@@ -1106,10 +1106,10 @@ function render_kc_heatmap(kc_data_arr) {
 }
 
 // Widths of the heatmap's non-standard keys, in key units, and the side each
-// wide key grows from its KEY_POSITIONS centre (state.js): « right » ends where
+// wide key grows from its KEY_POSITIONS center (state.js): « right » ends where
 // the next 1u key's half ends, « left » starts where the previous one's does,
-// « stretch » fills the gap between two neighbours (the space bar), any other
-// is centred. The right Shift ends with Return and Backspace.
+// « stretch » fills the gap between two neighbors (the space bar), any other
+// is centered. The right Shift ends with Return and Backspace.
 const HEATMAP_WIDE_KEYS = Object.freeze({
 	36: 1.5, // return — its upper row, the L's lower row from \ to its right edge
 	48: 1.5, // tab
@@ -1132,7 +1132,7 @@ const HEATMAP_ANCHORS = Object.freeze({
 	49: 'stretch',
 	54: 'left'
 });
-// The space bar's neighbours: cmd-L and cmd-R.
+// The space bar's neighbors: cmd-L and cmd-R.
 const HEATMAP_SPACE_BETWEEN = Object.freeze(['55', '54']);
 
 // The labels a key's cap shows instead of its name: the symbols printed on a
@@ -1635,7 +1635,7 @@ function render_table() {
 		// Apply search filter using enriched searchable key so special characters
 		// like NBSP, NNBSP, and [BS] can be found by typing their alias names.
 		// Case sensitivity follows the dedicated toggle button — when active, "e"
-		// must not match "Enter" and capitalised aliases are preserved verbatim.
+		// must not match "Enter" and capitalized aliases are preserved verbatim.
 		const case_sensitive_search = !!document
 			.getElementById('btn_case_sensitive')
 			?.classList.contains('active');
@@ -1879,7 +1879,7 @@ function render_table() {
 }
 
 /**
- * Renders admitted semantic media as labelled rows from the daily manifest.
+ * Renders admitted semantic media as labeled rows from the daily manifest.
  * Live ngrams are intentionally absent: the manifest already owns today's
  * media aggregates. These identities change no keyboard geometry/text metrics.
  */

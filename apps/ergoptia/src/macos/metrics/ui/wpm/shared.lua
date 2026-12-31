@@ -10,8 +10,8 @@
 --- 2. Live Color Pipeline: The source_variant (= TOML group name) is passed
 ---    directly to hotstrings_config.resolve() so the widget color always matches
 ---    the group's _meta.color + any user override. "llm" and the canon's
----    [neutral_sources] take the canon's own colours.
---- 3. Nothing restated: every colour, the neutral sources and the label come
+---    [neutral_sources] take the canon's own colors.
+--- 3. Nothing restated: every color, the neutral sources and the label come
 ---    from common/metrics/data/wpm_widget/constants.toml through the shared model
 ---    (common/metrics/engine/wpm_widget_model.lua), which the Linux driver runs too.
 --- ==============================================================================
@@ -35,7 +35,7 @@ local WPMModel = require("metrics.engine.wpm_widget_model")
 
 local LOG = "wpm_shared"
 
--- The shared canon, read once. Its colours, its neutral sources and its
+-- The shared canon, read once. Its colors, its neutral sources and its
 -- fallback accent used to be restated here as literals that had to be kept
 -- "byte-identical" with the TOML by hand.
 local _canon = nil
@@ -59,8 +59,8 @@ local function ledger()
 	return require("metrics.engine.wpm.ledger").get(require("core.fs.adapters.file_system").read, Paths.shared)
 end
 
---- A hotstring group's colour: its TOML _meta.color plus any user override.
---- A dictionary source takes its category's colour (WPMModel.colour_group).
+--- A hotstring group's color: its TOML _meta.color plus any user override.
+--- A dictionary source takes its category's color (WPMModel.colour_group).
 --- @param group string
 --- @return string|nil
 function M.resolve_group_hex(group)

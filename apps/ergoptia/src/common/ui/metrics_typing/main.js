@@ -29,7 +29,7 @@ document.addEventListener('i18n:applied', () => {
 		window.keycode_layout = name_keycode_layout(window.keycode_layout_source, window.driver_meta);
 });
 
-/** Chart.js's own grey for ticks and labels is nearly invisible on a dark page. */
+/** Chart.js's own gray for ticks and labels is nearly invisible on a dark page. */
 function set_chart_ink() {
 	if (typeof Chart === 'undefined') return;
 	Chart.defaults.color = ThemeTokens.color('metrics-text-muted');

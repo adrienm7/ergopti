@@ -469,7 +469,7 @@
 		"apps/ergoptia/src/common/ui/layout_editor_window/style.css": {
 			"lab": 2
 		},
-		"apps/ergoptia/src/common/ui/metrics_typing/state.js": {
+		"packages/services/metrics/src/web/pages/metrics_typing/state.js": {
 			"app": 1
 		},
 		"apps/ergoptia/src/common/ui/onboarding/index.html": {
@@ -612,7 +612,7 @@
 		"apps/ergoptia/src/linux/menu/ui/ergopti_studio.lua": {
 			"lab": 5
 		},
-		"apps/ergoptia/src/linux/metrics/ui/wpm/tray_readout.lua": {
+		"packages/services/metrics/src/linux/ui/wpm/tray_readout.lua": {
 			"app": 2
 		},
 		"apps/ergoptia/src/linux/platform/desktop_focus/gnome/extension.js": {
@@ -1437,10 +1437,10 @@
 		"apps/ergoptia/src/macos/menu/ui/init.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/init.lua": {
+		"packages/services/metrics/src/macos/ui/metrics_typing/init.lua": {
 			"lab": 1
 		},
-		"apps/ergoptia/src/macos/metrics/ui/wpm/widget.lua": {
+		"packages/services/metrics/src/macos/ui/wpm/widget.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/onboarding/adapters/accessibility_permission.lua": {
@@ -2124,7 +2124,7 @@
 		"apps/ergoptia/src/windows/menu/ui/tray_menu.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk": {
+		"packages/services/metrics/src/windows/ui/wpm/tray_readout.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/onboarding/ui/finish.ahk": {

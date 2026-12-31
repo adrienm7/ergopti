@@ -36,7 +36,7 @@ const { shared, sharedRel } = require('../../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '../../..');
 const OUT_PATH = path.resolve(
 	ROOT,
-	repoPaths.rel('lab.ui', 'metrics_typing/_generated/keycode_data.js')
+	repoPaths.rel('metrics', '_generated/web/metrics_typing/keycode_data.js')
 );
 const AZERTY_JSON_PATH = shared('layouts/data/keycodes/azerty.json');
 const AZERTY_JSON_REL = sharedRel('layouts/data/keycodes/azerty.json');

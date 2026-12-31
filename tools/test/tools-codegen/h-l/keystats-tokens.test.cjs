@@ -21,7 +21,7 @@ const SCRIPT = `${repoPath('{tools.codegen}')}/metrics/codegen-keystats-tokens.c
 const SOURCE = `${repoPath('{ergoptia.shared}')}/metrics/data/keystats_tokens.json`;
 const LUA = `${repoPath('{metrics}')}/_generated/privacy/tokens_data.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/keystats_tokens.ahk`;
-const JS = `${repoPath('{lab.ui}')}/metrics_typing/_generated/keystats_tokens.js`;
+const JS = `${repoPath('{metrics}')}/_generated/web/metrics_typing/keystats_tokens.js`;
 const OUTPUTS = [LUA, AHK, JS];
 
 const DATA = {

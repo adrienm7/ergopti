@@ -1126,8 +1126,8 @@ Séance 2 (extraction UI partagée + branchement HS) :
 
 - `apps/ergoptia/src/common/metrics/data/db/schema.sql` — DDL canonique.
 - `apps/ergoptia/src/common/metrics/data/db/migrations/0001_initial.sql`.
-- `apps/ergoptia/src/common/ui/metrics_apps/{index.html,*.js,style.css}`.
-- `apps/ergoptia/src/common/ui/metrics_typing/{index.html,*.js,style.css,README.md}`.
+- `packages/services/metrics/src/web/pages/metrics_apps/{index.html,*.js,style.css}`.
+- `packages/services/metrics/src/web/pages/metrics_typing/{index.html,*.js,style.css,README.md}`.
 - `apps/ergoptia/src/common/scripts/data_sql_parser.lua` — utilitaire
   partagé pour parser les batches data.sql (utilisé par le replay HS,
   servira aussi côté AHK).

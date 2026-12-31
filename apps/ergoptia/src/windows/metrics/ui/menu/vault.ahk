@@ -62,7 +62,7 @@ _KL_VaultMenu_CodeAnswered(CopyLabel, OnCopy, OnClosed, Label) {
 	OnClosed.Call()
 }
 
-; @returns {String} The typed text, "" when cancelled.
+; @returns {String} The typed text, "" when canceled.
 _KL_VaultMenu_Ask(Title, Question) {
 	Answer := Ui_InputBox(Question, Title, "w440 h140")
 	return Answer.Result == "OK" ? Answer.Value : ""

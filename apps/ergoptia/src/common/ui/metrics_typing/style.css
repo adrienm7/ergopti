@@ -19,7 +19,7 @@
 	--text-muted: var(--theme-metrics-text-muted);
 	--accent: var(--theme-accent);
 	--border: var(--theme-metrics-border);
-	/* A key chip: the accent's ink on the table heads' grey; a control key in red. */
+	/* A key chip: the accent's ink on the table heads' gray; a control key in red. */
 	--mono-bg: var(--scale-head);
 	--mono-color: var(--scale-blue-ink);
 	--control-ink: var(--scale-red-ink);
@@ -245,7 +245,7 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	margin: 0.625rem 0;
 }
 
-/* A value with its information mark: one centred row (the row was a box
+/* A value with its information mark: one centered row (the row was a box
    inside the value; the value is that row now). */
 .stat-value.stat-value-tip {
 	align-items: center;
@@ -309,7 +309,7 @@ input[type='date']::-webkit-datetime-edit-year-field {
 .trend-svg.up,
 .trend-svg.down,
 .trend-svg.stable {
-	/* The card's own colour: white vanished on the light cards (WCAG 1.4.11). */
+	/* The card's own color: white vanished on the light cards (WCAG 1.4.11). */
 	color: inherit;
 }
 

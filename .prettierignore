@@ -230,6 +230,14 @@ tools/data/check-scans.json
 **/common/layouts/engine/emulation/
 **/common/layouts/engine/layers/
 **/windows/layouts/native/
+**/macos/metrics/ui/
+**/linux/metrics/ui/
+**/windows/metrics/ui/
+**/common/ui/metrics_typing/
+**/common/ui/metrics_typing/_generated/
+**/common/ui/metrics_apps/
+**/common/ui/metrics_answer_parts.js
+**/common/ui/metrics_numbers.js
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/common/shortcuts/data/actions/
 **/common/tests/corpus/hotstrings/

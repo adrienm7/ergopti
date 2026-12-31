@@ -41,7 +41,7 @@ const METRICS_GENERATORS = [
 		outputs: [
 			'{metrics}/_generated/privacy/tokens_data.lua',
 			'{ergoptia.windows}/_generated/keystats_tokens.ahk',
-			'{ergoptia.shared}/ui/metrics_typing/_generated/keystats_tokens.js'
+			'{metrics}/_generated/web/metrics_typing/keystats_tokens.js'
 		]
 	}
 ];

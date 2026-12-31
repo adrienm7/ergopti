@@ -19,7 +19,7 @@ const { makeTree } = require('../helpers/script-tree-native.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-keycode-data-js.cjs`;
 const DATA = `${repoPath('{ergoptia.shared}')}/layouts/data/keycodes`;
-const OUTPUT = `${repoPath('{lab.ui}')}/metrics_typing/_generated/keycode_data.js`;
+const OUTPUT = `${repoPath('{metrics}')}/_generated/web/metrics_typing/keycode_data.js`;
 
 const KEYS = [
 	{ kc: 0, finger: 'left_pinky', home: true, hand: 'left', azerty: 'q' },

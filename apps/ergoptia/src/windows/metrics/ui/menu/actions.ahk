@@ -361,7 +361,7 @@ ToggleMetricsEnabled() {
 
 	; Enabling — explicit warning, OK is the dangerous action. The metrics
 	; folder lives under the user-resolved _ConfigDir (paths.toml override
-	; honoured) so the displayed path matches reality, even when the user
+	; honored) so the displayed path matches reality, even when the user
 	; has relocated their config.
 	global _ConfigDir
 	metrics_path := KL_MetricsDirFor(_ConfigDir)

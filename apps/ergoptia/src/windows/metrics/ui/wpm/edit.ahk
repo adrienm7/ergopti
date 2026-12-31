@@ -84,7 +84,7 @@ WPMWidget_EffectiveScale() {
 WPMWidget_Px(Length) => Round(Length * WPMWidget.scale)
 
 ; A believable typing speed while the widget is placed: a slow swell with two
-; quicker ripples, inside the canon's centre ± swing. Mirrors
+; quicker ripples, inside the canon's center ± swing. Mirrors
 ; wpm_widget_model.simulated_wpm.
 ; @param Seconds {Number} Any origin.
 ; @returns {Integer}
@@ -126,7 +126,7 @@ WPMWidget_SetEditing(On) {
 	return true
 }
 
-; The bar's done button: ends the edit and unticks the menu row.
+; The bar's done button: ends the edit and unchecks the menu row.
 _WPMWidget_EditDone(*) {
 	if WPMWidget_SetEditing(false)
 		_MET_RebuildWidgetMenu()

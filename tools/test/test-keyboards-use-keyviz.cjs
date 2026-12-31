@@ -51,6 +51,7 @@ const VIDEO = repoPaths.rel('video');
 const ANALYZER = repoPaths.rel('analyzer');
 const OPTIMIZER = repoPaths.rel('optimizer');
 const ERGOTYPE = repoPaths.rel('ergotype');
+const METRICS = repoPaths.rel('metrics');
 
 // The sources that draw what a reader sees: the shared UI, the Lab, the site,
 // the video, and the web part of every package (its common part reads and
@@ -153,7 +154,7 @@ const DISPLAYS = Object.freeze([
 	},
 	{
 		id: 'app-typing-heatmap',
-		file: `${LAB_UI}/metrics_typing/table.js`,
+		file: `${METRICS}/src/web/pages/metrics_typing/table.js`,
 		mounts: /\bwindow\.KEYVIZ\b[\s\S]*\brenderSvg\(/,
 		pages: [`${LAB_UI}/metrics_typing/index.html`],
 		page: [

@@ -19,11 +19,11 @@ Refresh rates, the color hold and the idle hide are timings, and live in
 
 ## Driver implementations
 
-| Driver  | Consumer                                                                                                        |
-| ------- | --------------------------------------------------------------------------------------------------------------- |
-| macOS   | `macos/metrics/ui/wpm/{wpm_widget,wpm_menubar,shared}.lua` through `common/metrics/engine/wpm_widget_model.lua` |
-| Linux   | `linux/metrics/ui/wpm/{widget,tray_readout}.lua` through `common/metrics/engine/wpm_widget_model.lua`           |
-| Windows | `windows/metrics/ui/wpm/config.ahk` (`WPMWidget_LoadSharedConst`)                                               |
+| Driver  | Consumer                                                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS   | `packages/services/metrics/src/macos/ui/wpm/{wpm_widget,wpm_menubar,shared}.lua` through `common/metrics/engine/wpm_widget_model.lua` |
+| Linux   | `packages/services/metrics/src/linux/ui/wpm/{widget,tray_readout}.lua` through `common/metrics/engine/wpm_widget_model.lua`           |
+| Windows | `packages/services/metrics/src/windows/ui/wpm/config.ahk` (`WPMWidget_LoadSharedConst`)                                               |
 
 The two Lua drivers also share every decision the readouts make — colors per
 source, the graph's curve, when to show, the default place — in
