@@ -8,8 +8,11 @@
  * script from its own file over doubles of what only Windows has.
  *
  * FEATURES & RATIONALE:
- * 1. Skipped on a real Windows: a call a double missed would write its registry
- *    or its System32. The tests that need the real one stand on their own.
+ * 1. On a real Windows only the tests of ON_WINDOWS run, under Windows PowerShell
+ *    5.1, which is what the application starts there: they ask it for nothing, and
+ *    judge what .NET Framework and its parser make of an address. In the others a
+ *    call a double missed would write the registry or System32, and most doubles
+ *    need what 5.1 does not have (libc, /proc, the .NET of today).
  * 2. A test ends with « PASS »: one that stopped early with status 0 is red.
  * ==============================================================================
  */
@@ -24,18 +27,35 @@ const path = require('node:path');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 
 const FOLDER = path.join(__dirname, 'windows_scripts');
-const TOGETHER = Math.max(1, Math.min(4, os.availableParallelism()));
+const ON_WINDOWS = [
+	'test_network_route_plan.ps1',
+	'test_network_routes.ps1',
+	'test_network_rules.ps1'
+];
+// One of them gives a lookup little time: on Windows it shares its host with no other.
+const TOGETHER =
+	process.platform === 'win32' ? 1 : Math.max(1, Math.min(4, os.availableParallelism()));
+
+/** The PowerShell that runs the tests here, and what it needs around it. */
+function host(compiled) {
+	if (process.platform !== 'win32')
+		return { program: 'pwsh', env: { ERGOPTI_COMPILED_DOUBLES: compiled } };
+	const home = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0');
+	// Started below a PowerShell 7, 5.1 would inherit the folder of modules it cannot load.
+	const env = { PSModulePath: path.join(home, 'Modules'), ERGOPTI_SCRIPT_TEST_ASKS_NOTHING: '1' };
+	return { program: path.join(home, 'powershell.exe'), env };
+}
 
 /** Runs one test; resolves with what is wrong with it, or null. */
-function run(file, compiled) {
+function run(file, { program, env: around }) {
 	const args = ['-NoProfile', '-NonInteractive', '-File', path.join(FOLDER, file)];
 	return new Promise((resolve, reject) => {
 		const env = {
 			...process.env,
 			POWERSHELL_TELEMETRY_OPTOUT: '1',
-			ERGOPTI_COMPILED_DOUBLES: compiled
+			...around
 		};
-		const child = spawn('pwsh', args, { timeout: HANG_BOUND_MS, env });
+		const child = spawn(program, args, { timeout: HANG_BOUND_MS, env });
 		const said = [];
 		for (const stream of [child.stdout, child.stderr]) stream.on('data', (part) => said.push(part));
 		child.on('error', reject);
@@ -47,12 +67,10 @@ function run(file, compiled) {
 }
 
 async function main() {
-	if (process.platform === 'win32') {
-		console.log('[SKIP] These tests stand for a Windows; a real one has its own.');
-		return;
-	}
-	const files = fs.readdirSync(FOLDER).filter((name) => /^test_.*\.ps1$/.test(name));
-	assert.ok(files.length > 0, 'the folder holds tests');
+	const all = fs.readdirSync(FOLDER).filter((name) => /^test_.*\.ps1$/.test(name));
+	assert.ok(all.length > 0, 'the folder holds tests');
+	const files = process.platform === 'win32' ? ON_WINDOWS : all;
+	for (const file of ON_WINDOWS) assert.ok(all.includes(file), `${file} is not in the folder`);
 	const wrong = [];
 	const waiting = files.values();
 	const compiled = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-doubles-'));
@@ -60,7 +78,7 @@ async function main() {
 		await Promise.all(
 			Array.from({ length: TOGETHER }, async () => {
 				for (const file of waiting) {
-					const why = await run(file, compiled);
+					const why = await run(file, host(compiled));
 					if (why) wrong.push(why);
 				}
 			})
@@ -69,7 +87,7 @@ async function main() {
 		fs.rmSync(compiled, { recursive: true, force: true });
 	}
 	assert.deepEqual(wrong, [], wrong.join('\n\n'));
-	console.log(`[OK] ${files.length} tests of the shipped PowerShell scripts.`);
+	console.log(`[OK] ${files.length} of ${all.length} tests of the shipped PowerShell scripts.`);
 }
 
 main().catch((error) => {

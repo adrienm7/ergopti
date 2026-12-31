@@ -623,7 +623,7 @@
 		},
 		{
 			"id": "android-tools-bundle",
-			"ordinal": 1476,
+			"ordinal": 1477,
 			"name": "the App Bundle is packed and signed by exact commands, keeps the numbers of its resources, and leaves no password behind",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-bundle.cjs"],
@@ -631,7 +631,7 @@
 		},
 		{
 			"id": "python-builders",
-			"ordinal": 1489,
+			"ordinal": 1490,
 			"name": "every Python test of the builders passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "build"],
@@ -642,7 +642,7 @@
 		},
 		{
 			"id": "outside-lots-releases",
-			"ordinal": 1490,
+			"ordinal": 1491,
 			"name": "what a release, an update and a lane leave as proof is refused once one field of it is wrong",
 			"cmd": "node",
 			"args": ["--test", "tools/test/outside_lots/releases/*/*.test.cjs"],

@@ -24,7 +24,8 @@ public static class Disk {
 	public static Dictionary<string, string> Damaged = new Dictionary<string, string>();
 	/// What another program does once a file was moved to a path.
 	public static Action<string> Meanwhile;
-	public static void Clear() { refusals.Clear(); Calls.Clear(); Damaged.Clear(); Meanwhile = null; }
+	public static List<System.IO.FileStream> Read = new List<System.IO.FileStream>();
+	public static void Clear() { refusals.Clear(); Read.Clear(); Calls.Clear(); Damaged.Clear(); Meanwhile = null; }
 	public static void Note(string call, string path, string more = "") {
 		Calls.Add((call + " " + System.IO.Path.GetFileName(path) + " " + more).Trim());
 		foreach (var refusal in refusals) {
@@ -43,6 +44,8 @@ namespace IO {
 			Real.WriteAllText(path, text, encoding);
 		}
 		public static string ReadAllText(string path, System.Text.Encoding encoding) { return Real.ReadAllText(path, encoding); }
+		/// What is open now: a file left open could not be replaced nor erased on Windows.
+		public static System.IO.FileStream OpenRead(string path) { Disk.Note("read", path); var file = Real.OpenRead(path); Disk.Read.Add(file); return file; }
 		public static void Delete(string path) { Disk.Note("delete", path); Real.Delete(path); }
 		public static void Move(string from, string to) { 
 			Disk.Note("move", from, System.IO.Path.GetFileName(to));

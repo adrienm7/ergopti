@@ -120,7 +120,7 @@ _PWRU_RunSwap(Scenario) {
 		ParentHandle := DllCall("OpenProcess", "UInt", UPDATER_SWAP_SYNCHRONIZE, "Int", true, "UInt", ParentPid, "Ptr")
 		AssertTrue(ParentHandle != 0, "the worker inherits an exact parent handle")
 
-		Owner := _Updater_CreateSuspendedSwapOwner(SwapScript, NewExe, CurrentExe, 2000000 + Mod(A_TickCount, 1000000), ParentHandle)
+		Owner := _Updater_CreateSuspendedSwapOwner(SwapScript, NewExe, CryptoSha256Bytes(FSReadBytesStrict(NewExe)), CurrentExe, 2000000 + Mod(A_TickCount, 1000000), ParentHandle)
 		Job := DllCall("Kernel32\CreateJobObjectW", "Ptr", 0, "Ptr", 0, "Ptr")
 		AssertTrue(Job && DllCall("Kernel32\AssignProcessToJobObject", "Ptr", Job, "Ptr", Owner["ProcessHandle"], "Int"),
 			"the worker tree is owned by the scenario")

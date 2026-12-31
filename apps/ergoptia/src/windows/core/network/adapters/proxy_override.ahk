@@ -247,14 +247,18 @@ ProxyOverride_Current() {
 
 /**
  * The private environment of one network worker: this process's, with the choice in
- * force and the native module path. An empty override still overwrites a value
+ * force, the native module path and the name its own requests give to a server. An empty override still overwrites a value
  * something exported for the driver, which is not the user's choice in this driver.
  * @returns {Buffer} A Unicode environment block.
  */
 ProxyOverride_WorkerEnvironment() {
 	global PROXY_OVERRIDE_ENVIRONMENT, _ProxyOverridePublished
-	return ShellRunner_BuildEnvironment(Map(PROXY_OVERRIDE_ENVIRONMENT, _ProxyOverridePublished,
-		"PSModulePath", ShellRunner_WinPsModulePath()))
+	Private := Map(PROXY_OVERRIDE_ENVIRONMENT, _ProxyOverridePublished, "PSModulePath", ShellRunner_WinPsModulePath())
+	; vendor/ergopti_updater_download.ps1 reads it. The updater owns the name: a process
+	; that loads this file without the updater downloads no release and names nobody.
+	if IsSet(Updater_UserAgent)
+		Private["ERGOPTI_USER_AGENT"] := Updater_UserAgent()
+	return ShellRunner_BuildEnvironment(Private)
 }
 
 /**

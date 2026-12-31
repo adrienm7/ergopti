@@ -2717,7 +2717,7 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
-			"source": "_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := (*) => 0) {",
+			"source": "_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, Digest, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := (*) => 0) {",
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
@@ -2725,7 +2725,7 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
-			"source": "_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := (*) => 0) {",
+			"source": "_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, Digest, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := (*) => 0) {",
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 3,

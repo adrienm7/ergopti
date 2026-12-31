@@ -41,7 +41,7 @@ Test-Case 'a list of what needs no relay is read to its end' {
 	$Reads = { param($Url, $List) Test-ErgoptiEnvironmentBypass $Url $List $Rules }
 	foreach ($List in ',a.example', ' , a.example', '10.0.0.0/8,a.example', '10.0.0.1,a.example', '::1,a.example', '*,b.example') { Assert-Equal (& $Reads 'https://a.example/' $List) $true $List }
 	Assert-Equal (& $Reads 'https://a.example./' 'a.example') $true 'a name with its last dot is the same'
-	foreach ($List in '*,b*', '*,a b', '*,1') { Assert-Refused { & $Reads 'https://a.example/' $List } $(if ($List -eq '*,1') { 'Environment numeric bypass was refused.' } else { 'Environment bypass capability was refused.' }) }
+	foreach ($List in '*,b*', '*,a b', '*,1', 'b*,*', '[::1],*') { Assert-Equal (& $Reads 'https://a.example/' $List) $true $List }
 }
 
 Test-Case 'the list of Windows is read to its end, each name whole' {

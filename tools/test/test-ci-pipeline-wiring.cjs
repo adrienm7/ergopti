@@ -960,6 +960,12 @@ const STEP_CONDITIONS = [
 	],
 	[WINDOWS_BOX, 'integration-ahk', 'Receive managed Ollama file component', WINDOWS_NATIVE_LOT],
 	[WINDOWS_BOX, 'integration-ahk', 'Run native desktop AHK cohorts', WINDOWS_NATIVE_LOT],
+	[
+		WINDOWS_BOX,
+		'integration-ahk',
+		'Test the routing scripts under PowerShell 5.1',
+		WINDOWS_NATIVE_LOT
+	],
 	[WINDOWS_BOX, 'integration-ahk', 'Receive the recovery and flow scenarios', WINDOWS_NATIVE_LOT],
 	// The proxy relay runs end to end once, in the native lot, with its Go pin.
 	...[

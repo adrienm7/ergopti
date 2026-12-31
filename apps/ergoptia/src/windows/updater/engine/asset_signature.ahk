@@ -216,7 +216,7 @@ _AssetSignature_Fetch(Url, Request) {
 	Req.SetDeadline(Started, UPDATER_HTTP_RESOLVE_TIMEOUT_MS + UPDATER_HTTP_CONNECT_TIMEOUT_MS
 		+ UPDATER_HTTP_SEND_TIMEOUT_MS + UPDATER_HTTP_RECEIVE_TIMEOUT_MS)
 	Req.Open("GET", Url, true)
-	Req.SetRequestHeader("User-Agent", "ErgoptiPlus-Updater/1.0")
+	Req.SetRequestHeader("User-Agent", Updater_UserAgent())
 	Req.SetTimeouts(UPDATER_HTTP_RESOLVE_TIMEOUT_MS, UPDATER_HTTP_CONNECT_TIMEOUT_MS,
 		UPDATER_HTTP_SEND_TIMEOUT_MS, UPDATER_HTTP_RECEIVE_TIMEOUT_MS)
 	if !Req.Send() || !_HTTP_ManagedWait(Req)
@@ -339,7 +339,7 @@ _AssetSignature_DownloadAsset(Url, Path, Request) {
 	Req.SetAllowWhileSuspended(_Updater_AskedByUser(Request))
 	Req.SetDeadline(Started, UPDATER_HTTP_DOWNLOAD_DEADLINE_MS)
 	Req.Open("GET", Url, true)
-	Req.SetRequestHeader("User-Agent", "ErgoptiPlus-Updater/1.0")
+	Req.SetRequestHeader("User-Agent", Updater_UserAgent())
 	; One budget for the whole transfer, the archive phase's, as the staging worker's.
 	Req.SetTimeouts(UPDATER_HTTP_RESOLVE_TIMEOUT_MS, UPDATER_HTTP_CONNECT_TIMEOUT_MS, 0,
 		UPDATER_HTTP_DOWNLOAD_DEADLINE_MS)
