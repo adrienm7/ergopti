@@ -1187,8 +1187,6 @@ _HC_PublishProbe(WindowEpoch, Id, Result, Sections) {
 ; stay numbers (true and false are the 1 and 0 AHK stores).
 _HC_ValueToJson(Val) {
 	global JSON_NULL
-	if !IsSet(Val)
-		return "null"
 	if IsObject(Val) && ObjPtr(Val) == ObjPtr(JSON_NULL)
 		return "null"
 	if (Val is String)

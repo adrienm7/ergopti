@@ -217,8 +217,8 @@ ErgoptiGlobalErrorHandler(Exc, Mode) {
 				; smoke's harness owns standard error, so the fault is written there.
 				if SmokeRun
 						PLC_ExitProcessNow(1, ErrorNet_StartupSmokeFatalLine(Exc, _DriverBootPhase))
+				; Nothing runs after this, even when an exit handler refuses the exit.
 				ExitApp(1)
-				return true
 		}
 		if _IsBenignUiaOrphanedPatternError(Exc) {
 				; Log at WARNING (not ERROR) and skip the crash-report prompt/toast — the

@@ -911,14 +911,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 3,
-			"reason": "nothing runs after ExitApp: the thread ends there even when an exit handler refuses the exit"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
 			"source": "try Site := (IsObject(Exc) && Exc.HasProp(\"What\")) ? String(Exc.What) : \"\"",
 			"original": "&&",
 			"replacement": "||",
@@ -3000,29 +2992,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "neither number is a report, so neither is announced"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
-			"source": "if !IsSet(Val)",
-			"original": "!IsSet(Val)",
-			"replacement": "(false)",
-			"reason": "the parameter is not optional: AutoHotkey raises before the function runs when it gets no value"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
-			"source": "return \"null\"",
-			"original": "\"null\"",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "the parameter is not optional: AutoHotkey raises before the function runs when it gets no value"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
-			"source": "return \"null\"",
-			"original": "\"null\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "the parameter is not optional: AutoHotkey raises before the function runs when it gets no value"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
