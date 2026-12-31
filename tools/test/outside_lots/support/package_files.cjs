@@ -42,7 +42,9 @@ function withFiles(folder, entry, files, act) {
 		if (place === null) return readFileSync(name, ...rest);
 		assert.ok(place in files, `${place} is read`);
 		reads.push(place);
-		return typeof files[place] === 'string' ? files[place] : JSON.stringify(files[place]);
+		const text = typeof files[place] === 'string' ? files[place] : JSON.stringify(files[place]);
+		// As the real reader: bytes, unless an encoding is told.
+		return rest[0] ? text : Buffer.from(text);
 	};
 	try {
 		act(require(file), reads);

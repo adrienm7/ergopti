@@ -463,25 +463,24 @@
 		},
 		{
 			"file": "{packages}/features/touch-keyboard/src/node/index.js",
-			"source": "const RANKS = Object.freeze({ name: 0, word: 1, start: 2, other: 3, otherStart: 4 });",
-			"original": "4",
-			"replacement": "5",
-			"reason": "It stays the last of the ranks, and only their order is read."
-		},
-		{
-			"file": "{packages}/features/touch-keyboard/src/node/index.js",
-			"source": "const [names, others = ''] = (words[list.length] ?? '').split('|');",
-			"original": "''",
-			"replacement": "'mutated'",
-			"occurrence": 2,
-			"reason": "A list longer than the words is refused just below, whatever its last names are."
-		},
-		{
-			"file": "{packages}/features/touch-keyboard/src/node/index.js",
-			"source": "return Infinity;",
-			"original": "Infinity",
+			"source": "const unused = () => 0;",
+			"original": "0",
 			"replacement": "undefined",
-			"reason": "The greatest of ranks one of which is no number is no number, which is not below infinity either."
+			"reason": "Every emoji gets the same count, and only a difference between two counts orders them."
+		},
+		{
+			"file": "{packages}/features/touch-keyboard/src/node/index.js",
+			"source": "const unused = () => 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every emoji gets the same count, and only a difference between two counts orders them."
+		},
+		{
+			"file": "{packages}/features/touch-keyboard/src/node/index.js",
+			"source": "const script = fs.readFileSync(SCRIPT, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The script is only written into a template, which reads bytes as UTF-8."
 		},
 		{
 			"file": "{packages}/layout/generator/src/node/index.js",

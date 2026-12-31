@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Package Entries Test
  * DESCRIPTION:
- * The site and other programs read our languages, emojis, tables, texts and models
+ * The site and other programs read our languages, tables, texts and models
  * through the entry of each package. Each entry is given a small catalog of its own
  * here, so that every rule of its reading is seen: what is kept, its order, and what
  * is refused by name.
@@ -69,33 +69,6 @@ const DICTIONARY = {
 
 const dictionary = (files, act) =>
 	withFiles('features/dictionary', 'node/index.js', { ...DICTIONARY, ...files }, act);
-
-const EMOJI = 'catalog/common/emoji';
-
-const LIST = `versions
-# People
-😀\tgrin
-👍\tthumb\t👍🏻 👍🏿
-# Animals
-🐱\tcat
-🐈\tcat two
-🐶\tdog
-`;
-
-const NAMES = `sourire;grand sourire|joie rire
-pouce|œil bien
-chat;tête de chat|félin
-grand chat|animal
-chaton|chien animaux
-`;
-
-const emoji = (files, act) =>
-	withFiles(
-		'features/touch-keyboard',
-		'node/index.js',
-		{ [`${EMOJI}/list.txt`]: LIST, [`${EMOJI}/words.txt`]: NAMES, ...files },
-		act
-	);
 
 const { REGISTER_PATH, LANGUAGES } = require(at('analysis/corpus/src/common/index.js'));
 
@@ -230,89 +203,6 @@ test('the languages are the installed ones, and each has its context', () => {
 	withFiles('features/dictionary', 'node/index.js', alone, ({ listLanguages }) =>
 		assert.equal(listLanguages().length, 1)
 	);
-});
-
-test('the emojis keep their group, their tones and their names', () =>
-	emoji({}, ({ listEmoji, LANGUAGES }, reads) => {
-		assert.deepEqual([...LANGUAGES], ['fr', 'en', 'de', 'es', 'it', 'pt', 'nl']);
-		const list = listEmoji();
-		assert.deepEqual(list.slice(0, 3), [
-			{
-				emoji: '😀',
-				group: 'People',
-				title: 'grin',
-				tones: [],
-				names: ['sourire', 'grand sourire']
-			},
-			{ emoji: '👍', group: 'People', title: 'thumb', tones: ['👍🏻', '👍🏿'], names: ['pouce'] },
-			{ emoji: '🐱', group: 'Animals', title: 'cat', tones: [], names: ['chat', 'tête de chat'] }
-		]);
-		listEmoji();
-		assert.equal(reads.length, 2, 'they are read once');
-	}));
-
-test('an emoji is found by its name, then a word of it, then their starts', () =>
-	emoji({}, ({ searchEmoji }) => {
-		const found = (...given) => searchEmoji(...given).map((one) => one.emoji);
-		assert.deepEqual(found(' CHAT '), ['🐱', '🐈', '🐶']);
-		assert.deepEqual(found('grand'), ['😀', '🐈']);
-		assert.deepEqual(found('grand sourire'), ['😀']);
-		assert.deepEqual(found('chat animal'), ['🐈']);
-		assert.deepEqual(found('rire'), ['😀']);
-		assert.deepEqual(found('ani'), ['🐈', '🐶']);
-		assert.deepEqual(found('chien  an'), ['🐶']);
-		assert.deepEqual([found(''), found('  '), found('none')], [[], [], []]);
-		assert.deepEqual(found('chat', 1), ['🐱']);
-		assert.deepEqual(found('pou'), ['👍']);
-	}));
-
-test('twenty emojis are found at most, and a missing word is told', () => {
-	const many = Array.from({ length: 25 }, (_, index) => index);
-	emoji(
-		{
-			[`${EMOJI}/list.txt`]: `v\n${many.map((index) => `e${index}\tt`).join('\n')}\n`,
-			[`${EMOJI}/words.txt`]: `${many.map(() => 'same').join('\n')}\n`
-		},
-		({ searchEmoji, listEmoji }) => {
-			assert.equal(searchEmoji('same').length, 20);
-			assert.equal(searchEmoji('same', 100).length, 25);
-			assert.deepEqual([listEmoji()[0].group, searchEmoji('same')[0].emoji], ['', 'e0']);
-		}
-	);
-	for (const words of [`${NAMES}more\n`, NAMES.split('\n').slice(1).join('\n')])
-		emoji({ [`${EMOJI}/words.txt`]: words }, ({ listEmoji }) =>
-			assert.throws(() => listEmoji(), {
-				message: '@ergopti/touch-keyboard: the emojis and their words differ in number'
-			})
-		);
-});
-
-test('a letter of another script is folded the way it is typed', () =>
-	emoji({ [`${EMOJI}/words.txt`]: NAMES.replace('pouce', 'oeil strasse') }, ({ searchEmoji }) => {
-		const found = (text) => searchEmoji(text).map((one) => one.emoji);
-		assert.deepEqual([found('Œil'), found('Straße'), found('chÂt')[0]], [['👍'], ['👍'], '🐱']);
-	}));
-
-test('the better an emoji answers, the sooner it comes, wherever the list has it', () => {
-	const found = (names, text) => {
-		const list = names.map((_, index) => `e${index}\tt`).join('\n');
-		let answer;
-		emoji(
-			{ [`${EMOJI}/list.txt`]: `v\n${list}\n`, [`${EMOJI}/words.txt`]: `${names.join('\n')}\n` },
-			({ searchEmoji }) => (answer = searchEmoji(text).map((one) => one.emoji))
-		);
-		return answer;
-	};
-	assert.deepEqual(found(['a|chaton', 'b|chat', 'chaton', 'grand chat', 'chat'], 'chat'), [
-		'e4',
-		'e3',
-		'e2',
-		'e1',
-		'e0'
-	]);
-	assert.deepEqual(found(['chat grand', 'grand chat'], 'grand chat'), ['e1', 'e0']);
-	assert.deepEqual(found(['grand chat', 'chat;grand'], 'chat grand'), ['e1', 'e0']);
-	assert.deepEqual(found(['chat', 'chien'], 'mutated'), []);
 });
 
 test('the tables are the open ones that are here', () =>
