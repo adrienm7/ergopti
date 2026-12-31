@@ -15,6 +15,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
@@ -23,7 +24,16 @@ const { memoryOf } = require('../../lib/ios-memory.cjs');
 const { faultsOf, hasNotBegun } = require('../../lib/ios-xcode.cjs');
 const { busiestOf, idleOf, quiet, quietOf } = require('../../lib/quiet-mac.cjs');
 const { added, tableOf } = require('../../coverage/phones/screens.cjs');
-const { FIGURES, PARTS, readPart, shareOf, testsOf } = require('../../lib/ios-parts.cjs');
+const { heldOf, importsOf, strangers, unknownOf } = require('../../lib/ios-names.cjs');
+const {
+	BUILD,
+	FIGURES,
+	PARTS,
+	readPart,
+	readRun,
+	shareOf,
+	testsOf
+} = require('../../lib/ios-parts.cjs');
 
 /** What the application and its keyboard write in the log, and how a verdict begins. */
 const line = (time, said, program = 'Keyboard[36780:193ae]') =>
@@ -242,11 +252,8 @@ function checkParts() {
 	const { concurrency, jobs } = YAML.parse(
 		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
 	);
-	assert.equal(
-		concurrency['cancel-in-progress'],
-		"${{ github.event_name == 'push' }}",
-		'a run asked by hand goes to its end'
-	);
+	assert.equal(concurrency['cancel-in-progress'], false, 'a run asked by hand goes to its end');
+	assert.match(concurrency.group, /inputs\.what && github\.ref \|\| github\.sha \}\}$/);
 	const { matrix, ...strategy } = jobs.simulator.strategy;
 	assert.deepEqual(strategy, { 'fail-fast': false }, 'a red part stops no other');
 	const [figures, intel, apple] = [...matrix.part.matchAll(/'(\[[^']*\])'/g)].map(([, list]) =>
@@ -264,6 +271,10 @@ function checkParts() {
 	assert.match(source, /field\.tap\(\)\n\t*_ = XCTWaiter\(\)\.wait\(for: \[shown\]/);
 	// iOS folds a keyboard away beside that of the Mac, and then never calls it (run 52904877795).
 	assert.match(source, /func bring\([^\n]*\n\t*KeyboardUITests\.keepTheScreenKeyboard\(\)/);
+	// A slider under the middle of the screen takes each swipe: the page stood still (run 52904894077).
+	assert.ok(!source.includes('.swipeUp()'), 'a page is moved by its margin');
+	assert.match(source, /slides = slower > 1 \? 3 : 1$/m, 'Apple silicon drags a slider once');
+	assert.equal(source.match(/\.adjust\(/g).length, 1, 'a slider is dragged by slide alone');
 	const tests = testsOf(source);
 	assert.equal(tests.length, source.match(/\bfunc test/g).length, 'each test is read');
 	for (const names of [apple, intel]) {
@@ -279,8 +290,67 @@ function checkParts() {
 	const slowest = intel.map(readPart).filter(({ device }) => device === 'ipad');
 	for (const part of slowest)
 		assert.ok(shareOf(tests, part).length <= 8, `${part.name} ends within the time of its job`);
+	assert.deepEqual(readRun([BUILD]), { parts: [], builds: true });
+	assert.deepEqual(readRun([FIGURES]), { parts: [readPart(FIGURES)], builds: false });
+	assert.deepEqual(readRun([]), { parts: apple.map(readPart), builds: true });
+	assert.throws(() => readRun([BUILD, 'ipad']), /no part « build »/);
 	for (const name of ['', 'watch', 'iphone-0-of-3', 'iphone-4-of-3', 'iphone-1', 'figures-1-of-2'])
 		assert.throws(() => readPart(name), /^Error: no part « /, name);
+}
+
+/** A push that reaches the app has a Mac build it, or no one knows that it still can be: run 52920559020. */
+function checkBuild() {
+	const { jobs } = YAML.parse(
+		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
+	);
+	const { build, scope } = jobs;
+	assert.equal(scope.if, "github.event_name == 'push'");
+	assert.equal(build.needs, 'scope');
+	assert.equal(
+		build.if,
+		"${{ !cancelled() && (inputs.what == 'build' || needs.scope.outputs.ios == 'true') }}"
+	);
+	assert.ok(build.steps.some(({ run }) => run === `npm run test:ios-simulator -- ${BUILD}`));
+	const compare = scope.steps.find(({ id }) => id === 'changed').run;
+	assert.match(compare, /-z "\$BEFORE" HEAD \| node tools\/lib\/ios-app\.cjs reached \|/);
+	const reached = (...files) =>
+		execFileSync(process.execPath, [repoPaths.abs('tools.lib', 'ios-app.cjs'), 'reached'], {
+			...{ encoding: 'utf8', input: files.map((file) => `${file}\0`).join('') }
+		}).trim();
+	const screen = repoPaths.rel('ergoptia.ios', 'src', 'app', 'HomeView.swift');
+	assert.equal(reached('TODO.md', screen), 'ios=true');
+	assert.equal(reached('TODO.md'), 'ios=false');
+	assert.equal(reached(), 'ios=false');
+}
+
+/** Linux names what the screens use and nothing declares: a page had lost its « kind ». */
+function checkNames() {
+	const said = [
+		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
+		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
+		"/w/LearnedView.swift:9:18: error: cannot find type 'View' in scope; did you mean 'Vim'?",
+		"/w/LearnedView.swift:12:1: error: value of type 'A' has no member 'b'",
+		'			if kind == .words {'
+	].join('\n');
+	const unknown = unknownOf(said);
+	assert.deepEqual(unknown, [
+		{ place: 'LearnedView.swift:177', name: 'kind' },
+		{ place: 'LearnedView.swift:9', name: 'View' }
+	]);
+	assert.deepEqual(strangers(unknown, new Set(['View'])), ['LearnedView.swift:177: kind']);
+	const sources = [
+		'import UIKit\n@testable import Core\n@State private var text = ""',
+		'import UIKit\n\t@FocusState(a) var isOn: Bool\nvar other = 1'
+	];
+	assert.deepEqual(importsOf(sources), ['Core', 'UIKit']);
+	assert.deepEqual(heldOf(sources), ['$text', '_text', '$isOn', '_isOn']);
+	const listed = fs
+		.readFileSync(repoPaths.abs('ergoptia.ios', 'tests', 'apple-names.txt'), 'utf8')
+		.trimEnd()
+		.split('\n');
+	assert.deepEqual(listed, [...new Set(listed)].toSorted(), 'each name once, in order');
+	const swift = fs.readFileSync(repoPaths.abs('tools', 'coverage', 'phones', 'swift.cjs'), 'utf8');
+	assert.match(swift, /await checkNames\(path\.join\(built, 'Modules'\)\);/);
 }
 
 /** A line one part ran is run, whatever the others did; the core and other folders are not counted here. */
@@ -361,6 +431,8 @@ async function checkQuiet() {
 }
 
 module.exports = Object.freeze({
+	checkBuild,
+	checkNames,
 	checkEarly,
 	checkHidden,
 	checkTurned,

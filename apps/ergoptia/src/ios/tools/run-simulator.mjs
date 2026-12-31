@@ -30,6 +30,7 @@
  *    which nothing else can: Linux has no UIKit. An Intel Mac would open even later.
  *
  * USAGE: node run-simulator.mjs [part]...    every part of an Apple Mac without one
+ *        node run-simulator.mjs build        whether the app and its tests compile, and no more
  * ==============================================================================
  */
 
@@ -48,7 +49,7 @@ const { figuresOf, tableOf } = lib('ios-figures.cjs');
 const { backupFaults } = lib('ios-backups.cjs');
 const { memoryOf } = lib('ios-memory.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
-const { DEVICES, PARTS, readPart, shareOf, testsOf } = lib('ios-parts.cjs');
+const { DEVICES, readRun, shareOf, testsOf } = lib('ios-parts.cjs');
 const { busiestOf, idleOf, quiet, quietOf } = lib('quiet-mac.cjs');
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 /** The test that leaves the backups of iOS, then has the keyboard follow. */
@@ -277,7 +278,7 @@ function measure(moment) {
 	}
 }
 
-const parts = (process.argv.length > 2 ? process.argv.slice(2) : PARTS.apple).map(readPart);
+const { parts, builds } = readRun(process.argv.slice(2));
 for (const folder of [RESULTS, SHOTS]) {
 	fs.rmSync(folder, { recursive: true, force: true });
 	fs.mkdirSync(folder, { recursive: true });
@@ -472,8 +473,7 @@ async function runPart(part, app) {
 	});
 }
 
-if (parts.some(({ device }) => device))
-	await build('build', 'Debug', NOTED.length > 0 ? [...NOTED, KEEPS] : []);
+if (builds) await build('build', 'Debug', NOTED.length > 0 ? [...NOTED, KEEPS] : []);
 for (const part of parts) {
 	try {
 		if (part.device) await runPart(part, built('Debug'));

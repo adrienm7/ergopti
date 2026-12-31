@@ -229,6 +229,14 @@ test('a folder iOS treats otherwise than asked is red, and named', async (t) => 
 /** An error as a program gives it. */
 const failure = (more) => Object.assign(new Error('Command failed'), more);
 
+test('asked to build alone, it makes no simulator and types nothing', async (t) => {
+	const { error, code, calls, about } = await simulated(t, { argv: ['build'] });
+	assert.deepEqual([error, code], [undefined, undefined]);
+	assert.equal(about('build-for-testing').length, 1, 'the app with its tests, once');
+	assert.deepEqual([about('simctl'), about('test-without-building')], [[], []]);
+	assert.ok(calls.length > 0);
+});
+
 test('a build that fails makes no simulator, and shows the errors once', async (t) => {
 	for (const [killed, word] of [
 		[false, 'failed'],
