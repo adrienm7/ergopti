@@ -149,23 +149,29 @@ class AhkLane {
 	}
 
 	/**
-	 * The state a kill by a test of this file depends on; nothing for a file no longer there.
-	 * One that moved beside its module since is the same test: the state tells whether it changed.
+	 * Where a test file is now; nothing for one no longer there. One that moved beside its
+	 * module since is the same test: its state tells whether it changed.
 	 */
+	placeOf(file) {
+		return [file, keptPath(file)].find((at) => this.hashes.has(at));
+	}
+
+	/** The state a kill by a test of this file depends on; nothing for a file no longer there. */
 	killStateOf(file) {
-		const at = this.hashes.has(file) ? file : keptPath(file);
-		return this.hashes.has(at) ? this.killStates(at) : undefined;
+		const at = this.placeOf(file);
+		return at && this.killStates(at);
 	}
 
 	/** Notes the statements behind the state of a test file that killed, for a later run to compare. */
 	noteKiller(file) {
-		if (this.hashes.has(file)) this.notes(path.posix.relative(this.suite, file));
+		const at = this.placeOf(file);
+		if (at) this.notes(path.posix.relative(this.suite, at));
 	}
 
-	/** The statements a kill by a test file depends on now, wherever it was before. */
+	/** The statements a kill by a test file depends on now; nothing for a file no longer there. */
 	statementsOf(file) {
-		const at = this.hashes.has(file) ? file : keptPath(file);
-		if (!this.hashes.has(at)) return undefined;
+		const at = this.placeOf(file);
+		if (!at) return undefined;
 		return [...this.states.shared(), ...this.states.own(path.posix.relative(this.suite, at))];
 	}
 
@@ -346,11 +352,14 @@ class AhkLane {
 		return state === 'killed' || state === 'lost';
 	}
 
-	/** The state of a mutant woven alone into its source, and on from the first line of the script. */
+	/**
+	 * The state of a mutant woven alone into its source, and on from the first line of the
+	 * script; nothing for one that has no place there.
+	 */
 	async proveWoven(worker, mutant, run) {
 		const root = this.roots[worker];
 		const { text, woven } = weave(mutant.source, [mutant], childInclude(root));
-		if (woven.length === 0) return 'invalid';
+		if (woven.length === 0) return undefined;
 		tellChildren(root, '', 1);
 		try {
 			return (await run(text)).state;
