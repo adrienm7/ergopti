@@ -34,6 +34,12 @@ without meeting them.
 - 44 more entries of `core-shared` meet no Linux test: no Linux code loads the managed Ollama
   receipts, the terminal receipt or the native application switcher. The macOS lane alone
   judges them.
+- Three entries held here and fell in the macOS lane, whose session removes them: a sort of
+  `writer.lua` (`core-text-b`), `rsa_pkcs1.lua` and `owned_timer_slots.lua` (`core-shared`).
+  The Linux pass ran the tests each configuration selects, not the whole suite of the lane.
+- A sort whose `<` becomes `<=` is not equivalent because its keys differ: from four elements on,
+  LuaJIT returns a wrong order and Lua 5.4 an error for half of the orders of four. It is one only
+  for an input whose order is known, as in `conflicts.lua` and `keyboard_shortcuts.lua`.
 - `serve_environment.go`, `return refused`: no test reaches it. It holds by reading: the check
   before it already refuses every name and value that Linux refuses.
 - Left out: the engines that move to Rust, the lots still open, and the Linux lane of `menu`,
