@@ -405,6 +405,16 @@ public class LanguagesTest extends Bench {
 		Assert.assertEquals("words, emojis and pictures", 3, phone().getNetworkCallbacks().size());
 	}
 
+	/** What waits for the network never holds a page: opened again, the settings watch nothing more. */
+	@Test
+	public void thePagesShareWhatWatchesTheNetwork() throws Exception {
+		for (int i = 0; i < 3; i++) {
+			page();
+			ShadowLooper.idleMainLooper(Downloads.LISTENS_AFTER, java.util.concurrent.TimeUnit.MILLISECONDS);
+			Assert.assertEquals("words, emojis and pictures", 3, phone().getNetworkCallbacks().size());
+		}
+	}
+
 	private static String refused(byte[] file) throws IOException {
 		File f = File.createTempFile("words", ".gz");
 		try {

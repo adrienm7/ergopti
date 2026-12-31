@@ -121,7 +121,9 @@ abstract class Downloads {
 	 * Makes the files follow what the user chose: the missing ones start to come. Called on the main thread when the
 	 * keyboard or its settings open, when something is chosen, and when the network is back.
 	 */
-	void sync(Context c) {
+	void sync(Context from) {
+		// The application, never the page that asks: a page waiting for the network would stay in memory once closed.
+		Context c = from.getApplicationContext();
 		watch(c);
 		for (Offer o : offers(c)) {
 			if (!wanted(c, o.code)) {
