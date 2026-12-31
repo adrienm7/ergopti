@@ -65,6 +65,9 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
 
 ## Requests and work under way
 
+- [ ] **One screenshot, two offers** (maintainer, 31 December, 23:22, Samsung tablet): « Insérer la capture » and « Insérer l'image » are the same picture; one offer only
+      (`android-actions-rest`). **Technical trace on the page « Vie privée et version »** (« Autour des touches… »): out of the page, closed row of keys and values
+      with « Copier » (`phone_settings`, `phone_logs`).
 - [ ] **Long texts of the settings** (maintainer, 31 December, 23:21; both phones; `phone_settings`): « Vie privée et version » cut in short titled paragraphs; no block of more
       than four lines anywhere; justified with hyphenation on a wide screen, left on a phone held upright, with a setting to turn it off (WCAG AAA 1.4.8).
 - [ ] **Personal layouts on the computers**: same name « Ergopti (personnalisée) » as on phones, « vient d'Ergopti », reset of one key, rename and delete with Undo in the
