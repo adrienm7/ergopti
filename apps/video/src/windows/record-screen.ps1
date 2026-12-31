@@ -82,7 +82,7 @@ function Wait-DemoPrediction([datetime]$Since) {
 		foreach ($line in $lines) {
 			if ($line -match '^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d):(\d{3}) .*presentation: stage=first_visible') {
 				$at = [datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss', $null).AddMilliseconds([int]$Matches[2])
-				if ($at -ge $Since) { return $at }
+				if ($at -ge $Since) { return }
 			}
 		}
 	}
@@ -96,7 +96,7 @@ function Invoke-DemoSteps($steps) {
 		elseif ($null -ne $step.key) { Send-DemoKey $step.key }
 		elseif ($null -ne $step.wait) { Start-Sleep -Milliseconds $step.wait }
 		elseif ($step.accept) {
-			Wait-DemoPrediction $lastTyped | Out-Null
+			Wait-DemoPrediction $lastTyped
 			Start-Sleep -Milliseconds $ReadPredictionMs
 			Send-DemoAccept
 			$lastTyped = Get-Date
@@ -159,7 +159,6 @@ function Close-DemoNotepad($proc) {
 	if (-not $proc.WaitForExit(5000)) { throw 'Notepad did not close; close it without saving' }
 }
 
-New-Item -ItemType Directory -Force $RealDir | Out-Null
 $clipsPath = Join-Path $RealDir 'clips.json'
 $manifest = [IO.File]::ReadAllText($clipsPath) | ConvertFrom-Json
 $clips = [System.Collections.ArrayList]@($manifest.clips | Where-Object { $_ })
@@ -208,8 +207,7 @@ foreach ($scenario in $Scenarios) {
 
 	$keep = @(, @(0.3, [Math]::Round($info.seconds - 0.2, 2)))
 	$entry = [ordered]@{ file = "$name.mp4"; caption = $scenario.caption; segments = $keep }
-	$existing = $clips | Where-Object { $_.file -eq $entry.file }
-	if ($existing) { $clips.Remove($existing) }
+	$clips.Remove(($clips | Where-Object { $_.file -eq $entry.file }))
 	[void]$clips.Add([pscustomobject]$entry)
 	$manifest.aspect = [Math]::Round($info.width / $info.height, 4)
 	Write-Host ("record-screen: {0} - {1} frames, {2:N1} fps, {3:N1} s, {4} segment(s)" -f $mp4, $info.frames, $info.fps, $info.seconds, $keep.Count)
