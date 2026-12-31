@@ -312,9 +312,14 @@ ConfigMigrateLoadRegistry(Path) {
 ; a build that cannot name its own config version must not stamp one.
 ConfigMigrateShippedRegistry() {
 	static Registry := 0
-	if !(Registry is Map)
-		Registry := ConfigRegistryCacheLoad(ConfigMigrateRegistryPath(),
+	if !(Registry is Map) {
+		Loaded := ConfigRegistryCacheLoad(ConfigMigrateRegistryPath(),
 			AppFoldersCacheDir() . "migration-registry-v1.cache")
+		; Another request can interrupt this load and finish its own: a file it has
+		; admitted answers to that registry, which must stay the one of the process.
+		if !(Registry is Map)
+			Registry := Loaded
+	}
 	return Registry
 }
 
