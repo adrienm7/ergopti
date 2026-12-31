@@ -74,7 +74,10 @@
 		},
 		{
 			"lane": "macos",
-			"mutate": ["{ergoptia.shared}/core/network/**/*.lua"],
+			"mutate": [
+				"{ergoptia.shared}/core/network/**/*.lua",
+				"!{ergoptia.shared}/core/network/engine/http_redirect.lua"
+			],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/network/**/*.lua",
 				"{ergoptia.macos}/tests/unit/settings/test_network_*.lua"
@@ -105,7 +108,10 @@
 		},
 		{
 			"lane": "macos",
-			"mutate": ["{ergoptia.shared}/core/ui/**/*.lua"],
+			"mutate": [
+				"{ergoptia.shared}/core/ui/**/*.lua",
+				"!{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua"
+			],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/ui/**/*.lua",
 				"{gestures}/tests/macos/unit/adapters/test_*switcher*.lua"

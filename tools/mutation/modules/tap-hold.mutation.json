@@ -530,13 +530,6 @@
 			"reason": "The pattern lets no path start with a dot, so a search for two dots from the second character finds the same ones."
 		},
 		{
-			"file": "{packages}/features/tap-hold/src/common/engine/migrate.lua",
-			"source": "table.sort(steps, function(left, right) return left.from < right.from end)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Each step's name holds its number, so two steps never compare equal."
-		},
-		{
 			"file": "{packages}/features/tap-hold/src/common/engine/key_catalog.lua",
 			"source": "columns = columns + 1",
 			"original": "+",

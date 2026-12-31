@@ -8095,7 +8095,7 @@
 			"source": "_state.common_admitted = false",
 			"original": "_state.common_admitted = false",
 			"replacement": "do end",
-			"occurrence": 5,
+			"occurrence": 6,
 			"reason": "reload passes scope_admits, so begin_publication_attempt of its read never returns before setting common_admitted to false, and nothing resets it before this read error branch, so the assignment is redundant."
 		},
 		{
