@@ -1,28 +1,24 @@
 # tray (Windows)
 
-STATUS: not implemented here, and deliberately so.
-
 ## Purpose
 
-The mechanism a driver uses to put an icon in the system tray and hang a menu
-off it. This folder exists on every driver because Convention P says an absence
-must be a decision rather than an oversight — and on Windows the decision is
-that there is nothing to put here.
+Everything the driver asks of Windows for its notification-area icons and the
+look of its menus. The rows themselves are built elsewhere, from the shared menu
+manifest.
 
-## What Windows uses instead
+AutoHotkey ships the icon and the menu: `A_TrayMenu` is a live `Menu` object from
+the moment the script starts and `TraySetIcon()` sets the icon. There is no
+protocol to host, unlike Linux, whose icon is a D-Bus object (see
+`linux/tray/adapters/`). What stands here is the port over that menu, and what
+AutoHotkey does not offer.
 
-AutoHotkey's built-in tray. `A_TrayMenu` is a live `Menu` object from the moment
-the script starts, `TraySetIcon()` sets the icon, and `Add()` builds the rows.
-The language ships the shell integration, so there is no protocol to speak and
-no library to bind — a `platform/` seam would be a folder containing one call.
+## Files
 
-## Why Linux needs one and this driver does not
-
-Linux has no equivalent. A tray icon there is a StatusNotifierItem — a D-Bus
-object the process must HOST for its whole life, answering `GetLayout`,
-`GetGroupProperties`, `Event` and `AboutToShow` — and the practical way to host
-one is to bind `libayatana-appindicator` and build a `GtkMenu`. That is a
-genuine OS mechanism with a genuine choice behind it, which is what `platform/`
-is for.
-
-See `linux/tray/adapters/appindicator.lua`.
+| File                   | What it does                                                        |
+| ---------------------- | ------------------------------------------------------------------- |
+| `menu.ahk`             | The `TrayMenu` port over `A_TrayMenu` and `TraySetIcon()`           |
+| `menu_font.ahk`        | Draws the rows in the reading font, when the user chose one         |
+| `menu_style.ahk`       | The rounded corners, the border and the dark theme of the menus     |
+| `notify_icon.ahk`      | One more icon beside AutoHotkey's, which shows a short number       |
+| `startup_click.ahk`    | Whether a click made while the application starts may open the menu |
+| `startup_commands.ahk` | Keeps a command chosen from the first menu until its owner is ready |
