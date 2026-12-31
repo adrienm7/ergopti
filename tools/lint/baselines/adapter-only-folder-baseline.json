@@ -1029,9 +1029,6 @@
 		"apps/ergoptia/src/linux/install/compile_bytecode.lua": {
 			"text": 8
 		},
-		"apps/ergoptia/src/linux/keyboard/ui/typed_layout.lua": {
-			"number_constant": 1
-		},
 		"apps/ergoptia/src/linux/layouts/ui/layout_manager/bridge.lua": {
 			"text": 2,
 			"word_list": 2
@@ -1648,16 +1645,6 @@
 		"apps/ergoptia/src/macos/init.lua": {
 			"number_constant": 2,
 			"text": 77
-		},
-		"apps/ergoptia/src/macos/keyboard/ui/legacy_rules_cleanup.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/ui/runtime_install_progress.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/ui/typed_layout.lua": {
-			"number_constant": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/CatalogUpdateUserDriver.swift": {
 			"text": 2
@@ -2534,10 +2521,6 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/report.ahk": {
 			"regex": 13,
 			"text": 8,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/ui/keyboard_map_window.ahk": {
-			"regex": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer.ahk": {
@@ -3677,6 +3660,9 @@
 			"text": 7,
 			"word_list": 1
 		},
+		"packages/features/keyboard/src/linux/ui/typed_layout.lua": {
+			"number_constant": 1
+		},
 		"packages/features/keyboard/src/macos/adapters/capsword_keys.lua": {
 			"text": 1
 		},
@@ -3831,6 +3817,16 @@
 			"number_constant": 5,
 			"text": 48
 		},
+		"packages/features/keyboard/src/macos/ui/legacy_rules_cleanup.lua": {
+			"number_constant": 1
+		},
+		"packages/features/keyboard/src/macos/ui/runtime_install_progress.lua": {
+			"text": 1,
+			"word_list": 1
+		},
+		"packages/features/keyboard/src/macos/ui/typed_layout.lua": {
+			"number_constant": 1
+		},
 		"packages/features/keyboard/src/windows/engine/capsword_state.ahk": {
 			"text": 1
 		},
@@ -3905,6 +3901,10 @@
 		},
 		"packages/features/keyboard/src/windows/shortcuts/capsword_touch.ahk": {
 			"number_constant": 3
+		},
+		"packages/features/keyboard/src/windows/ui/keyboard_map_window.ahk": {
+			"regex": 1,
+			"word_list": 1
 		},
 		"packages/features/shortcuts/src/linux/engine/accented_shortcuts.lua": {
 			"word_list": 1

@@ -1157,7 +1157,7 @@
 		"apps/ergoptia/src/macos/init.lua": {
 			"app": 11
 		},
-		"apps/ergoptia/src/macos/keyboard/ui/legacy_rules_cleanup.lua": {
+		"packages/features/keyboard/src/macos/ui/legacy_rules_cleanup.lua": {
 			"app": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Package.swift": {
