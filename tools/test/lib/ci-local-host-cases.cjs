@@ -20,7 +20,7 @@ const repoPaths = require('#paths');
 const { ACTIONS } = require('../../ci/local/actions.cjs');
 const { selectedFiles, storeArtifact, storedArtifacts } = require('../../ci/local/artifacts.cjs');
 const { openBox } = require('../../ci/local/job-box.cjs');
-const { CACHE, jobFolder } = require('../../ci/local/run.cjs');
+const { CACHE, isOtherRow, jobFolder } = require('../../ci/local/run.cjs');
 const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 
 function artifacts(work) {
@@ -90,6 +90,11 @@ function systemBus(work) {
 	withDocker(path.join(work, 'planted'), script, () => {
 		assert.equal(busesOf(null).length, 1);
 		assert.equal(busesOf('debian:13').length, 0);
+		// Its account has the private folder a login makes, which the daemon asks for.
+		const runtime = boxIn(path.join(work, 'boxed')).runtime;
+		assert.match(runtime, /^\/run\/user\/\d+$/);
+		assert.match(fs.readFileSync(calls, 'utf8'), new RegExp(`install .*--mode=700.* ${runtime}\n`));
+		assert.equal(boxIn(path.join(work, 'boxed'), 'debian:13').runtime, null);
 	});
 }
 
@@ -180,11 +185,24 @@ function runnerTools() {
 	assert.match(image, /owner=runner .*~runner\/\.cache/, 'only root writes to .cache');
 }
 
+/** One row of a matrix can be asked for alone, with every row of what it needs. */
+function oneRow() {
+	const asked = { only: /^linux\/install/, row: /Flatpak/ };
+	const row = (id, title) => isOtherRow(asked, { id, title });
+	assert.equal(row('linux/install-linux/3', 'Linux / Install (Debian)'), true);
+	assert.equal(row('linux/install-linux/4', 'Linux / Install (Flatpak)'), false);
+	assert.equal(row('linux/build-linux/1', 'Linux / Build (1)'), false, 'it is needed');
+	assert.equal(row('linux/install-all', 'Linux / Install'), false, 'it has no rows');
+	const every = { only: /^linux/, row: null };
+	assert.equal(isOtherRow(every, { id: 'linux/install-linux/3', title: 'Debian' }), false);
+}
+
 /**
  * Runs every case.
  * @param {string} work An empty folder.
  */
 async function hostCases(work) {
+	oneRow();
 	runnerTools();
 	workFolders();
 	await checkout(work);

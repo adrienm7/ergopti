@@ -352,20 +352,21 @@ async function redSteps(run) {
 	assert.match(red.text, /^always$/m);
 }
 
-/** Every check of a job says what it finds; what prepares the next steps does not go on. */
+/** Every check of a job says what it finds, what prepares them runs, and no action follows a red one. */
 async function redChecks(run) {
 	const scripts = { 'test:bad': 'exit 1', 'test:good': 'echo checked' };
 	const steps = [
 		{ run: `echo '${JSON.stringify({ scripts })}' > package.json` },
 		{ name: 'Bad', run: 'npm run test:bad' },
 		{ name: 'Good', run: 'npm run test:good -- --shots="$RUNNER_TEMP"' },
-		{ run: 'echo prepared' }
+		{ run: 'echo prepared' },
+		{ uses: 'some/unknown@v1' }
 	];
 	const red = await run('checks', { steps: [...steps, { name: 'Last', run: 'npm run test:bad' }] });
 	assert.deepEqual(red.failed, ['Bad', 'Last']);
 	assert.equal(red.result, 'failure');
 	assert.match(red.text, /^checked /m);
-	assert.doesNotMatch(red.text, /^prepared$/m);
+	assert.match(red.text, /^prepared$/m);
 
 	const stopped = await run('stopped', {
 		steps: [steps[0], { run: 'exit 1', name: 'Build' }, steps[2]]
@@ -383,6 +384,37 @@ async function stepsNotHere(run) {
 			partial.notHere.map(({ step }) => step),
 			['Load']
 		);
+	}
+
+	const needing = (name, script) => run(name, { steps: [{ name, run: `echo ${script}` }] });
+	for (const [script, need] of [
+		['run_uinput_roundtrip.lua', '/dev/uinput'],
+		['run_grab_race.lua', '/dev/uinput'],
+		['run_llm_ipv6_endpoints.py', '/proc/net/if_inet6'],
+		['run_http_literal_url_receipts.lua', '/proc/net/if_inet6']
+	])
+		assert.equal(
+			(await needing(script, script)).notHere.length,
+			fs.existsSync(need) ? 0 : 1,
+			script
+		);
+
+	const { GH_TOKEN } = process.env;
+	try {
+		process.env.GH_TOKEN = 'replaced-by-a-proxy';
+		const upload = {
+			uses: 'actions/upload-artifact@v4',
+			with: { path: 'absent', 'if-no-files-found': 'error' }
+		};
+		const left = await run('refused', { steps: [{ run: 'echo run_updater_live.sh' }, upload] });
+		assert.deepEqual([left.notHere.length, left.failed], [1, []]);
+		assert.equal((await run('unmade', { steps: [upload] })).failed.length, 1);
+		assert.equal((await needing('proof', 'linux_update_proof.py')).notHere.length, 1);
+		process.env.GH_TOKEN = 'gho_planted';
+		assert.equal((await needing('answered', 'run_changelog_live.lua')).notHere.length, 0);
+	} finally {
+		if (GH_TOKEN === undefined) delete process.env.GH_TOKEN;
+		else process.env.GH_TOKEN = GH_TOKEN;
 	}
 
 	// A container inherits the mode of the device: its user mounts nothing it may not open.
