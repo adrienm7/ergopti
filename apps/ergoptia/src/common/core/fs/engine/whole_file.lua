@@ -23,6 +23,15 @@ local ENOENT = 2
 -- =============================
 -- =============================
 
+--- Opens a file to read its bytes, for a caller that needs only a part of it.
+--- @param path string
+--- @return file*|nil handle
+--- @return string|nil err Why it did not open.
+--- @return integer|nil code Its errno.
+function M.open(path)
+	return io.open(path, "rb")
+end
+
 --- Reads a file: its content, nil when it does not exist; raises otherwise.
 --- @param path string
 --- @return string|nil content

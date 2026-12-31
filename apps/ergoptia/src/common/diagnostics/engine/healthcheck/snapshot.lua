@@ -25,6 +25,9 @@
 
 local M = {}
 
+local WholeFile = require("core.fs.engine.whole_file")
+local Clock = require("core.timing.engine.clock")
+
 
 
 
@@ -144,13 +147,13 @@ end
 --- Reads at most max_bytes from the end of a file.
 --- @param path string
 --- @param max_bytes number
---- @param open_fn function|nil io.open replacement for tests.
+--- @param open_fn function|nil WholeFile.open replacement for tests.
 --- @return string|nil chunk nil when the file cannot be opened.
 --- @return boolean|string at_file_start, or the open error.
 --- @return number|nil errno of the open failure.
 --- @throws string When an opened file cannot be completely read and closed.
 function M.read_tail(path, max_bytes, open_fn)
-	local fh, err, code = (open_fn or io.open)(path, "rb")
+	local fh, err, code = (open_fn or WholeFile.open)(path, "rb")
 	if not fh then return nil, tostring(err), code end
 	local read_ok, chunk, at_start = pcall(function()
 		local size, size_detail = fh:seek("end")
@@ -182,7 +185,7 @@ end
 --- @param path string Absolute path of that file.
 --- @return table { tail_max_bytes = number, max_entries = number }
 function M.load_recent_issue_limits(path)
-	local fh, err = io.open(path, "rb")
+	local fh, err = WholeFile.open(path)
 	if not fh then error("recent issue limits are unreadable: " .. tostring(err), 2) end
 	local raw = fh:read("*a")
 	fh:close()
@@ -207,7 +210,7 @@ end
 --- @param errors_path string Today's errors file.
 --- @param ring_lines table The logger's ring buffer snapshot.
 --- @param limits table From load_recent_issue_limits().
---- @param open_fn function|nil io.open replacement for tests.
+--- @param open_fn function|nil WholeFile.open replacement for tests.
 --- @return table entries Oldest first.
 --- @return string source "errors_file" or "ring".
 function M.collect_recent_issues(errors_path, ring_lines, limits, open_fn)
@@ -235,7 +238,7 @@ end
 --- @param path string Absolute path.
 --- @return table
 local function read_json(path)
-	local fh, err = io.open(path, "rb")
+	local fh, err = WholeFile.open(path)
 	if not fh then error("diagnostics: " .. path .. " is unreadable: " .. tostring(err), 3) end
 	local raw = fh:read("*a")
 	fh:close()
@@ -335,10 +338,10 @@ function M.pending_probes(schema, driver, selected)
 end
 
 --- The current UTC time as ISO 8601, the snapshot's generated_at.
---- @param now number|nil Epoch seconds (tests); os.time() otherwise.
+--- @param now number|nil Epoch seconds (tests); the present otherwise.
 --- @return string
 function M.utc_now(now)
-	return os.date("!%Y-%m-%dT%H:%M:%SZ", now or os.time())
+	return Clock.text("!%Y-%m-%dT%H:%M:%SZ", now)
 end
 
 --- Compares a snapshot with the schema: the fields a driver produced that the

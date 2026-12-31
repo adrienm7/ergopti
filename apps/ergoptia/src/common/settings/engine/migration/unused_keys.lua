@@ -43,6 +43,7 @@ if not _ok_log or type(Logger) ~= "table" then
 	Logger = require("core.logger.engine.shim")
 end
 local NativePath    = require("core.fs.engine.native_path")
+local Clock = require("core.timing.engine.clock")
 local TomlCodec     = require("core.text.engine.toml_codec")
 local TomlWriter    = require("core.text.engine.toml_codec.writer")
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
@@ -771,7 +772,7 @@ function M.remove(opts)
 	local path = opts.path
 	local captured_keys = {}
 	for index, entry in ipairs(opts.keys) do captured_keys[index] = entry end
-	local stamp = opts.stamp or os.date(M.STAMP_FORMAT)
+	local stamp = opts.stamp or Clock.text(M.STAMP_FORMAT)
 	local backup = M.backup_path(path, stamp)
 	local create_backup = opts.create_backup or function(target, content)
 		return TomlWriter.publish_if_unchanged(target, content, opts.file_adapter, { status = "absent" })

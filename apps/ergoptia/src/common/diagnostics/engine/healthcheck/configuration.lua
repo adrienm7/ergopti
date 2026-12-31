@@ -30,6 +30,8 @@
 
 local M = {}
 
+local WholeFile = require("core.fs.engine.whole_file")
+
 -- The platform token of each driver in the generated feature manifest
 local PLATFORM_OF_DRIVER = { windows = "ahk", macos = "hs", linux = "linux" }
 
@@ -163,11 +165,11 @@ local ENOENT = 2
 --- @param ids table File ids, defaults first.
 --- @param path_of function Maps an id to its path.
 --- @param decode function TOML text to table; raises on malformed input.
---- @param open_fn function|nil io.open replacement for tests.
+--- @param open_fn function|nil WholeFile.open replacement for tests.
 --- @return table items Rows { id, state }.
 --- @return table|nil document The decoded config.toml.
 function M.read_files(ids, path_of, decode, open_fn)
-	open_fn = open_fn or io.open
+	open_fn = open_fn or WholeFile.open
 	local items, document = {}, nil
 	for _, id in ipairs(ids) do
 		local state = "ok"
@@ -197,7 +199,7 @@ end
 --- @param features table The generated manifest's feature entries.
 --- @param path_of function Maps a file id to its path.
 --- @param decode function TOML text to table.
---- @param open_fn function|nil io.open replacement for tests.
+--- @param open_fn function|nil WholeFile.open replacement for tests.
 --- @return table { files = { items }, settings = { items } }
 function M.collect(schema, driver, features, path_of, decode, open_fn)
 	local spec = schema.configuration

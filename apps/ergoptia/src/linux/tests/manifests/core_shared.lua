@@ -59,6 +59,7 @@ return {
 	"tests.unit.core.timing.test_host_zone",
 	"tests.unit.core.timing.test_owned_timer_late_notices",
 	"tests.unit.core.timing.test_owned_timer_settlement",
+	"tests.unit.core.timing.test_clock",
 	"tests.unit.core.timing.test_timings_core_contract",
 	"tests.unit.core.ui.test_cursor_window_policy",
 	"tests.unit.core.ui.tooltip.test_caret_geometry",

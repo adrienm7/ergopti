@@ -176,6 +176,21 @@ local function batch_commit(helpers)
 	eq(calls, {}, "an invalid admission is refused before the file is read")
 end
 
+local function driver_owner(helpers)
+	local name = "core.fs.adapters.file_system"
+	Fixture.with_writer({}, function(writer)
+		local loaded, preload = package.loaded[name], package.preload[name]
+		local mine, fresh = {}, {}
+		package.preload[name] = function() return fresh end
+		package.loaded[name] = mine
+		local kept = writer.driver_owner()
+		package.loaded[name] = nil
+		local ok, required = pcall(writer.driver_owner)
+		package.loaded[name], package.preload[name] = loaded, preload
+		helpers.assert_eq({ rawequal(kept, mine), ok, rawequal(required, fresh) }, { true, true, true })
+	end)
+end
+
 function M.register(helpers)
 	local it = helpers.it
 	helpers.describe("toml writer publication: platform adapters", function()
@@ -184,6 +199,7 @@ function M.register(helpers)
 		it("writer publication refuses an adapter without the needed method", function() missing_method(helpers) end)
 		it("writer publication stops when the adapter's source moved", function() moved_source(helpers) end)
 		it("writer publication returns the adapter's exact refusal and receipt", function() refusals_and_receipts(helpers) end)
+		it("writer publication gives the driver's own owner, loaded or not", function() driver_owner(helpers) end)
 	end)
 	helpers.describe("toml writer publication: batches", function()
 		it("writer publication commits a batch and returns its bytes and receipts", function() batch_commit(helpers) end)

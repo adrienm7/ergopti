@@ -20,6 +20,7 @@
 --- ==============================================================================
 
 local DayLog = require("diagnostics.engine.day_log")
+local WholeFile = require("core.fs.engine.whole_file")
 
 local M = {}
 
@@ -32,10 +33,10 @@ local retained = setmetatable({}, { __mode = "k" })
 --- Reads today's log, or only measures it when it is over the cap.
 --- @param path string
 --- @param cap number The most bytes worth reading.
---- @param open_fn function|nil io.open replacement for tests.
+--- @param open_fn function|nil WholeFile.open replacement for tests.
 --- @return table { found = boolean, size = number, text = string }
 function M.read_file(path, cap, open_fn)
-	local file, detail, code = (open_fn or io.open)(path, "rb")
+	local file, detail, code = (open_fn or WholeFile.open)(path, "rb")
 	if not file then
 		if code == ENOENT then return { found = false, size = 0, text = "" } end
 		error("today's log cannot be read: " .. tostring(detail), 2)
