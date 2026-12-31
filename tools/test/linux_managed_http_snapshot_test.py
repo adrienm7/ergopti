@@ -244,14 +244,11 @@ class Snapshot(unittest.TestCase):
 
     def test_the_bounds_admit_what_reaches_them_exactly(self):
         size = sum(map(len, FILES.values()))
-        for name, exact in (("MAX_FILES", 2), ("MAX_SOURCE_BYTES", size)):
-            with self.subTest(name=name):
-                with mock.patch.object(tool, name, exact - 1):
-                    self.refuses("Snapshot source inventory bound refused")
-                with mock.patch.object(tool, name, exact):
-                    self.capture()
-                subprocess.run(["rm", "-rf", str(self.out)], check=True)
-        self.assertEqual((tool.MAX_FILES, tool.MAX_SOURCE_BYTES), (20_000, 536_870_912))
+        with mock.patch.object(tool, "MAX_SOURCE_BYTES", size - 1):
+            self.refuses("Snapshot source inventory bound refused")
+        with mock.patch.object(tool, "MAX_SOURCE_BYTES", size):
+            self.capture()
+        self.assertEqual(tool.MAX_SOURCE_BYTES, 536_870_912)
 
     # ------------------------------------------------------------ what moves meanwhile
 

@@ -18,7 +18,8 @@ import stat
 import subprocess
 import time
 
-MAX_FILES = 20000
+# Bytes and time are what a capture costs. A bound on the number of files refused
+# nothing they let through, and would have refused every test as the driver grew.
 MAX_SOURCE_BYTES = 512 * 1024 * 1024
 TOTAL_SECONDS = 120
 
@@ -61,7 +62,7 @@ def inventory(root, deadline):
                 pending.append(path)
             elif stat.S_ISREG(native.st_mode):
                 total += native.st_size
-                if len(files) >= MAX_FILES or total > MAX_SOURCE_BYTES:
+                if total > MAX_SOURCE_BYTES:
                     raise RuntimeError("Snapshot source inventory bound refused")
                 data = path.read_bytes()
                 if time.monotonic() >= deadline:
@@ -82,11 +83,10 @@ def inventory(root, deadline):
 
 
 def capture(root, out, expected_head):
-    # Admit the provided root itself before canonicalization can hide a symlink.
+    # The root as it was given: resolving it would hide a symlink.
     if not stat.S_ISDIR(root.lstat().st_mode):
         raise RuntimeError("Literal source directory required")
-    root = root.resolve(strict=True)
-    if not stat.S_ISDIR(root.lstat().st_mode) or not out.is_absolute():
+    if not out.is_absolute():
         raise RuntimeError("Literal source and absolute private output required")
     parent = out.parent.lstat()
     if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != os.getuid() or parent.st_mode & 0o077:
