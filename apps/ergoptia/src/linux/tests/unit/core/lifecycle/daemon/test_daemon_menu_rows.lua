@@ -215,10 +215,23 @@ helpers.describe("the services started once (2)", function()
 			helpers.assert_true(rawequal(options.keystats, package.loaded["metrics.engine.keystats"]))
 			helpers.assert_eq(options.app_id(), nil)
 			helpers.assert_eq(type(options.preview_showing()), "boolean")
+			helpers.assert_eq(options.learnable(), false, "no field has been admitted yet")
 			local reminder = world.called("reminder.start")[1][1]
 			helpers.assert_true(reminder.engine == world.engine)
 			helpers.assert_eq(reminder.notifier, package.loaded["platform.focus.application_notifier"])
 			Ports.note(world, "done")
+		end)
+	end)
+
+	helpers.it("change the emulated layout by a key, saying so and drawing the menu again", function()
+		local SWITCH, ports = "layouts.engine.emulation.switch", nil
+		tray({}, function() package.loaded[SWITCH] = { install = function(given) ports = given end } end, function(world)
+			world.forget()
+			ports.notify("Bépo", "info")
+			helpers.assert_eq(world.called("notifier.send"), { { "Bépo", { level = "info", transient = true } } })
+			helpers.assert_true(redraws(world, ports.redraw))
+			helpers.assert_eq(ports.translate("notify.emulated_layout_alone"),
+				require("core.i18n.engine.i18n").get("notify.emulated_layout_alone"))
 		end)
 	end)
 

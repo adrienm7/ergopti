@@ -54,4 +54,21 @@ helpers.describe("menu_command and its menu_item parameter (Linux)", function()
 		package.loaded["menu.ui.command"] = saved
 		if not ok then error(err, 0) end
 	end)
+
+	helpers.it("changes to the layout the binding names (emulated-layout-switch)", function()
+		local asked = {}
+		local saved = package.loaded["layouts.engine.emulation.switch"]
+		package.loaded["layouts.engine.emulation.switch"] = { run = function(...) asked[#asked + 1] = { ... }; return true end }
+		local ok, err = pcall(function()
+			Gestures.execute_action("emulated_layout_choose", "tap_5")
+			helpers.assert_eq(asked, {}, "no layout stored, nothing changes")
+			helpers.assert_eq(Gestures.set_action_parameter("tap_5", "emulated_layout_choose", "../bepo"), false)
+			helpers.assert_true(Gestures.set_action_parameter("tap_5", "emulated_layout_choose", "bepo"))
+			Gestures.execute_action("emulated_layout_choose", "tap_5")
+			for _, request in ipairs({ "next", "previous", "last" }) do Gestures.execute_action("emulated_layout_" .. request, "tap_5") end
+			helpers.assert_eq(asked, { { "given", "bepo" }, { "next" }, { "previous" }, { "last" } })
+		end)
+		package.loaded["layouts.engine.emulation.switch"] = saved
+		if not ok then error(err, 0) end
+	end)
 end)

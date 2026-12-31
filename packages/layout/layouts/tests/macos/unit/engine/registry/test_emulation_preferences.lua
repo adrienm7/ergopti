@@ -143,6 +143,28 @@ local function writer_cases()
 		end)
 	end)
 
+	helpers.it("lends the menu's own preferences to the keys that change the layout (emulated-layout-switch)", function()
+		with_preferences(function(preferences, flat)
+			local SWITCH, ports = "layouts.engine.emulation.switch", nil
+			local saved, saves, told = package.loaded[SWITCH], 0, {}
+			package.loaded[SWITCH] = { install = function(given) ports = given end }
+			local state = { [flat(KEY.LAYOUT_EMULATED_LAYOUT)] = "bepo" }
+			local function redraw() end
+			local bound, failure = pcall(preferences.bind_switch, state, function() saves = saves + 1; return true end,
+				function(text, title, level) told[#told + 1] = { text, title or "no title", level } end, redraw)
+			package.loaded[SWITCH] = saved
+			if not bound then error(failure, 0) end
+			helpers.assert_eq({ ports.settings().id, ports.choose("ergol"), saves, ports.settings().id }, { "bepo", true, 1, "ergol" })
+			ports.notify("Ergo-L", "info")
+			helpers.assert_eq(told, { { "Ergo-L", "no title", "info" } })
+			helpers.assert_true(rawequal(ports.redraw, redraw))
+			helpers.assert_eq(ports.translate("notify.emulated_layout_alone"),
+				require("core.i18n.engine.i18n").get("notify.emulated_layout_alone"))
+			require(SWITCH).install(ports)
+			require(SWITCH)._reset_for_test()
+		end)
+	end)
+
 	helpers.it("stops on a setting no preference key owns", function()
 		Scope.run(MODULE, { ["settings.engine.preferences.preferences"] = { flat_key_for = function() return nil end } },
 			function(preferences)

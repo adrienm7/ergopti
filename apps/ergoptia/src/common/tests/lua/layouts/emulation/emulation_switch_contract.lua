@@ -143,6 +143,16 @@ local function press_cases(helpers)
 			local ran, detail = pcall(Switch.install, { settings = function() end })
 			helpers.assert_eq(ran, false)
 			helpers.assert_contains(tostring(detail), "choose")
+			local ports = {}
+			for _, name in ipairs({ "settings", "choose", "read", "shared", "translate", "redraw", "notify" }) do
+				ports[name] = function() end
+			end
+			for _, registry in ipairs({ false, {}, { snapshot = function() end } }) do
+				ports.registry = registry or nil
+				ran, detail = pcall(Switch.install, ports)
+				helpers.assert_eq(ran, false)
+				helpers.assert_contains(tostring(detail), registry and registry.snapshot and "emulation" or "needs its ")
+			end
 			Switch._reset_for_test()
 			ran, detail = pcall(Switch.run, "next")
 			helpers.assert_eq(ran, false)
