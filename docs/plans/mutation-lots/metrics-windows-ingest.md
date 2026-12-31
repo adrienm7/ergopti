@@ -21,6 +21,23 @@ Measured on 30 December with the command above, preceded by `node -r <outside th
 | `local_time.ahk`                          | 100.00 % | 131    | 2          | 0        |
 | `json.ahk`                                | 100.00 % | 47     | 0          | 0        |
 
+## Proof of 31 December
+
+The scores above came from a tool that could still believe a false kill. `ingest.ahk`, `ledger_version.ahk`,
+`local_time.ahk` and `json.ahk` were measured again from an empty cache with the repaired one (`111fc556f4`):
+100.00 % over 781 of 781 mutants, every kill named and confirmed in a process of its own.
+
+| File                 | Killed | Equivalent | Invalid | Survived |
+| -------------------- | ------ | ---------- | ------- | -------- |
+| `ingest.ahk`         | 565    | 5          | 2       | 0        |
+| `ledger_version.ahk` | 27     | 2          | 0       | 0        |
+| `local_time.ahk`     | 131    | 2          | 0       | 0        |
+| `json.ahk`           | 47     | 0          | 0       | 0        |
+
+The two invalid ones take the call away from `try KLWV_RecordCommittedIngest()` and `try
+KLWV_WarmOnIngestCommitted()`: a `try` alone does not load. With `try (0)` in their place,
+`test_state_edges.ahk` is red for each. `capture/password.ahk` was measured again by another session.
+
 ## What was done
 
 - The first run left 15 survivors out of 1,287. Five are killed by `test_ingest_leftovers.ahk` and
@@ -53,3 +70,5 @@ The tests run under Wine. These parts meet the real system only through doubles 
   judged alone at the end. With an empty cache the last batch holds one core for long; stop it, then start again
   with `no-batch.cjs` of the branch `coordination`: four are judged side by side.
 - About thirty test files are red under Wine without any mutant, and judge nothing.
+- A source of `packages` has a copy under `apps/ergoptia/src/windows` that the child processes load: a change
+  tried by hand in one of the two is not seen by every test.
