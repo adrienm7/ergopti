@@ -18,9 +18,13 @@ final class Stands extends LinearLayout {
 		Act resizes();
 	}
 
-	/** A tile and its picture, in dp; above the width of ALL the tiles make one row, under that of THREE, three. */
+	/**
+	 * A tile and its picture, in dp, and the picture of a narrow keyboard, where three rows of tiles must stand over the
+	 * keys; above the width of ALL the tiles make one row, under that of THREE, three.
+	 */
 	private static final int TILE = 72,
 		PICTURE = 34,
+		SMALL = 22,
 		GAP = 8,
 		ROUND = 12,
 		ALL = 760,
@@ -92,8 +96,6 @@ final class Stands extends LinearLayout {
 		LinearLayout tile = new LinearLayout(getContext());
 		tile.setOrientation(VERTICAL);
 		tile.setGravity(Gravity.CENTER);
-		tile.setPadding(px(4), px(8), px(4), px(6));
-		tile.setMinimumHeight(px(TILE));
 		tile.setBackground(
 			new android.graphics.drawable.RippleDrawable(
 				android.content.res.ColorStateList.valueOf(Palette.clear(ink(on), 60)),
@@ -116,10 +118,22 @@ final class Stands extends LinearLayout {
 		return tile;
 	}
 
+	/** The height of a tile and of its picture. */
+	private void dress(LinearLayout tile, boolean tight) {
+		tile.setPadding(px(4), px(tight ? 2 : 8), px(4), px(tight ? 2 : 6));
+		tile.setMinimumHeight(px(tight ? Ui.TARGET : TILE));
+		View picture = tile.getChildAt(0);
+		float tall = tight ? SMALL : PICTURE;
+		if (picture instanceof Screen) ((Screen) picture).size(tall);
+		else ((Ui.Picture) picture).size(px(tall));
+	}
+
 	/** So many tiles in each row. */
 	private void arrange(int across) {
 		if (across == this.across) return;
 		this.across = across;
+		boolean tight = !page && across == 2;
+		for (View tile : tiles) dress((LinearLayout) tile, tight);
 		for (int i = 0; i < getChildCount(); i++) ((LinearLayout) getChildAt(i)).removeAllViews();
 		removeAllViews();
 		LinearLayout row = null;
@@ -204,6 +218,7 @@ final class Stands extends LinearLayout {
 		private final int[][] parts;
 		private final boolean wide;
 		private final float dp;
+		private float tall = PICTURE;
 		private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
 		Screen(Context c, int[][] parts, boolean wide) {
@@ -218,9 +233,14 @@ final class Stands extends LinearLayout {
 			p.setColor(ink);
 		}
 
+		void size(float tall) {
+			this.tall = tall;
+			requestLayout();
+		}
+
 		@Override
 		protected void onMeasure(int w, int h) {
-			setMeasuredDimension(Math.round((wide ? PICTURE * 1.2f : PICTURE * .62f) * dp), Math.round(PICTURE * dp));
+			setMeasuredDimension(Math.round(tall * (wide ? 1.2f : .62f) * dp), Math.round(tall * dp));
 		}
 
 		@Override

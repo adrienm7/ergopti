@@ -30,7 +30,7 @@ final class Ui {
 
 		private final String icon;
 		private int color;
-		private final int size;
+		private int size;
 
 		Picture(Context c, String icon, int color, int size) {
 			super(c);
@@ -42,6 +42,11 @@ final class Ui {
 		void tint(int color) {
 			this.color = color;
 			invalidate();
+		}
+
+		void size(int size) {
+			this.size = size;
+			requestLayout();
 		}
 
 		@Override

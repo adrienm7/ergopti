@@ -443,6 +443,11 @@ public class StandTest {
 		named(Shared.Modes.TEXTS_TITLE).performClick();
 		lay();
 		t.shot(stage, "stands_float");
+		View list = t.fr.getChildAt(2);
+		Assert.assertFalse("nothing of the list is cut", list.canScrollVertically(1));
+		float dp = list.getResources().getDisplayMetrics().density;
+		for (String mode : new String[] { "Standard", "Main gauche", Shared.Modes.TEXTS_RESIZE })
+			Assert.assertTrue(mode, named(mode).getHeight() >= Ui.TARGET * dp);
 		Assert.assertTrue(named("Flottant, choisi").isSelected());
 		named("Standard").performClick();
 		lay();
