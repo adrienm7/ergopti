@@ -30,6 +30,12 @@ Branch `mutation/menu-windows-frame-fin`, started from the end of
 5. **A click while a row is registered again is no longer lost.** `RegisterMenuItem` wrote the
    row's tables one by one, so a click landing between two writes was dropped with its retry. It
    now writes them in one uninterruptible piece (test « no click lands inside a registration »).
+6. **What only tests still called is gone** (branch `mutation/menu_windows_frame_b`):
+   `MenuRenderer_AppendCommand`, `MenuRenderer_AppendToggle`, `MenuRenderer_AppendGroup`; the
+   `GroupDisabled` argument of `MenuRenderer_Build` and the `Disabled` one of `_MR_RenderGroup`,
+   since the AI menu's rows state their own graying; and the captures, lists, counts and releases
+   of `TrayMenuFrameNative`. The one question the start of the driver asks of it is now
+   `TrayMenuIntrinsicsCurrent`.
 
 ## The score
 
@@ -61,14 +67,13 @@ Per part: `node tools/mutation/run.cjs tools/mutation/modules/menu-windows-engin
   withdrawn (two places), an owner ledger that cannot be read, the command of a file row.
 - 1 cannot be run: the empty callback of the « loading » row (`_MenuDeferred_AddPlaceholder`).
   `Menu.Add` requires one, and the row is disabled at once, so no click reaches it.
+- `menu/ui/builder/rebuild.ahk` 466, named later by `windows_uncovered_lines.json`, is run by
+  `test_menu_rebuild_superseded_retry.ahk`: a newer request replaces a build to retry.
 
 ## Seen, not changed
 
-- `TrayMenuFrameNative` (`tray/adapters/menu.ahk`) keeps one call, at start (`"current"`). Its
-  other operations (`capture`, `ids`, `count`, `release`) have only tests left. The file belongs
-  to the session of the tray.
-- `MenuRenderer_AppendCommand`, `MenuRenderer_AppendToggle` and `MenuRenderer_AppendGroup` have no
-  caller in the shipped code.
+- `MenuCapability_Register` has no caller in the shipped code. Its comment says why: no engine can be
+  missing on Windows today, and the table mirrors the one of the shared Lua menus.
 
 ## To try on a real machine
 
