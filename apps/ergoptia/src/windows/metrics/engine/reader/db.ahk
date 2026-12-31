@@ -1475,6 +1475,16 @@ KLR_EnsureTypingProjectionTable(db) {
 		return true
 }
 
+; Whether an event the walker would count holds something else than a text for its
+; character. No driver writes one, and its token cannot be stored: the replay of
+; every row was refused for it.
+_KLR_LacksCharacter(Events) {
+		for Event in Events
+				if (Event is Array) && Event.Length >= 2 && !(Event[1] is String)
+						return true
+		return false
+}
+
 KLR_NormalizeTypingEventsJson(RawValue, DeviceId, EventId, &ClearJson, &DecodedEvents := unset) {
 		Encrypted := KL_Enc_IsEncrypted(RawValue)
 		ClearJson := RawValue
@@ -1504,6 +1514,15 @@ KLR_NormalizeTypingEventsJson(RawValue, DeviceId, EventId, &ClearJson, &DecodedE
 		try Decoded := KL_JsonDecode(ClearJson)
 		if (Decoded is Array) {
 				DecodedEvents := Decoded
+				if !_KLR_LacksCharacter(Decoded)
+						return true
+				; Damaged, it counts for nothing, as a sealed row does. Its place is told,
+				; never its keys.
+				try LoggerWarn("KLReader",
+						"Typing row left out of the totals, it holds no character where one is due (device={1} id={2}).",
+						DeviceId, EventId)
+				ClearJson := "[]"
+				DecodedEvents := []
 				return true
 		}
 		if Encrypted {

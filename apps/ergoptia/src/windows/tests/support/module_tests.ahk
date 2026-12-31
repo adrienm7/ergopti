@@ -1638,6 +1638,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader/test_cache_attach.ahk"] := true
 		Names["unit/metrics/engine/reader/test_cache_files.ahk"] := true
 		Names["unit/metrics/engine/reader/test_cache_save.ahk"] := true
+		Names["unit/metrics/engine/reader/test_damaged_typing_rows.ahk"] := true
 		Names["unit/metrics/engine/reader/test_encrypted_rebuild.ahk"] := true
 		Names["unit/metrics/engine/reader/test_event_replay.ahk"] := true
 		Names["unit/metrics/engine/reader/test_event_rollups.ahk"] := true
@@ -3702,6 +3703,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_cache_attach.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_cache_files.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_cache_save.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_damaged_typing_rows.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_encrypted_rebuild.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_event_replay.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_event_rollups.ahk
