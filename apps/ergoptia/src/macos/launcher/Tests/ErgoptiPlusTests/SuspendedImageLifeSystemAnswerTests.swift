@@ -210,6 +210,28 @@ final class SuspendedImageLifeSystemAnswerTests: XCTestCase {
 		XCTAssertEqual(ended.said.dropFirst(), ["V1 ACTIVE", "V1 PENDING 0"])
 	}
 
+	/// An engine that died before its start, whose log does not close: an order that comes late looks into nothing.
+	func testALateOrderIsNotLookedInto() throws {
+		scene.request["log_directory"] = scene.logs
+		var isOrdered = false, looks = 0, waits = 0
+		let isEngine = "V1 IMAGE_READY "
+		let ended = try scene.inside(react: { said in
+			if said.contains("V1 PENDING ") { return "ACTIVATE\n" }
+			if let offer = said.split(separator: "\n").first(where: { $0.hasPrefix(isEngine) }), said.hasSuffix("\n"), let engine = pid_t(offer.split(separator: " ")[2]) {
+				try? self.scene.release()
+				kill(engine, SIGKILL)
+			}
+			return nil
+		}, leavesWhen: { waits >= 3 }, prepare: { answers in
+			answers.give(.close, when: { $0.place == self.scene.logs }, .doneButRefused(EIO))
+			answers.give(.fstat, when: { isOrdered && $0.place == self.scene.worker }, .before { _ in looks += 1 })
+			answers.give(.read, when: { $0.number == STDIN_FILENO }, .after { _, count in if count == 9 { isOrdered = true } })
+			answers.give(.poll, .before { _ in if isOrdered { waits += 1 } })
+		})
+		XCTAssertEqual(Array(ended.said.dropFirst()), ["V1 PENDING \(EIO)"])
+		XCTAssertEqual(looks, 0)
+	}
+
 	// ==============================
 	// ===== 1.4) Its waits =====
 	// ==============================
@@ -251,6 +273,16 @@ final class SuspendedImageLifeSystemAnswerTests: XCTestCase {
 		XCTAssertLessThan(late.count, 5_000)
 		XCTAssertTrue(watched.contains(2), "\(watched)")
 		XCTAssertEqual(try scene.logged(), ["late"])
+	}
+	/// The same when the helper left the engine's group: the engine is retired, and only its log is still awaited.
+	func testAHelperThatLeftTheGroupIsAwaitedWithoutBurningTheProcessor() throws {
+		scene.request["log_directory"] = scene.logs
+		try scene.serve("setsid sh -c 'sleep 0.6; echo later' & sleep 0.2; exit 5")
+		let late = try looks(.poll, react: scene.activate)
+		XCTAssertEqual(late.end.told.last, suspendedImageRetired(5).last)
+		XCTAssertTrue(late.end.said.contains("V1 PENDING \(EIO)"), "\(late.end.said)")
+		XCTAssertLessThan(late.end.answers.count(.read), 2_000)
+		XCTAssertEqual(try scene.logged(), ["later"])
 	}
 }
 

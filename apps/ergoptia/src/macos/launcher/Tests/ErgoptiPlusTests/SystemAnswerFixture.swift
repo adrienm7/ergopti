@@ -20,6 +20,7 @@
 import Darwin
 import Foundation
 import XCTest
+@testable import ErgoptiPlus
 
 /// A function of the system whose answer a test can choose.
 enum SystemCall: String, CaseIterable {
@@ -148,6 +149,9 @@ final class SystemAnswer {
 	/// Runs `body` on this thread with the answers that `prepare` asks for.
 	static func during<Value>(_ prepare: (SystemAnswer) -> Void = { _ in }, _ body: (SystemAnswer) throws -> Value) rethrows -> Value {
 		precondition(current == nil, "one test asks at a time")
+		// What the launcher reads once, at its first use, is read before any answer: the switch of a mutation
+		// run is such a file, and a refused read would turn its mutant off.
+		_ = OwnedProgramWorker.validReceipt("")
 		let answers = SystemAnswer()
 		kept.append(answers)
 		prepare(answers)

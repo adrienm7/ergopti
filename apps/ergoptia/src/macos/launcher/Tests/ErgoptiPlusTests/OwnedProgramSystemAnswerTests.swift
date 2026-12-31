@@ -253,17 +253,21 @@ final class OwnedProgramSystemAnswerTests: XCTestCase {
 		for room in [0, 1] {
 			let hears = room == 0 ? "cat" : "head -c \(words.utf8.count + 9)"
 			let program = try script("printf 'V1 HELD\\n' >&3; \(hears) <&3 > heard; printf 'V1 REFUSED 1\\n' >&3")
-			var hasOrder = false, reads = 0
+			var hasOrder = false, reads = 0, writes = 0
 			let isGuardian: (SystemSubject) -> Bool = { $0.number != STDOUT_FILENO }
 			_ = inProcessRole(words, react: { $0 == "V1 HELD\n" ? "ACTIVATE\n" : nil }) {
 				SystemAnswer.during({ answers in
 					answers.give(.read, when: { $0.number == STDIN_FILENO }, .before { _ in if hasOrder { reads += 1 } })
 					answers.give(.read, when: { $0.number == STDIN_FILENO }, .after { _, count in if count == 9 { hasOrder = true } })
+					answers.give(.write, when: isGuardian, .before { _ in if hasOrder { writes += 1 } })
 					answers.give(.write, when: { isGuardian($0) && !hasOrder }, .error(EAGAIN))
 				}) { _ in OwnedProgramWorker.runBridge(executable: program, maximumRequestBytes: words.utf8.count + 8 + room) }
 			}
 			XCTAssertEqual(try String(contentsOfFile: path("heard"), encoding: .utf8), room == 0 ? "" : words + "ACTIVATE\n", "\(room)")
-			if room == 0 { XCTAssertEqual(reads, 0, "nothing more is read") }
+			if room == 0 {
+				XCTAssertEqual(reads, 0, "nothing more is read")
+				XCTAssertEqual(writes, 0, "what waited is dropped")
+			}
 		}
 	}
 

@@ -82,6 +82,19 @@ final class ManagedPTYSystemRefusalTests: XCTestCase {
 		}
 	}
 
+	/// Zero is a descriptor like another: a launcher started without an input still copies.
+	func testTheSourceMayTakeTheFirstDescriptor() throws {
+		let saved = fcntl(STDIN_FILENO, F_DUPFD_CLOEXEC, 10)
+		defer { dup2(saved, STDIN_FILENO); Darwin.close(saved) }
+		var first = false
+		let isMade = try isCopied { answers in
+			answers.give(.open, at: 1...1, when: { $0.text == self.source }, .before { _ in Darwin.close(STDIN_FILENO) })
+			answers.give(.fstat, at: 1...1, when: { $0.place == self.source }, .before { first = $0.number == STDIN_FILENO })
+		}
+		XCTAssertTrue(first, "the source did not take the first descriptor")
+		XCTAssertTrue(isMade)
+	}
+
 	func testASourceIsAPlainFile() throws {
 		XCTAssertFalse(try isCopied { $0.give(.fstat, at: 1...1, when: { $0.place == self.source }, .status { $0.st_mode = S_IFCHR | 0o600 }) })
 	}
@@ -264,6 +277,13 @@ final class ManagedPTYSystemRefusalTests: XCTestCase {
 		}
 	}
 
+	/// The longest line it may say is read to its own length: what follows it is not counted against it.
+	func testTheLongestAnswerIsTakenWhateverFollowsIt() throws {
+		let end = " 0 1 0 0\n", line = "RETIRED " + String(repeating: "0", count: 120 - end.utf8.count) + end
+		XCTAssertEqual(line.utf8.count, 128)
+		XCTAssertEqual(try bridge("read -r request <&3; read -r start <&3; printf '\(line)\n' >&3").exit, 0)
+	}
+
 	func testWhatPreparesAGuardianIsGivenBack() throws {
 		let answers = try XCTUnwrap(try bridge(good).answers)
 		XCTAssertEqual(answers.count(.actionsDestroy), 1)
@@ -331,6 +351,29 @@ final class ManagedPTYSystemRefusalTests: XCTestCase {
 		XCTAssertEqual(try bridge(good) { $0.give(.close, .after { _, result in refused += result == 0 ? 0 : 1 }) }.exit, 0)
 		XCTAssertNotEqual(written, "")
 		XCTAssertEqual(refused, 0, "nothing is closed twice: another file may have taken its number")
+	}
+
+	/// A folder is swept once its guardian is gone: one that lives keeps it, whatever error an earlier call left.
+	func testAnOlderErrorDoesNotMakeAGuardianGone() throws {
+		XCTAssertTrue(try isCopied())
+		let gone = try EndedProcess.identifier(), living = try OwnedRuntimeInstalledPeerFixture.child()
+		defer { OwnedRuntimeInstalledPeerFixture.end(living) }
+		let folders = [gone, living].map { root + "/op.\($0).a" }
+		for folder in folders { XCTAssertEqual(mkdir(folder, 0o700), 0) }
+		SystemAnswer.during({ answers in
+			answers.give(.kill, .before { _ in errno = ESRCH })
+			answers.give(.kill, when: { $0.number == living }, .value(0))
+		}) { _ in ManagedPTYSource.sweepStale(root: root) }
+		XCTAssertEqual(folders.map { FileManager.default.fileExists(atPath: $0) }, [false, true])
+	}
+
+	/// A sweep only asks whether a program lives: no signal reaches it.
+	func testASweepSendsNoSignal() throws {
+		XCTAssertTrue(try isCopied())
+		XCTAssertEqual(mkdir(root + "/op.\(try EndedProcess.identifier()).a", 0o700), 0)
+		var sent: [Int] = []
+		SystemAnswer.during({ $0.give(.kill, .before { sent.append($0.size) }) }) { _ in ManagedPTYSource.sweepStale(root: root) }
+		XCTAssertEqual(sent, [0])
 	}
 
 	func testTheBridgeWaitsForItsOnlySocket() throws {

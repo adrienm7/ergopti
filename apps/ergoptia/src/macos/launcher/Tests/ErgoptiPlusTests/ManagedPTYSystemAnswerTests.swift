@@ -279,6 +279,16 @@ final class ManagedPTYSystemAnswerTests: XCTestCase {
 		XCTAssertTrue(waits.contains { $0.last == STDOUT_FILENO }, "a reader is awaited: \(waits)")
 	}
 
+	/// For its request it watches one descriptor: a second one would be whatever lies next in memory.
+	func testTheGuardianWaitsForItsRequestAlone() throws {
+		var watched: Set<Int> = []
+		let told = try guardian { answers, _ in
+			answers.give(.poll, when: { $0.events.count < 3 && $0.events.first?.fd == self.control }, .before { watched.insert($0.events.count) })
+		}
+		XCTAssertTrue(told.end.hasPrefix("RETIRED 0 0 1 "), told.end)
+		XCTAssertEqual(watched, [1])
+	}
+
 	/// The end of the budget, to the thousandth: 20,000 of them are 20 seconds, and the time left is told to the installer.
 	func testABudgetEndsWhenItIsOver() throws {
 		for (seconds, status) in [(19.99, "6"), (20.0, "124")] {
