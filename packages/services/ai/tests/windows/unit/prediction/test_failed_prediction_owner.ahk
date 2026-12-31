@@ -140,7 +140,7 @@ _LFO_Case(Mode) {
 	global _Stub_LlmTooltipCalls, _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading
 	global _Stub_LlmTooltipText, _Stub_LlmPresentedRecord, _Stub_LlmLogCalls
 	global _Stub_LlmLogFailedCalls, _Stub_LlmSuggestedCalls
-	global _LLM_ProfilesCache, _LLM_COMMON_INFERENCE, _LLM_COMMON_INFERENCE_RAW
+	global _LLM_ProfilesCache, _LLM_COMMON_INFERENCE
 	global _LOGGER_TEST_SINK, _LOGGER_REPEAT_ENABLED, _LOGGER_CLOCK_FN, _LOGGER_STAMP_FN, _LOGGER_PATH_DATE
 	global _LOGGER_DEBUG_ENABLED, _LOGGER_INFO_ENABLED, _LOGGER_WARN_ENABLED, _LOGGER_ERROR_ENABLED
 	global _HealthCheckWarnCount, _HealthCheckLastError, _HealthCheckErrCount, _ED_Policy
@@ -150,7 +150,7 @@ _LFO_Case(Mode) {
 		"_Stub_LlmTooltipCalls", "_Stub_LlmTooltipVisible", "_Stub_LlmTooltipLoading",
 		"_Stub_LlmTooltipText", "_Stub_LlmPresentedRecord", "_Stub_LlmLogCalls",
 		"_Stub_LlmLogFailedCalls", "_Stub_LlmSuggestedCalls", "_LLM_ProfilesCache",
-		"_LLM_COMMON_INFERENCE", "_LLM_COMMON_INFERENCE_RAW", "_LOGGER_TEST_SINK",
+		"_LLM_COMMON_INFERENCE", "_LOGGER_TEST_SINK",
 		"_LOGGER_REPEAT_ENABLED", "_LOGGER_CLOCK_FN", "_LOGGER_STAMP_FN", "_LOGGER_PATH_DATE",
 		"_LOGGER_DEBUG_ENABLED", "_LOGGER_INFO_ENABLED", "_LOGGER_WARN_ENABLED", "_LOGGER_ERROR_ENABLED",
 		"_HealthCheckWarnCount", "_HealthCheckLastError", "_HealthCheckErrCount", "_ED_Policy"]
@@ -180,7 +180,7 @@ _LFO_Case(Mode) {
 		_Stub_LlmTooltipCalls := [], _Stub_LlmTooltipVisible := false, _Stub_LlmTooltipLoading := false
 		_Stub_LlmTooltipText := "", _Stub_LlmPresentedRecord := 0
 		_Stub_LlmLogCalls := [], _Stub_LlmLogFailedCalls := [], _Stub_LlmSuggestedCalls := []
-		_LLM_ProfilesCache := unset, _LLM_COMMON_INFERENCE := unset, _LLM_COMMON_INFERENCE_RAW := unset
+		_LLM_ProfilesCache := unset, _LLM_COMMON_INFERENCE := unset
 		Store.Ctx := "", Store.ByText := Map()
 		SavedHttp := LLM_Engine_SetPort("http", _LPP_RecordingHttp(_LFO_Transport.Bind(State)))
 		HttpInstalled := true
@@ -343,7 +343,7 @@ _LSP_Case(Mode) {
 	global _Stub_LlmTooltipCalls, _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading
 	global _Stub_LlmTooltipText, _Stub_LlmPresentedRecord, _Stub_LlmLogCalls
 	global _Stub_LlmLogFailedCalls, _Stub_LlmSuggestedCalls
-	global _LLM_ProfilesCache, _LLM_COMMON_INFERENCE, _LLM_COMMON_INFERENCE_RAW
+	global _LLM_ProfilesCache, _LLM_COMMON_INFERENCE
 	global _LOGGER_TEST_SINK, _LOGGER_REPEAT_ENABLED, _LOGGER_CLOCK_FN, _LOGGER_STAMP_FN, _LOGGER_PATH_DATE
 	global _LOGGER_DEBUG_ENABLED, _LOGGER_INFO_ENABLED, _LOGGER_WARN_ENABLED, _LOGGER_ERROR_ENABLED
 	global _HealthCheckWarnCount, _HealthCheckLastError, _HealthCheckErrCount, _ED_Policy
@@ -353,7 +353,7 @@ _LSP_Case(Mode) {
 		"_Stub_LlmTooltipCalls", "_Stub_LlmTooltipVisible", "_Stub_LlmTooltipLoading",
 		"_Stub_LlmTooltipText", "_Stub_LlmPresentedRecord", "_Stub_LlmLogCalls",
 		"_Stub_LlmLogFailedCalls", "_Stub_LlmSuggestedCalls", "_LLM_ProfilesCache",
-		"_LLM_COMMON_INFERENCE", "_LLM_COMMON_INFERENCE_RAW", "_LOGGER_TEST_SINK",
+		"_LLM_COMMON_INFERENCE", "_LOGGER_TEST_SINK",
 		"_LOGGER_REPEAT_ENABLED", "_LOGGER_CLOCK_FN", "_LOGGER_STAMP_FN", "_LOGGER_PATH_DATE",
 		"_LOGGER_DEBUG_ENABLED", "_LOGGER_INFO_ENABLED", "_LOGGER_WARN_ENABLED", "_LOGGER_ERROR_ENABLED",
 		"_HealthCheckWarnCount", "_HealthCheckLastError", "_HealthCheckErrCount", "_ED_Policy"]
@@ -383,7 +383,7 @@ _LSP_Case(Mode) {
 		_Stub_LlmTooltipCalls := [], _Stub_LlmTooltipVisible := false, _Stub_LlmTooltipLoading := false
 		_Stub_LlmTooltipText := "", _Stub_LlmPresentedRecord := 0
 		_Stub_LlmLogCalls := [], _Stub_LlmLogFailedCalls := [], _Stub_LlmSuggestedCalls := []
-		_LLM_ProfilesCache := unset, _LLM_COMMON_INFERENCE := unset, _LLM_COMMON_INFERENCE_RAW := unset
+		_LLM_ProfilesCache := unset, _LLM_COMMON_INFERENCE := unset
 		Store.Ctx := "", Store.ByText := Map()
 		SavedHttp := LLM_Engine_SetPort("http", _LPP_RecordingHttp(_LFO_Transport.Bind(State)))
 		HttpInstalled := true
@@ -504,7 +504,7 @@ _RUAG_Case(Mode) {
 	global _Stub_LlmTooltipCalls, _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading
 	global _Stub_LlmTooltipText, _Stub_LlmPresentedRecord, _Stub_LlmLogCalls
 	global _Stub_LlmLogFailedCalls, _Stub_LlmSuggestedCalls
-	global _LLM_ProfilesCache, _LLM_COMMON_INFERENCE, _LLM_COMMON_INFERENCE_RAW
+	global _LLM_ProfilesCache, _LLM_COMMON_INFERENCE
 	global _LOGGER_TEST_SINK, _LOGGER_REPEAT_ENABLED, _LOGGER_CLOCK_FN, _LOGGER_STAMP_FN, _LOGGER_PATH_DATE
 	global _LOGGER_DEBUG_ENABLED, _LOGGER_INFO_ENABLED, _LOGGER_WARN_ENABLED, _LOGGER_ERROR_ENABLED
 	global _HealthCheckWarnCount, _HealthCheckLastError, _HealthCheckErrCount, _ED_Policy
@@ -514,7 +514,7 @@ _RUAG_Case(Mode) {
 		"_Stub_LlmTooltipCalls", "_Stub_LlmTooltipVisible", "_Stub_LlmTooltipLoading",
 		"_Stub_LlmTooltipText", "_Stub_LlmPresentedRecord", "_Stub_LlmLogCalls",
 		"_Stub_LlmLogFailedCalls", "_Stub_LlmSuggestedCalls", "_LLM_ProfilesCache",
-		"_LLM_COMMON_INFERENCE", "_LLM_COMMON_INFERENCE_RAW", "_LOGGER_TEST_SINK",
+		"_LLM_COMMON_INFERENCE", "_LOGGER_TEST_SINK",
 		"_LOGGER_REPEAT_ENABLED", "_LOGGER_CLOCK_FN", "_LOGGER_STAMP_FN", "_LOGGER_PATH_DATE",
 		"_LOGGER_DEBUG_ENABLED", "_LOGGER_INFO_ENABLED", "_LOGGER_WARN_ENABLED", "_LOGGER_ERROR_ENABLED",
 		"_HealthCheckWarnCount", "_HealthCheckLastError", "_HealthCheckErrCount", "_ED_Policy"]
@@ -544,7 +544,7 @@ _RUAG_Case(Mode) {
 		_Stub_LlmTooltipCalls := [], _Stub_LlmTooltipVisible := false, _Stub_LlmTooltipLoading := false
 		_Stub_LlmTooltipText := "", _Stub_LlmPresentedRecord := 0
 		_Stub_LlmLogCalls := [], _Stub_LlmLogFailedCalls := [], _Stub_LlmSuggestedCalls := []
-		_LLM_ProfilesCache := unset, _LLM_COMMON_INFERENCE := unset, _LLM_COMMON_INFERENCE_RAW := unset
+		_LLM_ProfilesCache := unset, _LLM_COMMON_INFERENCE := unset
 		Store.Ctx := "", Store.ByText := Map()
 		SavedHttp := LLM_Engine_SetPort("http", _LPP_RecordingHttp(_LFO_Transport.Bind(State)))
 		HttpInstalled := true

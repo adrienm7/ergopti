@@ -478,14 +478,12 @@ Test("LLM remote formats: Backboard and the decisions providers are no vision ba
 
 
 _NUAT_Body(ProbeCase) {
-    global _LLM_COMMON_INFERENCE, _LLM_COMMON_INFERENCE_RAW, _LLM_ThinkingRefused
-    HadInference := IsSet(_LLM_COMMON_INFERENCE), HadRaw := IsSet(_LLM_COMMON_INFERENCE_RAW)
+    global _LLM_COMMON_INFERENCE, _LLM_ThinkingRefused
+    HadInference := IsSet(_LLM_COMMON_INFERENCE)
     SavedInference := HadInference ? _LLM_COMMON_INFERENCE : 0
-    SavedRaw := HadRaw ? _LLM_COMMON_INFERENCE_RAW : 0
     SavedRefused := _LLM_ThinkingRefused
     try {
         _LLM_COMMON_INFERENCE := unset
-        _LLM_COMMON_INFERENCE_RAW := unset
         _LLM_Common_GetInference()
         _LLM_ThinkingRefused := Map()
         Input := ProbeCase == "ordinary" ? 0.2 : (ProbeCase == "configured_maximum" ? 2.0 : LLM_ApiCommon_GetDiversityTemp(0.9, 2))
@@ -507,7 +505,6 @@ _NUAT_Body(ProbeCase) {
             "the Anthropic bound must not lower other formats' permitted diversity")
     } finally {
         _LLM_COMMON_INFERENCE := HadInference ? SavedInference : unset
-        _LLM_COMMON_INFERENCE_RAW := HadRaw ? SavedRaw : unset
         _LLM_ThinkingRefused := SavedRefused
     }
 }

@@ -26,7 +26,8 @@
 _LSDE_RefusalsAreLogged() {
 	for Row in [
 		[Map(), "inference.json not found at"],
-		[Map("inference.json", "{}"), "inference.json parsed to an empty table"],
+		[Map("inference.json", "{}"), "inference.json holds no table of tunables"],
+		[Map("inference.json", "{"), "inference.json is no valid JSON: "],
 	]
 		_LCMN_WithShared(Row[1], _LCMN_WithConstants.Bind(Logged.Bind(_LLM_Common_GetInference, Row[2])))
 	_LCMN_WithShared(Map("inference.json", '{"a":{"x":1}}'), _LCMN_WithConstants.Bind(Unreadable))

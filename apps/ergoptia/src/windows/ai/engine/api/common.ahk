@@ -37,19 +37,17 @@
 ; Loaded from inference.json on first access (cached for the session). ``unset``
 ; so the first call probes the JSON exactly once. There is no in-code mirror of
 ; these tunables — inference.json is the single source and is required.
-global _LLM_COMMON_INFERENCE     := unset
-; Raw text of inference.json, cached alongside the parsed map so array-valued
-; sections can be extracted by _LLM_Common_GetStringArray without a second read.
-global _LLM_COMMON_INFERENCE_RAW := unset
+global _LLM_COMMON_INFERENCE := unset
 
 /**
  * Returns the cached inference-constants table, lazy-loading from inference.json
  * on first call. inference.json is REQUIRED: a missing/unreadable/empty file
- * raises (fail fast) rather than substituting a hardcoded mirror.
+ * raises (fail fast) rather than substituting a hardcoded mirror, and so does one
+ * that is no JSON, as a file cut while it was written.
  * @returns {Map} Constants table parsed from inference.json.
  */
 _LLM_Common_GetInference() {
-	global _LLM_COMMON_INFERENCE, _LLM_COMMON_INFERENCE_RAW, _SharedDir
+	global _LLM_COMMON_INFERENCE, _SharedDir
 	if IsSet(_LLM_COMMON_INFERENCE)
 		return _LLM_COMMON_INFERENCE
 	; Canonical path next to defaults.json / models.json.
@@ -63,89 +61,17 @@ _LLM_Common_GetInference() {
 		LoggerError("LLMCommon", "common/ai/data/inference.json could not be read at '{1}'.", path)
 		throw Error("ergopti_plus: common/ai/data/inference.json could not be read")
 	}
-	_LLM_COMMON_INFERENCE_RAW := raw
-	parsed := _LLM_Common_ParseInferenceJson(raw)
-	if (parsed.Count == 0) {
-		LoggerError("LLMCommon", "common/ai/data/inference.json parsed to an empty table — malformed JSON.")
-		throw Error("ergopti_plus: common/ai/data/inference.json is present but parsed empty")
+	try parsed := JsonParse(raw)
+	catch as Err {
+		LoggerError("LLMCommon", "common/ai/data/inference.json is no valid JSON: {1}.", RTrim(Err.Message, "."))
+		throw Error("ergopti_plus: common/ai/data/inference.json is no valid JSON")
+	}
+	if !(parsed is Map) || parsed.Count == 0 {
+		LoggerError("LLMCommon", "common/ai/data/inference.json holds no table of tunables.")
+		throw Error("ergopti_plus: common/ai/data/inference.json is present but holds no tunable")
 	}
 	_LLM_COMMON_INFERENCE := parsed
 	return _LLM_COMMON_INFERENCE
-}
-
-/**
- * Lightweight JSON-to-Map parser tailored to inference.json's flat shape
- * (only nested one level deep, only number and boolean leaves). We do NOT
- * use a generic JSON parser to avoid the dependency — the file is small,
- * we control its schema, and a few regex passes are enough.
- * @param {string} raw - Raw inference.json contents.
- * @returns {Map} Parsed two-level map.
- */
-_LLM_Common_ParseInferenceJson(raw) {
-	out := Map()
-	; First: strip comments. inference.json's comments are pseudo-keys
-	; ("_comment": "..." ) so we leave them in — the section extractor below
-	; ignores any key whose name starts with an underscore.
-	;
-	; Section: "name": { ... }
-	pos := 1
-	while RegExMatch(raw, '"([A-Za-z_]+)"\s*:\s*\{', &section, pos) {
-		section_name := section[1]
-		section_start := section.Pos + section.Len
-		; Find the matching closing brace; the schema only nests one level
-		; so a simple depth counter is enough.
-		depth := 1
-		i := section_start
-		while (i <= StrLen(raw) and depth > 0) {
-			c := SubStr(raw, i, 1)
-			if (c == "{")
-				depth += 1
-			else if (c == "}")
-				depth -= 1
-			i += 1
-		}
-		if (depth > 0)
-			throw Error("inference.json is cut inside its section " . section_name)
-		section_body := SubStr(raw, section_start, i - section_start - 1)
-		if (SubStr(section_name, 1, 1) != "_") {
-			out[section_name] := _LLM_Common_ParseSectionBody(section_body)
-		}
-		pos := i
-	}
-	return out
-}
-
-/**
- * Parses one section body into a Map of name → number|boolean. Skips keys
- * starting with an underscore (treated as comments by convention).
- */
-_LLM_Common_ParseSectionBody(body) {
-	out := Map()
-	; Quoted string values — matched before numbers/booleans so "true" and "123"
-	; inside quotes are preserved as strings rather than coerced
-	pos_str := 1
-	while RegExMatch(body, '"([A-Za-z_0-9]+)"\s*:\s*"([^"]*)"', &ms, pos_str) {
-		if (SubStr(ms[1], 1, 1) != "_")
-			out[ms[1]] := ms[2]
-		pos_str := ms.Pos + ms.Len
-	}
-	; Numbers and booleans
-	pos := 1
-	while RegExMatch(body, '"([A-Za-z_0-9]+)"\s*:\s*(-?[0-9]+(?:\.[0-9]+)?|true|false)', &m, pos) {
-		key := m[1]
-		raw_val := m[2]
-		if (SubStr(key, 1, 1) != "_") {
-			if (raw_val == "true") {
-				out[key] := true
-			} else if (raw_val == "false") {
-				out[key] := false
-			} else {
-				out[key] := raw_val + 0   ; coerce to number
-			}
-		}
-		pos := m.Pos + m.Len
-	}
-	return out
 }
 
 /**
@@ -154,7 +80,7 @@ _LLM_Common_ParseSectionBody(body) {
  */
 _LLM_Common_Cfg(section, key) {
 	cfg := _LLM_Common_GetInference()
-	if (cfg.Has(section) and cfg[section].Has(key))
+	if (cfg.Get(section, 0) is Map and cfg[section].Has(key))
 		return cfg[section][key]
 	LoggerError("LLMCommon", "common/ai/data/inference.json is missing tunable '{1}.{2}' — malformed or outdated JSON.", section, key)
 	throw Error("ergopti_plus: inference.json missing tunable " . section . "." . key)
@@ -170,66 +96,18 @@ LLM_ApiCommon_DefaultDedupEnabled() {
 }
 
 /**
- * Extracts a string array from inference.json by section and key. Uses the
- * raw text cached alongside the parsed Map — the scalar-only Map parser cannot
- * represent arrays, so we walk the raw JSON with a depth counter.
+ * Reads a list of texts from inference.json by section and key; raises if absent.
  * @param {string} section - Top-level section name (e.g. "stop_sequences").
  * @param {string} key     - Array key within the section (e.g. "batch").
- * @returns {Array} Unescaped string array.
+ * @returns {Array} The caller's own copy of the list.
  */
 _LLM_Common_GetStringArray(section, key) {
-	global _LLM_COMMON_INFERENCE_RAW, _SharedDir
-	if !IsSet(_LLM_COMMON_INFERENCE_RAW) {
-		; Fallback path: raw not yet cached — read the file directly.
-		path := _SharedDir . "\ai\data\inference.json"
-		raw := FSRead(path)
-		if (raw == false)
-			throw Error("ergopti_plus: inference.json unavailable for array extraction")
-		_LLM_COMMON_INFERENCE_RAW := raw
-	}
-	raw := _LLM_COMMON_INFERENCE_RAW
-	; Locate the section object: "section": { ... }
-	if !RegExMatch(raw, '"' . section . '"\s*:\s*\{', &sec_match)
+	cfg := _LLM_Common_GetInference()
+	if !(cfg.Get(section, 0) is Map)
 		throw Error("ergopti_plus: inference.json missing section " . section)
-	sec_start := sec_match.Pos + sec_match.Len
-	depth := 1
-	i := sec_start
-	while (i <= StrLen(raw) and depth > 0) {
-		c := SubStr(raw, i, 1)
-		if (c == "{")
-			depth += 1
-		else if (c == "}")
-			depth -= 1
-		i += 1
-	}
-	if (depth > 0)
-		throw Error("inference.json is cut inside its section " . section)
-	sec_body := SubStr(raw, sec_start, i - sec_start - 1)
-	; Locate the array value within the section: "key": [ ... ]
-	if !RegExMatch(sec_body, '"' . key . '"\s*:\s*\[', &key_match)
+	if !(cfg[section].Get(key, 0) is Array)
 		throw Error("ergopti_plus: inference.json missing array " . section . "." . key)
-	arr_start := key_match.Pos + key_match.Len
-	depth := 1
-	i := arr_start
-	while (i <= StrLen(sec_body) and depth > 0) {
-		c := SubStr(sec_body, i, 1)
-		if (c == "[")
-			depth += 1
-		else if (c == "]")
-			depth -= 1
-		i += 1
-	}
-	if (depth > 0)
-		throw Error("inference.json is cut inside its list " . section . "." . key)
-	arr_body := SubStr(sec_body, arr_start, i - arr_start - 1)
-	; Extract and unescape each quoted string element.
-	result := []
-	pos := 1
-	while RegExMatch(arr_body, '"((?:[^"\\]|\\.)*)"', &m, pos) {
-		result.Push(LLM_UnescapeJSON(m[1]))
-		pos := m.Pos + m.Len
-	}
-	return result
+	return cfg[section][key].Clone()
 }
 
 /**
