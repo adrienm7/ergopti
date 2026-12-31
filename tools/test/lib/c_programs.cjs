@@ -251,6 +251,7 @@ const PROGRAMS = [
 		]
 	),
 	launcher('exit-monitor', ['CPOSIXCompatibility'], ['close']),
+	launcher('lifecycle-contract', ['OwnedRuntimeLifecycleContract']),
 	launcher(
 		'loopback-listener',
 		['LoopbackListenerCompatibility'],
@@ -398,6 +399,7 @@ const SHIPPED = {
 			'OwnedImageAliasCompatibility.c',
 			'OwnedListenerEventCompatibility.c',
 			'OwnedProgramCompatibility.c',
+			'OwnedRuntimeLifecycleContract.c',
 			'OwnedSuspendedImageCompatibility.c',
 			'OwnedVHDReportSocketIdentity.c'
 		].map((name) => [`${LAUNCHER}/${name}`, MACOS])
