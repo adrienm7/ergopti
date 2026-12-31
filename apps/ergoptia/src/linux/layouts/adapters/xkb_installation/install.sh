@@ -193,7 +193,9 @@ confirm() {
         return 0
     fi
     local answer="" LC_ALL=C
-    if [ -r /dev/tty ] && [ -w /dev/tty ]; then
+    # Opened, not only looked at: without a controlling terminal its rights say yes
+    # and every use of it fails with an error of the shell.
+    if { : > /dev/tty; } 2>/dev/null; then
         printf "%s [O/n] " "$1" > /dev/tty
         read -r answer < /dev/tty || answer="n"
     else

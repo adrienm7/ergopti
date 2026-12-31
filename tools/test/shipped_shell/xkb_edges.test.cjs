@@ -19,6 +19,7 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../../lib/host/git-bash.cjs');
 const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
+const { quote } = require('./lib/moved_script.cjs');
 const { CHOSEN, LEGACY, PATHS_ENV, from, plain, plantXkb } = require('./lib/xkb_world.cjs');
 
 linuxOnly('XKB Installation Edges');
@@ -44,6 +45,24 @@ function endings() {
 			assert.equal(at.asked().length, 1, 'nothing is started after it');
 		});
 
+	check('a question without a terminal to answer in is answered no, without an error', () => {
+		const at = plantXkb(cases);
+		fs.rmSync(path.join(at.tools, 'xkbcli'));
+		const args = ['--version', 'v2_2_1', '--variant', 'ergopti', '--installation-method', 'clean'];
+		// Not through a stand-in: one gives its program the real PATH of the machine.
+		const command = ['/usr/bin/setsid', '-w', bashExecutable(), at.script, ...args]
+			.map(quote)
+			.join(' ');
+		const run = spawnSync('/usr/bin/script', ['-qec', command, '/dev/null'], {
+			cwd: at.base,
+			encoding: 'utf8',
+			env: at.env
+		});
+		const said = plain(run.stdout.replaceAll('\r\n', '\n'));
+		assert.equal(run.status, 0, said);
+		assert.ok(!said.includes('/dev/tty'), said);
+		assert.ok(said.includes("Sans vérification ; installez libxkbcommon-tools pour l'obtenir.\n"));
+	});
 	check('the copy of the run is whole when the installer ends', () => {
 		const at = plantXkb(cases);
 		at.stub('tee', 'cat > "$2.part"; sleep 1; mv "$2.part" "$2"');
