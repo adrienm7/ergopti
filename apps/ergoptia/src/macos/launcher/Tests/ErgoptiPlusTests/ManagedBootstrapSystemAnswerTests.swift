@@ -203,7 +203,8 @@ final class ManagedBootstrapSystemAnswerTests: XCTestCase {
 		let contents = programBundle().bundleURL.appendingPathComponent("Contents")
 		try XCTSkipIf(FileManager.default.fileExists(atPath: contents.path), "this program has its own")
 		XCTAssertNil(ManagedBootstrapDownload.bundledPolicy())
-		let rules = contents.appendingPathComponent("Resources/apps/ergoptia/src/_shared/core/network/data")
+		let shared = LuaSourceSelection.driverSubpath.replacingOccurrences(of: "/macos", with: "/_shared")
+		let rules = contents.appendingPathComponent("Resources/" + shared + "/core/network/data")
 		try FileManager.default.createDirectory(at: rules, withIntermediateDirectories: true)
 		defer { try? FileManager.default.removeItem(at: contents) }
 		try Data("rules".utf8).write(to: rules.appendingPathComponent("proxy_policy.json"))

@@ -43,7 +43,8 @@ final class ManagedPACSystemAnswerTests: XCTestCase {
 		XCTAssertEqual(session?.configuration.timeoutIntervalForRequest ?? 0, 20, accuracy: 5)
 		XCTAssertEqual(session?.configuration.timeoutIntervalForResource ?? 0, 20, accuracy: 5)
 		XCTAssertEqual(session?.configuration.connectionProxyDictionary?[kCFNetworkProxiesHTTPEnable as String] as? Int, 0)
-		XCTAssertEqual(session?.delegateQueue.name, "ErgoptiPlus.PACSource")
+		let module = String(reflecting: ManagedPACSource.self).prefix { $0 != "." }
+		XCTAssertEqual(session?.delegateQueue.name, module + ".PACSource")
 	}
 
 	/// Reads a script while the time ends at the look `last` of this thread; gives the read and how it judges a late answer.
