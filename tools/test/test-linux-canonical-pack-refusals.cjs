@@ -110,6 +110,7 @@ function seed(made, name, body = `${name}\n`) {
 const backupOf = (made, name) =>
 	path.join(made.config, '.ergopti-migrations', 'canonical-seeds', `${name}.legacy-seed`);
 const markerOf = (made) => path.join(made.config, '.ergopti-canonical-packs-v2');
+const rightsOf = (folder) => fs.statSync(folder).mode & 0o777;
 const temporaries = (made) => fs.readdirSync(made.config).filter((name) => name.includes('.tmp.'));
 
 /**
@@ -245,6 +246,36 @@ function moves() {
 	});
 }
 
+/** The folders a migration finds or makes. */
+function rights() {
+	check('the folders already there keep the rights the user gave them', () => {
+		for (const closed of [0o700, 0o750]) {
+			const made = folders();
+			seed(made, 'a.toml');
+			const backups = path.dirname(backupOf(made, 'a.toml'));
+			fs.mkdirSync(backups, { recursive: true });
+			for (const kept of [backups, made.config]) fs.chmodSync(kept, closed);
+			assert.equal(migrate(made).status, 0);
+			assert.deepEqual([rightsOf(made.config), rightsOf(backups)], [closed, closed]);
+		}
+	});
+	check('folders not there yet are made with ordinary rights', () => {
+		const made = folders();
+		fs.rmdirSync(made.config);
+		assert.equal(migrate(made).status, 0);
+		const backups = path.dirname(backupOf(made, 'a.toml'));
+		assert.deepEqual([rightsOf(made.config), rightsOf(backups)], [0o755, 0o755]);
+	});
+	check('a backup folder that cannot be made moves nothing', () => {
+		const made = folders();
+		const pack = seed(made, 'a.toml');
+		fs.writeFileSync(path.join(made.config, '.ergopti-migrations'), 'a file\n');
+		assert.equal(migrate(made).status, 1);
+		assert.ok(fs.existsSync(pack));
+		assert.ok(!fs.existsSync(markerOf(made)));
+	});
+}
+
 /** Backups and the completion record. */
 function records() {
 	check('a seed already backed up is removed, its backup left as it is', () => {
@@ -294,6 +325,7 @@ function records() {
 try {
 	markers();
 	moves();
+	rights();
 	records();
 } finally {
 	finish();

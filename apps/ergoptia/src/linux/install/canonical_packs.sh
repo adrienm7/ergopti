@@ -50,7 +50,7 @@ migrate_canonical_packs() {
 	local marker="${config_dir}/${CANONICAL_PACK_MIGRATION_MARKER}"
 	local backup_dir="${config_dir}/${CANONICAL_PACK_BACKUP_DIR}"
 	local source_pack name user_pack installed_pack backup marker_tmp
-	local index
+	local index folder
 	local -a user_packs=() backups=() backup_present=()
 
 	if [ -e "${marker}" ] || [ -L "${marker}" ]; then
@@ -61,7 +61,11 @@ migrate_canonical_packs() {
 		return 0
 	fi
 
-	install -d "${config_dir}" "${backup_dir}"
+	# `install -d` also gives a folder already there the default rights, which
+	# opened settings the user had closed: only an absent one is made.
+	for folder in "${config_dir}" "${backup_dir}"; do
+		[ -d "${folder}" ] || install -d "${folder}" || return 1
+	done
 	# The previously installed packs count as much as the new ones: a pack the
 	# new bundle no longer carries (SFB reduction and rolls moved into the
 	# Ergopti layout extension) must not leave its intact seed behind as an

@@ -155,6 +155,15 @@ function choices() {
 		for (const folder of folders) assert.equal(fs.statSync(folder).mode & 0o777, 0o700, folder);
 	});
 
+	check('a first installation leaves the rights of a settings folder already there', () => {
+		const at = plantInstaller(cases);
+		const settings = path.join(at.config, SLUG, 'hotstrings');
+		fs.mkdirSync(settings, { recursive: true });
+		fs.chmodSync(settings, 0o700);
+		assert.equal(at.run(['--no-deps', '--no-service']).status, 0);
+		assert.equal(fs.statSync(settings).mode & 0o777, 0o700);
+	});
+
 	refused(
 		'a path no desktop entry can hold is refused before the copy',
 		(at) => ({
