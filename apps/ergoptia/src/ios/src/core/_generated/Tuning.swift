@@ -35,6 +35,11 @@ public enum Tuning {
 		public static let shown: Int = 12
 	}
 
+	public enum Own {
+		public static let low: Int = 480
+		public static let textHeight: Int = 72
+	}
+
 	public enum Big {
 		public static let near: Int = 2
 		public static let rim: Double = 0.7
@@ -48,6 +53,9 @@ public enum Tuning {
 
 	public enum Typist {
 		public static let undoMs: Int = 6000
+		public static let captureRetryMs: Int = 500
+		public static let captureTries: Int = 10
+		public static let touch: Int = 48
 		public static let againMs: Int = 30
 		public static let signs: Int = 48
 		public static let gestures: Int = 24
@@ -332,6 +340,10 @@ public enum Tuning {
 	}
 
 	public enum Clips {
+		public static let undoMs: Int = 6000
+		public static let captureRetryMs: Int = 500
+		public static let captureTries: Int = 10
+		public static let touch: Int = 48
 		public static let longestCode: Int = 64
 		public static let longestMessage: Int = 1000
 		public static let leastOfName: Int = 2

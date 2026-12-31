@@ -189,6 +189,7 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertTrue(app.buttons["bar-hide"].isHittable, "the keyboard can be hidden from a page")
 		app.buttons["bar-clips"].tap()
 		XCTAssertTrue(app.collectionViews["clips"].waitForExistence(timeout: KeyboardUITests.patience))
+		XCTAssertTrue(app.buttons["clips-bin"].isHittable, "the clipboard is emptied from its page")
 		picture("clipboard")
 		for name in ["page", "emoji", "clips", "layouts", "space", "back"] {
 			XCTAssertTrue(app.buttons["bar-\(name)"].isHittable, "\(name) is out of sight")

@@ -267,7 +267,7 @@ public class FilesTest extends Bench {
 			{ "numbers", "bar", 1 },
 			{ "numbers", "round", 31 },
 			{ "numbers", "round", -1 },
-			{ "numbers", "captureSeen", 3 },
+			{ "numbers", Offered.UNTIL, 3 },
 			{ "numbers", "clipDays", 12 },
 			{ "numbers", "round", 1L << 40 },
 			{ "numbers", "round", 1.5 },

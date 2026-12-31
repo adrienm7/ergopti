@@ -5,9 +5,11 @@
 .bottomAnchor
 .bounds
 .button
+.didMoveToWindow
 .draw
 .font
 .foregroundColor
+.frame
 .heightAnchor
 .isHidden
 .isLowPowerModeEnabled

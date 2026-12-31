@@ -4,7 +4,6 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.os.SystemClock;
 import android.util.Log;
 import java.io.File;
 import java.io.FileInputStream;
@@ -141,7 +140,6 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		return live.get();
 	}
 
-	private static final int FRESH_MS = Shared.Clipboard.FRESH_MS;
 	/** The setting of the longest text kept. */
 	static final String LONGEST = "clipLongest";
 	/** How many times smaller than the screenshot its small picture is, and its quality. */
@@ -150,7 +148,6 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 	private static final String THUMB = ".thumb";
 	static final String SENSITIVE = "android.content.extra.IS_SENSITIVE";
 	final List<Clip> all = new ArrayList<Clip>();
-	private long fresh = -FRESH_MS;
 	private ClipboardManager m;
 	private final Context c;
 	private final Place place;
@@ -256,6 +253,31 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 				}
 			}
 		);
+	}
+
+	/** Tells once the history is there: what was copied last is then offered again. */
+	void told() {
+		final android.os.Handler hand = new android.os.Handler(android.os.Looper.getMainLooper());
+		later(
+			new Runnable() {
+				public void run() {
+					hand.post(
+						new Runnable() {
+							public void run() {
+								then.run();
+							}
+						}
+					);
+				}
+			}
+		);
+	}
+
+	/** Whether the history is here, without waiting for it. */
+	private boolean here() {
+		if (reading != null && !reading.isDone()) return false;
+		ready();
+		return true;
 	}
 
 	/** Has the history here, waiting for the end of its reading if a finger was that fast. */
@@ -434,39 +456,85 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		);
 	}
 
-	/** Removes everything but the pinned ones, and gives what it removed. */
-	List<Clip> clear() {
+	/** Removes everything, the pinned ones too when `pinned` says so, and gives what it removed. */
+	List<Clip> clear(boolean pinned) {
 		List<Clip> l = new ArrayList<Clip>();
-		for (Clip k : all) if (!k.pinned) l.add(k);
+		for (Clip k : all) if (pinned || !k.pinned) l.add(k);
 		Damaged.forget(file(c));
 		remove(l);
 		return l;
 	}
 
 	void remove(List<Clip> l) {
+		used();
 		all.removeAll(l);
 		littered = true;
-		used();
 		save();
 	}
 
 	/** Puts back what was removed, at its place in time. */
 	void restore(List<Clip> l) {
-		all.addAll(l);
+		for (Clip k : l) {
+			// Copied again meanwhile, it is one copy: what the user had made of it, at its new place in time.
+			for (int i = 0; !k.text.isEmpty() && i < all.size(); i++) if (all.get(i).text.equals(k.text)) k.at = all
+				.remove(i--)
+				.at;
+			all.add(k);
+		}
 		Collections.sort(all, LAST_FIRST);
 		save();
 	}
 
-	@Override
-	public void onPrimaryClipChanged() {
+	/** Empties the clipboard of Android itself, and gives what it held; null when it held nothing or lets no one look. */
+	ClipData leave() {
+		ClipData d = held();
+		if (d == null) return null;
+		if (android.os.Build.VERSION.SDK_INT >= 28) m.clearPrimaryClip();
+		else m.setPrimaryClip(ClipData.newPlainText("", ""));
+		return d;
+	}
+
+	/** Puts it back, unless something was copied since. It is no new copy: the history has it at its place. */
+	void back(ClipData d) {
+		if (held() != null) return;
+		returned = told(d);
+		try {
+			m.setPrimaryClip(d);
+		} catch (SecurityException e) {
+			// A picture whose application lent it once: the history still has its own.
+			returned = null;
+			Log.w("Clavier", "the last copy cannot be put back: " + e.getClass().getSimpleName());
+		}
+	}
+
+	/** What Android has as its last copy, or null for nothing. */
+	private ClipData held() {
 		ClipData d;
 		try {
 			d = m.getPrimaryClip();
 		} catch (SecurityException e) {
-			return;
+			return null;
 		}
-		// Android gives what a copy is with every copy, and one thing at least in it.
+		return d == null || told(d).isEmpty() ? null : d;
+	}
+
+	/** The copy just put back, until Android tells of it; null while none is. */
+	private String returned;
+
+	/** What tells one copy from another: its texts and its addresses. */
+	private static String told(ClipData d) {
+		StringBuilder b = new StringBuilder(texts(d));
+		for (int i = 0; i < d.getItemCount(); i++) if (d.getItemAt(i).getUri() != null) b.append(d.getItemAt(i).getUri());
+		return b.toString();
+	}
+
+	@Override
+	public void onPrimaryClipChanged() {
+		ClipData d = held();
 		if (d == null) return;
+		String same = returned;
+		returned = null;
+		if (told(d).equals(same)) return;
 		android.os.PersistableBundle said = d.getDescription().getExtras();
 		boolean marked = said != null && said.getBoolean(SENSITIVE);
 		String t = texts(d);
@@ -543,7 +611,6 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 			break;
 		}
 		all.add(0, k);
-		fresh = SystemClock.uptimeMillis();
 		bound();
 		save();
 	}
@@ -559,8 +626,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** The sensitive copies still in their time, the last one first: a password field asks for them. */
 	List<Clip> secrets() {
-		if (reading != null && !reading.isDone()) return Collections.emptyList();
-		ready();
+		if (!here()) return Collections.emptyList();
 		List<Clip> l = new ArrayList<Clip>();
 		ClipLimits limits = new ClipLimits(c);
 		for (Clip k : all) if (k.sensitive && ClipTimes.now() < limits.end(k)) l.add(k);
@@ -579,6 +645,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		}
 		k.pinned = true;
 		all.add(0, k);
+		used();
 		save();
 		return k;
 	}
@@ -595,8 +662,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	List<Clip> named() {
 		// While they are read, as before any has a name.
-		if (reading != null && !reading.isDone()) return Collections.emptyList();
-		ready();
+		if (!here()) return Collections.emptyList();
 		if (named == null) {
 			named = new ArrayList<Clip>();
 			for (Clip k : all) if (!k.name.isEmpty() && !k.sensitive) named.add(k);
@@ -615,18 +681,28 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** Keeps a screenshot the user took from the bar. */
 	void add(File picture, String mime) throws IOException {
-		Clip k = expect(picture, mime);
+		Clip k = expect(picture, mime, ClipTimes.now());
 		if (k != null && fill(k, picture)) keep(k);
 	}
 
-	/** The line of a screenshot about to be kept, or null when none may be. */
-	Clip expect(File picture, String mime) {
+	private static final String CAPTURE = "capture-";
+
+	/** The line of a screenshot taken at this moment, when it is kept already; else null. */
+	Clip captured(long at) {
+		ready();
+		for (Clip k : all) if (k.picture.startsWith(CAPTURE + at + ".")) return k;
+		return null;
+	}
+
+	/** The line of a screenshot taken at this moment and about to be kept, or null when none may be. */
+	Clip expect(File picture, String mime, long at) {
 		// Now, and not with its line: the cleaning that follows the reading would take a file no line names yet.
 		ready();
 		if (days(c) < 0 || place.secret()) return null;
 		Clip k = begin();
+		k.at = at;
 		String name = picture.getName();
-		k.picture = "capture-" + k.at + name.substring(name.lastIndexOf('.'));
+		k.picture = CAPTURE + k.at + name.substring(name.lastIndexOf('.'));
 		k.mime = mime;
 		return k;
 	}
@@ -654,7 +730,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		ready();
 		if (!picture(k).exists()) return; // Swept since, the keyboard having closed meanwhile.
 		all.add(0, k);
-		used();
+		Collections.sort(all, LAST_FIRST);
 		bound();
 		save();
 	}
@@ -668,7 +744,6 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		all.add(0, k);
 		all.removeAll(copied.extra(all));
 		littered = true;
-		fresh = SystemClock.uptimeMillis();
 		look = small;
 		bound();
 		save();
@@ -680,27 +755,35 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 	/** Told when a picture has come, some time after its copy. */
 	Runnable then;
 
+	/** The small drawing of `freshPicture`; read from the disk once the keyboard started again. */
 	Bitmap look() {
+		if (look == null) look = android.graphics.BitmapFactory.decodeFile(thumbnail(freshPicture()).getPath());
 		return look;
 	}
 
-	/** The picture copied in the last minute and not given yet, or null. */
+	/** The picture copied last, while the bar offers it, or null. */
 	Clip freshPicture() {
-		return !all.isEmpty() && ClipPictures.is(all.get(0)) && SystemClock.uptimeMillis() - fresh < FRESH_MS
-			? all.get(0)
-			: null;
+		return offered() && ClipPictures.is(all.get(0)) ? all.get(0) : null;
 	}
 
-	/** The line of that text. */
+	/** The line of what is offered, a text or a picture. */
 	Clip freshest() {
-		return fresh() == null ? null : all.get(0);
+		return fresh() == null ? freshPicture() : all.get(0);
 	}
 
-	/** The text copied in the last minute and not pasted from the bar yet. */
+	/** When the last copy still offered was made; 0 for none. */
+	long last() {
+		return freshest() == null ? 0 : freshest().at;
+	}
+
+	/** Whether the last copy is still to be offered: neither used, nor refused, nor too old. */
+	private boolean offered() {
+		return here() && !all.isEmpty() && Offered.lives(Store.prefs(c), all.get(0).at, all.get(0).sensitive);
+	}
+
+	/** The text copied last, while the bar offers it. */
 	String fresh() {
-		return !all.isEmpty() && all.get(0).picture.isEmpty() && SystemClock.uptimeMillis() - fresh < FRESH_MS
-			? all.get(0).text
-			: null;
+		return offered() && all.get(0).picture.isEmpty() ? all.get(0).text : null;
 	}
 
 	private String cut;
@@ -715,8 +798,9 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		return parts;
 	}
 
+	/** What was copied last was used, refused or removed: the bar offers it no more. */
 	void used() {
 		look = null;
-		fresh = -FRESH_MS;
+		if (!all.isEmpty()) Offered.close(Store.prefs(c), all.get(0).at);
 	}
 }

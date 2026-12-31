@@ -22,6 +22,29 @@ final class ClipTips {
 
 	private ClipTips() {}
 
+	/** The copy the bar offers, small: its drawing alone, after the words; null for none. */
+	static Tip small(SharedPreferences p, final Clips clips, To to) {
+		List<Tip> l = new java.util.ArrayList<Tip>();
+		add(l, p, clips, to);
+		if (l.isEmpty()) return null;
+		Tip t = l.get(0);
+		if (t.picture == null && t.icon == null) t.icon = Icons.PICTURE;
+		t.small = t.behind = true;
+		return t;
+	}
+
+	/** The cross beside a copy offered whole. */
+	static Tip refuse(final Runnable then) {
+		Tip t = new Tip("", Shared.Texts.CLIPS_REFUSE, null) {
+			public void run() {
+				then.run();
+			}
+		};
+		t.icon = Icons.CROSS;
+		t.small = t.behind = true;
+		return t;
+	}
+
 	/** Adds the text copied last, as it will be pasted, and its parts; nothing when it is old or already pasted. */
 	static void add(List<Tip> l, SharedPreferences p, final Clips clips, To to) {
 		String copied = clips.fresh();
@@ -67,9 +90,7 @@ final class ClipTips {
 	/** The picture just copied, where it can be written; elsewhere the paste of the application does as well. */
 	private static void picture(List<Tip> l, SharedPreferences p, final Clips clips, final To to) {
 		final Clips.Clip k = clips.freshPicture();
-		if (
-			k == null || !to.takes(k.mime) || (k.sensitive && !p.getBoolean(SECRETS, Shared.Defaults.CLIP_SENSITIVE_TIPS))
-		) return;
+		if (!to.takes(k.mime) || (k.sensitive && !p.getBoolean(SECRETS, Shared.Defaults.CLIP_SENSITIVE_TIPS))) return;
 		l.add(
 			new Tip("", "Insérer l’image", Clips.masked(p, k) ? null : clips.look()) {
 				public void run() {

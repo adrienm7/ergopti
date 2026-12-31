@@ -84,9 +84,9 @@ public class PagesLimitsTest extends Bench {
 		settle();
 		p.entered();
 		eq("");
-		((View) in(p, "menu")).performClick();
+		named(p, "Vider le presse-papiers").performClick();
 		settle();
-		press(p, "Tout effacer sauf les épinglés");
+		Assert.assertNotNull(says(p, "Rien à effacer"));
 		Assert.assertNull("nothing was removed: nothing to take back", says(p, "Annuler"));
 	}
 

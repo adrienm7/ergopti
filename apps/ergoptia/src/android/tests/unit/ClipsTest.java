@@ -104,7 +104,7 @@ public class ClipsTest extends Bench {
 		m.setPrimaryClip(ClipData.newPlainText("a", "second"));
 		ShadowLooper.idleMainLooper();
 		k.captured();
-		Assert.assertEquals(Icons.CLIPS + ":second;", bar());
+		Assert.assertEquals(Icons.CLIPS + ":second;:Ne plus proposer;", bar());
 		shot(fr, "clipbar");
 		v.tips.get(0).run();
 		eq("second");
@@ -160,7 +160,9 @@ public class ClipsTest extends Bench {
 
 				public android.database.Cursor query(android.net.Uri q, String[] p, String s, String[] a, String o) {
 					android.database.MatrixCursor c = new android.database.MatrixCursor(p);
-					c.addRow(new Object[] { 7L, "/sdcard/DCIM/Screenshots/Screenshot_1.png", "image/png" });
+					c.addRow(
+						MediaTest.dated(new Object[] { 7L, "/sdcard/DCIM/Screenshots/Screenshot_1.png", "image/png" }, p.length)
+					);
 					return c;
 				}
 
@@ -373,9 +375,8 @@ public class ClipsTest extends Bench {
 		Assert.assertTrue("back at its place", c.all.get(0).text.startsWith("Liste"));
 		swipe(clipCells(p).get(1), .6f);
 		Assert.assertTrue(c.all.get(0).pinned);
-		named(p, "Présentation").performClick();
+		named(p, "Vider le presse-papiers").performClick();
 		settle();
-		press(p, "Tout effacer sauf les épinglés");
 		Assert.assertEquals(2, c.all.size());
 		press(p, "Annuler");
 		Assert.assertEquals(6, new Clips(k, k).all.size());

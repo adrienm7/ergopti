@@ -143,7 +143,7 @@ final class ClipsTests: XCTestCase {
 
 	func testTheBarOffersTheCopyAndWhatItHolds() throws {
 		func offers(_ clips: Clips, now: Double = 1, cleans: Bool = false, masks: Bool = false, hasParts: Bool = true) -> [String] {
-			clips.offers(now, hasParts: hasParts, cleans: cleans, hasSensitive: true, masks: masks).map(\.label)
+			clips.offers(now, hasParts: hasParts, cleans: cleans, hasSensitive: true, masks: masks).filter { $0.kind != .refuse }.map(\.label)
 		}
 		var all = try clips()
 		all.add("Votre code est 482913 : https://exemple.fr/a?utm_source=sms&id=2", now: 0)
@@ -151,7 +151,7 @@ final class ClipsTests: XCTestCase {
 		XCTAssertEqual(offers(all).dropFirst(), ["482913", link])
 		XCTAssertEqual(offers(all, cleans: true).last, "https://exemple.fr/a?id=2")
 		XCTAssertEqual(offers(all, hasParts: false).count, 1)
-		XCTAssertTrue(offers(all, now: 61).isEmpty, "a minute after")
+		XCTAssertTrue(offers(all, now: 601).isEmpty, "ten minutes after")
 		all.use()
 		XCTAssertTrue(offers(all).isEmpty, "once written, it is offered no more")
 		all.add("un\ndeux", now: 2)

@@ -79,7 +79,7 @@ public class KeptTest extends Bench {
 		Assert.assertEquals(0, new Clips(k, k).all.size());
 		java.io.File aside = new java.io.File(clips.getPath() + ".damaged");
 		Assert.assertEquals("[{", Store.text(aside));
-		new Clips(k, k).clear();
+		new Clips(k, k).clear(false);
 		Assert.assertFalse("emptied with the others", aside.exists());
 		Store.write(aside, "[{");
 		Store.prefs(k).edit().putInt("clipDays", 7).commit();

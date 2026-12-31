@@ -19,7 +19,7 @@ final class Backup {
 	private static final List<String> LOCAL = Arrays.asList(
 		"back",
 		"backAt",
-		"captureSeen",
+		Offered.UNTIL,
 		EmojiUses.COUNTS,
 		HeldUses.COUNTS,
 		Mails.KNOWN,

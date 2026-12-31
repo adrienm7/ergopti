@@ -190,7 +190,7 @@ public class CopiesLimitsTest implements Clips.Place, ClipTips.To {
 			ShadowLooper.idleMainLooper();
 			Assert.assertEquals(1, clips.all.size());
 			Assert.assertEquals(sensitive, clips.all.get(0).sensitive);
-			clips.clear();
+			clips.clear(false);
 			clips.tidy();
 			Assert.assertEquals(0, files());
 		}
@@ -261,7 +261,7 @@ public class CopiesLimitsTest implements Clips.Place, ClipTips.To {
 		for (File f : new File[] { coming, old, lost }) Files.write(f.toPath(), new byte[1]);
 		Assert.assertTrue(old.setLastModified(System.currentTimeMillis() - 3600000L));
 		text("a", false);
-		clips.clear();
+		clips.clear(false);
 		clips.tidy();
 		Assert.assertTrue(held.exists() && coming.exists());
 		Assert.assertFalse(old.exists() || lost.exists());

@@ -270,8 +270,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			addHotstring(text)
 			return changed()
 		}
-		if case .copied = tip.kind { read?.use() }
-		model.take(tip)
+		switch tip.kind {
+		case .copied, .refuse:
+			read?.use()
+			if let read { ClipStore.close(read) }
+		default: break
+		}
+		if tip.kind != .refuse { model.take(tip) }
 		changed()
 	}
 
@@ -494,7 +499,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar.isQuiet = model.takesQuiet ? model.isQuiet : nil
 		(bar.layoutName, bar.isWide) = (model.typist.layout.name, model.mode.isWide)
 		switch model.page {
-		case .letters: bar.show(numberTips() + copyTips() + namedTips() + model.tips())
+		case .letters: bar.show(numberTips() + copyTips(.full) + namedTips() + model.tips() + copyTips(.small))
 		case .signs: bar.show(numberTips() + (model.typist.sum().map { [$0] } ?? []))
 		case .numbers: bar.show(numberTips())
 		case .emojis, .clips, .layouts: bar.showPageButtons()
@@ -526,13 +531,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		return model.numberTips(copied: copied?.isSensitive == true && !model.settings.flag("clipSensitiveTips") ? nil : copied?.text)
 	}
 
-	/// What was just copied, between two words.
-	private func copyTips() -> [Tip] {
-		guard hasFullAccess, model.field == .text, !model.isInWord, read?.isOn == true else { return [] }
+	/// What was copied last: whole, before the words, then small, after them, while the user types.
+	private func copyTips(_ asked: Clips.Form) -> [Tip] {
+		guard hasFullAccess, model.field == .text, read?.isOn == true else { return [] }
+		let form = clips.form(ClipStore.now, isBegun: model.typist.isBegun, isEmpty: target.before.isEmpty && target.after.isEmpty)
+		guard form == asked else { return [] }
 		let settings = model.settings
 		return clips.offers(
 			ClipStore.now, hasParts: settings.flag("clipParts"), cleans: settings.flag("clipClean"),
-			hasSensitive: settings.flag("clipSensitiveTips"), masks: settings.flag("clipSensitiveMask"))
+			hasSensitive: settings.flag("clipSensitiveTips"), masks: settings.flag("clipSensitiveMask"), form: form)
 	}
 
 	/// The saved texts whose name is being typed.
@@ -734,7 +741,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let isSearching = target.search != nil
 		if !isSearching, !page.isList || pageView?.tag != page.tag { closePage() }
 		if pageView == nil, page.isList {
-			put(makePage(page), page.tag)
+			let view = makePage(page)
+			view.tag = page.tag
+			put(view)
 			DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Memory.log("on a page") }
 		}
 		keys.isHidden = pageView != nil && !isSearching
@@ -742,8 +751,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar.isBesideKeys = pageView == nil
 	}
 
-	private func put(_ page: PageView, _ tag: Int) {
-		page.tag = tag
+	private func put(_ page: PageView) {
 		page.host = self
 		page.translatesAutoresizingMaskIntoConstraints = false
 		view.addSubview(page)
@@ -877,7 +885,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			pageSearches(form, nil)
 		}
 		closePage()
-		put(form, OwnForm.tag)
+		put(form)
 		form.begin()
 	}
 

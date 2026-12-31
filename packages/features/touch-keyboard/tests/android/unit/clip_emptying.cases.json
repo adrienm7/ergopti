@@ -1,0 +1,56 @@
+{
+	"_comment": "What the bin of the clipboard page empties, on Android and on iOS. copies are the texts kept, the last one first, a pinned one with a star before it. Each step is what is done and what is left after it, in the same writing and order: empty is one touch, empty all is what a long press offers, undo takes the last of them back, copy keeps a text copied then.",
+	"cases": [
+		{
+			"name": "one touch leaves the pinned ones, and comes back whole",
+			"copies": ["quatre", "*trois", "deux", "un"],
+			"steps": [
+				["empty", ["*trois"]],
+				["undo", ["quatre", "*trois", "deux", "un"]]
+			]
+		},
+		{
+			"name": "the pinned ones go too when asked, and come back pinned",
+			"copies": ["*trois", "deux", "*un"],
+			"steps": [
+				["empty all", []],
+				["undo", ["*trois", "deux", "*un"]]
+			]
+		},
+		{
+			"name": "what is copied meanwhile stays first",
+			"copies": ["deux", "un"],
+			"steps": [
+				["empty", []],
+				["copy trois", ["trois"]],
+				["undo", ["trois", "deux", "un"]]
+			]
+		},
+		{
+			"name": "a text copied again meanwhile is one copy, pinned as before",
+			"copies": ["trois", "*deux", "un"],
+			"steps": [
+				["empty all", []],
+				["copy deux", ["deux"]],
+				["undo", ["*deux", "trois", "un"]]
+			]
+		},
+		{
+			"name": "nothing to empty",
+			"copies": ["*un"],
+			"steps": [
+				["empty", ["*un"]],
+				["undo", ["*un"]]
+			]
+		},
+		{
+			"name": "only the last one comes back",
+			"copies": ["*deux", "un"],
+			"steps": [
+				["empty", ["*deux"]],
+				["empty all", []],
+				["undo", ["*deux"]]
+			]
+		}
+	]
+}

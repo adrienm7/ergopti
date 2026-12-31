@@ -25,6 +25,10 @@
 	"backup": {
 		"shown": 12
 	},
+	"own": {
+		"low": 480,
+		"textHeight": 72
+	},
 	"big": {
 		"near": 2,
 		"rim": 0.7,
@@ -37,6 +41,9 @@
 	},
 	"typist": {
 		"undoMs": 6000,
+		"captureRetryMs": 500,
+		"captureTries": 10,
+		"touch": 48,
 		"againMs": 30,
 		"signs": 48,
 		"gestures": 24,
@@ -279,6 +286,10 @@
 		"leastCenter": 0.5
 	},
 	"clips": {
+		"undoMs": 6000,
+		"captureRetryMs": 500,
+		"captureTries": 10,
+		"touch": 48,
 		"longestCode": 64,
 		"longestMessage": 1000,
 		"leastOfName": 2,

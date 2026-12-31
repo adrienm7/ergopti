@@ -95,7 +95,8 @@ public class CopiedPicturesTest extends Bench {
 		copy("a", "image/png", art);
 		lay();
 		shot(fr, "clip_picture_bar");
-		Assert.assertEquals(":Insérer l’image;", bar());
+		Assert.assertTrue(bar(), bar().startsWith(":Insérer l’image;"));
+		Assert.assertEquals("the picture and its cross", 2, v.tips.size());
 		sent = null;
 		v.tips.get(0).run();
 		Assert.assertEquals("", bar());
@@ -424,5 +425,72 @@ public class CopiedPicturesTest extends Bench {
 		named(p, "Autres actions sur les copies choisies").performClick();
 		settle();
 		Assert.assertNotNull(says(p, "Coller ensemble"));
+	}
+
+	/** Offered again once the keyboard started anew, small while the user types, and nowhere a picture cannot go. */
+	@Test
+	public void offeredAgain() throws Exception {
+		open(true);
+		String[] pictures = { "image/*" };
+		k.i.contentMimeTypes = pictures;
+		copy("a", "image/png", png(0x2266cc, 255));
+		done();
+		k.onDestroy();
+		start(1170);
+		ready();
+		k.i.contentMimeTypes = pictures;
+		field(InputType.TYPE_CLASS_TEXT);
+		k.captured();
+		Assert.assertEquals("Insérer l’image", v.tips.get(0).label);
+		Assert.assertNotNull("with its drawing", v.tips.get(0).picture);
+		k.value("a");
+		lay();
+		shot(fr, "clip_picture_small");
+		Tip small = v.tips.get(v.tips.size() - 1);
+		Assert.assertTrue(small.small && small.picture != null && small.icon == null);
+		k.i.contentMimeTypes = null;
+		k.captured();
+		for (Tip t : v.tips) Assert.assertFalse(t.small);
+	}
+
+	/** A masked one shows the sign of a picture; once the user wants no private copy in the bar, nothing. */
+	@Test
+	public void aPrivateOne() throws Exception {
+		open(true);
+		k.i.contentMimeTypes = new String[] { "image/*" };
+		copy("a", "image/png", png(0x2266cc, 255));
+		clips.all.get(0).sensitive = true;
+		Store.prefs(k).edit().putBoolean(Clips.MASK, true).commit();
+		k.value("a");
+		Tip small = v.tips.get(v.tips.size() - 1);
+		Assert.assertTrue(small.small);
+		Assert.assertEquals(Icons.PICTURE, small.icon);
+		k.back();
+		Store.prefs(k).edit().putBoolean(ClipTips.SECRETS, false).commit();
+		k.captured();
+		Assert.assertFalse(bar(), bar().contains("Insérer"));
+	}
+
+	/** Emptied and taken back, a picture is there once, and so is each of two. */
+	@Test
+	public void takenBack() throws Exception {
+		open(true);
+		ClipData two = new ClipData(
+			new ClipDescription("", new String[] { "image/png" }),
+			new ClipData.Item(Uri.parse("content://org.photos/two"))
+		);
+		// An item of a copy may be empty.
+		two.addItem(new ClipData.Item(""));
+		byte[] art = png(5, 255);
+		Shadows.shadowOf(k.getContentResolver()).registerInputStreamSupplier(Uri.parse("content://org.photos/two"), () ->
+			new ByteArrayInputStream(art)
+		);
+		put(two);
+		copy("b", "image/png", png(9, 255));
+		Assert.assertEquals(2, clips.all.size());
+		java.util.List<Clips.Clip> gone = clips.clear(false);
+		Assert.assertEquals(0, clips.all.size());
+		clips.restore(gone);
+		Assert.assertEquals(2, clips.all.size());
 	}
 }

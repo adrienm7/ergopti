@@ -18,10 +18,6 @@ final class OwnForm extends Page {
 		void keep(Exchange.Entry added, List<Exchange.Entry> replaced);
 	}
 
-	/** Under this height of the screen, in dp, the two fields share one row. */
-	private static final int LOW = 480;
-	/** What the text to write shows of itself, in dp: two lines. */
-	private static final int TEXT = 72;
 	private static final Triggers ADVICE = new Triggers(
 		Hotstrings.ENDS,
 		Shared.Tuning.PROPOSALS_SHORTEST,
@@ -36,6 +32,7 @@ final class OwnForm extends Page {
 	private final Field name, text;
 	private final TextView add, verdict;
 	private final LinearLayout proposals;
+	/** Whether the screen is too low for four rows: the two fields then share one. */
 	private final boolean low;
 	/** The field the keys write in. */
 	private PageInput live;
@@ -45,7 +42,7 @@ final class OwnForm extends Page {
 		super(c, colors, width);
 		this.host = host;
 		this.all = all;
-		low = getResources().getConfiguration().screenHeightDp < LOW;
+		low = getResources().getConfiguration().screenHeightDp < Shared.Tuning.OWN_LOW;
 		final Runnable changed = new Runnable() {
 			public void run() {
 				changed();
@@ -224,7 +221,7 @@ final class OwnForm extends Page {
 
 	@Override
 	int height() {
-		return gap + line(TOUCH) * (low ? 2 : 3) + (low ? 0 : line(TEXT));
+		return gap + line(TOUCH) * (low ? 2 : 3) + (low ? 0 : line(Shared.Tuning.OWN_TEXT_HEIGHT));
 	}
 
 	/** Enter goes from the abbreviation to the text, where it begins a line. */

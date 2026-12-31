@@ -94,9 +94,16 @@ final class OfferView: UIControl {
 		return text
 	}
 
+	/// The drawing of a small offer.
+	private var symbol: UIImage? {
+		UIImage(systemName: tip.kind == .refuse ? "xmark" : "doc.on.clipboard")?
+			.withTintColor(UIColor(look.palette.dress(.character).ink), renderingMode: .alwaysOriginal)
+	}
+
 	/// What it takes to show everything, in a bar of this height.
 	func width(_ height: CGFloat) -> CGFloat {
-		ceil(signWidth(height) + text(look.palette.dress(.character)).size().width + 2 * Size.margin)
+		if tip.isSmall { return max(height, CGFloat(BarChoices.button)) }
+		return ceil(signWidth(height) + text(look.palette.dress(.character)).size().width + 2 * Size.margin)
 	}
 
 	override func draw(_ rect: CGRect) {
@@ -123,6 +130,10 @@ final class OfferView: UIControl {
 			ring.lineWidth = Size.lit
 			UIColor(palette.mark).setStroke()
 			ring.stroke()
+		}
+		if tip.isSmall, let symbol {
+			let size = symbol.size
+			return symbol.draw(at: CGPoint(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2))
 		}
 		let text = text(whole)
 		let box = text.size()

@@ -5,13 +5,6 @@ import UIKit
 
 /// Adds a hotstring over the keys, which write in it: no application opens, and the text of the field stays.
 final class OwnForm: PageView {
-	/// Tells it from the lists, which the model knows.
-	static let tag = 100
-	/// Under this height of the screen, the two fields share one row.
-	private static let low: CGFloat = 480
-	/// What the text to write shows of itself: two lines.
-	private static let textHeight: CGFloat = 72
-
 	/// Keeps the hotstring, in the place of those it replaces.
 	var onAdd: ((Settings.Own, [Settings.Own]) -> Void)?
 	private var draft: OwnDraft
@@ -22,7 +15,8 @@ final class OwnForm: PageView {
 	private let add = UIButton(type: .system)
 	private let verdict = UILabel()
 	private let proposals = UIStackView()
-	private let isLow = UIScreen.main.bounds.height < OwnForm.low
+	/// Whether the screen is too low for four rows: the two fields then share one.
+	private let isLow = UIScreen.main.bounds.height < CGFloat(Tuning.Own.low)
 	/// The field the keys write in.
 	private var live: SearchText?
 
@@ -60,7 +54,7 @@ final class OwnForm: PageView {
 
 	override var searchHeight: CGFloat {
 		let rows: CGFloat = isLow ? 2 : 3
-		return PageView.gap + rows * (PageView.target + PageView.gap) + (isLow ? 0 : OwnForm.textHeight + PageView.gap)
+		return PageView.gap + rows * (PageView.target + PageView.gap) + (isLow ? 0 : CGFloat(Tuning.Own.textHeight) + PageView.gap)
 	}
 
 	/// Lets the keys write where something is still missing: the text first when there is none.

@@ -49,7 +49,7 @@ public class CapturesTest {
 			if (refuses) throw new SecurityException("no right");
 			if (silent) return null;
 			MatrixCursor c = new MatrixCursor(cols);
-			for (Object[] r : rows) c.addRow(r);
+			for (Object[] r : rows) c.addRow(MediaTest.dated(r, cols.length));
 			return c;
 		}
 

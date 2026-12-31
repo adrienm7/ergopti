@@ -20,7 +20,9 @@ final class ClipLimitsTests: XCTestCase {
 	func testAPrivateCopyIsShownOnlyWhenTheUserAsksForIt() throws {
 		var all = try clips()
 		all.add("mot\nde passe", isSensitive: true, now: 0)
-		func shown(masks: Bool) -> [Tip] { all.offers(1, hasParts: true, cleans: true, hasSensitive: true, masks: masks) }
+		func shown(masks: Bool) -> [Tip] {
+			all.offers(1, hasParts: true, cleans: true, hasSensitive: true, masks: masks).filter { $0.kind != .refuse }
+		}
 		XCTAssertEqual(shown(masks: false).map(\.isPrivate), [true], "no hotstring is made of it")
 		XCTAssertEqual(shown(masks: false).map(\.label), ["mot de passe"])
 		XCTAssertEqual(shown(masks: true).map(\.label), [Clips.dots])
