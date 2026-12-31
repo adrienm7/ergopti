@@ -367,6 +367,63 @@ public class AccessTest extends Options {
 		told();
 	}
 
+	/** The bar alone, with this word offered. */
+	private Bitmap offered(boolean sure) throws Exception {
+		Tip word = new Tip("", "maison", null) {
+			public void run() {}
+		};
+		word.sure = sure;
+		v.tips = new ArrayList<Tip>(Arrays.asList(word));
+		v.rebuild();
+		v.invalidate();
+		RectF bar = new RectF(0, (float) g("barTop"), v.getWidth(), (float) g("barTop") + (float) g("bar"));
+		return Bitmap.createBitmap(drawn(v), 0, (int) bar.top, (int) bar.width(), (int) bar.height());
+	}
+
+	/** Which parts of the bar differ, for the smallest thing that must: a sign on one button. */
+	private void differs(String what, Bitmap a, Bitmap b, double least) {
+		for (Eyes eye : Eyes.values()) {
+			double d = apart(a, b, eye);
+			if (d < least) faults.add(what + " " + eye.id() + String.format(Locale.ROOT, " %.2f %%", d));
+		}
+	}
+
+	/** What Space will correct is no mere suggestion, and the text left alone shows it, for every eye. */
+	@Test
+	public void corrections() throws Exception {
+		open(1170);
+		// All the usual buttons leave the one that turns the corrections off no room at rest on this phone.
+		p.edit()
+			.putBoolean("tool" + KeyboardView.STAND_TOOL, false)
+			.commit();
+		List<String> themes = new ArrayList<>(Arrays.asList(Palette.THEMES));
+		themes.addAll(Arrays.asList(Palette.READY));
+		for (String theme : themes)
+			for (String style : Dress.STYLES) {
+				p.edit().putString("theme", theme).putString("style", style).putBoolean(KeyboardView.QUIET, true).commit();
+				settle();
+				Bitmap plain = offered(false);
+				// The sign of Space is a line as wide as a letter: it is little of the whole bar.
+				differs("correction " + theme + " " + style, plain, offered(true), .3);
+				v.tips = new ArrayList<Tip>();
+				v.quiet = false;
+				v.rebuild();
+				drawn(v);
+				RectF box = (RectF) g("quietBox");
+				Assert.assertFalse(theme, box.isEmpty());
+				Bitmap[] two = new Bitmap[2];
+				for (int i = 0; i < 2; i++) {
+					v.quiet = i == 1;
+					v.rebuild();
+					Bitmap all = drawn(v);
+					two[i] = Bitmap.createBitmap(all, (int) box.left, (int) box.top, (int) box.width(), (int) box.height());
+				}
+				v.quiet = false;
+				differs("left alone " + theme + " " + style, two[0], two[1], 1);
+			}
+		told();
+	}
+
 	static Bitmap drawn(View w) {
 		Bitmap b = Bitmap.createBitmap(w.getWidth(), w.getHeight(), Bitmap.Config.ARGB_8888);
 		w.draw(new Canvas(b));
