@@ -80,7 +80,9 @@ function knownFor(files, locale, today) {
 		Object.entries(readJson('files.json'))
 			// A file that is gone is no file an article may show.
 			.filter(
-				([key, file]) => !key.startsWith('$') && readRepoFile(repoPaths.expand(file)) !== null
+				([key, file]) =>
+					!key.startsWith('$') &&
+					fs.existsSync(path.join(repoPaths.REPO_ROOT, repoPaths.expand(file)))
 			)
 			.map(([key]) => key)
 	);
