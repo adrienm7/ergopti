@@ -19,6 +19,9 @@
 ; 4. A build that no release publishes downloads nothing: it has no offer.
 ; 5. A download that failed is asked for again later, as long as its language is
 ;    written: a computer started without a network gets its words afterwards.
+;    A release puts its files up after the application can be installed: the
+;    first time the server has none for a language, it is not published yet, a
+;    warning; still missing at a later try, it is a fault.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -34,7 +37,7 @@ class WordFiles {
 	 * @param {String} Dir The folder of the words, without a trailing backslash.
 	 * @param {Array} Offers { Code, Url, Bytes, Sha256, Name } of each language this version offers.
 	 * @param {Func} OnArrived (Code) → told once the words of a language are in place.
-	 * @param {Func} FetchFn (Url, Path, Bytes, OnDone) → downloads a file, then OnDone(Ok, Why, Offline).
+	 * @param {Func} FetchFn (Url, Path, Bytes, OnDone) → downloads a file, then OnDone(Ok, Why, Offline, Status).
 	 * @param {Func} LaterFn (Fn) → runs Fn once, when a failed download may be asked for again.
 	 */
 	__New(Dir, Offers, OnArrived, FetchFn := WordFiles_Fetch, LaterFn := WordFiles_Later) {
@@ -51,6 +54,8 @@ class WordFiles {
 		this.Written := 0
 		this.Retrying := false
 		this.Refused := Map()
+		; The languages whose file was once not published yet.
+		this.Awaited := Map()
 		; Told after each download that failed.
 		this.OnFailed := () => 0
 	}
@@ -164,12 +169,12 @@ class WordFiles {
 	}
 
 	; Checks the file a download wrote, then puts it in place.
-	_Came(Offer, Part, Ok, Why := "", Offline := false) {
+	_Came(Offer, Part, Ok, Why := "", Offline := false, Status := 0) {
 		if Ok
 			try this._Keep(Offer, Part)
 			catch as Err
 				Why := Err.Message
-		this._Finish(Offer, Part, Why, Offline)
+		this._Finish(Offer, Part, Why, Offline, Status)
 	}
 
 	; Puts a file in place once it is the release's; throws why it is not kept.
@@ -182,19 +187,32 @@ class WordFiles {
 			throw Error("it could not be renamed")
 	}
 
+	; Says why the words of a language did not come, once for each reason; Status is what the server answered, 0 for nothing;
+	; 404 is a file it does not have.
+	_Tell(Code, Why, Offline, Status) {
+		if Status == 404 && !this.Awaited.Has(Code) {
+			this.Awaited[Code] := true
+			LoggerWarn("Dictionary", "The words of {1} are not published yet; they are asked for again later.", Code)
+			; Not the reason itself: the same answer again is told.
+			this.Refused[Code] := Status
+			return
+		}
+		; Without a network there is nothing to fix, and a failure already told is not told at each retry.
+		Told := this.Refused.Get(Code, "") == Why
+		Logger := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
+		this.Refused[Code] := Why
+		Logger("Dictionary", "The words of {1} were not downloaded: {2}.", Code, Why)
+	}
+
 	; Ends the download in progress and starts the next one.
-	_Finish(Offer, Part, Why, Offline := false) {
+	_Finish(Offer, Part, Why, Offline := false, Status := 0) {
 		if FSExists(Part) && !FSDelete(Part)
 			LoggerError("Dictionary", "What is left of a download could not be deleted: {1}.", Offer.Name . WORD_FILES_PART)
 		if Why == "" {
 			this._Clear(Offer.Code, Offer.Name)
 			LoggerSuccess("Dictionary", "Words of {1} in place ({2} bytes downloaded).", Offer.Code, Offer.Bytes)
 		} else {
-			; Without a network there is nothing to fix, and a failure already told is not told at each retry.
-			Told := this.Refused.Get(Offer.Code, "") == Why
-			Logger := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
-			this.Refused[Offer.Code] := Why
-			Logger("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
+			this._Tell(Offer.Code, Why, Offline, Status)
 			this._Retry()
 			this.OnFailed.Call()
 		}
@@ -217,7 +235,7 @@ WordFiles_Later(Fn) {
  * @param {String} Url
  * @param {String} Path Where its bytes are written.
  * @param {Integer} Bytes The most it may hold.
- * @param {Func} OnDone (Ok, Why, Offline) → told once, when the transfer has let go of the file.
+ * @param {Func} OnDone (Ok, Why, Offline, Status) → told once, when the transfer has let go of the file.
  */
 WordFiles_Fetch(Url, Path, Bytes, OnDone) {
 	Request := CurlAsyncRequest()
@@ -243,5 +261,5 @@ _WordFiles_Follow(Request, OnDone) {
 		return OnDone.Call(true)
 	Report := ManagedNetworkFailureWindows_FromTransport(Request, () => true)
 	Offline := ManagedNetworkFailureWindows_Kind(Report) == "offline"
-	OnDone.Call(false, Request.Status ? "HTTP " . Request.Status : "no answer", Offline)
+	OnDone.Call(false, Request.Status ? "HTTP " . Request.Status : "no answer", Offline, Request.Status)
 }
