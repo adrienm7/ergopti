@@ -239,9 +239,15 @@ function checkEarly() {
 
 /** The parts the workflow runs hold every UI test, once on each device, and the figures. */
 function checkParts() {
-	const { matrix, ...strategy } = YAML.parse(
+	const { concurrency, jobs } = YAML.parse(
 		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
-	).jobs.simulator.strategy;
+	);
+	assert.equal(
+		concurrency['cancel-in-progress'],
+		"${{ github.event_name == 'push' }}",
+		'a run asked by hand goes to its end'
+	);
+	const { matrix, ...strategy } = jobs.simulator.strategy;
 	assert.deepEqual(strategy, { 'fail-fast': false }, 'a red part stops no other');
 	const [figures, intel, apple] = [...matrix.part.matchAll(/'(\[[^']*\])'/g)].map(([, list]) =>
 		JSON.parse(list)

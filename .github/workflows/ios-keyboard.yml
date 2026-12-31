@@ -30,7 +30,9 @@ permissions:
 
 concurrency:
   group: ios-keyboard-${{ inputs.what || 'push' }}-${{ inputs.machine || 'apple' }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A run asked by hand goes to its end, and the next one waits: a second request had ended one after
+  # 55 minutes of its Mac, with nothing to read (run 52884016559).
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   unit:
