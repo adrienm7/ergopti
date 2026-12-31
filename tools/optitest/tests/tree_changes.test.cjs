@@ -6,7 +6,16 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const childProcess = require('node:child_process');
 const { test } = require('node:test');
+
+// Before the module is loaded: it keeps the function it starts Git with.
+const { execFileSync } = childProcess;
+const started = [];
+childProcess.execFileSync = (...args) => {
+	started.push(args);
+	return execFileSync(...args);
+};
 const { unrecordedChanges } = require('../src/tree_changes.cjs');
 const { privateRepository } = require('./helpers/private_repository.cjs');
 
@@ -48,4 +57,15 @@ test('a commit that is gone is an error, never no change', (t) => {
 	const repo = privateRepository(t);
 	repo.commit({ one: '1' });
 	assert.throws(() => unrecordedChanges(repo.root, `${'0'.repeat(40)}..HEAD`));
+});
+
+test('Git shows no window', (t) => {
+	const repo = privateRepository(t);
+	repo.commit({ one: '1' });
+	started.length = 0;
+	unrecordedChanges(repo.root, 'HEAD..HEAD');
+	assert.deepEqual(
+		started.map(([command, , { windowsHide }]) => [command, windowsHide]),
+		[['git', true]]
+	);
 });

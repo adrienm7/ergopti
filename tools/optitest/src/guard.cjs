@@ -57,28 +57,26 @@ function trackedFiles(root, kinds = []) {
 }
 
 /**
- * The files some paths lead to, the links of the repository followed.
+ * Some paths, and the files they lead to once the links are followed.
  * @param {string[]} files Repository-relative paths.
  * @param {string[]} roots Folders that hold the repository's files.
- * @param {Set<string>} tracked A tracked path is its own file.
  * @returns {string[]}
  */
-function followed(files, roots, tracked) {
-	return files.flatMap((file) => {
-		if (tracked.has(file)) return [file];
-		const present = roots.map((root) => path.join(root, file)).find((at) => fs.existsSync(at));
-		if (!present) return [file];
-		const real = fs.realpathSync(present);
-		const root = roots.find((folder) => real.startsWith(folder + path.sep));
-		return root
-			? [
+function followed(files, roots) {
+	const reached = new Set(files);
+	for (const root of roots)
+		for (const present of files.map((file) => path.join(root, file)).filter(fs.existsSync)) {
+			const real = fs.realpathSync(present);
+			const home = roots.find((folder) => real.startsWith(folder + path.sep));
+			if (home)
+				reached.add(
 					real
-						.slice(root.length + 1)
+						.slice(home.length + 1)
 						.split(path.sep)
 						.join('/')
-				]
-			: [];
-	});
+				);
+		}
+	return [...reached];
 }
 
 /** Whether reading a file says something of the check (rationale 3). */
@@ -129,7 +127,7 @@ function createGuard({ root, folder, selects, recordCommand, platform = process.
 			const reads = watchedReads(folderOf(check));
 			fs.rmSync(folderOf(check), { recursive: true });
 			tracked ??= trackedFiles(root);
-			const files = followed(reads, linkedCheckouts(root), tracked);
+			const files = followed(reads, linkedCheckouts(root));
 			const omitted = omittedReads(check, files, { tracked, selects });
 			if (omitted.length === 0) return null;
 			return [

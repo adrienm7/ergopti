@@ -74,7 +74,7 @@ test('a guard judges on Linux alone, where the record is made', () => {
 
 test('a check is refused for a tracked file whose change would not run it', (t) => {
 	const repo = privateRepository(t);
-	repo.commit({ 'known.txt': '', 'unseen.txt': '', 'package.json': '{}' });
+	repo.commit({ 'known.txt': '', 'unseen.txt': '', 'deep/unseen.txt': '', 'package.json': '{}' });
 	const root = fs.realpathSync(repo.root);
 	const folder = temporaryFolder(t, 'guard');
 	const selects = (check, file) => file === 'known.txt';
@@ -104,6 +104,9 @@ test('a check is refused for a tracked file whose change would not run it', (t) 
 	fs.symlinkSync(root, path.join(root, 'packages', 'own'), 'junction');
 	fs.symlinkSync(os.tmpdir(), path.join(root, 'packages', 'other'), 'junction');
 	assert.match(refused(check('linked'), 'packages/own/unseen.txt'), /\n  unseen\.txt\n/);
+	assert.match(refused(check('deep'), 'packages/own/deep/unseen.txt'), /\n  deep\/unseen\.txt\n/);
+	fs.rmSync(path.join(root, 'deep', 'unseen.txt'));
+	assert.match(refused(check('gone'), 'deep/unseen.txt'), /\n  deep\/unseen\.txt\n/);
 	assert.equal(refused(check('beside'), 'packages/own/known.txt', 'packages/other'), null);
 	repo.commit({ 'later.txt': '' });
 	assert.equal(refused(check('late'), 'later.txt'), null, 'Git lists the files once a run');

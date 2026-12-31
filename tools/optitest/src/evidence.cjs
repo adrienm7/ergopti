@@ -90,10 +90,11 @@ const PASSING_VARIABLE =
 
 /** The variables a verdict may depend on, in order, with their values. */
 function readVariables(environment, isNamed) {
-	return Object.entries(environment)
-		.filter(([name]) => !PASSING_VARIABLE.test(name))
-		.filter(([name]) => RUNTIME_VARIABLE.test(name) || isNamed(name))
-		.sort(([a], [b]) => (a < b ? -1 : 1));
+	return Object.keys(environment)
+		.filter((name) => !PASSING_VARIABLE.test(name))
+		.filter((name) => RUNTIME_VARIABLE.test(name) || isNamed(name))
+		.sort()
+		.map((name) => [name, environment[name]]);
 }
 
 /**

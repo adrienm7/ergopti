@@ -31,20 +31,18 @@ const LINK = '120000';
  */
 function unrecordedChanges(root, range) {
 	const args = ['diff', '--raw', '--no-renames', '--no-abbrev', '-z', '--end-of-options', range];
-	const fields = execFileSync('git', args, {
+	const told = execFileSync('git', args, {
 		cwd: root,
 		env: isolatedGitEnvironment(),
 		encoding: 'utf8',
 		maxBuffer: Number.POSITIVE_INFINITY,
 		windowsHide: true
-	}).split('\0');
-	const unrecorded = [];
-	// Each change is ":old-mode new-mode old new status", then its path.
-	for (let at = 0; at + 1 < fields.length; at += 2) {
-		const [before, after, , , status] = fields[at].slice(1).split(' ');
-		if (status !== 'M' || before === LINK || after === LINK) unrecorded.push(fields[at + 1]);
-	}
-	return unrecorded;
+	});
+	// Each change is ":old-mode new-mode old new status", then its path. A link that
+	// becomes a file, or a file a link, has the status T.
+	return [...told.matchAll(/:\d+ (\d+) \w+ \w+ (\w)\0([^\0]+)\0/g)]
+		.filter(([, mode, status]) => status !== 'M' || mode === LINK)
+		.map(([, , , file]) => file);
 }
 
 module.exports = { unrecordedChanges };

@@ -44,7 +44,7 @@
 		},
 		{
 			"file": "{tools}/optitest/src/evidence.cjs",
-			"source": "hostFolders(name ? environment[name] : '')",
+			"source": "hostFolders(name ? environment[name] : ''),",
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "Only the folders that exist count, and no folder has that name."
@@ -55,6 +55,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "A record another run has just removed is the oldest either way, one millisecond after 1970."
+		},
+		{
+			"file": "{tools}/optitest/src/coverage.cjs",
+			"source": "if (!this.#places.has(place))",
+			"original": "!this.#places.has(place)",
+			"replacement": "true",
+			"reason": "The answer for a place is always the same until an entry is added: it is kept for speed alone."
 		},
 		{
 			"file": "{tools}/optitest/src/selection.cjs",
