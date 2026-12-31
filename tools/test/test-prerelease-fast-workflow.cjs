@@ -67,6 +67,19 @@ const ACTIONS = {
 	phoneReading: ACTION('read-phone-files'),
 	publish: ACTION('publish-release')
 };
+/** Each action, with the job of the fast workflow that runs it, then that of the full CI and its workflow. */
+const RUN_BY = [
+	[ACTIONS.windows, 'windows', 'package-windows', 'ci-windows.yml'],
+	[ACTIONS.linux, 'linux', 'package-linux', 'ci-linux.yml'],
+	[ACTIONS.ollama, 'macos-ollama', 'e2e-ollama-build', 'ci-macos.yml'],
+	[ACTIONS.macos, 'macos', 'package-macos', 'ci-macos.yml'],
+	[ACTIONS.android, 'android', 'android-apk', 'ci-release.yml'],
+	[ACTIONS.ios, 'ios', 'ios-packages', 'ci-release.yml'],
+	[ACTIONS.words, 'words', 'computer-words', 'ci-release.yml'],
+	[ACTIONS.phoneFiles, 'phone-files', 'phone-files', 'ci-release.yml'],
+	[ACTIONS.phoneReading, 'phone-files-read', 'phone-files-read', 'ci-release.yml'],
+	[ACTIONS.publish, 'publish', 'release', 'ci-release.yml']
+];
 const PLAN_SCRIPT = repoPaths.rel('tools.ci', 'release/fast-prerelease-plan.sh');
 const SERIES_SCRIPT = repoPaths.rel('tools.ci', 'release/dev-release-series.sh');
 let passed = 0;
@@ -97,33 +110,17 @@ function stepsUsing(job, uses) {
 // ==================================
 
 check('both workflows run the same build and publication actions', () => {
-	for (const [job, action] of [
-		['package-windows', ACTIONS.windows],
-		['package-linux', ACTIONS.linux],
-		['e2e-ollama-build', ACTIONS.ollama],
-		['package-macos', ACTIONS.macos],
-		['android-apk', ACTIONS.android],
-		['ios-packages', ACTIONS.ios],
-		['computer-words', ACTIONS.words],
-		['phone-files', ACTIONS.phoneFiles],
-		['phone-files-read', ACTIONS.phoneReading],
-		['release', ACTIONS.publish]
-	]) {
+	assert.deepEqual(
+		RUN_BY.map(([action]) => action),
+		Object.values(ACTIONS)
+	);
+	for (const [action, fastJob, job] of RUN_BY) {
 		const calls = pipeline
 			.steps(pipeline.job(job))
 			.filter((step) => pipeline.stepField(step.body, 'uses') === action);
 		assert.equal(calls.length, 1, `${job} must run ${action} once`);
+		assert.equal(stepsUsing(fastJob, action).length, 1, `${fastJob} must run ${action} once`);
 	}
-	assert.equal(stepsUsing('windows', ACTIONS.windows).length, 1);
-	assert.equal(stepsUsing('linux', ACTIONS.linux).length, 1);
-	assert.equal(stepsUsing('macos-ollama', ACTIONS.ollama).length, 1);
-	assert.equal(stepsUsing('macos', ACTIONS.macos).length, 1);
-	assert.equal(stepsUsing('android', ACTIONS.android).length, 1);
-	assert.equal(stepsUsing('ios', ACTIONS.ios).length, 1);
-	assert.equal(stepsUsing('words', ACTIONS.words).length, 1);
-	assert.equal(stepsUsing('phone-files', ACTIONS.phoneFiles).length, 1);
-	assert.equal(stepsUsing('phone-files-read', ACTIONS.phoneReading).length, 1);
-	assert.equal(stepsUsing('publish', ACTIONS.publish).length, 1);
 	assert.deepEqual(
 		pipeline
 			.actions()
@@ -169,21 +166,13 @@ check('neither caller keeps a copy of a shared step', () => {
 	// an action, and the whole fast workflow. (A test job may build its own
 	// helper under the same step name; that is no release step.)
 	const raw = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-	const callers = [
-		[WORKFLOW('ci-windows.yml'), 'package-windows'],
-		[WORKFLOW('ci-linux.yml'), 'package-linux'],
-		[WORKFLOW('ci-macos.yml'), 'e2e-ollama-build'],
-		[WORKFLOW('ci-macos.yml'), 'package-macos'],
-		[WORKFLOW('ci-release.yml'), 'android-apk'],
-		[WORKFLOW('ci-release.yml'), 'ios-packages'],
-		[WORKFLOW('ci-release.yml'), 'computer-words'],
-		[WORKFLOW('ci-release.yml'), 'phone-files'],
-		[WORKFLOW('ci-release.yml'), 'phone-files-read'],
-		[WORKFLOW('ci-release.yml'), 'release']
-	].map(([rel, id]) => ({
-		where: `${rel} ${id}`,
-		text: pipeline.jobsOfText(raw(rel), rel).find((job) => job.id === id).body
-	}));
+	const callers = RUN_BY.map(([, , id, file]) => {
+		const rel = WORKFLOW(file);
+		return {
+			where: `${rel} ${id}`,
+			text: pipeline.jobsOfText(raw(rel), rel).find((job) => job.id === id).body
+		};
+	});
 	callers.push({ where: FAST_REL, text: fastText });
 	let names = 0;
 	for (const action of Object.values(ACTIONS)) {
