@@ -341,15 +341,21 @@ function checkNames() {
 		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
 		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
 		"/w/LearnedView.swift:9:18: error: cannot find type 'View' in scope; did you mean 'Vim'?",
-		"/w/LearnedView.swift:12:1: error: value of type 'A' has no member 'b'",
+		"/w/TipsBar.swift:12:1: error: value of type 'TipsBar' has no member 'bounds'",
+		"/w/TipsBar.swift:159:63: error: type 'Look' has no member 'name'",
 		'			if kind == .words {'
 	].join('\n');
 	const unknown = unknownOf(said);
 	assert.deepEqual(unknown, [
 		{ place: 'LearnedView.swift:177', name: 'kind' },
-		{ place: 'LearnedView.swift:9', name: 'View' }
+		{ place: 'LearnedView.swift:9', name: 'View' },
+		{ place: 'TipsBar.swift:12', name: '.bounds' },
+		{ place: 'TipsBar.swift:159', name: '.name' }
 	]);
-	assert.deepEqual(strangers(unknown, new Set(['View'])), ['LearnedView.swift:177: kind']);
+	assert.deepEqual(strangers(unknown, new Set(['View', '.bounds'])), [
+		'LearnedView.swift:177: kind',
+		'TipsBar.swift:159: .name'
+	]);
 	const sources = [
 		'import UIKit\n@testable import Core\n@State private var text = ""',
 		'import UIKit\n\t@FocusState(a) var isOn: Bool\nvar other = 1'
