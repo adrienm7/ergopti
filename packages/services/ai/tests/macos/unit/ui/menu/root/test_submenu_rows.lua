@@ -25,6 +25,13 @@ local function outline(rows)
 	return lines
 end
 
+--- The captions of the grayed rows, in order.
+local function grayed(rows)
+	local titles = {}
+	for _, row in ipairs(rows) do if row.disabled then titles[#titles + 1] = row.title end end
+	return titles
+end
+
 --- The rows of one submenu of a fresh build.
 local function submenu(world, title)
 	world.build()
@@ -69,24 +76,14 @@ helpers.describe("AI submenu", function()
 		with_root({}, function(world)
 			local item = world.build()
 			helpers.assert_eq(item.checked, nil)
-			local greyed = {}
-			for _, row in ipairs(item.submenu) do
-				if row.disabled then
-					greyed[#greyed + 1] = row.title:match("^[^ ]+")
-					-- A caption is no choice: it owes no reason
-					local why = greyed[#greyed] == "menu.llm.header_settings" and "" or " — menu.category_off_reason"
-					helpers.assert_eq(row.title, greyed[#greyed] .. why)
-				end
-			end
-			helpers.assert_eq(greyed, { "common.restore_recommended", "page-caption", "profile-label",
-				"menu.llm.test_prediction", "menu.llm.header_settings", "menu.llm.trigger_menu_title", "menu.llm.generation_menu_title", "menu.llm.display_menu_title",
-				"menu.llm.nav_menu_title", "menu.llm.ollama_runtime.title" })
+			-- A caption is no choice: it owes no reason
+			local off = " — menu.category_off_reason"
+			helpers.assert_eq(grayed(item.submenu), { "common.restore_recommended" .. off, "page-caption" .. off,
+				"profile-label" .. off, "menu.llm.test_prediction" .. off, "menu.llm.header_settings",
+				"menu.llm.trigger_menu_title" .. off, "menu.llm.generation_menu_title" .. off, "menu.llm.display_menu_title" .. off,
+				"menu.llm.nav_menu_title" .. off, "menu.llm.ollama_runtime.title" .. off })
 			world.state.llm_enabled, world.paused = true, true
-			local paused = {}
-			for _, row in ipairs(world.build().submenu) do
-				if row.disabled then paused[#paused + 1] = row.title end
-			end
-			helpers.assert_eq(paused, { "menu.llm.header_settings" })
+			helpers.assert_eq(grayed(world.build().submenu), { "menu.llm.header_settings" })
 		end)
 	end)
 
@@ -94,10 +91,7 @@ helpers.describe("AI submenu", function()
 		local asked = {}
 		with_root({ prepare = function()
 			package.loaded["ai.ui.menu.layout"] = {
-				row_disabled = function(id, paused)
-					asked[#asked + 1] = { id, paused }
-					return nil
-				end,
+				row_disabled = function(id, paused) asked[#asked + 1] = { id, paused } end,
 				title_health_dot = function() return "dot" end,
 			}
 		end }, function(world)

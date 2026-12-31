@@ -161,7 +161,6 @@ test('a derived pin that cannot be computed or found stops the step', (t) => {
 	assert.throws(() => repin({ derived: [entry], derivedBefore: { 'holder.txt': 'lost' } }), {
 		message: 'repin: holder.txt lost its pin lost'
 	});
-	repo.write('holder.txt', `${upper('beta\n')}\n`);
 	const same = { 'holder.txt': upper('beta\n') };
 	assert.throws(() => repin({ derived: [entry], derivedBefore: same }), /lost its pin/);
 	repo.write('holder.txt', `${upper('beta\n')}\n`);
