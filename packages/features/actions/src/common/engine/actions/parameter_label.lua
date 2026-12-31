@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/actions/parameter_label.lua
+--- common/shortcuts/engine/actions/parameter_label.lua
 
 --- Replaces the localized configurable marker with a binding's literal value.
 local M = {}
@@ -15,7 +15,7 @@ function M.format(label, value)
 end
 
 --- Formats a value of a known parameter kind: a user action's value shows only
---- its safe summary (_shared/shortcuts/engine/actions/user_action_parameter.lua label_value), a
+--- its safe summary (common/shortcuts/engine/actions/user_action_parameter.lua label_value), a
 --- program none, every other kind its literal value.
 --- @param label string Translated action label.
 --- @param spec string|nil The action's parameter kind.

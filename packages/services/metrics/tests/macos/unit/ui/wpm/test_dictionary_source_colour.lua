@@ -4,7 +4,7 @@
 --- MODULE: Regression — a dictionary readout takes its category's color
 --- DESCRIPTION:
 --- The dictionary records its corrections and completions under sections of
---- its own ([ledger] of _shared/dictionary/data/constants.toml). The readouts
+--- its own ([ledger] of common/dictionary/data/constants.toml). The readouts
 --- resolved that section name as a hotstring group, so an accepted completion
 --- logged « Category TOML read did not commit:
 --- …/catalogue/dictionary_completion.toml » (field report 2026-12-19).

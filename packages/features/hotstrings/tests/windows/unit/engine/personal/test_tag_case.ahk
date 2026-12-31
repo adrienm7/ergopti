@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Personal @-Tag Case (hcd-5-tag-case)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/personal_info/tag_case_vectors.json through the
+; Replays common/tests/corpus/personal_info/tag_case_vectors.json through the
 ; fire-time resolver (HSE_TryPersonalInfoCombo) and, for one-letter tags,
 ; through the registered tags (PersonalInfoRegisterLetterTag + HSE_FeedChar).
 ; A personal tag follows the typed case, one field per letter (maintainer

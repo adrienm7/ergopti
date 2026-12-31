@@ -17,7 +17,7 @@ const { spawn } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
 const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
-const LUA_PATH = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;';
+const LUA_PATH = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;';
 const UNRESOLVED = new Map();
 const FIXTURES = [
 	{ args: ['tests/hardware/core/run_native_fixture_family_receipts.py'], timeout: 30 },

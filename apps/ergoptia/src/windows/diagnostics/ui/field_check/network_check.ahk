@@ -9,7 +9,7 @@
 ; download would take, then makes one request through the managed WinHTTP
 ; transport. It writes one evidence record and shows one line per step with a
 ; « Copy report » button. macOS and Linux run the same steps in Lua
-; (_shared/core/network/engine/field_check_network.lua).
+; (common/core/network/engine/field_check_network.lua).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Company-proxy failures are the ones a user cannot diagnose alone: the report

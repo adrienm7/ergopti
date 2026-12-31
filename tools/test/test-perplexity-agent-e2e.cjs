@@ -117,7 +117,7 @@ async function main() {
 				fs.writeFileSync(
 					planPath,
 					JSON.stringify({
-						shared: appPath('_shared'),
+						shared: appPath('common'),
 						vendor: appPath('windows/vendor'),
 						base: fake.baseUrl,
 						token: TOKEN,

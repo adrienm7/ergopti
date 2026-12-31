@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keystats Token Data Generator
  * DESCRIPTION:
- * Projects _shared/metrics/data/keystats_tokens.json, the one marker list of the n-gram
+ * Projects common/metrics/data/keystats_tokens.json, the one marker list of the n-gram
  * encoding, into the Lua walker, the AHK walker and the metrics dashboard, so
  * the three cannot spell a marker differently again ([PGUP] against [PAGEUP]).
  * ==============================================================================
@@ -16,7 +16,7 @@ const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
-const SOURCE = path.join(ROOT, 'apps/ergoptia/src/_shared/metrics/data/keystats_tokens.json');
+const SOURCE = path.join(ROOT, 'apps/ergoptia/src/common/metrics/data/keystats_tokens.json');
 // Written into the metrics package; its mount serves the file at the old engine path.
 const LUA = require('../../lib/repo-paths.cjs').rel(
 	'metrics',
@@ -42,8 +42,8 @@ function lua() {
 		.map(([alias, canonical]) => `\t\t[${quoted(alias)}] = ${quoted(canonical)},`)
 		.join('\n');
 	return (
-		`--- _shared/metrics/engine/privacy/tokens_data.lua\n\n--- ${NOTICE}\n` +
-		`--- Source: _shared/metrics/data/keystats_tokens.json.\n` +
+		`--- common/metrics/engine/privacy/tokens_data.lua\n\n--- ${NOTICE}\n` +
+		`--- Source: common/metrics/data/keystats_tokens.json.\n` +
 		`return {\n\tversion = ${data.version},\n\tliteral_bracket = "${data.literal_bracket}",\n` +
 		`\tmarkers = {\n${markers}\n\t},\n\taliases = {\n${aliases}\n\t},\n}\n`
 	);
@@ -56,7 +56,7 @@ function ahk() {
 		.join(',\n');
 	return (
 		`﻿; windows/_generated/keystats_tokens.ahk\n\n; ${NOTICE}\n` +
-		`; Source: _shared/metrics/data/keystats_tokens.json.\n\n` +
+		`; Source: common/metrics/data/keystats_tokens.json.\n\n` +
 		`global KEYSTATS_TOKEN_VERSION := ${data.version}\n` +
 		`global KEYSTATS_LITERAL_BRACKET := "${data.literal_bracket}"\n\n` +
 		`; A function, so the tables exist however early a walker include runs.\n` +
@@ -68,8 +68,8 @@ function ahk() {
 function javascript() {
 	const markers = data.markers.map((marker) => `\t${quoted(marker)}`).join(',\n');
 	return (
-		`// _shared/ui/metrics_typing/_generated/keystats_tokens.js\n\n// ${NOTICE}\n` +
-		`// Source: _shared/metrics/data/keystats_tokens.json.\n\n` +
+		`// common/ui/metrics_typing/_generated/keystats_tokens.js\n\n// ${NOTICE}\n` +
+		`// Source: common/metrics/data/keystats_tokens.json.\n\n` +
 		`const KEYSTATS_LITERAL_BRACKET = "${data.literal_bracket}";\n` +
 		`const KEYSTATS_MARKERS = new Set([\n${markers}\n]);\n`
 	);

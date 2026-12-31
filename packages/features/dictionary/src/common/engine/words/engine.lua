@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/engine.lua
+--- common/dictionary/engine/words/engine.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, The Engine (Shared)

@@ -22,7 +22,7 @@ const mutant = (status, line, replacement) => ({
 	location: { start: { line, column: 1 } }
 });
 const report = (...mutants) => ({
-	files: { '/x/_shared/ui/page/script.js': { source: 'a();\n\tif (b) c();\n', mutants } }
+	files: { '/x/common/ui/page/script.js': { source: 'a();\n\tif (b) c();\n', mutants } }
 });
 const entry = (replacement) => ({
 	file: 'page/script.js',

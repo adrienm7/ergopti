@@ -1,4 +1,4 @@
---- _shared/metrics/engine/aggregator/helpers.lua
+--- common/metrics/engine/aggregator/helpers.lua
 ---
 --- Pure, driver-agnostic aggregator walk functions extracted from the macOS
 --- aggregator (metrics/engine/aggregator/core.lua). Every function that

@@ -2,7 +2,7 @@
 
 # Phone parity table
 
-Every computer feature and setting, bindable action and navigation layer entry of the [platform parity table](platform-parity-table.md) that Windows, macOS or Linux has, and whether the Android and iOS keyboards have it. The rules live in [phone_parity.toml](../src/_shared/settings/data/features/phone_parity.toml); regenerate with `node tools/codegen/settings/codegen-phone-parity.cjs`. `npm run test:phone-parity` fails when this file is stale, when a new computer row has no rule, or when a cell lacks its evidence or its reason.
+Every computer feature and setting, bindable action and navigation layer entry of the [platform parity table](platform-parity-table.md) that Windows, macOS or Linux has, and whether the Android and iOS keyboards have it. The rules live in [phone_parity.toml](../src/common/settings/data/features/phone_parity.toml); regenerate with `node tools/codegen/settings/codegen-phone-parity.cjs`. `npm run test:phone-parity` fails when this file is stale, when a new computer row has no rule, or when a cell lacks its evidence or its reason.
 
 - ✓ **have**: the phone does it; the evidence is the production file that spells it.
 - ◐ **partial**: the phone does it more coarsely; the reason says how.

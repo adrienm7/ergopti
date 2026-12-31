@@ -6,7 +6,7 @@
 --- A4 — the hotstring resolution fallbacks (global default delay, global default
 --- color, and the per-category "personal" baseline) are mutualized across the
 --- AHK and Hammerspoon drivers: both read them from the shared cross-driver canon
---- _shared/hotstrings/data/catalogue/defaults.toml instead of a per-driver literal.
+--- common/hotstrings/data/catalogue/defaults.toml instead of a per-driver literal.
 ---
 --- These tests pin two things:
 ---   1. The module loaded the values FROM the shared file — resolve()'s fallbacks

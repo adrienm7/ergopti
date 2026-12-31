@@ -5,7 +5,7 @@
  * MODULE: Studio Edit History Controls
  * DESCRIPTION:
  * Exact behaviour of the chords, the text field exemption, the button names, the
- * controls and the shortcuts of _shared/ui/edit_history.js.
+ * controls and the shortcuts of common/ui/edit_history.js.
  * ==============================================================================
  */
 

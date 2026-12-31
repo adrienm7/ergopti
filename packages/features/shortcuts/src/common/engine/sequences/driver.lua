@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/sequences/driver.lua
+--- common/shortcuts/engine/sequences/driver.lua
 
 --- ==============================================================================
 --- MODULE: Shortcut Sequence Driver Composition

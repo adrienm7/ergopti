@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Model Capabilities Boundaries
 ; DESCRIPTION:
-; The edges of _shared/ai/data/model_capabilities.ahk the shared corpus does
+; The edges of common/ai/data/model_capabilities.ahk the shared corpus does
 ; not reach: every refusal of its configuration, the listing entries it cannot
 ; describe, the flags that mean "not supported", and the cache at its time to
 ; live.

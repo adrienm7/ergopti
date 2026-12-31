@@ -15,7 +15,7 @@
 --- 2. Self-contained auth: the token webview and its validation subprocess are
 ---    isolated from the server-lifecycle and download logic.
 --- 3. Shared token frontend: prompt_hf_login loads the token UI from the
----    cross-driver _shared/ui/token_prompt/ tree (resolved via Paths.shared), so
+---    cross-driver common/ui/token_prompt/ tree (resolved via Paths.shared), so
 ---    the same frontend can later back a Windows WebView2 host.
 --- ==============================================================================
 

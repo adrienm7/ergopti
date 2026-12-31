@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Palette Limits Single Source
  * DESCRIPTION:
- * The registry (_shared/core/timing/data/constants.toml, [ui]) holds the
+ * The registry (common/core/timing/data/constants.toml, [ui]) holds the
  * hotstring palette's limits: how many past searches are kept and the longest
  * timed pause. The drivers read them there; the page script cannot, so this
  * check fails when it types another value, and a pause the page offers is never

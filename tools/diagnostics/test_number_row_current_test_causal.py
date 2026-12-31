@@ -17,7 +17,7 @@ import number_row_current_test_causal as subject
 import number_row_current_network_causal as network
 import number_row_native_causal as core
 
-TEST_SHA = "769b8165854f4dd4d7b854385adca1f273c5d3149f5fbdece4b524fd7d9d64ca"
+TEST_SHA = "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c9bd2"
 TEST_BLOB = "7b09f33223047361ed1d6bbfd2c6465574e8aa2b"
 BASE = REPOSITORY / "tools/diagnostics/fixtures/number-row-native-causal"
 NETWORK = REPOSITORY / "tools/diagnostics/fixtures/number-row-current-network"
@@ -128,7 +128,7 @@ class CurrentFixtureControls(unittest.TestCase):
         received = {
             "schema": 1,
             "role": "independently-reviewed-complete-current-carbon-local-inputs",
-            "roster_sha256": "0c4ffdec63b8e39830ab482a527432db9ef95abb92a673b20b2904878864e86e",
+            "roster_sha256": "7c4e4e3acce1c0509f8579c544ad15281be24c7317ba7cc7066a25e483ced04a",
             "published_source_commit": "c" * 40,
             "source_review_sha256": "e" * 64,
             "test_source_approval_sha256": test_sha,
@@ -323,7 +323,7 @@ class CurrentFixtureControls(unittest.TestCase):
         corpus = next(row for row in rows if row["input_kind"] == "selected-test-runtime-fixture")
         self.assertEqual(
             corpus["path"],
-            "apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_levels.json",
+            "apps/ergoptia/src/common/tests/corpus/layouts/number_row_levels.json",
         )
         self.assertEqual(
             corpus["sha256"], "cec09a9901f2b3b647af1bb46d51c3bccfed5e11c315b14115058db8b09e81b2"
@@ -379,7 +379,7 @@ class CurrentFixtureControls(unittest.TestCase):
         ).strip()
         paths = [
             "apps/ergoptia/src/macos/launcher/Package.swift",
-            "apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_levels.json",
+            "apps/ergoptia/src/common/tests/corpus/layouts/number_row_levels.json",
         ]
         images = subject.git_inputs(REPOSITORY, head, paths)
         self.assertEqual(set(images), set(paths))

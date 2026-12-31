@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Diagnostics configuration reducer, boundaries Contract (Linux)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/healthcheck_configuration_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/healthcheck_configuration_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

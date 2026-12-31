@@ -7,9 +7,9 @@
 ; results, and as the palette of a « {palette:#category} » hotstring: both report
 ; what the user picked, or that nothing was, to the template that waits
 ; (hotstrings/engine/template/draws.ahk). The page is
-; _shared/ui/hotstring_palette (page/choice_list.js for the list); the macOS and Linux hosts
+; common/ui/hotstring_palette (page/choice_list.js for the list); the macOS and Linux hosts
 ; answer the same messages through
-; _shared/hotstrings/engine/catalogue/choice_session.lua.
+; common/hotstrings/engine/catalogue/choice_session.lua.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

@@ -4,7 +4,7 @@
 --- MODULE: Tooltip Dequeue Contract Test (macOS)
 --- DESCRIPTION:
 --- Validates the Hammerspoon stacked-tooltip dequeue logic against the canonical
---- test vectors defined in _shared/tests/corpus/tooltip/dequeue_vectors.json.
+--- test vectors defined in common/tests/corpus/tooltip/dequeue_vectors.json.
 --- Loads the shared JSON at require time so the vectors are always in sync
 --- with the cross-driver corpus.
 --- ==============================================================================

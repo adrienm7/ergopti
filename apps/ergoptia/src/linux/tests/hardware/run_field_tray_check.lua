@@ -23,7 +23,7 @@ local self_path = debug.getinfo(1, "S").source:gsub("^@", "")
 if self_path:sub(1, 1) ~= "/" then self_path = assert(os.getenv("PWD"), "PWD is not set") .. "/" .. self_path end
 local driver_root = assert(self_path:match("^(.*)/tests/hardware/[^/]+$"), "run from the driver tree")
 package.path = table.concat({ driver_root .. "/?.lua", driver_root .. "/?/init.lua",
-	driver_root .. "/../_shared/?.lua", driver_root .. "/../_shared/?/init.lua", package.path }, ";")
+	driver_root .. "/../common/?.lua", driver_root .. "/../common/?/init.lua", package.path }, ";")
 
 local uv = require("luv")
 -- This process owns the trusted command resolver (no test helpers here).

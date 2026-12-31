@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/language_conflicts.lua
+--- common/hotstrings/engine/language_conflicts.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Language Conflicts (Shared)
@@ -14,7 +14,7 @@
 --- are not loaded at all.
 --- macOS and Linux run this module; Windows runs its twin in
 --- hotstrings/engine/catalogue/language_conflicts.ahk, and both replay
---- _shared/tests/corpus/hotstrings/language_conflicts_vectors.json.
+--- common/tests/corpus/hotstrings/language_conflicts_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Match time, not load time, for the languages: the list follows the

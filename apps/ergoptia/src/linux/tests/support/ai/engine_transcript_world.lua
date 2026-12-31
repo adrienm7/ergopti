@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Builds the real Linux prediction engine (real profile registry, prompt
 --- builder, parser and remote client) on recording fakes of its three ports and
---- exposes it to the shared transcript runner (_shared/tests/lua/
+--- exposes it to the shared transcript runner (common/tests/lua/
 --- llm_engine_transcript.lua): the TimerScheduler is the engine's injected
 --- scheduler, the HttpClient is the remote client's transport, the
 --- TooltipRenderer is the overlay the engine draws on. What each port is asked is

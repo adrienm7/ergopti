@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-// The package's common code, the source of the app's _shared/metrics/engine mount.
+// The package's common code, the source of the app's common/metrics/engine mount.
 const ENGINE_REL = repoPaths.rel('metrics', 'src', 'common');
 
 /** The OS calls a shared engine file may not make, each with its reason. */

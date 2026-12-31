@@ -23,7 +23,7 @@ const { gitPaths } = require('../lib/host/git-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 
 const REL = '.github/workflows/linux-layout.yml';
-const CORPUS = 'apps/ergoptia/src/_shared/tests/corpus/tap_hold_shared_file';
+const CORPUS = 'apps/ergoptia/src/common/tests/corpus/tap_hold_shared_file';
 const BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 
 const job = pipeline

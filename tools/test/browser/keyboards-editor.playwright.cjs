@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keyboards Editor In A Browser
  * DESCRIPTION:
- * Drives the shipped editor page (_shared/ui/keyboards_editor) in Chromium with
+ * Drives the shipped editor page (common/ui/keyboards_editor) in Chromium with
  * a recording host: a key chosen on the drawing, in the list or by pressing it
  * becomes the message the host writes, a shortcut is spelled as the file spells
  * it, and the keyboard alone reaches every control and is never trapped.

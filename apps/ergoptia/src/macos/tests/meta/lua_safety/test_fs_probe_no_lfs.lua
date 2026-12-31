@@ -7,9 +7,9 @@
 --- hs.fs stub's directory-existence probe used os.rename(path, path). That is a
 --- no-op SUCCESS for an existing entry on POSIX, but on Windows it FAILS because
 --- the target already exists — so the probe returned nil for every real
---- directory, lib.paths.find_upward never located _shared/, and every test that
+--- directory, lib.paths.find_upward never located common/, and every test that
 --- required a lib.timings-dependent module (modules.llm.api_mlx, the MLX menu)
---- died at load with "the _shared/ tree is unreachable". CI (macOS/Linux, lfs
+--- died at load with "the common/ tree is unreachable". CI (macOS/Linux, lfs
 --- present) never saw it.
 ---
 --- ROOT CAUSE ENCODED:
@@ -61,7 +61,7 @@ helpers.describe("hs.fs lfs-free probe classifies directory / file / missing", f
 		helpers.assert_nil(hs.fs.__probe_no_lfs(this_dir .. "/__ergopti_no_such_entry__.xyz"))
 	end)
 
-	helpers.it("hs.fs.attributes still detects an existing directory (the _shared walk depends on it)", function()
+	helpers.it("hs.fs.attributes still detects an existing directory (the common walk depends on it)", function()
 		local attr = hs.fs.attributes(this_dir)
 		helpers.assert_type(attr, "table", "attributes must detect an existing directory")
 	end)

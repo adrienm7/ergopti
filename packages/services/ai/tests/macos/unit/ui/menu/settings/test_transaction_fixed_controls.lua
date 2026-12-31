@@ -108,7 +108,7 @@ local function with_fixed_controls_locale(locale, scenario)
 	local native, owner, receipt, acquired, scratch, fresh_bridge
 	local ok, err = pcall(function()
 		local driver = helpers.driver_root():gsub("/+$", "")
-		local shared = assert(driver:match("^(.*)/[^/]+$")) .. "/_shared"
+		local shared = assert(driver:match("^(.*)/[^/]+$")) .. "/common"
 		require("tests.support.module_isolation").purge(driver, shared)
 		helpers.load_with_stubs("core.logger.engine.logger")
 		scratch = assert(os.tmpname())

@@ -24,7 +24,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Slot key-space and action catalogue shared with the other drivers,
----    generated from `_shared/shortcuts/data/actions/actions.toml` into
+---    generated from `common/shortcuts/data/actions/actions.toml` into
 ---    `_generated/action_catalogue.lua` so none of them can drift.
 --- 2. NO default bindings on this driver. The desktop acts on the same gesture —
 ---    every compositor claims 3- and 4-finger swipes, and two-finger motion is
@@ -94,7 +94,7 @@ if type(DEFAULT_ENABLED) ~= "boolean" then
 end
 
 -- Actions the shared catalogue describes as a single xdotool combo, generated
--- from _shared/shortcuts/data/actions/actions.toml. Loaded once at require time.
+-- from common/shortcuts/data/actions/actions.toml. Loaded once at require time.
 --
 -- Fails loudly rather than falling back to an empty table: an empty table means
 -- 26 gestures silently do nothing, which is indistinguishable from a user
@@ -109,7 +109,7 @@ end
 local _writer_ok, TomlWriter = pcall(require, "core.text.engine.toml_codec.writer")
 if not _writer_ok then TomlWriter = nil end
 
--- The Linux action catalogue, generated from _shared/shortcuts/data/actions/actions.toml
+-- The Linux action catalogue, generated from common/shortcuts/data/actions/actions.toml
 -- by tools/codegen/actions/codegen-action-catalogue.cjs and already filtered to this
 -- platform: the slot key-space, the picker order with heading levels and locale
 -- keys, and per-action metadata (label key, parameter kind, requirements).
@@ -215,7 +215,7 @@ local _click_holds = require("gestures.engine.click_hold").new(function() return
 -- =========================================
 
 -- The gesture slot key-space (tap/swipe slot names) is the SINGLE SOURCE shared
--- with the macOS driver, declared once in _shared/shortcuts/data/actions/actions.toml
+-- with the macOS driver, declared once in common/shortcuts/data/actions/actions.toml
 -- under [slots] and carried into this driver's generated catalogue. Only the
 -- default action VALUES below stay Linux-specific.
 
@@ -642,7 +642,7 @@ local BUILTIN_HANDLERS = {
 	["ocr_screenshot"] = function() return require("shortcuts.engine.actions.ocr_capture").run() end,
 	["run_program"] = function(binding) return M.run_program(binding) end,
 	-- The user's own command line and file or folder: each value is decoded by
-	-- _shared/user_action_parameter and never logged.
+	-- common/user_action_parameter and never logged.
 	["run_command"] = function(binding)
 		local fields = UserActionParameter.parse("command", M.get_action_parameter(binding, "run_command"))
 		if not fields then
@@ -863,7 +863,7 @@ local function _execute_action(action_name, go_next, binding)
 	--
 	-- 26 elseif branches used to sit here, each spelling out a combo that the
 	-- macOS and Windows registries also spelled out in their own vocabularies.
-	-- They now come from _shared/shortcuts/data/actions/actions.toml via
+	-- They now come from common/shortcuts/data/actions/actions.toml via
 	-- _generated/gesture_emit_actions.lua. The combos are X11 keysym syntax and
 	-- are Linux's own: Linux and Windows agree far more often than either agrees
 	-- with macOS (alt+F4 and ctrl+Right on both, against cmd+w and alt+right).
@@ -1510,7 +1510,7 @@ function M.get_action_parameter_spec(action_name)
 	return M.ACTION_PARAMETER_SPECS[action_name]
 end
 
--- The parameter kinds the shortcuts manager parses (_shared/platform/input).
+-- The parameter kinds the shortcuts manager parses (common/platform/input).
 local SEND_INPUT_KINDS = { text = true, key = true, shortcut = true }
 
 --- Replaces the {1} of a localized template on plain indices: the detail may

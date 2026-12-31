@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Layout Registry Store Tests (macOS)
 --- DESCRIPTION:
---- Pins the shared store (_shared/layouts/engine/registry/store.lua) both layout
+--- Pins the shared store (common/layouts/engine/registry/store.lua) both layout
 --- registry clients build: the installed record round trip, the shipped index
 --- read once, the parent-folder step failing loudly, and a refresh whose
 --- result arrives after the owner's lifetime ended being dropped without

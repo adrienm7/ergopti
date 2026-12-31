@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Insertion Policy (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/insertion_policy_vectors.json through
+; Replays common/tests/corpus/hotstrings/insertion_policy_vectors.json through
 ; the Windows policy (the vectors of the Windows applications: this driver holds
 ; no other system's names), then plays the plans through the deferred output
 ; owner: a multi-line expansion in a chat application is one paste and never an

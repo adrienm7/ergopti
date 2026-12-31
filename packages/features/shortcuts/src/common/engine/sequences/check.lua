@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/sequences/check.lua
+--- common/shortcuts/engine/sequences/check.lua
 
 --- ==============================================================================
 --- MODULE: Shortcut Sequence Check

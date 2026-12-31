@@ -7,18 +7,18 @@
 --- core/fs/engine/paths.lua and windows/core/lifecycle/engine/boot.ahk.
 ---
 --- WHY THIS EXISTS — TWO SHIPPED BUGS, SAME CAUSE:
---- Every Linux module used to derive `_shared` itself, from its own file's
+--- Every Linux module used to derive `common` itself, from its own file's
 --- location, with its own number of `..` steps. Twelve such expressions existed,
 --- at four different depths, and two of them were wrong:
 ---
 ---   * core/i18n/engine/i18n.lua walked `../../` from the driver root to reach
----     `_shared/core/i18n/data/locales`. One level too high. `ls` on the missing directory
+---     `common/core/i18n/data/locales`. One level too high. `ls` on the missing directory
 ---     printed nothing, the scan collected zero codes, and the fallback list
 ---     `{"en", "fr"}` took over — so the language menu offered 2 locales out of
 ---     the 21 that ship. Nothing failed; the menu just quietly had two rows.
 ---
 ---   * metrics/engine/journal/sqlite_writer.lua walked `../../../` for
----     `_shared/metrics/data/db/schema.sql`. Two levels too high, with a bare relative
+---     `common/metrics/data/db/schema.sql`. Two levels too high, with a bare relative
 ---     path as the fallback — which made schema loading depend on the process's
 ---     CURRENT DIRECTORY rather than on where the driver is installed.
 ---
@@ -50,7 +50,7 @@ local LOG = "paths"
 local CommonFolder = require("core.fs.engine.common_folder")
 
 -- The file a candidate directory must carry to BE the shared tree. Probing a
--- file rather than the directory keeps a stale empty `_shared/` left by a
+-- file rather than the directory keeps a stale empty `common/` left by a
 -- partial install from resolving and then failing at every subsequent read.
 local SHARED_PROBE_FILE = "core/i18n/data/locales/en.json"
 
@@ -106,7 +106,7 @@ end
 --- A relative root is not a local inconvenience: every path built from it is
 --- handed to OTHER processes — the tray icon to the panel, pages to WebKit —
 --- and each of those resolves it against its own working directory. Launched from a checkout (`luajit ergopti_hotstrings.lua`, a
---- relative package.path), the tray announced "./../_shared/tray/data/…" and the
+--- relative package.path), the tray announced "./../common/tray/data/…" and the
 --- panel, running elsewhere, drew nothing.
 --- @param path string
 --- @return string
@@ -156,11 +156,11 @@ function M.shared_root_from(root, probe)
 	return nil
 end
 
---- Absolute path to the _shared tree, or nil when it cannot be found.
+--- Absolute path to the common tree, or nil when it cannot be found.
 ---
 --- TWO LAYOUTS SHIP, AND BOTH ARE REAL:
 ---
----   * SIBLING — `<driver root>/../_shared`. The checkout
+---   * SIBLING — `<driver root>/../common`. The checkout
 ---     (apps/ergoptia/src/{linux,_shared}) and the release tarball, which
 ---     unpacks `linux/` and `_shared/` next to each other.
 ---
@@ -191,7 +191,7 @@ function M.shared_root()
 end
 
 --- Absolute path to a file or directory inside the shared tree.
---- @param rel string Path relative to _shared, e.g. "metrics/data/db/schema.sql".
+--- @param rel string Path relative to common, e.g. "metrics/data/db/schema.sql".
 --- @return string|nil Absolute path, or nil when the shared tree is missing.
 function M.shared(rel)
 	local root = M.shared_root()
@@ -217,7 +217,7 @@ end
 
 --- The directories extension packs are installed into, in precedence order.
 ---
---- The bundled root is a SIBLING of _shared and of this driver, not a child of
+--- The bundled root is a SIBLING of common and of this driver, not a child of
 --- either: extensions are shipped to all three drivers from one place, which is
 --- why the Windows driver's `_ExtensionsDir` points at the same directory. The
 --- committed layout generations come next. The user root comes last, preserving
@@ -230,7 +230,7 @@ function M.extension_roots()
 	local roots = {}
 	local shared = M.shared_root()
 	if shared then
-		-- _shared/../extensions — resolved from the shared root because that is the
+		-- common/../extensions — resolved from the shared root because that is the
 		-- one anchor already probed for existence above.
 		roots[#roots + 1] = shared .. "/../extensions"
 	end

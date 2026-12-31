@@ -4,7 +4,7 @@
 --- MODULE: Metrics Vault (Hammerspoon)
 --- DESCRIPTION:
 --- macOS counterpart of linux/metrics/engine/privacy/vault.lua. Supplies the
---- ports of the shared vault keyring (_shared/metrics/engine/privacy/vault_keyring.lua)
+--- ports of the shared vault keyring (common/metrics/engine/privacy/vault_keyring.lua)
 --- and attaches it to the typed-text cipher: the in-process AES
 --- (core/crypto/aes_cbc.lua), /dev/urandom, the vault file at the root of the
 --- metrics folder, and this device's key in the login Keychain through the

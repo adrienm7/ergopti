@@ -94,7 +94,7 @@ helpers.describe("ai.engine.api.parser_core edge cases", function()
 		-- lone 0x80 byte comes back as a prediction whose to_type is that byte,
 		-- while "<random gibberish>" two cases below comes back nil — the untagged
 		-- body is rejected in one shape and accepted in the other. That asymmetry
-		-- is real and lives in _shared/ai/engine, so pinning either answer here
+		-- is real and lives in common/ai/engine, so pinning either answer here
 		-- would freeze a decision this file is not the place to make.
 		for i = 1, 80 do
 			local ok, res = pcall(parser.process_prediction, "x", "x", string.char(0x80 + (i % 0x40)))

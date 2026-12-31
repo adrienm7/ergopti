@@ -631,7 +631,7 @@ helpers.describe("IA protected configuration admission", function()
 		helpers.it("IA toggle refuses protected configuration before effects (protected-ai-toggle "
 			.. (protect_before_build and "build" or "stale") .. ")", function()
 			local Migrate = require("settings.engine.migration.migrate")
-			local registry = assert(Migrate.load_registry(helpers.driver_root() .. "../_shared/settings/data/config_schema/migrations.toml"))
+			local registry = assert(Migrate.load_registry(helpers.driver_root() .. "../common/settings/data/config_schema/migrations.toml"))
 			local path = "/controlled/ergopti-protected-ai-" .. (protect_before_build and "build" or "stale") .. ".toml"
 			local source = "[_meta]\nschema_version = " .. (registry.current + 1) .. "\n[llm]\nenabled = true\n"
 			local function protect()

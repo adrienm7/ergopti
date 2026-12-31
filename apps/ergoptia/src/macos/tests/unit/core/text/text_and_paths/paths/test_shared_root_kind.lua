@@ -19,7 +19,7 @@ local function with_tree(scenario)
 	local okay, failure = xpcall(function()
 		helpers.with_fresh_modules({ "core.fs.engine.paths", "core.logger.engine.logger", "lfs" }, function()
 			local fs = require("lfs")
-			local script_shared = helpers.driver_root():gsub("[/\\]$", ""):gsub("/macos$", "/_shared")
+			local script_shared = helpers.driver_root():gsub("[/\\]$", ""):gsub("/macos$", "/common")
 			local base = os.tmpname():gsub("\\", "/")
 			assert(os.remove(base))
 			local directories, files = {}, {}
@@ -43,8 +43,8 @@ local function with_tree(scenario)
 				state.mkdir(base)
 				state.mkdir(base .. "/checkout")
 				state.mkdir(base .. "/checkout/macos")
-				state.parent = base .. "/checkout/_shared"
-				state.nearest = base .. "/checkout/macos/_shared"
+				state.parent = base .. "/checkout/common"
+				state.nearest = base .. "/checkout/macos/common"
 				package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 				_G.hs = {
 					configdir = base .. "/checkout/macos",
@@ -127,15 +127,15 @@ helpers.describe("shared root requires an actual followed directory", function()
 	helpers.it("keeps generic upward searches able to find regular files", function()
 		with_tree(function(paths, state)
 			state.write(state.nearest, "a legitimate generic file target")
-			helpers.assert_eq(paths.find_upward(hs.configdir, "_shared"), state.nearest)
-			helpers.assert_eq(paths.find_from_configdir("_shared"), state.nearest)
+			helpers.assert_eq(paths.find_upward(hs.configdir, "common"), state.nearest)
+			helpers.assert_eq(paths.find_from_configdir("common"), state.nearest)
 		end)
 	end)
 	helpers.it("reaches the real script-relative directory when configdir contains a file shadow", function()
 		with_tree(function(paths, state)
 			state.write(state.nearest, "not a directory")
 			state.allow_script = true
-			local expected = helpers.driver_root():gsub("[/\\]$", ""):gsub("/macos$", "/_shared")
+			local expected = helpers.driver_root():gsub("[/\\]$", ""):gsub("/macos$", "/common")
 			helpers.assert_eq(paths.shared_root(), expected)
 		end)
 	end)

@@ -67,7 +67,7 @@ _EditorPrefSet(Key, Value, WriterFn := 0, NotifyFn := 0) {
 ; =====================================
 
 ; Personal source-default priority read from the shared single source
-; (_shared/hotstrings/data/catalogue/priority.json) so the editor never hardcodes it. Falls back
+; (common/hotstrings/data/catalogue/priority.json) so the editor never hardcodes it. Falls back
 ; to the engine constant — which the parity gate keeps identical to that file —
 ; if the shared file cannot be read.
 _GetSharedPersonalDefault() {

@@ -36,7 +36,7 @@ local function with_learning(source, body)
 		local learning = require(MODULE)
 		learning._reset_for_test({ path = path, scheduler = {
 			after = function() return { armed = true } end, cancel = function() return true end } })
-		local config = assert(Json.decode(read(helpers.driver_root() .. "/../_shared/ai/data/agent.json")))
+		local config = assert(Json.decode(read(helpers.driver_root() .. "/../common/ai/data/agent.json")))
 		body(learning, function() return learning.record(config, "Mail", "calendar", true) end, lines, path)
 	end, debug.traceback)
 	package.loaded[MODULE], package.loaded[LOGGER] = saved[1], saved[2]

@@ -38,11 +38,11 @@ function M.run(config, done)
 	assert(config.expected_version == hs.processInfo.version)
 	assert(config.readiness_query == "typeof window.publishMetricsAppsData")
 	package.path = root .. "/macos/?.lua;" .. root .. "/macos/?/init.lua;"
-		.. root .. "/_shared/?.lua;" .. root .. "/_shared/?/init.lua;" .. package.path
+		.. root .. "/common/?.lua;" .. root .. "/common/?/init.lua;" .. package.path
 	local Logger, UI = require("core.logger.engine.logger"), require("core.ui.ui.builder")
 	local Scheduler, Result = require("core.events.timer_scheduler"), require("core.ui.adapters.webview_result")
 	local json = require("hs.json")
-	local policy = assert(io.open(root .. "/_shared/diagnostics/data/redaction.json", "rb"))
+	local policy = assert(io.open(root .. "/common/diagnostics/data/redaction.json", "rb"))
 	local raw_policy = assert(policy:read("*a")); assert(policy:close())
 	Logger.initialize_privacy(raw_policy)
 	require("core.i18n.engine.i18n").init()
@@ -259,7 +259,7 @@ function M.run(config, done)
 			if not ok then state.failure = detail end
 		end) == controller)
 		local screen = hs.screen.mainScreen():frame()
-		local created = UI.show_webview({ assets_dir = root .. "/_shared/ui/metrics_apps/", title = "MetricsApps native page qualification",
+		local created = UI.show_webview({ assets_dir = root .. "/common/ui/metrics_apps/", title = "MetricsApps native page qualification",
 			frame = { x = screen.x + 40, y = screen.y + 40, w = math.min(1100, screen.w - 80), h = math.min(800, screen.h - 80) },
 			focus = false, delete_on_close = false, usercontent = controller,
 			on_webview_created = function(candidate) view = candidate; return true end,

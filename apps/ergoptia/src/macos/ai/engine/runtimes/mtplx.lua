@@ -10,7 +10,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One source: every name, flag, port and delay comes from
----    _shared/ai/data/mtplx_runtime.json; nothing here repeats one.
+---    common/ai/data/mtplx_runtime.json; nothing here repeats one.
 --- 2. Supported only where MTPLX runs: macOS 14 or later on Apple silicon.
 ---    support() names the reason key of every other Mac.
 --- 3. Never the MTPLX app's state: Ergopti's own venv, its own model folder

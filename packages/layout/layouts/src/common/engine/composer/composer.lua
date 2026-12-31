@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/composer.lua
+--- common/layouts/engine/composer/composer.lua
 
 --- ==============================================================================
 --- MODULE: Layout Composer Store (Shared)
@@ -65,7 +65,7 @@ local CONVENTIONS = { iso = true, ansi = true }
 -- ===========================
 
 --- Validates the [composer] table of the shared layout defaults.
---- @param layout_defaults table Decoded _shared/layouts/data/defaults.json.
+--- @param layout_defaults table Decoded common/layouts/data/defaults.json.
 --- @return table|nil settings { id, folder, declaration_file, max_declaration_bytes, source_file,
 ---   max_source_bytes, emulation_file, max_emulation_bytes, keylayout_file, target_file,
 ---   max_target_bytes, family }

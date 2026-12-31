@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Diagnostics Page Behaviour
  * DESCRIPTION:
- * Runs the shared diagnostics page (_shared/ui/healthcheck/) over a minimal
+ * Runs the shared diagnostics page (common/ui/healthcheck/) over a minimal
  * DOM, with the scripts in the order index.html loads them, and drives it as
  * the three hosts do:
  * 1. the page asks for its first snapshot with "ready", and renders nothing
@@ -34,7 +34,7 @@ const { folderName } = require('./lib/app-dirs.cjs');
 const XDG_FOLDER = folderName('linux');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const PAGE = path.join(SHARED, 'ui', 'healthcheck');
 
 const failures = [];

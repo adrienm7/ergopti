@@ -4,7 +4,7 @@
 ; MODULE: Metrics Vault (Windows)
 ; DESCRIPTION:
 ; The Windows mirror of the shared vault codec and keyring
-; (_shared/metrics/engine/privacy/vault_codec.lua and vault_keyring.lua): the
+; (common/metrics/engine/privacy/vault_codec.lua and vault_keyring.lua): the
 ; version 2 envelope with its HMAC, the key ids, the recovery code, and the
 ; keys of option « Coffre + code ». One random folder key seals the ledger;
 ; vault.key, at the root of the metrics folder, holds it wrapped by a PBKDF2
@@ -15,7 +15,7 @@
 ; 1. Byte-for-byte the shared format: the same envelope, key ids, recovery
 ;    code, PBKDF2 count and file lines, so a folder synced between a Mac, a
 ;    Linux machine and a Windows PC opens on all three. The AHK suite replays
-;    _shared/tests/corpus/keystats/vault_vectors.json on these functions.
+;    common/tests/corpus/keystats/vault_vectors.json on these functions.
 ; 2. The device key never leaves DPAPI unprotected on disk and never enters
 ;    the synced folder: a copied folder opens only with the recovery code.
 ; 3. A vault file that exists but does not open here leaves the keyring locked, and

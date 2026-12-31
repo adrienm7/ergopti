@@ -23,7 +23,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const SHARED_PAGES = /^.*?_shared\/ui\//;
+const SHARED_PAGES = /^.*?common\/ui\//;
 const KEYS = ['file', 'source', 'mutator', 'replacement'];
 const SURVIVED = ['Survived', 'NoCoverage'];
 

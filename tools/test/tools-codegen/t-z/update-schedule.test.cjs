@@ -21,8 +21,8 @@ const { REPO, repoPaths, withTree, runScript, read, put } = require('../helpers/
 const SCRIPT = `${repoPath('{tools.codegen}')}/network/codegen-update-schedule.cjs`;
 const { renderOutputs } = require(path.join(REPO, SCRIPT));
 const APP = path.posix.dirname(repoPaths.rel('ergoptia.shared'));
-const SOURCE = `${APP}/_shared/updater/data/defaults.json`;
-const SCHEDULE = `${APP}/_shared/updater/data/schedule.js`;
+const SOURCE = `${APP}/common/updater/data/defaults.json`;
+const SCHEDULE = `${APP}/common/updater/data/schedule.js`;
 const OUTPUT = `${APP}/windows/_generated/update_schedule.ahk`;
 
 // ==========================================

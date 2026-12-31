@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Versions Page Channel Sync Test
  * DESCRIPTION:
- * Runs the shared Versions page (_shared/ui/changelog/) against a recording DOM
+ * Runs the shared Versions page (common/ui/changelog/) against a recording DOM
  * and checks how it tells viewing a channel apart from subscribing to it.
  *
  * ROOT CAUSE ENCODED:
@@ -34,7 +34,7 @@ const path = require('path');
 const { byTag, runPage } = require('./support/changelog-page-dom.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const EN = fillCatalogue(
 	JSON.parse(
 		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')

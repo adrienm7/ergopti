@@ -71,8 +71,8 @@ AutoHotkey engine of its own, which reads the shared SQL, data and scripts. The
 metrics menus, the widget and the dashboards are views and stay in the app.
 
 The app still reads these files at their old paths in its shared tree:
-`_shared/metrics/engine/`, `_shared/metrics/data/`, five
-`_shared/ui/metrics_*.js` scripts and each driver's `metrics/engine/` and
+`common/metrics/engine/`, `common/metrics/data/`, five
+`common/ui/metrics_*.js` scripts and each driver's `metrics/engine/` and
 `metrics/adapters/` are generated mounts of this package
 (manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files
 here, never the mount; `npm run gen` and the pre-commit hook rewrite it. The
@@ -175,7 +175,7 @@ npm run test:metrics-shared-purity
 The engine's behavior is tested by the drivers that run it: the macOS and
 Linux Lua suites (`lua tests/run.lua` in each driver folder), and the shared
 cases of `tests/common/unit/` with those still under the app's
-`_shared/tests/` (`lua/metrics/`, `corpus/keystats/`), which the three drivers
+`common/tests/` (`lua/metrics/`, `corpus/keystats/`), which the three drivers
 replay. They
 need Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests.
 
@@ -217,7 +217,7 @@ The recorder reuses, never restates:
   `_generated/analysis_data.js`). The recorder keeps the page text and
   delegates every count to it.
 - `timings`: `RECORDER_TIMINGS` of `_generated/web/recorder_timings.js`, the
-  `[keystats]` timings of `_shared/core/timing/data/constants.toml` written by
+  `[keystats]` timings of `common/core/timing/data/constants.toml` written by
   `node tools/build/gen-metrics-web-recorder-timings.cjs`.
 - `geometry`: the keyviz geometry the page draws (`getGeometry('iso')`…);
   each key's `hand` and `finger` give the per-finger counts.

@@ -1,11 +1,11 @@
---- _shared/ai/engine/policy/thinking_off.lua
+--- common/ai/engine/policy/thinking_off.lua
 
 --- ==============================================================================
 --- MODULE: Thinking Off — Shared Lua Implementation
 --- DESCRIPTION:
 --- Every request Ergopti sends to a model turns its reasoning off, or down to
 --- the lowest level the model accepts. What a model needs depends on its
---- FAMILY (_shared/ai/data/thinking_off.json); how a request carries it
+--- FAMILY (common/ai/data/thinking_off.json); how a request carries it
 --- depends on the PROVIDER (thinking_dialect of api_providers.json). This
 --- module crosses the two into body fields and deep-merges them.
 ---
@@ -35,8 +35,8 @@
 --- 8. A provider's model listing may say a model lacks a control
 ---    (../local_servers/model_capabilities.lua): resolve skips it for the next one.
 ---
---- The AutoHotkey port is _shared/ai/data/thinking_off.ahk. Both replay
---- _shared/tests/corpus/llm/thinking_off_vectors.json.
+--- The AutoHotkey port is common/ai/data/thinking_off.ahk. Both replay
+--- common/tests/corpus/llm/thinking_off_vectors.json.
 --- ==============================================================================
 
 local TableUtil = require("core.text.engine.table_util")

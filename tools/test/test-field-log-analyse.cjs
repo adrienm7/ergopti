@@ -167,7 +167,7 @@ check('the lifecycle categories without a driver vector still read their lines',
 
 check('every budget is the value its declaration holds', () => {
 	const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
-	const toml = read('apps/ergoptia/src/_shared/core/timing/data/constants.toml');
+	const toml = read('apps/ergoptia/src/common/core/timing/data/constants.toml');
 	const logger = toml.slice(toml.indexOf('\n[logger]'));
 	const hotpath = Number(logger.match(/^hotpath_slow_ms = (\d+)/m)[1]);
 	assert.equal(described.budgets['hotpath:'], hotpath);
@@ -226,7 +226,7 @@ try {
 				edit(fs.readFileSync(path.join(ROOT, relative), 'utf8'))
 			);
 		};
-		copy('apps/ergoptia/src/_shared/core/timing/data/constants.toml');
+		copy('apps/ergoptia/src/common/core/timing/data/constants.toml');
 		copy('apps/ergoptia/src/macos/core/lifecycle/engine/main_thread_hold.lua');
 		copy('apps/ergoptia/src/macos/settings/engine/preferences/preferences.lua', (text) =>
 			text.replace(/^local SLOW_SAVE_REPORT_MS = /m, 'local SAVE_REPORT_MS = ')

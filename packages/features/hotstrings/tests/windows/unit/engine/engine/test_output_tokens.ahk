@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Tokens of a Hotstring Output (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/output_token_vectors.json through
+; Replays common/tests/corpus/hotstrings/output_token_vectors.json through
 ; SendKeysParseOutput, which the macOS and Linux suites replay too, then fires
 ; entries through the loaders' one registrar and reads the exact burst.
 ;

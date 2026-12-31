@@ -1,5 +1,5 @@
 --- _generated/terminal_chords.lua
---- AUTO-GENERATED from _shared/shortcuts/data/actions/terminal_chords.toml.
+--- AUTO-GENERATED from common/shortcuts/data/actions/terminal_chords.toml.
 --- DO NOT EDIT BY HAND — run `npm run codegen:terminal-chords` to refresh.
 
 --- ==============================================================================

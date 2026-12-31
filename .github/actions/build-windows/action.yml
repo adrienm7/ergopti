@@ -94,7 +94,7 @@ runs:
       run: ./tools/test/test_screen_vision_matcher_replay.ps1
 
     # The stand-alone layout package every release publishes (release_asset
-    # of _shared/layouts/data/windows_system_layout.json), uploaded with
+    # of common/layouts/data/windows_system_layout.json), uploaded with
     # assets-windows below. The DLLs land in vendor/keyboard_layout, which
     # the static bundle excludes: the exe never carries the elevated
     # installer, and its tray row opens this asset's download instead.
@@ -139,7 +139,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        node -e "const v=require('./apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+        node -e "const v=require('./apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
     - name: Install the pinned Go toolchain
       uses: actions/setup-go@v5
@@ -226,7 +226,7 @@ runs:
     - name: Download the authenticated compiler toolchain
       shell: pwsh
       run: |
-        $contractPath = "${{ github.workspace }}\apps\ergoptia\src\_shared\updater\data\windows_release_toolchain.json"
+        $contractPath = "${{ github.workspace }}\apps\ergoptia\src\common\updater\data\windows_release_toolchain.json"
         $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
         $runtimeUrl = $contract.runtime.url
         $runtimeSha256 = $contract.runtime.sha256
@@ -532,7 +532,7 @@ runs:
 
     - name: Sign the update asset (detached signature)
       # PAR-30: the updaters verify <asset>.sig against the key in
-      # _shared/updater/data/asset_signing.json. release-sign owns the
+      # common/updater/data/asset_signing.json. release-sign owns the
       # decision (tested in tools/test/test-update-asset-signature.cjs): once
       # the policy names a key or requires signatures, a missing or mismatched
       # UPDATE_SIGNING_KEY fails this step; before the maintainer provisions

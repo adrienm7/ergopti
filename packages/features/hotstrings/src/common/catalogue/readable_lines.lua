@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/readable_lines.lua
+--- common/hotstrings/engine/catalogue/readable_lines.lua
 
 --- ==============================================================================
 --- MODULE: The Lines That Read in a Damaged Hotstring File (Shared)

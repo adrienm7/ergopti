@@ -46,7 +46,7 @@ const MOVES = {
 	'linux/all/gone.lua': null,
 	// Scatters over two trees.
 	'linux/xx/a.lua': 'linux/tt/xx_a.lua',
-	'linux/xx/b.lua': '_shared/aa/engine/xx_b.lua',
+	'linux/xx/b.lua': 'common/aa/engine/xx_b.lua',
 	// Data and code part.
 	'linux/dd/a.lua': 'linux/tt/dd_a.lua',
 	'linux/dd/b.lua': 'linux/uu/dd_b.lua',
@@ -59,19 +59,19 @@ const MOVES = {
 	'linux/tests/unit/ll/test_b.lua': 'linux/tests/unit/nn/test_b.lua',
 	'linux/still/x.lua': 'linux/still/x.lua',
 	'macos/still/x.lua': 'macos/still/x.lua',
-	'_shared/mm/x.json': '_shared/aa/data/x.json',
-	'_shared/mm/deep/y.json': '_shared/aa/data/deep/y.json',
+	'common/mm/x.json': 'common/aa/data/x.json',
+	'common/mm/deep/y.json': 'common/aa/data/deep/y.json',
 	'linux/mm/z.json': 'linux/bb/z.json',
-	'_shared/qq/a.json': '_shared/aa/qq_a.json',
-	'_shared/qq/b.json': '_shared/bb/qq_b.json',
-	'_shared/pp/a.json': '_shared/aa/xx/pp_a.json',
-	'_shared/pp/b.json': '_shared/aa/yy/pp_b.json',
+	'common/qq/a.json': 'common/aa/qq_a.json',
+	'common/qq/b.json': 'common/bb/qq_b.json',
+	'common/pp/a.json': 'common/aa/xx/pp_a.json',
+	'common/pp/b.json': 'common/aa/yy/pp_b.json',
 	'windows/mm/deep/z.ahk': 'windows/bb/deep/z.ahk',
 	'windows/oo/sub/a.ahk': 'windows/nn/sub/a.ahk',
 	'windows/ss/a.ahk': 'windows/tt/a.ahk',
 	'windows/ss/b.ahk': 'windows/uu/b.ahk',
-	'_shared/lua/tt/p.lua': '_shared/aa/engine/p.lua',
-	'_shared/still/page.js': '_shared/still/page.js'
+	'common/lua/tt/p.lua': 'common/aa/engine/p.lua',
+	'common/still/page.js': 'common/still/page.js'
 };
 const open = () => planWorld(MOVES);
 
@@ -90,8 +90,8 @@ test('each folder is known by where its files go', () => {
 		[at('linux/oo/sub/more')]: at('linux/nn/deep/sub/more'),
 		[at('linux/vv')]: SPLIT,
 		[at('linux/ee')]: SPLIT,
-		[at('_shared/qq')]: SPLIT,
-		[at('_shared/pp')]: SPLIT,
+		[at('common/qq')]: SPLIT,
+		[at('common/pp')]: SPLIT,
 		[at('windows/mm')]: at('windows/bb'),
 		[at('windows/mm/deep')]: at('windows/bb/deep'),
 		[at('windows/oo')]: at('windows/nn'),
@@ -109,11 +109,11 @@ test('each folder is known by where its files go', () => {
 		[at('linux/tests')]: SPLIT,
 		[at('linux/tests/unit')]: SPLIT,
 		[at('linux/tests/unit/ll')]: SPLIT,
-		[at('_shared/mm')]: at('_shared/aa/data'),
-		[at('_shared/mm/deep')]: at('_shared/aa/data/deep'),
+		[at('common/mm')]: at('common/aa/data'),
+		[at('common/mm/deep')]: at('common/aa/data/deep'),
 		[at('linux/mm')]: at('linux/bb'),
-		[at('_shared/lua')]: at('_shared'),
-		[at('_shared/lua/tt')]: at('_shared/aa/engine')
+		[at('common/lua')]: at('common'),
+		[at('common/lua/tt')]: at('common/aa/engine')
 	});
 });
 
@@ -197,36 +197,36 @@ table(test, open, [
 		'a shared resolver is enough',
 		'~/linux/still/x.lua',
 		'x = Paths.shared("/mm")',
-		'dir: /mm => ~/_shared/aa/data (shared; ~/_shared/mm)'
+		'dir: /mm => ~/common/aa/data (shared; ~/common/mm)'
 	],
 	[
 		'the folder of a shared file read before is shared too',
 		'~/linux/still/x.lua',
 		'a = r .. "/mm/x.json"\nb = r .. "/mm"',
-		'path: /mm/x.json => ~/_shared/aa/data/x.json (shared; ~/_shared/mm/x.json)',
-		'dir: /mm => ~/_shared/aa/data (shared; ~/_shared/mm)'
+		'path: /mm/x.json => ~/common/aa/data/x.json (shared; ~/common/mm/x.json)',
+		'dir: /mm => ~/common/aa/data (shared; ~/common/mm)'
 	],
 	[
 		'at every level of its path',
 		'~/linux/still/x.lua',
 		'a = r .. "/mm/deep/y.json"\nb = r .. "/mm/deep"\nc = r .. "/mm"',
-		'path: /mm/deep/y.json => ~/_shared/aa/data/deep/y.json (shared; ~/_shared/mm/deep/y.json)',
-		'dir: /mm/deep => ~/_shared/aa/data/deep (shared; ~/_shared/mm/deep)',
-		'dir: /mm => ~/_shared/aa/data (shared; ~/_shared/mm)'
+		'path: /mm/deep/y.json => ~/common/aa/data/deep/y.json (shared; ~/common/mm/deep/y.json)',
+		'dir: /mm/deep => ~/common/aa/data/deep (shared; ~/common/mm/deep)',
+		'dir: /mm => ~/common/aa/data (shared; ~/common/mm)'
 	],
 	[
 		'whatever its separators',
 		'~/windows/still.ahk',
 		'a := r . "\\mm\\deep\\y.json"\nb := r . "\\mm"\nc := r . "\\mm\\deep"',
-		'path: \\mm\\deep\\y.json => ~/_shared/aa/data/deep/y.json (shared; ~/_shared/mm/deep/y.json)',
-		'dir: \\mm => ~/_shared/aa/data (shared; ~/_shared/mm)',
-		'dir: \\mm\\deep => ~/_shared/aa/data/deep (shared; ~/_shared/mm/deep)'
+		'path: \\mm\\deep\\y.json => ~/common/aa/data/deep/y.json (shared; ~/common/mm/deep/y.json)',
+		'dir: \\mm => ~/common/aa/data (shared; ~/common/mm)',
+		'dir: \\mm\\deep => ~/common/aa/data/deep (shared; ~/common/mm/deep)'
 	],
 	[
 		'not on a base named for a driver',
 		'~/linux/still/x.lua',
 		'a = r .. "/mm/x.json"\nb = linux_root .. "/mm"',
-		'path: /mm/x.json => ~/_shared/aa/data/x.json (shared; ~/_shared/mm/x.json)'
+		'path: /mm/x.json => ~/common/aa/data/x.json (shared; ~/common/mm/x.json)'
 	],
 	[
 		'a folder of the driver read before is still a guess',
@@ -238,7 +238,7 @@ table(test, open, [
 		'a tool’s other base is not the shared one',
 		'{tools}/zz/x.cjs',
 		"a = SHARED + '/mm/x.json';\nb = r + '/mm';",
-		'path: /mm/x.json => ~/_shared/aa/data/x.json (shared; ~/_shared/mm/x.json)'
+		'path: /mm/x.json => ~/common/aa/data/x.json (shared; ~/common/mm/x.json)'
 	],
 	['the old shared root is left to its own rule', '{tools}/zz/x.py', 'x = SHARED / "/lua"']
 ]);
@@ -313,20 +313,20 @@ table(test, open, [
 	[
 		'a shared folder follows to the shared root',
 		'{tools}/zz/x.cjs',
-		"f('_shared/qq')",
-		'dir-successor: _shared/qq => ~/_shared (tree; ~/_shared/qq)'
+		"f('common/qq')",
+		'dir-successor: common/qq => ~/common (tree; ~/common/qq)'
 	],
 	[
 		'but its name alone would then say nothing',
 		'{tools}/zz/x.cjs',
 		"shared('/qq')",
-		'dir-split: /qq => (split) (shared; ~/_shared/qq)'
+		'dir-split: /qq => (split) (shared; ~/common/qq)'
 	],
 	[
 		'the name of one that has a nearer home follows',
 		'{tools}/zz/x.cjs',
 		"shared('/pp')",
-		'dir-successor: /pp => ~/_shared/aa (shared; ~/_shared/pp)'
+		'dir-successor: /pp => ~/common/aa (shared; ~/common/pp)'
 	],
 	[
 		'the code follows to the nearest folder, for review',

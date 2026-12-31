@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Remote Base URL Boundary Pins
 --- DESCRIPTION:
---- Pins each branch of _shared/ai/engine/api/base_url.lua that the shared
+--- Pins each branch of common/ai/engine/api/base_url.lua that the shared
 --- corpus leaves open: scheme and authority grammar, host alphabet, the order in
 --- which refusals apply and the exact shape of both return values.
 --- ==============================================================================

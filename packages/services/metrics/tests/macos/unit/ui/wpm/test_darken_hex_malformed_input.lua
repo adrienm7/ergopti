@@ -6,7 +6,7 @@
 --- A hotstring group's color comes from a TOML file the user edits freely, so
 --- "#fff", a color name or garbage used to reach hex arithmetic and raise
 --- inside the widget's timer. The darkening now lives once, in the shared model
---- (_shared/metrics/engine/wpm_widget_model.lua), which both Lua drivers draw with; the
+--- (common/metrics/engine/wpm_widget_model.lua), which both Lua drivers draw with; the
 --- color it darkens is always one the model validated, and its own guard
 --- refuses anything that is not six hex digits.
 --- ==============================================================================

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Boot diagnostic snapshot, boundaries Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/snapshot_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/snapshot_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

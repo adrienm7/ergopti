@@ -258,7 +258,7 @@ class PhysicalReleasePersistenceTests(unittest.TestCase):
             )
             fixture = root / "confinement.lua"
             source = [
-                'package.path = arg[1] .. "/apps/ergoptia/src/_shared/?.lua;" .. package.path',
+                'package.path = arg[1] .. "/apps/ergoptia/src/common/?.lua;" .. package.path',
                 'local json, refusals = require("core.text.engine.json"), {}',
             ]
             for message in requests:
@@ -338,7 +338,7 @@ class ForeignLedgerGenerationTests(unittest.TestCase):
             encoding="utf-8",
         )
         self.ledger = folder / "data.sql"
-        self.schema = ROOT / "apps/ergoptia/src/_shared/metrics/data/db/schema.sql"
+        self.schema = ROOT / "apps/ergoptia/src/common/metrics/data/db/schema.sql"
         with sqlite3.connect(self.root / "cache.sqlite") as connection:
             connection.executescript(self.schema.read_text(encoding="utf-8"))
 

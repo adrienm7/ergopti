@@ -183,7 +183,7 @@ helpers.describe("component_status: a problem stays visible", function()
 		local Json = require("core.text.engine.json")
 		for _, code in ipairs({ "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", "ja", "ko", "nl", "no",
 			"pl", "pt", "ru", "sv", "tr", "uk", "zh" }) do
-			local handle = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/" .. code .. ".json", "r"))
+			local handle = assert(io.open(helpers.driver_root() .. "/../common/core/i18n/data/locales/" .. code .. ".json", "r"))
 			local catalogue = Json.decode(handle:read("*a"))
 			handle:close()
 			helpers.assert_eq(type(catalogue["startup.linux_layout_unresolved_label"]), "string", code)

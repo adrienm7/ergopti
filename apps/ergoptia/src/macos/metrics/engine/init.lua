@@ -44,7 +44,7 @@ local RowFormat      = require("metrics.engine.journal.row_format")
 local PrivacyContext = require("metrics.engine.privacy.context")
 local ClipboardTelemetry = require("metrics.adapters.clipboard_telemetry")
 -- The WPM formula lives once, in the shared metrics module. This file used to
--- divide by a literal 5 in two places while _shared/metrics/engine/metrics.lua
+-- divide by a literal 5 in two places while common/metrics/engine/metrics.lua
 -- already defined DEFAULT_CHARS_PER_WORD and the exact batch formula its own
 -- docstring says macOS uses — the shared copy existed only to be shadowed.
 local Metrics        = require("metrics.engine.metrics")
@@ -75,7 +75,7 @@ end)
 -- ============================
 
 -- Timing thresholds come from the shared cross-driver registry
--- (_shared/core/timing/data/constants.toml [keystats]) so the AHK and macOS keystatss
+-- (common/core/timing/data/constants.toml [keystats]) so the AHK and macOS keystatss
 -- stay in sync; the comment after each names the canonical value for reference.
 -- Typing session idle threshold before a "micro-idle" event is logged (30 s)
 local MICRO_IDLE_TIMEOUT_MS      = Timings.ms("keystats", "micro_idle_timeout_ms")

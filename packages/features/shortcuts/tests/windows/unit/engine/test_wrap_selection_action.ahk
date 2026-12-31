@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: wrap_selection Action and its wrap_pair Parameter (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/action_parameters/wrap_pair_vectors.json, which
+; Replays common/tests/corpus/action_parameters/wrap_pair_vectors.json, which
 ; the macOS and Linux suites replay too, through GestureValidateActionParameter
 ; and GestureWrapPairFor over the real built-in catalogue, and checks that the
 ; action wraps the selection with the pair stored for its binding.

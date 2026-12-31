@@ -16,7 +16,7 @@
  *    background is a blue, and their WCAG contrast ratio is at least 4.5.
  * 3. The colours are read from the stylesheet's own variables, through the
  *    rule that paints `button.primary`, so a renamed variable fails here.
- * 4. A page variable may name a shared theme token (`_shared/ui/theme.css`).
+ * 4. A page variable may name a shared theme token (`common/ui/theme.css`).
  *    The variables are then resolved through the same cascade the page gets:
  *    the theme first, the page's own blocks after, each appearance's block
  *    over the light one, so a token that changed in the theme is checked too.
@@ -29,7 +29,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ui = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
+const ui = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
 const PAGES = ['healthcheck', 'error_dialog'];
 const MINIMUM_RATIO = 4.5;
 

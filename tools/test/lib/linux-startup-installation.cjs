@@ -104,7 +104,7 @@ function plantInstallation({ folder, plant }, kind = 'standalone', name = 'case'
 	if (shape.launcher) plant(path.join(base, shape.launcher), 'launcher\n', 0o755);
 	if (kind === 'source') {
 		plant(path.join(driver, 'install', 'ergopti-hotstrings'), 'launcher\n', 0o755);
-		plant(path.join(driver, '..', '_shared', 'core', 'i18n', 'data', 'locales', 'en.json'));
+		plant(path.join(driver, '..', 'common', 'core', 'i18n', 'data', 'locales', 'en.json'));
 	}
 	const stubs = path.join(base, 'stubs');
 	const at = {

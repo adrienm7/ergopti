@@ -2,8 +2,8 @@
 
 /**
  * The Backspace undo of an expansion, after Ergopti's shared rule
- * (apps/ergoptia/src/_shared/hotstrings/engine/backspace_restore.lua and
- * _shared/tests/corpus/hotstrings/backspace_restore_vectors.json):
+ * (apps/ergoptia/src/common/hotstrings/engine/backspace_restore.lua and
+ * common/tests/corpus/hotstrings/backspace_restore_vectors.json):
  * 1. A Backspace within the window after an expansion removes the inserted
  *    text and gives back what the user typed: the trigger as typed (its casing
  *    included) without a final magic key, then the terminator when it was

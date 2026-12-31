@@ -16,7 +16,7 @@ const DRIVER = 'apps/ergoptia/src/linux';
 // The installer's functions print through its message reader; a harness that
 // runs them sources the genuine one, as install.sh does.
 const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource();
-const SHARED = 'apps/ergoptia/src/_shared';
+const SHARED = 'apps/ergoptia/src/common';
 const source = JSON.parse(fs.readFileSync(path.join(ROOT, generator.SOURCE), 'utf8'));
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const outputs = generator.render(source, read);
@@ -697,9 +697,9 @@ function portable() {
 					...process.env,
 					PATH: bashPath(bin),
 					SRC_DRIVER: '/private driver/linux',
-					SRC_SHARED: '/private shared/_shared',
+					SRC_SHARED: '/private shared/common',
 					EXPECTED_PROBE: '/private driver/linux/core/network/adapters/runtime_probe.lua',
-					EXPECTED_SHARED: '/private shared/_shared',
+					EXPECTED_SHARED: '/private shared/common',
 					PRESENT: bashPath(present),
 					INSTALLS: bashPath(installs),
 					PROBES: bashPath(probes),
@@ -736,9 +736,9 @@ function portable() {
 					);
 					assert.deepEqual(result.probes, [
 						'/private driver/linux/core/network/adapters/runtime_probe.lua',
-						'/private shared/_shared',
+						'/private shared/common',
 						'/private driver/linux/core/network/adapters/runtime_probe.lua',
-						'/private shared/_shared'
+						'/private shared/common'
 					]);
 				}
 			);
@@ -785,7 +785,7 @@ function native() {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-installed-network-'));
 	try {
 		const driver = path.join(root, 'installed driver/linux');
-		const shared = path.join(root, 'installed driver/_shared');
+		const shared = path.join(root, 'installed driver/common');
 		const cwd = path.join(root, 'unrelated cwd');
 		fs.mkdirSync(path.join(driver, 'core/network/adapters'), { recursive: true });
 		fs.mkdirSync(path.join(driver, 'core/fs/engine'), { recursive: true });

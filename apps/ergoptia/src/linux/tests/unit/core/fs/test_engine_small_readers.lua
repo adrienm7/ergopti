@@ -227,8 +227,8 @@ helpers.describe("shared JSON: revalidating reader (engine-shared-json)", functi
 		local resolve, read = source(files)
 		local read_json = SharedJson.revalidating(resolve, read)
 		local good = read_json("a.json")
-		for bytes, message in pairs({ ["{"] = "_shared/a.json is not valid JSON",
-			["4"] = "_shared/a.json is not valid JSON" }) do
+		for bytes, message in pairs({ ["{"] = "common/a.json is not valid JSON",
+			["4"] = "common/a.json is not valid JSON" }) do
 			files["/shared/a.json"] = bytes
 			local value, why = read_json("a.json")
 			helpers.assert_nil(value)
@@ -237,7 +237,7 @@ helpers.describe("shared JSON: revalidating reader (engine-shared-json)", functi
 		files["/shared/a.json"] = nil
 		local value, why = read_json("a.json")
 		helpers.assert_nil(value)
-		helpers.assert_eq(why, "_shared/a.json is unreadable")
+		helpers.assert_eq(why, "common/a.json is unreadable")
 		files["/shared/a.json"] = '{"v":1}'
 		helpers.assert_true(read_json("a.json") == good)
 	end)
@@ -247,7 +247,7 @@ helpers.describe("shared JSON: revalidating reader (engine-shared-json)", functi
 		local read_json = SharedJson.revalidating(function() return nil end, function() reads = reads + 1; return "{}" end)
 		local value, why = read_json("a.json")
 		helpers.assert_nil(value)
-		helpers.assert_eq(why, "_shared/a.json is unreadable")
+		helpers.assert_eq(why, "common/a.json is unreadable")
 		helpers.assert_eq(reads, 0)
 	end)
 end)

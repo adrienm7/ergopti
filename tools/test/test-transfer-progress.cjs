@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shared Transfer Progress Test
  * DESCRIPTION:
- * Runs the shared transfer meter (_shared/ui/transfer_progress.js) and the
+ * Runs the shared transfer meter (common/ui/transfer_progress.js) and the
  * download window's updateTransfer() against a recording DOM.
  *
  * ROOT CAUSE ENCODED:
@@ -33,7 +33,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
+const UI = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
 const EN = fillCatalogue(
 	JSON.parse(fs.readFileSync(path.resolve(UI, '../core/i18n/data/locales/en.json'), 'utf8'))
 );

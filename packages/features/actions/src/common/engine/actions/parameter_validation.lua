@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/actions/parameter_validation.lua
+--- common/shortcuts/engine/actions/parameter_validation.lua
 
 --- ==============================================================================
 --- MODULE: Action Parameter Validation

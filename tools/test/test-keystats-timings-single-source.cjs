@@ -5,7 +5,7 @@
  * MODULE: Pinned Timing Copies Single-Source Guard
  * DESCRIPTION:
  * Some Windows timing constants are still declared as AHK literals although the
- * shared timing registry (_shared/core/timing/data/constants.toml) holds the same
+ * shared timing registry (common/core/timing/data/constants.toml) holds the same
  * value: a `static` class constant or a top-level `global` that AHK v2
  * initialises before boot loads the registry. This gate pins each such copy to
  * its registry key, so the registry — the documented single source — can never
@@ -46,7 +46,7 @@ const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const REGISTRY_PATH = '_shared/core/timing/data/constants.toml';
+const REGISTRY_PATH = 'common/core/timing/data/constants.toml';
 const MS_PER_SEC = 1000;
 
 const KEYSTATS = 'windows/metrics/engine/';
@@ -169,7 +169,7 @@ const SOURCE_PINS = [
 	{
 		section: 'limits',
 		key: 'process_output_bytes',
-		file: '_shared/ai/engine/policy/process_limits.lua',
+		file: 'common/ai/engine/policy/process_limits.lua',
 		pattern: /\bmax_output_bytes\s*=\s*(\d+)\b/g
 	},
 	{
@@ -187,7 +187,7 @@ const SOURCE_PINS = [
 	{
 		section: 'hotstrings',
 		key: 'collision_report_items',
-		file: '_shared/hotstrings/engine/matcher/collisions.lua',
+		file: 'common/hotstrings/engine/matcher/collisions.lua',
 		pattern: /^M\.DEFAULT_LIMIT = (\d+)$/gm
 	},
 	...[
@@ -197,7 +197,7 @@ const SOURCE_PINS = [
 	].map(([key, pattern]) => ({
 		section: 'ui',
 		key,
-		file: '_shared/ui/hotstring_editor/script.js',
+		file: 'common/ui/hotstring_editor/script.js',
 		pattern
 	})),
 	...[
@@ -206,25 +206,25 @@ const SOURCE_PINS = [
 	].map(([key, pattern]) => ({
 		section: 'ui',
 		key,
-		file: '_shared/ui/token_prompt/script.js',
+		file: 'common/ui/token_prompt/script.js',
 		pattern
 	})),
 	{
 		section: 'ui',
 		key: 'studio_history_steps',
-		file: '_shared/ui/edit_history.js',
+		file: 'common/ui/edit_history.js',
 		pattern: /\bconst HISTORY_LIMIT = (\d+);/g
 	},
 	{
 		section: 'ui',
 		key: 'metrics_typing_dispatch_delay_ms',
-		file: '_shared/ui/metrics_typing/data.js',
+		file: 'common/ui/metrics_typing/data.js',
 		pattern: /\bconst DISPATCH_DELAY_MS = (\d+);/g
 	},
 	{
 		section: 'limits',
 		key: 'menu_item_ref_bytes',
-		file: '_shared/ui/workflow_model.js',
+		file: 'common/ui/workflow_model.js',
 		pattern: /\bconst MENU_ITEM_MAX_BYTES = (\d+);/g
 	},
 	{
@@ -236,7 +236,7 @@ const SOURCE_PINS = [
 	...['metrics_apps/state.js', 'metrics_typing/data.js'].map((page) => ({
 		section: 'keystats',
 		key: 'long_session_threshold_ms',
-		file: '_shared/ui/' + page,
+		file: 'common/ui/' + page,
 		pattern: LONG_SESSION
 	}))
 ];

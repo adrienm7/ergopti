@@ -4,8 +4,8 @@
 --- MODULE: Shortcut Sequence Editor Window (macOS)
 --- DESCRIPTION:
 --- Presents the shared editor of the double taps and sequences
---- (_shared/ui/shortcut_sequences_editor) in an owned WebView and binds it to
---- the shared session (_shared/shortcuts/engine/sequences/editor.lua): this host
+--- (common/ui/shortcut_sequences_editor) in an owned WebView and binds it to
+--- the shared session (common/shortcuts/engine/sequences/editor.lua): this host
 --- reads and writes config.toml through the preferences owner, opens the shared
 --- action picker and has the running shortcuts read the file after each change.
 ---

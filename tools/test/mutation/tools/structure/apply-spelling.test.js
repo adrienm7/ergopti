@@ -39,13 +39,13 @@ test('a path written from the repository, a tree or a bundle keeps that base', (
 
 test('a path written from the shared tree stays relative to it, wherever the target lands', () => {
 	const shared = { old: 'a/x.json', form: 'shared' };
-	assert.equal(spell({ ...shared, target: '_shared/b/x.json' }), 'b/x.json');
+	assert.equal(spell({ ...shared, target: 'common/b/x.json' }), 'b/x.json');
 	assert.equal(spell({ ...shared, target: 'macos/b/x.json' }), '../macos/b/x.json');
 	const alias = {
 		old: '/shared/a/x',
 		form: 'shared-alias',
 		keep: '/shared/',
-		target: '_shared/b/x'
+		target: 'common/b/x'
 	};
 	assert.equal(spell(alias), '/shared/b/x');
 });
@@ -60,19 +60,19 @@ test('a path written from the root of its own tree climbs only when it did or ha
 	const root = { form: 'root', target: 'macos/b/c/x.lua' };
 	assert.equal(spell({ ...root, old: 'a/x.lua' }), 'b/c/x.lua');
 	assert.equal(spell({ ...root, old: '/a/x.lua' }), '/b/c/x.lua');
-	assert.equal(spell({ ...root, old: 'a/x.lua', target: '_shared/b/x.lua' }), '../_shared/b/x.lua');
+	assert.equal(spell({ ...root, old: 'a/x.lua', target: 'common/b/x.lua' }), '../common/b/x.lua');
 	// Climbing out and back in: the base of the climb is a driver root only at run time.
 	assert.equal(spell({ ...root, old: '../macos/a/x.lua' }), '../macos/b/c/x.lua');
 	assert.equal(spell({ ...root, old: '/../macos/a/x.lua' }), '/../macos/b/c/x.lua');
-	const shared = { form: 'root', old: '/../_shared/a/x.json', target: '_shared/b/x.json' };
-	assert.equal(spell(shared), '/../_shared/b/x.json');
-	assert.equal(spell({ ...shared, old: 'q/../../_shared/a/x.json' }), 'q/../../_shared/b/x.json');
+	const shared = { form: 'root', old: '/../common/a/x.json', target: 'common/b/x.json' };
+	assert.equal(spell(shared), '/../common/b/x.json');
+	assert.equal(spell({ ...shared, old: 'q/../../common/a/x.json' }), 'q/../../common/b/x.json');
 	// The longest climb that still holds the target is kept, never a longer one.
-	assert.equal(spell({ ...shared, old: '../_shared/b/a/x.json' }), '../_shared/b/x.json');
-	assert.equal(spell({ ...shared, old: '../linux/a/x.json' }), '../_shared/b/x.json');
-	assert.equal(spell({ ...shared, old: '../_shared/b' }), '../_shared/b/x.json');
+	assert.equal(spell({ ...shared, old: '../common/b/a/x.json' }), '../common/b/x.json');
+	assert.equal(spell({ ...shared, old: '../linux/a/x.json' }), '../common/b/x.json');
+	assert.equal(spell({ ...shared, old: '../common/b' }), '../common/b/x.json');
 	// A climb that ends below another tree cannot lead to the target.
-	assert.equal(spell({ ...shared, old: '../linux/a/../x.json' }), '../_shared/b/x.json');
+	assert.equal(spell({ ...shared, old: '../linux/a/../x.json' }), '../common/b/x.json');
 	const lead = '%A_ScriptDir%/';
 	const script = { ...root, lead, old: `${lead}../macos/a/x.lua` };
 	assert.equal(spell(script), `${lead}../macos/b/c/x.lua`);
@@ -99,14 +99,14 @@ test('the separator of the token is kept, in a Windows string or an escaped one'
 	assert.equal(spell({ ...tree, old: '\\\\windows\\\\a.ahk' }), '\\\\windows\\\\b\\\\c\\\\x.ahk');
 	assert.equal(spell({ ...tree, old: 'windows/a\\x.ahk' }), 'windows/b/c/x.ahk');
 	assert.equal(spell({ ...tree, old: 'x' }), 'windows/b/c/x.ahk');
-	const shared = { form: 'root', old: '\\..\\_shared\\a\\x.json', target: '_shared/b/x.json' };
-	assert.equal(spell(shared), '\\..\\_shared\\b\\x.json');
+	const shared = { form: 'root', old: '\\..\\common\\a\\x.json', target: 'common/b/x.json' };
+	assert.equal(spell(shared), '\\..\\common\\b\\x.json');
 	const back = { form: 'root', target: 'macos/b/x.lua' };
 	assert.equal(spell({ ...back, old: '..\\macos\\a\\x.lua' }), '..\\macos\\b\\x.lua');
 	assert.equal(spell({ ...back, old: '..\\\\macos\\\\x.lua' }), '..\\\\macos\\\\b\\\\x.lua');
 });
 
 test('a folder that becomes the root of its base keeps nothing of its name', () => {
-	const shared = { old: '/lua', form: 'shared', target: '_shared' };
+	const shared = { old: '/lua', form: 'shared', target: 'common' };
 	assert.equal(spell(shared), '');
 });

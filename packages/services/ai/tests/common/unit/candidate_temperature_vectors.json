@@ -1,6 +1,6 @@
 {
-	"_comment": "The temperatures of the candidates of one prediction request, with the SHIPPED policy (_shared/ai/data/inference.json, diversity_temperature), from the user's temperature and llm.generation.auto_raise_temp: _shared/ai/engine/policy/temperature.lua candidate(). Every driver replays this ladder through the function its dispatch calls, so the three drivers send the same temperatures for the same settings (they sent 0.30/0.48/0.66 on Windows, 0.10/0.44/0.68 on Linux and 0.30/0.60/0.90 on macOS for the default 0.1). Compare with a tolerance of 1e-9.",
-	"policy_source": "_shared/ai/data/inference.json",
+	"_comment": "The temperatures of the candidates of one prediction request, with the SHIPPED policy (common/ai/data/inference.json, diversity_temperature), from the user's temperature and llm.generation.auto_raise_temp: common/ai/engine/policy/temperature.lua candidate(). Every driver replays this ladder through the function its dispatch calls, so the three drivers send the same temperatures for the same settings (they sent 0.30/0.48/0.66 on Windows, 0.10/0.44/0.68 on Linux and 0.30/0.60/0.90 on macOS for the default 0.1). Compare with a tolerance of 1e-9.",
+	"policy_source": "common/ai/data/inference.json",
 	"drivers": {
 		"windows": "LLM_ApiCommon_CandidateTemp (windows/tests/unit/ai/api/test_shared_vectors.ahk).",
 		"macos": "ApiCommon.candidate_temperature (macos/tests/unit/ai/engine/remote/test_api_common.lua).",

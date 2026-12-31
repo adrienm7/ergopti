@@ -144,7 +144,7 @@ local real_execute, real_popen = os.execute, io.popen
 os.execute = function(command, ...) watch_command(command); return real_execute(command, ...) end
 io.popen = function(command, ...) watch_command(command); return real_popen(command, ...) end
 -- A feature switched off is announced at the error level on purpose
--- (_shared/menu/engine/feature_notice.lua); the delimiter steps name the one they cause.
+-- (common/menu/engine/feature_notice.lua); the delimiter steps name the one they cause.
 local expected_off_notice = nil
 package.preload["platform.system.notifier"] = function()
 	-- The notification service is an operating-system edge like the keyboard: a

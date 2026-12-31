@@ -14,7 +14,7 @@
 --- FEATURES & RATIONALE:
 --- 1. The default font changes nothing: font() is nil and the titles stay as
 ---    built, drawn by AppKit in the system menu font with its own disabled grey.
---- 2. One face per font, from _shared/ui/fonts/menu_faces.json
+--- 2. One face per font, from common/ui/fonts/menu_faces.json
 ---    (reading_preferences.menu_face), which the launcher registers for the
 ---    login session (MenuFontRegistration.swift) before it starts this runtime.
 --- 3. Composes with styled titles: a shortcut hint row keeps its grey hint

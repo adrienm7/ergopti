@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Injection Plan Vectors (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/injection_plan_vectors.json through
+; Replays common/tests/corpus/hotstrings/injection_plan_vectors.json through
 ; HSE_PlanBuild, as macOS and Linux do through hotstring_engine.injection_plan,
 ; then ties HSE_DispatchMatch to the plan: a dispatch whose erase, text or
 ; terminator the plan did not decide would pass the vectors and still diverge.

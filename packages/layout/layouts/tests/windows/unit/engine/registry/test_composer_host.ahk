@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The composed layout (packages/layout/editor/docs/layout-composer.md) is installed under the reserved
 ; id `composed` and emulated like any registry layout. These tests replay the
-; shared composer corpus (_shared/tests/corpus/layouts/composer) through the
+; shared composer corpus (common/tests/corpus/layouts/composer) through the
 ; real emulation, pin that registry layouts still type every chord from their
 ; Command level, and drive the host's open, save and remove with injected
 ; collaborators and a scratch configuration folder.

@@ -5,7 +5,7 @@
  * MODULE: Go Proxy Sign-In Relay Gate
  * DESCRIPTION:
  * Runs the Go tests of the local NTLM/Negotiate relay
- * (_shared/core/network/native/go/native_http/proxyrelay and cmd/ergopti-proxy-relay,
+ * (common/core/network/native/go/native_http/proxyrelay and cmd/ergopti-proxy-relay,
  * {ergoptia.docs}/design/proxy-auth-relay.md) offline, with the race detector and the
  * installed toolchain only. A missing toolchain or a run in which a required
  * test did not pass is a failure: "no test files" is never green. The real
@@ -24,7 +24,7 @@ const MODULE = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'core',
 	'network',
 	'native',

@@ -34,7 +34,7 @@ _PGDS_Purge(Db, Case_) {
 }
 
 _PGDS_Vectors(Db, Lines) {
-	Cases := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\purge_damaged_vectors.json", "UTF-8"))["cases"]
+	Cases := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\keystats\purge_damaged_vectors.json", "UTF-8"))["cases"]
 	AssertTrue(Cases.Length >= 35, "the shared vectors were not read")
 	ReaderLedger_Device(Db, "own", "windows")
 	Left() => ReaderLedger_Read(Db, "SELECT id FROM events_shortcut ORDER BY id;")

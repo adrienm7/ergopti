@@ -4,8 +4,8 @@
 --- MODULE: Emulation Picker Window
 --- DESCRIPTION:
 --- « Layout to emulate › Others… » on macOS: presents the shared picker page
---- (_shared/ui/emulation_picker) in an owned WebView and binds it to the shared
---- picker session (_shared/layouts/engine/emulation/picker_session.lua). The
+--- (common/ui/emulation_picker) in an owned WebView and binds it to the shared
+--- picker session (common/layouts/engine/emulation/picker_session.lua). The
 --- menu hands it the catalogue and the same write its radio rows run, so a
 --- layout chosen here applies live as a menu click does.
 --- ==============================================================================

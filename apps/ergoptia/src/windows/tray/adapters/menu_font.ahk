@@ -8,7 +8,7 @@
 ; decision 2026-11-24). A Win32 menu draws its text in the system menu font
 ; only, so with a reading font set every text row of the tray tree becomes an
 ; owner-drawn item (MFT_OWNERDRAW): Windows asks its size (WM_MEASUREITEM) and
-; has it painted (WM_DRAWITEM) here, in the face _shared/ui/fonts/
+; has it painted (WM_DRAWITEM) here, in the face common/ui/fonts/
 ; menu_faces.json names, loaded for this process alone (AddFontResourceEx,
 ; FR_PRIVATE). With the default font nothing is owner-drawn: Windows draws the
 ; menu itself, exactly as before.

@@ -132,7 +132,7 @@ const planted = rewriter(
 	],
 	{
 		oldapp: 'apps/oldapp',
-		'oldapp.shared': 'apps/oldapp/src/_shared',
+		'oldapp.shared': 'apps/oldapp/src/common',
 		'oldapp.linux': 'apps/oldapp/src/linux'
 	}
 );

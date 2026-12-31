@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Random Texts
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/generators.lua: the
+; The AutoHotkey reader of common/hotstrings/engine/template/generators.lua: the
 ; texts drawn at random, `{password}`, `{short_id}` and `{hex_id}`.
 ;
 ; FEATURES & RATIONALE:

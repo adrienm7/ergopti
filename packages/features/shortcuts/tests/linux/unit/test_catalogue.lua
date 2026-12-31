@@ -4,7 +4,7 @@
 --- MODULE: Shortcut Catalogue Tests (Linux)
 --- DESCRIPTION:
 --- Pins the shared tap-key list and action-catalogue lookup
---- (_shared/shortcuts/engine/catalogue.lua): a missing, empty or malformed list
+--- (common/shortcuts/engine/catalogue.lua): a missing, empty or malformed list
 --- raises instead of showing no key, an entry without this platform's keycodes
 --- is refused, the identity is withdrawn until the owner is registered, the
 --- list is cached by identity until reset, and an unavailable action catalogue

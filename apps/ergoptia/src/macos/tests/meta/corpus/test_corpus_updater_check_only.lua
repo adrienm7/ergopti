@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Updater Check-Only Corpus Consumer (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/updater/check_only_vectors.json: the public
+--- Replays common/tests/corpus/updater/check_only_vectors.json: the public
 --- releases Atom feed, read as a release list by updater.release_sources and
 --- classified by updater.check_result. The Linux updater falls back on exactly
 --- this path when api.github.com gives no list (macOS reads the same feed in its

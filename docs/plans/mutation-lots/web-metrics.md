@@ -54,7 +54,7 @@ The first command traces the checks the lot's configuration lists (about two min
 | `metrics_typing/answers/answer_parts.js` |      12 |     12 |   0 % |       12 |            0 |      5 |
 | `metrics_typing/answers/finger_names.js` |      12 |     12 |   0 % |       12 |            0 |      6 |
 
-Paths are below `apps/ergoptia/src/_shared/ui/` unless they start with another folder.
+Paths are below `apps/ergoptia/src/common/ui/` unless they start with another folder.
 
 ### Tasks for up to six agents
 

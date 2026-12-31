@@ -8,7 +8,7 @@
  * scope: naming that scope, and two parts of its control that the onboarding
  * catalogue codegen declares from the manifest: offering every interface
  * language, and showing what each choice makes of a typed text. The page draws
- * both (_shared/ui/onboarding/control_example.js).
+ * both (common/ui/onboarding/control_example.js).
  * ==============================================================================
  */
 

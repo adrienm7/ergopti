@@ -3,13 +3,13 @@
 --- ==============================================================================
 --- MODULE: Gesture Direction Vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/gestures/direction_vectors.json through the
+--- Replays common/tests/corpus/gestures/direction_vectors.json through the
 --- geometry the engine commits with (computeDir, then slotForDir). Most diagonal
 --- and five-finger slots were named by no test, so a direction that resolved to
 --- an undeclared slot would bind silently to nothing.
 ---
 --- The boundary vectors pin the shared classifier both drivers use
---- (_shared/gestures/engine/direction.lua) at its sector edges and its two
+--- (common/gestures/engine/direction.lua) at its sector edges and its two
 --- Manhattan minimums. macOS once put the diagonal boundary at 25 degrees and
 --- Linux at a 2:1 ratio (26.6 degrees), with a different travel gate, so the
 --- same swipe could name another slot on each.

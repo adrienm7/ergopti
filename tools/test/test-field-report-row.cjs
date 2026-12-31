@@ -57,7 +57,7 @@ const SUBMITS = {
 };
 
 const readText = (relative) => fs.readFileSync(path.join(BASE, relative), 'utf8');
-const manifest = JSON.parse(readText('_shared/menu/data/menu_manifest.json'));
+const manifest = JSON.parse(readText('common/menu/data/menu_manifest.json'));
 let checks = 0;
 
 /** Runs one named check. */
@@ -86,7 +86,7 @@ check('each driver routes the row to its in-app run on its own field run session
 			`${platform}: ${file} does not hand the session its steps`
 		);
 	assert(
-		!fs.existsSync(path.join(BASE, '_shared/diagnostics/data/field_check_all.json')),
+		!fs.existsSync(path.join(BASE, 'common/diagnostics/data/field_check_all.json')),
 		'no plan file lists the steps a second time'
 	);
 });
@@ -109,7 +109,7 @@ check('the Windows driver includes its report and the AHK suite runs its tests',
 	);
 });
 
-const LOCALES_DIR = path.join(BASE, '_shared/core/i18n/data/locales');
+const LOCALES_DIR = path.join(BASE, 'common/core/i18n/data/locales');
 const locales = fs
 	.readdirSync(LOCALES_DIR)
 	.filter((name) => name.endsWith('.json'))
@@ -199,8 +199,8 @@ check('every literal value a field check step reports has its text in every loca
 	const tokens = new Set();
 	const files = [
 		...luaFiles('macos/diagnostics/engine/field_check'),
-		...luaFiles('_shared/core/network/engine'),
-		...luaFiles('_shared/layouts/engine/composer')
+		...luaFiles('common/core/network/engine'),
+		...luaFiles('common/layouts/engine/composer')
 	];
 	for (const file of files) {
 		const source = readText(file);

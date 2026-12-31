@@ -4,11 +4,11 @@
 ; MODULE: Emulation Picker Window
 ; DESCRIPTION:
 ; « Layout to emulate › Others… » on Windows: the shared picker page
-; (_shared/ui/emulation_picker) in a WebView2 window, every layout the
+; (common/ui/emulation_picker) in a WebView2 window, every layout the
 ; emulation can type behind a search field (maintainer decision of 2026-11-25).
 ; The menu hands it the choices and the same write its rows run, so a layout
 ; chosen here applies as a menu click does. The macOS and Linux hosts answer
-; the same messages through _shared/layouts/engine/emulation/picker_session.lua.
+; the same messages through common/layouts/engine/emulation/picker_session.lua.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\availability.ahk

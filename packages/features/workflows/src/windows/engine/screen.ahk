@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Workflow Screen Steps (Windows)
 ; DESCRIPTION:
-; The AutoHotkey port of _shared/shortcuts/engine/workflows/screen.lua: the
+; The AutoHotkey port of common/shortcuts/engine/workflows/screen.lua: the
 ; screen steps of a user workflow (wait_for, click_target, capture, ocr and the
 ; « visible » condition) on top of the screen vision service
 ; (platform/system/vision/screen_vision.ahk, {ergoptia.docs}/design/screen-vision.md). This

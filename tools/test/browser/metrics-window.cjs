@@ -39,7 +39,7 @@ async function openMetricsWindow(browser, origin, id, { colorScheme, locale, vie
 		locale,
 		host: target.host ? target.host.toString() : null
 	});
-	await page.goto(`${origin}/${APP_FOLDER}/_shared/ui/${id}/index.html`);
+	await page.goto(`${origin}/${APP_FOLDER}/common/ui/${id}/index.html`);
 	await target.fill(page);
 	await page.locator(target.ready).first().waitFor({ state: 'visible' });
 	return { context, page, errors };

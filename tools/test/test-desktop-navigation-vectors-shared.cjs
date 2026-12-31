@@ -5,7 +5,7 @@
  * MODULE: Shared Desktop-Navigation Corpus Gate
  * DESCRIPTION:
  * Checks the corpus of the previous/next desktop actions,
- * _shared/tests/corpus/desktop_navigation/vectors.json, against the documented
+ * common/tests/corpus/desktop_navigation/vectors.json, against the documented
  * rule, and that each driver suite replays it.
  *
  * WHY:
@@ -13,7 +13,7 @@
  * Ctrl+Arrow and hid a "circular" checkbox that never wrapped; Windows left it
  * to Ctrl+Win+Arrow, which stops at the edge; Linux computed a modulo in shell,
  * so its "previous desktop" wrapped while the other two stopped. The plain and
- * wrapping actions now share one rule (_shared/keyboard/engine, ported
+ * wrapping actions now share one rule (common/keyboard/engine, ported
  * to windows/gestures/adapters/virtual_desktops.ahk), and this corpus pins it.
  * A corpus nobody replays pins nothing, so this gate also fails when a suite
  * stops reading it or stops being run.
@@ -28,7 +28,7 @@ const { appPath } = require('../lib/paths.cjs');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CORPUS = appPath('_shared', 'tests', 'corpus', 'desktop_navigation', 'vectors.json');
+const CORPUS = appPath('common', 'tests', 'corpus', 'desktop_navigation', 'vectors.json');
 
 const errors = [];
 let checks = 0;
@@ -117,7 +117,7 @@ check(
 // ==================================================
 // ==================================================
 
-const CONTRACT = appPath('_shared', 'tests', 'lua', 'core', 'desktop_navigation_contract.lua');
+const CONTRACT = appPath('common', 'tests', 'lua', 'core', 'desktop_navigation_contract.lua');
 const contract = fs.existsSync(CONTRACT) ? fs.readFileSync(CONTRACT, 'utf8') : '';
 check(
 	contract.includes('tests/corpus/desktop_navigation/vectors.json'),

@@ -4,7 +4,7 @@
 ; MODULE: Tooltip Layout Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Loads the cross-driver tooltip layout corpus from
-; _shared/tests/corpus/tooltip/layout_vectors.json and validates its
+; common/tests/corpus/tooltip/layout_vectors.json and validates its
 ; structure. Also exercises _TooltipClampToScreen with real monitor bounds
 ; to confirm the function is reachable and produces sensible output.
 ;
@@ -32,7 +32,7 @@
 ; so the one event that must fail loudest — the cross-driver contract went
 ; missing — was the one event that produced green.
 _TtLayoutCorpus_LoadCorpus() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\tooltip\layout_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\tooltip\layout_vectors.json"
 	if !FileExist(Path)
 		throw Error("tooltip layout corpus not found at '" . Path . "' — the shared vectors are a cross-driver contract; a missing corpus must fail this suite, never skip it")
 	return JsonParse(FileRead(Path, "UTF-8"))

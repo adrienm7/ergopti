@@ -4,7 +4,7 @@
 --- MODULE: Update Asset Signature Verification (Linux)
 --- DESCRIPTION:
 --- Verifies the detached signature of the Linux update bundle against the key in
---- _shared/updater/data/asset_signing.json, with OpenSSL's ECDSA P-256
+--- common/updater/data/asset_signing.json, with OpenSSL's ECDSA P-256
 --- verification. The signed record binds the asset name, its size and its SHA-256
 --- (the digest the updater already computes over the exact bytes it installs), so
 --- this module never re-reads the archive. tools/build/update-asset-signature.cjs

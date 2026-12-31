@@ -18,7 +18,7 @@
 _KEP_Run(Body, Home) {
 	global _Stub_AppendLogRows, _Stub_AppendLogAccept, _Stub_AppendLogHook, _SharedDir
 	Saved := [_Stub_AppendLogRows, _Stub_AppendLogAccept, _Stub_AppendLogHook, _SharedDir, KLMaintenance.purge_generation]
-	_SharedDir := A_ScriptDir . "\..\..\_shared"
+	_SharedDir := A_ScriptDir . "\..\..\common"
 	Device := Home.Root . "\by_device\" . Keystats.device_id
 	DirCreate(Device)
 	Keystats.data_sql_path := Device . "\data.sql"

@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/slot_roles.lua
+--- common/shortcuts/engine/slot_roles.lua
 
 --- ==============================================================================
 --- MODULE: Neutral Keyboard Slot Roles
@@ -6,7 +6,7 @@
 --- Resolves the neutral slot ids of the one-shortcut model (PAR-41) to the
 --- modifier names of one driver and back. A slot id is modifier ROLES in a fixed
 --- order, then one key: primary_g, primary_shift_v, meta_space. The role table
---- is generated from _shared/shortcuts/data/actions/slot_roles.json.
+--- is generated from common/shortcuts/data/actions/slot_roles.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Pure: no I/O, no driver state, so every driver replays the same contract.

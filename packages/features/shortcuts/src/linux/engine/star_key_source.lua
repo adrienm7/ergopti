@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Proves which grabbed keys type the real ★ at their base level under the
 --- session's XKB group, for the ★ key's ordinary slot (meta_star, Super+★,
---- _shared/shortcuts/engine/star_slot_core.lua). The shared policy selects the
+--- common/shortcuts/engine/star_slot_core.lua). The shared policy selects the
 --- unique direct source; this module only gathers the native evidence.
 ---
 --- FEATURES & RATIONALE:

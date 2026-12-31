@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; Types the result of a sum right after its « = » (hotstrings.typed_sums_enabled):
 ; « 12 + 30 = » becomes « 12 + 30 = 42 », « 12+30= » becomes « 12+30=42 ». The rule
-; is a port of _shared/hotstrings/engine/matcher/typed_sum.lua, held to the same vectors,
-; _shared/tests/corpus/hotstrings/typed_sum_vectors.json.
+; is a port of common/hotstrings/engine/matcher/typed_sum.lua, held to the same vectors,
+; common/tests/corpus/hotstrings/typed_sum_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Numbers, + − × ÷ and their look-alikes, parentheses and percents, in their
@@ -29,7 +29,7 @@
 ; More digits than anyone reads at a glance.
 global TYPED_SUM_DIGITS := 12
 
-; The languages that write a decimal comma (_shared/hotstrings/data/typed_sum.json,
+; The languages that write a decimal comma (common/hotstrings/data/typed_sum.json,
 ; shared with macOS and Linux), read once. The language is
 ; hotstrings.typography.language, the one setting that already says which language
 ; the user writes in (magic_key_space.ahk reads it for French spacing too); the UI
@@ -384,7 +384,7 @@ HSE_TypedSumsEnabledCurrent() {
 
 /**
  * The languages that write a decimal comma, from the parsed typed_sum.json.
- * @param {Object} Data Parsed _shared/hotstrings/data/typed_sum.json.
+ * @param {Object} Data Parsed common/hotstrings/data/typed_sum.json.
  * @returns {Map} Language code -> true.
  */
 TypedSum_NewCommaLanguages(Data) {

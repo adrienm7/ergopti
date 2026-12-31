@@ -56,7 +56,7 @@ function check(condition, message) {
 	if (!condition) errors.push(message);
 }
 
-const registry = toml.parse(read(appPath('_shared/core/timing/data/constants.toml')));
+const registry = toml.parse(read(appPath('common/core/timing/data/constants.toml')));
 const interval = registry.adapters.keyboard_hook_reinstall_interval_ms;
 const idle = registry.adapters.keyboard_hook_reinstall_idle_ms;
 check(

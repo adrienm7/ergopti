@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Accessibility Preferences Behaviour
  * DESCRIPTION:
- * Exact behaviour of _shared/ui/a11y_prefs.js: the closed lists, the seed and
+ * Exact behavior of common/ui/a11y_prefs.js: the closed lists, the seed and
  * storage precedence, the root attributes, the font links, the host push and
  * the reduced-motion answer, run in a VM with a recording document.
  *

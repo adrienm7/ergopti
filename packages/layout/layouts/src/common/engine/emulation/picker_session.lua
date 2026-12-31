@@ -1,9 +1,9 @@
---- _shared/layouts/engine/emulation/picker_session.lua
+--- common/layouts/engine/emulation/picker_session.lua
 
 --- ==============================================================================
 --- MODULE: Emulation Picker Session (Shared)
 --- DESCRIPTION:
---- The page contract of the emulation picker window (_shared/ui/emulation_picker),
+--- The page contract of the emulation picker window (common/ui/emulation_picker),
 --- « Layout to emulate › Others… », for the macOS and Linux hosts; the Windows
 --- host (layouts/ui/emulation_picker.ahk) answers the same messages. The host
 --- supplies the catalogue and the write the menu uses; the session admits only
@@ -13,7 +13,7 @@
 
 local M = {}
 
--- The page's identity, read by every host: its folder under _shared/ui/ and
+-- The page's identity, read by every host: its folder under common/ui/ and
 -- apps.manifest.json key, and the bridge it posts to (host_bridge.js).
 M.APP_ID = "emulation_picker"
 M.BRIDGE_NAME = "emulation_picker_bridge"

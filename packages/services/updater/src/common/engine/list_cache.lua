@@ -1,4 +1,4 @@
---- _shared/updater/engine/list_cache.lua
+--- common/updater/engine/list_cache.lua
 
 --- ==============================================================================
 --- MODULE: Stored Release List Copy (Shared Lua)
@@ -10,7 +10,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One validation for macOS and Linux (vectors in
----    _shared/tests/corpus/updater/list_cache_vectors.json). A copy is a table of
+---    common/tests/corpus/updater/list_cache_vectors.json). A copy is a table of
 ---    the final URL it answered, the ETag validating it, and the list text. Any
 ---    other shape is dropped, never repaired: a 304 on a half-copy would be
 ---    turned into a wrong answer.

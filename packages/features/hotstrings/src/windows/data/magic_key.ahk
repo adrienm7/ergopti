@@ -1,15 +1,15 @@
-﻿; _shared/hotstrings/data/magic_key.ahk
+﻿; common/hotstrings/data/magic_key.ahk
 
 ; ==============================================================================
 ; MODULE: Shared Magic Key Character Rules
 ; DESCRIPTION:
-; Portable AHK twin of _shared/hotstrings/engine/magic_key_rules.lua. The magic key
+; Portable AHK twin of common/hotstrings/engine/magic_key_rules.lua. The magic key
 ; is a configured character, never a physical key position (maintainer's
 ; decision of 2026-11-21): its default follows the layout that types (« ù » on
 ; AZERTY, « ; » on QWERTY, the manifest default elsewhere) and every
 ; user-facing text shows « ★ (configured character) ». Both implementations
-; read _shared/hotstrings/data/magic_key.json and replay
-; _shared/tests/corpus/hotstrings/magic_key_vectors.json.
+; read common/hotstrings/data/magic_key.json and replay
+; common/tests/corpus/hotstrings/magic_key_vectors.json.
 ; ==============================================================================
 
 
@@ -24,7 +24,7 @@
 
 /**
  * Validates the parsed magic_key.json and indexes its literal marker keys.
- * @param {Map} Data Parsed _shared/hotstrings/data/magic_key.json.
+ * @param {Map} Data Parsed common/hotstrings/data/magic_key.json.
  * @returns {Map} "marker", "display_format", "layout_families" and "literal" (a set of keys).
  * @throws {TypeError} When a field is missing or malformed.
  */

@@ -141,7 +141,7 @@ local function eval_sync(webview, source)
 end
 
 --- Loads one page with the trap in place and reports what it raised.
---- @param app_name string Directory under _shared/ui/.
+--- @param app_name string Directory under common/ui/.
 --- @param entry string The global the host pushes into.
 --- @param expected_action string|nil Page lifecycle action expected at load.
 --- @param label table|nil { id, key }: an element whose text must be the key's translation.
@@ -150,7 +150,7 @@ local function inspect(app_name, entry, expected_action, label)
 
 	local driver_root = "."
 	local ui_root = WebkitHost.resolve_ui_root(driver_root)
-	if ui_root == "" then abort("could not resolve _shared/ui from " .. driver_root) end
+	if ui_root == "" then abort("could not resolve common/ui from " .. driver_root) end
 
 	local html = WebviewManager.build_page_html(app_name, LOCALE)
 	check(html ~= nil and #html > 1000, app_name .. ": the page builds")

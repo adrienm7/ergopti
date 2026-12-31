@@ -565,7 +565,7 @@ local JEV_ANSWERS = { intent = { choice = "calendar", probabilities = { none = 0
 --- The providers' base URLs.
 --- @return table
 local function base_urls()
-	local fh = assert(io.open(require("tests.helpers").driver_root() .. "/../_shared/ai/data/api_providers.json"))
+	local fh = assert(io.open(require("tests.helpers").driver_root() .. "/../common/ai/data/api_providers.json"))
 	local root = Json.decode(fh:read("*a"))
 	fh:close()
 	return { typesafe = root.providers.typesafe.base_url, backboard = root.providers.backboard.base_url }

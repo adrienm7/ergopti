@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Page Turns Behaviour
  * DESCRIPTION:
- * Exact behaviour of _shared/ui/page_turn.js: the slices a run is cut into,
+ * Exact behavior of common/ui/page_turn.js: the slices a run is cut into,
  * the turn between two of them and the refusals.
  *
  * FEATURES & RATIONALE:

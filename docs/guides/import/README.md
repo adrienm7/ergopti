@@ -4,7 +4,7 @@
 
 Ergoptia imports the snippets of other text expanders into its personal
 hotstrings, on Windows, macOS and Linux, from the hotstring editor or from the
-command line. One parser does both (`_shared/ui/hotstring_import/`, contract in
+command line. One parser does both (`common/ui/hotstring_import/`, contract in
 [docs/design/hotstring-import.md](../../design/hotstring-import.md)).
 
 ## One page per tool

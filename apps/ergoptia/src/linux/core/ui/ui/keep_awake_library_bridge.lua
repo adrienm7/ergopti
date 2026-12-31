@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: Anti-Sleep Library Window (Linux)
 --- DESCRIPTION:
---- Hosts _shared/ui/keep_awake_library (bridge "hsKeepAwake") on WebKitGTK:
+--- Hosts common/ui/keep_awake_library (bridge "hsKeepAwake") on WebKitGTK:
 --- the messages go to the shared library host
---- (_shared/shortcuts/engine/keep_awake/library_host.lua) with the Linux
+--- (common/shortcuts/engine/keep_awake/library_host.lua) with the Linux
 --- ports: the page push through the webview manager, the screenshot region
 --- cascade for « Ajouter un bouton… », ImageMagick for an image file, and the
 --- native file dialogs for a preset's export and import.
