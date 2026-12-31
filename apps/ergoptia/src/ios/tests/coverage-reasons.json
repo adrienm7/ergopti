@@ -138,11 +138,6 @@
 				"at": "return letters.toLower(typed).map { WordEngine.isRepeating($0, lower) } ?? false",
 				"missed": 1,
 				"why": "nothing"
-			},
-			{
-				"at": "letters.toLower(typed).map { typed in languages.contains { homophones.mixed($0, typed).contains(other) } } ?? false",
-				"missed": 1,
-				"why": "nothing"
 			}
 		],
 		"Clips.swift": [
