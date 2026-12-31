@@ -11,10 +11,18 @@ final class Over {
 
 	static final String DIGITS = "digitsOver",
 		SIGNS = "signsOver";
-	/** What a slide writes, after the layers of the key: 1 for Shift and 2 for AltGr. */
-	static final int SHIFT = 1,
-		ALTGR = 2,
-		SIGN = 3;
+
+	/** What a slide writes, in the order of the layers of a key, then what stands over it. */
+	private enum Writes {
+		KEY,
+		SHIFT,
+		ALTGR,
+		SIGN,
+	}
+
+	static final int SHIFT = Writes.SHIFT.ordinal(),
+		ALTGR = Writes.ALTGR.ordinal(),
+		SIGN = Writes.SIGN.ordinal();
 
 	private Over() {}
 

@@ -49,15 +49,9 @@ const SPEED_CASES = repoPaths.abs(
 );
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
-/** The rules of the modes and of their handles, which Android replays too. */
-const MODE_CASES = repoPaths.abs(
-	'packages',
-	'features/touch-keyboard/tests/common/unit/modes_vectors.json'
-);
-/** What stands over the letters, which Android replays too. */
-const OVER_CASES = repoPaths.abs(
-	'packages',
-	'features/touch-keyboard/tests/common/unit/over_vectors.json'
+/** The rules of the modes, then what stands over the letters, which Android replays too. */
+const TOUCH_CASES = ['modes', 'over'].map((name) =>
+	repoPaths.abs('packages', `features/touch-keyboard/tests/common/unit/${name}_vectors.json`)
 );
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
@@ -479,7 +473,7 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, MODE_CASES, OVER_CASES])
+	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, ...TOUCH_CASES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }
