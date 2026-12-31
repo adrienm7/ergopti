@@ -1355,6 +1355,78 @@
 			"sql": "UPDATE events_system SET id=-rowid WHERE device_id='Mac d''été';"
 		},
 		{
+			"name": "ledger.open_numbering",
+			"dialect": "native",
+			"values": {
+				"key": "linux_next_event_id"
+			},
+			"sql": "INSERT OR IGNORE INTO meta (key, value) VALUES ('linux_next_event_id', '1');"
+		},
+		{
+			"name": "ledger.open_numbering",
+			"dialect": "cli_json",
+			"values": {
+				"key": "linux_next_event_id"
+			},
+			"sql": "INSERT OR IGNORE INTO meta (key, value) VALUES ('linux_next_event_id', '1');"
+		},
+		{
+			"name": "ledger.raise_numbering",
+			"dialect": "native",
+			"values": {
+				"above": 41,
+				"key": "linux_next_event_id"
+			},
+			"sql": "UPDATE meta SET value=CAST(value AS INTEGER)+41 WHERE key='linux_next_event_id';"
+		},
+		{
+			"name": "ledger.raise_numbering",
+			"dialect": "cli_json",
+			"values": {
+				"above": 41,
+				"key": "linux_next_event_id"
+			},
+			"sql": "UPDATE meta SET value=CAST(value AS INTEGER)+41 WHERE key='linux_next_event_id';"
+		},
+		{
+			"name": "ledger.set_rows_aside",
+			"dialect": "native",
+			"values": {
+				"table": "events_session",
+				"device_id": "Mac d'été"
+			},
+			"sql": "UPDATE events_session SET id=-id WHERE device_id='Mac d''été';"
+		},
+		{
+			"name": "ledger.set_rows_aside",
+			"dialect": "cli_json",
+			"values": {
+				"table": "events_session",
+				"device_id": "Mac d'été"
+			},
+			"sql": "UPDATE events_session SET id=-id WHERE device_id='Mac d''été';"
+		},
+		{
+			"name": "ledger.raise_rows",
+			"dialect": "native",
+			"values": {
+				"table": "events_session",
+				"above": 41,
+				"device_id": "Mac d'été"
+			},
+			"sql": "UPDATE events_session SET id=41-id WHERE device_id='Mac d''été';"
+		},
+		{
+			"name": "ledger.raise_rows",
+			"dialect": "cli_json",
+			"values": {
+				"table": "events_session",
+				"above": 41,
+				"device_id": "Mac d'été"
+			},
+			"sql": "UPDATE events_session SET id=41-id WHERE device_id='Mac d''été';"
+		},
+		{
 			"name": "ledger.row",
 			"dialect": "native",
 			"values": {
