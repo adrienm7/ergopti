@@ -136,6 +136,7 @@ _HCEF_PageShapes() {
 	AssertEqual("unqualified", Good["qualification"])
 	AssertEqual(5, Good["results"].Count)
 	AssertEqual(3, Good["results"]["redaction"]["ms"])
+	AssertFalse(_HCEF_Judge("driver_suites", _HCEF_Set("ms", 3)), "a check the page never runs has no duration")
 	AssertTrue(_HCEF_Judge("redaction", _HCEF_Set("state", "error")))
 	AssertTrue(_HCEF_Judge("redaction", _HCEF_Set("state", "error", "reason", "invalid_diagnostic_model")))
 	AssertFalse(_HCEF_Judge("redaction", _HCEF_Set("reason", "not_embedded")), "an ok check has no other reason")
@@ -169,6 +170,14 @@ _HCEF_PageIsolatedAndCensus() {
 	Extra["invented"] := Map("scope", "x", "state", "ok", "ms", 1)
 	AssertFalse(HealthCheck_PageChecks(Extra, Schema))
 	AssertFalse(HealthCheck_PageChecks("x", Schema))
+	; Even a schema that would share a duration takes none from a check that never ran.
+	Wider := JsonParse(HealthCheck_Config()["raw_schema"])
+	Shared := Wider["share_policy"]["projection"]["fields"]["page_check_observations"]["fields"]["results"]["fields"]
+	Shared["driver_suites"]["fields"]["ms"] := Map("kind", "integer", "minimum", 0)
+	Timed := _HCEF_Results()
+	AssertTrue(HealthCheck_PageChecks(Timed, Wider) is Map)
+	Timed["driver_suites"]["ms"] := 1
+	AssertFalse(HealthCheck_PageChecks(Timed, Wider))
 }
 Test("diagnostics page checks: isolated suites stay unrun and no check is added or missing (healthcheck-page-census)",
 	_HCEF_PageIsolatedAndCensus)

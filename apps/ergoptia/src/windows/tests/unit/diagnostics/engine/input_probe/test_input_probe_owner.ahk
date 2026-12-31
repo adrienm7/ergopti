@@ -196,6 +196,53 @@ _IPO_HookCounters() {
 }
 Test("input probe owner: the test hook counts only the probe key going down", _IPO_HookCounters)
 
+; An injection whose window loses the focus at its Nth look; the hotkey fired that often.
+_IPO_InjectLost(Nth, Fired := 2) {
+	Looks := []
+	Sent(*) {
+		global _InputProbeHookSeen += 1, _InputProbeHookFired += Fired
+	}
+	Result := _LXO_With(TextSender_SendBatch, Sent, () => _LXO_With(_IP_TargetAdmission,
+		(*) => (Looks.Push(1), Looks.Length == Nth ? "foreground" : ""), () => _IP_HookInject(_IPO_Target(), "Input")))
+	return Result["seen"] . ":" . Result["fired"] . ":" . Result["reason"]
+}
+_IPO_InjectCounts() {
+	global _InputProbeHookSeen, _InputProbeHookFired
+	Saved := [_InputProbeHookSeen, _InputProbeHookFired]
+	try {
+		AssertEqual("0:0:foreground", _IPO_InjectLost(2), "before the key")
+		AssertEqual("1:0:foreground", _IPO_InjectLost(3, 0), "while the hotkey is waited for")
+		AssertEqual("1:2:foreground", _IPO_InjectLost(3), "once it fired")
+		AssertEqual("1:2:foreground", _IPO_InjectLost(4), "while a late one was waited for")
+	} finally _InputProbeHookSeen := Saved[1], _InputProbeHookFired := Saved[2]
+}
+Test("input probe owner: a lost focus still tells what each side counted", _IPO_InjectCounts)
+
+; A hotkey that never fires is waited for half a second and not a tick more.
+_IPO_InjectWait() {
+	global _InputProbeHookSeen, _InputProbeHookFired
+	Saved := [_InputProbeHookSeen, _InputProbeHookFired]
+	Ticks := [0, 499999, 500000], Looks := []
+	Doubles := [[TextSender_SendBatch, (*) => 0], [PerfClockFrequency, (*) => 1000000],
+		[_IP_Now, (*) => Ticks.RemoveAt(1)], [_IP_TargetAdmission, (*) => (Looks.Push(1), "")]]
+	try {
+		Result := _HCPW_WithStubs(Doubles, () => _IP_HookInject(_IPO_Target(), "Input"))
+		AssertEqual("0:0:", Result["seen"] . ":" . Result["fired"] . ":" . Result["reason"])
+		AssertEqual("0 ticks, 5 looks", Ticks.Length . " ticks, " . Looks.Length . " looks")
+	} finally _InputProbeHookSeen := Saved[1], _InputProbeHookFired := Saved[2]
+}
+Test("input probe owner: a hotkey that never fires is waited for half a second", _IPO_InjectWait)
+
+_IPO_Busy() {
+	global _InputProbeBusy
+	Saved := _InputProbeBusy
+	try {
+		_InputProbeBusy := true
+		AssertEqual("busy", _IP_Admission())
+	} finally _InputProbeBusy := Saved
+}
+Test("input probe owner: a check does not start while another one runs", _IPO_Busy)
+
 _IPO_FunnelRestores() {
 	global _AHK_SendBatch
 	Saved := _AHK_SendBatch, Critically := A_IsCritical

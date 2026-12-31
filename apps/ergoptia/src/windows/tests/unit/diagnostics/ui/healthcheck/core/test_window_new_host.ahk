@@ -103,6 +103,15 @@ _HCNH_Resizable(Page) {
 	Window.Events["Escape"].Call(Window)
 	AssertEqual("hide", Window.Calls[Window.Calls.Length], "Escape retires the page")
 }
+_HCNH_Closes(Page) {
+	global _HC_ReuseKey := ""
+	Window := _HCNH_Window()
+	_HCNH_Open(Window, (*) => _HCPW_Controller(_HCPW_View()), (*) => 0, [])
+	Window.Events["Close"].Call(Window)
+	AssertEqual("hide", Window.Calls[Window.Calls.Length], "the close button retires the page")
+}
+Test("diagnostics window: a new window follows its close button (healthcheck-new-host)",
+	_HCPW_Page.Bind(_HCNH_Closes))
 Test("diagnostics window: an unusable host is replaced by a dressed new one (healthcheck-new-host)",
 	_HCPW_Page.Bind(_HCNH_Opens))
 Test("diagnostics window: a new window follows its size and Escape (healthcheck-new-host)",

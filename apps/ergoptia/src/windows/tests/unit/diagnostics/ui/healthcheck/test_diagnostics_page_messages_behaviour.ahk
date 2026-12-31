@@ -441,3 +441,22 @@ _HCPW_ManagedOwner(Page) {
 }
 Test("diagnostics probes: a failure window acts only for its own answer (healthcheck-page-host)",
 	_HCPW_Page.Bind(_HCPW_ManagedOwner))
+
+; The failure window gets the report, and asks whether its probe is still shown.
+_HCPW_ManagedShown(Page) {
+	global _HC_ProbeRun, _HC_ResetDone
+	Result := Map("state", "error"), Asked := []
+	Page.Session["snapshot"]["probes"]["github_api"] := Result
+	_HC_ProbeRun := {Cancelled: false, Requests: []}
+	Present(Report, Owner, Current, Args*) {
+		Asked.Push(Current.Call())
+		_HC_ResetDone := true
+		Asked.Push(Current.Call())
+		_HC_ResetDone := false
+		return true
+	}
+	_MTF_Scope((*) => _HC_ShowManagedFailure(61, "github_api", Result, _MTF_Report(), Present))
+	AssertEqual("1,0", _HC_Join(Asked, ","), "a closed page withdraws its failure window")
+}
+Test("diagnostics probes: a failure window belongs to the page shown (healthcheck-page-host)",
+	_HCPW_Page.Bind(_HCPW_ManagedShown))

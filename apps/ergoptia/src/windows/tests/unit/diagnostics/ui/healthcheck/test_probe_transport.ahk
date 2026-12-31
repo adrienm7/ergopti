@@ -11,7 +11,7 @@
 
 _HCPT_Request(Log, SendResult := true) {
 	return {
-		SetManagedRouting: (This, Settings, Current) => Log.Push("route"),
+		SetManagedRouting: (This, Settings, Current) => Log.Push(Current.Call() ? "route" : "retired route"),
 		SetDeadline: (This, Started, Timeout) => Log.Push("deadline " . Timeout),
 		Open: (This, Method, Url, Async) => Log.Push("open " . Method . " " . Url),
 		SetRequestHeader: (This, Name, Value) => Log.Push("header " . Name . "=" . Value),
@@ -53,6 +53,7 @@ _HCPT_Flow() {
 	AssertEqual("", Cancelled["log"])
 	AssertEqual(0, Cancelled["requests"])
 	Retired := _HCPT_Send(true, false, false)
+	AssertContains(Retired["log"], "retired route|", "the route is told whether its run is the live one")
 	AssertContains(Retired["log"], "timeouts 4 0 0 5|abort")
 	AssertFalse(InStr(Retired["log"], "send"), "a retired run sends nothing")
 	AssertEqual(0, Retired["published"].Length)
