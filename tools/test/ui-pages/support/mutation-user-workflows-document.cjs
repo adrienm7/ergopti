@@ -97,6 +97,20 @@ class Element {
 		return at === this.ownerDocument.root;
 	}
 
+	get parentElement() {
+		return this.parentNode instanceof Element ? this.parentNode : null;
+	}
+
+	contains(node) {
+		return node === this || this.descendants.includes(node);
+	}
+
+	remove() {
+		if (!this.parentNode) return;
+		this.parentNode.childNodes = this.parentNode.childNodes.filter((other) => other !== this);
+		this.parentNode = null;
+	}
+
 	getAttribute(name) {
 		return this.attributes.has(name) ? this.attributes.get(name) : null;
 	}

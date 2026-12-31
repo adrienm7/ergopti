@@ -83,6 +83,14 @@
 			"min_height": 320,
 			"vhost": "ergopti.learnedwords"
 		},
+		"widgets": {
+			"title_key": "widgets.title",
+			"width": 960,
+			"height": 780,
+			"min_width": 360,
+			"min_height": 320,
+			"vhost": "ergopti.widgets"
+		},
 		"shortcut_sequences_editor": {
 			"title_key": "menu.shortcuts.sequences",
 			"width": 720,

@@ -1,0 +1,601 @@
+{
+	"env": {
+		"appearance": "light",
+		"day": "2026-12-31",
+		"is_on": true,
+		"is_shared": false,
+		"language": "fr",
+		"live": 0,
+		"refused": 0,
+		"screens": ["A"],
+		"typed": 1,
+		"writes": true
+	},
+	"screens": {
+		"A": { "h": 1056, "w": 1920, "x": 0, "y": 24, "zoom": 100 },
+		"B": { "h": 1440, "w": 2560, "x": 1920, "y": 0, "zoom": 150 }
+	},
+	"stories": [
+		{
+			"name": "without a widget nothing is read, shown nor written",
+			"start": "",
+			"steps": [
+				{ "act": "tick", "answer": "", "is_visible": false, "log": [], "now": 0 },
+				{ "act": "tick", "answer": "", "is_visible": false, "log": [], "now": 600000 },
+				{
+					"act": "toggle",
+					"answer": "false",
+					"is_visible": false,
+					"log": ["write"],
+					"now": 600001
+				},
+				{ "act": "toggle", "answer": "true", "is_visible": false, "log": ["write"] }
+			],
+			"text": "ergopti-widgets\t1\t0\t0\t1\n"
+		},
+		{
+			"name": "a widget is read once, then only once something was typed and the interval passed",
+			"start": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\n",
+			"steps": [
+				{
+					"act": "tick",
+					"answer": "",
+					"is_visible": true,
+					"log": ["query days:730", "show 1 at 1720,36,188,188 #1b2025 90"],
+					"now": 0
+				},
+				{
+					"act": "answer",
+					"answer": "",
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #1b2025 90"],
+					"now": 300
+				},
+				{ "act": "tick", "answer": "", "is_visible": true, "log": [], "now": 1000 },
+				{ "act": "tick", "answer": "", "is_visible": true, "log": [], "now": 70000 },
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "typed": 2 },
+					"is_visible": true,
+					"log": ["query days:730"],
+					"now": 72000
+				},
+				{ "act": "answer", "answer": "", "is_visible": true, "log": [], "now": 72100 },
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "typed": 3 },
+					"is_visible": true,
+					"log": [],
+					"now": 90000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"is_visible": true,
+					"log": ["query days:730"],
+					"now": 133000
+				},
+				{ "act": "answer", "answer": "", "is_visible": true, "log": [], "now": 133100 },
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "day": "2027-01-01" },
+					"is_visible": true,
+					"log": ["query days:730"],
+					"now": 136000
+				},
+				{
+					"act": "fail",
+					"answer": "",
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #1b2025 90"],
+					"now": 136100
+				},
+				{ "act": "tick", "answer": "", "is_visible": true, "log": [], "now": 140000 },
+				{
+					"act": "tick",
+					"answer": "",
+					"is_visible": true,
+					"log": ["query days:730"],
+					"now": 197000
+				}
+			],
+			"text": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\n"
+		},
+		{
+			"name": "nothing is painted again while nothing changed; the look of the system and the screens are followed",
+			"start": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\ngoal\twords\t2\t2\t1\t1000\tblue\t100\t90\t1\tB\t1\t0\t40\t40\n",
+			"steps": [
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "screens": ["A", "B"] },
+					"is_visible": true,
+					"log": [
+						"query days:730",
+						"show 1 at 1720,36,188,188 #1b2025 90",
+						"show 2 at 4138,60,282,282 #1b2025 90 above"
+					],
+					"now": 0
+				},
+				{
+					"act": "answer",
+					"answer": "",
+					"is_visible": true,
+					"log": [
+						"show 1 at 1720,36,188,188 #1b2025 90",
+						"show 2 at 4138,60,282,282 #1b2025 90 above"
+					],
+					"now": 10
+				},
+				{ "act": "tick", "answer": "", "is_visible": true, "log": [], "now": 2000 },
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "appearance": "dark" },
+					"is_visible": true,
+					"log": [
+						"show 1 at 1720,36,188,188 #eff2f6 90",
+						"show 2 at 4138,60,282,282 #eff2f6 90 above"
+					],
+					"now": 4000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "screens": ["A"] },
+					"is_visible": true,
+					"log": ["show 2 at 1692,64,188,188 #eff2f6 90 above"],
+					"now": 6000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "screens": [] },
+					"is_visible": true,
+					"log": ["close 1", "close 2"],
+					"now": 8000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "screens": ["A", "B"] },
+					"is_visible": true,
+					"log": [
+						"show 1 at 1720,36,188,188 #eff2f6 90",
+						"show 2 at 4138,60,282,282 #eff2f6 90 above"
+					],
+					"now": 10000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "appearance": "contrast" },
+					"is_visible": true,
+					"log": [
+						"show 1 at 1720,36,188,188 #ffffff 90",
+						"show 2 at 4138,60,282,282 #ffffff 90 above"
+					],
+					"now": 12000
+				}
+			],
+			"text": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\ngoal\twords\t2\t2\t1\t1000\tblue\t100\t90\t1\tB\t1\t0\t40\t40\n"
+		},
+		{
+			"name": "statistics that are off say so and read nothing",
+			"start": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\n",
+			"steps": [
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "is_on": false },
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #1b2025 90"],
+					"now": 0
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "typed": 2 },
+					"is_visible": true,
+					"log": [],
+					"now": 70000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "is_on": true },
+					"is_visible": true,
+					"log": ["query days:730", "show 1 at 1720,36,188,188 #1b2025 90"],
+					"now": 72000
+				},
+				{
+					"act": "answer",
+					"answer": "",
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #1b2025 90"],
+					"now": 72100
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "is_on": false },
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #1b2025 90"],
+					"now": 74000
+				}
+			],
+			"text": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\n"
+		},
+		{
+			"name": "the live speed is shown between two turns, alone",
+			"start": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\nlive\tspeed\t2\t2\t1\t60\tblue\t100\t90\t0\tA\t1\t0\t300\t12\n",
+			"steps": [
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "live": 40 },
+					"is_visible": true,
+					"log": [
+						"show 2 at 1432,36,188,188 #1b2025 90",
+						"query days:730",
+						"show 1 at 1720,36,188,188 #1b2025 90"
+					],
+					"now": 0
+				},
+				{
+					"act": "answer",
+					"answer": "",
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #1b2025 90", "show 2 at 1432,36,188,188 #1b2025 90"],
+					"now": 10
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "live": 55 },
+					"is_visible": true,
+					"log": ["show 2 at 1432,36,188,188 #1b2025 90"],
+					"now": 500
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "live": 60 },
+					"is_visible": true,
+					"log": [],
+					"now": 700
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"is_visible": true,
+					"log": ["show 2 at 1432,36,188,188 #1b2025 90"],
+					"now": 1000
+				},
+				{ "act": "tick", "answer": "", "is_visible": true, "log": [], "now": 1500 }
+			],
+			"text": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\nlive\tspeed\t2\t2\t1\t60\tblue\t100\t90\t0\tA\t1\t0\t300\t12\n"
+		},
+		{
+			"name": "the page adds, changes and removes; what changes nothing writes nothing",
+			"start": "",
+			"steps": [
+				{
+					"act": "follow",
+					"answer": "",
+					"is_visible": false,
+					"log": ["query days:730 hours:30 applications:7 shortcuts:7"],
+					"now": 0
+				},
+				{ "act": "answer", "answer": "", "is_visible": false, "log": ["tell"], "now": 10 },
+				{
+					"a": "speed",
+					"act": "add",
+					"answer": "added",
+					"is_visible": true,
+					"log": ["write", "show 1 at 1720,36,188,88 #1b2025 100", "change"]
+				},
+				{
+					"a": "words",
+					"act": "add",
+					"answer": "added",
+					"is_visible": true,
+					"log": [
+						"write",
+						"query days:730 words:30 hours:30 applications:7 shortcuts:7",
+						"show 2 at 1720,136,188,188 #1b2025 100"
+					]
+				},
+				{
+					"act": "answer",
+					"answer": "",
+					"is_visible": true,
+					"log": ["show 2 at 1720,136,188,188 #1b2025 100", "tell"],
+					"now": 20
+				},
+				{
+					"a": "hue",
+					"act": "set",
+					"answer": "changed",
+					"b": "pink",
+					"id": 1,
+					"is_visible": true,
+					"log": ["write", "show 1 at 1720,36,188,88 #1b2025 100"]
+				},
+				{
+					"a": "hue",
+					"act": "set",
+					"answer": "",
+					"b": "nope",
+					"id": 1,
+					"is_visible": true,
+					"log": []
+				},
+				{
+					"a": "right",
+					"act": "move",
+					"answer": "changed",
+					"id": 1,
+					"is_visible": true,
+					"log": ["write", "show 1 at 1732,36,188,88 #1b2025 100"]
+				},
+				{
+					"a": "locked",
+					"act": "all",
+					"answer": "changed",
+					"b": "1",
+					"is_visible": true,
+					"log": [
+						"write",
+						"show 1 at 1732,36,188,88 #1b2025 100 locked",
+						"show 2 at 1720,136,188,188 #1b2025 100 locked"
+					]
+				},
+				{ "act": "remove", "answer": "", "id": 9, "is_visible": true, "log": [] },
+				{
+					"act": "remove",
+					"answer": "removed",
+					"id": 1,
+					"is_visible": true,
+					"log": ["write", "close 1"]
+				},
+				{
+					"act": "remove",
+					"answer": "removed",
+					"id": 2,
+					"is_visible": false,
+					"log": ["write", "close 2", "change"]
+				},
+				{ "act": "leave", "answer": "", "is_visible": false, "log": [], "now": 3000 },
+				{ "act": "tick", "answer": "", "is_visible": false, "log": [], "now": 9000 }
+			],
+			"text": "ergopti-widgets\t1\t0\t1\t1\n"
+		},
+		{
+			"name": "the mouse moves a widget and resizes it, unless they are locked",
+			"start": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\ngoal\twords\t2\t2\t1\t1000\tblue\t100\t90\t0\tA\t1\t0\t300\t12\n",
+			"steps": [
+				{
+					"act": "tick",
+					"answer": "",
+					"is_visible": true,
+					"log": [
+						"query days:730",
+						"show 1 at 1720,36,188,188 #1b2025 90",
+						"show 2 at 1432,36,188,188 #1b2025 90"
+					],
+					"now": 0
+				},
+				{
+					"act": "answer",
+					"answer": "",
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #1b2025 90", "show 2 at 1432,36,188,188 #1b2025 90"],
+					"now": 10
+				},
+				{
+					"a": "205",
+					"act": "drag",
+					"answer": "205,36",
+					"b": "30",
+					"id": 2,
+					"is_visible": true,
+					"log": []
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "appearance": "dark" },
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #eff2f6 90"],
+					"now": 2000
+				},
+				{
+					"a": "205",
+					"act": "drop",
+					"answer": "",
+					"b": "30",
+					"id": 2,
+					"is_visible": true,
+					"log": ["write", "show 2 at 205,36,188,188 #eff2f6 90"]
+				},
+				{
+					"a": "90",
+					"act": "stretch",
+					"answer": "",
+					"b": "90",
+					"id": 1,
+					"is_visible": true,
+					"log": ["write", "show 1 at 1820,36,88,88 #eff2f6 90"]
+				},
+				{
+					"a": "92",
+					"act": "stretch",
+					"answer": "",
+					"b": "92",
+					"id": 1,
+					"is_visible": true,
+					"log": []
+				},
+				{
+					"a": "locked",
+					"act": "all",
+					"answer": "changed",
+					"b": "1",
+					"is_visible": true,
+					"log": [
+						"write",
+						"show 1 at 1820,36,88,88 #eff2f6 90 locked",
+						"show 2 at 205,36,188,188 #eff2f6 90 locked"
+					]
+				},
+				{
+					"a": "500",
+					"act": "drag",
+					"answer": "",
+					"b": "500",
+					"id": 1,
+					"is_visible": true,
+					"log": []
+				},
+				{
+					"a": "500",
+					"act": "drop",
+					"answer": "",
+					"b": "500",
+					"id": 1,
+					"is_visible": true,
+					"log": []
+				},
+				{
+					"a": "190",
+					"act": "stretch",
+					"answer": "",
+					"b": "190",
+					"id": 1,
+					"is_visible": true,
+					"log": []
+				}
+			],
+			"text": "ergopti-widgets\t1\t0\t1\t1\nspeed\tspeed\t1\t1\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\ngoal\twords\t2\t2\t1\t1000\tblue\t100\t90\t0\tA\t0\t0\t205\t12\n"
+		},
+		{
+			"name": "they are hidden all at once, and while the screen is shared",
+			"start": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\n",
+			"steps": [
+				{
+					"act": "tick",
+					"answer": "",
+					"is_visible": true,
+					"log": ["query days:730", "show 1 at 1720,36,188,188 #1b2025 90"],
+					"now": 0
+				},
+				{
+					"act": "answer",
+					"answer": "",
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #1b2025 90"],
+					"now": 10
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "is_shared": true },
+					"is_visible": true,
+					"log": ["close 1"],
+					"now": 2000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "is_shared": false },
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #1b2025 90"],
+					"now": 4000
+				},
+				{
+					"act": "toggle",
+					"answer": "false",
+					"is_visible": false,
+					"log": ["write", "close 1", "change"],
+					"now": 5000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "typed": 5 },
+					"is_visible": false,
+					"log": [],
+					"now": 70000
+				},
+				{
+					"act": "toggle",
+					"answer": "true",
+					"is_visible": true,
+					"log": ["write", "query days:730", "show 1 at 1720,36,188,188 #1b2025 90", "change"],
+					"now": 71000
+				},
+				{ "act": "answer", "answer": "", "is_visible": true, "log": [], "now": 71010 },
+				{
+					"a": "discreet",
+					"act": "all",
+					"answer": "changed",
+					"b": "0",
+					"is_visible": true,
+					"log": ["write", "show 1 at 1720,36,188,188 #1b2025 90"]
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "is_shared": true },
+					"is_visible": true,
+					"log": [],
+					"now": 74000
+				}
+			],
+			"text": "ergopti-widgets\t1\t0\t0\t0\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\n"
+		},
+		{
+			"name": "a window that fails is left out and the others stay; a refused write is said",
+			"start": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\ngoal\twords\t2\t2\t1\t1000\tblue\t100\t90\t0\tA\t1\t0\t300\t12\n",
+			"steps": [
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "refused": 1 },
+					"is_visible": true,
+					"log": [
+						"query days:730",
+						"show 1 at 1720,36,188,188 #1b2025 90",
+						"show 2 at 1432,36,188,188 #1b2025 90"
+					],
+					"now": 0
+				},
+				{ "act": "tick", "answer": "", "is_visible": true, "log": [], "now": 2000 },
+				{
+					"act": "answer",
+					"answer": "",
+					"env": { "refused": 0 },
+					"is_visible": true,
+					"log": ["show 1 at 1720,36,188,188 #1b2025 90", "show 2 at 1432,36,188,188 #1b2025 90"],
+					"now": 2010
+				},
+				{
+					"a": "hue",
+					"act": "set",
+					"answer": "changed",
+					"b": "red",
+					"env": { "writes": false },
+					"id": 1,
+					"is_visible": true,
+					"log": ["write", "show 1 at 1720,36,188,188 #1b2025 90"]
+				}
+			],
+			"text": "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tred\t100\t90\t0\tA\t1\t0\t12\t12\ngoal\twords\t2\t2\t1\t1000\tblue\t100\t90\t0\tA\t1\t0\t300\t12\n"
+		}
+	],
+	"timings": { "live_ms": 500, "read_ms": 60000, "watch_ms": 2000 }
+}

@@ -1,0 +1,106 @@
+--- common/metrics/engine/widgets/widget_service.lua
+
+--- ==============================================================================
+--- MODULE: Desktop Widgets, Their Service
+--- DESCRIPTION:
+--- The one desk of widgets of the program on macOS and Linux, and the file it is kept
+--- in. Each system gives its ports; Windows does the same in metrics/ui/widgets/desk.ahk.
+---
+--- FEATURES & RATIONALE:
+--- 1. A user without a widget pays for one read of a file that is not there: neither
+---    the engine nor the painter is loaded until a widget exists or the page opens.
+--- 2. The file is not a setting: the places belong to this computer and its screens,
+---    so they are neither exported nor copied to another one.
+--- ==============================================================================
+
+local M = {}
+
+local Logger = require("core.logger.engine.shim")
+
+local LOG = "metrics.widgets"
+--- The file of the widgets, in the folder of what belongs to this computer.
+M.FILE = "widgets.txt"
+
+local _host = nil
+local _desk = nil
+
+--- @param host table { read() -> text|nil, write(text) -> boolean, ports() -> the other ports of widget_desk.lua,
+---   on_change() called once there are widgets to see, or none any more }
+function M.bind(host)
+	if _host then error("the desktop widgets are bound already", 2) end
+	_host = host
+end
+
+--- Whether the system gave its ports.
+--- @return boolean
+function M.is_bound()
+	return _host ~= nil
+end
+
+--- The desk, created at its first use.
+--- @return table
+function M.desk()
+	if _desk then return _desk end
+	assert(_host, "the desktop widgets are not bound")
+	local Timings = require("core.timing.engine.timings")
+	local ports = _host.ports()
+	ports.read, ports.write = _host.read, _host.write
+	_desk = require("metrics.engine.widgets.widget_desk").new(ports, {
+		read_ms = Timings.ms("ui", "widgets_read_ms"), watch_ms = Timings.ms("ui", "widgets_watch_ms"),
+		live_ms = Timings.ms("ui", "widgets_live_ms"),
+	}, _host.on_change)
+	Logger.info(LOG, "The desktop widgets are ready.")
+	return _desk
+end
+
+--- Puts the widgets back where they were; loads nothing when there is none.
+--- @return boolean restored
+function M.restore()
+	if _desk then return true end
+	local text = _host.read()
+	-- The first line is the state of the desk; each other one is a widget.
+	if not text or not text:find("\n.") then return false end
+	M.desk():tick()
+	return true
+end
+
+--- Whether something has to run.
+--- @return boolean
+function M.is_needed()
+	return _desk ~= nil and _desk:is_needed()
+end
+
+--- One turn. A failure here is said and costs the turn, nothing else.
+function M.tick()
+	if not _desk then return end
+	local turned, failure = pcall(_desk.tick, _desk)
+	if not turned then Logger.error(LOG, "A turn of the desktop widgets failed: %s.", tostring(failure)) end
+end
+
+--- Whether widgets are shown, for the tick of the menu.
+--- @return boolean
+function M.is_visible()
+	return _desk ~= nil and _desk:is_visible()
+end
+
+--- Whether the user added a widget.
+--- @return boolean
+function M.has_widgets()
+	return _desk ~= nil and #_desk.owner.board.widgets > 0
+end
+
+--- Shows the widgets or hides them; without any, opens their page.
+--- @param open function Opens the page.
+--- @return boolean done
+function M.toggle(open)
+	if not M.has_widgets() then return open() end
+	_desk:toggle()
+	return true
+end
+
+--- Test seam: forgets the desk and its ports.
+function M._reset()
+	_host, _desk = nil, nil
+end
+
+return M

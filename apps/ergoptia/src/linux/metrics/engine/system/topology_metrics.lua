@@ -85,6 +85,20 @@ function M.process_names(root, list, read)
 	return names
 end
 
+--- The names of the processes running now, each as the kernel cuts it.
+--- @return table|nil names
+function M.running_names()
+	local NativeDirectory = require("core.fs.engine.native_directory")
+	local function read(path)
+		local handle = io.open(path, "rb")
+		if not handle then return nil end
+		local line = handle:read("*l")
+		handle:close()
+		return line
+	end
+	return M.process_names("/proc", function(path) return NativeDirectory.entries(path) end, read)
+end
+
 
 
 
@@ -141,20 +155,10 @@ end
 --- @param record fun(kind, fields) The keystats recorder.
 --- @return table sampler
 function M.start(record)
-	local NativeDirectory = require("core.fs.engine.native_directory")
-	local function read(path)
-		local handle = io.open(path, "rb")
-		if not handle then return nil end
-		local line = handle:read("*l")
-		handle:close()
-		return line
-	end
 	local sampler = M.new({
 		record = record,
 		topology = _source.read,
-		processes = function()
-			return M.process_names("/proc", function(path) return NativeDirectory.entries(path) end, read)
-		end,
+		processes = M.running_names,
 		now_ms = function() return require("core.logger.engine.monotonic").now_ms() end,
 	})
 	if _source.read then

@@ -51,7 +51,11 @@ const CATEGORIES = {
 	llm: { menu: 'llm_menu', enable: 'llm_toggle', platforms: ALL },
 	agent: { menu: 'agent_menu', enable: 'agent_mode', platforms: ALL }
 };
-const READERS = ['metrics_menu.show_typing', 'metrics_menu.show_apps'];
+const READERS = [
+	'metrics_menu.show_typing',
+	'metrics_menu.show_apps',
+	'metrics_menu.desktop_widgets_open'
+];
 // Rows whose feature does not depend on their menu's switch (maintainer,
 // 2026-12-20: « Anti-veille » stays live while Shortcuts is off; the history has its
 // own switch and records what any application copies, 2026-12-29).

@@ -536,6 +536,8 @@ class MenuCommand {
 	static CONSOLE := "console"
 	static COPY_TAP_TO_COMBO := "copy_tap_to_combo"
 	static CREATE_USER_HOTSTRING_EXAMPLE := "create_user_hotstring_example"
+	static DESKTOP_WIDGETS_OPEN := "desktop_widgets_open"
+	static DESKTOP_WIDGETS_SHOWN := "desktop_widgets_shown"
 	static DETAILED_LOG := "detailed_log"
 	static DICTIONARY_CORRECT := "dictionary_correct"
 	static DICTIONARY_LEARN_TIMES := "dictionary_learn_times"

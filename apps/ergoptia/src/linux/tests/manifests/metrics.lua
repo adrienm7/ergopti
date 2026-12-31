@@ -151,6 +151,8 @@ return {
 	"tests.unit.metrics.ui.test_statistics_menu_readouts",
 	"tests.unit.metrics.ui.test_statistics_menu_wpm",
 	"tests.unit.metrics.ui.test_desktop_widgets_contract",
+	"tests.unit.metrics.ui.test_desktop_widgets_desk",
+	"tests.unit.metrics.ui.test_desktop_widgets_surface",
 	"tests.unit.metrics.ui.test_statistics_tray_defects",
 	"tests.unit.metrics.ui.test_typing_dashboard_actions",
 	"tests.unit.metrics.ui.test_typing_dashboard_answers",

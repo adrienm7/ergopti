@@ -34,6 +34,8 @@ const { readSource, buildScale } = require('../app/codegen-web-theme-scale.cjs')
 const ENGINE = repoPaths.abs('metrics', 'src', 'common', 'widgets');
 const CATALOGUE = repoPaths.abs('metrics', 'catalog', 'common', 'widgets', 'widgets.toml');
 const OUT = repoPaths.abs('metrics', '_generated', 'widgets');
+/** The page script that owns the list of the languages written from right to left. */
+const PAGE_LOCALE = repoPaths.abs('ergoptia.shared', 'ui', 'page_locale.js');
 const GENERATOR = path.basename(__filename);
 const CATALOGUE_MODULE = 'widget_catalogue';
 const BOM = '\ufeff';
@@ -59,7 +61,8 @@ const MODULES = [
 	{ name: 'widget_places', title: 'Desktop Widgets, Their Places', prefix: 'WidgetPlaces' },
 	{ name: 'widget_facts', title: 'Desktop Widgets, What Is Read For Them', prefix: 'WidgetFacts' },
 	{ name: 'widget_board', title: 'Desktop Widgets, The Ones That Were Put', prefix: 'WidgetBoard' },
-	{ name: 'widget_page', title: 'Desktop Widgets, Their Page', prefix: 'WidgetPage' }
+	{ name: 'widget_page', title: 'Desktop Widgets, Their Page', prefix: 'WidgetPage' },
+	{ name: 'widget_owner', title: 'Desktop Widgets, When They Read', prefix: 'WidgetOwner' }
 ];
 
 const ahkHeader = ({ name, title }) => `; metrics/engine/widgets/${name}.ahk
@@ -287,12 +290,21 @@ function kindLines({ id, form, needs, metrics, sizes, days, hue, private: isPriv
 	];
 }
 
+/** The languages written from right to left, as the pages know them. */
+function rightToLeft() {
+	const listed = /RIGHT_TO_LEFT = \[([^\]]+)\]/.exec(fs.readFileSync(PAGE_LOCALE, 'utf8'));
+	if (!listed)
+		throw new Error('page_locale.js no longer lists the languages written right to left');
+	return listed[1].match(/[a-z]+/g);
+}
+
 /** Writes the catalogue and the colors as Lua. */
 function writeCatalogue() {
 	const { palette: rules, ...catalogue } = toml.parse(fs.readFileSync(CATALOGUE, 'utf8'));
 	const { hues, appearances } = palettes(rules);
 	checkCatalogue(catalogue, hues);
-	const { most, scales, opacities, gap, reach } = catalogue.limits;
+	const { most, scales, opacities, gap, reach, grip, ranks, shortest_word, pause_ms } =
+		catalogue.limits;
 	const quotedList = (texts) => texts.map((text) => `"${text}"`);
 	const number = (text, name, value) =>
 		luaFunction(text, [], 'integer', `function M.${name}`, [`\treturn ${value}`]);
@@ -354,6 +366,35 @@ function writeCatalogue() {
 		...number('How many widgets can stand at once.', 'most', most),
 		...number('The space between two widgets, in logical pixels.', 'gap', gap),
 		...number('How near an edge pulls a widget, in logical pixels.', 'reach', reach),
+		...number('The side of the corner that resizes a widget, in logical pixels.', 'grip', grip),
+		...number('How many applications, shortcuts or words are read.', 'ranks', ranks),
+		...number('The letters a word needs to be counted.', 'shortest_word', shortest_word),
+		...number('The pause after which the time is no longer typing.', 'pause_ms', pause_ms),
+		...luaFunction(
+			'Whether a language is written from right to left.',
+			[['language', 'string']],
+			'boolean',
+			'function M.is_mirrored',
+			[
+				...rightToLeft().map((code) => `\tif language == "${code}" then return true end`),
+				'\treturn false'
+			]
+		),
+		...luaFunction(
+			'The programs whose presence says that the screen is shared, as the system names them.',
+			[['system', 'string']],
+			'list<string>',
+			'function M.sharing',
+			[
+				'\tlocal out = {} --- @type list<string>',
+				...Object.entries(catalogue.sharing).flatMap(([system, programs]) => [
+					`\tif system == "${system}" then`,
+					...programs.map((program) => `\t\tHost.add(out, "${program}")`),
+					'\tend'
+				]),
+				'\treturn out'
+			]
+		),
 		...luaFunction(
 			'What a day is asked to reach before the user chooses.',
 			[['metric', 'string']],

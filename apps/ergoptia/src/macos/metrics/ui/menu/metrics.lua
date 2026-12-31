@@ -301,7 +301,11 @@ function M.build(ctx)
 		sync_wpm_visibility(MetricsState.FLOAT_WPM, "WPM widget", WpmWidget,
 			state.keystats_float_graph)
 	end
-
+	-- They say it themselves when the statistics are off.
+	require("metrics.ui.widgets.desk").start({
+		is_on = function() return state.keystats_enabled == true end,
+		on_change = updateMenu,
+	})
 
 	-- =====================================================
 	-- ===== 3.1) Native Commands for Manifest Items =====
@@ -322,6 +326,7 @@ function M.build(ctx)
 		wpm_widget_visible     = function() return state.keystats_float_wpm end,
 		metrics_widget_colors  = function() return state.keystats_float_colors end,
 		metrics_widget_graph   = function() return state.keystats_float_graph end,
+		desktop_widgets_visible = require("metrics.engine.widgets.widget_service").is_visible,
 		-- The edit is the running widget's own runtime state, never a preference.
 		wpm_widget_editing     = function()
 			local WpmWidget = require("metrics.ui.wpm.widget")
@@ -707,7 +712,9 @@ function M.build(ctx)
 		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
 			backup = vault("backup") },
 		filters = filter_port,
-		windows = { typing = cmd_show_typing, apps = cmd_show_apps },
+		windows = { typing = cmd_show_typing, apps = cmd_show_apps,
+			widgets = function() return require("metrics.ui.widgets.window").open() end },
+		widgets = { toggle = function() return require("metrics.ui.widgets.window").toggle() end },
 		wpm_widget = wpm_widget_port,
 		wpm_readout = wpm_menubar_port,
 	})

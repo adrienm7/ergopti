@@ -62,4 +62,5 @@ class WindowApp {
 	static TOKEN_PROMPT := "token_prompt"
 	static UPDATE_CHECK := "update_check"
 	static USER_WORKFLOWS := "user_workflows"
+	static WIDGETS := "widgets"
 }

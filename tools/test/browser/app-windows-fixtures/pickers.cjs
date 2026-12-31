@@ -2,9 +2,10 @@
 
 /**
  * ==============================================================================
- * MODULE: App Windows Fixtures — Palette, Pickers, Learned Words, Clipboard History and Sequence Editor
+ * MODULE: App Windows Fixtures — Palette, Pickers, Widgets, Learned Words, Clipboard History and Sequence Editor
  * DESCRIPTION:
- * The hotstring palette, the emoji picker, the page of the learned words, the GIF
+ * The hotstring palette, the emoji picker, the pages of the desktop widgets
+ * and of the learned words, the GIF
  * search, the clipboard history and the shortcut sequence editor
  * (../app-windows-fixtures.cjs).
  * ==============================================================================
@@ -26,9 +27,43 @@ const CLIPBOARD_RULES = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
 
-const globals = { EMOJI_NAMES, CLIPBOARD_RULES };
+/** What the engine of the desktop widgets tells their page, replayed by every system's suite. */
+const WIDGETS_STATE = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'metrics', 'widget_vectors.json'),
+		'utf8'
+	)
+).page.state;
+
+const globals = { EMOJI_NAMES, CLIPBOARD_RULES, WIDGETS_STATE };
 
 module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals(globals, [
+	{
+		id: 'widgets',
+		bridge: 'widgets_bridge',
+		host: function (message) {
+			if (message === 'ready') window.receiveWidgets({ state: WIDGETS_STATE });
+		},
+		ready: '#gallery svg',
+		states: [
+			{
+				name: 'none',
+				enter: (page) =>
+					page.evaluate((state) => {
+						window.receiveWidgets({ state: JSON.stringify({ ...JSON.parse(state), widgets: [] }) });
+					}, WIDGETS_STATE)
+			},
+			{
+				name: 'statistics-off',
+				enter: (page) =>
+					page.evaluate((state) => {
+						window.receiveWidgets({
+							state: JSON.stringify({ ...JSON.parse(state), state: 'off', is_full: true })
+						});
+					}, WIDGETS_STATE)
+			}
+		]
+	},
 	{
 		id: 'learned_words',
 		bridge: 'learned_words_bridge',

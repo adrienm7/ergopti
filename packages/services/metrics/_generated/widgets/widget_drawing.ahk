@@ -18,6 +18,9 @@ global WIDGETDRAWING_RADIUS := 220
 global WIDGETDRAWING_TITLE_TALL := 135
 global WIDGETDRAWING_SMALL_TALL := 125
 global WIDGETDRAWING_LINE := 180
+global WIDGETDRAWING_LETTERS := 90
+global WIDGETDRAWING_BASELINE := 82
+global WIDGETDRAWING_LEAST_NOTE := 70
 global WIDGETDRAWING_WEEK := 7
 global WIDGETDRAWING_HOURS := 24
 global WIDGETDRAWING_FULL_TURN := 360
@@ -45,7 +48,7 @@ WidgetDrawing_Length(Cells) {
  */
 _WidgetDrawing_Shape(Kind, X, Y, W, H, Color, Size) {
 	Points := []
-	Made := { Kind: Kind, X: X, Y: Y, W: W, H: H, Color: Color, Size: Size, Text: WIDGETDRAWING_NO_TEXT, Align: "start", Strong: false, Turn: 0, Sweep: 0, Points: Points }
+	Made := { Kind: Kind, X: X, Y: Y, W: W, H: H, Color: Color, Size: Size, Text: WIDGETDRAWING_NO_TEXT, Align: "start", Strong: false, Turn: 0, Sweep: 0, Least: 0, Foot: 0, Points: Points }
 	return Made
 }
 
@@ -79,7 +82,8 @@ _WidgetDrawing_Write(Drawing, X, Y, W, H, Color, Text, Align, Strong) {
 	if Text == WIDGETDRAWING_NO_TEXT {
 		return
 	}
-	Made := _WidgetDrawing_Shape("text", X, Y, W, H, Color, H)
+	Made := _WidgetDrawing_Shape("text", X, Y, W, H, Color, _WidgetHost_Divide(H * WIDGETDRAWING_LETTERS, 100))
+	Made.Foot := Y + _WidgetHost_Divide(H * WIDGETDRAWING_BASELINE, 100)
 	Made.Text := Text
 	Made.Align := Align
 	Made.Strong := Strong
@@ -98,6 +102,7 @@ _WidgetDrawing_Write(Drawing, X, Y, W, H, Color, Text, Align, Strong) {
  */
 _WidgetDrawing_Note(Drawing, X, Y, W, H, Color, Text) {
 	Made := _WidgetDrawing_Shape("note", X, Y, W, H, Color, WIDGETDRAWING_SMALL_TALL)
+	Made.Least := WIDGETDRAWING_LEAST_NOTE
 	Made.Text := Text
 	_WidgetHost_Add(Drawing.Shapes, Made)
 }
@@ -167,6 +172,17 @@ _WidgetDrawing_FillOne(Text, Name, Value) {
 	_WidgetHost_Add(Values, Name)
 	_WidgetHost_Add(Values, Value)
 	return _WidgetHost_Fill(Text, Values)
+}
+
+/**
+ * @param {Integer} Count
+ * @returns {String}
+ */
+_WidgetDrawing_DaysText(Count) {
+	if Count == 1 {
+		return _WidgetHost_Text("widgets.run_day")
+	}
+	return _WidgetDrawing_FillOne(_WidgetHost_Text("widgets.run_days"), "n", _WidgetDrawing_Grouped(Count))
 }
 
 /**
@@ -536,7 +552,7 @@ _WidgetDrawing_DrawRun(Drawing, Ask, Facts) {
 	Longest := WidgetFigures_LongestRun(Facts.Days, Ask.Metric, Ask.Goal)
 	Room := Drawing.W - WIDGETDRAWING_PAD - WIDGETDRAWING_PAD
 	_WidgetDrawing_Head(Drawing, _WidgetHost_Text("widgets.run"), WIDGETDRAWING_NO_TEXT)
-	Text := _WidgetDrawing_FillOne(_WidgetHost_Text("widgets.run_days"), "n", _WidgetDrawing_Grouped(Count))
+	Text := _WidgetDrawing_DaysText(Count)
 	Best := _WidgetDrawing_FillOne(_WidgetHost_Text("widgets.run_longest"), "n", _WidgetDrawing_Grouped(Longest))
 	Tall := 250
 	if Ask.Rows > 1 {
@@ -802,7 +818,7 @@ _WidgetDrawing_DrawRecords(Drawing, Ask, Facts) {
 	_WidgetHost_Add(Names, _WidgetDrawing_NameOf("words"))
 	_WidgetHost_Add(Values, WidgetDrawing_Written("words", WidgetFigures_Largest(WidgetFigures_Series(Facts.Days, Count, "words"))))
 	_WidgetHost_Add(Names, _WidgetHost_Text("widgets.run"))
-	_WidgetHost_Add(Values, _WidgetDrawing_FillOne(_WidgetHost_Text("widgets.run_days"), "n", _WidgetDrawing_Grouped(WidgetFigures_LongestRun(Facts.Days, Ask.Metric, Ask.Goal))))
+	_WidgetHost_Add(Values, _WidgetDrawing_DaysText(WidgetFigures_LongestRun(Facts.Days, Ask.Metric, Ask.Goal)))
 	Said := WIDGETDRAWING_NO_TEXT
 	I := 1 - 1
 	loop 3 - I {
@@ -970,7 +986,7 @@ _WidgetDrawing_ShapeJson(Made) {
 	if Made.Strong {
 		Strong := "true"
 	}
-	return "{" . _WidgetDrawing_TextField("kind", Made.Kind) . _WidgetDrawing_NumberField("x", Made.X) . _WidgetDrawing_NumberField("y", Made.Y) . _WidgetDrawing_NumberField("w", Made.W) . _WidgetDrawing_NumberField("h", Made.H) . _WidgetDrawing_TextField("color", Made.Color) . _WidgetDrawing_NumberField("size", Made.Size) . _WidgetDrawing_TextField("text", Made.Text) . _WidgetDrawing_TextField("align", Made.Align) . "`"strong`":" . Strong . "," . _WidgetDrawing_NumberField("turn", Made.Turn) . _WidgetDrawing_NumberField("sweep", Made.Sweep) . "`"points`":[" . _WidgetHost_Join(Points, ",") . "]}"
+	return "{" . _WidgetDrawing_TextField("kind", Made.Kind) . _WidgetDrawing_NumberField("x", Made.X) . _WidgetDrawing_NumberField("y", Made.Y) . _WidgetDrawing_NumberField("w", Made.W) . _WidgetDrawing_NumberField("h", Made.H) . _WidgetDrawing_TextField("color", Made.Color) . _WidgetDrawing_NumberField("size", Made.Size) . _WidgetDrawing_NumberField("least", Made.Least) . _WidgetDrawing_NumberField("foot", Made.Foot) . _WidgetDrawing_TextField("text", Made.Text) . _WidgetDrawing_TextField("align", Made.Align) . "`"strong`":" . Strong . "," . _WidgetDrawing_NumberField("turn", Made.Turn) . _WidgetDrawing_NumberField("sweep", Made.Sweep) . "`"points`":[" . _WidgetHost_Join(Points, ",") . "]}"
 }
 
 /**

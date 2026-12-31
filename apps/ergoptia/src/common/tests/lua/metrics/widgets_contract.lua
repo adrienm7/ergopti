@@ -11,6 +11,7 @@ local Catalogue = require("metrics.engine.widgets.widget_catalogue")
 local Drawing = require("metrics.engine.widgets.widget_drawing")
 local Facts = require("metrics.engine.widgets.widget_facts")
 local Figures = require("metrics.engine.widgets.widget_figures")
+local Owner = require("metrics.engine.widgets.widget_owner")
 local Page = require("metrics.engine.widgets.widget_page")
 local NativePath = require("core.fs.engine.native_path")
 local shared = debug.getinfo(1, "S").source:gsub("^@", "")
@@ -24,6 +25,32 @@ local function read(path)
 	local text = handle:read("*a")
 	handle:close()
 	return text
+end
+
+--- Plays one step of a round of reads.
+local function owner_answer(helpers, owner, step, every)
+	if step.act == "due" then
+		local needs = {}
+		for i, need in ipairs(Owner.due(owner, step.now, step.typed, step.day, step.on, every)) do
+			needs[i] = need.what .. ":" .. need.days
+		end
+		return table.concat(needs, " ")
+	end
+	if step.act == "took" then
+		local answers = {}
+		for i = 1, step.now do answers[i] = {} end
+		Owner.took(owner, answers)
+	elseif step.act == "page" then
+		owner.has_page = step.now == 1
+	elseif step.act == "share" then
+		owner.is_shared = step.now == 1
+	elseif step.act == "hide" then
+		Board.set_all(owner.board, "hidden", tostring(step.now))
+	else
+		helpers.assert_eq(step.act, "refused")
+		Owner.refused(owner)
+	end
+	return ""
 end
 
 --- A key as the text it stands for, with the names it fills.
@@ -123,6 +150,19 @@ return function(helpers)
 				for i, need in ipairs(Board.needs(board)) do needs[i] = need.what .. ":" .. need.days end
 				helpers.assert_eq(table.concat(needs, " "), desk.needs, desk.name)
 				helpers.assert_eq(Board.is_live(board), desk.is_live, desk.name)
+			end
+		end)
+
+		it("reads only when it is time to", function()
+			helpers.assert_true(#document.rounds > 0)
+			for _, round in ipairs(document.rounds) do
+				local owner = Owner.fresh(round.start)
+				for i, step in ipairs(round.steps) do
+					local name = round.name .. ", step " .. i
+					helpers.assert_eq(owner_answer(helpers, owner, step, round.every), step.answer, name)
+					helpers.assert_eq(owner.stats.state, step.state, name)
+					helpers.assert_eq(Owner.is_shown(owner), step.shown, name)
+				end
 			end
 		end)
 

@@ -228,6 +228,8 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "emoji_picker" })
 	Items.Push({ Kind: "action", Id: "leave_text_alone" })
 	Items.Push({ Kind: "action", Id: "learned_words" })
+	Items.Push({ Kind: "action", Id: "widgets" })
+	Items.Push({ Kind: "action", Id: "widgets_toggle" })
 	Items.Push({ Kind: "action", Id: "gif_search" })
 	Items.Push({ Kind: "action", Id: "clipboard_history" })
 	Items.Push({ Kind: "action", Id: "take_note" })
@@ -531,6 +533,8 @@ GestureActionCatalogueData() {
 	Actions["uppercase_selection"] := { Family: "sg", LabelKey: "sg_actions.uppercase_selection", Parameter: "", Confirm: false }
 	Actions["vol_down"] := { Family: "sg", LabelKey: "sg_actions.vol_down", Parameter: "", Confirm: false }
 	Actions["vol_up"] := { Family: "sg", LabelKey: "sg_actions.vol_up", Parameter: "", Confirm: false }
+	Actions["widgets"] := { Family: "sg", LabelKey: "sg_actions.widgets", Parameter: "", Confirm: false }
+	Actions["widgets_toggle"] := { Family: "sg", LabelKey: "sg_actions.widgets_toggle", Parameter: "", Confirm: false }
 	Actions["wifi_toggle"] := { Family: "sg", LabelKey: "sg_actions.wifi_toggle", Parameter: "", Confirm: false }
 	Actions["win_app_next"] := { Family: "sg", LabelKey: "sg_actions.win_app_next", Parameter: "", Confirm: false }
 	Actions["win_app_prev"] := { Family: "sg", LabelKey: "sg_actions.win_app_prev", Parameter: "", Confirm: false }

@@ -221,6 +221,8 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `emoji_picker` | 🔎 Search emojis | yes | yes | yes |
 | `leave_text_alone` | 🤫 Leave my text alone | yes | yes | yes |
 | `learned_words` | 📖 Learned words | yes | yes | yes |
+| `widgets` | 📊 Widgets | yes | yes | yes |
+| `widgets_toggle` | 📊 Show or hide the widgets | yes | yes | yes |
 | `gif_search` | 🎞️ GIFs and memes | yes | yes | yes |
 | `clipboard_history` | 📋 Clipboard history | yes | yes | yes |
 | `take_note` | 📝 Take a note | yes | no, R24 | yes (tool:gtk-launch, tool:xdg-mime) |

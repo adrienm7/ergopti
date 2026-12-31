@@ -1707,6 +1707,22 @@ wpm_tray_readout_stop_timeout_ms = 1000
 # AHK: metrics/ui/wpm/config.ahk. HS: metrics/ui/wpm/widget.lua. Linux: metrics/ui/wpm/widget.lua.
 wpm_widget_idle_hide_ms = 3000
 
+# How often the desktop widgets read the statistics again once something was typed.
+# Windows starts a worker that opens the whole history, so it asks less often.
+# HS and Linux: metrics/engine/widgets/widget_desk.lua. AHK: metrics/ui/widgets/desk.ahk.
+widgets_read_ms = 60000
+widgets_worker_read_ms = 300000
+
+# How often the desktop widgets look at the screens, the appearance, the day and
+# whether the screen is shared, and how often the one with the live speed moves.
+# HS and Linux: metrics/engine/widgets/widget_desk.lua. AHK: metrics/ui/widgets/desk.ahk.
+widgets_watch_ms = 2000
+widgets_live_ms = 500
+
+# The longest a read for the desktop widgets may take before it is given up.
+# HS and Linux: metrics/engine/widgets/widget_desk.lua.
+widgets_read_timeout_ms = 30000
+
 # How long the WPM widget keeps showing the hotstring source color after the
 # last expansion before fading back to the manual-keystroke color.
 # AHK: metrics/ui/wpm/config.ahk. HS and Linux: the shared wpm_widget model.

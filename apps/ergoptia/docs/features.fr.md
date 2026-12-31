@@ -1084,6 +1084,7 @@ Réglages : Mode · Modèle rapide qui repère une action possible dans le texte
 | --- | --- | --- | --- | --- | --- |
 | [Statistiques de frappe](#typing-statistics) | Oui | Oui | Oui | Oui | Oui |
 | [Le temps dans chaque application](#screen-time) | Oui | Oui | Oui | Non | Non |
+| [Des widgets sur le bureau](#desktop-widgets) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Les moments privés laissés de côté](#private-statistics) | Oui | Oui | Oui | Oui | Oui |
 | [La vitesse pendant la frappe](#speed-display) | Oui | Oui | Oui | Oui | Oui |
 
@@ -1102,6 +1103,12 @@ Réglages : Statistiques de frappe · Compter les touches et la vitesse
 Un second tableau montre où passent les heures de la journée. Par application, par catégorie et par heure, avec le nombre de passages de l’une à l’autre. Il marche une fois les statistiques activées.
 
 - Android, iOS : Le téléphone le mesure déjà, dans ses propres réglages.
+
+<a id="desktop-widgets"></a>
+
+### Des widgets sur le bureau
+
+La vitesse, un objectif du jour, les jours de suite ou les raccourcis préférés restent visibles sur le bureau. Aucun n’est là au départ : ils s’ajoutent depuis une galerie qui montre chacun avec ses vrais chiffres. La souris ou le clavier les place, et ils s’alignent entre eux. Chacun a sa taille, sa période, son objectif, sa couleur et son opacité, sous les fenêtres ou au-dessus. Ils peuvent être verrouillés, masqués d’un coup, ou se masquer seuls pendant un partage d’écran. Tout vient des statistiques que l’ordinateur garde déjà.
 
 <a id="private-statistics"></a>
 
@@ -1557,7 +1564,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [Des widgets sur le bureau](#desktop-widgets), [S’exercer à taper](#typing-trainer)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

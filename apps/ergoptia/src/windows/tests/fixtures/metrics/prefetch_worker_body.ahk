@@ -96,6 +96,7 @@ KLR_BuildDatabase(Folder) => Called("build", Folder)
 KLR_BuildStudioNgramsJson(Db, Contract) => "studio " . Db . Contract
 KLR_StudioContract() => "contract"
 KLR_BuildHotstringUsageJson(Db, From, To, Apps) => "usage " . Db . " " . From . " " . To . " " . Apps.Length
+WidgetReading_BuildJson(Db, Asked, Today) => "widgets " . Db . " " . Asked . " " . Today
 KLR_BuildRangeSplitTodayJson(Db, From, To, Apps, Day) => '{"' . Db . " " . From . " " . To . " " . Apps.Length . '":1}'
 KLR_BeginPartialRead() => 0
 KLR_EndPartialRead() => Child.answers.Get("refused", [])
@@ -171,7 +172,8 @@ Case_Refusals() {
 		Same("2 " . Refusal(Mode . " mode expects at least 14 arguments after the flag, received 13"), Work("typing", Mode, "a", "b"))
 		Same("2 " . Refusal(Mode . " mode received a non-array app filter"), Work("typing", Mode, "a", "b", "x"))
 	}
-	Same("vault C:\m\ local, load 1, vault C:\m\ local, load 1, vault C:\m\ local, load 1, vault C:\m\ local, load 1", Calls())
+	Same("2 " . Refusal("widgets mode expects at least 13 arguments after the flag, received 12"), Work("typing", "widgets", "a"))
+	Same("vault C:\m\ local, load 1, vault C:\m\ local, load 1, vault C:\m\ local, load 1, vault C:\m\ local, load 1, vault C:\m\ local, load 1", Calls())
 }
 
 Case_Owner() {
@@ -191,7 +193,7 @@ Case_Owner() {
 
 Case_PrivateReads() {
 	Before := "vault C:\m\ local, load 1, build C:\m\, write stage~ "
-	Expected := Map("studio", "studio 7contract", "usage", "usage 7 from to 2")
+	Expected := Map("studio", "studio 7contract", "usage", "usage 7 from to 2", "widgets", "widgets 7 from to")
 	for Mode, Text in Expected {
 		Same("0 ", Work("typing", Mode, "from", "to", "[2]"))
 		Same(Before . Text . ", save", Calls())

@@ -43,6 +43,7 @@ local TITLE_KEYS = {
 	["token_prompt"] = "token_prompt.window_title",
 	["update_check"] = "update_check.window_title",
 	["user_workflows"] = "workflows.editor.window_title",
+	["widgets"] = "widgets.title",
 }
 local PRESENTATIONS = {
 	["action_picker"] = {
@@ -101,6 +102,7 @@ M.APP = setmetatable({
 	TOKEN_PROMPT = "token_prompt",
 	UPDATE_CHECK = "update_check",
 	USER_WORKFLOWS = "user_workflows",
+	WIDGETS = "widgets",
 }, {
 	__index = function(_, name) error("window_titles: no UI app " .. tostring(name), 2) end,
 	__newindex = function() error("window_titles: the UI app ids are read-only", 2) end,

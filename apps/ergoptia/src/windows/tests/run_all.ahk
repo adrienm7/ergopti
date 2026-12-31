@@ -294,7 +294,6 @@ global _DefaultLogsDir := _LogsDir
 #Include ../menu/ui/builder/language_rows.ahk
 #Include ../menu/ui/builder/hotstring_app_rows.ahk
 #Include ../dictionary/menu_rows.ahk
-#Include ../metrics/engine/widgets/widgets.ahk
 ; No driver file learns an address: only their stories do (test_learned.ahk).
 #Include ../dictionary/engine/learned_addresses.ahk
 #Include ../_generated/features_manifest.ahk
@@ -804,6 +803,7 @@ InstallSendNoOps()
 #Include ../settings/engine/shortcuts.ahk
 #Include ../metrics/engine/filters.ahk
 #Include ../metrics/engine/shortcuts.ahk
+#Include ../metrics/ui/widgets/window.ahk
 #Include ../metrics/ui/menu/metrics.ahk
 #Include ../metrics/ui/menu/actions.ahk
 #Include ../metrics/ui/menu/vault.ahk

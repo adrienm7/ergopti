@@ -734,6 +734,7 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include metrics/engine/shortcuts.ahk
 #Include metrics/engine/filters.ahk
 #Include metrics/ui/wpm/init.ahk
+#Include metrics/ui/widgets/window.ahk
 #Include core/fs/engine/sqlite3.ahk
 #Include vendor/ComVar.ahk
 #Include vendor/Promise.ahk
@@ -1984,6 +1985,8 @@ if (MetricsShortcuts.enabled and WPMWidget.visible) {
 ; The notification-area readout follows its own choice; it stays hidden until
 ; the user types, and hides itself while metrics are off.
 WPMTrayReadout_BootStart()
+; The widgets of the desktop, once the boot has settled; nothing starts without one.
+TimerArmOneShotMs(WidgetDesk_BootStart, WPMWidgetConst.BOOT_SHOW_DELAY_MS)
 ; Publish the metrics dashboards' sidecars in a background worker once boot has
 ; settled, so the first open paints from disk at once instead of waiting for a
 ; cold projection (keystats_webview.ahk, background sidecar warm-up).

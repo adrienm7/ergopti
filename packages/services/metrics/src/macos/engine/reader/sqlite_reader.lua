@@ -1192,5 +1192,21 @@ function M.fingerprint(sqlite_path, through_date, pacer)
 	return table.concat(parts, "|")
 end
 
+--- What statements that each give one row of one text answer.
+--- @param sqlite_path string Path to db.sqlite.
+--- @param statements table
+--- @return table|nil answers Nil when one of them could not be read.
+function M.answers(sqlite_path, statements)
+	local db = _open(sqlite_path)
+	if not db then return nil end
+	local answers = {}
+	local read = _safe_query("widgets", function()
+		for i, statement in ipairs(statements) do
+			for row in db:nrows(statement) do answers[i] = row.answer end
+		end
+	end)
+	db:close()
+	return read and #answers == #statements and answers or nil
+end
 
 return M

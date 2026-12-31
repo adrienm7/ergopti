@@ -24,6 +24,23 @@ opacities = [100, 95, 90, 85, 80, 75, 70]
 # The space between two widgets and how near an edge pulls one, in logical pixels.
 gap = 12
 reach = 14
+# The side of the corner that resizes a widget, in logical pixels: the least a pointer
+# is asked to reach (WCAG 2.5.8).
+grip = 24
+# How many applications, shortcuts or words are read, and the letters a word needs.
+ranks = 12
+shortest_word = 4
+# The pause after which the time is no longer typing: the one the statistics windows
+# start with (common/ui/metrics_typing/filters.js).
+pause_ms = 5000
+
+# The programs that run only while the screen is recorded or shared, as each system
+# names a process or an application. A meeting program that stays open all day is not
+# one: it would hide the widgets for good. Windows needs no list, it leaves them out of
+# what is captured.
+[sharing]
+macos = ["us.zoom.CptHost", "com.apple.screencaptureui", "com.obsproject.obs-studio", "com.wulkano.kap"]
+linux = ["obs", "simplescreenrec", "kazam", "peek", "vokoscreenng", "kooha", "gpu-screen-reco", "wf-recorder", "wl-screenrec"]
 
 # What a figure counts, and what a day is asked to reach before the user chooses.
 [metric]

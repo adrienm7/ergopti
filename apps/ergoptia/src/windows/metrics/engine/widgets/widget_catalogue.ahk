@@ -245,6 +245,80 @@ WidgetCatalogue_Reach() {
 }
 
 /**
+ * The side of the corner that resizes a widget, in logical pixels.
+ * @returns {Integer}
+ */
+WidgetCatalogue_Grip() {
+	return 24
+}
+
+/**
+ * How many applications, shortcuts or words are read.
+ * @returns {Integer}
+ */
+WidgetCatalogue_Ranks() {
+	return 12
+}
+
+/**
+ * The letters a word needs to be counted.
+ * @returns {Integer}
+ */
+WidgetCatalogue_ShortestWord() {
+	return 4
+}
+
+/**
+ * The pause after which the time is no longer typing.
+ * @returns {Integer}
+ */
+WidgetCatalogue_PauseMs() {
+	return 5000
+}
+
+/**
+ * Whether a language is written from right to left.
+ * @param {String} Language
+ * @returns {Boolean}
+ */
+WidgetCatalogue_IsMirrored(Language) {
+	if Language == "ar" {
+		return true
+	}
+	if Language == "he" {
+		return true
+	}
+	return false
+}
+
+/**
+ * The programs whose presence says that the screen is shared, as the system names them.
+ * @param {String} System
+ * @returns {Array}
+ */
+WidgetCatalogue_Sharing(System) {
+	Out := []
+	if System == "macos" {
+		_WidgetHost_Add(Out, "us.zoom.CptHost")
+		_WidgetHost_Add(Out, "com.apple.screencaptureui")
+		_WidgetHost_Add(Out, "com.obsproject.obs-studio")
+		_WidgetHost_Add(Out, "com.wulkano.kap")
+	}
+	if System == "linux" {
+		_WidgetHost_Add(Out, "obs")
+		_WidgetHost_Add(Out, "simplescreenrec")
+		_WidgetHost_Add(Out, "kazam")
+		_WidgetHost_Add(Out, "peek")
+		_WidgetHost_Add(Out, "vokoscreenng")
+		_WidgetHost_Add(Out, "kooha")
+		_WidgetHost_Add(Out, "gpu-screen-reco")
+		_WidgetHost_Add(Out, "wf-recorder")
+		_WidgetHost_Add(Out, "wl-screenrec")
+	}
+	return Out
+}
+
+/**
  * What a day is asked to reach before the user chooses.
  * @param {String} Metric
  * @returns {Integer}

@@ -65,6 +65,18 @@ function M.columns(what)
 	return "name,count"
 end
 
+--- The query of a read as one that answers a single text, so every system reads the rows
+--- the same way: a JSON list of rows, each a list of texts.
+--- @param what string
+--- @param sql string The query widget.<what>.
+--- @return string
+function M.statement(what, sql)
+	local cells = {} --- @type list<string>
+	for _, column in ipairs(Host.split(M.columns(what), ",")) do Host.add(cells, "CAST(" .. column .. " AS TEXT)") end
+	return "SELECT json_group_array(json_array(" .. Host.join(cells, ",") .. ")) AS answer FROM ("
+		.. Host.item(Host.split(sql, ";"), 1) .. ");"
+end
+
 --- Adds a read to a list that does not have it.
 --- @param needs list<Need>
 --- @param what string

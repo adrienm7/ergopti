@@ -17,3 +17,5 @@
 #Include widget_facts.ahk
 #Include widget_board.ahk
 #Include widget_page.ahk
+#Include widget_owner.ahk
+#Include widget_reading.ahk

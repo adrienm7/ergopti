@@ -1,0 +1,228 @@
+/* common/ui/widgets/style.css */
+
+/* ===========================================================================
+ * MODULE: Desktop Widgets Styles
+ * DESCRIPTION:
+ * The widgets on the desktop with their settings, then the gallery. The widgets bring
+ * their own colors, computed by the engine for the desktop; everything else derives
+ * from the scale of theme_scale.css. Every size is in rem, so the page follows the
+ * user's text size.
+ * =========================================================================== */
+
+/* Tokens */
+
+:root {
+	color-scheme: light dark;
+	--wi-space: 0.75rem;
+	--wi-line: 0.0625rem solid var(--scale-card-edge);
+	/* A control's edge is told from its panel at 3:1 (WCAG 1.4.11). */
+	--wi-control: 0.0625rem solid var(--scale-muted);
+	/* 2.75 rem: every control is a target of its own (WCAG 2.5.5). */
+	--wi-target: 2.75rem;
+	/* The room of a preview: as wide as the widest widget, as tall as the tallest one
+	   the gallery shows. */
+	--wi-wide: 17rem;
+	--wi-tall: 11rem;
+}
+
+/* Base */
+
+body {
+	background: var(--scale-page);
+	color: var(--scale-text);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	line-height: 1.5;
+	margin: 0;
+	padding: 1rem 1.25rem;
+}
+h1 {
+	font-size: 1.5rem;
+	line-height: 1.25;
+	margin: 0;
+}
+h2 {
+	font-size: 1.125rem;
+	margin: 0;
+}
+h3 {
+	font-size: 1rem;
+	margin: 0;
+}
+p {
+	margin: 0;
+	max-width: 72ch;
+}
+ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+button,
+select {
+	background: var(--scale-raised);
+	border: var(--wi-control);
+	border-radius: 0.5rem;
+	box-sizing: border-box;
+	color: var(--scale-text);
+	font: inherit;
+	max-width: 100%;
+	min-height: var(--wi-target);
+	padding: 0.25rem 0.75rem;
+}
+input {
+	accent-color: var(--scale-accent-fill);
+	flex: none;
+	height: 1.25rem;
+	margin: 0;
+	width: 1.25rem;
+}
+
+/* Layout */
+
+header,
+main,
+main section {
+	display: grid;
+	gap: var(--wi-space);
+	grid-template-columns: minmax(0, 1fr);
+}
+main {
+	gap: 1.5rem;
+	margin-block: 1rem;
+}
+.gallery {
+	display: grid;
+	gap: var(--wi-space);
+	grid-auto-flow: dense;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wi-wide)), 1fr));
+}
+.mine,
+.settings {
+	align-content: start;
+	display: grid;
+	gap: var(--wi-space);
+}
+.fields {
+	display: grid;
+	gap: var(--wi-space);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+}
+.row {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem var(--wi-space);
+}
+
+/* The arrows are places on the screen, which no language turns over. */
+.moves {
+	direction: ltr;
+}
+
+/* Components */
+
+.note {
+	color: var(--scale-muted);
+}
+.strong {
+	font-weight: 600;
+}
+.strong:empty {
+	position: absolute;
+}
+.card {
+	background: var(--scale-card);
+	border: var(--wi-line);
+	border-radius: 0.75rem;
+	display: grid;
+	gap: var(--wi-space);
+	grid-template-columns: minmax(0, 1fr);
+	padding: 1rem;
+}
+.gallery .card {
+	grid-template-rows: auto 1fr auto;
+}
+/* The desktop behind a preview, so a translucent ground shows as one. */
+.preview {
+	align-items: center;
+	background: linear-gradient(135deg, var(--scale-accent-soft), var(--scale-separator));
+	border-radius: 0.5rem;
+	display: flex;
+	height: var(--wi-tall);
+	justify-content: center;
+	padding: 0.75rem;
+}
+.preview svg {
+	max-height: 100%;
+	max-width: 100%;
+}
+.widget-note {
+	font-family: inherit;
+	overflow-wrap: break-word;
+}
+.switches {
+	display: grid;
+	gap: 0.25rem;
+}
+.switch {
+	align-items: center;
+	display: flex;
+	gap: var(--wi-space);
+	min-height: var(--wi-target);
+}
+.field {
+	align-content: end;
+	display: grid;
+	gap: 0.25rem;
+}
+.field select {
+	width: 100%;
+}
+.move {
+	min-width: var(--wi-target);
+	padding: 0.25rem;
+}
+.move svg {
+	display: block;
+	height: 1.25rem;
+	margin: auto;
+	width: 1.25rem;
+}
+.primary {
+	background: var(--scale-accent-fill);
+	border-color: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
+}
+
+/* Room for a wide widget over two columns, its small texts at their real size. */
+@media (min-width: 40rem) {
+	.gallery .wide {
+		grid-column: span 2;
+	}
+}
+
+/* Wide enough for the preview beside its settings. */
+@media (min-width: 46rem) {
+	.mine .card {
+		grid-template-columns: var(--wi-wide) minmax(0, 1fr);
+	}
+	.mine .preview {
+		height: auto;
+		min-height: var(--wi-tall);
+	}
+}
+
+/* States, last so that they win */
+
+button:disabled {
+	background: var(--scale-surface);
+	border-color: var(--scale-separator);
+	color: var(--scale-muted);
+}
+[hidden] {
+	display: none;
+}
+:focus-visible {
+	outline: 0.1875rem solid var(--scale-text);
+	outline-offset: 0.125rem;
+}

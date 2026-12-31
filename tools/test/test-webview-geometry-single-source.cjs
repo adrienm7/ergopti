@@ -250,6 +250,7 @@ const MACOS_MODULES = {
 	home_row: 'tap_hold/ui/home_row.lua',
 	keyboards_editor: 'tap_hold/ui/keyboards_editor.lua',
 	learned_words: 'dictionary/engine/learned_words_window.lua',
+	widgets: 'metrics/ui/widgets/window.lua',
 	gif_search: 'keyboard/engine/gifs/window.lua',
 	shortcut_sequences_editor: 'shortcuts/ui/sequences_editor.lua',
 	action_picker: 'shortcuts/ui/action_picker/init.lua',
@@ -416,6 +417,7 @@ const WINDOWS_APPS = {
 	clipboard_history: hosted('clipboard/ui/clipboard_history.ahk', '"clipboard_history"'),
 	home_row: hosted('tap_hold/ui/home_row_window.ahk', 'WindowApp.HOME_ROW'),
 	learned_words: hosted('dictionary/engine/learned_words_window.ahk', '"learned_words"'),
+	widgets: hosted('metrics/ui/widgets/window.ahk', '"widgets"'),
 	gif_search: hosted('keyboard/engine/gifs/window.ahk', 'WindowApp.GIF_SEARCH'),
 	shortcut_sequences_editor: hosted(
 		'shortcuts/ui/sequences_editor.ahk',

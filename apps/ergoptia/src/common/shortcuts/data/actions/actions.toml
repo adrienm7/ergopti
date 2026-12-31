@@ -1482,6 +1482,14 @@ platform = "all"
 # The words the computer learned (common/ui/learned_words).
 platform = "all"
 
+[sg_actions.widgets]
+# The widgets of the desktop (common/ui/widgets): added, set and placed in one window.
+platform = "all"
+
+[sg_actions.widgets_toggle]
+# Shows every widget of the desktop, or hides them; without any, opens their window.
+platform = "all"
+
 [sg_actions.gif_search]
 # The search of GIFs and memes (common/ui/gif_search): off until turned on in its page.
 platform = "all"
@@ -2377,6 +2385,8 @@ items = [
     "emoji_picker",
     "leave_text_alone",
     "learned_words",
+    "widgets",
+    "widgets_toggle",
     "gif_search",
     "clipboard_history",
     "take_note",

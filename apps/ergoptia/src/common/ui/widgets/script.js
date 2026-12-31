@@ -1,0 +1,356 @@
+// common/ui/widgets/script.js
+
+/**
+ * ==============================================================================
+ * MODULE: Desktop Widgets Page
+ * DESCRIPTION:
+ * The widgets on the desktop with the settings of each, and the gallery of those that
+ * can be added. The host owns them: the page sends one message per change and draws the
+ * state the host answers with (metrics/engine/widgets/widget_session.lua, and
+ * metrics/ui/widgets/window.ahk on Windows).
+ *
+ * FEATURES & RATIONALE:
+ * 1. A preview is the drawing the desktop gets, made by the same engine from the same
+ *    figures: nothing here counts or draws a widget of its own.
+ * 2. Everything the mouse does on the desktop has a control here: the place, the size
+ *    and the removal, so the keyboard is enough.
+ * 3. A state arrives at each read of the statistics: a card is made once and only its
+ *    values change, so a menu that is open or focused stays so.
+ * ==============================================================================
+ */
+'use strict';
+{
+	const NOTICES = Object.freeze({ added: 'widgets.added', removed: 'widgets.removed' });
+	const STATES = Object.freeze({
+		off: 'widgets.state_off',
+		loading: 'widgets.state_loading',
+		unreadable: 'widgets.state_unreadable'
+	});
+	/** The name of a kind of widget; the metric when it is what tells it apart. */
+	const NAMES = Object.freeze({
+		speed: 'widgets.metric_speed',
+		live: 'widgets.name_live',
+		figure: 'widgets.name_figure',
+		goal: 'widgets.name_goal',
+		run: 'widgets.run',
+		bars: 'widgets.name_bars',
+		curve: 'widgets.name_curve',
+		calendar: 'widgets.name_calendar',
+		hours: 'widgets.hours_title',
+		records: 'widgets.records',
+		applications: 'widgets.ranking_applications',
+		shortcuts: 'widgets.ranking_shortcuts',
+		tap_hold: 'widgets.split',
+		words: 'widgets.ranking_words'
+	});
+	const HUES = Object.freeze({
+		red: 'hs_config.color_red',
+		orange: 'hs_config.color_orange',
+		amber: 'widgets.hue_amber',
+		yellow: 'hs_config.color_yellow',
+		lime: 'hs_config.color_lime',
+		green: 'hs_config.color_green',
+		teal: 'hs_config.color_turquoise',
+		cyan: 'hs_config.color_cyan',
+		sky: 'widgets.hue_sky',
+		blue: 'hs_config.color_blue',
+		indigo: 'hs_config.color_indigo',
+		purple: 'hs_config.color_purple',
+		fuchsia: 'widgets.hue_fuchsia',
+		pink: 'hs_config.color_pink',
+		stone: 'widgets.hue_stone'
+	});
+	/** The arrow of each move, pointing up and turned. */
+	const MOVES = Object.freeze({ left: -90, up: 0, down: 180, right: 90 });
+	const MINUTES = 60;
+	/** The width, in the engine's units, over which a widget takes two columns of the gallery. */
+	const WIDE = 2000;
+	const DARK = window.matchMedia('(prefers-color-scheme: dark)');
+	const CONTRAST = window.matchMedia('(prefers-contrast: more), (forced-colors: active)');
+
+	const post = makeHostBridge('widgets_bridge');
+	const $ = (id) => document.getElementById(id);
+	let state = null;
+	/** The cards on the page, by the id of their widget and by the kind they offer. */
+	const cards = { mine: new Map(), gallery: new Map() };
+
+	const send = (action, more = {}) => post({ session: state.session, action, ...more });
+
+	/** The active locale's text of a key, its {names} filled in. */
+	function t(key, values = {}) {
+		const text = (window._i18n_strings || {})[key] || key;
+		return text.replace(/\{(\w+)\}/g, (whole, name) => String(values[name] ?? whole));
+	}
+
+	function make(name, properties = {}, ...children) {
+		const made = Object.assign(document.createElement(name), properties);
+		made.append(...children);
+		return made;
+	}
+
+	const appearance = () => (CONTRAST.matches ? 'contrast' : DARK.matches ? 'dark' : 'light');
+
+	function paint(card, of) {
+		const look = appearance();
+		window.paintWidget(card.preview, of.drawing, of[look], of.ground[look]);
+	}
+
+	const percent = (n) => t('widgets.percent', { n });
+
+	/** A goal as the widget writes it: a time counts in minutes. */
+	function goalText(goal, metric) {
+		if (metric === 'clean') return percent(goal);
+		if (metric !== 'time') return goal.toLocaleString(document.documentElement.lang || undefined);
+		if (goal < MINUTES) return t('widgets.minutes', { n: goal });
+		const [h, m] = [Math.floor(goal / MINUTES), goal % MINUTES];
+		if (m === 0) return t('widgets.whole_hours', { h });
+		return t('widgets.hours', { h, m: String(m).padStart(2, '0') });
+	}
+
+	/** What each setting offers, for a widget and its kind. */
+	const FIELDS = Object.freeze([
+		{
+			id: 'metric',
+			label: 'widgets.field_metric',
+			offers: (_, kind) => kind.metrics,
+			name: (metric) => t(`widgets.metric_${metric}`)
+		},
+		{
+			id: 'days',
+			label: 'widgets.field_days',
+			offers: (_, kind) => (kind.has_days ? state.periods : []),
+			name: (days) => t(`widgets.period_${days}`)
+		},
+		{
+			id: 'goal',
+			label: 'widgets.field_goal',
+			offers: ({ goals }, kind) => (kind.has_goal ? goals : []),
+			name: (goal, { metric }) => goalText(goal, metric)
+		},
+		{
+			id: 'hue',
+			label: 'hs_config.label_color',
+			offers: () => state.hues,
+			name: (hue) => t(HUES[hue])
+		},
+		{
+			id: 'size',
+			label: 'widgets.field_size',
+			offers: (_, kind) => kind.sizes,
+			name: (size) => size.replace('x', ' × ')
+		},
+		{
+			id: 'scale',
+			label: 'widgets.field_scale',
+			offers: () => state.scales,
+			name: percent
+		},
+		{
+			id: 'opacity',
+			label: 'widgets.field_opacity',
+			offers: () => state.opacities,
+			name: percent
+		}
+	]);
+
+	/** Writes what a setting offers and the one chosen, touching nothing that is the same. */
+	function fill(select, field, widget, kind) {
+		const offers = field.offers(widget, kind);
+		select.parentElement.hidden = offers.length < 2;
+		const texts = offers.map((offer) => field.name(offer, widget));
+		const mark = JSON.stringify([offers, texts]);
+		if (select.dataset.offers !== mark) {
+			select.dataset.offers = mark;
+			select.replaceChildren(
+				...offers.map((offer, i) => make('option', { value: String(offer), textContent: texts[i] }))
+			);
+		}
+		select.value = String(widget[field.id]);
+	}
+
+	function arrow(degrees) {
+		const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		svg.setAttribute('viewBox', '0 0 20 20');
+		svg.setAttribute('aria-hidden', 'true');
+		const path = document.createElementNS(svg.namespaceURI, 'path');
+		path.setAttribute('d', 'M10 17V4M4.5 9.5 10 4l5.5 5.5');
+		path.setAttribute('transform', `rotate(${degrees} 10 10)`);
+		for (const [key, value] of Object.entries({
+			fill: 'none',
+			stroke: 'currentColor',
+			'stroke-width': '2',
+			'stroke-linecap': 'round',
+			'stroke-linejoin': 'round'
+		}))
+			path.setAttribute(key, value);
+		svg.append(path);
+		return svg;
+	}
+
+	/** The card of a widget on the desktop, with a control for each of its settings. */
+	function mineCard(widget) {
+		const { id } = widget;
+		const name = t(NAMES[widget.kind]);
+		const title = make('h3', { textContent: name, id: `widget-${id}` });
+		const selects = Object.fromEntries(
+			FIELDS.map((field) => {
+				const select = make('select');
+				select.addEventListener('change', () =>
+					send('set', { id, field: field.id, value: select.value })
+				);
+				return [field.id, select];
+			})
+		);
+		const above = make('input', { type: 'checkbox' });
+		above.addEventListener('change', () =>
+			send('set', { id, field: 'above', value: above.checked ? '1' : '0' })
+		);
+		const moves = Object.entries(MOVES).map(([way, degrees]) => {
+			const button = make('button', { type: 'button', className: 'move' }, arrow(degrees));
+			button.setAttribute('aria-label', t(`widgets.move_${way}`));
+			button.addEventListener('click', () => send('move', { id, field: way }));
+			return button;
+		});
+		const move = make('div', { className: 'row moves' }, ...moves);
+		move.setAttribute('role', 'group');
+		move.setAttribute('aria-label', t('widgets.field_move'));
+		const remove = make('button', { type: 'button', textContent: t('button.remove') });
+		remove.setAttribute('aria-label', `${t('button.remove')} : ${name}`);
+		remove.addEventListener('click', () => send('remove', { id }));
+		const preview = make('div', { className: 'preview' });
+		const settings = make(
+			'div',
+			{ className: 'settings' },
+			title,
+			make(
+				'div',
+				{ className: 'fields' },
+				...FIELDS.map((field) =>
+					make(
+						'label',
+						{ className: 'field' },
+						make('span', { textContent: t(field.label) }),
+						selects[field.id]
+					)
+				)
+			),
+			make(
+				'label',
+				{ className: 'switch' },
+				above,
+				make('span', { textContent: t('widgets.field_above') })
+			),
+			make('div', { className: 'row' }, move, remove)
+		);
+		const item = make('li', { className: 'card' }, preview, settings);
+		item.setAttribute('aria-labelledby', title.id);
+		return { item, preview, selects, above, remove };
+	}
+
+	/** The card of a kind the gallery offers. */
+	function galleryCard(kind) {
+		const name = t(NAMES[kind.id]);
+		const add = make('button', {
+			type: 'button',
+			className: 'primary',
+			textContent: t('learned_words.add')
+		});
+		add.setAttribute('aria-label', `${t('learned_words.add')} : ${name}`);
+		add.addEventListener('click', () => send('add', { field: kind.id }));
+		const preview = make('div', { className: 'preview' });
+		const words = make('div', {}, make('h3', { textContent: name }));
+		if (kind.private)
+			words.append(make('p', { className: 'note', textContent: t('widgets.private_note') }));
+		const isWide = kind.drawing.w > WIDE;
+		const item = make('li', { className: isWide ? 'card wide' : 'card' }, preview, words, add);
+		return { item, preview, add };
+	}
+
+	/** Keeps one card for each entry of a list, in its order. */
+	function keep(list, entries, idOf, create) {
+		const held = cards[list];
+		const wanted = new Set(entries.map(idOf));
+		for (const [id, card] of held) {
+			if (wanted.has(id)) continue;
+			card.item.remove();
+			held.delete(id);
+		}
+		for (const entry of entries) {
+			if (held.has(idOf(entry))) continue;
+			const card = create(entry);
+			held.set(idOf(entry), card);
+			$(list).append(card.item);
+		}
+		return held;
+	}
+
+	function draw() {
+		const problem = STATES[state.state];
+		$('state').textContent = problem ? t(problem) : '';
+		$('state').hidden = !problem;
+		const nothing = state.widgets.length === 0;
+		$('none').hidden = !nothing;
+		$('switches').hidden = nothing;
+		for (const id of ['hidden', 'locked', 'discreet']) $(id).checked = state[id];
+		$('full').hidden = !state.is_full;
+		$('full').textContent = t('widgets.full', { n: state.widgets.length });
+
+		const kinds = new Map(state.kinds.map((kind) => [kind.id, kind]));
+		const mine = keep('mine', state.widgets, ({ id }) => id, mineCard);
+		for (const widget of state.widgets) {
+			const card = mine.get(widget.id);
+			for (const field of FIELDS)
+				fill(card.selects[field.id], field, widget, kinds.get(widget.kind));
+			card.above.checked = widget.above;
+			paint(card, widget);
+		}
+		const gallery = keep('gallery', state.kinds, ({ id }) => id, galleryCard);
+		for (const kind of state.kinds) {
+			const card = gallery.get(kind.id);
+			card.add.disabled = state.is_full;
+			paint(card, kind);
+		}
+	}
+
+	/** The host's state: { state: the JSON the engine wrote }. */
+	window.receiveWidgets = (message) => {
+		const next = JSON.parse(message.state);
+		if (state && next.session !== state.session) return;
+		const removed = [...$('mine').children].findIndex((item) =>
+			item.contains(document.activeElement)
+		);
+		state = next;
+		draw();
+		// A widget that is gone hands the focus to the one that took its place.
+		if (removed >= 0 && !$('mine').contains(document.activeElement)) {
+			const left = state.widgets[Math.min(removed, state.widgets.length - 1)];
+			(left ? cards.mine.get(left.id).remove : $('close')).focus();
+		}
+		const notice = NOTICES[state.notice];
+		if (notice) $('status').textContent = t(notice);
+	};
+
+	for (const id of ['hidden', 'locked', 'discreet'])
+		$(id).addEventListener('change', () =>
+			send('all', { field: id, value: $(id).checked ? '1' : '0' })
+		);
+	for (const look of [DARK, CONTRAST])
+		look.addEventListener('change', () => {
+			if (state) draw();
+		});
+	const close = () => post({ action: 'cancel', session: state ? state.session : '' });
+	$('close').addEventListener('click', close);
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && !event.isComposing) close();
+	});
+	// The names of a card are written once: another language makes the cards again.
+	document.addEventListener('i18n:applied', () => {
+		if (!state) return;
+		for (const [list, held] of Object.entries(cards)) {
+			held.clear();
+			$(list).replaceChildren();
+		}
+		draw();
+	});
+	post('ready');
+}

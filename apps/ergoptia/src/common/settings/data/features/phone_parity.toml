@@ -969,6 +969,14 @@ ios = { status = "have", evidence = "ios/shared/Look.swift#case .quiet" }
 android = { status = "have", evidence = "android/WordsPage.java#Shared.Texts.WORDS_SEARCH" }
 ios = { status = "have", evidence = "ios/app/LearnedView.swift#LearnedView" }
 
+[rules."sg_actions.widgets"]
+android = { status = "could", reason = "Widgets of the home screen, from the statistics the keyboard keeps." }
+ios = { status = "could", reason = "Widgets of the Home Screen, from the statistics the keyboard keeps." }
+
+[rules."sg_actions.widgets_toggle"]
+android = { status = "cannot", reason = "The home screen belongs to the launcher: only the user adds a widget to it or takes one away." }
+ios = { status = "cannot", reason = "The Home Screen belongs to iOS: only the user adds a widget to it or takes one away." }
+
 [rules."sg_actions.gif_search"]
 android = { status = "have", evidence = "android/Web.java#static boolean on(SharedPreferences p)" }
 ios = { status = "could", reason = "A page of the keyboard that searches GIPHY and Klipy with the user's own key, once « Full Access » is on." }

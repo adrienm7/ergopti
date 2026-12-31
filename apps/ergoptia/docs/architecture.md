@@ -97,6 +97,7 @@ graph TD
         LINUX_tray_check_ports["TrayCheckPorts.lua"]
         LINUX_user_hotstring_destination["UserHotstringDestination.lua"]
         LINUX_wayland_selection_counter["WaylandSelectionCounter.lua"]
+        LINUX_widget_surface["WidgetSurface.lua"]
         LINUX_window_placement["WindowPlacement.lua"]
         LINUX_window_switch["WindowSwitch.lua"]
         LINUX_window_switch_worker["WindowSwitchWorker.lua"]
@@ -237,6 +238,7 @@ graph TD
         MACOS_volumes["Volumes.lua"]
         MACOS_webview_channel["WebviewChannel.lua"]
         MACOS_webview_result["WebviewResult.lua"]
+        MACOS_widget_surface["WidgetSurface.lua"]
         MACOS_write_lock_path["WriteLockPath.lua"]
     end
 
@@ -305,6 +307,7 @@ graph TD
         WINDOWS_vendor_program["VendorProgram.ahk"]
         WINDOWS_virtual_desktops["VirtualDesktops.ahk"]
         WINDOWS_webview_profiles["WebviewProfiles.ahk"]
+        WINDOWS_widget_surface["WidgetSurface.ahk"]
         WINDOWS_wifi_probe["WifiProbe.ahk"]
         WINDOWS_window_cycle["WindowCycle.ahk"]
     end

@@ -32,6 +32,11 @@ local RADIUS = 220
 local TITLE_TALL = 135
 local SMALL_TALL = 125
 local LINE = 180
+-- What the letters take of the box of a text, where they stand in it, in percent, and how
+-- small those of a note may be.
+local LETTERS = 90
+local BASELINE = 82
+local LEAST_NOTE = 70
 local WEEK = 7
 local HOURS = 24
 local FULL_TURN = 360
@@ -46,7 +51,9 @@ local NO_TEXT = ""
 --- @field w integer
 --- @field h integer
 --- @field color string The name of a role.
---- @field size integer The rounding of a box, the height of a text, the thickness of a ring or a line.
+--- @field size integer The rounding of a box, the size of a text's letters, the thickness of a ring or a line.
+--- @field least integer How small the letters may be made so the text stays in its box.
+--- @field foot integer Where the letters of a text of one line stand, from the top of the drawing.
 --- @field text string
 --- @field align string "start", "center" or "end".
 --- @field strong boolean A text in bold.
@@ -99,7 +106,8 @@ end
 local function shape(kind, x, y, w, h, color, size)
 	local points = {} --- @type list<integer>
 	local made = { kind = kind, x = x, y = y, w = w, h = h, color = color, size = size, text = NO_TEXT, align = "start",
-		strong = false, turn = 0, sweep = 0, points = points } --- @type Shape
+		strong = false, turn = 0, sweep = 0, least = 0, foot = 0,
+		points = points } --- @type Shape
 	return made
 end
 
@@ -125,7 +133,8 @@ end
 --- @param strong boolean
 local function write(drawing, x, y, w, h, color, text, align, strong)
 	if text == NO_TEXT then return end
-	local made = shape("text", x, y, w, h, color, h)
+	local made = shape("text", x, y, w, h, color, Host.divide(h * LETTERS, 100))
+	made.foot = y + Host.divide(h * BASELINE, 100)
 	made.text = text
 	made.align = align
 	made.strong = strong
@@ -142,6 +151,7 @@ end
 --- @param text string
 local function note(drawing, x, y, w, h, color, text)
 	local made = shape("note", x, y, w, h, color, SMALL_TALL)
+	made.least = LEAST_NOTE
 	made.text = text
 	Host.add(drawing.shapes, made)
 end
@@ -203,6 +213,13 @@ local function fill_one(text, name, value)
 	Host.add(values, name)
 	Host.add(values, value)
 	return Host.fill(text, values)
+end
+
+--- @param count integer
+--- @return string
+local function days_text(count)
+	if count == 1 then return Host.text("widgets.run_day") end
+	return fill_one(Host.text("widgets.run_days"), "n", grouped(count))
 end
 
 --- A figure as it is written: « 2 h 08 » for a time, « 96 % » for a share.
@@ -512,7 +529,7 @@ local function draw_run(drawing, ask, facts)
 	local longest = Figures.longest_run(facts.days, ask.metric, ask.goal)
 	local room = drawing.w - PAD - PAD
 	head(drawing, Host.text("widgets.run"), NO_TEXT)
-	local text = fill_one(Host.text("widgets.run_days"), "n", grouped(count))
+	local text = days_text(count)
 	local best = fill_one(Host.text("widgets.run_longest"), "n", grouped(longest))
 	local tall = 250
 	if ask.rows > 1 then tall = 380 end
@@ -740,8 +757,7 @@ local function draw_records(drawing, ask, facts)
 	Host.add(names, name_of("words"))
 	Host.add(values, M.written("words", Figures.largest(Figures.series(facts.days, count, "words"))))
 	Host.add(names, Host.text("widgets.run"))
-	Host.add(values, fill_one(Host.text("widgets.run_days"), "n",
-		grouped(Figures.longest_run(facts.days, ask.metric, ask.goal))))
+	Host.add(values, days_text(Figures.longest_run(facts.days, ask.metric, ask.goal)))
 	local said = NO_TEXT
 	for i = 1, 3 do
 		local y = top + (i - 1) * step
@@ -890,7 +906,8 @@ local function shape_json(made)
 	if made.strong then strong = "true" end
 	return "{" .. text_field("kind", made.kind) .. number_field("x", made.x) .. number_field("y", made.y)
 		.. number_field("w", made.w) .. number_field("h", made.h) .. text_field("color", made.color)
-		.. number_field("size", made.size) .. text_field("text", made.text) .. text_field("align", made.align)
+		.. number_field("size", made.size) .. number_field("least", made.least) .. number_field("foot", made.foot)
+		.. text_field("text", made.text) .. text_field("align", made.align)
 		.. "\"strong\":" .. strong .. "," .. number_field("turn", made.turn) .. number_field("sweep", made.sweep)
 		.. "\"points\":[" .. Host.join(points, ",") .. "]}"
 end

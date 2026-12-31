@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Private Read Tests
 ; DESCRIPTION:
-; The reads only one window asks for: a chosen range, the layout studio's counts
-; and the hotstrings used. Each is handed over once and its file removed; the
-; worker behind it may still be saving its image.
+; The reads only one window asks for: a chosen range, the layout studio's counts,
+; the hotstrings used and what the desktop widgets show. Each is handed over once and
+; its file removed; the worker behind it may still be saving its image.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -15,16 +15,17 @@
 
 global _PFP_QUERY := Map("start_date", "2026-03-01", "end_date", "2026-03-04", "apps", ["a.exe", "é"])
 
-; The three requests, by the key of their job.
+; The four requests, by the key of their job.
 _PFP_Ask(Kind, Home, Listener := unset) {
 	Listen := IsSet(Listener) ? Listener : Home.Listen
 	switch Kind {
 		case "range": return KLPF_RequestRange("typing", Home.Root, _PFP_QUERY, 3, Listen)
 		case "studio": return KLPF_RequestStudio(Home.Root, Listen)
+		case "widgets": return KLPF_RequestWidgets(Home.Root, "days:730 hours:30", "2026-03-04", Listen)
 		default: return KLPF_RequestHotstringUsage(Home.Root, _PFP_QUERY, Listen)
 	}
 }
-global _PFP_LABELS := Map("studio", "Studio", "usage", "hotstring usage")
+global _PFP_LABELS := Map("studio", "Studio", "usage", "hotstring usage", "widgets", "desktop widgets")
 
 ; The reader's logged lines, the product's name left out.
 _PFP_Logged(Home) => RegExReplace(PrefetchHome_Logged(Home), "\w+ Studio", "Studio")
@@ -44,7 +45,7 @@ _PFP_Arguments(Home) {
 	for Value in KLW_TimingValues()
 		Timings .= Value . " "
 	Extra := '2026-03-01 2026-03-04 ["a.exe","é"] '
-	for Kind, Rest in Map("range", Extra, "studio", "", "usage", Extra) {
+	for Kind, Rest in Map("range", Extra, "studio", "", "usage", Extra, "widgets", "days:730 hours:30 2026-03-04 ") {
 		AssertEqual(1, _PFP_Ask(Kind, Home))
 		Job := KLPFWorker.jobs[Kind . ":typing"], Spawn := Home.Spawns[A_Index]
 		Text := ""
@@ -77,7 +78,7 @@ _PFP_Refusals(Home) {
 	AssertEqual("0 0 0 failed:|failed:|failed:", KLPF_RequestRange("apps", Home.Root, _PFP_QUERY, 0, Home.Listen) . " " . KLPF_RequestRange("typing", "", _PFP_QUERY, 0, Home.Listen) . " "
 		. KLPF_RequestRange("typing", Home.Root, "text", 0, Home.Listen) . " " . PrefetchHome_Heard(Home))
 	AssertEqual("0 0 failed:", KLPF_RequestStudio("", Home.Listen) . " " . KLPF_RequestStudio(Home.Root, "nobody") . " " . PrefetchHome_Heard(Home))
-	for Kind in ["range", "studio", "usage"] {
+	for Kind in ["range", "studio", "usage", "widgets"] {
 		Suspend(true)
 		try AssertEqual("0 canceled: the driver was paused", _PFP_Ask(Kind, Home) . " " . PrefetchHome_Heard(Home) . " " . KLPF_LastCancelReason())
 		finally Suspend(false)
@@ -97,7 +98,7 @@ _PFP_Starts(Home) {
 	Refuse(*) {
 		throw Error("never")
 	}
-	for Kind in ["range", "studio", "usage"] {
+	for Kind in ["range", "studio", "usage", "widgets"] {
 		Name := Kind = "range" ? "selected-range" : "the " . _PFP_LABELS[Kind]
 		Home.Start := false
 		AssertEqual("0 failed: ", _PFP_Ask(Kind, Home) . " " . PrefetchHome_Heard(Home) . " " . PrefetchHome_Jobs())
@@ -179,7 +180,7 @@ _PFP_Range(Home) {
 Test("Private reads: a range hands its file over to the page (private-read-range)", PrefetchHome_Run.Bind(_PFP_Range))
 
 _PFP_Watched(Home) {
-	for Kind in ["studio", "usage"] {
+	for Kind in ["studio", "usage", "widgets"] {
 		Home.Watches := []
 		AssertEqual("1 1", _PFP_Ask(Kind, Home) . " " . Home.Watches.Length)
 		Key := Kind . ":typing", Job := KLPFWorker.jobs[Key], Tick := Home.Watches[1][1], Done := Home.Spawns[Home.Spawns.Length].Done
@@ -240,7 +241,7 @@ Test("Private reads: without a watch the worker's end answers (private-read-unwa
 _PFP_StageHeld(Home) {
 	KLPFWorker.generation := 40
 	Names := Map()
-	for Kind in ["studio", "usage"] {
+	for Kind in ["studio", "usage", "widgets"] {
 		_PFP_Ask(Kind, Home), Names[Kind] := RegExReplace(KLPFWorker.jobs[Kind . ":typing"]["stage"], "\.\d+\.json$"), KLPF_CancelAll()
 		PrefetchHome_Heard(Home), Next := Names[Kind] . "." . KLPFWorker.generation + 1 . ".json"
 		FileAppend("held", Next)

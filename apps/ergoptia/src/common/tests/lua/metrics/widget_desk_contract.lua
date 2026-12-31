@@ -1,0 +1,132 @@
+--- common/tests/lua/metrics/widget_desk_contract.lua
+
+--- The desk of the desktop widgets plays every story of
+--- common/tests/corpus/metrics/widget_desk_vectors.json: what it reads, shows, closes,
+--- writes and tells, turn after turn. The desk of Windows plays the same stories.
+local Json = require("core.text.engine.json")
+local Board = require("metrics.engine.widgets.widget_board")
+local Desk = require("metrics.engine.widgets.widget_desk")
+local Host = require("metrics.engine.widgets.widget_host")
+local NativePath = require("core.fs.engine.native_path")
+local shared = debug.getinfo(1, "S").source:gsub("^@", "")
+for _ = 1, 4 do shared = assert(NativePath.dirname(shared)) end
+
+local M = {}
+
+--- What the system of a story does: every call of the desk is one line of the log.
+local function system(story, document)
+	local world = { log = {}, now = 0, env = {}, asked = nil }
+	for name, value in pairs(document.env) do world.env[name] = value end
+	local function note(text) world.log[#world.log + 1] = text end
+	world.ports = {
+		read = function() return story.start end,
+		write = function() note("write") return world.env.writes end,
+		screens = function()
+			local out = {}
+			for i, name in ipairs(world.env.screens) do
+				local s = document.screens[name]
+				out[i] = { name = name, zoom = s.zoom, area = { x = s.x, y = s.y, w = s.w, h = s.h } }
+			end
+			return out
+		end,
+		show = function(id, spec)
+			note(("show %d at %d,%d,%d,%d %s %d%s%s"):format(id, spec.area.x, spec.area.y, spec.area.w, spec.area.h, spec.colors.ink,
+				spec.ground, spec.above and " above" or "", spec.locked and " locked" or ""))
+			if world.env.refused == id then error("no window") end
+		end,
+		close = function(id) note("close " .. id) end,
+		appearance = function() return world.env.appearance end,
+		is_on = function() return world.env.is_on end,
+		query = function(statements, done)
+			local names = {}
+			for i, statement in ipairs(statements) do names[i] = statement:match("%-%- (.-)\n") end
+			note("query " .. table.concat(names, " "))
+			world.asked = { count = #statements, done = done }
+		end,
+		typed = function() return world.env.typed end,
+		live = function() return world.env.live end,
+		is_shared = function() return world.env.is_shared end,
+		language = function() return world.env.language end,
+		now_ms = function() return world.now end,
+		today = function() return world.env.day, 4 end,
+		shortcut = function(stored) return stored end,
+		application = function(stored) return stored end,
+	}
+	return world
+end
+
+--- Plays one step.
+local function play(desk, world, step)
+	local id, a, b = step.id or 0, step.a or "", step.b or ""
+	if step.act == "tick" then desk:tick()
+	elseif step.act == "toggle" then return tostring(desk:toggle())
+	elseif step.act == "follow" then desk:follow(function() world.log[#world.log + 1] = "tell" end)
+	elseif step.act == "leave" then desk:follow(nil)
+	elseif step.act == "answer" then
+		local answers = {}
+		for i = 1, world.asked.count do answers[i] = "[]" end
+		world.asked.done(answers)
+	elseif step.act == "fail" then world.asked.done(nil)
+	elseif step.act == "drag" then
+		local at = desk:moving(id, tonumber(a), tonumber(b))
+		return at and at.x .. "," .. at.y or ""
+	elseif step.act == "drop" then desk:dropped(id, tonumber(a), tonumber(b))
+	elseif step.act == "stretch" then desk:stretched(id, tonumber(a), tonumber(b))
+	else return desk:act(step.act, id, a, b) end
+	return ""
+end
+
+--- Plays a story and hands each step what it did.
+--- @param story table
+--- @param document table The whole file.
+--- @param each function (index, step, log, answer, is_visible)
+function M.play(story, document, each)
+	local world = system(story, document)
+	local statement = Desk.statement
+	-- The queries have their own tests: here a name is enough.
+	Desk.statement = function(need) return "-- " .. need.what .. ":" .. need.days .. "\n" end
+	local desk = Desk.new(world.ports, document.timings, function() world.log[#world.log + 1] = "change" end)
+	local ok, failure = pcall(function()
+		for index, step in ipairs(story.steps) do
+			world.log, world.now = {}, step.now or world.now
+			for name, value in pairs(step.env or {}) do world.env[name] = value end
+			local answer = play(desk, world, step)
+			each(index, step, world.log, answer, desk:is_visible())
+		end
+	end)
+	Desk.statement = statement
+	if not ok then error(failure, 0) end
+	return Board.text(desk.owner.board)
+end
+
+function M.document()
+	local handle = assert(io.open(shared .. "/tests/corpus/metrics/widget_desk_vectors.json", "rb"))
+	local text = handle:read("*a")
+	handle:close()
+	return Json.decode(text)
+end
+
+--- @param helpers table The driver's test helpers.
+function M.run(helpers)
+	helpers.describe("the desk of the desktop widgets", function()
+		local document = M.document()
+		for _, story in ipairs(document.stories) do
+			helpers.it(story.name, function()
+				Host.set_texts(function(key) return key end)
+				local played = 0
+				local text = M.play(story, document, function(index, step, log, answer, is_visible)
+					local name = story.name .. ", step " .. index
+					helpers.assert_eq(table.concat(log, "\n"), table.concat(step.log, "\n"), name)
+					helpers.assert_eq(answer, step.answer, name)
+					helpers.assert_eq(is_visible, step.is_visible, name)
+					played = played + 1
+				end)
+				helpers.assert_eq(played, #story.steps)
+				helpers.assert_eq(text, story.text)
+				Host.set_texts(nil)
+			end)
+		end
+	end)
+end
+
+return M

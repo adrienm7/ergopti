@@ -262,10 +262,12 @@ _WPMWidget_NeutralCategory(category) {
     return WPMWidgetConst.NEUTRAL.Has(category)
 }
 
-; Whether a readout needs the ring: the floating widget or the notification-area
-; readout, which draw from the same keystrokes. Neither costs anything when off.
+; Whether a readout needs the ring: the floating widget, the notification-area
+; readout or a desktop widget of the live speed, which draw from the same
+; keystrokes. None costs anything when off.
 _WPMWidget_Collecting() {
 	return WPMWidget.visible || (IsSet(WPMTrayReadout) && WPMTrayReadout.running)
+		|| (IsSet(WidgetDesk) && WidgetDesk.IsLive)
 }
 
 ; Which sources still colour the readouts: each held for COLOR_HOLD_MS after

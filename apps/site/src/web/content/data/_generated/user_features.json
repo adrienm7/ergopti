@@ -11409,6 +11409,87 @@
 			}
 		},
 		{
+			"id": "desktop-widgets",
+			"module": "packages/services/metrics",
+			"category": "statistics",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "planned",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "planned",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Widgets on the desktop",
+					"summary": "Speed, a goal of the day, days in a row or favorite shortcuts stay in view on the desktop.",
+					"details": "None is there at first: they are added from a gallery that shows each with its real figures. The mouse or the keyboard places them, and they line up with one another. Each has its size, period, goal, color and opacity, under the windows or above them. They can be locked, hidden all at once, or hidden by themselves while the screen is shared. Everything comes from the statistics the computer already keeps.",
+					"keywords": [
+						"widgets",
+						"desktop",
+						"goal",
+						"statistics"
+					]
+				},
+				"fr": {
+					"name": "Des widgets sur le bureau",
+					"summary": "La vitesse, un objectif du jour, les jours de suite ou les raccourcis préférés restent visibles sur le bureau.",
+					"details": "Aucun n’est là au départ : ils s’ajoutent depuis une galerie qui montre chacun avec ses vrais chiffres. La souris ou le clavier les place, et ils s’alignent entre eux. Chacun a sa taille, sa période, son objectif, sa couleur et son opacité, sous les fenêtres ou au-dessus. Ils peuvent être verrouillés, masqués d’un coup, ou se masquer seuls pendant un partage d’écran. Tout vient des statistiques que l’ordinateur garde déjà.",
+					"keywords": [
+						"widgets",
+						"bureau",
+						"objectif",
+						"statistiques"
+					]
+				}
+			}
+		},
+		{
 			"id": "private-statistics",
 			"module": "packages/services/metrics",
 			"category": "statistics",
@@ -16603,6 +16684,7 @@
 						"keys-per-keyboard",
 						"remap-import",
 						"shortcut-sequences",
+						"desktop-widgets",
 						"typing-trainer"
 					]
 				},

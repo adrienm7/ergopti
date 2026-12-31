@@ -146,6 +146,7 @@ local function _manifest_metrics_rows(ctx, k)
 			return widget ~= nil and widget.uses_graph()
 		end,
 		-- Placing the widget by hand: the running widget's own runtime state.
+		desktop_widgets_visible = require("metrics.engine.widgets.widget_service").is_visible,
 		wpm_widget_editing     = function()
 			local widget = wpm_widget()
 			return widget ~= nil and type(widget.is_editing) == "function" and widget.is_editing() == true
@@ -344,7 +345,9 @@ local function _manifest_metrics_rows(ctx, k)
 		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
 			backup = vault("backup") },
 		filters = filter_port,
-		windows = { typing = open_window("metrics_typing"), apps = open_window("metrics_apps") },
+		windows = { typing = open_window("metrics_typing"), apps = open_window("metrics_apps"),
+			widgets = function() return require("metrics.ui.widgets.window").open() end },
+		widgets = { toggle = function() return require("metrics.ui.widgets.window").toggle() end },
 		wpm_widget = wpm_widget_port,
 		wpm_readout = { toggle = toggle_tray_readout, toggle_colors = toggle_tray_readout_colors },
 	})

@@ -3234,6 +3234,23 @@
 			"readable_when_off": true
 		},
 		{
+			"type": "command",
+			"id": "desktop_widgets_open",
+			"i18n": "menu.metrics.widgets",
+			"readable_when_off": true
+		},
+		{
+			"type": "check",
+			"id": "desktop_widgets_shown",
+			"i18n": "menu.metrics.widgets_shown",
+			"checked_when": [
+				"desktop_widgets_visible"
+			],
+			"disabled_when": [
+				"keystats_enabled"
+			]
+		},
+		{
 			"type": "---"
 		},
 		{

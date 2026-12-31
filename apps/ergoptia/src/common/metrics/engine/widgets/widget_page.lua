@@ -22,6 +22,12 @@ local Facts = require("metrics.engine.widgets.widget_facts")
 local M = {}
 
 local COMMA = ","
+local MARKS = "••••••"
+local MARKED = 5
+-- The drawings that show a period, and those that show a goal of the day: the others
+-- have no such setting.
+local OF_DAYS = "figure bars curve hours ranking split"
+local OF_GOAL = "goal run bars records dial"
 
 --- @param parts list<string>
 --- @return string
@@ -74,6 +80,16 @@ local function picture(widget, stats, mirrored)
 			.. pair("contrast", Host.digits(Board.ground(widget, "contrast"))) .. "}")
 end
 
+--- @param form string
+--- @param forms string
+--- @return string
+local function is_among(form, forms)
+	for _, one in ipairs(Host.split(forms, " ")) do
+		if one == form then return "true" end
+	end
+	return "false"
+end
+
 --- @param kind Kind
 --- @param stats Stats
 --- @param mirrored boolean
@@ -83,7 +99,8 @@ local function kind_text(kind, stats, mirrored)
 	for _, size in ipairs(kind.sizes) do
 		Host.add(sizes, Host.quote(Host.digits(size.columns) .. "x" .. Host.digits(size.rows)))
 	end
-	return "{" .. pair("id", Host.quote(kind.id)) .. COMMA .. pair("form", Host.quote(kind.form)) .. COMMA
+	return "{" .. pair("id", Host.quote(kind.id)) .. COMMA .. pair("has_days", is_among(kind.form, OF_DAYS)) .. COMMA
+		.. pair("has_goal", is_among(kind.form, OF_GOAL)) .. COMMA
 		.. pair("metrics", texts_of(kind.metrics)) .. COMMA .. pair("sizes", array_of(sizes)) .. COMMA
 		.. pair("private", boolean_of(kind.private)) .. COMMA .. picture(Board.fresh(kind, 0), stats, mirrored) .. "}"
 end
@@ -102,6 +119,27 @@ local function widget_text(widget, stats, mirrored)
 		.. pair("above", boolean_of(widget.above)) .. COMMA .. picture(widget, stats, mirrored) .. "}"
 end
 
+--- What the gallery shows a private kind with: marks, since its words are read only for
+--- a widget the user added.
+--- @param kind Kind
+--- @param stats Stats
+--- @return Stats
+local function sample(kind, stats)
+	local rows = {} --- @type list<list<string>>
+	for i = 1, MARKED do
+		local row = {} --- @type list<string>
+		Host.add(row, MARKS)
+		Host.add(row, Host.digits(MARKED + 1 - i))
+		Host.add(rows, row)
+	end
+	local made = Facts.nothing()
+	made.state = stats.state
+	made.weekday = stats.weekday
+	local need = { what = kind.needs, days = kind.days } --- @type Need
+	Facts.take(made, need, rows)
+	return made
+end
+
 --- Everything the page draws.
 --- @param board Board
 --- @param stats Stats
@@ -111,7 +149,11 @@ end
 --- @return string
 function M.state(board, stats, mirrored, session, notice)
 	local kinds = {} --- @type list<string>
-	for _, kind in ipairs(Catalogue.kinds()) do Host.add(kinds, kind_text(kind, stats, mirrored)) end
+	for _, kind in ipairs(Catalogue.kinds()) do
+		local shown = stats
+		if kind.private then shown = sample(kind, stats) end
+		Host.add(kinds, kind_text(kind, shown, mirrored))
+	end
 	local widgets = {} --- @type list<string>
 	for _, widget in ipairs(board.widgets) do Host.add(widgets, widget_text(widget, stats, mirrored)) end
 	return "{" .. pair("session", Host.quote(session)) .. COMMA .. pair("notice", Host.quote(notice)) .. COMMA

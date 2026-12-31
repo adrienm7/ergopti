@@ -238,6 +238,12 @@ global GESTURE_ACTIONS := Map(
 		"learned_words", {
 				Fn: (*) => LearnedWords_OpenWindow(),
 		},
+		"widgets", {
+				Fn: (*) => WidgetWindow_Open(),
+		},
+		"widgets_toggle", {
+				Fn: (*) => WidgetDesk_Toggle(),
+		},
 		"gif_search", {
 				Fn: (*) => GifSearch_OpenWindow(),
 		},

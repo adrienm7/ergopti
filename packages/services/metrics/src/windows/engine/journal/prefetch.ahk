@@ -397,7 +397,7 @@ KLPF_ReapOrphanPrefetchStages(Directory := A_Temp) {
 ; The stages of the private reads and the scratch copies of an unfinished write:
 ; they hold typed words, so none outlives the driver that asked for them.
 KLPF_ReapOrphanPrivateReads(Directory := A_Temp) {
-	Pattern := "^ergopti_(?:studio_ngrams|metrics_range_(?:typing|apps|usage))\.stage\.([1-9]\d{0,9})\."
+	Pattern := "^ergopti_(?:studio_ngrams|metrics_range_(?:typing|apps|usage|widgets))\.stage\.([1-9]\d{0,9})\."
 		. "([0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})\.[1-9]\d*\.json(?:\.[1-9]\d*-[1-9]\d*\.tmp)?$"
 	Loop Files Directory . "\ergopti_*.stage.*.json*", "F" {
 		if !RegExMatch(A_LoopFileName, Pattern, &Match)
@@ -831,6 +831,24 @@ KLPF_RequestHotstringUsage(metrics_dir, query, on_terminal) {
 				[query["start_date"], query["end_date"], KL_JsonEncode(query["apps"])], on_terminal)
 }
 
+/**
+ * Asks a worker for what the desktop widgets show (mode "widgets"), delivered as
+ * KLPF_RequestStudio's read is. Its names are sealed when a vault is open.
+ * @param metrics_dir {String} The keystats folder.
+ * @param asked {String} WidgetReading_Ask.
+ * @param today {String} YYYY-MM-DD.
+ * @param on_terminal {Func} Called with (status, stage).
+ * @returns {Boolean} Whether the worker was started.
+ */
+KLPF_RequestWidgets(metrics_dir, asked, today, on_terminal) {
+		return _KLPF_RequestPrivateRead("widgets", "desktop widgets", "ergopti_metrics_range_widgets", metrics_dir, [asked, today], on_terminal)
+}
+
+; Whether a mode of the worker is a read handed to one caller, never published.
+_KLPF_IsPrivateRead(Mode) {
+		return Mode = "studio" || Mode = "usage" || Mode = "widgets"
+}
+
 ; Starts a worker whose staged read is handed to one caller, then deleted.
 ; @param mode {String} The worker's mode, also the job's kind.
 ; @param label {String} What a log line calls this read.
@@ -951,7 +969,7 @@ _KLPF_StopStudioStageWatch(Token) {
  * and keeps the worker's process handle in KLPFWorker.settling until it exits,
  * so the image save it is running completes instead of being killed with it.
  * @param Token {Map} The watcher's own token.
- * @param job_key {String} "studio:typing" or "usage:typing".
+ * @param job_key {String} "studio:typing", "usage:typing" or "widgets:typing".
  * @param generation {Integer} The job this watcher belongs to.
  * @returns {Boolean} True when the read was delivered by this tick.
  */
@@ -1120,7 +1138,7 @@ KLPF_CompleteJob(job_key, generation, status, stage := "") {
 				; dashboard open reads the history again.
 				delivery_stage := owned_stage
 		} else if (status = "ok") {
-				if (job["kind"] = "range" || job["kind"] = "delta" || job["kind"] = "studio" || job["kind"] = "usage") {
+				if (job["kind"] = "range" || job["kind"] = "delta" || _KLPF_IsPrivateRead(job["kind"])) {
 						delivery_stage := owned_stage
 				} else {
 						publish := IsObject(KLPFWorker.publish_fn) ? KLPFWorker.publish_fn : KLPF_MoveAtomic
@@ -1166,7 +1184,7 @@ KLPF_CompleteJob(job_key, generation, status, stage := "") {
 		; Delta delivery is synchronous: the recipient reads its captured stage
 		; before returning. Unlike range fetches, it never transfers file ownership;
 		; neither does an incomplete snapshot, which is read the same way.
-		if ((job["kind"] = "delta") || (job["kind"] = "studio") || (job["kind"] = "usage") || (job["kind"] = "range" && !delivered)
+		if ((job["kind"] = "delta") || _KLPF_IsPrivateRead(job["kind"]) || (job["kind"] = "range" && !delivered)
 						|| (job["kind"] = "prefetch" && status = "incomplete")) && (delivery_stage != "")
 				KLPF_DeletePrivateStage(delivery_stage)
 		if KLPFWorker.jobs.Has(job_key)
@@ -1388,14 +1406,14 @@ KLPF_WorkerMain() {
 				KLWConst.AUTO_REPEAT_MAX_DELAY_MS := Integer(A_Args[flag + 10])
 				KLWConst.HOLD_THRESHOLD_MS := Integer(A_Args[flag + 11])
 				phase := "projection"
-				if (which != "typing" && which != "apps") || (mode != "full" && mode != "live" && mode != "manifest" && mode != "range" && mode != "studio" && mode != "usage")
+				if (which != "typing" && which != "apps") || (mode != "full" && mode != "live" && mode != "manifest" && mode != "range" && !_KLPF_IsPrivateRead(mode))
 						KLPF_WorkerRefuse("unsupported dashboard/mode pair")
 				; This process reads the rows the driver sealed
 				phase := "vault"
 				KL_Vault_Init(metrics_dir, AppFoldersRoot())
 				KL_Vault_Load(true)
 				phase := "projection"
-				if mode != "range" && mode != "studio" && mode != "usage" && A_Args.Length >= flag + 13 {
+				if mode != "range" && !_KLPF_IsPrivateRead(mode) && A_Args.Length >= flag + 13 {
 						Snapshot := JsonParse(A_Args[flag + 13])
 						if !KLR_ForegroundSnapshotValid(Snapshot)
 								throw ValueError("Detached foreground snapshot is invalid.")
@@ -1432,6 +1450,22 @@ KLPF_WorkerMain() {
 						if !db
 								KLPF_WorkerFail(stage, phase)
 						if !KLPF_WriteAtomic(stage, KLR_BuildHotstringUsageJson(db, A_Args[flag + 12], A_Args[flag + 13], apps))
+								KLPF_WorkerFail(stage, phase)
+						phase := "snapshot"
+						try KLPF_SettleReaderCache(true)
+						catch as Err {
+								KLPF_WorkerReportFailure(phase, Err)
+								ExitApp(1)
+						}
+				} else if (mode = "widgets") {
+						phase := "projection"
+						if (A_Args.Length < flag + 13)
+								KLPF_WorkerRefuse("widgets mode expects at least 13 arguments after "
+										. "the flag, received " . (A_Args.Length - flag))
+						db := KLR_BuildDatabase(metrics_dir)
+						if !db
+								KLPF_WorkerFail(stage, phase)
+						if !KLPF_WriteAtomic(stage, WidgetReading_BuildJson(db, A_Args[flag + 12], A_Args[flag + 13]))
 								KLPF_WorkerFail(stage, phase)
 						phase := "snapshot"
 						try KLPF_SettleReaderCache(true)

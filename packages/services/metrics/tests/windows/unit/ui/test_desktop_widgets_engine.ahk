@@ -65,6 +65,31 @@ _WidgetEngineTest_Desk(Desk) {
 	AssertEqual(Desk["is_live"], WidgetBoard_IsLive(Board), Desk["name"])
 }
 
+_WidgetEngineTest_Round(Round) {
+	Owner := WidgetOwner_Fresh(Round["start"])
+	for Index, Step in Round["steps"] {
+		Name := Round["name"] . ", step " . Index, Answer := ""
+		switch Step["act"], true {
+			case "due":
+				for Need in WidgetOwner_Due(Owner, Step["now"], Step["typed"], Step["day"], Step["on"], Round["every"])
+					Answer .= (A_Index == 1 ? "" : " ") . Need.What . ":" . Need.Days
+			case "took":
+				Answers := []
+				loop Step["now"]
+					Answers.Push([])
+				WidgetOwner_Took(Owner, Answers)
+			case "refused": WidgetOwner_Refused(Owner)
+			case "page": Owner.HasPage := Step["now"] == 1
+			case "share": Owner.IsShared := Step["now"] == 1
+			case "hide": WidgetBoard_SetAll(Owner.Board, "hidden", String(Step["now"]))
+			default: throw ValueError("Unknown step", -1, Step["act"])
+		}
+		AssertEqual(Step["answer"], Answer, Name)
+		AssertEqual(Step["state"], Owner.Stats.State, Name)
+		AssertEqual(Step["shown"], WidgetOwner_IsShown(Owner), Name)
+	}
+}
+
 Test_DesktopWidgets_Engine() {
 	global _SharedDir
 	Document := JsonParse(FileRead(_SharedDir . "\tests\corpus\metrics\widget_vectors.json", "UTF-8"))
@@ -93,6 +118,9 @@ Test_DesktopWidgets_Engine() {
 		Stats.State := "ok"
 		for Desk in Document["desks"]
 			_WidgetEngineTest_Desk(Desk)
+		AssertTrue(Document["rounds"].Length > 0)
+		for Round in Document["rounds"]
+			_WidgetEngineTest_Round(Round)
 		AssertEqual(Document["page"]["state"],
 			WidgetPage_State(WidgetBoard_Read(Document["page"]["file"]), Stats, false, "token", "changed"))
 	} finally WidgetHost_SetPorts(Kept*)

@@ -318,6 +318,9 @@ _WPMGdipFrameRelease(Receipt, Native := _WPMGdipFrameNative) {
 		case "pen": Status := Native.DeletePen(Resource["handle"])
 		case "path": Status := Native.DeletePath(Resource["handle"])
 		case "graphics": Status := Native.DeleteGraphics(Resource["handle"])
+		; The desktop widgets write letters of several sizes (metrics/adapters/widget_surface.ahk).
+		case "font": Status := Native.DeleteFont(Resource["handle"])
+		case "format": Status := Native.DeleteFormat(Resource["handle"])
 		}
 		catch
 			return false

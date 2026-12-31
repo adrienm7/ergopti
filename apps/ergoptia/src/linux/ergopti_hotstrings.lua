@@ -3635,6 +3635,18 @@ local function main()
 		end
 	end
 	if not privacy_owners.startup_checkpoint() then return end
+	-- The widgets of the desktop: one read of a file for a user who has none.
+	RuntimeGuard.call("desktop widgets", function()
+		require("metrics.ui.widgets.desk").start({
+			is_on = keystats.is_enabled,
+			live = function()
+				if script_actions.is_paused() then return 0 end
+				return math.floor(keystats.get_live_stats(Monotonic.now_ms()).wpm or 0)
+			end,
+			on_change = function() if rebuild_tray_menu then rebuild_tray_menu() end end,
+		})
+	end)
+	if not privacy_owners.startup_checkpoint() then return end
 	-- The tray readout needs a tray: without --tray there is no panel item to sit beside.
 	if wpm_tray_readout and opts.tray and tray_menu then
 		local ok_restore, err_restore = pcall(wpm_tray_readout.restore)
@@ -4067,6 +4079,8 @@ local function main()
 		RuntimeGuard.call("topology metrics sampler", function()
 			require("metrics.engine.system.topology_metrics").daemon_tick(keystats.record_topology_event)
 		end)
+
+		RuntimeGuard.call("desktop widgets", function() require("metrics.ui.widgets.desk").daemon_tick() end)
 
 		-- The WPM readouts' clock: the floating widget and the tray readout each
 		-- redraw at their shared rate however often this runs, from the live

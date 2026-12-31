@@ -300,6 +300,8 @@ Typing and app-use metrics: the shared engine, the keystats store's SQL and quer
 - Change how the Windows app records metrics: [`packages/services/metrics/src/windows/engine`](../packages/services/metrics/src/windows/engine)
 - Change the keystats database schema or a named query: [`packages/services/metrics/catalog/common/db`](../packages/services/metrics/catalog/common/db)
 - Change the typing-speed widget's canon: [`packages/services/metrics/catalog/common/wpm_widget/constants.toml`](../packages/services/metrics/catalog/common/wpm_widget/constants.toml)
+- Change the widgets of the desktop: which there are, their sizes, goals and colors: [`packages/services/metrics/catalog/common/widgets/widgets.toml`](../packages/services/metrics/catalog/common/widgets/widgets.toml)
+- Change what a desktop widget shows: [`packages/services/metrics/src/common/widgets`](../packages/services/metrics/src/common/widgets)
 - Change a metrics dashboard helper script: [`packages/services/metrics/src/web`](../packages/services/metrics/src/web)
 
 ### optimizer

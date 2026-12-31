@@ -192,11 +192,16 @@ function M.ensure_started(lgi, loop, timings)
 	return true
 end
 
+--- Whether the desktop asks for dark windows now.
+--- @return boolean
+function M.is_dark_now()
+	return _state ~= nil and _state.settings.gtk_application_prefer_dark_theme == true
+end
+
 --- The color a window shows until its page is drawn: the page's own canvas.
 --- @return string "#rrggbb"
 function M.canvas()
-	local dark = _state ~= nil and _state.settings.gtk_application_prefer_dark_theme == true
-	return dark and Canvas.dark or Canvas.light
+	return M.is_dark_now() and Canvas.dark or Canvas.light
 end
 
 --- Gives a web view the page's canvas before its page: WebKit's own is white.

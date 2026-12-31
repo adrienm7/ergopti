@@ -707,6 +707,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_owner.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_owner.ahk"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.windows}/dictionary/engine/learned.ahk",
 			"from": ["{dictionary.package}/_generated/windows/engine/learned.ahk"],
 			"generated": true

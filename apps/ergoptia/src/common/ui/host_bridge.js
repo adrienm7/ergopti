@@ -29,6 +29,7 @@
 //   keyboard_map_bridge — keyboard_map
 //   keyboards_editor_bridge — keyboards_editor
 //   learned_words_bridge — learned_words
+//   widgets_bridge — widgets
 //   gif_search_bridge — gif_search
 //   layout_editor_window_bridge — layout_editor_window
 //   hsPaths — paths_editor

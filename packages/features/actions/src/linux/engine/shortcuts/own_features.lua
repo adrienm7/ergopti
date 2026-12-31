@@ -17,6 +17,8 @@ function M.handlers(open_window)
 		hotstring_palette = function() return open_window("hotstring_palette") end,
 		emoji_picker = function() return open_window("emoji_picker") end,
 		learned_words = function() return open_window("learned_words") end,
+		widgets = function() return open_window("widgets") end,
+		widgets_toggle = function() return require("metrics.ui.widgets.window").toggle() end,
 		gif_search = function() return open_window("gif_search") end,
 		clipboard_history = function() return open_window("clipboard_history") end,
 		-- Whether it is now on or off is no success or failure of the action.

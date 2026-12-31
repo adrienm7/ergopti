@@ -1791,6 +1791,9 @@ Ergopti_OnShutdown(reason, code) {
 		try WPMWidget_ShutdownHandlers()
 		catch as Err
 			try LoggerError("Lifecycle", "WPM widget move hook teardown failed: {1}.", Err.Message)
+		try WidgetDesk_Shutdown()
+		catch as Err
+			try LoggerError("Lifecycle", "Desktop widgets teardown failed: {1}.", Err.Message)
 		try MenuStartupCommands_Shutdown()
 		catch as Err
 			try LoggerError("Lifecycle", "Startup menu command teardown failed: {1}.", Err.Message)

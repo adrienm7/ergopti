@@ -64,6 +64,7 @@ M.APP_BRIDGES = {
 	home_row                 = "home_row_bridge",
 	keyboards_editor         = "keyboards_editor_bridge",
 	learned_words            = "learned_words_bridge",
+	widgets                  = "widgets_bridge",
 	gif_search               = "gif_search_bridge",
 	layout_manager           = "layout_manager_bridge",
 	layout_editor_window     = "layout_editor_window_bridge",

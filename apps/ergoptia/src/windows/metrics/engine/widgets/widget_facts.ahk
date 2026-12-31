@@ -50,6 +50,21 @@ WidgetFacts_Columns(What) {
 }
 
 /**
+ * The query of a read as one that answers a single text, so every system reads the rows
+ * the same way: a JSON list of rows, each a list of texts.
+ * @param {String} What
+ * @param {String} Sql The query widget.<what>.
+ * @returns {String}
+ */
+WidgetFacts_Statement(What, Sql) {
+	Cells := []
+	for Column in _WidgetHost_Split(WidgetFacts_Columns(What), ",") {
+		_WidgetHost_Add(Cells, "CAST(" . Column . " AS TEXT)")
+	}
+	return "SELECT json_group_array(json_array(" . _WidgetHost_Join(Cells, ",") . ")) AS answer FROM (" . _WidgetHost_Item(_WidgetHost_Split(Sql, ";"), 1) . ");"
+}
+
+/**
  * Adds a read to a list that does not have it.
  * @param {Array} Needs
  * @param {String} What

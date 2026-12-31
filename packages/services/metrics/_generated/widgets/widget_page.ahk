@@ -12,6 +12,10 @@
 #Requires AutoHotkey v2.0
 
 global WIDGETPAGE_COMMA := ","
+global WIDGETPAGE_MARKS := "••••••"
+global WIDGETPAGE_MARKED := 5
+global WIDGETPAGE_OF_DAYS := "figure bars curve hours ranking split"
+global WIDGETPAGE_OF_GOAL := "goal run bars records dial"
 
 /**
  * @param {Array} Parts
@@ -77,6 +81,20 @@ _WidgetPage_Picture(Widget, Stats, Mirrored) {
 }
 
 /**
+ * @param {String} Form
+ * @param {String} Forms
+ * @returns {String}
+ */
+_WidgetPage_IsAmong(Form, Forms) {
+	for One in _WidgetHost_Split(Forms, " ") {
+		if One == Form {
+			return "true"
+		}
+	}
+	return "false"
+}
+
+/**
  * @param {Object} Kind
  * @param {Object} Stats
  * @param {Boolean} Mirrored
@@ -87,7 +105,7 @@ _WidgetPage_KindText(Kind, Stats, Mirrored) {
 	for Size in Kind.Sizes {
 		_WidgetHost_Add(Sizes, _WidgetHost_Quote(_WidgetHost_Digits(Size.Columns) . "x" . _WidgetHost_Digits(Size.Rows)))
 	}
-	return "{" . _WidgetPage_Pair("id", _WidgetHost_Quote(Kind.Id)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("form", _WidgetHost_Quote(Kind.Form)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("metrics", _WidgetPage_TextsOf(Kind.Metrics)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("sizes", _WidgetPage_ArrayOf(Sizes)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("private", _WidgetPage_BooleanOf(Kind.Private)) . WIDGETPAGE_COMMA . _WidgetPage_Picture(WidgetBoard_Fresh(Kind, 0), Stats, Mirrored) . "}"
+	return "{" . _WidgetPage_Pair("id", _WidgetHost_Quote(Kind.Id)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("has_days", _WidgetPage_IsAmong(Kind.Form, WIDGETPAGE_OF_DAYS)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("has_goal", _WidgetPage_IsAmong(Kind.Form, WIDGETPAGE_OF_GOAL)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("metrics", _WidgetPage_TextsOf(Kind.Metrics)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("sizes", _WidgetPage_ArrayOf(Sizes)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("private", _WidgetPage_BooleanOf(Kind.Private)) . WIDGETPAGE_COMMA . _WidgetPage_Picture(WidgetBoard_Fresh(Kind, 0), Stats, Mirrored) . "}"
 }
 
 /**
@@ -98,6 +116,31 @@ _WidgetPage_KindText(Kind, Stats, Mirrored) {
  */
 _WidgetPage_WidgetText(Widget, Stats, Mirrored) {
 	return "{" . _WidgetPage_Pair("id", _WidgetHost_Digits(Widget.Id)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("kind", _WidgetHost_Quote(Widget.Kind)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("metric", _WidgetHost_Quote(Widget.Metric)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("size", _WidgetHost_Quote(_WidgetHost_Digits(Widget.Columns) . "x" . _WidgetHost_Digits(Widget.Rows))) . WIDGETPAGE_COMMA . _WidgetPage_Pair("days", _WidgetHost_Digits(Widget.Days)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("goal", _WidgetHost_Digits(Widget.Goal)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("goals", _WidgetPage_NumbersOf(WidgetCatalogue_Goals(Widget.Metric))) . WIDGETPAGE_COMMA . _WidgetPage_Pair("hue", _WidgetHost_Quote(Widget.Hue)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("scale", _WidgetHost_Digits(Widget.Scale)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("opacity", _WidgetHost_Digits(Widget.Opacity)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("above", _WidgetPage_BooleanOf(Widget.Above)) . WIDGETPAGE_COMMA . _WidgetPage_Picture(Widget, Stats, Mirrored) . "}"
+}
+
+/**
+ * What the gallery shows a private kind with: marks, since its words are read only for
+ * a widget the user added.
+ * @param {Object} Kind
+ * @param {Object} Stats
+ * @returns {Object}
+ */
+_WidgetPage_Sample(Kind, Stats) {
+	Rows := []
+	I := 1 - 1
+	loop WIDGETPAGE_MARKED - I {
+		I += 1
+		Row := []
+		_WidgetHost_Add(Row, WIDGETPAGE_MARKS)
+		_WidgetHost_Add(Row, _WidgetHost_Digits(WIDGETPAGE_MARKED + 1 - I))
+		_WidgetHost_Add(Rows, Row)
+	}
+	Made := WidgetFacts_Nothing()
+	Made.State := Stats.State
+	Made.Weekday := Stats.Weekday
+	Need := { What: Kind.Needs, Days: Kind.Days }
+	WidgetFacts_Take(Made, Need, Rows)
+	return Made
 }
 
 /**
@@ -112,7 +155,11 @@ _WidgetPage_WidgetText(Widget, Stats, Mirrored) {
 WidgetPage_State(Board, Stats, Mirrored, Session, Notice) {
 	Kinds := []
 	for Kind in WidgetCatalogue_Kinds() {
-		_WidgetHost_Add(Kinds, _WidgetPage_KindText(Kind, Stats, Mirrored))
+		Shown := Stats
+		if Kind.Private {
+			Shown := _WidgetPage_Sample(Kind, Stats)
+		}
+		_WidgetHost_Add(Kinds, _WidgetPage_KindText(Kind, Shown, Mirrored))
 	}
 	Widgets := []
 	for Widget in Board.Widgets {

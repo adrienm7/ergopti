@@ -2689,6 +2689,21 @@ id = "show_apps"
 i18n = "menu.metrics.show_apps"
 readable_when_off = true
 
+# The widgets of the desktop (common/ui/widgets): their page, then all of them shown
+# or hidden. They read stored history only, and say it when the statistics are off.
+[[menu.metrics_menu]]
+type = "command"
+id = "desktop_widgets_open"
+i18n = "menu.metrics.widgets"
+readable_when_off = true
+
+[[menu.metrics_menu]]
+type = "check"
+id = "desktop_widgets_shown"
+i18n = "menu.metrics.widgets_shown"
+checked_when = ["desktop_widgets_visible"]
+disabled_when = ["keystats_enabled"]
+
 [[menu.metrics_menu]]
 type = "---"
 

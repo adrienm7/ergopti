@@ -276,6 +276,64 @@ function M.reach()
 	return 14
 end
 
+--- The side of the corner that resizes a widget, in logical pixels.
+--- @return integer
+function M.grip()
+	return 24
+end
+
+--- How many applications, shortcuts or words are read.
+--- @return integer
+function M.ranks()
+	return 12
+end
+
+--- The letters a word needs to be counted.
+--- @return integer
+function M.shortest_word()
+	return 4
+end
+
+--- The pause after which the time is no longer typing.
+--- @return integer
+function M.pause_ms()
+	return 5000
+end
+
+--- Whether a language is written from right to left.
+--- @param language string
+--- @return boolean
+function M.is_mirrored(language)
+	if language == "ar" then return true end
+	if language == "he" then return true end
+	return false
+end
+
+--- The programs whose presence says that the screen is shared, as the system names them.
+--- @param system string
+--- @return list<string>
+function M.sharing(system)
+	local out = {} --- @type list<string>
+	if system == "macos" then
+		Host.add(out, "us.zoom.CptHost")
+		Host.add(out, "com.apple.screencaptureui")
+		Host.add(out, "com.obsproject.obs-studio")
+		Host.add(out, "com.wulkano.kap")
+	end
+	if system == "linux" then
+		Host.add(out, "obs")
+		Host.add(out, "simplescreenrec")
+		Host.add(out, "kazam")
+		Host.add(out, "peek")
+		Host.add(out, "vokoscreenng")
+		Host.add(out, "kooha")
+		Host.add(out, "gpu-screen-reco")
+		Host.add(out, "wf-recorder")
+		Host.add(out, "wl-screenrec")
+	end
+	return out
+end
+
 --- What a day is asked to reach before the user chooses.
 --- @param metric string
 --- @return integer

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title data-i18n="widgets.title"></title>
+		<script src="../a11y_prefs.js"></script>
+		<script src="../page_locale.js"></script>
+		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
+		<link rel="stylesheet" href="style.css" />
+		<script src="../host_bridge.js"></script>
+		<script src="../_generated/identifiers.js"></script>
+		<script src="../i18n.js"></script>
+	</head>
+	<body>
+		<header>
+			<h1 data-i18n="widgets.title"></h1>
+			<p class="note" data-i18n="widgets.intro"></p>
+			<p id="state" class="strong" hidden></p>
+			<p id="status" class="strong" role="status" aria-live="polite"></p>
+		</header>
+		<main>
+			<section role="region" aria-labelledby="mine-title">
+				<h2 id="mine-title" data-i18n="widgets.on_desktop"></h2>
+				<p id="none" data-i18n="widgets.none" hidden></p>
+				<div id="switches" class="switches">
+					<label class="switch">
+						<input type="checkbox" id="hidden" />
+						<span data-i18n="widgets.hide_all"></span>
+					</label>
+					<label class="switch">
+						<input type="checkbox" id="locked" />
+						<span data-i18n="widgets.locked"></span>
+					</label>
+					<label class="switch">
+						<input type="checkbox" id="discreet" />
+						<span data-i18n="widgets.discreet"></span>
+					</label>
+				</div>
+				<ul id="mine" class="mine"></ul>
+			</section>
+			<section role="region" aria-labelledby="gallery-title">
+				<h2 id="gallery-title" data-i18n="widgets.gallery"></h2>
+				<p id="full" hidden></p>
+				<ul id="gallery" class="gallery"></ul>
+			</section>
+		</main>
+		<footer>
+			<button type="button" id="close" data-i18n="common.close"></button>
+		</footer>
+		<script src="../widget_painter.js"></script>
+		<script src="script.js"></script>
+	</body>
+</html>
