@@ -45,6 +45,7 @@ const { emptied, groups, roles, typed, uinput } = require(
 );
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
+const { checkPlaced } = require('./lib/android-fake-files.cjs');
 const { checkLink, checkStart } = require('./lib/android-fake-link.cjs');
 const FAKE_PHONE = path.join(__dirname, 'lib', 'android-fake-phone.cjs');
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -464,6 +465,7 @@ function checkLocalTransport() {
 
 checkStrokes();
 checkLink();
+checkPlaced();
 checkStart(yaml('github.workflows', 'android-emulator.yml').jobs.type.steps);
 checkLocalTransport();
 checkSystemLayouts();
