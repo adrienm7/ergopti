@@ -2650,6 +2650,11 @@ vhid_report_request_poll_ms = 20
 # Swift: SuspendedImageProxyRelay.swift.
 proxy_relay_stop_grace_ms = 5000
 
+# How long that guardian, once it refused its daemon, tries to take back the
+# folder of the "I listen" channel before it leaves it and ends. Below the 15 s
+# its caller waits for that end. Swift: OwnedSuspendedImageGuardian.swift.
+listener_release_grace_ms = 2000
+
 # Test fixtures compiled into the launcher: the automation query fixture's
 # hold, the owned program fixture's poll, and the managed Ollama listener's
 # reap poll and its progress and stall chunk pauses.

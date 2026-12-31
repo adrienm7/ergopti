@@ -474,15 +474,24 @@ enum OwnedSuspendedImageGuardian {
 			relay = nil
 			relayClose = current.stop(pause: { logCapture?.drain(); wait() })
 		}
+		var listenerRefusedSince: UInt64?
+		var listenerLeft = false
+		/// Whether nothing is left to do for the engine's listening channel. Its folder may never again be provably
+		/// ours (moved, replaced, its rights changed): it is then tried for a moment, and left where it is.
+		func listenerSettled() -> Bool {
+			guard listenerChannel != nil, !ergopti_owned_listener_event_destroy(&listenerChannel) else { return true }
+			let since = listenerRefusedSince ?? monotonic()
+			listenerRefusedSince = since
+			if let since, let now = monotonic(), now - since < LauncherTimings.listenerReleaseGrace.nanoseconds { return false }
+			listenerLeft = true
+			return true
+		}
 		func refuseBeforeChild(_ error: Int32) -> Int32 {
 			stopRelay()
 			logCapture?.closeWriters()
 			while let capture = logCapture, !capture.settleAfterRetirement() { _ = readLines(); wait() }
 			_ = send("V1 REFUSED \(error)")
-			if listenerChannel != nil && !ergopti_owned_listener_event_destroy(&listenerChannel) {
-				// Native uncertainty keeps this guardian and exact original capabilities.
-				while listenerChannel != nil { _ = readLines(); wait() }
-			}
+			while !listenerSettled() { _ = readLines(); wait() }
 			return 0
 		}
 		var childEnvironment = request.environment
@@ -596,7 +605,7 @@ enum OwnedSuspendedImageGuardian {
 					if !pendingSent { pendingSent = true; _ = send("V1 PENDING \(EIO)") }
 					wait(); continue
 				}
-				if listenerChannel != nil && !ergopti_owned_listener_event_destroy(&listenerChannel) {
+				if !listenerSettled() {
 					cancelled = true
 					if !pendingSent { pendingSent = true; _ = send("V1 PENDING \(EIO)") }
 					wait(); continue
@@ -623,7 +632,7 @@ enum OwnedSuspendedImageGuardian {
 					// handles_closed=0 remains incomplete until the receiver proves exact
 					// guardian reap plus EOF and closure of every retained control pipe.
 					_ = send("V1 RETIRED \(receipt.exit_status) 1 1 0 \(aliasClose) \(sessionClose) \(directoryClose)")
-					return outputOpen && bootstrapClose == 0 && outgoingClose == 0 && aliasClose == 0 && sessionClose == 0 && directoryClose == 0 && relayClose == 0 ? 0 : 74
+					return outputOpen && !listenerLeft && bootstrapClose == 0 && outgoingClose == 0 && aliasClose == 0 && sessionClose == 0 && directoryClose == 0 && relayClose == 0 ? 0 : 74
 				}
 				// A refused destruction keeps the owner and native cleanup capability.
 				cancelled = true
