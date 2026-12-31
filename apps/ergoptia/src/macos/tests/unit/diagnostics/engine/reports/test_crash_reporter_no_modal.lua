@@ -28,6 +28,10 @@
 
 local helpers = require("tests.helpers")
 
+-- Several runs of this file can go on at once: the system hands out a name of its own to each.
+local SCRATCH_NAME = os.tmpname()
+local SCRATCH = SCRATCH_NAME:gsub("\\", "/") .. "_crash/"
+
 --- Creates a directory and every missing ancestor, on both POSIX and Windows.
 --- hs.fs.mkdir is stubbed under the headless harness and creates nothing, so a
 --- test that wants M.save() to actually succeed must build the tree itself.
@@ -113,8 +117,7 @@ end
 
 helpers.describe("crash_reporter — the outcome is announced without a blocking modal", function()
 	helpers.it("notifies with the saved report path instead of opening an alert", function()
-		local unique     = tostring(os.time()) .. "_" .. tostring(math.random(100000))
-		local config_dir = "/tmp/ergopti_test_crash_no_modal_" .. unique .. "/"
+		local config_dir = SCRATCH .. "saved/"
 		pcall(function() mkdir_p(config_dir .. "crash_reports/") end)
 
 		local CrashReporter, modal, notifications = load_with_tripwires(config_dir)
@@ -148,7 +151,7 @@ helpers.describe("crash_reporter — the outcome is announced without a blocking
 		-- An unwritable directory: hs.fs.mkdir is a no-op stub, so io.open fails and
 		-- M.save() returns nil, driving prompt_user's failure branch.
 		local CrashReporter, modal, notifications =
-			load_with_tripwires("/tmp/ergopti_test_crash_unwritable_dir_that_does_not_exist/")
+			load_with_tripwires(SCRATCH .. "absent/")
 
 		local ok, err = pcall(CrashReporter.prompt_user, {})
 
@@ -163,3 +166,6 @@ helpers.describe("crash_reporter — the outcome is announced without a blocking
 		package.loaded["core.fs.adapters.file_system"] = nil
 	end)
 end)
+
+os.execute('rm -rf "' .. SCRATCH .. '"')
+os.remove(SCRATCH_NAME)

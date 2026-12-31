@@ -33,6 +33,10 @@
 
 local helpers = require("tests.helpers")
 
+-- Several runs of this file can go on at once: the system hands out a name of its own to each.
+local SCRATCH_NAME = os.tmpname()
+local SCRATCH = SCRATCH_NAME:gsub("\\", "/") .. "_"
+
 local Fixture = require("tests.support.metrics.preferences_fixture")
 
 -- What was in package.loaded before this file displaced it. RESTORED rather than
@@ -61,7 +65,7 @@ local function load_over_storage(initial, writes_fail)
 	-- init(), because that is where the stored choice is applied. Reading it at
 	-- module load gave this module a file-system dependency at require time and
 	-- made its state depend on which test file happened to load it first.
-	keystats.init({ sqlite_path = "/tmp/ergopti_toggle_probe.sqlite" })
+	keystats.init({ sqlite_path = SCRATCH .. "toggles.sqlite" })
 	return keystats, storage
 end
 
@@ -177,3 +181,6 @@ helpers.describe("metrics toggles: what gets read", function()
 	end)
 
 end)
+
+os.remove(SCRATCH .. "toggles.sqlite")
+os.remove(SCRATCH_NAME)

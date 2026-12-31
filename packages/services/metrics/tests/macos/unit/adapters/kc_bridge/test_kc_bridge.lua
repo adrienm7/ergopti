@@ -32,10 +32,14 @@ local helpers = require("tests.helpers")
 package.loaded["core.logger.engine.logger"] = nil
 local _ = helpers.load_with_stubs("core.logger.engine.logger")
 
+-- Several runs of this file can go on at once: the system hands out a name of its own to each.
+local SCRATCH_NAME = os.tmpname()
+local SCRATCH = SCRATCH_NAME:gsub("\\", "/") .. "_config"
+
 -- kc_bridge resolves KC_LOG_PATH via ui.menu.menu_paths at module load time.
 -- Stub the module so the require does not fail.
 package.loaded["settings.engine.paths"] = {
-	get_config_dir = function() return "/tmp/test_ergopti" end,
+	get_config_dir = function() return SCRATCH end,
 }
 
 -- Provide a keycodes.map with enough entries for the tests.
@@ -480,3 +484,6 @@ helpers.describe("kc_bridge — require_state guard fires Logger.error before in
 	end)
 
 end)
+
+os.execute('rm -rf "' .. SCRATCH .. '"')
+os.remove(SCRATCH_NAME)

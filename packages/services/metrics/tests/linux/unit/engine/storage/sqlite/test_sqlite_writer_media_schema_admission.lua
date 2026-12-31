@@ -12,6 +12,10 @@ local Fixture = require("tests.support.metrics.engine.storage.sqlite_writer_fixt
 local helpers, it, sw, is_media_schema_startup, with_writer_read_receipts, with_category_commands, with_ngram_sql, with_meta_value_output, with_burst_histogram_statement, with_local_day_clock =
 	Fixture.helpers, Fixture.it, Fixture.sw, Fixture.is_media_schema_startup, Fixture.with_writer_read_receipts, Fixture.with_category_commands, Fixture.with_ngram_sql, Fixture.with_meta_value_output, Fixture.with_burst_histogram_statement, Fixture.with_local_day_clock
 
+-- Several runs of this file can go on at once: the system hands out a name of its own to each.
+local SCRATCH_NAME = os.tmpname()
+local SCRATCH = SCRATCH_NAME:gsub("\\", "/") .. "_"
+
 
 
 
@@ -399,7 +403,7 @@ helpers.describe("sqlite_writer", function()
   helpers.describe("graceful degradation (no sqlite3)", function()
 
     it("open_db returns false when sqlite3 is absent", function()
-      local ok = sw.open_db("/tmp/nonexistent/ergopti_test.sqlite")
+      local ok = sw.open_db(SCRATCH .. "absent/test.sqlite")
       -- May return true (if sqlite3 IS available) or false.
       helpers.assert_true(type(ok) == "boolean", "open_db returns boolean")
       sw.close_db()
@@ -475,7 +479,7 @@ helpers.describe("sqlite_writer", function()
     it("double close_db leaves the writer reopenable", function()
       sw.close_db()
       sw.close_db()
-      helpers.assert_eq(type(sw.open_db("/tmp/ergopti_double_close_probe.sqlite")), "boolean",
+      helpers.assert_eq(type(sw.open_db(SCRATCH .. "closed.sqlite")), "boolean",
         "a second close must not poison the reopen — the flush path closes defensively")
       sw.close_db()
     end)
@@ -610,7 +614,7 @@ helpers.describe("linux-sqlite-local-event-days", function()
 			local ok, err = xpcall(function()
 				with_local_day_clock(function()
 					local keystats = require(keystats_name)
-					keystats.init({ sqlite_path = "/tmp/owned-local-day-unit.sqlite" })
+					keystats.init({ sqlite_path = SCRATCH .. "days.sqlite" })
 					require("tests.support.metrics.consent_fixture").enable(keystats)
 					keystats.record_hotstring("owned", "q", "abc", 1000, "static", 0, false)
 					keystats.record_shortcut("owned", "owned-action", 1000)
@@ -859,3 +863,7 @@ it("SQLite open distinguishes absent executable from refused store", function()
 	package.loaded["settings.engine.preferences.owned_programs"], package.loaded["metrics.engine.journal.sqlite_writer"] = prior_programs, prior_writer
 	if not ok then error(detail, 0) end
 end)
+
+for _, name in ipairs({ "closed.sqlite", "days.sqlite" }) do os.remove(SCRATCH .. name) end
+os.remove(SCRATCH_NAME)
+os.execute('rm -rf "' .. SCRATCH .. 'absent"')

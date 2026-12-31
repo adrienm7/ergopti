@@ -16,6 +16,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+
+-- Several runs of this file can go on at once: the system hands out a name of its own to each.
+local SCRATCH_NAME = os.tmpname()
+local SCRATCH = SCRATCH_NAME:gsub("\\", "/") .. "_"
 local ByteCursor = require("tests.support.keystats.byte_stream_cursor")
 
 
@@ -104,7 +108,7 @@ helpers.describe("rotation — pre-init guard", function()
 
 	helpers.it("rollover before init does not crash", function()
 		local r = helpers.load_with_stubs("metrics.engine.journal.rotation")
-		r.rollover("/tmp/data.sql")
+		r.rollover(SCRATCH .. "data.sql")
 		helpers.assert_eq(r.get_offset(), 0,
 			"a rollover before init must leave the offset where it was")
 	end)
@@ -135,16 +139,16 @@ helpers.describe("rotation — init validation", function()
 
 	helpers.it("rejects deps with missing state table", function()
 		local r = helpers.load_with_stubs("metrics.engine.journal.rotation")
-		r.init({ paths = { today_log_path = "/tmp/today.log" } })
+		r.init({ paths = { today_log_path = SCRATCH .. "today.log" } })
 		helpers.assert_eq(r.get_offset(), 0)
 	end)
 
 	helpers.it("rejects deps without an integer recovery turn budget", function()
 		local r = helpers.load_with_stubs("metrics.engine.journal.rotation")
-		r.init({ paths = { today_log_path = "/tmp/today.log" }, state = {}, today_log_offset = 64 })
+		r.init({ paths = { today_log_path = SCRATCH .. "today.log" }, state = {}, today_log_offset = 64 })
 		helpers.assert_eq(r.get_offset(), 0)
 		helpers.assert_eq(r.is_initialized(), false)
-		r.init({ paths = { today_log_path = "/tmp/today.log" }, state = {}, today_log_offset = 64,
+		r.init({ paths = { today_log_path = SCRATCH .. "today.log" }, state = {}, today_log_offset = 64,
 			recovery_turn_bytes = 4096.5 })
 		helpers.assert_eq(r.is_initialized(), false)
 	end)
@@ -153,7 +157,7 @@ helpers.describe("rotation — init validation", function()
 		local r = helpers.load_with_stubs("metrics.engine.journal.rotation")
 		r.init({
 			recovery_turn_bytes = 65536,
-			paths              = { today_log_path = "/tmp/today.log" },
+			paths              = { today_log_path = SCRATCH .. "today.log" },
 			state              = {},
 			today_log_offset   = 1024,
 			today_log_date     = "2024-06-01",
@@ -166,7 +170,7 @@ helpers.describe("rotation — init validation", function()
 		local r = helpers.load_with_stubs("metrics.engine.journal.rotation")
 		r.init({
 			recovery_turn_bytes = 65536,
-			paths  = { today_log_path = "/tmp/today.log" },
+			paths  = { today_log_path = SCRATCH .. "today.log" },
 			state  = {},
 		})
 		helpers.assert_eq(r.get_offset(), 0)
@@ -176,14 +180,14 @@ helpers.describe("rotation — init validation", function()
 		local r = helpers.load_with_stubs("metrics.engine.journal.rotation")
 		r.init({
 			recovery_turn_bytes = 65536,
-			paths  = { today_log_path = "/tmp/today.log" },
+			paths  = { today_log_path = SCRATCH .. "today.log" },
 			state  = {},
 			today_log_offset = 512,
 		})
 		-- Second call with a different offset must be silently ignored.
 		r.init({
 			recovery_turn_bytes = 65536,
-			paths  = { today_log_path = "/tmp/today.log" },
+			paths  = { today_log_path = SCRATCH .. "today.log" },
 			state  = {},
 			today_log_offset = 9999,
 		})
@@ -210,7 +214,7 @@ helpers.describe("rotation — init validation", function()
 		-- so a rollover could re-emit it, this module would start holding raw
 		-- keys — in a table that is written to disk on every rotation.
 		local r = helpers.load_with_stubs("metrics.engine.journal.rotation")
-		r.init({ recovery_turn_bytes = 65536, paths = { today_log_path = "/tmp/today.log" }, state = {} })
+		r.init({ recovery_turn_bytes = 65536, paths = { today_log_path = SCRATCH .. "today.log" }, state = {} })
 		r.set_offset(4096, "2024-06-15")
 		helpers.assert_eq(type(r.get_offset()), "number", "the offset must stay a byte count")
 		helpers.assert_eq(type(r.get_date()), "string", "the date must stay a date")
@@ -235,7 +239,7 @@ helpers.describe("rotation — set_offset / get_offset / get_date", function()
 		r = helpers.load_with_stubs("metrics.engine.journal.rotation")
 		r.init({
 			recovery_turn_bytes = 65536,
-			paths = { today_log_path = "/tmp/today.log" },
+			paths = { today_log_path = SCRATCH .. "today.log" },
 			state = {},
 		})
 		-- The setup case earns its place by asserting the starting point the cases
@@ -299,8 +303,8 @@ local function with_rollover_owner(callback)
 			end
 			package.loaded["core.fs.adapters.ledger_append"] = {
 				rollover = function(data_sql, today_path, offset, previous_date, next_date, checked_reset, origin)
-					helpers.assert_eq(data_sql, "/tmp/test_data.sql")
-					helpers.assert_eq(today_path, "/tmp/today.log")
+					helpers.assert_eq(data_sql, SCRATCH .. "test_data.sql")
+					helpers.assert_eq(today_path, SCRATCH .. "today.log")
 					helpers.assert_eq(offset, 8192)
 					helpers.assert_eq(previous_date, "2024-06-30")
 					helpers.assert_eq(next_date, "2024-07-01")
@@ -314,9 +318,9 @@ local function with_rollover_owner(callback)
 					return controls.after_reset_ack
 				end,
 				recover = function(data_sql, outbox, today_path, checked_reset, completion)
-					helpers.assert_eq(data_sql, "/tmp/test_data.sql")
+					helpers.assert_eq(data_sql, SCRATCH .. "test_data.sql")
 					helpers.assert_eq(outbox, "")
-					helpers.assert_eq(today_path, "/tmp/today.log")
+					helpers.assert_eq(today_path, SCRATCH .. "today.log")
 					helpers.assert_eq(type(checked_reset), "function")
 					helpers.assert_true(rawequal(completion, controls.completion))
 					helpers.assert_eq(controls.rollovers, 1, "recovery must not prepare another rollover")
@@ -330,7 +334,7 @@ local function with_rollover_owner(callback)
 			-- Rebind Timestamp's scheduler and its native hs capture before native IO ports.
 			local r = helpers.load_with_stubs("metrics.engine.journal.rotation")
 			io.open = function(path, mode)
-				helpers.assert_eq(path, "/tmp/today.log")
+				helpers.assert_eq(path, SCRATCH .. "today.log")
 				helpers.assert_eq(mode, "a+", "pending reads must return before opening the journal")
 				controls.opens = controls.opens + 1
 				local handle = {}
@@ -360,7 +364,7 @@ local function with_rollover_owner(callback)
 			end
 			r.init({
 				recovery_turn_bytes = 65536,
-				paths = { today_log_path = "/tmp/today.log" }, state = {},
+				paths = { today_log_path = SCRATCH .. "today.log" }, state = {},
 				today_log_offset = 8192, today_log_date = "2024-06-30",
 			})
 			return callback(r, controls)
@@ -381,7 +385,7 @@ helpers.describe("rotation — rollover", function()
 			-- The durable owner is modeled here; integration covers native retirement.
 			-- Called directly. A rollover RESETS the offset — that is what it is for, and
 			-- an offset left where it was means the next read replays a whole day.
-			helpers.assert_eq(r.rollover("/tmp/test_data.sql", r.READ_STATUS_EOF,
+			helpers.assert_eq(r.rollover(SCRATCH .. "test_data.sql", r.READ_STATUS_EOF,
 				controls.reset, controls.origin), true)
 			helpers.assert_eq(r.get_offset(), 0, "a rollover must reset the offset to zero")
 
@@ -397,7 +401,7 @@ helpers.describe("rotation — rollover", function()
 
 	helpers.it("refuses a non-EOF rollover before closing or entering the owner (rollover-owner-port)", function()
 		with_rollover_owner(function(r, controls)
-			helpers.assert_eq(r.rollover("/tmp/test_data.sql", r.READ_STATUS_BATCH,
+			helpers.assert_eq(r.rollover(SCRATCH .. "test_data.sql", r.READ_STATUS_BATCH,
 				controls.reset, controls.origin), false)
 			helpers.assert_eq(controls.rollovers, 0)
 			helpers.assert_eq(controls.resets, 0)
@@ -416,7 +420,7 @@ helpers.describe("rotation — rollover", function()
 		}) do
 			with_rollover_owner(function(r, controls)
 				controls[refusal.port] = refusal.value
-				helpers.assert_eq(r.rollover("/tmp/test_data.sql", r.READ_STATUS_EOF,
+				helpers.assert_eq(r.rollover(SCRATCH .. "test_data.sql", r.READ_STATUS_EOF,
 					controls.reset, controls.origin), false)
 				helpers.assert_eq(r.get_offset(), 8192)
 				helpers.assert_eq(r.get_date(), "2024-06-30")
@@ -429,7 +433,7 @@ helpers.describe("rotation — rollover", function()
 				helpers.assert_eq(controls.opens, 1)
 				helpers.assert_eq(controls.writes, 0)
 				controls[refusal.port], controls.date = true, "2024-07-02"
-				helpers.assert_eq(r.rollover("/tmp/test_data.sql", r.READ_STATUS_FAILED,
+				helpers.assert_eq(r.rollover(SCRATCH .. "test_data.sql", r.READ_STATUS_FAILED,
 					controls.reset, controls.origin), true)
 				helpers.assert_eq(controls.rollovers, 2)
 				helpers.assert_eq(controls.recoveries, 0)
@@ -443,13 +447,13 @@ helpers.describe("rotation — rollover", function()
 	helpers.it("recovers the exact acknowledged completion without a new rollover (rollover-owner-port)", function()
 		with_rollover_owner(function(r, controls)
 			controls.after_reset_ack = false
-			helpers.assert_eq(r.rollover("/tmp/test_data.sql", r.READ_STATUS_EOF,
+			helpers.assert_eq(r.rollover(SCRATCH .. "test_data.sql", r.READ_STATUS_EOF,
 				controls.reset, controls.origin), false)
 			helpers.assert_eq(controls.resets, 1)
 			helpers.assert_eq(r.get_offset(), 8192)
 			helpers.assert_eq(r.get_date(), "2024-06-30")
 			controls.date = "2024-07-02"
-			helpers.assert_eq(r.rollover("/tmp/test_data.sql", r.READ_STATUS_FAILED,
+			helpers.assert_eq(r.rollover(SCRATCH .. "test_data.sql", r.READ_STATUS_FAILED,
 				controls.reset, controls.origin), true)
 			helpers.assert_eq(controls.rollovers, 1)
 			helpers.assert_eq(controls.recoveries, 1)
@@ -459,3 +463,6 @@ helpers.describe("rotation — rollover", function()
 		end)
 	end)
 end)
+
+for _, name in ipairs({ "today.log", "data.sql", "test_data.sql" }) do os.remove(SCRATCH .. name) end
+os.remove(SCRATCH_NAME)

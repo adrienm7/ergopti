@@ -52,7 +52,10 @@ helpers.admit_logger_privacy(Logger)
 -- Retention window passed to every purge call in this file.
 local RETENTION_DAYS = 14
 
-local TEST_LOG_DIR = "/tmp/ergopti_test_logs_purge/"
+-- Several runs of this file can go on at once: the system hands out a name of its own to each.
+local SCRATCH_NAME = os.tmpname()
+local SCRATCH = SCRATCH_NAME:gsub("\\", "/") .. "_logs/"
+local TEST_LOG_DIR = SCRATCH .. "purge/"
 
 --- True when any recorded exec command matches a Lua pattern.
 local function any_exec_matches(pat)
@@ -123,7 +126,7 @@ helpers.describe("logger — old-log purge is deferred AND spawns no subprocess"
 		hs.timer.doAfter = function(_delay, fn) deferred[#deferred + 1] = fn end
 
 		exec_log = {}
-		Logger.init_log_path("/tmp/ergopti_test_logs_deferred/", RETENTION_DAYS)
+		Logger.init_log_path(SCRATCH .. "deferred/", RETENTION_DAYS)
 
 		helpers.assert_true(not any_exec_matches("find "),
 			"the purge must NOT run synchronously during init_log_path")
@@ -291,3 +294,5 @@ end)
 -- Restore the real modules so subsequent test files are unaffected.
 package.loaded["core.process.adapters.shell_runner"] = _real_shell_loaded
 package.loaded["core.logger.engine.logger"]            = _real_logger_loaded
+os.execute('rm -rf "' .. SCRATCH .. '"')
+os.remove(SCRATCH_NAME)
