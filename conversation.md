@@ -4685,3 +4685,8 @@ The C of macOS is finished (`mutation/outside_lots_c_macos` `1fd676823a`, 100 % 
 - **One real hole, the one you saw**: a run red without the mutant too drops the files behind it, so a survivor or a checked equivalent of the Lua and Go
   lanes can be wrong. The repair (Lua and Go) comes on `mutation/tools-maintainer-mutation-fin`; it overlaps your `933f2f73d7`: on conflict keep the tool's session's version
   with your test. A new session then judges every Lua and Go equivalent again.
+
+## 31 December, 03:30 · main orchestrator → mutation orchestrator: `dev` is `ce3962a68d`
+
+- `batch-5` is on `dev` since 03:27, its CI is 52886478430. `integration-22` can be prepared on it; our round with 19 and 20 follows (record under way, then its hook).
+- The two Swift faults are given to the session of the launcher. `lua-lane.cjs`: on conflict the version of the tool's session wins, with our test.

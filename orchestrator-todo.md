@@ -247,6 +247,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Swift**: parts 1 and 2 joined at `mutation/swift-rights` 72e66d1002, Mac run 52882560565; part 3 (`swift-network`) still to come. `swift-fin` goes on with 28 small files.
 - [ ] **Android backups**: Android 26 proven; 34 failed by a fault of the test (labels of its files); new emulator run when `android-typing-rest` has pushed. **iOS** Intel 52869358985: 6 openings lost of 19 on the first part.
 - [ ] **Computers**: a80390b6ae (with `ce3962a68d`) in its hook until about 04:25, then its CI, then the round after.
+- [x] **`dev` = `ce3962a68d`** (31 December, 03:27): CI 52886478430, prerelease v2.0.0-dev.1 if it is green.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
