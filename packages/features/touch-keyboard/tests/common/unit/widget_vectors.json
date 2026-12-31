@@ -1,0 +1,1325 @@
+{
+	"_comment": "The content of each widget that shows numbers, for what a phone has stored (stores) and the choices of the widget (options, the others being the defaults of widgets.json): Java and Swift answer the same. days and hours hold, for a date or an hour, keys, errors, milliseconds, characters written by the keyboard, those they replaced, then what hotstrings, the completion and the corrections saved; an earlier version wrote the first five. A null is « nothing to show there », never a zero. levels: one sign for each day, week after week, « . » where no day is shown. tones: the colors of a widget from those of its theme; a channel may differ by 2, since one system rounds sooner than the other. days_since_1970 chooses what the day shows. The page widgets.md says each rule.",
+	"stores": {
+		"busy": {
+			"now": "2026-12-31T17:20",
+			"layout": "ergopti",
+			"days": {
+				"2026-12-31": [900, 30, 260000, 96, 30, 40, 20, 6],
+				"2026-12-30": [1585, 37, 293000, 109, 30, 49, 24, 6],
+				"2026-12-29": [1311, 44, 326000, 122, 30, 58, 28, 6],
+				"2026-12-28": [1037, 51, 271000, 123, 30, 67, 20, 6],
+				"2026-12-27": [1722, 30, 304000, 136, 30, 76, 24, 6],
+				"2026-12-25": [1174, 44, 282000, 105, 30, 49, 20, 6],
+				"2026-12-24": [900, 51, 315000, 118, 30, 58, 24, 6],
+				"2026-12-23": [1585, 30, 260000, 131, 30, 67, 28, 6],
+				"2026-12-22": [1311, 37, 293000, 132, 30, 76, 20, 6],
+				"2026-12-21": [1037, 44, 326000, 100, 30, 40, 24, 6],
+				"2026-12-20": [1722, 51, 271000, 113, 30, 49, 28, 6],
+				"2026-12-17": [900, 44, 282000, 140, 30, 76, 28, 6],
+				"2026-12-16": [1585, 51, 315000, 96, 30, 40, 20, 6],
+				"2026-12-15": [1311, 30, 260000, 109, 30, 49, 24, 6],
+				"2026-12-14": [1037, 37, 293000, 122, 30, 58, 28, 6],
+				"2026-12-13": [1722, 44, 326000, 123, 30, 67, 20, 6],
+				"2026-12-12": [1448, 51, 271000, 136, 30, 76, 24, 6],
+				"2026-09-01": [4000, 160, 960000, 500, 120],
+				"2026-02-10": [2600, 90, 540000, 120, 20, 60, 30, 10],
+				"2025-12-31": [9000, 10, 900000, 0, 0, 0, 0, 0],
+				"2027-01-02": [9000, 10, 900000, 0, 0, 0, 0, 0]
+			},
+			"hours": {
+				"2026-12-31": {
+					"8": [120, 4, 30000, 10, 2, 8, 0, 0],
+					"9": [300, 11, 84000, 30, 8, 20, 2, 0],
+					"11": [260, 8, 80000, 26, 12, 8, 6, 0],
+					"14": [20, 0, 4000, 0, 0, 0, 0, 0],
+					"17": [200, 7, 62000, 40, 8, 4, 12, 6]
+				},
+				"2026-12-30": {
+					"9": [500, 20, 150000, 60, 10, 49, 1, 0],
+					"21": [400, 11, 121000, 30, 20, 0, 10, 0]
+				},
+				"2026-11-20": { "3": [900, 1, 900000, 0, 0, 0, 0, 0] }
+			},
+			"keys": {
+				"ergopti": {
+					"KeyD": 1420,
+					"KeyA": 810,
+					"KeyS": 710,
+					"KeyF": 500,
+					"KeyJ": 790,
+					"KeyK": 740,
+					"KeyL": 680,
+					"Semicolon": 560,
+					"KeyE": 460,
+					"KeyM": 330,
+					"Comma": 420,
+					"KeyQ": 0,
+					"Space": 0
+				},
+				"azerty": { "KeyQ": 5 }
+			},
+			"languages": { "fr": 7110, "en": 2204, "es": 520, "de": 120, "it": 60 },
+			"apps": {
+				"com.example.chat": 420,
+				"com.example.mail": 270,
+				"com.example.notes": 180,
+				"org.example.web": 90,
+				"org.example.map": 40
+			}
+		},
+		"none": { "now": "2026-12-31T17:20", "layout": "ergopti" },
+		"off": {
+			"now": "2026-12-31T17:20",
+			"layout": "ergopti",
+			"on": false,
+			"days": {
+				"2026-12-31": [900, 30, 260000, 96, 30, 40, 20, 6],
+				"2026-12-30": [1585, 37, 293000, 109, 30, 49, 24, 6],
+				"2026-12-29": [1311, 44, 326000, 122, 30, 58, 28, 6],
+				"2026-12-28": [1037, 51, 271000, 123, 30, 67, 20, 6],
+				"2026-12-27": [1722, 30, 304000, 136, 30, 76, 24, 6],
+				"2026-12-25": [1174, 44, 282000, 105, 30, 49, 20, 6],
+				"2026-12-24": [900, 51, 315000, 118, 30, 58, 24, 6],
+				"2026-12-23": [1585, 30, 260000, 131, 30, 67, 28, 6],
+				"2026-12-22": [1311, 37, 293000, 132, 30, 76, 20, 6],
+				"2026-12-21": [1037, 44, 326000, 100, 30, 40, 24, 6],
+				"2026-12-20": [1722, 51, 271000, 113, 30, 49, 28, 6],
+				"2026-12-17": [900, 44, 282000, 140, 30, 76, 28, 6],
+				"2026-12-16": [1585, 51, 315000, 96, 30, 40, 20, 6],
+				"2026-12-15": [1311, 30, 260000, 109, 30, 49, 24, 6],
+				"2026-12-14": [1037, 37, 293000, 122, 30, 58, 28, 6],
+				"2026-12-13": [1722, 44, 326000, 123, 30, 67, 20, 6],
+				"2026-12-12": [1448, 51, 271000, 136, 30, 76, 24, 6],
+				"2026-09-01": [4000, 160, 960000, 500, 120],
+				"2026-02-10": [2600, 90, 540000, 120, 20, 60, 30, 10],
+				"2025-12-31": [9000, 10, 900000, 0, 0, 0, 0, 0],
+				"2027-01-02": [9000, 10, 900000, 0, 0, 0, 0, 0]
+			},
+			"hours": {
+				"2026-12-31": {
+					"8": [120, 4, 30000, 10, 2, 8, 0, 0],
+					"9": [300, 11, 84000, 30, 8, 20, 2, 0],
+					"11": [260, 8, 80000, 26, 12, 8, 6, 0],
+					"14": [20, 0, 4000, 0, 0, 0, 0, 0],
+					"17": [200, 7, 62000, 40, 8, 4, 12, 6]
+				},
+				"2026-12-30": {
+					"9": [500, 20, 150000, 60, 10, 49, 1, 0],
+					"21": [400, 11, 121000, 30, 20, 0, 10, 0]
+				},
+				"2026-11-20": { "3": [900, 1, 900000, 0, 0, 0, 0, 0] }
+			},
+			"keys": {
+				"ergopti": {
+					"KeyD": 1420,
+					"KeyA": 810,
+					"KeyS": 710,
+					"KeyF": 500,
+					"KeyJ": 790,
+					"KeyK": 740,
+					"KeyL": 680,
+					"Semicolon": 560,
+					"KeyE": 460,
+					"KeyM": 330,
+					"Comma": 420,
+					"KeyQ": 0,
+					"Space": 0
+				},
+				"azerty": { "KeyQ": 5 }
+			},
+			"languages": { "fr": 10 },
+			"apps": { "com.example.chat": 42 }
+		},
+		"first_minutes": {
+			"now": "2026-12-31T08:02",
+			"layout": "ergopti",
+			"weekStart": 7,
+			"days": { "2026-12-31": [24, 2, 5200, 0, 0, 0, 0, 0] },
+			"hours": { "2026-12-31": { "8": [24, 2, 5200, 0, 0, 0, 0, 0] } },
+			"keys": { "ergopti": { "KeyD": 3, "KeyK": 3 } },
+			"languages": { "fr": 1 },
+			"apps": { "com.example.chat": 1 }
+		},
+		"new_year": {
+			"now": "2027-01-01T00:05",
+			"layout": "ergopti",
+			"weekStart": 7,
+			"days": {
+				"2026-12-29": [3000, 50, 700000, 50, 0, 50, 0, 0],
+				"2026-12-30": [2600, 40, 640000, 90, 0, 0, 90, 0],
+				"2026-12-31": [2800, 60, 600000, 20, 40, 10, 0, -30]
+			},
+			"hours": { "2026-12-31": { "23": [2800, 60, 600000, 20, 40, 10, 0, -30] } }
+		}
+	},
+	"cases": [
+		{
+			"store": "busy",
+			"widget": "speed_day",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"speed": 45,
+				"change": -34,
+				"from": 8,
+				"series": [51, 46, null, 41, null, null, null, null, null, 45],
+				"best": 8
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "speed_trend",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"speed": 58,
+				"change": null,
+				"series": [
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					69,
+					67,
+					46,
+					64,
+					63,
+					43,
+					null,
+					null,
+					80,
+					41,
+					58,
+					78,
+					38,
+					53,
+					null,
+					72,
+					50,
+					52,
+					68,
+					45
+				],
+				"periods": [57, 58, 57]
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "goal",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"words": 181,
+				"goal": 500,
+				"percent": 36,
+				"left": 319,
+				"week": [false, false, false, false, null, null, null],
+				"today": 3
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "streak",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"days": 5,
+				"record": 6,
+				"week": [true, true, true, true, null, null, null],
+				"today": 3
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "best_speed",
+			"options": {},
+			"expect": { "state": "ready", "speed": 80, "date": "2026-12-20" }
+		},
+		{
+			"store": "busy",
+			"widget": "accuracy",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"accuracy": 97,
+				"erased": 236,
+				"series": [96, null, 98, 95, 97, 98, 97],
+				"today": 6,
+				"first": "2026-12-25"
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "saved",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"saved": 1501,
+				"minutes": 5,
+				"parts": [995, 404, 102],
+				"shares": [66, 27, 7]
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "words",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"value": 181,
+				"series": [232, 0, 354, 206, 263, 318, 181],
+				"first": "2026-12-25",
+				"total": 1554
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "typing_time",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"value": 4,
+				"series": [4, 0, 5, 4, 5, 4, 4],
+				"first": "2026-12-25",
+				"total": 26
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "compare",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"speed": [57, 57, 0],
+				"words": [1554, 1315, 18],
+				"accuracy": [97, 97, 0]
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "records",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"speed": [80, "2026-12-20"],
+				"words": [812, "2026-09-01"],
+				"streak": 6
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "number",
+			"options": {},
+			"expect": { "state": "ready", "metric": "speed", "value": 45 }
+		},
+		{
+			"store": "busy",
+			"widget": "dashboard",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"speed": 45,
+				"words": 181,
+				"percent": 36,
+				"goal": 500,
+				"accuracy": 97,
+				"streak": 5,
+				"saved": 66
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "keys_heat",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"heat": {
+					"Comma": 296,
+					"KeyA": 570,
+					"KeyD": 1000,
+					"KeyE": 324,
+					"KeyF": 352,
+					"KeyJ": 556,
+					"KeyK": 521,
+					"KeyL": 479,
+					"KeyM": 232,
+					"KeyQ": 0,
+					"KeyS": 500,
+					"Semicolon": 394,
+					"Space": 0
+				},
+				"top": [
+					["KeyD", 191],
+					["KeyA", 109],
+					["KeyJ", 106],
+					["KeyK", 100],
+					["KeyS", 96],
+					["KeyL", 92]
+				]
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "hands",
+			"options": {},
+			"expect": { "state": "ready", "hands": [53, 47], "fingers": [11, 10, 25, 7, 15, 16, 9, 7] }
+		},
+		{
+			"store": "busy",
+			"widget": "hours",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"best": 9,
+				"series": [
+					0, 0, 0, 0, 0, 0, 0, 0, 128, 1000, 0, 342, 0, 0, 17, 0, 0, 265, 0, 0, 0, 517, 0, 0
+				]
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "weekdays",
+			"options": {},
+			"expect": { "state": "ready", "best": 6, "series": [207, 266, 318, 181, 232, 290, 347] }
+		},
+		{
+			"store": "busy",
+			"widget": "year",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"days": 19,
+				"from": "2025-12-29",
+				"levels": "...00000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000023222200322222032222..."
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "languages",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"names": ["fr", "en", "es"],
+				"shares": [71, 22, 5],
+				"rest": 2
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "apps",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"names": ["com.example.chat", "com.example.mail", "com.example.notes", "org.example.web"],
+				"shares": [42, 27, 18, 9],
+				"rest": 4
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "speed_trend",
+			"options": { "period": 7 },
+			"expect": {
+				"state": "ready",
+				"speed": 57,
+				"change": 0,
+				"series": [53, null, 72, 50, 52, 68, 45],
+				"periods": [57, 58, 57]
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "saved",
+			"options": { "period": 7 },
+			"expect": {
+				"state": "ready",
+				"saved": 511,
+				"minutes": 1,
+				"parts": [339, 136, 36],
+				"shares": [66, 27, 7]
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "speed_trend",
+			"options": { "period": 365 },
+			"expect": {
+				"state": "ready",
+				"speed": 57,
+				"change": null,
+				"series": [null, 60, null, null, null, null, null, null, 55, null, null, 58],
+				"periods": [57, 58, 57]
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "saved",
+			"options": { "period": 365 },
+			"expect": {
+				"state": "ready",
+				"saved": 1981,
+				"minutes": 7,
+				"parts": [1055, 434, 112],
+				"shares": [66, 27, 7]
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "goal",
+			"options": { "goal": 200 },
+			"expect": {
+				"state": "ready",
+				"words": 181,
+				"goal": 200,
+				"percent": 90,
+				"left": 19,
+				"week": [true, true, true, false, null, null, null],
+				"today": 3
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "streak",
+			"options": { "streak": "goal", "goal": 200 },
+			"expect": {
+				"state": "ready",
+				"days": 4,
+				"record": 5,
+				"week": [true, true, true, false, null, null, null],
+				"today": 3
+			}
+		},
+		{
+			"store": "busy",
+			"widget": "number",
+			"options": { "metric": "words" },
+			"expect": { "state": "ready", "metric": "words", "value": 181 }
+		},
+		{
+			"store": "busy",
+			"widget": "number",
+			"options": { "metric": "time" },
+			"expect": { "state": "ready", "metric": "time", "value": 4 }
+		},
+		{
+			"store": "busy",
+			"widget": "number",
+			"options": { "metric": "accuracy" },
+			"expect": { "state": "ready", "metric": "accuracy", "value": 97 }
+		},
+		{
+			"store": "busy",
+			"widget": "number",
+			"options": { "metric": "saved" },
+			"expect": { "state": "ready", "metric": "saved", "value": 66 }
+		},
+		{
+			"store": "busy",
+			"widget": "number",
+			"options": { "metric": "streak" },
+			"expect": { "state": "ready", "metric": "streak", "value": 5 }
+		},
+		{
+			"store": "busy",
+			"widget": "year",
+			"options": { "goal": 200 },
+			"expect": {
+				"state": "ready",
+				"days": 19,
+				"from": "2025-12-29",
+				"levels": "...00000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044444300444434044443..."
+			}
+		},
+		{
+			"store": "none",
+			"widget": "speed_day",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{
+			"store": "none",
+			"widget": "speed_trend",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{ "store": "none", "widget": "goal", "options": {}, "expect": { "state": "empty" } },
+		{ "store": "none", "widget": "streak", "options": {}, "expect": { "state": "empty" } },
+		{
+			"store": "none",
+			"widget": "best_speed",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{
+			"store": "none",
+			"widget": "accuracy",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{ "store": "none", "widget": "saved", "options": {}, "expect": { "state": "empty" } },
+		{ "store": "none", "widget": "words", "options": {}, "expect": { "state": "empty" } },
+		{
+			"store": "none",
+			"widget": "typing_time",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{ "store": "none", "widget": "compare", "options": {}, "expect": { "state": "empty" } },
+		{ "store": "none", "widget": "records", "options": {}, "expect": { "state": "empty" } },
+		{ "store": "none", "widget": "number", "options": {}, "expect": { "state": "empty" } },
+		{
+			"store": "none",
+			"widget": "dashboard",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{
+			"store": "none",
+			"widget": "keys_heat",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{ "store": "none", "widget": "hands", "options": {}, "expect": { "state": "empty" } },
+		{ "store": "none", "widget": "hours", "options": {}, "expect": { "state": "empty" } },
+		{
+			"store": "none",
+			"widget": "weekdays",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{ "store": "none", "widget": "year", "options": {}, "expect": { "state": "empty" } },
+		{
+			"store": "none",
+			"widget": "languages",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{ "store": "none", "widget": "apps", "options": {}, "expect": { "state": "empty" } },
+		{ "store": "off", "widget": "speed_day", "options": {}, "expect": { "state": "off" } },
+		{ "store": "off", "widget": "keys_heat", "options": {}, "expect": { "state": "off" } },
+		{ "store": "off", "widget": "apps", "options": {}, "expect": { "state": "off" } },
+		{
+			"store": "first_minutes",
+			"widget": "speed_day",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{
+			"store": "first_minutes",
+			"widget": "speed_trend",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{
+			"store": "first_minutes",
+			"widget": "goal",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"words": 4,
+				"goal": 500,
+				"percent": 0,
+				"left": 496,
+				"week": [false, false, false, false, false, null, null],
+				"today": 4
+			}
+		},
+		{
+			"store": "first_minutes",
+			"widget": "streak",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"days": 1,
+				"record": 1,
+				"week": [false, false, false, false, true, null, null],
+				"today": 4
+			}
+		},
+		{
+			"store": "first_minutes",
+			"widget": "best_speed",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{
+			"store": "first_minutes",
+			"widget": "accuracy",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"accuracy": 92,
+				"erased": 2,
+				"series": [null, null, null, null, null, null, 92],
+				"today": 6,
+				"first": "2026-12-25"
+			}
+		},
+		{
+			"store": "first_minutes",
+			"widget": "saved",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"saved": 0,
+				"minutes": 0,
+				"parts": [0, 0, 0],
+				"shares": [0, 0, 0]
+			}
+		},
+		{
+			"store": "first_minutes",
+			"widget": "words",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"value": 4,
+				"series": [0, 0, 0, 0, 0, 0, 4],
+				"first": "2026-12-25",
+				"total": 4
+			}
+		},
+		{
+			"store": "first_minutes",
+			"widget": "typing_time",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"value": 0,
+				"series": [0, 0, 0, 0, 0, 0, 0],
+				"first": "2026-12-25",
+				"total": 0
+			}
+		},
+		{
+			"store": "first_minutes",
+			"widget": "compare",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{
+			"store": "first_minutes",
+			"widget": "records",
+			"options": {},
+			"expect": { "state": "ready", "speed": null, "words": [4, "2026-12-31"], "streak": 1 }
+		},
+		{
+			"store": "first_minutes",
+			"widget": "number",
+			"options": {},
+			"expect": { "state": "ready", "metric": "speed", "value": 55 }
+		},
+		{
+			"store": "first_minutes",
+			"widget": "dashboard",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"speed": 55,
+				"words": 4,
+				"percent": 0,
+				"goal": 500,
+				"accuracy": 92,
+				"streak": 1,
+				"saved": 0
+			}
+		},
+		{
+			"store": "first_minutes",
+			"widget": "keys_heat",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"heat": { "KeyD": 1000, "KeyK": 1000 },
+				"top": [
+					["KeyD", 500],
+					["KeyK", 500]
+				]
+			}
+		},
+		{
+			"store": "first_minutes",
+			"widget": "hands",
+			"options": {},
+			"expect": { "state": "ready", "hands": [50, 50], "fingers": [0, 0, 50, 0, 0, 50, 0, 0] }
+		},
+		{
+			"store": "first_minutes",
+			"widget": "hours",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"best": 8,
+				"series": [0, 0, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+			}
+		},
+		{
+			"store": "first_minutes",
+			"widget": "weekdays",
+			"options": {},
+			"expect": { "state": "ready", "best": 4, "series": [0, 0, 0, 0, 4, 0, 0] }
+		},
+		{
+			"store": "first_minutes",
+			"widget": "year",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"days": 1,
+				"from": "2025-12-28",
+				"levels": "....00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001.."
+			}
+		},
+		{
+			"store": "first_minutes",
+			"widget": "languages",
+			"options": {},
+			"expect": { "state": "ready", "names": ["fr"], "shares": [100], "rest": 0 }
+		},
+		{
+			"store": "first_minutes",
+			"widget": "apps",
+			"options": {},
+			"expect": { "state": "ready", "names": ["com.example.chat"], "shares": [100], "rest": 0 }
+		},
+		{
+			"store": "new_year",
+			"widget": "speed_day",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{
+			"store": "new_year",
+			"widget": "speed_trend",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"speed": 53,
+				"change": null,
+				"series": [
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					null,
+					52,
+					50,
+					56,
+					null
+				],
+				"periods": [53, 53, 53]
+			}
+		},
+		{
+			"store": "new_year",
+			"widget": "goal",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"words": 0,
+				"goal": 500,
+				"percent": 0,
+				"left": 500,
+				"week": [false, false, true, true, true, false, null],
+				"today": 5
+			}
+		},
+		{
+			"store": "new_year",
+			"widget": "streak",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"days": 3,
+				"record": 3,
+				"week": [false, false, true, true, true, false, null],
+				"today": 5
+			}
+		},
+		{
+			"store": "new_year",
+			"widget": "number",
+			"options": {},
+			"expect": { "state": "empty" }
+		},
+		{
+			"store": "new_year",
+			"widget": "words",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"value": 0,
+				"series": [0, 0, 0, 590, 522, 532, 0],
+				"first": "2026-12-26",
+				"total": 1644
+			}
+		},
+		{
+			"store": "new_year",
+			"widget": "weekdays",
+			"options": {},
+			"expect": { "state": "ready", "best": 2, "series": [0, 0, 590, 522, 532, 0, 0] }
+		},
+		{
+			"store": "new_year",
+			"widget": "year",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"days": 3,
+				"from": "2025-12-28",
+				"levels": ".....00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004440."
+			}
+		},
+		{
+			"store": "new_year",
+			"widget": "hours",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"best": 23,
+				"series": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000]
+			}
+		},
+		{
+			"store": "new_year",
+			"widget": "saved",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"saved": 120,
+				"minutes": 0,
+				"parts": [60, 90, 0],
+				"shares": [40, 60, 0]
+			}
+		},
+		{
+			"store": "new_year",
+			"widget": "dashboard",
+			"options": {},
+			"expect": {
+				"state": "ready",
+				"speed": null,
+				"words": 0,
+				"percent": 0,
+				"goal": 500,
+				"accuracy": null,
+				"streak": 3,
+				"saved": 0
+			}
+		}
+	],
+	"tones": [
+		{
+			"name": "petrol",
+			"back": "#0d3338",
+			"top": "#0d3338",
+			"key": "#204e54",
+			"ink": "#ffffff",
+			"accent": "#73beff",
+			"transparency": 0,
+			"expect": {
+				"opacity": 100,
+				"top": "#123a3f",
+				"back": "#0d3338",
+				"tile": "#23484c",
+				"track": "#315458",
+				"ink": "#ffffff",
+				"dim": "#d4dcdd",
+				"accentText": "#b6ddff",
+				"accent": "#73beff",
+				"warm": "#ff957a"
+			}
+		},
+		{
+			"name": "petrol",
+			"back": "#0d3338",
+			"top": "#0d3338",
+			"key": "#204e54",
+			"ink": "#ffffff",
+			"accent": "#73beff",
+			"transparency": 50,
+			"expect": {
+				"opacity": 92,
+				"top": "#123a3f",
+				"back": "#0d3338",
+				"tile": "#23484c",
+				"track": "#315458",
+				"ink": "#ffffff",
+				"dim": "#d7dedf",
+				"accentText": "#bce0ff",
+				"accent": "#73beff",
+				"warm": "#ff957a"
+			}
+		},
+		{
+			"name": "petrol",
+			"back": "#0d3338",
+			"top": "#0d3338",
+			"key": "#204e54",
+			"ink": "#ffffff",
+			"accent": "#73beff",
+			"transparency": 100,
+			"expect": {
+				"opacity": 85,
+				"top": "#123a3f",
+				"back": "#0d3338",
+				"tile": "#23484c",
+				"track": "#315458",
+				"ink": "#ffffff",
+				"dim": "#f3f5f5",
+				"accentText": "#e9f5ff",
+				"accent": "#95ceff",
+				"warm": "#ffb5a2"
+			}
+		},
+		{
+			"name": "violet",
+			"back": "#1f0d38",
+			"top": "#1f0d38",
+			"key": "#362054",
+			"ink": "#ffffff",
+			"accent": "#ad73ff",
+			"transparency": 0,
+			"expect": {
+				"opacity": 100,
+				"top": "#25123f",
+				"back": "#1f0d38",
+				"tile": "#34234c",
+				"track": "#413158",
+				"ink": "#ffffff",
+				"dim": "#bcb6c4",
+				"accentText": "#ceabff",
+				"accent": "#b079ff",
+				"warm": "#ff7a59"
+			}
+		},
+		{
+			"name": "violet",
+			"back": "#1f0d38",
+			"top": "#1f0d38",
+			"key": "#362054",
+			"ink": "#ffffff",
+			"accent": "#ad73ff",
+			"transparency": 50,
+			"expect": {
+				"opacity": 87,
+				"top": "#25123f",
+				"back": "#1f0d38",
+				"tile": "#34234c",
+				"track": "#413158",
+				"ink": "#ffffff",
+				"dim": "#cdc8d3",
+				"accentText": "#dbc1ff",
+				"accent": "#bd8fff",
+				"warm": "#ff7a59"
+			}
+		},
+		{
+			"name": "violet",
+			"back": "#1f0d38",
+			"top": "#1f0d38",
+			"key": "#362054",
+			"ink": "#ffffff",
+			"accent": "#ad73ff",
+			"transparency": 100,
+			"expect": {
+				"opacity": 75,
+				"top": "#25123f",
+				"back": "#1f0d38",
+				"tile": "#34234c",
+				"track": "#413158",
+				"ink": "#ffffff",
+				"dim": "#f7f6f8",
+				"accentText": "#f8f4ff",
+				"accent": "#d8bcff",
+				"warm": "#ffb5a2"
+			}
+		},
+		{
+			"name": "amber",
+			"back": "#38240d",
+			"top": "#38240d",
+			"key": "#543c20",
+			"ink": "#ffffff",
+			"accent": "#ffcc73",
+			"transparency": 0,
+			"expect": {
+				"opacity": 100,
+				"top": "#3f2a12",
+				"back": "#38240d",
+				"tile": "#4c3923",
+				"track": "#584631",
+				"ink": "#ffffff",
+				"dim": "#d3cec8",
+				"accentText": "#ffcc73",
+				"accent": "#ffcc73",
+				"warm": "#ff8566"
+			}
+		},
+		{
+			"name": "amber",
+			"back": "#38240d",
+			"top": "#38240d",
+			"key": "#543c20",
+			"ink": "#ffffff",
+			"accent": "#ffcc73",
+			"transparency": 50,
+			"expect": {
+				"opacity": 90,
+				"top": "#3f2a12",
+				"back": "#38240d",
+				"tile": "#4c3923",
+				"track": "#584631",
+				"ink": "#ffffff",
+				"dim": "#ddd9d4",
+				"accentText": "#ffd284",
+				"accent": "#ffcc73",
+				"warm": "#ff957a"
+			}
+		},
+		{
+			"name": "amber",
+			"back": "#38240d",
+			"top": "#38240d",
+			"key": "#543c20",
+			"ink": "#ffffff",
+			"accent": "#ffcc73",
+			"transparency": 100,
+			"expect": {
+				"opacity": 80,
+				"top": "#3f2a12",
+				"back": "#38240d",
+				"tile": "#4c3923",
+				"track": "#584631",
+				"ink": "#ffffff",
+				"dim": "#fdfcfc",
+				"accentText": "#fffdf9",
+				"accent": "#ffcc73",
+				"warm": "#ffbfaf"
+			}
+		},
+		{
+			"name": "light",
+			"back": "#e3e3e4",
+			"top": "#e3e3e4",
+			"key": "#ffffff",
+			"ink": "#14171a",
+			"accent": "#6cb6ff",
+			"transparency": 0,
+			"expect": {
+				"opacity": 100,
+				"top": "#f9f9fa",
+				"back": "#e3e3e4",
+				"tile": "#e9e9ea",
+				"track": "#dbdcdd",
+				"ink": "#14171a",
+				"dim": "#47484a",
+				"accentText": "#00488f",
+				"accent": "#1260ad",
+				"warm": "#b82f0d"
+			}
+		},
+		{
+			"name": "light",
+			"back": "#e3e3e4",
+			"top": "#e3e3e4",
+			"key": "#ffffff",
+			"ink": "#14171a",
+			"accent": "#6cb6ff",
+			"transparency": 50,
+			"expect": {
+				"opacity": 85,
+				"top": "#f9f9fa",
+				"back": "#e3e3e4",
+				"tile": "#e9e9ea",
+				"track": "#dbdcdd",
+				"ink": "#14171a",
+				"dim": "#303133",
+				"accentText": "#003366",
+				"accent": "#044f99",
+				"warm": "#991e00"
+			}
+		},
+		{
+			"name": "light",
+			"back": "#e3e3e4",
+			"top": "#e3e3e4",
+			"key": "#ffffff",
+			"ink": "#14171a",
+			"accent": "#6cb6ff",
+			"transparency": 100,
+			"expect": {
+				"opacity": 70,
+				"top": "#f9f9fa",
+				"back": "#e3e3e4",
+				"tile": "#e9e9ea",
+				"track": "#dbdcdd",
+				"ink": "#0f1317",
+				"dim": "#131314",
+				"accentText": "#000f1f",
+				"accent": "#003366",
+				"warm": "#661400"
+			}
+		},
+		{
+			"name": "dark",
+			"back": "#1d2023",
+			"top": "#1d2023",
+			"key": "#3c3e41",
+			"ink": "#f3f3f4",
+			"accent": "#6cb6ff",
+			"transparency": 0,
+			"expect": {
+				"opacity": 100,
+				"top": "#25282b",
+				"back": "#1d2023",
+				"tile": "#333639",
+				"track": "#404245",
+				"ink": "#f3f3f4",
+				"dim": "#c7c8c9",
+				"accentText": "#95caff",
+				"accent": "#6cb6ff",
+				"warm": "#ff7a59"
+			}
+		},
+		{
+			"name": "dark",
+			"back": "#1d2023",
+			"top": "#1d2023",
+			"key": "#3c3e41",
+			"ink": "#f3f3f4",
+			"accent": "#6cb6ff",
+			"transparency": 50,
+			"expect": {
+				"opacity": 90,
+				"top": "#25282b",
+				"back": "#1d2023",
+				"tile": "#333639",
+				"track": "#404245",
+				"ink": "#f3f3f4",
+				"dim": "#d0d1d2",
+				"accentText": "#add6ff",
+				"accent": "#6cb6ff",
+				"warm": "#ff8566"
+			}
+		},
+		{
+			"name": "dark",
+			"back": "#1d2023",
+			"top": "#1d2023",
+			"key": "#3c3e41",
+			"ink": "#f3f3f4",
+			"accent": "#6cb6ff",
+			"transparency": 100,
+			"expect": {
+				"opacity": 80,
+				"top": "#25282b",
+				"back": "#1d2023",
+				"tile": "#333639",
+				"track": "#404245",
+				"ink": "#f4f4f5",
+				"dim": "#f6f6f6",
+				"accentText": "#edf6ff",
+				"accent": "#9bcdff",
+				"warm": "#ffb5a2"
+			}
+		},
+		{
+			"name": "two_ends",
+			"back": "#1d2b64",
+			"top": "#3b1d5e",
+			"key": "#33407a",
+			"ink": "#ffffff",
+			"accent": "#f8cdda",
+			"transparency": 0,
+			"expect": {
+				"opacity": 100,
+				"top": "#3b1d5e",
+				"back": "#1d2b64",
+				"tile": "#492d69",
+				"track": "#543a73",
+				"ink": "#ffffff",
+				"dim": "#d2cbda",
+				"accentText": "#f8cdda",
+				"accent": "#f8cdda",
+				"warm": "#ff7f60"
+			}
+		},
+		{
+			"name": "two_ends",
+			"back": "#1d2b64",
+			"top": "#3b1d5e",
+			"key": "#33407a",
+			"ink": "#ffffff",
+			"accent": "#f8cdda",
+			"transparency": 50,
+			"expect": {
+				"opacity": 90,
+				"top": "#3b1d5e",
+				"back": "#1d2b64",
+				"tile": "#492d69",
+				"track": "#543a73",
+				"ink": "#ffffff",
+				"dim": "#dedae4",
+				"accentText": "#f8cfdb",
+				"accent": "#f8cdda",
+				"warm": "#ff957a"
+			}
+		},
+		{
+			"name": "two_ends",
+			"back": "#1d2b64",
+			"top": "#3b1d5e",
+			"key": "#33407a",
+			"ink": "#ffffff",
+			"accent": "#f8cdda",
+			"transparency": 100,
+			"expect": {
+				"opacity": 80,
+				"top": "#3b1d5e",
+				"back": "#1d2b64",
+				"tile": "#492d69",
+				"track": "#543a73",
+				"ink": "#ffffff",
+				"dim": "#fcfcfd",
+				"accentText": "#fffdfe",
+				"accent": "#f8cdda",
+				"warm": "#ffbfaf"
+			}
+		}
+	],
+	"days_since_1970": [
+		{ "date": "2026-12-31", "day": 20818 },
+		{ "date": "1970-01-01", "day": 0 },
+		{ "date": "2028-02-29", "day": 21243 }
+	]
+}

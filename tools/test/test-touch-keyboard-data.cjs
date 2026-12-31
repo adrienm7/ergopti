@@ -11,6 +11,8 @@
  * ROOT CAUSES:
  * 1. The words of the emojis are found by line number: one line more or less in
  *    either file gives every emoji after it the words of its neighbor.
+ * 2. A widget of the home screen is drawn by each phone from shared data: one that
+ *    teaches a hotstring that is gone, or has no case, is wrong on both.
  * ==============================================================================
  */
 
@@ -290,5 +292,85 @@ for (const [id, name, unit] of [
 		Number(new RegExp(`\\b${name} = (\\d+)`).exec(tapHold)?.[1]),
 		`${id} is not the ${name} of the computers`
 	);
+
+/** The widgets: each once, with choices that exist, and what they teach is what the keyboard does. */
+const widgets = JSON.parse(data('widgets.json'));
+const vectors = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('packages', 'features/touch-keyboard/tests/common/unit/widget_vectors.json'),
+		'utf8'
+	)
+);
+const SIZES = ['1x1', '2x1', '2x2', '4x1', '4x2', '4x4'];
+/** What a widget may read that the phones count, and so what a case can hold. */
+const COUNTED = ['days', 'hours', 'keys', 'languages', 'apps'];
+const PHONES = ['android', 'ios'];
+const widgetIds = widgets.widgets.map(({ id }) => id);
+assert.equal(new Set(widgetIds).size, widgetIds.length, 'widgets.json: an id twice');
+for (const { id, group, sizes, counts, options, platforms, reads } of widgets.widgets) {
+	assert.ok(widgets.groups.includes(group), `widgets.json: ${id} has no group « ${group} »`);
+	assert.ok(sizes.length > 0 && sizes.every((size) => SIZES.includes(size)), `${id}: sizes`);
+	assert.ok(counts === '' || reads.includes(counts), `${id} counts what it does not read`);
+	for (const option of options) assert.ok(widgets.options[option], `${id}: no choice ${option}`);
+	for (const phone of PHONES)
+		assert.equal(
+			platforms.includes(phone),
+			!widgets.absent.some((it) => it.id === id && it.platform === phone && it.reason),
+			`widgets.json: ${id} on ${phone} needs its place or its reason, not both`
+		);
+	const states = vectors.cases.filter((it) => it.widget === id).map(({ expect }) => expect.state);
+	if (reads.some((it) => COUNTED.includes(it)))
+		for (const state of ['ready', 'empty'])
+			assert.ok(states.includes(state), `widget_vectors.json: ${id} has no case ${state}`);
+}
+for (const [option, values] of Object.entries(widgets.options))
+	assert.ok(values.includes(widgets.defaults[option]), `widgets.json: the default of ${option}`);
+for (const id of widgets.themes) assert.ok(themes.includes(id), `widgets.json: no theme ${id}`);
+for (const { id, page } of widgets.tips) assert.ok(pages[page], `the tip ${id}: no page ${page}`);
+const abbreviations = new Map(
+	['french', 'english'].map((language) => [
+		`${language}_magickey`,
+		fs.readFileSync(
+			repoPaths.abs('hotstrings.catalog', 'languages', language, 'magickey.toml'),
+			'utf8'
+		)
+	])
+);
+for (const { family, trigger, text } of widgets.hotstrings)
+	assert.ok(
+		abbreviations
+			.get(family)
+			?.split('\n')
+			.some((line) => line.startsWith(`"${trigger}"`) && line.includes(`"${text}"`)),
+		`widgets.json: the catalog does not write « ${text} » for ${trigger}`
+	);
+/** The colors of a widget read at AAA, on their tile, and through the least opacity on any wallpaper. */
+const WHITE = '#ffffff';
+const BLACK = '#000000';
+const through = (color, wallpaper, percent) =>
+	`#${[1, 3, 5]
+		.map((at) => {
+			const [mine, behind] = [color, wallpaper].map((it) =>
+				Number.parseInt(it.slice(at, at + 2), 16)
+			);
+			return Math.round((mine * percent + behind * (100 - percent)) / 100)
+				.toString(16)
+				.padStart(2, '0');
+		})
+		.join('')}`;
+for (const { name, transparency, expect } of vectors.tones) {
+	const grounds = [WHITE, BLACK]
+		.flatMap((it) => [expect.top, expect.back].map((color) => through(color, it, expect.opacity)))
+		.concat(expect.tile);
+	for (const on of grounds)
+		for (const [tone, contrast] of [
+			...['ink', 'dim', 'accentText'].map((it) => [it, least.text]),
+			...['accent', 'warm'].map((it) => [it, least.sign])
+		])
+			assert.ok(
+				contrastOf(expect[tone], on) >= contrast,
+				`widget_vectors.json: ${name} at ${transparency}, ${tone} on ${on}`
+			);
+}
 
 console.log('[OK] the data of the phone keyboards agrees with itself.');

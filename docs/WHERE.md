@@ -352,6 +352,7 @@ What the phone keyboards share: the emojis and their search words, the shapes, c
 - Teach the dictation a sign or an order, in one of its languages: [`packages/features/touch-keyboard/catalog/common/dictation.json`](../packages/features/touch-keyboard/catalog/common/dictation.json)
 - Add a setting to the phone keyboards or change its default: [`packages/features/touch-keyboard/catalog/common/settings/pages.json`](../packages/features/touch-keyboard/catalog/common/settings/pages.json)
 - Change what a ready-made profile of the phone keyboards sets: [`packages/features/touch-keyboard/catalog/common/settings/profiles.json`](../packages/features/touch-keyboard/catalog/common/settings/profiles.json)
+- Add or change a widget of the home screen of the phones: [`packages/features/touch-keyboard/catalog/common/widgets.json`](../packages/features/touch-keyboard/catalog/common/widgets.json)
 
 ### updater
 

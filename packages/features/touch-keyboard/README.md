@@ -91,6 +91,7 @@ applications read stays here: the boards of big keys, their codes, the dictation
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
   each, and the lists one chooses from. What only code can draw has a `slot` there.
 - `settings/profiles.json`: the ready-made profiles, each a set of values for some of these settings.
+- `widgets.json`: the widgets of the home screen, their sizes, choices and colors ([how each number is computed](docs/widgets.md)).
 
 ## Tests
 
@@ -102,7 +103,8 @@ npm run test:touch-keyboard-data
 
 It holds the files to each other and to the catalogs they name. `tests/android/unit/wrap_vectors.json` holds the cases of a
 sign typed over a selection, `capital_vectors.json` those of the capital that Shift gives by itself, and
-`held_word_vectors.json` those of a long press on a word of the bar: the suite of each phone keyboard answers them.
+`held_word_vectors.json` those of a long press on a word of the bar. `tests/common/unit/widget_vectors.json` holds what each widget shows for what a
+phone has stored. The suite of each phone keyboard answers them.
 
 ## How to add…
 
