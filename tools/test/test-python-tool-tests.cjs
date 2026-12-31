@@ -27,8 +27,17 @@ assert.deepEqual(runnable(tracked, { 'a/called_test.py': 'its caller gives it a 
 assert.throws(() => runnable(tracked, { 'a/gone_test.py': 'x' }), /gone_test\.py is left out/);
 
 const tests = ['a', 'b', 'c', 'd', 'e'];
-const parts = [1, 2, 3].map((index) => partOf(tests, `${index}/3`));
-assert.deepEqual(parts, [['a', 'd'], ['b', 'e'], ['c']], 'each test is in one part');
+const partsOf = (all) => [1, 2, 3].map((index) => partOf(all, `${index}/3`));
+assert.deepEqual(partsOf(tests).flat().sort(), tests, 'each test is in one part');
+assert.ok(
+	partsOf(tests).every((part) => part.length < tests.length),
+	'and they are spread'
+);
+assert.deepEqual(
+	partsOf(['0', ...tests]).map((part) => part.filter((test) => test !== '0')),
+	partsOf(tests),
+	'a new test moves none'
+);
 for (const wrong of ['0/3', '4/3', '1', '1/0', ''])
 	assert.throws(() => partOf(tests, wrong), /no such part/, wrong);
 

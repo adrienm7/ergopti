@@ -23,6 +23,7 @@
 'use strict';
 
 const { spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pythonExecutable } = require('../lib/host/python.cjs');
@@ -86,11 +87,15 @@ function touched(tests, changed, read) {
 	});
 }
 
-/** One part of the tests, « 2/3 »: neighbors by name, often alike in cost, are spread. */
+/**
+ * One part of the tests, « 2/3 ». A test keeps its part whatever is added beside it:
+ * check-scans.json records what each part reads, and moved tests would make it wrong.
+ */
 function partOf(tests, part) {
 	const [, index, count] = /^([1-9]\d*)\/([1-9]\d*)$/.exec(part) ?? [];
 	if (!index || Number(index) > Number(count)) throw new Error(`no such part: ${part}`);
-	return tests.filter((_, place) => place % count === index - 1);
+	const partIndex = (test) => createHash('sha256').update(test).digest().readUInt32BE() % count;
+	return tests.filter((test) => partIndex(test) === index - 1);
 }
 
 /** Runs one test; what it printed when it is red, "" when it is green. */
@@ -119,12 +124,12 @@ function main(argv) {
 	const absolute = (file) => path.join(REPO_ROOT, file);
 	let tests = runnable(paths(listed.stdout).filter((file) => fs.existsSync(absolute(file))));
 	if (tests.length === 0) throw new Error('no Python test found');
+	tests = partOf(tests, part);
 	const scope = process.env.VERIFY_CHANGE_SCOPE;
 	if (scope)
 		tests = touched(tests, paths(fs.readFileSync(scope, 'utf8')), (file) =>
 			fs.readFileSync(absolute(file), 'utf8')
 		);
-	tests = partOf(tests, part);
 	const python = pythonExecutable();
 	const reds = tests.map((test) => redOf(python, test, REPO_ROOT)).filter(Boolean);
 	for (const red of reds) console.error(red);
