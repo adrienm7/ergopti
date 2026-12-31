@@ -11,13 +11,15 @@
 
 ; The source of a process that ends itself once its stage holds the clear text.
 _ESD_ChildSource(Dir) {
-	global _DriverDir, _SharedDir
-	Source := "#Requires AutoHotkey v2.0+`n#Warn All, StdOut`n#SingleInstance Off`n#NoTrayIcon`n"
+	global _SharedDir
+	; The real entry point of the app, whose own start is left out.
+	Entry := _BAT_EntryPath("bundled_app_entry.ahk")
+	SplitPath(Entry, , &Folder)
+	Source := StrReplace(FileRead(Entry, "UTF-8"), "%A_ScriptDir%", Folder)
+	Source := RegExReplace(Source, "m)^BundledApp_Main\(.*$", "", &Starts)
+	AssertEqual(1, Starts, "the entry point starts the app once")
+	Source .= "`n#Warn All, StdOut`n"
 		. "OnError((Err, *) => (FileAppend(Err.Message . ' ' . Err.Extra, '" . Dir . "\error'), ExitApp(3)))`n"
-		. 'LoggerError(Args*) => ""`nLoggerWarn(Args*) => ""`n'
-	for File in ["core\text\engine\json.ahk", "core\crypto\crypto.ahk",
-		"apps\adapters\bundled_apps_native.ahk", "apps\encryptor_core.ahk"]
-		Source .= "#Include " . _DriverDir . "\" . File . "`n"
 	return Source . "StopHalfway(Handle, Bytes) {`n"
 		. "Handle.RawWrite(Bytes, Bytes.Size), Handle.Read(0)`n"
 		. "FileAppend(FileExist('" . Dir . "\.note.*.tmp'), '" . Dir . "\seen')`n"
