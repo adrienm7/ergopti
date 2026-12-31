@@ -34,14 +34,15 @@ Check(T, Window := 0, Control := 0, Handle := 0, Pid := 0) {
 	return ""
 }
 
-; A second process that owns a window, and a child of the window given to it.
+; A second process that owns a window, and a child of the window given to it. Its file is
+; read while it writes, which FileAppend would refuse.
 ForeignWindows(Folder, Parent) {
 	Script := Folder . "\foreign.ahk"
 	FileAppend('#Requires AutoHotkey v2.0`n#NoTrayIcon`n'
 		. 'Window := Gui(, "foreign"), Window.Show("w100 h50")`n'
 		. 'Child := DllCall("CreateWindowExW", "UInt", 0, "WStr", "Static", "WStr", "", "UInt", 0x50000000,'
 		. ' "Int", 0, "Int", 0, "Int", 10, "Int", 10, "Ptr", Integer(A_Args[2]), "Ptr", 0, "Ptr", 0, "Ptr", 0, "Ptr")`n'
-		. 'FileAppend(Window.Hwnd . " " . Child, A_Args[1])`nSetTimer(() => ExitApp(), -30000)`n', Script, "UTF-8")
+		. 'FileOpen(A_Args[1], "w").Write(Window.Hwnd . " " . Child)`nSetTimer(() => ExitApp(), -30000)`n', Script, "UTF-8")
 	Run('"' . A_AhkPath . '" /ErrorStdOut "' . Script . '" "' . Folder . '\foreign.txt" ' . Parent, , "Hide", &Pid)
 	Deadline := A_TickCount + 10000 ; host-bound: a child without the framework, its parent bounds it
 	while !FileExist(Folder . "\foreign.txt") || !InStr(FileRead(Folder . "\foreign.txt"), " ") {
