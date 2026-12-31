@@ -42,3 +42,17 @@ _MMRR_Parent(Root) {
 }
 Test("manifest refused rows: a refused parent is not reported as the bad row of a list",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRR_Parent))
+
+_MMRR_CountedTitle(Root) {
+	Title := Map("type", "section_header", "i18n", "k.a"), Calls := {N: 0}
+	Action := Map("type", "action", "id", "act")
+	Root["m"] := [Title, Action, Map("type", "command", "id", "c", "i18n", "k.title")]
+	Draw() => _MMFX_Native(MenuRenderer_Build("m", "Cat", Map("act", (*) => Calls.N += 1), , , Map("c", (*) => 0)))
+	AssertEqual("— Aye —/g|Title|", Draw(), "control: the title is drawn")
+	AssertEqual(1, Calls.N, "control: the action is asked for its rows")
+	Title["caption_count_policy"] := Map(), Action["caption_count_policy"] := Map()
+	AssertEqual("Title|", Draw(), "a title that declares a count it cannot show is left out")
+	AssertEqual(1, Calls.N, "and so is an action, before its owner runs")
+}
+Test("manifest refused rows: a count policy on a row that shows no count refuses the row",
+	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRR_CountedTitle))
