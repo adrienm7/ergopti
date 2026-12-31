@@ -42,6 +42,9 @@
  *       [--rejudge-doubtful=<file>] (the other lanes: judge again the kept kills no
  *       second run confirmed that came from a time limit or from a test the file names,
  *       one repository path or check name a line; the other kept verdicts stay)
+ *       [--rejudge-survivors] (Lua and Go lanes: judge again the survivors, listed
+ *       equivalents too with --check-equivalents, that an earlier tool kept without
+ *       marking that each met every test; an interrupted run goes on where it was)
  *       [--prove-kept] (AutoHotkey lane: run the test of each kept kill nobody proved
  *       alone with its mutant, and judge again the mutants it lets live; stop when
  *       none of the kept kills holds any more)
@@ -73,7 +76,14 @@ const { applyMutant } = require('./mutants.cjs');
 const { proveKept } = require('./prove-kept.cjs');
 const { parseArguments } = require('./run-options.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
-const { cappedByFile, confirms, DEAD, OTHER_SYSTEM, pending } = require('./verdicts.cjs');
+const {
+	cappedByFile,
+	DEAD,
+	isMarked,
+	OTHER_SYSTEM,
+	pending,
+	sayUnsure
+} = require('./verdicts.cjs');
 
 const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
@@ -182,7 +192,7 @@ async function settle(name, lane, todo, { cache, deadline }) {
 		Object.assign(mutant, { state, tests, left, capped: state === UNJUDGED, killer: named });
 		if (state === 'killed') {
 			const judges = killer ? [killer] : tests.map((file) => [file, lane.hashOf(file)]);
-			cache.judged(id, state, judges, named, confirms(lane));
+			cache.judged(id, state, judges, named, isMarked(lane, state));
 			judges.forEach(([file]) => lane.noteKiller?.(file));
 		}
 		if (Date.now() - told > PROGRESS_MS) {
@@ -198,7 +208,9 @@ async function settle(name, lane, todo, { cache, deadline }) {
 async function runLane(name, lane, mutants, context) {
 	const { cache, roots, each, deadline, quick, rejudge, unsteady, prove } = context;
 	const kept = new KeptKills();
-	const open = pending(name, lane, mutants, cache, rejudge, unsteady, kept);
+	const { survivors } = context;
+	const open = pending(name, lane, mutants, cache, rejudge, unsteady, kept, survivors);
+	sayUnsure(name, mutants);
 	if (lane.statementsOf) sayKept(name, lane, mutants, kept, context);
 	if (prove && lane.proveKill)
 		open.push(...pending(name, lane, await proveKept(name, lane, mutants, context), cache));
@@ -221,7 +233,7 @@ async function runLane(name, lane, mutants, context) {
 			// The other tests can still kill what a quick look let live.
 			if (state !== UNJUDGED && (!quick || state !== 'survived')) {
 				const judges = killers || tests.map((file) => [file, lane.hashOf(file)]);
-				cache.judged(id, state, judges, killer, confirms(lane) && DEAD.includes(state));
+				cache.judged(id, state, judges, killer, isMarked(lane, state));
 			}
 			done += 1;
 		}
@@ -447,6 +459,7 @@ async function main() {
 		roots: sandboxes.roots,
 		quick: options.quick,
 		rejudge: options['rejudge-unnamed'],
+		survivors: options['rejudge-survivors'],
 		prove: options['prove-kept'],
 		unsteady,
 		deadline: options.budget ? Date.now() + options.budget * 1000 : null
