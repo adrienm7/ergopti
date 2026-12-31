@@ -172,11 +172,12 @@ _GTR_FailureBody(State) {
 Test("gestures: a restart that cannot start leaves nothing reserved (gesture-restart-launch)", _GTR_Failures)
 
 _GTR_LostReservation() {
-	_GTR_With(_GTR_LostBody, Map("steals", true))
+	State := _GTR_With(_GTR_LostBody, Map("steals", true))
+	AssertContains(State.Log, "Touchpad restart lost its reservation while its worker started.")
 }
 _GTR_LostBody(State) {
 	global _GestureRestartJob
-	AssertThrows(GestureRestartTouchpadDevice, "a launch whose reservation vanished is a defect")
+	AssertEqual(0, GestureRestartTouchpadDevice(), "the caller is told that the restart is lost")
 	AssertEqual(0, _GestureRestartJob["pid"])
 }
 Test("gestures: a lost restart reservation is never silently published (gesture-restart-launch)",
