@@ -25,5 +25,6 @@
 	"shownFrom": 0.12,
 	"sureFrom": 0.5,
 	"sureShare": 0.6,
-	"limit": 20
+	"limit": 20,
+	"steps": 10000
 }

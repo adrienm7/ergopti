@@ -11,17 +11,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Finds what someone means in a list of entries, as index.js and search.js do: the same cases hold the three ports. Read
+ * Finds what someone means in a list of entries, as entries.js and index.js do: the same cases hold the three ports. Read
  * once, then asked for each letter typed. To be made when a search opens, not before.
  */
 public final class SearchIndex {
-
-	/** The scores are given with this many steps, so that the ports agree. */
-	private static final double STEPS = 10000;
-	private static final String[] FIELDS = { "title", "synonyms", "keywords", "description", "section" };
-	private static final int TITLE = 0,
-		SYNONYMS = 1,
-		DESCRIPTION = 3;
 
 	/** A written word, once for each language. */
 	static final class Word {
@@ -121,11 +114,11 @@ public final class SearchIndex {
 
 		private void add(SearchEntry given, int order) {
 			Entry entry = new Entry(given.id, order);
-			add(entry, TITLE, given.title);
-			for (String text : given.synonyms) add(entry, SYNONYMS, text);
-			for (String text : given.keywords) add(entry, SYNONYMS + 1, text);
-			add(entry, DESCRIPTION, given.description);
-			add(entry, DESCRIPTION + 1, given.section);
+			add(entry, SearchData.TITLE, given.title);
+			for (String text : given.synonyms) add(entry, SearchData.SYNONYMS, text);
+			for (String text : given.keywords) add(entry, SearchData.KEYWORDS, text);
+			add(entry, SearchData.DESCRIPTION, given.description);
+			add(entry, SearchData.SECTION, given.section);
 			entries.add(entry);
 		}
 
@@ -319,7 +312,7 @@ public final class SearchIndex {
 			for (Phrase one : entry.phrases) phrase = Math.max(phrase, score(one, typed, whole, best));
 			for (int i = 0; i < typed.length; i++) if (best[i] != null) together += best[i].value * typed[i].weight;
 			double value = SearchData.PHRASE_SHARE * phrase + (1 - SearchData.PHRASE_SHARE) * (together / whole),
-				score = Math.floor(value * STEPS + 0.5) / STEPS;
+				score = Math.floor(value * SearchData.STEPS + 0.5) / SearchData.STEPS;
 			if (score >= SearchData.SHOWN_FROM) hits.add(new Hit(group, entry, score, typed, best));
 		}
 	}
@@ -333,8 +326,8 @@ public final class SearchIndex {
 			if (hit.typed[i].empty) continue;
 			asks++;
 			if (found == null) continue;
-			String kind = found.field == SYNONYMS ? "synonym" : found.kind;
-			reasons.add(new SearchResult.Reason(hit.typed[i].text, kind, FIELDS[found.field]));
+			String kind = found.field == SearchData.SYNONYMS ? "synonym" : found.kind;
+			reasons.add(new SearchResult.Reason(hit.typed[i].text, kind, SearchData.FIELD_NAMES[found.field]));
 		}
 		return new SearchResult(
 			hit.entry.id,
@@ -342,8 +335,8 @@ public final class SearchIndex {
 			hit.score,
 			hit.score >= SearchData.SURE_FROM && reasons.size() >= SearchData.SURE_SHARE * asks,
 			reasons,
-			places(hit, TITLE),
-			places(hit, DESCRIPTION)
+			places(hit, SearchData.TITLE),
+			places(hit, SearchData.DESCRIPTION)
 		);
 	}
 

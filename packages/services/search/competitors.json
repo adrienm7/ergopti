@@ -5,37 +5,37 @@
 			"key": "typing-mistakes",
 			"support": "yes",
 			"fact": "Accepts one or two mistakes a word, and counts the keys next to each other on the caller's layout for less.",
-			"source": "packages/services/search"
+			"source": "{search.package}"
 		},
 		{
 			"key": "word-forms",
 			"support": "yes",
 			"fact": "Has the endings and the empty words of 21 languages as data.",
-			"source": "packages/services/search"
+			"source": "{search.package}"
 		},
 		{
 			"key": "synonyms",
 			"support": "yes",
 			"fact": "Each entry carries its own synonyms and whole phrases, by language.",
-			"source": "packages/services/search"
+			"source": "{search.package}"
 		},
 		{
 			"key": "highlighting",
 			"support": "yes",
 			"fact": "Gives the reason of each match and the places to highlight in each field.",
-			"source": "packages/services/search"
+			"source": "{search.package}"
 		},
 		{
 			"key": "unsure-results",
 			"support": "yes",
 			"fact": "Says whether it is sure of its results, so the caller can present the others as guesses.",
-			"source": "packages/services/search"
+			"source": "{search.package}"
 		},
 		{
 			"key": "other-languages",
 			"support": "yes",
 			"fact": "Gives the same results in JavaScript, Java and Swift, on shared cases.",
-			"source": "packages/services/search"
+			"source": "{search.package}"
 		}
 	],
 	"competitors": [

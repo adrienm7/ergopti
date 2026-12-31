@@ -5,6 +5,16 @@ package ergopti.search;
 final class SearchData {
 	/** What a title, a synonym, a keyword, a description and a section are worth. */
 	static final double[] FIELDS = { 1, 0.99, 0.7, 0.65, 0.5 };
+	static final String[] FIELD_NAMES = { "title", "synonyms", "keywords", "description", "section" };
+	static final int TITLE = 0;
+	static final int SYNONYMS = 1;
+	static final int KEYWORDS = 2;
+	static final int DESCRIPTION = 3;
+	static final int SECTION = 4;
+	/** The letters no accent explains, what each becomes, and the signs of punctuation that people search for. */
+	static final String LIGATURES = "œæßøłđıς";
+	static final String LETTERS = "oe ae ss o l d i σ";
+	static final String SIGNS = "@#%&*/";
 	static final double STEM = 0.92;
 	static final double START = 0.6;
 	static final double START_LAST = 0.85;
@@ -30,6 +40,7 @@ final class SearchData {
 	static final double SURE_FROM = 0.5;
 	static final double SURE_SHARE = 0.6;
 	static final int LIMIT = 20;
+	static final int STEPS = 10000;
 
 	private SearchData() {}
 

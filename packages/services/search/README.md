@@ -60,8 +60,8 @@ Two entries may share an `id`, one a language: the search then answers both lang
 `sure` as a « maybe ». Announce the count, and do not highlight by color alone: `mark` with a bold or underlined text.
 
 On Android, `new SearchIndex(entries, near).search(query)` in `ergopti.search`; on iOS, `SearchIndex(entries, near:)` in
-the Swift package `ErgoptiSearch`. A web view loads the four scripts of `src/common/engine/` in the order `text.js`,
-`words.js`, `index.js`, `search.js` and calls `SEARCH_ENGINE.create(entries, { languages, tuning, near })`.
+the Swift package `ErgoptiSearch`. A web view loads the four scripts of `src/common/` in the order `text.js`,
+`words.js`, `entries.js`, `index.js` and calls `SEARCH_ENGINE.create(entries, { languages, tuning, near })`.
 
 ## Data
 

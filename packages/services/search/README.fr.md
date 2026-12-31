@@ -28,7 +28,7 @@ langue, sous une licence qui impose le partage à l’identique.
 
 ## API publique
 
-<!-- translates: 12c9e686c3e5 -->
+<!-- translates: 3ac196f888cf -->
 
 - `createIndex(entries, { near, tuning })` lit la liste une fois. Une entrée est `{ id, title, language, description,
 synonyms, keywords, section }`, les quatre derniers facultatifs. `near` donne les lettres autour de chaque lettre de la
@@ -45,8 +45,8 @@ chacune. Un résultat qui n’est pas `sure` se montre comme un « peut-être »
 parties trouvées ne se marquent pas par la couleur seule : `mark`, avec du gras ou un souligné.
 
 Sur Android, `new SearchIndex(entries, near).search(query)` dans `ergopti.search` ; sur iOS, `SearchIndex(entries, near:)`
-dans le paquet Swift `ErgoptiSearch`. Une page charge les quatre scripts de `src/common/engine/` dans l’ordre `text.js`,
-`words.js`, `index.js`, `search.js`, puis appelle `SEARCH_ENGINE.create(entries, { languages, tuning, near })`.
+dans le paquet Swift `ErgoptiSearch`. Une page charge les quatre scripts de `src/common/` dans l’ordre `text.js`,
+`words.js`, `entries.js`, `index.js`, puis appelle `SEARCH_ENGINE.create(entries, { languages, tuning, near })`.
 
 ## Données
 

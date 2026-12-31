@@ -4542,6 +4542,7 @@
 				"startLast": ["number"],
 				"startLeast": ["number"],
 				"stem": ["number"],
+				"steps": ["number"],
 				"sureFrom": ["number"],
 				"sureShare": ["number"],
 				"twoSlipsFrom": ["number"],

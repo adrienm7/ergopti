@@ -1,8 +1,8 @@
-// packages/services/search/src/common/engine/index.js
+// packages/services/search/src/common/entries.js
 
 /**
  * ==============================================================================
- * MODULE: Search Engine — Index
+ * MODULE: Search Engine — Entries
  * DESCRIPTION:
  * Reads the entries once: each of their texts becomes a phrase of words, and
  * each word gets its root, its sound and its weight, which falls as more entries
@@ -13,9 +13,6 @@
 /* global SEARCH_ENGINE_PARTS */
 (function (parts) {
 	'use strict';
-
-	/** The texts of an entry that a search reads; synonyms and keywords are lists. */
-	var FIELDS = ['title', 'synonyms', 'keywords', 'description', 'section'];
 
 	/** A set written as an object without prototype. */
 	function setOf(list) {
@@ -103,7 +100,7 @@
 				groups.push(group);
 			}
 			var entry = { id: given.id, order: order, phrases: [] };
-			FIELDS.forEach(function (field) {
+			Object.keys(data.tuning.fields).forEach(function (field) {
 				[].concat(given[field] || []).forEach(function (text) {
 					addPhrase(group, entry, order, field, text);
 				});

@@ -1,8 +1,8 @@
-// packages/services/search/src/common/engine/search.js
+// packages/services/search/src/common/index.js
 
 /**
  * ==============================================================================
- * MODULE: Search Engine — Search
+ * MODULE: Search Engine (the last script, which gives SEARCH_ENGINE)
  * DESCRIPTION:
  * Ranks the entries for what was typed. An entry is worth what its words
  * together answer of the query, and what its best single text answers of it: a
@@ -21,9 +21,6 @@
 /* global SEARCH_ENGINE_PARTS */
 var SEARCH_ENGINE = (function (parts) {
 	'use strict';
-
-	/** Scores are compared and given with this many steps, so the ports agree. */
-	var STEPS = 10000;
 
 	/** The words of a query for one language. */
 	function asked(query, group) {
@@ -197,7 +194,7 @@ var SEARCH_ENGINE = (function (parts) {
 		if (typed.length === 0) return hits;
 		group.entries.forEach(function (entry) {
 			var found = scoreEntry(entry, typed, whole, tuning);
-			var score = Math.floor(found.value * STEPS + 0.5) / STEPS;
+			var score = Math.floor(found.value * tuning.steps + 0.5) / tuning.steps;
 			if (score < tuning.shownFrom) return;
 			hits.push({
 				entry: entry,

@@ -35,10 +35,9 @@ public enum SearchText {
 	}
 
 	private static let letters: [UInt16: Units] = Dictionary(
-		uniqueKeysWithValues: [("œ", "oe"), ("æ", "ae"), ("ß", "ss"), ("ø", "o"), ("ł", "l"), ("đ", "d"), ("ı", "i"), ("ς", "σ")]
-			.map { ($0.0.utf16.first!, Units($0.1.utf16)) })
+		uniqueKeysWithValues: zip(SearchData.ligatures.utf16, SearchData.letters.split(separator: " ").map { Units($0.utf16) }))
 	/// The signs of punctuation that people search for.
-	private static let signs = Set("@#%&*/".unicodeScalars)
+	private static let signs = Set(SearchData.signs.unicodeScalars)
 	/// Accents of Latin, Greek and Cyrillic, points of Hebrew, vowels of Arabic, and the emoji selector.
 	private static let marks: [ClosedRange<UInt16>] = [
 		0x300...0x36f, 0x591...0x5c7, 0x64b...0x65f, 0x670...0x670, 0xfe0f...0xfe0f
