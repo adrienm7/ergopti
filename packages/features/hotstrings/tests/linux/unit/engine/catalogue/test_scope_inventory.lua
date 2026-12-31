@@ -140,6 +140,25 @@ helpers.describe("hotstrings scope: override rows", function()
 		end)
 	end)
 
+	helpers.it("names the first category without a delay, wherever it stands among the others", function()
+		local ids = {}
+		for id in pairs(RECOMMENDED) do ids[#ids + 1] = id end
+		table.sort(ids)
+		-- The categories come in the order of a table's keys, another one for each size
+		-- of the catalogue: the empty ones only change that size.
+		World.run(function(w)
+			recommended_catalogue(w)
+			for size = 1, 60 do
+				w.categories["empty_" .. size] = { sections = {} }
+				for first = 1, #ids do
+					w.on["Config.inherited_delay"] = function(group) w.inherited = group < ids[first] and 9 end
+					local expected = ids[first] .. "." .. RECOMMENDED[ids[first]]
+					refused(w.new(), "recommended", "runtime inheritance is unavailable for " .. expected)
+				end
+			end
+		end)
+	end)
+
 	helpers.it("writes the recommended sections in the order of their category ids", function()
 		World.run(function(w)
 			recommended_catalogue(w)
