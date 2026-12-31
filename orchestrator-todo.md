@@ -240,6 +240,9 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **To ask the maintainer in the morning**: carry the personal hotstrings from a computer to a phone, and mark one as final on a phone (neither exists): 2.0 or after?
 - [ ] **macOS pause across a reload**: 574d7c6ad7 (after the check 4ac182cb7e), round after `batch-5`. **To try on a real Mac**: pause, Reload, still paused; resume, it wakes.
 - [ ] **iOS runs on b417d92fdc**: Intel 52867665446, Apple 52867668260. **To try on both phones**: Morse with a slow second press; a dash and a dot while the phone is busy; two fingers at once in braille; double Shift.
+- [ ] **One phone tip**: `android-actions-rest` b0c5180c3d joins `ios-settings-rest`, `android-typing-rest`, 49f88a641c, then `coverage-phones` once it has the new `batch-5`. **To try on a real phone**: export the learned words, import them on a computer, and back; the same file twice says only « Mots déjà présents ».
+- [ ] **Next-word models**: six done, French until about 05:30; no engine reads them yet. `words-languages-rest` measures the 200 candidates, then shared cases and the Lua reader; then one session for Java, one for Swift.
+- [ ] **`batch-5`**: 8fdc23c39d refused (format shapes), new tip about 03:00 with 3aafde8521; add 1141361f7a if it is not inside; `dev` about 04:30.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
