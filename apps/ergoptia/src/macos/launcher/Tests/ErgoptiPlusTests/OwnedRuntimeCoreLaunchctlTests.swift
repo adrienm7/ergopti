@@ -43,12 +43,14 @@ final class OwnedRuntimeCoreLaunchctlTests: XCTestCase {
 		}
 	}
 	private static func pipes() -> [(number: Int32, writes: Bool)] {
-		(Int32(0)..<256).compactMap { number in
+		possibleDescriptors().compactMap { number in
 			var value = stat()
 			guard fstat(number, &value) == 0, value.st_mode & mode_t(S_IFMT) == mode_t(S_IFIFO) else { return nil }
 			return (number, fcntl(number, F_GETFL) & O_ACCMODE == O_WRONLY)
 		}
 	}
+	/// Whether this is still the writing end of a pipe: another file may take the number as soon as it is free.
+	private static func isWriting(_ number: Int32) -> Bool { pipes().contains { $0.number == number && $0.writes } }
 	private func text(_ answer: Answer) -> String { String(decoding: answer.bytes, as: UTF8.self) }
 
 	// ====================================
@@ -64,12 +66,14 @@ final class OwnedRuntimeCoreLaunchctlTests: XCTestCase {
 		let answer = try run(path, [go]) { _, writing in
 			former = writing
 			Thread.detachNewThread {
-				while fcntl(writing, F_GETFD) != -1 { usleep(LauncherTimings.testFastPoll.microseconds) }
-				while !others.contains(writing), others.count < 64 { others.append(Darwin.open("/dev/null", O_RDONLY)) }
+				while Self.isWriting(writing) { usleep(LauncherTimings.testFastPoll.microseconds) }
+				while !others.contains(writing), others.count <= writing { others.append(Darwin.open("/dev/null", O_RDONLY)) }
 				XCTAssertTrue(FileManager.default.createFile(atPath: go, contents: nil))
 				opened.signal()
 			}
 		}
+		// Without its pipe nothing was started: the test has failed already, and would wait for ever.
+		guard former >= 0 else { return }
 		opened.wait()
 		defer { others.forEach { _ = Darwin.close($0) } }
 		XCTAssertEqual(text(answer), "done\n")
@@ -79,6 +83,7 @@ final class OwnedRuntimeCoreLaunchctlTests: XCTestCase {
 
 	/// The number 3 is the first one after the standard streams: it serves like any other.
 	func testTheFirstNumberAfterTheStreamsServesToo() throws {
+		openSystemQueues()
 		let path = try program("echo done")
 		var former = rlimit()
 		XCTAssertEqual(getrlimit(RLIMIT_NOFILE, &former), 0)
@@ -119,7 +124,7 @@ final class OwnedRuntimeCoreLaunchctlTests: XCTestCase {
 		let path = try program("echo begun; exec sleep 3")
 		let answer = try run(path) { reading, writing in
 			Thread.detachNewThread {
-				while fcntl(writing, F_GETFD) != -1 { usleep(LauncherTimings.testFastPoll.microseconds) }
+				while Self.isWriting(writing) { usleep(LauncherTimings.testFastPoll.microseconds) }
 				Darwin.dup2(directory, reading)
 			}
 		}

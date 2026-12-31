@@ -26,14 +26,28 @@ func isRunningProgram(_ descriptor: Int32) -> Bool {
 	guard let runningProgram, fstat(descriptor, &value) == 0 else { return false }
 	return value.st_dev == runningProgram.st_dev && value.st_ino == runningProgram.st_ino
 }
+/// Every number this process may hold a file under. On a Mac all the tests of a part share one process, where the
+/// numbers in use go past the first hundreds.
+func possibleDescriptors() -> Range<Int32> { 0..<min(getdtablesize(), 4096) }
 /// The files, folders, pipes and sockets this process holds: the same when nothing stayed open.
 /// The timers and queues of the system's own libraries are left out: they open once, at any moment.
 func openDescriptors() -> Set<Int32> {
-	Set((0..<min(getdtablesize(), 4096)).filter { descriptor in
+	Set(possibleDescriptors().filter { descriptor in
 		var value = stat()
 		return fstat(descriptor, &value) == 0 && value.st_mode & mode_t(S_IFMT) != 0 && !isRunningProgram(descriptor)
 	})
 }
+private let systemQueues: Void = {
+	let ready = DispatchSemaphore(value: 0), timer = DispatchSource.makeTimerSource()
+	timer.schedule(deadline: .now())
+	timer.setEventHandler { ready.signal() }
+	timer.resume()
+	ready.wait()
+	timer.cancel()
+}()
+/// Lets the system's own queues open their files now, for a test that needs one exact number to stay free: in a process
+/// that just started they would take it at any moment.
+func openSystemQueues() { _ = systemQueues }
 /// How many they are.
 func openFileCount() -> Int { openDescriptors().count }
 /// How many looks in a row must find the same files before they count as settled.
