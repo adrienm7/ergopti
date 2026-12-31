@@ -226,7 +226,7 @@ public class WindowsTest extends Options {
 	public void ownColor() throws Exception {
 		open(1170);
 		p.edit().putString("theme", "custom").commit();
-		press(Reglages.THEME, "Touches spéciales");
+		press(Reglages.COLORS, "Touches spéciales");
 		View w = dialog().getWindow().getDecorView();
 		for (String[] s : new String[][] {
 			{ "Teinte", "120" },
@@ -307,7 +307,7 @@ public class WindowsTest extends Options {
 		List<String> left = new Learned(k).known();
 		Assert.assertEquals(1, left.size());
 		Assert.assertFalse(left.contains(first));
-		press(Reglages.SUGGESTIONS, "moi@exemple.fr");
+		press(Reglages.OFFERS, "moi@exemple.fr");
 		Assert.assertEquals("[]", Mails.known(p).toString());
 		press(Reglages.SUGGESTIONS, "Tout oublier");
 		Assert.assertEquals("[]", new Learned(k).known().toString());
@@ -583,6 +583,12 @@ public class WindowsTest extends Options {
 		Assert.assertEquals("copies are kept for a month again", 0, c.all.size());
 	}
 
+	private int at() {
+		android.os.Bundle b = new android.os.Bundle();
+		a.onSaveInstanceState(b);
+		return b.getInt("page");
+	}
+
 	/** Android answers a request for a permission with yes, no, or no for good. */
 	@Test
 	public void permissions() throws Exception {
@@ -637,14 +643,18 @@ public class WindowsTest extends Options {
 		Assert.assertNull(contains(root(), choose));
 		Assert.assertNotNull(contains(root(), "Changer de clavier"));
 		// Every line opens its page.
-		for (String title : Reglages.PAGES) {
+		for (int i = 0; i < Reglages.PAGES.length; i++) {
 			a.show(Reglages.MENU);
-			View line = contains(root(), title);
-			while (!line.hasOnClickListeners()) line = (View) line.getParent();
-			line.performClick();
-			android.os.Bundle b = new android.os.Bundle();
-			a.onSaveInstanceState(b);
-			Assert.assertEquals(title, Reglages.PAGES[b.getInt("page")]);
+			// A page that is not the first of its part is named at the top of that one, and Back returns there.
+			int part = Reglages.part(i);
+			for (int step : part == i ? new int[] { i } : new int[] { part, i }) {
+				View line = says(root(), Reglages.PAGES[step]);
+				while (!line.hasOnClickListeners()) line = (View) line.getParent();
+				line.performClick();
+				Assert.assertEquals(Reglages.PAGES[step], Reglages.PAGES[at()]);
+			}
+			a.onBackPressed();
+			Assert.assertEquals(part == i ? Reglages.MENU : part, at());
 		}
 	}
 

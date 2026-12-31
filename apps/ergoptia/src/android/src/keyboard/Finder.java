@@ -19,26 +19,36 @@ final class Finder {
 		final String section, name, help;
 		/** The setting that hides this line for now, or an empty text. */
 		final String behind;
+		/** The name under which it is stored, or null for what is no single setting; whether it is a switch. */
+		final String key;
+		final boolean isSwitch;
 		/** The same name may stand twice in a page: which one it is, from 0. */
 		final int nth;
 		private final String asName, asRest;
 
-		Line(int page, String title, String section, String name, String help, String words, String behind, int nth) {
+		Line(int page, String title, Listener said, String name, String help, String words, String behind, int nth) {
 			this.page = page;
-			this.section = section;
+			section = said.section;
+			key = said.key;
+			isSwitch = said.isSwitch;
 			this.name = name;
 			this.help = help;
 			this.behind = behind;
 			this.nth = nth;
 			asName = " " + plain(name);
-			asRest = " " + plain(help + " " + section + " " + title + " " + words);
+			asRest = " " + plain(help + " " + section + " " + title + " " + said.words + " " + words);
 		}
 	}
 
 	/** What the pages say of their lines while they are drawn. */
 	abstract static class Listener {
 
-		String section = "";
+		/** The section, and the words of every day that find all its lines. */
+		String section = "",
+			words = "";
+		/** The setting of the next line, and whether it is a switch. */
+		String key;
+		boolean isSwitch;
 
 		/** @param words What else finds it: the names of its choices. */
 		abstract void line(String name, String help, String words, View v);
@@ -47,11 +57,16 @@ final class Finder {
 		void hidden(String name, String help, String behind) {}
 	}
 
+	/** The place of a page among its own lines: it is none of them. */
+	static final int WHOLE = -1;
 	/** The pages read, one after the other, and their lines. */
 	final List<Line> all = new ArrayList<Line>();
 	/** The least letters of a word that may hold one mistake. */
 	private static final int FORGIVEN = Shared.Tuning.FINDER_FORGIVEN;
 	static final int MOST = Shared.Tuning.FINDER_MOST;
+	/** How much of a word is tried when nothing holds it whole: from its longest part to the shortest that means something. */
+	private static final int LONGEST_PART = Shared.Tuning.FINDER_LONGEST_PART,
+		SHORTEST_PART = Shared.Tuning.FINDER_SHORTEST_PART;
 
 	/** What reads the lines of a page while it is drawn. */
 	Listener reading(final int page, final String title) {
@@ -68,9 +83,16 @@ final class Finder {
 			private void keep(String name, String help, String words, String behind) {
 				int n = 0;
 				for (Line l : all) if (l.page == page && l.name.equals(name) && l.behind.isEmpty()) n++;
-				all.add(new Line(page, title, section, name, help, words, behind, n));
+				all.add(new Line(page, title, this, name, help, words, behind, n));
 			}
 		};
+	}
+
+	/** A page itself is found like its lines, by its name, what it holds and the words of every day. */
+	void page(int page, String title, String help, String words) {
+		Listener said = reading(page, title);
+		said.words = words;
+		all.add(new Line(page, title, said, title, help, "", "", WHOLE));
 	}
 
 	/** What finds the view of one line again when its page is drawn. */
@@ -121,6 +143,17 @@ final class Finder {
 		return r.size() > MOST ? r.subList(0, MOST) : r;
 	}
 
+	/** The lines that answer best to a part of what was asked, for when nothing holds every word of it. */
+	List<Line> maybe(String asked, int most) {
+		List<Line> r = new ArrayList<Line>();
+		String[] words = plain(asked).split(" ");
+		for (int length = LONGEST_PART; length >= SHORTEST_PART && r.size() < most; length--) for (String w : words) {
+			if (w.length() < SHORTEST_PART) continue;
+			for (Line l : find(w.substring(0, Math.min(length, w.length())))) if (r.size() < most && !r.contains(l)) r.add(l);
+		}
+		return r;
+	}
+
 	/** A plural finds its singular. */
 	private static String one(String w) {
 		boolean many = w.length() > 3 && (w.endsWith("s") || w.endsWith("x"));
@@ -142,7 +175,13 @@ final class Finder {
 							: l.asRest.contains(w)
 								? 1
 								: 0;
-			if (here == 0 && mistakes > 0 && w.length() >= FORGIVEN) here = near(l.asName, w) ? 2 : near(l.asRest, w) ? 1 : 0;
+			if (here == 0 && mistakes > 0 && w.length() >= FORGIVEN) here = begins(l.asName.trim(), w)
+				? 3
+				: near(l.asName, w)
+					? 2
+					: near(l.asRest, w)
+						? 1
+						: 0;
 			if (here == 0) return 0;
 			all += here;
 		}

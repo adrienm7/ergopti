@@ -81,8 +81,8 @@ public class FinderTest extends Options {
 		Assert.assertTrue(f.find("zzzzzz").isEmpty());
 		for (int i = 0; i < Reglages.PAGES.length; i++) {
 			int n = 0;
-			for (Finder.Line l : f.all) if (l.page == i) n++;
-			Assert.assertTrue(Reglages.PAGES[i] + " has no line", n > 0 || i == Reglages.PRIVACY);
+			for (Finder.Line l : f.all) if (l.page == i && l.nth != Finder.WHOLE) n++;
+			Assert.assertTrue(Reglages.PAGES[i] + " has no line", n > 0 || i == Reglages.PRIVACY || i == Reglages.CHANGES);
 		}
 	}
 
@@ -95,6 +95,10 @@ public class FinderTest extends Options {
 		for (Finder.Line l : new ArrayList<>(whole().all)) {
 			((SearchBox.Host) m.invoke(a)).open(l);
 			ShadowLooper.runUiThreadTasks();
+			if (l.nth == Finder.WHOLE) {
+				Assert.assertNotNull(says(root(), Reglages.PAGES[l.page]));
+				continue;
+			}
 			String name = l.behind.isEmpty() ? l.name : l.behind;
 			Assert.assertNotNull(Reglages.PAGES[l.page] + " / " + name, pointed(root()));
 		}
@@ -124,10 +128,10 @@ public class FinderTest extends Options {
 		simple();
 		java.lang.reflect.Method m = Reglages.class.getDeclaredMethod("unseen", int.class, Finder.Listener.class);
 		m.setAccessible(true);
-		a.show(Reglages.THEME);
+		a.show(Reglages.GIFS);
 		Runnable styled = EmojiStyle.changed;
 		Assert.assertNotNull(styled);
-		m.invoke(a, Reglages.THEME, new Finder().reading(Reglages.THEME, ""));
+		m.invoke(a, Reglages.GIFS, new Finder().reading(Reglages.GIFS, ""));
 		Assert.assertSame(styled, EmojiStyle.changed);
 	}
 
@@ -145,11 +149,13 @@ public class FinderTest extends Options {
 		Assert.assertNotNull("the search is still there", says(root(), "Épaisseur de la bordure"));
 		a.onBackPressed();
 		Assert.assertEquals("", "" + field(root()).getText());
-		Assert.assertNotNull(says(root(), "Disposition"));
+		Assert.assertNotNull(says(root(), "Langues et claviers"));
 		Assert.assertFalse(a.isFinishing());
 		look("zzzzzz");
-		Assert.assertNotNull(says(root(), "Aucun réglage trouvé"));
-		press(root(), "Aucun réglage trouvé");
+		Assert.assertNotNull(says(root(), Shared.Texts.FINDER_NONE));
+		look("vibration bleue");
+		Assert.assertNotNull("never an empty page", says(root(), Shared.Texts.FINDER_MAYBE));
+		Assert.assertNotNull(says(root(), "Vibration"));
 	}
 
 	/** A line another setting hides is found, and leads to that setting. */
@@ -157,11 +163,11 @@ public class FinderTest extends Options {
 	public void hiddenLine() throws Exception {
 		simple();
 		look("mélanger les chiffres");
-		Assert.assertNull(says(root(), "Pavé numérique › selon « L’ouvrir pour les chiffres »"));
+		Assert.assertNull(says(root(), "Pavé numérique › selon «\u00a0L’ouvrir pour les chiffres\u00a0»"));
 		p.edit().putBoolean(Pad.ON, false).commit();
 		look("");
 		look("mélanger les chiffres");
-		Assert.assertNotNull(says(root(), "Pavé numérique › selon « L’ouvrir pour les chiffres »"));
+		Assert.assertNotNull(says(root(), "Pavé numérique › selon «\u00a0L’ouvrir pour les chiffres\u00a0»"));
 		open("Mélanger les chiffres d’un code secret");
 		Assert.assertNotNull(says(root(), "L’ouvrir pour les chiffres"));
 	}
@@ -229,6 +235,6 @@ public class FinderTest extends Options {
 		cross.performClick();
 		settle(a);
 		Assert.assertEquals("", "" + field(root()).getText());
-		Assert.assertNotNull(says(root(), "Disposition"));
+		Assert.assertNotNull(says(root(), "Langues et claviers"));
 	}
 }

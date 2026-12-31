@@ -130,9 +130,14 @@ final class SearchBox {
 		LinearLayout column = ui.column();
 		ui.into(found);
 		List<Finder.Line> l = finder.find(field.getText().toString());
+		boolean exact = !l.isEmpty();
+		// Never an empty page: the nearest lines say at least how the settings name things.
+		if (!exact) l = finder.maybe(field.getText().toString(), Shared.Tuning.FINDER_MAYBE);
 		TextView count = ui.note(
-			l.isEmpty()
-				? Shared.Texts.FINDER_NONE
+			!exact
+				? l.isEmpty()
+					? Shared.Texts.FINDER_NONE
+					: Shared.Texts.FINDER_MAYBE
 				: l.size() == 1
 					? "1 réglage"
 					: (l.size() == Finder.MOST ? "Les " : "") + l.size() + " réglages"
@@ -147,13 +152,12 @@ final class SearchBox {
 			card.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
 			ui.put(card);
 			ui.into(card);
-			for (final Finder.Line x : l)
+			for (final Finder.Line x : l) {
+				if (switched(x)) continue;
 				ui.entry(
 					host.icon(x.page),
 					x.name,
-					x.behind.isEmpty()
-						? host.title(x.page) + (x.section.isEmpty() || x.section.equals(x.name) ? "" : " › " + x.section)
-						: host.title(x.page) + " › selon « " + x.behind + " »",
+					where(x),
 					false,
 					new Act() {
 						void run() {
@@ -161,7 +165,41 @@ final class SearchBox {
 						}
 					}
 				);
+			}
 		}
 		ui.into(column);
+	}
+
+	private String where(Finder.Line x) {
+		String page = host.title(x.page);
+		if (x.nth == Finder.WHOLE) return x.help;
+		if (!x.behind.isEmpty()) return page + " › selon «\u00a0" + x.behind + "\u00a0»";
+		return page + (x.section.isEmpty() || x.section.equals(x.name) ? "" : " › " + x.section);
+	}
+
+	/** Draws a switch that can be changed right here, with the way to its page beside it; false for any other line. */
+	private boolean switched(final Finder.Line x) {
+		if (!x.isSwitch || !x.behind.isEmpty() || !(ConfigFile.usual(x.key) instanceof Boolean)) return false;
+		LinearLayout row = (LinearLayout) ui
+			.toggle(x.name, where(x), x.key, (Boolean) ConfigFile.usual(x.key), null)
+			.getParent();
+		row.setPadding(ui.px(16), row.getPaddingTop(), ui.px(4), row.getPaddingBottom());
+		FrameLayout open = new FrameLayout(ui.a);
+		open.addView(
+			new Ui.Picture(ui.a, Icons.NEXT, ui.dim, ui.px(20)),
+			new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
+		);
+		open.setContentDescription(Shared.Texts.FINDER_OPEN.replace("{page}", host.title(x.page)));
+		ui.press(open, 0, ui.px(Ui.TARGET / 2));
+		Ui.tap(
+			open,
+			new Act() {
+				void run() {
+					host.open(x);
+				}
+			}
+		);
+		row.addView(open, new LinearLayout.LayoutParams(ui.px(Ui.TARGET), ui.px(Ui.TARGET)));
+		return true;
 	}
 }

@@ -75,6 +75,9 @@
 	"finder": {
 		"forgiven": 5,
 		"most": 40,
+		"maybe": 3,
+		"longestPart": 8,
+		"shortestPart": 3,
 		"begins": 8,
 		"inName": 6,
 		"insideName": 4,

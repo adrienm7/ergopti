@@ -10,14 +10,14 @@ public class ShapeOptionsTest extends Options {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void phoneShapes() throws Exception {
 		open(1170);
-		pages(Reglages.LAYOUTS, Reglages.THEME);
+		pages(Reglages.LAYOUTS, Reglages.SHAPE, Reglages.ROW, Reglages.CENTER, Reglages.BAR, Reglages.SIZE);
 	}
 
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void phoneLooks() throws Exception {
 		open(1170);
-		pages(Reglages.THEME, Reglages.TYPING);
+		pages(Reglages.THEME, Reglages.STYLE);
 	}
 
 	/** Colors and a picture of the user's own bring their lines, and layouts used before theirs. */
@@ -31,7 +31,6 @@ public class ShapeOptionsTest extends Options {
 			.putString("last", "ergopti,azerty,bepo")
 			.putString("own_ergopti", "{\"KeyJ\":[\"x\",null,null,null]}")
 			.commit();
-		pages(Reglages.THEME, Reglages.STYLE);
-		pages(Reglages.LAYOUTS, Reglages.SHAPE);
+		pages(Reglages.THEME, Reglages.COLORS, Reglages.LAYOUTS);
 	}
 }

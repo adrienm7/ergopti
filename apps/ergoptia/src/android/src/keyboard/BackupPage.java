@@ -189,6 +189,24 @@ final class BackupPage {
 		);
 	}
 
+	/** Puts these settings back to their own values, once the user saw what that changes. */
+	void origin(final java.util.Collection<String> keys) {
+		final Map<String, Object> after = new java.util.HashMap<String, Object>(ui.prefs.getAll());
+		after.keySet().removeAll(keys);
+		show(
+			Shared.Texts.SETTINGS_ORIGIN_PAGE,
+			after,
+			null,
+			"",
+			new Change() {
+				public void make() {
+					Worn.put(ui.prefs, after);
+				}
+			},
+			Shared.Texts.SETTINGS_ORIGIN_PAGE_DONE
+		);
+	}
+
 	private void bring(String file) throws JSONException {
 		final Backup.Plan plan = Backup.plan(ui.a, file);
 		final Switch[] words = new Switch[1];

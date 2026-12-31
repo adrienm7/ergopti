@@ -220,7 +220,7 @@ public class FeelTest extends Bench {
 		motor().setHasAmplitudeControl(true);
 		edit().putString(Feel.KIND, "own").putInt(Feel.LENGTH, 10).putBoolean(Feel.SOUND, true).commit();
 		Reglages r = page();
-		r.show(Reglages.TYPING);
+		r.show(Reglages.FEEL);
 		View all = r.getWindow().getDecorView();
 		ShadowLooper.idleMainLooper();
 		Assert.assertTrue("a finger needs its place", said(all, "Essayer : un appui long").getHeight() >= 48 * 3);
@@ -235,11 +235,11 @@ public class FeelTest extends Bench {
 		Assert.assertTrue(loaded("soft").wasPathPlayed(path("soft", Feel.Touch.LETTER)));
 		// What is off shows nothing to set, even set before.
 		edit().putBoolean(Feel.VIBRATE, false).putBoolean(Feel.SOUND, false).commit();
-		r.show(Reglages.TYPING);
+		r.show(Reglages.FEEL);
 		Assert.assertNull(said(all, "Essayer : Entrée"));
 		Assert.assertNull(said(all, "Durée"));
 		edit().putBoolean(Feel.VIBRATE, true).putBoolean(Feel.SOUND, true).commit();
-		r.show(Reglages.TYPING);
+		r.show(Reglages.FEEL);
 		Assert.assertNotNull(said(all, "Durée"));
 		ShadowLooper.idleMainLooper();
 		shots(r);

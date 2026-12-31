@@ -651,7 +651,7 @@ Active au départ.
 - Android : En sept langues.
 - iOS : En français et en anglais seulement.
 
-Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · Corriger en français · Corriger en anglais · J’écris en français · J’écris en anglais
+Réglages : Correction automatique des fautes · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · Corriger en français · Corriger en anglais · J’écris en français · J’écris en anglais
 
 <a id="brand-capitals"></a>
 
@@ -1522,7 +1522,7 @@ Les réglages sortent dans un fichier, et reviennent sur un autre téléphone. L
 
 ### Des réglages trouvés par un mot
 
-Une recherche parcourt toutes les pages des réglages, et pardonne une faute de frappe. Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir.
+Une recherche parcourt toutes les pages des réglages, et pardonne une faute de frappe. Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir. Sur Android, une flèche remet un réglage à sa valeur d’origine, un bouton le fait pour toute une page, et une liste montre tout ce qui a été changé.
 
 Réglages : Toujours tous les réglages
 

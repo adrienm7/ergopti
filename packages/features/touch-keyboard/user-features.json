@@ -3090,13 +3090,13 @@
 				"en": {
 					"name": "Settings found by a word",
 					"summary": "A search looks in every page of the settings, and forgives a slip.",
-					"details": "A page starts with what most people change; the rest waits under one button. Four ready profiles, or a file, first show the keyboard they give. The settings of before can come back.",
+					"details": "A page starts with what most people change; the rest waits under one button. Four ready profiles, or a file, first show the keyboard they give. The settings of before can come back. On Android, an arrow puts one changed setting back to its usual value, a button does it for a whole page, and one list shows everything that was changed.",
 					"keywords": ["search", "settings", "profiles", "undo"]
 				},
 				"fr": {
 					"name": "Des réglages trouvés par un mot",
 					"summary": "Une recherche parcourt toutes les pages des réglages, et pardonne une faute de frappe.",
-					"details": "Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir.",
+					"details": "Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir. Sur Android, une flèche remet un réglage à sa valeur d’origine, un bouton le fait pour toute une page, et une liste montre tout ce qui a été changé.",
 					"keywords": ["recherche", "réglages", "profils", "annuler"]
 				}
 			},

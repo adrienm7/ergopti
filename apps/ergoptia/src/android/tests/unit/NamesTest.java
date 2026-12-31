@@ -254,7 +254,7 @@ public class NamesTest extends Bench {
 	@Test
 	public void theSwitchAsksAndARefusalTurnsItOff() throws Exception {
 		phone().denyPermissions(Names.PERMISSION);
-		Intent at = new Intent().putExtra(Reglages.PAGE, Reglages.SUGGESTIONS);
+		Intent at = new Intent().putExtra(Reglages.PAGE, Reglages.OFFERS);
 		Reglages a = Robolectric.buildActivity(Reglages.class, at).setup().get();
 		android.view.View row = says(a.getWindow().getDecorView(), "Noms des contacts");
 		while (!row.hasOnClickListeners()) row = (android.view.View) row.getParent();

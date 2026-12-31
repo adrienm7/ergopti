@@ -61,12 +61,14 @@ final class SharedPages {
 				boolean open = shown(s);
 				for (int k = 0; k < rows.length(); k++) {
 					JSONObject r = rows.getJSONObject(k);
+					if (r.has("label")) ui.keys.add(key(r));
 					if (!open || !shown(r)) behind(s, r, open ? r : s);
 					else if (r.optBoolean("more") && !whole && !prefs.contains(key(r))) left++;
 					else drawn.add(r);
 				}
 				if (drawn.isEmpty()) continue;
 				ui.card(s.getString("title"), s.optString("help"));
+				if (ui.lines != null) ui.lines.words = s.optString("words");
 				for (JSONObject r : drawn) row(r);
 			}
 		} catch (JSONException e) {
@@ -82,6 +84,8 @@ final class SharedPages {
 	private void behind(JSONObject section, JSONObject r, JSONObject asks) throws JSONException {
 		if (ui.lines == null || !r.has("label")) return;
 		ui.lines.section = section.getString("title");
+		ui.lines.words = section.optString("words");
+		ui.lines.key = key(r);
 		String on = asks.getJSONObject("when").getString("id");
 		for (Iterator<String> p = pages.keys(); p.hasNext(); ) {
 			JSONArray sections = pages.getJSONArray(p.next());
@@ -105,6 +109,7 @@ final class SharedPages {
 		else if (type.equals("switch")) ui.toggle(name, help, key, r.getBoolean("default"), then);
 		else if (type.equals("slider")) ui.slider(
 			name,
+			help,
 			r.optString("unit"),
 			key,
 			usual(r),

@@ -115,9 +115,14 @@
 		"oneUnknown": "1 réglage n’existe pas",
 		"unknown": "{count} réglages n’existent pas"
 	},
+	"bar": {
+		"about": "Ouvrir les réglages de ce bouton"
+	},
 	"finder": {
 		"search": "Chercher un réglage",
-		"none": "Aucun réglage trouvé"
+		"none": "Aucun réglage trouvé",
+		"open": "Ouvrir « {page} »",
+		"maybe": "Rien d’exact. Peut-être :"
 	},
 	"words": {
 		"needsAccess": "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet.",
@@ -243,7 +248,21 @@
 	},
 	"settings": {
 		"damaged": "Les réglages étaient abîmés : ils sont gardés à part, et chacun revient à sa valeur du début.",
-		"more": "Plus de réglages ({count})"
+		"more": "Plus de réglages ({count})",
+		"origin": "Remettre la valeur d’origine : {value}",
+		"originOnly": "Remettre la valeur d’origine",
+		"originDone": "{name} : valeur d’origine remise",
+		"all": "Réglages",
+		"originCard": "Valeurs d’origine",
+		"originPage": "Remettre cette page d’origine",
+		"originPageHint": "Montre d’abord ce qui changera ; le reste du clavier ne bouge pas",
+		"originPageDone": "Page remise d’origine",
+		"changesHint": "Un appui mène au réglage ; la flèche le remet d’origine.",
+		"changesNone": "Rien n’a été changé : tout est d’origine.",
+		"changesOthers": "Changés sur d’autres pages",
+		"backTo": "Retour à « {page} »",
+		"on": "oui",
+		"off": "non"
 	},
 	"hotstrings": {
 		"find": "Chercher dans les hotstrings actives",

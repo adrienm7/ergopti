@@ -120,6 +120,10 @@ final class KeyboardView extends View {
 		void list();
 		void settings();
 		void tool(int i);
+
+		/** A button of the bar was held: opens the page of its settings. */
+		default void about(int tool) {}
+
 		void voice();
 		void speak();
 		void clips();
@@ -146,25 +150,40 @@ final class KeyboardView extends View {
 		void edit(String code);
 	}
 
-	/** The suggestion under a finger that may still become a long press. */
+	/** The suggestion or the button of the bar under a finger that may still become a long press. */
 	private Tip pressed;
+	private int button = NO_BUTTON;
+	private static final int NO_BUTTON = -1;
 	private int presser;
 	private final Runnable longer = new Runnable() {
 		public void run() {
 			Tip t = pressed;
+			int tool = button;
 			pressed = null;
-			if (t == null) return;
+			button = NO_BUTTON;
+			if (t == null && tool == NO_BUTTON) return;
 			buzz(HapticFeedbackConstants.LONG_PRESS);
-			t.held.run();
+			if (t != null) t.held.run();
+			else host.about(tool);
 		}
 	};
 
-	/** Writes the suggestion that was pressed, unless its long press took it. */
+	/** A button of the bar acts once the finger leaves: held, it opens its own settings instead. */
+	private void press(int tool) {
+		button = tool;
+		hand.postDelayed(longer, prefs().getInt("hold", Shared.Defaults.HOLD));
+	}
+
+	/** Does what was pressed, unless its long press took it. */
 	private void release(boolean write) {
 		Tip t = pressed;
+		int tool = button;
 		pressed = null;
+		button = NO_BUTTON;
 		hand.removeCallbacks(longer);
-		if (write && t != null) host.takes(t);
+		if (!write) return;
+		if (t != null) host.takes(t);
+		if (tool != NO_BUTTON) host.tool(tool);
 	}
 
 	private static final class Finger {
@@ -510,17 +529,7 @@ final class KeyboardView extends View {
 		}
 		for (int i = 0; i < toolBoxes.size(); i++) {
 			final int t = tools.get(i);
-			l.add(
-				part(
-					TOOL_NAMES[t],
-					toolBoxes.get(i),
-					new Runnable() {
-						public void run() {
-							host.tool(t);
-						}
-					}
-				)
-			);
+			l.add(tool(t, toolBoxes.get(i)));
 		}
 		if (!moreBox.isEmpty()) l.add(
 			part(
@@ -534,28 +543,8 @@ final class KeyboardView extends View {
 				}
 			)
 		);
-		if (!gifBox.isEmpty()) l.add(
-			part(
-				TOOL_NAMES[GIF_TOOL],
-				gifBox,
-				new Runnable() {
-					public void run() {
-						host.tool(GIF_TOOL);
-					}
-				}
-			)
-		);
-		if (!emojiBox.isEmpty()) l.add(
-			part(
-				TOOL_NAMES[EMOJI_TOOL],
-				emojiBox,
-				new Runnable() {
-					public void run() {
-						host.tool(EMOJI_TOOL);
-					}
-				}
-			)
-		);
+		if (!gifBox.isEmpty()) l.add(tool(GIF_TOOL, gifBox));
+		if (!emojiBox.isEmpty()) l.add(tool(EMOJI_TOOL, emojiBox));
 		if (!worldBox.isEmpty()) l.add(tool(KEYBOARDS_TOOL, worldBox));
 		if (!gearBox.isEmpty()) l.add(
 			part(
@@ -721,7 +710,7 @@ final class KeyboardView extends View {
 	}
 
 	private Spoken.Part tool(final int t, RectF box) {
-		return part(
+		Spoken.Part p = part(
 			TOOL_NAMES[t],
 			box,
 			new Runnable() {
@@ -730,6 +719,19 @@ final class KeyboardView extends View {
 				}
 			}
 		);
+		// Among the actions and no long press: a finger that explores and rests would leave the keyboard.
+		p.does.add(
+			part(
+				Shared.Texts.BAR_ABOUT,
+				box,
+				new Runnable() {
+					public void run() {
+						host.about(t);
+					}
+				}
+			)
+		);
+		return p;
 	}
 
 	/** The letters around a big key, each where it is drawn: a finger that explores finds them there, and slides to none. */
@@ -2890,7 +2892,7 @@ final class KeyboardView extends View {
 				return;
 			}
 			if (hideBox.contains(x, y)) {
-				host.tool(HIDE_TOOL);
+				press(HIDE_TOOL);
 				return;
 			}
 			if (quietBox.contains(x, y)) {
@@ -2898,7 +2900,7 @@ final class KeyboardView extends View {
 				return;
 			}
 			if (worldBox.contains(x, y)) {
-				host.tool(KEYBOARDS_TOOL);
+				press(KEYBOARDS_TOOL);
 				return;
 			}
 			if (moreBox.contains(x, y)) {
@@ -2906,11 +2908,11 @@ final class KeyboardView extends View {
 				return;
 			}
 			if (gifBox.contains(x, y)) {
-				host.tool(GIF_TOOL);
+				press(GIF_TOOL);
 				return;
 			}
 			if (emojiBox.contains(x, y)) {
-				host.tool(EMOJI_TOOL);
+				press(EMOJI_TOOL);
 				return;
 			}
 			if (nameBox.contains(x, y)) host.list();
@@ -2927,7 +2929,7 @@ final class KeyboardView extends View {
 				return;
 			}
 			for (int i = 0; i < toolBoxes.size(); i++) if (toolBoxes.get(i).contains(x, y)) {
-				host.tool(tools.get(i));
+				press(tools.get(i));
 				return;
 			}
 			if (!tips.isEmpty()) swept = x;

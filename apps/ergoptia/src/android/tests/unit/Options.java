@@ -114,7 +114,7 @@ public abstract class Options extends Bench {
 		shown(i);
 		settle(a);
 		int count = body().size();
-		Assert.assertTrue(Reglages.PAGES[i], i == Reglages.PRIVACY || count > 0);
+		Assert.assertTrue(Reglages.PAGES[i], i == Reglages.PRIVACY || i == Reglages.CHANGES || count > 0);
 		for (int n = 0; n < count; n++) {
 			View w = body().get(n);
 			String where = Reglages.PAGES[i] + " / " + words(w);
@@ -242,8 +242,15 @@ public abstract class Options extends Bench {
 		d.dismiss();
 	}
 
-	void pages(int from, int to) throws Exception {
-		for (int i = from; i < to; i++) page(i);
+	void pages(int... pages) throws Exception {
+		for (int i : pages) page(i);
+	}
+
+	/** Every page but these, which another test presses: a page that is new is pressed without a list to keep. */
+	void pagesBut(int... pages) throws Exception {
+		Set<Integer> elsewhere = new HashSet<>();
+		for (int i : pages) elsewhere.add(i);
+		for (int i = 0; i < Reglages.PAGES.length; i++) if (!elsewhere.contains(i)) page(i);
 	}
 
 	void press(int page, String row) throws Exception {

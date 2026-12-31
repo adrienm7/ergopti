@@ -10,13 +10,13 @@ public class ActionOptionsTest extends Options {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void gestures() throws Exception {
 		open(1170);
-		pages(Reglages.GESTURES, Reglages.LAYERS);
+		page(Reglages.GESTURES);
 	}
 
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void layers() throws Exception {
 		open(1170);
-		pages(Reglages.LAYERS, Reglages.HOTSTRINGS);
+		page(Reglages.LAYERS);
 	}
 }

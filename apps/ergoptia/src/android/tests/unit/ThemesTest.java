@@ -332,6 +332,7 @@ public class ThemesTest extends Bench {
 		shot(root, "page_themes");
 		tiles.get(index("ocean")).performClick();
 		Assert.assertEquals("ocean", Palette.theme(p));
+		r.show(Reglages.COLORS);
 		press(titled(root, "Copier le thème"));
 		ClipboardManager board = (ClipboardManager) r.getSystemService(Context.CLIPBOARD_SERVICE);
 		String text = board.getPrimaryClip().getItemAt(0).getText().toString();
@@ -344,7 +345,7 @@ public class ThemesTest extends Bench {
 		Assert.assertEquals(Shared.Themes.READY_KEY[index("ocean")], p.getInt("cKey", 0));
 
 		r = page();
-		r.show(Reglages.THEME);
+		r.show(Reglages.COLORS);
 		root = r.findViewById(android.R.id.content);
 		press(titled(root, "Touches"));
 		SeekBar hue = null;

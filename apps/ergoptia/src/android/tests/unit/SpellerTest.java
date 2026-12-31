@@ -162,7 +162,7 @@ public class SpellerTest extends Bench {
 		Assert.assertEquals("À choisir", Speller.chosen(null, "org.ours"));
 		Reglages a = Robolectric.buildActivity(
 			Reglages.class,
-			new android.content.Intent().putExtra(Reglages.PAGE, Reglages.SUGGESTIONS)
+			new android.content.Intent().putExtra(Reglages.PAGE, Reglages.OFFERS)
 		)
 			.setup()
 			.get();

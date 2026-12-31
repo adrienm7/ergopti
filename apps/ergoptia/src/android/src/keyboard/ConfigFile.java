@@ -288,6 +288,12 @@ final class ConfigFile {
 		mark(c).edit().putString(READ, stamp(f)).apply();
 	}
 
+	/** Whether the user changed a setting: it holds something else than what it has by itself. */
+	static boolean changed(SharedPreferences p, String name) {
+		if (!p.contains(name)) return false;
+		return !p.getAll().get(name).equals(usual(name));
+	}
+
 	/** The file as it is now, what was just changed included. */
 	static String text(Context c) throws IOException {
 		File f = file(c);

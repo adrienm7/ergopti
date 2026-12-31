@@ -1522,7 +1522,7 @@ The settings leave as a file, and come back on another phone. The copied texts, 
 
 ### Settings found by a word
 
-A search looks in every page of the settings, and forgives a slip. A page starts with what most people change; the rest waits under one button. Four ready profiles, or a file, first show the keyboard they give. The settings of before can come back.
+A search looks in every page of the settings, and forgives a slip. A page starts with what most people change; the rest waits under one button. Four ready profiles, or a file, first show the keyboard they give. The settings of before can come back. On Android, an arrow puts one changed setting back to its usual value, a button does it for a whole page, and one list shows everything that was changed.
 
 Settings: Always every setting
 

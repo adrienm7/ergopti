@@ -367,7 +367,7 @@ public class AimsTest {
 		}
 		t.k.onFinishInputView(true);
 		Reglages a = t.page();
-		a.show(Reglages.TYPING);
+		a.show(Reglages.AIMING);
 		ViewGroup all = (ViewGroup) ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
 		for (int i = 0; i < 2; i++) {
 			ShadowLooper.idleMainLooper();
@@ -389,7 +389,7 @@ public class AimsTest {
 		Assert.assertEquals(0, t.v.aims.touches());
 		Assert.assertNotNull(t.named(all, "Image du clavier et de ses zones : aucun appui appris"));
 		Store.prefs(a).edit().putBoolean(Aims.ON, false).commit();
-		a.show(Reglages.TYPING);
+		a.show(Reglages.AIMING);
 		Assert.assertNull(t.named(all, "Image du clavier et de ses zones : aucun appui appris"));
 	}
 

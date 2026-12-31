@@ -118,6 +118,8 @@ const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml
 const MIGRATIONS = repoPaths.abs('ergoptia.shared', 'settings/data/config_schema/migrations.toml');
 /** What ends the name of a setting of the narrow keyboard, when each mode has its own (Mode.java). */
 const NARROW = 'Fold';
+/** The settings the menu itself shows, which are no page. */
+const HOME = 'home';
 const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants.toml');
 /** The rules of the file of words, which own how it begins and the most times a line may count. */
 const FILE_RULES = repoPaths.abs('dictionary.package', 'src', 'common/engine/learned_share.lua');
@@ -320,6 +322,28 @@ const families = () =>
 		default: on
 	}));
 
+/** The pages of the settings in the order of the menu, each with the part it belongs to. */
+function menuTable() {
+	const { menu, pages, buttons } = readJson(touch('settings', 'pages.json'));
+	const listed = menu.flatMap(({ pages: inside, ...first }) =>
+		[first, ...inside].map(({ id, title, help, words }) => ({
+			id,
+			title,
+			help,
+			words,
+			part: first.id
+		}))
+	);
+	const lost = Object.keys(pages).filter(
+		(id) => id !== HOME && !listed.some((page) => page.id === id)
+	);
+	if (lost.length > 0) throw new Error(`settings: no way to ${lost.join(', ')} in the menu`);
+	const nowhere = buttons.filter((id) => !listed.some((page) => page.id === id));
+	if (nowhere.length > 0)
+		throw new Error(`settings: a button leads to no page: ${nowhere.join(', ')}`);
+	return { pages: listed, buttons };
+}
+
 /** The class the application compiles: every shared file, and the table of its settings. */
 function sharedClass() {
 	const files = [
@@ -352,6 +376,7 @@ function sharedClass() {
 			WrapSymbols: wrapSymbols(),
 			Defaults: defaultsTable(settingsPages().declared),
 			Config: configNames(settingsPages()),
+			Menu: menuTable(),
 			Tuning: tuning(),
 			Texts: texts()
 		}

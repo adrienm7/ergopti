@@ -66,6 +66,59 @@ final class Ui {
 	private LinearLayout box, into;
 	/** Who is told of each line as it is drawn, or null: the search of the settings. */
 	Finder.Listener lines;
+	/** The settings the page holds, drawn or not. */
+	final java.util.Set<String> keys = new java.util.LinkedHashSet<String>();
+
+	/** Puts one setting back to its own value, once asked by the arrow of its row. */
+	interface Origin {
+		void back(String name, String key);
+	}
+
+	Origin origin;
+	private final java.util.Map<String, View> marks = new java.util.HashMap<String, View>();
+
+	/** Shows the arrow of a setting that is no longer the usual one, and hides it when it is again. */
+	void changed(String key) {
+		View mark = marks.get(key);
+		if (mark != null) mark.setVisibility(ConfigFile.changed(prefs, key) ? View.VISIBLE : View.GONE);
+	}
+
+	/** Says which setting the next line is, to the search and to the page. */
+	private void about(String key, boolean isSwitch) {
+		if (key != null) keys.add(key);
+		if (lines == null) return;
+		lines.key = key;
+		lines.isSwitch = isSwitch;
+	}
+
+	/** The arrow at the end of a row, which puts its setting back. */
+	private void mark(LinearLayout row, final String name, final String key) {
+		if (key == null || origin == null) return;
+		android.widget.FrameLayout back = new android.widget.FrameLayout(a);
+		back.addView(
+			new Picture(a, Icons.UNDO, hot, px(20)),
+			new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
+		);
+		String usual = Changes.usual(key);
+		back.setContentDescription(
+			name +
+				" : " +
+				(usual == null ? Shared.Texts.SETTINGS_ORIGIN_ONLY : Shared.Texts.SETTINGS_ORIGIN.replace("{value}", usual))
+		);
+		if (android.os.Build.VERSION.SDK_INT >= 26) back.setTooltipText(back.getContentDescription());
+		press(back, 0, px(TARGET / 2));
+		Ui.tap(
+			back,
+			new Act() {
+				void run() {
+					origin.back(name, key);
+				}
+			}
+		);
+		row.addView(back, new LinearLayout.LayoutParams(px(TARGET), px(TARGET)));
+		marks.put(key, back);
+		changed(key);
+	}
 
 	Ui(Activity a) {
 		this.a = a;
@@ -90,6 +143,7 @@ final class Ui {
 	void begin(LinearLayout column) {
 		box = column;
 		into = column;
+		if (lines != null) lines.key = null;
 	}
 
 	/** The next rows go to this card, one that was begun before. */
@@ -122,7 +176,10 @@ final class Ui {
 
 	void card(String title, String help) {
 		into = box;
-		if (lines != null) lines.section = title;
+		if (lines != null) {
+			lines.section = title;
+			lines.words = "";
+		}
 		TextView t = text(title, 17, ink, true);
 		if (android.os.Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
 		t.setPadding(px(6), px(22), px(6), px(help.isEmpty() ? 8 : 2));
@@ -207,13 +264,25 @@ final class Ui {
 			r.addView(control, p);
 		}
 		put(r);
-		if (lines != null) lines.line(name, help, android.text.TextUtils.join(" ", words), r);
+		told(name, help, android.text.TextUtils.join(" ", words), r);
 		return r;
+	}
+
+	private void told(String name, String help, String words, View v) {
+		if (lines == null) return;
+		lines.line(name, help, words, v);
+		lines.key = null;
+		lines.isSwitch = false;
 	}
 
 	/** A row that opens something; the text on its right is returned. */
 	TextView link(String name, String help, String value, Act act) {
 		return link(name, help, value, new String[0], act);
+	}
+
+	/** A changed setting: a press leads to it, its arrow puts it back. */
+	void changed(String name, String value, String key, Act act) {
+		mark(rowOf(link(name, "", value, act)), name, key);
 	}
 
 	/** @param words What else the search finds it by. */
@@ -257,7 +326,9 @@ final class Ui {
 		w.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 		w.setThumbTintList(states(hot, dim));
 		w.setTrackTintList(states(Palette.clear(hot, 140), Palette.clear(dim, 110)));
+		about(key, key != null);
 		LinearLayout r = row(name, help, w);
+		mark(r, name, key);
 		r.setOnClickListener(
 			new Act() {
 				void run() {
@@ -295,8 +366,6 @@ final class Ui {
 		l.addView(text(name, 16, ink, on));
 		if (!now.isEmpty()) {
 			TextView n = text(now, 13.5f, dim, false);
-			n.setSingleLine();
-			n.setEllipsize(android.text.TextUtils.TruncateAt.END);
 			l.addView(n);
 		}
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
@@ -351,9 +420,16 @@ final class Ui {
 		void chosen(int value);
 	}
 
-	void slider(String name, String unit, final String key, int def, int min, int max, int step) {
+	void slider(String name, String unit, String key, int def, int min, int max, int step) {
+		slider(name, "", unit, key, def, min, max, step);
+	}
+
+	void slider(String name, String help, String unit, final String key, int def, int min, int max, int step) {
+		about(key, false);
 		slider(
 			name,
+			help,
+			key,
 			unit,
 			prefs.getInt(key, def),
 			min,
@@ -367,7 +443,21 @@ final class Ui {
 		);
 	}
 
-	void slider(String name, final String unit, int now, final int min, int max, final int step, final Number then) {
+	void slider(String name, String unit, int now, int min, int max, int step, Number then) {
+		slider(name, "", null, unit, now, min, max, step, then);
+	}
+
+	private void slider(
+		String name,
+		String help,
+		String key,
+		final String unit,
+		int now,
+		final int min,
+		int max,
+		final int step,
+		final Number then
+	) {
 		LinearLayout l = new LinearLayout(a),
 			h = new LinearLayout(a);
 		l.setOrientation(LinearLayout.VERTICAL);
@@ -375,7 +465,10 @@ final class Ui {
 		final TextView v = text(now + unit, 15, hot, true);
 		h.addView(text(name, 16, ink, false), new LinearLayout.LayoutParams(0, -2, 1));
 		h.addView(v);
+		h.setGravity(Gravity.CENTER_VERTICAL);
+		mark(h, name, key);
 		l.addView(h);
+		if (!help.isEmpty()) l.addView(text(help, 13.5f, dim, false));
 		SeekBar b = new SeekBar(a);
 		b.setMax((max - min) / step);
 		b.setProgress((now - min) / step);
@@ -400,7 +493,7 @@ final class Ui {
 			}
 		);
 		put(l);
-		if (lines != null) lines.line(name, "", "", l);
+		told(name, help, "", l);
 	}
 
 	/** A row that opens the list of its choices. */
@@ -414,6 +507,7 @@ final class Ui {
 		final Act then
 	) {
 		final TextView[] v = new TextView[1];
+		about(key, false);
 		v[0] = link(
 			name,
 			help,
@@ -437,6 +531,12 @@ final class Ui {
 				}
 			}
 		);
+		mark(rowOf(v[0]), name, key);
+	}
+
+	/** The row of the value of a link, which stands on its right or, when it is long, under its name. */
+	private static LinearLayout rowOf(TextView value) {
+		return (LinearLayout) value.getParent().getParent();
 	}
 
 	void numbers(
@@ -450,6 +550,7 @@ final class Ui {
 		final TextView[] v = new TextView[1];
 		int at = 0;
 		for (int i = 0; i < values.length; i++) if (values[i] == prefs.getInt(key, def)) at = i;
+		about(key, false);
 		v[0] = link(
 			name,
 			help,
@@ -474,6 +575,7 @@ final class Ui {
 				}
 			}
 		);
+		mark(rowOf(v[0]), name, key);
 	}
 
 	private static int index(String[] ids, String id) {

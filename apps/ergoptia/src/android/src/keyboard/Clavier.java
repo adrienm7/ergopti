@@ -1994,6 +1994,11 @@ public class Clavier
 	}
 
 	@Override
+	public void about(int tool) {
+		page(Reglages.of(Shared.Menu.BUTTONS[tool]));
+	}
+
+	@Override
 	public void tool(int i) {
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;

@@ -71,7 +71,7 @@ public class EmojiStyleTest extends Options {
 		byte[] font = Files.readAllBytes(SQUARES.toPath());
 		publish(font, digest(font));
 		a = page();
-		press(Reglages.THEME, "Style des emojis");
+		press(Reglages.GIFS, "Style des emojis");
 		View all = dialog().getWindow().getDecorView();
 		Assert.assertNotNull(find(all, TextView.class, "✓ Celui du téléphone"));
 		Assert.assertNotNull(find(all, TextView.class, "0,0 Mo, 42 % des emojis\nNous"));
@@ -87,7 +87,7 @@ public class EmojiStyleTest extends Options {
 		int phone = drawn(ROCKET);
 		Assert.assertTrue(phone != RED && phone != BLUE && phone != GREEN);
 		// The phone again: the font leaves its place.
-		press(Reglages.THEME, "Style des emojis");
+		press(Reglages.GIFS, "Style des emojis");
 		find(
 			dialog().getWindow().getDecorView(),
 			LinearLayout.class,
@@ -199,7 +199,7 @@ public class EmojiStyleTest extends Options {
 	public void licenses() throws Exception {
 		open(1170);
 		a = page();
-		press(Reglages.THEME, "Style des emojis");
+		press(Reglages.GIFS, "Style des emojis");
 		dialog().getButton(DialogInterface.BUTTON_NEUTRAL).performClick();
 		settle(a);
 		String all = Store.asset(k, "emoji-styles-license.txt");
@@ -233,7 +233,7 @@ public class EmojiStyleTest extends Options {
 			Assert.assertEquals(EmojiStyle.PHONE, EmojiStyle.chosen(k));
 		}
 		a = page();
-		press(Reglages.THEME, "Style des emojis");
+		press(Reglages.GIFS, "Style des emojis");
 		find(
 			dialog().getWindow().getDecorView(),
 			LinearLayout.class,
@@ -280,7 +280,7 @@ public class EmojiStyleTest extends Options {
 		}
 		for (Downloads.Offer o : EmojiStyle.FILES.offers(k)) Assert.assertTrue(o.address, o.address.startsWith("https://"));
 		a = page();
-		press(Reglages.THEME, "Style des emojis");
+		press(Reglages.GIFS, "Style des emojis");
 		View d = dialog().getWindow().getDecorView();
 		d.measure(
 			View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),

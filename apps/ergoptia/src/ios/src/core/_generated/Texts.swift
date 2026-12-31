@@ -116,9 +116,15 @@ public enum Texts {
 		public static let unknown: String = "{count} réglages n’existent pas"
 	}
 
+	public enum Bar {
+		public static let about: String = "Ouvrir les réglages de ce bouton"
+	}
+
 	public enum Finder {
 		public static let search: String = "Chercher un réglage"
 		public static let none: String = "Aucun réglage trouvé"
+		public static let open: String = "Ouvrir « {page} »"
+		public static let maybe: String = "Rien d’exact. Peut-être :"
 	}
 
 	public enum Words {
@@ -229,6 +235,20 @@ public enum Texts {
 	public enum Settings {
 		public static let damaged: String = "Les réglages étaient abîmés : ils sont gardés à part, et chacun revient à sa valeur du début."
 		public static let more: String = "Plus de réglages ({count})"
+		public static let origin: String = "Remettre la valeur d’origine : {value}"
+		public static let originOnly: String = "Remettre la valeur d’origine"
+		public static let originDone: String = "{name} : valeur d’origine remise"
+		public static let all: String = "Réglages"
+		public static let originCard: String = "Valeurs d’origine"
+		public static let originPage: String = "Remettre cette page d’origine"
+		public static let originPageHint: String = "Montre d’abord ce qui changera ; le reste du clavier ne bouge pas"
+		public static let originPageDone: String = "Page remise d’origine"
+		public static let changesHint: String = "Un appui mène au réglage ; la flèche le remet d’origine."
+		public static let changesNone: String = "Rien n’a été changé : tout est d’origine."
+		public static let changesOthers: String = "Changés sur d’autres pages"
+		public static let backTo: String = "Retour à « {page} »"
+		public static let on: String = "oui"
+		public static let off: String = "non"
 	}
 
 	public enum Hotstrings {

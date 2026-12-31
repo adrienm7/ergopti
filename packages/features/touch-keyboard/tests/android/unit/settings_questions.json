@@ -1,0 +1,217 @@
+{
+	"_comment": "What people ask of the settings, in the words they use, and the setting that answers: the search and the menu are measured with it on both phones. expect holds the ids of pages.json that answer, or a page as « page:id » when it is the whole answer; typed holds what is written in the search field, each of which has to show the answer among the first results.",
+	"fr": [
+		{
+			"query": "couper le bruit des touches",
+			"typed": ["bruit", "son"],
+			"expect": ["sound"]
+		},
+		{
+			"query": "enlever la vibration",
+			"typed": ["vibration"],
+			"expect": ["vibrate"]
+		},
+		{
+			"query": "la vibration est trop forte",
+			"typed": ["vibration"],
+			"expect": ["vibrateForce", "vibrateKind", "vibrate"]
+		},
+		{
+			"query": "il corrige des mots que je ne veux pas",
+			"typed": ["correction", "corriger"],
+			"expect": ["correct"]
+		},
+		{
+			"query": "arrêter la correction automatique",
+			"typed": ["correction automatique"],
+			"expect": ["correct"]
+		},
+		{
+			"query": "touches plus grandes",
+			"typed": ["hauteur touches", "taille touches"],
+			"expect": ["height"]
+		},
+		{
+			"query": "lettres plus grosses",
+			"typed": ["taille lettres"],
+			"expect": ["text"]
+		},
+		{
+			"query": "mode sombre",
+			"typed": ["sombre", "nuit"],
+			"expect": ["page:theme", "themeNight"]
+		},
+		{
+			"query": "changer la couleur du clavier",
+			"typed": ["couleur", "thème"],
+			"expect": ["page:theme", "page:colors"]
+		},
+		{
+			"query": "mettre une photo derrière les touches",
+			"typed": ["photo", "fond"],
+			"expect": ["page:colors"]
+		},
+		{
+			"query": "passer en AZERTY",
+			"typed": ["azerty", "disposition"],
+			"expect": ["page:layouts"]
+		},
+		{
+			"query": "écrire aussi en anglais",
+			"typed": ["anglais"],
+			"expect": ["page:suggestions"]
+		},
+		{
+			"query": "effacer plus vite",
+			"typed": ["effacer vite", "vitesse effacer"],
+			"expect": ["backSpeed", "backWords", "backWordsAfter"]
+		},
+		{
+			"query": "effacer un mot entier",
+			"typed": ["effacer mot"],
+			"expect": ["backWords", "backSlide"]
+		},
+		{
+			"query": "les accents mettent trop de temps à venir",
+			"typed": ["appui long"],
+			"expect": ["hold"]
+		},
+		{
+			"query": "écrire en glissant le doigt",
+			"typed": ["glisser mot", "tracer"],
+			"expect": ["glideWords"]
+		},
+		{
+			"query": "enlever la majuscule automatique",
+			"typed": ["majuscule"],
+			"expect": ["caps"]
+		},
+		{
+			"query": "afficher la rangée des chiffres",
+			"typed": ["rangée chiffres"],
+			"expect": ["page:shape"]
+		},
+		{
+			"query": "écrire d’une seule main",
+			"typed": ["une main"],
+			"expect": ["page:size"]
+		},
+		{
+			"query": "clavier trop bas sur l’écran",
+			"typed": ["marge sous"],
+			"expect": ["below"]
+		},
+		{
+			"query": "garder plus longtemps ce que je copie",
+			"typed": ["copie", "copiés"],
+			"expect": ["clipDays"]
+		},
+		{
+			"query": "ne plus garder mes mots de passe copiés",
+			"typed": ["mots de passe copiés", "sensible"],
+			"expect": ["clipSensitive"]
+		},
+		{
+			"query": "oublier un mot appris",
+			"typed": ["mots appris", "oublier"],
+			"expect": ["page:words", "page:suggestions"]
+		},
+		{
+			"query": "enlever les emojis proposés",
+			"typed": ["emoji mot"],
+			"expect": ["emojiTips"]
+		},
+		{
+			"query": "ajouter une abréviation",
+			"typed": ["abréviation"],
+			"expect": ["page:hotstrings"]
+		},
+		{
+			"query": "dicter un message",
+			"typed": ["dictée", "dicter"],
+			"expect": ["page:voice", "dictationLanguage"]
+		},
+		{
+			"query": "changer les boutons du haut",
+			"typed": ["boutons barre"],
+			"expect": ["page:bar"]
+		},
+		{
+			"query": "retrouver mes réglages sur un autre téléphone",
+			"typed": ["sauvegarde", "exporter"],
+			"expect": ["page:backup"]
+		},
+		{
+			"query": "tout remettre comme au début",
+			"typed": ["origine"],
+			"expect": ["page:backup"]
+		},
+		{
+			"query": "est-ce que mes textes partent sur Internet",
+			"typed": ["vie privée", "données"],
+			"expect": ["page:privacy"]
+		}
+	],
+	"en": [
+		{
+			"query": "turn off key sounds",
+			"expect": ["sound"]
+		},
+		{
+			"query": "stop the vibration",
+			"expect": ["vibrate"]
+		},
+		{
+			"query": "disable autocorrect",
+			"expect": ["correct"]
+		},
+		{
+			"query": "bigger keys",
+			"expect": ["height"]
+		},
+		{
+			"query": "bigger letters",
+			"expect": ["text"]
+		},
+		{
+			"query": "dark mode",
+			"expect": ["page:theme", "themeNight"]
+		},
+		{
+			"query": "delete faster",
+			"expect": ["backSpeed", "backWords", "backWordsAfter"]
+		},
+		{
+			"query": "long press delay",
+			"expect": ["hold"]
+		},
+		{
+			"query": "swipe typing",
+			"expect": ["glideWords"]
+		},
+		{
+			"query": "auto capitalization",
+			"expect": ["caps"]
+		},
+		{
+			"query": "one-handed mode",
+			"expect": ["page:size"]
+		},
+		{
+			"query": "clipboard history",
+			"expect": ["clipDays"]
+		},
+		{
+			"query": "number row",
+			"expect": ["page:shape"]
+		},
+		{
+			"query": "voice typing",
+			"expect": ["page:voice", "dictationLanguage"]
+		},
+		{
+			"query": "custom background photo",
+			"expect": ["page:colors"]
+		}
+	]
+}

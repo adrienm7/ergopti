@@ -33,7 +33,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONException;
 
@@ -43,86 +45,63 @@ public final class Reglages
 	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Host, SharedPages.Slots
 {
 
-	static final int MENU = -1,
-		LAYOUTS = 0,
-		SHAPE = 1,
-		ROW = 2,
-		CENTER = 3,
-		BAR = 4,
-		SIZE = 5,
-		THEME = 6,
-		STYLE = 7,
-		TYPING = 8,
-		GESTURES = 9,
-		LAYERS = 10,
-		HOTSTRINGS = 11,
-		SUGGESTIONS = 12,
-		CLIPS = 13,
-		VOICE = 14,
-		BACKUP = 15,
-		PRIVACY = 16,
-		PAD = 17,
-		GIFS = 18,
-		APPS = 19,
-		WORDS = 20,
-		HELD = 21,
-		PHYSICAL = 22,
-		STATS = 23,
-		WORKFLOWS = 24;
-	static final String[] PAGES = {
-		"Disposition",
-		"Format et rangées",
-		"Rangée du bas",
-		"Centre et bord",
-		"Barre du haut",
-		"Taille et place",
-		"Thème et fond",
-		"Style des touches",
-		"Frappe",
-		"Gestes",
-		"Touches selon la couche",
-		"Hotstrings",
-		"Suggestions",
-		"Presse-papiers et captures",
-		"Dictée et lecture",
-		"Sauvegarde",
-		"Vie privée et version",
-		"Pavé numérique",
-		"GIF et mèmes",
-		"Selon l’application",
-		"Mots appris",
-		"Appui long",
-		"Clavier physique",
-		"Statistiques de frappe",
-		Shared.Workflows.TITLE,
-	};
-	private static final String[] PAGE_ICONS = {
-		Icons.GLOBE,
-		Icons.GRID,
-		Icons.LOW,
-		Icons.MIDDLE,
-		Icons.TOP,
-		Icons.SIZE,
-		Icons.COLORS,
-		Icons.TYPE,
-		Icons.SHIFT,
-		Icons.MOVES,
-		Icons.LAYERS,
-		Icons.BOLT,
-		Icons.SPARK,
-		Icons.CLIPS,
-		Icons.VOICE,
-		Icons.SAVE,
-		Icons.LOCK,
-		Icons.DIALS,
-		Icons.GIF,
-		Icons.CARDS,
-		Icons.BOOK,
-		Icons.CORNER,
-		Icons.KEYS,
-		Icons.CHART,
-		Icons.BOLT,
-	};
+	static final int MENU = -1;
+	/** The pages by their number: each part of the menu, then its own pages (settings/pages.json, « menu »). */
+	static final String[] PAGES = Shared.Menu.PAGES_TITLE;
+	private static final String[] IDS = Shared.Menu.PAGES_ID,
+		ICONS = new String[IDS.length];
+	static final int LAYOUTS = page("layouts", Icons.GLOBE),
+		SHAPE = page("shape", Icons.GRID),
+		ROW = page("row", Icons.LOW),
+		CENTER = page("center", Icons.MIDDLE),
+		BAR = page("bar", Icons.TOP),
+		SIZE = page("size", Icons.SIZE),
+		THEME = page("theme", Icons.COLORS),
+		STYLE = page("style", Icons.TYPE),
+		TYPING = page("typing", Icons.SHIFT),
+		GESTURES = page("gestures", Icons.MOVES),
+		LAYERS = page("layers", Icons.LAYERS),
+		HOTSTRINGS = page("hotstrings", Icons.BOLT),
+		SUGGESTIONS = page("suggestions", Icons.SPARK),
+		CLIPS = page("clipboard", Icons.CLIPS),
+		VOICE = page("voice", Icons.VOICE),
+		BACKUP = page("backup", Icons.SAVE),
+		PRIVACY = page("privacy", Icons.LOCK),
+		PAD = page("pad", Icons.DIALS),
+		GIFS = page("gifs", Icons.GIF),
+		APPS = page("apps", Icons.CARDS),
+		WORDS = page("words", Icons.BOOK),
+		HELD = page("held", Icons.CORNER),
+		PHYSICAL = page("physical", Icons.KEYS),
+		STATS = page("stats", Icons.CHART),
+		WORKFLOWS = page("workflows", Icons.NEXT),
+		SELECTION = page("selection", Icons.SELECT),
+		AIMING = page("aiming", Icons.PERSON),
+		OFFERS = page("offers", Icons.ROWS),
+		FEEL = page("feel", Icons.SPEAK),
+		CHANGES = page("changes", Icons.UNDO),
+		COLORS = page("colors", Icons.HANDLE),
+		SECRETS = page("secrets", Icons.PASSWORDS),
+		COPIED = page("copied", Icons.PICTURE);
+
+	private static int page(String id, String icon) {
+		int at = of(id);
+		ICONS[at] = icon;
+		return at;
+	}
+
+	/** The number of the page of this name. */
+	static int of(String id) {
+		int at = Arrays.asList(IDS).indexOf(id);
+		if (at < 0) throw new IllegalStateException("no page " + id);
+		return at;
+	}
+
+	/** The part of the menu a page belongs to: itself for the first page of one. */
+	static int part(int i) {
+		return of(Shared.Menu.PAGES_PART[i]);
+	}
+
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
 		COLUMN_DP = 680;
@@ -147,6 +126,8 @@ public final class Reglages
 	private LinearLayout menu, body, header;
 	private ScrollView menus, scroll;
 	private TextView title;
+	/** The arrow at the left of the title, where a page has one above it. */
+	private FrameLayout leave;
 	private View right;
 	private Clavier.Frame frame;
 	/** The side of the floating button. */
@@ -180,6 +161,11 @@ public final class Reglages
 		Known.mend(this);
 		prefs = Store.prefs(this);
 		ui = new Ui(this);
+		ui.origin = new Ui.Origin() {
+			public void back(String name, String key) {
+				origin(name, key);
+			}
+		};
 		ask = new Dialogues(ui);
 		settings = new SharedPages(this, ui, again, this);
 		wide = getResources().getDisplayMetrics().widthPixels / ui.dp >= Store.WIDE;
@@ -202,7 +188,7 @@ public final class Reglages
 		TextView name = ui.text(label(), 24, ui.ink, true);
 		name.setPadding(ui.px(6), ui.px(18), ui.px(6), ui.px(4));
 		ui.put(name);
-		search = new SearchBox(ui, searched());
+		search = new SearchBox(ui, found);
 		body = column(rest);
 		scroll = new ScrollView(this);
 		scroll.addView(body);
@@ -212,17 +198,21 @@ public final class Reglages
 		title = ui.text("", 22, ui.ink, true);
 		title.setMinHeight(ui.px(48));
 		title.setGravity(Gravity.CENTER_VERTICAL);
-		if (!wide) {
-			FrameLayout back = new FrameLayout(this);
-			back.addView(
-				new Ui.Picture(this, Icons.LEFT, ui.ink, ui.px(24)),
-				new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
-			);
-			ui.press(back, 0, ui.px(24));
-			back.setContentDescription("Retour au menu");
-			Ui.tap(back, go(MENU));
-			header.addView(back, new LinearLayout.LayoutParams(ui.px(48), ui.px(48)));
-		}
+		leave = new FrameLayout(this);
+		leave.addView(
+			new Ui.Picture(this, Icons.LEFT, ui.ink, ui.px(24)),
+			new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
+		);
+		ui.press(leave, 0, ui.px(24));
+		Ui.tap(
+			leave,
+			new Act() {
+				void run() {
+					show(above(page));
+				}
+			}
+		);
+		header.addView(leave, new LinearLayout.LayoutParams(ui.px(48), ui.px(48)));
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
 		p.leftMargin = ui.px(4);
 		header.addView(title, p);
@@ -390,7 +380,10 @@ public final class Reglages
 	/** Whether Back stays in the settings, rather than returning to the application before. */
 	private boolean inside() {
 		return (
-			looking() || (page == APPS && only != null) || (page == WORKFLOWS && suite != null) || (!wide && page != MENU)
+			looking() ||
+			(page == APPS && only != null) ||
+			(page == WORKFLOWS && suite != null) ||
+			(page != MENU && (!wide || page != part(page)))
 		);
 	}
 
@@ -408,7 +401,7 @@ public final class Reglages
 		boolean one = page == APPS && only != null,
 			steps = page == WORKFLOWS && suite != null;
 		only = suite = null;
-		show(one ? APPS : steps ? WORKFLOWS : MENU);
+		show(one ? APPS : steps ? WORKFLOWS : above(page));
 	}
 
 	private Back back;
@@ -443,6 +436,12 @@ public final class Reglages
 
 	private String label() {
 		return getApplicationInfo().loadLabel(getPackageManager()).toString();
+	}
+
+	/** The page one level up: the first of its part, then the menu; or the search that led here. */
+	private int above(int i) {
+		// The menu still holds what was looked for, and the list this page was found in.
+		return i == part(i) || (!wide && search.on()) ? MENU : part(i);
 	}
 
 	private Act go(final int i) {
@@ -481,21 +480,64 @@ public final class Reglages
 		Languages.changed = EmojiStyle.changed = null;
 		ui.begin(body);
 		title.setText(PAGES[i]);
+		leave.setVisibility(wide && above(i) == MENU ? View.GONE : View.VISIBLE);
+		leave.setContentDescription(
+			above(i) == MENU ? "Retour au menu" : Shared.Texts.SETTINGS_BACK_TO.replace("{page}", PAGES[above(i)])
+		);
 		if (android.os.Build.VERSION.SDK_INT >= 28) right.setAccessibilityPaneTitle(PAGES[i]);
 		if (both) states();
 		settings.whole = prefs.getBoolean(ALL, Shared.Defaults.ALL_SETTINGS) || whole.contains(i);
 		settings.left = 0;
+		ui.keys.clear();
 		ui.lines = aim;
 		content(i);
 		ui.lines = null;
 		final View target = aim == null ? null : aim.found;
 		aim = null;
 		if (settings.left > 0) more(i, settings.left);
+		ownPage();
 		scroll.post(
 			new Runnable() {
 				public void run() {
 					if (target == null) scroll.scrollTo(0, same ? at : 0);
 					else point(target);
+				}
+			}
+		);
+	}
+
+	/** Puts the settings of this page back, once what that changes was shown; only where something is changed. */
+	private void ownPage() {
+		final List<String> changed = new ArrayList<String>();
+		for (String key : ui.keys) if (ConfigFile.changed(prefs, key)) changed.add(key);
+		if (changed.isEmpty()) return;
+		ui.begin(body);
+		ui.card(Shared.Texts.SETTINGS_ORIGIN_CARD);
+		ui.link(
+			Shared.Texts.SETTINGS_ORIGIN_PAGE,
+			Shared.Texts.SETTINGS_ORIGIN_PAGE_HINT,
+			"" + changed.size(),
+			new Act() {
+				void run() {
+					backup.origin(changed);
+				}
+			}
+		);
+	}
+
+	/** Puts one setting back to its own value, and offers to take that back. */
+	private void origin(String name, final String key) {
+		final Object was = prefs.getAll().get(key);
+		prefs.edit().remove(key).apply();
+		show(page);
+		undo.offer(
+			Shared.Texts.SETTINGS_ORIGIN_DONE.replace("{name}", name),
+			new Act() {
+				void run() {
+					Map<String, Object> all = new HashMap<String, Object>(prefs.getAll());
+					all.put(key, was);
+					Worn.put(prefs, all);
+					show(page);
 				}
 			}
 		);
@@ -541,10 +583,13 @@ public final class Reglages
 	}
 
 	/** What the search asks of the pages. */
+	private final SearchBox.Host found = searched();
+
 	private SearchBox.Host searched() {
 		return new SearchBox.Host() {
 			public boolean read(Finder into, int i) {
 				if (i >= PAGES.length) return false;
+				into.page(i, PAGES[i], Shared.Menu.PAGES_HELP[i], Shared.Menu.PAGES_WORDS[i]);
 				unseen(i, into.reading(i, PAGES[i]));
 				return true;
 			}
@@ -554,11 +599,15 @@ public final class Reglages
 			}
 
 			public String icon(int i) {
-				return PAGE_ICONS[i];
+				return ICONS[i];
 			}
 
 			public void open(Finder.Line l) {
 				ime().hideSoftInputFromWindow(menus.getWindowToken(), 0);
+				if (l.nth == Finder.WHOLE) {
+					show(l.page);
+					return;
+				}
 				if (!reached(l)) {
 					// It is one of the lines the page keeps for later.
 					whole.add(l.page);
@@ -588,6 +637,9 @@ public final class Reglages
 		String one = only;
 		WordsPage list = words;
 		boolean every = settings.whole;
+		List<String> keys = new ArrayList<String>(ui.keys);
+		Ui.Origin origin = ui.origin;
+		ui.origin = null;
 		body = column(0);
 		only = null;
 		words = new WordsPage(ui, undo, null);
@@ -599,6 +651,9 @@ public final class Reglages
 		} finally {
 			ui.lines = null;
 			settings.whole = every;
+			ui.keys.clear();
+			ui.keys.addAll(keys);
+			ui.origin = origin;
 			words = list;
 			only = one;
 			Languages.changed = changed;
@@ -609,83 +664,64 @@ public final class Reglages
 	}
 
 	private void content(int i) {
-		switch (i) {
-			case LAYOUTS:
-				layouts();
-				break;
-			case SHAPE:
-				shape();
-				break;
-			case ROW:
-				row();
-				break;
-			case CENTER:
-				center();
-				break;
-			case BAR:
-				bar();
-				break;
-			case SIZE:
-				size();
-				break;
-			case THEME:
-				theme();
-				break;
-			case STYLE:
-				style();
-				break;
-			case TYPING:
-				typing();
-				break;
-			case PHYSICAL:
-				settings.draw(mode, "physical");
-				break;
-			case STATS:
-				settings.draw(mode, "stats");
-				break;
-			case GESTURES:
-				gestures();
-				break;
-			case LAYERS:
-				layers();
-				break;
-			case WORKFLOWS:
-				new WorkflowsPage(this, ui).draw();
-				break;
-			case HOTSTRINGS:
-				hotstrings();
-				break;
-			case SUGGESTIONS:
-				suggestions();
-				break;
-			case CLIPS:
-				clipboard();
-				break;
-			case VOICE:
-				voices();
-				break;
-			case BACKUP:
-				backup.draw();
-				break;
-			case APPS:
-				apps();
-				break;
-			case WORDS:
-				words.draw();
-				break;
-			case HELD:
-				new HeldPage(ui, again).draw();
-				break;
-			case GIFS:
-				gifs();
-				break;
-			case PAD:
-				pad();
-				break;
-			default:
-				privacy();
-				break;
+		beside(i);
+		if (i == LAYOUTS) layouts();
+		else if (i == SHAPE) shape();
+		else if (i == ROW) row();
+		else if (i == CENTER) center();
+		else if (i == GESTURES) gestures();
+		else if (i == LAYERS) layers();
+		else if (i == WORKFLOWS) new WorkflowsPage(this, ui).draw();
+		else if (i == HOTSTRINGS) hotstrings();
+		else if (i == BACKUP) backup.draw();
+		else if (i == APPS) apps();
+		else if (i == WORDS) words.draw();
+		else if (i == HELD) new HeldPage(ui, again).draw();
+		else if (i == PAD) pad();
+		else if (i == PRIVACY) privacy();
+		else if (i == CHANGES) changes();
+		else settings.draw(mode, IDS[i]);
+	}
+
+	/** The other pages of the same part, at the top of its first one: what is not on this page is one press away. */
+	private void beside(int i) {
+		if (i != part(i) || ui.lines != null) return;
+		Flow l = new Flow(this, ui.px(8));
+		for (int other = 0; other < PAGES.length; other++) {
+			if (other == i || part(other) != i) continue;
+			TextView t = ui.text(PAGES[other], 15, ui.hot, true);
+			t.setGravity(Gravity.CENTER_VERTICAL);
+			t.setMinHeight(ui.px(Ui.TARGET));
+			t.setPadding(ui.px(16), ui.px(6), ui.px(16), ui.px(6));
+			t.setContentDescription(PAGES[other] + ". " + Shared.Menu.PAGES_HELP[other]);
+			ui.press(t, ui.card, ui.px(Ui.TARGET / 2));
+			Ui.tap(t, go(other));
+			l.addView(t);
 		}
+		if (l.getChildCount() == 0) return;
+		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+		p.topMargin = ui.px(12);
+		body.addView(l, p);
+	}
+
+	/** Every setting that is no longer the usual one, where it is, and the way back. */
+	private void changes() {
+		new ChangesPage(
+			ui,
+			new ChangesPage.Host() {
+				public boolean read(Finder into, int i) {
+					return found.read(into, i);
+				}
+
+				public String title(int i) {
+					return PAGES[i];
+				}
+
+				public void open(Finder.Line l) {
+					found.open(l);
+				}
+			}
+		).draw();
 	}
 
 	private void picture() {
@@ -764,63 +800,8 @@ public final class Reglages
 				}
 			);
 		}
-		ui.menu("Clavier");
-		entry(LAYOUTS, Store.layout(this).name);
-		entry(
-			SHAPE,
-			Store.SHAPE_NAMES[Math.max(0, Arrays.asList(Store.SHAPES).indexOf(Mode.now(prefs, wide).shape(prefs)))]
-		);
-		entry(ROW, "Déplacer, ajouter, créer des boutons");
-		Mode set = Mode.now(prefs, wide);
-		entry(CENTER, set == Mode.WHOLE ? "En mode deux mains" : Center.name(set.center(prefs)));
-		entry(BAR, prefs.getBoolean("bar", Shared.Defaults.BAR) ? "Affichée" : "Masquée");
-		entry(SIZE, "Hauteur, largeur, marges");
-		entry(THEME, Palette.named(Palette.theme(prefs)));
-		entry(
-			STYLE,
-			KeyboardView.LOOK_NAMES[
-				Math.max(0, Arrays.asList(KeyboardView.LOOKS).indexOf(prefs.getString("look", Shared.Defaults.LOOK)))
-			]
-		);
-		int families = 0;
-		for (Store.Family f : Store.FAMILIES) if (Store.family(this, f.id)) families++;
-		int own = mine().size();
-		ui.menu("Écriture");
-		entry(TYPING, "Majuscule, appui long, corrections");
-		entry(HELD, "Accents et signes, touche par touche");
-		entry(
-			PHYSICAL,
-			!prefs.getBoolean(Clavier.PHYSICAL, Shared.Defaults.PHYSICAL)
-				? "Laissé à Android"
-				: prefs.getBoolean(Roles.ON, Shared.Defaults.ROLES)
-					? "Dispositions, touches à deux rôles"
-					: "Bluetooth, USB, étui"
-		);
-		entry(PAD, prefs.getBoolean(Pad.ON, Shared.Defaults.PAD) ? "Codes, montants, téléphone, dates" : "Désactivé");
-		entry(GESTURES, Gestes.any(prefs) ? "À deux et trois doigts" : "Aucun");
-		entry(LAYERS, "Avec Majuscule ou AltGr");
-		entry(WORKFLOWS, Shared.Workflows.SUMMARY);
-		entry(HOTSTRINGS, families + " familles actives, " + own + (own > 1 ? " personnelles" : " personnelle"));
-		int apart = 0;
-		for (String a : PerApp.seen(prefs)) if (PerApp.set(prefs, a)) apart++;
-		entry(
-			APPS,
-			apart == 0
-				? "Une disposition, des aides à part"
-				: apart + (apart > 1 ? " applications à part" : " application à part")
-		);
-		entry(SUGGESTIONS, prefs.getInt("tips", Shared.Defaults.TIPS) == 0 ? "Désactivées" : "Mots et hotstrings");
-		entry(WORDS, "Voir, chercher, ajouter, corriger");
-		ui.menu("Outils");
-		entry(CLIPS, "Historique, dernière capture");
-		entry(GIFS, Web.on(prefs) ? "Activés, recherche par Internet" : "Désactivés");
-		entry(VOICE, "Écrire en parlant, lire à voix haute");
-		entry(
-			STATS,
-			prefs.getBoolean(Stats.ON, Shared.Defaults.STATS) ? "Vitesse, touches, erreurs, sur cet appareil" : "Désactivées"
-		);
-		entry(BACKUP, "Profils, exporter, importer, revenir en arrière");
-		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
+		ui.menu(Shared.Texts.SETTINGS_ALL);
+		for (int i = 0; i < PAGES.length; i++) if (part(i) == i) entry(i);
 		ui.menu("Android");
 		ui.link(
 			"Claviers d’Android",
@@ -869,8 +850,8 @@ public final class Reglages
 		);
 	}
 
-	private void entry(int i, String now) {
-		ui.entry(PAGE_ICONS[i], PAGES[i], now, wide && i == page, go(i));
+	private void entry(int i) {
+		ui.entry(ICONS[i], PAGES[i], Shared.Menu.PAGES_HELP[i], wide && page != MENU && i == part(page), go(i));
 	}
 
 	// ----- Layout -----
@@ -1380,23 +1361,7 @@ public final class Reglages
 		ui.begin(body);
 	}
 
-	private void bar() {
-		settings.draw(mode, "bar");
-	}
-
-	private void size() {
-		settings.draw(mode, "size");
-	}
-
 	// ----- Theme -----
-
-	private void theme() {
-		settings.draw(mode, "theme");
-	}
-
-	private void style() {
-		settings.draw(mode, "style");
-	}
 
 	/** Lays views in rows of the same number of places. */
 	private void grid(List<View> all, int across, int height) {
@@ -1557,14 +1522,6 @@ public final class Reglages
 
 	// ----- Typing -----
 
-	private void typing() {
-		settings.draw(mode, "typing");
-	}
-
-	private void gifs() {
-		settings.draw(mode, "gifs");
-	}
-
 	private void key(final Web.Source s) {
 		// A field goes in the current column: the window needs one of its own, or the page keeps the field.
 		LinearLayout v = new LinearLayout(this);
@@ -1622,10 +1579,6 @@ public final class Reglages
 			p
 		);
 		settings.draw(mode, "pad");
-	}
-
-	private void suggestions() {
-		settings.draw(mode, "suggestions");
 	}
 
 	/** Tells the keyboard that the learned words changed here. */
@@ -1710,7 +1663,7 @@ public final class Reglages
 		said[0] = "Comme partout";
 		System.arraycopy(Clavier.CORRECTS, 0, how, 1, Clavier.CORRECTS.length);
 		System.arraycopy(Clavier.CORRECT_NAMES, 0, said, 1, Clavier.CORRECTS.length);
-		ui.choice("Fautes de frappe et accents", "", PerApp.key(a, PerApp.CORRECT), how, said, PerApp.SAME, null);
+		ui.choice("Correction automatique des fautes", "", PerApp.key(a, PerApp.CORRECT), how, said, PerApp.SAME, null);
 		ui.choice("Suggestions", "", PerApp.key(a, PerApp.TIPS), PerApp.ONS, PerApp.ON_NAMES, PerApp.SAME, null);
 		ui.choice("Hotstrings", "", PerApp.key(a, PerApp.HOT), PerApp.ONS, PerApp.ON_NAMES, PerApp.SAME, null);
 		ui.button(
@@ -2323,14 +2276,6 @@ public final class Reglages
 
 	// ----- Extras -----
 
-	private void clipboard() {
-		settings.draw(mode, "clipboard");
-	}
-
-	private void voices() {
-		settings.draw(mode, "voice");
-	}
-
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
@@ -2504,6 +2449,7 @@ public final class Reglages
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
 		if (ConfigFile.settling) return;
 		search.forget();
+		if (key != null) ui.changed(key);
 		if (key == null || key.equals("layout") || key.startsWith("own_")) picture.setLayout(Store.layout(this));
 		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);
 		redraw();

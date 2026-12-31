@@ -28,11 +28,11 @@ public class SharedPagesTest extends Options {
 		String glow = "Lenteur de la lueur",
 			tint = "Teinte des touches de commande";
 		p.edit().putString(Dress.STAR, "plain").putString("theme", "custom").commit();
-		String s = said(Reglages.THEME);
+		String s = said(Reglages.COLORS);
 		Assert.assertFalse(s.contains(glow));
 		Assert.assertFalse(s.contains(tint));
 		p.edit().remove(Dress.STAR).putString("theme", "light").commit();
-		s = said(Reglages.THEME);
+		s = said(Reglages.COLORS);
 		Assert.assertTrue("the usual star glows", s.contains(glow));
 		Assert.assertTrue(s.contains(tint));
 	}

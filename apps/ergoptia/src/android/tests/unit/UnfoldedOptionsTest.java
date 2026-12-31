@@ -13,7 +13,7 @@ public class UnfoldedOptionsTest extends Options {
 		p.edit()
 			.putString("rowOpen", Bottom.write(Bottom.parse("shift,space,back")))
 			.commit();
-		pages(Reglages.SHAPE, Reglages.ROW);
+		page(Reglages.SHAPE);
 	}
 
 	@Test
@@ -23,6 +23,6 @@ public class UnfoldedOptionsTest extends Options {
 		p.edit()
 			.putString("rowOpen", Bottom.write(Bottom.parse("shift,space,back")))
 			.commit();
-		pages(Reglages.ROW, Reglages.BAR);
+		pages(Reglages.ROW, Reglages.CENTER);
 	}
 }

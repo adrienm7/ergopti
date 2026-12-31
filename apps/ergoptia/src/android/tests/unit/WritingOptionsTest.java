@@ -10,14 +10,29 @@ public class WritingOptionsTest extends Options {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void typing() throws Exception {
 		open(1170);
-		pages(Reglages.TYPING, Reglages.GESTURES);
+		pages(Reglages.TYPING, Reglages.AIMING, Reglages.SELECTION, Reglages.FEEL);
 	}
 
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void tools() throws Exception {
 		open(1170);
-		pages(Reglages.HOTSTRINGS, Reglages.PAGES.length);
+		pagesBut(
+			Reglages.GESTURES,
+			Reglages.LAYERS,
+			Reglages.LAYOUTS,
+			Reglages.SHAPE,
+			Reglages.ROW,
+			Reglages.CENTER,
+			Reglages.BAR,
+			Reglages.SIZE,
+			Reglages.THEME,
+			Reglages.STYLE,
+			Reglages.TYPING,
+			Reglages.AIMING,
+			Reglages.SELECTION,
+			Reglages.FEEL
+		);
 	}
 
 	@Test
@@ -25,6 +40,6 @@ public class WritingOptionsTest extends Options {
 	public void oneApplication() throws Exception {
 		open(1170);
 		inner = "org.mail";
-		pages(Reglages.APPS, Reglages.APPS + 1);
+		page(Reglages.APPS);
 	}
 }

@@ -164,7 +164,7 @@ public class SettingsTest extends Bench {
 		all.layout(0, 0, all.getMeasuredWidth(), all.getMeasuredHeight());
 		java.util.ArrayList<android.view.View> found = new java.util.ArrayList<android.view.View>();
 		all.findViewsWithText(found, "Proposer les captures", android.view.View.FIND_VIEWS_WITH_TEXT);
-		all.findViewsWithText(found, "Format et rangées", android.view.View.FIND_VIEWS_WITH_TEXT);
+		all.findViewsWithText(found, "Langues et claviers", android.view.View.FIND_VIEWS_WITH_TEXT);
 		Assert.assertEquals(2, found.size());
 		for (android.view.View t : found) {
 			int left = 0;

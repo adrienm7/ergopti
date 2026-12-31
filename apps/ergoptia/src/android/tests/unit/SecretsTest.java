@@ -515,7 +515,11 @@ public class SecretsTest extends Bench {
 		android.view.View all = a.findViewById(android.R.id.content);
 		Assert.assertNotNull(says(all, "3 textes et 1 image. Toucher pour libérer"));
 		Assert.assertTrue(ClipSafe.weight(a) > 0);
+		a.show(Reglages.SECRETS);
+		settle();
 		press(all, "Oublier les copies sensibles");
+		a.show(Reglages.CLIPS);
+		settle();
 		Assert.assertFalse("a pinned one too", kept("s3cret-A"));
 		String[] left = { "2", "1", "0" },
 			what = { "Les images, sauf les épinglées", "Tout, sauf ce qui est épinglé", "Tout" };
@@ -527,6 +531,8 @@ public class SecretsTest extends Bench {
 			Assert.assertEquals(left[i], "" + clips.all.size());
 		}
 		Assert.assertEquals(0, Clips.pictures(k).list().length);
+		a.show(Reglages.SECRETS);
+		settle();
 		press(all, "Oublier les mots de passe tapés");
 		Assert.assertEquals("Mots de passe oubliés", ShadowToast.getTextOfLatestToast());
 		// Without any keyboard, the files are read.

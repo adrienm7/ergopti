@@ -102,13 +102,34 @@ final class Changes {
 		}
 	}
 
+	/** What a setting is until the user chooses, in words, or null where that depends on something else. */
+	static String usual(String key) {
+		Object v = ConfigFile.usual(key);
+		String said = v == null ? "" : now(key, v);
+		return said.isEmpty() ? null : said;
+	}
+
+	/** The value of a setting in words, or nothing for one that only code knows. */
+	static String now(String key, Object v) {
+		JSONObject row = SharedPages.row(key);
+		try {
+			return row != null ? said(row, v) : v instanceof Boolean ? yes((Boolean) v) : "";
+		} catch (JSONException e) {
+			throw new IllegalStateException("settings " + key, e);
+		}
+	}
+
+	private static String yes(boolean v) {
+		return v ? Shared.Texts.SETTINGS_ON : Shared.Texts.SETTINGS_OFF;
+	}
+
 	private static String mode(String key) {
 		for (Mode m : Mode.values()) if (key.endsWith(m.key)) return Hotstrings.lower(m.title);
 		throw new IllegalArgumentException("mode of " + key);
 	}
 
 	private static String said(JSONObject row, Object v) throws JSONException {
-		if (v instanceof Boolean) return (Boolean) v ? "oui" : "non";
+		if (v instanceof Boolean) return yes((Boolean) v);
 		JSONArray l = row.optJSONArray("choices");
 		for (int i = 0; l != null && i < l.length(); i++) if (l.getJSONObject(i).get("id").equals(v)) return l
 			.getJSONObject(i)
