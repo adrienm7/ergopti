@@ -5,7 +5,7 @@
 	},
 	"validator": {
 		"path": "validate-ahk-suite-manifest.cjs",
-		"sha256": "e62e82e1c0bbe89ce7d1dc22ceed4e88fbd2458bf77e625e1111cdc342021b2f"
+		"sha256": "ff707ce72768be9122c9e3cbf80f3cf0fa0642ea7a698ab12f1309f9fec1749c"
 	},
 	"inputs": {
 		"path": "../ci/windows/windows-key-combination-cohort-original-inputs.json",
