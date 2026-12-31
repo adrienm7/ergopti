@@ -41,10 +41,6 @@
 			"kind": "timing",
 			"why": "Another thread must change the same thing within a few instructions; the condition is there for that."
 		},
-		"only-static": {
-			"kind": "unreachable",
-			"why": "The class holds functions only: nobody makes one."
-		},
 		"application-field": {
 			"kind": "device",
 			"why": "The tests put their own field in the place of the one Android gives, and a test has no window for Android to show."
@@ -73,30 +69,10 @@
 				"why": "checked-json"
 			}
 		],
-		"Board.java": [
-			{
-				"at": "for (Key k : keys)",
-				"missed": 1,
-				"why": "closed-list"
-			}
-		],
 		"Bottom.java": [
-			{
-				"at": "final class Bottom {",
-				"why": "only-static"
-			},
 			{
 				"at": "} catch (java.io.UnsupportedEncodingException e) { throw new IllegalStateException(\"UTF-8\", e);",
 				"why": "platform"
-			},
-			{
-				"at": "for (int i = 0; i < KINDS.length; i++) if (KINDS[i] == kind) return NAMES[i];",
-				"missed": 1,
-				"why": "closed-list"
-			},
-			{
-				"at": "throw new IllegalArgumentException(\"kind \" + kind);",
-				"why": "closed-list"
 			}
 		],
 		"BrailleCode.java": [
@@ -193,13 +169,6 @@
 				"why": "platform"
 			}
 		],
-		"ClipPictures.java": [
-			{
-				"at": "if (part.exists() && !part.delete()) Log.w(\"Clavier\", \"part of a picture not deleted\");",
-				"missed": 1,
-				"why": "refused-write"
-			}
-		],
 		"ClipSafe.java": [
 			{
 				"at": "return \"\"; return false; return false; return false;",
@@ -211,15 +180,6 @@
 				"at": "if (sensitive || of == text) words = known;",
 				"missed": 1,
 				"why": "race"
-			},
-			{
-				"at": "} catch (InterruptedException e) { Thread.currentThread().interrupt(); } catch (ExecutionException e) { throw new IllegalStateException(\"clipboard history\", e);",
-				"why": "interrupted"
-			},
-			{
-				"at": "if (!picture(k).delete()) Log.w(\"Clavier\", \"screenshot not deleted\");",
-				"missed": 1,
-				"why": "refused-write"
 			}
 		],
 		"Dates.java": [
@@ -233,10 +193,6 @@
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(\"own key\", e);",
 				"why": "shipped"
-			},
-			{
-				"at": "public void onStartTrackingTouch(SeekBar z) {} public void onStopTrackingTouch(SeekBar z) {}",
-				"why": "asked-by-android"
 			}
 		],
 		"Downloads.java": [
@@ -245,53 +201,11 @@
 				"why": "platform"
 			}
 		],
-		"Drawn.java": [
-			{
-				"at": "if (to < 0) to = text.length();",
-				"missed": 1,
-				"why": "shipped-data"
-			},
-			{
-				"at": "char first = to > from ? text.charAt(from) : '#';",
-				"missed": 1,
-				"why": "shipped-data"
-			}
-		],
-		"Emoji.java": [
-			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(\"emoji names\", e);",
-				"why": "shipped"
-			},
-			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(file, e);",
-				"why": "shipped"
-			}
-		],
 		"EmojiStyle.java": [
-			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(\"emoji styles\", e);",
-				"why": "shipped"
-			},
-			{
-				"at": "if (all == null) return;",
-				"missed": 1,
-				"why": "own-folder"
-			},
-			{
-				"at": "if (all != null) for (File f : all) {",
-				"missed": 1,
-				"why": "own-folder"
-			},
 			{
 				"at": "if (!colored(part) || opened(part) == null) throw new IOException(",
 				"missed": 1,
 				"why": "android-answer"
-			}
-		],
-		"EmojiStyles.java": [
-			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(file, e);",
-				"why": "shipped"
 			}
 		],
 		"Emojis.java": [
@@ -334,39 +248,8 @@
 		],
 		"Held.java": [
 			{
-				"at": "} catch (JSONException e) { throw new IllegalStateException(name, e);",
-				"why": "shipped"
-			},
-			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(KEYS, e);",
 				"why": "shipped"
-			}
-		],
-		"HomeKeys.java": [
-			{
-				"at": "for (String s : TapHoldData.HOME_ORDERS)",
-				"missed": 1,
-				"why": "closed-list"
-			},
-			{
-				"at": "if (s.startsWith(name + \" \")) return s.substring(name.length() + 1).split(\" \");",
-				"missed": 1,
-				"why": "closed-list"
-			},
-			{
-				"at": "throw new IllegalArgumentException(\"home row order \" + name);",
-				"why": "closed-list"
-			}
-		],
-		"Icons.java": [
-			{
-				"at": "switch (op) {",
-				"missed": 1,
-				"why": "closed-list"
-			},
-			{
-				"at": "throw new IllegalArgumentException(\"icon: \" + op);",
-				"why": "closed-list"
 			}
 		],
 		"KeyboardView.java": [
@@ -395,20 +278,12 @@
 		],
 		"Languages.java": [
 			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(\"downloads\", e);",
-				"why": "shipped"
-			},
-			{
 				"at": "if (all != null) for (File f : all) if (f.getName().startsWith(name(code)) && f.getName().endsWith(end)) r.add(f);",
 				"missed": 1,
 				"why": "own-folder"
 			}
 		],
 		"Learned.java": [
-			{
-				"at": "} catch (InterruptedException e) { throw new IllegalStateException(\"learned words\", e); } catch (ExecutionException e) { throw new IllegalStateException(\"learned words\", e);",
-				"why": "interrupted"
-			},
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(\"learned words\", e);",
 				"why": "shipped"
@@ -433,16 +308,6 @@
 			},
 			{
 				"at": "if (!part.renameTo(file(c, m))) throw new IOException(\"image non enregistrée\");",
-				"missed": 1,
-				"why": "refused-write"
-			},
-			{
-				"at": "if (part.exists() && !part.delete()) Log.w(\"Clavier\", \"part of a picture not deleted\");",
-				"missed": 1,
-				"why": "refused-write"
-			},
-			{
-				"at": "else if (!file(c, m).delete() | !small(c, m).delete()) Log.w(\"Clavier\", \"picture not deleted\");",
 				"missed": 1,
 				"why": "refused-write"
 			}
@@ -478,12 +343,6 @@
 				"why": "android-answer"
 			}
 		],
-		"Packs.java": [
-			{
-				"at": "} catch (JSONException e) { throw new IOException(\"layout \" + id, e);",
-				"why": "shipped"
-			}
-		],
 		"Page.java": [
 			{
 				"at": "if (!live || l == null) return;",
@@ -501,11 +360,6 @@
 			{
 				"at": "} catch (IOException e) { throw new IllegalStateException(\"words\", e);",
 				"why": "shipped"
-			},
-			{
-				"at": "if (part.exists() && !part.delete()) Log.w(\"Clavier\", part + \" not deleted\");",
-				"missed": 1,
-				"why": "refused-write"
 			},
 			{
 				"at": "} catch (InterruptedException e) { Thread.currentThread().interrupt();",
@@ -528,12 +382,6 @@
 				"why": "shipped"
 			}
 		],
-		"Scores.java": [
-			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(\"scores\", e);",
-				"why": "shipped"
-			}
-		],
 		"Sealed.java": [
 			{
 				"at": "} catch (IOException e) { throw new FileNotFoundException(\"no pipe\");",
@@ -545,10 +393,6 @@
 			}
 		],
 		"SharedPages.java": [
-			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(\"settings\", e); } catch (JSONException e) { throw new IllegalStateException(\"settings\", e);",
-				"why": "shipped"
-			},
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(\"settings\", e);",
 				"why": "shipped"
@@ -598,41 +442,8 @@
 		],
 		"Store.java": [
 			{
-				"at": "final class Store {",
-				"why": "only-static"
-			},
-			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(\"board \" + id, e); } catch (JSONException e) { throw new IllegalStateException(\"board \" + id, e);",
-				"why": "shipped"
-			},
-			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(\"letters\", e);",
-				"why": "shipped"
-			},
-			{
-				"at": "if (!d.isDirectory() && !d.mkdirs()) throw new IllegalStateException(\"layouts folder\");",
-				"missed": 1,
-				"why": "refused-write"
-			},
-			{
-				"at": "} catch (JSONException e) { throw new IllegalStateException(\"layout \" + id, e);",
-				"why": "shipped"
-			},
-			{
-				"at": "} catch (JSONException e) { throw new IllegalStateException(\"own keys of \" + id, e);",
-				"why": "shipped"
-			},
-			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(\"index\", e); } catch (JSONException e) { throw new IllegalStateException(\"index\", e);",
-				"why": "shipped"
-			},
-			{
 				"at": "} catch (InterruptedException e) { throw new IllegalStateException(\"reading\", e);",
 				"why": "interrupted"
-			},
-			{
-				"at": "} catch (IOException e) { throw new IllegalStateException(\"hotstrings\", e);",
-				"why": "shipped"
 			}
 		],
 		"SystemLayouts.java": [
@@ -649,7 +460,7 @@
 		],
 		"Ui.java": [
 			{
-				"at": "public void onStartTrackingTouch(SeekBar x) {} public void onStopTrackingTouch(SeekBar x) {}",
+				"at": "public final void onStartTrackingTouch(SeekBar x) {} public final void onStopTrackingTouch(SeekBar x) {}",
 				"why": "asked-by-android"
 			}
 		],
@@ -660,10 +471,6 @@
 			}
 		],
 		"Workflows.java": [
-			{
-				"at": "} catch (IOException | JSONException e) { throw new IllegalStateException(e);",
-				"why": "shipped"
-			},
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
 				"why": "checked-json"

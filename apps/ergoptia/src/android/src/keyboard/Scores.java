@@ -1,7 +1,6 @@
 package keyboard;
 
 import android.content.Context;
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -39,11 +38,7 @@ final class Scores {
 	private final Map<String, float[]> all = new HashMap<String, float[]>();
 
 	static synchronized Scores of(Context c) {
-		if (loaded == null) try {
-			loaded = new Scores(Store.asset(c, "scores.tsv"));
-		} catch (IOException e) {
-			throw new IllegalStateException("scores", e);
-		}
+		if (loaded == null) loaded = new Scores(Store.asset(c, "scores.tsv"));
 		return loaded;
 	}
 

@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -109,14 +108,7 @@ final class Learned {
 		synchronized (DISK) {
 			last = writing;
 		}
-		if (last == null) return;
-		try {
-			last.get();
-		} catch (InterruptedException e) {
-			throw new IllegalStateException("learned words", e);
-		} catch (ExecutionException e) {
-			throw new IllegalStateException("learned words", e);
-		}
+		if (last != null) Store.waited(last);
 	}
 
 	private void load() {

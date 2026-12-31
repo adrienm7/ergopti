@@ -57,7 +57,7 @@ public class BrailleWordsTest extends Bench {
 			BrailleCode.of(RuntimeEnvironment.getApplication(), "xx");
 			fail();
 		} catch (IllegalStateException e) {
-			assertEquals("braille xx", e.getMessage());
+			assertEquals("braille/xx.json", e.getMessage());
 		}
 	}
 }
