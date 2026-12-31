@@ -20,6 +20,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'smol-toml';
 import repoPaths from '#paths';
+import { profilesOf, wrapGroups } from './shared-lists.mjs';
 import { EVEN, isSound } from './sound-row.mjs';
 
 const IOS = repoPaths.abs('ergoptia.ios');
@@ -231,23 +232,16 @@ function checkSkipped(shared, used, skipped) {
 	if (wrong.length) throw new Error(`settings.toml:\n  ${wrong.join('\n  ')}`);
 }
 
-/** The pairs of signs that go around a selection, which the computers share. */
-const WRAPS = JSON.parse(
-	fs.readFileSync(
-		repoPaths.abs('keyboard.package', 'catalog/common/wrap_symbols/wrap_symbols.json'),
-		'utf8'
-	)
-).groups;
-/** What the name of a group of pairs begins with in the catalog. */
-const WRAP_TEXT = 'menu.shortcuts.wrap_group_';
-
-/** Writes the pairs for the keyboard. */
+/** Writes the pairs of signs that go around a selection, which the computers share. */
 function wraps() {
-	const groups = WRAPS.map(({ i18n, pairs }) => ({
-		name: i18n.slice(WRAP_TEXT.length),
-		pairs: pairs.map(({ left, right }) => [left, right])
-	}));
-	fs.writeFileSync(path.join(RESOURCES, 'wraps.json'), JSON.stringify({ groups }));
+	const catalog = 'catalog/common/wrap_symbols/wrap_symbols.json';
+	const { groups } = JSON.parse(
+		fs.readFileSync(repoPaths.abs('keyboard.package', catalog), 'utf8')
+	);
+	fs.writeFileSync(
+		path.join(RESOURCES, 'wraps.json'),
+		JSON.stringify({ groups: wrapGroups(groups) })
+	);
 }
 
 /** A choice of what a gesture or a key does, without what iOS lets no keyboard do. */
@@ -381,35 +375,6 @@ function completed(own, shared) {
 /** What iOS says of the settings. */
 const OWN = parse(fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8'));
 
-/** The modes of the keyboard, which end the names of what each has of its own; « * » stands for the three. */
-const MODES = ['Fold', 'Open', 'Whole'];
-
-/** What « setting=value » of a profile holds: a switch, a number or a text. */
-function held(text) {
-	if (text === 'true' || text === 'false') return text === 'true';
-	return /^\d+$/.test(text) ? Number(text) : text;
-}
-
-/** The ready-made profiles, with the names Android gives the settings; the core knows how iOS calls them. */
-function profiles(helps) {
-	const wrong = Object.keys(helps).filter((id) => !FILES.profiles.some((one) => one.id === id));
-	if (wrong.length) throw new Error(`settings.toml: no profile is called ${wrong}`);
-	return FILES.profiles.map(({ id, name, help, set }) => ({
-		id,
-		name,
-		help: helps[id] ?? help,
-		values: Object.fromEntries(
-			set.flatMap((line) => {
-				const at = line.indexOf('=');
-				const [name, value] = [line.slice(0, at), held(line.slice(at + 1))];
-				return name.endsWith('*')
-					? MODES.map((mode) => [name.slice(0, -1) + mode, value])
-					: [[name, value]];
-			})
-		)
-	}));
-}
-
 /** The pages of settings, checked once here rather than on each phone. */
 function checkedPages() {
 	const { pages, skipped } = OWN;
@@ -472,7 +437,7 @@ function settings() {
 			sets,
 			themeGroups,
 			readyThemes,
-			profiles: profiles(OWN.profiles),
+			profiles: profilesOf(FILES.profiles, OWN.profiles),
 			letterAccents: FILES.typing.accents,
 			actions: actions.filter(({ id }) => !androidOnly.includes(id)),
 			rows: bottom
