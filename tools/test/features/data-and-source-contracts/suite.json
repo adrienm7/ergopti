@@ -1542,6 +1542,14 @@
 			"cmd": "node",
 			"args": ["{tools.test}/test-ahk-passed-functions.cjs"],
 			"repro": "npm run test:ahk-passed-functions"
+		},
+		{
+			"id": "tool-roots",
+			"ordinal": 1494,
+			"name": "every tool stands in the folder of its subject, and a README says what each folder holds",
+			"cmd": "node",
+			"args": ["{tools.test}/structure/test-tool-roots.cjs"],
+			"repro": "npm run test:tool-roots"
 		}
 	]
 }

@@ -374,6 +374,7 @@
 		"test:move-folder": "node ./tools/test/test-move-folder.cjs",
 		"test:split-folder": "node ./tools/test/test-split-folder.cjs",
 		"test:replay-moves": "node ./tools/test/test-replay-moves.cjs",
+		"test:tool-roots": "node ./tools/test/structure/test-tool-roots.cjs",
 		"test:move-to-package": "node ./tools/test/test-move-to-package.cjs",
 		"test:module-roots": "node ./tools/test/test-module-roots.cjs",
 		"test:rename-folder": "node ./tools/test/test-rename-folder.cjs",
