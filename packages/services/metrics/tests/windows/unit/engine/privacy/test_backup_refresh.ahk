@@ -31,11 +31,11 @@ _KLBF_In(Body, Home) {
 			VaultHome_Put(_KLBF_Folder(Home, Id) . "\device.json", "{}")
 			VaultHome_Put(_KLBF_Folder(Home, Id) . "\data.sql", _KLBF_BEFORE)
 		}
-		VaultHome_Put(Home.Config . "\hotstrings\mine.toml", "[a]")
 		AssertTrue(KL_Mig_WriteMarker(KL_MIG_VAULT_POSTURE . KL_VAULT_FolderId))
+		KLBackup.save := VaultHome_SaveCopy
 		DirCreate(Home.Cloud)
 		AssertTrue(KL_Backup_SetFolder(Home.Cloud))
-		AssertTrue(KL_Backup_Now(Home.Metrics, Home.Config)["ok"])
+		AssertTrue(KL_Backup_Now(Home.Metrics)["ok"])
 		Body.Call(Home)
 	} finally _NotifierDisplaySink := Sink
 }
@@ -48,15 +48,13 @@ _KLBF_Purge(Home) {
 	KL_Backup_Refresh(Home.Metrics)
 	return Recorded
 }
-_KLBF_Copied(Home, Id := "own") {
-	Path := Home.Cloud . "\metrics\by_device\" . Id . "\data.sql"
-	return FileExist(Path) ? VaultHome_Text(Path) : "none"
-}
+_KLBF_Copied(Home, Id := "own") => VaultHome_Copied(Id, Home.Cloud)
+_KLBF_File(Folder) => Folder . "\" . _KL_Backup_State()["name"]
 _KLBF_State(Home) => VaultHome_Text(Home.Local . KL_BACKUP_STATE_FILE)
 ; The next tick of the minute timer, once the wait of a failed refresh is over.
 _KLBF_Later(Home) {
 	KLBackup.refreshed_at -= KL_BACKUP_PURGE_RETRY_SECONDS
-	KL_Backup_Daily(Home.Metrics, Home.Config)
+	KL_Backup_Daily(Home.Metrics)
 }
 _KLBF_Unplug(Home) => DirMove(Home.Cloud, Home.Cloud . ".away", "R")
 _KLBF_Plug(Home) => DirMove(Home.Cloud . ".away", Home.Cloud, "R")
@@ -84,18 +82,14 @@ _KLBF_NoFolder(Home) {
 Test("Copy after a purge: nothing without a chosen folder (backup-purge)", VaultHome_Run.Bind(_KLBF_NoFolder))
 
 _KLBF_AtOnce(Home) {
-	VaultHome_Put(Home.Cloud . "\mine.metrics-transfer", "exported by hand")
-	VaultHome_Put(_KLBF_Folder(Home, "sibling") . "\data.sql", "newer")
-	VaultHome_Put(Home.Config . "\hotstrings\mine.toml", "[b]")
+	VaultHome_Put(Home.Cloud . "\mine.backup", "saved by hand")
 	CopiedAt := _KL_Backup_State()["copied_at"] -= 100
 	AssertTrue(_KLBF_Purge(Home))
 	AssertEqual(_KLBF_AFTER, _KLBF_Copied(Home))
-	AssertEqual(_KLBF_BEFORE, _KLBF_Copied(Home, "sibling"), "the other computer's file is its own to write again")
-	AssertEqual("[a] exported by hand", VaultHome_Text(Home.Cloud . "\hotstrings\mine.toml") . " "
-		. VaultHome_Text(Home.Cloud . "\mine.metrics-transfer"), "nothing else is written")
+	AssertEqual("saved by hand", VaultHome_Text(Home.Cloud . "\mine.backup"), "nothing else is written")
 	AssertEqual(CopiedAt, _KL_Backup_State()["copied_at"], "the day's copy keeps its own time")
 	AssertEqual("0 0", Home.Told . " " . InStr(_KLBF_State(Home), "purge"), "nothing stays due")
-	VaultHome_Put(Home.Cloud . "\metrics\by_device\own\data.sql", "left alone")
+	VaultHome_Put(_KLBF_File(Home.Cloud), '{"own":"left alone"}')
 	_KLBF_Later(Home)
 	AssertEqual("left alone", _KLBF_Copied(Home))
 }
@@ -104,10 +98,10 @@ Test("Copy after a purge: this computer's file at once, and no other (backup-pur
 _KLBF_Running(Home) {
 	KLBackup.running := true
 	AssertTrue(_KLBF_Purge(Home))
-	KL_Backup_Daily(Home.Metrics, Home.Config)
+	KL_Backup_Daily(Home.Metrics)
 	AssertEqual(_KLBF_BEFORE . "0", _KLBF_Copied(Home) . Home.Told, "one copy at a time, and that is no failure")
 	KLBackup.running := false
-	KL_Backup_Daily(Home.Metrics, Home.Config)
+	KL_Backup_Daily(Home.Metrics)
 	AssertEqual(_KLBF_AFTER . "0", _KLBF_Copied(Home) . Home.Told, "it follows at once")
 }
 Test("Copy after a purge: it follows a copy that is running (backup-purge)", _KLBF_Run.Bind(_KLBF_Running))
@@ -125,13 +119,13 @@ _KLBF_During(Act, Home) {
 _KLBF_Meanwhile(Home) {
 	_KLBF_During(KL_Backup_Purged.Bind("own"), Home)
 	VaultHome_Put(_KLBF_Folder(Home, "own") . "\data.sql", "purged again")
-	KL_Backup_Daily(Home.Metrics, Home.Config)
+	KL_Backup_Daily(Home.Metrics)
 	AssertEqual("purged again", _KLBF_Copied(Home), "the later purge is not taken for the one copied")
 	Other := Home.Root . "\other"
-	DirCopy(Home.Cloud, Other), VaultHome_Put(Other . "\metrics\by_device\own\data.sql", _KLBF_BEFORE)
+	DirCopy(Home.Cloud, Other), VaultHome_Put(_KLBF_File(Other), '{"own":"older"}')
 	_KLBF_During(KL_Backup_SetFolder.Bind(Other), Home)
-	KL_Backup_Daily(Home.Metrics, Home.Config)
-	AssertEqual(_KLBF_AFTER, VaultHome_Text(Other . "\metrics\by_device\own\data.sql"), "the folder chosen meanwhile gets its own")
+	KL_Backup_Daily(Home.Metrics)
+	AssertEqual(_KLBF_AFTER, VaultHome_Copied("own", Other), "the folder chosen meanwhile gets its own")
 	AssertEqual("0 0", Home.Told . " " . InStr(_KLBF_State(Home), "purge"))
 }
 Test("Copy after a purge: a purge or a folder that comes meanwhile keeps it due (backup-purge)", _KLBF_Run.Bind(_KLBF_Meanwhile))
@@ -141,7 +135,7 @@ _KLBF_Chosen(Home) {
 	Other := Home.Root . "\other", Saved := FSWriteGate.Fn, Done := false
 	DirCreate(Other)
 	FSWriteGate.Fn := (Path) => InStr(Path, Home.Cloud) == 1 && !Done ? (Done := true, KL_Backup_SetFolder(Other)) : 0
-	try AssertTrue(KL_Backup_Now(Home.Metrics, Home.Config)["ok"])
+	try AssertTrue(KL_Backup_Now(Home.Metrics)["ok"])
 	finally FSWriteGate.Fn := Saved
 	AssertEqual(Other . " 0", _KL_Backup_State()["folder"] . " " . _KL_Backup_State()["copied_at"], "the choice stays, and its copy is due")
 }
@@ -161,9 +155,9 @@ _KLBF_Away(Home) {
 	_KLBF_Unplug(Home)
 	AssertTrue(_KLBF_Purge(Home), "it is recorded all the same")
 	AssertEqual(1, Home.Told)
-	AssertEqual(1, JournalHome_Logged(Home, "[WARNING] [Keystats] The statistics copy still holds the history a purge erased: copy-failed:folder."))
+	AssertEqual(1, JournalHome_Logged(Home, "[WARNING] [Keystats] The daily copy still holds the history a purge erased: copy-failed:folder."))
 	_KLBF_Plug(Home)
-	KL_Backup_Daily(Home.Metrics, Home.Config)
+	KL_Backup_Daily(Home.Metrics)
 	AssertEqual(_KLBF_BEFORE, _KLBF_Copied(Home), "it is not tried again at once")
 	_KLBF_Unplug(Home)
 	; A drive that is away can leave an empty folder at its place
@@ -181,15 +175,15 @@ Test("Copy after a purge: it waits for a folder that is away, said once (backup-
 
 _KLBF_AfterRestart(Home) {
 	_KLBF_Unplug(Home), _KLBF_Purge(Home), _KLBF_Restart()
-	KL_Backup_Daily(Home.Metrics, Home.Config)
+	KL_Backup_Daily(Home.Metrics)
 	AssertEqual(1, Home.Told, "said once, after a restart too")
 	_KLBF_Plug(Home), _KLBF_Restart()
-	KL_Backup_Daily(Home.Metrics, Home.Config)
+	KL_Backup_Daily(Home.Metrics)
 	AssertEqual(_KLBF_AFTER . "1", _KLBF_Copied(Home) . Home.Told)
 	; A stop between the record and the copy
 	VaultHome_Put(_KLBF_Folder(Home, "own") . "\data.sql", "purged again")
 	AssertTrue(KL_Backup_Purged("own")), _KLBF_Restart()
-	KL_Backup_Daily(Home.Metrics, Home.Config)
+	KL_Backup_Daily(Home.Metrics)
 	AssertEqual("purged again", _KLBF_Copied(Home))
 }
 Test("Copy after a purge: a restart forgets nothing (backup-purge)", _KLBF_Run.Bind(_KLBF_AfterRestart))
@@ -199,11 +193,11 @@ _KLBF_Locked(Home) {
 	_KLBF_Purge(Home)
 	AssertEqual(_KLBF_BEFORE . "1", _KLBF_Copied(Home) . Home.Told, "nothing leaves while the vault is locked")
 	AssertEqual("unlocked", KL_Vault_Load())
-	Held := FileOpen(Home.Cloud . "\metrics\by_device\own\data.sql", "r-wd")
+	Held := FileOpen(_KLBF_File(Home.Cloud), "r-wd")
 	try _KLBF_Later(Home)
 	finally Held.Close()
 	AssertEqual(_KLBF_BEFORE . "1", _KLBF_Copied(Home) . Home.Told, "a file held by another program stays whole")
-	AssertFalse(FileExist(Home.Cloud . "\metrics\by_device\own\data.sql.part"))
+	AssertFalse(FileExist(_KLBF_File(Home.Cloud) . ".part"))
 	_KLBF_Later(Home)
 	AssertEqual(_KLBF_AFTER . "1", _KLBF_Copied(Home) . Home.Told)
 }
@@ -242,14 +236,13 @@ _KLBF_JournalIn(Body, Vault, Home) {
 	FileAppend("{}", Keystats.by_device_dir . "device.json")
 	AssertTrue(KL_Mig_WriteMarker(KL_MIG_VAULT_POSTURE . KL_VAULT_FolderId))
 	_PGFL_Type("2026-01-01 10:00:00.000", _PGFL_WORD)
-	AssertTrue(KL_Backup_Now(Home.Root, Vault.Config)["ok"])
-	Home.Vault := Vault, Home.Copy := Vault.Cloud . "\metrics\by_device\" . Keystats.device_id . "\data.sql"
-	Home.Old := VaultHome_Text(Home.Copy)
+	AssertTrue(KL_Backup_Now(Home.Root)["ok"])
+	Home.Vault := Vault, Home.Old := VaultHome_Copied(Keystats.device_id)
 	Body.Call(Home)
 }
 _KLBF_Follows(Home, Label) {
-	AssertEqual(FileRead(Keystats.data_sql_path, "UTF-8-RAW"), VaultHome_Text(Home.Copy), Label)
-	AssertTrue(VaultHome_Text(Home.Copy) != Home.Old, Label)
+	AssertEqual(FileRead(Keystats.data_sql_path, "UTF-8-RAW"), VaultHome_Copied(Keystats.device_id), Label)
+	AssertTrue(VaultHome_Copied(Keystats.device_id) != Home.Old, Label)
 }
 
 _KLBF_Asked(Home) {
@@ -275,7 +268,7 @@ _KLBF_Order(Home) {
 	SetTimer(KL_LedgerPurge_Tick, 0)
 	AssertEqual("0 recorded", Result["ok"] . " " . Result["state"], "not called done")
 	AssertTrue(Keystats.ledger_purge != "", "it is taken up again")
-	AssertEqual(Home.Old, VaultHome_Text(Home.Copy))
+	AssertEqual(Home.Old, VaultHome_Copied(Keystats.device_id))
 	DirDelete(State)
 	; The driver cannot say that the purge is over, from the moment the new file is in place
 	Saved := FSWriteGate.Fn

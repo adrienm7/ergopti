@@ -97,7 +97,7 @@
 		},
 		{
 			"id": "js-0090",
-			"ordinal": 101,
+			"ordinal": 102,
 			"name": "WPM divisor single source (Lua drivers use the shared constant; WebView copies frozen at 5)",
 			"cmd": "node",
 			"args": ["tools/test/test-wpm-chars-per-word-single-source.cjs"],
@@ -113,7 +113,7 @@
 		},
 		{
 			"id": "js-0136",
-			"ordinal": 147,
+			"ordinal": 148,
 			"name": "unified reporter parses TAP + Lua output (report.cjs)",
 			"cmd": "node",
 			"args": ["tools/test/test-report.cjs"],
@@ -177,7 +177,7 @@
 		},
 		{
 			"id": "js-0170",
-			"ordinal": 181,
+			"ordinal": 182,
 			"name": "GitHub issue forms declare every field the app prefills, and a worst-case prefill fits the URL budget",
 			"cmd": "node",
 			"args": ["tools/test/test-issue-templates.cjs"],
@@ -193,7 +193,7 @@
 		},
 		{
 			"id": "js-0219",
-			"ordinal": 230,
+			"ordinal": 231,
 			"name": "the preview bubble is rendered from the shared masking corpus (ratchet: which drivers carry it)",
 			"cmd": "node",
 			"args": ["tools/test/test-preview-masking-cross-driver.cjs"],
@@ -242,7 +242,7 @@
 		},
 		{
 			"id": "js-0252",
-			"ordinal": 265,
+			"ordinal": 266,
 			"name": "keystats walker constants single source (bucket edges and caps: shared helpers vs both walkers)",
 			"cmd": "node",
 			"args": ["tools/test/test-walker-constants-single-source.cjs"],
@@ -250,7 +250,7 @@
 		},
 		{
 			"id": "js-0254",
-			"ordinal": 267,
+			"ordinal": 268,
 			"name": "HotPath segment inventory (every measured hot path declared with what it covers)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotpath-segments-declared.cjs"],
@@ -338,7 +338,7 @@
 		},
 		{
 			"id": "js-0404",
-			"ordinal": 402,
+			"ordinal": 403,
 			"name": "SQLite event cursor numeric policy single source",
 			"cmd": "node",
 			"args": ["tools/test/test-sqlite-event-id-single-source.cjs"],
@@ -379,7 +379,7 @@
 		},
 		{
 			"id": "compact-data-sql-protocol",
-			"ordinal": 426,
+			"ordinal": 427,
 			"name": "SQL compaction wrapper receives native duration and exact failed-child diagnostics",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-data-sql-protocol.cjs"],
@@ -411,7 +411,7 @@
 		},
 		{
 			"id": "keystats-sql-shared-spelling",
-			"ordinal": 475,
+			"ordinal": 476,
 			"name": "no keystats statement is spelled by hand in both Lua drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-keystats-sql-shared-spelling.cjs"],
@@ -419,7 +419,7 @@
 		},
 		{
 			"id": "keystats-write-catalogue",
-			"ordinal": 477,
+			"ordinal": 478,
 			"name": "keystats write statements of the catalogue leave the rows the legacy driver SQL left and render to the shared vectors",
 			"cmd": "node",
 			"args": ["tools/test/test-keystats-write-catalogue.cjs"],
@@ -663,7 +663,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-controls-keys",
-			"ordinal": 1204,
+			"ordinal": 1203,
 			"name": "Dashboard Keyboard Geometry, Fingers and Key Names",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-controls-keys.cjs"],

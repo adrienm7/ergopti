@@ -20,7 +20,7 @@
 ---    has it, so nothing is tried again.
 --- 4. No dialog opens by itself: a code must not appear on a screen being shared.
 ---    The code of a new vault is dropped, and the menu shows a new one. A person
----    is told so at the creation, then once a start, until the code is noted.
+---    is told so once for each vault; the menu keeps its row until the code is noted.
 ---    It counts as noted for one folder key, once a person said so or typed it:
 ---    the mark is a file of this device, never of the synced folder.
 --- ==============================================================================
@@ -29,9 +29,13 @@ local M = {}
 
 local Keyring = require("metrics.engine.privacy.vault_keyring")
 
+--- Before the folder key's id in the mark: its person was told, and has not noted it yet.
+local TOLD = "told:"
+
 --- What remembers that the recovery code was noted.
 --- @param ports table Those of new().
 --- @return table mark { is_noted, note }
+--- @return function remind_once Says once for each vault that its code is to be noted.
 local function note_mark(ports)
 	local mark, noted = {}, nil
 
@@ -50,6 +54,16 @@ local function note_mark(ports)
 		return noted == id
 	end
 
+	--- Told before it is recorded: a mark that cannot be written repeats the notice
+	--- at the next start, and never within this one.
+	local function remind_once()
+		local id = open_id()
+		if not id or mark.is_noted() or noted == TOLD .. id then return end
+		noted = TOLD .. id
+		ports.remind()
+		if ports.write_mark(noted) ~= true then ports.log("The notice about the recovery code could not be recorded.") end
+	end
+
 	--- Records that the code of the open vault was noted.
 	--- @return boolean recorded
 	function mark.note()
@@ -59,7 +73,7 @@ local function note_mark(ports)
 		return true
 	end
 
-	return mark
+	return mark, remind_once
 end
 
 --- Says why the vault is not open, each reason once until it opens.
@@ -84,7 +98,7 @@ end
 ---     `asked` is true when a person asked for it, and only then may a prompt open,
 ---   opened = function(): the vault was just created or opened,
 ---   remind = function(): says that the code is still to be noted,
----   read_mark = function() -> string|nil, write_mark = function(text) -> boolean: the noted folder key,
+---   read_mark = function() -> string|nil, write_mark = function(text) -> boolean: the noted folder key, or the one told of,
 ---   now_ms = function() -> number, retry_ms = number,
 ---   log = function(message) }
 --- @return table keeper { tick, create, retry, is_noted, note }
@@ -94,8 +108,8 @@ function M.new(ports)
 		assert(type(ports[name]) == "function", "the vault keeper needs the port " .. name)
 	end
 	assert(type(ports.retry_ms) == "number", "the vault keeper needs its retry interval")
-	local keeper = note_mark(ports)
-	local busy, next_attempt, reminded = false, nil, false
+	local keeper, remind_once = note_mark(ports)
+	local busy, next_attempt = false, nil
 	local refuse, accepted = refusals(ports.log)
 
 	--- Creates the vault, seals the stored rows and says that its code is to be noted.
@@ -117,9 +131,8 @@ function M.new(ports)
 				return on_done(false, create_reason)
 			end
 			accepted()
-			reminded = true
 			ports.opened()
-			ports.remind()
+			remind_once()
 			on_done(true)
 		end, asked == true)
 	end
@@ -150,11 +163,7 @@ function M.new(ports)
 		if busy or not keyring or not ports.wanted() then return end
 		local state, reason = keyring.state()
 		if reason == Keyring.PENDING then return end
-		if state == "unlocked" then
-			if not reminded and not keeper.is_noted() then ports.remind() end
-			reminded = true
-			return
-		end
+		if state == "unlocked" then return remind_once() end
 		if reason == Keyring.NEEDS_RECOVERY then return refuse(reason) end
 		local now = ports.now_ms()
 		if next_attempt and now < next_attempt then return end

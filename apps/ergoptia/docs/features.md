@@ -1421,6 +1421,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | Feature | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [The app in 21 languages](#interface-languages) | Yes | Yes | Yes | Not yet | Not yet |
+| [Everything in one encrypted file](#full-backup) | Yes | Yes | Yes | In another form | In another form |
 | [Screen readers](#phone-screen-reader) | In another form | In another form | In another form | Yes | Yes |
 | [The keyboard comes back on a new phone](#phone-system-backup) | No | No | No | Yes | Yes |
 | [Pause it with one shortcut](#pause-everything) | Yes | Yes | Yes | No | No |
@@ -1443,6 +1444,12 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 Menus, windows and messages speak the language of the system, or another one.
 
 Settings: Language of the app
+
+<a id="full-backup"></a>
+
+### Everything in one encrypted file
+
+The settings, the learned words and the statistics come back on another computer. The Configuration menu saves them in one file, and restores it on Windows, macOS or Linux. The password chosen for it opens it, and so does the recovery code of the statistics; nobody can open it without one of them. It can also write such a file every day in a chosen folder, for example one a cloud service copies.
 
 <a id="phone-screen-reader"></a>
 
@@ -1579,7 +1586,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
+- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer), [Everything in one encrypted file](#full-backup)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)

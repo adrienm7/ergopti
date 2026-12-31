@@ -40,13 +40,15 @@ local SPACE_CODE = "Space"
 local _ports = nil
 local _service = nil
 local _files = nil
+-- What reads the words the statistics counted.
+local _statistics = nil
 -- The languages whose words the service holds, and the load in progress: { code, routine }.
 local _loaded = {}
 local _loading = nil
 -- The languages wanted: offered first, then typed besides.
 local _offered, _typed = {}, {}
 -- What the menu was last told the languages wait for: nothing at first, so a layer off at the start redraws nothing.
-local NOTHING_WAITS = "|"
+local NOTHING_WAITS = "||"
 local _told = NOTHING_WAITS
 -- The board and the keys of each layout Ergopti types (word_keyboards.json), and what names the keys the engine weighs
 -- mistakes by: the layout Ergopti types, else what the keys of the system's own layout type.
@@ -85,8 +87,19 @@ function M.refresh_keys()
 	Logger.info(LOG, "The keys of the layout in use changed: weighed again.")
 end
 
+--- Tells the menu when the languages that wait are no longer those it shows.
+local function tell()
+	local waiting = M.waiting()
+	local now = table.concat({ table.concat(waiting.coming, ","), table.concat(waiting.failed, ","),
+		table.concat(waiting.missing, ",") }, "|")
+	if now == _told then return end
+	_told = now
+	_ports.changed()
+end
+
 --- @param ports table { shared_dir = "<common>/dictionary/data", read(path) -> text|nil,
 ---   decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
+---   statistics(owner) -> what reads the words the statistics counted (statistics_words.lua),
 ---   files(arrived) -> word_files object, changed() told when the languages that wait for their words change,
 ---   locales() -> the locale names this computer is set to, the preferred one first,
 ---   keyboard() -> the id of the layout Ergopti types, nil when it types none,
@@ -94,7 +107,7 @@ end
 function M.init(ports)
 	if _ports ~= nil then error("the words owner is already initialized", 2) end
 	for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard", "key_text", "changed",
-		"locales" }) do
+		"statistics", "locales" }) do
 		if type(ports[name]) ~= "function" then error("the words owner needs the " .. name .. " port", 2) end
 	end
 	Logger.start(LOG, "Words in context initializing…")
@@ -110,6 +123,8 @@ function M.init(ports)
 	_service = Service.new({ charset = must("charset.txt"), rules = must("context.toml"), keys = draw() })
 	_ports = ports
 	_files = ports.files(function(code) M.arrived(code) end)
+	_statistics = ports.statistics(M)
+	_files:follow_failures(tell)
 	Logger.success(LOG, "Words in context initialized.")
 	return true
 end
@@ -129,28 +144,20 @@ local function wanted(code)
 end
 
 --- The languages wanted that do not answer yet, in the order chosen.
---- @return table { coming = codes whose words come or load, missing = codes this version has no words for }
+--- @return table { coming = codes whose words come or load, failed = codes whose download failed and is tried again
+---   later, missing = codes this version has no words for }
 function M.waiting()
-	local out = { coming = {}, missing = {} }
+	local out = { coming = {}, failed = {}, missing = {} }
 	if _files == nil then return out end
 	for _, list in ipairs({ _offered, _typed }) do
 		for _, code in ipairs(list) do
 			if not _loaded[code] then
-				local where = _files:expects(code) and out.coming or out.missing
+				local where = _files:failed(code) and out.failed or _files:expects(code) and out.coming or out.missing
 				where[#where + 1] = code
 			end
 		end
 	end
 	return out
-end
-
---- Tells the menu when the languages that wait are no longer those it shows.
-local function tell()
-	local waiting = M.waiting()
-	local now = table.concat(waiting.coming, ",") .. "|" .. table.concat(waiting.missing, ",")
-	if now == _told then return end
-	_told = now
-	_ports.changed()
 end
 
 --- Loads the next language stored and not loaded, a slice per loop turn.
@@ -205,6 +212,7 @@ function M.arrived(code)
 		_service:remove_language(code)
 	end
 	load_next()
+	tell()
 end
 
 --- Follows the languages the user writes: those words are offered in, and those typed besides.
@@ -236,6 +244,7 @@ function M.release()
 	for code in pairs(_loaded) do _service:remove_language(code) end
 	_loaded, _loading, _offered, _typed = {}, nil, {}, {}
 	_files:stop()
+	_statistics:follow(false)
 	tell()
 end
 
@@ -259,6 +268,7 @@ end
 --- @param word string The letters typed of the word.
 --- @param before string The text before the cursor, ending with them.
 function M.best_ending(word, before, strength)
+	_statistics:check()
 	local best = _service:suggest(before, strength, 1)[1]
 	if best == nil or best == word then return nil end
 	return best
@@ -278,6 +288,11 @@ function M.offer(before, strength)
 	return _service:offer(before, strength)
 end
 
+--- A key was typed: nothing of the statistics is read before a pause.
+function M.typed()
+	_statistics:touched()
+end
+
 --- The word the user most often types after the one the text ends with, after a space, or nil.
 function M.next_word(before)
 	return _service:next_words(before, 1)[1]
@@ -290,7 +305,8 @@ end
 
 --- Applies the choices of the user that the engine itself holds.
 --- @param choices table { grammar = boolean, words_mild = whether the coarse words are never written,
----   learn_times = how many times a word is typed before it is offered }
+---   learn_times = how many times a word is typed before it is offered,
+---   completion = whether endings are offered: the words of the statistics are read for them alone }
 function M.configure(choices)
 	_service:set_grammar(choices.grammar)
 	local coarse = choices.words_mild and _coarse or {}
@@ -301,6 +317,7 @@ function M.configure(choices)
 	end
 	Learned.hide(hidden)
 	_service:set_learn_times(choices.learn_times)
+	_statistics:follow(choices.completion)
 end
 
 --- Learns the word that ends the text: at an end of word, never in a private field. What the
@@ -322,9 +339,26 @@ function M.forget(word)
 	_service:forget(word)
 end
 
+--- The days of the statistics to read, among those that hold words (words/data/counted_words.lua).
+function M.counted_days(days)
+	return _service:counted_days(days)
+end
+
+--- Counts the words of one of those days.
+--- @return boolean kept False when everything is to read again.
+function M.count_day(day, rows)
+	return _service:count_day(day, rows)
+end
+
+--- Forgets the words of the statistics: they are off, or were erased.
+function M.forget_counted()
+	_service:forget_counted()
+end
+
 --- Forgets every state (test seam).
 function M._reset_for_tests()
 	_ports, _service, _files, _loaded, _loading, _offered, _typed = nil, nil, nil, {}, nil, {}, {}
+	_statistics = nil
 	_keyboards, _keyboard, _coarse, _told = nil, nil, nil, NOTHING_WAITS
 end
 

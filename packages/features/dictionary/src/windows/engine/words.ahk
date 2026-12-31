@@ -35,7 +35,7 @@
 
 ; The requests about typed text: the reason of a refusal is not logged for them.
 global WORDS_TYPED_REQUESTS := Map("correct", true, "offer", true, "suggest", true, "next", true, "erased", true,
-	"learn", true, "keep", true, "forget", true)
+	"learn", true, "keep", true, "forget", true, "counted-day", true)
 
 ; The key of the board the engine knows by its place, whatever types it.
 global WORDS_SPACE_CODE := "Space"
@@ -121,14 +121,19 @@ class WordsOwner {
 
 	/**
 	 * The languages wanted that do not answer yet, in the order chosen.
-	 * @returns {Object} { Coming: whose words come or load, Missing: which this version has no words for }.
+	 * @returns {Object} { Coming: whose words come or load, Failed: whose download failed and is tried again
+	 *   later, Missing: which this version has no words for }.
 	 */
 	Waiting() {
-		Out := { Coming: [], Missing: [] }
+		Out := { Coming: [], Failed: [], Missing: [] }
 		for Code in this._Wanted()
 			if !this.Loaded.Has(Code)
-				(this._Expects(Code) ? Out.Coming : Out.Missing).Push(Code)
+				(this._DownloadFailed(Code) ? Out.Failed : this._Expects(Code) ? Out.Coming : Out.Missing).Push(Code)
 		return Out
+	}
+
+	_DownloadFailed(Code) {
+		return !this.Hostless && IsObject(this.Files) && this.Files.Failed(Code)
 	}
 
 	; Whether the words of a language are on this computer, or come; a release offers them until its list says otherwise.
@@ -141,7 +146,8 @@ class WordsOwner {
 	; The languages that wait, as one text to compare.
 	_WaitingNow() {
 		State := this.Waiting()
-		return _WordsOwner_Join(State.Coming) . "|" . _WordsOwner_Join(State.Missing)
+		return _WordsOwner_Join(State.Coming) . "|" . _WordsOwner_Join(State.Failed) . "|"
+			. _WordsOwner_Join(State.Missing)
 	}
 
 	; Tells the menu when the languages that wait are no longer those it shows.
@@ -239,6 +245,15 @@ class WordsOwner {
 	Next(Before, OnBest) {
 		this._AskThenRest(["next", "1", Before],
 			(Answer) => OnBest.Call(Answer.Kind == "ok" && Answer.Fields.Length ? Answer.Fields[1] : ""))
+	}
+
+	/**
+	 * Tells the engine what the statistics counted (statistics_words.ahk), while it is ready.
+	 * @param {Array} Fields A « counted » request of host.lua.
+	 * @param {Func} OnAnswer ({ Kind, Fields }).
+	 */
+	AskCounted(Fields, OnAnswer) {
+		this._Ask(Fields, OnAnswer)
 	}
 
 	/** A letter is erased from the text before the cursor, which still holds it. */
@@ -339,9 +354,11 @@ class WordsOwner {
 			Offer := StrSplit(Field, "`t")
 			Offers.Push({ Code: Offer[1], Url: Offer[2], Bytes: Integer(Offer[3]), Sha256: Offer[4], Name: Offer[5] })
 		}
-		if !IsObject(this.Files)
+		if !IsObject(this.Files) {
 			this.Files := WordFiles(this.Ports.WordsDir, Offers, ObjBindMethod(this, "_Arrived"), this.Ports.FetchFn,
 				this.Ports.LaterFn)
+			this.Files.OnFailed := ObjBindMethod(this, "_Tell")
+		}
 		LoggerSuccess("Dictionary", "Word engine started ({1} language(s) offered by this version).", Offers.Length)
 		this._Refresh()
 		this._Tell()
@@ -403,6 +420,7 @@ class WordsOwner {
 	_Arrived(Code) {
 		if IsObject(this.Host)
 			this._Refresh()
+		this._Tell()
 	}
 
 	; Gives the engine the keys of the layout in use, when it changed: those of the layout the driver types (none when

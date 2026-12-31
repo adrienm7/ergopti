@@ -58,12 +58,15 @@ local function new_owner()
 		keyboard = function() return world.layout end,
 		key_text = function(code) return code == "KeyA" and world.system_letter or nil end,
 		changed = function() end,
+		statistics = function() return { follow = function() end, check = function() end, touched = function() end } end,
 		locales = function() return {} end,
 		files = function(arrived)
 			world.arrived = arrived
 			return {
 				stored = function(_, code) return world.stored[code] end,
 				expects = function(_, code) return world.stored[code] ~= nil end,
+				failed = function() return false end,
+				follow_failures = function() end,
 				stop = function() world.stopped = world.stopped + 1 end,
 				sync = function(_, codes) world.synced[#world.synced + 1] = codes end,
 			}
@@ -111,7 +114,8 @@ end
 local function register_initialization(helpers)
 	local eq = helpers.assert_eq
 	helpers.it("needs each of its ports, and is started once", function()
-		for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard", "key_text", "changed", "locales" }) do
+		for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard", "key_text", "changed", "statistics",
+			"locales" }) do
 			local owner, world = new_owner()
 			world.ports[name] = nil
 			eq(Recorder.refusal_at_caller(function() owner.init(world.ports) end), "the words owner needs the " .. name .. " port")

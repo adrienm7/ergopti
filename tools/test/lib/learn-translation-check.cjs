@@ -59,7 +59,7 @@ const ISO_DATE = /\b(\d{4})-\d{2}-0?(\d{1,2})\b/g;
 const FENCE = /^```[\s\S]*?^```$/gm;
 const NOT_PROSE = [
 	[FENCE, ''],
-	[/^::(?:demo|figure).*$/gm, ''],
+	[/^::(?:demo|figure|file).*$/gm, ''],
 	[/(?<=\])\([^)]*\)/g, ''],
 	// Code and values stand in a sentence like a word, before its punctuation.
 	[/`[^`\n]*(?:\n[^`\n]+)?`/g, 'x'],
@@ -115,7 +115,7 @@ const sorted = (text, pattern) => (text.match(pattern) ?? []).sort();
 const SHARED = Object.freeze({
 	links: ({ body }) => sorted(body, /\]\([^)\s]+/g).map((link) => link.slice(2)),
 	'generated values': ({ body }) => sorted(body, /\{\{data:[^}]*\}\}/g),
-	'demos and figures': ({ body }) => body.match(/^::(?:demo|figure).*$/gm) ?? [],
+	'demos, figures and files': ({ body }) => body.match(/^::(?:demo|figure|file).*$/gm) ?? [],
 	'code blocks': ({ body }) => body.match(FENCE) ?? [],
 	headings: ({ body }) => body.replace(FENCE, '').match(/^#{2,}(?= )/gm) ?? [],
 	'table rows': ({ body }) => (body.match(/^\|/gm) ?? []).length

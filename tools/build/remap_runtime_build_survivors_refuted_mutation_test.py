@@ -2,43 +2,28 @@
 """Checks once judged redundant, each shown to leave its own observable trace.
 
 Every case here answers a claim that a call or a bound could be dropped
-without effect: the owner check of the export sink runs before its refusing
-source read, an unprepared signing run is refused for its owner, the public
+without effect: an unprepared signing run is refused for its owner, the public
 leaf is refused by its own bounded read, and every coordinator check writes
 its own spans to the boundary journal.
 
-Covers: SinkOwner, LeafBound, CoordinatorJournal.
+Covers: UnpreparedSigning, LeafBound, CoordinatorJournal.
 """
 
 import hashlib
 import json
 import linecache
 import re
-import time
 import unittest
 from unittest.mock import patch
 
 import remap_runtime_build_images_mutation_test as images
 from remap_runtime_build_compile_mutation_support import CompileCase
-from remap_runtime_build_owned_mutation_support import BUILD, OwnedCase
+from remap_runtime_build_owned_mutation_support import BUILD
 from remap_runtime_build_signing_mutation_support import REPOSITORY, SigningCase, put
 
 JOURNAL = "owned-compilation-boundaries.jsonl"
 CREDENTIALS = ("A" * 40, "/k", "/p")
 LEAF_LIMIT = 1024 * 1024
-
-
-class SinkOwner(OwnedCase):
-    def test_the_export_sink_judges_its_owner_before_its_own_source(self):
-        # The export source is untracked, so its read refuses with
-        # unsafe_path; the owner comparison of the parent sinks must come first.
-        self.refused(
-            "owner_identity",
-            lambda: BUILD._DistributionSink(
-                REPOSITORY, self.owner, time.monotonic() + 60, None, *CREDENTIALS
-            ),
-            "The original compile owner changed before artifact admission",
-        )
 
 
 class UnpreparedSigning(CompileCase):

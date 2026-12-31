@@ -30,9 +30,11 @@ _KLBR_Remembered() {
 _KLBR_State(Home) {
 	Path := Home.Local . KL_BACKUP_STATE_FILE
 	AssertEqual("|0", _KLBR_Remembered())
-	for Row in [['{"folder":"C:\\copies","copied_at":12}', "C:\copies|12"], ['{"folder":"C:\\copies","copied_at":12.9}', "C:\copies|12"],
-		['{"folder":"C:\\copies","copied_at":"12"}', "C:\copies|0"],
-		['{"folder":7,"copied_at":12}', "|0"], ['{"copied_at":12}', "|12"], ["[1]", "|0"]] {
+	Named := '{"name":"a.backup","folder":"C:\\copies"'
+	for Row in [[Named . ',"copied_at":12}', "C:\copies|12"], [Named . ',"copied_at":12.9}', "C:\copies|12"],
+		[Named . ',"copied_at":"12"}', "C:\copies|0"], [Named . "}", "C:\copies|0"],
+		['{"name":"a.backup","folder":7,"copied_at":12}', "|12"], ['{"name":5,"folder":"C:\\copies"}', "|0"],
+		['{"folder":"C:\\copies","copied_at":12}', "|12"], ['{"copied_at":12}', "|12"], ["[1]", "|0"]] {
 		VaultHome_Put(Path, Row[1])
 		AssertEqual(Row[2], _KLBR_Remembered(), Row[1])
 		AssertEqual(0, JournalHome_Logged(Home, "is unreadable"), Row[1])
@@ -40,7 +42,7 @@ _KLBR_State(Home) {
 	VaultHome_Put(Path, "{cut")
 	AssertEqual("|0", _KLBR_Remembered())
 	AssertEqual(1, JournalHome_Logged(Home, "[WARNING] [Keystats] The remembered copy folder is unreadable: "))
-	VaultHome_Put(Path, '{"folder":"C:\\copies","copied_at":12}')
+	VaultHome_Put(Path, Named . "}")
 	AssertEqual("", _KL_Backup_State()["folder"], "it is read once a start")
 }
 Test("Backup folder: only a whole remembered folder is used (backup-state)", VaultHome_Run.Bind(_KLBR_State))
@@ -48,17 +50,36 @@ Test("Backup folder: only a whole remembered folder is used (backup-state)", Vau
 _KLBR_SetFolder(Home) {
 	for Refused in ["", 12, Map()]
 		AssertTrue(VaultHome_Thrown(KL_Backup_SetFolder.Bind(Refused)) is ValueError, "item " . A_Index)
-	AssertTrue(_KL_Backup_Remember("C:\copies é", 5))
-	AssertEqual("C:\copies é|5", _KLBR_Remembered())
+	AssertTrue(KL_Backup_SetFolder("C:\copies é"))
+	AssertEqual("C:\copies é|0", _KLBR_Remembered())
+	Name := _KL_Backup_State()["name"]
+	AssertTrue(RegExMatch(Name, "\A[a-z]+-windows-[0-9a-f]{8}\.backup\z") > 0, Name)
+	AssertTrue(_KL_Backup_Record(Map("copied_at", 5)))
 	AssertTrue(KL_Backup_SetFolder("C:\others"))
+	AssertEqual(Name, _KL_Backup_State()["name"], "this computer keeps its file's name")
 	AssertEqual("C:\others|0", _KL_Backup_State()["folder"] . "|" . _KL_Backup_State()["copied_at"], "the next copy is due at once")
 	AssertEqual("C:\others|0", _KLBR_Remembered(), "after a restart too")
 	VaultHome_Block(Home.Local . KL_BACKUP_STATE_FILE)
 	KLBackup.state := Map("folder", "C:\others", "copied_at", 0)
 	AssertFalse(KL_Backup_SetFolder("C:\lost"), "a choice that is not on disk is refused")
-	AssertEqual("C:\others", _KL_Backup_State()["folder"])
+	AssertFalse(KL_Backup_Stop(), "nor is its end")
+	AssertEqual("C:\others", KL_Backup_Folder())
 }
 Test("Backup folder: a choice counts once it is on disk (backup-state)", VaultHome_Run.Bind(_KLBR_SetFolder))
+
+_KLBR_Stop(Home) {
+	AssertFalse(KL_Backup_WasOffered())
+	AssertTrue(KL_Backup_SetOffered())
+	AssertTrue(KL_Backup_SetFolder("C:\copies"))
+	Name := _KL_Backup_State()["name"]
+	AssertTrue(KL_Backup_Purged("own"))
+	AssertTrue(KL_Backup_Stop())
+	AssertEqual("|0", _KLBR_Remembered())
+	AssertFalse(_KL_Backup_State().Has("purge_due"), "a copy nobody keeps is owed nothing")
+	AssertTrue(KL_Backup_WasOffered(), "it is offered once, whatever became of it")
+	AssertEqual(Name, _KL_Backup_State()["name"])
+}
+Test("Backup folder: a copy that is stopped is not offered again (backup-state)", VaultHome_Run.Bind(_KLBR_Stop))
 
 _KLBR_Clock() {
 	Ticks := 0
@@ -68,8 +89,8 @@ _KLBR_Clock() {
 Test("Backup clock: the three systems share one (backup-due)", _KLBR_Clock)
 
 _KLBR_ResultJson() {
-	Json := KL_Backup_ResultJson(Map("ok", true, "folder", 'C:\a "b"', "copied", ["metrics/vault.key"], "reason", ""))
-	AssertEqual('{"ok":true,"folder":"C:\\a \"b\"","copied":["metrics/vault.key"],"reason":""}', Json)
+	Json := KL_Backup_ResultJson(Map("ok", true, "folder", 'C:\a "b"', "reason", ""))
+	AssertEqual('{"ok":true,"folder":"C:\\a \"b\"","reason":""}', Json)
 }
 Test("Backup result: the page reads a JSON boolean (backup-result)", _KLBR_ResultJson)
 
@@ -94,7 +115,7 @@ Test("Backup due: once a day, and when the clock went back (backup-due)", _KLBR_
 _KLBR_Tried(Home, Folder, CopiedAt, TriedAt, Running := false) {
 	KLBackup.state := Map("folder", Folder, "copied_at", CopiedAt), KLBackup.tried_at := TriedAt
 	KLBackup.running := Running, Before := Home.Lines.Length
-	KL_Backup_Daily(Home.Metrics, Home.Config)
+	KL_Backup_Daily(Home.Metrics)
 	KLBackup.running := false
 	AssertEqual(KLBackup.tried_at != TriedAt, Home.Lines.Length > Before, "an attempt is remembered, and only an attempt")
 	return Home.Lines.Length > Before
@@ -126,16 +147,15 @@ Test("Backup due: a failed copy is tried again an hour later (backup-due)", Vaul
 ; =========================
 ; =========================
 
-; A sealed ledger, a hotstring file and an empty folder for the copies.
+; A sealed ledger and an empty folder for the copy.
 _KLBR_Prepare(Home) {
 	KL_Vault_Create()
 	DirCreate(Home.Metrics . "\by_device\device-a"), DirCreate(Keystats.by_device_dir), DirCreate(Home.Root . "\cloud")
 	VaultHome_Put(Home.Metrics . "\by_device\device-a\data.sql", "ledger 1")
 	VaultHome_Put(Home.Metrics . "\by_device\device-a\device.json", "{}")
-	VaultHome_Put(Home.Config . "\hotstrings\mine.toml", "[a]")
-	VaultHome_Put(Home.Config . "\hotstrings\notes.txt", "not a hotstring file")
 	AssertTrue(KL_Mig_WriteMarker(KL_MIG_VAULT_POSTURE . KL_VAULT_FolderId))
 	AssertTrue(KL_Backup_SetFolder(Home.Root . "\cloud"))
+	KLBackup.save := VaultHome_SaveCopy
 }
 
 _KLBR_Sealed(Home) {
@@ -151,93 +171,78 @@ _KLBR_Sealed(Home) {
 	OpenVault_Attach()
 	AssertTrue(KL_VAULT_FolderId != Id)
 	AssertFalse(KL_Backup_IsSealed(), "the rows are sealed under another vault")
+	AssertEqual("copy-failed:ledger-not-sealed", KL_Backup_Now(Home.Metrics)["reason"])
 }
 Test("Backup copy: a row in clear never leaves (backup-copy)", VaultHome_Run.Bind(_KLBR_Sealed))
 
 _KLBR_Copy(Home) {
 	_KLBR_Prepare(Home)
-	Cloud := Home.Root . "\cloud", Before := _KL_Backup_Now()
-	Result := KL_Backup_Now(Home.Metrics, Home.Config . "\")
-	AssertEqual("1||" . Cloud . "|3", Result["ok"] . "|" . Result["reason"] . "|" . Result["folder"] . "|" . Result["copied"].Length)
-	AssertEqual("metrics/vault.key", Result["copied"][1], "the key goes first")
-	AssertEqual(VaultHome_Text(KL_VAULT_FilePath), VaultHome_Text(Cloud . "\metrics\vault.key"))
-	AssertEqual("ledger 1", VaultHome_Text(Cloud . "\metrics\by_device\device-a\data.sql"))
-	AssertEqual("[a]", VaultHome_Text(Cloud . "\hotstrings\mine.toml"))
-	AssertFalse(FileExist(Cloud . "\hotstrings\notes.txt"))
+	Cloud := Home.Root . "\cloud", Before := _KL_Backup_Now(), Running := false
+	KLBackup.save := (Args*) => (Running := KLBackup.running, VaultHome_SaveCopy(Args*))
+	Result := KL_Backup_Now(Home.Metrics)
+	AssertEqual("1||" . Cloud . "|3", Result["ok"] . "|" . Result["reason"] . "|" . Result["folder"] . "|" . Result.Count)
+	AssertEqual("ledger 1", VaultHome_Copied("device-a"))
+	AssertTrue(Running, "no second copy starts meanwhile")
 	AssertFalse(KLBackup.running, "the next copy is not blocked")
 	Copied := StrSplit(_KLBR_Remembered(), "|")
 	AssertTrue(Copied[1] == Cloud && Copied[2] >= Before && Copied[2] <= Before + 2, "the day's copy is remembered")
-	AssertEqual(0, JournalHome_Logged(Home, "Statistics copy"))
-	loop files Cloud . "\*.part", "R"
-		AssertTrue(false, "an unfinished file is left: " . A_LoopFileName)
+	AssertEqual(0, JournalHome_Logged(Home, "Daily copy"))
+	Count := 0
+	loop files Cloud . "\*", "FR"
+		Count += 1
+	AssertEqual(1, Count, "one file, and none unfinished")
 }
-Test("Backup copy: the key, the ledgers and the hotstrings, then the date (backup-copy)", VaultHome_Run.Bind(_KLBR_Copy))
+Test("Backup copy: one file of this computer, then the date (backup-copy)", VaultHome_Run.Bind(_KLBR_Copy))
 
 ; What a copy that must fail answers and logs, the folder being ready again after it.
-_KLBR_AssertFails(Home, Expected, Copied) {
-	Result := KL_Backup_Now(Home.Metrics, Home.Config)
-	AssertEqual("0|" . Expected . "|" . Copied, Result["ok"] . "|" . Result["reason"] . "|" . Result["copied"].Length)
-	AssertEqual(1, JournalHome_Logged(Home, "[WARNING] [Keystats] Statistics copy refused: " . Expected . "."))
+_KLBR_AssertFails(Home, Expected) {
+	Result := KL_Backup_Now(Home.Metrics)
+	AssertEqual("0|" . Expected, Result["ok"] . "|" . Result["reason"])
+	AssertEqual(1, JournalHome_Logged(Home, "[WARNING] [Keystats] Daily copy refused: " . Expected . "."))
 	AssertFalse(KLBackup.running, "the next copy is not blocked")
 	AssertEqual(0, _KL_Backup_State()["copied_at"], "a copy that failed is still due")
 }
 
 _KLBR_CopyFails(Home) {
 	_KLBR_Prepare(Home)
-	Cloud := Home.Root . "\cloud", Ledger := Home.Metrics . "\by_device\device-a\data.sql"
-	KL_Backup_Now(Home.Metrics, Home.Config)
-	KL_Backup_SetFolder(Cloud)
-	VaultHome_Put(Ledger, "ledger 2")
-	Held := FileOpen(Ledger, "r-r")
-	try _KLBR_AssertFails(Home, "copy-failed:metrics/by_device/device-a/data.sql", 1)
-	finally Held.Close()
-	AssertEqual(1, JournalHome_Logged(Home, "[ERROR] [Keystats] Statistics copy failed on metrics/by_device/device-a/data.sql: "))
-	AssertEqual("ledger 1", VaultHome_Text(Cloud . "\metrics\by_device\device-a\data.sql"), "the former copy stays whole")
-	AssertFalse(FileExist(Cloud . "\metrics\by_device\device-a\data.sql.part"))
+	KL_Backup_Now(Home.Metrics)
+	KL_Backup_SetFolder(Home.Root . "\cloud")
+	VaultHome_Put(Home.Metrics . "\by_device\device-a\data.sql", "ledger 2")
 	; The destination is held by the program that synchronizes the folder
-	Held := FileOpen(Cloud . "\hotstrings\mine.toml", "r-d")
-	try _KLBR_AssertFails(Home, "copy-failed:hotstrings/mine.toml", 2)
+	Path := _KL_Backup_Path(_KL_Backup_State()), Held := FileOpen(Path, "r-d")
+	try _KLBR_AssertFails(Home, "copy-failed:failed")
 	finally Held.Close()
-	AssertFalse(FileExist(Cloud . "\hotstrings\mine.toml.part"), "no unfinished file is left")
-	VaultHome_Block(KL_VAULT_FilePath)
-	_KLBR_AssertFails(Home, "copy-failed:metrics/vault.key", 0)
+	AssertEqual("ledger 1", VaultHome_Copied("device-a"), "the former copy stays whole")
+	AssertFalse(FileExist(Path . ".part"), "no unfinished file is left")
+	KLBackup.save := (*) => "words-not-ready"
+	_KLBR_AssertFails(Home, "copy-failed:words-not-ready")
 }
-Test("Backup copy: a failure keeps the former copy and names the file (backup-copy)", VaultHome_Run.Bind(_KLBR_CopyFails))
-
-_KLBR_UnreadableFolder(Home) {
-	_KLBR_Prepare(Home)
-	Hotstrings := Home.Config . "\hotstrings", Devices := Home.Metrics . "\by_device"
-	DirDelete(Hotstrings, true)
-	AssertTrue(KL_Backup_Now(Home.Metrics, Home.Config)["ok"], "a folder that does not exist holds nothing")
-	AssertTrue(KL_Backup_SetFolder(Home.Root . "\cloud"))
-	; What stands at the folder's place is there and cannot be listed
-	VaultHome_Put(Hotstrings, "")
-	_KLBR_AssertFails(Home, "copy-failed:unreadable-folder", 0)
-	DirDelete(Devices, true)
-	AssertEqual("", KL_Transfer_Export(Home.Metrics, Home.Root . "\moved", &Reason := ""))
-	AssertEqual("nothing-to-transfer", Reason)
-	VaultHome_Put(Devices, "")
-	AssertEqual("", KL_Transfer_Export(Home.Metrics, Home.Root . "\moved", &Reason := ""))
-	AssertEqual("unreadable-folder", Reason, "statistics are there")
-}
-Test("Backup copy: a folder that cannot be listed is no empty one (backup-copy)", VaultHome_Run.Bind(_KLBR_UnreadableFolder))
+Test("Backup copy: a failure keeps the former copy and says why (backup-copy)", VaultHome_Run.Bind(_KLBR_CopyFails))
 
 _KLBR_CopyRefused(Home) {
 	_KLBR_Prepare(Home)
 	KLBackup.running := true
-	Result := KL_Backup_Now(Home.Metrics, Home.Config)
-	AssertEqual("copy-failed:already-running", Result["reason"])
+	AssertEqual("copy-failed:already-running", KL_Backup_Now(Home.Metrics)["reason"])
 	AssertTrue(KLBackup.running, "the copy that runs is not declared over")
 	KLBackup.running := false
-	AssertFalse(DirExist(Home.Root . "\cloud\metrics"))
+	AssertEqual("none", VaultHome_Copied("device-a"))
 	Remembered := KLBackup.state
 	VaultHome_Block(Home.Local . KL_BACKUP_STATE_FILE)
 	KLBackup.state := Remembered
-	_KLBR_AssertFails(Home, "copy-failed:state", 3)
-	KLBackup.state := Map("folder", Home.Config, "copied_at", 0)
-	Ledger := VaultHome_Text(KL_VAULT_FilePath)
-	_KLBR_AssertFails(Home, "copy-failed:same-folder", 0)
-	AssertEqual(Ledger, VaultHome_Text(KL_VAULT_FilePath))
-	AssertFalse(FileExist(KL_VAULT_FilePath . ".part"))
+	_KLBR_AssertFails(Home, "copy-failed:state")
+	KLBackup.state["folder"] := Home.Root . "\missing"
+	_KLBR_AssertFails(Home, "copy-failed:folder")
+	AssertFalse(DirExist(Home.Root . "\missing"), "a folder that is not there is not made")
 }
-Test("Backup copy: never twice at once, nor over the live files (backup-copy)", VaultHome_Run.Bind(_KLBR_CopyRefused))
+Test("Backup copy: never twice at once, nor in a folder that is away (backup-copy)", VaultHome_Run.Bind(_KLBR_CopyRefused))
+
+; What cannot be listed is there: no archive is written without it.
+_KLBR_UnreadableFolder(Home) {
+	_KLBR_Prepare(Home)
+	Devices := Home.Metrics . "\by_device"
+	DirDelete(Devices, true)
+	AssertEqual(0, KL_Transfer_Size(Home.Metrics), "a folder that does not exist holds nothing")
+	VaultHome_Put(Devices, "")
+	AssertEqual("unreadable-folder", VaultHome_Thrown(() => KL_Transfer_Size(Home.Metrics)).Reason, "statistics are there")
+}
+Test("Backup copy: a folder that cannot be listed is no empty one (backup-copy)", VaultHome_Run.Bind(_KLBR_UnreadableFolder))

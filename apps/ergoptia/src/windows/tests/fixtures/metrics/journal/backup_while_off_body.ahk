@@ -11,6 +11,7 @@
 
 #Include keystats_core.ahk
 #Include ../../../../metrics/engine/journal/purge_receipts.ahk
+#Include ../../../../_generated/identifiers.ahk
 
 global WORD := "zqprivatezq"
 
@@ -24,14 +25,16 @@ NotifierSend(Message, Options) => Called("told", Message)
 t(Key) => Key
 
 Cloud() => Child.root . "\cloud"
-Copy() => FileRead(Cloud() . "\metrics\by_device\" . Keystats.device_id . "\data.sql", "UTF-8-RAW")
+Copy() => FileRead(_KL_Backup_Path(_KL_Backup_State()), "UTF-8-RAW")
+; The copy holds data.sql as it is: no archive is made here
+SaveCopy(Folder, Path) => (FileCopy(Keystats.data_sql_path, Path, true), "")
 Ledger() => FileRead(Keystats.data_sql_path, "UTF-8-RAW")
 
 ; A history of this device that was copied, with the metrics turned off after it.
 Off() {
 	global KL_MIG_BOOT_DELAY_MS := 10, KL_BACKUP_PURGE_RETRY_SECONDS := 0.02, KL_VAULT_RECOVERY_ITERATIONS := 4
 	KL_Vault_ResetForTest()
-	KLBackup.state := ""
+	KLBackup.state := "", KLBackup.save := SaveCopy
 	Keystats.initialized := false, Keystats.device_id := "", Keystats.next_event_id := 1, Keystats.today_log_date := ""
 	Folder := Child.root . "\metrics"
 	Same(true, KL_Init(Folder, true))
@@ -45,7 +48,7 @@ Off() {
 	Same(true, KL_Mig_WriteMarker(KL_MIG_VAULT_POSTURE . KL_VAULT_FolderId))
 	DirCreate(Cloud())
 	Same(true, KL_Backup_SetFolder(Cloud()))
-	Same("", KL_Backup_Now(Folder, Child.root)["reason"])
+	Same("", KL_Backup_Now(Folder)["reason"])
 	Same(true, KL_LiveStop())
 	Same(Ledger(), Copy())
 	return Folder

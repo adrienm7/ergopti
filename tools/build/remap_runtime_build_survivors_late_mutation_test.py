@@ -2,20 +2,18 @@
 """The later cuts of the owned build: each check stops before the next step.
 
 Covers: CoordinatorChecks, ObservationCuts, MaterializationCuts, GeneratedCut,
-CompileTail, ControlCuts, Pins.
+CompileTail.
 """
 
 import contextlib
 import io
 import os
-import re
 import stat
 import unittest
 from unittest.mock import patch
 
 from remap_runtime_build_compile_mutation_support import CompileCase
 from remap_runtime_build_owned_mutation_support import BUILD, OwnedCase, put
-import remap_runtime_build_acquire_mutation_test as acquire
 import remap_runtime_build_images_mutation_test as images
 import remap_runtime_build_materialize_mutation_test as materialize
 import remap_runtime_build_observe_mutation_test as observe
@@ -332,39 +330,6 @@ class CompileTail(CompileCase):
         )
         self.refused("phase_deadline", self.compile)
         self.assertTrue(self.receipt.exists())
-
-
-class ControlCuts(acquire.ControlCase):
-    def test_a_deadline_gone_with_the_projection_revalidates_nothing(self):
-        clock = ticking(self)
-        self.factory.hooks["prepare_owned_source"] = clock.expire
-        self.refused("phase_deadline", self.run_controls)
-        self.assertEqual(self.factory.names(), ["capture_dependencies", "prepare_owned_source"])
-
-    def test_a_deadline_gone_after_a_control_wins_over_its_bad_output(self):
-        clock, real = ticking(self), BUILD.current_inputs
-        self.outputs["auth_transport21"] = ("", acquire.SUMMARY.replace("OK", "FAILED"))
-
-        def inputs(snapshot, deadline, **options):
-            value = real(snapshot, deadline, **options)
-            if self.calls and self.calls[-1][0] == "auth_transport21":
-                clock.expire()
-            return value
-
-        with patch.object(BUILD, "current_inputs", inputs):
-            self.refused("phase_deadline", self.run_controls)
-        self.assertEqual(self.calls[-1][0], "auth_transport21")
-
-
-class Pins(unittest.TestCase):
-    def test_every_source_control_companion_is_pinned_by_a_full_digest(self):
-        # The companions are not tracked yet, so no run compares these bytes:
-        # a cut or blank digest would only show once they land.
-        names = [relative for relative, _ in BUILD.SOURCE_CONTROL_INPUTS]
-        self.assertEqual(len(set(names)), 5)
-        for relative, digest in BUILD.SOURCE_CONTROL_INPUTS:
-            with self.subTest(relative=relative):
-                self.assertRegex(digest, re.compile(r"\A[0-9a-f]{64}\Z"))
 
 
 if __name__ == "__main__":

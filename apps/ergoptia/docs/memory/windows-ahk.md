@@ -496,15 +496,9 @@ An AI submenu repaint swaps only its own row in a settled root
 (`_LLM_Menu_ReplacePublishedRow`); re-staging the root re-renders every feature
 menu. A module whose function the first render reaches must have its globals
 initialized before tray staging: `user_code.ahk` is included early in
-`ErgoptiPlus.ahk` for that reason. The declared DATA frame machinery
-(`MenuRenderer_AppendFrameData`) re-runs its deep checks only after a call to
-code it cannot vouch for (`Guard.Foreign`: the provider, a replaced `Fill`);
-its own pinned owners, the loaded `Fill` and the native publication steps do
-not count. Counting them cost 232 ms of a 352 ms Shortcuts build (2026-12-16).
-Its only user, the personal shortcuts frame, became a plain `list` row on
-2026-12-20, so no menu declares a frame any more. Action: a new frame bumps
-`Guard.Foreign` only for a call that can run foreign code; a menu without a
-frame should not reintroduce one where a `list` row with `status_rows` serves.
+`ErgoptiPlus.ahk` for that reason. The declared DATA frames, whose checks alone
+cost 232 ms of a 352 ms Shortcuts build (2026-12-16), are gone: a submenu whose
+contents are runtime data is a `list` row, with `status_rows` where it needs them.
 A row icon given as a file path is opened, decoded and scaled again by every
 build: flags are loaded once per session (`I18nFlagMenuIcon`, `"HBITMAP:*"`),
 as the Applications icons are (`BundledApps_MenuIcon`, `"HICON:*"`).
@@ -1669,6 +1663,19 @@ keep a modifier is its own exact variant sending that modifier explicitly
 `KLE_SHORTCUT_PREFIXES`); never rely on `{Blind}` to carry a short-lived
 modifier (`macro-ctrl-shift-v`).
 
+### project-ahk-synthetic-hold-starts-with-its-thread
+
+A key held as another modifier (Caps Lock as Ctrl, left Ctrl as Alt) is
+suppressed by the hook, and its thread presses the modifier. AutoHotkey runs
+that thread when the main thread is free, never from the hook, so a key that
+passes natively before it runs finds no modifier: a firmware macro that
+presses the hold and V at once types « v ». A person leaves more time than
+that. Left Ctrl held as Ctrl, its default, has no such gap: `~*$SC01D` lets
+the physical edge through (`clipboard-history-lctrl-passthrough`). No script
+closes the gap for the others, since only the hook could press the modifier
+in time. Action: keep the native edge whenever the hold is the key itself,
+and do not look for a repair of the rest in the driver.
+
 ### project-ahk-synthetic-hold-leaves-the-users-key
 
 Windows keeps one down bit per key, so a synthetic hold's Up also lifts the
@@ -2406,6 +2413,7 @@ reload with these figures, and turn the setting on by default only after the mai
 A PC with 92 to 98 % of its memory in use logged 203 keyboard hook stalls in a day (17 December 2026), 175 naming no
 segment: the thread waited for its pages and computed nothing. Two causes were ours and are repaired: a worker process
 created while input was arriving (`UIASW_StartWhenQuiet` now waits for free memory and a pause), and a statistics worker
-warmed up with no window open. That worker still maps the whole reader image (734 MB for an image of 1.13 GB). Action:
-create no process and warm nothing up above 85 % of memory, and read an unnamed stall as paging before looking for slow
-code.
+warmed up with no window open. That worker still maps the whole reader image (734 MB for an image of 1.13 GB), so it
+runs at a low memory priority (`PLC_LowerMemoryPriority`): Windows takes its pages before the driver's. Not yet measured
+on a PC short of memory. Action: create no process and warm nothing up above 85 % of memory, and read an unnamed stall
+as paging before looking for slow code.

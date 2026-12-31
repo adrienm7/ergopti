@@ -14,7 +14,8 @@
  * 1. No hand-kept list: a feature is a domain folder that exists under at least
  *    two of the shared tree and the three driver trees. A new domain folder is
  *    picked up without editing this file, and the self-test refuses a domain
- *    whose folder has no test anywhere.
+ *    whose folder has no test anywhere. A module that keeps driver tests is a
+ *    feature too when its mount sits inside another domain (backup in settings).
  * 2. JS checks join a feature by the tokens of their test file name, read from
  *    the literal suite.json inventory of the JS gate.
  * 3. The always-run set is the inventory's "always": true checks, so a check
@@ -26,8 +27,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { manifest, rel: repoRel } = require('#paths');
+const { manifest, rel: repoRel, REPO_ROOT } = require('#paths');
 const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');
+const { mountList } = require('../../build/build-module-mounts.cjs');
 const { loadInventory } = require('./js-feature-inventory.cjs');
 
 // The folder that holds the application's trees, found by the role of its shared
@@ -40,6 +42,8 @@ const APP_ROOT = path.posix.dirname(
 const FEATURE_ROOTS = ['common', 'windows', 'macos', 'linux'];
 // Infrastructure folders present in every tree that are not product features.
 const NON_FEATURE_FOLDERS = new Set(['_generated', 'tests', 'vendor']);
+// Parts of "/<tree>/<domain>/<folder>": the shallowest mount inside a domain.
+const NESTED_DEPTH = 4;
 // Shared data files listing rows of many features; their changed lines name the
 // features they touch (a tap-hold row in menu.toml selects the tap-hold tests).
 const MULTI_FEATURE_DATA = [`${APP_ROOT}/common/menu/data/`];
@@ -76,6 +80,29 @@ function namesDomain(haystack, domain) {
 }
 
 /**
+ * The modules with driver tests whose mount folder sits inside another domain:
+ * the folder of the domain does not name them, so their mount does.
+ * @param {string} repoRoot Checkout root.
+ * @returns {Map<string, string[]>} Mount folders by module, in tree spelling.
+ */
+function nestedModules(repoRoot) {
+	const nested = new Map();
+	for (const { to, from } of mountList())
+		for (const source of from) {
+			const [area, family, module] = source.split('/');
+			const name = path.posix.basename(to);
+			if (name !== (module ?? '').replaceAll('-', '_')) continue;
+			const root = FEATURE_ROOTS.find((one) => to.startsWith(`${APP_ROOT}/${one}/`));
+			const depth = root === undefined ? 0 : to.slice(APP_ROOT.length).split('/').length;
+			if (depth < NESTED_DEPTH || to.startsWith(`${APP_ROOT}/common/tests/`)) continue;
+			const tests = path.join(repoRoot, area, family, module, 'tests');
+			if (!FEATURE_ROOTS.some((one) => fs.existsSync(path.join(tests, one, 'unit')))) continue;
+			nested.set(name, [...(nested.get(name) ?? []), to]);
+		}
+	return nested;
+}
+
+/**
  * Lists the feature domains of the application tree.
  * @param {string} repoRoot Checkout root.
  * @returns {string[]} Sorted domain folder names.
@@ -90,12 +117,12 @@ function featureDomains(repoRoot) {
 			seen.set(entry.name, (seen.get(entry.name) || 0) + 1);
 		}
 	}
-	return [...seen]
-		.filter(([, count]) => count >= 2)
-		.map(([name]) => name)
-		.sort();
+	const top = [...seen].filter(([, count]) => count >= 2).map(([name]) => name);
+	return [...new Set([...top, ...nestedModules(repoRoot).keys()])].sort();
 }
 
+// Read once: a plan asks for the domains of thousands of files.
+let mountedModules = null;
 /**
  * Names the feature domains a changed source file belongs to. Test files and
  * Markdown are not sources: a test edit re-runs its own suite through the
@@ -114,7 +141,11 @@ function domainsOfFile(file, domains) {
 		if (root === 'common' && rest[0] === 'tests' && rest[1] === 'corpus' && rest.length > 3)
 			return domains.filter((domain) => namesDomain(tokens(rest[2]), domain));
 		if (rest.length < 2 || !domains.includes(rest[0])) return [];
-		return [rest[0]];
+		mountedModules ??= nestedModules(REPO_ROOT);
+		const inside = [...mountedModules]
+			.filter(([, mounts]) => mounts.some((mount) => file.startsWith(`${mount}/`)))
+			.map(([module]) => module);
+		return [rest[0], ...inside.filter((module) => domains.includes(module))];
 	}
 	return [];
 }

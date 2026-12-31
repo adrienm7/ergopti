@@ -329,7 +329,7 @@ describe('parseHotstrings v1 (personal_hotstrings.toml)', () => {
 		]);
 	});
 
-	it('reads the demo extension file Ergopti ships', () => {
+	it('reads the demo extension file of the documentation', () => {
 		const url = repositoryPath('ergoptia.extensions', 'ergopti-demo/hotstrings/demo-phrases.toml');
 		const parsed = parseHotstrings(readFileSync(url, 'utf8'));
 		expect(parsed.version).toBe(1);

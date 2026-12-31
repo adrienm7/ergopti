@@ -1688,7 +1688,8 @@
 					"text": "Une date, un nom, le presse-papiers : calculés au moment de la frappe."
 				}
 			},
-			"link": "Les {count} variables et filtres"
+			"link": "Les {count} variables et filtres",
+			"extension": "Créer une extension à partager"
 		},
 		"family": {
 			"title": "{name} : la liste complète dans {@app}",

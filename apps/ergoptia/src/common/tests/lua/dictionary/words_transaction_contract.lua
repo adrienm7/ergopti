@@ -99,11 +99,13 @@ local function owner_world()
 		keyboard = function() return nil end,
 		key_text = function() return nil end,
 		changed = function() end,
+		statistics = function() return { follow = function() end, check = function() end, touched = function() end } end,
 		locales = function() return {} end,
 		files = function(arrived)
 			world.arrived = arrived
 			return { stored = function(_, code) return world.stored and code == "fr" and "/words/words-fr.txt" or nil end,
-				expects = function(_, code) return code == "fr" end, sync = function() end, stop = function() end }
+				expects = function(_, code) return code == "fr" end, sync = function() end, stop = function() end,
+				failed = function() return false end, follow_failures = function() end }
 		end,
 	})
 	--- Runs the loop turns waiting, those they ask for included.

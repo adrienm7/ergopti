@@ -105,6 +105,13 @@ local function rest()
 	return answer()
 end
 
+--- The fields from one on, the empty one of a request that has none left out.
+local function rest_of(f, from)
+	local out = {}
+	for i = from, #f do if f[i] ~= "" then out[#out + 1] = f[i] end end
+	return out
+end
+
 --- « on » or « off » as a boolean.
 local function switch(name, value)
 	if value ~= "on" and value ~= "off" then error(name .. " is on or off: " .. tostring(value), 0) end
@@ -237,6 +244,22 @@ local function typing_requests(host)
 			return answer()
 		end,
 		rest = rest,
+		-- The days of the statistics that hold words, the newest first: those to read are answered.
+		["counted-days"] = function(f)
+			return answer_list(service():counted_days(rest_of(f, 2)))
+		end,
+		-- A day, then each word it holds and how many times: « none » when everything is to read again.
+		["counted-day"] = function(f)
+			local rows = {}
+			for i = 3, #f, 2 do
+				rows[#rows + 1] = { f[i], tonumber(f[i + 1]) or error("a word counted without a number", 0) }
+			end
+			return service():count_day(f[2], rows) and answer() or "none"
+		end,
+		["counted-forget"] = function()
+			service():forget_counted()
+			return answer()
+		end,
 		learned = function() return answer_list(service():learned()) end,
 		save = function() return answer(service():save()) end,
 	}

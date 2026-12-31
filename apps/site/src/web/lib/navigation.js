@@ -65,7 +65,8 @@ export const ROUTES = Object.freeze({
 	changelog: '/changelog',
 	compromises: '/learn/blog/ergopti-known-compromises-in-key-placement',
 	notFor: '/learn/blog/what-ergopti-is-not-built-for',
-	scoring: '/learn/blog/how-ergopti-scores-a-layout'
+	scoring: '/learn/blog/how-ergopti-scores-a-layout',
+	extension: '/learn/how-to-create-an-extension'
 });
 
 /** The tools of the Lab, in order; the optimizer is a tab of the analyzer itself. */

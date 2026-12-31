@@ -48,7 +48,7 @@
 		},
 		{
 			"id": "js-0014",
-			"ordinal": 25,
+			"ordinal": 26,
 			"name": "native typing consumer retains actual selection and KPI dependencies",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-typing-consumer-closure.cjs"],
@@ -72,7 +72,7 @@
 		},
 		{
 			"id": "js-0032",
-			"ordinal": 43,
+			"ordinal": 44,
 			"name": "hotstring priority parity (shared JSON ↔ AHK + Lua)",
 			"cmd": "npm",
 			"args": ["run", "--silent", "test:priority-parity"],
@@ -112,7 +112,7 @@
 		},
 		{
 			"id": "js-0077",
-			"ordinal": 88,
+			"ordinal": 89,
 			"name": "the hotstrings windows are one shared UI, and every driver bridge answers every action it sends",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-bridge-parity.cjs"],
@@ -169,7 +169,7 @@
 		},
 		{
 			"id": "js-0153",
-			"ordinal": 164,
+			"ordinal": 165,
 			"name": "hotstring buffer-cap parity (shared BUFFER_MAX_CHARS == both Windows mirrors; P0-F)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-buffer-cap-parity.cjs"],
@@ -177,7 +177,7 @@
 		},
 		{
 			"id": "js-0156",
-			"ordinal": 167,
+			"ordinal": 168,
 			"name": "the film counts each catalogue action on exactly its declared drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-showcase-action-platforms.cjs"],
@@ -209,7 +209,7 @@
 		},
 		{
 			"id": "js-0235",
-			"ordinal": 247,
+			"ordinal": 248,
 			"name": "tap-hold shared defaults lifecycle (docs match what the three loaders do)",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-hold-defaults-lifecycle.cjs"],
@@ -233,7 +233,7 @@
 		},
 		{
 			"id": "js-0245",
-			"ordinal": 258,
+			"ordinal": 259,
 			"name": "chord native mappings single source (adapter prefixes/key spellings + both slot vocabularies pinned to modifier_chords.json)",
 			"cmd": "node",
 			"args": ["tools/test/test-chord-native-mapping-single-source.cjs"],
@@ -273,7 +273,7 @@
 		},
 		{
 			"id": "js-0260",
-			"ordinal": 273,
+			"ordinal": 274,
 			"name": "tap-hold threshold parity (macOS global sits inside the per-key range)",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-hold-threshold-parity.cjs"],
@@ -314,7 +314,7 @@
 		},
 		{
 			"id": "js-0271",
-			"ordinal": 285,
+			"ordinal": 286,
 			"name": "Linux package ships the .keylayout converter (every data file it reads; packaged and source paths)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-ships-keylayout-converter.cjs"],
@@ -338,7 +338,7 @@
 		},
 		{
 			"id": "js-0300",
-			"ordinal": 314,
+			"ordinal": 315,
 			"name": "hotstring editor preserves strict-case state across the shared bridge",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-strict-case.cjs"],
@@ -364,7 +364,7 @@
 		},
 		{
 			"id": "js-0304",
-			"ordinal": 318,
+			"ordinal": 319,
 			"name": "layout manager page decides its rows and posts only allowlisted actions",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-manager-page.cjs"],
@@ -380,7 +380,7 @@
 		},
 		{
 			"id": "js-0332",
-			"ordinal": 348,
+			"ordinal": 349,
 			"name": "hotstrings config window folds (hidden honoured, caret and title, fold kept across a host push)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-config-window-fold.cjs"],
@@ -412,7 +412,7 @@
 		},
 		{
 			"id": "js-0338",
-			"ordinal": 354,
+			"ordinal": 355,
 			"name": "the wrap_selection parameter rule is one shared corpus every driver suite replays",
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-pair-vectors-shared.cjs"],
@@ -444,7 +444,7 @@
 		},
 		{
 			"id": "js-0348",
-			"ordinal": 364,
+			"ordinal": 365,
 			"name": "the send_text, send_key and send_shortcut parameter rules are one shared corpus every driver suite replays",
 			"cmd": "node",
 			"args": ["tools/test/test-send-input-vectors-shared.cjs"],
@@ -698,7 +698,7 @@
 		},
 		{
 			"id": "keylayout-row-options",
-			"ordinal": 542,
+			"ordinal": 543,
 			"name": "the number-row options: the .keylayout macOS installs types what the Linux converter makes of the same options, Ctrl and Cmd keeping the layout's cells",
 			"cmd": "node",
 			"args": ["tools/test/test-keylayout-row-options.cjs"],
@@ -883,7 +883,7 @@
 		},
 		{
 			"id": "hotstring-template-windows-gate",
-			"ordinal": 752,
+			"ordinal": 753,
 			"name": "until Windows has a template executor, the editor disables the template box and panel with a reason, keeps a flagged entry's flag, and the AutoHotkey personal path keeps and refuses it",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-template-windows-gate.cjs"],
@@ -915,7 +915,7 @@
 		},
 		{
 			"id": "dictionaries",
-			"ordinal": 760,
+			"ordinal": 761,
 			"name": "the dictionary layer's data are current, attributed and pinned, and a changed dictionary fails the check",
 			"cmd": "node",
 			"args": ["tools/test/test-dictionaries.cjs"],
@@ -923,7 +923,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-template-tokens",
-			"ordinal": 769,
+			"ordinal": 770,
 			"name": "hotstring editor keeps template tokens in the template spelling",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-template-tokens.cjs"],
@@ -931,7 +931,7 @@
 		},
 		{
 			"id": "action-catalogue-word-line-deletion",
-			"ordinal": 827,
+			"ordinal": 828,
 			"name": "word and line deletions are offered on every OS, found by the picker search and send each OS's keys",
 			"cmd": "node",
 			"args": ["tools/test/test-action-catalogue-word-line-deletion.cjs"],
@@ -1012,7 +1012,7 @@
 		},
 		{
 			"id": "hotstring-import-command-line",
-			"ordinal": 855,
+			"ordinal": 856,
 			"name": "npm run migrate edits personal_hotstrings.toml losslessly and undoes it, finds the installed tools the drivers find, and reports both the hotstrings and the remaps of one script",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import-command-line.cjs"],
@@ -1036,7 +1036,7 @@
 		},
 		{
 			"id": "hotstring-choice-page",
-			"ordinal": 898,
+			"ordinal": 899,
 			"name": "hotstring choice list at the caret: written order, arrows, digits, Enter or Tab, one answer, 21 locales",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-choice-page.cjs"],
@@ -1108,7 +1108,7 @@
 		},
 		{
 			"id": "tap-dance-fields-single-source",
-			"ordinal": 963,
+			"ordinal": 964,
 			"name": "the maximum of a tap dance and its fields are declared once, and both corpus replays pin its size",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],
@@ -1164,7 +1164,7 @@
 		},
 		{
 			"id": "word-context",
-			"ordinal": 1131,
+			"ordinal": 1132,
 			"name": "words predicted, completed and corrected in context: pinned data, recorded cases on the Java engine, and a quality that only rises",
 			"cmd": "node",
 			"args": ["tools/test/test-word-context.cjs"],
@@ -1589,7 +1589,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-gaps",
-			"ordinal": 1340,
+			"ordinal": 1341,
 			"name": "behavior of the editor tools gaps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-gaps.cjs"],
@@ -1605,7 +1605,7 @@
 		},
 		{
 			"id": "js-mutation-editor-form-s4-answers",
-			"ordinal": 1347,
+			"ordinal": 1348,
 			"name": "behavior of the editor form s4 answers",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-form-s4-answers.cjs"],

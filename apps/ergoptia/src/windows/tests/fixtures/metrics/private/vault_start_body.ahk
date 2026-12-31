@@ -33,7 +33,7 @@ Fields(Owner, Names*) {
 Case_Vault() {
 	Same(", , , , , , , , 0", KL_VAULT_State . ", " . KL_VAULT_LockedReason . ", " . KL_VAULT_FolderKey . ", " . KL_VAULT_FolderId . ", "
 		. KL_VAULT_FilePath . ", " . KL_VAULT_DeviceKeyPath . ", " . KL_VAULT_CopyPath . ", " . KL_VAULT_NotedPath . ", " . KL_VAULT_Known.Count)
-	Same("0  0 0 0", Fields(KLVaultKeeper, "next_attempt", "refused", "noted", "reminded") . " " . KLVaultKeeper.ports.Count)
+	Same("0  0 0", Fields(KLVaultKeeper, "next_attempt", "refused", "noted") . " " . KLVaultKeeper.ports.Count)
 	Same(" 0", KL_Vault_KnownIds() . " " . KL_Vault_IsInitialized())
 }
 

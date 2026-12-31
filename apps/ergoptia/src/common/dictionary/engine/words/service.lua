@@ -27,6 +27,7 @@ local Rules = require("dictionary.engine.words.data.rules")
 local Context = require("dictionary.engine.words.context")
 local Vocabulary = require("dictionary.engine.words.data.vocabulary")
 local UserWords = require("dictionary.engine.words.user_words")
+local CountedWords = require("dictionary.engine.words.data.counted_words")
 local Engine = require("dictionary.engine.words.engine")
 local Packed = require("dictionary.engine.words.packed")
 
@@ -68,6 +69,7 @@ function M.new(opts)
 	self.letters = Letters.new(opts.charset)
 	self.rules = Rules.new(opts.rules)
 	self.user = UserWords.new(self.letters, self.rules)
+	self.counted = CountedWords.new(self.letters, self.rules)
 	if opts.saved and opts.saved ~= "" then self.user:load(opts.saved) end
 	if opts.min_times then self.user:set_min_times(opts.min_times) end
 	return self
@@ -148,6 +150,7 @@ function Service:engine_now()
 	self.engine = Engine.new(self.letters, self.rules, offered, guards, self.keys, self.user)
 	self.engine:set_grammar(self.grammar)
 	self.engine:set_coarse(self.coarse)
+	self.engine:set_counted(self.counted)
 	return self.engine
 end
 
@@ -364,6 +367,22 @@ end
 --- The learned words, for the user to read.
 function Service:learned()
 	return self.user:list()
+end
+
+--- The days of the statistics to read (CountedWords:days_to_read).
+function Service:counted_days(days)
+	return self.counted:days_to_read(days)
+end
+
+--- Counts the words of one of those days (CountedWords:add_day).
+--- @return boolean kept False when everything is to read again.
+function Service:count_day(day, rows)
+	return self.counted:add_day(day, rows)
+end
+
+--- Forgets the words of the statistics: they are off, or were erased.
+function Service:forget_counted()
+	self.counted:clear()
 end
 
 --- What the user's typing taught, as text to keep on this device.

@@ -2,10 +2,10 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 1535,
-		"total": 14668,
+		"total": 14651,
 		"number_constant": 2019,
-		"word_list": 684,
-		"text": 10905,
+		"word_list": 680,
+		"text": 10892,
 		"regex": 1060
 	},
 	"files": {
@@ -51,7 +51,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Chooser.java": {
 			"number_constant": 2,
-			"text": 9,
+			"text": 8,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Chords.java": {
@@ -85,7 +85,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/ClipPage.java": {
 			"number_constant": 2,
-			"text": 20
+			"text": 19
 		},
 		"apps/ergoptia/src/android/src/keyboard/ClipPictures.java": {
 			"number_constant": 2
@@ -147,7 +147,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Emojis.java": {
 			"number_constant": 2,
-			"text": 5
+			"text": 4
 		},
 		"apps/ergoptia/src/android/src/keyboard/Eraser.java": {
 			"number_constant": 1
@@ -177,7 +177,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Gifs.java": {
 			"number_constant": 2,
-			"text": 15
+			"text": 14
 		},
 		"apps/ergoptia/src/android/src/keyboard/Glide.java": {
 			"number_constant": 3
@@ -656,8 +656,7 @@
 			"number_constant": 2
 		},
 		"apps/ergoptia/src/ios/src/shared/KeyboardView.swift": {
-			"number_constant": 27,
-			"text": 1
+			"number_constant": 27
 		},
 		"apps/ergoptia/src/ios/src/shared/Look.swift": {
 			"text": 11
@@ -2741,16 +2740,15 @@
 		"apps/ergoptia/src/windows/menu/engine/manifest_menu.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 5,
-			"word_list": 8
+			"text": 2,
+			"word_list": 5
 		},
 		"apps/ergoptia/src/windows/menu/engine/manifest_reader.ahk": {
 			"text": 2
 		},
 		"apps/ergoptia/src/windows/menu/engine/population.ahk": {
 			"number_constant": 4,
-			"text": 8,
-			"word_list": 1
+			"text": 8
 		},
 		"apps/ergoptia/src/windows/menu/engine/row_entries.ahk": {
 			"regex": 1
@@ -3030,7 +3028,7 @@
 		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
 			"number_constant": 3,
 			"regex": 3,
-			"text": 14
+			"text": 9
 		},
 		"apps/ergoptia/src/windows/updater/ui/download_window/init.ahk": {
 			"regex": 1,

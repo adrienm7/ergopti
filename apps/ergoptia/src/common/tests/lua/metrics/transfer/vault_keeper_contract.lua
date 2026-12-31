@@ -142,7 +142,7 @@ local function create_cases(helpers)
 			w.keeper.create()
 			w.provisions[1].done(true)
 			w.keeper.tick()
-			helpers.assert_eq(w.reminded, 1)
+			helpers.assert_eq({ w.reminded, w.writes }, { 1, { "told:" .. KEY_ID } })
 		end)
 	end)
 end
@@ -205,13 +205,30 @@ local function tick_cases(helpers)
 			w.keeper.tick()
 			helpers.assert_eq({ #w.reloads, #w.provisions, w.logs }, { 0, 0, { line(Keyring.NEEDS_RECOVERY) } })
 		end)
+	end)
+end
 
-		helpers.it("reminds once a start of a code not noted, and never of a noted one", function()
+--- The one reminder of a code.
+local function remind_cases(helpers)
+	helpers.describe("metrics.engine.privacy.vault_keeper: the reminder", function()
+		helpers.it("reminds once for each vault of a code not noted, and never of a noted one", function()
 			local w = world()
 			w.state = "unlocked"
 			w.keeper.tick()
 			w.keeper.tick()
-			helpers.assert_eq(w.reminded, 1)
+			helpers.assert_eq({ w.reminded, w.keeper.is_noted() }, { 1, false }, "told is not noted")
+			local restarted = world()
+			restarted.state, restarted.mark = "unlocked", w.mark
+			restarted.keeper.tick()
+			helpers.assert_eq(restarted.reminded, 0, "not at each start")
+			restarted.id = "fedcba9876543210"
+			restarted.keeper.tick()
+			helpers.assert_eq(restarted.reminded, 1, "another vault has another code")
+			local unwritable = world()
+			unwritable.state, unwritable.mark_refused = "unlocked", true
+			unwritable.keeper.tick()
+			unwritable.keeper.tick()
+			helpers.assert_eq({ unwritable.reminded, #unwritable.logs }, { 1, 1 })
 			local noted = world()
 			noted.state, noted.mark = "unlocked", KEY_ID
 			noted.keeper.tick()
@@ -258,6 +275,7 @@ function M.register(helpers)
 	mark_cases(helpers)
 	create_cases(helpers)
 	tick_cases(helpers)
+	remind_cases(helpers)
 	retry_cases(helpers)
 end
 
