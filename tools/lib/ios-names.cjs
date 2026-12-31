@@ -56,6 +56,15 @@ const importsOf = (sources) =>
 		...new Set(sources.flatMap((text) => [...text.matchAll(IMPORT)].map(([, name]) => name)))
 	].toSorted();
 
+/**
+ * The version of the language Xcode builds the app with: an older one gives a closure to another parameter, and missed on
+ * Linux what no Mac built (run 53025585990).
+ */
+const versionOf = () =>
+	/^\s*SWIFT_VERSION: '(\d+)\.\d+'$/m.exec(
+		fs.readFileSync(path.join(APP, 'project.yml'), 'utf8')
+	)[1];
+
 /** The names SwiftUI makes of those the sources give it to hold. */
 const heldOf = (sources) =>
 	sources.flatMap((text) =>
@@ -126,7 +135,7 @@ async function readScreens(modules) {
 		const said = await Promise.all(
 			programs.map((files) =>
 				swift([
-					...['-frontend', '-typecheck', '-parse-as-library', '-swift-version', '5', TRIES],
+					...['-frontend', '-typecheck', '-parse-as-library', '-swift-version', versionOf(), TRIES],
 					...['-diagnostic-style', 'llvm', '-module-name', 'Screens', '-I', box, '-I', modules],
 					...files.flatMap((file) => ['-primary-file', file])
 				])
@@ -169,5 +178,6 @@ module.exports = Object.freeze({
 	importsOf,
 	readScreens,
 	strangers,
-	unknownOf
+	unknownOf,
+	versionOf
 });

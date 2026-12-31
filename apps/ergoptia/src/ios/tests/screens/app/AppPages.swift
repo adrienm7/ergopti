@@ -18,6 +18,8 @@ class AppPageTests: ScreenTests {
 			let file = Self.folder.appendingPathComponent("\(name).json")
 			if FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
 		}
+		// It outlives the settings, as on a phone that takes the place of another one.
+		UserDefaults.standard.removeObject(forKey: SystemBackup.row)
 		try prepare()
 		return AppModel()
 	}

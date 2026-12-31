@@ -43,4 +43,22 @@ final class HotstringsViewTests: AppPageTests {
 		XCTAssertTrue(try screen.find("Ajouter").isOff, "it has no text yet")
 		XCTAssertEqual(model.settings.hotstrings, [])
 	}
+
+	func testTheSearchFindsTheActiveOnesByTheirTextToo() throws {
+		_ = try open([.init(trigger: "adr", output: "12 rue des Lilas")])
+		try write("rue des lilas", in: Texts.Hotstrings.find)
+		XCTAssertTrue(screen.all.contains { ($0.name + $0.value).contains("adr") && ($0.name + $0.value).contains("12 rue des Lilas") }, "\(screen.names)")
+		XCTAssertFalse(screen.has("Ajouter"), "what is found takes the place of the choices")
+		try write("xyzxyz", in: Texts.Hotstrings.find)
+		XCTAssertTrue(screen.has(Texts.Hotstrings.none))
+		try write("", in: Texts.Hotstrings.find)
+		XCTAssertTrue(screen.has("Ajouter"))
+	}
+
+	func testTheSearchSaysHowManyItLeavesOut() throws {
+		let most = Hotstrings.mostFound
+		_ = try open((0..<most + 2).map { .init(trigger: "zq\($0)", output: "zqzq") })
+		try write("zqzq", in: Texts.Hotstrings.find)
+		try screen.bring(Texts.Hotstrings.others.with("count", 2))
+	}
 }

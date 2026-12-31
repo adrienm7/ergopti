@@ -20,7 +20,7 @@ final class TipsBarTests: ScreenTests {
 		bar = TipsBar(look: Pages.look(settings), choices: BarChoices(settings))
 		bar.onButton = { [weak self] in self?.pressed.append($0) }
 		bar.onTip = { [weak self] in self?.taken.append($0.label) }
-		show { Reader(self.bar, size: CGSize(width: Reader.size.width, height: Self.height)) }
+		show(by: { Reader(self.bar, size: CGSize(width: Reader.size.width, height: Self.height)) })
 	}
 
 	private func offer(_ tips: [Tip]) {

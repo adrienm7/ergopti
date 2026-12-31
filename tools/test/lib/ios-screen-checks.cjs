@@ -21,7 +21,7 @@ const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { added, tableOf } = require('../../coverage/phones/screens.cjs');
 const { CHOOSES, backupFaults } = require('../../lib/ios-backups.cjs');
-const { heldOf, importsOf, strangers, unknownOf } = require('../../lib/ios-names.cjs');
+const { heldOf, importsOf, strangers, unknownOf, versionOf } = require('../../lib/ios-names.cjs');
 const { BUNDLES, screenTestsOf, testsOf } = require('../../lib/ios-parts.cjs');
 
 const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
@@ -78,6 +78,7 @@ function checkNames() {
 		'import UIKit\n\t@FocusState(a) var isOn: Bool\nvar other = 1'
 	];
 	assert.deepEqual(importsOf(sources), ['Core', 'UIKit']);
+	assert.equal(versionOf(), '6', 'as Xcode builds it');
 	assert.deepEqual(heldOf(sources), ['$text', '_text', '$isOn', '_isOn']);
 	const listed = fs
 		.readFileSync(repoPaths.abs('ergoptia.ios', 'tests', 'apple-names.txt'), 'utf8')

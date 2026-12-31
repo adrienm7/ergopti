@@ -209,11 +209,12 @@ struct NotFound: Error, CustomStringConvertible {
 class ScreenTests: XCTestCase {
 	private(set) var screen: Reader!
 
-	func show(_ view: UIView) { show { Reader(view) } }
+	func show(_ view: UIView) { show(by: { Reader(view) }) }
 
-	func show(_ controller: UIViewController) { show { Reader(controller) } }
+	func show(_ controller: UIViewController) { show(by: { Reader(controller) }) }
 
-	func show(_ make: () -> Reader) {
+	/// Named apart: a view and what makes one are the same « show: » to Objective-C, which runs the tests.
+	func show(by make: () -> Reader) {
 		screen?.close()
 		screen = make()
 	}

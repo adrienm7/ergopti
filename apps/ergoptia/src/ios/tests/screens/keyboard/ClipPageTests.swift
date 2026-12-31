@@ -56,7 +56,7 @@ final class ClipPageTests: ScreenTests {
 	// ======= List =======
 
 	func testListsTheCopiesUnderTheSearch() throws {
-		try open { $0.add("secret", isSensitive: true, now: 3) }
+		try open(fill: { $0.add("secret", isSensitive: true, now: 3) })
 		XCTAssertEqual(screen.names, ["Rechercher une copie", Self.choose, "Vider", "secret", "Lien, " + Self.link, "deux", "un"])
 		XCTAssertFalse(screen.has(Self.order), "one copy alone has no order")
 		XCTAssertTrue(try screen.find("deux").object.accessibilityTraits.contains(.button))
@@ -71,7 +71,7 @@ final class ClipPageTests: ScreenTests {
 	}
 
 	func testAnEmptyPageSaysWhy() throws {
-		try open { $0.clear() }
+		try open(fill: { $0.clear() })
 		XCTAssertEqual(screen.names, ["Rechercher une copie", Self.choose, "Vider", Self.nothing])
 		XCTAssertTrue(try screen.find("clips-choose").isOff)
 		XCTAssertTrue(try screen.find("clips-bin").isOff)
@@ -176,7 +176,7 @@ final class ClipPageTests: ScreenTests {
 	}
 
 	func testWritesAPartOfACopy() throws {
-		try open { $0.add(Self.mail, now: 3) }
+		try open(fill: { $0.add(Self.mail, now: 3) })
 		try openActs(Self.mail)
 		try screen.tap("clip-parts")
 		XCTAssertEqual(screen.all.filter(\.isTitle).map(\.name), ["Dans ce texte"])
@@ -242,7 +242,7 @@ final class ClipPageTests: ScreenTests {
 	// ======= Order =======
 
 	private func openOrder() throws {
-		try open { for text in ["un", "deux"] { $0.pin(text, true) } }
+		try open(fill: { for text in ["un", "deux"] { $0.pin(text, true) } })
 		XCTAssertEqual(Array(cards.prefix(2)), ["Épinglé, deux", "Épinglé, un"])
 		try screen.tap("clips-order")
 	}
@@ -298,10 +298,10 @@ final class ClipPageTests: ScreenTests {
 
 	func testEmptiesThePageAfterAQuestion() throws {
 		var fault: Error?
-		try open { clips in
+		try open(fill: { clips in
 			clips.pin("un", true)
 			do { _ = try addPicture(to: &clips) } catch { fault = error }
-		}
+		})
 		XCTAssertNil(fault)
 		try screen.tap("clips-bin")
 		let title = try XCTUnwrap(screen.names.first { $0.hasPrefix("4 copies, ") })
@@ -320,7 +320,7 @@ final class ClipPageTests: ScreenTests {
 
 	func testAPictureIsShownSmallAndGivenWhole() throws {
 		var (picture, given): (Clips.Picture?, [Clips.Picture]) = (nil, [])
-		try open { clips in picture = try? addPicture(to: &clips) }
+		try open(fill: { clips in picture = try? addPicture(to: &clips) })
 		page.onPicture = { given.append($0) }
 		let cell = try screen.cell("Image")
 		let shown = try XCTUnwrap(pictures(in: cell).first { $0.contentMode == .scaleAspectFit }?.image)
