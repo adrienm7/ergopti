@@ -240,7 +240,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
-			"source": "\"local_servers_lifecycle_repaired\", true, \"local_servers_published\", true,",
+			"source": "\"local_servers_lifecycle_repaired\", true, \"local_servers_paused\", true,",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The value beside « local_servers_lifecycle_repaired »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
@@ -248,7 +248,23 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
-			"source": "\"local_servers_lifecycle_repaired\", true, \"local_servers_published\", true,",
+			"source": "\"local_servers_lifecycle_repaired\", true, \"local_servers_paused\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « local_servers_paused »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"local_servers_paused_view\", true, \"local_servers_published\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « local_servers_paused_view »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"local_servers_paused_view\", true, \"local_servers_published\", true,",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The value beside « local_servers_published »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
@@ -272,35 +288,51 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
-			"source": "\"model_committed\", true, \"ollama_port_committed\", true,",
+			"source": "\"managed_post_pull\", true, \"model_committed\", true, \"ollama_port_committed\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « managed_post_pull »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"managed_post_pull\", true, \"model_committed\", true, \"ollama_port_committed\", true,",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The value beside « model_committed »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
-			"occurrence": 1
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
-			"source": "\"model_committed\", true, \"ollama_port_committed\", true,",
+			"source": "\"managed_post_pull\", true, \"model_committed\", true, \"ollama_port_committed\", true,",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The value beside « ollama_port_committed »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
-			"occurrence": 2
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
-			"source": "\"standard_committed\", true, \"toggle_committed\", true)",
+			"source": "\"scope_restored\", true, \"standard_committed\", true, \"toggle_committed\", true)",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The value beside « standard_committed »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"reason": "The value beside « scope_restored »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
 			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
-			"source": "\"standard_committed\", true, \"toggle_committed\", true)",
+			"source": "\"scope_restored\", true, \"standard_committed\", true, \"toggle_committed\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « standard_committed »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"scope_restored\", true, \"standard_committed\", true, \"toggle_committed\", true)",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The value beside « toggle_committed »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
-			"occurrence": 2
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
