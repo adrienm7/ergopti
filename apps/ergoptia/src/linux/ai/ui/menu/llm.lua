@@ -615,6 +615,10 @@ local function _build_llm(ctx)
 			local AppOverrides = require("ai.engine.policy.app_profile_overrides")
 			local mapped = AppOverrides.rows(ProfileSettings.app_overrides())
 			local last = type(llm.get_agent_last_app) == "function" and llm.get_agent_last_app() or nil
+			local function override_saved(saved)
+				if saved == true then refresh() else SaveFailure.present(i18n_safe, show_error) end
+				return saved == true
+			end
 			local clear_rows = {}
 			for _, entry in ipairs(mapped) do
 				local app, profile_id = entry.app, entry.profile
@@ -623,18 +627,14 @@ local function _build_llm(ctx)
 					label = app .. "  →  " .. (profile and ProfileSettings.menu_label(profile, count) or profile_id),
 					action = function()
 						if not create_ready() then return false end
-						if ProfileSettings.clear_app_override(app) ~= true then return false end
-						refresh()
-						return true
+						return override_saved(ProfileSettings.clear_app_override(app))
 					end,
 				}
 			end
 			return ManifestMenu.template_rows("llm_profile_app_override_frame", {
 				[COMMAND.LLM_PROFILE_OVERRIDE_ACTIVE_APP] = function()
 					if not create_ready() or AppOverrides.normalize_app(last) == nil then return false end
-					if ProfileSettings.set_app_override(last, effective) ~= true then return false end
-					refresh()
-					return true
+					return override_saved(ProfileSettings.set_app_override(last, effective))
 				end,
 			}, {
 				["llm_profile_overrides_present"] = function() return #clear_rows > 0 end,

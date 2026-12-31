@@ -53,7 +53,11 @@ helpers.describe("AI agent menu diagnostics", function()
 	helpers.it("reports a refused setting under the panel", function()
 		recorded(base_state(), function(build, world, lines)
 			world.refuse_write = true
+			local notices = {}
+			package.loaded["core.ui.engine.notifications"].notify = function(...) notices[#notices + 1] = { ... }; return true end
 			helpers.assert_eq(row_of(build, "🧠", "Cerebras").fn(), false)
+			helpers.assert_eq(notices, { { world.i18n.get("common.error_title"),
+				world.i18n.get("dialog.bulk_toggle.save_failed"), "error" } }, "the user is told")
 			helpers.assert_eq(lines, { "warn menu_llm.agent_panel: Agent setting 'llm_agent_system2' was not applied." })
 		end)
 	end)

@@ -1236,10 +1236,12 @@ local function build_profile_menu(
 			local payload = AppProfileOverrides.encode(candidate)
 			if payload == nil or type(deps.apply_setting_transaction) ~= "function" then return false end
 			if not settle_profile_mutation_recovery(deps) then return false end
-			return deps.apply_setting_transaction({
+			local committed = deps.apply_setting_transaction({
 				key = "llm_app_profile_overrides", value = payload,
 				runtime_fn = "set_llm_app_profile_overrides", publish_setting = false,
 			}) == true
+			if not committed then require("ai.ui.menu.save_notice").show() end
+			return committed
 		end
 		local clear_rows = {}
 		for _, entry in ipairs(AppProfileOverrides.rows(overrides)) do

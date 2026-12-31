@@ -19,7 +19,7 @@
 
 local M = {}
 
-local SaveFailure = require("settings.engine.publication.save_failure")
+local SaveNotice = require("ai.ui.menu.save_notice")
 local llm_mod       = require("ai.engine")
 local i18n          = require("core.i18n.engine.i18n")
 local Logger        = require("core.logger.engine.logger")
@@ -115,9 +115,7 @@ end
 
 local function notify_persistence_failure(label)
 	Logger.error(LOG, "%s was rejected; runtime state was restored.", tostring(label))
-	pcall_log("notify(api persistence failure)", SaveFailure.present, i18n.get, function(message)
-		notifications.notify(i18n.get("common.error_title"), message, "error")
-	end)
+	SaveNotice.show()
 end
 
 --- The automatic name of every entry, by id: <provider>/<model>, with the

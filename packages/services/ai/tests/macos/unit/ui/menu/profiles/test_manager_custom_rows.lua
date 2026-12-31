@@ -225,8 +225,11 @@ helpers.describe("per-application override rows", function()
 	helpers.it("reports a refused, missing or gated transaction", function()
 		run(nil, function(world)
 			world.plan.apply_setting = { "false", "nil" }
+			local notices = {}
+			package.loaded["core.ui.engine.notifications"] = { notify = function(...) notices[#notices + 1] = { ... }; return true end }
 			helpers.assert_eq(map_row(world).action(), false)
 			helpers.assert_eq(map_row(world).action(), false)
+			helpers.assert_eq({ #notices, notices[1][3] }, { 2, "error" }, "the user is told of each")
 			local row = map_row(world)
 			world.deps.settle_llm_switcher_recovery = function() return false end
 			helpers.assert_eq(row.action(), false)
