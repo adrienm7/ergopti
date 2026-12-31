@@ -36,7 +36,7 @@ local function with_twins(helpers, options, body)
 	Fixture.with_writer({ text = options.text or TEXT }, function(writer, env)
 		local shown = {}
 		if options.reporter ~= false then
-			writer.set_case_twin_reporter(options.reporter or function(...) shown[#shown + 1] = pack(...) end)
+			writer.set_case_twin_reporter(options.reporter or function(...) shown[#shown + 1] = pack(...) end, options.when_over)
 		end
 		local function refuse(key, on_notice)
 			local quoted = '"' .. key .. '"'
@@ -102,6 +102,26 @@ local function one_per_gesture(helpers)
 			eq(writer.take_case_twin_notice(), case[2], "taken after " .. case[1] .. " s")
 			helpers.assert_nil(writer.take_case_twin_notice(), "a stale notice is dropped too")
 		end
+	end)
+end
+
+local function one_callback(helpers)
+	local eq = helpers.assert_eq
+	local over = {}
+	with_twins(helpers, { when_over = function(callback) over[#over + 1] = callback end }, function(writer, _, refuse, shown)
+		refuse("key"); eq(writer.take_case_twin_notice(), "menu.KEY", "the caller that was refused still answers for it")
+		refuse("key"); eq(#shown, 1); over[#over]()
+		helpers.assert_nil(writer.take_case_twin_notice(), "a later change that failed within the gap is told by itself")
+		refuse("key"); local first = over[#over]
+		refuse("other"); first()
+		eq(writer.take_case_twin_notice(), "menu.OTHER", "the end of an earlier callback leaves a newer notice")
+	end)
+	with_twins(helpers, { when_over = raiser("no loop") }, function(writer, env, refuse)
+		refuse("key")
+		eq(env.take_levels(), "error"); helpers.assert_contains(env.last_text, "no loop")
+		eq(writer.take_case_twin_notice(), "menu.KEY", "without a turn of the loop the gap alone ends it")
+		helpers.assert_contains(helpers.assert_throws(function() writer.set_case_twin_reporter(function() end, 1) end),
+			"a case-twin turn must be a function")
 	end)
 end
 
@@ -184,6 +204,7 @@ function M.register(helpers)
 	helpers.describe("toml writer refusals: case-twin notice", function()
 		it("writer refusals notice names the refused setting literally", function() literal_name(helpers) end)
 		it("writer refusals notice appears once per gesture", function() one_per_gesture(helpers) end)
+		it("writer refusals notice covers its own callback only", function() one_callback(helpers) end)
 		it("writer refusals notice is forgotten by the next batch", function() forgotten_notice(helpers) end)
 		it("writer refusals notice failures leave the generic message to the caller", function() failed_notice(helpers) end)
 		it("writer refusals notice follows the page that asked", function() asking_page(helpers) end)

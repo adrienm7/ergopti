@@ -1446,7 +1446,7 @@ do
 	require("core.text.engine.toml_codec.writer").set_case_twin_reporter(function(message)
 		local sent, notice_error = require("core.ui.engine.notifications").notify(i18n.get("paths_editor.save_failed_title"), message, "error")
 		if not sent then error(tostring(notice_error)) end
-	end)
+	end, function(callback) TimerScheduler.after(0, callback) end)
 	local catalogue_ok, action_catalogue = pcall(require, "_generated.action_catalogue")
 	local context, context_error
 	if catalogue_ok then

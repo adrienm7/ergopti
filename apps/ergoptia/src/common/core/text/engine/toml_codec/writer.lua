@@ -46,6 +46,8 @@ local ENOENT_ERROR_CODE = 2
 -- A save and its preflight refuse the same row: one notice is enough.
 local CASE_TWIN_NOTICE_GAP_SECONDS = 5
 local case_twin_reporter = nil
+-- Runs a function once the callback that is running now is over; nil where no loop runs.
+local case_twin_when_over = nil
 local case_twin_noticed = { setting = nil, at = 0 }
 -- The setting whose case twin refused the batch being prepared.
 local case_twin_setting = nil
@@ -54,6 +56,25 @@ local case_twin_setting = nil
 -- answers in the same callback, so an older notice no longer covers it.
 local case_twin_shown = nil
 local case_twin_shown_at = 0
+-- Counts these notices: the end of one callback forgets the notice of that callback only.
+local case_twin_shown_count = 0
+
+--- Remembers a named setting for the caller of this callback, and for no later one: another
+--- change that failed within the gap was taken for the same refusal and told nobody.
+--- @param setting string Dotted name of the refused setting.
+--- @param now integer Seconds.
+local function remember_shown(setting, now)
+	case_twin_shown, case_twin_shown_at = setting, now
+	case_twin_shown_count = case_twin_shown_count + 1
+	if case_twin_when_over == nil then return end
+	local count = case_twin_shown_count
+	local armed, detail = pcall(case_twin_when_over, function()
+		if case_twin_shown_count == count then case_twin_shown = nil end
+	end)
+	if not armed then
+		Logger.error(LOG, "The case-twin notice of '%s' is kept for its whole gap: %s.", setting, tostring(detail))
+	end
+end
 
 local function case_twin_name(section, key)
 	return section .. "." .. key
@@ -80,7 +101,7 @@ local function report_case_twin(setting, admission, legacy_notice)
 	local now = os.time()
 	local elapsed = now - case_twin_noticed.at
 	if legacy_notice and case_twin_noticed.setting == setting and elapsed >= 0 and elapsed < CASE_TWIN_NOTICE_GAP_SECONDS then
-		case_twin_shown, case_twin_shown_at = setting, now
+		remember_shown(setting, now)
 		-- The historical channel acknowledges nothing, so nobody reads an answer.
 		return
 	end
@@ -101,7 +122,7 @@ local function report_case_twin(setting, admission, legacy_notice)
 	end
 	if legacy_notice then
 		case_twin_noticed.setting, case_twin_noticed.at = setting, now
-		case_twin_shown, case_twin_shown_at = setting, now
+		remember_shown(setting, now)
 	end
 	return true
 end
@@ -1658,9 +1679,12 @@ end
 --- from their preference owner and show a generic save failure, so the writer is
 --- the one place that still knows the cause.
 --- @param reporter function Receives the localized message.
-function M.set_case_twin_reporter(reporter)
+--- @param when_over function|nil Runs a function once the running callback is over; nil
+---   where no event loop runs.
+function M.set_case_twin_reporter(reporter, when_over)
 	if type(reporter) ~= "function" then error("a case-twin reporter must be a function") end
-	case_twin_reporter = reporter
+	if when_over ~= nil and type(when_over) ~= "function" then error("a case-twin turn must be a function") end
+	case_twin_reporter, case_twin_when_over = reporter, when_over
 end
 
 --- Takes the case twin the latest batch's refusal already named to the user.
