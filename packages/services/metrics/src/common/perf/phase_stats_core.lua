@@ -224,7 +224,9 @@ function M.new(options)
 		local lines = 0
 		for _, key in ipairs(order) do
 			local entry = families[key]
-			table.sort(entry.phases, function(a, b) return a.phase.total > b.phase.total end)
+			table.sort(entry.phases, function(a, b)
+				return a.phase.total > b.phase.total or a.phase.total == b.phase.total and a.name < b.name
+			end)
 			table.sort(entry.counters, function(a, b) return a.name < b.name end)
 			local parts = {}
 			for index = 1, math.min(#entry.phases, MAX_PHASES_PER_LINE) do

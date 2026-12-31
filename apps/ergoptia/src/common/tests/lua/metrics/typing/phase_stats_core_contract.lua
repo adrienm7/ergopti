@@ -141,6 +141,21 @@ local function flush_cases(helpers)
 			helpers.assert_nil(stats.figures("menu.big"), "the next interval starts empty")
 		end)
 
+		helpers.it("lists phases that took the same time by name", function()
+			for count = 2, 8 do
+				local stats, world = fresh()
+				local wanted, names = {}, {}
+				for index = 1, count do
+					wanted[index] = "p" .. index * 7 % 9
+					stats.add("menu." .. wanted[index], 1 * MS)
+				end
+				table.sort(wanted)
+				stats.flush(60)
+				for name in world.lines[1]:gmatch("(p%d) n=") do names[#names + 1] = name end
+				helpers.assert_eq(names, wanted, count .. " phases")
+			end
+		end)
+
 		helpers.it("lists the counters of a family by name, however many", function()
 			local stats, world = fresh()
 			local expected = {}
