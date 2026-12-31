@@ -61,8 +61,9 @@ const ROOT_FILES = Object.freeze([
 	'package.json',
 	// The module's Python part, as pip installs it (pack-python.cjs).
 	'pyproject.toml',
-	// What the module does for the people who use the app (user-features.cjs).
-	'user-features.json'
+	// What the module does for the people who use the app, and how it is used (user-features.cjs).
+	'user-features.json',
+	'user_guides.json'
 ]);
 
 /** What the site shows of the module in another language, beside its English file. */
