@@ -728,13 +728,6 @@
 				"reason": "Warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome."
 			}
 		],
-		"{packages}/services/ai/src/macos/engine/api/remote.lua": [
-			{
-				"source": "if _token_inflight[cache_key] == record then",
-				"kind": "unreachable",
-				"reason": "Whoever marks a read done also takes it out of the shared table, and no read can start during the cleanup: the slot is already empty, and emptying it again changes nothing."
-			}
-		],
 		"{packages}/services/metrics/src/linux/engine/focus_guard.lua": [
 			{
 				"source": "return true, snapshot, snapshot.role == 40 and \"password_field\" or context_reason()",
