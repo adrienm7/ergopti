@@ -1,6 +1,6 @@
 # settings_windows_replay_b: what is open
 
-Base 98c476cb6f. 333 listed equivalents: 324 hold, 8 fell, 1 without a full verdict. 6214 other mutants: 6206 killed, 0 alive. Steps: 1798729549 start check-equivalents
+Base 98c476cb6f. 333 listed equivalents: 325 hold, 8 fell, 0 without a full verdict. 6214 other mutants: 6206 killed, 0 alive. Steps: 1798758122 start prove-kept
 
 ## Stale equivalents, entries to remove: 8
 
@@ -13,9 +13,9 @@ Base 98c476cb6f. 333 listed equivalents: 324 hold, 8 fell, 1 without a full verd
 - apps/ergoptia/src/windows/settings/engine/migration/unused_keys.ahk:152, occurrence 1, `"unsupported"` -> `""`: killed by test_rare_settings_answers.ahk « settings rare answers: a retired table that is absent is not offered for cleanup »
 - apps/ergoptia/src/windows/settings/engine/migration/unused_keys.ahk:152, occurrence 1, `"keys"` -> `""`: killed by test_rare_settings_answers.ahk « settings rare answers: a retired table that is absent is not offered for cleanup »
 
-## Listed equivalents without a full verdict: 1
+## Listed equivalents without a full verdict: 0
 
-- apps/ergoptia/src/windows/settings/engine/io.ahk:2300, occurrence none, `0` -> `1`: not judged by every test, or not reached yet
+
 
 ## Survivors: 0
 
