@@ -50,21 +50,22 @@ function planted(t, files) {
 /** Loads the script in the planted repository; with `args`, runs its command. */
 function repinIn(repo, { args, derived = [], requalified = [] } = {}) {
 	const console = fakeConsole();
+	const process = fakeProcess({ argv: ['node', SCRIPT, ...(args || [])] });
 	let loaded;
-	const code = exitCode(() => {
+	exitCode(() => {
 		loaded = load(SCRIPT, {
 			main: Boolean(args),
 			console,
-			process: fakeProcess({ argv: ['node', SCRIPT, ...(args || [])] }),
-			globals: { __dirname: path.join(repo.root, path.dirname(SCRIPT)) },
+			process,
 			fakes: {
 				fs,
 				child_process: childProcess,
+				'../../lib/repo-paths.cjs': { ...repoPaths, REPO_ROOT: repo.root },
 				'./edits.cjs': { DERIVED_PINS: derived, REQUALIFIED_PINS: requalified }
 			}
 		});
 	});
-	return { code, out: console.out, exports: loaded?.exports };
+	return { code: process.exitCode ?? 0, out: console.out, exports: loaded?.exports };
 }
 
 test('the command rewrites the stale pins of the moved and the changed files', (t) => {
@@ -79,7 +80,7 @@ test('the command rewrites the stale pins of the moved and the changed files', (
 	repo.git('mv', 'b.txt', 'c.txt');
 	repo.write('c.txt', 'beta changed\n');
 	const { code, out } = repinIn(repo, { args: ['--moves', moves] });
-	assert.equal(code, -1);
+	assert.equal(code, 0);
 	assert.deepEqual(out, ['pins.txt: 2 pin(s)', '[repin] 1 file(s) re-pinned.']);
 	assert.equal(repo.read('pins.txt'), `${sha('alpha changed\n')} ${sha('beta changed\n')}\n`);
 });
@@ -88,10 +89,10 @@ test('--check fails on a stale pin and writes nothing, and compares with the bas
 	const pin = `${sha('one\n')}\n`;
 	const repo = planted(t, { 'f.txt': 'one\n', 'p.txt': pin });
 	const settled = repinIn(repo, { args: ['--check'] });
-	assert.deepEqual([settled.code, settled.out], [-1, ['[repin] 0 file(s) hold stale pins.']]);
+	assert.deepEqual([settled.code, settled.out], [0, ['[repin] 0 file(s) hold stale pins.']]);
 	repo.write('f.txt', 'two\n');
 	repo.git('commit', '-q', '-a', '-m', 'the step');
-	assert.equal(repinIn(repo, { args: ['--check'] }).code, -1, 'nothing changed since HEAD');
+	assert.equal(repinIn(repo, { args: ['--check'] }).code, 0, 'nothing changed since HEAD');
 	const { code, out } = repinIn(repo, { args: ['--check', '--base', 'HEAD~1'] });
 	assert.deepEqual([code, out.at(-1)], [1, '[repin] 1 file(s) hold stale pins.']);
 	assert.equal(repo.read('p.txt'), pin);
@@ -160,6 +161,7 @@ test('a derived pin that cannot be computed or found stops the step', (t) => {
 		message: 'repin: holder.txt lost its pin lost'
 	});
 	const same = { 'holder.txt': upper('beta\n') };
+	repo.write('holder.txt', `${upper('beta\n')}\n`);
 	assert.deepEqual(repin({ derived: [entry], derivedBefore: same }), [], 'nothing to follow');
 });
 

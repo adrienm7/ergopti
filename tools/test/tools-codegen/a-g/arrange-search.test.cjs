@@ -74,6 +74,9 @@ const WRITTEN = [
 ];
 const KEYS = [0, 7, 19, 26, 41];
 
+/** The time of the board the search gives. */
+const timeOf = ({ trigrams, spaces }, { places }) => score(trigrams, (c) => places.get(c), spaces);
+
 test('one thumb gets the fastest board of all', () => {
 	const problem = {
 		slots: KEYS.map((x, key) => slot(key, x)),
@@ -81,7 +84,9 @@ test('one thumb gets the fastest board of all', () => {
 		trigrams: WRITTEN,
 		characters: ['a', 'b', 'c', 'd']
 	};
-	const { places, time } = arrange(problem);
+	const found = arrange(problem);
+	const { places } = found;
+	const time = timeOf(problem, found);
 	assert.deepEqual([...places.keys()], problem.characters);
 	assert.equal(new Set(places.values()).size, problem.characters.length);
 	for (const place of places.values()) assert.ok(problem.slots.includes(place));
@@ -95,7 +100,7 @@ test('two thumbs get the fastest board of all, each with its own space', () => {
 		trigrams: WRITTEN,
 		characters: ['a', 'b', 'c', 'd']
 	};
-	const { time } = arrange(problem, 7);
+	const time = timeOf(problem, arrange(problem));
 	assert.ok(Math.abs(time - fastest(problem)) < 1e-6, `${time} instead of ${fastest(problem)}`);
 });
 
@@ -114,12 +119,9 @@ test('a frequent letter has no slide around it, even when its neighbor would be 
 		['aca', 0.5]
 	];
 	const slots = slidesOf(['n', 'e'], 10);
-	const { places, time } = arrange({
-		slots,
-		spaces: [spaceBar()],
-		trigrams,
-		characters: ['a', 'b', 'c']
-	});
+	const problem = { slots, spaces: [spaceBar()], trigrams, characters: ['a', 'b', 'c'] };
+	const found = arrange(problem);
+	const { places } = found;
 	const { key } = places.get('a');
 	const around = onSlides(places).filter((place) => place.key === key);
 	assert.deepEqual(around, []);
@@ -130,21 +132,25 @@ test('a frequent letter has no slide around it, even when its neighbor would be 
 		['b', north],
 		['c', east]
 	]);
-	assert.ok(score(trigrams, (c) => near.get(c), [spaceBar()]) < time);
+	assert.ok(score(trigrams, (c) => near.get(c), problem.spaces) < timeOf(problem, found));
 });
 
 test('no key takes more slides than it may', () => {
 	// None is frequent enough to stand alone: one text of a hundred is made of them.
-	const rare = ['b', 'c', 'd', 'e'];
+	const rare = ['b', 'c', 'd', 'e', 'f'];
 	const problem = {
 		slots: slidesOf(['n', 'e', 's', 'w'], 120),
 		spaces: [spaceBar()],
-		trigrams: [['   ', 0.99], ...['bcd', 'cde', 'deb', 'ebc'].map((text) => [text, 0.0025])],
+		trigrams: [['   ', 0.99], ...['bcd', 'cde', 'def', 'efb', 'fbc'].map((text) => [text, 0.002])],
 		characters: rare
 	};
-	const free = arrange(problem).places;
-	assert.ok(onSlides(free).length > 1, 'the far keys are worth sliding instead');
-	const held = arrange({ ...problem, most: 1 });
-	assert.equal(onSlides(held.places).length, 1);
-	assert.deepEqual(arrange({ ...problem, most: 1 }), held, 'the same data give the same board');
+	const held = arrange(problem);
+	assert.equal(onSlides(held.places).length, 3);
+	const together = problem.slots.filter(({ key }) => key === 0);
+	const all = new Map(rare.map((character, i) => [character, together[i]]));
+	assert.ok(
+		timeOf(problem, { places: all }) < timeOf(problem, held),
+		'the model alone would take a fourth one'
+	);
+	assert.deepEqual(arrange(problem), held, 'the same data give the same board');
 });
