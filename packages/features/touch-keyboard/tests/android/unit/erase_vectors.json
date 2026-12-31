@@ -1,6 +1,14 @@
 {
-	"_comment": "What a held Backspace removes, on every phone keyboard. The text is « word » written again and again; held: for how many ms the finger stays; settings: what is not at its default; shown: whether the application shows its text to the keyboard; gone: how many characters are gone.",
+	"_comment": "What a held Backspace removes, on every phone keyboard. The text is « word » written again and again; held: for how many ms the finger stays; settings: what is not at its default; shown: whether the application shows its text to the keyboard; gone: how many characters are gone. emulated: the same on an emulated phone, slow to start and slower to answer, whose field holds this many words: the least that must be gone where the text shows, or not.",
 	"word": "abcdefghi ",
+	"emulated": {
+		"words": 100,
+		"holds": [
+			{ "ms": 1000, "shown": 5, "hidden": 5 },
+			{ "ms": 2000, "shown": 40, "hidden": 20 },
+			{ "ms": 3000, "shown": 80, "hidden": 30 }
+		]
+	},
 	"cases": [
 		{
 			"name": "one letter at once",

@@ -196,6 +196,7 @@ function checkSystems() {
 		'compare-keyboards.cjs',
 		'type-from-bundle.cjs',
 		'type-in-fields.cjs',
+		'hold-backspace.cjs',
 		'measure-frames.cjs',
 		'measure-opening.cjs',
 		'restore-backup.cjs'
