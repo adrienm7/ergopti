@@ -13,7 +13,7 @@
  *    is empty, and a crash of the keyboard would be gone from it.
  * 2. It runs in a process of its own: it takes the place of adb.
  *
- * USAGE:  node {tools.test}/lib/android-fake-link.cjs breaks|gone|restarts|types|unheard
+ * USAGE:  node {tools.test}/lib/android-fake-link.cjs breaks|gone|restarts|types|unheard|anew
  * ==============================================================================
  */
 
@@ -29,11 +29,18 @@ const { bashExecutable } = require('../../lib/host/git-bash.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const START = 'Start it';
+const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
+/** Loaded late: the phone takes hold of the programs, which a play replaces first. */
+const phone = () => require(path.join(TOOLS, 'phone.cjs'));
+const KEYBOARD_SHOWN = JSON.stringify({ shown: true, keys: [{ says: 'e' }] });
 
 /** What a phone within reach answers. */
 function told(line, starts, isOwner) {
 	if (line.startsWith('logcat')) return 'the log';
 	if (line.includes('version.sdk')) return '34';
+	if (line.includes('ime list')) return [phone().SERVICE, phone().OTHER].join('\n');
+	if (line.includes('am broadcast'))
+		return `Broadcast completed: result=1, data="${KEYBOARD_SHOWN}"`;
 	// Android 8 tells its properties of the start to the owner alone
 	if (line.includes('getprop')) return isOwner ? starts : '';
 	return line.includes('boot_count') ? starts : '12-30 18:54:38.000';
@@ -68,7 +75,7 @@ function play(how) {
 		isOwner ||= args[0] === 'root';
 		return say(told(line, how === 'silent' ? 'null' : String(starts), isOwner));
 	});
-	const Phone = require(repoPaths.abs('ergoptia.android', 'tools', 'phone.cjs'));
+	const Phone = phone();
 	const printed = [];
 	const { log } = console;
 	console.log = (text) => printed.push(text);
@@ -78,6 +85,11 @@ function play(how) {
 		if (how === 'types') Phone.tap({ x: 1, y: 2 });
 		if (how === 'unheard') ['Field', 'Field'].forEach(Phone.openPage);
 		if (how === 'owner') Phone.adb(['root']);
+		if (how === 'anew')
+			require(path.join(TOOLS, 'type-on-systems.cjs')).start(
+				() => Phone.install('test.apk'),
+				TOOLS
+			);
 		result.log = logged();
 	} catch (error) {
 		result.error = error.message;
@@ -94,6 +106,19 @@ const played = (how) => {
 	return JSON.parse(stdout);
 };
 const times = ({ asked }, start) => asked.filter((line) => line.startsWith(start)).length;
+
+/**
+ * The probe stops the keyboard as it enters its process. Android 36 kept a dead link to it when a field of an
+ * application had it, and no keyboard came (2026-12-31): another one is chosen before, and ours after.
+ */
+function checkChosenAnew({ error, asked }) {
+	const { OTHER, SERVICE } = phone();
+	assert.equal(error, undefined);
+	const probe = asked.findIndex((line) => line.startsWith('shell am instrument'));
+	const chosen = (lines) => lines.filter((line) => line.startsWith('shell ime set'));
+	assert.deepEqual(chosen(asked.slice(0, probe)), [`shell ime set ${OTHER}`]);
+	assert.deepEqual(chosen(asked.slice(probe)), [`shell ime set ${SERVICE}`]);
+}
 
 /** A link that breaks while the log is read, for a moment, for good, or as the phone starts again; and while it types. */
 function checkLink() {
@@ -115,6 +140,7 @@ function checkLink() {
 	assert.equal(times(unheard, 'shell getprop'), 2, 'the version is asked once, and once more');
 	assert.equal(times(unheard, 'shell am start'), 2, 'each page is opened once');
 	assert.match(unheard.printed[0], /^::warning::.*failed \(255\)/);
+	checkChosenAnew(played('anew'));
 	const typed = played('types');
 	assert.match(typed.error, /no fault of the keyboard.*shell input tap 1 2/);
 	assert.equal(times(typed, 'shell input'), 1, 'what types is never tried again');

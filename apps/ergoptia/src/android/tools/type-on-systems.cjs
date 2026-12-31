@@ -364,6 +364,9 @@ function start(install, folder) {
 	const logged = Phone.listen();
 	install();
 	Phone.install('probe.apk');
+	// The probe stops the process it enters. Android 36 keeps a dead link to a keyboard that is stopped while a field has
+	// it, and choosing the one that is chosen already links nothing: ours is chosen anew, once the probe is in.
+	Phone.choose(Phone.OTHER);
 	console.log(shell('am', 'instrument', `${APP}.probe/probe.Probe`).trim());
 	for (const other of Phone.keyboards().filter((id) => id !== SERVICE))
 		shell('ime', 'enable', other);

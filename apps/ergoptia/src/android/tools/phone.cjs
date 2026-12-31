@@ -20,6 +20,8 @@ const { adb, read, starts } = require(repoPaths.abs('tools.lib', 'adb-link.cjs')
 const OUT = repoPaths.abs('ergoptia.android', 'out');
 const APP = `${manifest.reverse_dns.current}.clavier`;
 const SERVICE = `${APP}/keyboard.Clavier`;
+/** The keyboard of the probe, which shows nothing. */
+const OTHER = `${APP}.probe/probe.Plain`;
 const WAIT_MS = 1000;
 const TRIES = 20;
 const shell = (...args) => adb(['shell', ...args]).toString();
@@ -68,12 +70,12 @@ const keyboards = () => told('ime', 'list', '-a', '-s').split(/\s+/).filter(Bool
 /** Installs a file of out/. */
 const install = (file) => adb(['install', '-r', path.join(OUT, file)]);
 
-/** Turns the installed keyboard on and chooses it. */
-function choose() {
+/** Turns an installed keyboard on and chooses it: ours, unless another one is named. */
+function choose(service = SERVICE) {
 	// Android lists a new keyboard a moment after it has installed it
-	until(`The keyboard ${SERVICE}`, () => keyboards().includes(SERVICE));
-	shell('ime', 'enable', SERVICE);
-	shell('ime', 'set', SERVICE);
+	until(`The keyboard ${service}`, () => keyboards().includes(service));
+	shell('ime', 'enable', service);
+	shell('ime', 'set', service);
 }
 
 /**
@@ -138,7 +140,7 @@ const crashes = (log) => {
 };
 
 module.exports = Object.freeze({
-	...{ APP, OUT, SERVICE, WAIT_MS },
+	...{ APP, OTHER, OUT, SERVICE, WAIT_MS },
 	...{
 		adb,
 		api,
