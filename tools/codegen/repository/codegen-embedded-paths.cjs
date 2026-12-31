@@ -43,11 +43,11 @@ function launcherProgram() {
 const TARGETS = [
 	{
 		language: 'swift',
-		file: `${launcherProgram()}/RepoPaths.generated.swift`
+		file: `${launcherProgram()}/_generated/RepoPaths.generated.swift`
 	},
 	{
 		language: 'java',
-		file: paths.rel('ergoptia.android', 'tests/unit/RepoPaths.java'),
+		file: paths.rel('ergoptia.android', 'tests/_generated/RepoPaths.java'),
 		owner: 'keyboard'
 	},
 	{ language: 'go', file: paths.rel('tools', 'mutation/go/repo_paths.go'), owner: 'main' },

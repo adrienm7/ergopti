@@ -433,6 +433,7 @@ async function main() {
 		...['-nowarn', '-encoding', 'UTF-8', '-d', TESTS],
 		...['-classpath', classpath(needed, api, CLASSES)],
 		...suites.map((file) => path.join('tests', 'unit', file)),
+		path.join('tests', '_generated', 'RepoPaths.java'),
 		// Never run here: compiled, so that the pictures of the site follow the source they draw.
 		...PICTURES,
 		...REPLAYS

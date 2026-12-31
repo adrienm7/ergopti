@@ -1,4 +1,4 @@
-// apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RepoPaths.generated.swift
+// apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/_generated/RepoPaths.generated.swift
 // AUTO-GENERATED from manifest/paths.json.
 // DO NOT EDIT BY HAND — run `node tools/codegen/repository/codegen-embedded-paths.cjs` to refresh.
 

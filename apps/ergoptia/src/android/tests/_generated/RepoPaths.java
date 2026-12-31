@@ -1,4 +1,4 @@
-// apps/ergoptia/src/android/tests/unit/RepoPaths.java
+// apps/ergoptia/src/android/tests/_generated/RepoPaths.java
 // AUTO-GENERATED from manifest/paths.json.
 // DO NOT EDIT BY HAND — run `node tools/codegen/repository/codegen-embedded-paths.cjs` to refresh.
 
