@@ -169,7 +169,7 @@ function classify(words, ids, weights, rules) {
 	const vectors = describe(words, ids, weights, counts, order, rules);
 	const vectorOf = (place) => vectors.subarray(place * size, (place + 1) * size);
 	const found = new Uint8Array(words.length + FIRST_CLASS);
-	for (const own of Object.values(CLASS)) if (own < FIRST_CLASS) found[own] = own;
+	for (const own of Object.values(CLASS)) found[own] = own;
 	order.slice(0, alone).forEach((place, i) => (found[place + FIRST_CLASS] = FIRST_CLASS + i));
 	const shared = order.slice(alone);
 	const first = FIRST_CLASS + alone;

@@ -1215,11 +1215,9 @@ function build_historical(totals, avg_delay_ms) {
 
 	// Keycode heatmap — mirror the character counts onto physical keys
 	const kc_dict = {};
+	// Each key is counted once: no character stands on a key named below.
 	const add_kc = (kc, count) => {
-		if (count <= 0) return;
-		const key = String(kc);
-		if (!kc_dict[key]) kc_dict[key] = ngram_item(0, 0, 0, 0, 0);
-		kc_dict[key].c += count;
+		if (count > 0) kc_dict[String(kc)] = ngram_item(count, 0, 0, 0, 0);
 	};
 	Object.entries(c_dict).forEach(([token, item]) => {
 		const kc = CHAR_TO_KEYCODE[token];

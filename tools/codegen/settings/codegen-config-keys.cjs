@@ -144,7 +144,7 @@ function table(label, values) {
 			throw new Error(`${label}: "${byName.get(name)}" and "${value}" both fold to ${name}`);
 		byName.set(name, value);
 	}
-	return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+	return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
 }
 
 /**

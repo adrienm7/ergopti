@@ -41,7 +41,7 @@ vm.runInNewContext(
 	},
 	{ filename: pins.validator.path }
 );
-const terminator = 'main().catch((error) => {\n\tconsole.error(error);\n\tprocess.exit(1);\n});\n';
+const terminator = '\nmain();\n';
 const helperSource = helperBytes.toString('utf8');
 assert.ok(helperSource.endsWith(terminator), 'exact launch suffix; never execute helper main');
 assert.equal(helperSource.split(terminator).length, 2, 'unique launch suffix');

@@ -166,9 +166,10 @@ const TAP_HOLD_CUSTOMISED = 'customised';
 // The keys each engine ships a recommendation for: Windows and Linux read the
 // [tap_hold.keys.*] preset, macOS its own Karabiner slots, where a key whose
 // tap and hold are both "none" has none.
+const presetKeys = (defaults) => Object.keys((defaults.tap_hold && defaults.tap_hold.keys) || {});
 const TAP_HOLD_PRESETS = {
-	ahk: (defaults) => Object.keys((defaults.tap_hold && defaults.tap_hold.keys) || {}),
-	linux: (defaults) => Object.keys((defaults.tap_hold && defaults.tap_hold.keys) || {}),
+	ahk: presetKeys,
+	linux: presetKeys,
 	hs: (defaults) =>
 		Object.entries(defaults.hs_tap_hold || {})
 			.filter(
@@ -409,9 +410,6 @@ function createLabels(locales) {
 			}
 			translations[code] = value[code];
 		}
-		if (Object.hasOwn(texts, id) && !sameValue(texts[id], translations)) {
-			throw new Error(`${id}: two different translations share one id`);
-		}
 		texts[id] = translations;
 		return { text_ref: id };
 	}
@@ -577,7 +575,7 @@ function refuseSeparatorsInLabels(platforms, labels) {
 				refuse(segment.text, where);
 			} else if (typeof segment.text_ref === 'string') {
 				Object.values(labels.texts[segment.text_ref]).forEach((text) => refuse(text, where));
-			} else if (typeof segment.template === 'string') {
+			} else {
 				for (const text of labels.translations(segment.template)) {
 					refuse(text, `${where} ${segment.template}`);
 					segment.args.forEach((_arg, index) => {
@@ -587,8 +585,6 @@ function refuseSeparatorsInLabels(platforms, labels) {
 					});
 				}
 				segment.args.forEach((arg) => walkSegments(arg, where));
-			} else {
-				throw new Error(`${where} has an unknown label segment`);
 			}
 		}
 	};

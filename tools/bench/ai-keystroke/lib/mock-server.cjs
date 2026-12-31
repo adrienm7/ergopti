@@ -191,27 +191,28 @@ async function startMock(options = {}) {
 						`${JSON.stringify({ model: body.model, message: { role: 'assistant', content }, done: false })}\n`
 					);
 			};
-			const produced = new Array(n).fill(0);
+			// Every choice of a request advances by the same count at each pass.
+			let produced = 0;
 			const keepDecoding = () => !closed || !config.abortOnDisconnect;
 			stats.active += 1;
-			while (keepDecoding() && produced.some((count) => count < maxTokens)) {
+			while (keepDecoding() && produced < maxTokens) {
 				await sleep(config.decodeMsPerStep);
 				// One verified token per pass plus the accepted share of the drafted ones
 				const accepted = 1 + Math.round((config.mtpDepth - 1) * config.mtpAcceptance);
 				stats.drafted += config.mtpDepth - 1;
 				stats.accepted += accepted - 1;
+				const take = Math.min(accepted, maxTokens - produced);
+				const before = produced;
+				produced += take;
 				for (let index = 0; index < n; index += 1) {
-					if (produced[index] >= maxTokens) continue;
-					const take = Math.min(accepted, maxTokens - produced[index]);
 					let text = '';
 					for (let token = 0; token < take; token += 1)
-						text += ` ${WORDS[(produced[index] + token + index) % WORDS.length]}`;
-					produced[index] += take;
+						text += ` ${WORDS[(before + token + index) % WORDS.length]}`;
 					stats.decodedTokens += take;
 					if (closed) stats.wastedTokens += take;
 					const choice =
 						route === 'completions' ? { index, text } : { index, delta: { content: text } };
-					if (produced[index] === 1 && config.supportsLogprobs && body.logprobs) {
+					if (produced === 1 && config.supportsLogprobs && body.logprobs) {
 						const top = budget.topLogprobs;
 						choice.logprobs = {
 							content: [
@@ -225,13 +226,13 @@ async function startMock(options = {}) {
 							]
 						};
 					}
-					if (produced[index] >= maxTokens) choice.finish_reason = 'length';
+					if (produced >= maxTokens) choice.finish_reason = 'length';
 					if (!closed) send({ choices: [choice] });
 				}
 			}
 			stats.active -= 1;
 			const promptTokens = Math.ceil(promptText.length / CHARS_PER_TOKEN);
-			const completionTokens = produced.reduce((sum, count) => sum + count, 0);
+			const completionTokens = produced * n;
 			if (!closed && ollama) {
 				const done = { model: body.model, done: true, done_reason: 'length' };
 				done.prompt_eval_count = promptTokens;

@@ -296,7 +296,7 @@ function sharedNames(entries, { languages }) {
 
 /** Every text below a value, whatever its depth. */
 const textsIn = (value) =>
-	typeof value === 'string' ? [value] : value ? Object.values(value).flatMap(textsIn) : [];
+	typeof value === 'string' ? [value] : Object.values(value).flatMap(textsIn);
 
 /** The registry's own words: every language, and no reason nobody gives. */
 function registryProblems(entries, registry) {

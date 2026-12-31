@@ -62,7 +62,14 @@ function remote(t) {
 }
 
 /** Runs the command; `during` acts on the remote between its judgment and a removal. */
-function run({ clone, args, repository = REPOSITORY, gh = {}, during = () => {} }) {
+function run({
+	clone,
+	args,
+	env = { GITHUB_REPOSITORY: REPOSITORY },
+	gh = {},
+	git: gitAnswer = null,
+	during = () => {}
+}) {
 	const asked = [];
 	const pushes = { done: 48, fresh: 1, used: 48 };
 	const answer = (address) => {
@@ -82,15 +89,13 @@ function run({ clone, args, repository = REPOSITORY, gh = {}, during = () => {} 
 			assert.equal(argv[0], 'api');
 			return { status: 0, stdout: JSON.stringify(answer(argv[1])), stderr: '', ...gh };
 		}
+		if (gitAnswer) return { status: null, stdout: null, stderr: null, ...gitAnswer };
 		if (argv[0] === 'push') during();
 		return childProcess.spawnSync(program, argv, options);
 	};
 	const loaded = load(SCRIPT, {
 		main: true,
-		process: fakeProcess({
-			argv: ['node', SCRIPT, ...args],
-			env: { GITHUB_REPOSITORY: repository }
-		}),
+		process: fakeProcess({ argv: ['node', SCRIPT, ...args], env }),
 		fakes: { child_process: { spawnSync }, '../../lib/repo-paths.cjs': { REPO_ROOT: clone } }
 	});
 	return { asked, rows: loaded.console.out.map((line) => line.split('\t')) };
@@ -136,11 +141,10 @@ test('a command that is not whole, or a GitHub that fails, touches nothing', (t)
 	const { origin, clone } = remote(t);
 	for (const args of [[], ['delete']])
 		assert.throws(() => run({ clone, args }), /^Error: usage: list \| remove$/);
-	for (const repository of [undefined, '', 'project', 'a/b/c'])
-		assert.throws(
-			() => run({ clone, args: ['remove'], repository: repository ?? '' }),
-			/GITHUB_REPOSITORY is not set/
-		);
+	for (const env of [{}, ...['', 'project', 'a/b/c'].map((name) => ({ GITHUB_REPOSITORY: name }))])
+		assert.throws(() => run({ clone, args: ['remove'], env }), /GITHUB_REPOSITORY is not set/);
+	const lost = { error: new Error('no git here') };
+	assert.throws(() => run({ clone, args: ['remove'], git: lost }), /^Error: no git here$/);
 	const refused = { status: 1, stderr: 'HTTP 403\n' };
 	assert.throws(() => run({ clone, args: ['remove'], gh: refused }), /gh api repos.*: HTTP 403$/);
 	const absent = { error: new Error('no gh here') };

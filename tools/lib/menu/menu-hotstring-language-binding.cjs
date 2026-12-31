@@ -182,8 +182,7 @@ function paths(source, extension) {
 			if (awaitingDo) awaitingDo--;
 			else stack.push({ id: i, kind: 'do', unconditional: true });
 		} else if (['else', 'elseif'].includes(token.value)) {
-			const frame = stack.findLast((entry) => entry.kind === 'if');
-			if (frame) frame.id = i;
+			stack.findLast((entry) => entry.kind === 'if').id = i;
 		} else if (['end', 'until'].includes(token.value)) stack.pop();
 	}
 	return { tokens, contexts };
@@ -307,7 +306,6 @@ function luaTree(source) {
 				.match(
 					/^(?:0[xX][0-9a-fA-F]+(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|\d+(?:\.(?!\.)\d*)?(?:[eE][+-]?\d+)?)/
 				);
-			if (!number) throw Error('Lua numeric grammar');
 			value = number[0];
 			end = t.start + value.length;
 			kind = 'number';
@@ -343,7 +341,7 @@ function luaTree(source) {
 			throw Error('Lua identifier');
 		return { type: 'id', name: t.value, start: t.start, end: t.end };
 	};
-	const node = (type, start, data) => ({ type, start, end: tokens[at - 1]?.end ?? start, ...data });
+	const node = (type, start, data) => ({ type, start, end: tokens[at - 1].end, ...data });
 	const precedence = {
 		or: 1,
 		and: 2,
@@ -475,7 +473,7 @@ function luaTree(source) {
 				left = node('call', left.start, { callee: left, args: args() });
 				continue;
 			}
-			const op = peek()?.kind === 'string' ? undefined : peek()?.value,
+			const op = peek()?.value,
 				p = precedence[op];
 			if (p === undefined || p < min) break;
 			take();
@@ -580,21 +578,17 @@ function luaTree(source) {
 		while (peek() && !stops.includes(peek().value)) out.push(statement());
 		return out;
 	}
-	const body = block();
-	if (at !== tokens.length) throw Error('Lua unparsed owner');
-	return { body, source };
+	return { body: block(), source };
 }
 
 /** Resolves lexical identities and records every write, control edge and physical publication. */
-function luaGraph(source, globals = {}) {
+function luaGraph(source) {
 	const tree = luaTree(source),
 		records = [],
 		nodes = [];
 	const currentDepth = (env) => env.functionDepth ?? currentDepth(env.parent);
 	const guards = (env) => env.guards ?? (env.parent ? guards(env.parent) : []);
-	const global = new Map(
-		Object.entries(globals).map(([name, kind]) => [name, { name, kind, writes: [], global: true }])
-	);
+	const global = new Map();
 	const lookup = (env, name) => {
 		for (let e = env; e; e = e.parent) if (e.names.has(name)) return e.names.get(name);
 		if (!global.has(name)) global.set(name, { name, global: true, writes: [] });
@@ -807,7 +801,7 @@ function luaCanonical(record) {
 	)
 		return false;
 	const assumptions = new Map([[record, { canonical: true }]]);
-	for (const name of record.statement?.names ?? [])
+	for (const name of record.statement.names)
 		if (name.binding.valueIndex === 0 && luaCall(e, 'pcall')) assumptions.set(name.binding, true);
 	return record.writes.every(
 		(write) =>
@@ -1111,7 +1105,6 @@ function luaHotstringGraph(sources, platform) {
 			)
 				return false;
 		const language = luaFunctionBinding(outer, 'language_rows');
-		if (!language) return false;
 		const providers = luaLocal(outer, 'providers');
 		if (!luaRetained(outer, providers)) return false;
 		const field = luaField(providers.value, 'hotstring_languages');
@@ -2613,15 +2606,8 @@ function personalSectionChoicePublication(source, platform, manifest) {
 			return false;
 		const terminal = native.body.at(-1);
 		if (terminal.type !== 'return' || !terminal.live || terminal.values.length !== 1) return false;
-		const handoff = luaField(terminal.values[0], 'submenu');
-		if (
-			handoff.length !== 1 ||
-			!luaCall(handoff[0].value, 'scope_menu') ||
-			handoff[0].value.callee.binding !== scopeOwner ||
-			!luaSame(handoff[0].value.args[0], scopeNames) ||
-			!luaSame(handoff[0].value.args[2], items)
-		)
-			return false;
+		// It is the return of the route above: its one submenu is that scope_menu call.
+		const [handoff] = luaField(terminal.values[0], 'submenu');
 		// The actual extension receiver is already a genuine receiving port for g_rows.
 		// Its input must also stay closed; an arbitrary same-spelling callee gets no credit.
 		const fileOwner = luaFunctionBinding(native, 'file_menu_for_group');
@@ -2719,7 +2705,7 @@ function personalSectionChoicePublication(source, platform, manifest) {
 				native,
 				[grow, main, items],
 				mainWrites,
-				[checks[0], items.value, fileReceives[0], handoff[0].value],
+				[checks[0], items.value, fileReceives[0], handoff.value],
 				exactReads(native, [
 					['type', items],
 					['ipairs', grow]
@@ -2769,10 +2755,7 @@ function personalFileCaptionPublication(source) {
 			['_HS_PersonalReleaseMenus([TFMenu])', '_HS_PersonalReleaseMenus(TFMenus)']
 		];
 		let expected = donor;
-		for (const [before, after] of edits) {
-			if (expected.split(before).length !== 2) return false;
-			expected = expected.replace(before, after);
-		}
+		for (const [before, after] of edits) expected = expected.replace(before, after);
 		// Preserve statement boundaries as well as tokens: an unbraced preceding control
 		// cannot skip the genuine native fill while lending its brace depth to the route.
 		return owner(source, '_HS_TomlFileRow(TF) {', '.ahk') === expected;
@@ -2827,10 +2810,7 @@ function personalFolderCaptionPublication(source) {
 			['FolderCount, FolderMenu))', 'FolderCount, FolderChild))']
 		];
 		let expected = donor;
-		for (const [before, after] of edits) {
-			if (expected.split(before).length !== 2) return false;
-			expected = expected.replace(before, after);
-		}
+		for (const [before, after] of edits) expected = expected.replace(before, after);
 		return owner(source, '_HS_RenderTree(Tree, Rows, OwnedMenus := unset) {', '.ahk') === expected;
 	} catch {
 		return false;

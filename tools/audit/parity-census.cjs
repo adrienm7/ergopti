@@ -439,7 +439,7 @@ async function main(argv = process.argv.slice(2), { root = ROOT } = {}) {
 
 if (require.main === module)
 	main().catch((error) => {
-		process.stderr.write(`parity-census: ${error.stack || error}\n`);
+		process.stderr.write(`parity-census: ${error.stack}\n`);
 		process.exitCode = 1;
 	});
 

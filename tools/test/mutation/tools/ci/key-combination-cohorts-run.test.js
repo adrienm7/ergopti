@@ -280,7 +280,12 @@ test('a run without its output, or that never started, is no proof', async (t) =
 });
 
 test('a run past its time is killed, and one that survives stops the rest', async (t) => {
+	// A killed program answers in its own time: only the first wait is cut short for it.
+	const DISPOSAL_MS = 30000;
 	const soon = { globals: { setTimeout: (act) => setTimeout(act, 5) } };
+	const patient = {
+		globals: { setTimeout: (act, ms) => setTimeout(act, ms === DISPOSAL_MS ? ms : 5) }
+	};
 	const stuck = (kill) =>
 		autoHotkey(({ child }) => {
 			child.kill = kill(child);
@@ -288,7 +293,7 @@ test('a run past its time is killed, and one that survives stops the rest', asyn
 	const killed = await refused(
 		checkout(t),
 		{
-			...soon,
+			...patient,
 			ahk: stuck((child) => (signal) => {
 				setImmediate(() => child.emit('close', null, signal));
 				return true;
@@ -364,6 +369,21 @@ test('evidence that cannot be written, or a file left open, is a failure', async
 	const both = await run(checkout(t), { fs: full, heads: ['b'.repeat(40)] });
 	assert.match(both.err[0], /Checkout HEAD differs/);
 	assert.match(both.err[1], /Receipt failure: Error: disk full/);
+
+	const closed = [];
+	const noStderr = {
+		...fs,
+		openSync: (file, flags) => {
+			if (file.endsWith('.stderr.txt')) throw new Error('no space left');
+			return fs.openSync(file, flags);
+		},
+		closeSync: (fd) => (closed.push(fd), fs.closeSync(fd))
+	};
+	const ahk = autoHotkey();
+	const { receipt } = await refused(checkout(t), { ahk, fs: noStderr }, /no space left/);
+	assert.deepEqual([ahk.modes, receipt.children[0].attempted], [[], false]);
+	assert.deepEqual(receipt.cleanup_errors, [], 'only the file that opened is closed');
+	assert.equal(closed.length, COHORTS.length);
 
 	const leaking = {
 		...fs,

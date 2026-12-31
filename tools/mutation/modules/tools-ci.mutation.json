@@ -1056,13 +1056,6 @@
 		},
 		{
 			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "...PREDECESSORS[row.stage].map((stage) => newest.get(stage) ?? 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "An attempt is checked to be at least one before this lower bound matters."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
 			"source": "validateContext(context);",
 			"original": "validateContext(context)",
 			"replacement": "void 0",
@@ -1214,13 +1207,6 @@
 			"original": "===",
 			"replacement": "!==",
 			"reason": "Only one anchor of the manifest names the Linux driver folder, so the role suffix changes nothing."
-		},
-		{
-			"file": "{tools}/ci/drills/rename-drill.cjs",
-			"source": "`--platform ${opts.platform} has no ${opts.product ? 'product' : 'folder'} gates.`",
-			"original": "opts.product",
-			"replacement": "false",
-			"reason": "Every platform with folder gates also has product gates, so this branch never words a product refusal."
 		},
 		{
 			"file": "{tools}/ci/drills/rename-drill.cjs",
@@ -1683,13 +1669,6 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "no quote is open before the first one, so this start value is never read"
-		},
-		{
-			"file": "{tools}/ci/scope/change-impact.cjs",
-			"source": "if (!byPath.has(target)) byPath.set(target, []);",
-			"original": "!byPath.has(target)",
-			"replacement": "true",
-			"reason": "no two manifest anchors name the same path, so each list holds one id either way"
 		},
 		{
 			"file": "{tools}/ci/scope/change-impact.cjs",

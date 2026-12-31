@@ -167,7 +167,7 @@ function preflight(rootCandidate, requestedScope) {
 				expected_path: expectedPath,
 				state: 'blocked',
 				reason: expected.locked ? 'worktree_locked' : 'worktree_prunable',
-				branch: expected.branch || null
+				branch: expected.branch
 			};
 		}
 		const dirty = dirtyPaths(expectedPath);

@@ -214,7 +214,7 @@ function englishWords(wordsPath, countsPath, charset) {
  * @param {[string, number]} b Entry.
  * @returns {number} Sort order.
  */
-const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1);
 
 /**
  * Renders one language's dictionary file.

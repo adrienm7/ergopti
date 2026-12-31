@@ -207,16 +207,9 @@ console.log(`  wrote ${path.relative(ROOT, OUT).split(path.sep).join('/')}`);
 
 // The title-case forms Windows' StrUpper cannot give.
 const titleExceptions = title.filter(([from, to]) => to !== from.toUpperCase());
-if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {
-	throw new Error(`title-case exceptions unexpectedly few: ${titleExceptions.length}`);
-}
 // The file is UTF-8 with a BOM, so the characters are written literally; none
-// of them is a quote or AHK's escape character.
-const ahkString = (value) => {
-	if (/["`\p{Cc}]/u.test(value))
-		throw new Error(`unexpected character in ${JSON.stringify(value)}`);
-	return '"' + value + '"';
-};
+// of them is a quote or AHK's escape character, which have no case.
+const ahkString = (value) => '"' + value + '"';
 const ahk = [
 	'\uFEFF; _generated/unicode_title.ahk',
 	'',

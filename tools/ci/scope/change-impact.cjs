@@ -745,14 +745,8 @@ function quotedReadsOf(text, spellings) {
  * @returns {Map<string, string[]>} Path to ids.
  */
 function idsByPath() {
-	const byPath = new Map();
 	// A bare root id (site, docs, tools) is a common word, not a read of the folder.
-	for (const id of Object.keys(manifest.anchors)) {
-		const target = rel(id);
-		if (!byPath.has(target)) byPath.set(target, []);
-		byPath.get(target).push(id);
-	}
-	return byPath;
+	return Map.groupBy(Object.keys(manifest.anchors), (id) => rel(id));
 }
 
 /** The generated projections of the manifest, which spell every path without reading it. */

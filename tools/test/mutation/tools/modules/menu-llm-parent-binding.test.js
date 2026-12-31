@@ -308,6 +308,11 @@ test('the two Linux submenus come from the same three files, and both are refuse
 	const START = 'local function _build_agent(ctx)';
 	refuses(LINUX.tray, [
 		before('a statement as the file loads', BUILD, 'other()'),
+		before(
+			'a kept function is named before it is kept',
+			'local FacadeCapture = require("core.lifecycle.engine.facade_capture")',
+			'local separator_factory, other = 1'
+		),
 		before('the way to import is hidden', START, 'local function f() local require end'),
 		[
 			'the rows of another driver',
@@ -373,6 +378,17 @@ test('one Linux submenu may be refused alone', () => {
 				'require("ai.ui.menu.agent_rows").build(ctx, {',
 				'require("ai.ui.menu.agent_rows").build(ctx, { other = 1,'
 			]
+		]
+	);
+	alone(
+		LINUX.agent,
+		[true, false],
+		[
+			before(
+				'a late function draws before the parent is asked for',
+				'local parent = NativeParent.begin(ManifestMenu, "agent", ctx, AgentSettings)',
+				'local function late() return ManifestMenu.build("a") end'
+			)
 		]
 	);
 	const CONTEXT = 'local llm_ctx = {}';

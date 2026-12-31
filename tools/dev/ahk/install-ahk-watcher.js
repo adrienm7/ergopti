@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'fs';
 import { execFileSync } from 'child_process';
 import path from 'path';
 import os from 'os';
-import { fileURLToPath } from 'url';
+import repoPaths from '../../lib/repo-paths.cjs';
 
 // Install the AHK file watcher as a persistent background process via pm2.
 // Works on macOS, Windows, and Linux — runs under the current user account,
@@ -12,8 +12,7 @@ import { fileURLToPath } from 'url';
 //   npx pm2 startup
 // and execute the command it prints — this makes the watcher survive reboots.
 
-// This file lives in tools/dev/, so the repo root is two directories up.
-const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const PROJECT_DIR = repoPaths.REPO_ROOT;
 
 const PM2 = path.join(
 	PROJECT_DIR,
@@ -81,9 +80,8 @@ function runPm2(args, customOptions = {}) {
 }
 
 // 1. Force PM2 to start its daemon entirely detached from our terminal
-try {
-	runPm2(['ping'], { stdio: 'ignore' });
-} catch {}
+// (a ping nothing can run is no failure: runPm2 leaves the verdict to the start).
+runPm2(['ping'], { stdio: 'ignore' });
 
 // 2. Stop existing instance if running, then start fresh.
 try {

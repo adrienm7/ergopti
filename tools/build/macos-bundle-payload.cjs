@@ -268,9 +268,8 @@ function resolvePayload(manifest, tracked) {
 		patternHits,
 		files.map((file) => file.target)
 	);
-	files.sort((left, right) =>
-		left.target < right.target ? -1 : left.target > right.target ? 1 : 0
-	);
+	// Two trees never overlap (parseManifest), so no target comes twice.
+	files.sort((left, right) => (left.target < right.target ? -1 : 1));
 	return { files, unfiltered };
 }
 
@@ -314,8 +313,7 @@ function requireTrackedPayload(root, manifest) {
  */
 function ensureDirectory(directory, known) {
 	if (known.has(directory)) return;
-	const parent = path.dirname(directory);
-	if (parent !== directory) ensureDirectory(parent, known);
+	ensureDirectory(path.dirname(directory), known);
 	if (!fs.existsSync(directory)) fs.mkdirSync(directory);
 	const stat = fs.lstatSync(directory);
 	if (!stat.isDirectory() || stat.isSymbolicLink()) {

@@ -129,7 +129,6 @@ function sourceReceipt(repository, epoch) {
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 	}
 	const relative = `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${CLASS}.swift`;
-	if (!Object.hasOwn(sources, relative)) throw new Error('Numeric logger tests unavailable.');
 	const actual = [
 		...fs.readFileSync(path.join(repository, relative), 'utf8').matchAll(/\bfunc (test\w+)\(/g)
 	]

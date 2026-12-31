@@ -170,7 +170,7 @@ function receiveDrySelection(dry, selection, cohort) {
 
 	// The native dry owner emits one plan, not merely one matching plan among extras.
 	demand(
-		(dry.match(/^1\.\..*\r?$/gm) || []).length === 1,
+		dry.match(/^1\.\..*\r?$/gm).length === 1,
 		`${cohort.id}: dry selection has additional or malformed plans`
 	);
 }
@@ -525,7 +525,4 @@ async function main() {
 	// remains; no process/source/data paths are recursively removed by this helper.
 	process.exit(receipt.status === 'PASS' && !receiptError ? 0 : 1);
 }
-main().catch((error) => {
-	console.error(error);
-	process.exit(1);
-});
+main();
