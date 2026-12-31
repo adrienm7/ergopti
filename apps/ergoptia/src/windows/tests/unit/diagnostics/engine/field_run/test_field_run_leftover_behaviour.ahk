@@ -212,6 +212,24 @@ _FRSB_FindsInterrupted() {
 Test("field run: the latest untold in-app run is found with the step it stopped at (field-run-interrupted)",
 	_FRSB_FindsInterrupted)
 
+; The person is told of the run even when its folder refuses the mark.
+_FRSB_Unmarked() {
+	Folder := _FRSB_Folder()
+	try {
+		_FRSB_Run(Folder . "\results", "app-20260201T000000Z", "", 2)
+		Take := FieldRun_TakeInterruptedInApp.Bind(Folder)
+		AssertEqual("c", _LXO_With(_FieldRun_Publish, _CWRU_Throw.Bind("folder refused"), Take)["step"])
+		AssertContains(_ENR_Logged(),
+			"The interrupted field run app-20260201T000000Z could not be marked reported: folder refused")
+		AssertEqual("c", Take.Call()["step"], "an unmarked run is told again")
+		AssertEqual(0, Take.Call())
+		AssertEqual(0, _LXO_With(FSReadUtf8Exact, _CWRU_Throw.Bind("disk"), () => _FieldRun_ReadDocument("x")),
+			"a file that cannot be read is no document")
+	} finally DirDelete(Folder, true)
+}
+Test("field run: an interrupted run that cannot be marked is still told (field-run-interrupted-unmarked)",
+	_LEX_Isolated.Bind(_FRSB_Unmarked))
+
 _FRSB_TakeOnce() {
 	Folder := _FRSB_Folder()
 	try {

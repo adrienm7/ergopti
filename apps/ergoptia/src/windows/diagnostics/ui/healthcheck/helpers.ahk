@@ -262,7 +262,7 @@ _HealthCheck_System(Detailed, UptimeSec) {
 	if IsInteger(ProcessMemory)
 		System["process_memory"] := ProcessMemory
 	System["uptime"] := UptimeSec
-	System["elevated"] := A_IsAdmin ? true : false
+	System["elevated"] := A_IsAdmin
 	if Detailed {
 		Apps := _HealthCheck_Read("the open applications", _HealthCheck_RunningApps)
 		if (Apps is Array)
@@ -563,19 +563,13 @@ _HealthCheck_RecentIssueLimits() {
 _HealthCheck_ReadTail(Path, MaxBytes) {
 	if !FileExist(Path)
 		return 0
-	; UTF-8-RAW: positions are bytes and no byte order mark is skipped, so the
-	; offset below is exact and the parser sees the file as written
-	Handle := FileOpen(Path, "r", "UTF-8-RAW")
-	try {
-		Size := Handle.Length
-		Start := Max(0, Size - MaxBytes)
-		Handle.Pos := Start
-		Bytes := Buffer(Max(1, Size - Start))
-		Read := Handle.RawRead(Bytes, Size - Start)
-	} finally {
-		Handle.Close()
-	}
-	return Map("chunk", _HealthCheck_DecodeTail(Bytes, Read), "at_file_start", Start == 0)
+	Size := FileGetSize(Path)
+	Start := Max(0, Size - MaxBytes)
+	; Decoding stops at a NUL, which a power cut can leave in a log: it becomes a space
+	Tail := FSReadRange(Path, Start, Size - Start, true)
+	if !Tail["ok"]
+		throw Error("The end of " . Path . " could not be read.")
+	return Map("chunk", _HealthCheck_DecodeTail(Tail["buffer"], Size - Start), "at_file_start", Start == 0)
 }
 
 ; Decodes tail bytes as UTF-8. A read that began inside a sequence decodes its
@@ -584,7 +578,9 @@ _HealthCheck_ReadTail(Path, MaxBytes) {
 ; @param Length {Integer} Byte count.
 ; @returns {String}
 _HealthCheck_DecodeTail(Bytes, Length) {
-	return (Length > 0) ? StrGet(Bytes, Length, "UTF-8") : ""
+	if (Length <= 0)
+		return ""
+	return StrGet(Bytes, Length, "UTF-8")
 }
 
 ; Turns the tail of an errors file into its WARNING and ERROR entries: the AHK

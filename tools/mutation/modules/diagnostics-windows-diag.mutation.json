@@ -1,0 +1,4800 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/diagnostics/**/*.ahk"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{ergoptia.windows}/tests/meta/corpus/**/*.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Hkl := IsSet(KS_ResolveKeyboardLayout) ? KS_ResolveKeyboardLayout() : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the branch is for a build without the keyboard adapter; every driver build defines it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "_HealthCheck_Features(LlmSnapshotFn := 0, KeystatsSnapshotFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the LLM owner default is only asked for a Call method: 1 has none, as 0 has none, and the loaded owner is used either way"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "_HealthCheck_Features(LlmSnapshotFn := 0, KeystatsSnapshotFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the keystats owner default is only asked for a Call method: 1 has none, as 0 has none, and the loaded owner is used either way"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Current := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the value is only compared with 0: every negative means the entry is not listed"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "Failure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Failure is only tested with IsObject, false for both numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Wide := Buffer(Bytes, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every code unit of the buffer is written before it is read (Bytes is even)."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Idle := 0, Kernel := 0, User := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetSystemTimes overwrites all three; a failed call throws before any is read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Idle := 0, Kernel := 0, User := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetSystemTimes overwrites all three; a failed call throws before any is read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Idle := 0, Kernel := 0, User := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetSystemTimes overwrites all three; a failed call throws before any is read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Created := 0, Exited := 0, OwnKernel := 0, OwnUser := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetProcessTimes overwrites the values read; Created and Exited are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Created := 0, Exited := 0, OwnKernel := 0, OwnUser := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetProcessTimes overwrites the values read; Created and Exited are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Created := 0, Exited := 0, OwnKernel := 0, OwnUser := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetProcessTimes overwrites the values read; Created and Exited are never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Created := 0, Exited := 0, OwnKernel := 0, OwnUser := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetProcessTimes overwrites the values read; Created and Exited are never read.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "Seen[Row[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Seen is only queried with Has, which ignores the stored value."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Setting := Value.Get(\"setting\", 0), Kind := Value.Get(\"type\", 0), Text := Value.Get(\"value\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing member is refused by the String type check whatever the number.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Setting := Value.Get(\"setting\", 0), Kind := Value.Get(\"type\", 0), Text := Value.Get(\"value\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing member is refused by the String type check whatever the number.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Setting := Value.Get(\"setting\", 0), Kind := Value.Get(\"type\", 0), Text := Value.Get(\"value\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing member is refused by the String type check whatever the number.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Reason := Marker ? SubStr(First, Marker + StrLen(Specs[\"failure_marker\"])) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without the marker no rule of the shipped schema matches either text."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Value := Finish ? SubStr(Value, 1, Finish - 1) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text matches the integer grammar that follows."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "for Key in [\"state\", \"scope\", \"reason\", \"ms\"]",
+			"original": "\"scope\"",
+			"replacement": "\"\"",
+			"reason": "Scope is compared with the schema before projection and required after it; the enum rule keeps or drops it, never changes it."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Recent := Sections.Get(\"issues\", Map()).Get(\"recent_error_facts\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Recent is only used when it is a Map."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_RedactionContext(Overrides := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The effects only read Overrides when it is a Map."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Action[\"summary\"] := Document[\"summary\"]",
+			"original": "Action[\"summary\"] := Document[\"summary\"]",
+			"replacement": "",
+			"reason": "No report action reads the summary member of the action."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_DeliverWithoutWindow(Reason, Overrides := 0, VersionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both defaults are only used after a type or HasMethod check that 0 and 1 fail alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_DeliverWithoutWindow(Reason, Overrides := 0, VersionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both defaults are only used after a type or HasMethod check that 0 and 1 fail alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk",
+			"source": "if (Pending < _DayLog_BlockLines() && Index < Source.Length)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only changes the block size by one line; the collected text is identical.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 12
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 12
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 13
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 13
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 14
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 14
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 15
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 15
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 16
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 16
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 17
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 17
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 18
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 18
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 19
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 19
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "while (Stop > Last && (SubStr(Text, Stop, 1) == \".\" || SubStr(Text, Stop, 1) == \"-\"))",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Stop only reaches Last once every domain character was a dot or a dash, and the character at Last is the at sign, which ends the loop either way."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Dot := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is overwritten by the first dot, and without one both 0 and 1 are below the two a domain needs."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Escapes := SubStr(Text, Index, 1) == \"\\\" && Index < StrLen(Text)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only a backslash ending the text differs: the value then reads one past the end, and both the value and what follows it are clipped to the same text."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Quote := (First > 1) ? SubStr(Text, First - 1, 1) : \"\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "SubStr at position 0 returns an empty string, which is no quote, as the empty default is not."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Quote := (First > 1) ? SubStr(Text, First - 1, 1) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The next line turns any character that is no quote into the empty string, the default included."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "while (Stop + 1 <= StrLen(Text) && !_Redact_CharIs(Text, Stop + 1, \"name_end_line\")",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A name the text ends before its quote then runs past the end: the name and what follows it are clipped to the same text, and the next search beyond it finds nothing.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "if (Code >= 0xD800 && Code <= 0xDBFF && Index < Len) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "With the high surrogate last, the low half is read past the end: an empty string whose Ord is 0, outside the low range, so the replacement character follows as before."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "Low := Ord(SubStr(Text, Index + 1, 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Ord reads the first code point of the two characters; they only form one when the first is a high surrogate, which is outside the low range as it is alone.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "Out := \"\"",
+			"original": "Out := \"\"",
+			"replacement": "",
+			"reason": "A code point always has at least one byte, and AutoHotkey v2 appends to an unset local as to an empty string.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "Query := \"\"",
+			"original": "Query := \"\"",
+			"replacement": "",
+			"reason": "The template parameter is always first, and AutoHotkey v2 appends to an unset local as to an empty string."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "Kept := \"\"",
+			"original": "Kept := \"\"",
+			"replacement": "",
+			"reason": "At least one line is kept, and AutoHotkey v2 appends to an unset local as to an empty string.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "RegExReplace(Encoded, \"[^A-Za-z0-9\\-._~]\", \"\", &Count)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the count of replaced characters is read; the replaced text is thrown away."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "IssueLink_BuildUrl(Templates, Repository, TemplateId, Values, Notes := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The notes are only read when they are a Map, which 1 is no more than 0."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "RedirectMax := HasRedirect ? Templates[\"max_redirect_bytes\"] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The redirect budget is only read when the templates define it."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": ": 3 * UrlRoom",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Without a redirect budget a value's encoded form grows at most five thirds when encoded again, so neither three nor four times the URL room ever binds."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "PrefixBytes := Map(0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Key 1 is written at the first line before any read, and key 0 is never read: a count of 0 is skipped before its cost.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "PrefixBytes := Map(0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Key 0 is never read: a count of 0 is skipped before its cost.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "BestOpen := false",
+			"original": "BestOpen := false",
+			"replacement": "",
+			"reason": "The flag is only read once a line fits, and the same branch that sets the count sets it."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "BestOpen := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is only read once a line fits, and the same branch that sets the count sets it."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "if (Count < 1)",
+			"original": "(Count < 1)",
+			"replacement": "(false)",
+			"reason": "A count of 0 only occurs at the first line, while the best count is still 0: keeping 0 lines changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Code := Ord(SubStr(Text, Index, 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Two characters only change the code read when they are a surrogate pair, and both the pair's code point and its high surrogate are non-ASCII codes other than the ellipsis, which every class treats alike."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return Alphanumeric || InStr(\"._~+/=-\", Chr(Code), true) > 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The bearer symbols hold no letter, so a case-insensitive search finds the same characters."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return Alphanumeric || Code >= 0x80 || InStr(\"._%+-\", Chr(Code), true) > 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The e-mail symbols hold no letter, so a case-insensitive search finds the same characters."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Seen[Spelling] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "if InStr(Text, Pass.Needle, Pass.Folded ? false : true)",
+			"original": "InStr(Text, Pass.Needle, Pass.Folded ? false : true)",
+			"replacement": "(true)",
+			"reason": "The search only skips a pass that would find nothing: replacing an absent needle returns the text unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Known[_Redact_AsciiLower(Name)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "if (ConfigDir != \"\")",
+			"original": "(ConfigDir != \"\")",
+			"replacement": "(true)",
+			"reason": "An empty directory has no spelling, so adding its passes adds none.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "if (ConfigDir != \"\")",
+			"original": "(ConfigDir != \"\")",
+			"replacement": "(true)",
+			"reason": "An empty directory stays empty through the home pass and has no spelling, so adding its passes adds none.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "static Count := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only differences of the count are read: the driver adds to it and its readers compare two readings."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "Anchor := Parts[1] . Parts[2] . Parts[3] . \"120000\"",
+			"original": "\"120000\"",
+			"replacement": "\"\"",
+			"reason": "without an hour the anchor is midnight, and AutoHotkey's DateAdd and FormatTime count days in plain calendar time, so no date moves"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "Set.CaseSense := true",
+			"original": "Set.CaseSense := true",
+			"replacement": "",
+			"reason": "a new Map is case sensitive already"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "Set[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the set is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "while Position >= 1 && StrCompare(Selected[Position][\"archive\"], Entry[\"archive\"], true) > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "two entries share an archive name only when one name is listed twice in one folder: the two are then the same entry, in either order"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "First := {Rule: \"\", At: 0}",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the rule is only read once a marker was found, and that assignment replaces the whole object"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "if Found && (!First.At || Found < First.At)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "two rules never match at one place: no shipped marker is the start of another, and each is listed once"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "LogExport_ScrubLine(Line, &Withheld := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the default stands for an output nobody asked for: both paths write the flag before the function returns"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "Following := _LogExport_FirstMarker(Line, Keep + 1).At",
+			"original": "+",
+			"replacement": "-",
+			"reason": "no shipped marker starts with the last characters of a marker that has a cut, so a search starting two characters earlier finds the same one"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "if CutAt && (!Following || Following >= CutAt)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "no shipped marker starts where a cut does: none begins with a cut's text, so the two places are never equal"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "Out := \"\", Position := 1, Key := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the key is only compared with active_title, which neither text is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "while Found := InStr(Text, '\"', true, Position) {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle is a double quote, which has no case"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "if SubStr(Text, -1) == \"`n\" && Out.Length > 0 && Out[Out.Length] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a list of one line never holds an empty one here: the second line was dropped after a withheld record, whose own line is not empty"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_export.ahk",
+			"source": "loop files, Dir . \"*\", \"F\" {",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "files only is what a file loop lists without a mode"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_export.ahk",
+			"source": "if (Downloads != \"\" && DirExist(Downloads))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty Downloads path then reaches the folder test beside it, which no empty path passes"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_export.ahk",
+			"source": "if (Desktop == \"\" || !DirExist(Desktop))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty Desktop path then reaches the folder test beside it, which no empty path passes"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_export.ahk",
+			"source": "LogExport_Command(Seams := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the seams are only read when they are a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_export.ahk",
+			"source": "Seams.Get(\"flush_ports\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the logger only reads its ports when they are a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_export.ahk",
+			"source": "Partial := \"\"",
+			"original": "Partial := \"\"",
+			"replacement": "",
+			"reason": "it is the last statement that can fail in this block: no handler reads the variable after it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_export.ahk",
+			"source": "Partial := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is the last statement that can fail in this block: no handler reads the variable after it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_export.ahk",
+			"source": "if (Partial != \"\" && FileExist(Partial)) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty path then reaches the file test beside it, which no empty path passes"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_export.ahk",
+			"source": "if (Staging != \"\" && DirExist(Staging)) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty path then reaches the folder test beside it, which no empty path passes"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_export.ahk",
+			"source": "Staging := \"\", Partial := \"\", Final := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "the final name is only read once the archive's name was given to it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "_ErgoptiFatalInputCleanup(ReleaseSyntheticFn := 0, CapsLedSyncFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the release is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "_ErgoptiFatalInputCleanup(ReleaseSyntheticFn := 0, CapsLedSyncFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the LED refresh is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "if IsObject(CapsLedSyncFn) {",
+			"original": "IsObject(CapsLedSyncFn)",
+			"replacement": "(true)",
+			"reason": "without a function the call raises inside its own try, and the LED stays reported as not refreshed"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "nothing runs after ExitApp: the thread ends there even when an exit handler refuses the exit"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "try Site := (IsObject(Exc) && Exc.HasProp(\"What\")) ? String(Exc.What) : \"\"",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "a value that is no object has no What, and an object without one raises inside the try, which leaves the site empty"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "\"os_arch\", A_Is64bitOS ? \"64 bits\" : \"32 bits\",",
+			"original": "\"32 bits\"",
+			"replacement": "\"\"",
+			"reason": "the driver is a 64-bit program, which a 32-bit Windows cannot run"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "\"ahk_bitness\", A_PtrSize = 8 ? \"64-bit\" : \"32-bit\",",
+			"original": "\"32-bit\"",
+			"replacement": "\"\"",
+			"reason": "no build of the driver is a 32-bit process"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "if ReleaseDedup",
+			"original": "ReleaseDedup",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "without a release the call raises inside its own try and nothing is released"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "_ErgoptiDeferredCrashReport(Exc, ReleaseDedup := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "calling 1 raises inside its own try, so nothing is released, as with 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "if ReleaseDedup",
+			"original": "ReleaseDedup",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "without a release the call raises inside its own try and nothing is released"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk",
+			"source": "if ReleaseDedup",
+			"original": "ReleaseDedup",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "without a release the call raises inside its own try and nothing is released"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "ErrorType  := \"\"",
+			"original": "ErrorType  := \"\"",
+			"replacement": "",
+			"reason": "Type answers for every value, so the next assignment always happens"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "ErrorType  := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Type answers for every value, so the next assignment always happens"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "HC := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the result is only used when it is a Map, which neither text is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "if IsSet(_HealthCheckStartMs)",
+			"original": "IsSet(_HealthCheckStartMs)",
+			"replacement": "(true)",
+			"reason": "reading the unset start raises inside the same try, which leaves the uptime at -1"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "CrashReport_Save(Report, WriterFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the writer is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "_CrashReport_ReservedPaths()[FName] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the path is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "Loop Files Dir . \"*.json\", \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "files only is what a file loop lists without a mode"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "for _, Line in StrSplit(Sort(RTrim(Keys, \"`n\")), \"`n\") {",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the last line feed then adds one empty line after every name, past the last one that can expire"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "Name := \"\", Total := 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the first processor replaces the name, and without one the function raises"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "_CrashReport_SysInfo(Hardware := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the section is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "Info[\"os_arch\"]  := A_Is64bitOS ? \"64 bits\" : \"32 bits\"",
+			"original": "\"32 bits\"",
+			"replacement": "\"\"",
+			"reason": "the driver is a 64-bit program, which a 32-bit Windows cannot run"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "MemStatus := Buffer(64, 0)",
+			"original": "64",
+			"replacement": "65",
+			"reason": "the call is told the size 64 by the next line, and only bytes 8 to 24 are read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "MemStatus := Buffer(64, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the size is written before the call, and the call writes every byte read after it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
+			"source": "Info[\"ahk_bitness\"] := (A_PtrSize = 8) ? \"64-bit\" : \"32-bit\"",
+			"original": "\"32-bit\"",
+			"replacement": "\"\"",
+			"reason": "no build of the driver is a 32-bit process"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_report.ahk",
+			"source": "if (Value is Integer)",
+			"original": "(Value is Integer)",
+			"replacement": "(false)",
+			"reason": "an integer then reaches the last lines, which write it with the same String call and never find it empty"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_report.ahk",
+			"source": "while (Index >= 1 && StrCompare(Keys[Index], Current, true) > 0) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "two equal keys are the same text, in either order"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_report.ahk",
+			"source": "Longest := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a fence has at least three backticks, so a longest run of 0 or 1 gives the same one"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_report.ahk",
+			"source": "Fence := \"\"",
+			"original": "Fence := \"\"",
+			"replacement": "",
+			"reason": "the loop runs at least three times, and AutoHotkey v2 appends to an unset local as to an empty string"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_policy.ahk",
+			"source": "Seen[Signature] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "only the presence of the signature is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_policy.ahk",
+			"source": "Seen[Signature] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "only the presence of the signature is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_report.ahk",
+			"source": "global ERROR_REPORT_KINDS := Map(\"error\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the kind is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_report.ahk",
+			"source": "if !ERROR_REPORT_KINDS.Has(Err.Get(\"kind\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a known kind"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_report.ahk",
+			"source": "if !(Err.Get(Field, 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number is a string, so a missing field is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_report.ahk",
+			"source": "if !(Err.Get(\"recent\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number is an array, so missing recent lines are refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/log_export.ahk",
+			"source": "if SubStr(Text, -1) == \"`n\" && Out.Length > 0 && Out[Out.Length] == \"\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the text holds no NUL by then, so one that ends with a line feed always yields its first line, which is never dropped: the list is not empty"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "\"source_sha\", SourceSha, \"architecture\", A_PtrSize == 8 ? \"x64\" : \"x86\",",
+			"original": "\"x86\"",
+			"replacement": "\"\"",
+			"reason": "no build of the driver is a 32-bit process"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "DiagSnapshot_ResidentObservations(Contract := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the contract is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "Flow := IsSet(_LLM_ManagedBootstrap) ? _LLM_ManagedBootstrap : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the owner is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "Target := Record.Get(\"target\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the target is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "if (Path == \"\" || Home == \"\")",
+			"original": "(Path == \"\" || Home == \"\")",
+			"replacement": "(false)",
+			"reason": "without a path or a home the prefix test below fails or its own guard skips it, and the path is returned as it is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "if (Path == \"\" || Home == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "an empty path is then compared with the home folder, which it is not, and returned as it is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "if (Path == \"\" || Home == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "an empty home is then skipped by the second guard, and the path is returned as it is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "if (Path == \"\" || Home == \"\")",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "a path or a home that is empty alone then reaches the prefix test, which an empty path fails and an empty home skips"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "Pointer := InStr(FileExist(Dir . \"\\.git\"), \"D\") ? \"\" : _DiagSnapshot_ReadTrimmed(Dir . \"\\.git\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a gitdir pointer"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "What := Error(\"\", Offset - 1).What",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the message of the error is never read, only the name of its caller"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "Info := Buffer(48, 0)",
+			"original": "48",
+			"replacement": "49",
+			"reason": "the call fills the structure it is given, and only its first two bytes are read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "Info := Buffer(48, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the call writes the two bytes that are read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "Values[\"arch\"] := DiagSnapshot_NativeArchitecture() . (A_PtrSize == 8 ? \"\" : \" (32-bit process)\")",
+			"original": "\" (32-bit process)\"",
+			"replacement": "\"\"",
+			"reason": "no build of the driver is a 32-bit process"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "Values := DiagSnapshot_Collect(\"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the boot duration is not one of the names of this line"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk",
+			"source": "Parts := \"\"",
+			"original": "Parts := \"\"",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "eleven names always follow, and AutoHotkey v2 appends to an unset local as to an empty string"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "return Buffer(Bytes, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "StrPut then writes the whole buffer, its last zero included"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "one expression reads the list after it, and an interruption just before that expression is as possible with the call as without"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "the thread is critical already, from the same call three lines above that nothing leaves between the two"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"handle\", 0,",
+			"original": "\"handle\"",
+			"replacement": "\"\"",
+			"reason": "the entry is written by its own name before it is first read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"handle\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the entry is written again before it is first read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"cleanup_queued\", false)",
+			"original": "\"cleanup_queued\"",
+			"replacement": "\"\"",
+			"reason": "a missing entry is read as false, the value it was given"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "_CrashReportWorkerClaim(OwnerId, ExpectedOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the expected owner is only compared when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Callback := Owner.Get(\"deadline_callback\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Owner[\"deadline_callback\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Task := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "FirstExpiry := false",
+			"original": "FirstExpiry := false",
+			"replacement": "",
+			"reason": "it is only read when a task was taken, and the same branch sets both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "FirstExpiry := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "it is only read when a task was taken, and the same branch sets both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "|| !IsObject(Owner.Get(\"deadline_callback\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "if !A_IsSuspended && IsObject(Owner.Get(\"task\", 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Callback := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Callback := Owner.Get(\"deadline_callback\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Owner := 0",
+			"original": "Owner := 0",
+			"replacement": "",
+			"reason": "every path that reads the owner sets it first; the others return from the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Phase := \"\"",
+			"original": "Phase := \"\"",
+			"replacement": "",
+			"reason": "every path that reads the phase sets it first; the others return from the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Phase := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "every path that reads the phase sets it first; the others return from the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Cancelled := false",
+			"original": "Cancelled := false",
+			"replacement": "",
+			"reason": "every path that reads the flag sets it first; the others return from the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Cancelled := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every path that reads the flag sets it first; the others return from the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Owner[\"task\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "&& IsObject(Owner.Get(\"task\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "if IsObject(Owner.Get(\"task\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Owner[\"task\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Task := Owner.Get(\"task\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "SetTimer(Owner[\"deadline_callback\"], -Owner[\"primary_budget_ms\"])",
+			"original": "-",
+			"replacement": "",
+			"reason": "the first tick replaces the timer by its own single retry, and every other end of the primary cancels it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"options\", ResolvedOptions, \"phase\", \"\", \"attempt\", 0, \"task\", 0,",
+			"original": "\"phase\"",
+			"replacement": "\"\"",
+			"reason": "the first attempt writes the phase before anything reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"options\", ResolvedOptions, \"phase\", \"\", \"attempt\", 0, \"task\", 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the first attempt writes the phase before anything reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"options\", ResolvedOptions, \"phase\", \"\", \"attempt\", 0, \"task\", 0,",
+			"original": "\"task\"",
+			"replacement": "\"\"",
+			"reason": "a missing task is read as 0, the value it was given"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"options\", ResolvedOptions, \"phase\", \"\", \"attempt\", 0, \"task\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"cancel_requested\", false,",
+			"original": "\"cancel_requested\"",
+			"replacement": "\"\"",
+			"reason": "a missing entry is read as false, the value it was given"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"deadline_expired\", false, \"deadline_busy\", false)",
+			"original": "\"deadline_busy\"",
+			"replacement": "\"\"",
+			"reason": "a missing entry is read as false, the value it was given"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk",
+			"source": "Block := \"\"",
+			"original": "Block := \"\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "AutoHotkey v2 appends to an unset local as to an empty string, and a log without a line never reads the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk",
+			"source": "static State := Map(\"snapshot\", 0, \"result\", 0)",
+			"original": "\"snapshot\"",
+			"replacement": "\"\"",
+			"reason": "the snapshot is only read once a result was retained, and both are written together"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk",
+			"source": "static State := Map(\"snapshot\", 0, \"result\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the snapshot is only read once a result was retained, and both are written together"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk",
+			"source": "static State := Map(\"snapshot\", 0, \"result\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the result is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk",
+			"source": "if (Path == \"\" || !FileExist(Path))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty path then reaches the file test beside it, which no empty path passes"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk",
+			"source": "HealthCheck_DayLogPrepare(Snapshot, Config, Context, Reader := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the reader is only used when it is a function, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "&& Abs(Number(Text)) < 1.7e308",
+			"original": "1.7e308",
+			"replacement": "1.7e+308",
+			"reason": "both are the same number"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "if !(SubStr(Value, 1, StrLen(Prefix)) == Prefix) || (Suffix != \"\" && !(SubStr(Value, -StrLen(Suffix)) == Suffix))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without a suffix the comparison beside it holds: the last zero characters are an empty text"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "First := Entry is String ? StrSplit(Entry, [\"`r\", \"`n\"])[1] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text holds the owner or a message a rule starts with"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Event := 0, Candidate := Reason",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the event is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "if Candidate != \"\" && RegExMatch(SubStr(Candidate, StrLen(Rule[\"message_prefix\"]) + 1), \"^[a-z0-9_]+\", &Found)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty candidate then reaches the pattern beside it, which needs one character"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Policy := Schema.Get(\"share_policy\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Sections := Snapshot.Get(\"sections\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Issues := Sections is Map ? Sections.Get(\"issues\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Issues := Sections is Map ? Sections.Get(\"issues\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Driver := Snapshot.Get(\"driver\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is one of the three drivers"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Safe[\"sections\"][\"issues\"][\"recent_error_facts\"] := HealthCheck_RecentErrorFacts(Issues.Get(\"recent\", 0), Issues.Get(\"recent_source\", \"unavailable\"), Schema)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the lines are only read when they are an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Safe[\"sections\"][\"issues\"][\"recent_error_facts\"] := HealthCheck_RecentErrorFacts(Issues.Get(\"recent\", 0), Issues.Get(\"recent_source\", \"unavailable\"), Schema)",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "a source that is neither of the two known ones is reported as unavailable"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Id := Spec[\"id\"], Expected[Id] := true, Row := Results.Get(Id, 0)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the check is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Id := Spec[\"id\"], Expected[Id] := true, Row := Results.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "if !(Row is Map) || !(Row.Get(\"scope\", \"\") == Spec[\"scope\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a scope of the schema, so a row without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "for Key in [\"state\", \"scope\", \"reason\", \"ms\"]",
+			"original": "\"reason\"",
+			"replacement": "\"\"",
+			"reason": "every reason a kept row can hold is compared below with the one its check allows"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "State := Row.Get(\"state\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a row without a state was refused above, so the default is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "if !(State == \"not_run\") || !(Row.Get(\"reason\", \"\") == Spec[\"reason\"]) || Row.Has(\"ms\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a reason of the schema, so a row without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "} else if Row.Has(\"ms\") || (State == \"cancelled\" ? Row.Has(\"reason\") : !(Row.Get(\"reason\", \"\") == \"opt_in_required\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the accepted reason, so a row without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "for Key in StrSplit(RTrim(Sort(Keys, \"C\"), \"`n\"), \"`n\")",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the empty text after the last line feed is then skipped by the test below"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "if Key != \"\"",
+			"original": "Key != \"\"",
+			"replacement": "(true)",
+			"reason": "the list ends without a line feed and no key is empty, so no line is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "if Value is Integer",
+			"original": "Value is Integer",
+			"replacement": "(false)",
+			"reason": "an integer equals its floor, and the next branch writes it the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": ". _HCShare_FieldText(Schema, Data[Id], Field.Get(\"type\", \"\")))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a type with a rule, so the value is written the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Lines := _HCShare_FieldLines(Schema, Specs[\"issues\"], Sections.Get(\"issues\", 0), Safe[\"driver\"])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Developer := Sections.Get(\"developer\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "DayLog := Safe.Get(\"day_log_attachment\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Probe := Safe.Get(\"probes\", Map()).Get(\"configuration\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "_HCShare_Group(Out, L(\"healthcheck.section.\" . Id), _HCShare_FieldLines(Schema, Specs[Id], Sections.Get(Id, 0), Safe[\"driver\"]))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Strings := Schema.Get(\"export_strings\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Raw := (Snapshot is Map && Snapshot.Get(\"sections\", 0) is Map) ? Snapshot[\"sections\"].Get(\"versions\", Map()) : Map()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "if !(Key == \"cleanup\" && Probe.Get(\"cleanup\", \"\") == \"settled\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the settled state, so a probe without a cleanup keeps its fact list"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "if (Probe is Map) && Probe.Get(\"state\", \"\") != \"ok\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the ok state"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "RawCommit := Raw.Get(\"commit\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text ends with the mark of a checkout"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "if Raw.Get(\"ergopti_version\", \"\") == \"local\" || FromGit",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the version of a source run"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "_HCReport_Effects(Overrides := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "_HCReport_SaveAndReveal(Effects, Paths, Name, Text, LogFile := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Path := _HCReport_SaveAndReveal(Effects, Paths, Action[\"name\"], Text, Action.Get(\"day_log_file\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_PerformAction(Action, Paths, Config, Overrides := 0, Snapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_PerformAction(Action, Paths, Config, Overrides := 0, Snapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Action[\"text\"], Action.Get(\"day_log_file\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_ReportBug(Overrides := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_ReportFieldRun(Line, Text, Overrides := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_SuggestFeature(Overrides := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Url := IssueLink_BuildUrl(Config[\"templates\"], Config[\"repository\"], \"bug\", Fields, Action.Get(\"notes\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the notes are only used when they are a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Action[\"text\"] := Document[\"text\"]",
+			"original": "Action[\"text\"] := Document[\"text\"]",
+			"replacement": "",
+			"reason": "the two texts were just found identical"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Action[\"text\"] := Document[\"text\"]",
+			"original": "\"text\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the action already holds the identical text, and nothing reads the other entry"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Action[\"summary\"] := Document[\"summary\"]",
+			"original": "\"summary\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "no report action reads the summary of the action"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "\"fields\", Document[\"fields\"]), Snapshot[\"sections\"][\"paths\"], Config, Overrides, Snapshot)",
+			"original": "\"fields\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the action rebuilds the fields from the snapshot before it reads them"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Rules := Config[\"redaction\"]",
+			"original": "Rules := Config[\"redaction\"]",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "nothing reads the variable"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Out := \"\"",
+			"original": "Out := \"\"",
+			"replacement": "",
+			"reason": "twelve lines follow, and AutoHotkey v2 appends to an unset local as to an empty string"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "global HC_FOLDER_IDS := Map(\"config_dir\", true, \"logs_dir\", true, \"crash_dir\", true, \"diagnostics_dir\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "only the presence of the folder is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "global HC_FOLDER_IDS := Map(\"config_dir\", true, \"logs_dir\", true, \"crash_dir\", true, \"diagnostics_dir\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "only the presence of the folder is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "global HC_FOLDER_IDS := Map(\"config_dir\", true, \"logs_dir\", true, \"crash_dir\", true, \"diagnostics_dir\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "only the presence of the folder is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "global HC_FOLDER_IDS := Map(\"config_dir\", true, \"logs_dir\", true, \"crash_dir\", true, \"diagnostics_dir\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "only the presence of the folder is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "\"app_dir\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the folder is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "Ids[Field[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the path is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "if StrLen(Name) <= StrLen(Prefix) + StrLen(Suffix)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "a name of exactly both lengths has an empty middle, which the last line refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "Action := Message.Get(\"action\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is an action, so a message without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "Enabled := Message.Get(\"enabled\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a whole number, so a missing switch is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "Given := Message.Get(\"fields\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a Map, so missing fields are refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "Allowed[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the field is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "Id := Message.Get(\"id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither text is a path the schema offers"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "Id := Message.Get(\"id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "neither text is a permission the schema offers"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "Entry := (Id is String) ? Permissions.Get(Id, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither text is a Map, so an unknown permission is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "Entry := (Id is String) ? Permissions.Get(Id, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "neither text is a Map, so an id that is no text is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk",
+			"source": "if Value != Value || Abs(Value) > 1.7e308",
+			"original": "1.7e308",
+			"replacement": "1.7e+308",
+			"reason": "both are the same number"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk",
+			"source": "Add(Path, Found[\"value\"], 0, Feature[\"default\"][Key])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the choices are only used when they are an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk",
+			"source": "Add(Feature[\"path\"], Found[\"value\"], Feature.Get(\"enum_values\", 0), Feature[\"default\"])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the choices are only used when they are an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk",
+			"source": "for Path in StrSplit(RTrim(Sort(Keys, \"C\"), \"`n\"), \"`n\") {",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the empty text after the last line feed is then skipped by the test below"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk",
+			"source": "} else if InStr(Attributes, \"D\") {",
+			"original": "InStr(Attributes, \"D\")",
+			"replacement": "(false)",
+			"reason": "a folder read as a file gives a refusal or raises, and both end in the same unreadable state"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk",
+			"source": "Content := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the content is only parsed when it is a text, which neither is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk",
+			"source": "HealthCheck_ConfigurationProbe(Schema, Overrides := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk",
+			"source": "HealthCheck_CompleteConfiguration(Snapshot, Schema, Overrides := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "if (Path == \"\")",
+			"original": "(Path == \"\")",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "SplitPath of an empty path gives an empty folder"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "if (Path == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "SplitPath of an empty path gives an empty folder"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Versions[\"runtime\"] := \"AutoHotkey \" . A_AhkVersion . \" \" . ((A_PtrSize = 8) ? \"64-bit\" : \"32-bit\")",
+			"original": "\"32-bit\"",
+			"replacement": "\"\"",
+			"reason": "no build of the driver is a 32-bit process"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "MemStatus := Buffer(64, 0)",
+			"original": "64",
+			"replacement": "65",
+			"reason": "the call is told the size 64 by the next line, and only bytes 8 to 24 are read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "MemStatus := Buffer(64, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the size is written before the call, and the call writes every byte read after it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Counters := Buffer(Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the size is written before the call, and the call writes every byte read after it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Name := Buffer(85 * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the call writes the name with its final zero, where the reading stops"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Seen[Info[\"appId\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the name is asked, never its value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "_HealthCheck_Input(HookHealthFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "_HealthCheck_Unavailable(Unavailable := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the list is only used when it is an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "_HealthCheck_LlmOwner(SnapshotFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "_HealthCheck_Ai(SnapshotFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Chars := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the call writes the length, and when it fails the second call fails too, with the same empty name"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Name := Buffer(Chars * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "the call is told the length in characters, and the reading stops at the final zero"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Name := Buffer(Chars * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the call writes the name with its final zero, where the reading stops"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": ", \"UInt*\", &Chars, \"Int\") < 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the call never answers 0 for a name whose length it just gave"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": ", \"UInt*\", &Chars, \"Int\") < 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the call never answers 0 for a name whose length it just gave"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "if (Count = 0)",
+			"original": "(Count = 0)",
+			"replacement": "(false)",
+			"reason": "the list then asked for has no room, which is the same count asked again, and gives no device"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "List := Buffer(Count * Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only the entries the call wrote are read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "if Issues.Length <= MaxLines",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "exactly the limit is then copied one by one into the same list"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "static Loaded := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Data := JsonParse(FileRead(Path, \"UTF-8\"))",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "the shipped file is plain ASCII, which every code page reads the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Text := StrReplace(StrReplace(Text, \"`r`n\", \"`n\"), \"`r\", \"`n\")",
+			"original": "\"`r`n\"",
+			"replacement": "\"\"",
+			"reason": "each line then ends with one more empty line, which is skipped"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "if (Entries.Length <= MaxEntries)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "exactly the limit is then copied one by one into the same list"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Tail := (ErrorsPath != \"\") ? _HealthCheck_ReadTail(ErrorsPath, Limits[\"tail_max_bytes\"]) : 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty path then reaches the file test of the reader, which no empty path passes"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Tail := (ErrorsPath != \"\") ? _HealthCheck_ReadTail(ErrorsPath, Limits[\"tail_max_bytes\"]) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "FirstFailure := 0, PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "global _HC_Collection := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the session is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "Id := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes all sixteen bytes, and a refusal stops before any is read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "Hex := \"\"",
+			"original": "Hex := \"\"",
+			"replacement": "",
+			"reason": "sixteen bytes follow, and AutoHotkey v2 appends to an unset local as to an empty string"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "this.Gui := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "this.Task := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "throw Error(\"Diagnostic worker launch refused.\")",
+			"original": "\"Diagnostic worker launch refused.\"",
+			"replacement": "\"\"",
+			"reason": "the handler writes its own line and never reads the message"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "Write(Name, Value, StageFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the stage recorder is only used when it can be called, which 1 cannot either"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "SkipGuided(StageFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the stage recorder is only used when it can be called, which 1 cannot either"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "throw Error(\"Diagnostic progress payload exceeded its contract.\")",
+			"original": "\"Diagnostic progress payload exceeded its contract.\"",
+			"replacement": "\"\"",
+			"reason": "the handler writes its own line and never reads the message"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "throw Error(\"Foreign diagnostic progress refused.\")",
+			"original": "\"Foreign diagnostic progress refused.\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the handler writes its own line and never reads the message"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "throw Error(\"Diagnostic archive error exceeded its bound.\")",
+			"original": "\"Diagnostic archive error exceeded its bound.\"",
+			"replacement": "\"\"",
+			"reason": "the handler writes its own line and never reads the message"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !(Value is Map) || Value.Get(\"session_id\", \"\") != this.Id || Value.Get(\"schema_version\", 0) != 1",
+			"original": "!(Value is Map) || Value.Get(\"session_id\", \"\") != this.Id || Value.Get(\"schema_version\", 0) != 1",
+			"replacement": "(false)",
+			"reason": "AcceptProgress refuses the same values in the next statement, with the same outcome"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !(Value is Map) || Value.Get(\"session_id\", \"\") != this.Id || Value.Get(\"schema_version\", 0) != 1",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "AcceptProgress refuses the same values in the next statement, with the same outcome"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !(Value is Map) || Value.Get(\"session_id\", \"\") != this.Id || Value.Get(\"schema_version\", 0) != 1",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "AcceptProgress refuses the same values in the next statement, with the same outcome"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !(Value is Map) || Value.Get(\"session_id\", \"\") != this.Id || Value.Get(\"schema_version\", 0) != 1",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "AcceptProgress refuses the same values in the next statement, with the same outcome"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !(Value is Map) || Value.Get(\"session_id\", \"\") != this.Id || Value.Get(\"schema_version\", 0) != 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "AcceptProgress refuses the same values in the next statement, with the same outcome"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !(Value is Map) || Value.Get(\"session_id\", \"\") !== this.Id || !(Value.Get(\"schema_version\", 0) is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the session's identity, so a progress without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !(Value is Map) || Value.Get(\"session_id\", \"\") !== this.Id || !(Value.Get(\"schema_version\", 0) is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing version is refused by the comparison of the next line"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !this.Contains([\"collecting\", \"guided\", \"failed\", \"completed\"], Value.Get(\"phase\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a phase, so a progress without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "Rows := Value.Get(\"results\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number is an array, so missing rows are refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !(Rows is Array) || !(Value.Get(\"completed\", -1) is Integer) || Value[\"completed\"] != Rows.Length",
+			"original": "-",
+			"replacement": "",
+			"reason": "a missing count passes this type test as any number does, and reading it then raises"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !(Rows is Array) || !(Value.Get(\"completed\", -1) is Integer) || Value[\"completed\"] != Rows.Length",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a missing count passes this type test as any number does, and reading it then raises"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "|| !(Value.Get(\"total\", 0) is Integer) || Value.Get(\"total\", 0) != this.Contract[\"checks\"].Length || Rows.Length > Value[\"total\"]",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a missing total passes this type test as any number does, and the comparison beside it refuses it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "|| !(Value.Get(\"total\", 0) is Integer) || Value.Get(\"total\", 0) != this.Contract[\"checks\"].Length || Rows.Length > Value[\"total\"]",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the contract lists more than one check, so a missing total differs from their number as 0 and as 1"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if !(Row is Map) || !this.Contains(this.Contract[\"checks\"], Row.Get(\"id\", \"\")) || Seen.Has(Row[\"id\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a check of the contract, so a row without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "|| !this.Contains(this.Contract[\"statuses\"], Row.Get(\"status\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a status of the contract, so a row without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "|| !this.Contains(this.Contract[\"evidence_classes\"], Row.Get(\"evidence_class\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is an evidence class of the contract, so a row without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "&& Ack.Get(\"session_id\", \"\") == this.Id && (Ack.Get(\"archive_committed\", false) is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the session's identity, so a receipt without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "&& Ack.Get(\"session_id\", \"\") == this.Id && (Ack.Get(\"archive_committed\", false) is Integer)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a missing flag passes this type test as any number does, and the comparison of the next line refuses it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "&& Ack.Get(\"bytes\", 0) <= this.Contract[\"max_archive_bytes\"] && RegExMatch(Ack.Get(\"sha256\", \"\"), \"D)^[0-9a-f]{64}$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a digest, so a receipt without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if Failure is Map && Failure.Get(\"session_id\", \"\") == this.Id && Failure.Get(\"reason\", \"\") == \"archive_creation_failed\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither text is the session's identity"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if Failure is Map && Failure.Get(\"session_id\", \"\") == this.Id && Failure.Get(\"reason\", \"\") == \"archive_creation_failed\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "neither text is the reason looked for"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if _HC_Collection != this",
+			"original": "_HC_Collection != this",
+			"replacement": "(false)",
+			"reason": "the same comparison is made again before anything is sent"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "FirstFailure := 0, PreviousCritical := Critical(\"On\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the first failure is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "if this.Terminal || this.Cancelled || IsObject(this.Gui) || this.Result.Get(\"phase\", \"\") != \"guided\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the guided phase"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "HealthCheck_StartProbes(Epoch, Schema, Publish, LocalOnly := false, Overrides := 0, CurrentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "_HC_ProbeFinish(Run, Id, Started, Result, Sections := 0, NowTick := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "_HC_ProbeSend(Run, Id, Url, Headers, TimeoutMs, Interpret, Started, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Request := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "CreateFn := Port is Map ? Port.Get(\"create_http\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "CreateFn := Port is Map ? Port.Get(\"create_http\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "throw Error(\"The exact managed diagnostics request refused dispatch.\")",
+			"original": "\"The exact managed diagnostics request refused dispatch.\"",
+			"replacement": "\"\"",
+			"reason": "the handler writes its own line and never reads the message"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "ArmFn := Port is Map ? Port.Get(\"arm_poll\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "ArmFn := Port is Map ? Port.Get(\"arm_poll\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "_HC_ProbeFinish(Run, Id, Started, Map(\"state\", \"cancelled\"), 0, NowTick?)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "_HC_ProbeFinish(Run, Id, Started, Answer[\"result\"], Answer.Get(\"sections\", 0), NowTick?)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "_HC_ProbeFinish(Run, Id, Started, Map(\"state\", \"timeout\"), 0, NowTick?)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "_HC_ProbeConfiguration(Run, Config, Overrides := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "if Answer[\"result\"].Get(\"state\", \"\") != \"ok\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the ok state"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "if Answer[\"result\"].Get(\"state\", \"\") == \"ok\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the ok state"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "if Count == 0",
+			"original": "Count == 0",
+			"replacement": "(false)",
+			"reason": "an empty source then has no byte left after its mark, and is refused with the same words"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Offset := 0, Encoding := \"UTF-8\", BigEndian := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the byte order is only read for UTF-16, and the line that finds it sets it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "this.Message := 0, this.Started := false, this.Active := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the message number is only read once the control listens or is active, and the start sets it before both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "RawSchema := FileRead(_SharedDir . \"\\diagnostics\\data\\schema.json\", \"UTF-8\")",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "the shipped file holds plain ASCII only, which UTF-8 and the default ANSI code page, that the driver never changes, read alike"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "RawRedaction := FileRead(_SharedDir . \"\\diagnostics\\data\\redaction.json\", \"UTF-8\")",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "the shipped file holds plain ASCII only, which UTF-8 and the default ANSI code page, that the driver never changes, read alike"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "\"repository\",    JsonParse(FileRead(_SharedDir . \"\\updater\\data\\defaults.json\", \"UTF-8\"))[\"github\"])",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "the shipped file holds plain ASCII only, which UTF-8 and the default ANSI code page, that the driver never changes, read alike"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "if !(Schema is Map) || (Schema.Get(\"schema_version\", 0) != 2)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number is the version the schema must have"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "_HealthCheck_Collect(Name, Collector, Fallback, Timings := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the timings are only used when they are an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "if !Frequency",
+			"original": "!Frequency",
+			"replacement": "(true)",
+			"reason": "the frequency of the counter never changes while Windows runs, so asking again gives the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "Counter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the counter over it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "if (Section.Get(\"kind\", \"fields\") != \"summary\") && !Sections.Has(Id)",
+			"original": "\"fields\"",
+			"replacement": "\"\"",
+			"reason": "neither text is the summary kind"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "ContentCtl := G.ContentCtl",
+			"original": "ContentCtl := G.ContentCtl",
+			"replacement": "",
+			"reason": "the page area is only used to create a browser, and a reused window keeps its own"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "G.WVC := 0",
+			"original": "G.WVC := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "nothing reads this property of the diagnostics window"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "G.WVC := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "nothing reads this property of the diagnostics window"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "G.WVC := WVC",
+			"original": "G.WVC := WVC",
+			"replacement": "",
+			"reason": "nothing reads this property of the diagnostics window"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "G.WVC := 0",
+			"original": "G.WVC := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "nothing reads this property of the diagnostics window"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "G.WVC := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "nothing reads this property of the diagnostics window"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "if Result.Get(\"state\", \"\") == \"pending\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the pending state"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "if ProbeResult.Get(\"state\", \"\") == \"pending\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the pending state"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "HealthCheck_StartProbes(WindowEpoch, Schema, _HC_PublishProbe, true, 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the replaced probes are only used when they are a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "return HealthCheck_StartProbes(WindowEpoch, Schema, _HC_PublishProbe, false, 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the replaced probes are only used when they are a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "Report := Result.Get(\"network_report\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number is a report, so neither is announced"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "if !IsSet(Val)",
+			"original": "!IsSet(Val)",
+			"replacement": "(false)",
+			"reason": "the parameter is not optional: AutoHotkey raises before the function runs when it gets no value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "return \"null\"",
+			"original": "\"null\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the parameter is not optional: AutoHotkey raises before the function runs when it gets no value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "return \"null\"",
+			"original": "\"null\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "the parameter is not optional: AutoHotkey raises before the function runs when it gets no value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "if (Val is String)",
+			"original": "(Val is String)",
+			"replacement": "(false)",
+			"reason": "a text is no number, array nor Map, and the last line writes it the same way"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "saved_gui := IsSet(_HC_Gui) ? _HC_Gui : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the call then raises inside its own try, which passes over it as the condition does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "if saved_gui",
+			"original": "saved_gui",
+			"replacement": "(true)",
+			"reason": "the call then raises inside its own try, which passes over it as the condition does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "if IsSet(_HC_Controller)",
+			"original": "IsSet(_HC_Controller)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "the call then raises inside its own try, which passes over it as the condition does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "&& _HC_Session[\"snapshot\"][\"probes\"].Get(Owner.id, 0) == Owner.result && !A_IsSuspended",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default is only compared with the result, which is a Map"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "_HC_ShowManagedFailure(WindowEpoch, Id, Result, Report, PresentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "global FIELD_REPORT_TYPING_CHECKS := Map(\"send_probe\", true, \"hook_probe\", true) ; config-key-literal-ok: check names",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "global FIELD_REPORT_TYPING_CHECKS := Map(\"send_probe\", true, \"hook_probe\", true) ; config-key-literal-ok: check names",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "global FIELD_REPORT_INTERRUPTED_CAUSES := Map(\"reload\", true, \"exit\", true, \"lost\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "global FIELD_REPORT_INTERRUPTED_CAUSES := Map(\"reload\", true, \"exit\", true, \"lost\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "global FIELD_REPORT_INTERRUPTED_CAUSES := Map(\"reload\", true, \"exit\", true, \"lost\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "global FIELD_REPORT_ACTIONS := Map(\"cancel\", true, \"close\", true, \"open_folder\", true, \"copy\", true, \"issue\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "global FIELD_REPORT_ACTIONS := Map(\"cancel\", true, \"close\", true, \"open_folder\", true, \"copy\", true, \"issue\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "global FIELD_REPORT_ACTIONS := Map(\"cancel\", true, \"close\", true, \"open_folder\", true, \"copy\", true, \"issue\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "global FIELD_REPORT_ACTIONS := Map(\"cancel\", true, \"close\", true, \"open_folder\", true, \"copy\", true, \"issue\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "global FIELD_REPORT_ACTIONS := Map(\"cancel\", true, \"close\", true, \"open_folder\", true, \"copy\", true, \"issue\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "Seen[Step] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "if !(Coverage is Map) || !(Coverage.Get(\"points\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the points are only used when they are an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "if !(Accepted.Get(\"steps\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the steps are only used when they are an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "if Done.Get(\"cause\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "FieldReport_Command(Deps := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "FieldReport_ShowInterruptedRun(Deps := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "if Check != \"\" && Taken.Has(Check)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no step of the run has an empty check, so the test beside it refuses a row without one"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "Parts := \"\"",
+			"original": "Parts := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey v2 appends to an unset local as to an empty string, and the count of steps not run is always appended"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "this.Run := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "this.Summary := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "this.Window := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, or compared with a window, which 1 equals no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "this.Window := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, or compared with a window, which 1 equals no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "this.Window := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "the value is only used when it is an object, or compared with a window, which 1 equals no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "this.Owner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "static Current := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, or compared with a window, which 1 equals no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "Owner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "this.Text := \"\"",
+			"original": "this.Text := \"\"",
+			"replacement": "",
+			"reason": "the text is only read once the run has its summary, and both are written together"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "this.Text := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the text is only read once the run has its summary, and both are written together"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "the window is gone by then, so no page gets the answer"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "throw Error(\"no handler for the action \" . Name)",
+			"original": "\"no handler for the action \"",
+			"replacement": "\"\"",
+			"reason": "every declared action has its own case above, so the line is never reached"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "_FieldReport_OpenFolder(Dir, File := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is an existing file, so the folder is opened"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "if (File != \"\") && FileExist(File)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty path then reaches the file test beside it, which no empty path passes"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "State := {Results: [], Run: 0, Windowed: false, Session: Session}",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the admitted run replaces it before anything reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "Progress := 0",
+			"original": "Progress := 0",
+			"replacement": "",
+			"reason": "the progress replaces it before any port is called"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "Progress := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the progress replaces it before any port is called"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
+			"source": "\"raise\", (Step) => (FIELD_REPORT_TYPING_CHECKS.Has(Step.Get(\"check\", \"\")) ? false : Real[\"front\"].Call()))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a check that types"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if Status != 200 || !(Bytes is Buffer) || Bytes.Size == 0 || Bytes.Size > NetworkCheck_PacMaxBytes()",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "the decoder called next refuses an empty script and one over the limit itself"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if Status != 200 || !(Bytes is Buffer) || Bytes.Size == 0 || Bytes.Size > NetworkCheck_PacMaxBytes()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a script of one byte cannot hold the function every script must have, and the decoder called next refuses an empty one itself"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Stage := Result.Get(\"stage\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is one of the stages named below"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "NetworkCheck_Run(OnDone, Deps := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if !CheckRun.Report[\"seen\"].Has(\"internal_error\")",
+			"original": "!CheckRun.Report[\"seen\"].Has(\"internal_error\")",
+			"replacement": "(true)",
+			"reason": "nothing else of the run records this step, so the report never has it here"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if !CheckRun.Report[\"seen\"].Has(\"internal_error\")",
+			"original": "\"internal_error\"",
+			"replacement": "\"\"",
+			"reason": "nothing else of the run records this step, so the report never has it here"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if !Started && !Run.Report[\"seen\"].Has(\"route_lookup\")",
+			"original": "\"route_lookup\"",
+			"replacement": "\"\"",
+			"reason": "_NetworkCheck_OnRoute passes over a second answer itself"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "_NetworkCheck_OnRoute(Run, Url, Map(\"ok\", false, \"source\", \"native_refused\"))",
+			"original": "\"ok\"",
+			"replacement": "\"\"",
+			"reason": "a route without the flag is refused as one that denies it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "_NetworkCheck_OnRoute(Run, Url, Map(\"ok\", false, \"source\", \"native_refused\"))",
+			"original": "\"source\"",
+			"replacement": "\"\"",
+			"reason": "every refusal but the override's own reads as native_refused"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "_NetworkCheck_OnRoute(Run, Url, Map(\"ok\", false, \"source\", \"native_refused\"))",
+			"original": "\"native_refused\"",
+			"replacement": "\"\"",
+			"reason": "every refusal but the override's own reads as native_refused"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "ComposerCheck_Step(Run.Report, \"route_lookup\", \"pass\", Sources.Get(Route.Get(\"source\", \"\"), \"selected\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a source of the list, and another source reads as selected"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Route.Get(\"source\", \"\") == \"override_refused\" ? \"override_refused\" : \"native_refused\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the override's own refusal"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Whr := \"\"",
+			"original": "Whr := \"\"",
+			"replacement": "",
+			"reason": "the handler never reads the object, and the lines after the block only run once it was created"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Whr := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the handler never reads the object, and the lines after the block only run once it was created"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "State := { Poll: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the next line sets it, before the timer that reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if Size > NetworkCheck_PacMaxBytes() + 1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "at that very size the assignment gives the size it already has"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Req := \"\"",
+			"original": "Req := \"\"",
+			"replacement": "",
+			"reason": "the handler never reads the object, and the lines after the block only run once it was created"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Req := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the handler never reads the object, and the lines after the block only run once it was created"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "throw Error(\"The managed request refused dispatch.\")",
+			"original": "\"The managed request refused dispatch.\"",
+			"replacement": "\"\"",
+			"reason": "the handler never reads the message"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "State := { Poll: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the next line sets it, before the timer that reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "NetworkCheck_ShowReport(Report, ShowFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/control.ahk",
+			"source": "if Period == 0",
+			"original": "Period == 0",
+			"replacement": "(false)",
+			"reason": "the next line gives SetTimer minus zero, which cancels as zero does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/control.ahk",
+			"source": "if Period == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no period above zero passes the line before, and the next line gives SetTimer minus zero, which cancels as zero does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenFolder(RunFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a number has no Call method either, so the folder still opens through Run"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "if !DirExist(LogDir) {",
+			"original": "!DirExist(LogDir)",
+			"replacement": "(true)",
+			"reason": "DirCreate returns at once on a folder that exists, so asking first changes nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenTodayLog(RunFn := 0, FlushPorts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the launch seam is only asked for a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenTodayLog(RunFn := 0, FlushPorts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "LoggerReadAfterFlush replaces every port that is not a Map by an empty one"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenTodayErrors(RunFn := 0, NotifyFn := 0, FlushPorts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the launch seam is only asked for a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenTodayErrors(RunFn := 0, NotifyFn := 0, FlushPorts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the notification seam is only asked for a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenTodayErrors(RunFn := 0, NotifyFn := 0, FlushPorts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "LoggerReadAfterFlush replaces every port that is not a Map by an empty one"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "if InStr(Text, Pass.Needle, Pass.Folded ? false : true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "this search only skips passes: the replacement looks for the same needle with its case and leaves the text as it is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Passes.Push({ Needle: \"://\", Folded: false, Accept: _Redact_AcceptUrlCredential.Bind(Rules) })",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the needle :// holds no letter"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "if (ConfigDir != \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the folder is a full path, never the word mutated, and an empty one has no spelling and adds no pass"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Passes.Push({ Needle: \"@\", Folded: false, Accept: _Redact_AcceptEmail.Bind(Rules) })",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the needle @ is no letter"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if !(Declared is Map) || !(Declared.Get(\"steps\", 0) is Array) || Declared[\"steps\"].Length == 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a missing member must be an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Deadline := Declared.Get(\"deadline_seconds\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing member must be an object with members, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if !(Deadline.Get(Key, \"\") is Integer) || Deadline[Key] <= 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing member must be a whole number, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Kind := Step.Get(\"kind\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a declared kind"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if (Kind == \"field_check\") && !Runners.Has(Step.Get(\"check\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the runners are the five this file declares, and none is named mutated"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if !(Step.Get(\"deadline_seconds\", \"\") is Integer) || Step[\"deadline_seconds\"] <= 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing member must be a whole number, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if !(Text is String) || Text == \"\"",
+			"original": "!(Text is String) || Text == \"\"",
+			"replacement": "(false)",
+			"reason": "the parser below refuses an empty or missing text, with the same reason"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if !(Text is String) || Text == \"\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "a text that is unreadable or empty then reaches the parser below, which refuses it with the same reason"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if !(Text is String) || Text == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the parser below refuses both the empty text and the word mutated, with the same reason"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Names := Request.Get(\"steps\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing member must be an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "this.Run := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the run is only asked whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "this.ResumeRead := false",
+			"original": "this.ResumeRead := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "ReadResume sets it again before its one reader, Start, looks at it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "this.ResumeRead := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "ReadResume sets it again before its one reader, Start, looks at it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "SetTimer(ObjBindMethod(this, \"Resume\"), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one or two milliseconds both only let the running thread end first"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Stop(Cause := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the cause is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "this.PollTimer := 0",
+			"original": "this.PollTimer := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "a second stop then only stops a timer that is already stopped"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "this.Run := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the run is only asked whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "ReadyPid := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows numbers its processes in multiples of four, so 1 names no driver either"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "ReadyPid := (Ready is Map) ? Ready.Get(\"pid\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Windows numbers its processes in multiples of four, so 1 names no driver either"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "ReadyPid := (Ready is Map) ? Ready.Get(\"pid\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Windows numbers its processes in multiples of four, so 1 names no driver either"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "this.ResumeRead := false",
+			"original": "this.ResumeRead := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "the session set it false when it was made and reads its resume file once"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Resume := 0, Running := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a parse that failed must leave no object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Resume := 0, Running := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "a parse that failed must leave no object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "&& (Resume.Get(\"steps\", 0) is Array) && (Resume.Get(\"index\", \"\") is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing member must be an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "&& (Resume.Get(\"steps\", 0) is Array) && (Resume.Get(\"index\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing member must be a whole number, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "&& (Resume.Get(\"deadline_seconds\", \"\") is Integer) && (Resume.Get(\"elapsed_ms\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a missing member must be a whole number, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "&& (Resume.Get(\"deadline_seconds\", \"\") is Integer) && (Resume.Get(\"elapsed_ms\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "a missing member must be a whole number, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "&& Resume[\"elapsed_ms\"] >= 0 && (Resume.Get(\"started_at\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "a missing member must be a text, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "&& (Resume.Get(\"verdicts\", 0) is Map) && (Resume.Get(\"order\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a missing member must be an object with members, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "&& (Resume.Get(\"verdicts\", 0) is Map) && (Resume.Get(\"order\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "a missing member must be an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "&& (Resume.Get(\"codes\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing member must be an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "&& Steps[Resume[\"index\"]][\"kind\"] == \"reload\" && Steps[Resume[\"index\"]][\"id\"] == Resume.Get(\"step\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no step of the shipped list is named mutated, and none is without a name"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Token.Timer := 0",
+			"original": "Token.Timer := 0",
+			"replacement": "",
+			"reason": "Settle then stops the one-shot timer that is running this very function"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Begin(Request, Dir, Observer := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the observer is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "SetTimer(Token.Timer, -DeadlineMs)",
+			"original": "-",
+			"replacement": "",
+			"reason": "its first tick settles the step, which stops the timer"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "SetTimer(ObjBindMethod(this, \"Next\"), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one or two milliseconds both only let the running thread end first"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Finish(Interrupted, Cause := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the cause is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "this.Run := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the run is only asked whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "global _InputProbeHookSeen := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "each injection sets it to zero before it counts"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "global _InputProbeHookFired := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "each injection sets it to zero before it counts"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "if (Rank < 1)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a rank of one is then set to one"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "if (Rank < 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a rank of one is then set to one"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "if (Rank > Sorted.Length)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a rank equal to the length is then set to the length"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "if (Rival == \"\") {",
+			"original": "(Rival == \"\")",
+			"replacement": "(false)",
+			"reason": "without a rival the other branch compares, cleans and refuses the very same text"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "if (Rival == \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the rival key is # or none, and without a rival the other branch compares, cleans and refuses the very same text"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "_IP_TryAcquire(AdmissionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "CloseCallback: 0, SkipCallback: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "both callbacks are set a few lines below, before the window can call or lose them"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "CloseCallback: 0, SkipCallback: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "both callbacks are set a few lines below, before the window can call or lose them"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "PreviousCritical := Atomic ? Critical(\"On\") : 0",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "PreviousCritical := Atomic ? Critical(\"On\") : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only given back when the send was held, and it then comes from Critical"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "if !IsObject(Work.Failure)",
+			"original": "!IsObject(Work.Failure)",
+			"replacement": "(true)",
+			"reason": "a repetition that already failed throws that same failure here, which is then stored over itself"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "Work := {Active: true, HasParent: IsSet(ParentOwner), Parent: IsSet(ParentOwner) ? ParentOwner : 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the parent is only read when there is one"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "EditHwnd: Target[\"edit\"].Hwnd, Callback: 0, Refusal: \"\", Failure: 0}",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "EditHwnd: Target[\"edit\"].Hwnd, Callback: 0, Refusal: \"\", Failure: 0}",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "SettleTicks := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "any negative time means the text never settled"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "Work.Callback := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a number breaks the circle between the repetition and its timer as well as zero does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "Done: 0, StepStart: A_TickCount, Shown: \"\"}",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no progress line reads like either text, so the first one is always written"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "Target := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "Target := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "_IP_RemoveOwnedHook(&Hook, RemoveFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "_IP_ReleaseHookResources(&Hook, &Callback, RemoveFn := 0, FreeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "_IP_ReleaseHookResources(&Hook, &Callback, RemoveFn := 0, FreeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "Before := _IP_HookInject(Target, \"Event\")",
+			"original": "\"Event\"",
+			"replacement": "\"\"",
+			"reason": "every mode but Input goes through SendEvent"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "After := _IP_HookInject(Target, \"Event\")",
+			"original": "\"Event\"",
+			"replacement": "\"\"",
+			"reason": "every mode but Input goes through SendEvent"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "Control := _IP_HookInject(Target, \"Event\")",
+			"original": "\"Event\"",
+			"replacement": "\"\"",
+			"reason": "every mode but Input goes through SendEvent"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "if (Result[\"state\"] != \"done\" && Result[\"reason\"] == \"skipped\")",
+			"original": "\"done\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "only an unfinished check can have been skipped"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "if (Result[\"state\"] != \"done\" && Result[\"reason\"] == \"skipped\")",
+			"original": "\"done\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "only an unfinished check can have been skipped"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "global ED_PAGE_ACTIONS := Map(\"report\", true, \"copy\", true, \"open_log\", true, \"close\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "global ED_PAGE_ACTIONS := Map(\"report\", true, \"copy\", true, \"open_log\", true, \"close\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "global ED_PAGE_ACTIONS := Map(\"report\", true, \"copy\", true, \"open_log\", true, \"close\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "global ED_PAGE_ACTIONS := Map(\"report\", true, \"copy\", true, \"open_log\", true, \"close\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Policy := ErrorPolicy_Validate(JsonParse(FileRead(_SharedDir . \"\\diagnostics\\data\\error_policy.json\", \"UTF-8\")))",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "the shipped file holds plain ASCII only, which UTF-8 and the default ANSI code page, that the driver never changes, read alike"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "ErrorDialog_SetEnabled(Enabled, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "ErrorDialog_SetEnabled(Enabled, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "ErrorDialog_SetEnabled(Enabled, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Probe := Snapshot.Get(\"probes\", Map()).Get(\"configuration\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "if (Probe is Map) && Probe.Get(\"state\", \"\") == \"pending\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the state that is waited for"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "ErrorDialog_Report(Record, PerformFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "if !_ErrorDialog_IsCurrent(Epoch)",
+			"original": "!_ErrorDialog_IsCurrent(Epoch)",
+			"replacement": "(false)",
+			"occurrence": 14,
+			"reason": "the timer's own function asks it again before it does or says anything"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "_ErrorDialog_HandleMessage(Epoch, Raw, PerformFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "ActionName := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is an action of the page, and the refusal names none"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "if (Message is Map)",
+			"original": "(Message is Map)",
+			"replacement": "(true)",
+			"reason": "a message that is no object has no action to give, and the failure stays in this try with the name still empty"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "ActionName := Message.Get(\"action\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is an action of the page, and the refusal names none"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "_ErrorDialog_Perform(Epoch, ActionName, PerformFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Report := Session[\"report\"]",
+			"original": "Report := Session[\"report\"]",
+			"replacement": "",
+			"reason": "the two actions that read the report build it anew on the next lines"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "_ED_WindowEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "a number of the window is only compared for equality, and a step of two gives a new one too"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "G := 0, WVC := 0, WV := 0, Subscription := 0, Committed := false, Host := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the window is only read once Host is an object, by then it is set"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "G := 0, WVC := 0, WV := 0, Subscription := 0, Committed := false, Host := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "it only goes to Host.WebView, which is set to 0 before anything reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "G := 0, WVC := 0, WV := 0, Subscription := 0, Committed := false, Host := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "it only goes to Host.Subscription, which nothing reads and the cleanup sets to 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "G := 0, WVC := 0, WV := 0, Subscription := 0, Committed := false, Host := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "the value is only asked whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Host := {Window: G, Controller: 0, WebView: 0, Subscription: 0, Session: Fields,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the host field is written again before anything reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Host := {Window: G, Controller: 0, WebView: 0, Subscription: 0, Session: Fields,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the host field is written again before anything reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Host := {Window: G, Controller: 0, WebView: 0, Subscription: 0, Session: Fields,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "nothing reads the host's subscription, it is only held and then set to 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "PreviousCritical := A_IsCritical",
+			"original": "PreviousCritical := A_IsCritical",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "Critical was put back as it was found and nothing changed it since, so this reads the value the variable already holds"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "PreviousCritical := A_IsCritical",
+			"original": "PreviousCritical := A_IsCritical",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "Critical was put back as it was found and nothing changed it since, so this reads the value the variable already holds"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Subscription := 0",
+			"original": "Subscription := 0",
+			"replacement": "",
+			"reason": "the cleanup then gives the host the subscription it already has, and lets go of this local"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Subscription := 0, WV := 0, WVC := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "nothing reads this local again, and 1 lets go of the object as 0 does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Subscription := 0, WV := 0, WVC := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "nothing reads this local again, and 1 lets go of the object as 0 does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Subscription := 0, WV := 0, WVC := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "nothing reads this local again, and 1 lets go of the object as 0 does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "if !Committed || Host.Cancelled || !_ErrorDialog_IsCurrent(Epoch, G, Fields) {",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "an opening that did not commit or was canceled has been reset, so the last part is true whenever one of the first two is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "if _ED_OpeningHost == Host",
+			"original": "_ED_OpeningHost == Host",
+			"replacement": "(true)",
+			"reason": "openings only nest, and an inner one ends first and leaves 0, so the value is this host or 0 already"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "if _ErrorDialog_IsCurrent(Epoch, GuiObj)",
+			"original": "_ErrorDialog_IsCurrent(Epoch, GuiObj)",
+			"replacement": "(true)",
+			"reason": "the closing asks the same of the same window and then does nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Controller := IsSet(_ED_Controller) ? _ED_Controller : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "with no such object the call raises inside its own try, which passes over it as the condition does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "if Controller",
+			"original": "Controller",
+			"replacement": "(true)",
+			"reason": "with no such object the call raises inside its own try, which passes over it as the condition does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "if Retired.Window",
+			"original": "Retired.Window",
+			"replacement": "(true)",
+			"reason": "with no such object the call raises inside its own try, which passes over it as the condition does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Host.Subscription := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nothing reads the host's subscription, and 1 lets go of it as 0 does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Host.WebView := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nothing reads the host's view, and 1 lets go of it as 0 does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "WebView: IsSet(_ED_WebView) ? _ED_WebView : 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nothing reads the host's view, and the cleanup sets it to 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Subscription: IsSet(_ED_MsgSub) ? _ED_MsgSub : 0, Session: _ED_Session,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nothing reads the host's subscription, and the cleanup sets it to 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "Building: false, Closing: false, Cancelled: true, Epoch: _ED_WindowEpoch}",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only an opening reads whether its own host was canceled, and this host belongs to none"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/error_dialog.ahk",
+			"source": "_ED_PendingRecord := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the pending error is only compared with a record or asked whether it is a Map, and 1 is neither"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Owner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every path that goes past this block has set the owner in it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "OwnerId := Owner.Get(\"id\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an owner without an id is not the one listed under 1 either, and both answers are true"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_policy.ahk",
+			"source": "if !_ErrorPolicy_IsCount(Policy.Get(\"max_dialogs\", \"\"), 1)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing member must be a whole number, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_policy.ahk",
+			"source": "Window := Policy.Get(\"window_sec\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing member must be a number, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/error_policy.ahk",
+			"source": "if !_ErrorPolicy_IsCount(Policy.Get(\"present_delay_ms\", \"\"), 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing member must be a whole number, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "for Key in [\"state\", \"scope\", \"reason\", \"ms\"]",
+			"original": "\"state\"",
+			"replacement": "\"\"",
+			"reason": "the state is required after the projection, and its enum rule keeps or drops it, never changes it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/actions.ahk",
+			"source": "if !_HCActions_ValidName(Message.Get(\"name\", \"\"), Schema[\"report\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text has the prefix of a report's name, so a message without one is refused the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "Committed := Ack is Map && Ack.Count == 5 && (Ack.Get(\"schema_version\", 0) is Integer) && Ack.Get(\"schema_version\", 0) == 1",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a missing version passes this type test as any number does, and the comparison beside it refuses it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "&& (Ack.Get(\"bytes\", 0) is Integer) && Ack.Get(\"bytes\", 0) > 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a missing size passes this type test as any number does, and the comparison beside it refuses it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "&& Ack.Get(\"bytes\", 0) <= this.Contract[\"max_archive_bytes\"] && RegExMatch(Ack.Get(\"sha256\", \"\"), \"D)^[0-9a-f]{64}$\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the line above has refused a receipt without a size, so the default is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "HasOwner := !(CurrentFn is Integer && CurrentFn == 0)",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "only a value that is neither zero nor callable is treated differently, and canceling the previous run, called next, refuses it with the same error before anything is changed"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "if (Chars = 0)",
+			"original": "(Chars = 0)",
+			"replacement": "(false)",
+			"reason": "the length stays 0 only for a handle Windows refuses, and it refuses the second call too, which gives the same empty name"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "if (Chars = 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the length stays 0 only for a handle Windows refuses, and it refuses the second call too; a length of one is the end mark of an empty name"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "if (Length <= 0)",
+			"original": "(Length <= 0)",
+			"replacement": "(false)",
+			"reason": "a tail is never shorter than nothing, and StrGet reads no byte of an empty one and gives the same empty text"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "if (Length <= 0)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "StrGet reads no byte of an empty tail and gives the same empty text"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "if _HC_ResetDone || (WindowEpoch != _HC_WindowEpoch) || !IsSet(_HC_WebView) || !(_HC_Session is Map)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "the last look before the sending refuses a closed window and another window's number too, and nothing is done in between"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "global _FieldRun := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the session is only asked whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "global FIELD_RUN_QUIET_CAUSES := Map(\"cancelled\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the list is only asked whether it holds a name, never for the value"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if !RegExMatch(Id, \"D)\" . this.Spec[\"request_id_pattern\"])",
+			"original": "\"D)\"",
+			"replacement": "\"\"",
+			"reason": "the id built just above ends with the letter Z, never with a line break"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "FieldRun_Stop(Cause := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the session only uses a cause that is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if DirExist(Results)",
+			"original": "DirExist(Results)",
+			"replacement": "(true)",
+			"reason": "a loop over a folder that is not there visits nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if (SubStr(A_LoopFileName, 1, StrLen(Prefix)) == Prefix) && (Latest == \"\" || StrCompare(A_LoopFileName, Latest) > 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the first name compares above the empty text too, so the second half answers the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if (SubStr(A_LoopFileName, 1, StrLen(Prefix)) == Prefix) && (Latest == \"\" || StrCompare(A_LoopFileName, Latest) > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the comparison is 0 only for names equal apart from case, and the driver writes its run ids with digits and capital letters only, so a folder never holds two such names"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if !(Accepted is Map) || !(Accepted.Get(\"steps\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing member must be an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Cause := (Done is Map) && (Done.Get(\"cause\", 0) is Map) ? Done[\"cause\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": ": Map(\"kind\", \"lost\", \"reason\", \"no_teardown\")",
+			"original": "\"kind\"",
+			"replacement": "\"\"",
+			"reason": "a cause without a kind is read as lost below, the same word"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": ": Map(\"kind\", \"lost\", \"reason\", \"no_teardown\")",
+			"original": "\"reason\"",
+			"replacement": "\"\"",
+			"reason": "a cause without a reason is read as no_teardown below, the same word"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if FIELD_RUN_QUIET_CAUSES.Has(Cause.Get(\"kind\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a cause that is kept quiet"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "Named := Cause.Get(\"step\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "every id the driver writes in the accepted file has at least one character, and no step it declares is named so"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "the document is only used when it is a Map, which neither value is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 15,
+			"reason": "the document is only used when it is a Map, which neither value is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if !(Text is String)",
+			"original": "!(Text is String)",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "what is no text then parses to no Map or raises in the next statement, and both answer no document"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "the document is only used when it is a Map, which neither value is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 16,
+			"reason": "the document is only used when it is a Map, which neither value is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "the document is only used when it is a Map, which neither value is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 17,
+			"reason": "the document is only used when it is a Map, which neither value is"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
+			"source": "if !(Document.Get(\"order\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing member must be an array, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
+			"source": "Row[\"settle_max_us\"] := InputProbe_Percentile(Settles, 100)",
+			"original": "100",
+			"replacement": "101",
+			"reason": "a rank past the last value is brought back to it"
+		}
+	]
+}

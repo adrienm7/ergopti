@@ -46,6 +46,7 @@ _HCRR_Formats() {
 	Schema := _HCRR_Schema([])
 	AssertEqual("7", _HCShare_Number(7))
 	AssertEqual("7", _HCShare_Number(7.0))
+	AssertEqual("0", _HCShare_Number(-0.0), "a zero has no sign")
 	AssertEqual("7.5", _HCShare_Number(7.5))
 	AssertEqual("7.25", _HCShare_Number(7.254))
 	AssertEqual("7.1", _HCShare_Number(7.104))

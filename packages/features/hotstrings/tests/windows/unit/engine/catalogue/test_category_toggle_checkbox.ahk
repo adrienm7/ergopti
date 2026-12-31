@@ -525,9 +525,8 @@ _CTC_LedgerDoesNotRetainMenu() {
 Test("menu-terminal-shutdown: lifetime receipts do not retain released native menus",
 	_CTC_WithTerminalRegistry.Bind(_CTC_LedgerDoesNotRetainMenu))
 
-_CTC_FrameReleaseWithoutReceiptReader() {
-	global _MenuDispatchCallbacks, _MenuDispatchTokens, _MenuDispatchOwnerHandles
-	global _MenuDispatchLastFire, _MenuDispatchClickSequences
+_CTC_PruneWithoutReceiptReader() {
+	global _MenuDispatchCallbacks, _MenuDispatchTokens
 	Child := Menu(), Foreign := Menu(), Capturing := _CTC_OwnedMenuProbe.Bind(Child, Child), ReaderCalls := [0]
 	ReceiptReader := _MenuDispatchOwnerReceipt
 	HadCall := Object.Prototype.HasOwnProp.Call(ReceiptReader, "Call")
@@ -535,26 +534,24 @@ _CTC_FrameReleaseWithoutReceiptReader() {
 	try {
 		AssertEqual(1, RegisterMenuItem(Child, "owned staged command", Capturing))
 		AssertEqual(1, RegisterMenuItem(Foreign, "retained foreign command", (*) => 0))
-		Handle := Child.Handle, Id := _MenuItemIdAtPosition(Child, 0)
+		Id := _MenuItemIdAtPosition(Child, 0)
 		ForeignId := _MenuItemIdAtPosition(Foreign, 0)
-		Registries := [_MenuDispatchCallbacks, _MenuDispatchTokens, _MenuDispatchOwnerHandles,
-			_MenuDispatchLastFire, _MenuDispatchClickSequences]
-		AssertTrue(TrayMenuFrameNative("current"))
 		Object.Prototype.DefineProp.Call(ReceiptReader, "Call",
 			{Call: (Args*) => (ReaderCalls[1] += 1, _CTC_UnexpectedReceiptGetter())})
 		Failure := false
-		try _MR_FrameReleaseChild(Child, Handle, Registries, [Capturing], TrayMenuFrameNative, MenuDispatcher_PruneMenu)
-		catch as Err
+		try {
+			Child.Delete()
+			MenuDispatcher_PruneMenu(Child)
+		} catch as Err
 			Failure := Err
 		Object.Prototype.DeleteProp.Call(ReceiptReader, "Call")
 		if HadCall
 			Object.Prototype.DefineProp.Call(ReceiptReader, "Call", SavedCall)
-		AssertFalse(Failure, "native staged retirement cannot depend on an unretained receipt-reader callback")
-		AssertEqual(0, ReaderCalls[1], "scoped cleanup and its ordinary prune never invoke the withdrawn reader")
+		AssertFalse(Failure, "retiring a menu's rows cannot depend on an unretained receipt-reader callback")
+		AssertEqual(0, ReaderCalls[1], "the ordinary prune never invokes the withdrawn reader")
 		AssertEqual(0, TrayMenuItemCount(Child))
 		AssertFalse(_MenuDispatchCallbacks.Has(Id))
 		AssertFalse(_MenuDispatchTokens.Has(Id))
-		AssertFalse(_MenuDispatchOwnerHandles.Has(Handle))
 		AssertEqual(1, TrayMenuItemCount(Foreign))
 		AssertTrue(_MenuDispatchCallbacks.Has(ForeignId))
 		AssertTrue(_MenuDispatchTokens.Has(ForeignId))
@@ -567,5 +564,5 @@ _CTC_FrameReleaseWithoutReceiptReader() {
 		_CTC_ReleaseMenu(Foreign)
 	}
 }
-Test("menu-terminal-shutdown: staged native cleanup survives receipt-reader withdrawal",
-	_CTC_WithTerminalRegistry.Bind(_CTC_FrameReleaseWithoutReceiptReader))
+Test("menu-terminal-shutdown: a prune survives receipt-reader withdrawal",
+	_CTC_WithTerminalRegistry.Bind(_CTC_PruneWithoutReceiptReader))

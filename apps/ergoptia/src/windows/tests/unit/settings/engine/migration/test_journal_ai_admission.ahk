@@ -116,7 +116,7 @@ _CMJ_NewerSchemaParents(Path, Source) {
 	Target := Menu()
 	try {
 		Child.Add("probe", (*) => 0)
-		Rows := _LLM_Menu_GreyConfigParents("llm_profile", _LLM_Menu_ProfileParentRows(Child, "Basic", false), false)
+		Rows := _LLM_Menu_GreyConfigParents("llm_profile", _LLM_Menu_ProfileParentRows(Child, "Basic"), false)
 		Assert(Rows is Array, "the profile parent frame is drawn")
 		AssertTrue(Rows[1].Get("disabled", false), "the profile parent is greyed")
 		AssertEqual("menu.read_only.newer_schema", Rows[1].Get("disabled_reason_key", ""), "the profile parent names the cause")
@@ -127,8 +127,8 @@ _CMJ_NewerSchemaParents(Path, Source) {
 		DllCall("GetMenuStringW", "ptr", Target.Handle, "uint", 0, "ptr", Label, "int", 1024, "uint", 0x400)
 		Head := _MR_ReasonHead(t("menu.read_only.newer_schema"))
 		Assert(InStr(StrGet(Label, "UTF-16"), Head) > 0, "the native caption names the cause: " . StrGet(Label, "UTF-16"))
-		Other := _LLM_Menu_GreyConfigParents("llm_profile", _LLM_Menu_ProfileParentRows(Child, "Basic", true), true)
-		AssertFalse(Other[1].Has("disabled_reason_key"), "a parent greyed for another reason keeps its plain greying")
+		Other := _LLM_Menu_GreyConfigParents("llm_profile", _LLM_Menu_ProfileParentRows(Child, "Basic"), true)
+		AssertFalse(Other[1].Has("disabled_reason_key"), "with the AI off the renderer names that reason instead")
 	} finally {
 		Target.Delete()
 		MenuDispatcher_PruneMenu(Target)

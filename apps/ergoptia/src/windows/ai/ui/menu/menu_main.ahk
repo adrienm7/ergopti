@@ -199,10 +199,11 @@ LLM_Menu_BuildSubmenu(Target := 0) {
 	try _deps_ready := LLM_Deps_IsReady()
 
 	; Mirror the macOS menu (ui/menu/menu_llm/init.lua is_disabled): when the
-	; feature is OFF, render the FULL menu unchanged but grey out every settings
-	; row — only the enable toggle stays live so the user can always turn the
-	; feature back on.
-	_disabled := !_LLM_Menu["enabled"]
+	; feature is OFF, render the FULL menu unchanged. The renderer then grays every
+	; settings row and names the reason (the category-off rule), so nothing here
+	; grays one first: a row already gray keeps no reason. Only the enable toggle
+	; stays live so the user can always turn the feature back on.
+	Off := !_LLM_Menu["enabled"]
 
 	Commands := _LLM_ScopeCommands()
 	Commands[MenuCommand.LLM_TOGGLE] := LLM_Menu_OnToggle
@@ -218,14 +219,12 @@ LLM_Menu_BuildSubmenu(Target := 0) {
 	}
 
 	; ── Settings rows ────────────────────────────────────────────────────────
-	; Row ORDER and the disabled-when-off POLICY come from the shared menu manifest
+	; Row ORDER comes from the shared menu manifest
 	; (common/menu/data/menu_manifest.json, key llm_menu), so the Windows and
-	; macOS IA menus can never drift again (a greying mismatch between them was the
-	; bug this prevents).
+	; macOS IA menus can never drift again.
 	; The per-row native label + submenu builder are dispatched by id inside
 	; _LLM_Menu_EmitRow — those must stay native because they read Win32/tray state;
-	; the spec owns only the order and the greying. Every row carries
-	; disabled_when_off=true (the category-off rule). Conditional/native-only rows
+	; the spec owns only the order. Conditional/native-only rows
 	; (thinking-model info, the num-predictions reset, the inner separator) are
 	; emitted from inside _LLM_Menu_EmitRow at their anchor row.
 	_rows := _LLM_MenuLayout_Rows()
@@ -235,18 +234,14 @@ LLM_Menu_BuildSubmenu(Target := 0) {
 	try LoggerInfo("LLM", "LLM_Menu_Build: emitting {1} settings row(s) from shared spec…", _rows.Length)
 	; The model and profile rows are declared ``list`` rows: their provider
 	; returns row DATA and the renderer draws it at the declared entry.
-	ListProviders := Map(), GroupDisabled := Map()
+	ListProviders := Map()
 	for _i, _row in _rows {
-		RowDisabled := _row["disabled_when_off"] ? _disabled : false
-		if _MR_Get(_row, "type") == "group" {
-			GroupDisabled[_row["id"]] := RowDisabled
-		} else {
+		if _MR_Get(_row, "type") != "group"
 			ListProviders[_row["id"]] := _LLM_Menu_EmitCapturedRow.Bind(
-				StagedHandle, _row["id"], RowDisabled, WarningRows, StagedHandle, "LLM")
-		}
+				StagedHandle, _row["id"], Off, WarningRows, StagedHandle, "LLM")
 	}
 	MenuRenderer_Build("llm_menu", "LLM", Map(), _LLM_Menu_GroupBuilders(),
-		ListProviders, Commands, StateGetters, StagedHandle, GroupDisabled)
+		ListProviders, Commands, StateGetters, StagedHandle)
 	try LoggerInfo("LLM", "LLM_Menu_Build: settings rows emitted ({1} item(s) so far).", DllCall("GetMenuItemCount", "ptr", StagedHandle.Handle, "int"))
 	} catch as e {
 		; A deferred child's owner restores its placeholder for the next open.
@@ -293,13 +288,13 @@ _LLM_Menu_ConfigBlockReason() {
 }
 
 /**
- * Greys one finished parent row with the configuration cause. A parent greyed
- * for another reason (category off, pause) keeps its plain greying.
+ * Grays one finished parent row with the configuration cause. With the AI off the
+ * renderer grays the parent and names that reason instead.
  * @param {Map} Parent Row data from the shared group renderer, edited in place.
- * @param {Boolean} Disabled Whether the parent is already greyed for another reason.
+ * @param {Boolean} Off Whether the AI is off.
  */
-_LLM_Menu_GreyParentForConfig(Parent, Disabled) {
-	if Disabled
+_LLM_Menu_GreyParentForConfig(Parent, Off) {
+	if Off
 		return
 	Reason := _LLM_Menu_ConfigBlockReason()
 	if Reason == ""
@@ -315,10 +310,10 @@ _LLM_Menu_GreyParentForConfig(Parent, Disabled) {
  * declared frames; the cause is applied to what they hand back.
  * @param {String} Id Row id from the manifest's llm_menu.
  * @param {Array} Rows Row data the emitter returned.
- * @param {Boolean} Disabled Whether the row is already greyed for another reason.
+ * @param {Boolean} Off Whether the AI is off.
  * @returns {Array} The same rows.
  */
-_LLM_Menu_GreyConfigParents(Id, Rows, Disabled) {
+_LLM_Menu_GreyConfigParents(Id, Rows, Off) {
 	global _LLM_Menu
 	if !(Rows is Array)
 		return Rows
@@ -327,7 +322,7 @@ _LLM_Menu_GreyConfigParents(Id, Rows, Disabled) {
 	for Row in Rows {
 		; Warnings, separators and info rows carry no submenu; the parent does.
 		if (Row is Map) && Row.Has("submenu")
-			_LLM_Menu_GreyParentForConfig(Row, Disabled)
+			_LLM_Menu_GreyParentForConfig(Row, Off)
 	}
 	return Rows
 }
@@ -365,11 +360,10 @@ _LLM_Menu_GuardedAction(Action, Params*) {
 
 ; Binding captures each row before the native renderer invokes it, avoiding loop closures.
 ; The rows go back to the renderer, which draws them at the declared entry.
-_LLM_Menu_EmitCapturedRow(Owner, Id, Disabled, WarningRows, TargetMenu, CategoryName) {
+_LLM_Menu_EmitCapturedRow(Owner, Id, Off, WarningRows, TargetMenu, CategoryName) {
 	if !(Owner is Menu) || !(TargetMenu is Menu) || TargetMenu != Owner
 		throw Error("An LLM row cannot leave its detached native menu owner.")
-	return _LLM_Menu_GreyConfigParents(Id, _LLM_Menu_EmitRow(TargetMenu, Id, Disabled, WarningRows),
-		Disabled)
+	return _LLM_Menu_GreyConfigParents(Id, _LLM_Menu_EmitRow(TargetMenu, Id, WarningRows), Off)
 }
 
 ; Child builders retain genuine native Menu identities; the manifest owns the parents.
@@ -520,16 +514,15 @@ _LLM_MenuLayout_Fallback() {
  * Returns the row DATA of one `list` settings row by its shared-spec id; the
  * renderer draws it into TargetMenu at the declared entry. The declared `group`
  * rows never come here: the renderer draws them from _LLM_Menu_GroupBuilders.
- * The spec (_LLM_MenuLayout_Rows) owns the ORDER and the `disabled` flag; this
- * dispatch owns the platform-native label formatting and submenu construction
- * (which read Win32/tray state and so cannot live in shared data). Conditional native-only rows that have no shared
+ * The spec (_LLM_MenuLayout_Rows) owns the ORDER, and the renderer grays the rows
+ * of an AI that is off; this dispatch owns the platform-native label formatting
+ * and submenu construction (which read Win32/tray state and so cannot live in shared data). Conditional native-only rows that have no shared
  * entry — the thinking-model info row —
  * are returned here with their anchor row to preserve menu order.
  * @param {String}  id                  Row id from the manifest's llm_menu.
- * @param {Boolean} disabled            Greying flag already resolved from the spec policy.
  * @returns {Array} Row data for MenuRenderer_Build; empty for an unknown id.
  */
-_LLM_Menu_EmitRow(TargetMenu, id, disabled, CapturedWarningRows := unset) {
+_LLM_Menu_EmitRow(TargetMenu, id, CapturedWarningRows := unset) {
 	global _LLM_Menu
 	if !(TargetMenu is Menu)
 		throw TypeError("An LLM settings row requires its native target.")
@@ -560,7 +553,7 @@ _LLM_Menu_EmitRow(TargetMenu, id, disabled, CapturedWarningRows := unset) {
 		Row := MenuRenderer_CommandRow("llm_model_selector_commands", MenuCommand.LLM_MODEL_SELECTOR,
 			Map(MenuCommand.LLM_MODEL_SELECTOR, (*) => OpenPage.Call()),
 			Map("llm_model_selector_caption", (*) => Caption,
-				"llm_model_selector_ready", (*) => !disabled && IsObject(OpenPage)))
+				"llm_model_selector_ready", (*) => IsObject(OpenPage)))
 		if !(Row is Map)
 			throw Error("Declared model selector button was refused.")
 		; The "Ollama not installed" warning heads the button it concerns.
@@ -591,7 +584,7 @@ _LLM_Menu_EmitRow(TargetMenu, id, disabled, CapturedWarningRows := unset) {
 		; An empty scalar is valid for the existing translated prefix contract.
 		AdmissionChild := Menu()
 		try ParentAdmission := MenuRenderer_GroupRow("llm_profile_parent_ahk", "llm_profile_parent", AdmissionChild,
-			Map("llm_profile_parent_caption", (*) => "", "llm_profile_parent_ready", (*) => !disabled))
+			Map("llm_profile_parent_caption", (*) => "", "llm_profile_parent_ready", (*) => true))
 		finally {
 			try AdmissionChild.Delete()
 			finally MenuDispatcher_PruneMenu(AdmissionChild)
@@ -601,7 +594,7 @@ _LLM_Menu_EmitRow(TargetMenu, id, disabled, CapturedWarningRows := unset) {
 		ProfileCaption := LLM_Menu_GetProfileLabel(_LLM_Menu["profile_id"])
 		ProfileMenu := LLM_Menu_BuildProfileMenu()
 		try {
-			ProfileRows := _LLM_Menu_ProfileParentRows(ProfileMenu, ProfileCaption, disabled)
+			ProfileRows := _LLM_Menu_ProfileParentRows(ProfileMenu, ProfileCaption)
 			if !(ProfileRows is Array) || ProfileRows.Length != 1
 				throw Error("Declared profile parent frame was withdrawn.")
 		} catch as Err {
@@ -738,12 +731,12 @@ _LLM_ScopeFollow() {
 }
 
 ; Keeps native profile contents and handle identity while the shared frame owns placement.
-_LLM_Menu_ProfileParentRows(NativeChild, Caption, Disabled) {
+_LLM_Menu_ProfileParentRows(NativeChild, Caption) {
 	Root := _MR_GetManifestRoot()
 	ParentDefinition := Root.Get("llm_profile_parent_ahk", false)
 	FrameDefinition := Root.Get("llm_profile_parent_frame_ahk", false)
 	Getters := Map("llm_profile_parent_caption", (*) => Caption,
-		"llm_profile_parent_ready", (*) => !Disabled)
+		"llm_profile_parent_ready", (*) => true)
 	Parent := MenuRenderer_GroupRow("llm_profile_parent_ahk", "llm_profile_parent", NativeChild, Getters)
 	if !(Parent is Map)
 		return false

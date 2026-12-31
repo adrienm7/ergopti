@@ -22,16 +22,18 @@ The final proof adds `--check-equivalents`, which runs the listed equivalents to
 - Finished. Every file was judged with the repaired tool over the list that
   holds every AutoHotkey statement: each mutant is killed, timed out, invalid
   or listed as equivalent.
-- 758 equivalents are listed, each naming one mutant, and
+- 755 equivalents are listed, each naming one mutant, and
   `broad-equivalents.cjs` lists nothing. A second reader told to refute them
   read each one.
 - `--prove-kept` ran each recorded kill again alone: 16,861 replayed, 13 did not
   hold. Twelve were killed again by other runs, the last one after its unstable
   test was repaired (`7549775d75`).
-- `--check-equivalents` ran the listed equivalents: on 19 files every one
-  survived. Eight others were killed by a test and left the list. The 24 of
-  `menu/_index.ahk` were still being run when this page was written: its
-  values are set at load, so each run is long.
+- `--check-equivalents` ran the listed equivalents of all twenty files: every one
+  still listed survived. Eleven others were killed by a test and left the list.
+- The entries of `menu/_index.ahk` say the shared defaults replace the
+  placeholder before anything reads it. That is true of the driver. One test,
+  `test_prompt_startup_owner.ahk`, copies the raw initializer into a child: it
+  killed three placeholders, now off the list, and accepts the other values.
 - Every result comes from Wine. See « To try on a real machine ».
 
 ## Decisions taken
@@ -44,6 +46,9 @@ The final proof adds `--check-equivalents`, which runs the listed equivalents to
 - Two ids or models that differ only in case are two things: five comparisons of
   `api_entries.ahk` and `models.ahk` ignored the case and could edit or show the
   wrong entry. Fixed with its tests, seen red first (`33c7c12ae6`).
+- The rows of an AI that is off give their reason (`f5e081b600`). The menu grayed
+  them before the renderer's rule for a category that is off, which gives no
+  reason to a row already gray; it now leaves that rule to act.
 
 ## Traps
 
@@ -77,7 +82,7 @@ The last run over the whole configuration, on 31 December: no mutant is open.
 
 | File (below `ai/ui/`)                | Mutants | Killed | Timeout | Invalid | Listed equivalent |
 | ------------------------------------ | ------: | -----: | ------: | ------: | ----------------: |
-| `menu/_index.ahk`                    |     101 |     77 |       0 |       0 |                24 |
+| `menu/_index.ahk`                    |     101 |     80 |       0 |       0 |                21 |
 | `menu/actions.ahk`                   |     684 |    648 |       6 |       1 |                29 |
 | `menu/agent.ahk`                     |     244 |    242 |       0 |       0 |                 2 |
 | `menu/api_entries.ahk`               |    3805 |   3605 |      11 |       0 |               189 |
@@ -87,7 +92,7 @@ The last run over the whole configuration, on 31 December: no mutant is open.
 | `menu/enable_admission.ahk`          |     372 |    359 |       0 |       0 |                13 |
 | `menu/hotkey_identity.ahk`           |     459 |    442 |       0 |       0 |                17 |
 | `menu/init.ahk`                      |     425 |    408 |       0 |       0 |                17 |
-| `menu/menu_main.ahk`                 |     654 |    630 |       3 |       1 |                20 |
+| `menu/menu_main.ahk`                 |     647 |    623 |       3 |       1 |                20 |
 | `menu/models/models.ahk`             |     261 |    255 |       0 |       0 |                 6 |
 | `menu/panels/local_server_panel.ahk` |    1710 |   1640 |       0 |       0 |                70 |
 | `menu/persist.ahk`                   |     581 |    567 |       0 |       0 |                14 |
@@ -97,7 +102,7 @@ The last run over the whole configuration, on 31 December: no mutant is open.
 | `menu/transactions.ahk`              |     841 |    823 |       0 |       0 |                18 |
 | `model_browser/init.ahk`             |    1461 |   1399 |       0 |       1 |                61 |
 | `prompt_editor/init.ahk`             |     893 |    843 |       4 |       0 |                46 |
-| **Total**                            |   17689 |  16861 |      67 |       3 |               758 |
+| **Total**                            |   17682 |  16857 |      67 |       3 |               755 |
 
 ## Lines no test runs
 
@@ -150,6 +155,8 @@ Nothing here was tried: this lot only ran under Wine.
   open it again: one window, and no answer from the closed one.
 - Accept a suggestion with its key while the native keyboard hook runs: the
   key-press port of `nav_event_owner.ahk` (line 3418) only answers there.
+- Turn the AI off, then open its menu: the text of each gray settings row ends
+  with the name of the category that is off (`f5e081b600`).
 
 ## Product work left
 

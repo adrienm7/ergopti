@@ -275,8 +275,6 @@ _HealthCheck_ModuleCheck() {
 ; @param Msg {String} The formatted log line.
 HealthCheck_RecordError(Msg) {
 	global _HealthCheckLastError, _HealthCheckErrCount
-	if !IsSet(_HealthCheckLastError)
-		_HealthCheckLastError := ""
 	_HealthCheckLastError := Msg
 	_HealthCheckErrCount := (IsSet(_HealthCheckErrCount) ? _HealthCheckErrCount : 0) + 1
 	; Do NOT log here: this runs synchronously from inside _LoggerEmit() (via the

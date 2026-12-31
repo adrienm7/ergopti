@@ -562,7 +562,7 @@ _LBMS_ActualOffGroupsAndSourceWithdrawal() {
 		try {
 			Labels := _LBMS_Labels(Built)
 			for Key in ["menu.llm.trigger_menu_title", "menu.llm.display_menu_title", "menu.llm.nav_menu_title"] {
-				Position := _LBMS_ParentPosition(Labels, t(Key))
+				Position := _LBMS_RowPosition(Labels, t(Key), true)
 				AssertTrue(Position >= 0)
 				Flags := DllCall("GetMenuState", "ptr", Built.Handle, "uint", Position, "uint", 0x400, "uint")
 				AssertFalse(Flags == 0xFFFFFFFF)
@@ -580,12 +580,12 @@ _LBMS_ActualOffGroupsAndSourceWithdrawal() {
 		Built := LLM_Menu_BuildSubmenu()
 		try {
 			Labels := _LBMS_Labels(Built)
-			AssertEqual(-1, _LBMS_ParentPosition(Labels, t("menu.llm.nav_menu_title")), "a missing group declaration is genuine absence")
-			AssertTrue(_LBMS_ParentPosition(Labels, t("menu.llm.trigger_menu_title")) >= 0, "unrelated actual group remains published")
+			AssertEqual(-1, _LBMS_RowPosition(Labels, t("menu.llm.nav_menu_title"), true), "a missing group declaration is genuine absence")
+			AssertTrue(_LBMS_RowPosition(Labels, t("menu.llm.trigger_menu_title"), true) >= 0, "unrelated actual group remains published")
 		} finally Built.Delete()
 		Root["llm_menu"] := SavedRows
 		Built := LLM_Menu_BuildSubmenu()
-		try AssertTrue(_LBMS_ParentPosition(_LBMS_Labels(Built), t("menu.llm.nav_menu_title")) >= 0,
+		try AssertTrue(_LBMS_RowPosition(_LBMS_Labels(Built), t("menu.llm.nav_menu_title"), true) >= 0,
 			"the same real declaration restores its existing native child constructor")
 		finally Built.Delete()
 		AssertTrue(ObjPtr(_LLM_Menu_Handle) == ObjPtr(SavedHandle))

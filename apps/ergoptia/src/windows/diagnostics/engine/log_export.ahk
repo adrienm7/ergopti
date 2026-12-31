@@ -181,6 +181,7 @@ LogExport_ScrubLine(Line, &Withheld := false) {
 ; @returns {String}
 LogExport_RedactJson(Text, Passes) {
 	static STRING_LITERAL := '\G"(?:[^"\\]++|\\.)*+"'
+	Text := Redact_WithoutNul(Text)
 	Out := "", Position := 1, Key := ""
 	while Found := InStr(Text, '"', true, Position) {
 		Out .= SubStr(Text, Position, Found - Position)
@@ -208,7 +209,7 @@ LogExport_ScrubText(Text) {
 		throw TypeError("LogExport_ScrubText: text must be a string.", -1, Type(Text))
 	if SubStr(Text, 1, 1) == Chr(0xFEFF)
 		Text := SubStr(Text, 2)
-	Text := StrReplace(Text, "`r`n", "`n")
+	Text := StrReplace(Redact_WithoutNul(Text), "`r`n", "`n")
 	Out := []
 	Dropping := false
 	for Line in StrSplit(Text, "`n") {

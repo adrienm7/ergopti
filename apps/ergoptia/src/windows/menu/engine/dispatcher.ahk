@@ -461,7 +461,7 @@ MenuDispatcher_Shutdown(RootMenu := unset) {
 ; callback so the OnMessage handler can re-dispatch if AHK drops the
 ; click. Returns 1 on successful tracking, 0 if the item was added but
 ; its ID could not be discovered (in which case AHK's native dispatch is
-; the only path — same behavior as before the bypass was installed).
+; the only path: _TrackedDispatch runs such a row without its fences).
 RegisterMenuItem(MenuObj, ItemName, Callback, ReplayIdentity := "", CheckedFn := 0) {
 		if !(ReplayIdentity is String)
 				throw TypeError("A menu replay identity must be a String.")
@@ -491,25 +491,30 @@ RegisterMenuItem(MenuObj, ItemName, Callback, ReplayIdentity := "", CheckedFn :=
 				? _MenuItemIdAtPosition(MenuObj, CountAfter - 1)
 				: 0
 		; AHK Menu.Add with an already-present label modifies in place and does not
-		; grow the menu. Fall back to a uniqueness-checked scan only for that rare
-		; path; binding CountAfter-1 after an in-place update would target another row.
+		; grow the menu; binding CountAfter-1 would then target another row. Another
+		; row may bear the same caption: the first one is the row AutoHotkey updated.
 		if (!ItemId)
-				ItemId := _FindUniqueMenuItemIdByName(MenuObj, ItemName)
+				ItemId := _MenuItemIdUpdatedByName(MenuObj, ItemName)
 		if (!ItemId) {
-				try LoggerWarn("MenuDispatcher", "Ambiguous or unresolvable menu label '{1}' - degrading to native dispatch (no bypass).", ItemName)
+				try LoggerWarn("MenuDispatcher", "No menu row found for '{1}' - AutoHotkey alone delivers its clicks (no bypass).", ItemName)
 				return 0
 		}
 
-		; Update the mutable object so the already-registered closure knows its ID
-		TrackedObj.ItemId := ItemId
-		_MenuDispatchTokenCounter += 1
-		TrackedObj.Token := _MenuDispatchTokenCounter
-		_MenuDispatchCallbacks[ItemId] := Callback
-		_MenuDispatchLastFire[ItemId]  := 0
-		_MenuDispatchTokens[ItemId]    := TrackedObj.Token
-		MenuReloadReplay_RegisterIdentity(ItemId, TrackedObj.Token, ReplayIdentity)
-		_MenuDispatchRegisterCheckedFn(ItemId, TrackedObj.Token, CheckedFn)
-		_MenuDispatchTrackOwner(MenuObj)
+		; Update the mutable object so the already-registered closure knows its ID.
+		; In one piece with the tables: a click that landed between two of these
+		; writes met the token of the registration this one replaces, and was dropped.
+		PreviousCritical := Critical("On")
+		try {
+				TrackedObj.ItemId := ItemId
+				_MenuDispatchTokenCounter += 1
+				TrackedObj.Token := _MenuDispatchTokenCounter
+				_MenuDispatchCallbacks[ItemId] := Callback
+				_MenuDispatchLastFire[ItemId]  := 0
+				_MenuDispatchTokens[ItemId]    := TrackedObj.Token
+				MenuReloadReplay_RegisterIdentity(ItemId, TrackedObj.Token, ReplayIdentity)
+				_MenuDispatchRegisterCheckedFn(ItemId, TrackedObj.Token, CheckedFn)
+				_MenuDispatchTrackOwner(MenuObj)
+		} finally Critical(PreviousCritical)
 		return 1
 }
 
@@ -596,6 +601,12 @@ _MenuCommandAlreadyApplied(Registration) {
 
 _TrackedDispatch(TrackedObj, Args*) {
 		global _MenuDispatchLastFire, _MenuDispatchTokens
+		; A row whose id was never found has no registration to compare with, and no
+		; retry: this delivery is the only one its click gets.
+		if !TrackedObj.ItemId {
+				MenuCommandRun(TrackedObj.Callback, Args)
+				return
+		}
 		; Fenced on ItemId + TOKEN. The registration-time epoch used to be part of
 		; this test and had to come out, because it contradicted the intent
 		; TrayMenuStage_Publish states in its own comment: "retain dispatcher entries
@@ -783,82 +794,6 @@ _MenuCommandRetry(Callback, Args, Attempt, BusyFn, ArmFn, Registration := 0, Hel
 		MenuCommandRun(Callback, Args, Attempt, BusyFn, ArmFn, Registration, HeldKey)
 }
 
-; Variant for items added via ``Menu.Insert(BeforeItem, ItemName, Callback)``.
-; AHK's Insert places the new item BEFORE the position named in BeforeItem
-; (the "1&" / "2&" notation = 1-based position with literal trailing &) and
-; shifts everything else down.
-;
-; BeforeItem accepts AHK's standard syntax: "Nname" / "&n" / "Nn&" — see
-; AHK 2.0 Menu.Insert docs.
-RegisterMenuItemInsert(MenuObj, BeforeItem, ItemName, Callback, ReplayIdentity := "") {
-		if !(ReplayIdentity is String)
-				throw TypeError("A menu replay identity must be a String.")
-		global _MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatcherEpoch, _MenuDispatchTokens, _MenuDispatchTokenCounter
-
-		; Keep the same registration identity as RegisterMenuItem. _TrackedDispatch
-		; atomically fences wrappers from obsolete menu generations; omitting either
-		; field here made a click on an inserted item dereference a missing property.
-		TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }
-		Wrapper    := (Args*) => _TrackedDispatch(TrackedObj, Args*)
-
-		try {
-				MenuObj.Insert(BeforeItem, ItemName, Wrapper)
-		} catch as Err {
-				try LoggerError("MenuDispatcher", "Menu.Insert failed for '{1}' before '{2}': {3}", ItemName, BeforeItem, Err.Message)
-				return 0
-		}
-
-		; Resolve the inserted item's ID by POSITION first. Insert places the new
-		; item BEFORE the 1-based position named in BeforeItem ("N&"), so the new
-		; item itself lands AT that position (index N-1). Position is unambiguous;
-		; the text-match fallback below binds the wrong ID when two items in the
-		; same HMENU share a label.
-		InsertPos := _ParseInsertPosition(BeforeItem)
-		ItemId := 0
-		if (InsertPos > 0) {
-				ItemId := _MenuItemIdAtPosition(MenuObj, InsertPos - 1)
-		}
-		; Fall back to a UNIQUE text match only when the position cannot be derived
-		; (BeforeItem given as a name, not "N&"). A non-unique label degrades to
-		; native dispatch (returns 0) rather than binding the wrong ID.
-		if (!ItemId) {
-				ItemId := _FindUniqueMenuItemIdByName(MenuObj, ItemName)
-		}
-		if (!ItemId) {
-				; Degrades to native dispatch, which AHK drops 30-50% of the time — the
-				; exact failure this module exists to prevent. Its sibling
-				; RegisterMenuItem warns here; this path said nothing.
-				try LoggerWarn("MenuDispatcher", "Could not resolve an item id for '{1}' — falling back to native dispatch, which AHK drops intermittently.", ItemName)
-				return 0
-		}
-
-		; Update the mutable object so the already-registered closure knows its ID
-		TrackedObj.ItemId := ItemId
-		_MenuDispatchTokenCounter += 1
-		TrackedObj.Token := _MenuDispatchTokenCounter
-		_MenuDispatchCallbacks[ItemId] := Callback
-		_MenuDispatchLastFire[ItemId]  := 0
-		_MenuDispatchTokens[ItemId]    := TrackedObj.Token
-		MenuReloadReplay_RegisterIdentity(ItemId, TrackedObj.Token, ReplayIdentity)
-		_MenuDispatchTrackOwner(MenuObj)
-		return 1
-}
-
-; Parse the leading 1-based position out of AHK's "N&" Insert notation
-; (e.g. "1&" -> 1, "2&" -> 2). Returns 0 for the name form ("SomeLabel") or
-; any string that does not start with a positive integer followed by "&", so
-; the caller falls back to a (unique) text match.
-_ParseInsertPosition(BeforeItem) {
-		if (Type(BeforeItem) != "String") {
-				return 0
-		}
-		if !RegExMatch(BeforeItem, "^(\d+)&$", &M) {
-				return 0
-		}
-		Pos := Integer(M[1])
-		return (Pos >= 1) ? Pos : 0
-}
-
 ; Read the Win32 ItemId of the entry at a 0-based position via GetMenuItemID.
 ; Position-based discovery is unambiguous, unlike text matching — two items
 ; sharing a label cannot collide. Returns 0 when the menu has no handle, the
@@ -894,53 +829,13 @@ _MenuItemCount(MenuObj) {
 		return -1
 }
 
-; Walk a Menu's items and return the Win32 ItemId of the entry whose visible
-; text matches ItemName, but ONLY when that text is UNIQUE in the menu. If two
-; or more items share the label the match is ambiguous, so this returns 0 —
-; the caller then degrades to AHK's native dispatch rather than binding the
-; wrong (typically the first-occurrence) ID. Returns 0 when nothing matches or
-; Menu.Handle is unavailable. Length-tolerant: GetMenuString tells us how many
-; chars to allocate via its return value when nBuffer is 0.
-_FindUniqueMenuItemIdByName(MenuObj, ItemName) {
-		try {
-				HMENU := MenuObj.Handle
-				if (!HMENU) {
-						return 0
-				}
-				FoundId := 0
-				Matches := 0
-				Count := DllCall("GetMenuItemCount", "ptr", HMENU, "int")
-				Loop Count {
-						Pos := A_Index - 1
-						; Probe the required buffer size — first call with nBuffer=0
-						; returns the char count (no terminator).
-						Required := DllCall("GetMenuStringW", "ptr", HMENU, "uint", Pos,
-								"ptr", 0, "int", 0, "uint", 0x0400, "int")
-						if (Required <= 0) {
-								continue
-						}
-						Buf := Buffer((Required + 1) * 2, 0)
-						DllCall("GetMenuStringW", "ptr", HMENU, "uint", Pos,
-								"ptr", Buf, "int", Required + 1, "uint", 0x0400)
-						Text := StrGet(Buf, "UTF-16")
-						if (Text == ItemName) {
-								Id := DllCall("GetMenuItemID", "ptr", HMENU, "int", Pos, "uint")
-								if (Id and Id != 0xFFFFFFFF) {
-										Matches++
-										FoundId := Id
-								}
-						}
-				}
-				if (Matches == 1) {
-						return FoundId
-				}
-				if (Matches > 1) {
-						try LoggerWarn("MenuDispatcher",
-								"Ambiguous insert label (matched {1} items) — degrading to native dispatch.", Matches)
-				}
-		} catch {
-				; Same fallback policy as RegisterMenuItem — bypass coverage
-				; silently degrades to AHK's native dispatch.
+; The Win32 ItemId of the row a Menu.Add of ItemName just updated, or 0.
+; AutoHotkey updates the first row whose name lstrcmpi calls equal, which is the
+; "Locale" comparison: « alpha » and « Alpha » name one row.
+_MenuItemIdUpdatedByName(MenuObj, ItemName) {
+		Loop _MenuItemCount(MenuObj) {
+				if !StrCompare(TrayMenuHandleItemCaption(MenuObj.Handle, A_Index - 1), ItemName, "Locale")
+						return _MenuItemIdAtPosition(MenuObj, A_Index - 1)
 		}
 		return 0
 }

@@ -172,22 +172,6 @@ _MMEN_Refusals(Root) {
 	AssertEqual("Declared native group 'g' was refused.", Message)
 	AssertEqual(0, TrayMenuItemCount(MenuRenderer_Build("m", "Cat", Map(), Map("g", () => false))),
 		"without a graying fact the group is just left out")
-
-	Root["m"] := [Map("type", "list", "id", "slot")]
-	Binding := Map("manifest_key", "frame", "children_id", "kids", "provider", (*) => 0)
-	Refused(Frames, Handlers, Providers) {
-		Message := ""
-		try MenuRenderer_Build("m", "Cat", Handlers, , Providers, , , , , Frames)
-		catch as Failure
-			Message := Failure.Message
-		return Message
-	}
-	Owned := Map(), Owned.Extra := 1
-	AssertEqual("Declared frame DATA registrations must be plain", Refused(Map("slot", Binding), Owned, Map()))
-	AssertEqual("Declared frame DATA registrations must be plain", Refused(Map("slot", Binding), Map(), Owned))
-	Competing := "Declared frame DATA registration has competing owners"
-	AssertEqual(Competing, Refused(Map("away", Binding), Map(), Map("away", (*) => 0)))
-	AssertEqual(Competing, Refused(Map("away", Binding), Map("away", (*) => 0), Map()))
 }
-Test("manifest entries: a refused group or frame registration fails the build",
+Test("manifest entries: a refused group registration fails the build",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMEN_Refusals))

@@ -1720,8 +1720,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_template_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_build_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_diagnostics_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_frames_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_data_frames_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_receipts_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_entry_rows_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_greyed_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_refusal_logs_behaviour.ahk
@@ -1743,7 +1742,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_groups_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_personal_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_shared_sections_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_frame_withdrawal_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
 #Include unit/menu/builder/test_item_ref_tray_behaviour.ahk
@@ -1768,7 +1766,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/test_dispatcher_registry_behaviour.ahk
 #Include unit/menu/engine/test_menu_second_reading.ahk
 #Include unit/menu/engine/test_dispatcher_boundaries_behaviour.ahk
+#Include unit/menu/engine/test_dispatcher_twin_captions_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_retirement_boundaries.ahk
+#Include unit/menu/engine/test_menu_engine_failures_behaviour.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
 ; Regression: no separator doubles up in any manifest menu.
@@ -1938,7 +1938,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/diagnostics/ui/test_health_probe_timer_suspend_guard.ahk
 #Include meta/diagnostics/ui/test_healthcheck_init_dead_reference.ahk
 #Include meta/diagnostics/ui/test_healthcheck_webview_handler.ahk
-#Include meta/menu/test_insert_id_discovery_label_collision.ahk
 #Include meta/settings/persistence/test_isrepeat_section_name_mismatch_latent_divergence.ahk
 #Include meta/keyboard/keys/test_kh_intercept_dead_flag.ahk
 #Include meta/metrics/engine/test_kl_refresh_context_blocks_on_keystroke.ahk
@@ -2390,6 +2389,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/core/test_probe_dispatch.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection_worker_signals.ahk
 #Include unit/diagnostics/ui/healthcheck/core/test_window_new_host.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_failure_window_retry.ahk
 #Include unit/diagnostics/ui/healthcheck/test_report_boundaries.ahk
 #Include meta/corpus/test_corpus_diagnostics.ahk
 
@@ -2562,6 +2562,49 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_deadline.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_rules.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_ownership_edges.ahk
+#Include unit/diagnostics/adapters/test_log_export_starts.ahk
+#Include unit/diagnostics/engine/test_log_export_refusals.ahk
+#Include unit/diagnostics/ui/test_log_export_outcomes.ahk
+#Include unit/diagnostics/engine/reports/test_error_net_machine.ahk
+#Include unit/diagnostics/engine/reports/test_crash_report_machine.ahk
+#Include unit/diagnostics/engine/reports/test_report_refusals.ahk
+#Include unit/diagnostics/engine/reports/test_nul_text.ahk
+#Include unit/diagnostics/engine/reports/test_snapshot_machine.ahk
+#Include unit/diagnostics/adapters/crash_report/test_crash_worker_refusals.ahk
+#Include unit/diagnostics/ui/test_debug_windows_calls.ahk
+#Include unit/diagnostics/engine/test_test_progress_refusals.ahk
+#Include unit/diagnostics/engine/field_run/test_startup_smoke_refusals.ahk
+#Include unit/diagnostics/adapters/crash_report/test_crash_worker_registry.ahk
+#Include unit/diagnostics/adapters/crash_report/test_crash_mapping_names.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_day_log_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_share_projection_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_report_text_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_report_outcome_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_page_message_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_configuration_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_collector_sections.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_collection_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_probe_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_core_state_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_window_opening_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_page_session_edges.ahk
+#Include unit/diagnostics/ui/field_check/test_field_report_refusals.ahk
+#Include unit/diagnostics/ui/field_check/test_field_report_opening.ahk
+#Include unit/diagnostics/ui/field_check/test_network_check_calls.ahk
+#Include unit/diagnostics/ui/error_dialog/test_opening_steps.ahk
+#Include unit/diagnostics/ui/error_dialog/test_window_words.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_refusal_words.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_resume_edges.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_step_edges.ahk
+#Include unit/diagnostics/engine/input_probe/test_input_probe_calls.ahk
+#Include unit/diagnostics/engine/input_probe/test_input_probe_edges.ahk
+#Include unit/diagnostics/ui/error_dialog/test_page_edges.ahk
+#Include unit/diagnostics/ui/error_dialog/test_letting_go.ahk
+#Include unit/diagnostics/ui/error_dialog/test_environment_refused.ahk
+#Include unit/diagnostics/ui/error_dialog/test_canceled_opening.ahk
+#Include unit/diagnostics/adapters/crash_report/test_crash_worker_limits.ahk
+#Include unit/diagnostics/ui/field_check/test_field_report_unseen.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_in_app_edges.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk

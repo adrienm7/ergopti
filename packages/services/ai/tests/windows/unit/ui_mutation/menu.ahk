@@ -40,3 +40,5 @@
 #Include actions/test_g6kill_isolated.ahk
 #Include menu/test_idxkill_state.ahk
 #Include menu/test_state_at_load.ahk
+#Include menu/test_off_reason.ahk
+#Include menu/test_refused_choice_notice.ahk

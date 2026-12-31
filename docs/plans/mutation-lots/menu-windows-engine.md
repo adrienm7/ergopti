@@ -36,10 +36,9 @@ Measured on 29 and 30 December over the repaired list of statements.
 | `dispatcher.ahk`            |     845 |                 805 |         38 |           2 | 100 %   |
 | `manifest_menu.ahk`         |   7,715 |               6,999 |        228 |          12 | 93.63 % |
 
-The 476 mutants still open are all on the frame path of `manifest_menu.ahk`
-(`MenuRenderer_AppendFrameData` and `DeclaredFrames`, lines 221-246, 306-325, 3336-4024 and
-4050-4146), left alone because its removal is planned after this lot. They are listed in
-`menu-windows-engine.survivors.tsv` and go with it. Outside it the file reads 100 %.
+The 476 mutants still open were all on the frame path of `manifest_menu.ahk`
+(`MenuRenderer_AppendFrameData` and `DeclaredFrames`). The lot
+[menu-windows-frame](menu-windows-frame.md) removed it. Outside it the file read 100 %.
 
 Parts 5 to 8 were measured in two other containers from `e066d86de6`. Two of the figures above
 come after them: lines 3154 and 3263 each have a test since, judged alone by the tool.
@@ -94,9 +93,5 @@ Nothing of this lot was tried on Windows itself, only under Wine:
 
 ## Seen, not fixed
 
-- `RegisterMenuItemInsert` has no caller in the shipped code.
-- When the identifier of a row cannot be found, `RegisterMenuItem` says it degrades to
-  AutoHotkey's own delivery, but the wrapper it installed then refuses every click
-  (an unbound item 0): the row would do nothing. It takes two rows of one caption.
-- `MenuRenderer_AppendFrameData` and its `DeclaredFrames` path are left alone: their
-  removal is planned after this lot.
+All three were settled by the lot [menu-windows-frame](menu-windows-frame.md): the row that shares
+its caption, `RegisterMenuItemInsert` without a caller, and the frame path left alone here.
