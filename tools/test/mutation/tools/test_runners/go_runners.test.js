@@ -30,7 +30,7 @@ const GATES = {
 	'run-go-proxy-relay.cjs': {
 		module: path.join(GO, 'native_http'),
 		folders: ['proxyrelay', 'cmd/ergopti-proxy-relay'],
-		args: ['test', '-race', '-count=1', '-v', './proxyrelay/', './cmd/ergopti-proxy-relay/'],
+		args: ['test', '-count=1', '-v', '-race', './proxyrelay/', './cmd/ergopti-proxy-relay/'],
 		env: { ...OFFLINE, CGO_ENABLED: '1' },
 		name: 'Go proxy relay',
 		green: (count) => `[OK] Go proxy relay: ${count} required tests passed.`

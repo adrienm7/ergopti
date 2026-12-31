@@ -362,7 +362,8 @@ function sameDevice(left, right) {
  * @param {string} session Folder holding the prefixes of the session.
  */
 function removeSession(session) {
-	for (const entry of fs.readdirSync(session))
+	// Another run may have cleared it since it was listed.
+	for (const entry of fs.existsSync(session) ? fs.readdirSync(session) : [])
 		spawnSync('chmod', ['-R', 'u+rwX', path.join(session, entry, 'drive_c', 'users')], {
 			stdio: 'ignore'
 		});

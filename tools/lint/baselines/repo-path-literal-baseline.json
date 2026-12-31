@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2148,
-		"total": 9294,
-		"slash": 7907,
-		"hop": 901,
-		"piecewise": 447,
+		"files": 2144,
+		"total": 9281,
+		"slash": 7901,
+		"hop": 895,
+		"piecewise": 446,
 		"backslash": 39
 	},
 	"files": {
@@ -3243,9 +3243,7 @@
 			"slash": 1
 		},
 		"tools/dev/ahk/install-ahk-watcher.js": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/dev/ahk/remove_ahk_personal_configuration.js": {
 			"slash": 1
@@ -3254,14 +3252,8 @@
 			"piecewise": 2,
 			"slash": 1
 		},
-		"tools/dev/ahk/uninstall-ahk-watcher.js": {
-			"hop": 1,
-			"slash": 1
-		},
 		"tools/dev/ahk/watch-ahk.js": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/dev/coordinator/cherry-pick-list.sh": {
 			"slash": 1
@@ -6450,10 +6442,6 @@
 		},
 		"tools/test/test-reason-keys-are-readable.cjs": {
 			"hop": 1
-		},
-		"tools/test/test-rebuild-sqlite-bridge.py": {
-			"hop": 1,
-			"slash": 1
 		},
 		"tools/test/test-release-body-sections.cjs": {
 			"hop": 1,
