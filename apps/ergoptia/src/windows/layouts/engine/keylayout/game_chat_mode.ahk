@@ -4,7 +4,7 @@
 ; MODULE: Game Chat Mode (Windows controller)
 ; DESCRIPTION:
 ; Drives the GameChat state machine (game_chat.ahk, the twin of the shared
-; _shared/layouts/engine/emulation/game_chat.lua) on this driver. In a game
+; common/layouts/engine/emulation/game_chat.lua) on this driver. In a game
 ; listed in layout.game_keys_apps the keyboard is plain QWERTY at its physical
 ; places with Ergopti off (game mode); the game's chat key opens its chat and
 ; Ergopti types (chat mode) until Enter sends or Escape cancels, a focus change,

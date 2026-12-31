@@ -7,7 +7,7 @@
  * The « Variables et actions » panel of the personal hotstrings editor must
  * list EVERYTHING the template registry defines and nothing else, so a user
  * never has to read a document to learn what exists. This gate checks the
- * picker model (_shared/ui/hotstring_template_picker.js) and the editor's real
+ * picker model (common/ui/hotstring_template_picker.js) and the editor's real
  * panel builder (hotstring_editor/script.js, run in a stub page).
  *
  * FEATURES & RATIONALE:

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Remote API Formats and Providers (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/llm/remote_formats_vectors.json, which the
+; Replays common/tests/corpus/llm/remote_formats_vectors.json, which the
 ; shared Lua module (macOS, Linux) replays too, through
 ; ai/engine/api/remote_formats.ahk: Backboard's assistant/thread shapes and
 ; TypeSafe's decisions shapes, compared as the JSON they are sent as. Then

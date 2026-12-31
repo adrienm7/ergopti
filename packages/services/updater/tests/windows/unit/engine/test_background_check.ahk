@@ -109,6 +109,28 @@ _TBGC_Storage() {
 }
 Test("updater background: a record that cannot be saved is reported and kept in memory", _TBGC_Storage)
 
+; Writing can yield: an offer told meanwhile must not change the record being written.
+_TBGC_WriteInTheMiddle() {
+	_TBGC_With(Check)
+	Check(Store, Clock, Seen) {
+		global _UpdaterCheckState
+		Written := []
+		Write(Key, State) {
+			if !Written.Length {
+				Written.Push(""), _Updater_RecordNotifiedTag("v2.0.1")
+				Written[1] := State["last_notified_tag"]
+			} else
+				Written.Push(State["last_notified_tag"])
+			return true
+		}
+		UpdaterDoubles_With([[_Updater_CheckStateWrite, Write]], () => _Updater_RecordNotifiedTag("v2.0.0"))
+		AssertEqual("v2.0.0", Written[1], "the first record is written as it was")
+		AssertEqual("v2.0.1", Written[2])
+		AssertEqual("v2.0.1", _UpdaterCheckState["last_notified_tag"], "the last offer is the one remembered")
+	}
+}
+Test("updater background: a record being written is not changed by the next offer", _TBGC_WriteInTheMiddle)
+
 ; Without the suite's store, the real storage port is the one used.
 _TBGC_RealPort() {
 	global _UpdaterCheckStateStore, _UpdaterClockFn

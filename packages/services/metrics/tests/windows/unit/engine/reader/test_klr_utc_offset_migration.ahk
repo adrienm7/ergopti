@@ -8,7 +8,7 @@
 ; refused every new ledger row: SQLite answered "no such column" and the
 ; dashboard kept the last projection forever. The reader now adds the column to
 ; every raw table of such an image and renews its purge triggers before
-; purge_schema.sql (the statements of _shared/metrics/engine/utc_offset_column.lua).
+; purge_schema.sql (the statements of common/metrics/engine/utc_offset_column.lua).
 ;
 ; FEATURES & RATIONALE:
 ; 1. The image is a real reader.sqlite saved by a worker in a temporary metrics
@@ -49,7 +49,8 @@ _KLUOM_MakePreColumn(Path, Only := unset) {
 		AssertEqual(15, Tables.Length, "the saved image has the column on the 15 raw tables")
 		if IsSet(Only)
 			Tables := Only
-		Sql := ""
+		; It reads the column of events_system, and came with the triggers
+		Sql := "DROP VIEW metrics_purges;`n"
 		for Row in Triggers
 			Sql .= "DROP TRIGGER " . Row["name"] . ";`n"
 		for Name in Tables

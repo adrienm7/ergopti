@@ -1,4 +1,4 @@
-﻿; _shared/shortcuts/data/actions/brightness.ahk
+﻿; common/shortcuts/data/actions/brightness.ahk
 
 ; ==============================================================================
 ; MODULE: Screen Brightness Readback Policy

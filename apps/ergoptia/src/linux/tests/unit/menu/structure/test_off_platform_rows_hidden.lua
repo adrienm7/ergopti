@@ -22,7 +22,7 @@ local helpers = require("tests.helpers")
 local leaks   = require("tests.lua.menu.off_platform")
 
 local PLATFORM      = "linux"
-local MANIFEST_PATH = "../_shared/menu/data/menu_manifest.json"
+local MANIFEST_PATH = "../common/menu/data/menu_manifest.json"
 
 
 -- Every string the fixture menu can ask for. Keyed exactly as the manifest names

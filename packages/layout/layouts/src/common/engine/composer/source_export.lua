@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/source_export.lua
+--- common/layouts/engine/composer/source_export.lua
 
 --- ==============================================================================
 --- MODULE: Layout Source Export Adapter (Shared)

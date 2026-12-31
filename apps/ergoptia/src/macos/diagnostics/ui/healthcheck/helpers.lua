@@ -4,7 +4,7 @@
 --- MODULE: Healthcheck Collectors (macOS)
 --- DESCRIPTION:
 --- The synchronous half of the diagnostics snapshot (version 2 of
---- _shared/diagnostics/data/schema.json): one collector per section, each
+--- common/diagnostics/data/schema.json): one collector per section, each
 --- returning that section's fields. The asynchronous probes (network, AI
 --- backend, sysctl, df) live in ui.healthcheck.probes.
 ---

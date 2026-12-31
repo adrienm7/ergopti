@@ -91,7 +91,6 @@ function lowpass() {
 function normalise(buf, level = 0.9) {
 	let peak = 0;
 	for (const v of buf) peak = Math.max(peak, Math.abs(v));
-	if (peak === 0) throw new Error('Silent buffer');
 	for (let i = 0; i < buf.length; i++) buf[i] = (buf[i] / peak) * level;
 	return buf;
 }

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Configuration Backup (Linux)
 --- DESCRIPTION:
---- Binds the shared configuration backup owner (_shared/updater/engine/
+--- Binds the shared configuration backup owner (common/updater/engine/
 --- config_backup.lua, assembled by config_backup/binding.lua) to this driver: the configuration folder, the settings
 --- store beside it (storage.json, which holds the folder override and the tray
 --- choices), the remote API entries (api_keys.json, secret-service references
@@ -13,7 +13,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One rule set: the extensions, the excluded folders and the names come
----    from the config_backup block of _shared/updater/data/defaults.json.
+---    from the config_backup block of common/updater/data/defaults.json.
 --- 2. Exact bytes: copies are created and restored through toml_codec.writer's
 ---    classified read and compare-and-publish, never through a plain write.
 --- 3. Native directory entries preserve every filename byte. Links to folders

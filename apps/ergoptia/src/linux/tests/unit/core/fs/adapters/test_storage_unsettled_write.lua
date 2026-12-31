@@ -191,3 +191,58 @@ helpers.describe("storage unsettled write: the modules it was made with", functi
 		end
 	end)
 end)
+
+helpers.describe("storage unsettled write: beside an owner's own unsettled write", function()
+	--- Leaves both owed: an ordinary write made while the owner saves its backup,
+	--- whose answer is lost, then the owner's write, whose cleanup is refused.
+	--- @param during function|nil Called while the owner's write runs.
+	--- @param body function Receives the store, the owner, its receipt and the path.
+	local function with_both(during, body)
+		with_store('{"a":1,"free":1}', function(storage, files, path, backup, _, read)
+			local owner, owed, losing = {}, true, false
+			helpers.assert_eq(storage.acquire_owned(owner, { "a" }), true)
+			local receipt = assert(storage.capture_owned(owner))
+			local native, open = files.write_if_unchanged, Reader.open
+			-- In place for the whole case: a write is only settled by the module it was made with.
+			files.write_if_unchanged = function(...)
+				if not losing then return native(...) end
+				Reader.open = function() return nil, "EIO", 5 end
+				return false, "answer lost"
+			end
+			local adapter = { delete = files.delete, write_if_unchanged = function(target, bytes, expected)
+				if target == path then
+					if during then during(storage) end
+					return false, "cleanup owed", function() return not owed, nil, false end
+				end
+				losing = true
+				local ok, written = pcall(storage.set, "free", 2)
+				losing, Reader.open = false, open
+				helpers.assert_eq({ ok, written }, { true, false })
+				return native(target, bytes, expected)
+			end }
+			local okay, detail = xpcall(function()
+				helpers.assert_eq(storage.publish_owned(owner, receipt, { a = { present = true, value = 2 } }, backup, adapter), false)
+				helpers.assert_eq(read(path), '{"a":1,"free":1}', "neither write reached the file")
+				owed = false
+				body(storage, owner, receipt)
+			end, debug.traceback)
+			files.write_if_unchanged = native
+			if not okay then error(detail, 0) end
+		end)
+	end
+
+	helpers.it("lets the owner undo its write, then both keys be written", function()
+		with_both(nil, function(storage, owner, receipt)
+			helpers.assert_eq(storage.restore_owned(owner, receipt), true)
+			helpers.assert_eq({ storage.release_owned(owner), storage.set("free", 3), storage.set("a", 4) }, { true, true, true })
+		end)
+	end)
+
+	helpers.it("is not settled while the owner's write runs", function()
+		local inside
+		with_both(function(storage) inside = storage.acquire_owned({}, { "free" }) end, function(storage)
+			helpers.assert_eq(inside, false)
+			helpers.assert_eq(storage.acquire_owned({}, { "free" }), true, "it is once that write returned")
+		end)
+	end)
+end)

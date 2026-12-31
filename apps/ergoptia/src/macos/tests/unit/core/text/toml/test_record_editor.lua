@@ -91,6 +91,24 @@ helpers.describe("TOML record editor preserves bytes outside the mutation", func
 		helpers.assert_eq(decoded._meta.other, true)
 	end)
 
+	helpers.it("ends a bare value with its line when it holds an open bracket", function()
+		for _, damaged in ipairs({ "x = a[", "x = a{ # note", 'x = "a[', "note # = [" }) do
+			local source = "[_meta]\n" .. damaged .. "\ndelay = 250\n[next]\ndelay = 3\n"
+			local patched, refusal = Editor.patch_table_field(source, "[_meta]", "delay", "750")
+			helpers.assert_eq(patched, "[_meta]\n" .. damaged .. "\ndelay = 750\n[next]\ndelay = 3\n",
+				damaged .. ": " .. tostring(refusal))
+		end
+		-- The damaged value itself is one line: its replacement takes no neighbor with it.
+		helpers.assert_eq(assert(Editor.patch_table_field("[_meta]\nx = a[\ndelay = 250\n", "[_meta]", "x", "1")),
+			"[_meta]\nx = 1\ndelay = 250\n")
+	end)
+
+	helpers.it("still refuses an array that never closes", function()
+		local patched, refusal = Editor.patch_table_field("[_meta]\nx = [\ndelay = 250\n", "[_meta]", "delay", "750")
+		helpers.assert_nil(patched)
+		helpers.assert_eq(refusal, "unterminated TOML assignment")
+	end)
+
 	helpers.it("replaces one CRLF record without trimming terminal blank lines", function()
 		local source = "[personal]\r\n"
 			.. "foo = \"old\"\r\n"

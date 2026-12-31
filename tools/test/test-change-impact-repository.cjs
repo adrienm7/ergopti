@@ -78,7 +78,7 @@ function searches(Impact) {
 	assert.deepEqual(Impact.quotedReadPort([])('a', 'linux'), false);
 	const file = 'notes/guide/page.json';
 	write(`${APP}/linux/feature/reads.lua`, `load("${file}")\n`);
-	write(`${APP}/_shared/feature/reads.lua`, `load("notes/shared-only")\n`);
+	write(`${APP}/common/feature/reads.lua`, `load("notes/shared-only")\n`);
 	write(`${APP}/macos/feature/reads.md`, `'notes/markdown'\n`);
 	write(`${rel('packages')}/a/index.js`, `read('notes/from-package');\n`);
 	write(workflow('ci-windows.yml'), `run: cat 'notes/from-workflow'\n`);
@@ -113,6 +113,22 @@ function searches(Impact) {
 	assert.deepEqual(readers('notes/nobody'), []);
 }
 
+/** Builds the site read port; two planners of one host each keep their own file of patterns. */
+function readWithOwnPatterns(Impact, changed, closure) {
+	const names = [];
+	const real = fs.writeFileSync;
+	fs.writeFileSync = (file, ...rest) => {
+		if (path.dirname(String(file)) === os.tmpdir()) names.push(path.basename(file));
+		return real(file, ...rest);
+	};
+	try {
+		return Impact.siteReadPort(changed, closure);
+	} finally {
+		fs.writeFileSync = real;
+		assert.deepEqual(names, [`change-impact-site-${process.pid}.txt`], 'one file per planner');
+	}
+}
+
 /** Which web, shared and build sources quote a changed file. */
 function siteReads(Impact) {
 	const app = `${APP}/linux/feature/page.lua`;
@@ -128,7 +144,7 @@ function siteReads(Impact) {
 		'web/i.js': `'docs.memory' '${app}'`
 	};
 	for (const [name, text] of Object.entries(reads)) write(`${WEB}/${name}`, text + '\n');
-	write(`${APP}/_shared/feature/view.js`, `'notes/by-shared'\n`);
+	write(`${APP}/common/feature/view.js`, `'notes/by-shared'\n`);
 	write(`${rel('packages')}/a/view.js`, `'notes/by-package'\n`);
 	write('vite.config.js', `'notes/by-config'\n`);
 	const closure = [
@@ -152,7 +168,7 @@ function siteReads(Impact) {
 		rel('docs.memory') + '/a.md',
 		app
 	];
-	const read = Impact.siteReadPort(changed, new Set(closure));
+	const read = readWithOwnPatterns(Impact, changed, new Set(closure));
 	assert.deepEqual(changed.filter(read), [
 		'notes/by-ts',
 		'notes/by-svelte',
@@ -188,7 +204,7 @@ function siteReads(Impact) {
 function ports(Impact, base) {
 	const own = `${APP}/linux/feature/init.lua`;
 	const doc = 'notes/x/page.json';
-	const shared = `${APP}/_shared/feature/data.lua`;
+	const shared = `${APP}/common/feature/data.lua`;
 	const top = 'loose-file';
 	for (const name of [own, doc, shared, top, tool('build/win.cjs')]) {
 		write(`${APP}/windows/feature/q-${name.replace(/\W/g, '-')}.lua`, `'${name}'\n`);
@@ -221,6 +237,8 @@ function scripts(Impact) {
 		const { scriptLanes, siteScripts } = Impact.repositoryPorts(['package.json'], base);
 		return { scriptLanes, siteScripts };
 	};
+	// A base Git does not know is refused in Git's own words.
+	assert.throws(() => Impact.repositoryPorts(['package.json'], 'no-such-base'), /\n.*no-such-base/);
 	change({ mac: 'echo other' });
 	commit('mac script');
 	assert.deepEqual(of(), { scriptLanes: ['macos'], siteScripts: false });

@@ -117,6 +117,28 @@ try {
 	fs.rmSync(root, { recursive: true, force: true });
 }
 
+// A run cut while a test held a folder closed left it so: every later run stopped on it.
+const left = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-wine-sessions-'));
+try {
+	const profile = (owner) => path.join(left, owner, 'prefix-0', 'drive_c', 'users', 'runner');
+	// No process has the first number: Linux gives none above 2^22.
+	const dead = `${2 ** 22 + 1}-cut`;
+	const live = `${process.pid}-live`;
+	for (const owner of [dead, live]) {
+		fs.mkdirSync(path.join(profile(owner), 'by_device', 'kept'), { recursive: true });
+		fs.chmodSync(path.join(profile(owner), 'by_device'), 0o555);
+	}
+	fs.chmodSync(path.join(profile(dead), 'by_device'), 0);
+	wine.removeDeadSessions(left);
+	assert.deepEqual(fs.readdirSync(left), [live], 'only the session of a dead run goes');
+	assert.equal(fs.statSync(path.join(profile(live), 'by_device')).mode & 0o777, 0o555);
+	fs.chmodSync(path.join(profile(live), 'by_device'), 0o755);
+	console.log('Wine sessions: a folder a cut run left closed is removed with it');
+} finally {
+	spawnSync('chmod', ['-R', 'u+rwX', left]);
+	fs.rmSync(left, { recursive: true, force: true });
+}
+
 // A test that compares a path below TEMP must meet the short form a hosted Windows uses.
 const missing = wine.unavailable();
 if (missing === null) {

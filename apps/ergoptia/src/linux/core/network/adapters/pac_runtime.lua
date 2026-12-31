@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Runs a proxy auto-config script in the system Duktape engine, the one
 --- libproxy and glib-pacrunner already load, with the shared PAC helpers that
---- the Windows worker embeds (_shared/core/network/data/pac_helpers.js). GIO and
+--- the Windows worker embeds (common/core/network/data/pac_helpers.js). GIO and
 --- libproxy 0.5 keep only the "METHOD host" entries of a PAC answer, so
 --- "PROXY a; DIRECT" reached the driver as `a` alone; this module returns the
 --- complete ordered list so the caller can walk it, as Windows and macOS do.
@@ -32,6 +32,7 @@ local M = {}
 
 -- The engine SONAME is the one the native runtime catalogue ships.
 local Catalogue = require("_generated.native_runtime")
+local PacCheck = require("core.network.engine.pac_check")
 local TextUtils = require("core.text.engine.utils_core")
 
 -- The loaded engine and its declared ABI, once per module instance.
@@ -46,6 +47,8 @@ M.EVALUATION_FAILED = "proxy-pac-evaluation-failed"
 --- Duktape compile flags of duk_peval_lstring_noresult (duktape.h 2.x):
 --- EVAL | SAFE | NORESULT | NOSOURCE | NOFILENAME.
 local PEVAL_NORESULT = 8 + 128 + 256 + 512 + 2048
+--- The same, keeping the result on the stack.
+local PEVAL_RESULT = PEVAL_NORESULT - 256
 
 --- Duktape's "return a TypeError" code for a native function (-DUK_ERR_TYPE_ERROR).
 local RETURN_TYPE_ERROR = -6
@@ -68,7 +71,6 @@ local CDEF = [[
 		ergopti_duk_free release, void *udata, ergopti_duk_fatal fatal);
 	void duk_destroy_heap(ergopti_duk_context *context);
 	int duk_eval_raw(ergopti_duk_context *context, const char *source, size_t length, unsigned int flags);
-	unsigned int duk_get_global_string(ergopti_duk_context *context, const char *key);
 	unsigned int duk_put_global_string(ergopti_duk_context *context, const char *key);
 	int duk_push_c_function(ergopti_duk_context *context, ergopti_duk_function function, int arguments);
 	const char *duk_push_lstring(ergopti_duk_context *context, const char *text, size_t length);
@@ -389,16 +391,19 @@ function M.evaluate(script, helpers, url, limits)
 			engine.duk_push_c_function(context, bindings[name], VARARGS)
 			engine.duk_put_global_string(context, name)
 		end
-		if engine.duk_eval_raw(context, helpers, #helpers, PEVAL_NORESULT) == 0
-			and engine.duk_eval_raw(context, script, #script, PEVAL_NORESULT) == 0 then
-			engine.duk_get_global_string(context, "FindProxyForURL")
+		-- The question is on the stack before the script runs: outside a protected call
+		-- an error ends this process, and a script could have left no memory for it.
+		local asked = engine.duk_eval_raw(context, PacCheck.ASK, #PacCheck.ASK, PEVAL_RESULT) == 0
+		if asked then
 			engine.duk_push_lstring(context, url, #url)
 			engine.duk_push_lstring(context, host, #host)
-			if engine.duk_pcall(context, 2) == 0 and engine.duk_is_string(context, -1) ~= 0 then
-				local value = engine.duk_get_lstring(context, -1, length)
-				if value ~= nil and length[0] <= limits.max_output_bytes then
-					answer = ffi.string(value, length[0])
-				end
+		end
+		if asked and engine.duk_eval_raw(context, helpers, #helpers, PEVAL_NORESULT) == 0
+			and engine.duk_eval_raw(context, script, #script, PEVAL_NORESULT) == 0
+			and engine.duk_pcall(context, 2) == 0 and engine.duk_is_string(context, -1) ~= 0 then
+			local value = engine.duk_get_lstring(context, -1, length)
+			if value ~= nil and length[0] <= limits.max_output_bytes then
+				answer = ffi.string(value, length[0])
 			end
 		end
 		engine.duk_destroy_heap(context)

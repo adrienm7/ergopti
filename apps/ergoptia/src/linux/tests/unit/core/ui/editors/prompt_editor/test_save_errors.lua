@@ -194,7 +194,7 @@ helpers.describe("prompt editor save error ownership", function()
 	end)
 
 	helpers.it("rechecks native page ownership after the real error logger sink", function()
-		local logger = dofile(helpers.driver_root() .. "/../_shared/core/logger/engine/init.lua")
+		local logger = dofile(helpers.driver_root() .. "/../common/core/logger/engine/init.lua")
 		with_editor(function(f)
 			local warnings = 0
 			local payload, context = f.open(function() return false end)
@@ -325,7 +325,7 @@ end)
 helpers.describe("prompt editor: the shared save vectors (pck-20)", function()
 	local json = require("core.text.engine.json")
 	local function corpus()
-		local path = helpers.driver_root() .. "/../_shared/tests/corpus/llm/prompt_editor_save_vectors.json"
+		local path = helpers.driver_root() .. "/../common/tests/corpus/llm/prompt_editor_save_vectors.json"
 		local fh = assert(io.open(path, "rb"), "cannot open the prompt editor save vectors")
 		local raw = fh:read("*a")
 		fh:close()

@@ -226,7 +226,7 @@ helpers.describe("hotstrings_config: resolving through the driver", function()
 
 	helpers.it("reads the shared defaults rather than a local literal", function()
 		local config = helpers.load_module("hotstrings.engine.catalogue.config")
-		-- 750 ms is declared once, in _shared/hotstrings/data/catalogue/defaults.toml,
+		-- 750 ms is declared once, in common/hotstrings/data/catalogue/defaults.toml,
 		-- and read by all three drivers. A driver carrying its own copy expands at
 		-- a different speed from the one the user configured elsewhere.
 		helpers.assert_eq(config.get_global_default_delay_ms(), 750,

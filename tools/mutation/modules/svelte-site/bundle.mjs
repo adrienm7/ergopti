@@ -36,8 +36,8 @@ const TEXT = /\.(?:js|css|json|svg)$/;
 /** The hash of a file, or null when it is gone. */
 const hashOf = (file) => (fs.existsSync(file) ? sha(fs.readFileSync(file)) : null);
 
-/** The files the globs of a module match now. */
-const globbed = (file) => compileFile(file)?.files ?? [];
+/** The files the globs of a module match now; its text is the one that had them. */
+const globbed = (file) => compileFile(file).files;
 
 /** The entry: the in-page runtime first, then the page's modules in order. */
 function entrySource({ component, modules }) {

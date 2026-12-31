@@ -21,6 +21,7 @@ local InputActivity = require("core.events.input_activity")
 local Logger = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local Ledger = require("metrics.engine.ledger")
+local Queries = require("metrics.engine.queries")
 local TextCipher = require("metrics.engine.privacy.text_cipher")
 local TextMigration = require("metrics.engine.privacy.text_migration")
 local Timings = require("core.timing.engine.timings")
@@ -99,6 +100,11 @@ function M.resolve(hostname, metrics_dir)
 			local rows = _store.query_rows("SELECT count(*) FROM devices WHERE device_id='"
 				.. require("metrics.engine.journal.sqlite_command").escape_literal(id) .. "';")
 			return rows ~= nil and rows[1] ~= nil and rows[1] ~= "0"
+		end,
+		recorded_id = function(signature)
+			local rows = _store.query_rows(Queries.render("devices.recorded_for_host", "cli_json",
+				{ os = "linux", host_signature = signature }))
+			return rows and rows[1]
 		end,
 		random_bytes = function(count)
 			local handle = io.open("/dev/urandom", "rb")
@@ -187,13 +193,15 @@ function M.vault_opened() _state.reread = true end
 function M.request_export() _state.pending = true end
 
 --- Runs one step of the export and reports a refusal once. A refused export is
---- started again at the pace of the foreign scan, never at every tick.
+--- started again at the pace of the foreign scan, never at every tick. A step that
+--- raises is a refusal too, or a purge waiting for it would never be answered.
 local function export_step()
 	if _state.retry_at and Monotonic.now_ms() >= _state.retry_at then
 		_state.retry_at = nil
 		_state.exporter:retry()
 	end
-	local status, reason = _state.exporter:step()
+	local called, status, reason = pcall(_state.exporter.step, _state.exporter)
+	if not called then status, reason = "failed", status end
 	if status ~= "failed" then
 		_state.retry_at = nil
 	elseif not _state.retry_at then

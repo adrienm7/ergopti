@@ -49,7 +49,13 @@ OnMessage(Msg, Handler, Count := 1) {
 TimingsGet(Section, Key) => Section != "screen_vision" ? 0
 	: Key == "region_select_timeout_ms" ? 5000 : Key == "region_select_track_ms" ? 16 : 0
 WinSetTransparent(Level, Window) => Out("alpha " . _Name(Window) . " " . Level)
-WinActivate(Window) => Out("activate " . _Name(Window))
+; Windows may hand over an Escape while the overlay comes to the front.
+global WhileActivating := 0
+WinActivate(Window) {
+	Out("activate " . _Name(Window))
+	if IsObject(WhileActivating)
+		WhileActivating.Call()
+}
 
 Answer(Rect, Reason) {
 	if IsObject(Rect)
@@ -79,8 +85,16 @@ Drag(FromX, FromY, ToX, ToY) {
 	State["button"] := true
 }
 
+; What the owner holds when no selection is open.
+Held() {
+	Out("held " . RegionSelectOwner.overlay . RegionSelectOwner.frame . RegionSelectOwner.callback
+		. RegionSelectOwner.start . RegionSelectOwner.timer)
+}
+
 Opening() {
+	Held()
 	Open()
+	Out("start " . RegionSelectOwner.start)
 	Open()
 	Out(REGION_SELECT_MIN_PX())
 	Styles("overlay", RegionSelectOwner.overlay)
@@ -103,8 +117,7 @@ Messages() {
 	Send(0x201, Overlay())
 	Out("start " . RegionSelectOwner.start[1] . " " . RegionSelectOwner.start[2])
 	Send(0x204, Overlay())
-	Out("after " . IsObject(RegionSelectOwner.overlay) . IsObject(RegionSelectOwner.frame)
-		. IsObject(RegionSelectOwner.callback) . IsObject(RegionSelectOwner.start) . IsObject(RegionSelectOwner.timer))
+	Held()
 	Send(0x201, 0)
 	Send(0x204, 0)
 	_RegionSelectEnd(0, "late")
@@ -129,6 +142,14 @@ Sizes() {
 	Drag(10, 10, 13, 14)
 	Drag(10, 10, 14, 13)
 }
+; Escape while the overlay opens: what the canceled selection leaves behind.
+DismissedWhileOpening() {
+	global WhileActivating
+	WhileActivating := () => Events["Escape"].Call()
+	Open()
+	WhileActivating := 0
+	Held()
+}
 Dismissals() {
 	global Timers, Events
 	Open()
@@ -140,4 +161,4 @@ Dismissals() {
 }
 
 ChildMain(Map("opening", Opening, "messages", Messages, "tracking", Tracking, "sizes", Sizes,
-	"dismissals", Dismissals))
+	"dismissals", Dismissals, "early", DismissedWhileOpening))

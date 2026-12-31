@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Diagnostics Configuration Reducer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/healthcheck/configuration_vectors.json through
+--- Replays common/tests/corpus/healthcheck/configuration_vectors.json through
 --- healthcheck.configuration: booleans, numbers and manifest enum values are
 --- exact, every other string keeps only its length, every list only its item
 --- count, and a key the manifest does not declare never becomes a row. The
@@ -18,14 +18,14 @@ local Toml = require("core.text.engine.toml_codec")
 --- The shared corpus.
 --- @return table
 local function corpus()
-	local fh = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/healthcheck/configuration_vectors.json", "rb"))
+	local fh = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/healthcheck/configuration_vectors.json", "rb"))
 	local data = Json.decode(fh:read("*a"))
 	fh:close()
 	return data
 end
 
 local CORPUS = corpus()
-local SHARED_ROOT = helpers.driver_root() .. "/../_shared/"
+local SHARED_ROOT = helpers.driver_root() .. "/../common/"
 
 helpers.describe("diagnostics configuration reducer", function()
 	for _, vector in ipairs(CORPUS.vectors) do
@@ -56,7 +56,7 @@ helpers.describe("diagnostics configuration sharing", function()
 	local Share = require("diagnostics.engine.healthcheck.share")
 
 	--- Reads a shared JSON document.
-	--- @param rel string Path under _shared/.
+	--- @param rel string Path under common/.
 	--- @return table
 	local function shared_json(rel)
 		local fh = assert(io.open(SHARED_ROOT .. rel, "rb"))

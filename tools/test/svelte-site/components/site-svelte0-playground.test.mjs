@@ -10,8 +10,8 @@
  */
 
 import assert from 'node:assert/strict';
-import { run } from '../../../mutation/modules/svelte-site/index.mjs';
-import { openPlayground as open } from '../support/site-playground.mjs';
+import { elements, run } from '../../../mutation/modules/svelte-site/index.mjs';
+import { openPlayground as open, renderPlayground } from '../support/site-playground.mjs';
 
 /** The controls, and each later choice. */
 async function offersTheControls(p) {
@@ -163,7 +163,34 @@ async function failures() {
 	assert.match(p.view.errors[0].message, /playground: no file no\/such\.keylayout/);
 }
 
+/** The markup alone: the page's layout chosen, everything on, nothing typed or said. */
+async function markup() {
+	const { html } = await renderPlayground('second');
+	assert.deepEqual(
+		elements(html, 'option').map(({ attributes, text }) => [
+			attributes.value,
+			'selected' in attributes,
+			text
+		]),
+		[
+			['first', false, 'First'],
+			['second', true, 'Second'],
+			['gone', false, 'Gone']
+		]
+	);
+	const boxes = elements(html, 'input').map(({ attributes }) => 'checked' in attributes);
+	assert.deepEqual(boxes, [true, true, true]);
+	assert.deepEqual(
+		elements(html, 'strong').map(({ text }) => text),
+		['0', '0']
+	);
+	const [status] = elements(html, 'p').filter(({ attributes }) => attributes.role === 'status');
+	assert.equal(status.text, '');
+	assert.match(html, /id="playground-leave">Leave</);
+}
+
 await run('site playground component', async () => {
+	await markup();
 	await assembly();
 	await beforeItIsReady();
 	await failures();

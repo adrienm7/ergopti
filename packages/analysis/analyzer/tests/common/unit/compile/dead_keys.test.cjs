@@ -356,3 +356,21 @@ check('a dead table shared by two layouts gives each its own ways', () => {
 	assert.deepEqual(first.best.get('é').keys, [A, S]);
 	assert.deepEqual(second.best.get('é').keys, [D, F]);
 });
+
+check('a dead key with more texts than are kept split types each of them whole', () => {
+	// The engine keeps 8192 short texts split. Each rule after « e » gives a text of its
+	// own, on a character no key types.
+	const table = { many: { e: 'œu' } };
+	for (let i = 0; i < 8200; i++) {
+		const char = String.fromCodePoint(0x4e00 + i);
+		table.many[char] = `e${char}`;
+	}
+	const compiled = compile({ KeyA: [dead('many')], KeyS: ['e'] }, table);
+	assert.deepEqual([...compiled.texts.keys()], ['œu']);
+	assert.deepEqual(
+		[compiled.texts.get('œu')[0].keys, compiled.texts.get('œu')[0].width],
+		[[A, S], 2]
+	);
+	// « e », and the two characters its text alone types.
+	assert.equal(compiled.distinct, 3);
+});

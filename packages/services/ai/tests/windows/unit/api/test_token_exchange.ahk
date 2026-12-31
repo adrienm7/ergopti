@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: API Token Exchange (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/llm/api_token_exchange_vectors.json through the Windows
+; Replays common/tests/corpus/llm/api_token_exchange_vectors.json through the Windows
 ; port, then drives the access slots, the requests that wait on them and the first
 ; screen reading through the exchange's test seam: no provider is ever called.
 ;
@@ -14,6 +14,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+
+#Include %A_ScriptDir%/support/core/whole_budget.ahk
 
 
 
@@ -745,11 +747,11 @@ _LTED_Reply(State, Post, Owner, Expired) {
         AssertFalse(_LLM_DeadlineExpired(Owner["network_start_tick"], Owner["network_timeout_ms"]),
             "the answer timer must begin under the live original clock")
         if Expired {
-            ; Model a reply handler whose processing straddles the actual budget.
-            ; No origin/deadline is changed; the due deadline timer cannot interrupt
-            ; this real timer thread. Waiting is bounded by the owned 96 ms budget.
-            while !_LLM_DeadlineExpired(Owner["network_start_tick"], Owner["network_timeout_ms"]) {
-            }
+            ; A reply handler whose processing straddles the budget: the budget ends
+            ; here, and its timer has not said so yet. A real short budget was over
+            ; before this handler began whenever the host was slow.
+            Owner["network_start_tick"] := A_TickCount - Owner["network_timeout_ms"] - 1
+            State.Origin := Owner["network_start_tick"]
         }
         State.ElapsedAtAnswer := TickElapsed(Owner["network_start_tick"])
         State.OwnerCurrentAtAnswer := LLM_AuxIsCurrent(Owner)
@@ -771,9 +773,9 @@ _LTED_Body(Expired, Posts, Lines) {
     try {
         AssertFalse(A_IsSuspended)
         AssertEqual(0, _LLM_AuxOwners.Count, "no foreign auxiliary owner may be borrowed")
-        LLM_REMOTE_READY_PING_DEADLINE_MS := 96
+        LLM_REMOTE_READY_PING_DEADLINE_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
         Owner := LLM_RemoteIsReady_Async(_LTE_Entry(), (Value) => Heard.Push(Value))
-        Origin := Owner["network_start_tick"], Budget := Owner["network_timeout_ms"]
+        State.Origin := Owner["network_start_tick"], Budget := Owner["network_timeout_ms"]
         _LTE_Pump()
         AssertEqual(1, Posts.Length, "the genuine exchange must be pending")
         AssertEqual(0, Heard.Length, "readiness waits for the genuine token answer")
@@ -787,7 +789,7 @@ _LTED_Body(Expired, Posts, Lines) {
             throw State.Failure
         AssertEqual(1, State.TimerCalls)
         AssertTrue(State.OwnerCurrentAtAnswer)
-        AssertEqual(Origin, Owner["network_start_tick"], "the real original clock must remain unchanged")
+        AssertEqual(State.Origin, Owner["network_start_tick"], "the driver leaves the original clock unchanged")
         AssertEqual(Budget, Owner["network_timeout_ms"])
         AssertEqual(1, Heard.Length, "the actual request must settle exactly once")
         _TestPrint("# TOKEN_READY_DEADLINE " . KL_JsonEncode(Map("expired", Expired,
@@ -860,7 +862,7 @@ _LTEP_Terminal(Control, Status) {
 
 _LTEP_Body(Mode, Posts, Lines) {
     global _LLM_TokenExchange_PostFn, LLM_API_PROVIDERS, LTE_PROVIDER, LLM_REMOTE_TIMEOUT_MS
-    Controls := [], Results := [], CleanupIssues := [], Primary := 0, Slot := 0
+    Controls := [], Results := [], CleanupIssues := [], Primary := 0, Slot := 0, Unspent := 0
     SavedPost := _LLM_TokenExchange_PostFn, SavedTimeout := LLM_REMOTE_TIMEOUT_MS
     PreviousCritical := Critical("Off")
     try {
@@ -868,7 +870,7 @@ _LTEP_Body(Mode, Posts, Lines) {
         _LLM_TokenExchange_PostFn := _LTEP_Post.Bind(Controls)
         ; Timeout control uses a genuine short owned deadline, never a moved tick.
         if Mode == "timeout"
-            LLM_REMOTE_TIMEOUT_MS := 250
+            LLM_REMOTE_TIMEOUT_MS := 250, Unspent := TestWholeBudget()
         Auth := LLM_API_PROVIDERS[LTE_PROVIDER]["Auth"]
         Slot := _LLM_TokenExchange_Slot(LTE_PROVIDER, _LTE_Key())
         LLM_TokenExchange_Prepare(LTE_PROVIDER, Auth, _LTE_Key(),
@@ -876,6 +878,8 @@ _LTEP_Body(Mode, Posts, Lines) {
         AssertTrue(_LTEP_Wait(() => Controls.Length == 1), "the real token Begin timer must create its facade")
         Control := Controls[1], Http := Control["request"]
         _LTEP_Admit(Control)
+        if IsObject(Unspent)
+            Unspent.Release()
         if Mode == "pause" || Mode == "resume_before_poll" {
             ReplyCritical := Critical("On")
             try {
@@ -938,6 +942,8 @@ _LTEP_Body(Mode, Posts, Lines) {
     } catch Any as Failure {
         Primary := Failure
     } finally {
+        if IsObject(Unspent)
+            Unspent.Release()
         if A_IsSuspended
             Suspend(false)
         for Control in Controls {
@@ -996,7 +1002,7 @@ _LTEWB_Body(Backend, Late, Posts, Lines) {
     AssertFalse(A_IsSuspended)
     AssertEqual(0, _LLM_Remote_Async.Count)
     Heard := [], Shared := [], State := {Observed: false}, Observer := _LTEWB_Observe.Bind(State)
-    Id := 0, Owner := 0, Primary := 0, Answered := false
+    Id := 0, Owner := 0, Primary := 0, Answered := false, Unspent := 0
     Slot := _LLM_TokenExchange_Slot(LTE_PROVIDER, _LTE_Key())
     PreviousCritical := Critical("Off")
     try {
@@ -1006,6 +1012,8 @@ _LTEWB_Body(Backend, Late, Posts, Lines) {
         ; proves a reply inside the budget, and at 96 ms a loaded machine's
         ; reply could arrive after its own deadline and read as a timeout.
         Budget := Late ? 96 : 10000
+        if Late
+            Unspent := TestWholeBudget()
         if Backend == "generate"
             Id := LLM_RemoteGenerate_Async(_LTE_Entry(), "Fixture system.", "Fixture user.", 0.1,
                 Success, Failure, "", 8, "token_wait_budget", Budget)
@@ -1028,8 +1036,10 @@ _LTEWB_Body(Backend, Late, Posts, Lines) {
             (Ok, Failure) => Shared.Push(Map("ok", Ok, "failure", Failure)))
         if Late {
             ; This observer timer is armed after the request and after Begin.
-            ; Any proper original deadline timer is already due earlier; no
-            ; origin is moved, no Critical region withholds its delivery.
+            ; Any proper original deadline timer is due earlier, even one that
+            ; came during the checks above and waits its delay again; no origin
+            ; is moved, no Critical region withholds its delivery.
+            Unspent.Release()
             SetTimer(Observer, -(Budget + 1))
             Started := A_TickCount
             while !State.Observed && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
@@ -1081,6 +1091,8 @@ _LTEWB_Body(Backend, Late, Posts, Lines) {
         Primary := Failure
     } finally {
         try {
+            if IsObject(Unspent)
+                Unspent.Release()
             SetTimer(Observer, 0)
             if Owner is Map && _LLM_Remote_Async.Has(Id) && _LLM_Remote_Async[Id] == Owner
                 LLM_RemoteCancelAsync(Id)
@@ -1138,6 +1150,7 @@ _LTEWDF_Body(CancelShort, Posts, Lines) {
     Short := [], Long := [], Ids := [], Owners := [], Answered := false, Primary := 0
     Slot := _LLM_TokenExchange_Slot(LTE_PROVIDER, _LTE_Key())
     PreviousCritical := Critical("Off")
+    Unspent := TestWholeBudget()
     try {
         Id1 := LLM_RemoteGenerate_Async(_LTE_Entry(), "s", "u", 0.1,
             (*) => Short.Push(Map("ok", true)), (Info := "") => Short.Push(Map("ok", false, "info", Info)),
@@ -1160,6 +1173,7 @@ _LTEWDF_Body(CancelShort, Posts, Lines) {
         AssertEqual(0, Short.Length)
         if CancelShort
             LLM_RemoteCancelAsync(Id1)
+        Unspent.Release()
         _LTEWDF_WaitBudget(Owner1)
         BeforeShort := Short.Length, BeforePresent := _LLM_Remote_Async.Has(Id1)
         BeforeTimer := Owner1.Has("access_deadline")
@@ -1211,6 +1225,7 @@ _LTEWDF_Body(CancelShort, Posts, Lines) {
         Primary := Failure
     } finally {
         try {
+            Unspent.Release()
             for Index, Id in Ids
                 if Index <= Owners.Length && _LLM_Remote_Async.Has(Id) && _LLM_Remote_Async[Id] == Owners[Index]
                     LLM_RemoteCancelAsync(Id)

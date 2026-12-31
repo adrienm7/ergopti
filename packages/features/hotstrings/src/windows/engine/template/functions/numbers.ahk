@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Numbers
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/numbers.lua: reads
+; The AutoHotkey reader of common/hotstrings/engine/template/numbers.lua: reads
 ; one number written by a person and writes it with the separators of a
 ; language.
 ;

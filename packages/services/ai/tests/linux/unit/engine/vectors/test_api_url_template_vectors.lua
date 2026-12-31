@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: API URL Template Corpus (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/api_url_template_vectors.json through
---- _shared/ai/engine/api/url_template.lua, which fills the address of a
+--- Replays common/tests/corpus/llm/api_url_template_vectors.json through
+--- common/ai/engine/api/url_template.lua, which fills the address of a
 --- per-account provider (Azure resource, AWS region, Cloudflare account id,
 --- Databricks workspace, Snowflake account) from the add-entry form.
 ---
@@ -17,7 +17,7 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 
 local Template = require("ai.engine.api.url_template")
 

@@ -67,7 +67,8 @@ const TYPOGRAPHY_SETTINGS = Object.freeze({
 	ellipsis: true,
 	dashes: true
 });
-const NAV_OS = 'linux'; // the layer file's Linux section: Windows and Linux semantics
+// The layer file's Linux section: Windows and Linux semantics.
+const NAV_OS = 'linux';
 const layouts = import.meta.glob('#layouts-registry/*/*.keylayout', {
 	query: '?raw',
 	import: 'default'
@@ -150,9 +151,7 @@ async function build() {
 	const entry = catalogueEntry(options.get('layout'));
 	const model = compileLayout(await byEnd(layouts, `/${entry.file}`), entry.keycode_convention);
 	const typist = createTypist(model);
-	const policy = compilePolicy(CAPS_WORD_DEFAULTS);
-	if (!policy.ok) throw new Error(`demo: CapsWord defaults refused (${policy.reason})`);
-	const parts = { typist, capsWord: createCapsWord(policy.policy) };
+	const parts = { typist, capsWord: createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy) };
 	if (options.get('tap_hold'))
 		parts.tapHold = {
 			names,

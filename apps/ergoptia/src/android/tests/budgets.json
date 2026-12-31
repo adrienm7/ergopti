@@ -1,5 +1,6 @@
 {
 	"_comment": "The most the keyboard may cost, in bytes, questions or wake-ups, as tests/bench/Bench.java and Pages.java count them. It only falls: npm run bench:android -- --tighten.",
+	"java": 21,
 	"slack": 10,
 	"most": {
 		"2 onCreateInputView.bytes": 728848,

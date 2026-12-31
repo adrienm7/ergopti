@@ -4,13 +4,13 @@
  * ==============================================================================
  * MODULE: XKB Number-Row Options Gate
  * DESCRIPTION:
- * The Linux converter (_shared/layouts/engine/composer/xkb_converter.lua) applies the
+ * The Linux converter (common/layouts/engine/composer/xkb_converter.lua) applies the
  * number-row options to a layout it converts. The web composer applies the same
  * options when it compiles a layout (composer_model.js). The two must agree, and
  * both must agree with what Windows types.
  *
  * WHAT IS CHECKED, for every case of
- * _shared/tests/corpus/layouts/row_options_vectors.json:
+ * common/tests/corpus/layouts/row_options_vectors.json:
  * 1. Differential: converting the plain layout with the options gives the same
  *    XKB and XCompose files as converting the layout the composer compiled with
  *    the options already applied.

@@ -1,0 +1,152 @@
+// tools/test/mutation/tools/lib/structure-plan-moves.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Move Maps Two Tables Of The Plan Share
+ * DESCRIPTION:
+ * Each map holds one file for each way a move can go: a folder that leaves whole,
+ * one that scatters, one that keeps a file, a file that retires, stays or changes
+ * tree. The names say which.
+ * ==============================================================================
+ */
+
+'use strict';
+
+/** Files a script names in pieces. */
+const JOINS = {
+	'linux/oo/a.lua': 'linux/nn/deep/a.lua',
+	'linux/oo/b.lua': 'linux/nn/deep/b.lua',
+	'linux/ss/a.lua': 'linux/tt/a.lua',
+	'linux/ss/b.lua': 'linux/uu/b.lua',
+	'linux/hh/a.lua': 'linux/zz/qq/a.lua',
+	'linux/hh/b.lua': 'linux/zz/rr/b.lua',
+	'linux/kk/a.lua': 'linux/kk/a.lua',
+	'linux/kk/b.lua': 'linux/tt/kk_b.lua',
+	'linux/gg/a.lua': null,
+	'linux/xx/a.lua': 'linux/tt/xx_a.lua',
+	'linux/xx/b.lua': 'common/bb/xx_b.lua',
+	'linux/still/s.lua': 'linux/still/s.lua',
+	'linux/oo/sub/c.lua': 'linux/nn/deep/sub/c.lua',
+	'linux/keep/deep/a/k.lua': 'linux/keep/deep/c/k.lua',
+	'linux/pp/ss/a.lua': 'linux/tt/pp_a.lua',
+	'linux/pp/ss/b.lua': 'linux/uu/pp_b.lua',
+	'linux/ii/a.lua': 'linux/ii/deep/a.lua',
+	'linux/ii/b.lua': 'linux/ii/b.lua',
+	'linux/only/sub/a.lua': 'linux/once/sub/a.lua',
+	'common/out/a.json': 'linux/outs/a.json',
+	'common/rr/x.json': 'common/aa/rr/x.json',
+	'linux/ww/d.lua': 'linux/vv/d.lua',
+	'macos/ww/d.lua': 'macos/vv/d.lua',
+	'linux/ww/e.lua': 'linux/vv/e.lua',
+	'macos/ww/e.lua': 'macos/uu/e.lua',
+	'linux/ww/still.lua': 'linux/ww/still.lua',
+	'common/mm/x.json': 'common/aa/data/x.json',
+	'common/mm/deep/y.json': 'common/aa/data/deep/y.json',
+	'common/kept/k.json': 'common/kept/k.json',
+	'common/lua/tt/p.lua': 'common/aa/engine/p.lua'
+};
+
+/** Files each language joins, climbs to or scans in its own way. */
+const LANGUAGES = {
+	'linux/oo/a.lua': 'linux/nn/deep/a.lua',
+	'linux/oo/b.sh': 'linux/nn/deep/b.sh',
+	'linux/ss/a.lua': 'linux/tt/a.lua',
+	'linux/ss/b.lua': 'linux/uu/b.lua',
+	'linux/gg/a.lua': null,
+	'linux/gg/b.lua': 'linux/ff/b.lua',
+	'linux/away/a.lua': 'common/zz/a.lua',
+	'linux/still/s.lua': 'linux/still/s.lua',
+	'linux/still/inner/i.lua': 'linux/still/moved/i.lua',
+	'linux/still/run.sh': 'linux/still/run.sh',
+	'linux/py/deep/m.py': 'linux/py/m.py',
+	'linux/py/up.py': 'linux/py/more/deep/up.py',
+	'linux/py/tool': 'linux/py/more/deep/tool',
+	'linux/py2/m.py': 'linux/py3/m.py',
+	'linux/py2/d.json': 'linux/py3/d.json',
+	'linux/go/pkg3/z_test.go': 'linux/go/pkg4/z_test.go',
+	'linux/still/fresh.ahk': 'linux/still/fresh.ahk',
+	'windows/oo/solo.ahk': 'windows/nn/solo.ahk',
+	'linux/still/renamed.ahk': 'linux/still/renamed.ahk',
+	'common/gone/g.ahk': null,
+	'windows/inner/a.ahk': 'windows/inner/deep/a.ahk',
+	'windows/one/a.ahk': 'windows/one/a.ahk',
+	'windows/one/b.ahk': 'windows/nn/one_b.ahk',
+	'windows/text/t.txt': 'windows/text/t.txt',
+	'windows/tests/unit/down/d.ahk': 'windows/tests/unit/d.ahk',
+	'windows/tests/unit/side/s.ahk': 'windows/tests/unit/side2/s.ahk',
+	'linux/py/data.json': 'linux/py/data.json',
+	'linux/go/pkg/x_test.go': 'linux/net/go/pkg/x_test.go',
+	'linux/go/pkg2/y_test.go': 'linux/go/pkg2/y_test.go',
+	'common/mm/x.json': 'common/aa/data/x.json',
+	'common/mm/deep/y.json': 'common/aa/data/deep/y.json',
+	'common/kept/oo/a.ahk': 'common/kept/oo/a.ahk',
+	'common/lua/uu/r.lua': 'common/zz/engine/r.lua',
+	'common/kept/k.json': 'common/kept/k.json',
+	'common/lua/tt/p.lua': 'common/zz/p.lua',
+	'windows/oo/a.ahk': 'windows/nn/a.ahk',
+	'windows/oo/renamed.ahk': 'windows/nn/fresh.ahk',
+	'windows/oo/clash.ahk': 'windows/nn/same.ahk',
+	'windows/other/same.ahk': 'windows/other/same.ahk',
+	'windows/twice/dup.ahk': 'windows/nn/dup_1.ahk',
+	'windows/again/dup.ahk': 'windows/again/dup.ahk',
+	'windows/oo/gone.ahk': null,
+	'windows/oo/away.ahk': 'common/zz/away.ahk',
+	'windows/keep/k.ahk': 'windows/keep/k.ahk',
+	'windows/keep/l.ahk': 'windows/nn/l.ahk',
+	'windows/keep/m.ahk': 'windows/nn/sub/m.ahk',
+	'windows/keep/n.txt': 'windows/pp/n.txt',
+	'windows/tests/unit/mover.ahk': 'windows/tests/unit/one/two/mover.ahk',
+	'windows/tests/unit/still.ahk': 'windows/tests/unit/still.ahk',
+	'windows/tests/unit/twin.ahk': 'windows/tests/unit/one/twin.ahk',
+	'windows/tests/support/h.ahk': 'windows/tests/support/one/h.ahk',
+	'windows/tests/loose/a.ahk': 'windows/tests/l1/a.ahk',
+	'windows/tests/loose/b.ahk': 'windows/tests/l2/b.ahk',
+	'windows/unit/twin.ahk': 'windows/nn/twin.ahk'
+};
+
+/** Files and modules a tool names in its own text. */
+const TOOL_TEXT = {
+	'linux/oo/a.lua': 'linux/nn/a.lua',
+	'linux/far2/a.lua': 'linux/far2/a.lua',
+	'linux/dd/dash.lua': 'linux/n-n/dash.lua',
+	'linux/prettier.lua': 'linux/nn/prettier.lua',
+	'common/mm/leaves.json': 'linux/aa/leaves.json',
+	'common/mm/root.json': 'common/aa/root.json',
+	'linux/sc/a.lua': 'linux/t1/a.lua',
+	'linux/sc/b.lua': 'linux/t2/b.lua',
+	'windows/oo/b.ahk': 'windows/nn/b.ahk',
+	'windows/still/s.ahk': 'windows/still/s.ahk',
+	'common/oo/b.ahk': 'common/aa/b.ahk',
+	'common/lua/lost/l.lua': null,
+	'common/lua/kept/y.lua': 'common/kept/y.lua',
+	'linux/oo/twin.lua': 'linux/nn/twin.lua',
+	'macos/oo/twin.lua': 'macos/oo/twin.lua',
+	'macos/far/f.lua': 'linux/far/f.lua',
+	'linux/gone/g.lua': null,
+	'linux/still/s.lua': 'linux/still/s.lua',
+	'linux/both/x.lua': 'linux/b1/x.lua',
+	'macos/both/x.lua': 'macos/b2/x.lua',
+	'linux/same/x.lua': 'linux/ss/x.lua',
+	'macos/same/x.lua': 'macos/ss/x.lua',
+	'linux/word.lua': 'linux/nn/word.lua',
+	'linux/path.lua': 'linux/nn/path.lua',
+	'linux/llm/profile.lua': 'linux/ai/profile.lua',
+	'linux/failure/title.lua': 'linux/ff/title.lua',
+	'windows/oo/a.ahk': 'windows/nn/a.ahk',
+	'windows/tests/unit/deep/t.ahk': 'windows/tests/unit/other/t.ahk',
+	'common/mm/x.json': 'common/aa/x.json',
+	'common/mm/ids.py': 'common/aa/ids.py',
+	'common/mm/ids.sh': 'common/aa/ids.sh',
+	'common/mm/apart.py': 'common/aa/apart.py',
+	'common/mm/apart.sh': 'common/bb/apart.sh',
+	'common/mm/own.json': 'common/aa/own.json',
+	'linux/mm/own.json': 'linux/mm/own.json',
+	'common/mm/win.ahk': 'common/aa/win.ahk',
+	'common/deep/dd/a.md': 'common/aa/dd/a.md',
+	'common/deep/dd/b.md': 'common/aa/dd/b.md',
+	'common/static/dd/s.json': 'common/aa/sd/s.json',
+	'common/lua/text/x.lua': 'common/core/text/x.lua',
+	'common/lua/json.lua': 'common/core/json.lua'
+};
+
+module.exports = { JOINS, LANGUAGES, TOOL_TEXT };

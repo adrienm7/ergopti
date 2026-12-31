@@ -80,6 +80,21 @@ helpers.describe("proxy sign-in receipt reading", function()
 		end
 	end)
 
+	helpers.it("reports the refusal when a folder stands in the receipt's place, and logs no path itself", function()
+		local folder = os.tmpname()
+		os.remove(folder)
+		assert(os.execute("mkdir '" .. folder .. "'"))
+		local Logger = require("core.logger.engine.logger")
+		local log, errors = Logger.error, 0
+		Logger.error = function() errors = errors + 1 end
+		Receipt._set_path(folder)
+		local ok, reason = pcall(Receipt.reason)
+		Receipt._set_path(nil)
+		Logger.error = log
+		os.remove(folder)
+		helpers.assert_eq({ ok, reason, errors }, { true, "relay_unavailable", 0 })
+	end)
+
 	helpers.it("reports the refusal when the receipt cannot be read", function()
 		local FileSystem = require("core.fs.adapters.file_system")
 		local read = FileSystem.read_with_status

@@ -16,7 +16,7 @@
  * It could not have loaded them. package.json declares `"type": "module"`, which
  * makes every bare `.js` file ESM, so the tooltip modules' `module.exports = {}`
  * is dead code: `require()` rejects them and `import()` yields an empty
- * namespace. Measured across `_shared/`, **32 modules** are in that state. The
+ * namespace. Measured across `common/`, **32 modules** are in that state. The
  * port specs escaped it only because codegen-contracts-json.cjs carried a
  * private CommonJS-in-ESM loader; the tooltip modules had no such consumer, so
  * their declared source of truth was unreachable from every tool in the repo.
@@ -39,7 +39,7 @@ const path = require('node:path');
 const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 
 const root = path.resolve(__dirname, '../../apps/ergoptia/src');
-const tooltipDir = path.join(root, '_shared/core/ui/data/tooltip');
+const tooltipDir = path.join(root, 'common/core/ui/data/tooltip');
 
 const layoutJs = loadCjsModule(path.join(tooltipDir, 'layout.js'));
 const dequeueJs = loadCjsModule(path.join(tooltipDir, 'dequeue.js'));
@@ -109,19 +109,19 @@ function compareCorpus(label, jsonPath, jsVectors) {
 
 compareCorpus(
 	'layout',
-	path.resolve(root, '_shared/tests/corpus/tooltip/layout_vectors.json'),
+	path.resolve(root, 'common/tests/corpus/tooltip/layout_vectors.json'),
 	layoutJs.layoutTestVectors()
 );
 
 compareCorpus(
 	'dequeue',
-	path.resolve(root, '_shared/tests/corpus/tooltip/dequeue_vectors.json'),
+	path.resolve(root, 'common/tests/corpus/tooltip/dequeue_vectors.json'),
 	dequeueJs.dequeueTestVectors()
 );
 
 compareCorpus(
 	'caret',
-	path.resolve(root, '_shared/tests/corpus/tooltip/caret_vectors.json'),
+	path.resolve(root, 'common/tests/corpus/tooltip/caret_vectors.json'),
 	caretJs.caretTestVectors()
 );
 
@@ -136,7 +136,7 @@ for (const vector of caretJs.caretTestVectors()) {
 // spaces, so only its driver replays them.
 compareCorpus(
 	'caret monitors',
-	path.resolve(root, '_shared/tests/corpus/tooltip/caret_monitor_vectors.json'),
+	path.resolve(root, 'common/tests/corpus/tooltip/caret_monitor_vectors.json'),
 	caretJs.caretMonitorVectors()
 );
 for (const vector of caretJs.caretMonitorVectors()) {

@@ -20,7 +20,7 @@
 ---      MenuLayout.row_disabled(<id>, ...) rather than hardcoding is_disabled/paused.
 ---   5. The retired second description has not come back.
 ---
---- MOVED 2026-08-07: this contract used to read _shared/ai/data/menu_layout.json,
+--- MOVED 2026-08-07: this contract used to read common/ai/data/menu_layout.json,
 --- a spec file of its own. One menu therefore had TWO shared descriptions — that
 --- file and the manifest's ``llm_menu`` key, which described a two-row menu only
 --- the Linux driver drew — and neither mentioned the other. Case 5 below is what
@@ -58,8 +58,8 @@ end
 --- Reads and decodes the whole shared menu manifest.
 --- @return table The decoded manifest.
 local function manifest()
-	local fh = io.open(DRIVER_ROOT .. "../_shared/menu/data/menu_manifest.json", "r")
-	helpers.assert_true(fh ~= nil, "_shared/menu/data/menu_manifest.json must be readable")
+	local fh = io.open(DRIVER_ROOT .. "../common/menu/data/menu_manifest.json", "r")
+	helpers.assert_true(fh ~= nil, "common/menu/data/menu_manifest.json must be readable")
 	local raw = fh:read("*a")
 	fh:close()
 	return hs.json.decode(raw)
@@ -71,8 +71,8 @@ end
 --- as menu_layout.lua filters them at runtime.
 --- @return table Ordered list of manifest rows.
 local function manifest_rows()
-	local fh = io.open(DRIVER_ROOT .. "../_shared/menu/data/menu_manifest.json", "r")
-	helpers.assert_true(fh ~= nil, "_shared/menu/data/menu_manifest.json must be readable")
+	local fh = io.open(DRIVER_ROOT .. "../common/menu/data/menu_manifest.json", "r")
+	helpers.assert_true(fh ~= nil, "common/menu/data/menu_manifest.json must be readable")
 	local raw = fh:read("*a")
 	fh:close()
 	local data = hs.json.decode(raw)
@@ -124,14 +124,11 @@ helpers.describe("llm-menu-layout-shared (macOS): the shared spec + its consumer
 			helpers.assert_true(MenuLayout.greys_when_off(c.id) == c.greys_off,
 				"MenuLayout.greys_when_off('" .. c.id .. "') must be " .. tostring(c.greys_off))
 		end
-		-- row_disabled must map the policy to hs's disabled convention: greys-off rows
-		-- disable on (off OR paused); the rest disable only on paused.
-		helpers.assert_true(MenuLayout.row_disabled("llm_model", true, false) == true,
-			"llm_model must be disabled when the feature is off")
-		helpers.assert_true(MenuLayout.row_disabled("llm_model", true, true) == true,
-			"llm_model must be disabled when paused")
-		helpers.assert_true(MenuLayout.row_disabled("llm_profile", true, false) == true,
-			"llm_profile (greys off) must be disabled when the feature is off")
+		-- A row that grays-when-off is the shared renderer's to gray, with its reason.
+		for _, paused in ipairs({ true, false }) do
+			helpers.assert_eq(MenuLayout.row_disabled("llm_model", paused), nil)
+			helpers.assert_eq(MenuLayout.row_disabled("llm_profile", paused), nil)
+		end
 		helpers.assert_eq(MenuLayout.has_health_dot, nil,
 			"no submenu row carries the health dot any more — the AI title does")
 	end)
@@ -202,10 +199,10 @@ helpers.describe("llm-menu-layout-shared (macOS): the shared spec + its consumer
 	end)
 
 	helpers.it("the retired second description has not come back", function()
-		local fh = io.open(DRIVER_ROOT .. "../_shared/ai/data/menu_layout.json", "r")
+		local fh = io.open(DRIVER_ROOT .. "../common/ai/data/menu_layout.json", "r")
 		if fh then fh:close() end
 		helpers.assert_true(fh == nil,
-			"_shared/ai/data/menu_layout.json must not exist — the IA menu is described in the " ..
+			"common/ai/data/menu_layout.json must not exist — the IA menu is described in the " ..
 			"menu manifest's llm_menu key, and a second shared description would drift from it")
 	end)
 end)

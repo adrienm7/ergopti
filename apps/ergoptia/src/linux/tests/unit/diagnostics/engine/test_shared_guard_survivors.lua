@@ -96,7 +96,7 @@ end)
 
 helpers.describe("shared report redaction", function()
 	local Redact = require("diagnostics.engine.reports.redact")
-	local rules = Json.decode(assert(io.open(helpers.driver_root() .. "/../_shared/diagnostics/data/redaction.json")):read("*a"))
+	local rules = Json.decode(assert(io.open(helpers.driver_root() .. "/../common/diagnostics/data/redaction.json")):read("*a"))
 	local function apply(text) return Redact.apply(text, rules, {}) end
 
 	-- A name followed by further words that no separator ends is one word only

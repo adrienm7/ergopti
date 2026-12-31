@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Text Targets (AutoHotkey port)
 ; DESCRIPTION:
-; Port of _shared/shortcuts/engine/keep_awake/text_target.lua: finds a caption such as
+; Port of common/shortcuts/engine/keep_awake/text_target.lua: finds a caption such as
 ; « Autoriser une fois » among the words a text recognition returned, so the
 ; auto-clicker and the user workflows click a button by its text whatever its
 ; theme. The macOS and Linux drivers run the shared module.
@@ -11,7 +11,7 @@
 ; FEATURES & RATIONALE:
 ; 1. The same comparison form, character for character: ASCII letters
 ;    lowered, every other character folded through
-;    _shared/core/text/data/text_fold.json or kept, punctuation and spaces read
+;    common/core/text/data/text_fold.json or kept, punctuation and spaces read
 ;    as one space. StrLower is not used: it would lower scripts the shared
 ;    table leaves alone, and the two drivers would then disagree.
 ; 2. Characters are code points: a surrogate pair counts as one character in
@@ -19,7 +19,7 @@
 ; 3. The same runs (k - 1 to k + 1 words of one line) and the same choice
 ;    (distance, then word-count gap, then reading order).
 ;
-; Pinned by _shared/tests/corpus/keep_awake/text_target_vectors.json, which
+; Pinned by common/tests/corpus/keep_awake/text_target_vectors.json, which
 ; tests/unit/shortcuts/engine/test_text_target.ahk replays.
 ; ==============================================================================
 

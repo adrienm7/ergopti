@@ -169,6 +169,17 @@ helpers.describe("macOS template executor: gate, prefetch and refusals (template
 		helpers.assert_eq(table.concat(fixture.notices, "\n"), "[hotstring_template.refusal.cancelled] ")
 	end)
 
+	helpers.it("lets a refused prefetch be canceled without a second answer (template-executor)", function()
+		local fixture = build()
+		fixture.timer.after = function() return nil, false end
+		local answers = 0
+		local cancel = fixture.executor.resolve(fixture.compile("{url}"), function() answers = answers + 1 end)
+		cancel()
+		helpers.assert_eq(answers, 1)
+		helpers.assert_eq(#fixture.batches, 0, "nothing is typed")
+		helpers.assert_eq(#fixture.notices, 1, "one notice")
+	end)
+
 	helpers.it("refuses while another family borrows the clipboard (template-executor)", function()
 		local fixture = build({ desktop = { clipboard_holder = function() return "keymap_output" end } })
 		local outcome = fixture.run("{clipboard}")

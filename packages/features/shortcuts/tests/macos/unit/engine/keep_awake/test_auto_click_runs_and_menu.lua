@@ -404,4 +404,18 @@ helpers.describe("auto-clicker toggle", function()
 	end)
 end)
 
+helpers.describe("anti-sleep mode: what the library tells the log", function()
+	helpers.it("says that a damaged presets document is left aside, and that an edit is not saved", function()
+		with({ files = { [DOCUMENT] = "{ damaged" }, write_answer = false }, function(Mode, desk)
+			helpers.assert_eq(Mode.edit("set_active", "vscode"), false)
+			helpers.assert_eq(desk.files[DOCUMENT], "{ damaged", "the user's file is not replaced")
+			helpers.assert_eq(desk.logs, {
+				"error shortcuts.actions.auto_click: The presets document is invalid (presets_document_invalid); "
+					.. "the starter presets run until it is fixed.",
+				"error shortcuts.actions.auto_click: The presets document could not be written.",
+			})
+		end)
+	end)
+end)
+
 return true

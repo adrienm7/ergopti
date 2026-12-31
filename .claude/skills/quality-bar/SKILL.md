@@ -20,6 +20,16 @@ moves toward the rule, never away from it.
   a third-party service, tracker, or network dependency without the
   maintainer's decision.
 
+## Shared first (mandatory)
+
+Nothing is written twice. A system folder (`src/windows`, `src/macos`,
+`src/linux`, `src/android`, `src/ios`, the same in `packages/*/src`) holds
+only that system's adapters. Data (settings, defaults, lists, texts, limits,
+rule tables) lives once in its module's catalogue and is generated into
+each system; engines live once in the shared core (one Rust crate,
+`ergopti_core`); every port replays one shared case file. Follow skill
+`shared-first` before adding or porting any behavior.
+
 ## Engineering principles
 
 - SOLID, DRY (one source of truth for every value, string, token, route and
@@ -32,6 +42,15 @@ moves toward the rule, never away from it.
 - Gates to keep green and ratcheted: duplication, complexity and file length,
   import boundaries and cycles, dead code and unused exports, types, lint, the
   repository convention lint.
+
+## Names
+
+- Separate the words of a name with an underscore, never a hyphen: files,
+  folders, branches, ids (maintainer, 2026-12-30). Existing names change in one
+  planned rename (`TODO.md`), never one by one on a branch.
+- A hyphen stays only where an outside format or a published address imposes
+  it: skill names, npm packages, HTTP headers, CSS properties, command options,
+  site addresses already published, files of other projects.
 
 ## Content and data
 

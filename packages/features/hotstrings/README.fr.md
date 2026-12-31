@@ -8,11 +8,11 @@ Les hotstrings d’Ergopti dans une page web : autocorrection du français et de
 
 ## Licences
 
-<!-- translates: 52ab5be6885e -->
+<!-- translates: d79a0fa264e2 -->
 
 Le code et les hotstrings sont sous licence MIT, sauf trois familles de données :
 
-- Les accents français oubliés (`french_autocorrection.forgotten_accents` et sa section jumelle en `_shared`) :
+- Les accents français oubliés (`french_autocorrection.forgotten_accents` et sa section jumelle en `common`) :
   CC BY-SA 4.0, tirés de [Lexique](https://www.lexique.org).
 - Les noms des symboles de Typst : Apache 2.0, tirés de [codex](https://github.com/typst/codex).
 - Les codes des émojis : MIT, communs avec [gemoji](https://github.com/wooorm/gemoji).
@@ -21,7 +21,7 @@ Le fichier `NOTICE.txt` du paquet contient les textes, et `section_licenses.json
 
 ## Rôle
 
-<!-- translates: c17a62ce9231 -->
+<!-- translates: d00aee4d3dac -->
 
 Un hotstring remplace une abréviation tapée par son texte développé. Les pilotes macOS et Linux
 partagent ce moteur en Lua. Il reconnaît les abréviations et règle leurs conflits, puis gère les
@@ -34,18 +34,18 @@ respectent un seul contrat. Les menus des hotstrings, l’éditeur et la palette
 restent dans l’application.
 
 Les pilotes font toujours `require("hotstrings.engine.…")`, et les tests lisent encore les
-vecteurs dans l’arborescence partagée de l’application. Le dossier `_shared/hotstrings/engine/`
+vecteurs dans l’arborescence partagée de l’application. Le dossier `common/hotstrings/engine/`
 est un montage généré à partir de `src/common/` et `_generated/engine/`, et
-`_shared/tests/corpus/hotstrings/`, un montage de `tests/common/unit/`. Dans chaque pilote,
+`common/tests/corpus/hotstrings/`, un montage de `tests/common/unit/`. Dans chaque pilote,
 `hotstrings/engine/` et `hotstrings/adapters/` sont des montages de `src/<os>/` (`mounts` de
 manifest/paths.json, section 9.12 du plan de restructuration). Les modifications se font ici,
 jamais dans le montage : `npm run gen` et le hook de pre-commit le réécrivent. Le catalogue des
 hotstrings est un paquet imbriqué, `@ergopti/hotstrings-catalog`
-([catalog/README.md](catalog/README.md)), monté dans `_shared/hotstrings/data/`.
+([catalog/README.md](catalog/README.md)), monté dans `common/hotstrings/data/`.
 
 ## API publique
 
-<!-- translates: 768c41f983e8 -->
+<!-- translates: 674e5c3db4f4 -->
 
 Le point d’entrée public est `src/common/matcher/init.lua`, le module de reconnaissance sur
 lequel les pilotes construisent leur moteur. Les pilotes chargent les autres modules de
@@ -96,7 +96,7 @@ const undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window
   `finalResult: true` pour une entrée `final_result`.
 - `parseOutput(output, index.outputVocabulary)` et `toMatcherOutput(...)` : la grammaire des
   sorties des pilotes (`{U+XXXX}`, `{{}`, `{}}`, touches `{name N}`, saut de ligne lu comme
-  Entrée), portée de `_shared/platform/input/send_input.lua`. Une sortie du catalogue qui presse
+  Entrée), portée de `common/platform/input/send_input.lua`. Une sortie du catalogue qui presse
   une touche est refusée (aucune n’est livrée).
 - Chaque fonction lève une erreur si la projection a un autre format, si une section est
   inconnue, si un fichier de famille manque ou s’il contredit l’index.

@@ -13,9 +13,26 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { SHAPES, findingsOf } = require('./find-unstable-tests.cjs');
+const { rel } = require('../lib/repo-paths.cjs');
+const { SHAPES, countsIn, findingsOf } = require('./find-unstable-tests.cjs');
+
+const RECEIPT_WAIT = '	while !FileExist(Path) && TickElapsed(Started) < Bound\n		Sleep(10)\n';
 
 const SAMPLES = [
+	[
+		'ahk',
+		'receipt-by-name',
+		[
+			`${RECEIPT_WAIT}	_Require(FileExist(Path), "acknowledged")\n	return FileRead(Path, "UTF-8")`,
+			'	while !FileExist(Root . "\\held") {\n		Sleep(1)\n	}\n	Hwnd := FileRead(Root . "\\held")'
+		],
+		[
+			`${RECEIPT_WAIT}	return TestReadPublished(Path, "UTF-8")`,
+			`${RECEIPT_WAIT}	return FileRead(Other, "UTF-8")`,
+			`${RECEIPT_WAIT}	try return FileRead(Path, "UTF-8")`,
+			'	Text := FileRead(Path, "UTF-8")'
+		]
+	],
 	[
 		'ahk',
 		'short-deadline',
@@ -157,5 +174,13 @@ assert.deepEqual(
 	'a use with its reason is accepted'
 );
 assert.equal(findingsOf(`	; host-bound:\n${sample}`, 'ahk').length, 1, 'an empty reason is none');
+
+// A test of the tools wrote folders in the checkout, unseen: it was a .js file, deeper
+// than the ones that were read.
+const DEEP = rel('tools.test', 'mutation/tools/mutation-lanes/sandbox.test.js');
+assert.ok(countsIn(DEEP, 'checkout-write'), 'no test of the tools may write in the checkout');
+assert.equal(countsIn(DEEP, 'fixed-sleep'), false, 'the sleeps there are not counted');
+assert.ok(countsIn(rel('tools.test', 'test-find-unstable-tests.cjs'), 'fixed-sleep'));
+assert.ok(countsIn(rel('packages', 'services/ai/tests/windows/unit/test_a.ahk'), 'fixed-sleep'));
 
 console.log('unstable test detector: every shape found, every replacement left alone.');

@@ -215,6 +215,13 @@ const DISPLAYS = Object.freeze([
 		page: []
 	},
 	{
+		id: 'site-layout-history',
+		file: `${SITE}/lib/server/layout_history.server.js`,
+		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
+		pages: [],
+		page: []
+	},
+	{
 		id: 'video-board',
 		file: `${VIDEO}/src/common/components/KeyvizBoard.tsx`,
 		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,

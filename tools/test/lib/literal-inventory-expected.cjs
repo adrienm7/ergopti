@@ -22,29 +22,29 @@ const AUDIT = [rel('tools'), 'audit', 'shared-literal-inventory.cjs'].join('/');
 /** Where each kind of value should move, and how, as the appendix says it. */
 const HOMES = {
 	duration: [
-		'_shared/core/timing/data/constants.toml',
+		'common/core/timing/data/constants.toml',
 		'shared data file every driver reads at boot (Timings.ms/sec, TimingsGet)'
 	],
 	color: [
-		'_shared/core/ui/data/native_theme.toml (native) or _shared/ui/theme_tokens.js (web)',
+		'common/core/ui/data/native_theme.toml (native) or common/ui/theme_tokens.js (web)',
 		'shared data file; AHK and Lua read native_theme.toml'
 	],
 	limit: [
-		'_shared/core/timing/data/constants.toml [limits] or _shared/<domain>/constants.toml',
+		'common/core/timing/data/constants.toml [limits] or common/<domain>/constants.toml',
 		'shared data file every driver reads at boot'
 	],
 	path_name: [
-		'_shared/core/text/data/identifiers.json',
+		'common/core/text/data/identifiers.json',
 		`generated constant (${rel('tools.codegen')}/app/codegen-identifiers.cjs)`
 	],
-	lua_function: ['_shared/core/engine/', 'one Lua module both Lua drivers require'],
-	lua_table: ['_shared/core/engine/', 'shared data file (AHK can read it) or one Lua module'],
+	lua_function: ['common/core/engine/', 'one Lua module both Lua drivers require'],
+	lua_table: ['common/core/engine/', 'shared data file (AHK can read it) or one Lua module'],
 	enum_name: [
-		'_shared/<domain>/*.json, projected by a generator',
+		'common/<domain>/*.json, projected by a generator',
 		'generated constant table that raises on an unknown name (config_keys pattern)'
 	],
 	timer_literal: [
-		'_shared/core/timing/data/constants.toml',
+		'common/core/timing/data/constants.toml',
 		'shared data file; the call reads a named registry key'
 	]
 };
@@ -117,6 +117,30 @@ const ROWS = [
 	[`${BASE}/windows/core/a.ahk`, 16, 'timer_literal', 'Sleep', '30', '[core] sleep']
 ];
 
+/**
+ * A Markdown table as the repository formats it: the cells as wide as the widest
+ * one, which follows the names they hold, and an underscore that could open
+ * emphasis escaped outside code.
+ * @param {string[][]} rows The header, then the rows.
+ * @param {{numeric?: number}} [options] The column aligned to the right.
+ * @returns {string[]}
+ */
+function markdownTable(rows, { numeric } = {}) {
+	const cells = rows.map((row) =>
+		row.map((cell) => cell.replace(/(`[^`]*`)|(^|\s)_/g, (_, code, gap) => code ?? `${gap}\\_`))
+	);
+	const widths = cells[0].map((_, at) => Math.max(...cells.map((row) => row[at].length)));
+	const lines = cells.map((row) =>
+		row.map((cell, at) => (at === numeric ? cell.padStart(widths[at]) : cell.padEnd(widths[at])))
+	);
+	lines.splice(
+		1,
+		0,
+		widths.map((width, at) => (at === numeric ? `${'-'.repeat(width - 1)}:` : '-'.repeat(width)))
+	);
+	return lines.map((row) => `| ${row.join(' | ')} |`);
+}
+
 const DUPLICATES = [
 	`<!-- ${PLAN}/rule-a-duplicates.md -->`,
 	'',
@@ -126,20 +150,65 @@ const DUPLICATES = [
 	'',
 	'## Constants declared under one name on two or three drivers',
 	'',
-	'| name           | kind      | drivers                 | values                                 | proposed home                                                                         |',
-	'| -------------- | --------- | ----------------------- | -------------------------------------- | ------------------------------------------------------------------------------------- |',
-	'| `SHARED_WAIT`  | duration  | linux + macos + windows | `10`                                   | \\_shared/core/timing/data/constants.toml                                              |',
-	'| `ACCENT`       | color     | linux + windows         | `#1a2b3cff`, `#1A2B3C` **(divergent)** | \\_shared/core/ui/data/native_theme.toml (native) or \\_shared/ui/theme_tokens.js (web) |',
-	'| `CACHE_SIZE`   | limit     | linux + macos           | `1e3`, `5 * 2` **(divergent)**         | \\_shared/core/timing/data/constants.toml [limits] or \\_shared/<domain>/constants.toml |',
-	'| `DIVERGENT_MS` | duration  | linux + macos           | `2`, `1` **(divergent)**               | \\_shared/core/timing/data/constants.toml                                              |',
-	'| `ODD_FILE`     | path_name | linux + macos           | `c.json`, `a\\|b.json` **(divergent)**  | \\_shared/core/text/data/identifiers.json                                              |',
+	...markdownTable([
+		['name', 'kind', 'drivers', 'values', 'proposed home'],
+		[
+			'`SHARED_WAIT`',
+			'duration',
+			'linux + macos + windows',
+			'`10`',
+			'common/core/timing/data/constants.toml'
+		],
+		[
+			'`ACCENT`',
+			'color',
+			'linux + windows',
+			'`#1a2b3cff`, `#1A2B3C` **(divergent)**',
+			'common/core/ui/data/native_theme.toml (native) or common/ui/theme_tokens.js (web)'
+		],
+		[
+			'`CACHE_SIZE`',
+			'limit',
+			'linux + macos',
+			'`1e3`, `5 * 2` **(divergent)**',
+			'common/core/timing/data/constants.toml [limits] or common/<domain>/constants.toml'
+		],
+		[
+			'`DIVERGENT_MS`',
+			'duration',
+			'linux + macos',
+			'`2`, `1` **(divergent)**',
+			'common/core/timing/data/constants.toml'
+		],
+		[
+			'`ODD_FILE`',
+			'path_name',
+			'linux + macos',
+			'`c.json`, `a\\|b.json` **(divergent)**',
+			'common/core/text/data/identifiers.json'
+		]
+	]),
 	'',
 	'## Lua logic carried by both macOS and Linux',
 	'',
-	'| similarity | macOS                                 | Linux                    | proposed home          |',
-	'| ---------: | ------------------------------------- | ------------------------ | ---------------------- |',
-	'|       1.00 | `same` `macos/core/logic.lua:1`       | `linux/core/logic.lua:1` | `_shared/core/engine/` |',
-	'|       1.00 | table `DATA` `macos/core/logic.lua:7` | `linux/core/logic.lua:7` | `_shared/core/engine/` |'
+	...markdownTable(
+		[
+			['similarity', 'macOS', 'Linux', 'proposed home'],
+			[
+				'1.00',
+				'`same` `macos/core/logic.lua:1`',
+				'`linux/core/logic.lua:1`',
+				'`common/core/engine/`'
+			],
+			[
+				'1.00',
+				'table `DATA` `macos/core/logic.lua:7`',
+				'`linux/core/logic.lua:7`',
+				'`common/core/engine/`'
+			]
+		],
+		{ numeric: 0 }
+	)
 ];
 
 const GATES = [

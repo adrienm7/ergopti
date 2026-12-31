@@ -40,6 +40,16 @@ check('a capital whose pair the table lacks leaves the trigrams their shares', (
 	for (const part of classes) assert.equal(cut.parts[part], whole.parts[part], part);
 });
 
+check('a capital whose pair with the space before it is cut writes its Shift token', () => {
+	// No Shift is held across « n The »: without « ⎵T », its triple says the same.
+	const text = Array(TIMES).fill('cat sat on The mat').join('\n');
+	const whole = scoreWith(text, {});
+	const cut = scoreWith(text, { ' T': 0 });
+	assert.ok(whole.value !== 0, 'the text scores');
+	assert.equal(cut.value, whole.value);
+	assert.deepEqual(cut.parts, whole.parts);
+});
+
 check('a run of spaces with more triples than pairs still ends', () => {
 	// « A », four spaces, « B »: Shift is held along the run, so the second capital
 	// writes no Shift token, whatever the table kept of the pairs of spaces.

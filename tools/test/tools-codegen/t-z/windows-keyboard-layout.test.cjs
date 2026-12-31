@@ -163,6 +163,14 @@ test('a layout the parser refuses stops the generation with its message', { skip
 	assert.ok(!repo.exists(NATIVE));
 });
 
+test('a parser that ends without a word is still named with its layout', { skip: SKIP }, (t) => {
+	const { run, repo } = load(t, { luajit: runtime('luajit', { parse: 2 }) });
+	const result = run();
+	assert.equal(result.status, 1);
+	assert.match(result.stderr, /the shared keylayout parser refused .*demo\.keylayout: \n/);
+	assert.ok(!repo.exists(NATIVE));
+});
+
 // ==========================================
 // ==========================================
 // ======= 3/ Command =======================

@@ -195,16 +195,31 @@ Test("updater install: a hand-off that fails half way leaves nothing behind", _T
 ; A download whose files Windows still holds is tried again, and no install may
 ; start before.
 _TIPH_CaptureDebt() {
+	global _UpdaterCurlCaptureRetry
+	; What an earlier test leaves while its own second try is still to come.
+	_UpdaterCurlCaptureRetry := _Updater_RetryCurlCaptureDebt
 	UpdaterInstall_With(Check)
 	Check(Install) {
-		global _UpdaterCurlCaptureDebt, UPDATER_SWAP_CLEANUP_RETRY_MS
+		global _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry, UPDATER_SWAP_CLEANUP_RETRY_MS
+		; Another test may have left its own retry armed.
+		SavedRetry := _UpdaterCurlCaptureRetry
+		_UpdaterCurlCaptureRetry := 0
 		Capture := _UpdaterCurlCaptureLedger()
 		Answer := false, Tries := 0, Armed := [], Arms := true
 		Capture.DefineProp("Retire", {Call: (*) => (Tries += 1, Answer is Error ? _TIPH_Throw(Answer) : Answer)})
-		Arm(Fn, DelayMs) => (Armed.Push([Fn, DelayMs]), Arms is Error ? _TIPH_Throw(Arms) : Arms)
+		; Any part of the program may ask for a timer meanwhile: only the removal's is counted.
+		Arm(Fn, DelayMs) {
+			if Fn != _Updater_RetryCurlCaptureDebt
+				return true
+			Armed.Push([Fn, DelayMs])
+			return Arms is Error ? _TIPH_Throw(Arms) : Arms
+		}
 		Retire() => _Updater_RetireCurlCapture(Capture)
 		try UpdaterDoubles_With([[TimerArmOneShotMs, Arm]], Body)
-		finally _UpdaterCurlCaptureDebt.Clear()
+		finally {
+			_UpdaterCurlCaptureDebt.Clear()
+			_UpdaterCurlCaptureRetry := SavedRetry
+		}
 		Body() {
 			AssertEqual(true, _Updater_RetireCurlCapture(0), "no download, nothing to remove")
 			AssertEqual("", UpdaterLog_Of(() => AssertEqual(false, Retire())))

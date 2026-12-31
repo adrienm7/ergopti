@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Identifiers and Hosts Codegen
  * DESCRIPTION:
- * Emits _shared/core/text/engine/identifiers.lua, the shell, Python, Swift, AutoHotkey and
- * browser counterparts from _shared/core/text/data/identifiers.json: the
+ * Emits common/core/text/engine/identifiers.lua, the shell, Python, Swift, AutoHotkey and
+ * browser counterparts from common/core/text/data/identifiers.json: the
  * ErgoptiPlus file and bundle names, the bundle ids, the service labels and the
  * external hosts (GitHub, Ollama, Hugging Face) that the macOS and Linux Lua
  * drivers used to spell in dozens of files, and the field report names the
@@ -32,11 +32,11 @@ const products = require('../../lib/product/products.cjs');
 const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SOURCE = appPath('_shared/core/text/data/identifiers.json');
-const OUTPUT = appPath('_shared/core/text/engine/identifiers.lua');
-const OUTPUT_JS = appPath('_shared/ui/_generated/identifiers.js');
-const OUTPUT_SH = appPath('_shared/core/text/data/identifiers.sh');
-const OUTPUT_PY = appPath('_shared/core/text/data/identifiers.py');
+const SOURCE = appPath('common/core/text/data/identifiers.json');
+const OUTPUT = appPath('common/core/text/engine/identifiers.lua');
+const OUTPUT_JS = appPath('common/ui/_generated/identifiers.js');
+const OUTPUT_SH = appPath('common/core/text/data/identifiers.sh');
+const OUTPUT_PY = appPath('common/core/text/data/identifiers.py');
 const OUTPUT_AHK = appPath('windows/_generated/identifiers.ahk');
 const OUTPUT_SWIFT = appPath('macos/launcher/Sources/ErgoptiPlus/Identifiers.generated.swift');
 
@@ -204,8 +204,8 @@ function emitGroup(group) {
 	return `\t${group} = {\n${rows.join('\n')}\n\t},`;
 }
 
-const lua = `--- _shared/core/text/engine/identifiers.lua
---- AUTO-GENERATED from _shared/core/text/data/identifiers.json.
+const lua = `--- common/core/text/engine/identifiers.lua
+--- AUTO-GENERATED from common/core/text/data/identifiers.json.
 --- DO NOT EDIT BY HAND — run \`npm run codegen:identifiers\` to refresh.
 
 --- ==============================================================================
@@ -225,7 +225,7 @@ ${productRows((name, value) => `\t\t${name} = "${value}",`).join('\n')}
 `;
 
 const BANNER = (comment) =>
-	`${comment} AUTO-GENERATED from _shared/core/text/data/identifiers.json.\n` +
+	`${comment} AUTO-GENERATED from common/core/text/data/identifiers.json.\n` +
 	`${comment} DO NOT EDIT BY HAND — run \`npm run codegen:identifiers\` to refresh.`;
 
 /** The upper-case shell prefix of a group. */
@@ -240,7 +240,7 @@ const SHELL_PREFIX = {
 };
 
 const shell = `#!/bin/sh
-# _shared/core/text/data/identifiers.sh
+# common/core/text/data/identifiers.sh
 ${BANNER('#')}
 
 # Application names, bundle ids, service labels, external hosts and the field
@@ -260,7 +260,7 @@ ergopti_product_fill() {
 }
 `;
 
-const python = `# _shared/core/text/data/identifiers.py
+const python = `# common/core/text/data/identifiers.py
 ${BANNER('#')}
 """Application names, bundle ids, service labels and external hosts.
 
@@ -299,22 +299,9 @@ ${productRows((name, value) => `\t\t${name}: '${value}'`).join(',\n')}
 });
 `;
 
-/** Swift enum name of a group. */
-const SWIFT_ENUM = {
-	app: 'App',
-	bundle_ids: 'BundleIds',
-	signing_ids: 'SigningIds',
-	service_labels: 'ServiceLabels',
-	hosts: 'Hosts',
-	dev_source: 'DevSource',
-	field_report: 'FieldReport',
-	macos_notifications: 'MacosNotifications',
-	macos_former: 'MacosFormer',
-	macos_host: 'MacosHost'
-};
-for (const group of SWIFT_GROUPS)
-	if (!SWIFT_ENUM[group]) fail(`group "${group}" has no Swift enum name.`);
 const camel = (key) => key.replace(/_([a-z0-9])/g, (_m, c) => c.toUpperCase());
+/** Swift enum and AutoHotkey class name of a group. */
+const typeName = (group) => camel(`_${group}`);
 const swift = `${BANNER('//')}
 
 /// Application names, bundle ids, service labels and external hosts. Hosts are
@@ -324,7 +311,7 @@ ${SWIFT_GROUPS.map((group) => {
 	const rows = Object.entries(source[group]).map(
 		([key, value]) => `\t\tstatic let ${camel(key)} = "${value}"`
 	);
-	return `\tenum ${SWIFT_ENUM[group]} {\n${rows.join('\n')}\n\t}`;
+	return `\tenum ${typeName(group)} {\n${rows.join('\n')}\n\t}`;
 }).join('\n')}
 	/// The product names of the user texts, by {@name} placeholder.
 	enum ProductNames {
@@ -335,14 +322,6 @@ ${productRows((name, value) => `\t\t\t"${name}": "${value}",`).join('\n')}
 }
 `;
 
-/** AutoHotkey class name of a group. */
-const AHK_CLASS = {
-	...SWIFT_ENUM,
-	hotstring_template: 'HotstringTemplate',
-	hotstring_import: 'HotstringImport',
-	locales: 'Locales',
-	windows_vendor: 'WindowsVendor'
-};
 const ahk = `\uFEFF; _generated/identifiers.ahk
 ${BANNER(';')}
 #Requires AutoHotkey v2.0
@@ -361,7 +340,7 @@ ${AHK_GROUPS.map((group) => {
 	const rows = Object.entries(source[group]).map(
 		([key, value]) => `\t\tstatic ${key.toUpperCase()} := "${value}"`
 	);
-	return `\tclass ${AHK_CLASS[group]} {\n${rows.join('\n')}\n\t}`;
+	return `\tclass ${typeName(group)} {\n${rows.join('\n')}\n\t}`;
 }).join('\n')}
 	; The product names of the user texts, by {@name} placeholder.
 	class ProductNames {

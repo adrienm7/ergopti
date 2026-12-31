@@ -70,24 +70,23 @@ end)()
 -- under xpcall; a failure is logged through the sink when it is installed (and
 -- reported like a crash), else as a closed bootstrap record, and the process
 -- exits non-zero for the supervisor. The guarded re-run and its marker are the
--- macOS driver's too (_shared/core/lifecycle/engine/entry_guard.lua), loaded by
+-- macOS driver's too (common/core/lifecycle/engine/entry_guard.lua), loaded by
 -- path: the shared tree is not on package.path yet.
 local boot_guard = ...
 
 -- The shared tree beside a driver directory (a checkout, a release tarball) or
 -- inside it (the .deb, .rpm, Arch and Nix packages stage the driver flat and
--- nest _shared in it), in core/fs/engine/paths.lua shared_root_from's order.
+-- nest common in it), in core/fs/engine/paths.lua shared_root_from's order.
 -- Only the sibling was read once, and every system package died before main.
 -- @param dir string A driver directory.
 -- @return string
 local function shared_tree_of(dir)
-	local sibling = dir .. "/../_shared"
-	local probe = io.open(sibling .. "/core/lifecycle/engine/entry_guard.lua", "rb")
-	if probe then
-		probe:close()
-		return sibling
+	local candidates = assert(loadfile(dir .. "/core/fs/engine/common_folder.lua"))().candidates(dir)
+	for _, candidate in ipairs(candidates) do
+		local probe = io.open(candidate .. "/core/lifecycle/engine/entry_guard.lua", "rb")
+		if probe then probe:close(); return candidate end
 	end
-	return dir .. "/_shared"
+	return candidates[#candidates]
 end
 
 do
@@ -202,11 +201,11 @@ end
 do
 	local reserved, reserve_error = require("core.lifecycle.engine.shutdown.signal_handlers").reserve_webkit_gc_signal()
 	if not reserved then error(reserve_error, 0) end
+	require("core.lifecycle.engine.shutdown.signal_handlers").survive_closed_pipes()
 end
 
--- Before anything can start a process or keep a reference to io.popen,
--- os.execute or luv.spawn: host programs get the session's environment back,
--- not the private runtime's search paths (core/process/adapters/host_environment.lua).
+-- Before anything can start a process or keep io.popen, os.execute or luv.spawn: host
+-- programs get the session's environment back, not the private runtime's search paths.
 require("core.process.adapters.host_environment").install()
 
 --- Prints the CLI usage. Deliberately ENGLISH, not translated.
@@ -770,7 +769,7 @@ local shutdown = ShutdownCoordinator.new({
 -- Default hotstring data location (XDG-compliant user config).
 -- How many periodic ticks between metric flushes. The periodic callback runs
 -- four times a second (periodSec = 0.25 below), and the cross-driver ingest
--- cadence is _shared/core/timing/data/constants.toml [keystats] ingest_tick_ms —
+-- cadence is common/core/timing/data/constants.toml [keystats] ingest_tick_ms —
 -- what Windows uses as INGEST_TICK_MS and macOS as INGEST_TICK_SEC. Derived
 -- rather than written as a literal so a change to the canon moves all three.
 local PERIODIC_TICK_MS   = 250
@@ -1132,7 +1131,7 @@ local function main()
 	-- and shortcut managers below load the migrated file, and a file the wizard
 	-- creates carries this build's version. A file this build cannot version (a
 	-- newer schema, a failed migration) stays untouched and every write to it is
-	-- refused for the session (_shared/settings/engine/migration/migrate.lua,
+	-- refused for the session (common/settings/engine/migration/migrate.lua,
 	-- docs/adr/009-config-versioning.md). Required here, not at the top: main()
 	-- sits near LuaJIT's upvalue limit.
 	do
@@ -1547,10 +1546,10 @@ local function main()
 	-- A control can change while app ID and window title stay identical. Raw Tab
 	-- and pointer events therefore invalidate the AT-SPI verdict synchronously;
 	-- the periodic loop probes only after the desktop has consumed the event.
-	-- Says why text automation is open or withheld: the log, the diagnostics
-	-- page and a red tray row of a lasting condition.
+	-- Says why text automation is open or withheld: log, diagnostics page, tray row.
 	local TextAutomationStatus = require("platform.focus.text_automation_status")
-	privacy_owners.watch = require("clipboard.adapters.field_report").attach(require("platform.focus.atspi_focus_watch").new({ on_session_left = engine.forget_typed_word }))
+	privacy_owners.watch = require("clipboard.adapters.field_report").attach(require("platform.focus.atspi_focus_watch").new({
+		on_session_left = require("platform.input.home_row_stage").on_session_left(engine.forget_typed_word) }))
 	local secure_focus_guard = FocusGuard.new({
 		watch      = privacy_owners.watch,
 		detector   = secure_field_detector,
@@ -3409,7 +3408,7 @@ local function main()
 			-- would mean a second dialog toolkit for one input.
 			on_add_delimiter = function()
 				if type(webview_manager) == "table" and type(webview_manager.show) == "function" then
-					-- The directory name under _shared/ui/, which is what
+					-- The directory name under common/ui/, which is what
 					-- webkit_host.resolve_app_dir() looks for. It used to say
 					-- "hotstrings_config": that name has a bridge in BRIDGE_MODULES but
 					-- no page on disk, so the window opened and rendered
@@ -4069,7 +4068,7 @@ local function main()
 		-- and a session spanning midnight was stamped end to end with the shutdown
 		-- date because both the date and the timestamp are computed at flush time.
 		--
-		-- The cadence is the cross-driver one: _shared/modules/timings/constants
+		-- The cadence is the cross-driver one: common/modules/timings/constants
 		-- .toml [keystats] ingest_tick_ms, which Windows already uses as its
 		-- INGEST_TICK_MS and macOS as INGEST_TICK_SEC. Counted in ticks rather than
 		-- measured against a clock, because the periodic callback's own period is
@@ -4208,10 +4207,10 @@ local function main()
 		onDesync = function()
 			_undoable = nil
 			_last_offered = nil
+			-- Lost input means the text around the caret is a guess, even if a window below cannot close.
+			engine:reset(false, nil, nil, "gone")
 			if tooltip_preview then tooltip_preview.hide() end
 			if prediction_engine then prediction_engine.cancel() end
-			-- Lost input means the text around the caret is a guess.
-			engine:reset(false, nil, nil, "gone")
 		end,
 		-- How long each key was held. The release is seen only inside the hook,
 		-- which is why the measurement lives there and the accounting here.
@@ -4248,14 +4247,15 @@ local function main()
 			if keyboard_hook.start(hook_start_options) ~= true or not keyboard_hook.isRunning() then
 				return false, "start refused"
 			end
-			if publish_reacquired_capture() ~= true then
+			local published, accepted = pcall(publish_reacquired_capture)
+			if not published or accepted ~= true then
 				keyboard_hook.emergency_stop("capture publication refused after a restart")
-				return false, "capture publication refused"
+				return false, "capture publication refused" .. (published and "" or ": " .. tostring(accepted))
 			end
-			-- Keys typed while the hook was down reached the desktop unseen.
-			hook_start_options.onDesync()
 			return true
 		end,
+		-- Keys typed while the hook was down reached the desktop unseen.
+		restored = hook_start_options.onDesync,
 	})
 	-- start() recreates capture and seeds CapsLock from the acquired keyboard.
 	-- Publish the selected inverse on that exact state before any input is pumped.

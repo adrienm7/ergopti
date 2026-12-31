@@ -17,7 +17,7 @@ result is shared. It ends with a prioritized list of changes for Ergopti Studio
   open every result tab, import, share.
 - Ergopti Studio was served from the working tree (branch
   `fix/windows-pc-2026-11-17`, commit `ff3ae37f98`) on `127.0.0.1:8820`. The page
-  was `_shared/ui/layout_editor_window/index.html` with a fake host. The host
+  was `common/ui/layout_editor_window/index.html` with a fake host. The host
   answered `composer_open` from `static/layouts/registry`, `studio_corpus` by
   loading the generated corpus script, and the store and workspace messages
   with success. It was launched with `initData` (French strings, `studio_store`,

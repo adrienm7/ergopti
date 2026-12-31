@@ -12,8 +12,8 @@ return function()
 	local root, temporary = assert(arg[3]), assert(arg[2])
 	local driver = root .. "/apps/ergoptia/src/macos"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-		.. root .. "/apps/ergoptia/src/_shared/?.lua;"
-		.. root .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
+		.. root .. "/apps/ergoptia/src/common/?.lua;"
+		.. root .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
 	local Json = require("core.text.engine.json")
 	local Helpers = require("tests.helpers")
 	local Lfs = require("lfs")
@@ -336,5 +336,6 @@ return function()
 		result.cleanup, result.errors, result.warnings = cleanup, errors, warnings
 		assert(io.stdout:write(Json.encode(result) .. "\n")); assert(io.stdout:flush())
 	end)
-
+	-- An explicit exit is when a mutation run writes what this process covered
+	os.exit(true, true)
 end

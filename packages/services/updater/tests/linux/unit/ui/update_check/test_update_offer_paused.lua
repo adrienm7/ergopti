@@ -3,23 +3,36 @@
 --- ==============================================================================
 --- MODULE: Update Offer While Paused
 --- DESCRIPTION:
---- An offer the dispatch would refuse opens no download window: nothing would
---- ever end its session, and a window left starting blocks every later one.
+--- A pause stops typing and the automatic checks, never an update the user asked
+--- for (maintainer, 2026-12-29): the menu row downloads, installs and can be
+--- canceled or tried again during a pause, as from the window.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local World = require("tests.unit.updater.ui.update_check.update_check_world")
 
-helpers.describe("an update offered while the script is paused", function()
-	for name, ctx in pairs({
-		["a paused menu"] = { paused = true },
-		["a live pause check"] = { is_paused = function() return true end },
-		["a failing pause check"] = { is_paused = function() error("no pause owner") end },
-	}) do
-		helpers.it("opens no window and downloads nothing under " .. name, function()
+local PAUSED = {
+	["a paused menu"] = function(ctx) ctx.paused = true end,
+	["a live pause check"] = function(ctx) ctx.is_paused = function() return true end end,
+	["a failing pause check"] = function(ctx) ctx.is_paused = function() error("no pause owner") end end,
+}
+
+helpers.describe("an update asked for while the script is paused", function()
+	for name, pause in pairs(PAUSED) do
+		helpers.it("opens its window and downloads under " .. name, function()
 			World.with(function(world)
-				helpers.assert_eq(world.bridge.download_offered(world.updater, world.release, ctx), false)
-				helpers.assert_eq({ #world.windows, #world.downloads }, { 0, 0 })
+				pause(world.ctx)
+				helpers.assert_eq(world.offer(), true)
+				helpers.assert_eq({ #world.windows, #world.downloads }, { 1, 1 })
+				helpers.assert_eq(world.window.is_current(), true)
+			end)
+		end)
+		helpers.it("installs when the pause begins during the download: " .. name, function()
+			World.with(function(world)
+				world.offer()
+				pause(world.ctx)
+				world.deliver("/tmp/update.tar.gz")
+				helpers.assert_true(world.logged("success", "Update v2.0.0 installed.") ~= nil)
 			end)
 		end)
 	end

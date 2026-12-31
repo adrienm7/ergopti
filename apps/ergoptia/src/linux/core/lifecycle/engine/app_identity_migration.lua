@@ -10,7 +10,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Known names only: a comm name with a known WM class
----    (_shared/data/linux_app_identities.json `aliases`, read as its generated
+---    (common/data/linux_app_identities.json `aliases`, read as its generated
 ---    Lua projection) is replaced by it; an
 ---    entry the table does not know is kept unchanged and logged, never
 ---    guessed or dropped, so no exclusion is lost.
@@ -31,7 +31,7 @@ local ConfigKeys = require("settings.engine.keys")
 
 local LOG = "core.lifecycle.engine.app_identity_migration"
 
--- The shared table (_shared/data/linux_app_identities.json, generated Lua).
+-- The shared table (common/data/linux_app_identities.json, generated Lua).
 local Data = require("apps.engine.linux_app_identities_data")
 
 -- The marker storage.json holds once the lists were converted.

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Log export replays the shared vectors (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/logger/log_export_vectors.json, which the
+--- Replays common/tests/corpus/logger/log_export_vectors.json, which the
 --- macOS and Windows suites replay too, through core/logger/engine/log_export.lua
 --- and the shared ZIP writer behind « Export the logs (zip) ».
 ---
@@ -16,4 +16,4 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-require("tests.lua.core.log_export_contract")(helpers, json, helpers.driver_root() .. "/../_shared")
+require("tests.lua.core.log_export_contract")(helpers, json, helpers.driver_root() .. "/../common")

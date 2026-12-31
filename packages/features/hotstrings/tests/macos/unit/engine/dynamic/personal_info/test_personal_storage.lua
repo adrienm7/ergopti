@@ -318,3 +318,79 @@ helpers.describe("personal info: ownership, part 2 (personal-info-lifecycle)", f
 		helpers.assert_true(none.errors[1]:find("editor UI module is not available", 1, true) ~= nil)
 	end)
 end)
+
+--- Starts again, saving `update` while the start reads its file; returns the save's answer.
+local function saved_while_reading(w, update)
+	local fs = package.loaded["core.fs.adapters.file_system"]
+	local read = fs.read_with_status
+	local answer
+	fs.read_with_status = function(path)
+		fs.read_with_status = read
+		w.trace()
+		answer = w.info.save_info(update)
+		return read(path)
+	end
+	helpers.assert_eq(w.start(), true)
+	return answer
+end
+
+helpers.describe("personal info: saving while a start reads (personal-info-save)", function()
+	helpers.it("refuses a save made before any file was read (personal-info-save)", function()
+		local w = world()
+		for key, value in pairs(Defaults.info) do w.info.get_info()[key] = value end
+		for key, value in pairs(Defaults.letters) do w.info.get_letters()[key] = value end
+		w.files["/p.toml"] = FILE
+		helpers.assert_eq(saved_while_reading(w, { city = "Lyon" }), false)
+		helpers.assert_eq(w.errors[1], "Personal-info save refused because its source snapshot is unavailable.")
+		helpers.assert_eq(w.files["/p.toml"], FILE)
+	end)
+
+	helpers.it("revokes no preview of a keymap a stop or a rollback released (personal-info-save)", function()
+		local stopped = started()
+		stopped.info.stop()
+		helpers.assert_eq(saved_while_reading(stopped, { city = "Lyon" }), true)
+		helpers.assert_eq(stopped.trace(), "")
+		helpers.assert_eq(decode(stopped.files["/p.toml"]).info.city, "Lyon")
+		local rolled = started()
+		rolled.info.stop()
+		local register = rolled.keymap.register_preview_provider
+		rolled.keymap.register_preview_provider = nil
+		helpers.assert_eq(rolled.start(), false)
+		rolled.keymap.register_preview_provider = register
+		helpers.assert_eq(saved_while_reading(rolled, { city = "Nice" }), true)
+		helpers.assert_eq(rolled.trace(), "")
+		helpers.assert_eq(decode(rolled.files["/p.toml"]).info.city, "Nice")
+	end)
+
+	helpers.it("fences a save as a file still absent when the writer that won removed it (personal-info-save)", function()
+		local w = world()
+		w.create = function() return false, "exists" end
+		helpers.assert_eq(w.start(), true)
+		helpers.assert_eq(w.info.save_info({ city = "Lyon" }), true)
+		helpers.assert_eq(w.expected.status, "absent")
+	end)
+end)
+
+helpers.describe("personal info: defaults it cannot write (personal-info-file)", function()
+	helpers.it("rolls back a first start whose defaults cannot be written (personal-info-file)", function()
+		helpers.with_fresh_modules({ "hotstrings.engine.personal_info.defaults" }, function()
+			package.loaded["hotstrings.engine.personal_info.defaults"] = {
+				info = { first_name = 3 }, letters = { p = "first_name" } }
+			local w = world()
+			helpers.assert_eq(w.start(), false)
+			helpers.assert_eq(w.errors[1], "Personal-info serializer rejected a non-string schema field.")
+			helpers.assert_eq(w.errors[2],
+				"Personal info tracker start rolled back after default configuration serialization.")
+			helpers.assert_eq(w.files["/p.toml"], nil)
+		end)
+	end)
+
+	helpers.it("resolves nothing for a combo that is not text, even one read as letters (personal-info-file)", function()
+		local letters = { i = "city", n = "city", f = "city" }
+		local info = world().info
+		helpers.assert_eq(#info._resolve_combo_for_test({ city = "Lyon" }, letters, "inf"), 3)
+		helpers.assert_eq(tostring(math.huge), "inf")
+		local values, fields = info._resolve_combo_for_test({ city = "Lyon" }, letters, math.huge)
+		helpers.assert_eq(#values + #fields, 0)
+	end)
+end)

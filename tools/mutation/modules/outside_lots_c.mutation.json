@@ -1,0 +1,2276 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "c",
+			"mutate": [
+				"{updater.package}/src/linux/native/archive_publication.c",
+				"{ergoptia.windows}/platform/native/nav_event_owner.c",
+				"{ergoptia.windows}/platform/native/key_press_ledger.h",
+				"{ergoptia.windows}/platform/native/replay_route_core.c",
+				"{ergoptia.windows}/platform/native/editor_replace.c",
+				"{ergoptia.windows}/platform/native/terminal_output_plan.c",
+				"{ergoptia.windows}/platform/native/hook_trace.c",
+				"{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+				"{ergoptia.windows}/platform/native/workers/wlan_probe/wlan_probe.c",
+				"{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+				"{ergoptia.shared}/core/network/native/pac_runtime.c",
+				"{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+				"{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+				"{tools}/coverage/lua/line_hook.c"
+			],
+			"tests": [
+				"{updater.package}/tests/linux/unit/native/*_test.c",
+				"{ergoptia.windows}/platform/**/*_test.c",
+				"{ergoptia.shared}/core/network/native/test_*.c",
+				"{ergoptia.windows}/tests/unit/platform/native/*_test.c",
+				"{tools}/coverage/lua/*_test.c"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "return 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "before_deadline() is static and each of its calls is `!before_deadline(deadline)`: 1 and 2 are both true and the value goes nowhere else."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "return 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "valid_basename() is static and both its calls, in capture_path() and stage(), negate it: 1 and 2 are both true and the value goes nowhere else."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "*owned = -1; /* Linux close must never be retried after an error/EINTR. */",
+			"original": "1",
+			"replacement": "2",
+			"reason": "close_once() writes this value in a descriptor field of the owner that has just been closed. Such a field is compared with 0 only, where -2 is negative as -1 is; given to a system call by mistake, both are refused with EBADF, since AT_FDCWD is -100."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (!result) { errno = EINVAL; return NULL; }",
+			"original": "!result",
+			"replacement": "0",
+			"reason": "allocate_owner() is static and has two callers: capture_path() and reserve() both return EINVAL for a null result before calling it. The condition is therefore always false here."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (!result) { errno = EINVAL; return NULL; }",
+			"original": "errno = EINVAL",
+			"replacement": "",
+			"reason": "This runs only for a null result, and the two callers of the static allocate_owner(), capture_path() and reserve(), both return EINVAL for one before calling it. The statement is never reached."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->directory = owner->next_directory = owner->parent_directory = owner->pending_fd = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every read of this field compares it with 0 (`< 0` or `>= 0`), and a negative one never reaches a system call: directory, next_directory and parent_directory are replaced by an open descriptor before use, and pending_fd by the answer of openat() or fcntl(). -2 says « none » as -1 does."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->archive = owner->proc_directory = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every read of this field compares it with 0 (`< 0` or `>= 0`), and a negative one never reaches a system call: stage() gives archive and proc_directory an open descriptor before using them, and close_once(), retire(), cleanup and descriptors_closed() only look at the sign."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->output_anchor = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every read of this field compares it with 0 (`< 0` or `>= 0`), and a negative one never reaches a system call: output_anchor is tested by stage() and retained_cleanup_identity() before their fstat(), and by close_once() and descriptors_closed(). -2 says « none » as -1 does."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->scan_fd = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every read of this field compares it with 0 (`< 0` or `>= 0`), and a negative one never reaches a system call: scan_fd is tested by scan_namespace(), retained_cleanup_identity(), close_once() and descriptors_closed(), and scan_namespace() gives it the answer of openat() before using it."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->state = ACQUIRING;",
+			"original": "owner->state = ACQUIRING",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "calloc() has just filled the owner with zeros, and ACQUIRING is the first enumerator of publication_state, so it is 0: the assignment writes the value already there."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->next_directory = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every read of this field compares it with 0 (`< 0` or `>= 0`), and a negative one never reaches a system call: after the walk moved next_directory into directory, it is either replaced by the next openat() or read by close_once(), retained_cleanup_identity() and descriptors_closed(), which look at its sign."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->capture_complete = 1; /* Final path identity/private/deadline admission completed. */",
+			"original": "1",
+			"replacement": "2",
+			"reason": "capture_complete is read in one place, `if (!owner->capture_complete)` in cleanup_implementation(), and no function returns it: 1 and 2 are both true."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "return capture_path(path, deadline, result, 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The last parameter of the static capture_path(), require_private, is read once, as the left side of `require_private && !private_directory(...)`: 1 and 2 are both true."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->directory = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every read of this field compares it with 0 (`< 0` or `>= 0`), and a negative one never reaches a system call: until openat() gives the new folder's descriptor, a refused create_directory() leaves the field to the `directory < 0` of cleanup, to close_once() and to descriptors_closed()."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->directory_name_remaining = 2; /* mkdir can also report ambiguous IO. */",
+			"original": "2",
+			"replacement": "3",
+			"reason": "directory_name_remaining has no getter; it is compared with 0, or with 1 in retained_cleanup_identity(). 2 and 3 are both nonzero and both differ from 1, and it is replaced by 1 once the folder is verified."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->output_attempted = owner->allocation_busy = 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The value goes to output_attempted and allocation_busy, which are only read as conditions (`||` operands) and never returned or compared: 1 and 2 are both true."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->output_anchor < 0) goto failed_output;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "output_anchor has just received the answer of fcntl(F_DUPFD_CLOEXEC, 3), which is -1 or a number of at least 3. It is never 0, the only value `<` and `<=` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->output_anchor < 0) goto failed_output;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "output_anchor has just received the answer of fcntl(F_DUPFD_CLOEXEC, 3), which is -1 or a number of at least 3. It is never 0, the only integer `< 0` and `< 1` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->pending_fd = -1; /* Ownership passes ONLY to original private lease. */",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every read of this field compares it with 0 (`< 0` or `>= 0`), and a negative one never reaches a system call: after the output went to the caller, pending_fd is read by `pending_fd >= 0` in allocate_reader() and retained_cleanup_identity(), by close_once() and by descriptors_closed()."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "|| owner->pending_fd >= 0) { errno = EINVAL; return -1; }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Only a COMMITTED owner gets as far as this operand. allocate_output(), whose openat() may answer 0, leaves pending_fd open only with the state REFUSED, which never becomes COMMITTED. In COMMITTED the field is -1 or what the fcntl() of a failed reader answered, at least 3: never 0. (Between the moment the owner is reserved and the end of create_directory() only free() runs: the C library calls nobody back from it.)"
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "|| owner->pending_fd >= 0) { errno = EINVAL; return -1; }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a COMMITTED owner gets as far as this operand, and its pending_fd is -1 or a duplicate kept by a failed allocate_reader(), numbered at least 3 by F_DUPFD_CLOEXEC; the 0 that openat() may give in allocate_output() stays only in a REFUSED owner. `>= 0` and `>= 1` differ for 0 alone. (Between the moment the owner is reserved and the end of create_directory() only free() runs: the C library calls nobody back from it.)"
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->allocation_busy = 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "allocation_busy is only read as a condition (`||` operands of allocate, stage, cleanup and retire), and is set back to 0 at both ends of allocate_reader(): 1 and 2 are both true."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->pending_fd < 0 || fstat(owner->pending_fd, &copy) != 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "pending_fd has just received the answer of fcntl(archive, F_DUPFD_CLOEXEC, 3), which is -1 or at least 3: never the 0 that `<` and `<=` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->pending_fd < 0 || fstat(owner->pending_fd, &copy) != 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "pending_fd has just received the answer of fcntl(archive, F_DUPFD_CLOEXEC, 3), which is -1 or at least 3: never the 0 that `< 0` and `< 1` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->pending_fd = -1; /* Captured native read owner now holds exact duplicate. */",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every read of this field compares it with 0 (`< 0` or `>= 0`), and a negative one never reaches a system call: after the duplicate went to the reader, pending_fd is read by the next allocate_reader() and by retained_cleanup_identity() as `>= 0`, by close_once() and by descriptors_closed()."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "*result = owner;",
+			"original": "*result = owner",
+			"replacement": "",
+			"reason": "allocate_owner(result) has already stored this same pointer in *result before returning it, and nothing runs between the two: the assignment writes the value already there."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->directory < 0) { owner->state = REFUSED; return -1; }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "directory has just received the answer of fcntl(owned_directory_fd, F_DUPFD_CLOEXEC, 3), which is -1 or at least 3, even when the folder given is descriptor 0: never the 0 that `<` and `<=` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->directory < 0) { owner->state = REFUSED; return -1; }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "directory has just received the answer of fcntl(owned_directory_fd, F_DUPFD_CLOEXEC, 3), which is -1 or at least 3, even when the folder given is descriptor 0: never the 0 that `< 0` and `< 1` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->capture_complete = 1; /* Original duplicate passed its exact private identity admission. */",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The field set for a reserved folder is read in one place, `if (!owner->capture_complete)` in cleanup_implementation(), and no function returns it: 1 and 2 are both true."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->directory_name_remaining && (owner->output_anchor < 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "output_anchor is -1 (never opened, or closed) or the answer of the fcntl() in allocate_output(): fcntl(F_DUPFD_CLOEXEC, 3) answers -1 or a number of at least 3, never 0 to 2. 0 is the only value `<` and `<=` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->directory_name_remaining && (owner->output_anchor < 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "output_anchor is -1 (never opened, or closed) or the answer of the fcntl() in allocate_output(): fcntl(F_DUPFD_CLOEXEC, 3) answers -1 or a number of at least 3, never 0 to 2. 0 is the only integer `< 0` and `< 1` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->archive < 0 || fstat(owner->archive, &copy) != 0) goto refused;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "archive has just received the answer of fcntl(sealed_fd, F_DUPFD_CLOEXEC, 3), which is -1 or at least 3, even when sealed_fd is 0: never the 0 that `<` and `<=` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->archive < 0 || fstat(owner->archive, &copy) != 0) goto refused;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "archive has just received the answer of fcntl(sealed_fd, F_DUPFD_CLOEXEC, 3), which is -1 or at least 3, even when sealed_fd is 0: never the 0 that `< 0` and `< 1` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (!owner || owner->state != COMMITTED || !owner->display_directory[0]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "display_directory is all zeros for an owner made by reserve(), or holds a path that capture_path() accepted: `path[0]` is '/' and `path[1]` is not NUL. create_directory() only appends to it. Characters 0 and 1 are thus both NUL or both not, and the operand has the same value."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (known_conflict) *known_conflict = 0;",
+			"original": "known_conflict",
+			"replacement": "0",
+			"reason": "The two callers of the static scan_namespace() pass NULL, where nothing is written anyway, or the address of a variable that cleanup_implementation() has just set to 0. Skipping the write leaves the same 0."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (known_conflict) *known_conflict = 0;",
+			"original": "*known_conflict = 0",
+			"replacement": "",
+			"reason": "The only non-null known_conflict is the variable of cleanup_implementation(), initialized to 0 on the line before the call and not touched in between: the statement writes the 0 already there."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->scan_fd >= 0 || owner->scan_stream != NULL || owner->uncertain_close) {",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The operands are A = `scan_fd >= 0`, B = `scan_stream != NULL`, C = `uncertain_close`; the mutant reads A || (B && C). B alone changes nothing: scan_stream is set and reset together with scan_fd, so B implies A. C alone cannot happen: cleanup_implementation() refuses an uncertain close before scanning; between its two scans only a failed closedir() could set it, and that scan returns -1 and ends the cleanup. While cleanup holds allocation_busy, every nested call on the owner is refused before it writes that field, and the port has one owner (header), so no call overlaps another."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "errno = EBUSY; return -1; /* Never overwrite an unacknowledged scan owner. */",
+			"original": "-",
+			"replacement": "",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. The 1 of a refused second count means the same as -1."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "errno = EBUSY; return -1; /* Never overwrite an unacknowledged scan owner. */",
+			"original": "1",
+			"replacement": "2",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. The -2 of a refused second count means the same as -1."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->scan_fd < 0) return -1;",
+			"original": "-",
+			"replacement": "",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. When openat() fails, 1 is as different from 0 as -1, and errno is unchanged."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->scan_fd < 0) return -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. When openat() fails, -2 is as different from 0 as -1, and errno is unchanged."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (fstat(owner->scan_fd, &scan_identity) != 0) return -1;",
+			"original": "-",
+			"replacement": "",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. When fstat() of the new descriptor fails, 1 is as different from 0 as -1; scan_fd stays owned in both."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (fstat(owner->scan_fd, &scan_identity) != 0) return -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. When fstat() of the new descriptor fails, -2 is as different from 0 as -1; scan_fd stays owned in both."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "errno = ESTALE; return -1;",
+			"original": "-",
+			"replacement": "",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. For a folder with another identity, 1 is as different from 0 as -1, and errno is ESTALE in both."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "errno = ESTALE; return -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. For a folder with another identity, -2 is as different from 0 as -1, and errno is ESTALE in both."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (!owner->scan_stream) return -1; /* Exact scan_fd remains owned. */",
+			"original": "-",
+			"replacement": "",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. When fdopendir() fails, 1 is as different from 0 as -1; scan_fd stays owned in both."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (!owner->scan_stream) return -1; /* Exact scan_fd remains owned. */",
+			"original": "1",
+			"replacement": "2",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. When fdopendir() fails, -2 is as different from 0 as -1; scan_fd stays owned in both."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "int failure = 0, foreign_entry = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The loop `for (;;)` has two ways out, and each assigns failure just before its break (errno at the end of the folder, ENOTEMPTY at a foreign entry). failure is read only after the loop, so its first value is never seen."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "foreign_entry = 1; failure = ENOTEMPTY; break;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "foreign_entry is a local variable read once, as an operand of `&&` after the loop: 1 and 2 are both true."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->scan_fd = -1; /* closedir takes/closes this exact descriptor once. */",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every read of this field compares it with 0 (`< 0` or `>= 0`), and a negative one never reaches a system call: after closedir() took the descriptor, scan_fd is read by the next scan_namespace(), retained_cleanup_identity(), close_once() and descriptors_closed(), which look at its sign."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "*known_conflict = 1; /* Only acknowledged closedir can mint this reason. */",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The pointer is the address of the local variable of cleanup_implementation(), read once as an operand of `&&`. What the caller receives is the literal 1 written to *out_disposition there, not this value."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (failure) { errno = failure; return -1; }",
+			"original": "-",
+			"replacement": "",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. For a count that failed or met a foreign entry, 1 is as different from 0 as -1, and errno holds the same failure."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (failure) { errno = failure; return -1; }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "scan_namespace() is static and both its calls, in cleanup_implementation(), only compare the answer with 0; cleanup returns its own -1. For a count that failed or met a foreign entry, -2 is as different from 0 as -1, and errno holds the same failure."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (!owner || owner->state != RETIRING || owner->uncertain_close",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "retained_cleanup_identity() is static and only called by cleanup_implementation(), which has refused a null owner, set RETIRING and allocation_busy (so any nested call on this owner is refused), and calls nothing that changes the state. `!owner` and `state != RETIRING` are thus both false at each call, and `||` or `&&` between them gives the same false, before the same other operands."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (!owner || owner->state != RETIRING || owner->uncertain_close",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "retained_cleanup_identity() is static and only called by cleanup_implementation(), which has refused a null owner, set RETIRING and allocation_busy (so any nested call on this owner is refused), and has refused an uncertain close. The scan before each call closed its stream without an error (the condition for known_conflict, or for returning 0), so uncertain_close is still 0. `state != RETIRING` and `uncertain_close` are both false: joined by `&&` they are false too, and the rest is unchanged."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "|| owner->scan_fd >= 0 || owner->scan_stream || owner->next_directory >= 0",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "retained_cleanup_identity() is static and only called by cleanup_implementation(), which has refused a null owner, set RETIRING and allocation_busy (so any nested call on this owner is refused), and has refused an uncertain close. known_conflict is only set after closedir() succeeded and scan_fd and scan_stream were reset; the other call follows a scan that returned 0, which reset both too. So uncertain_close is 0 and scan_fd is -1: both sides of this operator are false, and `&&` gives the false of `||`."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "|| owner->scan_fd >= 0 || owner->scan_stream || owner->next_directory >= 0",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 1,
+			"reason": "retained_cleanup_identity() is static and only called by cleanup_implementation(), which has refused a null owner, set RETIRING and allocation_busy (so any nested call on this owner is refused), and has just scanned. known_conflict is only set after closedir() succeeded and scan_fd and scan_stream were reset; the other call follows a scan that returned 0, which reset both too. scan_fd is therefore -1 at each call, never the 0 that `>=` and `>` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "|| owner->scan_fd >= 0 || owner->scan_stream || owner->next_directory >= 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "retained_cleanup_identity() is static and only called by cleanup_implementation(), which has refused a null owner, set RETIRING and allocation_busy (so any nested call on this owner is refused), and has just scanned. known_conflict is only set after closedir() succeeded and scan_fd and scan_stream were reset; the other call follows a scan that returned 0, which reset both too. scan_fd is therefore -1 at each call, never the 0 that `>= 0` and `>= 1` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "|| owner->scan_fd >= 0 || owner->scan_stream || owner->next_directory >= 0",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "retained_cleanup_identity() is static and only called by cleanup_implementation(), which has refused a null owner, set RETIRING and allocation_busy (so any nested call on this owner is refused), and has just scanned. known_conflict is only set after closedir() succeeded and scan_fd and scan_stream were reset; the other call follows a scan that returned 0, which reset both too. scan_fd is -1 and scan_stream NULL: both sides of this operator are false, and `&&` gives the false of `||`."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "|| owner->scan_fd >= 0 || owner->scan_stream || owner->next_directory >= 0",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "retained_cleanup_identity() is static and only called by cleanup_implementation(), which has refused a null owner, set RETIRING and allocation_busy (so any nested call on this owner is refused), and has just scanned. known_conflict is only set after closedir() succeeded and scan_fd and scan_stream were reset; the other call follows a scan that returned 0, which reset both too, so scan_stream is NULL. next_directory is only written by capture_path(); it stays open on return only when closing the previous folder failed, and then uncertain_close is nonzero, which nothing sets back to 0, which cleanup refuses first: it is -1 here. Both sides of this operator are false, and `&&` gives the false of `||`."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "|| owner->scan_fd >= 0 || owner->scan_stream || owner->next_directory >= 0",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 2,
+			"reason": "next_directory is only written by capture_path(); it stays open on return only when closing the previous folder failed, and then uncertain_close is nonzero, which nothing sets back to 0. cleanup_implementation() refuses an uncertain close before it can call this function, so next_directory is -1 here, never the 0 that `>=` and `>` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "|| owner->scan_fd >= 0 || owner->scan_stream || owner->next_directory >= 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "next_directory is only written by capture_path(); it stays open on return only when closing the previous folder failed, and then uncertain_close is nonzero, which nothing sets back to 0. cleanup_implementation() refuses an uncertain close before it can call this function, so next_directory is -1 here, never the 0 that `>= 0` and `>= 1` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->archive >= 0 && (fstat(owner->archive, &archive) != 0",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "archive is -1 from allocate_owner() and close_once(), else the answer of the fcntl() in stage(): fcntl(F_DUPFD_CLOEXEC, 3) answers -1 or a number of at least 3, never 0 to 2. It is never the 0 that `>=` and `>` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->archive >= 0 && (fstat(owner->archive, &archive) != 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "archive is -1 from allocate_owner() and close_once(), else the answer of the fcntl() in stage(): fcntl(F_DUPFD_CLOEXEC, 3) answers -1 or a number of at least 3, never 0 to 2. It is never the 0 that `>= 0` and `>= 1` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->named_remaining && owner->archive < 0) return 0;",
+			"original": "owner->named_remaining && owner->archive < 0",
+			"replacement": "0",
+			"reason": "named_remaining becomes nonzero only in stage(), after archive was opened, and retire() closes archive only when named_remaining is 0. An owner with a named debt thus always has archive >= 3: the condition is always false. (Between the moment the owner is reserved and the end of create_directory() only free() runs: the C library calls nobody back from it.)"
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->named_remaining && owner->archive < 0) return 0;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "archive is always -1 or what F_DUPFD_CLOEXEC answered with a minimum of 3, whatever is owed: it is never 0, the only value `< 0` and `<= 0` tell apart."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->named_remaining && owner->archive < 0) return 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "archive is always -1 or what F_DUPFD_CLOEXEC answered with a minimum of 3, whatever is owed: it is never 0, the only value `< 0` and `< 1` tell apart."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->named_remaining && owner->archive < 0) return 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "named_remaining becomes nonzero only in stage(), after archive was opened, and retire() closes archive only when named_remaining is 0. The condition before this return is always false, so the return is never reached. (Between the moment the owner is reserved and the end of create_directory() only free() runs: the C library calls nobody back from it.)"
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->output_anchor >= 0 && (fstat(owner->output_anchor, &anchor) != 0",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "output_anchor is -1 (never opened, or closed by stage() or retire()) or the answer of the fcntl() in allocate_output(): fcntl(F_DUPFD_CLOEXEC, 3) answers -1 or a number of at least 3, never 0 to 2. 0 is the only value `>=` and `>` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->output_anchor >= 0 && (fstat(owner->output_anchor, &anchor) != 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "output_anchor is -1 (never opened, or closed by stage() or retire()) or the answer of the fcntl() in allocate_output(): fcntl(F_DUPFD_CLOEXEC, 3) answers -1 or a number of at least 3, never 0 to 2. 0 is the only integer `>= 0` and `>= 1` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "return 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "retained_cleanup_identity() is static and both its calls, in cleanup_implementation(), use it as an operand of `&&`: 1 and 2 are both true, and the disposition written is a literal 1."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->allocation_busy = 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "allocation_busy is only read as a condition (`||` operands of allocate, stage, cleanup and retire), and every way out of cleanup_implementation() sets it back to 0 first: 1 and 2 are both true."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->named_remaining || owner->directory_name_remaining) { errno = ESTALE; goto refused_cleanup; }",
+			"original": "owner->named_remaining || owner->directory_name_remaining",
+			"replacement": "0",
+			"occurrence": 1,
+			"reason": "capture_complete is set just before the owner first becomes RESERVED, in capture_path() and in reserve(); create_directory() writes directory_name_remaining only after capture_path() succeeded, and stage() writes named_remaining only from RESERVED. So where capture_complete is 0 both debts are 0: the condition is always false."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->named_remaining || owner->directory_name_remaining) { errno = ESTALE; goto refused_cleanup; }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "capture_complete is set just before the owner first becomes RESERVED, in capture_path() and in reserve(); create_directory() writes directory_name_remaining only after capture_path() succeeded, and stage() writes named_remaining only from RESERVED. So where capture_complete is 0 both debts are 0: both sides are false, and `&&` gives the false of `||`."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->named_remaining || owner->directory_name_remaining) { errno = ESTALE; goto refused_cleanup; }",
+			"original": "errno = ESTALE",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "capture_complete is set just before the owner first becomes RESERVED, in capture_path() and in reserve(); create_directory() writes directory_name_remaining only after capture_path() succeeded, and stage() writes named_remaining only from RESERVED. So where capture_complete is 0 both debts are 0: the condition is always false and this statement is never reached."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->named_remaining || owner->directory_name_remaining) { errno = ESTALE; goto refused_cleanup; }",
+			"original": "goto refused_cleanup",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "capture_complete is set just before the owner first becomes RESERVED, in capture_path() and in reserve(); create_directory() writes directory_name_remaining only after capture_path() succeeded, and stage() writes named_remaining only from RESERVED. So where capture_complete is 0 both debts are 0: the condition is always false and this jump is never reached."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "int known_conflict = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The variable's first use is as the argument of the scan_namespace() call on the next line, and that function starts with `if (known_conflict) *known_conflict = 0`, before any return. The initial value is never read."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->archive < 0 || fstat(owner->archive, &inode) != 0) goto refused_cleanup;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "archive is always -1 or what F_DUPFD_CLOEXEC answered with a minimum of 3, whatever is owed: it is never 0, the only value `< 0` and `<= 0` tell apart."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "if (owner->archive < 0 || fstat(owner->archive, &inode) != 0) goto refused_cleanup;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "archive is always -1 or what F_DUPFD_CLOEXEC answered with a minimum of 3, whatever is owed: it is never 0, the only value `< 0` and `< 1` tell apart."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "owner->directory_name_remaining = 2;",
+			"original": "2",
+			"replacement": "3",
+			"reason": "directory_name_remaining has no getter; after the folder's removal it is compared with 0 (cleanup, retire) or with 1 (retained_cleanup_identity()). 2 and 3 are both nonzero and both differ from 1."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "&& owner->directory < 0 && owner->next_directory < 0",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "next_directory is only written by capture_path(); it stays open on return only when closing the previous folder failed, and then uncertain_close is nonzero, which nothing sets back to 0. descriptors_closed() requires RETIRING and no uncertain close before this operand; during the walk itself the state is ACQUIRING. So next_directory is -1 whenever the operand counts, never the 0 that `<` and `<=` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "&& owner->directory < 0 && owner->next_directory < 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "next_directory is only written by capture_path(); it stays open on return only when closing the previous folder failed, and then uncertain_close is nonzero, which nothing sets back to 0. descriptors_closed() requires RETIRING and no uncertain close before this operand; during the walk itself the state is ACQUIRING. So next_directory is -1 whenever the operand counts, and `< 0` and `< 1` are both true."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "&& owner->archive < 0 && owner->proc_directory < 0",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "archive is -1 from allocate_owner() and close_once(), else the answer of the fcntl() in stage(): fcntl(F_DUPFD_CLOEXEC, 3) answers -1 or a number of at least 3, never 0 to 2. It is never the 0 that `<` and `<=` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "&& owner->archive < 0 && owner->proc_directory < 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "archive is -1 from allocate_owner() and close_once(), else the answer of the fcntl() in stage(): fcntl(F_DUPFD_CLOEXEC, 3) answers -1 or a number of at least 3, never 0 to 2. It is never the 0 that `< 0` and `< 1` separate."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "&& owner->archive < 0 && owner->proc_directory < 0",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "proc_directory may be 0, but only while directory is open: stage() opens it on an owner that holds its folder, and only retire() closes that folder afterwards, once close_once() has set proc_directory to -1. The earlier operand `directory < 0` is then false, at any moment a nested call could look, so the answer is 0 with `<` and `<=`. (Between the moment the owner is reserved and the end of create_directory() only free() runs: the C library calls nobody back from it.)"
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "&& owner->archive < 0 && owner->proc_directory < 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A proc_directory of 0 exists only while directory is open: stage() opens it on an owner that holds its folder, and retire(), alone in closing that folder afterwards, first sets proc_directory to -1. The earlier operand `directory < 0` is then false, at any moment a nested call could look, so `< 0` and `< 1` give the same answer 0. (Between the moment the owner is reserved and the end of create_directory() only free() runs: the C library calls nobody back from it.)"
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "&& owner->parent_directory < 0 && owner->pending_fd < 0 && owner->output_anchor < 0",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 3,
+			"reason": "output_anchor is -1 or the answer of the fcntl() in allocate_output(): fcntl(F_DUPFD_CLOEXEC, 3) answers -1 or a number of at least 3, never 0 to 2. It is never the 0 that `<` and `<=` separate, whatever retire() has closed so far."
+		},
+		{
+			"file": "{updater.package}/src/linux/native/archive_publication.c",
+			"source": "&& owner->parent_directory < 0 && owner->pending_fd < 0 && owner->output_anchor < 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "output_anchor is -1 or the answer of the fcntl() in allocate_output(): fcntl(F_DUPFD_CLOEXEC, 3) answers -1 or a number of at least 3, never 0 to 2. It is never the 0 that `< 0` and `< 1` separate, whatever retire() has closed so far."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/key_press_ledger.h",
+			"source": "ERGOPTI_LEDGER_ORIGIN_SYSTEM = 3",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The origin is only compared by its name and stored nowhere: 4 is as different from the three others as 3 is."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/key_press_ledger.h",
+			"source": "ERGOPTI_LEDGER_CAPTURED = 2",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The disposition is only compared by its name and stored nowhere: 3 is as different from PASSED and CONSUMED as 2 is."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/key_press_ledger.h",
+			"source": "return ERGOPTI_LEDGER_ORIGIN_IGNORED;",
+			"original": "ERGOPTI_LEDGER_ORIGIN_IGNORED",
+			"replacement": "0",
+			"reason": "ERGOPTI_LEDGER_ORIGIN_IGNORED is the enumerator 0."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/replay_route_core.c",
+			"source": "return ERGOPTI_REPLAY_OK;",
+			"original": "ERGOPTI_REPLAY_OK",
+			"replacement": "0",
+			"occurrence": 1,
+			"reason": "ERGOPTI_REPLAY_OK is the enumerator 0, so an accepted owner check returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/replay_route_core.c",
+			"source": "size_t bytes = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "With a state, RouteStorageBytes writes bytes on its first line before anything reads it; without one, both uses are skipped by their « state != NULL » test. The initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/replay_route_core.c",
+			"source": "return true;",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Never reached on a 64-bit host: RouteStorageBytes multiplies a uint32_t by 40 in a 64-bit size_t, at most 171798691800, so the product never wraps and the function always answers true."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/replay_route_core.c",
+			"source": "return ERGOPTI_REPLAY_OK;",
+			"original": "ERGOPTI_REPLAY_OK",
+			"replacement": "0",
+			"occurrence": 2,
+			"reason": "ERGOPTI_REPLAY_OK is the enumerator 0, so a finished ErgoptiReplay_Initialize returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/replay_route_core.c",
+			"source": "return ERGOPTI_REPLAY_OK;",
+			"original": "ERGOPTI_REPLAY_OK",
+			"replacement": "0",
+			"occurrence": 3,
+			"reason": "ERGOPTI_REPLAY_OK is the enumerator 0, so a finished ErgoptiReplay_Dispose returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/replay_route_core.c",
+			"source": "return ERGOPTI_REPLAY_OK;",
+			"original": "ERGOPTI_REPLAY_OK",
+			"replacement": "0",
+			"occurrence": 4,
+			"reason": "ERGOPTI_REPLAY_OK is the enumerator 0, so a finished ErgoptiReplay_Move returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/replay_route_core.c",
+			"source": "return ERGOPTI_REPLAY_OK;",
+			"original": "ERGOPTI_REPLAY_OK",
+			"replacement": "0",
+			"occurrence": 5,
+			"reason": "ERGOPTI_REPLAY_OK is the enumerator 0, so a finished ErgoptiReplay_Register returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/replay_route_core.c",
+			"source": "break;",
+			"original": "break",
+			"replacement": "",
+			"reason": "Without the jump the loop only meets more routes passing the same test, and each writes the same two values again: axis SCAN and code event->scan. It is bounded by route_count and changes nothing else."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/replay_route_core.c",
+			"source": "return ERGOPTI_REPLAY_OK;",
+			"original": "ERGOPTI_REPLAY_OK",
+			"replacement": "0",
+			"occurrence": 6,
+			"reason": "ERGOPTI_REPLAY_OK is the enumerator 0, so a prepared edge of ErgoptiReplay_PrepareNativeEdge returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "(length + 1u) * sizeof(wchar_t));",
+			"original": "1u",
+			"replacement": "2u",
+			"occurrence": 1,
+			"reason": "EditorCopy writes at most length + 1 units and its readers stop at the NUL among them: one more zeroed unit at the end of the block is never read or written, and the block is freed whole."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "for (input = 0; input < length; ++input) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The extra turn has input == length, where wcsnlen found the NUL: neither rewriting applies to it, so it stores a NUL at copy[output], a unit of the block (output <= length) that HEAP_ZERO_MEMORY already set to zero."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD window_pid = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetWindowThreadProcessId leaves the variable alone only when it fails, and it then returns 0: « thread == 0 » refuses the target before window_pid is compared. When it succeeds it overwrites the initial value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "memset(&info, 0, sizeof(info));",
+			"original": "memset(&info, 0, sizeof(info))",
+			"replacement": "",
+			"reason": "GUITHREADINFO asks its caller for cbSize alone, set on the next line. GetGUIThreadInfo fills the other fields when it succeeds, and when it fails the function returns before reading hwndFocus."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "memset(&info, 0, sizeof(info));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fill byte is overwritten: cbSize is set on the next line and GetGUIThreadInfo fills the rest when it succeeds. When it fails, the function returns before reading hwndFocus."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD_PTR result = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "EditorSelection hands the address of result to SendMessageTimeoutW, for which lpdwResult is an output only, and never reads it: the caret comes through the two DWORD pointers of EM_GETSEL."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD_PTR length = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "length is read only when EditorMessage succeeded, and SendMessageTimeoutW then stored the answer of WM_GETTEXTLENGTH in it. A failure returns NULL through the short circuit before any read."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD_PTR read = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read is compared only after its WM_GETTEXT succeeded, when SendMessageTimeoutW has stored the count of copied units in it. A failure short-circuits to the release of the storage."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD_PTR final_length = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "final_length is compared only after the second WM_GETTEXTLENGTH succeeded, when SendMessageTimeoutW has stored its answer in it. A failure short-circuits to the release of the storage."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "(length + 1u) * sizeof(wchar_t));",
+			"original": "1u",
+			"replacement": "2u",
+			"occurrence": 2,
+			"reason": "WM_GETTEXT is told length + 1 units, its terminator included, and copies no more than that: the spare zeroed unit is never written, and EditorCopy stops at the NUL before it."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD start = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "EM_GETSEL writes the start of the selection through this pointer before it is read. Even left unwritten beside an end of 0, a start of 1 is refused by « start != end » where 0 is refused by « end < deleted_length - missing », which is at least 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD end = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "EM_GETSEL writes the end of the selection through this pointer before it is read. Even left unwritten beside a start of 0, an end of 1 is refused by « start != end » where 0 is refused by « end < deleted_length - missing », which is at least 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "if (deleted_length == 0 || !EditorTargetCurrent(job))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "With no deleted text the changed test goes on, but missing is then 1 and « deleted_length <= missing » returns the same false; one deleted unit also ends in false there or here. Only side-effect-free questions about the target are added or left out, and nothing keeps their answers."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "(initial_length + missing + 1u) * sizeof(wchar_t));",
+			"original": "1u",
+			"replacement": "2u",
+			"reason": "The three copies below fill exactly initial_length + missing + 1 units, NUL included, and wcscmp stops at that NUL: a further zeroed unit is never read or written."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD current_start = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "EM_GETSEL writes the start of the selection through this pointer before it is read. Even left unwritten beside an end of 0, both 0 and 1 end the wait: the caret waited for is at 1 or beyond, so current_end fails both tests."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD current_end = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "EM_GETSEL writes the end of the selection through this pointer before it is read. Even left unwritten beside a start of 0, both 0 and 1 end the wait: the caret waited for is at 1 or beyond, so current_start fails both tests."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "break;",
+			"original": "break",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "Without this break the next test runs with actual equal to expected, which holds one or two units more than initial, none of them NUL: « wcscmp(actual, initial) != 0 » is true and breaks at once, with visible kept true and actual still freed below."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "(expected_length + 1u) * sizeof(wchar_t));",
+			"original": "1u",
+			"replacement": "2u",
+			"reason": "The three copies below fill exactly expected_length + 1 units, NUL included, and the only reader is a wcscmp that stops at that NUL: a further zeroed unit is never read or written."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD start = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "start is compared only after EditorSelection succeeded, and EM_GETSEL then wrote the start of the selection through this pointer. A failed message short-circuits the comparison."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD end = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "end is compared only after EditorSelection succeeded, and EM_GETSEL then wrote the end of the selection through this pointer. A failed message short-circuits the comparison."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD_PTR result = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "EditorThread only hands the address of result to EM_SETSEL and EM_REPLACESEL through SendMessageTimeoutW, for which it is an output, and never reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD start = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "start is read twice, each time only after an EditorSelection that succeeded, where EM_GETSEL wrote the start of the selection through this pointer; every failure jumps to the end or short-circuits."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "DWORD end = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "end is read twice, each time only after an EditorSelection that succeeded, where EM_GETSEL wrote the end of the selection through this pointer; every failure jumps to the end or short-circuits."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "!= WAIT_OBJECT_0 || InterlockedCompareExchange(&job->commit, 0, 0) != 1",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The exchange is stored only when commit is 0. This runs only once the wait returned WAIT_OBJECT_0; the unnamed event is created not set and its handle stays in the job, so ErgoptiEditor_Decide signaled it, after making commit 1 or -1, and no statement makes it 0 again."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "if (job->module != NULL)",
+			"original": "job->module != NULL",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The shipped ErgoptiEditor_Begin creates this thread only after GetModuleHandleExW succeeded, which stores a handle that is not NULL in job->module, and nothing changes the field before this line."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "if (job->module != NULL)",
+			"original": "job->module != NULL",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "In the shipped build this line follows a GetModuleHandleExW that succeeded a few lines above, which stores a handle that is not NULL in job->module; its failure has already returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "return ERGOPTI_NAV_STATUS_OK;",
+			"original": "ERGOPTI_NAV_STATUS_OK",
+			"replacement": "0",
+			"occurrence": 1,
+			"reason": "ErgoptiEditor_Begin returns the enumerator ERGOPTI_NAV_STATUS_OK, whose value is 0 in nav_event_owner.h: the same number is returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "*phase = (uint32_t)InterlockedCompareExchange(&g_editor_job->phase, 0, 0);",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The exchange is stored only when phase is 0. ErgoptiEditor_Begin makes it ERGOPTI_EDITOR_PREPARING (1) before it publishes the job in g_editor_job, and the worker only stores the enumerators 2 to 6."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "return ERGOPTI_NAV_STATUS_OK;",
+			"original": "ERGOPTI_NAV_STATUS_OK",
+			"replacement": "0",
+			"occurrence": 2,
+			"reason": "ErgoptiEditor_Poll returns the enumerator ERGOPTI_NAV_STATUS_OK, whose value is 0 in nav_event_owner.h: the same number is returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "if (InterlockedCompareExchange(&g_editor_job->commit, commit ? 1 : -1, 0) != 0) {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A canceled commit is only compared: with 0 here, where a second decision is refused, and with 1 by the worker, which then writes nothing. -2 answers both as -1 does, and commit is never given to a caller."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "return ERGOPTI_NAV_STATUS_OK;",
+			"original": "ERGOPTI_NAV_STATUS_OK",
+			"replacement": "0",
+			"occurrence": 3,
+			"reason": "ErgoptiEditor_Decide returns the enumerator ERGOPTI_NAV_STATUS_OK, whose value is 0 in nav_event_owner.h: the same number is returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/editor_replace.c",
+			"source": "return ERGOPTI_NAV_STATUS_OK;",
+			"original": "ERGOPTI_NAV_STATUS_OK",
+			"replacement": "0",
+			"occurrence": 4,
+			"reason": "ErgoptiEditor_Close returns the enumerator ERGOPTI_NAV_STATUS_OK, whose value is 0 in nav_event_owner.h: the same number is returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return ERGOPTI_OUTPUT_OK;",
+			"original": "ERGOPTI_OUTPUT_OK",
+			"replacement": "0",
+			"occurrence": 1,
+			"reason": "ERGOPTI_OUTPUT_OK is the enumerator 0, so an accepted key check returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "ValidUtf16 is static and its one caller reads it as « !ValidUtf16(...) »: 2 is as true as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "if (routes == NULL || !routes->initialized || routes->owner != owner",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: routes is not NULL and is initialized, so the two joined tests are both false and so is « routes == NULL && !routes->initialized », like the original pair."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "if (routes == NULL || !routes->initialized || routes->owner != owner",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: they are initialized and belong to this owner, so both joined tests are false, with && as with ||."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->observed_generation == 0 || s->observed_layout_id == 0",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: the owner matches and observed_generation is not 0, so both joined tests are false, with && as with ||."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->observed_generation == 0 || s->observed_layout_id == 0",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: observed_generation and observed_layout_id are both not 0, so both joined tests are false, with && as with ||."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->event.source_id == 0 || s->event.vk > 255 || s->event.scan > 511",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: source_id is not 0, so the mutant loses only the test « route_generation > routes->generation ». InputValid also proved observed_generation <= routes->generation, so a route above routes->generation is above observed_generation too, and the test two lines up already refuses it."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->event.source_id == 0 || s->event.vk > 255 || s->event.scan > 511",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: source_id is not 0 and vk is at most 255, so both joined tests are false, with && as with ||."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->event.source_id == 0 || s->event.vk > 255 || s->event.scan > 511",
+			"original": "255",
+			"replacement": "256",
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes, which demands vk <= 255: vk > 255 and vk > 256 are both false."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->event.source_id == 0 || s->event.vk > 255 || s->event.scan > 511",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: vk is at most 255 and scan at most 511, so both joined tests are false, with && as with ||."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->event.source_id == 0 || s->event.vk > 255 || s->event.scan > 511",
+			"original": "511",
+			"replacement": "512",
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes, which demands scan <= 511: scan > 511 and scan > 512 are both false."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| (s->event.vk == 0 && s->event.scan == 0)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: scan is at most 511 and vk and scan are not both 0, so both joined tests are false, with && as with ||."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->event.key_up > 1 || s->event.repeat > 1",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: vk and scan are not both 0 and key_up is at most 1, so both joined tests are false, with && as with ||."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->event.key_up > 1 || s->event.repeat > 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes, which demands key_up <= 1: key_up > 1 and key_up > 2 are both false."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->event.key_up > 1 || s->event.repeat > 1",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: key_up and repeat are both at most 1, so both joined tests are false, with && as with ||."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| s->event.key_up > 1 || s->event.repeat > 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes, which demands repeat <= 1: repeat > 1 and repeat > 2 are both false."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| (s->event.key_up && s->event.repeat)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: repeat is at most 1 and a release never repeats, so both joined tests are false, with && as with ||."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| (s->event.origin != ERGOPTI_REPLAY_PHYSICAL",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes: a release never repeats and the origin is PHYSICAL or OWNED_REPLAY, so both joined tests are false, with && as with ||."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return s->route.code != 0 && s->route.code <= 511 && s->route.code == s->event.scan;",
+			"original": "511",
+			"replacement": "512",
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes, which demands event.scan <= 511, and this line also demands code == event.scan: a code of 512 is refused by that equality."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return s->route.code != 0 && s->route.code <= 255 && s->route.code == s->event.vk;",
+			"original": "255",
+			"replacement": "256",
+			"reason": "SnapshotValid runs only after InputValid accepted the same frozen snapshot and the same routes, which demands event.vk <= 255, and this line also demands code == event.vk: a code of 256 is refused by that equality."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "for (uint32_t i = 0; i < sizeof(natural) / sizeof(natural[0]); ++i) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "sizeof does not evaluate its operand: every element of natural has the same size, so the number of rows is the same 8."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "&& s->route.target_scan == natural[i].scan && s->route.target_vk == 0) return 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "NaturalModifier is static and its one caller reads it as an operand of &&: for a modifier named by its scan, 2 is as true as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "&& s->route.target_vk == natural[i].vk && s->route.target_scan == 0) return 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "NaturalModifier is static and its one caller reads it as an operand of &&: for a modifier named by its key, 2 is as true as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return ERGOPTI_OUTPUT_OK;",
+			"original": "ERGOPTI_OUTPUT_OK",
+			"replacement": "0",
+			"occurrence": 2,
+			"reason": "ERGOPTI_OUTPUT_OK is the enumerator 0, so a finished ErgoptiOutput_Initialize returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "eligible = 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "eligible is a local read only in « eligible && cohort_complete », whose result is 0 or 1: after a dead key, 2 gives the same dispatchable as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "if (!frozen.event.key_up) {",
+			"original": "!frozen.event.key_up",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "On a release this branch is entered only through CompositionOutput, which then demands length == 0 (EmptyCompositionTransition refuses every release): the loop inside makes no turn and count stays 0."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "eligible = 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "eligible is a local read only in « eligible && cohort_complete », whose result is 0 or 1: for a character, 2 gives the same dispatchable as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "if (!frozen.event.key_up) {",
+			"original": "!frozen.event.key_up",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Two lines above, a release with length != 0 has returned INVALID: a release reaching this test has length 0, so the loop inside makes no turn and count stays 0."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "eligible = 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "eligible is a local read only in « eligible && cohort_complete », whose result is 0 or 1: for a modifier, 2 gives the same dispatchable as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "memcpy(state->units, units, count * sizeof(units[0])); *key = state->key;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "sizeof does not evaluate its operand: units[1] has the type and the size of units[0], 10 bytes, so the plan copies the same units."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "if (units == NULL) return ERGOPTI_OUTPUT_OK;",
+			"original": "ERGOPTI_OUTPUT_OK",
+			"replacement": "0",
+			"reason": "ERGOPTI_OUTPUT_OK is the enumerator 0, so a query of the count alone returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "memcpy(units, state->units, state->count * sizeof(units[0]));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "sizeof does not evaluate its operand: units[1] has the type and the size of units[0], 10 bytes, so ErgoptiOutput_Inspect copies the same units, even into a buffer of one."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return ERGOPTI_OUTPUT_OK;",
+			"original": "ERGOPTI_OUTPUT_OK",
+			"replacement": "0",
+			"occurrence": 3,
+			"reason": "ERGOPTI_OUTPUT_OK is the enumerator 0, so a finished ErgoptiOutput_Inspect returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "memcpy(units, state->units + state->accepted, remaining * sizeof(units[0]));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "sizeof does not evaluate its operand: units[1] has the type and the size of units[0], 10 bytes, so an attempt copies the same remaining units."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return ERGOPTI_OUTPUT_OK;",
+			"original": "ERGOPTI_OUTPUT_OK",
+			"replacement": "0",
+			"occurrence": 4,
+			"reason": "ERGOPTI_OUTPUT_OK is the enumerator 0, so an attempt that begins returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "OutputWin32LayoutSupported is static and its one caller reads it as « !OutputWin32LayoutSupported() »: 2 is as true as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "if (an > UINTPTR_MAX - ap || bn > UINTPTR_MAX - bp) return 1;",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "The two differ only when the first span ends exactly at UINTPTR_MAX: packets at UINTPTR_MAX - 40n (n <= 2048) or a count at UINTPTR_MAX - 4, aligned for neither type. Every later refusal is the same INVALID. Otherwise the source writes inside the last 80 KiB of the address space, which belongs to the kernel on 64-bit Windows and Linux: no call that returns tells them apart."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "if (an > UINTPTR_MAX - ap || bn > UINTPTR_MAX - bp) return 1;",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "The second span is the state, the key or the count. State and key were already read as objects aligned on 8 with a size multiple of 8, and never in the last page, so neither ends at UINTPTR_MAX. A count at UINTPTR_MAX - 4 is refused with the same INVALID by any later check, or else written there, in the last page, which 64-bit Windows and Linux never give a process: no call that returns tells them apart."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "if (an > UINTPTR_MAX - ap || bn > UINTPTR_MAX - bp) return 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "OutputRangesOverlap is static and its five calls are operands of || in one condition: 2 is as true as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "|| unit->vk > 255 || unit->scan > 511 || (unit->vk && unit->scan)) return 0;",
+			"original": "511",
+			"replacement": "512",
+			"reason": "Only a native unit with scan 512 differs. With a vk, the last test of this condition refuses it; without one, the return below answers (512 & 0xFF) != 0, which is 0. Both forms refuse it."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "bytes = state->attempt_count * sizeof(packets[0]);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "sizeof does not evaluate its operand: packets[1] has the type and the size of packets[0], 40 bytes, so the guarded span is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "ErgoptiOutput_Win32Input packet = {0};",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The literal fills only the first member, type, and « packet.type = 1 » overwrites it on the next line; every other member still starts at zero."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return ERGOPTI_OUTPUT_OK;",
+			"original": "ERGOPTI_OUTPUT_OK",
+			"replacement": "0",
+			"occurrence": 5,
+			"reason": "ERGOPTI_OUTPUT_OK is the enumerator 0, so a finished ErgoptiOutput_SerializeAttempt returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return ERGOPTI_OUTPUT_OK;",
+			"original": "ERGOPTI_OUTPUT_OK",
+			"replacement": "0",
+			"occurrence": 6,
+			"reason": "ERGOPTI_OUTPUT_OK is the enumerator 0, so a finished ErgoptiOutput_Acknowledge returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "return ERGOPTI_OUTPUT_OK;",
+			"original": "ERGOPTI_OUTPUT_OK",
+			"replacement": "0",
+			"occurrence": 7,
+			"reason": "ERGOPTI_OUTPUT_OK is the enumerator 0, so a finished ErgoptiOutput_Consume returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/terminal_output_plan.c",
+			"source": "state->active = 0; return ERGOPTI_OUTPUT_OK;",
+			"original": "ERGOPTI_OUTPUT_OK",
+			"replacement": "0",
+			"reason": "ERGOPTI_OUTPUT_OK is the enumerator 0, so a finished ErgoptiOutput_Cancel returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/hook_trace.c",
+			"source": "if (a_size == 0 || b_size == 0) return 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The second size is always sizeof(ErgoptiTrace_State) or sizeof(ErgoptiTrace_Receipt) in the three calls of this static function: it is never 0 and never 1, so neither test can be true."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/hook_trace.c",
+			"source": "return a_address <= b_address ? b_address - a_address < a_size",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The two forms differ only for equal addresses, where both compute a distance of 0 and compare it with a size the line above proved not 0: both answer 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/hook_trace.c",
+			"source": "return ERGOPTI_TRACE_OK;",
+			"original": "ERGOPTI_TRACE_OK",
+			"replacement": "0",
+			"occurrence": 1,
+			"reason": "ERGOPTI_TRACE_OK is the enumerator 0, so a finished ErgoptiTrace_Initialize returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/hook_trace.c",
+			"source": "return ERGOPTI_TRACE_OK;",
+			"original": "ERGOPTI_TRACE_OK",
+			"replacement": "0",
+			"occurrence": 2,
+			"reason": "ERGOPTI_TRACE_OK is the enumerator 0, so a finished ErgoptiTrace_Start returns the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/hook_trace.c",
+			"source": "ErgoptiTrace_Receipt result = {0};",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The literal fills only the first member, owner, and « result.owner = state->owner » overwrites it before the one copy of result to the caller; every other member still starts at zero."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "TRAY_REQUEST_STOP = 3",
+			"original": "3",
+			"replacement": "4",
+			"reason": "TRAY_REQUEST_STOP is private to this file, stored in an int and only compared for equality with the names of this enumeration: 4 is as different from 0, 1 and 2 as 3 is."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_request = TRAY_REQUEST_NONE;",
+			"original": "g_tray_request = TRAY_REQUEST_NONE",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The three callers (Show, Hide and Stop) store their own request before they give back the lock under which they called this function: the worker, which reads the request under that lock, never sees the value left here."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "data.dwState = 0;",
+			"original": "data.dwState = 0",
+			"replacement": "",
+			"reason": "TrayFillData, called three lines above on the same structure, has set every byte of it to zero, and nothing has written dwState since."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "added = 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "added is a local of the worker and is only tested as true or false: 2 chooses NIM_MODIFY, the hiding and the NIM_DELETE exactly as 1 does."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_request = TRAY_REQUEST_NONE;",
+			"original": "g_tray_request = TRAY_REQUEST_NONE",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "The request is already TRAY_REQUEST_NONE: static storage starts there, and a worker ends only after taking STOP, storing NONE under the lock. From then until started is 0 again, g_tray_stopping makes Show and Hide return and a later Stop skip its request."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_pending_icon = NULL;",
+			"original": "g_tray_pending_icon = NULL",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "The pending icon is already NULL: static storage starts there, and a worker ends only after an iteration that stored NULL under the lock. Only Show stores another one, and it returns early while the worker is stopping or not started."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_reset = 0;",
+			"original": "g_tray_reset = 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "g_tray_reset is already 0: static storage starts there, and a worker ends only after an iteration that stored 0 under the lock. Only Reset stores 1, and it returns early while the worker is stopping or not started."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_reset = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The new worker reads the reset once, in its first iteration, to set to 0 its local « added », which starts at 0, then clears the reset: starting with 1 changes no message."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_stopping = 0;",
+			"original": "g_tray_stopping = 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "g_tray_stopping is already 0: static storage starts there, and the only statement that makes g_tray_started 0 again, in Stop, stores 0 in g_tray_stopping under the same lock."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_wake = NULL;",
+			"original": "g_tray_wake = NULL",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The failed start leaves g_tray_started at 0. Show, Hide and Stop then return before reading g_tray_wake, no worker exists, and the next Start overwrites it before any use."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_started = 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "g_tray_started is private and only tested as true or false (with « ! » or alone in an if): 2 reads as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_reset = 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "g_tray_reset is private: the worker copies it into a local tested only as true or false, then clears it, so 2 reads as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "if (!g_tray_stopping) {",
+			"original": "!g_tray_stopping",
+			"replacement": "1",
+			"reason": "A later Stop finds no pending icon, since Show is refused once stopping, so it frees and counts nothing. It stores STOP and signals the still open event once more: a worker that has not taken STOP takes it once, one that has never waits again, and the next Start resets the request and makes a new event."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_stopping = 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "g_tray_stopping is private and only tested as true or false (with « ! » or in a « || »): 2 reads as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_wake = NULL;",
+			"original": "g_tray_wake = NULL",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The next line makes g_tray_started 0 under the same lock. Show, Hide and Stop then return before reading g_tray_wake, the worker has ended, and the next Start overwrites it before any use."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_stopping = 0;",
+			"original": "g_tray_stopping = 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The line above makes g_tray_started 0 under the same lock, and every reader of g_tray_stopping tests g_tray_started first and returns; the next Start stores 0 in it before it sets g_tray_started."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+			"source": "g_tray_stopping = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "With g_tray_started at 0 from the line above, every function returns whatever g_tray_stopping holds, and the next Start stores 0 in it before it sets g_tray_started: the 1 is never acted on."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/wlan_probe/wlan_probe.c",
+			"source": "enum ProbeState { PROBE_IDLE = 0, PROBE_READING = 1, PROBE_READY = 2 };",
+			"original": "2",
+			"replacement": "3",
+			"reason": "PROBE_READY is private to this file and only compared for equality: 3 is as different from PROBE_IDLE (0) and PROBE_READING (1) as 2 is, and the caller only receives ErgoptiWlan_Result values."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/wlan_probe/wlan_probe.c",
+			"source": "if (out->signal_percent > FULL_SIGNAL) out->signal_percent = FULL_SIGNAL;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two forms differ only for a signal of exactly 100, and there the statement stores FULL_SIGNAL, which is 100: the value does not change."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/wlan_probe/wlan_probe.c",
+			"source": "DWORD size = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "size is read only when WlanQueryInterface succeeded, and it then holds the size of the data. Even left unwritten, 0 and 1 are both below sizeof(WLAN_CONNECTION_ATTRIBUTES), so ErgoptiWlan_ReadAttributes answers unknown for either."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/native/workers/wlan_probe/wlan_probe.c",
+			"source": "DWORD version = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "pdwNegotiatedVersion is an output of WlanOpenHandle, which does not read it, and ReadService never reads version after the call."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "if (used > MAX_SOURCE_BYTES) break;",
+			"original": "used > MAX_SOURCE_BYTES",
+			"replacement": "0",
+			"reason": "At most MAX_SOURCE_BYTES + 1 bytes are ever asked in all, so once past the bound the next fread is asked for zero bytes, returns 0 and ends the loop by itself with the same length."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "if (used > MAX_SOURCE_BYTES) break;",
+			"original": "break",
+			"replacement": "",
+			"reason": "At most MAX_SOURCE_BYTES + 1 bytes are ever asked in all, so once past the bound the next fread is asked for zero bytes, returns 0 and ends the loop by itself with the same length."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "if (name[index + 1] == '.') return 0;",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Every character is visited, so two dots in a row are found from the second one looking back as from the first one looking ahead, and the first character is already known not to be a dot."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "size_t length = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "luaL_checklstring writes the length of the name or leaves by an error, so the first value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "size_t root_length = 0, index;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The root is stored as a string by new_sandbox, so lua_tolstring always writes its length and the first value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "size_t source_length = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read_file writes the length whenever it returns bytes, and without bytes the function leaves by an error, so the first value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "for (index = 0; index < length; index++) path[root_length + 1u + index] = name[index] == '.' ? '/' : name[index];",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The one character more is the zero that ends the name, and the memcpy of « .lua » on the next line overwrites that very place."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "lua_pushboolean(L, 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A Lua boolean only keeps whether the number is zero, so 2 pushes the same true."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "luaL_requiref(L, library->name, library->func, 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "luaL_requiref only reads its last argument as a condition, so 2 makes the same global."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "size_t defaults_length = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read_file writes the length whenever it returns bytes, and without bytes the step is refused before the length is read."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "size_t input_length = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read_input writes the length whenever it returns bytes, and without bytes, or without a stream, the step is refused before the length is read."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "if (luaL_loadbufferx(L, DRIVER, sizeof(DRIVER) - 1u, \"=ergopti_lua_export\", \"t\") != LUA_OK) {",
+			"original": "1u",
+			"replacement": "2u",
+			"reason": "The one byte left out is the line feed that ends the driver after its last « end », which Lua skips as a blank."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "status = host_failure(lua_tostring(L, -1));",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The stack of the new state is empty before the load, which leaves only its error there, so index 1 and index -1 are the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "status = host_failure(lua_isstring(L, -1) ? lua_tostring(L, -1) : \"the export step settings are refused\");",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "This text is only read after a failed pcall, which leaves its error alone on the stack, so index 1 and index -1 are the same value; settings that are refused leave a function on top and take the other branch."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "size_t output_length = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "lua_tolstring writes the length both for a text and, as 0, for what is none, so the first value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"source": "return run_step(argv[1], argv[2], argc == 4 ? argv[3] : NULL);",
+			"original": "argc == 4",
+			"replacement": "1",
+			"reason": "argc is 3 or 4 here, and with 3 the standard makes argv[3] the null pointer, which is what the other branch gives."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (state != NULL) state->budget_expired = 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The field budget_expired is only ever read as a condition (once, when the heap is gone), so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (bytes > SIZE_MAX - sizeof(allocation_header)) { state->memory_refused = 1; return NULL; }",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The field memory_refused is only ever read as a condition (set here for a size that cannot be counted), so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (state->receipt.retained_heap_bytes > state->limits->max_heap_bytes ||",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "When the retained bytes equal the bound, nothing is left and the second comparison already refuses every block, since a block is never smaller than its header."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "state->memory_refused = 1; return NULL;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The field memory_refused is only ever read as a condition (set here for a block past the bound), so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (block == NULL) { state->memory_refused = 1; return NULL; }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The field memory_refused is only ever read as a condition (set here when malloc gives nothing), so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (state->receipt.retained_heap_bytes > state->receipt.peak_heap_bytes)",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "When the retained bytes equal the peak, writing them into the peak stores the value it already has."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (bytes > SIZE_MAX - sizeof(allocation_header)) { state->memory_refused = 1; return NULL; }",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The field memory_refused is only ever read as a condition (set here for a growth that cannot be counted), so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (retained > state->limits->max_heap_bytes || total > state->limits->max_heap_bytes - retained) {",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "The retained bytes no longer count the block being resized, which held at least its header within the bound, so they are always strictly below the bound and never equal to it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "state->memory_refused = 1; return NULL;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The field memory_refused is only ever read as a condition (set here for a growth past the bound), so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (replacement == NULL) { state->memory_refused = 1; return NULL; }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The field memory_refused is only ever read as a condition (set here when realloc gives nothing), so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (state->receipt.retained_heap_bytes > state->receipt.peak_heap_bytes)",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "When the retained bytes equal the peak after a resize, writing them into the peak stores the value it already has."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "int mode = duk_get_current_magic(context), extended = 0, result;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "extended is assigned from the argument for modes 0 and 1, and the call of mode 2 does not pass it, so its first value is never read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "duk_size_t argument_bytes = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "duk_require_lstring writes argument_bytes or leaves by an error in the only branch that reads it, so its first value is never read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "state->native_failed = 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The field native_failed is only ever read as a condition (set here when the queries are used up), so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "state->native_failed = 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The field native_failed is only ever read as a condition (set here when a port fails), so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "state->native_failed = 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The field native_failed is only ever read as a condition (set here when a port gives no usable text), so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "bind_native(context, \"__ergoptiSortAddresses\", 2);",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The mode is only compared with 0 and 1: 2 and 3 both read the text argument and take the last branch, the order of addresses."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (!duk_is_string(context, -1)) goto finished;",
+			"original": "!duk_is_string(context, -1)",
+			"replacement": "0",
+			"reason": "duk_get_lstring gives no text and a length of 0 for what is not a string, and the next check refuses a length of 0 with the same status and an untouched output."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/pac_runtime.c",
+			"source": "if (!duk_is_string(context, -1)) goto finished;",
+			"original": "goto finished",
+			"replacement": "",
+			"reason": "duk_get_lstring gives no text and a length of 0 for what is not a string, and the next check refuses a length of 0 with the same status and an untouched output."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "ergopti_pac_limits limits = {0, ERGOPTI_PAC_HEAP_BYTES, ERGOPTI_PAC_SCRIPT_BYTES,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The deadline of the limits is overwritten by the one of the request before the limits are first read, and every earlier exit leaves without them."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "memset(&receipt, 0, sizeof(receipt)); receipt.status = ERGOPTI_PAC_INVALID_INPUT;",
+			"original": "receipt.status = ERGOPTI_PAC_INVALID_INPUT",
+			"replacement": "",
+			"reason": "Each way to the frame sets the status after this line: a library that did not start, another version, or the receipt of the interpreter; the other exits write no frame."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "started = 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "started is only read as a condition around WSACleanup, so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if (WSACleanup() != 0) { receipt.status = ERGOPTI_PAC_NATIVE_REFUSED; receipt.native_error = WSAGetLastError(); receipt.native_error_domain = ERGOPTI_PAC_ERROR_WINSOCK; receipt.output_bytes = 0; }",
+			"original": "receipt.output_bytes = 0",
+			"replacement": "",
+			"reason": "The status was just set to a refusal and never becomes OK again, and the later line that empties the answer of every refusal writes output_bytes in any case."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if (WSACleanup() != 0) { receipt.status = ERGOPTI_PAC_NATIVE_REFUSED; receipt.native_error = WSAGetLastError(); receipt.native_error_domain = ERGOPTI_PAC_ERROR_WINSOCK; receipt.output_bytes = 0; }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The status was just set to a refusal and never becomes OK again, and the later line that empties the answer of every refusal writes output_bytes in any case."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if (receipt.retained_heap_bytes != 0) { receipt.status = ERGOPTI_PAC_MEMORY_REFUSED; receipt.output_bytes = 0; }",
+			"original": "receipt.output_bytes = 0",
+			"replacement": "",
+			"reason": "The status was just set to MEMORY_REFUSED and never becomes OK again, and the line that empties the answer of every refusal writes output_bytes two lines below."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if (receipt.retained_heap_bytes != 0) { receipt.status = ERGOPTI_PAC_MEMORY_REFUSED; receipt.output_bytes = 0; }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The status was just set to MEMORY_REFUSED and never becomes OK again, and the line that empties the answer of every refusal writes output_bytes two lines below."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if ((uint64_t)GetTickCount64() >= limits.deadline_tick) { receipt.status = ERGOPTI_PAC_BUDGET_EXPIRED; receipt.output_bytes = 0; }",
+			"original": "receipt.output_bytes = 0",
+			"replacement": "",
+			"reason": "The status was just set to BUDGET_EXPIRED, and the very next line empties the answer of every refusal, so what is written here is overwritten."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if ((uint64_t)GetTickCount64() >= limits.deadline_tick) { receipt.status = ERGOPTI_PAC_BUDGET_EXPIRED; receipt.output_bytes = 0; }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The status was just set to BUDGET_EXPIRED, and the very next line empties the answer of every refusal, so what is written here is overwritten."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "memset(frame, 0, sizeof(frame)); memcpy(frame, \"ERGOPAC3\", 8);",
+			"original": "memset(frame, 0, sizeof(frame))",
+			"replacement": "",
+			"reason": "The mark and the seven numbers written next cover all 44 bytes of the frame, so none keeps what memset put there."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "memset(frame, 0, sizeof(frame)); memcpy(frame, \"ERGOPAC3\", 8);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The mark and the seven numbers written next cover all 44 bytes of the frame, so none keeps what memset put there."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "memset(frame, 0, sizeof(frame)); memcpy(frame, \"ERGOPAC3\", 8);",
+			"original": "8",
+			"replacement": "9",
+			"reason": "The ninth byte is the end of the literal, and write32 at offset 8 overwrites that byte of the frame just after."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "(receipt.output_bytes > 0 && fwrite(output, 1, receipt.output_bytes, stdout) != receipt.output_bytes) || fflush(stdout) != 0) goto closed;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no answer to write, fwrite of zero bytes writes nothing and returns 0, which is the length compared, so the condition stays false."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if (started && WSACleanup() != 0) result = 2;",
+			"original": "started && WSACleanup() != 0",
+			"replacement": "0",
+			"reason": "Every way to this label comes before the library is started or after started was set back to 0, so started is always 0 here and this part of the line never acts."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if (started && WSACleanup() != 0) result = 2;",
+			"original": "!=",
+			"replacement": "==",
+			"reason": "Every way to this label comes before the library is started or after started was set back to 0, so started is always 0 here and this part of the line never acts."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if (started && WSACleanup() != 0) result = 2;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every way to this label comes before the library is started or after started was set back to 0, so started is always 0 here and this part of the line never acts."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if (started && WSACleanup() != 0) result = 2;",
+			"original": "result = 2",
+			"replacement": "",
+			"reason": "Every way to this label comes before the library is started or after started was set back to 0, so started is always 0 here and this part of the line never acts."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"source": "if (started && WSACleanup() != 0) result = 2;",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Every way to this label comes before the library is started or after started was set back to 0, so started is always 0 here and this part of the line never acts."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (used >= capacity || bytes >= capacity - used || (used > 0 && bytes >= capacity - used - 1)) return -1;",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 1,
+			"reason": "When the text already fills the room to the byte, no room is left and the second comparison refuses any address, so the first one need not."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (used >= capacity || bytes >= capacity - used || (used > 0 && bytes >= capacity - used - 1)) return -1;",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 1,
+			"reason": "With an empty text the two sums are equal, and with one that is not the third comparison refuses everything this one does, and one byte more."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count <= 0 || (size_t)count > SIZE_MAX / sizeof(WCHAR)) return NULL;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "count is an int, at most INT_MAX, so on the 64-bit target it never equals SIZE_MAX / 2."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count <= 0 || (size_t)count > SIZE_MAX / sizeof(WCHAR)) return NULL;",
+			"original": "/",
+			"replacement": "*",
+			"reason": "SIZE_MAX times 2 wraps to SIZE_MAX - 1 on the 64-bit target, which an int count never passes either."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (now >= state->limits->deadline_tick) return 0;",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "At the deadline itself the function goes on to subtract two equal numbers and returns the same 0."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "return remaining > INT_MAX ? (DWORD)INT_MAX : (DWORD)remaining;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "For a rest of exactly INT_MAX both branches give INT_MAX."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "interrupted = 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "interrupted is only read as a condition when the lookup has ended, so 2 means what 1 means."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (++seen > state->limits->max_native_queries) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; admitted = -1; break; }",
+			"original": "error->code = 0",
+			"replacement": "",
+			"reason": "A list is only walked when error->code is 0 (line 132 leaves otherwise) and nothing in the loop writes it before this refusal (one address too many), so writing 0 again changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; admitted = -1; break;",
+			"original": "error->code = 0",
+			"replacement": "",
+			"reason": "A list is only walked when error->code is 0 (line 132 leaves otherwise) and nothing in the loop writes it before this refusal (an address without a pointer or too short), so writing 0 again changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (added < 0) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; admitted = -1; break; }",
+			"original": "error->code = 0",
+			"replacement": "",
+			"reason": "A list is only walked when error->code is 0 (line 132 leaves otherwise) and nothing in the loop writes it before this refusal (an address that does not fit), so writing 0 again changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "DWORD returned = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "WSAIoctl writes the length when it succeeds; if it did not, 1 is refused like 0, since both are below the table of even one address."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > state->limits->max_native_queries || count > INT_MAX) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "INT_MAX addresses would need more than ULONG_MAX bytes, which the check of the bytes refuses with the same answer and the same error before anything is allocated."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - offsetof(SOCKET_ADDRESS_LIST, Address)) / sizeof(SOCKET_ADDRESS)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "count > (SIZE_MAX - offsetof(SOCKET_ADDRESS_LIST, Address)) / sizeof(SOCKET_ADDRESS)",
+			"replacement": "0",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - 8) / 16 on the 64-bit target, so this guard is never true: forcing it to false changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - offsetof(SOCKET_ADDRESS_LIST, Address)) / sizeof(SOCKET_ADDRESS)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - 8) / 16 on the 64-bit target, so this guard is never true: the count never equals the quotient either."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - offsetof(SOCKET_ADDRESS_LIST, Address)) / sizeof(SOCKET_ADDRESS)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "/",
+			"replacement": "*",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - 8) / 16 on the 64-bit target, and SIZE_MAX times the size wraps to a number that is larger still, so this guard is never true: multiplying keeps it false."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - offsetof(SOCKET_ADDRESS_LIST, Address)) / sizeof(SOCKET_ADDRESS)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "error->code = 0",
+			"replacement": "",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - 8) / 16 on the 64-bit target, so this guard is never true: the removed assignment is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - offsetof(SOCKET_ADDRESS_LIST, Address)) / sizeof(SOCKET_ADDRESS)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - 8) / 16 on the 64-bit target, so this guard is never true: the other error code is never written."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - offsetof(SOCKET_ADDRESS_LIST, Address)) / sizeof(SOCKET_ADDRESS)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "error->domain = ERGOPTI_PAC_ERROR_NONE",
+			"replacement": "",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - 8) / 16 on the 64-bit target, so this guard is never true: the removed assignment is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - offsetof(SOCKET_ADDRESS_LIST, Address)) / sizeof(SOCKET_ADDRESS)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "-",
+			"replacement": "",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - 8) / 16 on the 64-bit target, so this guard is never true: the answer - it would give is never returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - offsetof(SOCKET_ADDRESS_LIST, Address)) / sizeof(SOCKET_ADDRESS)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "-1",
+			"replacement": "0",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - 8) / 16 on the 64-bit target, so this guard is never true: the answer -1 it would give is never returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - offsetof(SOCKET_ADDRESS_LIST, Address)) / sizeof(SOCKET_ADDRESS)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - 8) / 16 on the 64-bit target, so this guard is never true: the answer 1 it would give is never returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - table_bytes) / sizeof(SOCKADDR_IN6)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "count > (SIZE_MAX - table_bytes) / sizeof(SOCKADDR_IN6)",
+			"replacement": "0",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - table) / 28 on the 64-bit target, so this guard is never true: forcing it to false changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - table_bytes) / sizeof(SOCKADDR_IN6)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - table) / 28 on the 64-bit target, so this guard is never true: the count never equals the quotient either."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - table_bytes) / sizeof(SOCKADDR_IN6)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "/",
+			"replacement": "*",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - table) / 28 on the 64-bit target, and SIZE_MAX times the size wraps to a number that is larger still, so this guard is never true: multiplying keeps it false."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - table_bytes) / sizeof(SOCKADDR_IN6)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "error->code = 0",
+			"replacement": "",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - table) / 28 on the 64-bit target, so this guard is never true: the removed assignment is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - table_bytes) / sizeof(SOCKADDR_IN6)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - table) / 28 on the 64-bit target, so this guard is never true: the other error code is never written."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - table_bytes) / sizeof(SOCKADDR_IN6)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "error->domain = ERGOPTI_PAC_ERROR_NONE",
+			"replacement": "",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - table) / 28 on the 64-bit target, so this guard is never true: the removed assignment is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - table_bytes) / sizeof(SOCKADDR_IN6)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "-",
+			"replacement": "",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - table) / 28 on the 64-bit target, so this guard is never true: the answer - it would give is never returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - table_bytes) / sizeof(SOCKADDR_IN6)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "-1",
+			"replacement": "0",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - table) / 28 on the 64-bit target, so this guard is never true: the answer -1 it would give is never returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (count > (SIZE_MAX - table_bytes) / sizeof(SOCKADDR_IN6)) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number of addresses was just bounded by INT_MAX, far below (SIZE_MAX - table) / 28 on the 64-bit target, so this guard is never true: the answer 1 it would give is never returned."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "if (bytes > ULONG_MAX) { error->code = 0; error->domain = ERGOPTI_PAC_ERROR_NONE; return -1; }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The bytes are 8 plus 44 for each address, always a multiple of 4, and ULONG_MAX is odd, so the two are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "cursor = separator == NULL ? cursor + length : separator + 1;",
+			"original": "separator == NULL",
+			"replacement": "0",
+			"reason": "Without the test the last address computes a pointer from NULL, which is assigned to cursor and never read: an address without a separator after it is the last one counted, so the loop ends."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "cursor = separator == NULL ? cursor + length : separator + 1;",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "The pointer computed here for the last address is assigned to cursor and never read: an address without a separator after it is the last one counted, so the loop ends."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+			"source": "} else added = append_address((SOCKADDR *)address, output, capacity, 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "append_address only reads extended as a condition, so 2 means what 1 means."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "enum { EVENT_LINE = 2, MASK_CALL = 1, MASK_LINE = 4, BUCKETS = 4096 };",
+			"original": "4",
+			"replacement": "5",
+			"reason": "MASK_LINE is only joined to MASK_CALL, which is 1: 1 | 5 is the same 5 as 1 | 4."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "enum { EVENT_LINE = 2, MASK_CALL = 1, MASK_LINE = 4, BUCKETS = 4096 };",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "The table, its reading and the choice of a bucket all follow BUCKETS: one bucket more only spreads the sources otherwise. The hash only chooses a bucket; source_of() compares whole names along it, so each source is found all the same, and the order of the rows is promised to nobody."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "int size = at * 2 + 64;",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The set must only be larger than the byte asked, and what is added is zeroed and read as no line. at is a line number divided by 8, 268435455 at most: three times it and 64 still fit an int."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "int size = at * 2 + 64;",
+			"original": "64",
+			"replacement": "65",
+			"reason": "The set must only be larger than the byte asked, and what is added is zeroed and read as no line. One byte more fits an int as well."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "unsigned hash = 5381;",
+			"original": "5381",
+			"replacement": "5382",
+			"reason": "Another start of the hash. The hash only chooses a bucket; source_of() compares whole names along it, so each source is found all the same, and the order of the rows is promised to nobody."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "if (latest && strcmp(latest->name, name) == 0) return latest;",
+			"original": "latest && strcmp(latest->name, name) == 0",
+			"replacement": "0",
+			"reason": "A shortcut for speed: without it the search of the bucket finds the same source and returns it."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "for (const char *at = name; *at; at++) hash = hash * 33 + (unsigned char)*at;",
+			"original": "*at",
+			"replacement": "0",
+			"reason": "The hash stays at its start and every source shares one bucket. The hash only chooses a bucket; source_of() compares whole names along it, so each source is found all the same, and the order of the rows is promised to nobody."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "for (const char *at = name; *at; at++) hash = hash * 33 + (unsigned char)*at;",
+			"original": "hash = hash * 33 + (unsigned char)*at",
+			"replacement": "",
+			"reason": "The hash stays at its start and every source shares one bucket. The hash only chooses a bucket; source_of() compares whole names along it, so each source is found all the same, and the order of the rows is promised to nobody."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "for (const char *at = name; *at; at++) hash = hash * 33 + (unsigned char)*at;",
+			"original": "*",
+			"replacement": "/",
+			"reason": "The hash is divided instead of multiplied, on unsigned numbers and never by zero. The hash only chooses a bucket; source_of() compares whole names along it, so each source is found all the same, and the order of the rows is promised to nobody."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "for (const char *at = name; *at; at++) hash = hash * 33 + (unsigned char)*at;",
+			"original": "33",
+			"replacement": "34",
+			"reason": "Another factor of the hash. The hash only chooses a bucket; source_of() compares whole names along it, so each source is found all the same, and the order of the rows is promised to nobody."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "for (const char *at = name; *at; at++) hash = hash * 33 + (unsigned char)*at;",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The letters are taken away instead of added, on unsigned numbers that wrap. The hash only chooses a bucket; source_of() compares whole names along it, so each source is found all the same, and the order of the rows is promised to nobody."
+		},
+		{
+			"file": "{tools}/coverage/lua/line_hook.c",
+			"source": "*slot = calloc(1, sizeof(Source));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The block has room for a second source that nothing addresses: the first is zeroed all the same, and both go with the process."
+		}
+	]
+}

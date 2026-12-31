@@ -14,10 +14,10 @@
 ;    a SHA-256 hash of the SSID (never the raw name — privacy) and the
 ;    signal-strength bracket (excellent/good/fair/poor) derived from the
 ;    signal-quality percentage reported by the native WLAN API.
-; 2. Internet reachability — polls internet connectivity via a lightweight
-;    DNS lookup (resolve a known stable hostname) every REACH_TICK_MS.
-;    Emits internet_up / internet_down events on transition. This surfaces
-;    offline writing sessions.
+; 2. Internet reachability — asks Windows for its own state of the connection
+;    (NI_GetInternetStatus) every REACH_TICK_MS. Emits internet_up /
+;    internet_down events on transition. This surfaces offline writing
+;    sessions.
 ; 3. VPN detection — checks for known VPN adapter names in the network
 ;    interface list every VPN_TICK_MS. Emits vpn_connected / vpn_disconnected.
 ;    VPN-on correlates with « work from external location » or « secure
@@ -26,10 +26,9 @@
 ; PRIVACY:
 ; - SSID is SHA-256 hashed before storage; the raw string never touches
 ;   today.log or data.sql.
-; - No packet content, no DNS response content, no IP addresses are logged.
-; - The DNS reachability check resolves "dns.msftncsi.com" (Windows NCSI
-;   host — always resolves when internet is available) without sending any
-;   user data.
+; - No packet content and no IP addresses are logged.
+; - The reachability check reads what Windows already knows: it looks no name
+;   up and sends nothing. Only macOS and Linux look a name up.
 ; ==============================================================================
 
 #Requires Autohotkey v2.0+
@@ -53,10 +52,6 @@ class KLNetConst {
 		static SIGNAL_EXCELLENT_MIN := 80
 		static SIGNAL_GOOD_MIN      := 60
 		static SIGNAL_FAIR_MIN      := 40
-
-		; Windows NCSI hostname — always resolves when internet is up. The connectivity
-		; contract that macOS and Linux run reads it here.
-		static NCSI_HOST := "dns.msftncsi.com"
 }
 
 

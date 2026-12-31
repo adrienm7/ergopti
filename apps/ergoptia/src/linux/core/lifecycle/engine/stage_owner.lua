@@ -30,7 +30,7 @@ local Identifiers = require("core.text.engine.identifiers")
 local LOG = "core.lifecycle.engine.stage_owner"
 
 -- The word every stage name carries after the destination's own name
--- (_shared/core/text/data/identifiers.json linux_stage.infix).
+-- (common/core/text/data/identifiers.json linux_stage.infix).
 local INFIX = Identifiers.linux_stage.infix
 
 -- This process's identity; nil until first read.

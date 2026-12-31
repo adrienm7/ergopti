@@ -40,7 +40,7 @@ end
 
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/_shared'
+ local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/common'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
@@ -100,7 +100,7 @@ local function child()
  end
  purge_then_export(manager, writer, db, own, tombstone, batches)
 end
-if arg and arg[0] and arg[0]:match('test_maintenance_ingest%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_maintenance_ingest%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')

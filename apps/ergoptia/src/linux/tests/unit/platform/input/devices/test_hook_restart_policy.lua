@@ -19,7 +19,7 @@ local STABLE = Supervisor.STABLE_RESET_MS
 
 --- A supervised hook a case drives: `restart` answers each attempt.
 local function session(restart)
-	local s = { now = 0, running = true, recovering = false, stop = nil, restarts = 0 }
+	local s = { now = 0, running = true, recovering = false, stop = nil, restarts = 0, restored = 0 }
 	s.supervisor = Supervisor.new({
 		hook = {
 			isRunning = function() return s.running end,
@@ -30,6 +30,10 @@ local function session(restart)
 		restart = function()
 			s.restarts = s.restarts + 1
 			return restart(s)
+		end,
+		restored = function()
+			s.restored = s.restored + 1
+			if s.on_restored then s.on_restored() end
 		end,
 	})
 	return s
@@ -138,6 +142,22 @@ helpers.describe("hook restart policy: what counts as running", function()
 			s.supervisor.poll()
 			helpers.assert_eq(poll_after(s, BACKOFF[1]), "waiting", answer[1] .. " is a failed attempt")
 			helpers.assert_eq(s.supervisor.attempts(), 1, answer[1])
+			helpers.assert_eq(s.restored, 0, answer[1] .. ": nobody is told of a restart")
+		end
+	end)
+
+	helpers.it("tells once that the hook runs again, and keeps it when the one told fails", function()
+		for _, fails in ipairs({ false, true }) do
+			local s = session(starts)
+			if fails then s.on_restored = function() error("no display", 0) end end
+			local state
+			s.running = false
+			s.supervisor.poll()
+			local lines = Fixture.log_lines(function() state = poll_after(s, BACKOFF[1]) end)
+			helpers.assert_eq({ state, s.restored, s.running }, { "restarted", 1, true })
+			helpers.assert_eq(#lines, fails and 2 or 1)
+			if fails then helpers.assert_contains(tostring(lines[2].text or lines[2]), "no display") end
+			helpers.assert_eq(s.supervisor.poll(), "running")
 		end
 	end)
 
@@ -202,7 +222,7 @@ helpers.describe("hook restart policy: what the log says", function()
 			helpers.assert_eq(lines[1].level, "error")
 			helpers.assert_contains(lines[1].text, cause[2])
 			helpers.assert_contains(lines[1].text, string.format("%.1f s", BACKOFF[1] / 1000), "the pause, in seconds")
-			helpers.assert_contains(lines[1].text, "1 of " .. #BACKOFF, "the attempt it announces")
+			helpers.assert_contains(lines[1].text, "attempt 1 of " .. #BACKOFF, "the attempt it announces")
 		end
 	end)
 
@@ -218,7 +238,7 @@ helpers.describe("hook restart policy: what the log says", function()
 			helpers.assert_eq(lines[1].level, "error")
 			helpers.assert_contains(lines[1].text, failure[2])
 			helpers.assert_contains(lines[1].text, string.format("%.1f s", BACKOFF[2] / 1000))
-			helpers.assert_contains(lines[1].text, "2 of " .. #BACKOFF)
+			helpers.assert_contains(lines[1].text, "(2 of " .. #BACKOFF)
 		end
 	end)
 
@@ -267,7 +287,7 @@ helpers.describe("hook restart policy: the ports it needs", function()
 	--- Complete options, one of them replaced.
 	local function options_with(field, value)
 		local nothing = function() end
-		local options = { restart = nothing, now_ms = nothing,
+		local options = { restart = nothing, now_ms = nothing, restored = nothing,
 			hook = { isRunning = nothing, isRecovering = nothing, last_stop = nothing } }
 		if options[field] then options[field] = value else options.hook[field] = value end
 		return options
@@ -275,7 +295,7 @@ helpers.describe("hook restart policy: the ports it needs", function()
 
 	helpers.it("refuses an incomplete set, naming the port and the caller", function()
 		local refusals = { { "options", nil }, { "options", "hook" } }
-		for _, field in ipairs({ "hook", "isRunning", "isRecovering", "last_stop", "restart", "now_ms" }) do
+		for _, field in ipairs({ "hook", "isRunning", "isRecovering", "last_stop", "restart", "now_ms", "restored" }) do
 			refusals[#refusals + 1] = { field, options_with(field, nil) }
 			refusals[#refusals + 1] = { field, options_with(field, true) }
 		end

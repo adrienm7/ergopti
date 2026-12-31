@@ -363,7 +363,10 @@ public class WordDataTest {
 		for (String typed : new String[] { "xputain", "putaxin", "putainx", "ppputai", "putainnx", "puutainx" })
 			Assert.assertNull(typed, corrected(french, "fr", "oh " + typed, "il"));
 		Assert.assertNull(joined(french, "bon jour"));
-		Assert.assertNull(mended(french, "bon,our", null, null));
+		french.setNeighbours(signs());
+		Assert.assertEquals("toujours", mended(french, "to.jours", null, null));
+		french.setCoarse(Collections.singletonMap("fr", java.util.Arrays.asList("putain", "bonjour", "toujours")));
+		Assert.assertNull(mended(french, "to.jours", null, null));
 		Context at = Context.of("oh pu", rules().elisions("fr"), letters());
 		for (WordEngine.Suggestion s : french.suggest(at, Rules.Strength.NORMAL, 20))
 			Assert.assertNotEquals("putain", s.text);
@@ -379,9 +382,8 @@ public class WordDataTest {
 		return false;
 	}
 
-	/** The language of a sentence, as its last words tell it. */
-	@Test
-	public void languageOf() throws IOException {
+	/** French then English in one engine, as a user of both has it. */
+	private static WordEngine bilingual() throws IOException {
 		Letters letters = letters();
 		Rules rules = rules();
 		List<Vocabulary> both = new java.util.ArrayList<>();
@@ -396,7 +398,7 @@ public class WordDataTest {
 					letters
 				)
 			);
-		WordEngine two = new WordEngine(
+		return new WordEngine(
 			letters,
 			rules,
 			both,
@@ -404,6 +406,14 @@ public class WordDataTest {
 			new KeyNeighbours(Collections.<KeyNeighbours.Key>emptyList()),
 			new UserWords(letters, rules)
 		);
+	}
+
+	/** The language of a sentence, as its last words tell it. */
+	@Test
+	public void languageOf() throws IOException {
+		Letters letters = letters();
+		Rules rules = rules();
+		WordEngine two = bilingual();
 		Assert.assertEquals("fr", two.languageOf(Context.of("je pense que nous allons ", rules.elisions("fr"), letters)));
 		Assert.assertEquals("en", two.languageOf(Context.of("I think that we will ", rules.elisions("en"), letters)));
 		Assert.assertNull(two.languageOf(Context.of("", rules.elisions("fr"), letters)));
@@ -466,6 +476,7 @@ public class WordDataTest {
 			{ "les voitu res", "voitures" },
 			{ "bo jour", "bonjour" },
 			{ "la ille", null },
+			{ "à mar seille", null },
 		})
 			Assert.assertEquals(g[0], g[1], joined(french, g[0]));
 		user.keep("tant");
@@ -476,5 +487,78 @@ public class WordDataTest {
 			user.learn(new Context("", Context.START, ""), own);
 		Assert.assertNull("a start of the user", joined(french, "les voitu res"));
 		Assert.assertNull("an end of the user", joined(french, "cou rante"));
+	}
+
+	/** A verb takes the person of its subject, and nothing else is touched where the subject is not sure. */
+	@Test
+	public void agreement() throws IOException {
+		UserWords user = new UserWords(letters(), rules());
+		WordEngine french = engine("fr", "french", user, rules());
+		for (String[] g : new String[][] {
+			{ "tu a", "fait", "as" },
+			{ "ils est", "partis", "sont" },
+			{ "tu ne l’a", "pas", "as" },
+			{ "tu a", null, null },
+			{ "tu A", "fait", null },
+			{ "il nous a", "dit", null },
+			{ "S’il vois", "plaît", "vous" },
+			{ "qu’elle ai", "fait", "ait" },
+			{ "vous avez manger", Context.START, "mangé" },
+		})
+			Assert.assertEquals(g[0] + " " + g[1], g[2], corrected(french, "fr", g[0], g[1]));
+		Context at = Context.of("ils est", rules().elisions("fr"), letters());
+		Assert.assertEquals("sont", french.correct(at, "partis", "hier", Rules.Strength.NORMAL, null).text);
+		french.grammar(false);
+		for (String[] g : new String[][] {
+			{ "je est", "content", null },
+			{ "ils est", "partis", null },
+			{ "vous avez manger", Context.START, null },
+			{ "elle ma", "dit", "m’a" },
+		})
+			Assert.assertEquals("off: " + g[0], g[2], corrected(french, "fr", g[0], g[1]));
+		french.grammar(true);
+		user.keep("est");
+		Assert.assertNull("a word kept", corrected(french, "fr", "ils est", "partis"));
+		WordEngine english = engine("en", "english", new UserWords(letters(), rules()), rules());
+		for (String[] g : new String[][] {
+			{ "he want", "to", "wants" },
+			{ "they is", "happy", "are" },
+			{ "you guys", "are", null },
+			{ "we humans", "are", null },
+			{ "make it work", "well", null },
+			{ "He beat", "her", null },
+		})
+			Assert.assertEquals(g[0] + " " + g[1], g[2], corrected(english, "en", g[0], g[1]));
+		WordEngine two = bilingual();
+		Assert.assertEquals("as", corrected(two, "fr", "tu a", "fait"));
+		Assert.assertEquals("are", corrected(two, "en", "they is", "happy"));
+	}
+
+	/** A word of one letter has other accents to choose from, and no mistake to look for. */
+	@Test
+	public void otherAccents() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		Context at = Context.of("il va a", rules().elisions("fr"), letters());
+		Assert.assertEquals(Collections.singletonList("à"), french.alternatives(at, 3));
+	}
+
+	/** A word written short is written whole, in the language where it is one, unless the user keeps it. */
+	@Test
+	public void writtenShort() throws IOException {
+		UserWords user = new UserWords(letters(), rules());
+		WordEngine english = engine("en", "english", user, rules());
+		for (String[] g : new String[][] {
+			{ "see u", "later", "you" },
+			{ "Thanks. u", "are", "You" },
+			{ "see U", "later", "You" },
+			{ "so i", "think", "I" },
+			{ "I", "am", null },
+		})
+			Assert.assertEquals(g[0], g[2], corrected(english, "en", g[0], g[1]));
+		user.keep("u");
+		Assert.assertNull("a word kept", corrected(english, "en", "see u", "later"));
+		WordEngine two = bilingual();
+		Assert.assertNull("in French", corrected(two, "fr", "Je pense que u", null));
+		Assert.assertEquals("in English", "you", corrected(two, "en", "I will see u", null));
 	}
 }

@@ -61,7 +61,8 @@ function M.manual_timers()
 			entries[#entries + 1] = { seconds = seconds, fn = fn }
 			return entries[#entries]
 		end,
-		cancel = function(entry) cancelled[#cancelled + 1] = entry end,
+		-- A cancel without a timer counts too: nobody has a reason to ask for it.
+		cancel = function(entry) cancelled[#cancelled + 1] = entry or "nothing" end,
 	}, entries, cancelled
 end
 

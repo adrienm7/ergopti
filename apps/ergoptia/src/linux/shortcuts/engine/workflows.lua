@@ -4,7 +4,7 @@
 --- MODULE: User Workflows (Linux)
 --- DESCRIPTION:
 --- The Linux ports of the shared workflow owner
---- (_shared/shortcuts/engine/workflows/owner.lua): workflows.json and the
+--- (common/shortcuts/engine/workflows/owner.lua): workflows.json and the
 --- approvals in the config folder, keys and text through the daemon's uinput
 --- device, xdg-open and gtk-launch, the clipboard owner, xdotool for the
 --- pointer, the gesture executor for Ergopti actions, the desktop notifier and
@@ -35,7 +35,7 @@ local StepValue = require("shortcuts.engine.workflows.step_value")
 
 local LOG = "shortcuts.engine.workflows"
 
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table The decoded JSON file; raises when it cannot be read.
 local function shared_json(relative)
 	local path = Paths.shared(relative)

@@ -117,6 +117,8 @@ helpers.describe("update check wording", function()
 		for _, reset in ipairs({ "soon", -1, 1.5 }) do
 			helpers.assert_eq(RateLimit.exhausted_detail(403, 0, reset), base)
 		end
+		helpers.assert_eq(RateLimit.exhausted_detail(403, 0, "253402300799"), base .. ", it resets at 9999-12-31 23:59:59 UTC")
+		helpers.assert_eq(RateLimit.exhausted_detail(403, 0, "253402300800"), base, "the year 10000 is noise")
 		helpers.assert_nil(RateLimit.exhausted_detail(500, 0, 0))
 		helpers.assert_nil(RateLimit.exhausted_detail(403, 1, 0))
 		helpers.assert_nil(RateLimit.exhausted_detail(403, nil, 0))

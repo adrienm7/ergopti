@@ -264,6 +264,31 @@ _LNLC_Supplied() {
 }
 _LOCH_Case("supplied", _LNLC_Supplied)
 
+; A receipt of a route the library holds steps while that library is the issued one.
+_LNLC_Stepped() {
+	global _LLM_NavEventOwnerModule
+	_LOCH_Equal(1, _LNLB_Refresh(1))
+	Admission := 0
+	for , Candidate in _LLM_NavEventOwnerTerminalRouteRecipes
+		if Candidate["recipe"] is Map && !Admission
+			Admission := Candidate
+	Route := Admission["route"].Clone()
+	Snapshot := Map("status", 0, "owner", _LLM_NavEventOwnerTerminalRouteOwner, "route_generation", Admission["generation"],
+		"route_layout_id", Admission["layout_id"], "route", Route, "composition_before", Map("dead_key_id", 0),
+		"event", Map("origin", 1, "key_up", 0, "repeat", 0, "vk", 0, "scan", Route["code"]))
+	Stamp := () => _LNLB_Loader("stamp_historical", Snapshot)
+	Step := () => _LNLB_Loader("step_historical", Map("snapshot", Snapshot, "state", KEYLAYOUT_NEUTRAL_STATE))
+	Snapshot["admission_stamp"] := Stamp()
+	_LOCH_Equal(true, Snapshot["admission_stamp"] > 0, "a held route is stamped")
+	_LOCH_Equal(KEYLAYOUT_NEUTRAL_STATE, Step()["Next"], "and steps")
+	_LNLB_With(&_LLM_NavEventOwnerModule, 78, () => (
+		_LOCH_Equal(0, Stamp(), "no stamp from another library"),
+		_LNLB_Refused("The historical terminal admission was withdrawn.", Step, "nor a step")))
+	_LOCH_Equal(KEYLAYOUT_NEUTRAL_STATE, Step()["Next"], "the issued library steps again")
+	_LNLB_Stopped()
+}
+_LOCH_Case("stepped", _LNLC_Stepped)
+
 ; A retirement answers whether it was done.
 _LNLC_Answered() {
 	_LNLB_InFrame(0, Body)

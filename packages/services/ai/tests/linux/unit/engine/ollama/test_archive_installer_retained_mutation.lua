@@ -31,7 +31,12 @@ helpers.describe("retained installer admission", function()
 	local rows = {
 		{ "a factory that is no table", function(f) f.ports.archive_factory = "x" end },
 		{ "a factory without the artifact", function(f) f.ports.archive_factory = {} end },
-		{ "no master budget", function(f) f.options.budget = "x" end },
+		{ "a factory whose artifact is no function", function(f)
+			local create = f.ports.archive_factory.native_ollama_artifact
+			f.ports.archive_factory.native_ollama_artifact = setmetatable({}, { __call = function(_, asset) return create(asset) end })
+		end },
+		{ "a master budget that is no table", function(f) f.options.budget = "x" end },
+		{ "no master budget", function(f) f.options.budget = nil end },
 		{ "a budget without a deadline", function(f) f.options.budget.deadline_ms = 5 end },
 		{ "a raising factory", function(f) f.ports.archive_factory.native_ollama_artifact = function() error("x") end end },
 		{ "an artifact that is no table", function(f)

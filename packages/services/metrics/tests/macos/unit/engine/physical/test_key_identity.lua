@@ -29,7 +29,7 @@ local USAGE_NON_US_HASH = 0x32
 local USAGE_F21 = 0x70
 
 --- Loads one shipped keycode data file.
---- @param name string File name under _shared/data/keycodes.
+--- @param name string File name under common/data/keycodes.
 --- @return table data
 local function keycode_data(name)
 	local handle = assert(io.open(helpers.shared("layouts/data/keycodes/" .. name), "r"))

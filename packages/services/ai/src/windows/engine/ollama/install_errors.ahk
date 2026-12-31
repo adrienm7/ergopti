@@ -5,10 +5,10 @@
 ; DESCRIPTION:
 ; Names why a managed Ollama runtime install failed, from the evidence line its
 ; PowerShell helpers return (ollama_managed_files.ps1 Get-OllamaFailureEvidence),
-; with the closed classes of _shared/ai/data/ollama_install_errors.json, and
+; with the closed classes of common/ai/data/ollama_install_errors.json, and
 ; holds the free-space rule checked before the download. macOS and Linux apply
-; the same file (_shared/ai/engine/ollama/install_errors.lua); the three suites
-; replay _shared/tests/corpus/llm/ollama_install_error_vectors.json (OLL-04, OLL-05).
+; the same file (common/ai/engine/ollama/install_errors.lua); the three suites
+; replay common/tests/corpus/llm/ollama_install_error_vectors.json (OLL-04, OLL-05).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

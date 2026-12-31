@@ -42,8 +42,8 @@ def stage(root):
     """Copies the generator and the identifiers into the shipped layout."""
     source_root = Path(root) / "src"
     script = source_root / "macos/ai/data/generate_models.py"
-    identifiers = source_root / "_shared/core/text/data/identifiers.py"
-    catalogue = source_root / "_shared/ai/data"
+    identifiers = source_root / "common/core/text/data/identifiers.py"
+    catalogue = source_root / "common/ai/data"
     for directory in (script.parent, identifiers.parent, catalogue):
         directory.mkdir(parents=True)
     shutil.copy(SOURCE, script)

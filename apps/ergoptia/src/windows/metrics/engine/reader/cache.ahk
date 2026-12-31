@@ -135,8 +135,7 @@ KLR_CacheEnsureTables(db) {
 		. "path TEXT PRIMARY KEY, end_offset INTEGER NOT NULL, "
 		. "volume INTEGER NOT NULL, index_high INTEGER NOT NULL, "
 		. "index_low INTEGER NOT NULL, size INTEGER NOT NULL, "
-		. "write_high INTEGER NOT NULL, write_low INTEGER NOT NULL, "
-		. "tail TEXT NOT NULL) WITHOUT ROWID;")
+		. "write_high INTEGER NOT NULL, write_low INTEGER NOT NULL, tail TEXT NOT NULL) WITHOUT ROWID;")
 }
 
 ; The folder keys a sealed row was tried with, as one comparable text.

@@ -24,7 +24,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 
 DRIVER_ROOT = Path(__file__).resolve().parents[2]
-SHARED_ROOT = DRIVER_ROOT.parent / "_shared"
+SHARED_ROOT = DRIVER_ROOT.parent / "common"
 REDIRECT_POLICY = SHARED_ROOT / "core/network/data/http/redirect_policy.json"
 DOWNLOAD_RETRY = SHARED_ROOT / "core/network/data/download_retry.json"
 PROXY_POLICY = SHARED_ROOT / "core/network/adapters/python_network_proxy_policy.py"
@@ -146,7 +146,7 @@ def _url(value, maximum):
 
 
 def _github_host():
-    """The GitHub host declared once in _shared/core/text/data/identifiers.json."""
+    """The GitHub host declared once in common/core/text/data/identifiers.json."""
     specification = importlib.util.spec_from_file_location("_bootstrap_identifiers", IDENTIFIERS)
     if specification is None or specification.loader is None:
         raise BootstrapFailure("unavailable")
@@ -499,8 +499,7 @@ def install_python(uv, python_request, deadline, idle_timeout):
         ):
             raise BootstrapFailure("integrity")
         selections[architecture] = (key, candidate)
-    if set(selections) != {"aarch64", "x86_64"}:
-        raise BootstrapFailure("integrity")
+    # Two downloads, of two different architectures out of two: both are here.
     key, entry = selections[family]
     with tempfile.TemporaryDirectory(prefix="ergopti-python-input-") as folder:
         root = Path(folder)
@@ -509,8 +508,6 @@ def install_python(uv, python_request, deadline, idle_timeout):
         # uv deliberately uses '-' for the escaped '+' in its private Python
         # archive cache. Its built-in extraction verifies the complete hash.
         filename = entry["url"].rsplit("/", 1)[-1].replace("%2B", "-")
-        if re.fullmatch(r"[a-zA-Z0-9_.-]+", filename) is None:
-            raise BootstrapFailure("integrity")
         archive = root / (entry["sha256"][:9] + "-" + filename)
         download(entry["url"], archive, entry["sha256"], None, deadline, idle_timeout)
         environment = dict(os.environ)

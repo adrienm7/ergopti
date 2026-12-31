@@ -170,6 +170,9 @@ released before the move: the maintainer dropped the earlier paths' mirrors on
   (`.kbe`) of each released Ergopti version; the Windows build releases the
   newest installer.
 
+[docs/history/layout_drafts/](docs/history/layout_drafts/README.md) holds the Optimot and
+Optim7 drafts that led to Ergopti, which the site draws step by step.
+
 [docs/research/](docs/research/README.md) holds why each layout was designed
 the way it was, with its sources.
 
@@ -182,7 +185,7 @@ through entries of the public map of `manifest/paths.json`.
   the registry: the apps do not offer it. Do not edit it.
 - `_generated/web/emulation_data.js`: the macOS keycode table, the physical-key
   rows, the `[layout]` defaults and the catalog the web adapter reads. It is
-  generated from `_shared/layouts/data/`, the features manifest and
+  generated from `common/layouts/data/`, the features manifest and
   `catalog/common/index.json` by `node tools/build/gen-layouts-web-emulation-data.cjs`
   (`npm run gen`). Do not edit it.
 
@@ -212,7 +215,7 @@ npm test --workspace @ergopti/layouts
 `tests/web/unit/` replays the drivers' keystroke corpus through the web adapter, so
 the site types what every driver types. The Lua contract on macOS and Linux and the
 Windows emulation replay the same corpus
-(`_shared/tests/corpus/layouts/keylayout_vectors.json` and
+(`common/tests/corpus/layouts/keylayout_vectors.json` and
 `emulation_vectors.json`). The tests of
 `tests/common/unit/` check that the catalog names exactly the layout
 folders, that each folder holds its `.keylayout` and `meta.toml`, and that every

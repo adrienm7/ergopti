@@ -154,8 +154,10 @@ function load_es_module(rel_path) {
 	const abs = path.resolve(__dirname, '../..', rel_path);
 	const src = source_text(abs).replace(/^export\s*\{([^}]*)\}\s*;?\s*$/m, 'module.exports = {$1};');
 	const mod = { exports: {} };
-	// eslint-disable-next-line no-eval
-	const fn = eval(`(function(module,exports,require,__filename,__dirname){${src}})`);
+	// The file's own name lets the coverage of the Node mutation lane place what runs here.
+	const fn = vm.compileFunction(src, ['module', 'exports', 'require', '__filename', '__dirname'], {
+		filename: abs
+	});
 	fn(mod, mod.exports, require, abs, path.dirname(abs));
 	return mod.exports;
 }
@@ -3366,6 +3368,23 @@ suite('18/ Metrics Chart Values', () => {
 		assert.equal(chart.canvas.__ergoptiChartValues, details);
 		// Without a locale the summary keeps its key and no text.
 		assert.equal(details.childNodes[0].textContent, '');
+	});
+
+	test('draws the values of a chart drawn before the interface language lands', () => {
+		const page = load_plugin({});
+		const { chart } = make_chart();
+		const figure = make_node('figure');
+		chart.canvas.figure = figure;
+		page.window.ErgoptiChartValues.plugin.afterUpdate(chart);
+		const [summary, name, values] = figure.childNodes[0].childNodes;
+		// i18n.js names it later, by its key.
+		assert.equal(summary.textContent, '');
+		assert.equal(summary.attributes['data-i18n'], summary_key);
+		assert.equal(name.textContent, 'Alpha');
+		assert.deepEqual(
+			values.childNodes.map((node) => node.textContent),
+			['Day 1 — Alpha: 3', 'Day two — Alpha: 4']
+		);
 	});
 
 	test('writes the disclosure of a drawing as markup', () => {
@@ -7495,6 +7514,10 @@ suite('27/ PDF Text Reader', () => {
 		const listed = PDF.cmap('1 beginbfrange <0001> <0002> [<0041> <0042>] endbfrange');
 		assert.equal(listed.map.get('0001'), 'A');
 		assert.equal(listed.map.get('0002'), 'B');
+		// A target of the array that is no string types nothing; its neighbor keeps its code.
+		const broken = PDF.cmap('1 beginbfrange <0001> <0002> [7 <0042>] endbfrange');
+		assert.equal(broken.map.get('0001'), '');
+		assert.equal(broken.map.get('0002'), 'B');
 		// A code space range fixes the width for the sections after it.
 		const spaced = PDF.cmap(
 			'begincodespacerange <00> <ff> endcodespacerange 1 beginbfchar <0041> <0058> endbfchar'
@@ -7674,6 +7697,9 @@ suite('27/ PDF Text Reader', () => {
 		// The glyph advances 6 units at size 10; a move of 1.9 stays in the word.
 		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj 1.9 0 Td (B) Tj ET', font), 'AB');
 		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj 8.5 0 Td (B) Tj ET', font), 'A B');
+		// A size of zero is read as one: the glyph advances 0.6 unit.
+		assert.equal(draw('BT /F1 0 Tf 0 0 Td (A) Tj 0.7 0 Td (B) Tj ET', font), 'AB');
+		assert.equal(draw('BT /F1 0 Tf 0 0 Td (A) Tj 0.95 0 Td (B) Tj ET', font), 'A B');
 		// A move back past two em starts a new line.
 		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj -15 0 Td (B) Tj ET', font), 'A\nB');
 		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj -10 0 Td (B) Tj ET', font), 'AB');

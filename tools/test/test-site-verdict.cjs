@@ -99,6 +99,17 @@ async function inputs() {
 	});
 }
 
+/** Without a port, a folder that is no checkout is refused in Git's own words. */
+async function unreadableCheckout() {
+	await planted(async (v) => {
+		const { readApi } = reader(v.model);
+		await assert.rejects(
+			() => subject.verifyBundles(v.files, v.env, { artifact, readApi }),
+			/\n.*\.git/
+		);
+	});
+}
+
 async function content() {
 	const cname = (v) => path.join(v.files.sourceRoot, repoPaths.rel('site.cname'));
 	await refuses('an empty CNAME', /canonical CNAME bytes are required/, (v) =>
@@ -259,6 +270,7 @@ async function returned() {
 
 async function main() {
 	await inputs();
+	await unreadableCheckout();
 	await content();
 	await changesWhileReading();
 	await replacedDirectories();

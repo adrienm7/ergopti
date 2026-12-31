@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Model Capabilities Boundaries
 ; DESCRIPTION:
-; The edges of _shared/ai/data/model_capabilities.ahk the shared corpus does
+; The edges of common/ai/data/model_capabilities.ahk the shared corpus does
 ; not reach: every refusal of its configuration, the listing entries it cannot
 ; describe, the flags that mean "not supported", and the cache at its time to
 ; live.
@@ -112,6 +112,7 @@ _LMCB_OpenRouterEntries() {
 	AssertEqual(2, Records.Count)
 	AssertEqual(2, Records["ok"]["params"].Count, "the first entry of an id wins")
 	AssertTrue(Records["ok"]["params"].Has("a") && Records["ok"]["params"].Has("b"))
+	AssertEqual(1, Records["ok"]["params"]["a"], "a listed parameter is a flag, as every stated support")
 	AssertEqual(0, Records["bare"]["params"].Count)
 }
 Test("LLM model capabilities bounds: an OpenRouter entry it cannot describe is left out", _LMCB_OpenRouterEntries)

@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/opportunity.lua
+--- common/hotstrings/engine/matcher/opportunity.lua
 
 --- ==============================================================================
 --- MODULE: Missed Hotstring Opportunity (Shared)
@@ -25,7 +25,7 @@
 ---    One character is what a typo correction saves (« apeler » for
 ---    « appeler »): that would teach the mistake.
 --- Mirrored by windows/hotstrings/engine/expander/opportunity.ahk, both pinned
---- to _shared/tests/corpus/hotstrings/opportunity_vectors.json.
+--- to common/tests/corpus/hotstrings/opportunity_vectors.json.
 --- ==============================================================================
 
 local M = {}

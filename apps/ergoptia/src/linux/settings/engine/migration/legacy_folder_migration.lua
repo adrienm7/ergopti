@@ -13,7 +13,7 @@
 --- 1. Before Everything: the daemon runs this before the logger sink opens the
 ---    logs folder and before the bootstrap storage is read, because both live in
 ---    folders it moves. Its report is logged once the logger is ready.
---- 2. Shared Rules: what moves and what is refused is _shared/
+--- 2. Shared Rules: what moves and what is refused is common/
 ---    legacy_folder_migration_core.lua; this module only resolves the folders and
 ---    owns the native effects (POSIX test, libuv scandir, mkdir, rmdir) and the
 ---    no-replace rename of infra/no_replace_move.

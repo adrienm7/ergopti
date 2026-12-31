@@ -1,11 +1,11 @@
---- _shared/metrics/engine/system/network_transitions.lua
+--- common/metrics/engine/system/network_transitions.lua
 
 --- ==============================================================================
 --- MODULE: Connectivity Transitions
 --- DESCRIPTION:
 --- The events_network rows of the Lua drivers: internet_up / internet_down and
 --- vpn_connected / vpn_disconnected. Port of the Windows reachability and VPN
---- reducers (keystats_network.ahk, KL_Net_ReduceBinarySample), shared by the
+--- reducers (network.ahk, KL_Net_ReduceBinarySample), shared by the
 --- Linux and macOS samplers so both record the same transitions.
 ---
 --- FEATURES & RATIONALE:
@@ -29,7 +29,8 @@ M.KINDS = {
 	vpn_connected = { "adapter" }, vpn_disconnected = { "adapter" },
 }
 
---- The host Windows probes (KLNetConst.NCSI_HOST).
+--- The name macOS and Linux look up: the one Windows itself uses to test a connection.
+--- The Windows driver looks nothing up, it asks the system.
 M.NCSI_HOST = "dns.msftncsi.com"
 
 --- The adapter value a VPN row carries: no driver records the interface's name.

@@ -120,7 +120,7 @@ function plantCheckout() {
 			'M.GROUPS = {\n\t{ name = "all", prefixes = {} },\n}\n'
 		);
 	}
-	write(`${APP}/_shared/feature/init.lua`, `-- ${tool('build/by-shared.cjs')}\n`);
+	write(`${APP}/common/feature/init.lua`, `-- ${tool('build/by-shared.cjs')}\n`);
 	write(`${APP}/macos/feature/reads.lua`, `open('${tool('test/check.cjs')}')\n`);
 	return commit('planted');
 }

@@ -5,3 +5,4 @@ local helpers = require("tests.helpers")
 
 require("tests.lua.core_text.toml_reader.record_scanner_lexical_contract").register(helpers)
 require("tests.lua.core_text.toml_reader.record_scanner_records_contract").register(helpers)
+require("tests.lua.core_text.toml_reader.record_names_contract").register(helpers)

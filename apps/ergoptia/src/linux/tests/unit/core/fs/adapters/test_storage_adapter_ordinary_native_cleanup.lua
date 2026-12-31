@@ -15,7 +15,7 @@
 --- nested value was dropped and its inner keys leaked to the top level. The
 --- encoder also serialised Lua arrays as string-keyed objects. Any non-flat
 --- stored value was therefore corrupted on reload. The fix routes encode/decode
---- through the shared _shared/core/text/engine/json.lua codec; this test fails (nested/array
+--- through the shared common/core/text/engine/json.lua codec; this test fails (nested/array
 --- fields come back nil) against the bespoke codec and passes against core/text/engine/json.lua.
 --- ==============================================================================
 

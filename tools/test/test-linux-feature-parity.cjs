@@ -60,12 +60,12 @@ const inventoryLocales = Object.fromEntries(
 );
 const inventoryActions = require('smol-toml').parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml'),
+		path.join(ROOT, 'apps/ergoptia/src/common/shortcuts/data/actions/actions.toml'),
 		'utf8'
 	)
 );
 const inventoryMenu = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/src/common/menu/data/menu_manifest.json'), 'utf8')
 );
 const beforeInventory = projection(
 	inventoryModel,
@@ -80,7 +80,7 @@ const hiddenProfileRow = beforeInventory.menu.find(
 assert.ok(hiddenProfileRow, 'the restricted profile shortcut row must be inventoried');
 const hiddenProfileReasons = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/menu/data/hidden_row_reasons.json'),
+		path.join(ROOT, 'apps/ergoptia/src/common/menu/data/hidden_row_reasons.json'),
 		'utf8'
 	)
 );
@@ -131,7 +131,7 @@ assert.throws(
 			{
 				...JSON.parse(
 					fs.readFileSync(
-						path.join(ROOT, 'apps/ergoptia/src/_shared/menu/data/hidden_row_reasons.json'),
+						path.join(ROOT, 'apps/ergoptia/src/common/menu/data/hidden_row_reasons.json'),
 						'utf8'
 					)
 				),
@@ -347,7 +347,7 @@ const EVIDENCE_PATH = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'settings',
 	'data',
 	'features',
@@ -431,7 +431,7 @@ for (const file of ['menu', repoPaths.rel('ergoptia.docs', 'feature-inventory.md
 
 const layerVocabulary = require('smol-toml').parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/layouts/data/layer_actions.toml'),
+		path.join(ROOT, 'apps/ergoptia/src/common/layouts/data/layer_actions.toml'),
 		'utf8'
 	)
 );
@@ -471,7 +471,7 @@ assert.throws(
 
 const inputInventory = inventory.project(...inventory.readSources()).inputs;
 const tapDefaults = require('smol-toml').parse(
-	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/src/_shared/tap_hold/data/defaults.toml'), 'utf8')
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/src/common/tap_hold/data/defaults.toml'), 'utf8')
 );
 assert.strictEqual(inputInventory.length, tapDefaults.tap_hold.catalog.keys.length);
 assert.ok(inputInventory.length >= 19, 'input inventory must cover the native key catalogue');
@@ -488,7 +488,7 @@ const canonical = fs.readFileSync(
 		'apps',
 		'ergoptia',
 		'src',
-		'_shared',
+		'common',
 		'settings',
 		'data',
 		'features',

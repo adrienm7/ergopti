@@ -86,6 +86,15 @@ BootHotkeyWindowIsOpen(State := _BootHotkeyWindowState()) {
 }
 
 /**
+ * Whether the window is over: the keys are served.
+ * @param {Map} State The window, the process's own by default.
+ * @returns {Boolean}
+ */
+BootHotkeyWindowIsOver(State := _BootHotkeyWindowState()) {
+	return State["stage"] == "closed"
+}
+
+/**
  * Whether the current suspension is this window's own, not a user's pause.
  * @param {Map} State The window, the process's own by default.
  * @returns {Boolean}

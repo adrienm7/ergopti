@@ -146,6 +146,13 @@ _LCXP_Resumed() {
 Test("resume: it starts what the pause stopped, and only that (lifecycle-pause)",
 	_LCXP_Resumed)
 
+; The pause always stops keep-awake: only the user who had it on finds it on again.
+_LCXP_KeepAwake() {
+	AssertLifecycleReport("KeepAwake", ["running: started 0 then 1", "off: started 0 then 0"])
+}
+Test("resume: keep-awake starts again only when it ran at the pause (lifecycle-pause)",
+	_LCXP_KeepAwake)
+
 _LCXP_ResumeDebts() {
 	Expected := _LCXP_Debts([
 			["_MagicKeyEditorStopOwned", "magic-key-editor-input-hook", 1],

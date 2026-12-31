@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Logger Parity Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/logger/parity_vectors.json against the code
+--- Replays common/tests/corpus/logger/parity_vectors.json against the code
 --- this driver ships: the shared level resolver with this driver's manifest
 --- declaration, the shared core's formatter and sink accounting, and the
 --- retention rules of core/logger/engine/sink.lua. The macOS and Windows suites
@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
 local driver_root = helpers.driver_root()
-local shared_root = driver_root .. "/../_shared"
+local shared_root = driver_root .. "/../common"
 
 local function read_corpus()
 	local file = assert(io.open(shared_root .. "/tests/corpus/logger/parity_vectors.json", "r"),

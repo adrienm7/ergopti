@@ -12,8 +12,8 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. One policy. PhysicalConflictsCheck is the AutoHotkey port of
-;    _shared/shortcuts/engine/physical_conflicts.lua and replays its corpus
-;    (_shared/tests/corpus/shortcuts/physical_conflict_vectors.json).
+;    common/shortcuts/engine/physical_conflicts.lua and replays its corpus
+;    (common/tests/corpus/shortcuts/physical_conflict_vectors.json).
 ; 2. Claims from what Windows really holds: the other physical slots, the
 ;    assigned number-row tap keys (plain key only), every live registrar
 ;    binding resolved to its scan code, and any AutoHotkey variant already

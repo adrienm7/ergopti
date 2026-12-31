@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Home Row Modifiers Through Karabiner (Hammerspoon)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/home_row/vectors.json through the Karabiner rules
+--- Replays common/tests/corpus/home_row/vectors.json through the Karabiner rules
 --- the generator writes for the home row, in the Karabiner v16 model, and compares
 --- the keystrokes an application receives. The shared machine's own events are the
 --- other drivers' business: here only what is typed counts, and that no modifier
@@ -179,6 +179,6 @@ helpers.describe("home row corpus through the Karabiner rules", function()
 	end)
 
 	helpers.it("replays every case a key event decides", function()
-		helpers.assert_eq(replayed, 72, "the corpus changed: count its cases without a host-only step again")
+		helpers.assert_eq(replayed, 74, "the corpus changed: count its cases without a host-only step again")
 	end)
 end)

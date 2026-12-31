@@ -24,7 +24,9 @@
 ---    grab and release the keyboard in a loop.
 --- 3. Once the budget is spent the caller is told so ("exhausted") and keeps
 ---    the existing run-time failure exit, which a service manager can act on.
---- 4. Pure: the clock, the hook and the restart are injected, so the whole
+--- 4. Once the hook runs again its owners forget what was typed before
+---    (restored). One that cannot is logged: a hook that runs did restart.
+--- 5. Pure: the clock, the hook and the restart are injected, so the whole
 ---    policy runs under the unit suite.
 --- ==============================================================================
 
@@ -75,6 +77,7 @@ local _lifetime = { outages = 0, restarts = 0, exhausted = 0 }
 --- @return table hook
 --- @return function restart
 --- @return function now_ms
+--- @return function restored
 local function accepted_options(options)
 	if type(options) ~= "table" then error("hook_supervisor: options are required", 3) end
 	local hook, restart, now_ms = options.hook, options.restart, options.now_ms
@@ -84,17 +87,19 @@ local function accepted_options(options)
 	end
 	if type(restart) ~= "function" then error("hook_supervisor: restart must be a function", 3) end
 	if type(now_ms) ~= "function" then error("hook_supervisor: now_ms must be a function", 3) end
-	return hook, restart, now_ms
+	if type(options.restored) ~= "function" then error("hook_supervisor: restored must be a function", 3) end
+	return hook, restart, now_ms, options.restored
 end
 
 --- Creates the supervisor of one keyboard hook.
 --- @param options table {
 ---   hook = table      the keyboard hook (isRunning, isRecovering, last_stop),
 ---   restart = function() -> boolean started, string|nil reason,
+---   restored = function()   told once a restarted hook runs,
 ---   now_ms = function() -> number   monotonic clock }
 --- @return table supervisor { poll, attempts }
 function M.new(options)
-	local hook, restart, now_ms = accepted_options(options)
+	local hook, restart, now_ms, restored = accepted_options(options)
 	local backoff = M.RESTART_BACKOFF_MS
 	local supervisor = {}
 	local attempts, outage, restarted_at, exhausted = 0, nil, nil, false
@@ -155,6 +160,10 @@ function M.new(options)
 			outage, restarted_at = nil, now
 			_lifetime.restarts = _lifetime.restarts + 1
 			Logger.success(LOG, "Keyboard hook restarted (attempt %d of %d).", attempts, #backoff)
+			local told, tell_error = pcall(restored)
+			if not told then
+				Logger.error(LOG, "What was typed before the restart could not be forgotten: %s.", tostring(tell_error))
+			end
 			return "restarted"
 		end
 		local why = called and tostring(reason or "start refused") or ("restart raised: " .. tostring(started))

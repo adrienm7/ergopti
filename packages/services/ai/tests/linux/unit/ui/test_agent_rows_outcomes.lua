@@ -152,10 +152,11 @@ helpers.describe("agent rows: excluded applications (1/2)", function()
 			w.apps = { "editor", "mail", "added" }
 			w.excluded.menu[1].fn()
 			helpers.assert_eq(w.stored_apps[1], { "mail", "added" })
-			helpers.assert_eq(w.redraws, 1)
+			helpers.assert_eq({ w.redraws, w.errors }, { 1, {} })
 			w.accept = false
 			w.excluded.menu[2].fn()
 			helpers.assert_eq(w.redraws, 1, "a refused write does not redraw")
+			helpers.assert_eq(w.errors, { i18n.get("dialog.bulk_toggle.save_failed") }, "it says that nothing was saved")
 		end)
 	end)
 

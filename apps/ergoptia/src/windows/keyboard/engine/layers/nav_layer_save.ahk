@@ -8,7 +8,7 @@
 ; without an error on every OS (keyboard/engine/layers/loader.ahk), is
 ; published atomically, and the driver reloads so NavLayer_Init registers the
 ; edited layer. The macOS and Linux drivers implement the same contract
-; through _shared/layouts/engine/layers/editor.lua.
+; through common/layouts/engine/layers/editor.lua.
 ;
 ; FEATURES & RATIONALE:
 ; 1. No window owns this save: the layout editor's « Apply the navigation
@@ -154,7 +154,7 @@ _NavLayerSave_Refused(Path, Detail) {
 /**
  * Saves a layer file, then applies it.
  * @param {Any} Text - The payload's text.
- * @param {string} SharedDir - The _shared folder.
+ * @param {string} SharedDir - The common folder.
  * @param {string} ConfigDir - The configuration folder.
  * @param {Func} ApplyFn - Applies the saved layer; returns false when refused.
  * @returns {Map} saved, path, errors and, once saved, applied.

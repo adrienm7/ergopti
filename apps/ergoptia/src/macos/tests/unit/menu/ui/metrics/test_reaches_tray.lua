@@ -60,7 +60,7 @@ local function metrics_parent_fixture(body)
 	for _, name in ipairs(names) do package.loaded[name] = saved[name] end
 	if not ok then error(detail,0) end
 end
-local metrics_parent_file = assert(io.open(helpers.driver_root() .. "../_shared/tests/corpus/menus/metrics_parent.json", "rb"))
+local metrics_parent_file = assert(io.open(helpers.driver_root() .. "../common/tests/corpus/menus/metrics_parent.json", "rb"))
 local metrics_parent_raw = metrics_parent_file:read("*a");metrics_parent_file:close()
 require("tests.lua.metrics.parent_contract").register(helpers, metrics_parent_fixture,
 	assert(require("core.fs.adapters.json_codec").decode(metrics_parent_raw)), "hs")

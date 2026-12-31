@@ -152,6 +152,30 @@ H.describe("statistics settings restore, continued", function()
 		end, bare)
 	end)
 
+	H.it("a surface whose settings a restore leaves out keeps what it shows (scope-untouched)", function()
+		with_scope(function(W)
+			local real = require("menu.engine.manifest_reader")
+			-- The manifest can keep a setting out of a restore, as it does the consent.
+			local manifest = setmetatable({ scope_plan = function(...)
+				local plan, kept = real.scope_plan(...), {}
+				for _, row in ipairs(plan.operations) do
+					if not row.key:find("^wpm_") then kept[#kept + 1] = row end
+				end
+				plan.operations = kept
+				return plan
+			end }, { __index = real })
+			World.with({ ["menu.engine.manifest_reader"] = manifest }, FRESH, function()
+				local scope = require("metrics.engine.scope")
+				H.assert_eq(scope.new({ path = W.path, backup_path = W.backup, collector = W.collector,
+					widget = W.widget, readout = W.readout }).apply("recommended"), true)
+			end)
+			H.assert_eq(W.collector.applied[2].private_filter_enabled, true)
+			H.assert_eq(W.widget.applied[1], { running = true, shown = true, use_source_colors = false,
+				graph = false, history = {} })
+			H.assert_eq(W.readout.applied[1], { running = true, use_colors = false, presentation = { icon = "i" } })
+		end, "[metrics]\nprivate_filter_enabled = false\n")
+	end)
+
 	for _, case in ipairs({ { "collector", 1 }, { "widget", 1 }, { "readout", 1 }, { "collector", 2 } }) do
 		local name, call = case[1], case[2]
 		H.it("a refusal by the " .. name .. " (call " .. call .. ") puts everything back (scope-refused)", function()

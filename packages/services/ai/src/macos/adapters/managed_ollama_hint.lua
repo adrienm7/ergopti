@@ -54,12 +54,12 @@ local function snapshot(directory, driver)
 	local paths = {
 		directory .. "/.ergopti-managed-runtime.json",
 		directory .. "/ollama",
-		driver .. "/../_shared/ai/data/managed_ollama_runtime.json",
-		driver .. "/../_shared/ai/data/managed_ollama_release.json",
-		driver .. "/../_shared/ai/data/managed_ollama_bootstrap.json",
+		driver .. "/../common/ai/data/managed_ollama_runtime.json",
+		driver .. "/../common/ai/data/managed_ollama_release.json",
+		driver .. "/../common/ai/data/managed_ollama_bootstrap.json",
 		driver .. "/ai/engine/network-retry.sh",
 		driver .. "/ai/engine/ollama/managed_ollama_hint.py",
-		driver .. "/../_shared/core/network/data/bootstrap_retry.json",
+		driver .. "/../common/core/network/data/bootstrap_retry.json",
 	}
 	local fields = { directory, driver }
 	for _, path in ipairs(paths) do

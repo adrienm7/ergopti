@@ -1,4 +1,4 @@
-// _shared/ui/metrics_chart_values.js
+// common/ui/metrics_chart_values.js
 
 // ==============================================================================
 // MODULE: Metrics chart values
@@ -94,7 +94,7 @@
 		var strings = window._i18n_strings || {};
 		if (strings[SUMMARY_KEY]) summary.textContent = strings[SUMMARY_KEY];
 		details.appendChild(summary);
-		(canvas.closest('figure, section') || canvas.parentElement).appendChild(details);
+		canvas.closest('figure, section').appendChild(details);
 		canvas.__ergoptiChartValues = details;
 		canvas.setAttribute('data-keyboard-equivalent', '#' + summary.id);
 		return details;

@@ -241,11 +241,6 @@ _Updater_PublishOneClickRelease(Release, Request) {
 }
 
 _Updater_ActivateCachedRelease(Release, Request) {
-	; The self-update transaction still stops at a pause (its staging monitor,
-	; completion and swap), so an install asked while paused is refused visibly
-	; rather than started and cancelled (UPD-2 leaves installs to a follow-up).
-	if A_IsSuspended
-		return _Updater_RefuseInstallWhileSuspended()
 	if !_Updater_RequestMayPublish(Request)
 		return false
 	if !Updater_DownloadAndInstall(Release, Request)
@@ -332,7 +327,7 @@ _Updater_ReleaseNotesUrl() {
 	return "https://" . RELEASE_NOTES_VHOST . "/ui/release_notes/index.html?cb=" . A_TickCount
 }
 
-; Loads the shared release-notes page (_shared/ui/release_notes/) into a
+; Loads the shared release-notes page (common/ui/release_notes/) into a
 ; WebView2 controller: the same section splitter and DOM-only Markdown renderer
 ; as the Versions window, showing the release's changelog only. Returns the
 ; link bridge subscription, which the caller keeps with the controller and

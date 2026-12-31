@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Studio Hotstrings Ports (macOS)
 --- DESCRIPTION:
---- Wires the shared Studio hotstrings read (_shared/hotstrings/engine/
+--- Wires the shared Studio hotstrings read (common/hotstrings/engine/
 --- studio_hotstrings.lua) to this driver's own state: the expander's group and
 --- section gates, the personal files it loaded (personal_hotstrings.lua), the
 --- shared TOML reader it loads them with, its end characters and its cascade
@@ -66,7 +66,13 @@ function M.ports(deps)
 			end
 			return sources
 		end,
-		parse = function(path) return reader.parse(path) end,
+		-- Every source here is personal: a damaged line costs only itself.
+		parse = function(path)
+			local document, committed = reader.parse(path)
+			local whole = committed == true and document or nil
+			local _, readable, found = require("hotstrings.engine.catalogue.damaged_files").registered(path, whole)
+			return readable, found
+		end,
 		terminators = {
 			defs = function() return keymap.get_terminator_defs() end,
 			enabled = function(key) return keymap.is_terminator_enabled(key) end,

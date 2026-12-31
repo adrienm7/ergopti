@@ -140,7 +140,7 @@ public class LeftAloneTest extends Bench {
 	@Test
 	public void anEmojiForcesNoSpace() throws Exception {
 		open();
-		for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(50);
+		pictured();
 		for (String[] next : new String[][] {
 			{ ".", "." },
 			{ " ", " " },

@@ -136,12 +136,12 @@ Test("hotstring files: a damaged line hides no other preview (broken-entries)", 
 
 ; The log says that one is missing, and never what the user wrote.
 _TLBE_Told(Folder) {
-	Said(Line) => _TFRB_Logged("TomlLoader", () => _TLBE_Load(Folder, "[one]`n" . Line . "`n", "section"))
+	Said(Line) => _TFRB_Logged("PersonalHotstrings", () => _TLBE_Load(Folder, "[one]`n" . Line . "`n", "section"))
 	for Line in ['x = { output = "secret\uD800" }', 'x = { output = "secret", output = "b", conflicts = ["de"] }'] {
 		Told := 0
 		for Entry in Said(Line) {
 			AssertFalse(InStr(Entry, "secret"), "the text stays private")
-			Told += InStr(Entry, "one hotstring is left out") > 0
+			Told += InStr(Entry, "Line(s) 2 of a hotstring file cannot be read") > 0
 		}
 		AssertEqual(1, Told, "said once: " . Line)
 	}

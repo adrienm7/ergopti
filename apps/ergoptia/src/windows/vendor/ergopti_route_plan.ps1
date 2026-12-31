@@ -16,8 +16,8 @@
 #    is refused, because its route is unknown and a guess may leak it.
 # 3. Refusals are a closed enum; neither a URL nor a relay address ever
 #    appears in a reason.
-# 4. The Lua (_shared/core/network/engine/route_plan.lua), Go and shell twins answer
-#    the same vectors (_shared/tests/corpus/network/route_plan_vectors.json),
+# 4. The Lua (common/core/network/engine/route_plan.lua), Go and shell twins answer
+#    the same vectors (common/tests/corpus/network/route_plan_vectors.json),
 #    replayed here by tools/test/test-windows-route-plan.cjs.
 # 5. Windows PowerShell 5.1 syntax only: the driver runs on the stock host.
 # 6. The owned daemon's PAC list is walked like a browser, as on Linux: a relay
@@ -169,7 +169,6 @@ function Resolve-ErgoptiRoutePlanRedirect {
 	if ($Url -isnot [string] -or $Url -cmatch '[\x00-\x1F\x7F\s\\]') { return $Refused }
 	if ($Url -cnotmatch '^https://([^/?#]*)') { return $Refused }
 	$Authority = ($Matches[1] -replace '^.*@', '') -replace ':[0-9]+$', ''
-	if ($Authority -ceq '') { return $Refused }
 	$HostName = ConvertTo-ErgoptiRoutePlanHost $Authority
 	if ($null -eq $HostName) { return $Refused }
 	if (-not $Plan.Hosts.ContainsKey($HostName)) {
@@ -209,7 +208,6 @@ function Get-ErgoptiOwnedProxyEnvironment {
 		[Parameter(Mandatory = $true)][scriptblock]$Resolve,
 		[Parameter(Mandatory = $true)][scriptblock]$ReadEnvironment,
 		[Parameter(Mandatory = $true)][scriptblock]$Probe)
-	if ($Origins.Count -eq 0) { return @{ Ok = $false; Reason = $script:ErgoptiRoutePlanEmpty } }
 	$Entries = New-Object System.Collections.ArrayList
 	$OverrideDirect = $false
 	foreach ($Origin in $Origins) {
@@ -388,7 +386,7 @@ function Read-ErgoptiRelayProbe {
 		$Reason = $Matches[1]
 		$Known = @($Contract.refusals.PSObject.Properties | ForEach-Object { $_.Name })
 		if (($ExitCode -ne $Exits.refused -and $ExitCode -ne $Exits.invalid_arguments) -or
-			$Known -cnotcontains $Reason -or $Reason -ceq 'relay_unavailable') { return $Unavailable }
+			$Known -cnotcontains $Reason) { return $Unavailable }
 		return @{ Status = 'refused'; Reason = $Reason }
 	}
 	return $Unavailable

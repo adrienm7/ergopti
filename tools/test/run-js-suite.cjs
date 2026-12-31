@@ -119,6 +119,10 @@ const CHECKS =
 					: CHECK_IDS,
 				process.platform
 			);
+// The checks asked for by name that only another system runs: said, never passed.
+const LEFT_OUT = inventory.checks.filter(
+	({ id }) => CHECK_IDS?.includes(id) && !CHECKS.some((check) => check.id === id)
+);
 if (LIST_FEATURES) {
 	console.log(
 		JSON.stringify({
@@ -178,7 +182,7 @@ function runSuite() {
 
 	/** Append before proceeding so interruption retains completed work and the active check. */
 	function recordTiming(record) {
-		fs.appendFileSync(timingPath, JSON.stringify(record) + '\n', { encoding: 'utf8', mode: 0o600 });
+		fs.appendFileSync(timingPath, JSON.stringify(record) + '\n', { mode: 0o600 });
 	}
 
 	recordTiming({
@@ -194,20 +198,17 @@ function runSuite() {
 		architecture: process.arch,
 		node_version: process.version,
 		// This identifies a CI invocation, not a claim that a local working tree is clean.
-		ci_source_sha: /^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA || '')
-			? process.env.GITHUB_SHA
-			: null,
-		ci_run_id: /^[1-9][0-9]*$/.test(process.env.GITHUB_RUN_ID || '')
-			? process.env.GITHUB_RUN_ID
-			: null,
-		ci_run_attempt: /^[1-9][0-9]*$/.test(process.env.GITHUB_RUN_ATTEMPT || '')
+		ci_source_sha: /^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA) ? process.env.GITHUB_SHA : null,
+		ci_run_id: /^[1-9][0-9]*$/.test(process.env.GITHUB_RUN_ID) ? process.env.GITHUB_RUN_ID : null,
+		ci_run_attempt: /^[1-9][0-9]*$/.test(process.env.GITHUB_RUN_ATTEMPT)
 			? process.env.GITHUB_RUN_ATTEMPT
 			: null
 	});
 
 	console.log('\nErgopti+ JS validation suite' + (FULL ? ' (full)' : '') + '\n' + '='.repeat(50));
 	console.log(`Timing journal: ${timingPath}\n`);
-
+	for (const { name, platforms } of LEFT_OUT)
+		console.log(`  NOT EXECUTED on this host — ${name} (runs on ${platforms.join(', ')})`);
 	const results = [];
 	if (JOBS > 1) {
 		const units = checks.map((check, index) => ({
@@ -244,7 +245,7 @@ function runSuite() {
 				shell: plan.shell
 			});
 		} catch (error) {
-			r = { status: null, error, spawnThrew: true, stderr: error?.stack || String(error) };
+			r = { status: null, error, spawnThrew: true, stderr: error.stack };
 		}
 		settle(check, ordinal, r, milliseconds(performance.now() - checkStartedAt));
 	}
@@ -303,7 +304,7 @@ function runSuite() {
 				child.stdin.on('error', () => {});
 				child.stdin.end();
 			} catch (error) {
-				done({ status: null, error, spawnThrew: true, stderr: error?.stack || String(error) });
+				done({ status: null, error, spawnThrew: true, stderr: error.stack });
 			}
 		});
 	}
@@ -313,7 +314,7 @@ function runSuite() {
 	 * passes, and returns those naming a case that did not run.
 	 */
 	function printMarkedLines(stdout) {
-		const lines = String(stdout || '').split(/\r?\n/);
+		const lines = String(stdout).split(/\r?\n/);
 		// A local host may lack a capability a case needs; name it so a PASS here
 		// never reads as having executed that case.
 		const notExecuted = lines.filter((line) => line.startsWith(SKIP_PREFIX));
@@ -395,6 +396,10 @@ function runSuite() {
 			for (const r of notExecuted) console.log(`  - ${r.name} (${r.repro})`);
 			console.log('');
 		}
+		if (results.length === 0) {
+			console.log('No JS check ran on this host.\n');
+			process.exit(0);
+		}
 		if (failed.length === 0) {
 			console.log(`✅  All ${results.length} JS check(s) passed.`);
 			if (!FULL)
@@ -416,7 +421,8 @@ function runSuite() {
 		if (process.env?.GITHUB_ACTIONS === 'true') {
 			// Check names remain available through the API when archived log access
 			// fails. Never copy command output, URLs or native receipts here.
-			const name = f.name.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+			// The inventory refuses a name of several lines.
+			const name = f.name.replace(/%/g, '%25');
 			console.log(`::error title=Shared validation check failed::${name}`);
 		}
 		console.log(`  ✗ ${f.name}`);
@@ -452,7 +458,7 @@ function runSuite() {
 		for (const stream of ['stdout', 'stderr']) {
 			const file = stream + '.txt';
 			const destination = path.join(directory, file);
-			fs.writeFileSync(destination, f[stream], { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+			fs.writeFileSync(destination, f[stream], { mode: 0o600 });
 			streams[stream] = { file, captured_utf8_bytes: fs.statSync(destination).size };
 		}
 		// Publish metadata last: a failed write must not advertise a complete retained capture.
@@ -477,8 +483,6 @@ function runSuite() {
 			}
 		};
 		fs.writeFileSync(path.join(directory, 'receipt.json'), JSON.stringify(receipt) + '\n', {
-			encoding: 'utf8',
-			flag: 'wx',
 			mode: 0o600
 		});
 		console.log('    Captured failure output: ' + directory);

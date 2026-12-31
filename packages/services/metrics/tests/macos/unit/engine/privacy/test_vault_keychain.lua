@@ -105,6 +105,19 @@ helpers.describe("the device key", function()
 		end)
 	end)
 
+	helpers.it("closes the vault once the Keychain, asked again, no longer gives it", function()
+		with_vault(function(world, Vault)
+			world.open()
+			assert(world.provision().ok)
+			assert(Vault.keyring().create())
+			world.keychain.refusal = "denied"
+			local answer
+			Vault.reload(function(...) answer = { ... } end, true)
+			world.keychain.flush()
+			helpers.assert_eq(answer, { "locked", "the Keychain refused the device key (denied)" })
+		end)
+	end)
+
 	helpers.it("is not stored without a random source", function()
 		with_vault(function(world)
 			world.open()
@@ -251,6 +264,27 @@ helpers.describe("the vault files", function()
 			helpers.assert_nil(Vault.keyring())
 			world.open()
 			helpers.assert_eq(pcall(world.open), false)
+		end)
+	end)
+end)
+
+helpers.describe("a vault of another Mac, here without its key", function()
+	helpers.it("still asks for the recovery code after the Keychain refused a new key", function()
+		with_vault(function(world, Vault)
+			world.open()
+			assert(world.provision().ok)
+			assert(Vault.keyring().create())
+			-- Another Mac of the same synced folder: the vault file, no key here
+			Vault._reset_for_test()
+			world.keychain.items = {}
+			world.open()
+			world.keychain.flush()
+			helpers.assert_eq(world.settled[1], { state = "locked", reason = "needs-recovery" })
+			world.keychain.store_refusal = "denied"
+			helpers.assert_eq(world.provision(true).ok, false)
+			local state, reason
+			Vault.reload(function(...) state, reason = ... end, false)
+			helpers.assert_eq({ state, reason }, { "locked", "needs-recovery" })
 		end)
 	end)
 end)

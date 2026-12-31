@@ -4,7 +4,7 @@
 --- MODULE: Ledger Rewrite Files (Hammerspoon)
 --- DESCRIPTION:
 --- The file ports of the shared ledger rewrite
---- (_shared/metrics/engine/journal/ledger_rewrite.lua) over this Mac's data.sql:
+--- (common/metrics/engine/journal/ledger_rewrite.lua) over this Mac's data.sql:
 --- bounded reads of the ledger, verified writes into the stage beside it, a
 --- flush to disk that does not hold the run loop, and the final replacement.
 ---
@@ -18,11 +18,8 @@
 
 local M = {}
 
-local Logger = require("core.logger.engine.logger")
 local LedgerAppend = require("core.fs.adapters.ledger_append")
 local ShellRunner = require("core.process.adapters.shell_runner")
-
-local LOG = "core.fs.adapters.ledger_rewrite_files"
 
 --- Suffix of the stage, the one the Windows rewrite uses.
 M.STAGE_SUFFIX = ".migrating"

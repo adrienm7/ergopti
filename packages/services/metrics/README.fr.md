@@ -12,7 +12,7 @@ est enregistré ni envoyé.
 
 ## Rôle
 
-<!-- translates: 76346e9a732b -->
+<!-- translates: 58f38fbdb015 -->
 
 Les applications macOS et Linux enregistrent ce que tape l’utilisateur et les applications dont il se sert dans
 une seule base locale, keystats. Les tableaux de bord des statistiques et le widget de vitesse de frappe les
@@ -28,7 +28,7 @@ système. Celle de Windows est un moteur AutoHotkey à part entière, qui lit le
 Les menus des statistiques, le widget et les tableaux de bord sont des vues : ils restent dans l’application.
 
 L’application lit encore ces fichiers à leurs anciens chemins dans son arborescence partagée. Ce sont
-`_shared/metrics/engine/`, `_shared/metrics/data/`, cinq scripts `_shared/ui/metrics_*.js` et les dossiers
+`common/metrics/engine/`, `common/metrics/data/`, cinq scripts `common/ui/metrics_*.js` et les dossiers
 `metrics/engine/` et `metrics/adapters/` de chaque pilote. Tous sont des montages générés à partir de ce paquet
 (`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Les modifications se font ici,
 jamais dans le montage, que `npm run gen` et le hook pre-commit réécrivent. Les fichiers Lua gardent leur en-tête
@@ -112,7 +112,7 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 
 ## Tests
 
-<!-- translates: 006bef8d9daf -->
+<!-- translates: 053450b52a5e -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -122,7 +122,7 @@ npm run test:metrics-shared-purity
 
 Le comportement du moteur est testé par les pilotes qui l’exécutent. Ceux de macOS et de Linux ont chacun leur
 suite Lua (`lua tests/run.lua` dans le dossier du pilote), et les trois pilotes rejouent des cas partagés. Ces cas se
-trouvent dans `tests/common/unit/` et, pour certains, encore dans le dossier `_shared/tests/` de l’application
+trouvent dans `tests/common/unit/` et, pour certains, encore dans le dossier `common/tests/` de l’application
 (`lua/metrics/`, `corpus/keystats/`). Il faut Lua 5.4 ou LuaJIT, ainsi que l’outil en ligne de commande de SQLite pour
 les tests de la base.
 
@@ -141,7 +141,7 @@ les tests de la base.
 
 ## Enregistreur web
 
-<!-- translates: ddb7588adbdb -->
+<!-- translates: f110e3a132f1 -->
 
 L’émulation du site enregistre ce que tape un visiteur avec les mêmes mesures que celles d’un pilote. Une session
 simulée montre donc la vitesse, les corrections et l’analyse de la disposition que montrerait l’application. Elle repose
@@ -163,7 +163,7 @@ L’enregistreur réutilise ce qui existe, sans jamais le redéfinir :
   script classique, chargé après son `_generated/analysis_data.js`). L’enregistreur garde le texte de la page et lui
   confie tous les comptages.
 - `timings` : `RECORDER_TIMINGS` de `_generated/web/recorder_timings.js`, les durées de la section `[keystats]` de
-  `_shared/core/timing/data/constants.toml`, écrites par `node tools/build/gen-metrics-web-recorder-timings.cjs`.
+  `common/core/timing/data/constants.toml`, écrites par `node tools/build/gen-metrics-web-recorder-timings.cjs`.
 - `geometry` : la géométrie keyviz que dessine la page (`getGeometry('iso')`…) ; les champs `hand` et `finger` de
   chaque touche donnent les totaux par doigt.
 

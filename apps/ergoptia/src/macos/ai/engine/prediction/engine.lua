@@ -228,7 +228,7 @@ local chain_pending = false
 -- (llm.trigger.min_request_interval_ms, shared with Linux); an explicit request
 -- is never held. It is one value for every backend.
 local request_floor_sec = LLM_DEFAULTS.llm_min_request_interval
--- The debounce and rate-floor decisions (_shared/ai/engine/request_plan): this
+-- The debounce and rate-floor decisions (common/ai/engine/request_plan): this
 -- engine feeds the plan events and the clock, and owns the native timers and
 -- the backend calls. The plan also holds when the last request went out.
 local _plan = require("ai.engine.request_plan.debounce").new(function()

@@ -92,13 +92,6 @@
 	},
 	{
 		"file": "download_window/script.js",
-		"source": "if (titleEl) titleEl.textContent = title || kindTitle || _t('download_window.title');",
-		"mutator": "StringLiteral",
-		"replacement": "\"\"",
-		"reason": "kindTitle is never empty for a kind that passed the KIND_MODES guard, so this operand is unreachable"
-	},
-	{
-		"file": "download_window/script.js",
 		"source": "if (pct === null || pct === undefined) {",
 		"mutator": "LogicalOperator",
 		"replacement": "pct === null && pct === undefined",
@@ -131,27 +124,6 @@
 		"mutator": "ConditionalExpression",
 		"replacement": "false",
 		"reason": "an undefined limit passed on is replaced by the same HISTORY_LIMIT by the history itself"
-	},
-	{
-		"file": "error_dialog/script.js",
-		"source": "status.className = 'status ' + (kind || 'info');",
-		"mutator": "StringLiteral",
-		"replacement": "\"\"",
-		"reason": "`kind || 'info'` -> `kind || \"\"`: setStatus is private to the page and every call passes a non-empty kind."
-	},
-	{
-		"file": "error_dialog/script.js",
-		"source": "setStatus(t('healthcheck.status.missing'), 'info');",
-		"mutator": "StringLiteral",
-		"replacement": "\"\"",
-		"reason": "`'info'` argument -> `\"\"`: setStatus turns the empty kind back into 'info'."
-	},
-	{
-		"file": "error_dialog/script.js",
-		"source": "setStatus('', 'info');",
-		"mutator": "StringLiteral",
-		"replacement": "\"\"",
-		"reason": "`'info'` argument -> `\"\"`: the empty kind is turned back into info."
 	},
 	{
 		"file": "host_bridge.js",
@@ -631,13 +603,6 @@
 	},
 	{
 		"file": "markdown.js",
-		"source": "if (Object.prototype.hasOwnProperty.call(settings, name)) leveled[name] = settings[name];",
-		"mutator": "ConditionalExpression",
-		"replacement": "true",
-		"reason": "every caller passes a plain object literal, which has no inherited enumerable property for `for-in` to reach"
-	},
-	{
-		"file": "markdown.js",
 		"source": "if (/^h[1-6]$/i.test(child.tagName)) levels.push(Number(child.tagName.slice(1)));",
 		"mutator": "Regex",
 		"replacement": "/h[1-6]$/i",
@@ -852,13 +817,6 @@
 		"mutator": "ConditionalExpression",
 		"replacement": "true",
 		"reason": "runAction asks isDeletable again before it posts anything"
-	},
-	{
-		"file": "personal_info_editor/script.js",
-		"source": "(data.fields || []).forEach(function (f) {",
-		"mutator": "ArrayDeclaration",
-		"replacement": "[\"Stryker was here\"]",
-		"reason": "`data.fields || []` -> `data.fields || [\"Stryker was here\"]`: the line above has returned unless data.fields is an array, which is truthy, so the fallback is never read."
 	},
 	{
 		"file": "prompt_editor/script.js",
@@ -1587,20 +1545,6 @@
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "nameOf keeps the modifiers it knows only, and the filler is none"
-	},
-	{
-		"file": "keyboards_editor/script.js",
-		"source": "say = speaker({ os: next.platform, levels: next.levels, layers: {} }, () => []);",
-		"mutator": "ArrowFunction",
-		"replacement": "() => undefined",
-		"reason": "the page asks for key names only, never who opens a layer"
-	},
-	{
-		"file": "keyboards_editor/script.js",
-		"source": "say = speaker({ os: next.platform, levels: next.levels, layers: {} }, () => []);",
-		"mutator": "ArrayDeclaration",
-		"replacement": "[\"Stryker was here\"]",
-		"reason": "the page asks for key names only, never who opens a layer"
 	},
 	{
 		"file": "keyboards_editor/script.js",

@@ -88,44 +88,8 @@
 			"line": 50,
 			"column": 42,
 			"mutator": "EqualityOperator",
-			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));",
+			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : 1));",
 			"replacement": "a.char <= b.char",
-			"reason": "characters are map keys, so two entries never compare equal"
-		},
-		{
-			"file": "stats.js",
-			"line": 50,
-			"column": 65,
-			"mutator": "ConditionalExpression",
-			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));",
-			"replacement": "false",
-			"reason": "characters are map keys, so two entries never compare equal"
-		},
-		{
-			"file": "stats.js",
-			"line": 50,
-			"column": 65,
-			"mutator": "ConditionalExpression",
-			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));",
-			"replacement": "true",
-			"reason": "characters are map keys, so two entries never compare equal"
-		},
-		{
-			"file": "stats.js",
-			"line": 50,
-			"column": 65,
-			"mutator": "EqualityOperator",
-			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));",
-			"replacement": "a.char <= b.char",
-			"reason": "characters are map keys, so two entries never compare equal"
-		},
-		{
-			"file": "stats.js",
-			"line": 50,
-			"column": 65,
-			"mutator": "EqualityOperator",
-			"source": ".sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));",
-			"replacement": "a.char >= b.char",
 			"reason": "characters are map keys, so two entries never compare equal"
 		},
 		{
@@ -406,15 +370,6 @@
 			"source": "if (value === undefined || value === null || typeof value === 'object') return;",
 			"replacement": "false",
 			"reason": "no projected report field holds an object"
-		},
-		{
-			"file": "model.js",
-			"line": 1364,
-			"column": 24,
-			"mutator": "ArrayDeclaration",
-			"source": "(recent.events || []).forEach(function (event) {",
-			"replacement": "[\"Stryker was here\"]",
-			"reason": "fallback list: iterating one string instead of nothing reads undefined properties and changes nothing"
 		},
 		{
 			"file": "model.js",
@@ -895,42 +850,6 @@
 		},
 		{
 			"file": "page.js",
-			"line": 254,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (!scripts.has(src))",
-			"replacement": "true",
-			"reason": "each script is asked for once"
-		},
-		{
-			"file": "page.js",
-			"line": 259,
-			"column": 10,
-			"mutator": "ConditionalExpression",
-			"source": "if (!PAGE_BASE) {",
-			"replacement": "false",
-			"reason": "loadScript is never called without a page address"
-		},
-		{
-			"file": "page.js",
-			"line": 259,
-			"column": 22,
-			"mutator": "BlockStatement",
-			"source": "if (!PAGE_BASE) {",
-			"replacement": "{}",
-			"reason": "loadScript is never called without a page address"
-		},
-		{
-			"file": "page.js",
-			"line": 260,
-			"column": 24,
-			"mutator": "StringLiteral",
-			"source": "reject(new Error(`typing trainer: no address to load ${src} from`));",
-			"replacement": "``",
-			"reason": "loadScript is never called without a page address"
-		},
-		{
-			"file": "page.js",
 			"line": 318,
 			"column": 21,
 			"mutator": "EqualityOperator",
@@ -955,15 +874,6 @@
 			"source": "if (state.textId) $('tr-text-source').value = state.textId;",
 			"replacement": "true",
 			"reason": "without a text of the language the list is empty"
-		},
-		{
-			"file": "page.js",
-			"line": 605,
-			"column": 8,
-			"mutator": "ConditionalExpression",
-			"source": "if (!state.layout) return;",
-			"replacement": "false",
-			"reason": "the layout is set before this is first called"
 		},
 		{
 			"file": "page.js",
@@ -1009,24 +919,6 @@
 			"source": "if (state.ticking) clearInterval(state.ticking);",
 			"replacement": "true",
 			"reason": "clearing no interval does nothing"
-		},
-		{
-			"file": "page.js",
-			"line": 900,
-			"column": 8,
-			"mutator": "ConditionalExpression",
-			"source": "if (expected === null) return null;",
-			"replacement": "false",
-			"reason": "accepted characters are typable, and textContent = null shows nothing"
-		},
-		{
-			"file": "page.js",
-			"line": 904,
-			"column": 8,
-			"mutator": "ConditionalExpression",
-			"source": "if (typed === undefined) return null;",
-			"replacement": "false",
-			"reason": "accepted characters are typable, and textContent = null shows nothing"
 		},
 		{
 			"file": "page.js",
@@ -1570,25 +1462,7 @@
 		},
 		{
 			"file": "release_body.js",
-			"line": 211,
-			"column": 23,
-			"mutator": "EqualityOperator",
-			"source": "for (var i = start; i >= 0; i--) if (!BLANK.test(lines[i])) return i;",
-			"replacement": "i > 0",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 212,
-			"column": 10,
-			"mutator": "UnaryOperator",
-			"source": "return -1;",
-			"replacement": "+1",
-			"reason": "differential run of 6000 generated inputs against the original gives the same output; boundary and guard already covered by the next test"
-		},
-		{
-			"file": "release_body.js",
-			"line": 225,
+			"line": 226,
 			"column": 10,
 			"mutator": "ConditionalExpression",
 			"source": "while (start < end && (BLANK.test(lines[start]) || THEMATIC_BREAK.test(lines[start]))) start++;",
@@ -1597,7 +1471,7 @@
 		},
 		{
 			"file": "release_body.js",
-			"line": 225,
+			"line": 226,
 			"column": 10,
 			"mutator": "EqualityOperator",
 			"source": "while (start < end && (BLANK.test(lines[start]) || THEMATIC_BREAK.test(lines[start]))) start++;",
@@ -1606,7 +1480,7 @@
 		},
 		{
 			"file": "release_body.js",
-			"line": 226,
+			"line": 227,
 			"column": 10,
 			"mutator": "ConditionalExpression",
 			"source": "while (end > start && (BLANK.test(lines[end - 1]) || THEMATIC_BREAK.test(lines[end - 1])))",
@@ -1615,7 +1489,7 @@
 		},
 		{
 			"file": "release_body.js",
-			"line": 226,
+			"line": 227,
 			"column": 10,
 			"mutator": "EqualityOperator",
 			"source": "while (end > start && (BLANK.test(lines[end - 1]) || THEMATIC_BREAK.test(lines[end - 1])))",

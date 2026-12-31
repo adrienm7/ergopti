@@ -353,7 +353,7 @@ helpers.describe("Config: the Tap-Holds feature switch", function()
 		local state = Config.build_default_state({}, {})
 		helpers.assert_eq(state.tap_holds_enabled, false, "a fresh install leaves Tap-Holds off")
 		state.tap_holds_enabled = true
-		-- The switch is a config.toml row (_shared/tap_hold/data/SCHEMA.md).
+		-- The switch is a config.toml row (common/tap_hold/data/SCHEMA.md).
 		helpers.assert_eq(row_value(config_rows_of(state), "tap_holds", "enabled"), true)
 
 		for _, case in ipairs({ { stored = false, expected = false }, { stored = true, expected = true }, { expected = false } }) do
@@ -377,7 +377,7 @@ helpers.describe("Config: the key-combinations switch", function()
 	helpers.it("persists [mod_combos] enabled when set and leaves it absent otherwise", function()
 		local state = Config.build_default_state({}, {})
 		helpers.assert_nil(state.mod_combos_enabled, "a fresh install leaves the switch absent")
-		-- [mod_combos] is a config.toml section (_shared/tap_hold/data/SCHEMA.md).
+		-- [mod_combos] is a config.toml section (common/tap_hold/data/SCHEMA.md).
 		local rows = config_rows_of(state)
 		helpers.assert_true(type(rows) == "table", "the save reaches the config.toml rows")
 		helpers.assert_nil(row_value(rows, "mod_combos", "enabled"), "an inherited switch is not written")

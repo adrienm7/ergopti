@@ -473,3 +473,19 @@ helpers.describe("focus source: the line of the desktop's own script", function(
 		end)
 	end)
 end)
+
+helpers.describe("focus source: output that comes after the end", function()
+	helpers.it("(wayland-desktop-focus) is not even decoded", function()
+		for name, ending in pairs({ stopped = function(source) source.stop() end, failed = function(_, worker) worker.say("broken\n") end }) do
+			local worker, decoded = fake_worker(), 0
+			local source = Focus.new({ family = "kde", start_process = worker.start,
+				command = function() return "/bin/lua", { "worker.lua" }, "/driver" end,
+				decode = function() decoded = decoded + 1; return nil end })
+			source.start()
+			ending(source, worker)
+			local before = decoded
+			worker.say(READY)
+			helpers.assert_eq({ decoded, source.status() }, { before, name }, name)
+		end
+	end)
+end)

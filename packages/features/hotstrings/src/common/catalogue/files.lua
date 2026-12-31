@@ -1,10 +1,10 @@
---- _shared/hotstrings/engine/catalogue/files.lua
+--- common/hotstrings/engine/catalogue/files.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Catalogue Files (Shared)
 --- DESCRIPTION:
 --- The one rule that tells a hotstring category file from the metadata stored
---- beside it in _shared/hotstrings/data/catalogue/.
+--- beside it in common/hotstrings/data/catalogue/.
 ---
 --- WHY THIS IS SHARED:
 --- Both Lua drivers discover categories by listing that directory. Two files in

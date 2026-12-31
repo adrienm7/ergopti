@@ -27,3 +27,6 @@
 #Include api_entries/test_apikill_edges.ahk
 #Include api_entries/test_apisurv_ids.ahk
 #Include api_entries/test_apisurv_page.ahk
+#Include api_entries/test_api_probe_promises.ahk
+#Include api_entries/test_entry_id_case.ahk
+#Include api_entries/test_owner_fences.ahk

@@ -154,6 +154,17 @@ test('a text is read without its byte order mark, by the rules of its entry', ()
 	);
 });
 
+test('each kind of prose and each format of a text is read', () => {
+	const api = codegen({ files: { [abs('fr/c.txt')]: '1\tun\tone\n2\tdeux\ttwo\n' } });
+	const whole = api.corpusText(corpus());
+	for (const kind of ['literature', 'encyclopedia', 'news', 'sentences', 'words'])
+		assert.equal(api.corpusText(corpus({ kind })), whole, kind);
+	for (const format of ['text', 'word_frequencies', 'count_table'])
+		assert.equal(api.corpusText(corpus({ format })), whole, format);
+	// Columns count from zero.
+	assert.equal(api.corpusText(corpus({ format: 'tsv', tsv_text_column: 1 })), 'un\ndeux');
+});
+
 test('an unknown kind or format, or code in a natural language, is refused', () => {
 	const api = codegen({ files: { [abs('fr/c.txt')]: 'x' } });
 	assert.throws(() => api.corpusText(corpus({ kind: 'poem' })), /c has kind poem/);
@@ -216,6 +227,13 @@ test('counts without line breaks carry no break or scorer table', () => {
 	);
 	assert.equal(Object.hasOwn(tables, 'breaks'), false);
 	assert.equal(Object.hasOwn(tables, 'analysers'), false);
+});
+
+test('a text the engine finds no word in declares no words', () => {
+	const engine = { ...fakeEngine(false), wordsFromText: () => null };
+	const { tables } = codegen({ files: FILES }).countCorpus(engine, fakeScores(), corpus());
+	assert.equal(Object.hasOwn(tables, 'words'), false);
+	assert.equal(tables.chars.c, 3);
 });
 
 test('a word list and a count table are counted by their own readers', () => {

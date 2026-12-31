@@ -7,7 +7,7 @@
  * The WebView windows of Ergopti+ that app-windows-accessibility.playwright.cjs
  * scans and walks, each with the fake host that fills it. One entry per
  * window:
- *   id     — the page's folder under _shared/ui/ and its apps.manifest.json key
+ *   id     — the page's folder under common/ui/ and its apps.manifest.json key
  *            (the window's size comes from there);
  *   size   — only for a pane with no window of its own: { width, height };
  *   seed   — optional { script, arg } run before the page's scripts, the

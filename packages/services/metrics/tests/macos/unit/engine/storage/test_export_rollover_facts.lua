@@ -146,8 +146,9 @@ helpers.describe("app category names", function()
 		for raw, label in pairs({
 			["public.app-category.social-networking"] = "app_category.social",
 			["public.app-category.developer-tools"] = "app_category.development",
-			["public.app-category.health-fitness"] = "app_category.health",
-			["public.app-category.board-games"] = "Board games",
+			["public.app-category.healthcare-fitness"] = "app_category.health",
+			["public.app-category.board-games"] = "app_category.games",
+			["public.app-category.garden-tools"] = "Garden tools",
 		}) do
 			local Module = categories({ LSApplicationCategoryType = raw }, "/Applications/A.app")
 			helpers.assert_eq(Module.get_native_app_category("A"), label)

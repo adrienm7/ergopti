@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: Keyboard Map Snapshot
 ; DESCRIPTION:
-; Builds the snapshot « My keyboard » draws (_shared/ui/keyboard_map/model.js
+; Builds the snapshot « My keyboard » draws (common/ui/keyboard_map/model.js
 ; describes its rows): the Windows twin of
-; _shared/keyboard/engine/keyboard_map.lua, held to it by one corpus
-; (_shared/tests/corpus/keyboard_map/snapshots.json). The window hands over
+; common/keyboard/engine/keyboard_map.lua, held to it by one corpus
+; (common/tests/corpus/keyboard_map/snapshots.json). The window hands over
 ; what the engines hold in memory, one call per setting; nothing here reads a
 ; file, so the window shows what runs and not what a file says.
 ;

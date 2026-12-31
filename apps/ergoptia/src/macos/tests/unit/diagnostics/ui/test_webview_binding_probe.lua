@@ -89,7 +89,7 @@ helpers.describe("webview binding probe healthy run", function()
 		helpers.assert_eq(table.concat(kinds, ","), "initial-a,stale-a,current-b,current-b-after-a-gc")
 		no_leftover(world)
 		helpers.assert_eq(world.env.package.path, World.ROOT .. "/macos/?.lua;" .. World.ROOT
-			.. "/macos/?/init.lua;" .. World.ROOT .. "/_shared/?.lua;" .. World.ROOT .. "/_shared/?/init.lua;kept")
+			.. "/macos/?/init.lua;" .. World.ROOT .. "/common/?.lua;" .. World.ROOT .. "/common/?/init.lua;kept")
 		helpers.assert_eq(flat(world.privacy), flat({ "redaction policy" }))
 		helpers.assert_not_nil(world.env.ERGOPTI_WEBVIEW_BINDING_PROBE)
 	end)

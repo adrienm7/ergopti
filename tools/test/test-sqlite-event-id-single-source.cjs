@@ -19,7 +19,7 @@ const { scriptTokens, stripComments } = require('../lib/drivers/script-source.cj
 
 const root = path.resolve(__dirname, '../../apps/ergoptia/src');
 const policy = stripComments(
-	fs.readFileSync(path.join(root, '_shared/core/fs/engine/sqlite/event_id_policy.lua'), 'utf8'),
+	fs.readFileSync(path.join(root, 'common/core/fs/engine/sqlite/event_id_policy.lua'), 'utf8'),
 	'.lua'
 );
 assert.match(policy, /M\.MAX_EXACT_LUA_CURSOR\s*=\s*2\s*\^\s*53\s*-\s*1/);

@@ -34,8 +34,12 @@ public class OldestTest extends Bench {
 				);
 			}
 		android.view.accessibility.AccessibilityNodeProvider n = v.getAccessibilityNodeProvider();
-		Assert.assertTrue(n.createAccessibilityNodeInfo(-1).getChildCount() > 40);
-		Assert.assertNotNull(n.createAccessibilityNodeInfo(3).getContentDescription());
+		int keys = n.createAccessibilityNodeInfo(-1).getChildCount();
+		Assert.assertTrue(keys > 40);
+		// Android 8 refuses an action whose number it kept for its own: each key is read, with all of its actions.
+		for (int key = 0; key < keys; key++) Assert.assertNotNull(
+			n.createAccessibilityNodeInfo(key).getContentDescription()
+		);
 	}
 
 	@Test

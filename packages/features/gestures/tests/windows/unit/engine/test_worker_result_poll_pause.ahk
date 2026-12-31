@@ -37,7 +37,16 @@ _WRPP_Case(Kind) {
 		AssertTrue(FileExist(Job["result"]) != "", "a paused poll must keep the published result")
 
 		Suspend(false)
-		Poll.Call(Epoch)
+		; The retry the paused poll armed comes while this one handles the files
+		Late := 0
+		Erase(Path) {
+			if !Late++
+				Poll.Call(Epoch)
+			try FileDelete(Path)
+			return true
+		}
+		StandIns_Run([FSDelete, {call: (This, Path) => Path == Job["result"] ? Erase(Path) : true}], () => Poll.Call(Epoch))
+		AssertEqual(1, Late, "the late poll came")
 		AssertEqual(1, Calls.Length, "positive control: the poll after the resume completes the job once")
 		AssertTrue(Calls[1], "the published success result reaches the callback")
 		AssertEqual(0, Job["pid"], "the completed job releases its worker")

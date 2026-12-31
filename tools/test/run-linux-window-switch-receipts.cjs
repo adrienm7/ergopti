@@ -17,7 +17,7 @@ const { spawn } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
 const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
-const LUA_PATH = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;';
+const LUA_PATH = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;';
 const UNRESOLVED = new Map();
 const FIXTURES = [
 	{ args: ['tests/hardware/core/run_native_fixture_family_receipts.py'], timeout: 30 },
@@ -60,11 +60,9 @@ async function run({
 		)
 			return;
 		try {
-			const accepted = entry.child.kill(cancellation) === true;
-			entry.signalDebt = accepted ? null : 'native-signal-refused';
-			if (accepted) entry.signalAccepted = true;
+			if (entry.child.kill(cancellation) === true) entry.signalAccepted = true;
 		} catch {
-			entry.signalDebt = 'native-signal-refused';
+			// A signal refused or lost is sent again by the retry of the fixture.
 		}
 	}
 	function cancel(kind) {
@@ -105,7 +103,6 @@ async function run({
 					child,
 					ready: false,
 					nativeClosed: false,
-					signalDebt: null,
 					signalAccepted: false,
 					settled: false
 				};

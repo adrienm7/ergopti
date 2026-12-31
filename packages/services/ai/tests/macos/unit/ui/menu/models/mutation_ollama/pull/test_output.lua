@@ -59,6 +59,12 @@ local function shows_the_last_printed_line()
 	})
 end
 
+local function shows_a_chunk_of_one_word()
+	for _, word in ipairs({ "pulling", "verifying", "mutated" }) do
+		shown({ { word } }, { "window.update(0, nil, nil, " .. word .. ")" })
+	end
+end
+
 local function ignores_trailing_blanks_and_blank()
 	shown({ { "text \t \n" } }, {
 		"window.update(0, nil, nil, text)",
@@ -107,6 +113,7 @@ end
 
 helpers.describe("Ollama manager: download terminal output", function()
 	helpers.it("shows the last printed line without its terminal codes", shows_the_last_printed_line)
+	helpers.it("shows a chunk made of one word, whatever the word", shows_a_chunk_of_one_word)
 	helpers.it("ignores trailing blanks and blank lines", ignores_trailing_blanks_and_blank)
 	helpers.it("shows nothing for an empty chunk", shows_nothing_for_an_empty)
 	helpers.it("keeps every chunk for the verdict", keeps_every_chunk_for_the_verdict)

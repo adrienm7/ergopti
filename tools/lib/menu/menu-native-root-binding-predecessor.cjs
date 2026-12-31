@@ -126,8 +126,8 @@ function nativeBadgeRootComposition(sources, manifest, platform) {
 		const functionAt = unit.tokens.findIndex(
 			(token, index) => index >= start && index < start + length && token.value === 'function'
 		);
+		// lex() refused every text whose blocks do not balance: this function has its end.
 		const end = unit.closes.get(functionAt);
-		if (end === undefined) return null;
 		let parameterEnd = functionAt + 1;
 		while (parameterEnd < end && unit.tokens[parameterEnd].value !== '(') parameterEnd++;
 		const parameterStart = parameterEnd;
@@ -149,7 +149,6 @@ function nativeBadgeRootComposition(sources, manifest, platform) {
 		return matches(unit, statement, 0).length === 1;
 	}
 	function writes(unit, name) {
-		if (!unit) return [];
 		const found = new Set();
 		for (let index = 0; index < unit.tokens.length; index++) {
 			const token = unit.tokens[index];
@@ -226,12 +225,12 @@ function nativeBadgeRootComposition(sources, manifest, platform) {
 		);
 	}
 	function bindingWrites(unit, name) {
-		if (!unit) return [];
+		/** The end of the innermost block around a place that is inside a function. */
 		function scopeEnd(at) {
 			const ends = [...unit.closes]
 				.filter(([start, end]) => start < at && at < end)
 				.map(([, end]) => end);
-			return ends.length ? Math.min(...ends) : unit.tokens.length;
+			return Math.min(...ends);
 		}
 		function innerBinding(at) {
 			for (let start = 0; start <= at; start++) {

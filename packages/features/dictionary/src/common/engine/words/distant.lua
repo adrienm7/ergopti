@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/distant.lua
+--- common/dictionary/engine/words/distant.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Words Two Mistakes Away (Shared)

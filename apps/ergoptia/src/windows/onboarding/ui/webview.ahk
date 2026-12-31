@@ -4,7 +4,7 @@
 ; MODULE: Onboarding / WebView2 Host
 ; DESCRIPTION:
 ; Renders the first-run wizard with an embedded WebView2 control that loads the
-; cross-driver frontend at _shared/ui/onboarding/ — the SAME HTML/JS/CSS the
+; cross-driver frontend at common/ui/onboarding/ — the SAME HTML/JS/CSS the
 ; macOS and Linux drivers use. It is the only renderer: without WebView2 the
 ; wizard cannot be shown, and the entry points say so instead of asking fewer
 ; questions in a second, native wizard.
@@ -27,7 +27,7 @@
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\availability.ahk
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\reading_preferences.ahk
 
-; The wizard's id in _shared/ui/apps.manifest.json, which sizes it.
+; The wizard's id in common/ui/apps.manifest.json, which sizes it.
 global ONBOARDING_APP_ID := "onboarding"
 
 ; Virtual host names mapped to local folders so the wizard loads from a stable
@@ -81,16 +81,17 @@ global _OnbWeb_SessionEpoch := 0
 ; =========================================
 ; ==============================================================
 
-; The wizard's size from _shared/ui/apps.manifest.json, as every driver reads
+; The wizard's size from common/ui/apps.manifest.json, as every driver reads
 ; it, bounded by the primary monitor's work area so the footer buttons stay on
 ; screen: the page scrolls its content instead.
+; @param Dpi {Integer} The screen's density, 96 at 100 %.
 ; @returns {Object} { w, h, min_w, min_h } in DPI-independent pixels.
-_OnbWeb_Geometry() {
+_OnbWeb_Geometry(Dpi := A_ScreenDPI) {
 	global _SharedDir, ONBOARDING_APP_ID
 	Apps := JsonParse(FileRead(_SharedDir . "\ui\apps.manifest.json", "UTF-8"))["apps"]
 	Entry := Apps[ONBOARDING_APP_ID]
 	MonitorGetWorkArea(MonitorGetPrimary(), &Left, &Top, &Right, &Bottom)
-	Scale := A_ScreenDPI / 96
+	Scale := Dpi / 96
 	W := Min(Entry["width"], Floor((Right - Left) / Scale))
 	H := Min(Entry["height"], Floor((Bottom - Top - SysGet(4) - 2 * SysGet(33)) / Scale))
 	return { w: W, h: H, min_w: Min(Entry["min_width"], W), min_h: Min(Entry["min_height"], H) }
@@ -131,7 +132,6 @@ _Onboarding_TryWeb() {
 		SessionEpoch := _OnbWeb_SessionEpoch
 		_OnbWeb_ResetDone := false
 		_OnbWeb_Ready := false
-		SavedQueue := _OnbWeb_Queue
 		_OnbWeb_Queue := []
 	} finally Critical(PreviousCritical)
 
@@ -531,7 +531,6 @@ _OnbWeb_PickConfigDir(Current, PickFn := Ui_DirSelect, EvalFn := _OnbWeb_Eval) {
 	if A_IsSuspended
 		return false
 	SessionEpoch := _OnbWeb_SessionEpoch
-	chosen := ""
 	try chosen := PickFn.Call("*" . Current, 3, t("dialog.config_folder.title"), t("dialog.config_folder.window_title"), 0)
 	catch as PickerError {
 		LoggerError("Onboarding", "Native configuration-folder selection failed: {1}", PickerError.Message)
@@ -846,7 +845,7 @@ _OnbWeb_SeedScript(Locale) {
 	return "window._i18n_locale=" . JsonStringLiteral(Locale) . ";" . ReadingPrefs_SeedScript()
 }
 
-; Returns the virtual-host URL for _shared/ui/onboarding/index.html. Served from
+; Returns the virtual-host URL for common/ui/onboarding/index.html. Served from
 ; a mapped origin (not file://) so the chrome.webview JS->AHK channel works.
 ; A per-launch cache-buster forces a fresh index.html each open (WebView2 caches
 ; virtual-host resources); index.html in turn references script.js/style.css with
@@ -919,7 +918,6 @@ _OnbWeb_Reset(ExpectedGui := unset, ExpectedEpoch := unset) {
 		SavedController := IsSet(_OnbWeb_Controller) ? _OnbWeb_Controller : 0
 		SavedWebView := IsSet(_OnbWeb_WebView) ? _OnbWeb_WebView : 0
 		SavedSubscription := IsSet(_OnbWeb_MsgSub) ? _OnbWeb_MsgSub : 0
-		SavedQueue := _OnbWeb_Queue
 		_OnbWeb_ResetDone := true
 		_OnbWeb_SessionEpoch += 1
 		_OnbWeb_Controller := unset

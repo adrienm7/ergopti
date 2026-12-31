@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Verifies that NEITHER keyboard_hook.lua NOR input_reader.lua contains
 --- hardcoded keycode→character layout tables. The single source is
---- _shared/layouts/data/keycodes/evdev.json, loaded by input_reader.lua and exposed
+--- common/layouts/data/keycodes/evdev.json, loaded by input_reader.lua and exposed
 --- via M.resolve_char(). keyboard_hook must delegate to it; input_reader must
 --- NOT fall back to inline tables on load failure.
 ---

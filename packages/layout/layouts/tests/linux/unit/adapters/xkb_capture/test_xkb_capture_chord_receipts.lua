@@ -89,6 +89,26 @@ local function key_event(capture) capture.process(42, 0) end
 -- =========================================
 -- =========================================
 
+local function replaced_owner()
+	helpers.it("refuses chords read from a capture that ended meanwhile", function()
+		for what, change in pairs({
+			cleared = function(capture) capture.clear() end,
+			["without a backend"] = function(capture) capture._reset_backend() end,
+			["reset where the desktop answers no more"] = function(capture, state)
+				state.answer.source_group = function() return nil, "no answer" end
+				helpers.assert_eq(capture.reset_state(), true)
+			end,
+		}) do
+			with_chords(function(capture, state)
+				state.on.chord_sources = function() change(capture, state) end
+				assert_refused(capture, request(), CHANGED, what)
+			end)
+		end
+	end)
+end
+
+helpers.describe("xkb_capture chords: an owner that ends", replaced_owner)
+
 local function requests()
 	helpers.it("reads each chord with the desktop's own locks", function()
 		with_chords(function(capture, state)

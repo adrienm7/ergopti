@@ -1,4 +1,4 @@
---- _shared/metrics/engine/wpm_widget_model.lua
+--- common/metrics/engine/wpm_widget_model.lua
 
 --- ==============================================================================
 --- MODULE: WPM Readouts — What To Draw (Shared)
@@ -9,7 +9,7 @@
 --- surface.
 ---
 --- FEATURES & RATIONALE:
---- 1. One canon, read and checked here. _shared/metrics/data/wpm_widget/constants.toml
+--- 1. One canon, read and checked here. common/metrics/data/wpm_widget/constants.toml
 ---    is validated key by key when it is loaded; a missing key refuses the
 ---    whole canon rather than drawing with a guess.
 --- 2. Pure. Every function takes the time and the stats it needs, so the whole
@@ -97,7 +97,7 @@ function M.validate(canon)
 			end
 			-- Every string the canon holds is a colour.
 			if kind == "string" and not value:match("^#%x%x%x%x%x%x$") then
-				return nil, string.format("[%s].%s is not a #RRGGBB colour", section, key)
+				return nil, string.format("[%s].%s is not a #RRGGBB color", section, key)
 			end
 		end
 	end
@@ -108,7 +108,7 @@ function M.validate(canon)
 		return nil, "[edit].min_scale must be positive and no greater than [edit].max_scale"
 	end
 	if edit.simulation_period_s <= 0 or edit.simulation_swing_wpm > edit.simulation_center_wpm then
-		return nil, "[edit] simulation needs a positive period and a swing no wider than its centre"
+		return nil, "[edit] simulation needs a positive period and a swing no wider than its center"
 	end
 	local dock = canon.dock
 	if dock.gap_margin < 0 or dock.min_width <= 0 or dock.max_gap_fraction <= 0 or dock.max_gap_fraction > 1 then
@@ -212,7 +212,7 @@ function M.active_source(stats, hold_s, now_s, canon)
 	return selected
 end
 
---- Reads the dictionary's [ledger] (_shared/dictionary/data/constants.toml):
+--- Reads the dictionary's [ledger] (common/dictionary/data/constants.toml):
 --- the category and the sections its outputs are recorded under.
 --- @param path string Path of the dictionary constants.
 --- @param decode function TOML text → table.
@@ -442,7 +442,6 @@ local function snap_to_parity(height, side)
 		low = (height - (low - 1) <= (low + 1) - height) and low - 1 or low + 1
 	end
 	local ceiling = side - 2
-	if (side - ceiling) % 2 ~= 0 then ceiling = ceiling - 1 end
 	return math.max((side % 2 == 0) and 2 or 1, math.min(low, ceiling))
 end
 

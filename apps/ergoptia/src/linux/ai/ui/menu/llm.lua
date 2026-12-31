@@ -392,13 +392,27 @@ local function _build_llm(ctx)
 		-- The applications the trigger never runs in: the submenu the other two drivers draw.
 		local AppRows = require("apps.ui.menu.exclusion_rows")
 		local exclusion_title = i18n_safe("menu.llm.exclude_from_ai")
+		--- Stores the list, or tells the user that nothing was saved.
+		local function set_exclusions(list)
+			if not ready() then return false end
+			-- The writer names a setting spelled twice itself; an older receipt says nothing of this click.
+			local Writer = require("core.text.engine.toml_codec.writer")
+			Writer.take_case_twin_notice()
+			if TriggerSettings.set_disabled_apps(list) then return true end
+			local named = Writer.take_case_twin_notice() ~= nil
+			local okay, notifier = pcall(require, "platform.system.notifier")
+			if not named and okay and type(notifier.send) == "function" then
+				pcall(notifier.send, i18n_safe("dialog.personal_info.save_failed_title"), { level = "error" })
+			end
+			return false
+		end
 		rows[#rows + 1] = {
 			label = AppRows.caption(#TriggerSettings.disabled_apps(),
 				{ none = "menu.llm.exclude_from_ai", counted = "menu.llm.disabled_in_label" }),
 			disabled = not ready() or nil,
 			items = AppRows.rows({
 				get = TriggerSettings.disabled_apps,
-				set = function(list) return ready() and TriggerSettings.set_disabled_apps(list) end,
+				set = set_exclusions,
 				current = type(llm.get_agent_last_app) == "function" and llm.get_agent_last_app or function() return nil end,
 				prompt = function(title, text, initial, hidden, choices, on_answer)
 					return TextPrompt.ask_async(title, plain_markup(text), initial, hidden, choices, on_answer)
@@ -415,7 +429,7 @@ local function _build_llm(ctx)
 		})
 		local child_rows = ManifestMenu.native_child_rows(rows)
 		if child_rows == nil then return nil end
-		return { items = child_rows, disabled = not enabled or nil }
+		return { items = child_rows }
 	end
 
 	providers["llm_profile"] = function()
@@ -601,6 +615,10 @@ local function _build_llm(ctx)
 			local AppOverrides = require("ai.engine.policy.app_profile_overrides")
 			local mapped = AppOverrides.rows(ProfileSettings.app_overrides())
 			local last = type(llm.get_agent_last_app) == "function" and llm.get_agent_last_app() or nil
+			local function override_saved(saved)
+				if saved == true then refresh() else SaveFailure.present(i18n_safe, show_error) end
+				return saved == true
+			end
 			local clear_rows = {}
 			for _, entry in ipairs(mapped) do
 				local app, profile_id = entry.app, entry.profile
@@ -609,18 +627,14 @@ local function _build_llm(ctx)
 					label = app .. "  →  " .. (profile and ProfileSettings.menu_label(profile, count) or profile_id),
 					action = function()
 						if not create_ready() then return false end
-						if ProfileSettings.clear_app_override(app) ~= true then return false end
-						refresh()
-						return true
+						return override_saved(ProfileSettings.clear_app_override(app))
 					end,
 				}
 			end
 			return ManifestMenu.template_rows("llm_profile_app_override_frame", {
 				[COMMAND.LLM_PROFILE_OVERRIDE_ACTIVE_APP] = function()
 					if not create_ready() or AppOverrides.normalize_app(last) == nil then return false end
-					if ProfileSettings.set_app_override(last, effective) ~= true then return false end
-					refresh()
-					return true
+					return override_saved(ProfileSettings.set_app_override(last, effective))
 				end,
 			}, {
 				["llm_profile_overrides_present"] = function() return #clear_rows > 0 end,
@@ -657,7 +671,7 @@ local function _build_llm(ctx)
 		return { {
 			label = string.format(i18n_safe("menu.profiles.profile_label_prefix"), effective_label),
 			items = rows,
-			disabled = not enabled or blocked ~= nil or nil,
+			disabled = enabled and blocked ~= nil or nil,
 			disabled_reason_key = enabled and blocked or nil,
 		} }
 	end
@@ -782,7 +796,7 @@ local function _build_llm(ctx)
 		})
 		local child_rows = ManifestMenu.native_child_rows(display_rows)
 		if child_rows == nil then return nil end
-		return { items = child_rows, disabled = not enabled or nil }
+		return { items = child_rows }
 	end
 
 	group_builders["llm_navigation"] = function()
@@ -853,7 +867,7 @@ local function _build_llm(ctx)
 		local rows = ManifestMenu.build("llm_navigation_rows", "LLM navigation", nil, nil, ctx, navigation_providers)
 		local child_rows = ManifestMenu.native_child_rows(rows)
 		if child_rows == nil then return nil end
-		return { items = child_rows, disabled = not enabled or nil }
+		return { items = child_rows }
 	end
 
 	-- The dialogs the model selector page's transactions open: the menu owns
@@ -984,7 +998,7 @@ local function _build_llm(ctx)
 		local rows = ManifestMenu.build("llm_ollama_runtime_rows", "LLM Ollama", nil, nil, runtime_ctx, nil)
 		local child_rows = ManifestMenu.native_child_rows(rows)
 		if child_rows == nil then return nil end
-		return { items = child_rows, disabled = not enabled or nil }
+		return { items = child_rows }
 	end
 	-- One button opens the model selector page, where the backend and the model
 	-- are chosen together (maintainer, 2026-10-27): the backend's emoji, then
@@ -1036,7 +1050,6 @@ local function _build_llm(ctx)
 		return {
 			label = string.format(i18n_safe("menu.llm.num_predictions_label"), tostring(current)),
 			items = choices,
-			disabled = not enabled or nil,
 		}
 	end
 

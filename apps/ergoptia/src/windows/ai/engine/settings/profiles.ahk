@@ -4,11 +4,11 @@
 ; MODULE: LLM Profiles
 ; DESCRIPTION:
 ; Loads built-in and user-defined prompt profiles from the shared JSON registry
-; at _shared/ai/data/profiles.json. Resolves the active profile and injects
+; at common/ai/data/profiles.json. Resolves the active profile and injects
 ; runtime variables ({min_words}, {max_words}, {language}) into the prompt.
 ;
 ; FEATURES & RATIONALE:
-; 1. Single source of truth: prompt definitions live in _shared/ alongside the
+; 1. Single source of truth: prompt definitions live in common/ alongside the
 ;    Hammerspoon driver so both platforms always use the same prompts.
 ; 2. Batch support: profiles with batch=true append a multi-prediction footer.
 ; 3. {language} injection: hints the model toward the UI locale as a fallback.
@@ -151,7 +151,7 @@ LLM_ResolveSystemPrompt(profile, n, min_words, max_words, language := "en") {
 ; ===============================
 
 /**
- * Parses profiles.json from _shared/ai/data/ and returns an array of Map objects.
+ * Parses profiles.json from common/ai/data/ and returns an array of Map objects.
  * Uses JsonParse for robustness — the hand-rolled brace-depth parser broke on
  * system prompts that contained literal { or } characters.
  * @returns {Array} Array of profile Map objects.

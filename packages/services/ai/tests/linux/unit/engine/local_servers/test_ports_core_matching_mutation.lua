@@ -131,6 +131,8 @@ helpers.describe("Process matcher (ports-core-mutation)", function()
 
 	helpers.it("a name finds an occurrence that overlaps a refused one", function()
 		assert_verdicts(Ports.process_matcher("(^|/)a/a(\\.exe)?( |$)"), { ["xa/a/a"] = true, ["xa/a/ab"] = false })
+		-- The very next character may start the occurrence that counts
+		assert_verdicts(Ports.process_matcher("(^|/)//(\\.exe)?( |$)"), { ["x///"] = true, ["x//"] = false })
 	end)
 
 	helpers.it("a fragment matches anywhere, in any case, as plain text", function()
@@ -179,6 +181,7 @@ helpers.describe("Descriptor match (ports-core-mutation)", function()
 
 	helpers.it("a name is plain text and may overlap a refused occurrence", function()
 		assert_verdicts(matcher({ "a/a" }, {}), { ["xa/a/a"] = true, ["xa/a/ab"] = false })
+		assert_verdicts(matcher({ "//" }, {}), { ["x///"] = true, ["x//"] = false })
 		assert_verdicts(matcher({ "s.v" }, {}), { ["/bin/s.v"] = true, ["/bin/srv"] = false })
 	end)
 

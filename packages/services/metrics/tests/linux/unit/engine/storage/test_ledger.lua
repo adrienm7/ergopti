@@ -216,7 +216,7 @@ helpers.describe("Linux metrics ledger identity", function()
 	local function resolve(entries, files, registered)
 		return Ledger.resolve_identity({
 			metrics_dir = "/m", host_signature = "machine-a", hostname = "box", os_version = "6.1",
-			legacy_registered = function(id) return registered == id end,
+			legacy_registered = function(id) return registered == id end, recorded_id = function() return nil end,
 			random_bytes = function(n) return string.rep("\255", n) end, now_ts = TS,
 			list = function() return entries end,
 			read = function(path)
@@ -266,7 +266,7 @@ end)
 
 -- The macOS suite replays this exact ledger through its foreign-ledger scanner
 -- (test_linux_ledger_admission.lua), so the two drivers are pinned together.
-local FIXTURE = "/../_shared/tests/fixtures/keystats/linux_ledger.sql"
+local FIXTURE = "/../common/tests/fixtures/keystats/linux_ledger.sql"
 
 helpers.describe("Linux metrics ledger cross-driver fixture", function()
 	if not Store.available then return end

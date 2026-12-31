@@ -163,11 +163,6 @@
 				"llm API native thinking retry: positive control (api-thinking-retry-owner)": "powershell"
 			}
 		},
-		"unit/ai/menu": {
-			"test_build_submenu.ahk": {
-				"llm menu: the IA submenu is built at its first open (llm-menu-built-at-first-open)": "thread-cycles"
-			}
-		},
 		"unit/ai/prediction": {
 			"test_failed_prediction_owner.ahk": {
 				"Debounce source privacy: allowed-stays retains native typed provenance (llm-debounce-source-privacy)": "injected-input",
@@ -516,18 +511,7 @@
 		},
 		"unit/menu": {
 			"test_deferred_children.ahk": {
-				"menu deferred: a build cannot reenter itself": "thread-cycles",
-				"menu deferred: a build works under the published owner and restores the previous one": "thread-cycles",
-				"menu deferred: a child is built once, from the state at its first open": "thread-cycles",
-				"menu deferred: a failed build leaves no partial row and the next open retries": "thread-cycles",
-				"menu deferred: a real native open swaps the placeholder inside WM_INITMENUPOPUP": "thread-cycles",
-				"menu deferred: a reload replay builds every child before it searches": "thread-cycles",
-				"menu deferred: each build line names its menu, so none folds as a repeat": "thread-cycles",
-				"menu deferred: the build probe names the costliest call inside it": "thread-cycles",
 				"menu deferred: the probe's process counters read this process": "thread-cycles"
-			},
-			"test_tray_pause_greys_features.ahk": {
-				"tray pause: a pause or a resume builds the live Layout submenu again (paused-layout-live)": "thread-cycles"
 			}
 		},
 		"unit/metrics/adapters": {
@@ -620,11 +604,6 @@
 				"KLR cache cadence: invalid timestamp and publication (klr-cache-save-cadence)": "rename-by-handle",
 				"KLR cache cadence: refused timestamp and publication (klr-cache-save-cadence)": "rename-by-handle"
 			},
-			"test_klr_ledger_listing_failure.ahk": {
-				"KLR listing: cache refusal preserves the disk image (klr-ledger-listing-failure)": "access-control",
-				"KLR listing: cold reader refuses native access denial (klr-ledger-listing-failure)": "access-control",
-				"KLR listing: warm reader refuses native access denial (klr-ledger-listing-failure)": "access-control"
-			},
 			"test_klr_ledger_read_refusal.ahk": {
 				"KLR reader: native byte-lock refusal cannot become EOF cold=0 (klr-ledger-read-refusal)": "file-locks",
 				"KLR reader: native byte-lock refusal cannot become EOF cold=1 (klr-ledger-read-refusal)": "file-locks"
@@ -699,10 +678,6 @@
 			}
 		},
 		"unit/settings/engine/migration": {
-			"test_keystats_migration_read_refusal.ahk": {
-				"KL_Mig: native read refusal offset=0 preserves the ledger (migration-native-read-refusal)": "file-locks",
-				"KL_Mig: native read refusal offset=8192 preserves the ledger (migration-native-read-refusal)": "file-locks"
-			},
 			"test_legacy_folder_migration.ahk": {
 				"legacy folder migration: a refused configuration move keeps paths.toml naming it (legacy-folder-migration-refused)": "file-locks",
 				"legacy folder migration: a refused move stops the boot with a localized message (legacy-folder-migration-fail-fast)": "file-locks",

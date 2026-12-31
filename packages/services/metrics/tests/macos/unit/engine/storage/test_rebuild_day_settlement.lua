@@ -4,7 +4,7 @@
 --- refused recovery names its failing step.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/_shared'
+ local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/common'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
@@ -110,7 +110,7 @@ local function child()
  print(json.encode({ kind = 'done', first = first, failure = failure, second = second, before = before, final = final,
   wifi = wifi, errors = errors }))
 end
-if arg and arg[0] and arg[0]:match('test_rebuild_day_settlement%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_rebuild_day_settlement%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')

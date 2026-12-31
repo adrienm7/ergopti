@@ -10,10 +10,10 @@ const vm = require('node:vm');
 
 const owner = path.join(__dirname, 'test-compact-data-sql.cjs');
 const source = fs.readFileSync(owner, 'utf8');
-// Windows run 39168988892: all 15 real tests passed in 175.412 seconds.
+// Windows run 39168988892: the 15 real tests of that day passed in 175.412 seconds.
 const observedDurationMs = 175412;
 const nativeOutput = 'native Python stdout é漢\r\n';
-const nativeReport = 'native Python stderr é漢\r\n\r\nRan 15 tests in 175.412s\r\n\r\nOK\r\n';
+const nativeReport = 'native Python stderr é漢\r\n\r\nRan 16 tests in 175.412s\r\n\r\nOK\r\n';
 
 function invoke(execute) {
 	const stdout = [];
@@ -80,7 +80,7 @@ assert(Number.isSafeInteger(invocation.options.timeout));
 assert(invocation.options.timeout >= observedDurationMs);
 assert(invocation.options.timeout <= 510000, 'the aggregate protocol budget must remain bounded');
 assert(passed.stdout.startsWith(nativeOutput), 'native stdout must precede the success report');
-assert.match(passed.stdout, /PASS lossless SQL compaction: 15 native SQLite/);
+assert.match(passed.stdout, /PASS lossless SQL compaction: 16 native SQLite/);
 assert.equal(passed.stderr, nativeReport, 'native CRLF and Unicode must reach CI unchanged');
 
 const partialOutput = 'partial native stdout é漢\r\n';
@@ -106,7 +106,7 @@ const controls = [
 			status: 0,
 			signal: null,
 			stdout: partialOutput,
-			stderr: nativeReport.replace('Ran 15 tests', 'Ran 14 tests')
+			stderr: nativeReport.replace('Ran 16 tests', 'Ran 15 tests')
 		}
 	},
 	{

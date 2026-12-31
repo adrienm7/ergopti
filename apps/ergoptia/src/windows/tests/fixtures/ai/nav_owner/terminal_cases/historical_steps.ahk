@@ -136,6 +136,16 @@ _LNQH_RetiredCase(Snapshot, State) {
 }
 Test("terminal historical step: a retired row is forgotten", () => _LNQH_Admitted(_LNQH_RetiredCase))
 
+; Runs ``Body`` while each object of ``Targets`` carries a foreign property.
+_LNQH_WhileObserved(Targets, Body) {
+	AssertTrue(Targets.Length > 0, "setup: there is an object to observe")
+	for Target in Targets
+		Target.DefineProp("Seen", {Value: 1})
+	try Body.Call()
+	finally for Target in Targets
+		Target.DeleteProp("Seen")
+}
+
 ; Changes of the registered state, which a receipt decoded earlier survives not.
 _LNQH_OwnerCase(Snapshot, *) {
 	global _LLM_NavEventOwnerRuntimeEpoch
@@ -154,6 +164,12 @@ _LNQH_OwnerCase(Snapshot, *) {
 			() => AssertStale("The historical terminal dictionary was not issued.", "another dictionary"))
 	_LNQF_With(Refs["models"], %Refs["models"]%.Clone(),
 		() => _LNQH_AssertStep(Withdrawn, Snapshot, "another model dictionary"))
+	; The issued objects themselves, once somebody else has put a property on them.
+	_LNQH_WhileObserved([Recipes],
+		() => _LNQH_AssertStep("The historical terminal dictionary was not issued.", Snapshot, "an observed dictionary"))
+	_LNQH_WhileObserved([%Refs["models"]%], () => _LNQH_AssertStep(Withdrawn, Snapshot, "observed models"))
+	_LNQH_WhileObserved(_LNTC_Rows, () => _LNQH_AssertStep(Withdrawn, Snapshot, "observed graph rows"))
+	_LNQH_AssertStep("", Snapshot, "the issued objects as they were")
 	Recipes.Delete(17), AssertStale(Withdrawn, "a removed admission")
 	Recipes[17] := Admission.Clone(), AssertStale(Withdrawn, "an exchanged admission")
 	Recipes[17] := Admission, _LNQH_AssertStep("", Snapshot, "the restored admission")
@@ -194,6 +210,12 @@ _LNQH_PublishCase(Snapshot, *) {
 			_LNQF_AssertRefused(Invalid, Publish.Bind(Row*), "epochs " . Row[1] . " to " . Row[2])
 		for Payload in [0, Map(), Map("from", Epoch), Map("to", Epoch + 1)]
 			_LNQF_AssertRefused(Invalid, _LNQF_Loader.Bind("publish_start_epoch", Payload))
+		_LNQF_With(&_LLM_NavEventOwnerRuntimeEpoch, Epoch + 5,
+			() => _LNQF_AssertRefused(Invalid, Publish.Bind(Epoch, Epoch + 5), "a start raises the epoch by one"))
+		_LNQF_With(&_LLM_NavEventOwnerRuntimeEpoch, Epoch + 2,
+			() => AssertEqual(1, Publish(Epoch + 1, Epoch + 2), "a later start"))
+		_LNQF_With(&_LLM_NavEventOwnerRuntimeEpoch, Epoch + 2, () => _LNQH_AssertStep(
+			"The historical terminal admission was withdrawn.", Snapshot, "a later start leaves the rows of another epoch"))
 		_LNQH_AssertStep("The historical terminal admission was withdrawn.", Snapshot, "a refused epoch moves no row")
 		AssertEqual(1, Publish(Epoch, Epoch + 1))
 		_LNQH_AssertStep("", Snapshot, "the startup routes joined the published epoch")

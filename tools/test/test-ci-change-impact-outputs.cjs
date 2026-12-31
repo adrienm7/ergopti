@@ -53,6 +53,13 @@ function siblingsAreNotTheFolder() {
 		'a folder merely named like the documentation is not documentation'
 	);
 	assert.equal(Impact.classifySiteFile(`${rel('packages')}/a/index.js`, ports()).site, true);
+	// The hotstring packs are data of the drivers, but a page that shows them needs them.
+	const pack = `${rel('ergoptia.shared')}/hotstrings/data/a.toml`;
+	for (const siteRead of [() => true, () => false])
+		assert.deepEqual(Impact.classifySiteFile(pack, ports({ siteRead })), {
+			site: siteRead(),
+			reason: siteRead() ? 'read by a site source' : 'shared data no site page reads'
+		});
 	// A source every lane runs reads the file as much as a lane's own source.
 	const shared = ports({ named: (name, lane, ofShared) => ofShared === true });
 	assert.deepEqual(classify(`${rel('docs')}/a/b.json`, shared).lanes, Impact.LANES);

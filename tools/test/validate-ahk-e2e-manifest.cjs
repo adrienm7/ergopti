@@ -10,7 +10,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
-const corpus = require('../../apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json');
+const corpus = require('../../apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json');
 
 /** Validates observed terminal results against both mandatory corpus tiers. */
 function validateAhkE2eManifest(source, vectors = corpus.vectors) {
@@ -121,8 +121,7 @@ function main(argv) {
 			? validateAhkE2ePlanExecution(read('--input'), discovery)
 			: validateAhkE2eManifest(read('--input'))
 		: discovery;
-	if (args['--json'])
-		fs.writeFileSync(args['--json'], `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+	if (args['--json']) fs.writeFileSync(args['--json'], `${JSON.stringify(manifest, null, 2)}\n`);
 	if (!manifest.complete) {
 		for (const error of manifest.errors) console.error(error);
 		return 1;
@@ -144,4 +143,9 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { validateAhkE2eManifest, validateAhkE2eDiscovery, validateAhkE2ePlanExecution };
+module.exports = {
+	main,
+	validateAhkE2eManifest,
+	validateAhkE2eDiscovery,
+	validateAhkE2ePlanExecution
+};

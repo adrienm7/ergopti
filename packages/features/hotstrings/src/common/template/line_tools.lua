@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/line_tools.lua
+--- common/hotstrings/engine/template/line_tools.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Line Functions

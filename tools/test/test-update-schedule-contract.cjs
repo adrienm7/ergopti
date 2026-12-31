@@ -5,8 +5,8 @@
  * MODULE: Automatic Update-Check Schedule Contract Test
  * DESCRIPTION:
  * When an automatic update check is due is decided once, by
- * _shared/updater/data/schedule.js over the timing of
- * _shared/updater/data/defaults.json, and replayed by a Lua port (macOS and
+ * common/updater/data/schedule.js over the timing of
+ * common/updater/data/defaults.json, and replayed by a Lua port (macOS and
  * Linux) and an AHK port (Windows).
  *
  * ROOT CAUSE ENCODED:
@@ -42,11 +42,11 @@ const { appPath } = require('../lib/paths.cjs');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const UPDATER = appPath('_shared', 'updater', 'data');
+const UPDATER = appPath('common', 'updater', 'data');
 const DEFAULTS_PATH = path.join(UPDATER, 'defaults.json');
 const VECTORS_PATH = path.join(UPDATER, 'schedule_vectors.json');
 const SCHEDULE_PATH = path.join(UPDATER, 'schedule.js');
-const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES_DIR = appPath('common', 'core', 'i18n', 'data', 'locales');
 const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'network/codegen-update-schedule.cjs');
 const LOCALE_COUNT = 21;
 const MIN_VECTORS = {
@@ -63,12 +63,12 @@ const MIN_VECTORS = {
 // Each port and the suite entry that runs its vector test.
 const PORTS = [
 	{
-		port: '_shared/updater/engine/schedule.lua',
+		port: 'common/updater/engine/schedule.lua',
 		test: 'macos/tests/unit/updater/engine/test_update_schedule_vectors.lua',
 		wiring: null
 	},
 	{
-		port: '_shared/updater/engine/schedule.lua',
+		port: 'common/updater/engine/schedule.lua',
 		test: 'linux/tests/unit/updater/engine/vectors/test_update_schedule_vectors.lua',
 		wiring: {
 			file: 'linux/tests/test_manifest.lua',
@@ -315,6 +315,26 @@ function checkTimingValidation(schedule, timing) {
 	}
 }
 
+/** One second is the smallest preset, interval, backoff and stale period: each still counts. */
+function checkSmallestValues(schedule, timing) {
+	const preset = { code: '1s', seconds: 1 };
+	const small = {
+		...timing,
+		check_interval_presets: [preset, { code: 'never', seconds: 0 }],
+		default_check_interval_sec: 1,
+		failure_backoff_sec: [1],
+		stale_success_sec: 1
+	};
+	expect(schedule.validateTiming(small) === true, 'a timing of single seconds must validate');
+	expect(schedule.snapInterval(9, small).code === '1s', 'a single preset must take any interval');
+	const due = { now: 100, startedAt: 0, interval: 1, state: { last_check_at: 99 }, timing };
+	expect(schedule.nextDue(due).dueAt === 100, 'an interval of one second must still be due');
+	// 15 seconds leave a jitter of at most one second: both values are drawn.
+	const drawn = new Set();
+	for (let at = 0; at < 50; at += 1) drawn.add(schedule.jitterSeconds('s', at, 15, timing));
+	expect([...drawn].sort().join() === '0,1', `a one-second jitter drew ${[...drawn]}`);
+}
+
 // ==========================================
 // ==========================================
 // ======= 3/ Locales ======================
@@ -387,7 +407,7 @@ function checkGeneratedData(defaults) {
 
 /** A notice or no check: an automatic installation is never one of the modes. */
 function checkModeRow() {
-	const menu = JSON.parse(fs.readFileSync(appPath('_shared/menu/data/menu_manifest.json'), 'utf8'));
+	const menu = JSON.parse(fs.readFileSync(appPath('common/menu/data/menu_manifest.json'), 'utf8'));
 	const rows = menu.about_update_mode_menu.map((row) => [row.id, row.path, row.choices]);
 	const expected = [
 		[
@@ -414,7 +434,7 @@ function checkPorts() {
 			let source = fs.readFileSync(replay, 'utf8');
 			// Both Lua drivers register one shared contract, which replays the file.
 			if (source.includes(`"${LUA_CONTRACT}"`))
-				source += fs.readFileSync(appPath('_shared', ...LUA_CONTRACT.split('.')) + '.lua', 'utf8');
+				source += fs.readFileSync(appPath('common', ...LUA_CONTRACT.split('.')) + '.lua', 'utf8');
 			expect(
 				source.includes('schedule_vectors.json'),
 				`${entry.test} must replay schedule_vectors.json`
@@ -449,12 +469,13 @@ function checkPorts() {
 	try {
 		schedule = await import(pathToFileURL(SCHEDULE_PATH).href);
 	} catch (error) {
-		expect(false, `_shared/updater/data/schedule.js must load: ${error.message}`);
+		expect(false, `common/updater/data/schedule.js must load: ${error.message}`);
 	}
 	if (schedule) {
 		checkVectors(schedule, timing, vectors);
 		checkJitterBounds(schedule, timing);
 		checkTimingValidation(schedule, timing);
+		checkSmallestValues(schedule, timing);
 	}
 	checkLocales(timing);
 	checkGeneratedData(defaults);

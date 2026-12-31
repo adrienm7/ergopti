@@ -27,7 +27,7 @@ final class Places {
 	private static final String CORNER = "Backquote",
 		EXTRA = "IntlBackslash";
 	/** Every evdev code of a keyboard key is below. */
-	private static final int CODES = 256;
+	static final int CODES = 256;
 	private static final String[] NAMES = new String[CODES];
 	/** The name of a letter, a digit or a function key ends with its number or its letter. */
 	private static final String LETTER = "Key",

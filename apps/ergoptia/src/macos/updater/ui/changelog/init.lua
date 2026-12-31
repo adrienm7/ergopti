@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Floating webview that fetches GitHub release notes and renders them as a
 --- two-column UI: a sidebar listing available releases and a markdown content
---- pane. Uses the _shared/ui/changelog/ HTML/CSS/JS assets so Windows (AHK +
+--- pane. Uses the common/ui/changelog/ HTML/CSS/JS assets so Windows (AHK +
 --- WebView2) and a future Linux driver can reuse the same frontend without
 --- duplication.
 ---
@@ -18,7 +18,7 @@
 ---    so the JS never touches the network directly.
 --- 1b. Bounded sources: every request carries a deadline, and a failed GitHub
 ---    API request falls back to the public releases Atom feed through the
----    shared order in _shared/updater/engine/release_sources.lua. The outcome, or
+---    shared order in common/updater/engine/release_sources.lua. The outcome, or
 ---    a translated error, always reaches the page.
 --- 2. Singleton window: a second call to M.open() while the window is already
 ---    visible brings it to the front instead of opening a duplicate.
@@ -30,10 +30,10 @@
 --- 4. One document policy: the page's browser-host CSP only allows external
 ---    same-origin scripts, which blocks every script once inlined, so the page
 ---    never left its loading state. The generated document instead carries the
----    shared driver policy (_shared/core/ui/engine/webview/document_csp.lua) with a
+---    shared driver policy (common/core/ui/engine/webview/document_csp.lua) with a
 ---    per-document nonce on every script.
 --- 5. One-click release install: « Install this version » posts install_release.
----    The shared sequence (_shared/updater/engine/release_install.lua) backs the
+---    The shared sequence (common/updater/engine/release_install.lua) backs the
 ---    configuration up (updater/engine/config_backup.lua), finds the release
 ---    in the list this window last fetched from the GitHub API, then downloads
 ---    and verifies it and arms the app replacement
@@ -189,7 +189,7 @@ end
 M._http_get = http_get
 
 -- Window geometry is resolved at open time from the shared manifest
--- (ui_builder.get_app_geometry → _shared/ui/apps.manifest.json, SSoT). No local
+-- (ui_builder.get_app_geometry → common/ui/apps.manifest.json, SSoT). No local
 -- width/height constant: hardcoding here is what caused the cross-driver drift.
 
 local _wv       = nil
@@ -252,31 +252,13 @@ local function install_owner_retained(owner)
 		and session_is_current(owner.owner, owner.view, owner.controller)
 end
 
---- Observes the actual authoritative pause owner; unknown state refuses actions.
---- Pending pause/resume inverse debt is distinct from a committed paused flag.
-local function pause_allows_install()
-	local ok, control, pending, paused = pcall(function()
-		local native = require("shortcuts.engine.script_control")
-		return native, native.is_pause_transition_pending, native.is_paused
-	end)
-	if not ok or type(control) ~= "table" or type(pending) ~= "function"
-		or type(paused) ~= "function" then return false end
-	local pending_ok, transitioning = pcall(pending)
-	if not pending_ok or transitioning ~= false
-		or package.loaded["shortcuts.engine.script_control"] ~= control then return false end
-	local paused_ok, suspended = pcall(paused)
-	return paused_ok and suspended == false
-		and package.loaded["shortcuts.engine.script_control"] == control
-end
-
---- Fresh native action admission; accepted install execution uses a separate owner.
+--- Fresh native action admission; accepted install execution uses a separate
+--- owner. A pause refuses no install the user asks for (maintainer, 2026-12-29).
 local function install_owner_current(owner)
-	if not install_owner_retained(owner) or owner.list == nil then return false end
-	if not pause_allows_install() then return false end
-	return install_owner_retained(owner)
+	return install_owner_retained(owner) and owner.list ~= nil
 end
 
--- The shared UI assets live in the app folder's _shared/ui/changelog/. Resolved
+-- The shared UI assets live in the app folder's common/ui/changelog/. Resolved
 -- through the single shared-tree resolver (Paths.shared); the trailing slash is
 -- preserved because the consumer concatenates "index.html" onto this directory.
 local ASSETS_DIR = (Paths.shared("ui/changelog") or "") .. "/"

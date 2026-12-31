@@ -5,7 +5,7 @@
  * MODULE: Personal-Info Named Tags Single Source
  * DESCRIPTION:
  * The @-tags that name one personal_info field (@iban, @tel, …) live in
- * _shared/hotstrings/engine/personal_info/tags.lua, read by macOS and Linux.
+ * common/hotstrings/engine/personal_info/tags.lua, read by macOS and Linux.
  * Windows registers its own AutoHotkey map (PERSONAL_INFO_TAGS and its
  * registration order, hotstrings/engine/catalogue/personal_info_preview.ahk). This gate holds the
  * three to one set of tags and one field per tag: a tag missing on one OS
@@ -26,7 +26,7 @@ const read = (...parts) => fs.readFileSync(path.join(plus, ...parts), 'utf8');
 
 /** The Lua FIELDS table, as tag → field. */
 function sharedTags() {
-	const source = read('_shared', 'hotstrings', 'engine', 'personal_info', 'tags.lua');
+	const source = read('common', 'hotstrings', 'engine', 'personal_info', 'tags.lua');
 	const body = /M\.FIELDS = \{([\s\S]*?)\n\}/.exec(source);
 	assert.ok(body, 'tags.lua declares M.FIELDS');
 	const tags = {};

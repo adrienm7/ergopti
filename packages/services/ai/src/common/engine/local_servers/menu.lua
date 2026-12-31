@@ -1,6 +1,6 @@
---- _shared/ai/engine/local_servers/menu.lua
+--- common/ai/engine/local_servers/menu.lua
 
---- _shared/ai/engine/local_servers/menu.lua
+--- common/ai/engine/local_servers/menu.lua
 
 --- Catalogue-ordered local API menu rows. Drivers provide their current source,
 --- translated strings and acknowledged native actions; no credential or native

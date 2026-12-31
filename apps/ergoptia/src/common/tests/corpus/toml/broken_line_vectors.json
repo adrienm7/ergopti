@@ -1,0 +1,106 @@
+{
+	"description": "A line with no equals sign outside quotes and comments assigns nothing: every reader skips that one line, whatever bracket, brace or quote it holds, and reads the headers after it. headers lists the table headers the text holds, in order; the table seen holds after = 1 in every vector. A bare value ends with its line too: only a value that opens with a bracket, a brace or a triple quote spans lines, and the bracket of a-bare-value vectors is a character of their text. The a-real vectors are values that do span lines, whose header-looking lines are data.",
+	"version": 1,
+	"vectors": [
+		{
+			"id": "a-brace-opens-nothing",
+			"toml": "[first]\na = 1\njunk {\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bracket-opens-nothing",
+			"toml": "[first]\na = 1\njunk [\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-basic-text-delimiter-opens-nothing",
+			"toml": "[first]\na = 1\njunk \"\"\"\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-literal-text-delimiter-opens-nothing",
+			"toml": "[first]\na = 1\njunk '''\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-lone-quote-opens-nothing",
+			"toml": "[first]\na = 1\njunk \"open\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "an-equals-sign-in-a-comment-assigns-nothing",
+			"toml": "[first]\na = 1\njunk # b = [\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-text-delimiter-in-a-comment-opens-nothing",
+			"toml": "[first]\na = 1\njunk # b = \"\"\"\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "an-equals-sign-that-starts-a-comment",
+			"toml": "[first]\na = 1\njunk #= [\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "closed-then-opened-again",
+			"toml": "[first]\na = 1\njunk } ] {\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "before-every-header",
+			"toml": "junk {\n[seen]\nafter = 1\n",
+			"headers": ["seen"]
+		},
+		{
+			"id": "two-broken-lines-in-a-row",
+			"toml": "[first]\na = 1\njunk {\njunk [\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-real-value-keeps-its-lines",
+			"toml": "[first]\na = 1\nb = [\n\t[\"no\", \"header\"],\n]\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-real-text-keeps-its-lines",
+			"toml": "[first]\na = 1\nb = \"\"\"\n[no.header]\n\"\"\"\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-real-value-with-a-comment-on-its-first-line",
+			"toml": "[first]\na = 1\nb = [# note = {\n\t1,\n]\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-that-ends-with-a-bracket",
+			"toml": "[first]\na = 1\nb = a[\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-that-ends-with-a-brace",
+			"toml": "[first]\na = 1\nb = a{\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-with-closed-brackets-then-an-open-one",
+			"toml": "[first]\na = 1\nb = a[1] [\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-that-closes-what-it-never-opened",
+			"toml": "[first]\na = 1\nb = a]\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-whose-comment-closes-its-bracket",
+			"toml": "[first]\na = 1\nb = a[ # ]\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-closed-under-another-table",
+			"toml": "[first]\nb = a[\n[second]\nc = 2\n]\n[seen]\nafter = 1\n",
+			"headers": ["first", "second", "seen"]
+		}
+	]
+}

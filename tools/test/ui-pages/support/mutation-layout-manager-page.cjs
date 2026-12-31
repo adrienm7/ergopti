@@ -31,7 +31,7 @@ const UI = path.join(SHARED, 'ui');
 
 /**
  * Reads a file of the shared UI tree.
- * @param {...string} parts Path below _shared/ui.
+ * @param {...string} parts Path below common/ui.
  * @returns {string}
  */
 function readUi(...parts) {
@@ -40,15 +40,15 @@ function readUi(...parts) {
 
 /** The class list of an element, read and written through its class name. */
 function makeClassList(el) {
-	return {
-		contains: (name) => el.className.split(' ').includes(name),
-		toggle(name, on) {
-			const names = new Set(el.className.split(' ').filter(Boolean));
-			if (on) names.add(name);
-			else names.delete(name);
-			el.className = [...names].join(' ');
-		}
+	const read = () => new Set(el.className.split(' ').filter(Boolean));
+	const write = (names) => (el.className = [...names].join(' '));
+	const list = {
+		contains: (name) => read().has(name),
+		add: (...names) => write([...new Set([...read(), ...names])]),
+		remove: (...names) => write([...read()].filter((name) => !names.includes(name))),
+		toggle: (name, on) => (on ? list.add(name) : list.remove(name))
 	};
+	return list;
 }
 
 /** What a user or a script does to an element: events, clicks and focus. */
@@ -156,7 +156,7 @@ function findAll(root, predicate, out = [], withRoot = false) {
 
 /**
  * Builds the document of a page from the ids and data-i18n of its index.html.
- * @param {string} page Folder below _shared/ui.
+ * @param {string} page Folder below common/ui.
  * @returns {object}
  */
 function makeDocument(page) {
@@ -220,7 +220,7 @@ function makeDocument(page) {
 
 /**
  * Loads a page's script.js in a fresh context with the real host bridge.
- * @param {string} page Folder below _shared/ui.
+ * @param {string} page Folder below common/ui.
  * @param {object} options
  * @param {string} options.bridge The only message handler the host registers.
  * @param {object} [options.globals] More globals, set before the script runs.

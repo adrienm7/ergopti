@@ -26,7 +26,7 @@ xkb_keymap {
 PROBE = r"""
 local root, path = arg[1], arg[2]
 package.path = root .. '/?.lua;' .. root .. '/?/init.lua;'
-  .. root .. '/../_shared/?.lua;' .. root .. '/../_shared/?/init.lua;' .. package.path
+  .. root .. '/../common/?.lua;' .. root .. '/../common/?/init.lua;' .. package.path
 assert(require('ffi').os == 'Linux' and jit ~= nil)
 local file = assert(io.open(path))
 local text = file:read('*a')
@@ -56,7 +56,7 @@ capture.clear()
 ISOLATED_PROBE = r"""
 local root, path = arg[1], arg[2]
 package.path = root .. '/?.lua;' .. root .. '/?/init.lua;'
-  .. root .. '/../_shared/?.lua;' .. root .. '/../_shared/?/init.lua;' .. package.path
+  .. root .. '/../common/?.lua;' .. root .. '/../common/?/init.lua;' .. package.path
 assert(require('ffi').os == 'Linux' and jit ~= nil)
 local file = assert(io.open(path))
 local text = file:read('*a')
@@ -70,7 +70,7 @@ capture.clear()
 CONTEXT_PROBE = r"""
 local root = arg[1]
 package.path = root .. '/?.lua;' .. root .. '/?/init.lua;'
-  .. root .. '/../_shared/?.lua;' .. root .. '/../_shared/?/init.lua;' .. package.path
+  .. root .. '/../common/?.lua;' .. root .. '/../common/?/init.lua;' .. package.path
 local ffi = require('ffi')
 ffi.cdef[[
   struct xkb_context;

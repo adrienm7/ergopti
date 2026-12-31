@@ -18,7 +18,7 @@ const VENDOR = path.join(__dirname, '../../apps/ergoptia/src/windows/vendor');
 // The names the three systems give a report.
 const VECTORS = path.join(
 	VENDOR,
-	'../../_shared/tests/corpus/diagnostics/crash_report_vectors.json'
+	'../../common/tests/corpus/diagnostics/crash_report_vectors.json'
 );
 const SCRIPT = path.join(__dirname, 'test_crash_worker_partial_write.ps1');
 const RUNTIME =

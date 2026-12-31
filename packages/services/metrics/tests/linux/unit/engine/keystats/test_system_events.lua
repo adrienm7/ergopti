@@ -255,8 +255,8 @@ helpers.describe("keystats system events: the UTC offset column", function()
 			local schema = file:read("*a"):gsub("\n\tutc_offset_min INTEGER[^\n]*", "")
 			file:close()
 			local pipe = assert(io.popen("sqlite3 '" .. path .. "' >/dev/null", "w"))
-			-- A trigger of the same name written before the column, which the
-			-- shared purge schema (CREATE TRIGGER IF NOT EXISTS) would keep.
+			-- A trigger written before the column, which the shared purge
+			-- schema (CREATE TRIGGER IF NOT EXISTS) would keep.
 			pipe:write(schema .. "\nCREATE TRIGGER metrics_purge_guard_typing BEFORE INSERT ON events_typing "
 				.. "WHEN NEW.ts <= '0' BEGIN SELECT RAISE(IGNORE); END;\n")
 			pipe:close()
@@ -270,7 +270,7 @@ helpers.describe("keystats system events: the UTC offset column", function()
 					.. "') WHERE name='utc_offset_min';"), { "1" }, name)
 			end
 			helpers.assert_eq(writer.query_rows("SELECT instr(sql, 'utc_offset_min') > 0 FROM sqlite_master "
-				.. "WHERE name='metrics_purge_guard_typing';"), { "1" }, "the guard is the current one")
+				.. "WHERE type='trigger' AND tbl_name='events_typing';"), { "1" }, "the guard is the current one")
 		end)
 	end)
 

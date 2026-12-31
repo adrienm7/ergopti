@@ -10,19 +10,19 @@
  * each driver platform.
  *
  * Inputs:
- *   _shared/settings/data/features/manifest.toml   features, scopes, [onboarding]
- *   _shared/hotstrings/data/catalogue/_index.toml   languages and category order
- *   _shared/hotstrings/data/catalogue/**.toml       file and section descriptions
- *   _shared/tap_hold/data/defaults.toml           tap-hold keys and each engine's preset
- *   _shared/shortcuts/data/actions/actions.toml     [karabiner_aliases] of the macOS tap-hold actions
+ *   common/settings/data/features/manifest.toml   features, scopes, [onboarding]
+ *   common/hotstrings/data/catalogue/_index.toml   languages and category order
+ *   common/hotstrings/data/catalogue/**.toml       file and section descriptions
+ *   common/tap_hold/data/defaults.toml           tap-hold keys and each engine's preset
+ *   common/shortcuts/data/actions/actions.toml     [karabiner_aliases] of the macOS tap-hold actions
  *   macos/keyboard/data/actions.json   macOS tap-hold action labels without a locale key
- *   _shared/core/i18n/data/locales/*.json              label keys must exist in all 21
- *   _shared/core/i18n/data/locale_names.json           language-pack labels
+ *   common/core/i18n/data/locales/*.json              label keys must exist in all 21
+ *   common/core/i18n/data/locale_names.json           language-pack labels
  *   the data file a control's `examples` names       a text typed and shown, per choice
  *
  * Outputs:
- *   _shared/ui/_generated/onboarding_catalogue.js    the page's data script
- *   _shared/ui/_generated/onboarding_catalogue.json  the hosts' validation data
+ *   common/ui/_generated/onboarding_catalogue.js    the page's data script
+ *   common/ui/_generated/onboarding_catalogue.json  the hosts' validation data
  *
  * FEATURES & RATIONALE:
  * 1. One vocabulary: every persisted item is a manifest path declared for its
@@ -166,9 +166,10 @@ const TAP_HOLD_CUSTOMISED = 'customised';
 // The keys each engine ships a recommendation for: Windows and Linux read the
 // [tap_hold.keys.*] preset, macOS its own Karabiner slots, where a key whose
 // tap and hold are both "none" has none.
+const presetKeys = (defaults) => Object.keys((defaults.tap_hold && defaults.tap_hold.keys) || {});
 const TAP_HOLD_PRESETS = {
-	ahk: (defaults) => Object.keys((defaults.tap_hold && defaults.tap_hold.keys) || {}),
-	linux: (defaults) => Object.keys((defaults.tap_hold && defaults.tap_hold.keys) || {}),
+	ahk: presetKeys,
+	linux: presetKeys,
 	hs: (defaults) =>
 		Object.entries(defaults.hs_tap_hold || {})
 			.filter(
@@ -270,7 +271,7 @@ function loadLocales() {
 /**
  * Creates the per-platform value projection over the indexed manifest: the
  * same static-entry, sub-key and dynamic-default rules the drivers' readers
- * (_shared/settings/engine/publication/defaults.lua, windows/menu/engine/manifest_reader.ahk) apply.
+ * (common/settings/engine/publication/defaults.lua, windows/menu/engine/manifest_reader.ahk) apply.
  * @param {Map<string, object>} features Indexed features.
  * @param {object} scopes Manifest scope declarations.
  * @returns {object} Projection helpers.
@@ -408,9 +409,6 @@ function createLabels(locales) {
 				throw new Error(`${id}: description has no ${code} translation`);
 			}
 			translations[code] = value[code];
-		}
-		if (Object.hasOwn(texts, id) && !sameValue(texts[id], translations)) {
-			throw new Error(`${id}: two different translations share one id`);
 		}
 		texts[id] = translations;
 		return { text_ref: id };
@@ -577,7 +575,7 @@ function refuseSeparatorsInLabels(platforms, labels) {
 				refuse(segment.text, where);
 			} else if (typeof segment.text_ref === 'string') {
 				Object.values(labels.texts[segment.text_ref]).forEach((text) => refuse(text, where));
-			} else if (typeof segment.template === 'string') {
+			} else {
 				for (const text of labels.translations(segment.template)) {
 					refuse(text, `${where} ${segment.template}`);
 					segment.args.forEach((_arg, index) => {
@@ -587,8 +585,6 @@ function refuseSeparatorsInLabels(platforms, labels) {
 					});
 				}
 				segment.args.forEach((arg) => walkSegments(arg, where));
-			} else {
-				throw new Error(`${where} has an unknown label segment`);
 			}
 		}
 	};
@@ -1122,7 +1118,7 @@ function tapHoldGroups(id, platform, labels) {
 	const karabinerLabel = createKarabinerLabels(labels);
 	const catalog = defaults.tap_hold && defaults.tap_hold.catalog && defaults.tap_hold.catalog.keys;
 	if (!Array.isArray(catalog) || catalog.length === 0) {
-		throw new Error('_shared/tap_hold/data/defaults.toml declares no [tap_hold.catalog] keys');
+		throw new Error('common/tap_hold/data/defaults.toml declares no [tap_hold.catalog] keys');
 	}
 	const recommended = new Set(TAP_HOLD_PRESETS[platform](defaults));
 	const listed = new Set();
@@ -1565,7 +1561,7 @@ function buildCatalogue() {
 function emitPage(catalogue) {
 	const literal = JSON.stringify(catalogue, null, '\t').replace(/\n/g, '\n\t');
 	return [
-		'// _shared/ui/_generated/onboarding_catalogue.js',
+		'// common/ui/_generated/onboarding_catalogue.js',
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',

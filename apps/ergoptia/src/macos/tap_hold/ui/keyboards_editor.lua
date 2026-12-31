@@ -4,8 +4,8 @@
 --- MODULE: Keyboards Editor Window (macOS)
 --- DESCRIPTION:
 --- Presents the shared editor of the keys one keyboard sets apart
---- (_shared/ui/keyboards_editor) and binds it to the shared session
---- (_shared/tap_hold/engine/keyboards_editor.lua): this host lists the
+--- (common/ui/keyboards_editor) and binds it to the shared session
+--- (common/tap_hold/engine/keyboards_editor.lua): this host lists the
 --- keyboards of the I/O Registry, saves through the remap facade and opens the
 --- shared action picker.
 ---

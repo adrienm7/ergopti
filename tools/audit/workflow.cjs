@@ -167,7 +167,7 @@ function preflight(rootCandidate, requestedScope) {
 				expected_path: expectedPath,
 				state: 'blocked',
 				reason: expected.locked ? 'worktree_locked' : 'worktree_prunable',
-				branch: expected.branch || null
+				branch: expected.branch
 			};
 		}
 		const dirty = dirtyPaths(expectedPath);
@@ -425,7 +425,7 @@ function verifyCommit(rootCandidate, reportOption, scopeOption, id, commitOption
 	const production = files.filter(
 		(file) =>
 			(file.startsWith(driverPrefix) && !/\/tests\//i.test(file)) ||
-			(file.startsWith('apps/ergoptia/src/_shared/') && !/\/tests\//i.test(file))
+			(file.startsWith('apps/ergoptia/src/common/') && !/\/tests\//i.test(file))
 	);
 	// A finding can target the canonical test runner itself. In that narrow case,
 	// demanding an unrelated driver edit would reward a fake production change.

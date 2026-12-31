@@ -47,7 +47,7 @@ var TYPING_TRAINER_STATS = (function () {
 		const typed = snapshot.correct + snapshot.errors;
 		const errorsByKey = [...snapshot.errorsByChar]
 			.map(([char, count]) => ({ char, count }))
-			.sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));
+			.sort((a, b) => b.count - a.count || (a.char < b.char ? -1 : 1));
 		return {
 			elapsedMs,
 			wpm: wpm.computeWpmFromEvents(snapshot.correct, elapsedMs),

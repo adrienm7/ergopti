@@ -22,7 +22,7 @@
 local helpers = require("tests.helpers")
 
 local PLATFORM      = "linux"
-local MANIFEST_PATH = "../_shared/menu/data/menu_manifest.json"
+local MANIFEST_PATH = "../common/menu/data/menu_manifest.json"
 
 -- The feature menus whose first row must be the category switch on Linux. The
 -- Linux tap-holds live under kanata and the layout has no emulation to switch,

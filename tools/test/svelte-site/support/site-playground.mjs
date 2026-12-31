@@ -5,7 +5,7 @@
  * MODULE: Site Playground Test Fixture
  * DESCRIPTION:
  * Mounts the live part of the playground in Chromium over a fake emulator,
- * engine and drawing package that log what they are asked.
+ * engine and drawing package that log what they are asked, or renders its markup.
  * ==============================================================================
  */
 
@@ -133,6 +133,15 @@ function fakes() {
 	performance.now = () => window.__now;
 	window.setInterval = (run, ms) => window.__timers.push({ run, ms });
 	window.clearInterval = (id) => window.__cleared.push(id);
+}
+
+/** The markup of the live part before any script runs in the page. */
+export function renderPlayground(layout) {
+	return openSite({ stubs: FAKES }).render('lib/islands/playground/Playground.svelte', {
+		words: WORDS,
+		layout,
+		language: 'fr'
+	});
 }
 
 /** Before the page's scripts: the flags a case needs, then the common globals. */

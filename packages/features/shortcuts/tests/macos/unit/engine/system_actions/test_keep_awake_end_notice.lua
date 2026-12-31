@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Keep-Awake End Notice Vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json:
+--- Replays common/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json:
 --- the toggle, the user's activity and a pause each show the shared end banner
 --- once, a pause while off and the driver's exit show none (maintainer decision
 --- SNU-12, 2026-11-21). Before, the activity cut and the pause were silent.
@@ -19,7 +19,7 @@ local as_physical = fixture.as_physical
 local fire_post_callback_actions = fixture.fire_post_callback_actions
 
 local function read_vectors()
-	local path = helpers.driver_root() .. "/../_shared/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json"
 	local file = assert(io.open(path, "r"), "keep-awake end notice vectors not found")
 	local raw = file:read("*a")
 	file:close()

@@ -162,8 +162,7 @@ public class WordsTest extends Bench {
 		ready();
 		// A first word brings the emojis.
 		after("chat");
-		for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(50);
-		ShadowLooper.idleMainLooper();
+		pictured();
 		for (String s : new String[] { "je ", "le chat ", "bon", "je suis tr", "un gr" }) {
 			after(s);
 			lay();
@@ -231,7 +230,7 @@ public class WordsTest extends Bench {
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void casing() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("words_fr", false).commit();
+		Store.prefs(k).edit().putBoolean("words_fr", false).putBoolean("words_en", false).commit();
 		idle();
 		tip("ct", "ct★", "c’était");
 		tip("Ct", "Ct★", "C’était");
@@ -259,7 +258,7 @@ public class WordsTest extends Bench {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void mail() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("words_fr", false).commit();
+		Store.prefs(k).edit().putBoolean("words_fr", false).putBoolean("words_en", false).commit();
 		ShadowLooper.idleMainLooper();
 		// In a sentence: the capital goes at the @, and no hotstring touches the rest.
 		Assert.assertEquals(1, v.shift);
@@ -414,7 +413,7 @@ public class WordsTest extends Bench {
 		shot(fr, "bar_typing");
 		Assert.assertTrue(((RectF) g("nameBox")).isEmpty());
 		RectF first = (RectF) ((java.util.List) g("tipBoxes")).get(0);
-		Assert.assertTrue(first.left < 60 * 3);
+		Assert.assertTrue(first.left < ((RectF) g("hideBox")).right + 60 * 3);
 		RectF more = (RectF) g("moreBox");
 		ev(0, more.centerX(), more.centerY());
 		ev(1, more.centerX(), more.centerY());

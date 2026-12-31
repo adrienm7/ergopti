@@ -92,7 +92,7 @@ helpers.describe("uri-list reasons (engine-file-selection)", function()
 
 	helpers.it("strips only line endings and final NUL terminators", function()
 		replay(Selection.parse_uri_list, {
-			{ "\0", {} }, { "file:///a\0\0", { "/a" } }, { "file:///a\r\n\0", { "/a" } },
+			{ "\0", {} }, { "file:///a\0", { "/a" } }, { "file:///a\0\0", { "/a" } }, { "file:///a\r\n\0", { "/a" } },
 			{ "file:///a\rb\r\n", { "/a\rb" } },
 			{ "#file:///x\nfile:///a#", "query_or_fragment" },
 			{ "\n\n#c\nfile:///a\n\n", { "/a" } },

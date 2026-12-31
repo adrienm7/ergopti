@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Learned Words, What AutoHotkey Provides
 ; DESCRIPTION:
-; What learned.ahk, generated from _shared/dictionary/engine/learned.lua, takes
+; What learned.ahk, generated from common/dictionary/engine/learned.lua, takes
 ; from the language. Each function answers as the one of the same name in
-; _shared/dictionary/engine/learned_host.lua: a list counts from 1, and Letters
+; common/dictionary/engine/learned_host.lua: a list counts from 1, and Letters
 ; is the charset Dictionary_LoadCharset reads.
 ;
 ; FEATURES & RATIONALE:

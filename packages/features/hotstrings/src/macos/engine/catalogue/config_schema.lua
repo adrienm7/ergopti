@@ -13,15 +13,6 @@ local M = {}
 local BasicString = require("core.text.engine.toml_codec.basic_string")
 local Overrides = require("hotstrings.engine.overrides")
 
---- Returns whether a value is one bare TOML key segment used by this schema.
---- @param value any Candidate value.
---- @return boolean valid
-local function is_bare_segment(value)
-	return type(value) == "string"
-		and value ~= ""
-		and value:match("^[%w_%-]+$") ~= nil
-end
-
 --- Canonicalizes a bare category or an ext.<id> category to its shared key.
 --- @param value any Candidate category.
 --- @return string|nil canonical Lowercase category key, or nil when invalid.

@@ -160,14 +160,23 @@ class Registration(Temporary):
         def close(descriptor):
             closed.append(descriptor)
             real_close(descriptor)
+            raise OSError("a failed release never hides the fact")
 
+        cancelled = probe.OwnedProcessInterrupted("cancelled")
         with (
             mock.patch.object(probe.os, "open", open_),
             mock.patch.object(probe.os, "close", close),
         ):
-            self.fact(self.LINE)
-        self.assertEqual(len(opened), 2)
-        self.assertEqual(closed, opened[::-1])
+            self.assertEqual(self.fact(self.LINE), self.KNOWN)
+            self.assertEqual(len(opened), 2)
+            self.assertEqual(closed, opened[::-1])
+            with (
+                mock.patch.object(probe.os, "read", side_effect=cancelled),
+                self.assertRaises(probe.OwnedProcessInterrupted) as caught,
+            ):
+                self.fact(self.LINE)
+        self.assertIs(caught.exception, cancelled, "a cancellation is no missing fact")
+        self.assertEqual(closed[2:], opened[:1:-1])
 
 
 def outcome(

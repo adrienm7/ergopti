@@ -78,8 +78,6 @@ function files() {
 }
 
 const JSONS = {
-	[`${SHARED}/core/i18n/data/locale_names.json`]: { locales: { en: { name: 'English' } } },
-	[`${SHARED}/core/i18n/data/locale_order.json`]: { order: ['en', 'fr'] },
 	[`${UI}/apps.manifest.json`]: { apps: { beta: { width: 10, height: 20 } } }
 };
 
@@ -173,6 +171,9 @@ async function listsLocalesAndWindows() {
 	const found = await facts();
 	// Every locale file counts, what is none does not.
 	assert.equal(found.localesCount, 3);
+	// A language added to the application counts at once.
+	const more = await facts(({ dirs }) => dirs[LOCALES].push('yy.json', 'zu.json'));
+	assert.equal(more.localesCount, 5);
 	assert.deepEqual(found.webviews, [
 		{ id: 'beta', width: 10, height: 20 },
 		{ id: 'gamma', width: 800, height: 600 }

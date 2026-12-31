@@ -2,10 +2,10 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: apps/ergoptia/src/_shared/core/text/data/domain/Terminators.spec.js
-// Source: apps/ergoptia/src/_shared/settings/data/features/manifest.toml
-// Source: apps/ergoptia/src/_shared/settings/data/value_schema/value_schema.json
-// Source: apps/ergoptia/src/_shared/keyboard/engine/caps_word_auto_off.lua
+// Source: apps/ergoptia/src/common/core/text/data/domain/Terminators.spec.js
+// Source: apps/ergoptia/src/common/settings/data/features/manifest.toml
+// Source: apps/ergoptia/src/common/settings/data/value_schema/value_schema.json
+// Source: apps/ergoptia/src/common/keyboard/engine/caps_word_auto_off.lua
 // Source: packages/features/hotstrings/catalog/common/magic_key.json
 // Run: node tools/build/gen-keyboard-web-rules.cjs
 // ==========================================

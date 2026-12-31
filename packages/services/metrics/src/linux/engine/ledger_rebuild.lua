@@ -190,7 +190,7 @@ function M.walk_device(opts)
 			local date = row.date:match("^%d%d%d%d%-%d%d%-%d%d$") and row.date or row.ts:sub(1, 10)
 			contexts[row.app] = contexts[row.app] or {}
 			AggregateWalker.walk(events, date, row.app, batch, {
-				layout = row.layout ~= "" and row.layout or nil, physical_layout = row.layout,
+				layout = row.layout, physical_layout = row.layout,
 				foreign = true, slot = SharedWalker.timestamp_slot(lived(row)),
 			}, contexts[row.app])
 		end
@@ -252,7 +252,7 @@ end
 -- ================================
 
 --- The derived tables of the shared schema: every agg_* and ngram_* table.
---- @param schema string Text of _shared/metrics/data/db/schema.sql.
+--- @param schema string Text of common/metrics/data/db/schema.sql.
 --- @return table names
 function M.derived_tables(schema)
 	local names = {}

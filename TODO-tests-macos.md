@@ -318,7 +318,7 @@ Hands needed:
       548 `hs.keycodes.map` lookups) and the slow-callback attributions name the half of the 230 ms cold phase to
       reduce.
 - [ ] <!-- field-point: one_folder_name --> App-named folders (1.2.1, maintainer decision 2026-12-16)
-      ([rules](apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml)): after the first launch of 1.2.1,
+      ([rules](apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml)): after the first launch of 1.2.1,
       `~/Library/Application Support/Ergoptia/` holds `paths.toml` and `RemapRuntime/`, `~/Library/Logs/Ergoptia/` the
       logs, `~/.config/ergoptia/` the configuration (or the custom `ConfigDirPath`, untouched), and the `Ergopti`,
       `ErgoptiPlus` and `ergopti_plus` folders of Application Support, Logs, Caches and `~/.config` are gone (a clash
@@ -524,11 +524,54 @@ Hands needed:
       is readable in `data.sql` or `today.log` once the log says « Metrics ledger sealed ». Restart the Mac: the Keychain
       asks nothing, the totals are the same. Deny the Keychain once (delete the item's access in Keychain Access): the
       statistics go on, the menu says « not encrypted », no password question comes back by itself.
+- [ ] <!-- field-point: launcher_owned_programs --> **Programs the app starts end with it, on the installed signed app:** with a managed Ollama
+      model answering and the remap engine running, note the ids of `pgrep -fl 'ollama|Ergoptia'`. (1) Ask the model
+      something: it answers (the server is recognized by its connection, its file and its birth, never by its port).
+      (2) Turn the local model off: its server and its helpers are gone within a few seconds. (3) Turn it on
+      again, then quit the app normally: nothing of the first list is left but the system services of the remap engine.
+      (4) Start again, then `kill -9` the main process: the server ends too, and the next start of the app works. (5) An
+      `ollama serve` started by hand in a terminal before all this is still running at the end. (6) The Tap-Holds menu
+      reports the virtual keyboard's daemon as running, which proves the signature and the peer read by the kernel.
+
+### Seen by the mutation campaign (2026-12-30)
+
+- [ ] <!-- field-point: mutation_pages --> **Import and typing charts:** import a hotstring file whose category is in Cyrillic beside an existing Cyrillic category: two categories stand. Open a day with an hour under 50 % accuracy: its point is inside the chart. In the import window, « copy the report » fills the clipboard. In the error window, press Copy then Report: the status line shows a success, and a failure when the action fails. In the analyzer, compare two layouts and tick the shortcuts: the page still answers. In the layout editor, compare with a version that had one more dead key: it is named.
+- [ ] <!-- field-point: mutation_push_gates --> **The gates of a push on this system:** with Git 2.39 or later, run `node tools/test/verify-change.cjs` twice on one change: the second run takes up the green units; Ctrl+C during a run leaves no process.
+- [ ] <!-- field-point: mutation_ios_simulator --> **The iPhone simulator tool:** `node tools/build/ios.cjs simulator` makes, tries and deletes both devices.
+- [ ] <!-- field-point: mutation_home_row_lock --> **Home row over a lock or a sleep:** hold a home row modifier, lock
+      the session or put the computer to sleep, let go, then type the password: no modifier stays held. With either
+      hand allowed, fast overlaps of one hand leave no modifier.
+- [ ] <!-- field-point: mutation_damaged_file --> **Damaged personal hotstring file:** break one line of the personal
+      file, then of an additional file: the notice names the line left out, at the start and at a reload, and the
+      other lines still expand. The editor opens a damaged file. A programmable output with two pastes gives the
+      clipboard back.
+- [ ] <!-- field-point: mutation_refused_api_key --> **An API key the provider refuses:** enter a false key: it shows
+      neither in the message nor in the log.
+- [ ] <!-- field-point: mutation_core_undo_purge --> **Undo, purge, slow page and AI chord:** undo a settings change
+      right after an undo that had nothing to restore; purge a word with and without `data.sql.append-journal.json`
+      beside the ledger; open a window whose page loads slowly; with the AI off, press a chord bound to an AI action:
+      the application receives it.
+- [ ] <!-- field-point: mutation_ai_searches_mlx --> **Two web searches and an MLX download:** two web searches in a
+      row by gesture. An MLX model download: « Retry » then « Cancel » as soon as the window opens (one process left,
+      then none); change the port several times in a row: the last one wins.
+- [ ] <!-- field-point: mutation_start_renamed --> **Start with the tap-hold defaults renamed:** rename the tap-hold
+      defaults, start the app: it starts and says so ([page](docs/plans/mutation-lots/entry-points.md)).
+- [ ] <!-- field-point: mutation_wrap_row --> **The wrap row of the shortcuts menu:** « Taper un symbole encadre la
+      sélection » reads as before, its tick follows a click and the notification names it.
+- [ ] <!-- field-point: mutation_go_helpers --> **Go helpers built for macOS:** run
+      `tools/mutation/modules/go.mutation.json` there: the mutants of `worker_darwin`, `gssapi_stub` and `run_other`
+      cannot be judged on Linux.
+- [ ] <!-- field-point: mutation_metrics --> **Statistics, the steps of the lot page:** the 17 steps « To try on a
+      real Mac » of the [page](docs/plans/mutation-lots/metrics-macos.md); steps 12 to 17 try the repair of a history
+      file and the purge question.
+- [ ] <!-- field-point: mutation_test_runners --> **The test runners on this system:** `npm run test:ci-readers`; `node tools/test/run-macos-swift-launcher.cjs`; the Lua suite once; the screen reader walk with VoiceOver; the 148 mutants of the Go helpers only macOS can judge.
+- [ ] <!-- field-point: mutation_notices --> **What the app says when something fails:** write `x = [` as a line of `config.toml`, change a setting: the other lines stay; delete an MLX model that is in use: the title does not say « Deleted »; with the AI off, each gray row gives its reason; make `config.toml` read-only and choose a model: a notice says it was not saved; a workflow whose step fails ends.
+- [ ] <!-- field-point: mutation_start_no_launcher --> **Start with the launcher stopped:** the app starts without remapping, keeps its menu and says so once ([page](docs/plans/mutation-lots/entry-points.md)).
 
 ## Layout matrix plan (code work)
 
 Maintainer decision of 2026-12-14: every feature is tested under every class of OS layout. The classes and their macOS
-input source ids are in `_shared/tests/fixtures/os_layout_classes.json` (French, US,
+input source ids are in `common/tests/fixtures/os_layout_classes.json` (French, US,
 ABC Extended, the Ergopti keylayout; BÉPO and the Kana build have no macOS class). The Windows matrix
 (`windows/tests/unit/layout_matrix/`) is the model. On macOS AltGr is the right Option key, which
 adds no Control, so the AZERTY fake-LCtrl class of bug has no macOS twin; the risks are the Option level each layout

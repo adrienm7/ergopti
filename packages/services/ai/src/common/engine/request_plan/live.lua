@@ -1,4 +1,4 @@
--- _shared/ai/engine/request_plan/live.lua
+-- common/ai/engine/request_plan/live.lua
 
 --- ==============================================================================
 --- MODULE: LLM Request Plan — Live Prompt
@@ -18,7 +18,7 @@
 --- 3. live.json is validated strictly, so a number the three drivers would read
 ---    differently (a fraction, a negative) is refused instead of rounded.
 ---
---- Pinned by _shared/tests/corpus/llm/request_plan_live_vectors.json.
+--- Pinned by common/tests/corpus/llm/request_plan_live_vectors.json.
 --- ==============================================================================
 
 local M = {}

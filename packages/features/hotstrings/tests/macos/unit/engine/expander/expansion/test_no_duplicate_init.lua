@@ -248,4 +248,25 @@ helpers.describe("expander.M.init(): duplicate call is ignored", function()
 			"buffer must be updated by try_expand after a successful init()")
 	end)
 
+
+	helpers.it("the space after a magic key is not decided before init(), and the refusal names its caller", function()
+		local expander = fresh_expander()
+		local L = require("core.logger.engine.logger")
+		helpers.admit_logger_privacy(L)
+		L.set_level(L.LEVELS.DEBUG)
+		local error_lines = {}
+		L.set_sink(function(line, variant)
+			if variant == "error" and line:find("[" .. EXPANDER_LOG_TAG .. "]", 1, true) then
+				error_lines[#error_lines + 1] = line
+			end
+		end)
+		local ok, decided = pcall(expander.decide_magic_key_space, ",")
+		L.set_sink(nil)
+		helpers.assert_eq(ok, true, tostring(decided))
+		helpers.assert_eq(decided, false, "an uninitialized expander consumes no key")
+		helpers.assert_eq(#error_lines, 1, table.concat(error_lines, " || "))
+		helpers.assert_true(error_lines[1]:find("'decide_magic_key_space' called before", 1, true) ~= nil,
+			error_lines[1])
+	end)
+
 end)

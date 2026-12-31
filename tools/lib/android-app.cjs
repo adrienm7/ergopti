@@ -122,7 +122,7 @@ function unavailable(search = process.env.PATH || '') {
 	);
 	return missing.length === 0
 		? ''
-		: `${missing.join(', ')} not installed; on Ubuntu: apt-get install ${PACKAGES.join(' ')} openjdk-17-jdk-headless`;
+		: `${missing.join(', ')} not installed; on Ubuntu: apt-get install ${PACKAGES.join(' ')} openjdk-21-jdk-headless`;
 }
 
 module.exports = Object.freeze({ APP, INPUTS, NETWORK_EXIT, PACKAGES, reaches, unavailable });

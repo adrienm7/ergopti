@@ -6,9 +6,9 @@
 ; Parses the parameters of the send_text, send_key and send_shortcut actions:
 ; the text to type, the key to press and the modifiers-plus-key to press. The
 ; vocabulary (named keys, modifiers, their AutoHotkey names, the text limit) is
-; _shared/shortcuts/data/actions/send_keys.json, and the grammar is pinned by the shared
-; corpus _shared/tests/corpus/action_parameters/send_input_vectors.json, which
-; the macOS and Linux suites replay against _shared/platform/input too.
+; common/shortcuts/data/actions/send_keys.json, and the grammar is pinned by the shared
+; corpus common/tests/corpus/action_parameters/send_input_vectors.json, which
+; the macOS and Linux suites replay against common/platform/input too.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure parse, separate emission: the unit suite replays the corpus without a
@@ -94,8 +94,9 @@ _SendKeysCodePoints(Text) {
 	Index := 1
 	Length := StrLen(Text)
 	while (Index <= Length) {
-		Unit := Ord(SubStr(Text, Index, 1))
-		Width := (Unit >= 0xD800 && Unit <= 0xDBFF && Index < Length) ? 2 : 1
+		; Ord names a supplementary character only for a whole pair: a lone high
+		; surrogate must not swallow a control character or a letter after it.
+		Width := Ord(SubStr(Text, Index, 2)) > 0xFFFF ? 2 : 1
 		Points.Push(SubStr(Text, Index, Width))
 		Index += Width
 	}
@@ -131,7 +132,6 @@ _SendKeysFindEntry(Entries, Wanted) {
 SendKeysDescribeKeys() {
 	Names := []
 	RunFirst := ""
-	RunLast := ""
 	for _, Entry in SendKeysVocabulary()["keys"] {
 		if RegExMatch(Entry["id"], "^f\d+$") {
 			if (RunFirst = "")
@@ -208,7 +208,7 @@ SendKeysParseShortcut(Value) {
 	Wanted := Trim(Value, SEND_INPUT_TRIM)
 	if (Wanted == "")
 		return ""
-	if (StrLen(Wanted) >= 2 && SubStr(Wanted, -2) == "++") {
+	if (SubStr(Wanted, -2) == "++") {
 		KeyToken := "+"
 		ModTokens := StrSplit(SubStr(Wanted, 1, StrLen(Wanted) - 2), "+")
 	} else {
@@ -249,7 +249,6 @@ SendKeysParseShortcut(Value) {
 ; @param {Integer} Count Set to how many times to press it.
 ; @returns {Boolean} False when the group is not a token.
 _SendKeysReadOutputGroup(Inner, &Text, &Entry, &Count) {
-	Text := ""
 	Entry := ""
 	Count := 1
 	Vocabulary := SendKeysVocabulary()
@@ -278,8 +277,8 @@ _SendKeysReadOutputGroup(Inner, &Text, &Entry, &Count) {
 }
 
 ; Parses a hotstring output into what it types and what it presses. The grammar is
-; the rule of _shared/tests/corpus/hotstrings/output_token_vectors.json; the macOS
-; and Linux drivers replay the same vectors against _shared/platform/input.
+; the rule of common/tests/corpus/hotstrings/output_token_vectors.json; the macOS
+; and Linux drivers replay the same vectors against common/platform/input.
 ; @param {String} Value The output as the TOML holds it.
 ; @returns {Map} "tokens", an ordered Array of Map("kind", "text", "value", ...)
 ;   and Map("kind", "key", "id", ..., "entry", ..., "count", ...); "text", the typed
@@ -397,11 +396,9 @@ SendKeysParse(Kind, Value) {
 _SendKeysAhkKey(Parsed) {
 	if Parsed.Has("char") {
 		Char := Parsed["char"]
-		if StrLen(Char) == 2 {
-			High := Ord(SubStr(Char, 1, 1)), Low := Ord(SubStr(Char, 2, 1))
-			if High >= 0xD800 && High <= 0xDBFF && Low >= 0xDC00 && Low <= 0xDFFF
-				return Format("U+{:X}", 0x10000 + ((High - 0xD800) << 10) + Low - 0xDC00)
-		}
+		High := Ord(SubStr(Char, 1, 1)), Low := Ord(SubStr(Char, 2, 1))
+		if High >= 0xD800 && High <= 0xDBFF && Low >= 0xDC00 && Low <= 0xDFFF
+			return Format("U+{:X}", 0x10000 + ((High - 0xD800) << 10) + Low - 0xDC00)
 		return Char
 	}
 	return _SendKeysFindEntry(SendKeysVocabulary()["keys"], Parsed["named"])["ahk"]

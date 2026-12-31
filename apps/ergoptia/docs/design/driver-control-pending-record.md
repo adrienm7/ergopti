@@ -2,7 +2,7 @@
 
 # Driver control: the pending record (item 142, Linux successor)
 
-The local reload command (`_shared/diagnostics/data/control/driver_control.json`) lets a
+The local reload command (`common/diagnostics/data/control/driver_control.json`) lets a
 tool ask the running driver to reload and read the answer in `reload.result`.
 Until now a `requested` result had to name the successor process, because the
 reloaded driver completes the request only when the pending record names its
@@ -47,7 +47,7 @@ carries no deadline and behaves as before.
    deadline reports `timeout` itself, without waiting for a driver.
 
 The named-successor path is unchanged: `requested` naming pid P is completed
-only by P. The same corpus (`_shared/tests/corpus/control/driver_control.json`)
+only by P. The same corpus (`common/tests/corpus/control/driver_control.json`)
 pins the result texts and the resolution table for the AutoHotkey port and for
 the shared Lua policy that macOS and Linux run.
 

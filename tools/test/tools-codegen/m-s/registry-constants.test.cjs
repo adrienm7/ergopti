@@ -24,7 +24,7 @@ const { makeTree, loadLua } = require('../helpers/script-tree-site.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-registry-constants.cjs`;
 const SRC = `${repoPath('{ergoptia}')}/src`;
-const SOURCE = `${SRC}/_shared/core/timing/data/constants.toml`;
+const SOURCE = `${SRC}/common/core/timing/data/constants.toml`;
 const OUT = {
 	lua: `${SRC}/macos/_generated/registry_limits.lua`,
 	ahk: `${SRC}/windows/_generated/registry_limits.ahk`,
@@ -112,7 +112,7 @@ function refused(t, edit, pattern) {
 	const repo = tree(t, edit);
 	const result = repo.refuses(SCRIPT, pattern);
 	assert.equal(result.status, 1);
-	assert.ok(result.stderr.startsWith('[ERROR] _shared/core/timing/data/constants.toml: '));
+	assert.ok(result.stderr.startsWith('[ERROR] common/core/timing/data/constants.toml: '));
 	for (const file of Object.values(OUT)) assert.equal(repo.exists(file), false, file);
 }
 

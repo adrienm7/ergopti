@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Output Tokens (Linux)
 --- DESCRIPTION:
 --- Reads a hotstring output through the shared grammar (send_input.parse_output)
---- over the shared vocabulary (_shared/shortcuts/data/actions/send_keys.json), which
+--- over the shared vocabulary (common/shortcuts/data/actions/send_keys.json), which
 --- holds each key's evdev code.
 ---
 --- FEATURES & RATIONALE:

@@ -33,7 +33,7 @@ const {
 	installFakeHost
 } = require('../lib/app-window-host.cjs');
 
-const PAGE = `/${APP_FOLDER}/_shared/ui/hotstring_editor/index.html`;
+const PAGE = `/${APP_FOLDER}/common/ui/hotstring_editor/index.html`;
 const SECTIONS = 17;
 const ENTRIES = 200;
 // Each step types or erases one key; a query is reached both ways.

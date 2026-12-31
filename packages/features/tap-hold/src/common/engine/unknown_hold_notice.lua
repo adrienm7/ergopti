@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/unknown_hold_notice.lua
+--- common/tap_hold/engine/unknown_hold_notice.lua
 
 --- ==============================================================================
 --- MODULE: Unknown Hold Modifier Notice (shared)

@@ -496,7 +496,7 @@ if (process.platform !== 'win32') {
 	cases.push(['tools/diagnostics/macos_owned_private_session_test.py', 5]);
 	cases.push(['tools/test/macos_bootstrap_tls_numeric_binding_test.py', 8]);
 	cases.push(['tools/test/owned_suspended_image_portable_test.py', 3]);
-	cases.push(['tools/diagnostics/macos_suspended_image_owner_test.py', 44]);
+	cases.push(['tools/diagnostics/macos_suspended_image_owner_test.py', 45]);
 	cases.push(['tools/diagnostics/macos_ollama_bootstrap_owner_test.py', 24]);
 	cases.push(['tools/diagnostics/macos_trusted_native_guardian_test.py', 10]);
 	cases.push(['tools/diagnostics/macos_guardian_retirement_order_test.py', 6]);
@@ -799,7 +799,7 @@ const pullRoot = path.resolve(__dirname, '../..');
 const pullProgram = `
 local root = ${JSON.stringify(pullRoot)}
 local driver = root .. "/apps/ergoptia/src/macos"
-local shared = root .. "/apps/ergoptia/src/_shared"
+local shared = root .. "/apps/ergoptia/src/common"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. driver .. "/tests/stubs/?.lua;" .. package.path
 _G.hs = require("hs")
 assert(loadfile(${JSON.stringify(testPath('macos/tests/unit/ai/ui/menu/ollama/test_managed_ollama_pull_activation.lua'))}))()

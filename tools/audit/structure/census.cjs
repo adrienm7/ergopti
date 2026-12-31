@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Driver Structure Census (Rule B)
  * DESCRIPTION:
- * Measures the directory trees of the three drivers and of _shared as Git
+ * Measures the directory trees of the three drivers and of common as Git
  * tracks them: the direct entry count of every folder, the folders outside
  * the size bounds, and the folder paths that exist on some drivers only.
  *
@@ -30,7 +30,7 @@ const { TREES_REL } = require('../../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const BASE = TREES_REL;
 const DRIVERS = ['windows', 'macos', 'linux'];
-const TREES = [...DRIVERS, '_shared'];
+const TREES = [...DRIVERS, 'common'];
 
 // Decided by the coordinator on 2026-11-11, to review by the maintainer: a
 // folder holds 2 to 20 direct entries. One entry is a folder that names a
@@ -61,10 +61,10 @@ const EXEMPT = [
 	{ re: /(^|\/)tests\/corpus(\/|$)/, why: 'data corpus, one vector per file' },
 	{ re: /(^|\/)data\/locales$/, why: 'one catalogue per supported locale' },
 	{
-		re: /^_shared\/menu\/data\/row_icons\/flags$/,
+		re: /^common\/menu\/data\/row_icons\/flags$/,
 		why: 'one generated menu flag per supported locale (codegen-linux-menu-icons.cjs)'
 	},
-	{ re: /^_shared\/core\/ports$/, why: 'the port catalogue, one specification per port' },
+	{ re: /^common\/core\/ports$/, why: 'the port catalogue, one specification per port' },
 	{ re: /(^|\/)go\//, why: 'a Go package is one folder by language convention' },
 	{ re: /(^|\/)(__pycache__|node_modules|\.[^/]+)(\/|$)/, why: 'tool residue' }
 ];
@@ -109,7 +109,7 @@ function folderTable(files) {
 /** The tree-independent name of a folder, shared by its driver counterparts. */
 function counterpartKey(tree, folder) {
 	if (DRIVERS.includes(tree)) return folder;
-	if (tree !== '_shared' || /^(tests|lua\/test)(\/|$)/.test(folder)) return null;
+	if (tree !== 'common' || /^(tests|lua\/test)(\/|$)/.test(folder)) return null;
 	// Today's shared Lua sits under lua/; the target puts it at the root.
 	return folder.startsWith('lua/') ? folder.slice(4) : folder;
 }
@@ -147,7 +147,7 @@ function measure(files) {
 	folders.sort((a, b) => (a.tree + '/' + a.folder).localeCompare(b.tree + '/' + b.folder));
 
 	// A one-entry folder whose counterpart on another driver (or, for
-	// _shared/lua/<path>, on a driver) is a real folder is kept for parity:
+	// common/lua/<path>, on a driver) is a real folder is kept for parity:
 	// Rule B's "same tree" wins over its "no singleton", and the gate counts
 	// these apart so they stay visible.
 	const largest = new Map();

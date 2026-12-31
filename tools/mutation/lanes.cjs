@@ -11,11 +11,15 @@
 
 'use strict';
 
+const { openCLane } = require('./c_lane.cjs');
+const { listCMutants } = require('./c_mutants.cjs');
 const { listGoMutants, openGoLane } = require('./go-lane.cjs');
 const { openLuaLane } = require('./lua-lane.cjs');
 const { listMutants } = require('./mutants.cjs');
 const { openNodeLane } = require('./node-lane.cjs');
 const { listNodeMutants } = require('./node-mutants.cjs');
+const { openPowerShellLane } = require('./powershell_lane.cjs');
+const { listPowerShellMutants } = require('./powershell_mutants.cjs');
 const { openPythonLane } = require('./python-lane.cjs');
 const { openShellLane } = require('./shell-lane.cjs');
 const { listShellMutants } = require('./shell-mutants.cjs');
@@ -26,6 +30,9 @@ const LISTERS = {
 	'.py': (source) => listMutants(source, 'python'),
 	'.go': (_source, file) => listGoMutants(file),
 	'.sh': listShellMutants,
+	'.ps1': listPowerShellMutants,
+	'.c': listCMutants,
+	'.h': listCMutants,
 	'.cjs': listNodeMutants,
 	'.mjs': listNodeMutants,
 	'.js': listNodeMutants
@@ -36,7 +43,9 @@ const OPENERS = {
 	python: openPythonLane,
 	go: openGoLane,
 	node: openNodeLane,
-	shell: openShellLane
+	shell: openShellLane,
+	powershell: openPowerShellLane,
+	c: openCLane
 };
 
 /**

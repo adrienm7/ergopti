@@ -12,7 +12,7 @@
 --- file prevents.
 ---
 --- MOVED 2026-08-07: the rows used to live in a spec file of their own
---- (_shared/ai/data/menu_layout.json). One menu therefore had TWO shared
+--- (common/ai/data/menu_layout.json). One menu therefore had TWO shared
 --- descriptions — that file and the manifest's ``llm_menu`` key, which described
 --- a two-row menu only the Linux driver drew — and neither mentioned the other.
 --- They are one description now, in the manifest, alongside the rest of the menu
@@ -137,17 +137,15 @@ function M.title_health_dot(status)
 	return require("menu.ui.title_status").dot(status)
 end
 
---- Resolves a menu row's `disabled` value from the shared policy, mirroring the
---- Windows renderer: a row that greys-when-off is disabled while off OR paused
---- (is_disabled); a row that stays usable is disabled only while paused.
+--- Resolves a menu row's `disabled` value from the shared policy. A row that
+--- grays-when-off is left to the shared renderer, which grays it and says why: one
+--- already gray here would lose that reason. A row that stays usable is disabled
+--- only while paused.
 --- @param id string Row id from the manifest's llm_menu.
---- @param is_disabled boolean True when the feature is off OR the driver is paused.
 --- @param paused boolean True when the driver is paused.
 --- @return boolean|nil True to disable, nil to leave enabled (hs menu convention).
-function M.row_disabled(id, is_disabled, paused)
-	if M.greys_when_off(id) then
-		return is_disabled or nil
-	end
+function M.row_disabled(id, paused)
+	if M.greys_when_off(id) then return nil end
 	return paused or nil
 end
 

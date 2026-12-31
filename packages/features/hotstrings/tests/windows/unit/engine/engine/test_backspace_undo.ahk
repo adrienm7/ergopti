@@ -445,7 +445,7 @@ _BSU_ReplayVector(Vector, Replay, KeyBetween) {
 ; The shared corpus, replayed through the AutoHotkey rule and, for every vector
 ; a typed hotstring can produce, through the dispatcher's own undo.
 _BSU_ReplaysTheSharedCorpus() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\hotstrings\backspace_restore_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\backspace_restore_vectors.json"
 	if !FileExist(Path)
 		throw Error("shared corpus not found at '" . Path . "'")
 	Vectors := JsonParse(FileRead(Path, "UTF-8"))["vectors"]

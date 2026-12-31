@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Optimizer Search Gate
  * DESCRIPTION:
- * _shared/ui/layout_optimizer/optimizer_core.js builds a search problem from a
+ * common/ui/layout_optimizer/optimizer_core.js builds a search problem from a
  * layout, scores arrangements with the analysis engine and walks five search
  * methods under the user's constraints. This gate pins that engine-facing
  * arithmetic on a stub engine, so every branch of the problem, the change cost

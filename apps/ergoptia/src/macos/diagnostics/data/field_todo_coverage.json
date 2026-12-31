@@ -1181,7 +1181,7 @@
 			"id": "workflow_action_values",
 			"title": "Workflow steps with a value",
 			"checks": [],
-			"not_testable": "A person chooses each value in the editor and watches the step act on a real desktop; the model, the nested runs, the approval and the page are tested on `_shared/tests/corpus/workflows/` and in a browser."
+			"not_testable": "A person chooses each value in the editor and watches the step act on a real desktop; the model, the nested runs, the approval and the page are tested on `common/tests/corpus/workflows/` and in a browser."
 		},
 		{
 			"id": "menu_row_entries",
@@ -1193,13 +1193,13 @@
 			"id": "user_workflows",
 			"title": "User workflows window, assignment, hotstring and shell approval",
 			"checks": [],
-			"not_testable": "A person edits the window and triggers the workflow on a real desktop; the step model, validator, interpreter and shell approval replay `_shared/tests/corpus/workflows/` in the unit suites."
+			"not_testable": "A person edits the window and triggers the workflow on a real desktop; the step model, validator, interpreter and shell approval replay `common/tests/corpus/workflows/` in the unit suites."
 		},
 		{
 			"id": "user_workflow_screen_steps",
 			"title": "User workflow screen steps",
 			"checks": [],
-			"not_testable": "A person shows a real window with the targets and watches each screen step act on it; the screen effects and their refusal reasons replay `_shared/tests/corpus/workflows/` in the unit suites."
+			"not_testable": "A person shows a real window with the targets and watches each screen step act on it; the screen effects and their refusal reasons replay `common/tests/corpus/workflows/` in the unit suites."
 		},
 		{
 			"id": "keep_awake_library_add",
@@ -1472,6 +1472,102 @@
 			"title": "Metrics vault created, kept across a restart, and a refused Keychain",
 			"checks": [],
 			"not_testable": "A person updates a Mac that has a 1.2 history and answers the login Keychain; the vault, its migration and a refused key are unit-tested over a scripted Keychain."
+		},
+		{
+			"id": "mutation_pages",
+			"title": "Import and typing charts",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_push_gates",
+			"title": "The gates of a push on this system",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_ios_simulator",
+			"title": "The iPhone simulator tool",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_home_row_lock",
+			"title": "Home row over a lock or a sleep",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_damaged_file",
+			"title": "Damaged personal hotstring file",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_refused_api_key",
+			"title": "An API key the provider refuses",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_core_undo_purge",
+			"title": "Undo, purge, slow page and AI chord",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_ai_searches_mlx",
+			"title": "Two web searches and an MLX download",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_start_renamed",
+			"title": "Start with the tap-hold defaults renamed",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_wrap_row",
+			"title": "The wrap row of the shortcuts menu",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_go_helpers",
+			"title": "Go helpers built for macOS",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_metrics",
+			"title": "Statistics, the steps of the lot page",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_test_runners",
+			"title": "The test runners on this system",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "launcher_owned_programs",
+			"title": "Programs the app starts end with it, on the installed app",
+			"checks": [],
+			"not_testable": "A person quits and kills the installed signed app and reads the process list; the C decisions are unit-tested under a scripted kernel (CPOSIXCompatibilityTests) and the suspended start, the peer and the mapped image on a hosted Mac (OwnedSuspendedImageTests, ManagedOllamaAPIWorkerTests)."
+		},
+		{
+			"id": "mutation_notices",
+			"title": "What the app says when something fails",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_start_no_launcher",
+			"title": "Start with the launcher stopped",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
 		}
 	]
 }

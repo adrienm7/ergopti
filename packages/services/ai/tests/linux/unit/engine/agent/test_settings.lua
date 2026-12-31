@@ -16,6 +16,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 local ActualScenario = require("tests.support.ai.agent_scenario")
 local i18n = require("core.i18n.engine.i18n")
 
@@ -100,16 +101,12 @@ helpers.it("agent configuration refuses a FIFO rather than blocking", function()
 		if relative == "ai/data/agent.json" then return path end
 		return original_shared(relative)
 	end
-	local exited, process = false, nil
-	process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$2" > "$1"', "fixture", path, source } }, function()
-		exited = true
-		process:close()
-	end))
+	local writer = FifoWriter.start(path, source)
 	local ok, config = pcall(Settings.config)
 	Paths.shared, package.loaded["ai.engine.settings.agent_settings"] = original_shared, original_settings
 	os.remove(path)
 	os.remove(dir)
-	while not exited do uv.run("once") end
+	writer.stop()
 	assert(ok, config)
 	helpers.assert_nil(config, "a FIFO must not supply the agent configuration")
 end)
@@ -1234,6 +1231,8 @@ helpers.describe("Linux Agent complete excluded-applications frame (agent-disabl
 				local previous = settings.set_disabled_apps
 				local observed = {}
 				settings.set_disabled_apps = function(value) observed[#observed + 1] = value; return false end
+				local execute, dialogs = os.execute, {}
+				os.execute = function(command) dialogs[#dialogs + 1] = command; return true end
 				local ok, err = pcall(function()
 					helpers.assert_nil(parent.menu[1].fn())
 					helpers.assert_nil(parent.menu[3].fn())
@@ -1243,8 +1242,11 @@ helpers.describe("Linux Agent complete excluded-applications frame (agent-disabl
 					helpers.assert_eq(observed, { {}, { "editor", "terminal" }, { "editor", "another" } })
 					helpers.assert_eq(world.preferences.get("llm.agent_disabled_apps"), { "editor" })
 					helpers.assert_eq(world.redraws or 0, 0)
+					helpers.assert_eq(#dialogs, 3, "each refused write is said")
+					local notice = Scenario.text("dialog.bulk_toggle.save_failed", {})
+					for _, command in ipairs(dialogs) do helpers.assert_contains(command, notice) end
 				end)
-				settings.set_disabled_apps = previous
+				settings.set_disabled_apps, os.execute = previous, execute
 				if not ok then error(err, 0) end
 			end)
 		end)

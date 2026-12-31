@@ -1,0 +1,30 @@
+# packages/core/ergopti-core/Cargo.toml
+#
+# The shared core of the shared-core plan: one Rust crate, no
+# dependency, built as a C library for every system.
+
+[package]
+name = "ergopti_core"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/common/lib.rs"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[[test]]
+name = "sum_vectors"
+path = "tests/common/unit/sum_vectors.rs"
+
+[features]
+# The JNI entry point of the Android library.
+jni = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

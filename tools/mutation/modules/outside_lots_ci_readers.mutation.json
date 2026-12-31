@@ -1,0 +1,142 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": ["{tools.test}/report.cjs"],
+			"tests": [
+				"{tools.test}/test-report.cjs",
+				"{tools.test}/test-ahk-not-executed.cjs",
+				"{tools.test}/ci_readers/report*.test.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.test}/validate-ahk-suite-manifest.cjs",
+				"{tools.test}/validate-ahk-e2e-manifest.cjs"
+			],
+			"tests": [
+				"{tools.test}/test-ahk-suite-manifest.cjs",
+				"{tools.test}/test-ahk-e2e-manifest.cjs",
+				"{tools.test}/test-ahk-not-executed.cjs",
+				"{tools.test}/ci_readers/ahk_*.test.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.test}/ci-pipeline.cjs",
+				"{tools.test}/lib/ci-beside-jobs.cjs",
+				"{tools.test}/lib/workflow_lines.cjs"
+			],
+			"tests": [
+				"{tools.test}/test-ci-pipeline.cjs",
+				"{tools.test}/ci_readers/pipeline_*.test.cjs",
+				"{tools.test}/ci_readers/beside_*.test.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": ["{tools.test}/ci-full-default.cjs"],
+			"tests": ["{tools.test}/ci_readers/full_default*.test.cjs"]
+		},
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.test}/run-js-suite.cjs",
+				"{tools.test}/lib/js-suite-spawn.cjs",
+				"{tools.test}/lib/js-feature-inventory.cjs",
+				"{tools.test}/lib/js-feature-results.cjs"
+			],
+			"tests": [
+				"{tools.test}/test-js-suite-failure-diagnostics.cjs",
+				"{tools.test}/test-js-feature-inventory.cjs",
+				"{tools.test}/test-js-feature-results.cjs",
+				"{tools.test}/ci_readers/js_*.test.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": ["{tools.test}/layout-matrix-summary.cjs", "{tools.test}/linux-feature-parity.cjs"],
+			"tests": [
+				"{tools.test}/test-linux-feature-parity.cjs",
+				"{tools.test}/ci_readers/layout_matrix*.test.cjs",
+				"{tools.test}/ci_readers/linux_parity*.test.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": ["{tools.test}/find-false-greens.cjs"],
+			"tests": [
+				"{tools.test}/test-false-green-child-scripts.cjs",
+				"{tools.test}/test-false-green-pcall-rejection.cjs",
+				"{tools.test}/ci_readers/false_greens*.test.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": ["{tools.test}/find-unstable-tests.cjs"],
+			"tests": [
+				"{tools.test}/test-find-unstable-tests.cjs",
+				"{tools.test}/ci_readers/unstable_*.test.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.test}/stress-tests.cjs",
+				"{tools.test}/lib/stress-conditions.cjs",
+				"{tools.test}/lib/stress-plan.cjs"
+			],
+			"tests": [
+				"{tools.test}/test-stress-conditions.cjs",
+				"{tools.test}/test-stress-plan.cjs",
+				"{tools.test}/ci_readers/stress_*.test.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.test}/run-writer-in-private-copy.cjs",
+				"{tools.test}/lib/known-debt.cjs",
+				"{tools.test}/lib/scratch-copies.cjs"
+			],
+			"tests": [
+				"{tools.test}/test-scratch-copies.cjs",
+				"{tools.test}/ci_readers/writer_*.test.cjs",
+				"{tools.test}/ci_readers/known_debt*.test.cjs",
+				"{tools.test}/ci_readers/scratch_*.test.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.test}/lib/learn-content-check.cjs",
+				"{tools.test}/lib/learn-translation-check.cjs"
+			],
+			"tests": [
+				"{tools.test}/test-site-learn-content.cjs",
+				"{tools.test}/ci_readers/learn_*.test.cjs"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{tools.test}/lib/learn-translation-check.cjs",
+			"source": "headings: ({ body }) => body.replace(FENCE, '').match(/^#{2,}(?= )/gm) ?? [],",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "FENCE matches from the start of a line to its end, so the word stands alone on its line: it starts with no #, and the headings read are the marks alone.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools.test}/find-false-greens.cjs",
+			"source": "const own = code.map((line, i) => (data[i] ? '' : line));",
+			"original": "''",
+			"replacement": "'mutated'",
+			"occurrence": 1,
+			"reason": "Only brackets are read in a line of string data that lies between those of a definition: the word holds none, and the arguments it would join are not kept."
+		}
+	]
+}

@@ -19,7 +19,7 @@ const { findRuntime } = require('./run-linux-lua.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const LUA_PATH = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;';
+const LUA_PATH = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;';
 const ABIS = ['luajit', 'lua5.4'];
 const PROBES = [
 	['run_owned_process_native.lua', 10, 'Actual owned processes: 10 passed, 0 failed'],
@@ -149,7 +149,7 @@ function run({
 				path.join(hardware, 'run_http_owned_post_native.py'),
 				driver,
 				'--shared-lua',
-				path.join(driver, '../_shared'),
+				path.join(driver, '../common'),
 				'--lua',
 				abi
 			],

@@ -15,7 +15,7 @@
 --- Exit 0 = every check held; 1 = a check failed; 2 = no session bus or libgio.
 --- ==============================================================================
 
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 
 local ffi = require("ffi")
 -- This process owns the trusted command resolver (no test helpers here).
@@ -101,7 +101,7 @@ check(call(shell, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesk
 -- timing registry: the worker refuses to start without one.
 local silence_ms = require("core.timing.engine.timings").ms("adapters", "desktop_focus_silence_ms")
 local worker_command = "exec luajit platform/focus/compositor_focus_worker.lua " .. Focus.SERVICES.gnome .. " "
-	.. tostring(ffi.C.getpid()) .. " ../_shared " .. tostring(silence_ms)
+	.. tostring(ffi.C.getpid()) .. " ../common " .. tostring(silence_ms)
 local worker = assert(io.popen(worker_command, "r"))
 local function next_record()
 	local line = worker:read("*l")

@@ -4,7 +4,7 @@
 --- MODULE: Linux Menu Keyboard Map Row
 --- DESCRIPTION:
 --- Builds the tray's top-level « See my keyboard » row, which opens the shared
---- page (_shared/ui/keyboard_map, keyboard/ui/keyboard_map.lua).
+--- page (common/ui/keyboard_map, keyboard/ui/keyboard_map.lua).
 --- ==============================================================================
 
 local M = {}

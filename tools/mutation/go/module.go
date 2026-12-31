@@ -52,7 +52,8 @@ func loadModule(folder, modfile string) (*loaded, error) {
 	if modfile != "" {
 		arguments = append(arguments, "-modfile="+modfile)
 	}
-	command := exec.Command("go", append(arguments, "./...")...)
+	arguments = append(append(arguments, "./..."), switchImports...)
+	command := exec.Command("go", arguments...)
 	command.Dir, command.Stderr, command.Env = folder, os.Stderr, targetEnvironment()
 	output, err := command.Output()
 	if err != nil {

@@ -122,7 +122,7 @@ helpers.describe("managed pull command and private input", function()
 			helpers.assert_true(script:find("/ai/engine/ollama/managed_ollama_pull.py", 1, true) ~= nil)
 			local driver = script:match("^(.*)/ai/engine/ollama/")
 			helpers.assert_eq(world.exists, { driver .. "/ai/engine/network-retry.sh", script })
-			helpers.assert_eq(world.policy_path, driver .. "/../_shared/core/network/data/proxy_policy.json")
+			helpers.assert_eq(world.policy_path, driver .. "/../common/core/network/data/proxy_policy.json")
 			local path, nonce = receipt_path(handle), nonce_of(handle)
 			helpers.assert_eq(handle.executable, PYTHON)
 			helpers.assert_eq(handle.arguments, { "-IB", script, "--admission-timeout", "30", "--idle-timeout", "60",

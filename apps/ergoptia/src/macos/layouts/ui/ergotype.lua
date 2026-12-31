@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Typing Trainer Window (macOS host)
 --- DESCRIPTION:
---- Opens the shared typing trainer page (_shared/ui/ergotype, bridge
+--- Opens the shared typing trainer page (common/ui/ergotype, bridge
 --- "ergotype_bridge") from its top-level menu row and its open_typing_trainer
 --- action, and answers the page: the layout the app emulates (initData) and
 --- the built-in corpora, through the Studio window's own messages and answers.
@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One window: a second open focuses it; a message or a push of a window
 ---    that is no longer the open one is ignored.
---- 2. The corpus answers are the Studio's (_shared/layouts/engine/manager_bridge.lua
+--- 2. The corpus answers are the Studio's (common/layouts/engine/manager_bridge.lua
 ---    handle_studio and handle_corpus_text), so the page reads one shape on
 ---    every host.
 --- 3. initData follows the page's ready and every finished navigation, as the
@@ -30,7 +30,7 @@ local DeferredWork = require("core.timing.engine.deferred_work")
 local ManagerBridge = require("layouts.engine.manager_bridge")
 
 local LOG = "ergotype"
--- The page's id in apps.manifest.json, which names its folder under _shared/ui;
+-- The page's id in apps.manifest.json, which names its folder under common/ui;
 -- the page posts to the bridge named after it.
 local APP_ID = require("core.ui.engine.window_titles").APP.ERGOTYPE
 local BRIDGE = APP_ID .. "_bridge"

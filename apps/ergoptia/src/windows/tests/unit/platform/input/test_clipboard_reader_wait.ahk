@@ -55,7 +55,7 @@ _CRWT_StartReader(HoldMs) {
 		Sleep(1)
 	}
 	AssertTrue(FileExist(Root . "\held") != "", "the known reader must hold the lock: " . Reader.Output . Reader.ErrorText)
-	Reader.Hwnd := Integer(FileRead(Root . "\held", "UTF-8"))
+	Reader.Hwnd := Integer(TestReadPublished(Root . "\held", "UTF-8"))
 	return Reader
 }
 
@@ -252,7 +252,7 @@ _CRWT_AwaitWokenHold(Reader) {
 	while !FileExist(Reader.Root . "\held") && Reader.Calls == 0 && TickElapsed(Started) < 2 * TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(1)
 	AssertTrue(FileExist(Reader.Root . "\held") != "", "the write must wake the reader: " . Reader.Output . Reader.ErrorText)
-	Reader.Hwnd := Integer(FileRead(Reader.Root . "\held", "UTF-8"))
+	Reader.Hwnd := Integer(TestReadPublished(Reader.Root . "\held", "UTF-8"))
 }
 
 _CRWT_FinishWokenReader(Reader) {

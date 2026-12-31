@@ -30,7 +30,7 @@ the web engine (it replays the web engine's answers to 4,000 random sequences,
 
 ## 2. Shared vectors and who replays them
 
-Corpora live in `apps/ergoptia/src/_shared/tests/corpus/` (mounted from
+Corpora live in `apps/ergoptia/src/common/tests/corpus/` (mounted from
 `packages/features/tap-hold/tests/common/unit/`).
 
 | Corpus                                  | Cases |      Linux      |                     macOS                      | Windows |    Web    |  Android  |

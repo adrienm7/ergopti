@@ -107,8 +107,22 @@ test('a host without Wine says so', { skip }, () =>
 	})
 );
 
-/** Whether the desktop is stopped after a run beside which a program of that name lives. */
-const stops = (name, prefix) =>
+/** Shows a program as Linux does while it starts, for its first looks at each file. */
+function starting(t, pid, left) {
+	const read = fs.readFileSync;
+	t.mock.method(fs, 'readFileSync', (file, ...rest) => {
+		const name = Object.keys(left).find((one) => file === `/proc/${pid}/${one}`);
+		return name && left[name]-- > 0 ? '' : read(file, ...rest);
+	});
+}
+
+/**
+ * Whether the desktop is stopped after a run beside which a program of that name lives.
+ * @param {string} name
+ * @param {string} [prefix] The desktop of the program, that of the run by default.
+ * @param {(pid: number) => void} [look] Told of the program before the run.
+ */
+const stops = (name, prefix, look = () => {}) =>
 	withWine('', async (session, folder) => {
 		const program = path.join(folder, name);
 		// A shell, and not `sleep`: where one program is every command, it obeys its name.
@@ -122,6 +136,7 @@ const stops = (name, prefix) =>
 		});
 		try {
 			await new Promise((resolve) => left.once('spawn', resolve));
+			look(left.pid);
 			const options = { dir: session.root, env: {}, stop: never };
 			await runScript(session, desktop, path.join(folder, 'a.ahk'), options);
 			assert.ok(session.stopped.every((one) => one === desktop));
@@ -136,6 +151,14 @@ test('a program that outlives its run ends with the whole desktop', { skip }, as
 	assert.equal(await stops('services.exe'), false, 'Wine runs this one itself');
 	assert.equal(await stops('my-start.exe'), true, 'its name only ends like one of Wine');
 	assert.equal(await stops('notepad.exe', '/another/prefix-10'), false, 'of another desktop');
+});
+
+test("a program that is still starting is not taken for nobody's", { skip }, async (t) => {
+	const looks = { environ: 3, cmdline: 3 };
+	assert.equal(await stops('notepad.exe', undefined, (pid) => starting(t, pid, looks)), true);
+	// It received its memory after its environment was looked at, before its command line was.
+	const between = { environ: 1, cmdline: 0 };
+	assert.equal(await stops('notepad.exe', undefined, (pid) => starting(t, pid, between)), true);
 });
 
 const PLAN = `fs.writeFileSync(given('--dump-plan'),

@@ -44,8 +44,8 @@ global NLT_MIN_GOLDEN_ROWS := 40
 ; ===================================
 ; ===================================
 
-; Two levels up from tests/ (windows/tests/ -> windows/ -> ergopti_plus/) where _shared/ lives.
-_NLT_SharedDir() => A_ScriptDir . "\..\..\_shared"
+; Two levels up from tests/ (windows/tests/ -> windows/ -> ergopti_plus/) where common/ lives.
+_NLT_SharedDir() => A_ScriptDir . "\..\..\common"
 
 ; THROWS when the fixture is missing: a golden that can be deleted without the
 ; suite noticing guards nothing.
@@ -456,7 +456,7 @@ _NLT_LogLines(Level) {
 }
 
 ; Runs NavLayer_Init on a configuration folder holding Text as layers.toml (none
-; when Text is unset), against SharedDir (the shipped _shared by default), and
+; when Text is unset), against SharedDir (the shipped common by default), and
 ; returns what it registered and logged.
 _NLT_Init(Text?, SharedDir?) {
 	global LOGGER_MIN_LEVEL
@@ -528,7 +528,7 @@ _NLT_InitRejectedFileIsAnErrorNotASuccess() {
 Test("nav layer boot: a layers.toml rejected as a whole logs an error, never a success (nav-layer-generated)",
 	_NLT_InitRejectedFileIsAnErrorNotASuccess)
 
-; A _shared of its own holding the layer vocabulary and no physical-key
+; A common of its own holding the layer vocabulary and no physical-key
 ; registry, so any read of the registry fails.
 _NLT_SharedWithoutRegistry() {
 	Dir := A_Temp . "\ergopti_nav_layer_shared_" . A_TickCount . "_" . Random(1000, 9999)

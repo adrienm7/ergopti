@@ -73,6 +73,9 @@ write(root, {
 	'm/go.mod': 'module sample\n\ngo 1.22\n',
 	'm/sample.go': SOURCE,
 	'm/sample_test.go': TESTS,
+	'm/quiet/quiet.go': 'package quiet\n',
+	// A binary without any test: it is asked for its tests all the same.
+	'm/quiet/quiet_test.go': 'package quiet\n\nfunc helper() int { return 1 }\n',
 	'm/never.go': '//go:build never\n\npackage sample\n',
 	[`m/elsewhere_${OTHER}.go`]: 'package sample\n\nfunc Elsewhere() int { return 5 }\n'
 });

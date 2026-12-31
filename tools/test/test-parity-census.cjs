@@ -44,7 +44,7 @@ const NO_DRIFT = { changed_members: 0, new_members: 0, lines: 0, behavioural_lin
 
 /** Area, members, code members, lines, status, `campaign:members`, drift. */
 const AREAS = [
-	['_shared/ui', 1, 0, 1, 'stable', '11-12:1', NO_DRIFT],
+	['common/ui', 1, 0, 1, 'stable', '11-12:1', NO_DRIFT],
 	['linux/dot.ted', 1, 1, 2, 'stable', '11-05:1', NO_DRIFT],
 	[
 		'linux/modules',
@@ -134,7 +134,7 @@ async function document(repo) {
 	assert.deepEqual(
 		read.units.map((unit) => `${unit.key} ${unit.members}`),
 		[
-			'_shared/ui/prompt_editor 1',
+			'common/ui/prompt_editor 1',
 			'linux/dot.ted 1',
 			'linux/modules 2',
 			'linux/never 2',
@@ -194,11 +194,17 @@ async function refusals(repo) {
 	const lost = JSON.parse(repo.read(planted.census));
 	lost.audited_sha = 'f'.repeat(40);
 	repo.write(planted.census, JSON.stringify(lost));
-	await assert.rejects(
-		reconcile(repo, ['--census', census]),
-		// Git's own words are translated; the object it refuses is not.
-		/git diff [0-9a-f]+ failed \(128\): [^\n]*f{40}/
-	);
+	// Git's own words are translated, so they are asked of it here too.
+	const { stderr } = spawnSync('git', ['diff', planted.pin, lost.audited_sha], {
+		cwd: repo.root,
+		encoding: 'utf8'
+	});
+	assert.match(stderr, /f{40}/);
+	await assert.rejects(reconcile(repo, ['--census', census]), ({ message }) => {
+		assert.match(message, /^git diff [0-9a-f]+ failed \(128\): /);
+		assert.equal(message.replace(/^.*?\): /, ''), stderr);
+		return true;
+	});
 }
 
 /** A report without a pin line leaves it to the first note beside it. */

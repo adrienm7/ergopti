@@ -209,7 +209,7 @@ test('the command writes the Lua and AutoHotkey tables', (t) => {
 	assert.equal(run.stdout, '[OK] terminal chords generated for Linux and Windows.\n');
 
 	const rule = '='.repeat(78);
-	const notice = 'AUTO-GENERATED from _shared/shortcuts/data/actions/terminal_chords.toml.';
+	const notice = 'AUTO-GENERATED from common/shortcuts/data/actions/terminal_chords.toml.';
 	const refresh = 'DO NOT EDIT BY HAND — run `npm run codegen:terminal-chords` to refresh.';
 	const pair = '{ copy = "ctrl+shift+c", paste = "ctrl+shift+v" }';
 	assert.equal(

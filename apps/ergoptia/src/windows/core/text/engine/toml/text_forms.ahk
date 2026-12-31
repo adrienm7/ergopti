@@ -16,6 +16,8 @@
 ;    number it has in the file (the personal editor addresses rows by it).
 ; 3. The rewritten text is never written back: a writer starts from the file's
 ;    own content (ReadTomlFile).
+; 4. Most text functions of AutoHotkey stop at a NUL, which only a damaged file
+;    holds: its line is left blank, and those after it are read.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -41,16 +43,55 @@ HotstringsFileText(FilePath, ReadOwner := 0) {
 }
 
 /**
+ * The same content for a reader that registers, previews or counts the hotstrings:
+ * the damaged lines of a file of the user's own are left blank, and told.
+ * @param {String} FilePath The file.
+ * @param {Object} ReadOwner The admission of a derived cache (ReadTomlFile), or 0.
+ * @returns {String}
+ */
+HotstringsReadableText(FilePath, ReadOwner := 0) {
+	return TOML_OneLineTexts(HotstringReadableSource.TextOf(FilePath, ReadTomlFile(FilePath, ReadOwner)))
+}
+
+/**
+ * Leaves blank the lines a NUL damages; one in a comment only takes that comment.
+ * @param {String} Content The file's text.
+ * @param {Array} Numbers Set to the numbers of the lines left blank.
+ * @returns {String} The text without a NUL, its other lines in their place; Content
+ *   itself when it holds none.
+ */
+TOML_LinesWithoutNul(Content, &Numbers?) {
+	; Stands for the NUL where a function would stop at it. TOML refuses it as well.
+	static STAND_IN := Chr(1)
+	Numbers := []
+	Clean := RegExReplace(Content, "\x00", STAND_IN, &Found) ; system-api: the one text function here that reads past a NUL
+	if !Found
+		return Content
+	Text := "", Position := 0, LineNumber := 1
+	loop parse Clean, "`r`n" {
+		Kept := InStr(A_LoopField, STAND_IN) ? TOML_StripInlineComment(A_LoopField) : A_LoopField
+		if InStr(Kept, STAND_IN)
+			Kept := "", Numbers.Push(LineNumber)
+		Position += StrLen(A_LoopField) + 1
+		Text .= Kept . SubStr(Clean, Position, 1)
+		; A return and the line feed after it end one line.
+		LineNumber += SubStr(Clean, Position, 2) != "`r`n"
+	}
+	return Text
+}
+
+/**
  * Rewrites the literal and triple-quoted texts of a TOML text as one-line basic
  * strings, line by line. A header, a comment, and a line whose texts never close
  * stay as written.
  * @param {String} Content The file's text.
- * @returns {String} The same text when it holds no such form.
+ * @returns {String} The same text when it holds no such form and no NUL.
  */
 TOML_OneLineTexts(Content) {
 	; The newest rewritten files: a load reads each of its sections apart.
 	static MEMO_ENTRIES := 4
 	static Memo := []
+	Content := TOML_LinesWithoutNul(Content)
 	; An apostrophe opens a text only at the start of a value or a key; those
 	; inside words, which French texts are full of, do not.
 	if !InStr(Content, '"' . '""', true) && !InStr(Content, "alternatives", true) && !RegExMatch(Content, "(?<![^ \t\r\n=,\[{])'")

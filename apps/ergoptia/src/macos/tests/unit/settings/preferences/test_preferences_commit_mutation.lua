@@ -63,6 +63,21 @@ helpers.describe("values a load left out", function()
 		end)
 	end)
 
+	helpers.it("survive a reset that removes every shipped delimiter around them", function()
+		local lines = { "[hotstrings.terminator_states]", "gone = true" }
+		for _, definition in ipairs(require("layouts.engine.layers.terminators_catalogue")) do
+			-- A row without a key only separates two families in the menu.
+			if definition.key then lines[#lines + 1] = definition.key .. " = false" end
+		end
+		helpers.assert_eq(#lines > 12, true, "enough rows for a sort to compare one with itself")
+		Fixture.with(table.concat(lines, "\n") .. "\n", function(preferences, run)
+			local state = preferences.load(PATH)
+			state.terminator_states = {}
+			helpers.assert_eq(preferences.save(PATH, state, {}, {}), true)
+			helpers.assert_eq(decoded(run).hotstrings.terminator_states, { gone = true })
+		end)
+	end)
+
 	helpers.it("do not stop a reset when the table holds none", function()
 		Fixture.with("[hotstrings.terminator_states]\nspace = false\n[hotstrings.terminator_consume]\ngone = true\n", function(preferences, run)
 			local state = preferences.load(PATH)

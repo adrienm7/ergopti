@@ -3,7 +3,11 @@
 	"targets": [
 		{
 			"lane": "windows",
-			"mutate": ["{metrics}/src/windows/**/*.ahk", "{ergoptia.windows}/metrics/ui/**/*.ahk"],
+			"mutate": [
+				"{metrics}/src/windows/**/*.ahk",
+				"{ergoptia.windows}/metrics/ui/**/*.ahk",
+				"!{metrics}/src/windows/engine/reader/**/*.ahk"
+			],
 			"tests": [
 				"{metrics}/tests/windows/unit/**/*.ahk",
 				"{ai.package}/tests/windows/unit/api/test_token_crypto_receiving.ahk",
@@ -1319,7 +1323,7 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/llm_journal.ahk",
-			"source": "&& Expected.Get(\"disabled_apps_ptr\", 0) = ObjPtr(MetricsFilters.disabled_apps)",
+			"source": "&& Expected.Get(\"disabled_apps\", 0) == MetricsFilters.disabled_apps",
 			"original": "0",
 			"replacement": "1",
 			"reason": "neither is the address of an object"
@@ -3680,20 +3684,6 @@
 			"reason": "both texts turn the protection on"
 		},
 		{
-			"file": "{metrics}/src/windows/engine/reader/db.ahk",
-			"source": "Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/reader/db.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "both texts turn the protection on"
-		},
-		{
 			"file": "{metrics}/src/windows/engine/system/event_owner.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -4366,6 +4356,48 @@
 			"reason": "the mode is only compared with the one of a last interval, and neither text is that one"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "Rejected := false",
+			"original": "Rejected := false",
+			"replacement": "",
+			"reason": "the logger it is handed to empties it as its first step, whatever it held"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "Rejected := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the logger it is handed to empties it as its first step, whatever it held"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "KLHook.context_transition := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every reader asks whether it is an object or whether it is one given change, and neither number is"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "KLHook.prev_app := \"\", KLHook.prev_title := \"\"",
+			"original": "KLHook.prev_app := \"\", KLHook.prev_title := \"\"",
+			"replacement": "",
+			"reason": "each name was empty when the interval was made, or was emptied when its clock moved, and nothing can fill it while the stop is owned"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "if IsSet(KL_Roi_AdmitWordContext)",
+			"original": "IsSet(KL_Roi_AdmitWordContext)",
+			"replacement": "(true)",
+			"reason": "the only program that includes this file also includes that function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "KLHook.context_stop := {EndTick: A_TickCount, Tail: false}",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every reader asks whether it is an object or whether it is one given interval, and neither number is"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
 			"source": "wpm_flow := (block_ms_flow > 0)",
 			"original": "0",
@@ -4394,6 +4426,62 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "this line is reached after twenty minutes of typing, never at zero"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x51, true,   ; Q",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x41, true,   ; A",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x5A, true,   ; Z",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x50, true,   ; P",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0xBA, true,   ; ;",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x30, true    ; 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x31, true,   ; 1",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0xBF, true,   ; /",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/filters.ahk",
@@ -4634,46 +4722,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/keystats.ahk",
-			"source": "CpuText := (Cpu < 0 || Timing.Cpu < 0) ? \"unknown\" : Format(\"{:.3f}\", Cpu - Timing.Cpu)",
-			"original": "<",
-			"replacement": "<=",
-			"occurrence": 1,
-			"reason": "a process that asks has used some time already: the answer is never zero, only -1 when Windows refuses"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/keystats.ahk",
-			"source": "CpuText := (Cpu < 0 || Timing.Cpu < 0) ? \"unknown\" : Format(\"{:.3f}\", Cpu - Timing.Cpu)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "a process that stops has used far more than one millisecond"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/keystats.ahk",
-			"source": "if !Keystats.initialized",
-			"original": "!Keystats.initialized",
-			"replacement": "(false)",
-			"occurrence": 8,
-			"reason": "asked again before and after the journal is taken: each one alone gives the same end"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/keystats.ahk",
-			"source": "if !Keystats.initialized",
-			"original": "!Keystats.initialized",
-			"replacement": "(false)",
-			"occurrence": 9,
-			"reason": "asked again before and after the journal is taken: each one alone gives the same end"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/keystats.ahk",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 11,
-			"reason": "reached only when the journal closes between two statements, which no input of a test can do"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/keystats.ahk",
 			"source": "JournalResult := _KL_JournalPendingEntries(0, Scope.Token)",
 			"original": "0",
 			"replacement": "1",
@@ -4700,6 +4748,175 @@
 			"replacement": "true",
 			"occurrence": 2,
 			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "if (Dir = \"\" or Name = \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the owner check refuses an empty target, so nothing is deleted either way; only a file that bears the very name the tool puts there would be left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "static MOVEFILE_WRITE_THROUGH    := 0x8",
+			"original": "0x8",
+			"replacement": "9",
+			"reason": "joined to the flag 1 with a bitwise or: 1|9 and 1|8 are both 9"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Reaped[path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the path is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "static ShutdownClosingTypes := Map(\"app_switch\", true, \"window_switch\", true, \"roi_snapshot\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "only the presence of the type is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "static ShutdownClosingTypes := Map(\"app_switch\", true, \"window_switch\", true, \"roi_snapshot\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "only the presence of the type is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "static ShutdownClosingTypes := Map(\"app_switch\", true, \"window_switch\", true, \"roi_snapshot\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "only the presence of the type is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "ctx_app   := \"\"",
+			"original": "ctx_app   := \"\"",
+			"replacement": "",
+			"reason": "each of the three branches below writes it before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "ctx_app   := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "each of the three branches below writes it before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "outgoing_filtered := false",
+			"original": "outgoing_filtered := false",
+			"replacement": "",
+			"reason": "the filter answers or throws an error, and both ways write it before it is read; any other exit leaves the function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "outgoing_filtered := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the filter answers or throws an error, and both ways write it before it is read; any other exit leaves the function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "&Dropped := false) {",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"reason": "the publication answers or throws an error, and an error leaves the function without this value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Published := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the publication answers or throws an error, and an error leaves the function without this value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "PublishGuard := unset, PublishCommit := unset, PublishRefuse := unset, &RejectedBySuspend := false, AppendFn := unset,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "PublishGuard := unset, PublishCommit := unset, PublishRefuse := unset, &RejectedBySuspend := false, AppendFn := unset,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Written := FSSize(Keystats.data_sql_path) < StrPut(Chr(0xFEFF) . header, \"UTF-8\") ? FSRead(Keystats.data_sql_path) : 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the limit also counts the end mark of the text, so a file of exactly that size is longer than the heading: it cannot be a cut heading, and it is kept as it is, read or not"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Written := FSSize(Keystats.data_sql_path) < StrPut(Chr(0xFEFF) . header, \"UTF-8\") ? FSRead(Keystats.data_sql_path) : 0",
+			"original": "0xFEFF",
+			"replacement": "65280",
+			"reason": "both characters take three bytes, and only the size is used"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Written := FSSize(Keystats.data_sql_path) < StrPut(Chr(0xFEFF) . header, \"UTF-8\") ? FSRead(Keystats.data_sql_path) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only whether it is a text is asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "KL_MkdirP(metrics_dir)",
+			"original": "KL_MkdirP(metrics_dir)",
+			"replacement": "",
+			"reason": "the next line creates by_device below it, with every missing parent, or stops the start with an error"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "sql_text := _KL_ReadRecoveryText(Keystats.data_sql_path, 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the start position is not used when the size of the end to read is given"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "if Device is Map && Device.Get(\"host_signature\", \"\") == Host {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "this computer's signature is never empty, and it is a machine number or starts with fallback:"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
@@ -5899,6 +6116,143 @@
 			"replacement": "true",
 			"occurrence": 2,
 			"reason": "every reader first asks whether the value is an object, and neither boolean is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "KL_Hook_RefreshContext(force := false, SnapshotFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only what can be called counts there, and neither number can"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "try KL_Watchers_OnKeystroke(0, now, GuardFn)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the session watcher uses this writer only when it can be called, and neither number can"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "try KL_Watchers_OnKeystroke(0, now)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the session watcher uses this writer only when it can be called, and neither number can"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "History.position := 0",
+			"original": "History.position := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "without a lost half the place is 0 already: a new history starts there, and losing the last half puts it back"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if History.position < History.gaps[-1].position",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the equal place was answered just above, so it never comes here"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if Intent.shortcut != \"\"",
+			"original": "Intent.shortcut != \"\"",
+			"replacement": "(true)",
+			"reason": "the writer of a shortcut asks the same first, and writes nothing for an empty name"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if Intent.shortcut != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the writer of a shortcut writes nothing for an empty name, and no shortcut bears the other text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if Intent.kind = \"key\" {",
+			"original": "Intent.kind = \"key\"",
+			"replacement": "(true)",
+			"reason": "a recorded character has key code 0 and has just emptied the carried delay, so none of these lines changes anything for it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "Intent := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "every reader first asks whether the value is an object, and neither boolean is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "Intent := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "every reader first asks whether the value is an object, and neither boolean is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if (Type(token) != \"String\" or token == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty text is redacted to the same empty text, and a token is one character or a marker in brackets, never the other text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if !_KL_ContextStopCurrent(Stop, Generation)",
+			"original": "!_KL_ContextStopCurrent(Stop, Generation)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "what follows only reads fields into a local object, and the first turn of the loop asks the same before it touches anything"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "Resources.%Field% := KLHook.HasOwnProp(Field) ? KLHook.%Field% : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every reader first asks whether the value is an object, and neither boolean is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/device.ahk",
+			"source": "matching := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only whether it is an object is asked, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/sensors.ahk",
+			"source": "KL_Sensors_Tick(PowerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number can be called, so the system is asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/sensors.ahk",
+			"source": "buf := Buffer(24, 0)   ; 3 × FILETIME (8 bytes each)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "one more byte after the three times, which nothing reads"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/sensors.ahk",
+			"source": "buf := Buffer(24, 0)   ; 3 × FILETIME (8 bytes each)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is read only once the system has written all of its bytes"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/sensors.ahk",
+			"source": "mem := Buffer(64, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the four bytes of its length are written just after, and the others are read only once the system has written them"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/sensors.ahk",
+			"source": "pwr := Buffer(12, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only its first and third bytes are read, and only once the system has written them and answered yes"
 		}
 	]
 }

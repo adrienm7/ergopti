@@ -4,11 +4,11 @@
 ; MODULE: Dictionary Engine
 ; DESCRIPTION:
 ; The AutoHotkey port of the shared dictionary layer
-; (_shared/dictionary/engine/charset.lua, store.lua and init.lua): the offline,
+; (common/dictionary/engine/charset.lua, store.lua and init.lua): the offline,
 ; deterministic autocorrection and word completion of
 ; {ergoptia.docs}/design/dictionary-autocorrect.md, over the same data files. Both
 ; answer every decision of
-; _shared/tests/corpus/dictionary/dictionary_vectors.json
+; common/tests/corpus/dictionary/dictionary_vectors.json
 ; (tests/unit/dictionary/test_dictionary.ahk).
 ;
 ; FEATURES & RATIONALE:
@@ -34,7 +34,7 @@
 ; The format version every dictionary file must declare (store.lua FORMAT_VERSION).
 global DICTIONARY_FORMAT_VERSION := "1"
 
-; The platforms of excluded_apps.json, as _shared/apps/engine/secure_apps.lua names them.
+; The platforms of excluded_apps.json, as common/apps/engine/secure_apps.lua names them.
 global DICTIONARY_PLATFORMS := ["windows", "macos", "linux"]
 
 
@@ -312,8 +312,6 @@ _Dictionary_HashFrequent(Frequent, Body, Path) {
 			throw Error("Dictionary " . Path . ": malformed frequent line.")
 		Pairs .= StrReplace(Words, " ", "`t" . Z . "`n") . "`t" . Z . "`n"
 	}
-	if Pairs == ""
-		return
 	Flat := StrSplit(Sort(RTrim(Pairs, "`n"), "C"), ["`t", "`n"])
 	; Converted once, so every comparison reads integers.
 	loop Flat.Length // 2
@@ -345,7 +343,7 @@ Dictionary_Accent(Dict, Key) {
  */
 Dictionary_Contains(Dict, Word, ShardKey) {
 	Shard := Dict.Lexicon.Get(ShardKey, "")
-	return Shard != "" && InStr(Shard, " " . Word . " ", true) > 0
+	return InStr(Shard, " " . Word . " ", true) > 0
 }
 
 /**
@@ -375,7 +373,7 @@ Dictionary_Bucket(Dict, Prefix) {
  */
 Dictionary_LoadNeighbours(Path) {
 	Out := Map()
-	loop parse _Dictionary_ReadFile(Path, "keyboard neighbours"), "`n" {
+	loop parse _Dictionary_ReadFile(Path, "keyboard neighbors"), "`n" {
 		Line := A_LoopField
 		if Line == "" || SubStr(Line, 1, 1) == "#"
 			continue
@@ -427,7 +425,7 @@ _Dictionary_CheckedConstants(Constants) {
 
 /**
  * Creates an engine over the dictionaries of `Languages`.
- * @param {String} DataDir The _shared/dictionary/data folder.
+ * @param {String} DataDir The common/dictionary/data folder.
  * @param {Array} Languages Language codes to load.
  * @param {Map} Constants Parsed constants.toml.
  * @returns {Object} {Constants, Charset, Neighbours, Dicts}
@@ -475,7 +473,7 @@ Dictionary_AvailableLanguages(DataDir) {
 
 /**
  * The matcher of the shipped exclusions (terminals, code editors) on one
- * platform. excluded_apps.json has the schema of _shared/data/secure_apps.json
+ * platform. excluded_apps.json has the schema of common/data/secure_apps.json
  * and its identities: Windows process names compared without case, macOS
  * display names exactly, Linux lowercase fragments of the identity.
  * @param {String} DataDir
@@ -835,8 +833,7 @@ Dictionary_Correct(Engine, Typed, Active, &Reason := "") {
 			continue
 		Score := Z - Cost
 		if FirstScore == "" || Score > FirstScore || (Score == FirstScore && StrCompare(Candidate, First, true) < 0) {
-			if FirstScore != ""
-				SecondScore := FirstScore
+			SecondScore := FirstScore
 			First := Candidate, FirstScore := Score, FirstLanguage := Language
 		} else if SecondScore == "" || Score > SecondScore {
 			SecondScore := Score

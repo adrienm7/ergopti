@@ -98,6 +98,15 @@ helpers.describe("hotstrings_config.resolve: memoised per (category, section)", 
 				.. "category's answer — the cascade has a section level and the key must too")
 	end)
 
+	helpers.it("never serves a section the category's answer, whatever its name", function()
+		-- No section is keyed too: no section name may land on that key.
+		for _, name in ipairs({ "some_section", "mutated", "none", "nil" }) do
+			local cfg = fresh_config()
+			local cat = cfg.resolve("rolls")
+			helpers.assert_true(not rawequal(cat, cfg.resolve("rolls", name)), name)
+		end
+	end)
+
 end)
 
 

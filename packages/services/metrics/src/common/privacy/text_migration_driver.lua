@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/text_migration_driver.lua
+--- common/metrics/engine/privacy/text_migration_driver.lua
 
 --- ==============================================================================
 --- MODULE: Typed-Text At-Rest Migration Driver Surface (Shared)
@@ -98,7 +98,6 @@ function M.new(ports)
 		end
 		-- The scheduler owns the exact cleanup of a refused native timer
 		if handle ~= nil then scheduler.cancel(handle) end
-		_slice = nil
 		_runner.cancel()
 		ports.logger.error(ports.log_tag,
 			"At-rest migration paused: the next slice could not be scheduled; the stored cursor keeps its progress.")

@@ -12,7 +12,7 @@ import stat
 
 SPEC = importlib.util.spec_from_file_location(
     "ergopti_source_alias_policy",
-    Path(__file__).resolve().parents[3] / "_shared/ai/adapters/python/managed_source_alias.py",
+    Path(__file__).resolve().parents[3] / "common/ai/adapters/python/managed_source_alias.py",
 )
 POLICY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(POLICY)
@@ -215,8 +215,6 @@ class AliasOwner:
             raise POLICY.AliasRefusal("cleanup")
 
     def _close(self, key):
-        if key not in self._fds:
-            return
         descriptor = self._fds.pop(key)
         try:
             os.close(descriptor)

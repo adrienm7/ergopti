@@ -230,8 +230,10 @@ _TOML_DocumentMultilineBody(Raw) {
 			continue
 		}
 		Next := Position + 1
-		while InStr(" " . Chr(9), SubStr(Body, Next, 1)) && Next <= StrLen(Body)
+		while Next <= StrLen(Body) && InStr(" " . Chr(9), SubStr(Body, Next, 1))
 			Next += 1
+		if Next > StrLen(Body)
+			throw ValueError("A TOML multiline string ends with a backslash that escapes nothing")
 		if SubStr(Body, Next, 1) == Chr(10) {
 			Position := Next + 1
 			while Position <= StrLen(Body) && InStr(" " . Chr(9) . Chr(10), SubStr(Body, Position, 1))
@@ -536,6 +538,27 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers) {
 				Declared, Dotted, Arrays, Sealed, Records, Physical)
 			continue
 		}
+		; A line that assigns nothing is one opaque record, whatever bracket or quote it
+		; holds: the flat reader skips it alone, and both must see the same headers.
+		Line := Trim(SubStr(Source, Position, LineStop - Position), " `t`r")
+		Assigns := Line != "" && !InStr("[#", SubStr(Line, 1, 1))
+		Delimiter := Assigns ? _TOML_AssignmentDelimiter(Line) : 0
+		if Assigns && !Delimiter {
+			Position := LineEnd ? LineEnd + 1 : LineStop
+			Physical.Push({ Kind: "opaque", Section: NativeSection, Text: SubStr(Exact, Start, Position - Start) })
+			continue
+		}
+		; A bare value ends with its line, and a bracket in it is a character of its text:
+		; only a value that opens with one, or a text between triple quotes, spans lines.
+		if Delimiter && _TOML_DocumentBareValue(SubStr(Line, Delimiter + 1), &Raw) {
+			Position := LineEnd ? LineEnd + 1 : LineStop
+			KeyText := Trim(SubStr(Line, 1, Delimiter - 1), " `t")
+			if MayBeWide
+				_TOML_DocumentRefuseWideInteger(Raw, Source, Start)
+			_TOML_DocumentAssign(Current, CurrentPath, NativeSection, KeyText, Raw,
+				SubStr(Exact, Start, Position - Start), Declared, Dotted, Arrays, Sealed, Records, Physical)
+			continue
+		}
 		Record := _TOML_DocumentToken(Source, &Position, Chr(10))
 		RawRecord := SubStr(Exact, Start, Position - Start)
 		if Record == "" {
@@ -585,6 +608,25 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers) {
 			Declared, Dotted, Arrays, Sealed, Records, Physical)
 	}
 	return Root
+}
+
+/**
+ * Whether the text after an equals sign is a bare value: one that opens with no
+ * quote, bracket or brace, not even a closing one. The flat reader takes such a line alone; read by the
+ * lexer, a bracket of its text took the next tables for the value, or refused the
+ * whole document. A double quote it leaves open stays refused by the lexer.
+ * @param {String} Text The rest of the line.
+ * @param {String} Raw Set to the value, without its comment.
+ * @returns {Boolean} Whether it is one.
+ */
+_TOML_DocumentBareValue(Text, &Raw) {
+	static Opens := "^[ \t]*(?:[\[\]{}\x22\x27#]|$)", Triple := "\x22{3}|\x27{3}"
+	static Closed := "\x22(?:[^\x22\\]++|\\.)*+\x22"
+	if RegExMatch(Text, Opens)
+		return false
+	; A quote in the comment opens nothing.
+	Raw := TOML_StripInlineComment(Text)
+	return !RegExMatch(Raw, Triple) && !InStr(RegExReplace(Raw, Closed), Chr(34))
 }
 
 ; Stores one assignment record in its table, whichever path cut it from the
@@ -824,7 +866,11 @@ _TOML_RewrittenLineTail(Text) {
 	if !Assigned
 		throw ValueError("A configuration assignment lost its source delimiter")
 	Value := SubStr(Text, Position), ValuePosition := 1
-	_TOML_DocumentToken(Value, &ValuePosition, "", , , &ValueEnd)
+	; The brackets of a bare value are its text, which the lexer would refuse.
+	if _TOML_DocumentBareValue(RTrim(Value, "`r`n"), &Raw)
+		ValueEnd := InStr(Value, Raw, true) + StrLen(Raw) - 1
+	else
+		_TOML_DocumentToken(Value, &ValuePosition, "", , , &ValueEnd)
 	Tail := SubStr(Value, ValueEnd + 1)
 	return InStr(Tail, "#") ? Tail : _TOML_FinalLineBreak(Text)
 }
@@ -1530,6 +1576,12 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 		}
 		if Covered
 			continue
+		; A table that keeps its value keeps its headers too: as a new row it would be
+		; declared twice, and the whole save refused.
+		Original := _TOML_DocumentLookup(Document, Parts)
+		if Original["found"] && TOML_SameValue(Original["value"], Desired["value"])
+				&& !_TOML_ConfigPathDropped(Parts, Dropped)
+			continue
 		SectionParts := []
 		loop Parts.Length - 1
 			SectionParts.Push(Parts[A_Index])
@@ -1589,7 +1641,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 		Line := _TOML_ConfigPathName(Relative) . " = " . TOML_RenderValue(Desired["value"]) . Eol
 		; A table dotted keys already define takes the new key as one more dotted
 		; line after its last sibling, as the shared writer does
-		; (_shared/core/text/engine/toml_codec/writer.lua), not at its header.
+		; (common/core/text/engine/toml_codec/writer.lua), not at its header.
 		Sibling := _TOML_ConfigLastDottedSibling(Records, Parts, Owner.Length, Dropped, Expected)
 		if Sibling {
 			if !AfterRecord.Has(Sibling)

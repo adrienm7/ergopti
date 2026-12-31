@@ -19,7 +19,7 @@ without any assertion checking its output.
 
 ## Why We Use It
 
-The JS domain layer (`apps/ergoptia/src/_shared/core/text/data/domain/`) contains the authoritative
+The JS domain layer (`apps/ergoptia/src/common/core/text/data/domain/`) contains the authoritative
 reference algorithms for Registry tail-char bucketing, HotstringMatcher, and
 Expander logic. These specs are shared across the AHK and Hammerspoon drivers; a
 silent regression in the reference algorithm propagates to all drivers.
@@ -50,15 +50,15 @@ threshold (currently **50%**).
 
 The configuration lives in `stryker.config.mjs` at the project root.
 
-| Setting          | Value                                                                                                            |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Test runner      | `command` (runs `node scripts/test-mutation-targets.cjs`)                                                        |
-| Mutated files    | `apps/ergoptia/src/_shared/core/text/data/domain/**/*.js`<br>`apps/ergoptia/src/_shared/core/ports/**/*.spec.js` |
-| Excluded         | `_generated/`, `node_modules/`                                                                                   |
-| Report output    | `reports/mutation/mutation.html`                                                                                 |
-| Threshold: break | 50% — run fails below this score                                                                                 |
-| Threshold: low   | 65% — score shown in orange in the report                                                                        |
-| Threshold: high  | 80% — score shown in green in the report                                                                         |
+| Setting          | Value                                                                                                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| Test runner      | `command` (runs `node scripts/test-mutation-targets.cjs`)                                                      |
+| Mutated files    | `apps/ergoptia/src/common/core/text/data/domain/**/*.js`<br>`apps/ergoptia/src/common/core/ports/**/*.spec.js` |
+| Excluded         | `_generated/`, `node_modules/`                                                                                 |
+| Report output    | `reports/mutation/mutation.html`                                                                               |
+| Threshold: break | 50% — run fails below this score                                                                               |
+| Threshold: low   | 65% — score shown in orange in the report                                                                      |
+| Threshold: high  | 80% — score shown in green in the report                                                                       |
 
 ## Current Baseline
 
@@ -158,3 +158,22 @@ npm run test:mutation-drivers -- <name>.mutation.json --check-ceiling=20
   report): its verdict is not the whole suite's.
 - The checks run without credentials and behind a closed proxy, in a copy of the
   repository without a remote.
+
+## The C sources
+
+The lane `c` of the same command covers the shipped C: the native library and the
+workers of Windows, the update archive of Linux, the launcher of macOS.
+
+- The mutants come from clang's own tree of the file, read with the flags of its
+  own system, so they need `clang`, `gcc`, `gcov` and, for a Windows source, the
+  mingw cross compiler (`gcc-mingw-w64-x86-64-posix`) and Wine.
+- `tools/test/lib/c_programs.cjs` names the test programs and how the release
+  compiles each source. A new C test is one entry there, one case per row of its
+  `tests[]` table; `npm run test:c` runs those no other gate runs.
+- A Linux program runs in the namespaces of the shell lane, without sanitizers at
+  first, which is two to three times quicker; a mutant nothing noticed is judged
+  again with the address and undefined behavior sanitizers. A Windows one is a real
+  Windows binary under Wine; what only a real Windows shows stays on the hardware checks.
+- The macOS sources compile against doubles of Apple's headers
+  (`tools/test/support/darwin_portable`): the test answers for the kernel, so it
+  judges the decisions, never the real layouts.

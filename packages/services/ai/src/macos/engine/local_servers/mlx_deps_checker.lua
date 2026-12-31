@@ -155,7 +155,7 @@ local _active_tasks = {}
 -- when activation or cancellation refuses, and the task descriptor survives
 -- until its one native terminal callback proves process settlement.
 -- The bootstrap's named timers (initial, hide, deadline), owned from request
--- to native settlement by the shared slots (_shared/core/timing/engine/owned_timer_slots.lua).
+-- to native settlement by the shared slots (common/core/timing/engine/owned_timer_slots.lua).
 local _timers = require("core.timing.engine.owned_timer_slots").new({ scheduler = TimerScheduler, logger = Logger, log = LOG })
 local _owned_timers = _timers.slots
 local _task_owner = nil

@@ -50,7 +50,7 @@ final class CatalogUpdateUserDriverTests: XCTestCase {
 		for _ in 0..<5 {
 			url.deleteLastPathComponent()
 		}
-		return url.appendingPathComponent("_shared/core/i18n/data/locales").path
+		return url.appendingPathComponent("common/core/i18n/data/locales").path
 	}()
 
 	private static func localization(_ code: String) throws -> LauncherLocalization {

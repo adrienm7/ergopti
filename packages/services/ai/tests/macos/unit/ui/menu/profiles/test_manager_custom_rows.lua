@@ -213,7 +213,12 @@ helpers.describe("per-application override rows", function()
 	helpers.it("maps the focused application to the active profile in one setting transaction", function()
 		run(nil, function(world)
 			world.focused = "Slack.exe"
-			helpers.assert_eq(map_row(world).action(), true)
+			local notices = 0
+			package.loaded["ai.ui.menu.panels.save_notice"] = { show = function() notices = notices + 1 end }
+			local saved = map_row(world).action()
+			package.loaded["ai.ui.menu.panels.save_notice"] = nil
+			helpers.assert_eq(saved, true)
+			helpers.assert_eq(notices, 0, "a saved choice shows no notice")
 			helpers.assert_eq(world.setting, {
 				key = "llm_app_profile_overrides", value = Overrides.encode({ slack = "basic" }),
 				runtime_fn = "set_llm_app_profile_overrides", publish_setting = false,
@@ -225,8 +230,11 @@ helpers.describe("per-application override rows", function()
 	helpers.it("reports a refused, missing or gated transaction", function()
 		run(nil, function(world)
 			world.plan.apply_setting = { "false", "nil" }
+			local notices = {}
+			package.loaded["core.ui.engine.notifications"] = { notify = function(...) notices[#notices + 1] = { ... }; return true end }
 			helpers.assert_eq(map_row(world).action(), false)
 			helpers.assert_eq(map_row(world).action(), false)
+			helpers.assert_eq({ #notices, notices[1][3] }, { 2, "error" }, "the user is told of each")
 			local row = map_row(world)
 			world.deps.settle_llm_switcher_recovery = function() return false end
 			helpers.assert_eq(row.action(), false)
@@ -275,7 +283,9 @@ helpers.describe("per-application override rows", function()
 				"The stored application profile overrides are unreadable; the rows are withheld.")
 		end)
 	end)
+end)
 
+helpers.describe("per-application override rows (2)", function()
 	helpers.it("yields an empty submenu when a frame is refused", function()
 		for _, key in ipairs({ "llm_profile_lua_frame", "llm_profile_lua_app_overrides" }) do
 			run(nil, function(world)
@@ -284,9 +294,7 @@ helpers.describe("per-application override rows", function()
 			end)
 		end
 	end)
-end)
 
-helpers.describe("per-application override rows (2)", function()
 	helpers.it("survives a refused override frame", function()
 		run(nil, function(world)
 			world.withheld = "llm_profile_app_override_frame"

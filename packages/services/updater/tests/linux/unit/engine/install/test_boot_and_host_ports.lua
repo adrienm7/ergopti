@@ -61,6 +61,15 @@ helpers.describe("daemon boot report", function()
 		helpers.assert_eq(lines, { "success " .. TAG .. "Daemon reported ready to the update watcher (startup)." })
 	end)
 
+	helpers.it("(boot-report) speaks once, and again only once reset", function()
+		local module = boot()
+		helpers.assert_eq(module.report("startup", (ports(1))), true)
+		local given, written = ports(1)
+		helpers.assert_eq({ module.report("startup", given), written.content }, { false })
+		module.reset_for_tests()
+		helpers.assert_eq({ module.report("startup", given), written.content }, { true, "1\n" })
+	end)
+
 	helpers.it("(boot-pid) reports no pid that is not a positive whole number", function()
 		for _, pid in ipairs({ 0, -4, 1.5, "1234" }) do
 			local module, lines = boot()

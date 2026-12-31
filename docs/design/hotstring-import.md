@@ -9,17 +9,17 @@ shared importer; the per-tool export steps are in
 
 ## One parser, three drivers and a command line
 
-- `_shared/ui/hotstring_import/core.js` and one reader per tool under
+- `common/ui/hotstring_import/core.js` and one reader per tool under
   `adapters/` are classic scripts. The personal hotstrings editor loads them
   on the three drivers; `tools/lib/hotstrings/hotstring-import.cjs` loads the same
   scripts, in the order the page declares them, into a vm context for
   `npm run migrate` and the tests. No driver has a copy.
 - The catalogue of tools (name, extensions, default folders per OS) is data:
-  `_shared/hotstrings/data/import_sources.json`, projected onto
-  `_shared/ui/_generated/hotstring_import_sources.js` by
+  `common/hotstrings/data/import_sources.json`, projected onto
+  `common/ui/_generated/hotstring_import_sources.js` by
   `tools/codegen/hotstrings/codegen-hotstring-import-sources.cjs`.
 - YAML and ZIP come from pinned vendors (`js-yaml`, `fflate`) in
-  `_shared/ui/vendor/`; property lists, CSV, HTML and RTF have small readers
+  `common/ui/vendor/`; property lists, CSV, HTML and RTF have small readers
   in the core.
 
 ## The model
@@ -38,7 +38,7 @@ of the file still imports.
 The output builder writes a plain output (braces escaped as `{{}` and `{}}`,
 keys as `{Enter}`) when nothing needs a variable, and a `template = true`
 output otherwise (braces doubled, keys as `{key:…}`). Every template is
-compiled by the shared template engine (`_shared/ui/hotstring_template.js`);
+compiled by the shared template engine (`common/ui/hotstring_template.js`);
 a refused one is skipped with the engine's reason. Dates of the strftime, ICU
 and Moment.js dialects are translated to Ergoptia's tokens; a token with no
 exact twin is approximated or dropped and flagged.
@@ -92,20 +92,20 @@ trigger, text or value is ever part of it.
 ## Tests
 
 `tools/test/test-hotstring-import.cjs` replays the corpus
-`_shared/tests/corpus/hotstring_import/<format>/` (hand-made inputs, no
+`common/tests/corpus/hotstring_import/<format>/` (hand-made inputs, no
 copyrighted content, an `expected.json` per format; `*.d` folders are zipped
 at test time), and checks the plan, revert, the command line's file edit, the
 diagnostics and the editor's script order.
 
 ## Remaps
 
-`_shared/ui/remap_import/` reads the key remaps of Karabiner-Elements,
+`common/ui/remap_import/` reads the key remaps of Karabiner-Elements,
 Kanata, KMonad, keyd, xremap, AutoHotkey (remaps and hotkeys), PowerToys
 Keyboard Manager and the base layer of QMK and ZMK keymaps into one model
 (key, tap, hold, kind) and judges each item against Ergoptia's tap-hold
-rules, generated into `_shared/ui/_generated/remap_import_catalog.js` from
+rules, generated into `common/ui/_generated/remap_import_catalog.js` from
 `packages/features/tap-hold/catalog/common/defaults.toml` (the key catalogue, the hold picker's
-modifiers and layers) and `_shared/shortcuts/data/actions/actions.toml` (the
+modifiers and layers) and `common/shortcuts/data/actions/actions.toml` (the
 tap actions). An item maps to a `[tap_hold.keys.<id>]` section or carries a
 closed reason (`key_not_in_catalog`, `tap_not_an_action`,
 `hold_not_available`, `layer_not_available`, `shortcut`, `combo`, `macro`,
@@ -135,10 +135,10 @@ wizard only names them.
 - It runs while a window opens, never on the typing path. A failure is logged
   and answers an empty list.
 - The log holds a count, never a tool or a path.
-- macOS and Linux share `_shared/hotstrings/engine/catalogue/import_detection.lua`,
+- macOS and Linux share `common/hotstrings/engine/catalogue/import_detection.lua`,
   Windows has `hotstrings/engine/import_detection.ahk` and the command line
   `detectInstalled()`; all replay
-  `_shared/tests/corpus/import_detection/cases.json`.
+  `common/tests/corpus/import_detection/cases.json`.
 
 A tool that keeps nothing in a default folder (`locations` empty: it exports
 on demand, or its folder is the user's choice) is not detected.
@@ -146,13 +146,13 @@ on demand, or its folder is the user's choice) is not detected.
 ## The first-run wizard
 
 The import offer is the last step of the setup wizard on every platform
-(`_shared/ui/onboarding/import_step.js`). It starts at No, never refuses
+(`common/ui/onboarding/import_step.js`). It starts at No, never refuses
 Finish, and the finish payload always carries `import_now`; a host refuses a
 payload without it.
 
 Every driver restarts to apply the setup, so the answer has to outlive the
 process: the host stores a one-shot request in its Storage port
-(`_shared/onboarding/engine/import_request.lua`, `import_request.ahk`) once
+(`common/onboarding/engine/import_request.lua`, `import_request.ahk`) once
 the answers are saved, and the restarted driver takes it, deletes it, then
 opens the editor on its import dialog as the tray row does. Deleted first, a
 dialog that cannot open is reported once and never retried at every start.

@@ -9,6 +9,9 @@ local Fakes = require("tests.fakes")
 local function assert_false(value) helpers.assert_eq(value, false) end
 require("core.logger.engine.monotonic") -- Load the genuine clock before temporary native ports.
 
+-- The launcher that replaces itself with sqlite3, as its command line names it.
+local WORKER = "sqlite_process_worker.lua"
+
 local function read_committed_input(database)
 	local shell = require("core.process.adapters.shell_runner")
 	assert(shell.has_command("sqlite3"), "SQLite CLI is required for the independent native COMMIT assertion")
@@ -162,6 +165,24 @@ helpers.describe("native metrics fixture construction deadlines", function()
 end)
 
 helpers.describe("native metrics fixture retirement observation", function()
+	it("native-fixture-replacement: a launcher is stopped as the program it became", function()
+		local uv = require("luv")
+		local ended = false
+		local child, pid = assert(uv.spawn("/bin/sh", {
+			args = { "-c", "sleep 0.2; exec sleep 600", "ergopti-launcher" },
+		}, function() ended = true end))
+		local replaced = Await.replaced(pid, "ergopti-launcher")
+		local file = assert(io.open("/proc/" .. pid .. "/comm", "r"))
+		local program = file:read("*l")
+		file:close()
+		local stopped = Await.stop(pid)
+		assert(uv.kill(pid, "sigkill"))
+		while not ended do uv.run("once") end
+		uv.close(child)
+		uv.run("nowait")
+		helpers.assert_true(replaced and stopped)
+		helpers.assert_eq(program, "sleep", "a stop sent before the replacement can be lost")
+	end)
 	it("native-fixture-retirement: observes a real timed-out child until physical retirement", function()
 		local uv = require("luv")
 		local native = require("tests.support.metrics.native_fixture")
@@ -177,16 +198,18 @@ helpers.describe("native metrics fixture retirement observation", function()
 		uv.walk(function(handle) before[handle] = true end)
 		local directory = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-fixture-retirement-XXXXXX"))
 		local collector, child, pid, check
-		local armed, blocked, exited = false, false, false
+		local armed, blocked, exited, stopped = false, false, false, false
 		uv.spawn = function(executable, options, callback)
-			if armed and not pid and options.args and tostring(options.args[1]):find("sqlite_process_worker.lua", 1, true) then
+			if armed and not pid and options.args and tostring(options.args[1]):find(WORKER, 1, true) then
 				local handle, actual_pid, code = original_spawn(executable, options, function(...)
 					exited = true
 					return callback(...)
 				end)
 				if handle then
 					pid = actual_pid
-					assert(Await.stop(pid), "the child must have stopped before anything else reaches it")
+					-- Judged below: the process owner catches what its spawn raises, and
+					-- the child it then never knew was told as a handle left open.
+					stopped = Await.replaced(pid, WORKER) and Await.stop(pid)
 				end
 				return handle, actual_pid, code
 			end
@@ -237,6 +260,7 @@ helpers.describe("native metrics fixture retirement observation", function()
 		if pid then absent, _, absence_code = uv.kill(pid, 0) end
 		for name in uv.fs_scandir_next, assert(uv.fs_scandir(directory)) do assert(uv.fs_unlink(directory .. "/" .. name)) end
 		assert(uv.fs_rmdir(directory))
+		helpers.assert_true(stopped, "the child must have stopped before anything else reaches it")
 		helpers.assert_true(retired, "even the negative baseline must physically retire its child")
 		helpers.assert_true(blocked and exited, "the actual callback and native exit must execute")
 		helpers.assert_eq(absent, nil)

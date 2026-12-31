@@ -86,6 +86,27 @@ _RTO_AFailingOwnerEndsTheBoot() {
 Test("reload take-over: a failing owner stops the ones after it (reload-handover)",
 	_RTO_AFailingOwnerEndsTheBoot)
 
+_RTO_AFailedQuestionIsAskedAgain() {
+	for TakeFn in [ReloadTakeOver_Keys, ReloadTakeOver] {
+		State := ReloadTakeOverNew(), Started := [], Asked := []
+		ReloadTakeOver_Prepare((Reason) => (Asked.Push(Reason), Asked.Length == 1 ? _RTO_Refuse() : 0), State)
+		ReloadTakeOver_OwnKeys(() => Started.Push("hook"), State)
+		ReloadTakeOver_Own(() => Started.Push("mutex"), State)
+		Message := ""
+		try TakeFn.Call("a write", State)
+		catch as Err
+			Message := Err.Message
+		AssertEqual("refused", Message, "the failure must reach the step that asked")
+		AssertEqual(0, Started.Length, "no owner may start without the previous driver's answer")
+		Assert(ReloadTakeOver("served", State), "the next step must be able to take over")
+		AssertEqual("a write,served", _RTO_Join(Asked), "the previous driver is asked again")
+		AssertEqual("served", State["reason"], "the log names the call that took over")
+		AssertEqual("hook,mutex", _RTO_Join(Started), "every owner starts then")
+	}
+}
+Test("reload take-over: a question that fails leaves the next step able to ask (reload-take-over-failed-question)",
+	_RTO_AFailedQuestionIsAskedAgain)
+
 _RTO_AnExemptHotkeyWaitsForTheTakeOver() {
 	State := ReloadTakeOverNew(), Calls := []
 	HotkeyFn := (Name, Callback, Options) => Calls.Push(Name . " " . Options)

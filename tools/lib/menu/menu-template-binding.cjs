@@ -146,8 +146,8 @@ function nativeTemplateBinding(
 				continue;
 			}
 			if (tokens[i].kind === 'symbol' && ['(', '[', '{'].includes(tokens[i].value)) {
+				// The bounds are those of a bracket that closes: so does each one inside.
 				i = close(i);
-				if (i < 0 || i >= end) return null;
 				continue;
 			}
 			if (sym(i, ',') || (!ahk && sym(i, ';'))) {

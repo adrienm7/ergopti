@@ -1,4 +1,4 @@
---- _shared/ai/engine/local_servers/ports_core.lua
+--- common/ai/engine/local_servers/ports_core.lua
 
 --- ==============================================================================
 --- MODULE: Local Server Port Discovery Policy

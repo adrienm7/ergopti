@@ -57,6 +57,9 @@ const fields = (item) => plain([item.tap ?? null, item.hold ?? null, item.kind, 
 		['space', null, 'remap', null]
 	]);
 	assert.equal(items[0].key, 'caps_lock');
+	// A manipulator that names no key is shown without one.
+	const [keyless] = manipulators({ to: [key('escape')] });
+	same([keyless.key, keyless.tap, keyless.kind], [null, 'escape', 'remap']);
 }
 {
 	// Every modifier a held key or its modifiers may name.

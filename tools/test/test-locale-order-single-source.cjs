@@ -4,10 +4,10 @@
  * MODULE: Locale Display-Order Single-Source Guard
  * DESCRIPTION:
  * Verifies that the language-menu display order is single-sourced from
- * _shared/core/i18n/data/locale_order.json and can never desync across the surfaces that
+ * common/core/i18n/data/locale_order.json and can never desync across the surfaces that
  * list locales:
  *   - The order array covers EXACTLY the locale JSON files shipped in
- *     _shared/core/i18n/data/locales/ (no missing, no extra, no duplicates) — so adding
+ *     common/core/i18n/data/locales/ (no missing, no extra, no duplicates) — so adding
  *     or removing a locale forces a matching order edit.
  *   - The macOS locale table (macos/_generated/locale_table.lua) is emitted in
  *     that order. It used to be hand-written in infra/i18n.lua, with the native
@@ -15,9 +15,8 @@
  *     locales behind, so both columns are generated now.
  *   - The Windows locale table (windows/_generated/locale_table.ahk) is emitted in
  *     that order.
- *   - The presentation film (driver-facts.mjs) and the Linux
- *     driver (linux/core/i18n/engine/i18n.lua) read locale_order.json at runtime rather
- *     than sorting on their own.
+ *   - The Linux driver (linux/core/i18n/engine/i18n.lua) reads locale_order.json at
+ *     runtime rather than sorting on its own.
  *
  * ROOT CAUSE ENCODED:
  * The four surfaces each computed their own order (macOS: name in UTF-8 byte
@@ -32,7 +31,7 @@ const p = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = p.resolve(__dirname, '..', '..');
-const SHARED = p.join(ROOT, 'apps/ergoptia/src/_shared');
+const SHARED = p.join(ROOT, 'apps/ergoptia/src/common');
 const ORDER_PATH = p.join(SHARED, 'core/i18n/data/locale_order.json');
 const LOCALES_DIR = p.join(SHARED, 'core/i18n/data/locales');
 
@@ -95,13 +94,7 @@ if (order.length > 0) {
 	}
 }
 
-// ── 5. The film + Linux read the shared file (do not roll their own order) ───────
-const film = read(repoPaths.abs('video', 'src', 'node', 'scripts', 'driver-facts.mjs'));
-if (!/locale_order\.json/.test(film)) {
-	errors.push(
-		'driver-facts.mjs does not read locale_order.json — it must single-source the order.'
-	);
-}
+// ── 5. Linux reads the shared file (does not roll its own order) ─────────────────
 const linux = read('apps/ergoptia/src/linux/core/i18n/engine/i18n.lua');
 if (!/locale_order\.json/.test(linux)) {
 	errors.push(
@@ -133,5 +126,5 @@ if (errors.length) {
 	process.exit(1);
 }
 console.log(
-	`✓ locale display order single-sourced from locale_order.json (${order.length} locales, 4 surfaces pinned).`
+	`✓ locale display order single-sourced from locale_order.json (${order.length} locales, 3 surfaces pinned).`
 );

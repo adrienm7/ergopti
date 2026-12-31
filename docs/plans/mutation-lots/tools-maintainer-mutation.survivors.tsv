@@ -2450,8 +2450,6 @@ file	line	state	operator	original	replacement
 {tools.maintainer}/windows-live-checks-list.cjs	1651	uncovered	logic	&&	||
 {tools.maintainer}/windows-live-checks-list.cjs	1651	uncovered	comparison	!==	===
 {tools.maintainer}/windows-live-checks-list.cjs	1651	uncovered	string	'ergopti_plus'	''
-{tools.maintainer}/windows-live-checks-list.cjs	1652	uncovered	return	layout.name || layout.id	undefined
-{tools.maintainer}/windows-live-checks-list.cjs	1652	uncovered	logic	||	&&
 {tools.maintainer}/windows-live-checks-list.cjs	1655	uncovered	string	'tests'	''
 {tools.maintainer}/windows-live-checks-list.cjs	1655	uncovered	string	'fixtures'	''
 {tools.maintainer}/windows-live-checks-list.cjs	1655	uncovered	string	'ergopti_emulation_golden.json'	''

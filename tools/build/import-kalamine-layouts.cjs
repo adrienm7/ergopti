@@ -723,7 +723,7 @@ function pruneStatelessRules(deadRules) {
  * @returns {object} The same rules, sorted.
  */
 function sortedRules(rules) {
-	const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+	const byKey = (a, b) => (a[0] < b[0] ? -1 : 1);
 	return Object.fromEntries(
 		Object.entries(rules)
 			.sort(byKey)

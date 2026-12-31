@@ -34,6 +34,7 @@ _CRCT_ChildSource() {
 		AssertTrue(Body != "", "Every reused actual native helper must have a nonempty body: " . Name)
 		Code .= Body . "`n"
 	}
+	Code .= "#Include " . _DriverDir . "\tests\support\core\receipt_wait.ahk`n"
 	return Code . "#Include " . _DriverDir . "\tests\fixtures\clipboard\clear_receipt_owner_body.ahk`n"
 }
 

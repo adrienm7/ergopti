@@ -601,4 +601,4 @@ _HSCS_DefaultMenuTargetsAreIndependent() {
 Test("hotstring-personal-menu: default rendering creates independent native menus", _HSCS_DefaultMenuTargetsAreIndependent)
 
 
-#Include %A_LineFile%\..\..\..\..\..\..\..\_shared\hotstrings\data\catalogue\personal_scope.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\..\common\hotstrings\data\catalogue\personal_scope.ahk

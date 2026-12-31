@@ -60,7 +60,7 @@ async function islands({ main = false, failure } = {}) {
 	const imports = [];
 	const console = fakeConsole();
 	const process = fakeProcess();
-	const modules = {
+	const bundler = {
 		vite: {
 			build: async (given) => {
 				// A build that starts before the previous one ended would show here.
@@ -72,15 +72,14 @@ async function islands({ main = false, failure } = {}) {
 		},
 		'@sveltejs/vite-plugin-svelte': { svelte: (options) => ({ svelte: options }) }
 	};
+	const modules = { '../lib/repo-paths.cjs': fakeRepoPaths };
+	for (const [id, fake] of Object.entries(bundler))
+		Object.defineProperty(modules, id, { get: () => imports.push(id) && fake });
 	const loaded = load(NAME, {
 		main,
 		console,
 		process,
-		modules: { '../lib/repo-paths.cjs': fakeRepoPaths },
-		importer: async (id) => {
-			imports.push(id);
-			return modules[id];
-		}
+		modules
 	});
 	for (let i = 0; i < 20; i++) await new Promise(setImmediate);
 	return { api: loaded.exports, built, imports, console, process };

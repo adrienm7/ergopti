@@ -786,7 +786,7 @@ helpers.describe("physical-backspace-corrections", function()
   -- produced text, as macOS does; Linux added the whole output and kept the
   -- erased trigger, so a hotstring read faster than the text on the page.
   it("(met-17-2026-11-21) the live speed replays the shared produced-text vectors", function()
-    local path = helpers.driver_root() .. "/../_shared/tests/corpus/metrics/live_wpm_produced_text_vectors.json"
+    local path = helpers.driver_root() .. "/../common/tests/corpus/metrics/live_wpm_produced_text_vectors.json"
     local file = assert(io.open(path, "r"), "live WPM produced-text vectors not found")
     local data = assert(require("core.text.engine.json").decode(file:read("*a")))
     file:close()

@@ -1,0 +1,2988 @@
+// packages/analysis/optimizer/src/web/optimizer_page.js
+
+/**
+ * ==============================================================================
+ * MODULE: Layout Optimizer Page
+ * DESCRIPTION:
+ * The « Optimiser » tab of the Lab's analyser, in four views: prepare (the
+ * start layout or a random arrangement of its keys, what may move, the
+ * search), the result (the best layout found so far beside the start, its
+ * score and its metrics against it), the other options (the layouts that
+ * exist, the next best ones found) and the small swaps. A run stops at any
+ * time; its layout opens in « Éditer » or in « Comparer ». Everything runs in
+ * the page.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Responsive: the search runs in Web Workers (optimizer_worker.js), one
+ *    share of the restarts each; where a worker cannot start (a page a host
+ *    inlines), the same runner runs on the page in short slices.
+ * 2. Deterministic: the seed and the budget in swaps give the same layout on
+ *    every machine, whatever the number of workers (LAYOUT_OPTIMIZER.bestOf).
+ * 3. Honest: the score shown at the end is the engine's score of the layout
+ *    on the whole corpus, the one the Comparer shows.
+ * 4. Mountable: LAYOUT_OPTIMIZER_PAGE.mount(root, {host?}) fills any element;
+ *    the site's page mounts its <main>. Every visible string is a locale key.
+ * 5. Pins: a click on a key of the start layout keeps it in place; the QWERTY
+ *    board keeps chosen letters at their QWERTY place, or only their Ctrl/Cmd
+ *    shortcut while the letter moves (presets for Z X C V and A S), whatever
+ *    the start. Fixed keys, shortcuts and zones are sub-tabs of one step, so
+ *    one board shows at a time.
+ * 6. Corpora: the built-in ones, or the reader's own text, pasted or opened
+ *    from a file (the Comparer's reader), counted on the device, with its
+ *    size limits said in words.
+ * 7. Zones: a click on the zone board keeps a character on the keys chosen.
+ * 8. Remembered: the choices and the last text are kept in this browser's
+ *    storage; a browser that refuses storage gets the same page, unsaved.
+ * 9. Fails in words: a stage of a run that fails is logged and said in the
+ *    reader's language with « Try again », and a page that declares no
+ *    language writes its numbers in the documented fallback.
+ * 10. One score: the search maximises the Comparer's global score with the
+ *    Comparer's own settings (weights, ideal finger load, shortcut table,
+ *    compact keyboards, fingering), read through score_settings.js at each
+ *    run; the page sums them up and opens the Comparer to change them, so
+ *    no second copy of a weight exists.
+ * 11. Honest about the library: after a run, the library is scored on the
+ *    same corpus and settings (in a worker, or the runner's slices) and the
+ *    result says which existing layout comes close, by how much it is alike
+ *    (LAYOUT_ANALYSIS.layoutSimilarity) and its score gap, with links to
+ *    open it in « Comparer » or « Éditer ».
+ * 12. Edit, then improve: the editor's « Optimize this layout » opens the
+ *    page on the edited layout as its start (setStart in the app, the tab's
+ *    hand-off on the site), said in the status line.
+ * 14. Thumb keys: a switch lets the search place characters on the thumb
+ *    keys (the core's thumbKeys, the chosen keyboard), enabled only on a
+ *    keyboard that has them; its « i » says why it is off by default.
+ * 15. A results shelf: the SHELF_SIZE best distinct layouts the search
+ *    reported, each with its score, the keys it moves and its buttons to
+ *    open it in « Éditer » or « Comparer ».
+ * 16. Changes cost: the change penalty's presets and slider and « at most N
+ *    changed characters » (score_weights.json change_penalty), and the
+ *    result's trade-off: the gain, the characters moved, their weighted
+ *    share and the moved characters, most typed first.
+ * 17. Use it: « Download », « Install » and « Emulate » hand the result to
+ *    « Éditer », which runs them from its export tool (the app's host
+ *    exportLayout, the site's hand-off, which only downloads); a host that
+ *    cannot do one says why.
+ * 19. « Typed with the Ergopti+ shortcuts » (shortcut_option.js, the
+ *    Comparer's own logic): the search types the corpus as an Ergopti+ user
+ *    types it, the magic key on the character the start layout gives it for
+ *    the whole run (the search's tables are fixed), and the status says the
+ *    presses the start layout saves.
+ * 13. Progress in sight: a live chart draws the best score over the
+ *    run's time above the start's score, with the evaluations per second, the
+ *    same said in words and as a table (the drawing is hidden from assistive
+ *    technology, its text is not).
+ * 18. The result in sight: a run opens the result's view, and one that ends on
+ *    its own scrolls to its answer if the reader is still there, smoothly
+ *    unless motion is reduced; a stopped or failed run leaves the scroll alone.
+ * 20. The frame of the analyser (answer_page.js): each view opens on its answer
+ *    (optimizer_answers.js). Its other tabs open the Comparer on the text and
+ *    the keyboard chosen here, and the Comparer opens this page the same way.
+ * ==============================================================================
+ */
+
+(function () {
+	'use strict';
+
+	const E = window.LAYOUT_ANALYSIS;
+	const O = window.LAYOUT_OPTIMIZER;
+	const FILES = window.LAYOUT_ANALYSIS_FILES;
+	const DATA = window.LAYOUT_ANALYSIS_DATA;
+	// The Lab's keyboards: keyviz, through the Studio's adapter.
+	const KEYS = window.LAYOUT_KEYVIZ;
+	// The Comparer's score settings, the one source of every Studio score.
+	const SCORE_SETTINGS = window.LAYOUT_ANALYSIS_SCORE_SETTINGS;
+	// « Typed with the Ergopti+ shortcuts », shared with the Comparer.
+	const SHORTCUT_OPTION = window.LAYOUT_SHORTCUT_OPTION;
+	const PREFIX = 'layout_optimizer.';
+	// The constraint switches the page offers, in the core's order (DEFAULT_OPTIONS).
+	const SWITCHES = [
+		'moveDigits',
+		'digitsOutsideNumberRow',
+		'lettersOnNumberRow',
+		'movePunctuation',
+		'moveSymbols',
+		'altgr',
+		'deadKeyLayer'
+	];
+	// The switch that lets characters onto the chosen keyboard's thumb keys
+	// (LAYOUT_OPTIMIZER thumbKeys: that keyboard's id, or null when off).
+	const THUMB_SWITCH = 'thumbKeys';
+	// The metrics compared with the start, as the Comparer's table shows them.
+	const DELTA_METRICS = [
+		'sfb',
+		'sfs',
+		'lsb',
+		'scissors',
+		'redirect',
+		'roll_in',
+		'roll_out',
+		'alternation',
+		'home_row',
+		'distance',
+		'finger_imbalance',
+		'hand_imbalance',
+		'pinky_load',
+		'shortcut_left',
+		'simplicity'
+	];
+	// The sub-tabs of the position constraints, in order.
+	const PLACE_TABS = ['pins', 'shortcuts', 'zones'];
+	// The letters the QWERTY board can hold at their place.
+	const PINNABLE_LETTERS = new Set('abcdefghijklmnopqrstuvwxyz');
+	// What the QWERTY board keeps: the letter itself, or only its Ctrl/Cmd shortcut.
+	const SHORTCUT_MODES = ['letter', 'shortcut'];
+	const DEFAULT_START = 'azerty';
+	const DEFAULT_CORPUS = 'fr_swann';
+	const DEFAULT_SECONDS = 30;
+	const DEFAULT_ITERATIONS = 4000;
+	const DEFAULT_SEED = 1;
+	// The search accuracies: the share of each n-gram table the search scores on.
+	const ACCURACIES = { full: 1, fast: 0.99 };
+	// Workers at most, and the threads left to the page.
+	const MAX_WORKERS = 8;
+	// Size of one key unit of a drawn board, in pixels, at most: 51 px draws
+	// the 44 px target of WCAG 2.5.5 wherever the board has the room (keyviz
+	// shrinks it with the page down to style.css's --keyviz-key-min).
+	const KEY_UNIT_MAX = 51;
+	// The classes of a board's marks (style.css).
+	const CHANGED_CLASS = 'lo-changed';
+	// The library layouts most alike to the optimized one the result lists.
+	const LIBRARY_CLOSEST = 5;
+	// The best layout's metrics are measured again at most this often (ms).
+	const METRICS_MS = 500;
+	// The start layout is scored for the first answer this long after the page (ms).
+	const MEASURE_MS = 100;
+	const HEIGHT_MESSAGE = 'ergopti-layout-optimizer:height';
+	// The progress chart: its width when its box is not laid out yet and its
+	// height (px, drawn at the box's width so the text keeps its size), its
+	// margins for the axes, the room under the start's line for its label, the
+	// points it keeps (older ones thinned), the rows of its table, and a new
+	// point at least this often while the best holds (s).
+	const CHART_WIDTH = 640;
+	const CHART_HEIGHT = 240;
+	const CHART_MARGIN = Object.freeze({ top: 16, right: 20, bottom: 34, left: 64 });
+	const CHART_START_ROOM = 24;
+	const CHART_MAX_POINTS = 240;
+	const CHART_TABLE_ROWS = 12;
+	const CHART_POINT_SECONDS = 1;
+	const SVG_NS = 'http://www.w3.org/2000/svg';
+	// The best distinct layouts of a run the results shelf keeps.
+	const SHELF_SIZE = 5;
+	// The corpus a pasted text or an opened file makes.
+	const CUSTOM_ID = 'custom';
+	// The app's keystats corpus (« My typing ») and the event its Studio window
+	// dispatches with those n-grams (layout_editor_window/script.js).
+	const MY_TYPING_ID = 'my_typing';
+	const NGRAMS_EVENT = 'studio-ngrams';
+	// A text shorter than this gives the search too few n-grams to measure; a
+	// longer one would hold the page while it is counted and sent to the workers.
+	const MIN_TEXT_CHARS = 200;
+	const MAX_TEXT_CHARS = 5000000;
+	// Files larger than this are refused before they are read (MB).
+	const MAX_FILE_MB = 50;
+	// The reader's choices and last text, kept in this browser for the next visit.
+	const STORAGE_KEY = 'ergopti.layout_optimizer.v1';
+	const TEXT_KEY = 'ergopti.layout_optimizer.text.v1';
+	const STANDALONE_ROOT_ID = 'layout-optimizer';
+	// The largest « at most N changed characters » the page takes: more units
+	// than any library layout's typing area holds.
+	const CHANGE_LIMIT_MAX = 200;
+	// What the result's « get it » buttons ask « Éditer » to do with the layout.
+	const GET_ACTIONS = ['download', 'install', 'emulate'];
+
+	// The site passes ?lang=<code>; i18n.js loads that locale, then English and French.
+	const lang = new URLSearchParams(location.search).get('lang');
+	if (lang && /^[a-z]{2}$/.test(lang)) window._i18n_locale = lang;
+
+	/**
+	 * The language the page writes its numbers in: info_popover.js locale(),
+	 * the one language of every Studio page's numbers.
+	 * @returns {string} A BCP 47 language tag.
+	 */
+	const numberLocale = () => window.LAYOUT_ANALYSIS_INFO.locale();
+
+	/** A number written with `digits` decimals in the page's language (info_popover.js format()). */
+	const formatNumber = (value, digits) => window.LAYOUT_ANALYSIS_INFO.format(value, digits);
+
+	// The glyph beside each verdict and gap, so none is told by its colour alone.
+	const VERDICT_MARKS = { small_gap: '≈', optimized_ahead: '▲', existing_better: '★' };
+	const GAP_MARKS = { behind: '▼', ahead: '▲', same: '=' };
+
+	/** Makes a document's elements: a tag, its classes (null for none) and its text. */
+	const elementsOf = (doc) => (tag, className, text) => {
+		const node = doc.createElement(tag);
+		if (className) node.className = className;
+		// No text given leaves the node empty.
+		node.textContent = text;
+		return node;
+	};
+
+	/**
+	 * The card that compares the optimized layout with the library: the
+	 * verdict in words, the best-scoring existing layout with its score, and the most alike layouts as bars, each with its score
+	 * gap and its buttons to open it in « Comparer » or « Éditer ». Every
+	 * visual repeats its number in text (the bars are hidden
+	 * from assistive technology, their text is not).
+	 * @param {Document} doc - The document that makes the nodes.
+	 * @param {object} summary - LAYOUT_OPTIMIZER_RUNNER.librarySummary().
+	 * @param {{t: function(string, object=): string, number: function(number,
+	 *   number): string, onOpen: function(object, string): void}} deps - The
+	 *   page's translator and number writer, and what opens a layout
+	 *   (`comparer` or `editor`).
+	 * @returns {HTMLElement[]} The card's content, the children of #lo-library-body.
+	 */
+	function libraryCard(doc, summary, deps) {
+		const { t, number, onOpen } = deps;
+		const el = elementsOf(doc);
+		const percent = (value) => t('layout_optimizer.library.percent', { value: number(value, 1) });
+		// The verdict's gap and threshold are fractions of a %: two digits.
+		const finePercent = (value) =>
+			t('layout_optimizer.library.percent', { value: number(Math.abs(value), 2) });
+		const best = summary.best;
+		const box = [];
+
+		// The verdict, the best existing layout's gap read against the small gap.
+		const banner = el('p', `lo-library-verdict lo-library-${summary.verdict}`);
+		const mark = el('span', 'lo-library-mark', VERDICT_MARKS[summary.verdict]);
+		mark.setAttribute('aria-hidden', 'true');
+		banner.append(
+			mark,
+			t(`layout_optimizer.library.verdict.${summary.verdict}`, {
+				name: best.name,
+				// The marks' gap in % of the best existing layout's mark.
+				gap: finePercent(best.percent),
+				threshold: finePercent(summary.smallGap)
+			})
+		);
+		box.push(banner);
+
+		const gapChip = (entry) => {
+			const side = entry.gap > 0 ? 'behind' : entry.gap < 0 ? 'ahead' : 'same';
+			const chip = el('p', `lo-gap lo-gap-${side}`);
+			const glyph = el('span', 'lo-gap-mark', GAP_MARKS[side]);
+			glyph.setAttribute('aria-hidden', 'true');
+			chip.append(
+				glyph,
+				t(`layout_optimizer.library.gap_${side}`, { gap: percent(Math.abs(entry.percent)) })
+			);
+			return chip;
+		};
+		const buttons = (entry) => {
+			const row = el('div', 'lo-library-actions');
+			for (const where of ['comparer', 'editor']) {
+				const button = el('button', 'lo-link', t(`layout_optimizer.library.open_${where}`));
+				button.type = 'button';
+				button.dataset.open = where;
+				button.dataset.layout = entry.id;
+				// The visible word first (WCAG 2.5.3), then the layout it opens.
+				button.setAttribute(
+					'aria-label',
+					t(`layout_optimizer.library.open_${where}_label`, { name: entry.name })
+				);
+				button.addEventListener('click', () => onOpen(entry, where));
+				row.append(button);
+			}
+			return row;
+		};
+		const facts = (entry, scored) => {
+			const list = el('ul', 'lo-library-facts');
+			if (!scored)
+				list.append(
+					el('li', null, t('layout_optimizer.library.score', { score: number(entry.mark, 2) }))
+				);
+			list.append(
+				el(
+					'li',
+					null,
+					t('layout_optimizer.library.same_finger', {
+						value: percent(entry.similarity.weighted.sameFingerRow)
+					})
+				),
+				el(
+					'li',
+					null,
+					t('layout_optimizer.library.distinct', {
+						value: percent(entry.similarity.unweighted.sameKey)
+					})
+				)
+			);
+			if (entry.incomplete)
+				list.append(el('li', 'lo-bad', t('layout_optimizer.library.incomplete')));
+			return list;
+		};
+
+		// The best-scoring existing layout: its score first, how alike it is after.
+		const bestBox = el('section', 'lo-library-best');
+		const alike = best.similarity.weighted.sameKey;
+		const score = el('p', 'lo-library-score');
+		score.append(
+			el('strong', null, number(best.mark, 1)),
+			' ',
+			el('small', null, t('layout_analysis.table.score'))
+		);
+		const bestText = el('div', 'lo-library-best-text');
+		bestText.append(
+			el('p', 'lo-library-kicker', t('layout_optimizer.library.best_title')),
+			el('h4', 'lo-library-name', best.name),
+			el('p', 'lo-library-alike', t('layout_optimizer.library.alike', { value: percent(alike) })),
+			gapChip(best),
+			facts(best, true),
+			buttons(best)
+		);
+		bestBox.append(score, bestText);
+		box.push(bestBox);
+
+		// The most alike layouts: a bar each, same key over same finger and row.
+		box.push(el('h4', 'lo-library-subtitle', t('layout_optimizer.library.closest_title')));
+		const list = el('ol', 'lo-library-list');
+		for (const entry of summary.closest) {
+			const item = el(
+				'li',
+				entry.id === best.id ? 'lo-library-item lo-library-is-best' : 'lo-library-item'
+			);
+			item.dataset.layout = entry.id;
+			const head = el('header', 'lo-library-item-head');
+			head.append(el('h5', 'lo-library-name', entry.name), gapChip(entry));
+			const bars = el('div', 'lo-bars');
+			bars.setAttribute('aria-hidden', 'true');
+			const finger = el('span', 'lo-bar lo-bar-finger');
+			finger.style.width = `${Math.max(0, Math.min(100, entry.similarity.weighted.sameFingerRow))}%`;
+			const key = el('span', 'lo-bar lo-bar-key');
+			key.style.width = `${Math.max(0, Math.min(100, entry.similarity.weighted.sameKey))}%`;
+			bars.append(finger, key);
+			item.append(
+				head,
+				bars,
+				el(
+					'p',
+					'lo-library-alike',
+					t('layout_optimizer.library.alike', { value: percent(entry.similarity.weighted.sameKey) })
+				),
+				facts(entry),
+				buttons(entry)
+			);
+			list.append(item);
+		}
+		box.push(list);
+		// The bars' key, in words beside its two swatches.
+		const legend = el('ul', 'lo-library-legend lo-muted');
+		const swatch = (className, text) => {
+			const part = el('li', 'lo-legend-item');
+			const chip = el('span', `lo-swatch ${className}`);
+			chip.setAttribute('aria-hidden', 'true');
+			part.append(chip, text);
+			return part;
+		};
+		legend.append(
+			swatch('lo-bar-key', t('layout_optimizer.library.legend_key')),
+			swatch('lo-bar-finger', t('layout_optimizer.library.legend_finger'))
+		);
+		box.push(legend);
+		return box;
+	}
+
+	let mounted = null;
+	// The app's last keystats tables, kept when they arrive before the mount
+	// (the Studio window mounts this tab the first time it opens).
+	let lastNgrams = null;
+	let onNgrams = null;
+	document.addEventListener(NGRAMS_EVENT, (event) => {
+		lastNgrams = event.detail;
+		if (onNgrams) onNgrams(event.detail);
+	});
+
+	/**
+	 * Fills an element with the optimizer.
+	 * @param {HTMLElement} root - The element the page fills.
+	 * @param {{reportHeight?: boolean, host?: {openEditor?: function(object): void,
+	 *   openComparer?: function(object): void, openScoreSettings?: function(): void,
+	 *   exportLayout?: function(object, object): void, emulates?: function(): boolean}}}
+	 *   [options] - reportHeight: post the page height to a framing parent (the
+	 *   site); host: the app's Studio window, which opens the result, and the
+	 *   score settings, in its own « Éditer » and « Comparer » tabs instead of
+	 *   the site's; exportLayout(layout, {action, format?}) has its « Éditer »
+	 *   download, install or emulate the result, and emulates() says whether
+	 *   its driver emulates a layout (read when the result is drawn).
+	 * @returns {{setCorpus: function(object): void, setStart: function(string): void}}
+	 *   The mounted page.
+	 * @throws {Error} On a missing root or a second mount.
+	 */
+	function mount(root, options) {
+		if (!root || typeof root.append !== 'function')
+			throw new Error('layout_optimizer: mount needs an element');
+		if (mounted) throw new Error('layout_optimizer: the page is already mounted');
+		const opts = options || {};
+		const HOST = opts.host || {};
+		// The change penalty's presets, slider range and default limit (score_weights.json).
+		const CHANGE = E.changePenalty();
+		root.classList.add('layout-optimizer');
+		// A constant of this script, no user data: safe as markup.
+		root.innerHTML = window.LAYOUT_OPTIMIZER_MARKUP;
+		const $ = (id) => root.querySelector(`#${id}`);
+
+		// ============================
+		// ======= 1/ Helpers =========
+		// ============================
+
+		/** Translates a locale key (info_popover.js t(): numbers as every number shown). */
+		const t = (key, values) => window.LAYOUT_ANALYSIS_INFO.t(key, values);
+
+		const el = elementsOf(document);
+
+		const number = formatNumber;
+		// A number and its unit, tied by a no-break space (info_popover.js).
+		const withUnit = (text, unit) => window.LAYOUT_ANALYSIS_INFO.withUnit(text, unit);
+		const signed = (value, digits) => (value > 0 ? '+' : '') + number(value, digits);
+		const metricDigits = E.metricDigits;
+
+		function applyStrings() {
+			for (const node of root.querySelectorAll('[data-i18n]'))
+				node.textContent = t(node.dataset.i18n);
+			for (const node of root.querySelectorAll('[data-i18n-placeholder]'))
+				node.placeholder = t(node.dataset.i18nPlaceholder);
+			// A field whose only words are its placeholder is named by them too:
+			// a placeholder is no name to every reader (WCAG 4.1.2, 3.3.2).
+			for (const node of root.querySelectorAll('[data-i18n-aria-label]'))
+				node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
+			for (const select of root.querySelectorAll('select[data-i18n-option-prefix]'))
+				for (const option of select.options)
+					option.textContent = t(`${select.dataset.i18nOptionPrefix}.${option.value}`);
+		}
+
+		/**
+		 * The message of a refusal in the reader's language: the Optimiser's
+		 * own, else the analysis engine's (the mark's refusal of settings where
+		 * QWERTY costs nothing), else the failure with its message.
+		 */
+		function errorText(code, message, values) {
+			const strings = window._i18n_strings || {};
+			// Each key is spelled inside its t() call, where the referenced-keys
+			// gate reads the family it builds.
+			if (typeof strings[`${PREFIX}error.${code}`] === 'string')
+				return t(`${PREFIX}error.${code}`, values);
+			// The engine's own words, which write a refused fraction as every number shown.
+			if (typeof strings[`layout_analysis.error.${code}`] === 'string')
+				return window.LAYOUT_ANALYSIS_INFO.refusal({ name: 'AnalysisError', code, values });
+			return t(`${PREFIX}error.failed`, { message });
+		}
+
+		// ============================
+		// ======= 2/ State ===========
+		// ============================
+
+		const library = E.libraryLayouts();
+		// One collator for the 800 names: localeCompare makes one per comparison.
+		const byName = new Intl.Collator(undefined, { sensitivity: 'base' });
+		const libraryByName = library.sort((a, b) => byName.compare(a.name, b.name));
+		const qwerty = library.find((layout) => layout.id === 'qwerty');
+		const state = {
+			editorLayouts: [],
+			pinnedCodes: new Set(),
+			// Letters of the QWERTY board, and what of them stays (SHORTCUT_MODES).
+			qwertyPins: new Set(),
+			shortcutMode: 'letter',
+			placeTab: PLACE_TABS[0],
+			// Character → the keys it may sit on (LAYOUT_OPTIMIZER zones).
+			zones: new Map(),
+			tables: new Map(),
+			// The pasted or opened text's tables: {hash, chars, tables}.
+			custom: null,
+			// A run reading its choices, corpus and start, before its runners start.
+			launch: null,
+			// The saved start layout, until the reader picks another.
+			savedStart: null,
+			// The editor layout « Optimize this layout » handed over, said once it is chosen.
+			handedStart: null,
+			handedName: null,
+			// The host's corpora: {id, title, tables}, listed first.
+			hostCorpora: [],
+			running: null,
+			startResult: null,
+			best: null,
+			bestLayout: null,
+			// The run's last layout, once it has ended: what « get it » hands on.
+			finalLayout: null,
+			// The best layout's total, and the start's mark on the text chosen before any run.
+			bestTotal: null,
+			preparedMark: null,
+			// How the library compares, once a run has ended (librarySummary()).
+			librarySummary: null,
+			// The change weight the run uses (score points per % moved).
+			weightInUse: 0,
+			lastMetrics: 0,
+			// The run's progress chart: {start, points: [{seconds, best, evaluations}]}.
+			chart: null,
+			// The best distinct layouts reported, best first: [{layout, score, key}].
+			shelf: [],
+			// The library scan after a run (scanLibrary): {runner}, or null.
+			library: null,
+			// The corpus typed with the Ergopti+ shortcuts, the sections ticked where
+			// no host reads the user's own, the hotstrings last read and why the
+			// corpus could not be typed with them (a SHORTCUT_OPTION.REFUSALS code).
+			plusTyping: false,
+			// The Comparer's ticked sections until the reader ticks them here.
+			plusSections: SHORTCUT_OPTION.knownSections(
+				(readStored(FILES.SETTINGS_KEY) || {}).plusSections
+			),
+			shortcutSource: null,
+			shortcutRefusal: null
+		};
+		// The user's hotstrings: this page's host, else the Studio's (the app).
+		const HOTSTRING_HOST =
+			typeof HOST.loadHotstrings === 'function' ? HOST : window.LAYOUT_ANALYSIS_HOST || {};
+		// The option's own markup (shortcut_option.js, a constant: no user data).
+		$('lo-shortcuts-box').insertAdjacentHTML(
+			'afterbegin',
+			SHORTCUT_OPTION.markup('lo-shortcuts', {
+				muted: 'lo-muted',
+				check: 'lo-check',
+				list: 'lo-sections',
+				srOnly: 'lo-sr-only'
+			})
+		);
+		const shortcutTyper = SHORTCUT_OPTION.createTyper();
+		const shortcutView = SHORTCUT_OPTION.view($('lo-shortcuts-box'), {
+			prefix: 'lo-shortcuts',
+			check: 'lo-check',
+			host: HOTSTRING_HOST,
+			ticked: () => state.plusSections,
+			onTicked: (ids) => {
+				// The page saves on every change (its root's listener).
+				state.plusSections = ids;
+				showShortcuts(null);
+			},
+			onToggle: (on) => {
+				state.plusTyping = on;
+				showShortcuts(null);
+			}
+		});
+
+		/**
+		 * The option's state; after a run's start, its report, the magic key
+		 * character the run types and the presses the start layout saves.
+		 * @param {{typed: object, start: object, result: object, plain: object}|null} run
+		 *   - The corpus typed, the start layout, its analysis on the keys typed
+		 *   and on the text typed as written.
+		 */
+		function showShortcuts(run) {
+			const missing = run ? SHORTCUT_OPTION.untypeable(run.start, run.result) : null;
+			const saving = run
+				? SHORTCUT_OPTION.layoutSaving(run.start, run.result, run.plain, run.typed.report)
+				: null;
+			shortcutView.show({
+				on: state.plusTyping,
+				active: state.shortcutSource,
+				refusal: state.shortcutRefusal,
+				typed: run ? run.typed : null,
+				missing: missing ? [missing] : [],
+				savings: saving ? [saving] : []
+			});
+			const magic = $('lo-shortcuts-magic');
+			magic.hidden = !run;
+			magic.textContent = run
+				? t(`${PREFIX}plus_typing.magic_char`, {
+						char: SHORTCUT_OPTION.magicCharOf(run.start),
+						layout: run.start.name
+					})
+				: '';
+		}
+
+		function startLayouts() {
+			return state.editorLayouts.map(E.layoutFromRows).concat(library);
+		}
+
+		function startLayout() {
+			const id = $('lo-start').value;
+			return startLayouts().find((layout) => layout.id === id) || null;
+		}
+
+		// ============================
+		// ======= 3/ Controls ========
+		// ============================
+
+		/**
+		 * The corpus picker the Comparer and the editor's panel share
+		 * (LAYOUT_ANALYSIS_FILES.fillCorpusPicker): the host's corpora (« My
+		 * typing ») and the user's own text first, then the texts by language.
+		 */
+		function fillCorpora() {
+			const select = $('lo-corpus');
+			const kept = select.value;
+			const mine = state.hostCorpora
+				.map((corpus) => ({ id: corpus.id, label: corpus.title }))
+				.concat([{ id: CUSTOM_ID, label: t(`${PREFIX}corpus.custom`) }]);
+			FILES.fillCorpusPicker(select, {
+				mine,
+				builtins: DATA.corpora,
+				value: kept,
+				t,
+				locale: numberLocale()
+			});
+			const values = Array.from(select.options, (option) => option.value);
+			if (!values.includes(kept)) select.value = DEFAULT_CORPUS;
+			syncCorpus();
+		}
+
+		/** Shows the text box under « Your own text » only. */
+		function syncCorpus() {
+			$('lo-custom').hidden = $('lo-corpus').value !== CUSTOM_ID;
+		}
+
+		/**
+		 * Reduces the user's text to tables, once per distinct text, and says
+		 * whether the optimizer can use it.
+		 * @param {string} text - The pasted or opened text.
+		 */
+		function useText(text) {
+			const trimmed = text.trim();
+			const chars = Array.from(trimmed).length;
+			const status = $('lo-text-status');
+			let problem = null;
+			if (chars > 0 && chars < MIN_TEXT_CHARS)
+				problem = t(`${PREFIX}corpus.text_short`, {
+					chars: number(chars, 0),
+					min: number(MIN_TEXT_CHARS, 0)
+				});
+			else if (chars > MAX_TEXT_CHARS)
+				problem = t(`${PREFIX}corpus.text_long`, {
+					chars: number(chars, 0),
+					max: number(MAX_TEXT_CHARS, 0)
+				});
+			if (chars === 0 || problem) {
+				if (restored && chars === 0) writeStored(TEXT_KEY, null);
+				state.custom = null;
+				status.textContent = problem || '';
+				status.classList.toggle('lo-error', Boolean(problem));
+				save();
+				return;
+			}
+			const hash = E.hashText(trimmed);
+			if (!state.custom || state.custom.hash !== hash) {
+				state.custom = { hash, chars, tables: E.ngramsFromText(trimmed) };
+				// Too long for the storage quota: the text is simply not kept.
+				if (restored) writeStored(TEXT_KEY, { text: trimmed });
+			}
+			status.textContent = t(`${PREFIX}corpus.text_ready`, { chars: number(chars, 0) });
+			status.classList.remove('lo-error');
+			save();
+		}
+
+		/** Reads an opened file into the text box, or says why it cannot. */
+		async function useFile(file) {
+			const status = $('lo-text-status');
+			const fail = (text) => {
+				state.custom = null;
+				status.textContent = text;
+				status.classList.add('lo-error');
+				save();
+			};
+			const megabytes = file.size / (1024 * 1024);
+			if (megabytes > MAX_FILE_MB) {
+				fail(
+					t(`${PREFIX}corpus.file_large`, {
+						size: number(megabytes, 1),
+						max: number(MAX_FILE_MB, 0)
+					})
+				);
+				return;
+			}
+			let text;
+			try {
+				text = await FILES.readText(file);
+			} catch (failure) {
+				// The Comparer's words for each refusal: an unknown type, a PDF that is
+				// locked or holds no text (a scan), or a file that could not be read.
+				const known = {
+					file_unsupported: 'layout_analysis.corpus.file_unsupported',
+					pdf_encrypted: 'layout_analysis.corpus.pdf_encrypted',
+					pdf_no_text: 'layout_analysis.corpus.pdf_no_text'
+				};
+				fail(t(known[failure.code] || 'layout_analysis.corpus.file_unreadable'));
+				return;
+			}
+			// A text over the limit is not put in the box, where it would hold the page.
+			if (text.length <= MAX_TEXT_CHARS * 2) $('lo-text').value = text;
+			useText(text);
+		}
+
+		function fillStarts() {
+			const select = $('lo-start');
+			// A saved layout of « Éditer » is chosen once its tab is listed.
+			const kept = state.savedStart || select.value || DEFAULT_START;
+			const group = (label, layouts) => {
+				const node = el('optgroup');
+				node.label = label;
+				for (const layout of layouts) {
+					const option = el('option', null, layout.name);
+					option.value = layout.id;
+					node.append(option);
+				}
+				return node;
+			};
+			const open = state.editorLayouts.map(E.layoutFromRows);
+			select.replaceChildren(group(t(`${PREFIX}start.library_group`), libraryByName));
+			if (open.length > 0) select.prepend(group(t(`${PREFIX}start.editor_group`), open));
+			select.value = startLayouts().some((layout) => layout.id === kept) ? kept : DEFAULT_START;
+			// The layout the editor handed over, once listed: chosen, and said in words.
+			if (state.handedStart && select.value === state.handedStart) {
+				state.handedStart = null;
+				state.handedName = startLayout().name;
+				sayHanded();
+				select.focus({ preventScroll: true });
+				select.scrollIntoView({ block: 'nearest' });
+			}
+		}
+
+		/**
+		 * Takes the layout « Optimize this layout » handed over (its id waits in
+		 * this tab's storage) and follows the editor's list, before the first
+		 * board and the history: both begin on the start chosen.
+		 */
+		function followEditor() {
+			const handed = FILES.takeOptimizerHandoff();
+			if (handed) {
+				if (handed !== (state.savedStart || $('lo-start').value)) state.pinnedCodes.clear();
+				state.savedStart = handed;
+				state.handedStart = handed;
+			}
+			FILES.onEditorLayouts((layouts) => {
+				state.editorLayouts = Array.isArray(layouts) ? layouts : [];
+				fillStarts();
+				if (restored) drawPinBoards();
+			});
+		}
+
+		/** Whether an id is one « Éditer » publishes its layouts under. */
+		const isEditorLayout = (id) => typeof id === 'string' && id.startsWith('editor_');
+
+		/** Whether the saved start, a layout of « Éditer », is not listed yet. */
+		const startAwaited = () =>
+			state.savedStart !== null && $('lo-start').value !== state.savedStart;
+
+		/** Says where the search starts; the locale's arrival says it again. */
+		function sayHanded() {
+			setStatus(t(`${PREFIX}start.handed`, { name: state.handedName }));
+			$('lo-status').dataset.handed = 'true';
+			root.querySelector('.lo-launch').classList.add('is-ready');
+		}
+
+		/**
+		 * Starts from a layout of « Éditer » (its « Optimize this layout »): it is
+		 * chosen as soon as the editor's list holds it, the fixed keys of the
+		 * previous start cleared.
+		 * @param {string} id - The editor_… id the editor publishes it under.
+		 * @throws {Error} On an id that is not an editor layout's.
+		 */
+		function setStart(id) {
+			if (!isEditorLayout(id))
+				throw new Error(`layout_optimizer: ${id} is not a layout of the editor`);
+			if ($('lo-start').value !== id) state.pinnedCodes.clear();
+			state.savedStart = id;
+			state.handedStart = id;
+			fillStarts();
+			drawPinBoards();
+		}
+
+		function fillKeyboards() {
+			const select = $('lo-keyboard');
+			const kept = select.value || 'iso';
+			select.replaceChildren(
+				...Object.keys(DATA.model.keyboards).map((id) => {
+					const option = el('option', null, t(`layout_analysis.keyboard.${id}`));
+					option.value = id;
+					return option;
+				})
+			);
+			select.value = kept;
+		}
+
+		/**
+		 * The search methods (O.METHODS), the default one marked; the reader's
+		 * choice is kept across a change of language.
+		 */
+		function fillMethods() {
+			const select = $('lo-method');
+			const kept = select.value || O.DEFAULT_METHOD;
+			select.replaceChildren(
+				...O.METHODS.map((id) => {
+					// What it is good for; its technical name is in its « i ».
+					const name = t(`${PREFIX}method.${id}.plain`);
+					const option = el(
+						'option',
+						null,
+						id === O.DEFAULT_METHOD ? t(`${PREFIX}method.default`, { name }) : name
+					);
+					option.value = id;
+					return option;
+				})
+			);
+			select.value = kept;
+			syncMethod();
+		}
+
+		/** The chosen method's short explanation, and its « i » saying how it searches. */
+		function syncMethod() {
+			const id = $('lo-method').value;
+			const values = O.METHOD_PARAMETERS[id];
+			$('lo-method-help').textContent = t(`${PREFIX}method.${id}.help`, values);
+			const why = window.LAYOUT_ANALYSIS_INFO.note(
+				t(`${PREFIX}method.info_label`, { name: t(`${PREFIX}method.${id}.label`) }),
+				t(`${PREFIX}method.${id}.info`, values)
+			);
+			why.id = 'lo-method-info';
+			const old = $('lo-method-info');
+			if (old) old.replaceWith(why);
+			else root.querySelector('label[for="lo-method"]').after(why);
+		}
+
+		function fillSwitches() {
+			const box = $('lo-switches');
+			const checked = {};
+			for (const input of box.querySelectorAll('input')) checked[input.value] = input.checked;
+			box.replaceChildren(
+				...SWITCHES.map((id) => {
+					const input = el('input');
+					input.type = 'checkbox';
+					input.value = id;
+					input.id = `lo-switch-${id}`;
+					input.checked = id in checked ? checked[id] : O.DEFAULT_OPTIONS[id];
+					const label = el('label', 'lo-switch');
+					label.append(input, t(`${PREFIX}option.${id}.label`));
+					const help = el('p', 'lo-muted lo-help', t(`${PREFIX}option.${id}.help`));
+					const item = el('li', 'lo-switch-item');
+					item.append(label, help);
+					return item;
+				}),
+				thumbSwitch(THUMB_SWITCH in checked ? checked[THUMB_SWITCH] : false)
+			);
+			syncSwitches();
+		}
+
+		/**
+		 * The thumb keys' switch: off by default (O.DEFAULT_OPTIONS.thumbKeys is
+		 * null), its « i » saying why, its help line saying which keyboards have
+		 * thumb keys.
+		 * @param {boolean} checked - The reader's choice.
+		 */
+		function thumbSwitch(checked) {
+			const input = el('input');
+			input.type = 'checkbox';
+			input.value = THUMB_SWITCH;
+			input.id = `lo-switch-${THUMB_SWITCH}`;
+			input.checked = checked;
+			const label = el('label', 'lo-switch');
+			label.htmlFor = input.id;
+			label.append(input, t(`${PREFIX}option.thumbKeys.label`));
+			const why = window.LAYOUT_ANALYSIS_INFO.note(
+				t(`${PREFIX}option.thumbKeys.why_label`),
+				t(`${PREFIX}option.thumbKeys.why`)
+			);
+			why.id = 'lo-thumb-why';
+			const head = el('div', 'lo-switch-head');
+			head.append(label, why);
+			const help = el('p', 'lo-muted lo-help');
+			help.id = 'lo-thumb-help';
+			input.setAttribute('aria-describedby', help.id);
+			const item = el('li', 'lo-switch-item lo-switch-thumb');
+			item.append(head, help);
+			return item;
+		}
+
+		/** The keyboards of the model that have thumb keys, in the model's order. */
+		function thumbKeyboards() {
+			const codes = E.thumbKeys();
+			return Object.keys(DATA.model.keyboards).filter((id) => {
+				const board = E.keyboard(id);
+				return codes.some((code) => board.index.has(code));
+			});
+		}
+
+		/** A switch that only means something with another one follows it. */
+		function syncSwitches() {
+			const digits = $('lo-switch-moveDigits');
+			const outside = $('lo-switch-digitsOutsideNumberRow');
+			outside.disabled = !digits.checked;
+			if (!digits.checked) outside.checked = false;
+			// The thumb keys only on a keyboard that has them; the choice is kept for one that does.
+			const thumb = $(`lo-switch-${THUMB_SWITCH}`);
+			const boards = thumbKeyboards();
+			const has = boards.includes($('lo-keyboard').value);
+			thumb.disabled = !has;
+			thumb.closest('.lo-switch-item').classList.toggle('lo-switch-off', !has);
+			$('lo-thumb-help').textContent = has
+				? t(`${PREFIX}option.thumbKeys.help`)
+				: t(`${PREFIX}option.thumbKeys.absent`, {
+						keyboards: boards.map((id) => t(`layout_analysis.keyboard.${id}`)).join(', ')
+					});
+		}
+
+		function fillPresets() {
+			const box = $('lo-qwerty-presets');
+			const buttons = Object.entries(O.QWERTY_PIN_PRESETS).map(([id, letters]) => {
+				const button = el('button', null, t(`${PREFIX}qwerty.preset.${id}`));
+				button.type = 'button';
+				button.addEventListener('click', () => {
+					for (const letter of letters) state.qwertyPins.add(letter);
+					drawPinBoards();
+				});
+				return button;
+			});
+			const clear = el('button', null, t(`${PREFIX}qwerty.clear`));
+			clear.type = 'button';
+			clear.addEventListener('click', () => {
+				state.qwertyPins.clear();
+				drawPinBoards();
+			});
+			box.replaceChildren(...buttons, clear);
+		}
+
+		/**
+		 * Shows one sub-tab of the position constraints (fixed keys, Ctrl
+		 * shortcuts, zones); its board is drawn again at the panel's width.
+		 * @param {string} id - One of PLACE_TABS.
+		 * @param {boolean} [focus] - Moves the focus to the tab (arrow keys).
+		 */
+		function showPlaceTab(id, focus) {
+			state.placeTab = id;
+			for (const tab of PLACE_TABS) {
+				const button = $(`lo-tab-${tab}`);
+				const selected = tab === id;
+				button.setAttribute('aria-selected', String(selected));
+				// One tab stop for the list; the arrow keys move between tabs.
+				button.tabIndex = selected ? 0 : -1;
+				$(`lo-panel-${tab}`).hidden = !selected;
+			}
+			if (focus) $(`lo-tab-${id}`).focus();
+			drawPinBoards();
+		}
+
+		/**
+		 * The change penalty's presets as radio buttons (score_weights.json
+		 * change_penalty, in its order); the slider's own value is kept.
+		 */
+		function fillChangePresets() {
+			const box = $('lo-change-presets');
+			const legend = box.querySelector('legend');
+			box.replaceChildren(
+				legend,
+				...Object.keys(CHANGE.presets).map((id) => {
+					const input = el('input');
+					input.type = 'radio';
+					input.name = 'lo-change-preset';
+					input.value = id;
+					input.addEventListener('change', () => {
+						$('lo-change-weight').value = String(CHANGE.presets[id]);
+						syncChange();
+					});
+					const label = el('label');
+					label.append(
+						input,
+						document.createTextNode(
+							t(`${PREFIX}change.preset.${id}`, { weight: number(CHANGE.presets[id], 1) })
+						)
+					);
+					return label;
+				})
+			);
+			syncChange();
+		}
+
+		/** The change weight the slider holds: a cost per % of the characters moved, on the engine's own scale. */
+		function changeWeight() {
+			// A range field always holds a number within its bounds.
+			return Number($('lo-change-weight').value);
+		}
+
+		/**
+		 * The slider's value in words, the preset it matches ticked (none for a
+		 * value of its own), and the limit's count usable only when it is on.
+		 */
+		function syncChange() {
+			const weight = changeWeight();
+			const text = t(`${PREFIX}change.weight_value`, { weight: number(weight, 1) });
+			$('lo-change-weight-value').value = text;
+			$('lo-change-weight').setAttribute('aria-valuetext', text);
+			for (const input of root.querySelectorAll('input[name="lo-change-preset"]'))
+				input.checked = CHANGE.presets[input.value] === weight;
+			$('lo-change-max').disabled = !$('lo-change-limit').checked;
+		}
+
+		/** The score settings the next run uses, summed up beside « Optimize ». */
+		function drawSettings() {
+			const custom = SCORE_SETTINGS.customised($('lo-keyboard').value);
+			const rows = [
+				['layout_analysis.weights.title', custom.weights > 0],
+				['layout_analysis.ideal.title', custom.idealLoad],
+				['layout_analysis.shortcuts.title', custom.shortcuts],
+				['layout_analysis.forms.title', custom.formWeights],
+				['layout_analysis.fingering.title', custom.fingering]
+			];
+			$('lo-settings-list').replaceChildren(
+				...rows.map(([key, changed]) => {
+					const item = el(
+						'li',
+						changed ? 'lo-custom-setting' : null,
+						t(`${PREFIX}settings.${changed ? 'custom' : 'default'}`, { label: t(key) })
+					);
+					return item;
+				})
+			);
+		}
+
+		// ============================
+		// ======= 4/ Boards ==========
+		// ============================
+
+		/** The base cell of a key: its text, a dead key, null, or undefined for a key it lacks. */
+		const baseCell = (layout, code) => layout.rows[code] && layout.rows[code][0];
+
+		/**
+		 * A dead key by the accent it types alone; one that types none is named by
+		 * the dotted circle its key draws (keyviz deadKeyText), not by the magic
+		 * key's star.
+		 */
+		const deadKeyName = (layout, cell) =>
+			KEY_LEGEND.deadKeyText((layout.dead[cell.dead] || {})[' '] || '') || '◌';
+
+		/** The legend of a key's base level: a dead key shows its bare accent. */
+		function legend(layout, code) {
+			const cell = baseCell(layout, code);
+			if (cell && typeof cell === 'object') return deadKeyName(layout, cell);
+			if (code === 'Space') return '␣';
+			return typeof cell === 'string' ? cell : '';
+		}
+
+		/** Where each drawn key is, in words: « row 2, key 5 » (fingering_editor.js keyPlaces). */
+		function keyPlaces(board, modifiers) {
+			const shown = board.codes.filter((code) => !modifiers.has(code));
+			return new Map(
+				Array.from(window.LAYOUT_ANALYSIS_FINGERING.keyPlaces(board, shown), ([code, place]) => [
+					code,
+					t('layout_analysis.heat.position', place)
+				])
+			);
+		}
+
+		/**
+		 * Draws a layout's base level on the chosen keyboard, a keyviz board.
+		 * With onKey its keys are toggles, pressed where marked: the board is
+		 * one Tab stop, the arrows, Home and End move across it (keyviz).
+		 * @param {HTMLElement} box - The board element.
+		 * @param {object} layout - Library shape.
+		 * @param {{marked?: function(string): boolean, onKey?: function(string): void,
+		 *   changed?: function(string): boolean, label?: function(string): string}} how
+		 */
+		function drawBoard(box, layout, how) {
+			// The layout's own board: its Tab or Enter key, Caps Lock when it types there.
+			const board = E.layoutKeyboard(layout, $('lo-keyboard').value);
+			const modifiers = new Set(E.heldCodesOf(layout));
+			const { geometry, remap } = KEYS.boardGeometry(board, {
+				skip: modifiers,
+				fingers: DATA.model.fingers
+			});
+			box.style.maxWidth = `${geometry.keys.reduce((w, key) => Math.max(w, key.x + (key.w || 1)), 0) * KEY_UNIT_MAX}px`;
+			const where = keyPlaces(board, modifiers);
+			const cells = {};
+			const keys = {};
+			// A code another key's place stands for is not drawn (boardGeometry).
+			const drawn = KEYS.drawnCodes(geometry);
+			for (const code of board.codes) {
+				if (modifiers.has(code) || !drawn.has(code)) continue;
+				const cell = baseCell(layout, code);
+				const text = how.label ? how.label(code) : legend(layout, code);
+				if (!how.label && cell && typeof cell === 'object')
+					cells[code] = {
+						base: {
+							kind: 'dead',
+							state: cell.dead,
+							terminator: layout.dead[cell.dead][' '] || ''
+						}
+					};
+				else if (text) cells[code] = { base: { kind: 'text', text } };
+				const custom = {
+					// The visible character first (WCAG 2.5.3), then where the key is.
+					name: text ? `${text}, ${where.get(code)}` : where.get(code)
+				};
+				if (how.changed && how.changed(code)) custom.classes = [CHANGED_CLASS];
+				if (how.onKey) custom.pressed = Boolean(how.marked && how.marked(code));
+				keys[code] = custom;
+			}
+			KEYS.draw(box, {
+				model: KEYS.cellsModel(layout.name, cells, KEYS.model(layout).deadKeys),
+				geometry,
+				// A board of toggles: pressing a dead key pins it, it does not enter it.
+				...(how.onKey ? { layerKeys: false, onKey: ({ key }) => how.onKey(key.source) } : {}),
+				options: { name: layout.name, single: 'base', remap, keys }
+			});
+		}
+
+		function drawPinBoards() {
+			const start = startLayout();
+			// A zone of a character the start lacks would be refused: it goes.
+			const chars = new Set(start && zoneChars(start));
+			// While the saved start is not listed yet, its zones wait for it.
+			const awaited = startAwaited();
+			for (const char of [...state.zones.keys()])
+				if (!awaited && !chars.has(char)) state.zones.delete(char);
+			// Only the board on screen: showPlaceTab draws another when it opens.
+			if (state.placeTab === 'shortcuts') drawQwertyBoard();
+			else if (start && state.placeTab === 'zones') drawZones(start);
+			else if (start)
+				drawBoard($('lo-pin-board'), start, {
+					marked: (code) => state.pinnedCodes.has(code),
+					onKey: (code) => {
+						if (code === 'Space') return;
+						if (state.pinnedCodes.has(code)) state.pinnedCodes.delete(code);
+						else state.pinnedCodes.add(code);
+						drawPinBoards();
+					}
+				});
+			save();
+		}
+
+		/** The QWERTY board: only its letters can be held at their place. */
+		function drawQwertyBoard() {
+			const letterAt = (code) => {
+				const cell = baseCell(qwerty, code);
+				return PINNABLE_LETTERS.has(cell) ? cell : '';
+			};
+			drawBoard($('lo-qwerty-board'), qwerty, {
+				label: letterAt,
+				marked: (code) => state.qwertyPins.has(letterAt(code)),
+				onKey: (code) => {
+					const letter = letterAt(code);
+					if (!letter) return;
+					if (state.qwertyPins.has(letter)) state.qwertyPins.delete(letter);
+					else state.qwertyPins.add(letter);
+					drawPinBoards();
+				}
+			});
+		}
+
+		/** The characters a zone can hold: each one on a base level of the start layout's keys. */
+		function zoneChars(layout) {
+			const out = [];
+			for (const code of E.typingCodes()) {
+				const cell = baseCell(layout, code);
+				if (typeof cell === 'string' && cell.trim() && Array.from(cell).length === 1)
+					out.push(cell);
+			}
+			return out.sort((a, b) => a.localeCompare(b));
+		}
+
+		/** The zone board: the chosen character's keys marked; a click adds or removes a key. */
+		function drawZones(start) {
+			const select = $('lo-zone-char');
+			const chars = zoneChars(start);
+			const kept = select.value;
+			select.replaceChildren(
+				...chars.map((char) => {
+					const option = el('option', null, state.zones.has(char) ? `${char} ●` : char);
+					option.value = char;
+					return option;
+				})
+			);
+			if (chars.includes(kept)) select.value = kept;
+			const char = select.value;
+			const zone = state.zones.get(char) || new Set();
+			drawBoard($('lo-zone-board'), start, {
+				marked: (code) => zone.has(code),
+				changed: (code) => legend(start, code) === char,
+				onKey: (code) => {
+					if (code === 'Space' || !char) return;
+					if (zone.has(code)) zone.delete(code);
+					else zone.add(code);
+					if (zone.size) state.zones.set(char, zone);
+					else state.zones.delete(char);
+					drawPinBoards();
+				}
+			});
+			const summary = [...state.zones.entries()]
+				.sort(([a], [b]) => a.localeCompare(b))
+				.map(([key, codes]) => t(`${PREFIX}zones.summary`, { char: key, count: codes.size }));
+			$('lo-zones-summary').textContent = summary.length
+				? summary.join(' · ')
+				: t(`${PREFIX}zones.none`);
+		}
+
+		// ============================
+		// ======= 5/ Run =============
+		// ============================
+
+		/** The constraints of the run (LAYOUT_OPTIMIZER.problem options). */
+		function problemOptions() {
+			const letters = [...state.qwertyPins].sort();
+			const out = {
+				pinnedCodes: [...state.pinnedCodes].sort(),
+				// The letter itself on its QWERTY key, or only its Ctrl/Cmd shortcut.
+				qwertyPins: state.shortcutMode === 'letter' ? letters : [],
+				qwertyShortcuts: state.shortcutMode === 'shortcut' ? letters : [],
+				zones: Object.fromEntries(
+					[...state.zones.keys()].sort().map((char) => [char, [...state.zones.get(char)].sort()])
+				)
+			};
+			for (const id of SWITCHES) out[id] = $(`lo-switch-${id}`).checked;
+			// « At most N changed characters », a hard limit of the search.
+			out.maxChanges = $('lo-change-limit').checked
+				? readInteger('lo-change-max', 0, CHANGE_LIMIT_MAX, CHANGE.defaultLimit)
+				: null;
+			const thumb = $(`lo-switch-${THUMB_SWITCH}`);
+			out.thumbKeys = thumb.checked && !thumb.disabled ? $('lo-keyboard').value : null;
+			return out;
+		}
+
+		/**
+		 * The analyse() options of the run: the Comparer's score settings and the
+		 * keyboard's fingering (score_settings.js), on the chosen keyboard and the
+		 * Studio's keyboard format, so the score is the one the Comparer shows.
+		 */
+		function analysisOptions() {
+			const format = FILES.savedFormat();
+			const keyboard = $('lo-keyboard').value;
+			return Object.assign(SCORE_SETTINGS.analysisOptions(keyboard), {
+				keyboard,
+				format: E.keyboardFormats().some((f) => f.id === format)
+					? format
+					: E.defaultKeyboardFormat()
+			});
+		}
+
+		function readInteger(id, min, max, fallback) {
+			// An emptied field is no 0: it takes the fallback, as any other value refused.
+			const text = $(id).value;
+			const value = text === '' ? NaN : Math.floor(Number(text));
+			if (!Number.isFinite(value) || value < min || value > max) {
+				$(id).value = String(fallback);
+				return fallback;
+			}
+			return value;
+		}
+
+		/**
+		 * The one button of the search: it starts, stops or tries again. The
+		 * focus follows it when the button that had it goes.
+		 * @param {string} id - lo-run, lo-stop or lo-retry.
+		 */
+		function showLaunch(id) {
+			const buttons = ['lo-run', 'lo-stop', 'lo-retry'];
+			const held = buttons.some((other) => document.activeElement === $(other));
+			for (const other of buttons) $(other).hidden = other !== id;
+			$('lo-run').disabled = id === 'lo-stop';
+			$('lo-stop').disabled = id !== 'lo-stop';
+			if (held) $(id).focus();
+		}
+
+		/** Before a search, the line under its button says how long it takes at most. */
+		function sayReady() {
+			const launch = root.querySelector('.lo-launch');
+			if (!launch.classList.contains('is-ready') || $('lo-status').dataset.handed) return;
+			const seconds = Number($('lo-seconds').value) || DEFAULT_SECONDS;
+			$('lo-status').textContent = t(`${PREFIX}status.ready`, { seconds: number(seconds, 0) });
+		}
+
+		function setStatus(text, error) {
+			root.querySelector('.lo-launch').classList.remove('is-ready');
+			delete $('lo-status').dataset.handed;
+			$('lo-status').textContent = text;
+			$('lo-status').classList.toggle('lo-error', Boolean(error));
+		}
+
+		/**
+		 * The counts a run types on a corpus: its own, or, typed with the
+		 * shortcuts, the keys typed with the magic key on the start layout's
+		 * character (the search's tables are fixed for the run).
+		 * @param {string} id - The corpus chosen.
+		 * @param {object} start - The start layout.
+		 * @returns {Promise<{tables: object, typed: object|null}>}
+		 * @throws {Error} text_missing, a SHORTCUT_OPTION refusal, or a corpus that failed.
+		 */
+		async function runTables(id, start) {
+			const tables = await loadTables(id);
+			state.shortcutSource = null;
+			state.shortcutRefusal = null;
+			if (!state.plusTyping) return { tables, typed: null };
+			const hosted = state.hostCorpora.some((corpus) => corpus.id === id);
+			const { active, typed } = await shortcutTyper.type({
+				id,
+				corpus: {
+					host: hosted,
+					// None for a corpus that is not built in, which reads the text instead.
+					builtin: DATA.corpora.find((c) => c.id === id),
+					text: $('lo-text').value
+				},
+				host: HOTSTRING_HOST,
+				ticked: state.plusSections
+			});
+			state.shortcutSource = active;
+			if (!typed) return { tables, typed: null };
+			return { tables: SHORTCUT_OPTION.countsFor(typed, start), typed };
+		}
+
+		async function loadTables(id) {
+			if (id === CUSTOM_ID) {
+				if (!state.custom) throw Object.assign(new Error('no text'), { code: 'text_missing' });
+				return state.custom.tables;
+			}
+			const hosted = state.hostCorpora.find((corpus) => corpus.id === id);
+			if (hosted) return hosted.tables;
+			if (state.tables.has(id)) return state.tables.get(id);
+			const corpus = DATA.corpora.find((entry) => entry.id === id);
+			const tables = await FILES.builtinTables(corpus);
+			state.tables.set(id, tables);
+			return tables;
+		}
+
+		/** A worker, or the page's own runner when workers cannot start here. */
+		function makeRunner(onMessage) {
+			try {
+				// Without a URL of its own, or a browser without workers, this throws.
+				const worker = new Worker(new URL('optimizer_worker.js', SCRIPT_BASE).href);
+				worker.onmessage = (event) => onMessage(event.data);
+				worker.onerror = (event) => {
+					event.preventDefault();
+					onMessage({ type: 'error', code: 'worker', message: event.message || '' });
+				};
+				return {
+					start: (request) => worker.postMessage({ type: 'start', request }),
+					scan: (request) => worker.postMessage({ type: 'library', request }),
+					stop: () => worker.postMessage({ type: 'stop' }),
+					// The run's own end holds, whatever becomes of its worker.
+					end: () => {
+						try {
+							worker.terminate();
+						} catch (error) {
+							console.error('[layout_optimizer] a runner could not be ended:', error);
+						}
+					}
+				};
+			} catch {
+				// A page the host inlines has no URL to load a worker from: run here.
+				let local = null;
+				let scanner = null;
+				return {
+					start: (request) => {
+						local = window.LAYOUT_OPTIMIZER_RUNNER.start(request, onMessage);
+					},
+					scan: (request) => {
+						scanner = window.LAYOUT_OPTIMIZER_RUNNER.scoreLibrary(request, onMessage);
+					},
+					stop: () => local && local.stop(),
+					// A finished search needs no end; a library scan stops at its next slice.
+					end: () => scanner && scanner.stop()
+				};
+			}
+		}
+
+		/**
+		 * Starts a search. Each stage that can fail (reading the choices,
+		 * loading the corpus, measuring the start, starting the runners) ends
+		 * in failRun on an unexpected error: logged, said in words, with
+		 * « Try again », never a page left on « Loading the corpus… ». « Stop »
+		 * shows as soon as it loads: a host may never answer for its corpus.
+		 */
+		async function run() {
+			if (state.running || state.launch) return;
+			const launch = {};
+			state.launch = launch;
+			showLaunch('lo-run');
+			let stage = 'start';
+			try {
+				await runStages(launch, (next) => {
+					stage = next;
+				});
+			} catch (error) {
+				failRun(stage, error);
+			} finally {
+				if (state.launch === launch) state.launch = null;
+			}
+		}
+
+		/**
+		 * run()'s stages; `enter` names the stage under way for failRun. A
+		 * `launch` stopped while its corpus loads goes no further.
+		 */
+		async function runStages(launch, enter) {
+			const start = startLayout();
+			if (!start) return;
+			// A run starts from the layout shown: the zones of a saved one still awaited go.
+			if (startAwaited()) {
+				state.savedStart = null;
+				drawPinBoards();
+			}
+			const opts = problemOptions();
+			const analysis = analysisOptions();
+			const seconds = readInteger('lo-seconds', 1, 3600, DEFAULT_SECONDS);
+			const iterations = readInteger('lo-iterations', 10, 1000000, DEFAULT_ITERATIONS);
+			const restarts = readInteger('lo-restarts', 1, 64, defaultRestarts());
+			const seed = readInteger('lo-seed', 0, 4294967295, DEFAULT_SEED);
+			const share = ACCURACIES[$('lo-accuracy').value];
+			const weight = changeWeight();
+			// Refused constraints are said before anything starts.
+			try {
+				O.problem(E, start, opts);
+			} catch (error) {
+				if (!(error instanceof O.OptimizerError)) throw error;
+				setStatus(errorText(error.code, error.message, error.values), true);
+				return;
+			}
+			enter('corpus');
+			showLaunch('lo-stop');
+			setStatus(t(`${PREFIX}status.loading`));
+			// A text typed just now is read before the run, not after its pause.
+			if ($('lo-corpus').value === CUSTOM_ID) useText($('lo-text').value);
+			let tables;
+			let typed;
+			try {
+				({ tables, typed } = await runTables($('lo-corpus').value, start));
+				if (state.launch !== launch) return;
+			} catch (error) {
+				if (state.launch !== launch) return;
+				// A corpus the shortcuts cannot type says why beside the option.
+				if (SHORTCUT_OPTION.isRefusal(error)) {
+					state.shortcutRefusal = error.code;
+					showShortcuts(null);
+					showLaunch('lo-run');
+					setStatus(t(SHORTCUT_OPTION.REFUSALS[error.code]), true);
+					return;
+				}
+				// A missing text is the reader's to give, not a failure to retry.
+				if (error.code !== 'text_missing') throw error;
+				showLaunch('lo-run');
+				setStatus(errorText(error.code, error.message), true);
+				return;
+			}
+			enter('analysis');
+			const identity = {
+				id: `${start.id}_optimized`,
+				name: t(`${PREFIX}result.name`, { name: start.name })
+			};
+			state.startResult = E.analyse(start, tables, analysis);
+			showShortcuts(
+				typed
+					? {
+							typed,
+							start,
+							result: state.startResult,
+							plain: E.analyse(start, SHORTCUT_OPTION.plainTables(typed), analysis)
+						}
+					: null
+			);
+			state.best = null;
+			state.bestLayout = null;
+			state.tablesInUse = tables;
+			state.analysisInUse = analysis;
+			state.startInUse = start;
+			endLibrary();
+			frame.show('result');
+			$('lo-result').hidden = false;
+			$('lo-result-method').textContent = '';
+			$('lo-open-editor').disabled = true;
+			$('lo-open-comparer').disabled = true;
+			state.weightInUse = weight;
+			state.finalLayout = null;
+			drawGet();
+			showBest(start, state.startResult.score.total, false, false, {
+				share: 0,
+				count: 0,
+				units: []
+			});
+			resetChart();
+			state.shelf = [];
+			drawShelf();
+
+			enter('search');
+			// One share of the restarts per worker, in order, so the split never changes the winner.
+			const workers = Math.max(1, Math.min(restarts, MAX_WORKERS, threads()));
+			const began = Date.now();
+			const shares = [];
+			let first = 0;
+			for (let w = 0; w < workers; w++) {
+				const count = Math.floor(restarts / workers) + (w < restarts % workers ? 1 : 0);
+				shares.push({ firstRestart: first, restarts: count, progress: null, result: null });
+				first += count;
+			}
+			const running = { shares, runners: [], finished: 0, stopped: false, seconds };
+			state.running = running;
+			shares.forEach((part) => {
+				const runner = makeRunner((message) => receive(running, part, message, began, iterations));
+				running.runners.push(runner);
+				runner.start({
+					start,
+					options: opts,
+					tables,
+					analysis,
+					share,
+					seed,
+					restarts: part.restarts,
+					firstRestart: part.firstRestart,
+					iterations,
+					method: $('lo-method').value,
+					startMode: root.querySelector('input[name="lo-start-mode"]:checked').value,
+					timeBudgetMs: seconds * 1000,
+					identity,
+					changeWeight: weight
+				});
+			});
+		}
+
+		/**
+		 * Ends a run that failed unexpectedly at `stage`: logs the error, stops
+		 * the runners, gives the buttons back and says what failed in words,
+		 * with « Try again ».
+		 * @param {string} stage - start, corpus, analysis, search or result; each has its own
+		 *   message (error.stage.<id>).
+		 * @param {*} error - What was thrown.
+		 */
+		function failRun(stage, error) {
+			console.error(`[layout_optimizer] the run failed at its ${stage} stage:`, error);
+			const running = state.running;
+			state.running = null;
+			if (running) for (const runner of running.runners) runner.end();
+			const message = error && error.message ? error.message : String(error);
+			const strings = window._i18n_strings || {};
+			// A refusal the Optimiser or the engine words (the mark's, on settings
+			// where QWERTY costs nothing) is said as is; any other names its stage.
+			const worded =
+				error &&
+				error.code &&
+				[`${PREFIX}error.${error.code}`, `layout_analysis.error.${error.code}`].some(
+					(key) => typeof strings[key] === 'string'
+				);
+			setStatus(
+				worded
+					? errorText(error.code, message, error.values)
+					: t(`${PREFIX}error.stage.${stage}`, { message }),
+				true
+			);
+			showLaunch('lo-retry');
+			measureHeldBack();
+		}
+
+		/** A runner's message; one the page cannot show ends the run (failRun). */
+		function receive(running, part, message, began, iterations) {
+			try {
+				handle(running, part, message, began, iterations);
+			} catch (error) {
+				if (state.running === running) failRun('result', error);
+				else console.error('[layout_optimizer] a message after the run ended failed:', error);
+			}
+		}
+
+		function handle(running, part, message, began, iterations) {
+			if (state.running !== running) return;
+			if (message.type === 'error') {
+				console.error('[layout_optimizer] a runner failed:', message.code, message.message);
+				stop();
+				finish(running, began, errorText(message.code, message.message, message.values));
+				measureHeldBack();
+				return;
+			}
+			if (message.type === 'progress') {
+				part.progress = message.progress;
+				if (message.layout && (!state.best || message.progress.best > state.best.searchScore)) {
+					state.best = { searchScore: message.progress.best };
+					// The tiles say the engine's score; the search ranks by its objective.
+					showBest(message.layout, message.progress.bestEngine, true, false, message.change);
+				}
+				showProgress(running, began, iterations);
+				chartProgress(running, began, false);
+				if (message.layout) shelve(message.layout, message.progress.best);
+				return;
+			}
+			part.result = message.result;
+			running.finished += 1;
+			if (running.finished === running.shares.length) {
+				chartProgress(running, began, true);
+				const winner = O.bestOf(running.shares.map((entry) => entry.result));
+				// The method the search itself reports, not the list's value: what really ran.
+				const plain = t(`${PREFIX}method.${winner.method}.plain`);
+				const technical = t(`${PREFIX}method.${winner.method}.label`);
+				$('lo-result-method').textContent = t(`${PREFIX}result.method`, {
+					name: `${plain} (${technical})`
+				});
+				showBest(winner.layout, winner.engineScore, true, true, winner.change);
+				finish(running, began, null);
+				scanLibrary(winner.layout, winner.engineScore);
+				measureHeldBack();
+			}
+		}
+
+		function showProgress(running, began, iterations) {
+			const done = running.shares.reduce(
+				(sum, part) =>
+					sum +
+					(part.progress
+						? Math.min(
+								1,
+								(part.progress.restart -
+									part.firstRestart +
+									(part.progress.iteration || 0) / Math.max(1, iterations)) /
+									part.restarts
+							)
+						: 0),
+				0
+			);
+			const seconds = (Date.now() - began) / 1000;
+			$('lo-progress').value = Math.max(
+				done / running.shares.length,
+				Math.min(1, seconds / running.seconds)
+			);
+			setStatus(
+				t(`${PREFIX}status.running`, {
+					evaluations: number(evaluations(running), 0),
+					seconds: number(seconds, 0)
+				})
+			);
+		}
+
+		const evaluations = (running) =>
+			running.shares.reduce(
+				(sum, part) =>
+					sum +
+					(part.result ? part.result.evaluations : part.progress ? part.progress.evaluations : 0),
+				0
+			);
+
+		function finish(running, began, error) {
+			for (const runner of running.runners) runner.end();
+			state.running = null;
+			showLaunch(error ? 'lo-retry' : 'lo-run');
+			$('lo-progress').value = 1;
+			const values = {
+				evaluations: number(evaluations(running), 0),
+				seconds: number((Date.now() - began) / 1000, 1)
+			};
+			if (error) {
+				setStatus(error, true);
+			} else {
+				setStatus(t(`${PREFIX}status.${running.stopped ? 'stopped' : 'done'}`, values));
+				if (!running.stopped) revealResult();
+			}
+		}
+
+		/**
+		 * Brings the best layout found into view once a run the reader started
+		 * ends on its own, so they know where to look: smoothly, or at once under
+		 * reduced motion (a11y_prefs.js). A stopped or failed run leaves the
+		 * scroll where the reader put it.
+		 */
+		function revealResult() {
+			if (frame.current() !== 'result') return;
+			const instant = window.ErgoptiA11yPrefs.reducedMotion();
+			root
+				.querySelector('.answer')
+				.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'start' });
+		}
+
+		function stop() {
+			const running = state.running;
+			// Its corpus still loads: nothing to keep, the page is as before the click.
+			if (!running) {
+				state.launch = null;
+				showLaunch('lo-run');
+				root.querySelector('.lo-launch').classList.add('is-ready');
+				sayReady();
+				return;
+			}
+			running.stopped = true;
+			for (const runner of running.runners) runner.stop();
+		}
+
+		/** Ends the library scan under way, if any, and hides its card. */
+		function endLibrary() {
+			const scan = state.library;
+			state.library = null;
+			if (scan) scan.runner.end();
+			state.librarySummary = null;
+			$('lo-library').hidden = true;
+			$('lo-library-body').replaceChildren();
+		}
+
+		/**
+		 * Scores the library on the run's corpus and settings, off the page's
+		 * thread where a worker starts (else in the runner's slices), then
+		 * shows which existing layouts come close to the optimized one.
+		 * @param {object} layout - The optimized layout.
+		 * @param {number} score - Its score on the whole corpus.
+		 */
+		function scanLibrary(layout, score) {
+			endLibrary();
+			$('lo-library').hidden = false;
+			$('lo-library-progress').value = 0;
+			$('lo-library-progress').hidden = false;
+			setLibraryStatus(t(`${PREFIX}library.starting`));
+			const scan = {};
+			scan.runner = makeRunner((message) => {
+				if (state.library !== scan) return;
+				try {
+					libraryMessage(scan, message, score);
+				} catch (error) {
+					failLibrary(error);
+				}
+			});
+			state.library = scan;
+			try {
+				scan.runner.scan({ layout, tables: state.tablesInUse, analysis: state.analysisInUse });
+			} catch (error) {
+				failLibrary(error);
+			}
+		}
+
+		function setLibraryStatus(text, error) {
+			$('lo-library-status').textContent = text;
+			$('lo-library-status').classList.toggle('lo-error', Boolean(error));
+		}
+
+		/** A library scan that failed: logged, said in words, the run's result kept. */
+		function failLibrary(error) {
+			console.error('[layout_optimizer] the library comparison failed:', error);
+			const scan = state.library;
+			state.library = null;
+			if (scan) scan.runner.end();
+			$('lo-library-progress').hidden = true;
+			// The error is English detail: the console keeps it.
+			console.error(error);
+			setLibraryStatus(
+				t(`${PREFIX}library.failed`, { message: t('common.reason.unexpected') }),
+				true
+			);
+		}
+
+		function libraryMessage(scan, message, score) {
+			if (message.type === 'error') {
+				failLibrary(new Error(message.message || message.code));
+				return;
+			}
+			if (message.type === 'library_progress') {
+				$('lo-library-progress').value = message.done / message.total;
+				setLibraryStatus(
+					t(`${PREFIX}library.scoring`, {
+						done: number(message.done, 0),
+						total: number(message.total, 0)
+					})
+				);
+				return;
+			}
+			if (message.type !== 'library_done')
+				throw new Error(`layout_optimizer: unknown library message ${message.type}`);
+			state.library = null;
+			scan.runner.end();
+			const summary = window.LAYOUT_OPTIMIZER_RUNNER.librarySummary(message.entries, score, {
+				smallGap: E.similarMarkGap(),
+				closest: LIBRARY_CLOSEST
+			});
+			$('lo-library-progress').hidden = true;
+			setLibraryStatus(t(`${PREFIX}library.done`, { total: number(message.entries.length, 0) }));
+			$('lo-library-body').replaceChildren(
+				...libraryCard(document, summary, { t, number, onOpen: openLibraryLayout })
+			);
+			state.librarySummary = summary;
+			frame.refresh();
+		}
+
+		/** Opens a library layout of the card in « Comparer » or « Éditer ». */
+		function openLibraryLayout(entry, where) {
+			const layout = library.find((item) => item.id === entry.id);
+			if (!layout) throw new Error(`layout_optimizer: no library layout ${entry.id}`);
+			if (where === 'comparer') openInComparer(layout);
+			else openInEditor(layout);
+		}
+
+		/**
+		 * Shows a layout as the best so far: its board, its score, what it moves
+		 * from the start (moved: the runner's change, drawTradeoff) and, at most
+		 * every METRICS_MS (always for the start and for the final one), its metrics
+		 * against the start.
+		 */
+		function showBest(layout, score, better, final, moved) {
+			state.bestLayout = layout;
+			state.bestTotal = score;
+			drawResultBoards();
+			frame.refresh();
+			drawTradeoff(score, moved);
+			const startScore = state.startResult.score.total;
+			const change = markGain(score - startScore);
+			// Marks everywhere, the gain included: the tiles add up. Their outputs
+			// stay in place and only their text changes, so a screen reader says
+			// each new best score (an <output> is a live status).
+			$('lo-score-start').value = number(state.startResult.score.mark, 2);
+			$('lo-score-best').value = number(markOf(score), 2);
+			$('lo-score-gain').value = gainText(change);
+			$('lo-score-change').classList.toggle('lo-tile-good', change > 0);
+			$('lo-score-change').classList.toggle('lo-tile-bad', change < 0);
+			if (better && !final && Date.now() - state.lastMetrics < METRICS_MS) return;
+			state.lastMetrics = Date.now();
+			const result = E.analyse(layout, state.tablesInUse, state.analysisInUse);
+			drawMetrics(result);
+			if (final) {
+				$('lo-open-editor').disabled = false;
+				$('lo-open-comparer').disabled = false;
+				state.finalLayout = layout;
+				drawGet();
+				// The small swaps are the result's from now on.
+				foundSwaps = null;
+				swapsView.stale();
+			}
+		}
+
+		/** A unit's cells in words: « e E », a dead key by its accent. */
+		function unitText(cells) {
+			const shown = cells
+				.filter((cell) => cell !== null)
+				.map((cell) =>
+					typeof cell === 'object'
+						? t('layout_editor.board.dead_key', { name: deadKeyName(state.startInUse, cell) })
+						: cell
+				);
+			return Array.from(new Set(shown)).join(' ');
+		}
+
+		/**
+		 * The trade-off of the best layout so far: its score gain over the
+		 * start, the characters it moves and their weighted share of the corpus
+		 * (what the change penalty reads), the penalty it pays, and the moved
+		 * characters most weighed first, each with a bar of its share; every
+		 * bar repeats its number in text.
+		 * @param {number} score - The engine's score of the best layout.
+		 * @param {{share: number, count: number, units: object[]}} change - The
+		 *   runner's change (LAYOUT_OPTIMIZER.changeCost changed()).
+		 */
+		function drawTradeoff(score, change) {
+			if (!change) return;
+			const gain = markGain(score - state.startResult.score.total);
+			const percent = (value) => t(`${PREFIX}library.percent`, { value: number(value, 1) });
+			const points = (value) => withUnit(signed(value, 2), t('layout_analysis.unit.points'));
+			const fact = (term, value) => [el('dt', null, term), el('dd', null, value)];
+			const facts = [
+				...fact(t(`${PREFIX}tradeoff.gain`), points(gain)),
+				...fact(t(`${PREFIX}tradeoff.moved`), number(change.count, 0)),
+				...fact(t(`${PREFIX}tradeoff.share`), percent(change.share))
+			];
+			// The penalty paid, only when the run made changes cost.
+			if (state.weightInUse > 0)
+				facts.push(
+					...fact(
+						t(`${PREFIX}tradeoff.penalty`),
+						points(markGain(-state.weightInUse * change.share))
+					)
+				);
+			$('lo-tradeoff-facts').replaceChildren(...facts);
+			$('lo-tradeoff-meter').value = Math.max(0, Math.min(100, change.share));
+			const top = Math.max(...change.units.map((unit) => unit.share), 0);
+			$('lo-tradeoff-list').replaceChildren(
+				...(change.units.length
+					? change.units.map((unit) => {
+							const item = el('li', 'lo-tradeoff-item');
+							const bar = el('meter', 'lo-tradeoff-bar');
+							bar.min = 0;
+							bar.max = top > 0 ? top : 1;
+							bar.value = unit.share;
+							bar.setAttribute('aria-hidden', 'true');
+							item.append(
+								el('strong', 'lo-tradeoff-chars', unitText(unit.cells)),
+								document.createTextNode(` ${percent(unit.share)} `),
+								bar
+							);
+							return item;
+						})
+					: [el('li', 'lo-muted', t(`${PREFIX}tradeoff.none`))])
+			);
+		}
+
+		/**
+		 * The start and the best layout side by side, each key that changed
+		 * outlined on both, and how many changed.
+		 */
+		function drawResultBoards() {
+			const start = state.startInUse;
+			const best = state.bestLayout;
+			if (!start || !best) return;
+			const changed = (code) => code !== 'Space' && legend(best, code) !== legend(start, code);
+			drawBoard($('lo-start-board'), start, { changed });
+			drawBoard($('lo-result-board'), best, { changed });
+			const count = Object.keys(best.rows).filter(changed).length;
+			$('lo-changed').textContent = t(`${PREFIX}result.changed`, { count: number(count, 0) });
+			drawBoardTable(start, best, changed);
+		}
+
+		/** What a key types on a layout's base level, in words a screen reader says. */
+		function spokenLegend(layout, code) {
+			const cell = baseCell(layout, code);
+			if (code === 'Space') return t('key_name.space');
+			if (cell && typeof cell === 'object')
+				return t('layout_editor.board.dead_key', { name: legend(layout, code) });
+			return legend(layout, code);
+		}
+
+		/**
+		 * The two boards as one table, their text alternative: a row per drawn
+		 * key in reading order (where it is), what it types on the start and on
+		 * the best layout, and whether it changed, in words and with a mark.
+		 */
+		function drawBoardTable(start, best, changed) {
+			// The start's board, which the run keeps (scoreSession).
+			const board = E.layoutKeyboard(start, $('lo-keyboard').value);
+			const modifiers = new Set(E.heldCodesOf(start));
+			const where = keyPlaces(board, modifiers);
+			const keys = board.codes
+				.map((code, k) => ({ code, x: board.x[k], y: board.y[k] }))
+				.filter((key) => !modifiers.has(key.code))
+				.sort((a, b) => a.y - b.y || a.x - b.x);
+			const rows = keys.map(({ code }) => {
+				const moved = changed(code);
+				const tr = el('tr', moved ? 'lo-board-row-changed' : null);
+				tr.dataset.code = code;
+				const mark = el('td', 'lo-board-mark');
+				mark.append(
+					el('span', 'lo-board-mark-glyph', moved ? '⇄' : '·'),
+					' ',
+					moved ? t(`${PREFIX}result.table_yes`) : t(`${PREFIX}result.table_no`)
+				);
+				mark.firstChild.setAttribute('aria-hidden', 'true');
+				tr.append(
+					el('th', null, where.get(code)),
+					el('td', 'lo-board-char', spokenLegend(start, code)),
+					el('td', 'lo-board-char', spokenLegend(best, code)),
+					mark
+				);
+				tr.firstChild.scope = 'row';
+				return tr;
+			});
+			$('lo-board-rows').replaceChildren(...rows);
+		}
+
+		/**
+		 * The metrics against the start, in two tables side by side on a wide
+		 * screen (one under the other on a phone), so the result uses the width.
+		 */
+		function drawMetrics(result) {
+			const rows = DELTA_METRICS.map((id) => {
+				const before = state.startResult.metrics[id];
+				const after = result.metrics[id];
+				const change = after - before;
+				const tr = el('tr');
+				const digits = metricDigits(id);
+				const unit = window.LAYOUT_ANALYSIS_INFO.metricUnit(id);
+				const cell = el('td', 'lo-num', withUnit(signed(change, digits), unit));
+				const better = E.METRICS[id].better;
+				// Every metric compared is better lower or better higher.
+				const good = Math.sign(change) === (better === 'lower' ? -1 : 1);
+				if (Math.abs(change) >= Math.pow(10, -digits)) {
+					cell.classList.add(good ? 'lo-good' : 'lo-bad');
+					// Better or worse with a mark and in words, never by its colour alone.
+					const words = t(`layout_analysis.details.verdict_${good ? 'better' : 'worse'}`);
+					cell.title = words;
+					const glyph = el('span', 'lo-verdict', good ? '▲' : '▼');
+					glyph.setAttribute('aria-hidden', 'true');
+					cell.append(' ', glyph);
+					cell.append(el('span', 'lo-sr-only', ` ${words}`));
+				}
+				tr.append(
+					el('th', null, t(`layout_analysis.metric.${id}`)),
+					el('td', 'lo-num', withUnit(number(before, digits), unit)),
+					el('td', 'lo-num', withUnit(number(after, digits), unit)),
+					cell
+				);
+				return tr;
+			});
+			const half = Math.ceil(rows.length / 2);
+			$('lo-metrics').replaceChildren(...rows);
+			$('lo-metrics-more').replaceChildren(...rows.slice(half));
+		}
+
+		// ============================
+		// ======= 5b/ Progress chart =
+		// ============================
+
+		/** The run's chart, emptied: it draws from the first progress. */
+		function resetChart() {
+			state.chart = { start: null, startTotal: null, points: [], geometry: null };
+			$('lo-chart').hidden = false;
+			drawChart();
+		}
+
+		/**
+		 * Adds the runners' best so far to the chart: a point when it rose, or
+		 * once per CHART_POINT_SECONDS while it holds, so the line reaches now.
+		 */
+		function chartProgress(running, began, final) {
+			const chart = state.chart;
+			const reported = running.shares.filter((part) => part.progress);
+			if (reported.length === 0) return;
+			// The chart draws marks and keeps the totals its gains are said in.
+			if (chart.start === null) {
+				chart.startTotal = reported[0].progress.startScore;
+				chart.start = markOf(chart.startTotal);
+			}
+			const total = Math.max(...reported.map((part) => part.progress.best));
+			const point = {
+				seconds: (Date.now() - began) / 1000,
+				best: markOf(total),
+				total,
+				evaluations: evaluations(running)
+			};
+			const last = chart.points[chart.points.length - 1];
+			if (
+				last &&
+				!final &&
+				point.best <= last.best &&
+				point.seconds - last.seconds < CHART_POINT_SECONDS
+			)
+				return;
+			chart.points.push(point);
+			// A long run keeps its first and last points and thins the others.
+			if (chart.points.length > CHART_MAX_POINTS)
+				chart.points = chart.points.filter(
+					(_, i, all) => i === 0 || i === all.length - 1 || i % 2 === 1
+				);
+			drawChart();
+		}
+
+		/** A number of seconds and its unit, tied by a no-break space. */
+		const secondsText = (value, digits) =>
+			withUnit(number(value, digits), t(`${PREFIX}unit.seconds`));
+		/** A gain of the engine's total as points of the mark, the one scale shown. */
+		const markGain = (total) => markOf(total) - markOf(0);
+		/** A gain in points of the mark and its unit, signed. */
+		const gainText = (value) => withUnit(signed(value, 2), t('layout_analysis.unit.points'));
+		/**
+		 * A layout's total as its mark (E.markIndex), on the start's QWERTY
+		 * total: one corpus and settings, whatever the layout.
+		 */
+		const markOf = (total) => E.markIndex(total, state.startResult.score.reference);
+		/** A layout's total shown as its mark. */
+		const markText = (total) => number(markOf(total), 2);
+
+		/** The round steps (1, 2 or 5 times a power of ten) that cover [low, high] in about three. */
+		function ticks(low, high) {
+			const raw = (high - low) / 3;
+			const power = Math.pow(10, Math.floor(Math.log10(raw)));
+			const step = [1, 2, 5, 10].map((f) => f * power).find((f) => f >= raw);
+			const values = [];
+			for (let k = Math.ceil(low / step); k <= high / step; k++) values.push(k * step);
+			return { values, digits: Math.max(0, -Math.floor(Math.log10(step))) };
+		}
+
+		function svg(tag, attrs, text) {
+			const node = document.createElementNS(SVG_NS, tag);
+			for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
+			// No text given leaves the node empty.
+			node.textContent = text;
+			return node;
+		}
+
+		/**
+		 * Draws the best score over time: a step line and its area above the
+		 * start's score, a dashed line at the start, the last point marked,
+		 * round ticks on both axes. The summary says the same in words and the
+		 * table gives the points, so nothing is told by the drawing alone.
+		 */
+		function drawChart() {
+			const chart = state.chart;
+			const box = $('lo-chart-svg');
+			const width = Math.round(box.parentElement.clientWidth) || CHART_WIDTH;
+			box.setAttribute('viewBox', `0 0 ${width} ${CHART_HEIGHT}`);
+			box.replaceChildren();
+			$('lo-chart-tip').hidden = true;
+			const { points } = chart;
+			if (points.length === 0) {
+				$('lo-chart-summary').textContent = t(`${PREFIX}chart.waiting`);
+				$('lo-chart-rows').replaceChildren();
+				return;
+			}
+			const m = CHART_MARGIN;
+			const right = width - m.right;
+			const bottom = CHART_HEIGHT - m.bottom;
+			const last = points[points.length - 1];
+			const xMax = Math.max(1, last.seconds);
+			const yLow = Math.min(chart.start, ...points.map((p) => p.best));
+			const yHigh = Math.max(chart.start, ...points.map((p) => p.best));
+			// The start's line sits CHART_START_ROOM above the axis, for its label.
+			const floor = bottom - CHART_START_ROOM;
+			const perPixel = (yHigh - yLow || 1) / (floor - m.top);
+			const y0 = yLow - CHART_START_ROOM * perPixel;
+			const y1 = yLow + (bottom - m.top) * perPixel;
+			const x = (seconds) => m.left + (seconds / xMax) * (right - m.left);
+			const y = (score) => bottom - (score - y0) / perPixel;
+			// The grid and the axes' values, recessive.
+			const yTicks = ticks(y0, y1);
+			for (const value of yTicks.values) {
+				box.append(
+					svg('line', { class: 'lo-chart-grid', x1: m.left, x2: right, y1: y(value), y2: y(value) })
+				);
+				box.append(
+					svg(
+						'text',
+						{ class: 'lo-chart-tick', x: m.left - 8, y: y(value) + 4, 'text-anchor': 'end' },
+						number(value, yTicks.digits)
+					)
+				);
+			}
+			const xTicks = ticks(0, xMax);
+			for (const value of xTicks.values)
+				box.append(
+					svg(
+						'text',
+						{ class: 'lo-chart-tick', x: x(value), y: bottom + 22, 'text-anchor': 'middle' },
+						secondsText(value, xTicks.digits)
+					)
+				);
+			box.append(
+				svg('line', { class: 'lo-chart-axis', x1: m.left, x2: right, y1: bottom, y2: bottom })
+			);
+			// The start's score, the line the search climbs from.
+			box.append(
+				svg('line', {
+					class: 'lo-chart-start',
+					x1: m.left,
+					x2: right,
+					y1: y(chart.start),
+					y2: y(chart.start)
+				})
+			);
+			box.append(
+				svg(
+					'text',
+					{ class: 'lo-chart-label', x: right, y: y(chart.start) + 16, 'text-anchor': 'end' },
+					t(`${PREFIX}result.start`)
+				)
+			);
+			// A step line: the best holds until the next gain.
+			let path = `M ${x(0)} ${y(chart.start)}`;
+			for (const point of points) path += ` H ${x(point.seconds)} V ${y(point.best)}`;
+			const area = `${path} H ${x(last.seconds)} V ${y(chart.start)} Z`;
+			box.append(svg('path', { class: 'lo-chart-area', d: area }));
+			box.append(svg('path', { class: 'lo-chart-line', d: path }));
+			box.append(
+				svg('circle', { class: 'lo-chart-dot', cx: x(last.seconds), cy: y(last.best), r: 5 })
+			);
+			chart.geometry = { x, y, points, width };
+
+			// The same in words, and the points as a table.
+			const gains = points.filter((point, i) => i === 0 || point.best > points[i - 1].best);
+			const lastGain = gains[gains.length - 1];
+			$('lo-chart-summary').textContent = t(`${PREFIX}chart.summary`, {
+				best: number(last.best, 2),
+				at: secondsText(lastGain.seconds, 1),
+				gain: gainText(markGain(last.total - chart.startTotal)),
+				rate: number(last.seconds > 0 ? last.evaluations / last.seconds : 0, 0)
+			});
+			const every = Math.max(1, Math.ceil(points.length / CHART_TABLE_ROWS));
+			const rows = points.filter((_, i) => i % every === 0 || i === points.length - 1);
+			$('lo-chart-rows').replaceChildren(
+				...rows.map((point) => {
+					const tr = el('tr');
+					tr.append(
+						el('td', 'lo-num', secondsText(point.seconds, 1)),
+						// A mark, an index on QWERTY: no unit (studio-numbers.cjs).
+						el('td', 'lo-num la-cell-mark', number(point.best, 2)),
+						el('td', 'lo-num', gainText(markGain(point.total - chart.startTotal)))
+					);
+					return tr;
+				})
+			);
+		}
+
+		/** The point under the pointer: a guide line, and its time and score beside it. */
+		function chartHover(event) {
+			const chart = state.chart;
+			if (!chart || !chart.geometry) return;
+			const box = $('lo-chart-svg');
+			const rect = box.getBoundingClientRect();
+			if (rect.width === 0) return;
+			const { x, y, points, width } = chart.geometry;
+			const at = ((event.clientX - rect.left) / rect.width) * width;
+			let point = points[0];
+			for (const candidate of points) if (x(candidate.seconds) <= at) point = candidate;
+			let guide = box.querySelector('.lo-chart-guide');
+			if (!guide) {
+				guide = svg('line', { class: 'lo-chart-guide' });
+				box.append(guide);
+			}
+			guide.setAttribute('x1', x(point.seconds));
+			guide.setAttribute('x2', x(point.seconds));
+			guide.setAttribute('y1', CHART_MARGIN.top);
+			guide.setAttribute('y2', CHART_HEIGHT - CHART_MARGIN.bottom);
+			const tip = $('lo-chart-tip');
+			tip.textContent = `${secondsText(point.seconds, 1)} · ${number(point.best, 2)}`;
+			tip.style.left = `${(x(point.seconds) / width) * 100}%`;
+			tip.style.top = `${(y(point.best) / CHART_HEIGHT) * 100}%`;
+			tip.hidden = false;
+		}
+
+		function chartLeave() {
+			$('lo-chart-tip').hidden = true;
+			const guide = $('lo-chart-svg').querySelector('.lo-chart-guide');
+			if (guide) guide.remove();
+		}
+
+		// ============================
+		// ======= 5c/ Results shelf ==
+		// ============================
+
+		/**
+		 * Keeps a layout a runner reported among the run's SHELF_SIZE best: a
+		 * layout already kept (the same keys) is not listed twice.
+		 */
+		function shelve(layout, score) {
+			const key = JSON.stringify(layout.rows);
+			if (state.shelf.some((entry) => entry.key === key)) return;
+			state.shelf.push({ layout, score, key });
+			state.shelf.sort((a, b) => b.score - a.score);
+			state.shelf.length = Math.min(state.shelf.length, SHELF_SIZE);
+			drawShelf();
+		}
+
+		/**
+		 * The shelf: each kept layout's rank, score, a bar of its gain over the
+		 * start (its number said beside it), the keys it moves, and its buttons.
+		 */
+		function drawShelf() {
+			const list = $('lo-shelf-list');
+			$('lo-shelf').hidden = state.shelf.length === 0;
+			if (state.shelf.length === 0) {
+				list.replaceChildren();
+				return;
+			}
+			const start = state.startInUse;
+			// The shelf keeps totals, the chart marks and the start's total.
+			const from = state.chart.startTotal;
+			const top = Math.max(...state.shelf.map((entry) => markGain(entry.score - from)), 0);
+			list.replaceChildren(
+				...state.shelf.map((entry, i) => {
+					const rank = i + 1;
+					const layout = Object.assign({}, entry.layout, {
+						id: `${entry.layout.id}_${rank}`,
+						name: t(`${PREFIX}shelf.name`, { name: start.name, rank })
+					});
+					const item = el('li', 'lo-shelf-item');
+					item.dataset.rank = String(rank);
+					const head = el('header', 'lo-shelf-head');
+					const badge = el('span', 'lo-shelf-rank', `#${number(rank, 0)}`);
+					badge.setAttribute('aria-hidden', 'true');
+					head.append(badge, el('h4', 'lo-shelf-name', layout.name));
+					const gain = markGain(entry.score - from);
+					const bar = el('span', 'lo-shelf-bar');
+					bar.setAttribute('aria-hidden', 'true');
+					bar.style.setProperty('--lo-shelf', `${top > 0 ? (Math.max(0, gain) / top) * 100 : 0}%`);
+					const moved = Object.keys(entry.layout.rows).filter(
+						(code) => code !== 'Space' && legend(entry.layout, code) !== legend(start, code)
+					).length;
+					const facts = el(
+						'p',
+						'lo-shelf-facts',
+						t(`${PREFIX}shelf.facts`, {
+							score: markText(entry.score),
+							gain: gainText(gain),
+							count: moved
+						})
+					);
+					const actions = el('div', 'lo-library-actions');
+					for (const where of ['editor', 'comparer']) {
+						const button = el('button', 'lo-link', t(`${PREFIX}library.open_${where}`));
+						button.type = 'button';
+						button.dataset.shelf = where;
+						button.setAttribute(
+							'aria-label',
+							t(`${PREFIX}library.open_${where}_label`, { name: layout.name })
+						);
+						button.addEventListener('click', () =>
+							where === 'editor' ? openInEditor(layout) : openInComparer(layout)
+						);
+						actions.append(button);
+					}
+					item.append(head, bar, facts, actions);
+					return item;
+				})
+			);
+		}
+
+		// ============================
+		// ======= 5d/ The frame ======
+		// ============================
+
+		// The page's frame (answer_page.js), once wired: its views and answers.
+		let frame = null;
+		// The best swap last found for the layout of « Small swaps »: {swaps, total}.
+		let foundSwaps = null;
+		let swapsView = null;
+		// What the start's score and the swaps were asked on (save()).
+		let answered = null;
+
+		/** The layout whose small swaps are looked for: the result, else the start. */
+		const swapsLayout = () => state.finalLayout || startLayout();
+
+		function wireFrame() {
+			swapsView = window.LAYOUT_ANALYSIS_SWAPS.mount($('lo-swaps'), {
+				prefix: 'lo',
+				context: swapsContext,
+				onApply: (codes) =>
+					openInEditor(window.LAYOUT_ANALYSIS_SWAPS.applyMove(swapsLayout(), codes)),
+				onFound: (found) => {
+					foundSwaps = found;
+					frame.refresh();
+				}
+			});
+			frame = AnswerPage.wire({
+				root,
+				answer: window.LAYOUT_OPTIMIZER_ANSWERS.create({
+					state,
+					t,
+					number,
+					markOf,
+					swaps: () => foundSwaps
+				}),
+				// A chart is drawn at the width of its box, none while hidden.
+				onShow: (view) => {
+					if (view !== 'result') return;
+					drawResultBoards();
+					if (state.chart) drawChart();
+				}
+			});
+			window.LAYOUT_ANALYSIS_SHARED_VIEW.wire(
+				root,
+				'comparer',
+				() => ({ corpus: $('lo-corpus').value, keyboard: $('lo-keyboard').value }),
+				HOST.openAnalyser
+			);
+			frame.refresh();
+		}
+
+		/** What the small swaps are ranked on: the run's corpus, or the one chosen. */
+		async function swapsContext() {
+			const layout = swapsLayout();
+			const { tables } = await runTables($('lo-corpus').value, layout);
+			return { layout, tables, analysis: analysisOptions() };
+		}
+
+		/** Scores the start once a run is over, when the run held its measure back. */
+		function measureHeldBack() {
+			if (!state.preparedMark) measureStart();
+		}
+
+		/** Another start or corpus: the swaps and the score found are stale. */
+		function staleAnswers() {
+			foundSwaps = null;
+			swapsView.stale();
+			state.preparedMark = null;
+			measureStart();
+		}
+
+		/**
+		 * Scores the start layout on the text chosen, once the page is idle, for
+		 * the answer of « Prepare ». A text not given yet, or refused, leaves the
+		 * answer without a figure: the run says why.
+		 */
+		let measuring = null;
+		function measureStart() {
+			const mine = {};
+			measuring = mine;
+			// After the page has been painted: the answer's figure waits, not the page.
+			setTimeout(async () => {
+				const layout = startLayout();
+				if (mine !== measuring || !layout || state.running) return;
+				try {
+					const { tables } = await runTables($('lo-corpus').value, layout);
+					if (mine !== measuring || state.running) return;
+					const { score } = E.analyse(layout, tables, analysisOptions());
+					state.preparedMark = { name: layout.name, mark: score.mark };
+				} catch (error) {
+					console.warn('[layout_optimizer] the start layout has no score yet:', error.message);
+				}
+				frame.refresh();
+			}, MEASURE_MS);
+		}
+
+		/** Takes the text and the keyboard the analyser's other tabs were on. */
+		function useShared(shared) {
+			if (shared)
+				window.LAYOUT_ANALYSIS_SHARED_VIEW.choose($('lo-corpus'), $('lo-keyboard'), shared);
+		}
+
+		// ============================
+		// ======= 6/ Hand-offs =======
+		// ============================
+
+		/** Opens another tab of the Studio: the framing site's, or the sibling page. */
+		function openTab(message, page) {
+			if (window.parent !== window) window.parent.postMessage({ type: message }, location.origin);
+			else location.href = new URL(`${page}${location.search}`, BASE).href;
+		}
+
+		const openComparerPage = () =>
+			openTab(FILES.OPEN_COMPARER_MESSAGE, '../layout_analysis/index.html');
+
+		/** Leaves a layout in this tab's storage, then opens the tool that takes it. */
+		function handOver(leave, open) {
+			try {
+				leave();
+			} catch (error) {
+				setStatus(errorText(error.code, error.message), true);
+				return;
+			}
+			open();
+		}
+		const handToEditor = (layout, intent) =>
+			handOver(
+				() => FILES.handOffToEditor(layout, intent),
+				() => openTab(FILES.OPEN_EDITOR_MESSAGE, '../layout_editor/index.html')
+			);
+
+		/** Opens a layout in « Éditer »: the app's own tab, or the site's page. */
+		function openInEditor(layout) {
+			if (typeof HOST.openEditor === 'function') {
+				HOST.openEditor(layout);
+				return;
+			}
+			handToEditor(layout);
+		}
+
+		/**
+		 * Opens a layout in « Comparer », added and ticked there (a library
+		 * layout replaces its own entry): the app's own tab, or the site's page.
+		 */
+		function openInComparer(layout) {
+			if (typeof HOST.openComparer === 'function') {
+				HOST.openComparer(layout);
+				return;
+			}
+			handOver(() => FILES.handOff(layout), openComparerPage);
+		}
+
+		function openEditor() {
+			openInEditor(state.bestLayout);
+		}
+
+		// ============================
+		// ======= 6b/ Get it =========
+		// ============================
+
+		/**
+		 * The download formats of « Éditer » (LAYOUT_ANALYSIS_FILES
+		 * EDITOR_DOWNLOADS, its own drop-down's ids and words), the navigation
+		 * layer aside: an optimized layout has none.
+		 */
+		function fillFormats() {
+			const select = $('lo-get-format');
+			const kept = select.value;
+			select.replaceChildren(
+				...FILES.EDITOR_DOWNLOADS.filter((id) => id !== 'nav').map((id) => {
+					const option = el('option', null, t(`layout_editor.export.option.${id}`));
+					option.value = id;
+					return option;
+				})
+			);
+			if (kept) select.value = kept;
+		}
+
+		/**
+		 * Which of « Download », « Install » and « Emulate » this host offers,
+		 * and why not when it does not: the site downloads only; the app
+		 * installs, and emulates where its driver's layout emulation runs.
+		 * @returns {{install: boolean, emulate: boolean,
+		 *   installNote: string, emulateNote: string}}
+		 */
+		function getOffers() {
+			const app = typeof HOST.exportLayout === 'function';
+			const emulates = app && typeof HOST.emulates === 'function' && HOST.emulates() === true;
+			return {
+				install: app,
+				emulate: emulates,
+				installNote: app ? t(`${PREFIX}get.install_note`) : t(`${PREFIX}get.app_only`),
+				emulateNote: !app
+					? t(`${PREFIX}get.app_only`)
+					: emulates
+						? t(`${PREFIX}get.emulate_note`)
+						: t(`${PREFIX}get.no_emulation`)
+			};
+		}
+
+		/** The « get it » buttons: usable once a run has ended, each refusal said under them. */
+		function drawGet() {
+			const offers = getOffers();
+			const ready = Boolean(state.finalLayout);
+			$('lo-get-download').disabled = !ready;
+			$('lo-get-install').disabled = !ready || !offers.install;
+			$('lo-get-emulate').disabled = !ready || !offers.emulate;
+			$('lo-get-install-note').textContent = offers.installNote;
+			// One reason for both is said once.
+			$('lo-get-emulate-note').textContent = offers.emulateNote;
+			$('lo-get-emulate-note').hidden = offers.emulateNote === offers.installNote;
+		}
+
+		/**
+		 * Downloads, installs or emulates the optimized layout through « Éditer »,
+		 * the one owner of the exports and of the drivers' install and emulation
+		 * (its « Export » tool, which asks before it installs or emulates): the
+		 * app's own tab (host exportLayout), or the site's page by the tab's
+		 * hand-off, which only downloads.
+		 * @param {string} action - One of GET_ACTIONS, once a run has ended.
+		 */
+		function getLayout(action) {
+			const layout = state.finalLayout;
+			const intent =
+				action === 'download' ? { action, format: $('lo-get-format').value } : { action };
+			if (typeof HOST.exportLayout === 'function') {
+				HOST.exportLayout(layout, intent);
+				return;
+			}
+			// The site only downloads: the other two are off there (drawGet).
+			handToEditor(layout, intent);
+		}
+
+		function openComparer() {
+			openInComparer(state.bestLayout);
+		}
+
+		/**
+		 * Opens the Comparer's « Réglages du score », where the settings of
+		 * every Studio score are changed: the app's window shows its own tab,
+		 * the site opens the Comparer's page.
+		 */
+		function openScoreSettings() {
+			if (typeof HOST.openScoreSettings === 'function') {
+				HOST.openScoreSettings();
+				return;
+			}
+			openComparerPage();
+		}
+
+		// ============================
+		// ======= 7/ Saved choices ===
+		// ============================
+
+		/** Reads a saved value; a browser that refuses storage gives none. */
+		function readStored(key) {
+			try {
+				const raw = window.localStorage.getItem(key);
+				return raw ? JSON.parse(raw) : null;
+			} catch {
+				return null;
+			}
+		}
+
+		/** Writes a saved value; a refused or full storage keeps none, the page works the same. */
+		function writeStored(key, value) {
+			try {
+				if (value === null) window.localStorage.removeItem(key);
+				else window.localStorage.setItem(key, JSON.stringify(value));
+			} catch {
+				// A private window, blocked site data or a full quota: nothing is kept.
+			}
+		}
+
+		/** The reader's choices, kept for their next visit (this browser only). */
+		function save() {
+			if (!restored) return;
+			writeStored(STORAGE_KEY, {
+				...historyState(),
+				// A layout of « Éditer » not listed yet stays the reader's choice.
+				start: state.savedStart || $('lo-start').value,
+				placeTab: state.placeTab,
+				exportFormat: $('lo-get-format').value
+			});
+			// Every change of a setting passes here (the fields, the switches, the boards).
+			const asked = JSON.stringify([
+				$('lo-corpus').value,
+				// Its keys too: « Éditer » may change them under the same name.
+				startLayout(),
+				$('lo-keyboard').value,
+				state.plusTyping && state.plusSections,
+				state.custom && state.custom.hash
+			]);
+			if (frame && asked !== answered) staleAnswers();
+			answered = asked;
+			if (historyStarted) history.record();
+		}
+
+		// ================================
+		// ======= 7b/ Undo history =======
+		// ================================
+
+		// Every change of the settings is one step of the page's history
+		// (maintainer, 2026-11-21, edit_history.js): the corpus, the start, the
+		// keyboard, what may move, the fixed keys and zones, the search and the
+		// change penalty. The place tab shown and the download format are views,
+		// and the user's text keeps its own field's undo.
+		const HISTORY_PARTS = [
+			['corpus', ['corpus', 'plusTyping', 'plusSections']],
+			['start', ['start', 'startMode']],
+			['keyboard', ['keyboard']],
+			['moves', ['switches']],
+			['pins', ['pinnedCodes', 'qwertyPins', 'shortcutMode', 'zones']],
+			['search', ['seconds', 'iterations', 'restarts', 'seed', 'accuracy', 'method']],
+			['change_penalty', ['changeWeight', 'changeLimit', 'changeMax']]
+		];
+		// Each part's step name, a literal key (test-studio-edit-history.cjs).
+		const HISTORY_STEPS = {
+			corpus: 'edit_history.step.corpus',
+			start: 'edit_history.step.start',
+			keyboard: 'edit_history.step.keyboard',
+			moves: 'edit_history.step.moves',
+			pins: 'edit_history.step.pins',
+			search: 'edit_history.step.search',
+			change_penalty: 'edit_history.step.change_penalty'
+		};
+		let historyStarted = false;
+		let historyControls = null;
+
+		/** The settings a step of the history holds, and those kept for the next visit. */
+		function historyState() {
+			const switches = {};
+			for (const id of SWITCHES.concat(THUMB_SWITCH)) switches[id] = $(`lo-switch-${id}`).checked;
+			return {
+				corpus: $('lo-corpus').value,
+				plusTyping: state.plusTyping,
+				plusSections: state.plusSections,
+				start: $('lo-start').value,
+				startMode: root.querySelector('input[name="lo-start-mode"]:checked').value,
+				keyboard: $('lo-keyboard').value,
+				switches,
+				pinnedCodes: [...state.pinnedCodes].sort(),
+				qwertyPins: [...state.qwertyPins].sort(),
+				shortcutMode: state.shortcutMode,
+				zones: problemOptions().zones,
+				seconds: $('lo-seconds').value,
+				iterations: $('lo-iterations').value,
+				restarts: $('lo-restarts').value,
+				seed: $('lo-seed').value,
+				accuracy: $('lo-accuracy').value,
+				method: $('lo-method').value,
+				changeWeight: $('lo-change-weight').value,
+				changeLimit: $('lo-change-limit').checked,
+				changeMax: $('lo-change-max').value
+			};
+		}
+
+		/**
+		 * Puts the settings of a step back, in the fields and the state, and
+		 * redraws what follows them.
+		 * @param {object} next - A historyState() value.
+		 */
+		function applyHistoryState(next) {
+			for (const id of ['corpus', 'start', 'keyboard', 'seconds', 'iterations', 'restarts', 'seed'])
+				$(`lo-${id}`).value = next[id];
+			$('lo-accuracy').value = next.accuracy;
+			$('lo-method').value = next.method;
+			$('lo-change-weight').value = next.changeWeight;
+			$('lo-change-limit').checked = next.changeLimit;
+			$('lo-change-max').value = next.changeMax;
+			root.querySelector(`input[name="lo-start-mode"][value="${next.startMode}"]`).checked = true;
+			for (const id of SWITCHES.concat(THUMB_SWITCH))
+				$(`lo-switch-${id}`).checked = next.switches[id];
+			state.savedStart = null;
+			state.plusTyping = next.plusTyping;
+			state.plusSections = next.plusSections;
+			shortcutView.label();
+			showShortcuts(null);
+			state.pinnedCodes = new Set(next.pinnedCodes);
+			state.qwertyPins = new Set(next.qwertyPins);
+			state.shortcutMode = next.shortcutMode;
+			root.querySelector(`input[name="lo-shortcut-mode"][value="${next.shortcutMode}"]`).checked =
+				true;
+			state.zones = new Map(
+				Object.entries(next.zones).map(([char, codes]) => [char, new Set(codes)])
+			);
+			syncCorpus();
+			syncSwitches();
+			syncMethod();
+			syncChange();
+			drawSettings();
+			drawPinBoards();
+		}
+
+		const history = window.ERGOPTI_EDIT_HISTORY.track({
+			capture: historyState,
+			apply: applyHistoryState,
+			describe: (before, after) => {
+				const changed = HISTORY_PARTS.filter(([, fields]) =>
+					fields.some((field) => JSON.stringify(before[field]) !== JSON.stringify(after[field]))
+				);
+				return {
+					key: changed.length === 1 ? HISTORY_STEPS[changed[0][0]] : 'edit_history.step.settings'
+				};
+			},
+			onChange: () => historyControls.refresh()
+		});
+
+		/** Puts back the saved choices; a value this page no longer knows is skipped. */
+		function restore() {
+			const saved = readStored(STORAGE_KEY);
+			if (saved) restoreChoices(saved);
+			const text = readStored(TEXT_KEY);
+			if (text && typeof text.text === 'string') {
+				$('lo-text').value = text.text;
+				useText(text.text);
+			}
+		}
+
+		function restoreChoices(saved) {
+			const choose = (id, value) => {
+				const select = $(id);
+				if (Array.from(select.options).some((option) => option.value === value))
+					select.value = value;
+			};
+			const strings = (list) =>
+				Array.isArray(list) ? list.filter((item) => typeof item === 'string') : [];
+			choose('lo-corpus', saved.corpus);
+			syncCorpus();
+			state.plusTyping = saved.plusTyping === true;
+			if (Array.isArray(saved.plusSections))
+				state.plusSections = SHORTCUT_OPTION.knownSections(saved.plusSections);
+			shortcutView.label();
+			showShortcuts(null);
+			state.savedStart = isEditorLayout(saved.start) ? saved.start : null;
+			choose('lo-start', saved.start);
+			// The page's markup ticks the other mode.
+			if (saved.startMode === 'random')
+				root.querySelector('input[name="lo-start-mode"][value="random"]').checked = true;
+			choose('lo-keyboard', saved.keyboard);
+			for (const id of SWITCHES.concat(THUMB_SWITCH))
+				if (saved.switches && typeof saved.switches[id] === 'boolean')
+					$(`lo-switch-${id}`).checked = saved.switches[id];
+			syncSwitches();
+			state.pinnedCodes = new Set(strings(saved.pinnedCodes));
+			state.qwertyPins = new Set(strings(saved.qwertyPins));
+			if (SHORTCUT_MODES.includes(saved.shortcutMode)) state.shortcutMode = saved.shortcutMode;
+			root.querySelector(`input[name="lo-shortcut-mode"][value="${state.shortcutMode}"]`).checked =
+				true;
+			if (PLACE_TABS.includes(saved.placeTab)) state.placeTab = saved.placeTab;
+			state.zones = new Map();
+			for (const [char, codes] of Object.entries(saved.zones || {}))
+				if (strings(codes).length) state.zones.set(char, new Set(strings(codes)));
+			for (const id of ['seconds', 'iterations', 'restarts', 'seed'])
+				if (typeof saved[id] === 'string' && /^\d+$/.test(saved[id]))
+					$(`lo-${id}`).value = saved[id];
+			choose('lo-accuracy', saved.accuracy);
+			choose('lo-method', saved.method);
+			syncMethod();
+			const weight = Number(saved.changeWeight);
+			if (typeof saved.changeWeight === 'string' && weight >= 0 && weight <= CHANGE.maxWeight)
+				$('lo-change-weight').value = saved.changeWeight;
+			if (typeof saved.changeLimit === 'boolean') $('lo-change-limit').checked = saved.changeLimit;
+			if (typeof saved.changeMax === 'string' && /^\d+$/.test(saved.changeMax))
+				$('lo-change-max').value = saved.changeMax;
+			syncChange();
+			choose('lo-get-format', saved.exportFormat);
+		}
+
+		// ============================
+		// ======= 8/ Start ===========
+		// ============================
+
+		const threads = () => Math.max(1, (navigator.hardwareConcurrency || 2) - 1);
+		const defaultRestarts = () => Math.min(MAX_WORKERS, threads());
+
+		function bind() {
+			$('lo-corpus').addEventListener('change', syncCorpus);
+			$('lo-method').addEventListener('change', syncMethod);
+			let textTimer = null;
+			$('lo-text').addEventListener('input', (event) => {
+				clearTimeout(textTimer);
+				textTimer = setTimeout(
+					() => useText(event.target.value),
+					window.LAYOUT_ANALYSIS_FILES.TEXT_DEBOUNCE_MS
+				);
+			});
+			$('lo-file').addEventListener('change', (event) => {
+				const file = event.target.files && event.target.files[0];
+				if (file) useFile(file);
+				event.target.value = '';
+			});
+			$('lo-start').addEventListener('change', () => {
+				state.savedStart = null;
+				state.pinnedCodes.clear();
+				drawPinBoards();
+			});
+			$('lo-keyboard').addEventListener('change', () => {
+				syncSwitches();
+				drawPinBoards();
+				// Each keyboard has its own fingering profile.
+				drawSettings();
+			});
+			for (const id of PLACE_TABS)
+				$(`lo-tab-${id}`).addEventListener('click', () => showPlaceTab(id));
+			// The ARIA tabs pattern: the arrows go round the tabs, Home and End
+			// reach the first and the last; each selects as it focuses.
+			root.querySelector('.lo-tabs').addEventListener('keydown', (event) => {
+				const at = PLACE_TABS.indexOf(state.placeTab);
+				const last = PLACE_TABS.length - 1;
+				const to = {
+					ArrowRight: at === last ? 0 : at + 1,
+					ArrowLeft: at === 0 ? last : at - 1,
+					Home: 0,
+					End: last
+				}[event.key];
+				if (to === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+				event.preventDefault();
+				showPlaceTab(PLACE_TABS[to], true);
+			});
+			for (const input of root.querySelectorAll('input[name="lo-shortcut-mode"]'))
+				input.addEventListener('change', () => {
+					state.shortcutMode = input.value;
+				});
+			$('lo-settings-edit').addEventListener('click', openScoreSettings);
+			SCORE_SETTINGS.onChange(() => {
+				drawSettings();
+				staleAnswers();
+			});
+			$('lo-zone-char').addEventListener('change', drawPinBoards);
+			$('lo-zone-clear').addEventListener('click', () => {
+				state.zones.delete($('lo-zone-char').value);
+				drawPinBoards();
+			});
+			$('lo-zones-clear').addEventListener('click', () => {
+				state.zones.clear();
+				drawPinBoards();
+			});
+			$('lo-switches').addEventListener('change', syncSwitches);
+			$('lo-change-weight').addEventListener('input', syncChange);
+			$('lo-change-limit').addEventListener('change', syncChange);
+			for (const action of GET_ACTIONS)
+				$(`lo-get-${action}`).addEventListener('click', () => getLayout(action));
+			$('lo-run').addEventListener('click', run);
+			$('lo-seconds').addEventListener('input', sayReady);
+			$('lo-retry').addEventListener('click', run);
+			$('lo-stop').addEventListener('click', stop);
+			$('lo-open-editor').addEventListener('click', openEditor);
+			$('lo-open-comparer').addEventListener('click', openComparer);
+			$('lo-chart-svg').addEventListener('pointermove', chartHover);
+			$('lo-chart-svg').addEventListener('pointerleave', chartLeave);
+			// The boards are redrawn on the next frame, never inside the observer:
+			// a redraw changes the page's height, so the page opened on its own
+			// (the app's Ergopti+ window) raised « ResizeObserver loop completed
+			// with undelivered notifications ».
+			if (typeof ResizeObserver === 'function') {
+				let drawnWidth = root.clientWidth;
+				let frame = 0;
+				new ResizeObserver(() => {
+					const width = root.clientWidth;
+					cancelAnimationFrame(frame);
+					frame = requestAnimationFrame(() => {
+						if (width === drawnWidth) return;
+						drawnWidth = width;
+						drawPinBoards();
+						drawResultBoards();
+						if (state.chart) drawChart();
+					});
+				}).observe(root);
+			}
+		}
+
+		/** Every string again, once the locale has arrived. */
+		function refreshStrings() {
+			applyStrings();
+			fillCorpora();
+			fillStarts();
+			fillKeyboards();
+			fillMethods();
+			fillSwitches();
+			fillPresets();
+			fillChangePresets();
+			fillFormats();
+			shortcutView.label();
+			drawSettings();
+			drawGet();
+			if (state.chart) drawChart();
+			drawShelf();
+			if (historyControls) historyControls.refresh();
+			sayReady();
+			if (swapsView) swapsView.label();
+			if (frame) frame.refresh();
+		}
+
+		// Saving waits until the saved choices are back, or the defaults would replace them.
+		let restored = false;
+		// The change controls' defaults, before the strings that describe them.
+		$('lo-change-weight').max = String(CHANGE.maxWeight);
+		$('lo-change-weight').value = String(CHANGE.presets[CHANGE.defaultPreset]);
+		$('lo-change-max').max = String(CHANGE_LIMIT_MAX);
+		$('lo-change-max').value = String(CHANGE.defaultLimit);
+		refreshStrings();
+		$('lo-seconds').value = String(DEFAULT_SECONDS);
+		$('lo-iterations').value = String(DEFAULT_ITERATIONS);
+		$('lo-restarts').value = String(defaultRestarts());
+		$('lo-seed').value = String(DEFAULT_SEED);
+		bind();
+		restore();
+		followEditor();
+		showPlaceTab(state.placeTab);
+		restored = true;
+		// Every field and switch saves on change; the boards save as they redraw.
+		root.addEventListener('change', save);
+		save();
+		historyControls = window.ERGOPTI_EDIT_HISTORY.controls(history, t, 'lo');
+		root.querySelector('.lo-header').append(historyControls.node);
+		wireFrame();
+		measureStart();
+		window.ERGOPTI_EDIT_HISTORY.bindKeys(document, historyControls.run, () => {
+			const focused = document.activeElement;
+			const inside = !focused || focused === document.body || focused === document.documentElement;
+			return (inside || root.contains(focused)) && root.getClientRects().length > 0;
+		});
+		history.start();
+		historyStarted = true;
+		document.addEventListener('i18n:applied', () => {
+			refreshStrings();
+			drawPinBoards();
+			if ($('lo-status').dataset.handed) sayHanded();
+		});
+		if (opts.reportHeight && window.parent !== window) {
+			const post = () =>
+				window.parent.postMessage(
+					{ type: HEIGHT_MESSAGE, height: document.documentElement.scrollHeight },
+					location.origin
+				);
+			post();
+			if (typeof ResizeObserver === 'function') new ResizeObserver(post).observe(document.body);
+		}
+		/**
+		 * Adds or replaces a corpus the host provides (the app's keystats), listed
+		 * first, and selects it when it is the default.
+		 * @param {{id: string, title: string, tables: object, default?: boolean}} corpus
+		 * @throws {Error} On tables the engine cannot read.
+		 */
+		function setCorpus(corpus) {
+			E.prepareNgrams(corpus.tables);
+			const entry = { id: corpus.id, title: corpus.title, tables: corpus.tables };
+			const at = state.hostCorpora.findIndex((c) => c.id === corpus.id);
+			if (at >= 0) state.hostCorpora.splice(at, 1, entry);
+			else state.hostCorpora.unshift(entry);
+			fillCorpora();
+			if (corpus.default) $('lo-corpus').value = corpus.id;
+			syncCorpus();
+			save();
+		}
+
+		// « My typing »: the app's keystats n-grams, the default corpus in the app.
+		onNgrams = (ngrams) =>
+			setCorpus({
+				id: MY_TYPING_ID,
+				title: t('layout_analysis.corpus.my_typing'),
+				tables: ngrams,
+				default: true
+			});
+		if (lastNgrams) onNgrams(lastNgrams);
+		useShared(window.LAYOUT_ANALYSIS_SHARED_VIEW.take('optimizer'));
+		mounted = { setCorpus, setStart, useShared };
+		return mounted;
+	}
+
+	// This script's URL, read while it runs: the worker and the sibling
+	// pages resolve against it. A script a host inlines has none: it runs the
+	// search on the page and opens no sibling page.
+	const SCRIPT_BASE = document.currentScript ? document.currentScript.src : '';
+	const BASE = SCRIPT_BASE || location.href;
+
+	window.LAYOUT_OPTIMIZER_PAGE = { mount, numberLocale, formatNumber, libraryCard };
+
+	/** The site's page: mount into its <main>. */
+	function autostart() {
+		const root = document.getElementById(STANDALONE_ROOT_ID);
+		if (root) mount(root, { reportHeight: true });
+	}
+
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autostart);
+	else autostart();
+})();

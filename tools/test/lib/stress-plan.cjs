@@ -60,12 +60,14 @@ function shuffled(list, draw) {
  */
 function planRounds({ seed, rounds, conditions, perRound }) {
 	const draw = seeded(seed);
+	// Named twice, a condition would be waited for in a round that already holds it.
+	const names = [...new Set(conditions)];
 	let deck = [];
 	return Array.from({ length: rounds }, (_, index) => {
 		const chosen = [];
-		while (chosen.length < Math.min(perRound, conditions.length)) {
+		while (chosen.length < Math.min(perRound, names.length)) {
 			// Dealt from a deck, so every condition appears before one repeats.
-			if (deck.length === 0) deck = shuffled(conditions, draw);
+			if (deck.length === 0) deck = shuffled(names, draw);
 			const next = deck.shift();
 			if (!chosen.includes(next)) chosen.push(next);
 		}
@@ -86,6 +88,21 @@ function groupFiles(files, size, seed) {
 	for (let index = 0; index < order.length; index += size)
 		groups.push(order.slice(index, index + size));
 	return groups;
+}
+
+/**
+ * The files one machine of several runs. The parts of one seed share no file and
+ * together hold them all; a file stays in its part in every round, so that its
+ * answers can be compared.
+ * @param {string[]} files Test files.
+ * @param {{index: number, count: number}} part Which part, from 1, of how many.
+ * @param {number} seed The run's seed, which is not a round's.
+ * @returns {string[]}
+ */
+function partOf(files, { index, count }, seed) {
+	const chosen = shuffled(files, seeded(seed)).filter((_, at) => at % count === index - 1);
+	if (chosen.length === 0) throw new Error(`Part ${index}/${count} holds no file.`);
+	return chosen;
 }
 
 /**
@@ -110,15 +127,15 @@ function judgeRounds(rounds) {
 				});
 			seen.set(unit, entry);
 		}
-	const reds = [...seen.values()]
+	const reds = [...seen.keys()]
+		.sort()
+		.map((unit) => seen.get(unit))
 		.filter((entry) => entry.reds.length > 0)
-		.sort(
-			(a, b) => b.reds.length / b.rounds - a.reds.length / a.rounds || (a.unit < b.unit ? -1 : 1)
-		);
+		.sort((a, b) => b.reds.length / b.rounds - a.reds.length / a.rounds);
 	return {
 		unstable: reds.filter((entry) => entry.reds.length < entry.rounds),
 		failing: reds.filter((entry) => entry.reds.length === entry.rounds)
 	};
 }
 
-module.exports = { groupFiles, judgeRounds, planRounds, seeded, shuffled };
+module.exports = { groupFiles, judgeRounds, partOf, planRounds, seeded, shuffled };

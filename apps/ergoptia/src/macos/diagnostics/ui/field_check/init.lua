@@ -14,7 +14,7 @@
 --- 2. The same text goes to the window and the clipboard, built from the same
 ---    privacy-safe result as the log line.
 --- 3. Localized: every sentence comes from the locales, step values included
----    (field_check.value.*, _shared/diagnostics/engine/field_check/report.lua
+---    (field_check.value.*, common/diagnostics/engine/field_check/report.lua
 ---    display_value); counts and versions are shown as they are.
 --- 4. « Lancer le field report » runs this app's own field run in-app in the
 ---    shared progress window (diagnostics/ui/field_check/field_report_window.lua,
@@ -23,7 +23,7 @@
 ---    never goes on unseen: a window that cannot open stops it, and its report
 ---    opens in the dialog above.
 --- 5. Every step reads as its own localized title (field_report.step_title.<id>,
----    _shared/core/i18n), never as its id.
+---    common/core/i18n), never as its id.
 --- 6. A run its driver died under (a reload, a quit, a crash) is told at the
 ---    next start (M.show_interrupted_run): the step it stopped at, why, and the
 ---    folder of its partial report.
@@ -245,7 +245,7 @@ end
 --- field run session (diagnostics/engine/field_run/field_run.lua; started on
 --- demand on the installed folder when no clone opened one) its steps
 --- in-process and shows them in the progress window as they go; when the run
---- ends, the window shows the report (_shared/diagnostics/engine/field_check/field_report.lua)
+--- ends, the window shows the report (common/diagnostics/engine/field_check/field_report.lua)
 --- and its evidence line is written. Nothing is committed or pushed: the
 --- window names the folder of the result files.
 --- @param services table|nil Test doubles for native services.

@@ -69,7 +69,7 @@ local OWNED_MODULES = {
 	"ai.engine.ollama.endpoint",
 }
 
--- The local OpenAI-compatible servers of _shared/ai/data/local_servers.json
+-- The local OpenAI-compatible servers of common/ai/data/local_servers.json
 local LOCAL_SERVER_ORDER = { "omlx", "lmstudio", "llamacpp", "jan" }
 local LOCAL_SERVERS = {
 	omlx = { label = "oMLX", base_url = "http://localhost:8000/v1" },

@@ -4,7 +4,7 @@
 --- MODULE: Update Check Window Guard Tests
 --- DESCRIPTION:
 --- What a withdrawn offer, a finished attempt and a replaced window must never
---- do: ask the pause owner, restart the daemon, cancel another download, hide a
+--- do: restart the daemon, cancel another download, hide a
 --- newer window or report a failure that did not happen.
 --- ==============================================================================
 
@@ -28,21 +28,13 @@ local function errors(world)
 end
 
 helpers.describe("update offer refusals", function()
-	helpers.it("downloads nothing for a paused script", function()
-		World.with(function(world)
-			world.ctx.is_paused = function() return true end
-			helpers.assert_eq(world.offer(), false)
-			helpers.assert_eq(#world.downloads, 0)
-		end)
-	end)
-
 	helpers.it("accepts an offer made without any context", function()
 		World.with(function(world)
 			helpers.assert_eq(world.bridge.download_offered(world.updater, world.release, nil), true)
 		end)
 	end)
 
-	helpers.it("asks no pause owner once the consent is gone", function()
+	helpers.it("is over once the consent is gone", function()
 		local changes = {
 			function(world) world.release = {} end,
 			function(world) world.release.tag = "v3" end,
@@ -54,23 +46,15 @@ helpers.describe("update offer refusals", function()
 		}
 		for index, change in ipairs(changes) do
 			World.with(function(world)
-				local asked = 0
-				world.ctx.is_paused = function() asked = asked + 1; return false end
 				world.offer()
 				change(world)
-				asked = 0
 				helpers.assert_eq(world.window.is_current(), false, "change " .. index)
-				helpers.assert_eq(asked, 0, "change " .. index)
 			end)
 		end
 		World.with(function(world)
-			local asked = 0
-			world.ctx.is_paused = function() asked = asked + 1; return false end
 			world.offer()
 			world.deliver("/tmp/update.tar.gz")
-			asked = 0
-			helpers.assert_eq(world.window.is_current(), false)
-			helpers.assert_eq(asked, 0, "an installed offer is over")
+			helpers.assert_eq(world.window.is_current(), false, "an installed offer is over")
 		end)
 	end)
 
@@ -279,11 +263,17 @@ helpers.describe("update offer refused before any window", function()
 		end)
 	end)
 
-	helpers.it("says why a paused offer is refused", function()
+	helpers.it("says why an offer that changed on the way is refused", function()
 		World.with(function(world)
-			world.ctx.paused = true
-			world.offer()
-			helpers.assert_true(world.logged("info", "Update refused: the script is paused or the offer changed.") ~= nil)
+			local asked = 0
+			-- The channel moves after the offer was captured, before its window opens.
+			world.updater.get_channel = function()
+				asked = asked + 1
+				return asked == 1 and "dev" or "main"
+			end
+			helpers.assert_eq(world.offer(), false)
+			helpers.assert_eq(#world.windows, 0)
+			helpers.assert_true(world.logged("info", "Update refused: the offer changed.") ~= nil)
 		end)
 	end)
 

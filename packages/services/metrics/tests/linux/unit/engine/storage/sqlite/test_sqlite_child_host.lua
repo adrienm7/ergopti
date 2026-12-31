@@ -13,13 +13,14 @@ local Timings = require("core.timing.engine.timings")
 local Store = require("tests.support.metrics.engine.storage.real_store")
 
 local Host = require("tests.support.metrics.engine.storage.child_host")
+local Kernel = require("tests.support.metrics.engine.storage.child_kernel")
 local CHILD = Host.CHILD
 local RUN = Host.RUN
 local ANSWER_TOKENS = Host.ANSWER_TOKENS
 local with_child = Host.with_child
 local stand_in = Host.stand_in
 local alive = Host.alive
-local descriptors = Host.descriptors
+local Held = require("tests.support.core.fs.held_descriptors")
 local seconds = Host.seconds
 
 if not rawget(_G, "jit") then return end
@@ -94,7 +95,7 @@ helpers.describe("sqlite child: a process out of descriptors", function()
 	for _, case in ipairs(CASES) do
 		helpers.it("answers unavailable with " .. case[1] .. " left and keeps none of them", function()
 			with_child(function(child, _, db)
-				local before, result, left = descriptors(), nil, 0
+				local before, result, left = Held.take(), nil, 0
 				with_descriptors_left(case[1], function()
 					result = child.run("sqlite3", db, "SELECT 1;", RUN)
 					local files = {}
@@ -108,7 +109,7 @@ helpers.describe("sqlite child: a process out of descriptors", function()
 				end)
 				helpers.assert_eq(result, { status = "unavailable", detail = case[2] })
 				helpers.assert_eq(left, case[1], "descriptors were kept")
-				helpers.assert_eq(descriptors(), before)
+				helpers.assert_eq(Held.since(before), {})
 				helpers.assert_eq(child.run("sqlite3", db, "SELECT 1;", RUN).status, "ok")
 			end)
 		end)
@@ -141,6 +142,47 @@ helpers.describe("sqlite child: beside the daemon's other processes", function()
 		end)
 	end)
 
+	helpers.it("leaves the daemon its own standard output after a refused script", function()
+		local ffi = require("ffi")
+		pcall(ffi.cdef, "int dup(int fd); int dup2(int fd, int target); int close(int fd);")
+		local uv = require("luv")
+		with_child(function(child, _, db)
+			io.stdout:flush()
+			local spare, before = ffi.C.dup(1), uv.fs_readlink("/proc/self/fd/1")
+			local status = child.run("sqlite3", db, "SELECT nothing;", RUN).status
+			local after = uv.fs_readlink("/proc/self/fd/1")
+			-- Given back whatever happened, so that the run can still tell its result
+			ffi.C.dup2(spare, 1)
+			ffi.C.close(spare)
+			helpers.assert_eq(status, "refused")
+			helpers.assert_true(before ~= nil)
+			helpers.assert_eq(after, before)
+		end)
+	end)
+
+	helpers.it("closes nothing another thread opened while a refused child was leaving", function()
+		local calls, others = {}, {}
+		Kernel.with(calls, function(child, dir, db)
+			local path = dir .. "/other"
+			local file = assert(io.open(path, "w"))
+			assert(file:write("kept") and file:close())
+			-- The first wait comes once the pipes are closed: the files opened then
+			-- take their numbers, as the event loop's file threads can at that moment.
+			calls.waitpid = function(real, ...)
+				while #others < 3 do others[#others + 1] = assert(io.open(path, "r")) end
+				return real(...)
+			end
+			helpers.assert_eq(child.run("sqlite3", db, "SELECT nothing;", RUN).status, "refused")
+			helpers.assert_eq(#others, 3)
+			for index, other in ipairs(others) do
+				helpers.assert_eq(other:read("*a"), "kept", "file " .. index .. " was closed")
+				other:close()
+			end
+		end)
+	end)
+end)
+
+helpers.describe("sqlite child: how one that is gone or deaf is told", function()
 	helpers.it("gives no status for a child the kernel already collected", function()
 		with_child(function(child, _, db)
 			local ffi = require("ffi")

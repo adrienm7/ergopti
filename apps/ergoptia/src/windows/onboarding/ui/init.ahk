@@ -12,7 +12,7 @@
 ;    activated — if ConfigurationFile does not exist, the wizard must run
 ;    before the script can operate.
 ; 2. One shared page: the WebView2 host shows the cross-driver page at
-;    _shared/ui/onboarding/, one opt-in question per feature category in the
+;    common/ui/onboarding/, one opt-in question per feature category in the
 ;    order the manifest declares, with the recommended choices to import.
 ; 3. Manifest answers: every answer is a manifest path validated against the
 ;    generated catalogue, so the host never invents a key of its own.

@@ -63,13 +63,12 @@ local function accepted(body, feed)
 end
 
 helpers.describe("versions window consent", function()
-	helpers.it("captures the page, its list and its pause probe", function()
+	helpers.it("captures the page and its list", function()
 		with_ports(function(world, ports)
 			local owner = ports.acceptance_owner()
 			helpers.assert_eq(owner.document, world.document)
 			helpers.assert_eq(owner.epoch, 3)
 			helpers.assert_eq(owner.state, world.daemon)
-			helpers.assert_eq(owner.pause, world.daemon.is_paused)
 			helpers.assert_eq(owner.host, world.host)
 			helpers.assert_eq(ports.failure_owner().document, world.document)
 			helpers.assert_eq(ports.acceptance_current(owner), true)
@@ -90,11 +89,6 @@ helpers.describe("versions window consent", function()
 			function(world) world.send("refresh") end,
 			function(world, owner) owner.generation = owner.generation - 1 end,
 			function(world, owner) owner.list = nil end,
-			function(world) world.daemon.is_paused = function() return false end end,
-			function(world) world.paused = true end,
-			function(world) world.paused = nil end,
-			function(world, owner) owner.pause = "probe" end,
-			function(world, owner) owner.pause = function() error("gone") end; world.daemon.is_paused = owner.pause end,
 			function(world) world.document.current = false end,
 			function(world) world.document.retained = false end,
 			function(world, owner) owner.document = nil end,
@@ -116,31 +110,43 @@ helpers.describe("versions window consent", function()
 		with_ports(function(_, ports) helpers.assert_eq(ports.acceptance_current("owner"), false) end)
 	end)
 
-	helpers.it("is withdrawn while the pause owner is asked", function()
-		for _, at in ipairs({ 1, 2 }) do
-			for _, change in ipairs({ function(world) world.epoch = 4 end,
-				function(world) world.document.current = false end,
-				function(world) world.document.retained = false end }) do
-				with_ports(function(world, ports)
-					local asked, probe = 0, nil
-					probe = function()
-						asked = asked + 1
-						if asked == at then change(world) end
-						return false
-					end
-					world.daemon.is_paused = probe
-					local owner = ports.acceptance_owner()
-					local current = ports.acceptance_current(owner)
-					-- The document's currency is read once, between the two probes.
-					local late_document = at == 2 and world.document.current == false
-					helpers.assert_eq(current, late_document, "probe " .. at)
-				end)
-			end
+	helpers.it("is withdrawn while the document is read", function()
+		for _, change in ipairs({ function(world) world.epoch = 4 end,
+			function(world) world.document.retained = false end }) do
+			with_ports(function(world, ports)
+				local owner, real = ports.acceptance_owner(), world.host.document_owner_current
+				world.host.document_owner_current = function(document)
+					change(world)
+					return real(document)
+				end
+				helpers.assert_eq(ports.acceptance_current(owner), false)
+			end)
 		end
+		with_ports(function(world, ports)
+			local owner, real = ports.acceptance_owner(), world.host.document_owner_retained
+			world.host.document_owner_retained = function(document)
+				world.epoch = 4
+				return real(document)
+			end
+			helpers.assert_eq(ports.acceptance_current(owner), false)
+		end)
 	end)
 end)
 
 helpers.describe("versions window consent, part 2", function()
+	helpers.it("holds through a pause, whatever its probe answers", function()
+		for _, pause in ipairs({ function(world) world.paused = true end, function(world) world.paused = nil end,
+			function(world) world.daemon.is_paused = nil end,
+			function(world) world.daemon.is_paused = function() error("gone") end end }) do
+			with_ports(function(world, ports)
+				local owner = ports.acceptance_owner()
+				pause(world)
+				helpers.assert_eq(ports.acceptance_current(owner), true)
+				helpers.assert_eq(ports.accept_execution(owner, CHUNK), true)
+			end)
+		end
+	end)
+
 	helpers.it("has no owner without a daemon state or a webview manager", function()
 		World.with(function(world)
 			world.bridge.on_message({ action = "restore_backup" }, "none", world.context())
@@ -167,7 +173,6 @@ helpers.describe("versions window execution admission", function()
 		local refusals = {
 			function(world) world.manager.release_record = nil end,
 			function(world) world.daemon.restart_after_update = nil end,
-			function(world) world.paused = true end,
 			function() return '{"name":"untagged"}' end,
 		}
 		for index, refuse in ipairs(refusals) do

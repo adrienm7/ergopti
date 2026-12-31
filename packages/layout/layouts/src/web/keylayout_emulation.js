@@ -8,9 +8,9 @@
  * its KeyboardEvent.code, with the modifiers held, it answers what the app
  * does with it (leave it to the OS, type a text in its place, or send a
  * shortcut chord's character). The browser twin of
- * _shared/layouts/engine/composer/keylayout_emulation.lua (macOS, Linux) and
+ * common/layouts/engine/composer/keylayout_emulation.lua (macOS, Linux) and
  * of the Windows AutoHotkey emulation; the three and this module replay the
- * same keystroke corpus (_shared/tests/corpus/layouts/keylayout_vectors.json
+ * same keystroke corpus (common/tests/corpus/layouts/keylayout_vectors.json
  * and emulation_vectors.json), so a physical key types the same thing on every
  * OS and on the site.
  *
@@ -104,24 +104,20 @@ const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 // ======= 2/ Chords ==========
 // ============================
 
-// The first code point of a text.
+// The first code point of a text the layout types (never empty: printable).
 function firstCodePoint(text) {
-	const point = text.codePointAt(0);
-	return point === undefined ? '' : String.fromCodePoint(point);
+	return String.fromCodePoint(text.codePointAt(0));
 }
 
 /**
  * The character a shortcut chord sends for a physical key.
  * @param {object} model
- * @param {string} code - KeyboardEvent.code.
+ * @param {string} code - KeyboardEvent.code of a key the layout has (chordChar's).
  * @param {'ctrl'|'alt'|'win'} modifier
  * @returns {string} One character, or '' when the layout types none or a dead key there.
  */
 function shortcutChar(model, code, modifier) {
-	const mac = model.macCodes.get(code);
-	const index = model.levels[modifier];
-	if (mac === undefined || index === undefined) return '';
-	const resolved = resolve(model, index, mac);
+	const resolved = resolve(model, model.levels[modifier], model.macCodes.get(code));
 	if (resolved.kind !== 'text') return '';
 	return firstCodePoint(resolved.text) === resolved.text ? resolved.text : '';
 }
@@ -321,16 +317,13 @@ function rowEmulated(session, code) {
 /**
  * The character a Ctrl, Alt or Win chord on a key sends, without changing the session.
  * @param {object} session
- * @param {string} code
+ * @param {string} code - A key the layout has, pressed with one modifier at least.
  * @param {boolean} ctrl
  * @param {boolean} alt
- * @param {boolean} win
- * @returns {{char: string|null, emulated: boolean}}
+ * @returns {{char: string|null, emulated: boolean}} Win alone when neither is held.
  */
-function chordChar(session, code, ctrl, alt, win) {
+function chordChar(session, code, ctrl, alt) {
 	const config = configured(session);
-	if (!(ctrl || alt || win) || !session.model.macCodes.has(code))
-		return { char: null, emulated: false };
 	if (NATIVE_CHORD_KEYS.has(code) || !config.base || !rowEmulated(session, code))
 		return { char: null, emulated: false };
 	if (config.accented !== undefined) {
@@ -418,7 +411,7 @@ export function decide(session, code, held = {}, native = undefined) {
 		win = false
 	} = held;
 	if (ctrl || alt || win) {
-		const chord = chordChar(session, code, ctrl, alt, win);
+		const chord = chordChar(session, code, ctrl, alt);
 		// An emulated key's chord ends a pending dead key, whatever it sends.
 		if (chord.emulated) session.state = NEUTRAL;
 		if (chord.char === null) return { decision: PASS, text: null };

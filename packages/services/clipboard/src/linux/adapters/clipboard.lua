@@ -962,7 +962,7 @@ end
 --- Reads the file manager's selection by copying it: the text/uri-list it
 --- publishes on Ctrl+C, then puts the clipboard's text back. xsel cannot ask
 --- for a target, so it has no route; the caller parses the list
---- (_shared/core/fs/engine).
+--- (common/core/fs/engine).
 --- @param emit_combo function combo -> boolean
 --- @param sleep_ms function Blocking millisecond wait.
 --- @return boolean ok

@@ -6,7 +6,7 @@
 --- Encapsulates SQLite interactions for the Linux keystats persistence layer.
 --- Uses the `sqlite3` CLI binary (available on every Linux distro) via io.popen
 --- — zero C-library vendoring required. Bootstraps the canonical schema from
---- _shared/metrics/data/db/schema.sql and provides INSERT helpers for the core event
+--- common/metrics/data/db/schema.sql and provides INSERT helpers for the core event
 --- and aggregate tables consumed by the shared metrics dashboard.
 ---
 --- This module is the Linux counterpart to macOS's metrics/engine/journal/sqlite_writer.lua
@@ -362,7 +362,7 @@ local function _render_sealed(name, table_name, params)
 	return _render_event(name, "cli_json", params)
 end
 
---- Reads the canonical schema file from the _shared tree.
+--- Reads the canonical schema file from the common tree.
 --- @return string|nil Schema SQL, or nil on failure.
 local function _read_schema()
 	-- Through the shared resolver. This used to walk "../../../" from the driver
@@ -497,11 +497,12 @@ local function _ensure_linux_device_schema(current_sql)
 	local purge = _read_media_resource("metrics/data/db/purge_schema.sql")
 	if purge == nil then return false end
 	local owned_names, drops = {}, {}
-	for name in purge:gmatch("CREATE TRIGGER IF NOT EXISTS ([%w_]+)") do
+	-- What it creates, and the older triggers it drops. Its view reads no device: it stays
+	for kind, name in purge:gmatch("(%u+) IF [NOT ]*EXISTS ([%w_]+)") do
 		owned_names[#owned_names + 1] = "'" .. _sql_escape(name) .. "'"
-		drops[#drops + 1] = "DROP TRIGGER IF EXISTS " .. name .. ";"
+		if kind == "TRIGGER" then drops[#drops + 1] = "DROP TRIGGER IF EXISTS " .. name .. ";" end
 	end
-	if #owned_names == 0 then
+	if #drops == 0 then
 		Logger.error(LOG, "The packaged purge schema declares no trigger — the device registry is not upgraded.")
 		return false
 	end

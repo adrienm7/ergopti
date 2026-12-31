@@ -4,7 +4,7 @@
 --- MODULE: Aggregate Walker (Linux)
 --- DESCRIPTION:
 --- The Linux side of the shared keystats walker
---- (_shared/metrics/engine/walker/walker.lua): it feeds one application's buffered
+--- (common/metrics/engine/walker/walker.lua): it feeds one application's buffered
 --- character stream to the walk Windows and macOS run, and reads the derived
 --- batch out in the shape the Linux writer takes.
 ---
@@ -315,14 +315,13 @@ function M.batches_for_writer(batch)
 			end
 		end
 		for _, bucket in pairs(grouped) do
-			if next(bucket.ngrams) ~= nil then
-				out[#out + 1] = {
-					table_name = table_name,
-					date       = bucket.date,
-					app        = bucket.app,
-					ngrams     = bucket.ngrams,
-				}
-			end
+			-- A bucket is made with its first token
+			out[#out + 1] = {
+				table_name = table_name,
+				date       = bucket.date,
+				app        = bucket.app,
+				ngrams     = bucket.ngrams,
+			}
 		end
 	end
 	return out

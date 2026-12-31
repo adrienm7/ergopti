@@ -96,8 +96,7 @@ local function with_scope(body, source)
 	-- The shared delimiter catalogue outlives every module cache reset.
 	local Terminators = require("hotstrings.engine.matcher.terminator_settings")
 	local catalogue = Terminators.snapshot()
-	local directory = string.format("%s/ergopti_hotstrings_scope_%d_%d",
-		(os.getenv("TMPDIR") or "/tmp"):gsub("/+$", ""), os.time(), math.random(100000, 999999))
+	local directory = require("tests.lua.core.scratch_path").new("hotstrings_scope")
 	assert(os.execute("mkdir -p '" .. directory .. "'"))
 	local ok, err = pcall(function()
 		for _, name in ipairs({ "hotstrings.engine.catalogue.config", "hotstrings.engine.matcher.preferences",

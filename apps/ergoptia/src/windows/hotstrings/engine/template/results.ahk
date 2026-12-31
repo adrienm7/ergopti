@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Entries With Several Results
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/results.lua: admits
+; The AutoHotkey reader of common/hotstrings/engine/template/results.lua: admits
 ; a template entry whose `alternatives` hold more outputs, draws one of them,
 ; and writes the one-line preview the list at the caret shows.
 ;

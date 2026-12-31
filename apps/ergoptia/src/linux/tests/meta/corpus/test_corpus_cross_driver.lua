@@ -4,7 +4,7 @@
 --- MODULE: Cross-Driver Corpus Consumer (Linux)
 --- DESCRIPTION:
 --- Consumes the shared cross-driver test corpus vectors from
---- _shared/tests/corpus/ to verify ADR-006 compliance: every driver MUST
+--- common/tests/corpus/ to verify ADR-006 compliance: every driver MUST
 --- consume every cross-driver corpus. Vectors that cannot run on Linux are
 --- explicitly SKIP-marked with a documented reason.
 ---
@@ -35,7 +35,7 @@ local assert_true  = helpers.assert_true
 local assert_eq    = helpers.assert_eq
 
 local driver_root = helpers.driver_root()
-local shared_root = driver_root .. "/../_shared"
+local shared_root = driver_root .. "/../common"
 local corpus_root = shared_root .. "/tests/corpus"
 
 
@@ -58,7 +58,7 @@ local function load_json_corpus(path)
 	if not f then return nil, "cannot open: " .. path end
 	local raw = f:read("*a")
 	f:close()
-	-- Use _shared/core/text/engine/json.lua if available (bundled in the repo).
+	-- Use common/core/text/engine/json.lua if available (bundled in the repo).
 	local ok, json_mod = pcall(require, "core.text.engine.json")
 	if ok and json_mod and json_mod.decode then
 		local decoded, err = json_mod.decode(raw)
@@ -329,7 +329,7 @@ describe("Corpus: toml/fuzz_corpus.json", function()
 	-- corpus. The codec should not crash on any of the fuzz inputs.
 	local toml_ok, toml_mod = pcall(require, "core.text.engine.toml_codec.codec")
 
-	it("shared TOML codec loads (_shared/core/text/engine/toml_codec/codec.lua)", function()
+	it("shared TOML codec loads (common/core/text/engine/toml_codec/codec.lua)", function()
 		assert_true(toml_ok, "core.text.engine.toml_codec.codec must be requireable: " .. tostring(toml_mod))
 	end)
 
@@ -433,9 +433,9 @@ describe("Corpus: tooltip/{layout,dequeue}_vectors.json", function()
 
 	-- The skip that used to sit here asserted that `require("modules.tooltip.layout")`
 	-- FAILS, on the grounds that Linux had no Lua port of the layout maths. It
-	-- does now — in _shared/core/ui/engine/tooltip/layout.lua, shared with macOS — so the
+	-- does now — in common/core/ui/engine/tooltip/layout.lua, shared with macOS — so the
 	-- corpus is replayed against it instead. The vectors are the output of
-	-- _shared/core/ui/data/tooltip/layout.js, which is the reference every driver has
+	-- common/core/ui/data/tooltip/layout.js, which is the reference every driver has
 	-- to agree with.
 	--
 	-- Driven with the geometry from the shared constants rather than with

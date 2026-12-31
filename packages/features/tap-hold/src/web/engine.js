@@ -24,7 +24,7 @@
  *    and are replayed in order (memory entry
  *    project-a-typing-key-is-decided-by-the-order-of-the-releases).
  * 3. A modifier hold pressed alone still taps up to lone_tap_max_ms
- *    (_shared/tap_hold/engine/lone_tap.lua); the one-shot Shift spends itself
+ *    (common/tap_hold/engine/lone_tap.lua); the one-shot Shift spends itself
  *    as one_shot_shift_core.lua decides and expires after its timeout
  *    (one_shot_timeout.lua, 0 = no limit).
  * 4. A tap-hold key pressed while another key holds the layer is the layer's
@@ -182,9 +182,7 @@ export class TapHoldEngine {
 	reset() {
 		/** @private key -> { downAt, cancelled, emitted, layer, tapped, ... } */
 		this.held = new Map();
-		/** @private */
-		this.layerDepth = 0;
-		/** @private */
+		/** @private The layer a hold keeps on, or null */
 		this.layerName = null;
 		/** @private key -> layer it was pressed on */
 		this.layerKeys = new Map();
@@ -287,7 +285,7 @@ export class TapHoldEngine {
 		}
 		for (const [key, layer] of this.layerKeys)
 			out.push({ type: 'layer_key', layer, key, edge: UP });
-		if (this.layerDepth > 0) out.push({ type: 'layer', layer: this.layerName, active: false });
+		if (this.layerName !== null) out.push({ type: 'layer', layer: this.layerName, active: false });
 		this.reset();
 		return out;
 	}
@@ -299,7 +297,7 @@ export class TapHoldEngine {
 	 */
 	snapshot(at) {
 		return {
-			layer: this.layerDepth > 0 ? this.layerName : null,
+			layer: this.layerName,
 			oneShotArmed: this.oneShotUntil !== null && at <= this.oneShotUntil,
 			undecided: this.undecided,
 			held: [...this.held.keys()],

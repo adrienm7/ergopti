@@ -15,7 +15,7 @@
  *    column of [tap_hold.catalog], and each key is the one the Linux engine
  *    remaps (its evdev code) under the same catalogue entry.
  * 2. The corpus's recommended layer keys
- *    (_shared/tests/corpus/layer_editor/layer_keys.json, which the driver suites
+ *    (common/tests/corpus/layer_editor/layer_keys.json, which the driver suites
  *    read) are what each driver's shipped tap-hold keys hold the layer with.
  * ==============================================================================
  */

@@ -134,18 +134,12 @@ var LayoutTargetCompiler = (function () {
 	}
 
 	/**
-	 * Why a layer the tokens leave out is left out of a target.
-	 * @param {object} source
-	 * @param {object} tokens - The target's tokens.
+	 * Why a layer the tokens leave out is left out of a target: the plans give
+	 * each modifier a token or a refusal, so one of its modifiers was refused.
 	 * @param {Map<string, string>} refused - Modifier id -> its own reason.
-	 * @param {string} taken - The reason of a candidate another modifier beat.
 	 */
-	function layerReason(source, tokens, refused, taken) {
-		return (layer) => {
-			const missing = layerIds(layer).filter((id) => !own(tokens, id) || tokens[id] === null);
-			for (const id of missing) if (refused.has(id)) return refused.get(id);
-			return missing.length ? taken : 'modifier_not_in_target';
-		};
+	function layerReason(refused) {
+		return (layer) => refused.get(layerIds(layer).find((id) => refused.has(id)));
 	}
 
 	// =============================
@@ -295,18 +289,16 @@ var LayoutTargetCompiler = (function () {
 	// =============================
 
 	// The writer of each converter platform: its plan, the format its omission
-	// reasons name, the reason of a modifier another one beat, and its report.
+	// reasons name, and its report.
 	const WRITERS = Object.freeze({
 		linux: {
 			plan: (source) => xkbPlan(source),
 			format: 'xkb',
-			taken: 'xkb_level5_taken',
 			report: (plan) => ({ level5: plan.level5 })
 		},
 		windows: {
 			plan: (source, tables) => klcPlan(source, tables),
 			format: 'klc',
-			taken: 'klc_modifier_bits_taken',
 			report: (plan) => ({
 				modifier_bits: plan.bits.map((bit) => Object.assign({}, bit)),
 				shortcut_keys: plan.shortcutKeys.map((pair) => Object.assign({}, pair))
@@ -334,7 +326,7 @@ var LayoutTargetCompiler = (function () {
 			tokens: plan.tokens,
 			format: writer.format,
 			strict,
-			layerReason: layerReason(source, plan.tokens, plan.refused, writer.taken)
+			layerReason: layerReason(plan.refused)
 		});
 		return {
 			canonical: compiled.canonical,
@@ -358,7 +350,7 @@ var LayoutTargetCompiler = (function () {
 
 	/**
 	 * The converter target the Linux composer host installs a source from
-	 * (_shared/layouts/engine/composer/composer.lua check_target): the source's
+	 * (common/layouts/engine/composer/composer.lua check_target): the source's
 	 * canonical form for the XKB writer and the keys of its fifth level.
 	 * @param {object} source - A validated structured source.
 	 * @param {object} tables - {macKeycodes, physicalKeys, hidUsages}.

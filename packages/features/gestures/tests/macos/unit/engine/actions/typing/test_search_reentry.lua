@@ -15,6 +15,8 @@ local it = World.it
 local AFTER_READING = 2
 -- The last reading of the clipboard generation before a search takes it over.
 local BEFORE_TAKING = 3
+-- The copy leaves the queue this long after the gesture, in nanoseconds.
+local COPY_LATE_NS = 100000000
 
 --- Runs a step inside the next question about the pause of a feature, which is
 --- answered afterwards.
@@ -56,6 +58,11 @@ helpers.describe("a search ended inside its last question", function()
 		helpers.assert_true(w.pause())
 		w.expect_log("info", "ownership changed", 0)
 		w.expect_restored()
+	end)
+
+	it("lets a second gesture during the next search be ignored", function(w)
+		end_after_reading(w)
+		w.expect_healthy()
 	end)
 end)
 
@@ -165,21 +172,21 @@ end)
 
 helpers.describe("a copy whose end is told twice", function()
 	it("writes the clipboard no more once its result was read", function(w)
-		-- A stop met by a pause leaves the search that follows in recovery.
-		w.search()
-		w.dispatched()
-		w.timers[1].on_stop = function()
-			w.timers[1].on_stop = nil
-			pause_and_resume(w)
-		end
-		w.complete("failed")
-		for _, timer in ipairs(w.armed()) do w.fire(timer) end
-		w.cancel_settles = false
+		-- A report that raises while the search waits once more leaves it in
+		-- recovery, with its timer armed and its copy not ended yet.
 		helpers.assert_eq(w.search(), true)
+		w.now = COPY_LATE_NS
+		w.dispatched()
+		w.during_timer(function()
+			at_question(w, function() error("QUESTION_RAISED") end)
+			w.when_logged("Auxiliary admission query failed", function() error("LOG_RAISED") end)
+		end)
+		w.fire()
+		w.expect_log("error", "search_web capture callback failed: ")
+		w.cancel_settles = false
 		local capture = w.armed()[1]
 		w.refuse_writes("false")
 		w.search()
-		w.dispatched()
 		w.complete("cancelled")
 		w.fire(capture)
 		local writes = w.writes

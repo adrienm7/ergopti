@@ -1,4 +1,4 @@
---- _shared/metrics/engine/local_time.lua
+--- common/metrics/engine/local_time.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Row Time — UTC Instant and Recorded Offset
@@ -18,7 +18,7 @@
 --- 2. A timestamp keeps its fractional seconds as written (macOS and Windows
 ---    write milliseconds, Linux whole seconds), so a converted value sorts and
 ---    compares like the original.
---- 3. Replayed by _shared/tests/corpus/keystats/local_time_vectors.json.
+--- 3. Replayed by common/tests/corpus/keystats/local_time_vectors.json.
 --- 4. No clock and no zone of its own: the caller hands the device's zone
 ---    (core.timing.host_zone, or a test's fixed zone), and UTC fields
 ---    are computed from the epoch, so the module makes no OS call.
@@ -168,6 +168,15 @@ end
 --- @return boolean
 function M.valid_offset(offset)
 	return type(offset) == "number" and offset % 1 == 0 and math.abs(offset) <= M.MAX_OFFSET_MIN
+end
+
+--- Whether a text is a timestamp of a day and an hour that exist. One that is not
+--- still compares as a text, and may sort after every date.
+--- @param ts any
+--- @return boolean
+function M.is_time(ts)
+	local fields = split(ts)
+	return fields ~= nil and format(utc_epoch(fields), "") == ts:sub(1, 10) .. " " .. ts:sub(12, 19)
 end
 
 --- The offset of a UTC timestamp's instant on this device: what a writer

@@ -18,14 +18,8 @@
 ; FEATURES & RATIONALE:
 ; 1. Encodes the ROOT CAUSE — a throttle recorded for a report that was never
 ;    written must be RELEASED — not "a crash report exists somewhere".
-; 2. Pins the outcome contract that makes the release possible:
-;    CrashReport_PromptUser must tell its caller whether anything was saved.
-; 3. Pins that the report builder degrades per FIELD. Its input comes from
-;    _HealthCheck_Collect, which substitutes an empty Map when a collector
-;    throws, so an unguarded read there aborts the whole report — the exact
-;    failure the healthcheck's own degradation was added to prevent.
 ;
-; SCOPE: source introspection of diagnostics/engine/reports/error_net.ahk and diagnostics/engine/reports/crash_reporter.ahk.
+; SCOPE: source introspection of diagnostics/engine/reports/error_net.ahk.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

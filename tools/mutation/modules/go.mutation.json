@@ -26,14 +26,24 @@
 			"source": "upstreamText := flags.String(\"upstream\", \"\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The usage text is discarded with the parser's output, and no text without a scheme is an upstream."
+			"occurrence": 1,
+			"reason": "The upstream when the option is missing: neither the empty text nor this one is an http address, and both are refused under the same name."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
+			"source": "upstreamText := flags.String(\"upstream\", \"\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The usage text of the upstream option, which goes to the parser's discarded output."
 		},
 		{
 			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
 			"source": "authority := flags.String(\"authority\", \"\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The usage text is discarded with the parser's output."
+			"occurrence": 2,
+			"reason": "The usage text of the authority option, which goes to the parser's discarded output."
 		},
 		{
 			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
@@ -174,6 +184,29 @@
 			"original": "2",
 			"replacement": "3",
 			"reason": "The loop empties the queue at once; its size only matters for signals sent while it runs one step."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/run_windows.go",
+			"source": "func childAttributes() *syscall.SysProcAttr { return &syscall.SysProcAttr{} }",
+			"original": "&syscall.SysProcAttr{}",
+			"replacement": "nil",
+			"reason": "Go puts empty attributes in the place of missing ones when it starts a process on Windows. It tells them apart only to name a missing working directory, and Run sets none."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/sspi_windows.go",
+			"source": "if err != nil {",
+			"original": "err != nil",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The only error is a zero character in the header's name, and Header() gives NTLM or Negotiate for any scheme."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/sspi_windows.go",
+			"source": "return nil, refuse(RefusalInvalidArguments, err)",
+			"original": "refuse(RefusalInvalidArguments, err)",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "Never reached: Header() gives NTLM or Negotiate for any scheme, and neither holds a zero character."
 		},
 		{
 			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/tunnel.go",

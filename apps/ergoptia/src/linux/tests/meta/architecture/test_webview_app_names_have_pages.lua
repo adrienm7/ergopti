@@ -4,15 +4,15 @@
 --- MODULE: Every Window This Driver Opens Has a Page to Show
 --- DESCRIPTION:
 --- Asserts that each app name the driver passes to `webview.show()` resolves to a
---- real `_shared/ui/<name>/index.html`, and that every bridge registered in
+--- real `common/ui/<name>/index.html`, and that every bridge registered in
 --- `webview_manager` is registered under such a name.
 ---
 --- THE BUG THIS ENCODES:
 --- `webview_manager.BRIDGE_MODULES` mapped "hotstrings_config" to the
 --- `ui.hotstrings_config_window.bridge` module, and two call sites opened the
 --- settings window by that name. The bridge resolved fine. The PAGE did not:
---- `webkit_host.resolve_app_dir()` builds `_shared/ui/<app_name>/index.html` and
---- there has never been a `_shared/ui/hotstrings_config`. So the window opened
+--- `webkit_host.resolve_app_dir()` builds `common/ui/<app_name>/index.html` and
+--- there has never been a `common/ui/hotstrings_config`. So the window opened
 --- and rendered "Error: app 'hotstrings_config' not found", and the hotstrings
 --- delays-and-colours settings window — the one the whole "Délais et couleurs"
 --- row exists to reach, and the only way to add a custom word delimiter on this
@@ -33,7 +33,7 @@
 local helpers = require("tests.helpers")
 
 local driver_root = helpers.driver_root()
-local shared_root = driver_root .. "/../_shared"
+local shared_root = driver_root .. "/../common"
 
 -- =============================================================
 -- =============================================================
@@ -95,10 +95,10 @@ for _, relative in ipairs(CALLER_FILES) do
 			helpers.assert_true(
 				page_exists(app_name),
 				string.format(
-					"%s opens the window '%s', but _shared/ui/%s/index.html does not exist — "
+					"%s opens the window '%s', but common/ui/%s/index.html does not exist — "
 						.. "that window renders \"Error: app '%s' not found\"",
 					relative, app_name, app_name, app_name))
-			print(string.format("  ok   '%s' has _shared/ui/%s/index.html", app_name, app_name))
+			print(string.format("  ok   '%s' has common/ui/%s/index.html", app_name, app_name))
 		end
 	end
 end
@@ -133,7 +133,7 @@ for key in block:gmatch("([%a_][%w_]*)%s*=%s*\"[%w_.]+\"") do
 	helpers.assert_true(
 		page_exists(key),
 		string.format(
-			"BRIDGE_MODULES registers '%s', but _shared/ui/%s/index.html does not exist. "
+			"BRIDGE_MODULES registers '%s', but common/ui/%s/index.html does not exist. "
 				.. "A name with a bridge and no page looks supported everywhere anyone checks, "
 				.. "and opens a window showing an error.",
 			key, key))

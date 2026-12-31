@@ -448,9 +448,11 @@ Test("menu mutation: unknown rows are skipped and captured rows stay on their ch
 ; ===================================
 
 ; The layout caches for the whole process, so each manifest answer is read by
-; the production module, loaded into a fresh child process.
+; the production module, loaded into a fresh child process. The folder is never
+; one a stopped run left, and a child that raises ends instead of showing a window.
 _MNU_LayoutChild(Mode) {
-	Dir := A_Temp . "\ergopti_menu_layout_" . DllCall("GetCurrentProcessId") . "_" . Mode
+	Dir := A_Temp . "\ergopti_menu_layout_" . DllCall("GetCurrentProcessId") . "_" . A_TickCount
+		. "_" . Random(1000, 999999) . "_" . Mode
 	Script := Dir . "\child.ahk", Receipt := Dir . "\receipt.txt"
 	Harness := '
 (
@@ -458,6 +460,7 @@ _MNU_LayoutChild(Mode) {
 #NoTrayIcon
 ; The module names collaborators this child never calls.
 #Warn All, Off
+OnError((*) => ExitApp(9))
 global Reads := 0, Warnings := 0
 LoggerWarn(Args*) {
 	global Warnings

@@ -218,6 +218,39 @@ _TUPR_Buttons() {
 }
 Test("updater prompt: only its button installs, the other opens the release's page", _TUPR_Buttons)
 
+; The page of the notes is still being created when the user answers: that creation
+; pumps messages. A window destroyed under it makes it fail, wherever it was asked.
+_TUPR_ClickedWhileOpening() {
+	Installed := [], Refused := [], Fails := false, Alive := 0
+	_TUPR_With(Check, [[Updater_DownloadAndInstall, (Release, *) => Installed.Push(Release.Tag)],
+		[WebView_RefuseUnavailable, (*) => (Refused.Push(1), false)]])
+	Check(Install, Page) {
+		global WebView2, _Updater_PromptGui
+		Create := WebView2.create
+		Clicked(This, Hwnd, *) {
+			Window := _Updater_PromptGui, Handle := Window.Hwnd
+			_TUPR_Click("updater.update_dialog_install", () => Installed.Length > 0 && _TUPR_Closed())
+			Alive := DllCall("IsWindow", "Ptr", Hwnd, "Int")
+			AssertFalse(DllCall("IsWindowVisible", "Ptr", Handle, "Int"), "the user sees it close")
+			if Fails
+				throw OSError(0x80004004)
+			return Create(This, Hwnd)
+		}
+		WebView2.create := Clicked
+		for Failing in [false, true] {
+			Fails := Failing, Alive := 0, Installed.Length := 0, Closed := Page.Closed
+			Updater_ShowUpdatePrompt(_TUPR_Release(), _Updater_NewRequestContext("manual", false))
+			AssertTrue(Alive, "the page keeps its window until it is created")
+			AssertEqual(1, Installed.Length, "the update starts at once")
+			AssertFalse(DllCall("IsWindow", "Ptr", Page.Host, "Int"), "then the window is gone")
+			AssertFalse(IsSet(_Updater_PromptGui))
+			AssertEqual(Closed + (Failing ? 0 : 1), Page.Closed)
+		}
+		AssertEqual(0, Refused.Length, "a window the user closed excuses itself for nothing")
+	}
+}
+Test("updater prompt: a click while the notes open waits to destroy the window (updater-prompt-early-click)", _TUPR_ClickedWhileOpening)
+
 _TUPR_InstallPaused() {
 	Said := [], Installed := []
 	_TUPR_With(Check, [[NotifierSend, (Text, *) => (Said.Push(Text), true)], [Updater_DownloadAndInstall, (*) => Installed.Push(1)]])
@@ -226,15 +259,15 @@ _TUPR_InstallPaused() {
 		Updater_ShowUpdatePrompt(_TUPR_Release(), _Updater_NewRequestContext("manual", false))
 		Suspend(1)
 		try
-			AssertEqual(false, _Updater_InstallPromptRelease(_Updater_PromptGui, _TUPR_Release()))
+			_Updater_InstallPromptRelease(_Updater_PromptGui, _TUPR_Release())
 		finally
 			Suspend(0)
-		AssertEqual(t("script_control.paused"), Said[1])
-		AssertEqual(0, Installed.Length)
-		AssertTrue(IsSet(_Updater_PromptGui), "the offer stays for the end of the pause")
+		AssertEqual(1, Installed.Length)
+		AssertEqual(0, Said.Length)
+		AssertFalse(IsSet(_Updater_PromptGui), "the offer is taken")
 	}
 }
-Test("updater prompt: a paused driver keeps the offer and says why", _TUPR_InstallPaused)
+Test("updater prompt: its button installs during a pause too", _TUPR_InstallPaused)
 
 ; Another window of the updater shares the closing function.
 _TUPR_ClosesOnlyItself() {

@@ -23,8 +23,8 @@
 ;    (LoggerCrashReportsDir), beside the daily log that explains them, and
 ;    follow a LogsDirPath override.
 ; 5. One document with macOS and Linux: the fields, their order and defaults, the
-;    file name and the cap of _shared/diagnostics/engine/reports/crash_report.lua, replayed from
-;    _shared/tests/corpus/diagnostics/crash_report_vectors.json. What only this
+;    file name and the cap of common/diagnostics/engine/reports/crash_report.lua, replayed from
+;    common/tests/corpus/diagnostics/crash_report_vectors.json. What only this
 ;    driver knows (the AHK error object's parts, the hardware, the held modifiers)
 ;    follows the shared fields, so a reader never branches on the driver.
 ; ==============================================================================
@@ -42,13 +42,13 @@
 ; ============================
 
 ; The number of reports kept in the crash folder, newest first.
-; Single source of the value: _shared/diagnostics/engine/reports/crash_report.lua MAX_REPORTS, pinned by
+; Single source of the value: common/diagnostics/engine/reports/crash_report.lua MAX_REPORTS, pinned by
 ; the shared vectors.
 global CRASH_REPORT_MAX_REPORTS := 20
 
 ; The fields of a report, in the order they are written, with their defaults: what
 ; a driver that cannot know a field records. The same table as FIELDS in
-; _shared/diagnostics/engine/reports/crash_report.lua, pinned by the shared vectors.
+; common/diagnostics/engine/reports/crash_report.lua, pinned by the shared vectors.
 global CRASH_REPORT_FIELDS := [
 	["version", "unknown"], ["driver", "unknown"], ["timestamp", ""], ["module", ""],
 	["error_msg", ""], ["stack_trace", ""], ["os_version", "unknown"], ["hs_version", "unknown"],

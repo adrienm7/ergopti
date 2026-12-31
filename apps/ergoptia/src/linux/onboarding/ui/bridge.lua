@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: Onboarding Wizard (Linux)
 --- DESCRIPTION:
---- Implements the action protocol emitted by _shared/ui/onboarding/script.js.
+--- Implements the action protocol emitted by common/ui/onboarding/script.js.
 --- The page answers with manifest paths and values; the shared
 --- onboarding_answers contract validates them against the generated catalogue
 --- and they reach config.toml in one versioned batch, after which the daemon
@@ -107,7 +107,7 @@ local function locale_available(i18n, code)
 end
 
 --- Reads one shipped data file of the shared tree.
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return string|nil content
 local function read_shared(relative)
 	local path = Paths.shared(relative)

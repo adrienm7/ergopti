@@ -9,7 +9,7 @@
 --- (SUEnableAutomaticChecks is false in the launcher's Info.plist).
 ---
 --- FEATURES & RATIONALE:
---- 1. One schedule on every driver: _shared/updater/engine/schedule.lua decides
+--- 1. One schedule on every driver: common/updater/engine/schedule.lua decides
 ---    from the wall clock and the persisted check record (Storage port, shared
 ---    key), so every menu preset works (Sparkle refuses intervals under an
 ---    hour), a restart mid-interval does not check at boot, and a Mac that was
@@ -656,11 +656,7 @@ function M.new(opts)
 				return
 			end
 			if not body then
-				if reason == "parse_failed" then
-					Logger.warn(LOG, "Background check returned %s.", detail)
-				else
-					Logger.warn(LOG, "Background check failed: %s.", detail)
-				end
+				Logger.warn(LOG, "Background check returned %s.", detail)
 				complete(false, nil, request_sequence)
 				return
 			end
@@ -690,10 +686,6 @@ function M.new(opts)
 			now = now, started_at = started_at, interval = interval,
 			state = current_record, timing = timing,
 		})
-		if due_at == nil then
-			Logger.debug(LOG, "Automatic update checks are off.")
-			return true
-		end
 		if due_at > now then
 			return arm(Schedule.delay_until(due_at, now, timing))
 		end

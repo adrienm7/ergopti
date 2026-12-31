@@ -89,6 +89,7 @@ _KLVW_CodeAnswered(Home, Seen) {
 	AssertEqual("closed", Answer("Close"))
 	AssertEqual("closed", Answer(""), "a closed window copies nothing")
 	AssertEqual("a{3}b", StrReplace(_KL_VaultMenu_Text("missing.a{3}b"), "dialog.metrics.missing."))
+	AssertEqual("ab", StrReplace(_KL_VaultMenu_Text("missing.a{1}{2}b"), "dialog.metrics.missing."), "a blank nobody fills stays empty")
 	Filled := _KL_VaultMenu_Text("import_done", "one", "two")
 	AssertContains(Filled, "one")
 	AssertContains(Filled, "two")

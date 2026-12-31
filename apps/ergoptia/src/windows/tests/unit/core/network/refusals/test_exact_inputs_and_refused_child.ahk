@@ -76,7 +76,9 @@ _ExactIn_Encoding(Worker) {
 	_ExactIn_ReadingUtf16(() => Worker.Admit(Request))
 	AssertFalse(Request.Aborted, "the child's receipt is UTF-8 whatever the script reads by default")
 	AssertTrue(Request.ManagedPayloadPublished)
-	Request.Abort()
+	FileAppend("started 10:00:00.120`n", Worker.Folder . "progress.txt", "UTF-8-RAW")
+	_ExactIn_ReadingUtf16(() => Request.Abort())
+	AssertEqual("started 10:00:00.120", Request.ManagedSteps, "so are the steps it noted")
 	Started := 0
 	_FailHost_In((*) => _ExactIn_ReadingUtf16(() => Started := ManagedNetworkFailureWindows_Init()), false)
 	AssertEqual(1, Started, "and so is the shared failure policy")

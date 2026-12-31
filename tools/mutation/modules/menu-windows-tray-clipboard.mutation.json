@@ -1,0 +1,1576 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/tray/**/*.ahk", "{clipboard.package}/src/windows/**/*.ahk"],
+			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "_CB_TryBeginOwnedTransaction: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "CB_IsPasteTransactionActive: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "CB_EndOwnedTransaction: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "CB_HasRestoreDebtForOwner: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "CB_RestoreOwnedAllEventually: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "_CB_SettleRestoreDebt: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "CB_RetryRestoreDebt: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "CB_RetryRestoreDebt, critical section 2: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "CB_SavePlainSnapshot: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "CB_SavePlainSnapshot, critical section 2: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "_CB_PlainRetain: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "_CB_PlainAuthenticate: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "CB_WritePlainSnapshot: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "_CB_PlainRetryDebt: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "_CB_PlainRetryDebt, critical section 2: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "_CB_PlainRetryDebt, critical section 3: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "CB_RestorePlainSnapshotEventually: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "CB_PrepareShutdown: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "CB_IsDriverPasteActive: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "_CB_BeginOwnedMutation: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 21,
+			"reason": "_CB_CancelOwnedMutation: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 22,
+			"reason": "CB_ConsumeOwnedChange: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 23,
+			"reason": "CB_DiscardOwnedNotifications: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 24,
+			"reason": "CB_SetOwnershipObserverActive: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 25,
+			"reason": "CB_WriteTextWithReceipt: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 26,
+			"reason": "CB_WriteTextWithReceipt, critical section 2: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 27,
+			"reason": "CB_WriteTextWithReceipt, critical section 3: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 28,
+			"reason": "CB_ClearWithReceipt: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 29,
+			"reason": "CB_ClearWithReceipt, critical section 2: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 30,
+			"reason": "_CB_PublishLoadedBitmap: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 31,
+			"reason": "_CB_CloseBitmapPublication: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 32,
+			"reason": "CB_IsBusy: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 33,
+			"reason": "CB_TryOpenClipboard: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 34,
+			"reason": "CB_FormatContains: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := 0, InCritical := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial value is always reassigned before it is read."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Prepare := Owner.Opts.Get(\"atomic_prepare\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 can be called, so the omitted port is chosen either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "_TextSenderQueueNative: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "_TextSenderNativeRecover: an empty Critical argument turns Critical on with the same value as \"On\" (16), and what the function saved is the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Owner.CallbackPublished := true",
+			"original": "Owner.CallbackPublished := true",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "_TextSenderFinishNative: Owner.Done already refuses a second finish, and a later fault publishes without reading the flag: nothing reads it again."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "_TrayMenuFont.Loaded[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is ever read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MIIM_STATE := 0x1, MIIM_SUBMENU := 0x4, MIIM_DATA := 0x20, MIIM_STRING := 0x40",
+			"original": "0x4",
+			"replacement": "5",
+			"reason": "Combined with the state flag, both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Info := Buffer(L.Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "_TrayMenuFont_WriteItem names only the type and the data in fMask and writes both: SetMenuItemInfoW ignores every other field, whatever it holds."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Bound := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "One spare byte in the buffer."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"source": "Logged[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is ever read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"source": "TrayApplyStateIcon(Suspended, Path, ExistFn := 0, SetIconFn := 0, LogFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "IsObject answers false for 0 and 1 alike: an omitted ExistFn takes its shipped function either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"source": "TrayApplyStateIcon(Suspended, Path, ExistFn := 0, SetIconFn := 0, LogFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "IsObject answers false for 0 and 1 alike: an omitted SetIconFn takes its shipped function either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"source": "TrayApplyStateIcon(Suspended, Path, ExistFn := 0, SetIconFn := 0, LogFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "IsObject answers false for 0 and 1 alike: an omitted LogFn takes its shipped function either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"source": "TrayPublishStateTip(Suspended, SetFn := 0, RebaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "IsObject(1) is false like IsObject(0): an omitted writer takes TrayMenuSetTooltip either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"source": "TrayPublishStateTip(Suspended, SetFn := 0, RebaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "IsObject(1) is false like IsObject(0): an omitted layer takes NavigationLayerIndicatorRebase either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"source": "TrayRevealNamed(Text, RevealFn, SetFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject(1) is false like IsObject(0): an omitted writer takes TrayMenuSetTooltip either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "_InstallNativeStartupTray(RequestFn, MenuObj := 0, RegisterFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "IsObject(1) is false like IsObject(0): an omitted menu is the tray menu either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "_InstallNativeStartupTray(RequestFn, MenuObj := 0, RegisterFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 has a Call method: an omitted port registers through RegisterMenuItem and prunes either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16), and the previous state is restored either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "|| Authority.Get(\"authority\", \"\") != \"compiled-startup\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing authority field reads as a text other than compiled-startup with either default, and is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "|| !RegExMatch(Authority.Get(\"source_sha256\", \"\"), \"^[0-9a-f]{64}$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither default is 64 hexadecimal digits: a missing source hash is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "|| Type(Authority.Get(\"locale\", 0)) != \"String\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both defaults are Integers, not Strings: a missing locale is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "|| Row.Get(\"type\", \"\") != (CommandSurface ? \"command\" : \"label\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither default is command nor label: a row without its type is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "|| Type(Row.Get(\"id\", 0)) != \"String\" || Row[\"id\"] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both defaults are Integers, not Strings: a row without its id is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "|| Type(Row.Get(\"label\", 0)) != \"String\" || Row[\"label\"] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both defaults are Integers, not Strings: a row without its label is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "|| Type(Row.Get(\"section\", 0)) != \"String\" || Row[\"section\"] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both defaults are Integers, not Strings: a row without its section is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "|| Type(Row.Get(\"source_id\", 0)) != \"String\" || Row[\"source_id\"] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both defaults are Integers, not Strings: a row without its source id is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "SeenIds[Row[\"id\"]] := true, SeenLabels[Row[\"label\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "SeenIds is only asked Has, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "SeenIds[Row[\"id\"]] := true, SeenLabels[Row[\"label\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "SeenLabels is only asked Has, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "SeenCommands[CommandId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "SeenCommands is only asked Has, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/bootstrap.ahk",
+			"source": "if Row.Get(\"command\", 0) != \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 equals the empty text: an inert row without a command field is refused either way, as one with a command is."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "__New(ReadyFn, ShowFn := 0, ScheduleFn := 0, InstallFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 has a Call method: an omitted presentation port shows the tray menu either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "__New(ReadyFn, ShowFn := 0, ScheduleFn := 0, InstallFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 has a Call method: an omitted scheduler is SetTimer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "__New(ReadyFn, ShowFn := 0, ScheduleFn := 0, InstallFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Neither 0 nor 1 has a Call method: an omitted installer is OnMessage either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "PopupFn := 0, CloseFn := 0, EarlyOwnerFn := 0, EarlyNativeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The popup port is only called when HasMethod finds Call, which neither 0 nor 1 has."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "PopupFn := 0, CloseFn := 0, EarlyOwnerFn := 0, EarlyNativeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The close port is only called when HasMethod finds Call, which neither 0 nor 1 has."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "PopupFn := 0, CloseFn := 0, EarlyOwnerFn := 0, EarlyNativeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The first-run owner is only asked when HasMethod finds Call, which neither 0 nor 1 has."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "PopupFn := 0, CloseFn := 0, EarlyOwnerFn := 0, EarlyNativeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The native early owner is only asked when HasMethod finds Call, which neither 0 nor 1 has."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "this.Generation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A generation is only compared with the gate's own current one, which every change moves by the same step: its starting value names nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "this.RequestedAt := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first request time is set before any wait is measured from it; without a request it is read only as the logged wait of the opening, A_TickCount minus 0 or minus 1."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "this.MenuLoopAt := 0",
+			"original": "this.MenuLoopAt := 0",
+			"replacement": "",
+			"reason": "MenuLoopAt is read only when the loop is open, and the open message (0x211) assigns it first."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "this.MenuLoopAt := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "MenuLoopAt is read only when the loop is open, and the open message (0x211) assigns it first."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16), and the previous state is restored either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "this.Generation += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Generations only need to differ from every earlier one: steps of one and two keep both counters strictly increasing."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_click.ahk",
+			"source": "this.Generation += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Generations only need to differ from every earlier one: steps of one and two keep both counters strictly increasing."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_commands.ahk",
+			"source": "__New(ReadyFn, CommandFn, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 has a Call method: an omitted scheduler is SetTimer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_commands.ahk",
+			"source": "this.RequestSerial := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The serial is only compared with the value this very request saved after its own increment: its start names nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_commands.ahk",
+			"source": "this.RequestSerial += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The serial is only compared with the value this very request saved after its own step: a decreasing serial is as unique as an increasing one."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/startup_commands.ahk",
+			"source": "this.RequestSerial += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The serial is only compared with the value this very request saved after its own step: a step of two is as unique as a step of one."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
+			"source": "global _TrayMenuStyle := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject(_TrayMenuStyle), false for 1 as for 0, and the initialization replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
+			"source": "Contrast := Buffer(8 + A_PtrSize, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "cbSize is written next, and a successful SystemParametersInfo fills the rest of the HIGHCONTRAST structure; a failure is raised before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
+			"source": "ClassName := Buffer(64, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetClassNameW writes the class name and its terminating zero, and StrGet stops there: the initial fill is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
+			"source": "Data := Buffer(4, 0)",
+			"original": "4",
+			"replacement": "5",
+			"reason": "DwmSetWindowAttribute is told a 4-byte attribute and reads 4 bytes: the fifth is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
+			"source": "Data := Buffer(4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "NumPut writes all 4 bytes the attribute is read from: the initial fill is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "try LoggerWarn(\"TrayMenu\", \"TrayMenuSetTooltip failed: {1}.\", Err.Message)",
+			"original": "LoggerWarn(\"TrayMenu\", \"TrayMenuSetTooltip failed: {1}.\", Err.Message)",
+			"replacement": "",
+			"reason": "Assigning A_IconTip never throws: AutoHotkey turns any value into the tip's text (an object into an empty tip), so this catch branch cannot run."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "Assigning A_IconTip never throws: AutoHotkey turns any value into the tip's text (an object into an empty tip), so this catch branch cannot run."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "Caption := Buffer((Length + 1) * 2)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "Caption := Buffer((Length + 1) * 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "TextBuffer := Buffer((Required + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "TextBuffer := Buffer((Required + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "if (State == 0xFFFFFFFF)",
+			"original": "(State == 0xFFFFFFFF)",
+			"replacement": "(false)",
+			"reason": "0xFFFFFFFF has the MF_POPUP bit set, so a missing row is answered false by the popup test just below."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "if (State == 0xFFFFFFFF)",
+			"original": "0xFFFFFFFF",
+			"replacement": "4294967296",
+			"reason": "0xFFFFFFFF has the MF_POPUP bit set, so a missing row is answered false by the popup test just below."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"occurrence": 1,
+			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "TrayMenuFrameNative(Operation, Target := false, Handle := 0) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "true is no Menu either: an omitted target is refused by every operation that reads it, as false is."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "if NativeDll != DllCall",
+			"original": "NativeDll != DllCall",
+			"replacement": "(false)",
+			"reason": "DllCall names the one built-in function, which a script cannot rebind, and NativeDll holds that very object: the two never differ."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "if NativeClass != Menu || !(Target is NativeClass) || ObjGetBase(Target) != NativeClass.Prototype",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "NativeClass is Menu itself, so the conjunction is false, and ObjGetBase(Target) == Menu.Prototype, tested next, already proves that Target is a Menu."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "if Count >= 0 {",
+			"original": "Count >= 0",
+			"replacement": "(true)",
+			"reason": "A count of -1 runs a loop of -1 times, which is no iteration: the same empty list."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "if Count >= 0 {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A count of 0 runs no iteration either way: the same empty list."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "if Count >= 0 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A count of 0 runs no iteration either way: the same empty list."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "_InstallSafeBootstrapTray(Label := unset, MenuObj := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject(1) is false like IsObject(0): an omitted menu is the tray menu either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16), and the previous state is restored either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"occurrence": 2,
+			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "static generation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Tokens are only compared with each other and with 0: minted by ++ they start at 2 instead of 1, still nonzero and distinct."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "static mutation_id := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Mutation ids are only compared with ids taken from the same counter (BeforeMutation + 1, the captured id): where they start names nothing."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "static settle_hook := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The hook is only called when IsObject finds one, which 1 is not, as 0 is not."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if (CBClipboardOwner.paste_transaction == Token)",
+			"original": "(CBClipboardOwner.paste_transaction == Token)",
+			"replacement": "(true)",
+			"reason": "Only one transaction is ever active, and an unknown token returns before: the paste slot, when set, is the ending token's own, and clearing an empty slot leaves it empty."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "ReleaseOwner := true, Force := false, RestoreFn := 0, SequenceFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "IsObject(1) is false like IsObject(0): an omitted restore port is CB_RestoreAll either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "ReleaseOwner := true, Force := false, RestoreFn := 0, SequenceFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "IsObject(1) is false like IsObject(0): an omitted sequence port is CB_GetSequenceNumber either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_RetryRestoreDebt(ExpectedDebt := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a Map names an expected debt; 1 is no Map, as 0 is not, so an omitted one retries the published debt either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "NativePlain := Debt.Get(\"kind\", \"\") == \"plain_native\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A debt without a kind is compared with plain_native: neither default is that kind."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "static Formats := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The formats are registered when IsObject finds none, which 1 is not, as 0 is not."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
+			"source": "return RegRead(TRAY_MENU_STYLE_PERSONALIZE_KEY, \"AppsUseLightTheme\", 1) == 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An absent AppsUseLightTheme value reads as the default, and neither 1 nor 2 is 0: the light theme either way, as Windows' own default."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Stats := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "ErgoptiTrayIcon_GetStats copies its 16-byte struct and the four fields are read from the first 16 bytes: the 17th is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Stats := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ErgoptiTrayIcon_GetStats copies the whole struct (*out = g_tray_stats) before the fields are read, and a refusal raises before any read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "if Width <= Available",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A text exactly as wide as the room has a scale of exactly 1, which the next branch answers with the same font size and scale 1."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "if Mod(Side - Low, 2) != 0",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Side - Low and Side + Low have the same parity, and a negative remainder is as nonzero as a positive one."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Gap := Widths.Length > 1 ? Max(1, Floor(GapPx * Sx + 0.5)) : 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A single digit adds no gap to its row, and the gap after the last digit only moves a left edge nobody reads: the gap of a one-digit row is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Gap := Widths.Length > 1 ? Max(1, Floor(GapPx * Sx + 0.5)) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A single digit adds no gap to its row, and the gap after the last digit only moves a left edge nobody reads: the gap of a one-digit row is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Path := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GdipCreatePath writes the handle or refuses, and the refusal raises before the try that would release it: the starting value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Layout := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 1,
+			"reason": "GdipAddPathString reads the 16 bytes of a RectF: the 17th is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Bound := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GdipGetPathWorldBounds writes all 16 bytes of the RectF, or its refusal raises before any is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Family := 0, TextFormat := 0, HIcon := 0, Outlines := []",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "GdipCreateHICONFromBitmap writes the icon handle or refuses, and the refusal raises before the icon is answered; nothing else reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Generic := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GdipStringFormatGetGenericTypographic writes the handle or refuses, and the refusal raises before it is cloned."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Sx := Width / Glyph.w, Matrix := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GdipCreateMatrix2 writes the handle or refuses, and the refusal raises before the try whose end deletes it."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "HeldLive: the static holds the one built-in DllCall, which a script cannot rebind, so the two never differ and this answer is never given."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "CB_RetryRestoreDebt, after a lock that raised: the release has no lease to close and cannot fail, so this answer is never given."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 10,
+			"reason": "CB_RetryRestoreDebt, after a refused lock: the release has no lease to close and cannot fail, so this answer is never given."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if !Settled {",
+			"original": "!Settled",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "A settled debt is no longer the published one, so the test inside refuses to arm a retry for it."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "RestoreLock := {Opened: false, Released: false, PreviousCritical: Critical(\"On\")}",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16), and the lock keeps the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if Lock.Released",
+			"original": "Lock.Released",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "A released lock has Opened false too: a second release finds nothing to close, sets the same fields and restores the same Critical state."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "_CB_ReleaseRestoreLock: an empty Critical argument turns Critical on with the same value as \"On\" (16)."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if Saved is String && Saved == \"__CB_SAVE_ERROR__\"",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "CB_SaveAll answers either a ClipboardAll or this very text: the two tests are true together or false together."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "HolderPid := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "_CB_RefusalMayPass only compares it with the id of this process, a multiple of four: neither 0 nor 1 is it."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Opened := false, PreviousCritical := 0, InCritical := false",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "_CB_PlainNativeMutationCAS restores it only once InCritical is set, in the same statement that saves the real previous state."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "StrPut(Text, Pointer, StrLen(Text) + 1, \"UTF-16\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "_CB_PlainNativeMutationCAS: the length only bounds the copy, which writes the text and one zero whatever larger bound it is given."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "StrPut(Text, Pointer, StrLen(Text) + 1, \"UTF-16\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "_CB_WriteTransientText: the length only bounds the copy, which writes the text and one zero whatever larger bound it is given."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\"), InCritical := true",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "_CB_PlainNativeMutationCAS: an empty Critical argument turns Critical on with the same value as \"On\" (16)."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\"), InCritical := true",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "_CB_WriteTransientText: an empty Critical argument turns Critical on with the same value as \"On\" (16)."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Authenticated := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Without an authentication the record has no auth_sequence, which the admission below asks for: the paste is refused either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if Record.Get(\"kind\", \"\") == \"plain_native\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A debt without a kind is compared with plain_native: neither default is that kind."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if !(CBClipboardOwner.restore_debt is Map)",
+			"original": "!(CBClipboardOwner.restore_debt is Map)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "Without a debt the retry below answers at once and the last line answers true, as this shortcut does."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_ReadForDisplay(&Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The first statement sets Reason to the empty text whatever it held."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Opened := false, MutationId := 0, Changed := false, Failure := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Failure is only asked IsObject, false for any text."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if IsObject(Failure)",
+			"original": "IsObject(Failure)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "Without a failure the text has no Message: the line raises inside its own try and logs nothing."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_WriteTextWithReceipt(Text, &OwnedSequence := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The first statement sets OwnedSequence to 0 whatever it held."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "&& StrGet(Pointer, -Length, \"UTF-16\") == Text",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The line above already refused a text whose first zero comes before its length: both forms then read the same characters."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "OwnedSequence := 0",
+			"original": "OwnedSequence := 0",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "The sequence is assigned by the last statement of the try, so whatever raised came before it and left the 0 of the start."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_WriteBitmapFile(Path, &MutationSequence := 0, AdmissionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The first statement sets MutationSequence to 0 whatever it held."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_TryOpenClipboard(Hwnd, &Borrowed := false) {",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Borrowed is set to false before anything is asked of Windows, whatever it held."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_OpenClipboardWithin(Hwnd, OnRefused := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 has a Call method: an omitted callback is not called either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Opened := false, Handle := 0, Pointer := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Handle is only released with a Pointer, which is only taken from the real handle."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Receipt[\"sequence\"] := 0",
+			"original": "Receipt[\"sequence\"] := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The sequence is assigned by the last statement of the try, so whatever raised came before it and left the 0 of the start."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "global _TEXT_NATIVE_SERIAL := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Tokens are only compared with each other: minted by ++ they start at 2 instead of 1, still nonzero and distinct."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "global _TextSenderNativeTestPort := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The test port is only asked whether it is a Map, which 1 is not, as 0 is not: the shipped port is taken either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "if !HasMethod(Port.Get(Name, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 has a Call method: a port without the operation is refused either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "if Phase < 1 || Phase > 6",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "Phases 4 to 6 returned just above, so phase 6 never reaches this line."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Finalizer := 0",
+			"original": "Finalizer := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The recovery either assigns it or raises, and a raise leaves the function before it is read."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Finalizer := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The recovery either assigns it or raises, and a raise leaves the function before it is read."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Result := _TextSenderRunAtomicOutput(() => true, Options, \"native editor output\")",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The answer of the sender is not read: only a sender that raises did not send."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Owner.CallbackPublished := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "_TextSenderFinishNative: Owner.Done already refuses a second finish, and a later fault publishes without reading the flag: nothing reads it again."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "global _TrayMenuFont := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every reader asks IsObject(_TrayMenuFont), false for 1 as for 0, and the initialization replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Faces: 0,            ; menu_faces.json \"faces\", read once",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Faces is only asked whether it is a Map, which 1 is not, as 0 is not: the file is read either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "NextToken: 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A token only has to be nonzero and never given twice: where they start names nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "FontKey: \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The kept font is answered only with a nonzero Font, which is 0 until the first family replaces this key."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Metrics := Buffer(METRICS_SIZE, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "SystemParametersInfoW fills the whole NONCLIENTMETRICSW, or its refusal raises before any of it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "LogFont := Buffer(LOGFONT_SIZE, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The next line copies the 92 bytes of the system's LOGFONTW over the whole buffer."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static Layout := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The layout is computed when IsObject finds none, which 1 is not, as 0 is not."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "if IsObject(Layout)",
+			"original": "IsObject(Layout)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "Computing the layout again gives the same offsets: they only depend on the size of a pointer."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "SubMenu := (P == 8) ? 24 : 20",
+			"original": "20",
+			"replacement": "21",
+			"occurrence": 1,
+			"reason": "The 32-bit offset: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MIIM_STATE := 0x1, MIIM_SUBMENU := 0x4, MIIM_DATA := 0x20, MIIM_STRING := 0x40",
+			"original": "0x20",
+			"replacement": "33",
+			"occurrence": 1,
+			"reason": "The mask already holds the state flag, 1: both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MIIM_STATE := 0x1, MIIM_SUBMENU := 0x4, MIIM_DATA := 0x20, MIIM_STRING := 0x40",
+			"original": "0x40",
+			"replacement": "65",
+			"occurrence": 1,
+			"reason": "The mask already holds the state flag, 1: both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MIIM_BITMAP := 0x80, MIIM_FTYPE := 0x100",
+			"original": "0x80",
+			"replacement": "129",
+			"occurrence": 1,
+			"reason": "The mask already holds the state flag, 1: both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MIIM_BITMAP := 0x80, MIIM_FTYPE := 0x100",
+			"original": "0x100",
+			"replacement": "257",
+			"occurrence": 1,
+			"reason": "The mask already holds the state flag, 1: both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Buf := Buffer((Chars + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A larger buffer: GetMenuItemInfoW still writes the text and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Buf := Buffer((Chars + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"occurrence": 1,
+			"reason": "A larger buffer: GetMenuItemInfoW still writes the text and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Handles[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Only the presence of the handle is ever read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MFT_SEPARATOR := 0x800, MFT_OWNERDRAW := 0x100",
+			"original": "0x800",
+			"replacement": "2049",
+			"occurrence": 1,
+			"reason": "Windows defines no type flag of value 1, so no row has that bit."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Remeasure := IsObject(Face) && (_TrayMenuFont.MenuFaces.Get(Handle, \"\") != Face.Family)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "No face of menu_faces.json has either name: a menu without a recorded face is measured either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Owned[Token] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Only the presence of the token is ever read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Face := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The conversion only asks IsObject(Face), false for 1 as for 0: the rows are given back either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Rect := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 1,
+			"reason": "_TrayMenuFont_TextSize: DrawTextW reads and writes the 16 bytes of a RECT, the 17th is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Rect := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 2,
+			"reason": "TrayMenuFont_OnDrawItem copies and reads the 16 bytes of a RECT: the 17th is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Rect := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "TrayMenuFont_OnDrawItem copies the 16 bytes of the row's rectangle over it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Token := NumGet(lParam, A_PtrSize == 8 ? 24 : 20, \"uptr\")",
+			"original": "20",
+			"replacement": "21",
+			"occurrence": 1,
+			"reason": "The 32-bit offset: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Token := NumGet(lParam, P == 8 ? 56 : 44, \"uptr\")",
+			"original": "44",
+			"replacement": "45",
+			"occurrence": 1,
+			"reason": "The 32-bit offset: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Dc := NumGet(lParam, P == 8 ? 32 : 24, \"ptr\")",
+			"original": "24",
+			"replacement": "25",
+			"occurrence": 1,
+			"reason": "The 32-bit offset: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "RectOffset := P == 8 ? 40 : 28",
+			"original": "28",
+			"replacement": "29",
+			"occurrence": 1,
+			"reason": "The 32-bit offset: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "CheckRect := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 1,
+			"reason": "One spare byte: the 16 of the RECT are written and read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "CheckRect := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The four sides are written over the whole RECT before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "TextRect := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 1,
+			"reason": "One spare byte: the 16 of the RECT are written and read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "TextRect := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The four sides are written over the whole RECT before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Color := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GetThemeColor writes the color, or its refusal has another one assigned before it is used."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Info := Buffer(A_PtrSize == 8 ? 32 : 24, 0)",
+			"original": "24",
+			"replacement": "25",
+			"occurrence": 1,
+			"reason": "The 32-bit size: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Item := _TrayMenuFont.Items.Get(Token, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "IsObject answers false for 0 and 1 alike: a forgotten row is skipped either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Text := StrReplace(_TrayMenuFont_Split(Item.Text)[1], \"&&\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Only the letter after the next lone ampersand is read, and the replacement holds none."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "ThemeOpened: false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "TrayMenuFont_Install, which TrayMenuFont_Init calls before it returns, sets this field to false (_TrayMenuFont_ReleaseTheme). Only the paint of a converted row reads it, and no row is converted before: the tray opens no menu while the boot runs Init."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "ThemeDark: false,    ; whether Theme is the dark popup menu's class",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Read only after _TrayMenuFont_Theme has written it: that function sets ThemeOpened to true, which guards the first read, and this field in the next statement; the paint reads it after calling it."
+		}
+	]
+}

@@ -153,6 +153,22 @@ _UpdIns_Stopped(Install) {
 Test("Chosen release: an install that stops says why and frees the next one (chosen-release-install)",
 	() => ChosenInstall_With(_UpdIns_Stopped))
 
+; A second click that lands while the first one's release is looked up: the
+; install that started keeps its page messages, and the other is refused.
+_UpdIns_Overlap(Install) {
+	Other := ChosenInstall()
+	Other.Release.Tag := "v2"
+	Install.Ports["find"] := (*) => (AssertTrue(ReleaseInstall_Start("v2", "dev", Other.Ports)), Install.Found)
+	AssertEqual(false, ReleaseInstall_Start("v1", "dev", Install.Ports), "one install at a time")
+	AssertEqual("v1 failed busy", Install.TakeTold())
+	AssertEqual("", Install.Done, "nothing was saved nor downloaded for the refused one")
+	AssertEqual("v2 backing_up, v2 downloading C:\backup", Other.TakeTold())
+	AssertTrue(Other.Observer.Call("installing"), "the install in progress still reaches its page")
+	AssertEqual("v2 installing C:\backup", Other.TakeTold())
+}
+Test("Chosen release: a click during the look-up of another cannot take its place (chosen-release-overlap)",
+	() => ChosenInstall_With(_UpdIns_Overlap))
+
 _UpdIns_UnknownReason(Install) {
 	Check(Reason) {
 		ReleaseInstall_Start("v1", "main", Install.Ports)
@@ -216,6 +232,8 @@ _UpdIns_Replaced(Install) {
 	_ReleaseInstallOperation -= 1
 	AssertTrue(Install.Observer.Call("installing"))
 	AssertTrue(_ReleaseInstall_OnPhase(Install.Ports, "v1", "", "installing"), "the install in force when none is named")
+	_ReleaseInstallOperation := 1, _ReleaseInstallCurrent := Map("tag", "v1")
+	AssertEqual(false, _ReleaseInstall_OnPhase(Install.Ports, "v1", "", "installing"), "an install without a number is nobody's")
 	_ReleaseInstallCurrent := 0
 	AssertEqual(false, _ReleaseInstall_OnPhase(Install.Ports, "v1", "", "installing"), "no install, no phase")
 	AssertEqual("v1 installing C:\backup, v1 installing", Install.TakeTold())

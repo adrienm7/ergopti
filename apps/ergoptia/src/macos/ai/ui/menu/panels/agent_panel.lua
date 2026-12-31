@@ -40,6 +40,7 @@ local dialog       = require("core.ui.engine.dialog_util")
 local Vision       = require("ai.engine.prediction.vision")
 local Agent        = require("ai.engine.agent.agent")
 local ProviderUses = require("ai.engine.api.provider_uses")
+local SaveNotice   = require("ai.ui.menu.panels.save_notice")
 local TextUtils = require("core.text.engine.utils_core")
 
 local LOG = "menu_llm.agent_panel"
@@ -191,7 +192,9 @@ local function apply(ctx, key, value, setter)
 	local committed = ctx.settings_mgr.apply_setting_transaction({
 		key = key, value = value, runtime_fn = setter, publish_setting = false,
 	}) == true
-	if not committed then Logger.warn(LOG, "Agent setting '%s' was not applied.", key)
+	if not committed then
+		Logger.warn(LOG, "Agent setting '%s' was not applied.", key)
+		SaveNotice.show()
 	else
 		local epochs = _selection_epochs[ctx.state] or {}
 		_selection_epochs[ctx.state] = epochs
