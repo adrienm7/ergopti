@@ -73,7 +73,7 @@ test('a keyboard that is right passes with gestures and buttons, upright and on 
 	assert.equal(phone.side, false, 'the next tool finds the phone upright');
 	assert.equal(read('34-gestures-upright.png'), 'picture');
 	assert.equal(phone.asked.filter((line) => line.includes('input swipe')).length, 4);
-	const [upright, side] = ['shell input swipe 450 1550 450 1999 600', ' 450 999 600'];
+	const [upright, side] = ['shell input swipe 350 1550 350 1999 600', ' 350 999 600'];
 	assert.ok(phone.asked.includes(upright), 'the keyboard floats as low as the screen goes');
 	assert.ok(phone.asked.some((line) => line.endsWith(side)));
 });
