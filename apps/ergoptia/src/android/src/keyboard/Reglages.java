@@ -1767,7 +1767,13 @@ public final class Reglages
 		for (String[] s : sets) {
 			ui.card(s[1]);
 			for (String[] k : Layers.KEYS) {
-				action(Bottom.name(k[0]), usual, Layers.action(prefs, s[0], k[0]), Layers.key(s[0], k[0]));
+				String key = Layers.key(s[0], k[0]);
+				// Most keys do on this layer what they always do: they wait with the lines most people never change.
+				if (!settings.whole && !prefs.contains(key) && Layers.action(prefs, s[0], k[0]).equals(Gestes.NONE)) {
+					settings.left++;
+					continue;
+				}
+				action(Bottom.name(k[0]), usual, Layers.action(prefs, s[0], k[0]), key);
 			}
 		}
 		ui.card("Quand");

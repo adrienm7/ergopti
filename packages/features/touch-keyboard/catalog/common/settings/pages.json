@@ -1151,7 +1151,7 @@
 				"id": "correction",
 				"title": "Correction automatique",
 				"words": "autocorrect, correcteur, correction automatique, corrige mal, change mes mots, orthographe, fautes, grammaire",
-				"help": "Un mot du dictionnaire n’est jamais changé, ni un nom propre, ni un mot que tu tapes souvent. Le mot qui sera écrit est en couleur dans la barre.",
+				"help": "Un mot du dictionnaire n’est jamais changé, ni un nom propre, ni un mot tapé souvent. Le mot qui sera écrit est en couleur dans la barre.",
 				"rows": [
 					{
 						"type": "choice",
@@ -2959,11 +2959,6 @@
 						"type": "slot",
 						"slot": "themes",
 						"label": "Thème"
-					},
-					{
-						"type": "slot",
-						"slot": "readyThemes",
-						"label": "Thèmes tout faits"
 					}
 				]
 			},
@@ -2987,6 +2982,19 @@
 						"first": "Le même que le jour",
 						"default": "",
 						"byCode": ["android"]
+					}
+				]
+			},
+			{
+				"id": "ready",
+				"title": "Thèmes tout faits",
+				"words": "joli, thème, contraste, malvoyant, AMOLED, galerie",
+				"help": "Un appui le porte tout de suite.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "readyThemes",
+						"label": "Thèmes tout faits"
 					}
 				]
 			}

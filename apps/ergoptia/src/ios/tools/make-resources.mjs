@@ -253,9 +253,12 @@ const gestures = (fingers, title) => () =>
 
 /** The keys whose act changes with a layer. */
 const layer = (id, title) => () =>
-	FILES.gestures.layers.map((key) =>
-		action(`on_${id}_${key.id}`, key[id], `${keyName(key.id)} avec ${title}`, 'Comme d’habitude')
-	);
+	FILES.gestures.layers
+		.map((key) =>
+			action(`on_${id}_${key.id}`, key[id], `${keyName(key.id)} avec ${title}`, 'Comme d’habitude')
+		)
+		// Most keys do there what they always do: they wait with the lines most people never change.
+		.map((row) => ({ ...row, more: row.default === 'none' || undefined }));
 
 /** What « each » stands for, under the names that Android gives the settings. */
 const EACH = {
