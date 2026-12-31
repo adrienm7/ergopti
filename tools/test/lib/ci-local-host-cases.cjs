@@ -90,6 +90,11 @@ function systemBus(work) {
 	withDocker(path.join(work, 'planted'), script, () => {
 		assert.equal(busesOf(null).length, 1);
 		assert.equal(busesOf('debian:13').length, 0);
+		// Its account has the private folder a login makes, which the daemon asks for.
+		const runtime = boxIn(path.join(work, 'boxed')).runtime;
+		assert.match(runtime, /^\/run\/user\/\d+$/);
+		assert.match(fs.readFileSync(calls, 'utf8'), new RegExp(`install .*--mode=700.* ${runtime}\n`));
+		assert.equal(boxIn(path.join(work, 'boxed'), 'debian:13').runtime, null);
 	});
 }
 

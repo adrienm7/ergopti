@@ -166,7 +166,8 @@ const ACTIONS = {
 		);
 		if (files.length === 0) {
 			job.say(`No files were found with the provided path: ${input.path}`);
-			return missing === 'error' ? 1 : 0;
+			// A step this host left out may be the one that makes them: the job is told as partial.
+			return missing === 'error' && !job.isPartial ? 1 : 0;
 		}
 		const name = input.name ?? 'artifact';
 		storeArtifact(job.store, name, files, {

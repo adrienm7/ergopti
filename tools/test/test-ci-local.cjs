@@ -385,6 +385,36 @@ async function stepsNotHere(run) {
 		);
 	}
 
+	const needing = (name, script) => run(name, { steps: [{ name, run: `echo ${script}` }] });
+	for (const [script, need] of [
+		['run_uinput_roundtrip.lua', '/dev/uinput'],
+		['run_grab_race.lua', '/dev/uinput'],
+		['run_llm_ipv6_endpoints.py', '/proc/net/if_inet6'],
+		['run_http_literal_url_receipts.lua', '/proc/net/if_inet6']
+	])
+		assert.equal(
+			(await needing(script, script)).notHere.length,
+			fs.existsSync(need) ? 0 : 1,
+			script
+		);
+
+	const { GH_TOKEN } = process.env;
+	try {
+		process.env.GH_TOKEN = 'replaced-by-a-proxy';
+		const upload = {
+			uses: 'actions/upload-artifact@v4',
+			with: { path: 'absent', 'if-no-files-found': 'error' }
+		};
+		const left = await run('refused', { steps: [{ run: 'echo run_updater_live.sh' }, upload] });
+		assert.deepEqual([left.notHere.length, left.failed], [1, []]);
+		assert.equal((await run('unmade', { steps: [upload] })).failed.length, 1);
+		process.env.GH_TOKEN = 'gho_planted';
+		assert.equal((await needing('answered', 'run_changelog_live.lua')).notHere.length, 0);
+	} finally {
+		if (GH_TOKEN === undefined) delete process.env.GH_TOKEN;
+		else process.env.GH_TOKEN = GH_TOKEN;
+	}
+
 	// A container inherits the mode of the device: its user mounts nothing it may not open.
 	const isFuseOpen =
 		fs.existsSync('/dev/fuse') && (fs.statSync('/dev/fuse').mode & 0o006) === 0o006;

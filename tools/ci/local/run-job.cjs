@@ -53,12 +53,26 @@ function isOpenToAll(device) {
 	);
 }
 
+/** How GitHub begins every token it makes. */
+const GITHUB_TOKEN_SHAPE = /^(?:gh[a-z]|github_pat)_/;
+
 /** What a step needs that this host may lack: its trace in the script, a probe and the reason. */
 const HOST_NEEDS = [
 	{
-		trace: /\/dev\/uinput|modprobe uinput/,
+		trace: /\/dev\/uinput|modprobe uinput|run_uinput_roundtrip\.lua|run_grab_race\.lua/,
 		isHere: () => fs.existsSync('/dev/uinput'),
 		reason: 'the kernel of this host has no uinput module'
+	},
+	{
+		trace: /run_llm_ipv6_endpoints\.py|run_http_literal_url_receipts\.lua/,
+		isHere: () => fs.existsSync('/proc/net/if_inet6'),
+		reason: 'the kernel of this host has no IPv6'
+	},
+	{
+		// A host may hold a word its own proxy replaces: GitHub refuses it from a container.
+		trace: /run_changelog_live\.lua|run_updater_live\.sh/,
+		isHere: () => GITHUB_TOKEN_SHAPE.test(process.env.GH_TOKEN ?? ''),
+		reason: 'GitHub answers it only with a token, and GH_TOKEN holds none'
 	},
 	{
 		trace: /guidepup install orca|--reader=orca/,
@@ -149,6 +163,7 @@ function hostedVariables({ workspace, temporary }, { github, runner }, box) {
 		LANG: 'C.UTF-8',
 		LOGNAME: box.user,
 		USER: box.user,
+		...(box.runtime && { XDG_RUNTIME_DIR: box.runtime }),
 		RUNNER_ARCH: runner.arch,
 		RUNNER_OS: runner.os,
 		RUNNER_NAME: runner.name,
@@ -337,6 +352,7 @@ class JobRun {
 			...{ contexts: scope.contexts, folder, shelf, store, owner, workspace, run },
 			home: this.box.home,
 			user: this.box.user,
+			isPartial: this.notHere.length > 0,
 			asRoot: (command) => run(command, workspace, 'root'),
 			say: (line) => this.say(line),
 			onHost: (inJob) => {
