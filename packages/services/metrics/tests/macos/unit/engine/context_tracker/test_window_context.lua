@@ -110,13 +110,14 @@ helpers.describe("a window that is not read", function()
 	end)
 end)
 
-helpers.describe("window switches inside one application", function()
-	local function show(world, tracker, title, after_ms)
-		world.now_ms = world.now_ms + after_ms
-		world.window = window(title)
-		tracker.update_private_status()
-	end
+--- Puts a window in front some time after the former one.
+local function show(world, tracker, title, after_ms)
+	world.now_ms = world.now_ms + after_ms
+	world.window = window(title)
+	tracker.update_private_status()
+end
 
+helpers.describe("window switches inside one application", function()
 	helpers.it("records how long the former window was in front", function()
 		with_tracker(function(world, tracker)
 			world.state.active_app_name = "Safari"
@@ -155,6 +156,92 @@ helpers.describe("window switches inside one application", function()
 			world.window = window("Channel")
 			world.activate("Chat")
 			helpers.assert_eq(#world.rows, 0)
+		end)
+	end)
+end)
+
+helpers.describe("window titles nothing may be kept of", function()
+	helpers.it("keeps no title of a private window, coming or going", function()
+		with_tracker(function(world, tracker)
+			world.state.active_app_name, world.state.private_filter_enabled = "Safari", true
+			show(world, tracker, "News", 0)
+			show(world, tracker, "My bank — Private Browsing", 2000)
+			show(world, tracker, "Weather", 3000)
+			helpers.assert_eq(#world.rows, 1, "the private window's time is nobody's")
+			helpers.assert_eq(world.rows[1].prev_title, "News")
+			helpers.assert_nil(world.rows[1].next_title)
+			show(world, tracker, "News", 2000)
+			helpers.assert_eq(world.rows[2].prev_title, "Weather", "ordinary windows are recorded again")
+			helpers.assert_eq(world.rows[2].next_title, "News")
+		end)
+	end)
+
+	helpers.it("keeps the title of a private window once the user removes the filter", function()
+		with_tracker(function(world, tracker)
+			world.state.active_app_name, world.state.private_filter_enabled = "Safari", false
+			show(world, tracker, "My bank — Private Browsing", 0)
+			show(world, tracker, "News", 2000)
+			helpers.assert_eq(world.rows[1].prev_title, "My bank — Private Browsing")
+		end)
+	end)
+
+	helpers.it("keeps no title of an excluded application nor of a password field", function()
+		with_tracker(function(world, tracker)
+			world.state.active_app_name, world.state.active_app_bundle = "Diary", "id.Diary"
+			world.state.disabled_apps = { { bundleID = "id.Diary" } }
+			show(world, tracker, "Monday", 0)
+			show(world, tracker, "Tuesday", 2000)
+			world.state.disabled_apps = {}
+			world.state.secure_field_filter_enabled, world.state.is_secure_field = true, true
+			show(world, tracker, "Wednesday", 2000)
+			helpers.assert_eq(#world.rows, 0)
+		end)
+	end)
+end)
+
+helpers.describe("an excluded application", function()
+	local function spend(world, tracker, name, after_ms)
+		world.now_ms = world.now_ms + after_ms
+		world.window = window(name)
+		tracker.app_watcher_cb(name, 1, world.app(name))
+	end
+
+	helpers.it("keeps neither its time nor its name", function()
+		with_tracker(function(world, tracker)
+			world.state.disabled_apps = { { bundleID = "id.Diary" }, { appPath = "/Applications/Vault.app" } }
+			spend(world, tracker, "Mail", 0)
+			spend(world, tracker, "Diary", 2000)
+			spend(world, tracker, "Vault", 3000)
+			spend(world, tracker, "Mail", 4000)
+			spend(world, tracker, "Chat", 1000)
+			helpers.assert_eq(#world.switches, 2)
+			helpers.assert_eq(world.switches[1][1], "Mail")
+			helpers.assert_nil(world.switches[1][2], "the application entered is not named")
+			helpers.assert_eq(world.switches[1][3], 2000, "the time before it is kept")
+			helpers.assert_eq(world.switches[2][2], "Chat")
+			helpers.assert_eq(world.switches[2][3], 1000)
+		end)
+	end)
+
+	helpers.it("is neither shown while open nor stored at midnight or at the stop", function()
+		with_tracker(function(world, tracker)
+			world.state.disabled_apps = { { bundleID = "id.Diary" } }
+			spend(world, tracker, "Diary", 0)
+			world.now_ms = world.now_ms + 48 * 3600 * 1000
+			helpers.assert_nil(tracker.get_active_app_snapshot())
+			helpers.assert_eq(tracker.split_active_app_at_midnight("2026-01-01"), false)
+			helpers.assert_eq(tracker.close_active_app(), false)
+			helpers.assert_eq(#world.switches, 0)
+		end)
+	end)
+
+	helpers.it("counts the system's password dialogs among them", function()
+		with_tracker(function(world, tracker)
+			world.state.system_auth_filter_enabled = true
+			world.window = window("Sign in")
+			tracker.app_watcher_cb("SecurityAgent", 1, world.app("SecurityAgent", 42, "com.apple.SecurityAgent"))
+			spend(world, tracker, "Mail", 2000)
+			helpers.assert_eq(#world.switches, 0)
 		end)
 	end)
 end)

@@ -1,0 +1,3 @@
+Nouveau dans cette version :
+• Plusieurs claviers, plusieurs langues : Une liste de claviers, chacun avec sa disposition et ses langues, et un glissé pour passer de l’un à l’autre.
+• Faire sa propre disposition : Une fenêtre modifie une disposition touche par touche, et en importe de presque tous les formats.

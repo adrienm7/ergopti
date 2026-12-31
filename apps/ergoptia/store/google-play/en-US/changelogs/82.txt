@@ -1,5 +1,0 @@
-New in this version:
-• Several keyboards, several languages: A list of keyboards, each with its layout and its languages, and one slide to go from one to another.
-• Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step.
-• Letters as loops around a circle: The finger leaves a circle, turns around it and comes back: a letter is written.
-• Typing statistics: The speed and the mistakes are measured, on the device only.

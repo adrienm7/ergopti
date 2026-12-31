@@ -47,7 +47,7 @@
 			"category": "typing",
 			"importance": 2,
 			"since": {
-				"android": "0.50.0"
+				"android": "0.51.0"
 			},
 			"covers": {
 				"phone": ["keyboardTold", "keyboardByApp"]

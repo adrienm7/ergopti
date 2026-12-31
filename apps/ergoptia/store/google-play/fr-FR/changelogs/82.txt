@@ -1,4 +1,0 @@
-Nouveau dans cette version :
-• Plusieurs claviers, plusieurs langues : Une liste de claviers, chacun avec sa disposition et ses langues, et un glissé pour passer de l’un à l’autre.
-• Effacer mot par mot : Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas.
-• Des lettres en boucles autour d’un cercle : Le doigt quitte un cercle, tourne autour et revient : une lettre s’écrit.

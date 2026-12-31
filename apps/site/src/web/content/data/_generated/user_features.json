@@ -400,7 +400,7 @@
 			"category": "typing",
 			"importance": 2,
 			"since": {
-				"android": "0.50.0"
+				"android": "0.51.0"
 			},
 			"page": null,
 			"picture": null,
@@ -12174,7 +12174,7 @@
 			"importance": 2,
 			"since": {
 				"computers": "1.0.10",
-				"android": "0.50.0"
+				"android": "0.51.0"
 			},
 			"page": "lab",
 			"picture": null,
@@ -16935,9 +16935,15 @@
 			"family": "android",
 			"versions": [
 				{
-					"version": "0.50.0",
+					"version": "0.51.0",
 					"features": [
 						"several-keyboards",
+						"layout-lab"
+					]
+				},
+				{
+					"version": "0.50.0",
+					"features": [
 						"erase-by-words",
 						"finger-loops",
 						"field-keys",
@@ -16955,7 +16961,6 @@
 						"typing-statistics",
 						"private-statistics",
 						"speed-display",
-						"layout-lab",
 						"unfolded-screen",
 						"phone-home-row",
 						"phone-physical-shortcuts",

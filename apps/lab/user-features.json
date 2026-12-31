@@ -7,7 +7,7 @@
 			"importance": 2,
 			"since": {
 				"computers": "1.0.10",
-				"android": "0.50.0"
+				"android": "0.51.0"
 			},
 			"systems": {
 				"android": "done",

@@ -18,6 +18,7 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 const { shared } = require('../../../lib/paths.cjs');
 const { withMutant } = require('../../support/mutant-sandbox.cjs');
+const { loadSearchStatus } = require('../../support/search-status-page.cjs');
 const { Document, dispatch, plain } = require('../support/mutation-user-workflows-document.cjs');
 
 const readUi = (name) => fs.readFileSync(shared('ui', ...name.split('/')), 'utf8');
@@ -63,12 +64,14 @@ function loadPage() {
 	});
 	sandbox.window = sandbox;
 	const context = vm.createContext(sandbox);
+	const endPauses = loadSearchStatus(context);
 	for (const file of ['host_bridge.js', 'learned_words/script.js'])
 		vm.runInContext(readUi(file), context, { filename: file });
 	const byId = (id) => document.getElementById(id);
 	const page = {
 		document,
 		timers,
+		endPauses,
 		byId,
 		take: () => messages.splice(0),
 		receive(extra) {
@@ -241,6 +244,24 @@ test('a file is asked for, and only what it brought is told', () => {
 	assert.equal(page.byId('status').textContent, 'learned_words.import_newer');
 	page.receive({ state: 'loading' });
 	assert.equal(page.byId('import').disabled, true);
+});
+
+test('a search says its counts in a status line, once the typing stops', () => {
+	const page = openPage({ never: ['truc'] });
+	const found = page.byId('found');
+	page.type('search', 'wib');
+	assert.equal(found.textContent, '', 'said now, the field that takes the focus would hide it');
+	assert.equal(page.endPauses(), 1);
+	assert.equal(found.textContent, 'words: 1');
+	page.type('search', 'truc');
+	page.endPauses();
+	assert.equal(found.textContent, 'words: 0 · never: 1');
+	page.receive();
+	assert.equal(page.endPauses(), 0, 'a change of the host has its own notice');
+	const silenced = (
+		readUi('learned_words/index.html').match(/<[^>]*aria-live[^>]*>/g) || []
+	).filter((tag) => !/role="(status|alert|log)"/.test(tag));
+	assert.deepEqual(silenced, [], 'Orca drops what a live heading says when anything else changes');
 });
 
 test('the words never proposed have their list, searched too, and a way back', () => {

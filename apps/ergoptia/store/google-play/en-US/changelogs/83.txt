@@ -1,0 +1,3 @@
+New in this version:
+• Several keyboards, several languages: A list of keyboards, each with its layout and its languages, and one slide to go from one to another.
+• Make a layout of your own: A window edits a layout key by key, and brings in one of almost any format.
