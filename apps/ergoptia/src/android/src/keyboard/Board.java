@@ -86,7 +86,7 @@ final class Board {
 	/** Puts the row of digits under all the others, so that the letters come up to the thumbs. */
 	void sinkDigits() {
 		boolean digits = false;
-		for (Key k : keys) digits |= first(k) && (k.code.equals("Digit5") || k.code.equals("5"));
+		for (Key k : keys) digits |= first(k) && ("Digit5".equals(k.code) || "5".equals(k.code));
 		if (!digits) return;
 		for (Key k : keys) k.y += first(k) ? height() - 1 : -1;
 	}

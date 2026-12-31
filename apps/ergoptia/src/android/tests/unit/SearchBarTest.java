@@ -164,6 +164,23 @@ public class SearchBarTest extends Bench {
 		Assert.assertFalse(v.signs);
 	}
 
+	/** Digits asked for under the letters and hidden besides: the keys beside the letters begin the first row, without a code. */
+	@Test
+	@org.robolectric.annotation.Config(qualifiers = "w392dp-h880dp-night-440dpi")
+	public void noDigitsToPutBelow() throws Exception {
+		bar(0);
+		Store.prefs(k)
+			.edit()
+			.putBoolean(KeyboardView.DIGITS_BELOW, true)
+			.putBoolean("digitsFold", false)
+			.putString("edgeFold", "keyboard")
+			.commit();
+		org.robolectric.shadows.ShadowLooper.idleMainLooper();
+		lay();
+		write("un livre ");
+		eq("un livre ");
+	}
+
 	/** The bar and the digits under the letters: every key and every button answers where it is drawn. */
 	@Test
 	@org.robolectric.annotation.Config(qualifiers = "w392dp-h880dp-night-440dpi")
