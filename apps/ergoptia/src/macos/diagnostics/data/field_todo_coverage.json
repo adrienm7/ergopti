@@ -1574,6 +1574,24 @@
 			"title": "Start with the launcher stopped",
 			"checks": [],
 			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_release_stage",
+			"title": "The release stage and the layout bundle",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_shell_scripts",
+			"title": "The shell scripts under the bash of macOS",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_override_file",
+			"title": "A damaged hotstring override file",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
 		}
 	]
 }

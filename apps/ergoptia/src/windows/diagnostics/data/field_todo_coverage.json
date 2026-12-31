@@ -1221,6 +1221,48 @@
 			"title": "A former settings folder that cannot be removed",
 			"checks": [],
 			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_keyboard_library",
+			"title": "The rebuilt keyboard library",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_encryptor_old",
+			"title": "A file sealed by a former Encryptor",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_metrics_walker",
+			"title": "Statistics pages, layouts and linked folders",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_diagnostics",
+			"title": "The diagnostic with a linked logs folder",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_menu_twins",
+			"title": "Two menu rows with one caption",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_ai_pages",
+			"title": "The AI pages of the menu",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_powershell_repairs",
+			"title": "An update and a download with exceptions to the proxy",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
 		}
 	]
 }

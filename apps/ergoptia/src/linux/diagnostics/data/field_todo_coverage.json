@@ -744,6 +744,18 @@
 			"title": "An update on an unusual file system",
 			"checks": [],
 			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_installer",
+			"title": "The installer on real distributions",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_updater_native",
+			"title": "The native checks of the updater and the network",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
 		}
 	]
 }

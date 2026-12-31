@@ -469,6 +469,8 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: mutation_notices --> **What the app says when something fails:** with the AI off, each gray row gives its reason; make `config.toml` read-only and choose a model: a notice says it was not saved; cut the network during a word download: the next language still comes; a workflow whose step fails ends.
 - [ ] <!-- field-point: mutation_hook_restart --> **CapsWord and digits over a lost keyboard:** unplug the keyboard while CapsWord is on, or while a digit is held, and plug it back: Caps Lock is off, no digit repeats and the driver still answers.
 - [ ] <!-- field-point: mutation_plain_file_system --> **An update on an unusual file system:** install an update with the application on a file system without `O_TMPFILE` (NFS, FAT): it is published whole ([page](docs/plans/mutation-lots/outside_lots_c.md)).
+- [ ] <!-- field-point: mutation_installer --> **The installer on real distributions:** install, update and uninstall on Debian, Fedora and Arch; the GNOME extension and the keyboard layout come and go with it; press Ctrl+C during the layout install, then log out during an uninstall: the system is whole; folders with rights 700 keep them; without `HOME`, and with a bash older than 4.4, it says why it stops.
+- [ ] <!-- field-point: mutation_updater_native --> **The native checks of the updater and the network:** run `run-linux-updater-temp-native`, `run-linux-updater-archive-native`, `run-linux-managed-http-native`, `run-linux-nix-native` and `run-linux-portable-network-native` of `tools/test`: each passes.
 
 ## Layout matrix plan (code work)
 

@@ -568,6 +568,9 @@ Hands needed:
 - [ ] <!-- field-point: mutation_test_runners --> **The test runners on this system:** `npm run test:ci-readers`; `node tools/test/run-macos-swift-launcher.cjs`; the Lua suite once; the screen reader walk with VoiceOver; the 148 mutants of the Go helpers only macOS can judge.
 - [ ] <!-- field-point: mutation_notices --> **What the app says when something fails:** write `x = [` as a line of `config.toml`, change a setting: the other lines stay; delete an MLX model that is in use: the title does not say « Deleted »; with the AI off, each gray row gives its reason; make `config.toml` read-only and choose a model: a notice says it was not saved; a workflow whose step fails ends.
 - [ ] <!-- field-point: mutation_start_no_launcher --> **Start with the launcher stopped:** the app starts without remapping, keeps its menu and says so once ([page](docs/plans/mutation-lots/entry-points.md)).
+- [ ] <!-- field-point: mutation_release_stage --> **The release stage and the layout bundle:** run `tools/test/macos-layout-bundle-native.cjs`, then the release stage with the real `codesign`, `ditto`, `plutil` and `stat`: an altered application is refused; stage an update on an exFAT or a network volume: it ends or says why.
+- [ ] <!-- field-point: mutation_shell_scripts --> **The shell scripts under the bash of macOS:** install the local AI, clone an application, then cancel each with Ctrl+C: nothing half written stays.
+- [ ] <!-- field-point: mutation_override_file --> **A damaged hotstring override file:** write `foo = 1 [` as a line of the file: the lines after it still load, and one notice names it.
 
 ## Layout matrix plan (code work)
 
