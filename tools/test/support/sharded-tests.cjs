@@ -29,14 +29,17 @@ const os = require('node:os');
 // More processes than this only starve the suite's other checks.
 const MAX_SHARDS = 3;
 const SHARD_FLAG = '--shard=';
-// The largest check still passes with 150. One that needs more keeps what it should free.
+// The largest check holds 60 at most. One that needs more keeps what it should free.
 const SHARD_HEAP_MB = 256;
+// Code compiled in the background keeps the page it comes from: a hundred pages waited
+// for their turn and filled the heap, and a busy processor made it overflow (2026-12-31).
+const OWN_THREAD_COMPILER = '--no-concurrent-recompilation';
 
 /** Runs one shard of a file in a process of its own and resolves to the tests it passed. */
 function startShard(file, shard) {
 	return new Promise((resolve, reject) => {
 		const child = fork(file, [`${SHARD_FLAG}${shard}`], {
-			execArgv: [`--max-old-space-size=${SHARD_HEAP_MB}`]
+			execArgv: [`--max-old-space-size=${SHARD_HEAP_MB}`, OWN_THREAD_COMPILER]
 		});
 		let passed = 0;
 		child.on('message', (count) => (passed = count));
@@ -88,4 +91,4 @@ function createShardedTests(file) {
 	};
 }
 
-module.exports = { SHARD_HEAP_MB, createShardedTests };
+module.exports = { OWN_THREAD_COMPILER, SHARD_HEAP_MB, createShardedTests };
