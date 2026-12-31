@@ -45,7 +45,7 @@ const shared = (...file) =>
 	);
 const REFUSE = shared('catalog', 'common', 'texts.json').clips.refuse;
 /** How long the keyboard stays closed, and what each step waits for. */
-const STEPS = shared('tests', 'common', 'unit', 'capture_offered.json');
+const STEPS = shared('tests', 'android', 'unit', 'capture_offered.json');
 /** The permission that reads pictures has this name since Android 13. */
 const IMAGES_SINCE = 33; // system-api: Build.VERSION_CODES.TIRAMISU, the first with READ_MEDIA_IMAGES
 

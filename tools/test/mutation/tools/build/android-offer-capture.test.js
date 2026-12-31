@@ -24,7 +24,7 @@ import { scriptedPhone } from './lib/scripted-phone.js';
 /** What the scenario reads of the keyboard: its texts, and its own steps. */
 const SHARED = [
 	['catalog', 'common', 'texts.json'],
-	['tests', 'common', 'unit', 'capture_offered.json']
+	['tests', 'android', 'unit', 'capture_offered.json']
 ];
 const CROSS = 'Ne plus proposer';
 const node = (name, says, app, [left, top, right, bottom]) =>
