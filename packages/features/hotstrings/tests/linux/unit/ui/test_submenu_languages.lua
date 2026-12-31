@@ -341,20 +341,6 @@ helpers.describe("dictionary group and ports (linux)", function()
 			"dictionary_set", { require("settings.engine.keys").LEAF.DISABLED_APPS, { "x" } })
 	end)
 
-	helpers.it("hands the model rows the languages written, the models kept and their sizes", function()
-		World.run(function(world) world.dictionary.next_word = { "fr" } end, function(world)
-			local given = ports(world, "dictionary_next_word")
-			helpers.assert_eq({ given.available, given.languages, given.next_word }, { { "fr" }, { "fr" }, { "fr" } })
-			local asked = Owners.calls(world, "model_sizes")[1]
-			helpers.assert_eq(asked[1], require("core.fs.engine.paths").shared("dictionary/data"))
-			helpers.assert_true(rawequal(asked[2], require("core.fs.adapters.file_system").read))
-			helpers.assert_eq({ given.model_bytes("fr"), given.model_bytes("en") }, { 2400001, nil })
-			helpers.assert_eq(given.label("fr"), FRENCH)
-		end)
-		writes(function(world) return ports(world, "dictionary_next_word").set_next_word({}) end,
-			"dictionary_set", { require("settings.engine.keys").LEAF.NEXT_WORD, {} })
-	end)
-
 	helpers.it("keeps the context's feature rows, commands and readers in its group", function()
 		World.run(function(world)
 			world.ctx.feature_rows = { ["context.path"] = function() return { label = "context feature" } end }
@@ -368,5 +354,21 @@ helpers.describe("dictionary group and ports (linux)", function()
 			helpers.assert_true(find(rows, "context feature") ~= nil, World.text(rows))
 			helpers.assert_eq(at(rows, "context.row").checked, true)
 		end)
+	end)
+end)
+
+helpers.describe("dictionary next-word rows and ports (linux)", function()
+	helpers.it("hands the model rows the languages written, the models kept and their sizes", function()
+		World.run(function(world) world.dictionary.next_word = { "fr" } end, function(world)
+			local given = ports(world, "dictionary_next_word")
+			helpers.assert_eq({ given.available, given.languages, given.next_word }, { { "fr" }, { "fr" }, { "fr" } })
+			local asked = Owners.calls(world, "model_sizes")[1]
+			helpers.assert_eq(asked[1], require("core.fs.engine.paths").shared("dictionary/data"))
+			helpers.assert_true(rawequal(asked[2], require("core.fs.adapters.file_system").read))
+			helpers.assert_eq({ given.model_bytes("fr"), given.model_bytes("en") }, { 2400001, nil })
+			helpers.assert_eq(given.label("fr"), FRENCH)
+		end)
+		writes(function(world) return ports(world, "dictionary_next_word").set_next_word({}) end,
+			"dictionary_set", { require("settings.engine.keys").LEAF.NEXT_WORD, {} })
 	end)
 end)
