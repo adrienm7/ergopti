@@ -27,17 +27,7 @@ extension KeyboardView {
 
 	// ======= Places =======
 
-	func middle(_ key: Key) -> CGPoint {
-		let frame = frame(key)
-		return CGPoint(x: frame.midX, y: frame.midY)
-	}
-
-	private func half(_ key: Key) -> CGFloat { min(frame(key).width, frame(key).height) / 2 }
-
-	/// The radius of the circle where a finger rests between two loops.
-	func rest(_ key: Key) -> CGFloat { half(key) * CGFloat(model.settings.number("loopRest")) / 100 }
-
-	private func area(_ key: Key) -> Area {
+	func area(_ key: Key) -> Area {
 		let frame = frame(key)
 		return Area(left: Float(frame.minX), top: Float(frame.minY), width: Float(frame.width), height: Float(frame.height))
 	}
@@ -128,8 +118,8 @@ extension KeyboardView {
 	}
 
 	private func drawLoops(_ key: Key, _ big: BigKeys, ink: Tone, quiet: Tone) {
-		guard let face = big.face(center: SIMD2(middle(key)), half: Float(half(key)), rest: Float(rest(key))), let value = model.value(key)
-		else { return }
+		let area = area(key)
+		guard let face = big.face(center: area.middle, half: area.half, rest: model.loopRest(in: area)), let value = model.value(key) else { return }
 		let lines = UIBezierPath(
 			arcCenter: CGPoint(face.center), radius: CGFloat(face.rest), startAngle: 0, endAngle: 2 * .pi, clockwise: true)
 		for line in face.lines {
@@ -159,26 +149,24 @@ extension KeyboardView {
 
 	/// What the fingers draw, and the letters that a long press tells apart.
 	func drawFingers() {
-		for line in fingers.ink { drawTrace(line) }
+		for line in fingers.ink { drawTrace(line.map { CGPoint($0) }) }
 		for finger in fingers.all {
-			if !finger.line.isEmpty { drawTrace(finger.line) }
+			if !finger.line.isEmpty { drawTrace(finger.line.map { CGPoint($0) }) }
 			if !finger.letters.isEmpty { drawLetters(finger) }
 		}
 	}
 
-	private func drawLetters(_ finger: BigFingers.Finger) {
-		let list = fingers.list(finger)
+	private func drawLetters(_ finger: BigFingers<UITouch>.Finger) {
+		let (list, over) = (CGRect(fingers.list(finger)), CGFloat(BigFingers<UITouch>.over))
+		let width = list.width / CGFloat(finger.letters.count)
 		UIColor(look.palette.ink).setFill()
 		UIBezierPath(roundedRect: list, cornerRadius: Size.bubbleCorner).fill()
 		for (i, letter) in finger.letters.enumerated() {
-			let cell = CGRect(
-				x: list.minX + CGFloat(i) * BigFingers.cell.width, y: list.minY, width: BigFingers.cell.width, height: list.height)
+			let cell = CGRect(x: list.minX + CGFloat(i) * width, y: list.minY, width: width, height: list.height)
 			let isChosen = i == finger.chosen
 			if isChosen {
 				UIColor(look.palette.key).setFill()
-				UIBezierPath(
-					roundedRect: cell.insetBy(dx: BigFingers.over, dy: BigFingers.over), cornerRadius: Size.bubbleCorner - BigFingers.over
-				).fill()
+				UIBezierPath(roundedRect: cell.insetBy(dx: over, dy: over), cornerRadius: Size.bubbleCorner - over).fill()
 			}
 			let ink = isChosen ? look.palette.ink : look.palette.inkOnInk
 			drawText(letter, CGPoint(x: cell.midX, y: cell.midY), Size.bubbleText, cell.width - Size.margin, ink)

@@ -11,9 +11,9 @@ public struct Area: Sendable {
 		(self.left, self.top, self.width, self.height) = (left, top, width, height)
 	}
 
-	var middle: SIMD2<Float> { SIMD2(left + width / 2, top + height / 2) }
+	public var middle: SIMD2<Float> { SIMD2(left + width / 2, top + height / 2) }
 	/// The radius of a circle inside it.
-	var half: Float { min(width, height) / 2 }
+	public var half: Float { min(width, height) / 2 }
 }
 
 /// A board of few big keys, each with a letter in its middle and others at its sides. It comes with a layout, whose codes

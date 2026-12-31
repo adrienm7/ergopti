@@ -889,6 +889,9 @@ public final class KeyboardModel {
 		used()
 	}
 
+	/// The radius of the circle where a finger rests between two loops.
+	public func loopRest(in area: Area) -> Float { area.half * Float(settings.number("loopRest")) / 100 }
+
 	/// The keys that fingers pressed together make one signal.
 	public func press(together keys: [Key]) {
 		big?.together(keys.compactMap { value($0) })

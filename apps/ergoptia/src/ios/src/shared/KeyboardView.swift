@@ -136,7 +136,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	weak var delegate: KeyboardViewDelegate?
 	let model: KeyboardModel
 	/// The fingers on big keys, which follow rules of their own.
-	private(set) lazy var fingers = BigFingers(self)
+	private(set) lazy var fingers = BigFingers<UITouch>(self, cursorStep: Float(KeyboardView.cursorStep))
 	private var presses: [UITouch: Press] = [:]
 	private var order: [UITouch] = []
 	private var timers: [UITouch: Timer] = [:]
@@ -708,7 +708,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			moment = touch.timestamp
 			let point = touch.location(in: self)
 			guard let key = key(at: point) else { continue }
-			if model.big != nil, fingers.land(touch, key, point) {
+			if model.big != nil, fingers.land(touch, key, SIMD2(point), time: touch.timestamp) {
 				delegate?.keyboardViewFeels(self, .key)
 				continue
 			}
@@ -842,7 +842,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
 			moment = touch.timestamp
-			if !fingers.move(touch, event) { track(touch, event) }
+			if !fingers.move(touch, (event?.coalescedTouches(for: touch) ?? [touch]).map { SIMD2($0.location(in: self)) }) { track(touch, event) }
 		}
 	}
 
@@ -925,7 +925,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
 			moment = touch.timestamp
-			if fingers.lift(touch) { continue }
+			if fingers.lift(touch, SIMD2(touch.location(in: self)), time: touch.timestamp) { continue }
 			// Where it leaves is part of what it did: a slow phone gives no move for the end of a quick slide.
 			track(touch, event)
 			guard group.contains(touch) else {
