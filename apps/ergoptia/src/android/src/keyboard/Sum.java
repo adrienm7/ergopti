@@ -37,7 +37,7 @@ final class Sum {
 		// « x » is a times sign between numbers only, and what follows a letter is no sum: « f(2) = », « max2+1 = ».
 		if (from > 0 && Character.isLetterOrDigit(t.charAt(from - 1))) return null;
 		StringBuilder b = new StringBuilder();
-		for (char x : sum.toCharArray()) if (!Character.isWhitespace(x) && !Character.isSpaceChar(x)) b.append(x);
+		for (char x : sum.toCharArray()) if (!Character.isSpaceChar(x)) b.append(x);
 		boolean comma = b.indexOf(",") >= 0,
 			point = b.indexOf(".") >= 0;
 		// Both: one of them parts the thousands, and nothing says which.
@@ -66,12 +66,7 @@ final class Sum {
 	}
 
 	private static boolean belongs(char x) {
-		return (
-			(x >= '0' && x <= '9') ||
-			".,()% ".indexOf(x) >= 0 ||
-			SIGNS.indexOf(x) >= 0 ||
-			(Character.isSpaceChar(x) && x != '\n')
-		);
+		return (x >= '0' && x <= '9') || ".,()%".indexOf(x) >= 0 || SIGNS.indexOf(x) >= 0 || Character.isSpaceChar(x);
 	}
 
 	private char sign() {

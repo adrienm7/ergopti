@@ -15,7 +15,8 @@
 ---    code gets none, because the word goes on.
 --- 2. The space is the driver's, so a sign that sticks to the word takes it back,
 ---    and Space typed next does not add a second one.
---- 3. French leaves a space before ! ? ; : and »: there it stays.
+--- 3. French leaves a space before ! ? ; : and », in Canada before : and » alone:
+---    there it stays. The typography of each language says so.
 --- 4. Terminals and code editors get none: the dictionary's list names them, and an
 ---    unknown application is taken for one of them.
 --- 5. The characters are data, read once by the driver that turns the setting on.
@@ -31,6 +32,7 @@ M.TAKE_BACK = "take_back"
 M.SWALLOW   = "swallow"
 
 local DATA_PATH = "hotstrings/data/magic_key_space.json"
+local TYPOGRAPHY_PATH = "hotstrings/data/typography.json"
 local CODE_APPS_PATH = "dictionary/data/excluded_apps.json"
 
 -- One UTF-8 code point.
@@ -50,22 +52,41 @@ local SETS = { "blanks", "word_goes_on", "sticks", "no_break", "spaced_signs" }
 -- ===========================
 -- ===========================
 
+--- The signs each language parts from the word before them, as its typography says.
+--- @param profiles table The `languages` of the decoded typography.json.
+--- @return table parted Language code -> set of signs.
+local function parted_signs(profiles)
+	if type(profiles) ~= "table" or next(profiles) == nil then
+		error("automatic_space: the typography of the languages is missing", 3)
+	end
+	local parted = {}
+	for language, profile in pairs(profiles) do
+		if type(profile) ~= "table" or type(profile.sign_spaces) ~= "table" or type(profile.quote_space) ~= "string"
+			or type(profile.quote_close) ~= "string" then
+			error("automatic_space: the typography of " .. tostring(language) .. " is malformed", 3)
+		end
+		parted[language] = {}
+		for sign in pairs(profile.sign_spaces) do parted[language][sign] = true end
+		if profile.quote_space ~= "" then parted[language][profile.quote_close] = true end
+	end
+	return parted
+end
+
 --- Validates the decoded magic_key_space.json and indexes its characters.
 --- @param data table Decoded common/hotstrings/data/magic_key_space.json.
+--- @param profiles table The `languages` of the decoded common/hotstrings/data/typography.json.
 --- @param is_code_app function (identity) -> boolean: a terminal or a code editor.
 --- @return table rules
-function M.new(data, is_code_app)
+function M.new(data, profiles, is_code_app)
 	if type(data) ~= "table" then error("automatic_space: the shared data is missing", 2) end
 	if type(is_code_app) ~= "function" then error("automatic_space: the code applications are missing", 2) end
-	local rules = { is_code_app = is_code_app }
+	local rules = { is_code_app = is_code_app, parted = parted_signs(profiles) }
 	for _, name in ipairs({ "space", "quote" }) do
 		if type(data[name]) ~= "string" or data[name]:match(FIRST_CODEPOINT .. "$") == nil then
 			error("automatic_space: " .. name .. " must be one character", 2)
 		end
 		rules[name] = data[name]
 	end
-	if type(data.spaced_language) ~= "string" then error("automatic_space: spaced_language is missing", 2) end
-	rules.spaced_language = data.spaced_language
 	for _, name in ipairs(SETS) do
 		if type(data[name]) ~= "string" or data[name] == "" then
 			error("automatic_space: " .. name .. " must list characters", 2)
@@ -81,7 +102,7 @@ end
 --- @param platform string "macos" or "linux".
 --- @return table rules
 function M.open(read_json, platform)
-	return M.new(read_json(DATA_PATH), SecureApps.matcher(read_json(CODE_APPS_PATH), platform))
+	return M.new(read_json(DATA_PATH), read_json(TYPOGRAPHY_PATH).languages, SecureApps.matcher(read_json(CODE_APPS_PATH), platform))
 end
 
 
@@ -120,7 +141,7 @@ function M:next(char, before, language)
 	end
 	local first = char:match(FIRST_CODEPOINT)
 	if first ~= nil and self.no_break[first] then return M.TAKE_BACK end
-	if self.sticks[char] or (language ~= self.spaced_language and self.spaced_signs[char]) then return M.TAKE_BACK end
+	if self.sticks[char] or (self.spaced_signs[char] and not self.parted[language][char]) then return M.TAKE_BACK end
 	return M.KEEP
 end
 

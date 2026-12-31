@@ -185,40 +185,20 @@ test('a focused key the drawing kept shows its magnifier again', (t) => {
 // ===== Measures =====
 // ====================
 
-// The ink of a text in 100 px: as unlike above and below, and as unlike by text, as real glyphs.
-const INK = { ascent: 61, descent: 13 };
-// A mark's ink is short and all above the middle: its bottom is above it too.
-const MARK_INK = { ascent: 70, descent: -50 };
-const MARKS = ['^', '¨'];
-const inkOf = (text) => (MARKS.includes(text) ? MARK_INK : INK);
 /** A font whose letters are all this wide, in hundredths of an em. */
 const fontOf =
 	(letter) =>
-	({ text, baseline }) => ({
-		ascent: inkOf(text).ascent + text.codePointAt(0) / 50 + (baseline === 'middle' ? 0 : 30),
-		descent: inkOf(text).descent,
-		width: letter * text.length
-	});
+	({ text }) => ({ width: letter * text.length });
 const FAMILY = '"Page Font", sans-serif';
 
-/** The board the renderer draws when it is given the ink and widths of this font. */
+/** The board the renderer draws when it is given the widths of this font. */
 function expected(board, root, letter) {
-	const font = fontOf(letter);
 	const wide = (estimate) => (text) => Math.max(estimate(text), (letter * text.length) / 100);
 	const svg = root.querySelector('svg');
 	return parsed(
 		renderSvg(board.view(), {
 			id: svg.querySelector('desc').id.slice(0, -'-instructions'.length),
-			look: root.dataset.look,
 			focusId: 'Backquote',
-			ink(text) {
-				const { ascent, descent, width } = font({ text, baseline: 'middle' });
-				return {
-					centre: (ascent - descent) / 200,
-					height: (ascent + descent) / 100,
-					width: width / 100
-				};
-			},
 			width: ({ kind, text }) => (kind === 'caption' ? wide(textEms)(text) : null),
 			actionLegend: (action, box, unit, sign) =>
 				renderActionLegend(action, box, unit, sign, wide(wordEms))
@@ -234,36 +214,26 @@ const WORDS = {
 	}
 };
 
-for (const look of ['contrast', 'classic'])
-	for (const [font, letter] of [
-		['wide', 140],
-		['narrow', 10]
-	])
-		test(`the ${look} look places and fits texts on the ink of a ${font} font`, (t) => {
-			const document = openPage(t);
-			document.measure = fontOf(letter);
-			document.computed = (_, name) => (name === '--keyviz-font' ? ` ${FAMILY} ` : '');
-			const board = mountKeyviz(document.createElement('div'), {
-				model: AZERTY,
-				geometry: ISO,
-				look,
-				options: WORDS
-			});
-			const root = board.element;
-			const marks = root.querySelectorAll('.keyviz-stack-mark').map((mark) => mark.textContent);
-			assert.deepEqual(
-				marks,
-				look === 'classic' ? ['^', '¨'] : [],
-				'the marks are told by their ink'
-			);
-			assert.equal(root.querySelector('.keyviz-board').innerHTML, expected(board, root, letter));
-			const asked = document.measured;
-			assert.ok(asked.every(({ baseline }) => baseline === 'middle'));
-			const fonts = new Set(asked.map(({ font: used }) => used));
-			const words = `600 100px ${FAMILY}`;
-			const pairs = `500 100px ${FAMILY}`;
-			assert.deepEqual([...fonts].sort(), look === 'classic' ? [pairs, words] : [words]);
+for (const [font, letter] of [
+	['wide', 140],
+	['narrow', 10]
+])
+	test(`a board fits its texts to the widths of a ${font} font`, (t) => {
+		const document = openPage(t);
+		document.measure = fontOf(letter);
+		document.computed = (_, name) => (name === '--keyviz-font' ? ` ${FAMILY} ` : '');
+		const board = mountKeyviz(document.createElement('div'), {
+			model: AZERTY,
+			geometry: ISO,
+			options: WORDS
 		});
+		const root = board.element;
+		assert.equal(root.querySelector('.keyviz-board').innerHTML, expected(board, root, letter));
+		const asked = document.measured;
+		const fonts = new Set(asked.map(({ font: used }) => used));
+		const words = `600 100px ${FAMILY}`;
+		assert.deepEqual([...fonts].sort(), [words]);
+	});
 
 test('the font is the one of the root, and a text is measured once in each', (t) => {
 	const document = openPage(t);

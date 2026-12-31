@@ -124,7 +124,7 @@ for (const [id, [preset_values, usual, choices]] of Object.entries(LIMITS))
 				...(label_prefix && { label_prefix })
 			}))
 		);
-		const message = `clipboard.${id}: the presets and the default are those of clipboard.json`;
+		const message = `clipboard.${id}: the presets are those of clipboard.json, and the default is one of them`;
 		for (const wrong of [
 			{ preset_values: [...preset_values, 9999999] },
 			{ default: 3 },

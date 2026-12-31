@@ -124,7 +124,7 @@ final class Figures {
 
 	/** The day so many days ago. */
 	private Stats.Day back(int n) {
-		return n < days.length && days[n] != null ? days[n] : NOTHING;
+		return days[n] != null ? days[n] : NOTHING;
 	}
 
 	private Stats.Day last(int n, int skip) {
@@ -408,7 +408,7 @@ final class Figures {
 				if (of[m] == null) of[m] = new Stats.Day();
 				of[m].add(back(i));
 			}
-			for (int i = 0; i < MONTHS; i++) v[i] = of[i] == null ? null : usable(of[i]);
+			for (int i = 0; i < MONTHS; i++) v[i] = usable(of[i]);
 		} else {
 			v = new Object[period];
 			for (int i = 0; i < period; i++) v[i] = usable(back(period - 1 - i));

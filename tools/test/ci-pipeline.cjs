@@ -52,21 +52,13 @@
 const fs = require('fs');
 const path = require('path');
 const { deepFreeze, memoizeBySource } = require('../lib/drivers/script-source.cjs');
-const {
-	fail,
-	indentOf,
-	inlineActions,
-	isComment,
-	trimTrailing
-} = require('./lib/ci-pipeline-actions.cjs');
+const { LOCAL_CALL, inlineActions } = require('./lib/ci-pipeline-actions.cjs');
 const { WORKFLOWS: CALLED_BESIDE } = require('./lib/ci-beside-jobs.cjs');
+const { fail, indentOf, isComment, trimTrailing } = require('./lib/workflow_lines.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ENTRY_REL = '.github/workflows/ci.yml';
 
-// A local reusable-workflow call; remote `owner/repo/...@ref` calls are not
-// part of this repository's pipeline.
-const LOCAL_CALL = /^\s+uses:\s*['"]?\.\/(\.github\/workflows\/[A-Za-z0-9._-]+\.ya?ml)['"]?\s*$/gm;
 const JOB_KEY = /^ {2}([A-Za-z0-9_][A-Za-z0-9_-]*):\s*(?:#.*)?$/;
 // The only key spelling field(), needsOf() and stepField() read: plain, one per
 // line. A quoted, complex or flow-mapped key would be invisible to them.

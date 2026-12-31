@@ -99,12 +99,24 @@ helpers.describe("number row: a digit let go by a callback", function()
 		end)
 	end)
 
-	helpers.it("ends the capture when its own release then finds the row gone", function()
+	helpers.it("goes up once when its own release lets every key go, and types again", function()
 		local session
 		Rows.session({ start = { onPhysical = function(_, _, _, value) if value == 0 then session.hook.release_remapped() end end } }, function(s)
 			session = s
 			s.type({ 2, 1 }, { 2, 0 })
-			assert_eq({ s.wire, s.hook.isRunning() }, { { "42:1", "2:1", "42:0", "2:0" }, false })
+			assert_eq({ s.wire, s.hook.isRunning() }, { { "42:1", "2:1", "42:0", "2:0" }, true })
+			s.type({ 2, 1 }, { 2, 0 })
+			assert_eq(s.written(5), { "2:1", "2:0" }, "the next press of the digit is not swallowed")
+		end)
+	end)
+
+	helpers.it("ends the capture when that release leaves the digit owed", function()
+		local session
+		Rows.session({ start = { onPhysical = function(_, _, _, value) if value == 0 then session.hook.release_remapped() end end } }, function(s, rows)
+			session = s
+			rows.on.close = function() return false end
+			s.type({ 2, 1 }, { 2, 0 })
+			assert_eq(s.hook.isRunning(), false)
 		end)
 	end)
 end)

@@ -157,7 +157,7 @@ final class ThemePages {
 
 	private String copied() {
 		ClipData c = board().getPrimaryClip();
-		CharSequence s = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).coerceToText(ui.a);
+		CharSequence s = c == null ? null : c.getItemAt(0).coerceToText(ui.a);
 		return s == null ? "" : s.toString();
 	}
 }

@@ -21,7 +21,14 @@ import { SOURCES } from './lib/fakes.js';
 
 const FILE = path.join(SOURCES, 'render.cjs');
 const SIZE = { width: 3, height: 2 };
-const PICTURE = { file: '/fake/picture.png', size: SIZE, maxBytes: 8 };
+const PICTURE = {
+	language: 'xx',
+	file: '/fake/picture.png',
+	source: 'the/source.png',
+	size: SIZE,
+	maxBytes: 8
+};
+const SECOND = { language: 'yy', file: '/fake/second.png', source: 'the/second.png' };
 const MISFITS = path.join(SOURCES, 'misfits.js');
 
 /**
@@ -51,8 +58,9 @@ function load({ main = false, chromium, drawn = null, fail } = {}) {
 		[['tools', 'site-seo', 'seo.config.json'].join('/')]: { repository: 'https://forge.test/r' },
 		'./page.cjs': {
 			SIZE,
-			pageHtml: async () => {
+			pageHtml: async (language) => {
 				if (fail) throw fail;
+				log.push(['html', language]);
 				return '<html>';
 			},
 			sourceDigest: (html) => `digest of ${html}`
@@ -60,7 +68,7 @@ function load({ main = false, chromium, drawn = null, fail } = {}) {
 		'./pictures.cjs': { withDigest: (png, digest) => Buffer.from(`${png}|${digest.slice(0, 1)}`) },
 		'./published.cjs': {
 			PICTURE,
-			SOURCE: 'the/source.png',
+			PICTURES: [PICTURE, SECOND],
 			writePages: () => log.push(['pages'])
 		},
 		playwright: { chromium }
@@ -224,6 +232,7 @@ test('a picture that does not fit or weighs too much is refused', async () => {
 });
 
 const OK = ['log', '[OK] the/source.png: 3 x 2, 5 bytes.'];
+const SECOND_OK = ['log', '[OK] the/second.png: 3 x 2, 5 bytes.'];
 const UPLOAD = [
 	'log',
 	`[TO DO] The picture changed. Once it is merged, upload it to GitHub by hand:
@@ -252,20 +261,24 @@ async function runMain(drawn) {
 
 test('run as a script, a first picture is written with its pages and the upload reminder', async () => {
 	assert.deepEqual(await runMain(null), [
+		['html', 'xx'],
+		['html', 'yy'],
 		['exists', PICTURE.file],
 		['write', PICTURE.file, 'png|d'],
-		['pages'],
 		OK,
+		['write', SECOND.file, 'png|d'],
+		SECOND_OK,
+		['pages'],
 		UPLOAD
 	]);
 });
 
 test('an unchanged picture asks for no upload, a changed one does', async () => {
 	const same = await runMain(Buffer.from('png|d'));
-	assert.deepEqual(same.slice(-2), [['pages'], OK]);
-	assert.deepEqual(same[1], ['read', PICTURE.file]);
+	assert.deepEqual(same.slice(-2), [SECOND_OK, ['pages']]);
+	assert.ok(same.some(([did, file]) => did === 'read' && file === PICTURE.file));
 	const other = await runMain(Buffer.from('old'));
-	assert.deepEqual(other.slice(-2), [OK, UPLOAD]);
+	assert.deepEqual(other.slice(-2), [['pages'], UPLOAD]);
 });
 
 test('a failure prints its message and exits 1', async () => {

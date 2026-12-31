@@ -196,7 +196,7 @@ seconds after the start (`Downloads.LISTENS_AFTER`).
 the keyboard of this source (`tests/pictures/Pictures.java`). Run it when the look changes;
 it fails when the keyboard no longer does what a caption of the site says.
 
-`.github/workflows/android-emulator.yml` types on emulated phones, from the oldest Android the app accepts to the newest.
+`.github/workflows/android-emulator.yml` types on emulated phones, from the oldest Android the app accepts to the newest; its input `systems` tries fewer of them again after a repair.
 `tests/device` is a probe that runs inside the keyboard's process: `tools/type-on-systems.cjs` asks it for the insets,
 the views and the places of the keys, with gestures and with three buttons, upright and on the side, and fails when a key
 lies under the bar of Android. `tools/restore-backup.cjs` has Android back the keyboard up, installs it anew and reads

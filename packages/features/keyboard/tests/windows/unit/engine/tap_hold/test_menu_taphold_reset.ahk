@@ -45,6 +45,7 @@ _THME_ResetStepsBody(Seams, Lines, TargetPath) {
 	_THME_AssertReset(Lines, 1, 1, 1, 1, All, "")
 	_THMG_AssertLogged(Lines, "INFO|TapHoldMenu|Resetting all tap-hold overrides from defaults (script='" . A_ScriptName
 		. "', pid=" . DriverPid . ").")
+	AssertEqual(0, _THME_Unsaved.Length)
 	for Row in [
 		[1, 0, 1, Ask, "Authorization before deleting '" . TargetPath . "' was refused. Reset was not applied."],
 		[1, Boom, 1, Ask, "Authorization before deleting '" . TargetPath . "' failed: boom. Reset was not applied."],
@@ -57,6 +58,7 @@ _THME_ResetStepsBody(Seams, Lines, TargetPath) {
 		_THME_AssertReset(Lines, Row[1], Row[2], Row[3], false, Row[4], Row[5])
 		AssertEqual(0, _ConfigWriteLeaseCurrent(TargetPath) is Object ? 1 : 0, "the file is free again")
 	}
+	AssertEqual(4, _THME_Unsaved.Length, "a file left as it was is told; a done reset is not said unsaved")
 }
 Test("tap-hold reset: each step that fails stops it and is told", () => _THME_In(_THME_ResetStepsBody))
 

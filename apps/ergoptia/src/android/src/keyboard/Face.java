@@ -175,22 +175,13 @@ final class Face {
 	float figure(String v, String unit, float x, float y, float size, float max) {
 		float small = Math.max(SMALL, size * .32f),
 			wide = width(v, size, BOLD),
-			beside = unit.isEmpty() ? 0 : width(unit, small, MEDIUM) + 5;
-		if (wide + beside > max && !unit.isEmpty()) {
+			beside = width(unit, small, MEDIUM) + 5;
+		if (wide + beside > max) {
 			size = Math.max(size * .7f, (size * (max - beside)) / wide);
 			wide = width(v, size, BOLD);
 		}
 		wide = text(v, x, y, size, t.ink, BOLD, START, max);
-		if (!unit.isEmpty() && max - wide > 3 * LEAST) text(
-			unit,
-			x + wide + 5,
-			y,
-			small,
-			t.dim,
-			MEDIUM,
-			START,
-			max - wide - 5
-		);
+		if (max - wide > 3 * LEAST) text(unit, x + wide + 5, y, small, t.dim, MEDIUM, START, max - wide - 5);
 		return wide;
 	}
 
@@ -304,7 +295,6 @@ final class Face {
 			py = qy;
 			last = i;
 		}
-		if (last < 0) return;
 		Path under = new Path(p);
 		under.lineTo(px, y + high);
 		under.lineTo(first, y + high);
@@ -413,7 +403,7 @@ final class Face {
 	/** What is written on a mark mixed into the tile, and how much of it the letter still reads on. */
 	void key(String s, float x, float y, float wide, float high, int fill) {
 		tile(x, y, wide, high, wide * .24f, fill);
-		if (s == null || s.trim().isEmpty()) return;
+		if (s.trim().isEmpty()) return;
 		float size = Math.min(16, high * .5f);
 		text(s, x + wide / 2, y + high / 2 + size * .36f, size, Tones.on(fill), BOLD, CENTER, wide - 2);
 	}

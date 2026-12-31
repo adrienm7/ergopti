@@ -33,10 +33,8 @@ final class Tones {
 		t.tile = Palette.mix(near, ink, Shared.Widgets.TONES_TILE);
 		t.track = Palette.mix(near, ink, Shared.Widgets.TONES_TRACK);
 		int least = 100;
-		while (
-				least >= Shared.Widgets.TONES_OPACITY_STEP &&
-				t.reads(end, least - Shared.Widgets.TONES_OPACITY_STEP, Palette.TEXT, false)
-			)
+		// It ends before 0: no color reads over a white and a black wallpaper.
+		while (t.reads(end, least - Shared.Widgets.TONES_OPACITY_STEP, Palette.TEXT, false))
 			least -= Shared.Widgets.TONES_OPACITY_STEP;
 		t.opacity = 100 - Math.round(((100 - least) * transparency) / (float) 100);
 		t.ink = t.shade(ink, end, Palette.TEXT);

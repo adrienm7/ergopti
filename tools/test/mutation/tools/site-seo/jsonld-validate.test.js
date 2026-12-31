@@ -66,9 +66,8 @@ test('validate: every required property of every type', () => {
 		'Person name',
 		'WebSite name url',
 		'Dataset name description',
-		'Article headline author dateModified',
-		'TechArticle headline author dateModified',
-		'BlogPosting headline author dateModified',
+		'Article headline author',
+		'TechArticle headline author',
 		'DefinedTermSet name hasDefinedTerm',
 		'DefinedTerm name description',
 		'Offer price priceCurrency'
@@ -92,6 +91,18 @@ test('validate: every required property of every type', () => {
 			type
 		);
 	}
+});
+
+test('validate: an article has no date, another page may', () => {
+	const dates = ['datePublished', 'dateModified', 'dateCreated'];
+	for (const type of ['Article', 'TechArticle', 'BlogPosting', 'NewsArticle'])
+		for (const date of dates)
+			assert.deepEqual(
+				problems({ '@type': type, headline: 'h', author: 'a', [date]: undefined }),
+				[`$ (${type}): ${date} dates an article`],
+				type
+			);
+	assert.deepEqual(problems({ '@type': 'WebPage', dateModified: '2026' }), []);
 });
 
 test('validate: references, nesting and paths', () => {

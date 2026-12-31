@@ -98,28 +98,44 @@ function driverGroups(lane) {
 }
 
 /**
- * The Unit row of one runnable test file, or null for a Lua integration test.
+ * The Unit row of one listed test file, or null for a Lua integration test.
  * @param {string} lane windows, macos or linux.
- * @param {string} file Repo-relative runnable test.
+ * @param {string} listed The file as a --files list spells it (listedPath).
  * @param {object[]} groups The lane's groups (driverGroups).
  * @returns {string|null}
  */
-function rowOf(lane, file, groups) {
+function rowOfListed(lane, listed, groups) {
 	if (lane === 'windows') {
-		const relative = runnerPath(file)
-			.slice((APP + '/windows/tests/').length)
-			.toLowerCase();
+		const relative = listed.toLowerCase();
 		const group = groups.find((candidate) => candidate.pattern.test(relative));
 		if (!group) throw new Error('No test category declares ' + relative + '.');
 		return group.name;
 	}
-	const relative = runnerPath(file).slice((APP + '/' + lane + '/').length);
 	const group = groups.find(
 		(candidate) =>
 			candidate.prefixes.length === 0 ||
-			candidate.prefixes.some((prefix) => relative.startsWith(prefix))
+			candidate.prefixes.some((prefix) => listed.startsWith(prefix))
 	);
 	return group.name === LUA_INTEGRATION_GROUP ? null : group.name;
+}
+
+/** The Unit row of one runnable test file, named from the root of the repository. */
+function rowOf(lane, file, groups) {
+	return rowOfListed(lane, listedPath(lane, file), groups);
+}
+
+/**
+ * The listed files one row runs. A runner keeps its group before it reads the list, and
+ * the Lua ones refuse a file of another group; a distribution runs every group.
+ * @param {string} lane
+ * @param {string} row
+ * @param {string[]} files Listed test files.
+ * @param {object[]} [groups]
+ * @returns {string[]}
+ */
+function filesOfRow(lane, row, files, groups = driverGroups(lane)) {
+	if (!groups.some((group) => group.name === row)) return files;
+	return files.filter((file) => rowOfListed(lane, file, groups) === row);
 }
 
 /**
@@ -318,6 +334,12 @@ function readInput(lane, text) {
 	if (value.whole.some((row) => !value.rows.includes(row)))
 		throw new Error('The Unit scope runs a row whole that it leaves out.');
 	value.files.forEach(refuseForeignFile);
+	const groups = driverGroups(lane);
+	const isRun = (file) =>
+		value.rows.some((row) => filesOfRow(lane, row, [file], groups).length > 0);
+	const lost = value.files.find((file) => !isRun(file));
+	if (lost !== undefined)
+		throw new Error('No Unit row of the scope runs the listed file ' + lost + '.');
 	return value;
 }
 
@@ -343,11 +365,14 @@ function rowDecision(lane, row, text, listFile) {
 		};
 	if (scope.whole.includes(row))
 		return { run: true, files: '', reason: 'the complete ' + row + ' group runs' };
-	fs.writeFileSync(listFile, scope.files.join('\n') + '\n');
+	const files = filesOfRow(lane, row, scope.files);
+	// Without a list the runner takes the complete group: the plan did not ask for it.
+	if (files.length === 0) throw new Error('The Unit scope lists no file for the row ' + row + '.');
+	fs.writeFileSync(listFile, files.join('\n') + '\n');
 	return {
 		run: true,
 		files: listFile,
-		reason: 'the change impact plan runs ' + scope.files.length + ' listed test file(s) in ' + row
+		reason: 'the change impact plan runs ' + files.length + ' listed test file(s) in ' + row
 	};
 }
 
@@ -377,6 +402,7 @@ module.exports = {
 	parseLuaGroups,
 	driverGroups,
 	rowOf,
+	filesOfRow,
 	allRows,
 	distroRows,
 	everyRow,

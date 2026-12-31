@@ -469,4 +469,20 @@ public class DictationTest extends Bench {
 			Assert.assertFalse(v.listening);
 		}
 	}
+
+	/** An engine that answers after its end writes nothing; one whose service fails is asked for an ordinary session. */
+	@Test
+	public void afterItsEndAndAfterAFailure() throws Exception {
+		listen();
+		SpeechTest.ear().triggerOnError(SpeechRecognizer.ERROR_SERVER);
+		ShadowLooper.idleMainLooper();
+		Assert.assertTrue(v.listening);
+		Assert.assertFalse(isLong(SpeechTest.ear().getLastRecognizerIntent()));
+		((Dictee) (Object) ear()).stop();
+		ear().onSegmentResults(SpeechTest.said("trop tard"));
+		ear().onEndOfSegmentedSession();
+		ShadowLooper.idleMainLooper();
+		eq("");
+		Assert.assertFalse(bar(), bar().contains("Rien entendu"));
+	}
 }

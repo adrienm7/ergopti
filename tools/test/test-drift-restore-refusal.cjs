@@ -19,6 +19,8 @@ for (const mode of [
 	'healthy-read-only',
 	'drift',
 	'single-drift',
+	'settled-drift',
+	'in-order-drift',
 	'write',
 	'unlink',
 	'read',
@@ -38,6 +40,14 @@ for (const mode of [
 	let exitCode = 0;
 	let escaped;
 	const exitSignal = {};
+	const generate = () => {
+		generated = true;
+		if (!mode.startsWith('healthy')) {
+			const written = mode === 'single-drift' ? outputs.slice(-1) : outputs;
+			for (const rel of written) files.set(path.join(root, rel), Buffer.from('generated'));
+		}
+		if (mode === 'generator-write') throw new Error('original generator failure');
+	};
 	const io = {
 		existsSync: (file) => files.has(file),
 		readFileSync(file) {
@@ -60,6 +70,7 @@ for (const mode of [
 		__dirname,
 		console: { log: (line) => diagnostics.push(line), error: (line) => diagnostics.push(line) },
 		process: {
+			argv: mode === 'in-order-drift' ? ['--in-order'] : [],
 			exit(code) {
 				exitCode = code;
 				throw exitSignal;
@@ -72,12 +83,18 @@ for (const mode of [
 			if (name === '../build/run-generator.cjs')
 				return {
 					runGenerator() {
-						generated = true;
-						if (!mode.startsWith('healthy')) {
-							const written = mode === 'single-drift' ? outputs.slice(-1) : outputs;
-							for (const rel of written) files.set(path.join(root, rel), Buffer.from('generated'));
-						}
-						if (mode === 'generator-write') throw new Error('original generator failure');
+						assert.notEqual(mode, 'settled-drift', 'a proved run is not repeated');
+						generate();
+					}
+				};
+			// A run of all at once writes the stale outputs too: they are still drift.
+			if (name === '../build/settle-generators.cjs')
+				return {
+					settleGenerators() {
+						assert.notEqual(mode, 'in-order-drift', 'asked for the declared order');
+						if (mode !== 'settled-drift') return false;
+						generate();
+						return true;
 					}
 				};
 			throw new Error(`Unexpected boundary: ${name}`);

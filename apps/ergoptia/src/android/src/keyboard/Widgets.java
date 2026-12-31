@@ -314,7 +314,7 @@ final class Widgets {
 			v.setOnClickPendingIntent(R.id.widget_root, asks(c, DAY, ""));
 			return;
 		}
-		if (acts == null || !state.equals(Figures.READY)) {
+		if (acts == null) {
 			v.setOnClickPendingIntent(R.id.widget_root, opens(c, o, d));
 			return;
 		}
@@ -381,7 +381,7 @@ final class Widgets {
 		return PendingIntent.getActivity(c, 0, new Intent(c, Practice.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), NONE);
 	}
 
-	private static PendingIntent shortcut(Context c, String id) {
+	static PendingIntent shortcut(Context c, String id) {
 		if (id.equals("dictation")) return pad(c, Notepad.DICTATE);
 		if (id.equals("clips")) return page(c, Reglages.CLIPS);
 		if (id.equals("exercise")) return practice(c);
@@ -390,7 +390,7 @@ final class Widgets {
 	}
 
 	/** The page of the settings where a tip is tried. */
-	private static int tried(String page) {
+	static int tried(String page) {
 		if (page.equals("typing")) return Reglages.TYPING;
 		if (page.equals("suggestions")) return Reglages.SUGGESTIONS;
 		if (page.equals("clipboard")) return Reglages.CLIPS;
@@ -399,7 +399,7 @@ final class Widgets {
 		throw new IllegalArgumentException("page " + page);
 	}
 
-	private static PendingIntent opens(Context c, Choice o, JSONObject d) {
+	static PendingIntent opens(Context c, Choice o, JSONObject d) {
 		String to = Shared.Widgets.WIDGETS_OPENS[index(o.widget)];
 		if (to.equals("stats")) return page(c, Reglages.STATS);
 		if (to.equals("layouts")) return page(c, Reglages.LAYOUTS);
@@ -435,8 +435,7 @@ final class Widgets {
 	static void previews(Context c, Figures f) {
 		if (Build.VERSION.SDK_INT < 35) return;
 		AppWidgetManager m = AppWidgetManager.getInstance(c);
-		Say say = Say.of(c);
-		String now = Palette.theme(c) + " " + say.locale + " " + VERSION;
+		String now = look(c);
 		SharedPreferences p = c.getSharedPreferences(SHOWN, Context.MODE_PRIVATE);
 		for (String widget : Shared.Widgets.WIDGETS_ID) {
 			if (now.equals(p.getString(widget, null)) || Shared.Widgets.WIDGETS_PRIVATE[index(widget)]) continue;
@@ -445,6 +444,11 @@ final class Widgets {
 			if (!given(m, receiver(c, widget), v)) return;
 			p.edit().putString(widget, now).apply();
 		}
+	}
+
+	/** What a preview depends on: it is given again once that changed. */
+	static String look(Context c) {
+		return Palette.theme(c) + " " + Say.of(c).locale + " " + VERSION;
 	}
 
 	/** Android 15 has the method; the library this app is compiled with stops at 14, so it is asked for by its name. */

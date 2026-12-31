@@ -5,7 +5,6 @@ import android.content.res.Resources;
 import android.icu.text.DateFormatSymbols;
 import android.icu.text.DateTimePatternGenerator;
 import android.icu.text.SimpleDateFormat;
-import java.io.IOException;
 import java.text.NumberFormat;
 import java.util.Arrays;
 import java.util.Date;
@@ -54,14 +53,10 @@ final class Say {
 		for (String[] same : SAME) if (code.equals(same[0])) code = same[1];
 		resources = c.getApplicationContext().getResources();
 		application = c.getPackageName();
-		try {
-			String[] blocks = Store.asset(c, FILE).split(BLOCK);
-			List<String> languages = Arrays.asList(blocks[0].split("\n"));
-			names = Arrays.asList(blocks[1].split("\n"));
-			texts = blocks[2 + languages.indexOf(languages.contains(code) ? code : OTHER)].split("\n");
-		} catch (IOException e) {
-			throw new IllegalStateException("texts of the widgets", e);
-		}
+		String[] blocks = Store.asset(c, FILE).split(BLOCK);
+		List<String> languages = Arrays.asList(blocks[0].split("\n"));
+		names = Arrays.asList(blocks[1].split("\n"));
+		texts = blocks[2 + languages.indexOf(languages.contains(code) ? code : OTHER)].split("\n");
 		if (texts.length != names.size()) throw new IllegalStateException(code + ": " + texts.length + " texts");
 	}
 
@@ -138,7 +133,7 @@ final class Say {
 	/** The name of a language in the language of the phone. */
 	String language(String code) {
 		String s = new Locale(code).getDisplayLanguage(locale);
-		return s.isEmpty() ? code : s.substring(0, 1).toUpperCase(locale) + s.substring(1);
+		return s.substring(0, 1).toUpperCase(locale) + s.substring(1);
 	}
 
 	/** Whether it is read from the right. */

@@ -49,22 +49,38 @@ global _MagicKeySpacePending := ""
 ; ===========================
 
 /**
+ * The signs each language parts from the word before them, as its typography says.
+ * @param {Map} Profiles The languages of the parsed typography.json.
+ * @returns {Map} Language code -> its signs, one after the other.
+ */
+_MagicKeySpace_PartedSigns(Profiles) {
+	Parted := Map()
+	for Language, Profile in Profiles {
+		Signs := Profile["quote_space"] == "" ? "" : Profile["quote_close"]
+		for Sign in Profile["sign_spaces"]
+			Signs .= Sign
+		Parted[Language] := Signs
+	}
+	return Parted
+}
+
+/**
  * Validates the parsed magic_key_space.json.
  * @param {Map} Data
+ * @param {Map} Profiles The languages of the parsed typography.json.
  * @param {Func} IsCodeAppFn (Exe) => Boolean: a terminal or a code editor.
  * @returns {Object} The rule's characters, by the names of the data, and IsCodeApp.
  */
-MagicKeySpace_New(Data, IsCodeAppFn) {
-	if !(Data is Map) || !HasMethod(IsCodeAppFn, "Call")
+MagicKeySpace_New(Data, Profiles, IsCodeAppFn) {
+	if !(Data is Map) || !(Profiles is Map) || !HasMethod(IsCodeAppFn, "Call")
 		throw ValueError("magic_key_space: the shared data is missing.")
-	for Name in ["space", "quote", "blanks", "word_goes_on", "sticks", "no_break", "spaced_signs", "spaced_language"] {
+	for Name in ["space", "quote", "blanks", "word_goes_on", "sticks", "no_break", "spaced_signs"] {
 		if !(Data.Get(Name, 0) is String) || Data[Name] == ""
 			throw ValueError("magic_key_space: " . Name . " must list characters.")
 	}
 	return { Space: Data["space"], Quote: Data["quote"], NoneAfter: Data["blanks"] . Data["word_goes_on"],
 		Sticks: Data["sticks"], NoBreak: Data["no_break"], SpacedSigns: Data["spaced_signs"],
-		SpacedLanguage: Data["spaced_language"],
-		IsCodeApp: IsCodeAppFn }
+		Parted: _MagicKeySpace_PartedSigns(Profiles), IsCodeApp: IsCodeAppFn }
 }
 
 /**
@@ -98,7 +114,7 @@ MagicKeySpace_TakesBack(Rules, Char, Before, Language) {
 		return Mod(Quotes, 2) == 1
 	}
 	return InStr(Rules.NoBreak, SubStr(Char, 1, 1), true) || InStr(Rules.Sticks, Char, true)
-		|| (Language != Rules.SpacedLanguage && InStr(Rules.SpacedSigns, Char, true)) ? true : false
+		|| (InStr(Rules.SpacedSigns, Char, true) && !InStr(Rules.Parted[Language], Char, true)) ? true : false
 }
 
 ; The rule on the shipped characters and the dictionary's code applications, read once.
@@ -107,6 +123,7 @@ _MagicKeySpace_Rules() {
 	if !IsObject(_MagicKeySpaceRules)
 		_MagicKeySpaceRules := MagicKeySpace_New(
 			JsonParse(FileRead(_SharedDir . "\hotstrings\data\magic_key_space.json", "UTF-8")),
+			JsonParse(FileRead(_SharedDir . "\hotstrings\data\typography.json", "UTF-8"))["languages"],
 			Dictionary_ExcludedAppMatcher(_SharedDir . "\dictionary\data", "windows"))
 	return _MagicKeySpaceRules
 }

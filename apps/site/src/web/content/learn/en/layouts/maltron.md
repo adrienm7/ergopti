@@ -8,7 +8,7 @@ made_for: [en]
 summary: Maltron is an English layout from 1977, designed by Lillian Malt together with a curved keyboard in two halves. Its best-known choice is to put E, the most frequent letter, under the left thumb.
 description: Where the Maltron layout comes from, why its letter E sits under the left thumb, what it does well, what it costs, and the figures its designer published.
 related_terms: [thumb-cluster, home-row, same-finger-bigram, dvorak]
-related: [post:thumbs-that-type-letters, post:reproducing-lillian-malts-1977-tables]
+related: [article:thumbs-that-type-letters, article:reproducing-lillian-malts-1977-tables]
 sources:
   - title: Maltron History
     url: https://www.maltron.com/maltron-history.html

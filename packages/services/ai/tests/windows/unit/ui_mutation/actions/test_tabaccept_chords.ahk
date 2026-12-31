@@ -282,22 +282,28 @@ _TACC_TapWithoutSideAsksNothing() {
 Test("AI tab accept: a tap without a Shift side asks nothing (tabaccept-mutation)",
 	_TACC_With.Bind(_TACC_TapWithoutSideAsksNothing))
 
-; HotIf(text) and Hotkey(name, "On") both throw unless that exact criterion and
-; that exact variant were declared, so AutoHotkey itself names the live hotkeys.
+; Hotkey(name, "On") throws unless that exact variant exists under the selected criterion,
+; so AutoHotkey itself names the live hotkeys.
 _TACC_DeclaredHotkeys() {
+	Native := CreatedHotkeys.Prototype.GetOwnPropDesc("Create")
+	Created := []
+	Record(Group, Name, Handler) {
+		Native.Call.Call(Group, Name, Handler)
+		Created.Push({Name: Name, Criterion: Group.Criterion})
+	}
+	CreatedHotkeys.Prototype.DefineProp("Create", {Call: Record})
+	try TabAcceptHotkeys()
+	finally CreatedHotkeys.Prototype.DefineProp("Create", Native)
+	Names := ""
 	try {
-		for Row in [
-				['LLM_Menu_NavCycleChordIsOwned("Up")', "*SC148"],
-				['LLM_Menu_NavCycleChordIsOwned("Down")', "*SC150"],
-				['LLM_Menu_NavCycleChordIsOwned("Left")', "*SC14B"],
-				['LLM_Menu_NavCycleChordIsOwned("Right")', "*SC14D"],
-				['LLM_Menu_NavShiftTabIsOwned("LShift")', "<+SC00F"],
-				['LLM_Menu_NavShiftTabIsOwned("RShift")', ">+SC00F"]] {
-			HotIf(Row[1])
-			Hotkey(Row[2], "On")
-			_TACC_AssertMissingVariant("*SC147", Row[1])
+		for Row in Created {
+			Names .= Row.Name . " "
+			HotIf(Row.Criterion)
+			Hotkey(Row.Name, "On")
+			_TACC_AssertMissingVariant("*SC147", Row.Name)
 		}
 	} finally HotIf()
+	AssertEqual("*SC148 *SC150 *SC14B *SC14D <+SC00F >+SC00F ", Names, "one variant per arrow and Shift side")
 }
 
 _TACC_AssertMissingVariant(Name, Criterion) {

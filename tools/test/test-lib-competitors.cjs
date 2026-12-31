@@ -65,6 +65,14 @@ const feature = (key, extra) => ({
 	source: SITE,
 	...extra
 });
+/** Our own side of a feature, whose answer the files may not type. */
+const ours = (key, extra) => ({
+	key,
+	absent: true,
+	fact: `Lacks ${key}.`,
+	source: SITE,
+	...extra
+});
 const entry = (id, extra) => ({
 	id,
 	features: [],
@@ -151,12 +159,16 @@ refusedFiles(
 		[`${PACKAGES}/a`]: text(
 			[own('one', { features: [feature('x'), feature('y'), feature('x')] })],
 			{
-				ergopti: [feature('z'), feature('z')]
+				ergopti: [ours('z'), ours('z')]
 			}
 		)
 	},
 	`${at}ergopti feature « z » is listed twice`,
 	`${at}one feature « x » is listed twice`
+);
+refusedFiles(
+	{ [`${PACKAGES}/a`]: text([own('one')], { ergopti: [ours('z', { support: 'yes' })] }) },
+	/\/ergopti\/0: unknown key « support »/
 );
 const references = ['b', 'a', 'b'].map((page) => ({ label: 'Page', url: `${SITE}${page}` }));
 refusedFiles(
@@ -269,7 +281,7 @@ const files = load({
 				features: [feature('x', { support: 'no', version: 'Two 9', checked: '2026-01-01' })]
 			})
 		],
-		{ ergopti: [feature('y'), feature('x', { fact: 'We have x.' })] }
+		{ ergopti: [ours('y'), ours('x', { fact: 'We have x.' })] }
 	),
 	[`${PACKAGES}/b`]: text([own('three', { features: [feature('b')] })])
 });
@@ -295,14 +307,14 @@ const context = { version: 'Planted 2.1', checked: '2026-06-01' };
 assert.deepEqual(table.rows, [
 	{
 		key: 'x',
-		ergopti: feature('x', { fact: 'We have x.' }),
+		ergopti: ours('x', { fact: 'We have x.' }),
 		cells: [
 			feature('x', { support: 'no', version: 'Two 9', checked: '2026-01-01' }),
 			feature('x', context)
 		]
 	},
 	{ key: 'z', ergopti: null, cells: [null, feature('z', context)] },
-	{ key: 'y', ergopti: feature('y'), cells: [null, null] }
+	{ key: 'y', ergopti: ours('y'), cells: [null, null] }
 ]);
 for (const [change, said] of [
 	[{ modules: ['c'] }, /no competitors\.json for module « c »/],

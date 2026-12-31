@@ -5,6 +5,7 @@ locale: en
 title: What can a single key do on your computer?
 summary: 'Almost anything you do with a mouse today: snap a window, click, scroll, read a selection aloud, turn Wi-Fi off or put the computer to sleep. Your system has shortcuts for part of it. For the rest, a remapping tool such as Ergoptia ties an action to a key, a shortcut or a touchpad gesture.'
 description: 'Windows, mouse, sound, Wi-Fi, sleep: what one key can do on Windows, macOS and Linux, what each system does not allow, and how to choose the first ones.'
+category: input
 sources:
   - title: The actions of Ergoptia (catalog)
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/features/actions/catalog/common/actions.toml

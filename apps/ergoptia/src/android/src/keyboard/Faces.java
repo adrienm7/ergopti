@@ -236,7 +236,7 @@ final class Faces {
 		float y = f.head(icon, name(), "");
 		y += f.wrap(text, p, y + 18, 16, t.ink, Face.BOLD, w - 2 * p, 2) + 18;
 		if (!off) {
-			if (y + 14 < h - p) f.wrap(more, p, y, 12.5f, t.dim, Face.REGULAR, w - 2 * p, (int) ((h - p - y) / 16) + 1);
+			f.wrap(more, p, y, 12.5f, t.dim, Face.REGULAR, w - 2 * p, (int) ((h - p - y) / 16) + 1);
 			return;
 		}
 		float wide = Math.min(w - 2 * p, f.width(more, 13, Face.BOLD) + 32);
@@ -582,9 +582,8 @@ final class Faces {
 				now = text(v, 0, points),
 				before = say.get("text.before", "value", text(v, 1, points)),
 				change = v.isNull(2) ? "" : say.signed(v.getInt(2), !points);
-			int color = v.isNull(2) || v.getInt(2) == 0 ? t.ink : v.getInt(2) > 0 ? t.accentText : t.warm;
 			// A small text needs more contrast than the mark of a chart: a fall keeps the ink, its sign says it.
-			if (color == t.warm) color = t.ink;
+			int color = v.optInt(2) > 0 ? t.accentText : t.ink;
 			said(label + " : " + now);
 			said(before);
 			if (is("2x2")) {
@@ -794,14 +793,7 @@ final class Faces {
 				String v = l.at(code, level);
 				String s = v == null ? "" : l.show(v);
 				if (level == 0 && s.length() == 1) s = Hotstrings.upper(s);
-				if (at + unit <= x + wide + 1) f.key(
-					cap.text(l, code, s),
-					at + gap,
-					y + j * row + gap,
-					unit - 2 * gap,
-					row - 2 * gap,
-					cap.color(code)
-				);
+				f.key(cap.text(l, code, s), at + gap, y + j * row + gap, unit - 2 * gap, row - 2 * gap, cap.color(code));
 				at += unit;
 			}
 		}

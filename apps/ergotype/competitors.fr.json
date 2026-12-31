@@ -65,5 +65,7 @@
 	"{@trainer} runs in any browser on any system.": "{@trainer} fonctionne dans tous les navigateurs, sur tous les systèmes.",
 	"Focused n-gram drills.": "Des exercices ciblés sur des suites de lettres.",
 	"Simple, effective drills on frequent bigrams and trigrams with speed and accuracy gates.": "Des exercices simples et efficaces sur les bigrammes et trigrammes fréquents, avec des seuils de vitesse et de précision.",
-	"{@trainer} builds its drills from the project's corpora for the chosen layout.": "{@trainer} tire ses exercices des corpus du projet, pour la disposition choisie."
+	"{@trainer} builds its drills from the project's corpora for the chosen layout.": "{@trainer} tire ses exercices des corpus du projet, pour la disposition choisie.",
+	"Pairs of letters": "Paires de lettres",
+	"The last exercise only": "Le dernier exercice seulement"
 }

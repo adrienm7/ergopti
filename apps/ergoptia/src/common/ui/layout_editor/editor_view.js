@@ -6,17 +6,41 @@
  * DESCRIPTION:
  * What the editor page keeps or works out to draw itself again: what was typed
  * in the key editor and chosen to fill a layer, the level a layer holds, what a
- * dead key rule answers to and what one side of a difference types.
+ * dead key rule answers to, what one side of a difference types and the name of
+ * a key when no system is known.
  *
  * FEATURES & RATIONALE:
  * 1. The page redraws from the document alone, so what is chosen or typed and
  *    not applied lives here, one instance per mounted editor.
- * 2. The helpers are pure: the page passes what they read and how it names it.
+ * 2. The helpers that work something out are pure: the page passes what they
+ *    read and how it names it.
  * ==============================================================================
  */
 
 const LayoutEditorView = (function () {
 	'use strict';
+
+	// The fields a button of their panel applies: nothing else keeps what is typed there.
+	const APPLIED_FIELDS = [
+		'le-layer-id',
+		'le-magic-after',
+		'le-magic-types',
+		'le-magic-fallback',
+		'le-key-name',
+		'le-virtual-key',
+		'le-tap-text',
+		'le-threshold',
+		'le-win-flags',
+		'le-nls-function',
+		'le-mod-id',
+		'le-mod-keys',
+		'le-dead-id',
+		'le-dead-terminator',
+		'le-rule-input',
+		'le-rule-output'
+	]
+		.map((id) => `#${id}`)
+		.join(',');
 
 	/**
 	 * The usual level a layer of the document holds, or undefined. Matched by id:
@@ -60,8 +84,82 @@ const LayoutEditorView = (function () {
 	}
 
 	/**
+	 * The name a key is printed with; one that no system-free name covers (the Win
+	 * key) takes the name each system prints.
+	 * @param {string} code
+	 * @param {string[]} platforms - The systems to ask, none when one is known.
+	 * @param {function(string=): string} nameOn - The key's name on a system, or
+	 *   without one; the code when it has none.
+	 * @returns {string}
+	 */
+	function keyName(code, platforms, nameOn) {
+		const name = nameOn();
+		if (name !== code) return name;
+		const names = platforms.map(nameOn).filter((each) => each !== code);
+		return names.length ? [...new Set(names)].join(' / ') : code;
+	}
+
+	/**
+	 * What is typed in the panels' fields and not applied, over the redraws.
+	 * @returns {{holdTyped: Function, giveTyped: Function}}
+	 */
+	function typedFields() {
+		// The applied fields: what they were drawn with, and what was typed over it.
+		const typed = { of: [], drawn: new Map(), held: new Map() };
+
+		/**
+		 * Holds what is typed in the panels' fields before a redraw replaces them.
+		 * @param {Element} root - The editor.
+		 */
+		function holdTyped(root) {
+			for (const field of root.querySelectorAll(APPLIED_FIELDS)) {
+				// A field its panel added since: what it started with is not known.
+				if (!typed.drawn.has(field.id)) continue;
+				if (field.value === typed.drawn.get(field.id)) typed.held.delete(field.id);
+				else typed.held.set(field.id, field.value);
+			}
+		}
+
+		/**
+		 * Gives the redrawn fields what was typed in them.
+		 * @param {Element} root - The editor.
+		 * @param {Array<*>} of - Document and what is chosen in it: a change of one
+		 *   means the text was applied, or belongs to something else.
+		 */
+		function giveTyped(root, of) {
+			if (!of.every((part, index) => part === typed.of[index])) typed.held.clear();
+			typed.of = of;
+			typed.drawn.clear();
+			for (const field of root.querySelectorAll(APPLIED_FIELDS)) {
+				typed.drawn.set(field.id, field.value);
+				if (typed.held.has(field.id)) field.value = typed.held.get(field.id);
+			}
+		}
+
+		return { holdTyped, giveTyped };
+	}
+
+	/**
+	 * Calls back when an element's width changes, to the pixel, its first one
+	 * included; a change of height alone says nothing. Never called by a browser
+	 * without ResizeObserver.
+	 * @param {Element} element - The element watched.
+	 * @param {function(): void} changed - Called inside the observer: it must not write layout.
+	 */
+	function onWidthChange(element, changed) {
+		if (typeof ResizeObserver !== 'function') return;
+		let last = -1;
+		new ResizeObserver((entries) => {
+			const width = Math.round(entries[0].contentRect.width);
+			if (width === last) return;
+			last = width;
+			changed();
+		}).observe(element);
+	}
+
+	/**
 	 * What one mounted editor keeps over its redraws.
-	 * @returns {{keyDraft: Function, fillSelects: Function}}
+	 * @returns {{keyDraft: Function, fillSelects: Function, holdTyped: Function, giveTyped: Function}}
 	 */
 	function create() {
 		// The key editor last drawn: what it edits and how to read its fields.
@@ -73,8 +171,9 @@ const LayoutEditorView = (function () {
 		 * @param {Array<*>} of - Document, key, layer and platform edited: another
 		 *   one starts from its own mapping.
 		 * @returns {{kind: (string|undefined), keep: Function}} The kind left
-		 *   chosen, and keep(kindNow, area, fields), to call once the fields are
-		 *   drawn: it gives them back what they held.
+		 *   chosen, keep(kindNow, area, fields), to call once the fields are
+		 *   drawn: it gives them back what they held, and follow(next), which
+		 *   returns the next document and lets the draft go on in it.
 		 */
 		function keyDraft(of) {
 			const same = drawn && drawn.of.every((part, index) => part === of[index]);
@@ -97,6 +196,10 @@ const LayoutEditorView = (function () {
 						});
 					const values = () => controls().map((c) => (c.type === 'checkbox' ? c.checked : c.value));
 					drawn = { of, read: () => ({ kind: kindNow(), values: values() }) };
+				},
+				follow(next) {
+					drawn.of = [next, ...of.slice(1)];
+					return next;
 				}
 			};
 		}
@@ -124,8 +227,8 @@ const LayoutEditorView = (function () {
 			];
 		}
 
-		return { keyDraft, fillSelects };
+		return { keyDraft, fillSelects, ...typedFields() };
 	}
 
-	return { create, levelOf, ruleInput, typedMapping };
+	return { create, keyName, levelOf, onWidthChange, ruleInput, typedMapping };
 })();

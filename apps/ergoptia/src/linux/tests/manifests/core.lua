@@ -112,6 +112,7 @@ return {
 	"tests.unit.core.lifecycle.runtime.test_runtime_guard_contract",
 	"tests.unit.core.lifecycle.shutdown.test_coordinator_contract",
 	"tests.unit.core.lifecycle.shutdown.test_coordinator_waits",
+	"tests.unit.core.lifecycle.shutdown.test_e2e_child_runtime_folder",
 	"tests.unit.core.lifecycle.shutdown.test_quit_request_contract",
 	"tests.unit.core.lifecycle.shutdown.test_session_lock_contract",
 	"tests.unit.core.lifecycle.shutdown.test_signal_handlers_contract",

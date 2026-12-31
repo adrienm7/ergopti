@@ -89,7 +89,7 @@ final class Vault {
 	/** Writes these copies in place of the others; none leaves no file. The log says nothing of what they hold. */
 	void write(List<Clips.Clip> l) {
 		if (l.isEmpty()) {
-			if (file.exists() && !file.delete()) Log.w("Clavier", "sensitive copies not deleted");
+			Store.drop(file);
 			return;
 		}
 		File part = new File(file.getPath() + ".part");

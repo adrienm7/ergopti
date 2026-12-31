@@ -5,6 +5,7 @@ locale: en
 title: Should you move from Kanata to Ergoptia?
 summary: Often not. Kanata changes any key and allows as many layers as you want. Ergoptia sets the keys around the letters, puts modifiers on the home row and has one navigation layer. It suits people who use Kanata for Caps Lock, Space, the thumbs or the home row.
 description: 'Kanata or Ergoptia: what Ergoptia can take over from a .kbd file, what it cannot, and who should keep Kanata.'
+category: input
 sources:
   - title: Import remaps from Kanata
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/kanata.md

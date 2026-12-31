@@ -92,14 +92,17 @@ end
 --- lacks is a broken index and raises rather than rendering a raw code.
 --- @param locale string Locale code, e.g. "fr".
 --- @param locale_table table The driver's _generated.locale_table rows.
+--- @param variants table|nil Its _generated.locale_variants rows, as M.name.
 --- @return string E.g. "🇫🇷 Français".
-function M.label(locale, locale_table)
-	for _, row in ipairs(locale_table or {}) do
-		if row.code == locale then
-			if type(row.flag) ~= "string" or row.flag == "" or type(row.name) ~= "string" then
-				error(string.format("[hotstrings.engine.languages] locale '%s' has no flag or name", tostring(locale)))
+function M.label(locale, locale_table, variants)
+	for _, rows in ipairs({ locale_table or {}, variants or {} }) do
+		for _, row in ipairs(rows) do
+			if row.code == locale then
+				if type(row.flag) ~= "string" or row.flag == "" or type(row.name) ~= "string" then
+					error(string.format("[hotstrings.engine.languages] locale '%s' has no flag or name", tostring(locale)))
+				end
+				return row.flag .. " " .. row.name
 			end
-			return row.flag .. " " .. row.name
 		end
 	end
 	error(string.format("[hotstrings.engine.languages] language pack names unknown locale '%s'", tostring(locale)))
@@ -109,14 +112,18 @@ end
 --- names it inside a sentence).
 --- @param locale string Locale code, e.g. "en".
 --- @param locale_table table The driver's _generated.locale_table rows.
+--- @param variants table|nil Its _generated.locale_variants rows, where the user says how
+---   they write (« Français (Canada) »).
 --- @return string E.g. "English".
-function M.name(locale, locale_table)
-	for _, row in ipairs(locale_table or {}) do
-		if row.code == locale then
-			if type(row.name) ~= "string" or row.name == "" then
-				error(string.format("[hotstrings.engine.languages] locale '%s' has no name", tostring(locale)))
+function M.name(locale, locale_table, variants)
+	for _, rows in ipairs({ locale_table or {}, variants or {} }) do
+		for _, row in ipairs(rows) do
+			if row.code == locale then
+				if type(row.name) ~= "string" or row.name == "" then
+					error(string.format("[hotstrings.engine.languages] locale '%s' has no name", tostring(locale)))
+				end
+				return row.name
 			end
-			return row.name
 		end
 	end
 	error(string.format("[hotstrings.engine.languages] the locale table names no language '%s'", tostring(locale)))
