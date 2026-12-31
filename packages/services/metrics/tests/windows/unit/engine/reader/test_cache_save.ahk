@@ -190,6 +190,8 @@ _KCS_MovedLedger(Home) {
 	AssertEqual("0 5 " . Refused, _KCS_Save(Home) . " " . ReaderHome_Said(Home), "what cannot be compared is not recorded")
 	FileAppend("more", Home.Ledger)
 	Check("1 5 KLR cache saved in Nms", 10)
+	; The file now has these bytes, but the store never read them.
+	Check("0 5 " . Refused, 14)
 	FileDelete(Home.Ledger)
 	Check("0 5 " . Refused, 10)
 	Home.Snapshots := Map("other", Consumed)

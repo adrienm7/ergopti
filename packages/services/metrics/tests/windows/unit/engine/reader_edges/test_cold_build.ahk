@@ -143,3 +143,34 @@ _RQC_Stops(Home) {
 		AssertEqual(Stop[2], _RQC_Stop(Home, Stop[1]*), "stop " . A_Index)
 }
 Test("Reader build: a build that stops says where and closes its store (reader-build-stops)", ReaderLedger_Build.Bind(_RQC_Stops))
+
+; A file replaced while it was read is read once more, in a new store. Any other
+; refused read is not: it would only be refused again.
+_RQC_Replaced(Home) {
+	; Answers 77 for the first store and 78 for the second; the read of the first Refusals ones is refused with Why.
+	Build(Why, Refusals) {
+		Opened := 76, Reads := 0
+		Load(This, Db, Path, &Offset, &Snapshot) {
+			Reads += 1
+			if Reads <= Refusals {
+				Snapshot := Why
+				return false
+			}
+			Offset := 5, Snapshot := Map("of", Path)
+			return true
+		}
+		return _RQC_Stop(Home, KLR_OpenCandidate, () => ++Opened, KLR_ExecLargeFile, {call: Load})
+	}
+	Replaced := Map("ok", false, "replaced", true), Nothing := "{db:0 ok:0 sizes:{}}"
+	Again := " // A device ledger was replaced while it was read; it is read again."
+	Failed := " // Metrics DB build failed while loading a device ledger. Dashboard retains its last-good data."
+	Prepared(Db) => "KLR open returned db=" . Db . "|KLR loading schema...|KLR schema OK|"
+	AssertEqual("{db:78 ok:1 sizes:{one:5 two:5} snapshots:{one:{of:one} two:{of:two}}} close 77 replay [78 1]" . Again . " // " . Prepared(77) . Prepared(78)
+		. "KLR ledgers loaded=2 in Nms|KLR typing projection in Nms|KLR aggregates rebuilt in Nms|KLR walker replay=1 in Nms",
+		Build(Replaced, 1), "replaced once: the store of the first read is closed")
+	AssertEqual(Nothing . " close 77 close 78" . Again . Failed . " // " . Prepared(77) . Prepared(78) . "KLR ledger load FAILED: one",
+		Build(Replaced, 2), "replaced each time: read twice, never more")
+	AssertEqual(Nothing . " close 77" . Failed . " // " . Prepared(77) . "KLR ledger load FAILED: one",
+		Build(Map("ok", false), 1), "refused for another reason: read once")
+}
+Test("Reader build: only a replaced history is read again, in a new store (reader-build-replaced)", ReaderLedger_Build.Bind(_RQC_Replaced))
