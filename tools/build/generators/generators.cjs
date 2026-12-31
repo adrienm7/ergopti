@@ -232,6 +232,7 @@ const GENERATORS = [
 		script: 'codegen/hotstrings/codegen-terminators.cjs',
 		outputs: [
 			'{ergoptia.windows}/_generated/terminators.ahk',
+			'{ergoptia.shared}/ui/_generated/terminators.js',
 			'{layouts}/_generated/common/engine/layers/terminators_catalogue.lua'
 		]
 	},
