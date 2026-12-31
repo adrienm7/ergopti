@@ -30,12 +30,21 @@
 		return held.top >= line.top - limits.EDGE_PX && held.bottom <= line.bottom + limits.EDGE_PX;
 	}
 
+	/** Whether an element holds something to press: a toolbar, judged by its row. */
+	const isToolbar = (element) =>
+		Array.from(element.querySelectorAll('a[href], button, input, select')).some(model.visible);
+
+	/** Whether a box sets its line at its head or its foot on purpose, as a key sets its name. */
+	const isSetAside = (element) => /^(flex-)?(start|end)$/.test(model.style(element).alignItems);
+
 	/** A drawn box that says one line: a button, a closed disclosure, a label. */
 	function isBar(element) {
 		const box = model.rect(element);
 		return (
 			(model.painted(element) || element.matches('details:not([open])')) &&
 			!model.isDrawing(element) &&
+			!isToolbar(element) &&
+			!isSetAside(element) &&
 			!element.matches(
 				'input, select, textarea, fieldset, td, th, [contenteditable], [role="textbox"]'
 			) &&
@@ -53,8 +62,7 @@
 			.flatMap((element) => {
 				const [box, held] = [model.rect(element), model.lines(element)[0]];
 				const [head, foot] = [held.top - box.top, box.bottom - held.bottom];
-				const most = limits.MIDDLE_PX * (element.currentCSSZoom || 1);
-				if (Math.abs(head - foot) <= most) return [];
+				if (Math.abs(head - foot) / 2 <= limits.LEVEL_EM * model.em(element)) return [];
 				return [
 					{
 						element,

@@ -36,8 +36,6 @@ const LIMITS = Object.freeze({
 	MARK_EM: 3.5,
 	/** Tallest drawn box that is a bar of one line. */
 	BAR_EM: 5,
-	/** Most a bar's rooms above and below its line may differ by: each is rounded once. */
-	MIDDLE_PX: 2,
 	/** Height a choice's target keeps (theme.css, --theme-target-min). */
 	TARGET_REM: 2.75,
 	/** Items a run needs before its gaps can be uneven. */

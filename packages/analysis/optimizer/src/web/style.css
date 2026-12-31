@@ -1301,6 +1301,7 @@ body:has(> main.layout-optimizer) {
    the page. */
 .lo-change-presets {
 	align-content: start;
+	gap: 0;
 	grid-template-columns: minmax(0, 1fr);
 	margin-top: var(--lo-space-2);
 }
