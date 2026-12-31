@@ -207,7 +207,8 @@ if "$receipt_allowed" && { [ -e "$manifest" ] || [ -L "$manifest" ]; }; then
 	receipt_present=true
 fi
 
-install -d -m 700 "$CONFIG_ROOT/autostart"
+# Other programs share this folder: made when absent, it keeps its rights otherwise.
+[ -d "$CONFIG_ROOT/autostart" ] || install -d "$CONFIG_ROOT/autostart"
 desktop_tmp= receipt_tmp= desktop_previous= receipt_previous=
 desktop_published=false
 receipt_published=false

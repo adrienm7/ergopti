@@ -53,6 +53,25 @@ function writing() {
 			else if (kind === 'former') assert.match(receipted, /\t@autostart\n/);
 			else assert.equal(receipted, `${sha256('x')}\tlinux/x\n`);
 		});
+	const rightsOf = (folder) => fs.statSync(folder).mode & 0o777;
+	check('the startup folder other programs share keeps its rights', () => {
+		for (const [action, shared] of [
+			['enable', 0o755],
+			['disable', 0o750]
+		]) {
+			const at = installation();
+			const folder = path.dirname(at.desktop);
+			fs.mkdirSync(folder, { recursive: true });
+			fs.chmodSync(folder, shared);
+			assert.equal(at.run(action).status, 0);
+			assert.equal(rightsOf(folder), shared, action);
+		}
+	});
+	check('a startup folder not there yet is made with ordinary rights', () => {
+		const at = installation();
+		assert.equal(at.run('enable').status, 0);
+		assert.equal(rightsOf(path.dirname(at.desktop)), 0o755);
+	});
 	check('the entry the package ships starts it at login', () => {
 		const at = installation('package');
 		plant(path.join(at.base, 'etc', 'xdg', 'autostart', `${APP}.desktop`));
