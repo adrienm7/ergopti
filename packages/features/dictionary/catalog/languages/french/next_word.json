@@ -1,0 +1,28 @@
+{
+	"language": "fr",
+	"steps": 20000,
+	"weights": 1786155,
+	"bytes": 1969740,
+	"sha256": "913937c17dcaec99e549760d49ad376e3cefffbabacfcae7e350d08152044f83",
+	"words_sha256": "3b7760ce9bcf5613d66c5ad6bf9ab18e256360b15e1959d34353b9c9af084a35",
+	"figures": {
+		"model": {
+			"first": 22.2,
+			"three": 36.9
+		},
+		"counts": {
+			"first": 21.4,
+			"three": 35.8
+		},
+		"mixed": {
+			"first": 24.4,
+			"three": 39.4
+		},
+		"words": 14329,
+		"step_ms": {
+			"median": 1.14,
+			"99": 1.57
+		}
+	},
+	"torch": "2.16.0+cpu"
+}
