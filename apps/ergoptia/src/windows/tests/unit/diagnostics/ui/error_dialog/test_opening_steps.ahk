@@ -72,7 +72,8 @@ _EDST_Open(Stop := 0, Changes := Map()) {
 		[WebView_UnavailableReason, Step.Bind("available", Changes.Get("available", ""))],
 		[_ErrorDialog_NewWindow, Step.Bind("new window", (*) => Window)],
 		[WebView_DressWindow, Step.Bind("dress", 0)],
-		[WebView_SharedEnvironment, (Self, Loader) => (Steps.Push("environment " . Loader), {})],
+		[WebView_SharedEnvironment, Changes.Get("environment",
+			(Self, Loader) => (Steps.Push("environment " . Loader), {}))],
 		[ReadingPrefs_Track, Step.Bind("track", 0)],
 		[_ErrorDialog_AnnounceWithoutWindow, (Self, Given, Fields, Reason) => Steps.Push("announce " . Reason)]]
 	AssertFalse(IsSet(WebView2), "no real library may be replaced")

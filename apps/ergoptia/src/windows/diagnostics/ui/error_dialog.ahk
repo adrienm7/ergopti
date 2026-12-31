@@ -448,14 +448,16 @@ _ErrorDialog_Open(Record) {
 		G.Show("NoActivate w" . ED_WIDTH . " h" . ED_HEIGHT)
 		if !_ErrorDialog_IsCurrent(Epoch, G, Fields)
 			return false
-		Environment := WebView_SharedEnvironment(_VendorDir . "\64bit\WebView2Loader.dll")
-		if !_ErrorDialog_IsCurrent(Epoch, G, Fields)
-			return false
-		HostHwnd := ContentCtl.Hwnd
-		if !_ErrorDialog_IsCurrent(Epoch, G, Fields)
-			return false
-		try WVC := WebView2.create(HostHwnd, , Environment)
-		catch as Err {
+		; The shared browser can refuse as the window's own can: both leave the message box.
+		try {
+			Environment := WebView_SharedEnvironment(_VendorDir . "\64bit\WebView2Loader.dll")
+			if !_ErrorDialog_IsCurrent(Epoch, G, Fields)
+				return false
+			HostHwnd := ContentCtl.Hwnd
+			if !_ErrorDialog_IsCurrent(Epoch, G, Fields)
+				return false
+			WVC := WebView2.create(HostHwnd, , Environment)
+		} catch as Err {
 			LoggerError("ErrorDialog", "WebView2 could not be created for the error window: {1}", Err.Message)
 			; A window the user closed during the wait was answered: a message box
 			; would bring back the error they dismissed.
