@@ -100,6 +100,11 @@ Test-Case 'only the server that was signed for is asked' {
 		$Run = Invoke-Pull
 		Assert-Equal @($Run.code, $Run.said, $World.Start) @(1, $Refused, $null) (Format-Value $Change)
 	}
+	foreach ($Pair in @(0, 1), @(1, 2)) {
+		New-Server
+		Set-Signed @{ child_created_filetime = $Pair[0] }
+		Assert-Equal @((Invoke-Pull).code, @([Scene]::Told | Where-Object { $_ -eq 'handle 7' }).Count) @(1, $Pair[1]) "Windows is asked for the start of a process only when $($Pair[0]) may be one"
+	}
 	New-Server
 	Set-Signed @{ child_pid = 8 }
 	Assert-Equal @((Invoke-Pull).code, $World.Start) @(1, $null) 'a server that is gone'

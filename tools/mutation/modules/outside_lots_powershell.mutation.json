@@ -17,5 +17,2559 @@
 				"{tools.test}/test-windows-route-plan.cjs"
 			]
 		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_uninstall.ps1",
+			"source": "Set-StrictMode -Version Latest",
+			"original": "Set-StrictMode -Version Latest",
+			"replacement": "[void]0",
+			"reason": "Strict mode only turns a wrong name into an error: every variable and member this script reads exists on every path."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_uninstall.ps1",
+			"source": "finally { $algorithm.Dispose(); $stream.Dispose() }",
+			"original": "$algorithm.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The digest is already computed: what is freed is memory of a process that is about to end."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_uninstall.ps1",
+			"source": "4096, [IO.FileOptions]::None)",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "The size of a buffer nothing is read through: the handle is only asked for its identity."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_uninstall.ps1",
+			"source": "([IO.Path]::GetFullPath($folder).TrimEnd('\\') -eq $folder) -and",
+			"original": "'\\'",
+			"replacement": "\"\"",
+			"reason": "A path that ends with a separator has no file name, so the last test of the same expression, its name, refuses it all the same; trimming blanks instead changes nothing for a name that must be one of the application's."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_uninstall.ps1",
+			"source": "$parent = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::ManualReset)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "The first state of an event whose handle is replaced two lines below by that of the application, before anything waits on it."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/keyboard_layout/add_user_keyboard_layout.ps1",
+			"source": "$language = $list | Where-Object { $_.LanguageTag -ieq $LocaleName } | Select-Object -First 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The language was absent and is added once, so at most one entry has this tag."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/keyboard_layout/install_keyboard_layout.ps1",
+			"source": "$parsed = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "TryParse writes the variable whatever it answers, and it is read only after it."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/keyboard_layout/install_keyboard_layout.ps1",
+			"source": "if ([int]::TryParse([string]$value.\"Layout Id\", [Globalization.NumberStyles]::HexNumber, $null, [ref]$parsed) -and $parsed -gt $highest) {",
+			"original": "-gt",
+			"replacement": "-ge",
+			"reason": "With two equal numbers the highest one is replaced by itself."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "function WriteTerminal($Path,$Message){$Temp=$Path+\".tmp\";$Utf8=[Text.UTF8Encoding]::new($false);try{RemoveBest $Temp \"terminal-temp\";RemoveBest $Path \"terminal-stale\";$Clean=($Message -replace \"[\\r\\n]+\",\" \");if($Clean.Length -gt 2000){$Clean=$Clean.Substring(0,2000)};[IO.File]::WriteAllText($Temp,$Clean,$Utf8);[IO.File]::Move($Temp,$Path)}finally{RemoveBest $Temp \"terminal-temp-cleanup\"}}",
+			"original": "-gt",
+			"replacement": "-ge",
+			"reason": "The first 2000 characters of a text of exactly 2000 are that text."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "function PublishCopy($Source,$Destination){$Temp=$Destination+\".tmp\";try{RemoveBest $Temp \"precopy-temp\";if([IO.File]::Exists($Destination)){throw \"Unique publish destination already exists\"};[IO.File]::Copy($Source,$Temp,$false);$Expected=[IO.FileInfo]::new($Source).Length;if($Expected -le 0 -or [IO.FileInfo]::new($Temp).Length -ne $Expected){throw \"Pre-copy size mismatch\"};[IO.File]::Move($Temp,$Destination);if([IO.FileInfo]::new($Destination).Length -ne $Expected){throw \"Published copy size mismatch\"};return $Destination}finally{RemoveBest $Temp \"precopy-temp-cleanup\"}}",
+			"original": "$Destination",
+			"replacement": "$null",
+			"reason": "Every caller sends what PublishCopy returns to Out-Null."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "function StopExact($Process){if($null -eq $Process){return $true};try{$Exact=$Process.Handle;$Process.Refresh();if(!$Process.HasExited){$Process.Kill()};if(!$Process.WaitForExit(5000)){Diag(\"exact-stop-timeout\");return $false};return $true}catch{Diag(\"exact-stop:\"+$_.Exception.Message);return $false}}",
+			"original": "$null -eq $Process",
+			"replacement": "$false",
+			"reason": "The only call is behind « $null -ne $Process »."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "function StartReady($Path,$TimeoutMs,$Probation,$AllowLauncherExit){$Event=$null;$Process=$null;$ProcessWait=$null;$OldReady=[Environment]::GetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\");try{$EventName=\"Local\\Ergoptia.Updater.BootReady.\"+[Guid]::NewGuid().ToString(\"N\");$Event=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset,$EventName);[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$EventName);$Process=Start-Process -FilePath $Path -PassThru;$Exact=$Process.Handle;if($AllowLauncherExit){if(!$Event.WaitOne($TimeoutMs)){throw \"Canonical driver did not acknowledge recovery handoff\"};return $Process};$ProcessWait=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset);$OldSafe=$ProcessWait.SafeWaitHandle;$ProcessWait.SafeWaitHandle=[Microsoft.Win32.SafeHandles.SafeWaitHandle]::new([IntPtr]$Exact,$false);$OldSafe.Dispose();$Wait=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($Event,$ProcessWait),$TimeoutMs);if($Wait -eq 1){throw \"Driver exited before boot-ready\"};if($Wait -ne 0){throw \"Driver boot-ready timeout\"};Start-Sleep -Milliseconds $Probation;$Process.Refresh();if($Process.HasExited){throw \"Driver exited during post-ready probation\"};return $Process}catch{$Failure=$_;if($null -ne $Process -and !(StopExact $Process)){throw \"UNSAFE_CHILD:\"+$Failure.Exception.Message};throw $Failure}finally{[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$OldReady);if($null -ne $ProcessWait){$ProcessWait.Dispose()};if($null -ne $Event){$Event.Dispose()}}}",
+			"original": "$Process",
+			"replacement": "$null",
+			"occurrence": 1,
+			"reason": "What StartReady returns is stored in $RecoveryChild here, which nothing reads."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "function StartReady($Path,$TimeoutMs,$Probation,$AllowLauncherExit){$Event=$null;$Process=$null;$ProcessWait=$null;$OldReady=[Environment]::GetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\");try{$EventName=\"Local\\Ergoptia.Updater.BootReady.\"+[Guid]::NewGuid().ToString(\"N\");$Event=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset,$EventName);[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$EventName);$Process=Start-Process -FilePath $Path -PassThru;$Exact=$Process.Handle;if($AllowLauncherExit){if(!$Event.WaitOne($TimeoutMs)){throw \"Canonical driver did not acknowledge recovery handoff\"};return $Process};$ProcessWait=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset);$OldSafe=$ProcessWait.SafeWaitHandle;$ProcessWait.SafeWaitHandle=[Microsoft.Win32.SafeHandles.SafeWaitHandle]::new([IntPtr]$Exact,$false);$OldSafe.Dispose();$Wait=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($Event,$ProcessWait),$TimeoutMs);if($Wait -eq 1){throw \"Driver exited before boot-ready\"};if($Wait -ne 0){throw \"Driver boot-ready timeout\"};Start-Sleep -Milliseconds $Probation;$Process.Refresh();if($Process.HasExited){throw \"Driver exited during post-ready probation\"};return $Process}catch{$Failure=$_;if($null -ne $Process -and !(StopExact $Process)){throw \"UNSAFE_CHILD:\"+$Failure.Exception.Message};throw $Failure}finally{[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$OldReady);if($null -ne $ProcessWait){$ProcessWait.Dispose()};if($null -ne $Event){$Event.Dispose()}}}",
+			"original": "$false",
+			"replacement": "$true",
+			"occurrence": 2,
+			"reason": "The first state of an event whose handle is replaced, two statements below, by that of the started program."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "function StartReady($Path,$TimeoutMs,$Probation,$AllowLauncherExit){$Event=$null;$Process=$null;$ProcessWait=$null;$OldReady=[Environment]::GetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\");try{$EventName=\"Local\\Ergoptia.Updater.BootReady.\"+[Guid]::NewGuid().ToString(\"N\");$Event=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset,$EventName);[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$EventName);$Process=Start-Process -FilePath $Path -PassThru;$Exact=$Process.Handle;if($AllowLauncherExit){if(!$Event.WaitOne($TimeoutMs)){throw \"Canonical driver did not acknowledge recovery handoff\"};return $Process};$ProcessWait=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset);$OldSafe=$ProcessWait.SafeWaitHandle;$ProcessWait.SafeWaitHandle=[Microsoft.Win32.SafeHandles.SafeWaitHandle]::new([IntPtr]$Exact,$false);$OldSafe.Dispose();$Wait=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($Event,$ProcessWait),$TimeoutMs);if($Wait -eq 1){throw \"Driver exited before boot-ready\"};if($Wait -ne 0){throw \"Driver boot-ready timeout\"};Start-Sleep -Milliseconds $Probation;$Process.Refresh();if($Process.HasExited){throw \"Driver exited during post-ready probation\"};return $Process}catch{$Failure=$_;if($null -ne $Process -and !(StopExact $Process)){throw \"UNSAFE_CHILD:\"+$Failure.Exception.Message};throw $Failure}finally{[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$OldReady);if($null -ne $ProcessWait){$ProcessWait.Dispose()};if($null -ne $Event){$Event.Dispose()}}}",
+			"original": "$Process",
+			"replacement": "$null",
+			"occurrence": 2,
+			"reason": "What StartReady returns is stored in $Child or $RestoredChild here, which nothing reads."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "$P=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset);$H=$P.SafeWaitHandle;$P.SafeWaitHandle=[Microsoft.Win32.SafeHandles.SafeWaitHandle]::new([IntPtr]$ParentHandle,$true);$H.Dispose()",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "The first state of an event whose handle is replaced, two statements below, by that of the application."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "if(!$R.Set()){throw \"Ready signal failed\"};$G=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($C,$P));if($G -eq 1){exit 20};if($G -ne 0){throw \"Commit wait failed\"}",
+			"original": "$G -ne 0",
+			"replacement": "$false",
+			"reason": "Without a limit WaitAny on two events gives 0 or 1, and 1 has already left."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "if(!$A.Set()){throw \"Ack signal failed\"};$G=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($F,$P));if($G -eq 1){exit 21};if($G -ne 0){throw \"FinalExit wait failed\"};$P.WaitOne()|Out-Null",
+			"original": "$G -ne 0",
+			"replacement": "$false",
+			"reason": "Without a limit WaitAny on two events gives 0 or 1, and 1 has already left."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "InstallCandidate;if($Had){$Retired=$true};$Installed=$true;RemoveBest $NewExe \"new-cleanup\"",
+			"original": "$Had",
+			"replacement": "$false",
+			"reason": "It only guards « $Retired=$true », and $Retired is not read after this line."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "InstallCandidate;if($Had){$Retired=$true};$Installed=$true;RemoveBest $NewExe \"new-cleanup\"",
+			"original": "$Had",
+			"replacement": "$true",
+			"reason": "It only guards « $Retired=$true », and $Retired is not read after this line."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "InstallCandidate;if($Had){$Retired=$true};$Installed=$true;RemoveBest $NewExe \"new-cleanup\"",
+			"original": "$Retired=$true",
+			"replacement": "[void]0",
+			"reason": "$Retired is not read after this line."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "InstallCandidate;if($Had){$Retired=$true};$Installed=$true;RemoveBest $NewExe \"new-cleanup\"",
+			"original": "$true",
+			"replacement": "$false",
+			"occurrence": 1,
+			"reason": "The value given to $Retired, which is not read after this line."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "try{$Source=if([IO.File]::Exists($RecoveryStage)){$RecoveryStage}elseif([IO.File]::Exists($B)){$B}else{$null};if($null -eq $Source){break};if([IO.File]::Exists($CurrentExe)){$Bad=$CurrentExe+\".\"+$Token+\".failed.exe\";RemoveBest $Bad \"rollback-failed-stale\";[IO.File]::Replace($Source,$CurrentExe,$Bad,$true);KeepLatestFailed $Bad}else{[IO.File]::Move($Source,$CurrentExe)};$Restored=$true}",
+			"original": "break",
+			"replacement": "continue",
+			"reason": "No copy to restore from appears by itself: each other attempt finds none either, without a wait or a log line, and the loop ends in the same state."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "if ($CaptureCandidate -isnot [string] -or $CaptureCandidate -eq '' -or",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "No caller gives an empty folder: the staging worker sets one only when it was told a name, and the Ollama download always sets the folder it has just made."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "throw [InvalidOperationException]::new('Native routing has retained retirement debt.')",
+			"original": "'Native routing has retained retirement debt.'",
+			"replacement": "\"\"",
+			"reason": "The line above marks the debt, so the finally block throws its own words over these; the receipt reads only the kind of the error."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$Selection.Routes = @(@{ Kind = 'direct'; Endpoint = ''; Authentication = 'none' })",
+			"original": "'none'",
+			"replacement": "\"\"",
+			"reason": "The authentication of a direct route is never read: the test of the routes is before this line, and the engine reads it for no route."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$Files.output.Position = $Start",
+			"original": "$Files.output.Position = $Start",
+			"replacement": "[void]0",
+			"reason": "The stream always stands at its end, which is $Start or beyond, and shortening it the line above brings a position beyond the end back to it."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$Next = Get-ErgoptiDownloadRetry $Retry @{ received = $(if ($Attempt.delivered -gt 0) { $Received } else { $Held });",
+			"original": "$Attempt.delivered -gt 0",
+			"replacement": "$true",
+			"reason": "When nothing came, the start is the kept offset, or zero after a whole answer that held no byte: that answer also drops the kept part, so the next offset is zero either way."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$Next = Get-ErgoptiDownloadRetry $Retry @{ received = $(if ($Attempt.delivered -gt 0) { $Received } else { $Held });",
+			"original": "-gt",
+			"replacement": "-ge",
+			"reason": "When nothing came, the start is the kept offset, or zero after a whole answer that held no byte: that answer also drops the kept part, so the next offset is zero either way."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$Output.Dispose(); $Output = $null; $Files.output = $null",
+			"original": "$Output = $null",
+			"replacement": "[void]0",
+			"reason": "$Output is not read after this line."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$Output.Dispose(); $Output = $null; $Files.output = $null",
+			"original": "$Files.output = $null",
+			"replacement": "[void]0",
+			"reason": "The finally block closes the stream again, and closing a closed stream does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "$ParentDirectory -cne [IO.Path]::GetDirectoryName($SwapScriptPath)) {throw \"Parent staging directory was refused\"}",
+			"original": "\"Parent staging directory was refused\"",
+			"replacement": "\"\"",
+			"reason": "The driver is told the step and the kind of the error, never its words."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "if ([ErgoptiUpdaterMonotonicClock]::StagingIdentity($StagingDirectoryLease, $true) -cne $ParentDirectoryIdentity) {throw \"Parent staging directory identity changed\"}",
+			"original": "\"Parent staging directory identity changed\"",
+			"replacement": "\"\"",
+			"reason": "The driver is told the step and the kind of the error, never its words."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "if ($ExpectedSize -gt 0 -and $ActualSize -ne $ExpectedSize) { throw \"Content-Length mismatch\" }",
+			"original": "\"Content-Length mismatch\"",
+			"replacement": "\"\"",
+			"reason": "The driver is told the step and the kind of the error, never its words."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "if ($ActualSize -lt $MinimumSize) { $State.Reason=\"verify\";throw \"Downloaded file is too small\" }",
+			"original": "\"Downloaded file is too small\"",
+			"replacement": "\"\"",
+			"reason": "The driver is told the reason « verify » and the step, never the words of the error."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "if ($ExpectedSha256 -cnotmatch \"^[0-9a-f]{64}$\") { $State.Reason=\"verify\";throw \"Missing or invalid trusted SHA-256 digest\" }",
+			"original": "\"Missing or invalid trusted SHA-256 digest\"",
+			"replacement": "\"\"",
+			"reason": "The driver is told the reason « verify » and the step, never the words of the error."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "$ActualDigest=& { $HashStream=$null; $Hasher=[Security.Cryptography.SHA256]::Create(); try { $HashStream=[IO.File]::Open($NewExe,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read); [BitConverter]::ToString($Hasher.ComputeHash($HashStream)).Replace(\"-\",\"\").ToLowerInvariant() } finally { try { if ($null -ne $HashStream) { $HashStream.Dispose() } } finally { $Hasher.Dispose() } } }",
+			"original": "$Hasher.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The digest is already computed: what is freed is memory of a process that is about to end."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "if ($ActualDigest -cne $ExpectedSha256) { $State.Reason=\"verify\";throw \"SHA-256 digest mismatch\" }",
+			"original": "\"SHA-256 digest mismatch\"",
+			"replacement": "\"\"",
+			"reason": "The driver is told the reason « verify » and the step, never the words of the error."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "$SwapSource=[IO.File]::ReadAllText($SwapSourcePath,[Text.UTF8Encoding]::new($false))",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "It says whether the encoding has a byte order mark, and this reading looks for one by itself: a mark is dropped either way."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "if ($State.NativeCleanupDebt -or $State.CleanupDebt.Count -ne 0) {throw \"Staging resources have unacknowledged retirement\"}",
+			"original": "\"Staging resources have unacknowledged retirement\"",
+			"replacement": "\"\"",
+			"reason": "The driver is told the debts and the step, never the words of the error."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "if ($null -ne $StagingDirectoryLease) {$StagingDirectoryLease.Dispose();$StagingDirectoryLease=$null}",
+			"original": "$StagingDirectoryLease=$null",
+			"replacement": "[void]0",
+			"reason": "The script leaves two lines below without reading it again."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_staging.ps1",
+			"source": "@{schema_version=1;state=\"failed\";operation=\"download\";reason=$State.Reason;receipt=$Receipt;cleanup_debt=$State.CleanupDebt;native_cleanup_debt=[bool]$State.NativeCleanupDebt}|ConvertTo-Json -Depth 4 -Compress",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The receipt is three levels deep, a debt with its own receipt included."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "Set-StrictMode -Version Latest",
+			"original": "Set-StrictMode -Version Latest",
+			"replacement": "[void]0",
+			"reason": "Strict mode only turns a wrong name into an error: every variable and member this script reads exists on every path."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "if ($Path -cnotmatch '^[A-Za-z]:\\\\' -or ($ExpectedHash -ne '' -and $ExpectedHash -cnotmatch '^[0-9a-f]{64}\\z')) {",
+			"original": "'^[0-9a-f]{64}\\z'",
+			"replacement": "\"\"",
+			"reason": "Line 100 has already refused each digest of another shape, and the vendor files are read without one."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "throw 'Acquisition code requires its captured absolute source identity.'",
+			"original": "'Acquisition code requires its captured absolute source identity.'",
+			"replacement": "\"\"",
+			"reason": "This refusal comes before the code that writes the words of an error is loaded: only its type is told."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "finally { $hash.Dispose(); $stream.Position = 0 }",
+			"original": "$hash.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The digest is already computed: what is freed is memory of a process that is about to end."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "if ($ExpectedHash -ne '' -and $actual -cne $ExpectedHash) { throw 'Captured acquisition source changed.' }",
+			"original": "'Captured acquisition source changed.'",
+			"replacement": "\"\"",
+			"reason": "This refusal comes before the code that writes the words of an error is loaded: only its type is told."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "$reader = [IO.StreamReader]::new($stream, [Text.UTF8Encoding]::new($false, $true), $false, 1024, $true)",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The size of the reading buffer: the text that is read is the same."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "$reader.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The reader leaves its stream open, and that stream is closed by the program: only memory is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "$stream.Position = 0",
+			"replacement": "[void]0",
+			"reason": "The stream is kept only to hold the file: nothing reads it again."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stream is kept only to hold the file: nothing reads it again."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "throw 'Vendor acquisition requires its captured complete source digest.'",
+			"original": "'Vendor acquisition requires its captured complete source digest.'",
+			"replacement": "\"\"",
+			"reason": "This refusal comes before the code that writes the words of an error is loaded: only its type is told."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "finally { $hash.Dispose() }",
+			"original": "$hash.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The digest is already computed: what is freed is memory of a process that is about to end."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "if ($actual -cne $ExpectedHash) { throw 'The captured vendor dependency inventory changed.' }",
+			"original": "'The captured vendor dependency inventory changed.'",
+			"replacement": "\"\"",
+			"reason": "This refusal comes before the code that writes the words of an error is loaded: only its type is told."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "throw 'Archive acquisition requires its admitted ticket and original clock.'",
+			"original": "'Archive acquisition requires its admitted ticket and original clock.'",
+			"replacement": "\"\"",
+			"reason": "This refusal comes before the code that writes the words of an error is loaded: only its type is told."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "if ($digest -cnotmatch '^[0-9a-f]{64}\\z') { throw 'Archive dependencies require their exact captured digests.' }",
+			"original": "'Archive dependencies require their exact captured digests.'",
+			"replacement": "\"\"",
+			"reason": "This refusal comes before the code that writes the words of an error is loaded: only its type is told."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "$release.stream.Dispose(); $release = $null",
+			"original": "$release = $null",
+			"replacement": "[void]0",
+			"reason": "The finally block closes the stream again, and closing a closed stream does nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "Close-OllamaManagedRoot $root; $root = $null",
+			"original": "$root = $null",
+			"replacement": "[void]0",
+			"reason": "Close-OllamaManagedRoot forgets each folder it closed: a second call closes nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "if ($data.Contains('ollama_network_receipt') -and $data['ollama_network_receipt'] -is [hashtable]) {",
+			"original": "-and",
+			"replacement": "-or",
+			"reason": "The one line that sets this receipt sets it only when it is a table, so both tests always agree."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "$stdout.Flush()",
+			"original": "$stdout.Flush()",
+			"replacement": "[void]0",
+			"reason": "The stream of the standard output keeps nothing back: what is written has left."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "[Console]::Out.WriteLine(($result.receipt | ConvertTo-Json -Depth 12 -Compress))",
+			"original": "12",
+			"replacement": "13",
+			"reason": "The receipt is a few levels deep, its journal included."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "Set-StrictMode -Version Latest",
+			"original": "Set-StrictMode -Version Latest",
+			"replacement": "[void]0",
+			"occurrence": 1,
+			"reason": "Strict mode only turns a wrong name into an error: every variable and member this script reads exists on every path."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "Set-StrictMode -Version Latest",
+			"original": "Set-StrictMode -Version Latest",
+			"replacement": "[void]0",
+			"occurrence": 2,
+			"reason": "Strict mode only turns a wrong name into an error: every variable and member the watcher reads exists on every path."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "if ($Watcher.shell.HadErrors) {",
+			"original": "$Watcher.shell.HadErrors",
+			"replacement": "$false",
+			"reason": "The watcher stops at its first error, which EndInvoke throws the line above: here there is none to tell."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$ManagedRoot = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing ManagedRoot: neither text is an absolute path, and both are refused by the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$CataloguePath = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing CataloguePath: its digest is refused first, or neither text is an absolute path."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$CatalogueSha256 = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing CatalogueSha256: neither text has the shape of a digest."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$AssetId = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing AssetId: neither text is one of the two archives."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$ArchivePath = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing ArchivePath: neither text is an absolute path, and both are refused by the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$CreationWalIdentity = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing CreationWalIdentity: neither text has the shape of an identity."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$CreationWalSha256 = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing CreationWalSha256: neither text has the shape of a digest."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$RootIdentity = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing RootIdentity: neither text is the identity of the root, which is what it is compared with."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$RuntimeTicket = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing RuntimeTicket: neither text has the shape of a ticket."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$ReadyFileIdentity = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing ReadyFileIdentity: neither text has the shape of an identity."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[string]$ReadyImageSha256 = '',",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The text of a missing ReadyImageSha256: neither text has the shape of a digest."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($component -eq '' -or $component -in @('.', '..') -or",
+			"original": "'.'",
+			"replacement": "\"\"",
+			"reason": "A name that is one or two dots also ends with a dot, which the next test of the same expression refuses with the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($component -eq '' -or $component -in @('.', '..') -or",
+			"original": "'.', '..'",
+			"replacement": "$null",
+			"reason": "A name that is one or two dots also ends with a dot, which the next test of the same expression refuses with the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($component -eq '' -or $component -in @('.', '..') -or",
+			"original": "'..'",
+			"replacement": "\"\"",
+			"reason": "A name that is one or two dots also ends with a dot, which the next test of the same expression refuses with the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($part -eq '' -or $part -in @('.', '..') -or $part.EndsWith('.') -or $part.EndsWith(' ') -or",
+			"original": "'.'",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "A name that is one or two dots also ends with a dot, which the next test of the same expression refuses with the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($part -eq '' -or $part -in @('.', '..') -or $part.EndsWith('.') -or $part.EndsWith(' ') -or",
+			"original": "'.', '..'",
+			"replacement": "$null",
+			"reason": "A name that is one or two dots also ends with a dot, which the next test of the same expression refuses with the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($part -eq '' -or $part -in @('.', '..') -or $part.EndsWith('.') -or $part.EndsWith(' ') -or",
+			"original": "'..'",
+			"replacement": "\"\"",
+			"reason": "A name that is one or two dots also ends with a dot, which the next test of the same expression refuses with the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "function Hold-OllamaStageDirectories([string]$Stage, $Directories, [bool]$Create = $false,",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "Both callers say whether folders are created: the default is never used."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[bool]$Retiring = $false, $CreationWal = $null, [bool]$Observer = $false) {",
+			"original": "$false",
+			"replacement": "$true",
+			"occurrence": 1,
+			"reason": "Both callers say whether the stage is being retired: the default is never used."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$hasher.Dispose()",
+			"original": "$hasher.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The digest is already computed: only memory is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$reader = [IO.StreamReader]::new($Stream, [Text.UTF8Encoding]::new($false, $true), $true, 1024, $true)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "It says whether the encoding has a byte order mark, and this reading looks for one by itself: a mark is dropped either way."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$reader = [IO.StreamReader]::new($Stream, [Text.UTF8Encoding]::new($false, $true), $true, 1024, $true)",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The size of the reading buffer: the text that is read is the same."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "finally { $reader.Dispose(); $Stream.Position = 0 }",
+			"original": "$reader.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The reader leaves its stream open for its owner to close: only memory is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($Value | ConvertTo-Json -Depth 12 -Compress) + \"`n\")",
+			"original": "$false",
+			"replacement": "$true",
+			"occurrence": 1,
+			"reason": "GetBytes gives the bytes of the text alone, whatever the encoding would write first in a file."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($Value | ConvertTo-Json -Depth 12 -Compress) + \"`n\")",
+			"original": "$true",
+			"replacement": "$false",
+			"occurrence": 1,
+			"reason": "It refuses a half character, and the text is JSON made of digests, numbers and names this script has already read as whole text."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($record | ConvertTo-Json -Compress) + \"`n\")",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "GetBytes gives the bytes of the text alone, whatever the encoding would write first in a file."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($record | ConvertTo-Json -Compress) + \"`n\")",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "It refuses a half character, and the text is JSON made of digests, numbers and names this script has already read as whole text."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($header | ConvertTo-Json -Compress) + \"`n\")",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "GetBytes gives the bytes of the text alone, whatever the encoding would write first in a file."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($header | ConvertTo-Json -Compress) + \"`n\")",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "It refuses a half character, and the text is JSON made of digests, numbers and names this script has already read as whole text."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($Value | ConvertTo-Json -Depth 12 -Compress) + \"`n\")",
+			"original": "$false",
+			"replacement": "$true",
+			"occurrence": 2,
+			"reason": "GetBytes gives the bytes of the text alone, whatever the encoding would write first in a file."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($Value | ConvertTo-Json -Depth 12 -Compress) + \"`n\")",
+			"original": "$true",
+			"replacement": "$false",
+			"occurrence": 2,
+			"reason": "It refuses a half character, and the text is JSON made of digests, numbers and names this script has already read as whole text."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($Value | ConvertTo-Json -Depth 12 -Compress) + \"`n\")",
+			"original": "12",
+			"replacement": "13",
+			"occurrence": 1,
+			"reason": "The receipt is at most four levels deep."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($Value | ConvertTo-Json -Depth 12 -Compress) + \"`n\")",
+			"original": "12",
+			"replacement": "13",
+			"occurrence": 2,
+			"reason": "The receipt is at most four levels deep."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$Wal.stream.Position = $Wal.stream.Length",
+			"original": "$Wal.stream.Position = $Wal.stream.Length",
+			"replacement": "[void]0",
+			"reason": "The journal is only ever written at its end, and the digest puts the position back where it was: it is already there."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$zip = [IO.Compression.ZipArchive]::new($archiveStream, [IO.Compression.ZipArchiveMode]::Read, $true)",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "The stream of the archive is closed right after the archive in every case, and closing it twice does nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($null -ne $zip) { $zip.Dispose() }",
+			"original": "$null -ne $zip",
+			"replacement": "$false",
+			"reason": "The archive only reads the stream that is closed right after it: memory alone is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($null -ne $zip) { $zip.Dispose() }",
+			"original": "$zip.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The archive only reads the stream that is closed right after it: memory alone is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$Archive.zip.Dispose(); $Archive.archive_stream.Dispose(); $Archive.catalogue_stream.Dispose()",
+			"original": "$Archive.zip.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The archive only reads the stream that is closed right after it: memory alone is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$directoryHandles = Hold-OllamaStageDirectories $stage $directories $true $false $wal",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "It is read only for a folder that is absent and not to be created, and this call creates them all."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$destination = [IO.Path]::Combine($stage, $item.path.Replace('/', '\\'))",
+			"original": "'\\'",
+			"replacement": "\"\"",
+			"reason": "$destination is not read: the file is made from the name of its entry."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "} finally { $output.Dispose(); $entryStream.Dispose() }",
+			"original": "$entryStream.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The entry only reads the archive, which its owner closes: memory alone is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$manifestPath = [IO.Path]::Combine($stage, 'prepared.json')",
+			"original": "'prepared.json'",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "$manifestPath is not read: the receipt is made from its name."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$manifestStream = [IO.MemoryStream]::new([Convert]::FromBase64String($cleanup.manifest_bytes), $false)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "Whether a stream could be written: this one is only read."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$ownedFiles['prepared.json'] = $manifestStream",
+			"original": "'prepared.json'",
+			"replacement": "\"\"",
+			"reason": "The files are erased by their streams, and the one name that is looked for is « ollama.exe »."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$manifestStream.CopyTo($memory); $manifestBytes = $memory.ToArray(); $manifestStream.Position = 0",
+			"original": "$manifestStream.Position = 0",
+			"replacement": "[void]0",
+			"reason": "Each later reading of the receipt starts by going back to its first byte."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$manifestStream.CopyTo($memory); $manifestBytes = $memory.ToArray(); $manifestStream.Position = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Each later reading of the receipt starts by going back to its first byte."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "} finally { $memory.Dispose() }",
+			"original": "$memory.Dispose()",
+			"replacement": "[void]0",
+			"reason": "A stream of memory holds nothing else."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "$directories.Remove($key)",
+			"original": "$directories.Remove($key)",
+			"replacement": "[void]0",
+			"reason": "$directories is not read after this loop, which walks a copy of its names."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$ownedFiles['stage-owner.json'] = $ownerStream",
+			"original": "'stage-owner.json'",
+			"replacement": "\"\"",
+			"reason": "The files are erased by their streams, and the one name that is looked for is « ollama.exe »."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($null -eq $expectedDirectory -or $expectedDirectory.Value -notmatch '^[0-9a-f]{8}:[0-9a-f]{16}\\z' -or",
+			"original": "'^[0-9a-f]{8}:[0-9a-f]{16}\\z'",
+			"replacement": "\"\"",
+			"reason": "A text of another shape is the identity of no folder: the next test of the same expression refuses it with the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "foreach ($relative in @($Stage.directory_handles.Keys | Sort-Object { $_.Length } -Descending)) {",
+			"original": "$_.Length",
+			"replacement": "$null",
+			"reason": "The folders are only closed here, and closing one asks nothing of the others."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$memory = [IO.MemoryStream]::new($Stage.manifest_bytes, $false)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "Whether a stream could be written: this one is only read."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "try { $manifestHash = Get-OllamaStreamHash $memory } finally { $memory.Dispose() }",
+			"original": "$memory.Dispose()",
+			"replacement": "[void]0",
+			"reason": "A stream of memory holds nothing else."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$reader = [IO.StreamReader]::new($stream, [Text.UTF8Encoding]::new($false, $true), $false, 1024, $true)",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The size of the reading buffer: the text that is read is the same."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "try { $text = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "$reader.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The reader leaves its stream open for its owner to close: only memory is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "try { $text = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "$stream.Position = 0",
+			"replacement": "[void]0",
+			"reason": "The stream is kept only to hold the file until it is erased: nothing reads it again."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "try { $text = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stream is kept only to hold the file until it is erased: nothing reads it again."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$files.Clear()",
+			"original": "$files.Clear()",
+			"replacement": "[void]0",
+			"reason": "The finally block closes each stream again, and closing a closed stream does nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "foreach ($stream in $stage.streams) { $stream.Dispose() }",
+			"original": "$stream.Dispose()",
+			"replacement": "[void]0",
+			"reason": "Each file was closed as it was erased the line above; what is left is a stream of memory."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$journal = $null",
+			"original": "$journal = $null",
+			"replacement": "[void]0",
+			"reason": "The finally block closes the stream again, and closing a closed stream does nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$stage = $null",
+			"original": "$stage = $null",
+			"replacement": "[void]0",
+			"reason": "Close-OllamaPreparedChildren forgets what it closed: a second call closes nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$stdout.Flush()",
+			"original": "$stdout.Flush()",
+			"replacement": "[void]0",
+			"reason": "The stream of the standard output keeps nothing back: what is written has left."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($null -ne $archive) {",
+			"original": "$null -ne $archive",
+			"replacement": "$false",
+			"occurrence": 1,
+			"reason": "The finally block closes the archive all the same, and closing what is only read cannot fail; the driver reads the receipt once the program has ended, when nothing is held either way."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$archive = $null",
+			"original": "$archive = $null",
+			"replacement": "[void]0",
+			"reason": "The finally block closes the streams again, and closing a closed stream does nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "Close-OllamaManagedRoot $root; $root = $null",
+			"original": "$root = $null",
+			"replacement": "[void]0",
+			"reason": "Close-OllamaManagedRoot forgets each folder it closed: a second call closes nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[Console]::Out.WriteLine(($result | ConvertTo-Json -Depth 12 -Compress))",
+			"original": "12",
+			"replacement": "13",
+			"reason": "The receipt is a few levels deep."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "function StopExact($Process){if($null -eq $Process){return $true};try{$Exact=$Process.Handle;$Process.Refresh();if(!$Process.HasExited){$Process.Kill()};if(!$Process.WaitForExit(5000)){Diag(\"exact-stop-timeout\");return $false};return $true}catch{Diag(\"exact-stop:\"+$_.Exception.Message);return $false}}",
+			"original": "$true",
+			"replacement": "$false",
+			"occurrence": 1,
+			"reason": "The only call is behind « $null -ne $Process »: this answer is never given."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "if(!$R.Set()){throw \"Ready signal failed\"};$G=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($C,$P));if($G -eq 1){exit 20};if($G -ne 0){throw \"Commit wait failed\"}",
+			"original": "throw \"Commit wait failed\"",
+			"replacement": "[void]0",
+			"reason": "Without a limit WaitAny on two events gives 0 or 1, and 1 has already left: this line is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "if(!$R.Set()){throw \"Ready signal failed\"};$G=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($C,$P));if($G -eq 1){exit 20};if($G -ne 0){throw \"Commit wait failed\"}",
+			"original": "\"Commit wait failed\"",
+			"replacement": "\"\"",
+			"reason": "Without a limit WaitAny on two events gives 0 or 1, and 1 has already left: this line is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "if(!$A.Set()){throw \"Ack signal failed\"};$G=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($F,$P));if($G -eq 1){exit 21};if($G -ne 0){throw \"FinalExit wait failed\"};$P.WaitOne()|Out-Null",
+			"original": "throw \"FinalExit wait failed\"",
+			"replacement": "[void]0",
+			"reason": "Without a limit WaitAny on two events gives 0 or 1, and 1 has already left: this line is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "if(!$A.Set()){throw \"Ack signal failed\"};$G=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($F,$P));if($G -eq 1){exit 21};if($G -ne 0){throw \"FinalExit wait failed\"};$P.WaitOne()|Out-Null",
+			"original": "\"FinalExit wait failed\"",
+			"replacement": "\"\"",
+			"reason": "Without a limit WaitAny on two events gives 0 or 1, and 1 has already left: this line is never reached."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "} catch { $shell.Dispose(); $stop.Dispose(); throw }",
+			"original": "$shell.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The refusal that is thrown next ends the program: only what the system takes back at its end is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "} catch { $shell.Dispose(); $stop.Dispose(); throw }",
+			"original": "$stop.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The refusal that is thrown next ends the program: only what the system takes back at its end is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "[Console]::Error.WriteLine('Archive progress watcher stopped: ' + $Watcher.shell.Streams.Error[0].Exception.Message)",
+			"original": "[Console]::Error.WriteLine('Archive progress watcher stopped: ' + $Watcher.shell.Streams.Error[0].Exception.Message)",
+			"replacement": "[void]0",
+			"reason": "The watcher stops at its first error, which EndInvoke throws before this line: it is never reached."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "[Console]::Error.WriteLine('Archive progress watcher stopped: ' + $Watcher.shell.Streams.Error[0].Exception.Message)",
+			"original": "'Archive progress watcher stopped: '",
+			"replacement": "\"\"",
+			"reason": "The watcher stops at its first error, which EndInvoke throws before this line: it is never reached."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "[Console]::Error.WriteLine('Archive progress watcher stopped: ' + $Watcher.shell.Streams.Error[0].Exception.Message)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The watcher stops at its first error, which EndInvoke throws before this line: it is never reached."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "[Console]::Error.WriteLine('Archive progress watcher stopped: ' + $Watcher.shell.Streams.Error[0].Exception.Message)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The watcher stops at its first error, which EndInvoke throws before this line: it is never reached."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "try { if ($null -ne $root) { Close-OllamaManagedRoot $root } } catch { if ($null -eq $closeFailure) { $closeFailure = $_ } }",
+			"original": "$null -eq $closeFailure",
+			"replacement": "$true",
+			"reason": "Only whether something did not close is read, never what: a later refusal in the place of the first says the same."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "try { $source.stream.Dispose() } catch { if ($null -eq $closeFailure) { $closeFailure = $_ } }",
+			"original": "$null -eq $closeFailure",
+			"replacement": "$true",
+			"reason": "Only whether something did not close is read, never what: a later refusal in the place of the first says the same."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($_.Exception.Data.Contains('ollama_publication_receipt')) { $failure.publication_receipt = $_.Exception.Data['ollama_publication_receipt'] }",
+			"original": "$_.Exception.Data.Contains('ollama_publication_receipt')",
+			"replacement": "$false",
+			"reason": "Whatever refuses a publication also leaves the same receipt on the stage, which the third branch then gives."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($_.Exception.Data.Contains('ollama_publication_receipt')) { $failure.publication_receipt = $_.Exception.Data['ollama_publication_receipt'] }",
+			"original": "'ollama_publication_receipt'",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Whatever refuses a publication also leaves the same receipt on the stage, which the third branch then gives."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "elseif ($null -ne $stage -and $stage.ContainsKey('publication_receipt')) { $failure.publication_receipt = $stage.publication_receipt }",
+			"original": "$null -ne $stage -and $stage.ContainsKey('publication_receipt')",
+			"replacement": "$false",
+			"reason": "A stage has this receipt only once its publication began: its refusal carries the same one, and its success stores it in $publicationReceipt, both looked at before."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "elseif ($null -ne $stage -and $stage.ContainsKey('publication_receipt')) { $failure.publication_receipt = $stage.publication_receipt }",
+			"original": "'publication_receipt'",
+			"replacement": "\"\"",
+			"reason": "A stage has this receipt only once its publication began: its refusal carries the same one, and its success stores it in $publicationReceipt, both looked at before."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "elseif ($null -ne $stage -and $stage.ContainsKey('publication_receipt')) { $failure.publication_receipt = $stage.publication_receipt }",
+			"original": "$failure.publication_receipt = $stage.publication_receipt",
+			"replacement": "[void]0",
+			"reason": "A stage has this receipt only once its publication began: its refusal carries the same one, and its success stores it in $publicationReceipt, both looked at before."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[Console]::Out.WriteLine(($failure | ConvertTo-Json -Depth 12 -Compress))",
+			"original": "12",
+			"replacement": "13",
+			"reason": "The receipt is a few levels deep."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "$Answer = @{ schema_version = 1; ok = $false; status = 0; child_quiesced = $false;",
+			"original": "$false",
+			"replacement": "$true",
+			"occurrence": 1,
+			"reason": "The only way that does not set « ok » to true is an error, and its handler sets it to false."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "$Value -ge [int]::MinValue -and $Value -le [int]::MaxValue)",
+			"original": "-ge",
+			"replacement": "-gt",
+			"reason": "Every caller wants exactly 1 or at least 1, and refuses the lowest whole number anyway."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "throw 'The private managed HTTP input was refused.'",
+			"original": "'The private managed HTTP input was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "throw 'A required explicit private path was refused.'",
+			"original": "'A required explicit private path was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "throw 'A private request header was refused.'",
+			"original": "'A private request header was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if ($Selection.CleanupDebt) { throw 'Native route callbacks have unacknowledged retirement.' }",
+			"original": "'Native route callbacks have unacknowledged retirement.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "throw 'Native full-URL routing was refused.'",
+			"original": "'Native full-URL routing was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if ($Selection.Routes.Count -lt 1 -or $Selection.Routes.Count -gt $Selection.MaxRoutes) { throw 'Native route count was refused.' }",
+			"original": "'Native route count was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if ($Policy.selected_proxy_bypass -cne 'environment') { throw 'Canonical selected-proxy bypass policy was refused.' }",
+			"original": "'Canonical selected-proxy bypass policy was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "throw 'Missing integrated proxy authentication refuses before secret staging.'",
+			"original": "'Missing integrated proxy authentication refuses before secret staging.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "throw 'The exact admitted transport input was refused.'",
+			"original": "'The exact admitted transport input was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "throw 'An admitted private request header was refused.'",
+			"original": "'An admitted private request header was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if ($Route.Kind -cnotin @('direct', 'proxy')) { throw 'A native route kind was refused.' }",
+			"original": "'A native route kind was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "throw 'Integrated native proxy admission was refused.'",
+			"original": "'Integrated native proxy admission was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if (-not $AttemptEngine.TestFailover($Metrics, $Route)) { throw 'Native transport refused this request.' }",
+			"original": "'Native transport refused this request.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if (-not $Metrics.completed -or $Metrics.proxy_answered) { throw 'Every admitted route was refused.' }",
+			"original": "'Every admitted route was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if (-not $Metrics.headers.headers.ContainsKey('location') -or $Redirects -ge $Selection.MaxRedirects) { throw 'Native redirect admission was refused.' }",
+			"original": "'Native redirect admission was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if ($Destination.Scheme -ceq 'https' -and $Next.Scheme -cne 'https') { throw 'A TLS downgrade redirect was refused.' }",
+			"original": "'A TLS downgrade redirect was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "($SendBody -and $InputValue.body.Length -gt 0))) { throw 'A cross-origin payload redirect was refused.' }",
+			"original": "'A cross-origin payload redirect was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if ($InputValue.$Name -isnot [string] -or $InputValue.$Name -eq '' -or",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "An empty path is refused on the next line, as it is not rooted, and so is the path « mutated »."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "Authentication = $(if ($Endpoint -eq '') { 'none' } else { 'current_user_proxy_only' }) }) }",
+			"original": "$Endpoint -eq ''",
+			"replacement": "$false",
+			"reason": "Only the way to sign in to a relay is ever read: that of a direct route goes nowhere."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "Authentication = $(if ($Endpoint -eq '') { 'none' } else { 'current_user_proxy_only' }) }) }",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "Only the way to sign in to a relay is ever read: that of a direct route goes nowhere."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "Authentication = $(if ($Endpoint -eq '') { 'none' } else { 'current_user_proxy_only' }) }) }",
+			"original": "'none'",
+			"replacement": "\"\"",
+			"reason": "Only the way to sign in to a relay is ever read: that of a direct route goes nowhere."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "Authentication = $(if ($Endpoint -eq '') { 'none' } else { 'current_user_proxy_only' }) }) }",
+			"original": "'none'",
+			"replacement": "$null",
+			"reason": "Only the way to sign in to a relay is ever read: that of a direct route goes nowhere."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "throw 'Native full-URL routing was refused.'",
+			"original": "throw 'Native full-URL routing was refused.'",
+			"replacement": "[void]0",
+			"reason": "A refused selection names no route, which line 86 refuses in turn; the receipt was set before."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "$Selection.Routes = @(@{ Kind = 'direct'; Endpoint = ''; Authentication = 'none'; Source = 'environment_bypass' })",
+			"original": "'none'",
+			"replacement": "\"\"",
+			"reason": "The transport reads the kind and the address of a direct route alone."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "$Selection.Routes = @(@{ Kind = 'direct'; Endpoint = ''; Authentication = 'none'; Source = 'environment_bypass' })",
+			"original": "'environment_bypass'",
+			"replacement": "\"\"",
+			"reason": "The transport reads the kind and the address of a direct route alone."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "for ($RouteOrdinal = 0; $RouteOrdinal -lt $Selection.Routes.Count; $RouteOrdinal++) {",
+			"original": "-lt",
+			"replacement": "-le",
+			"reason": "One turn more finds no route, whose kind is refused: the same end as line 175, after every route has failed."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "if ($null -eq $Metrics) { continue }",
+			"original": "$null -eq $Metrics",
+			"replacement": "$false",
+			"reason": "Line 86 lets at least one route through, and each one tried gives its measures or an error."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "$Answer.ok = $false",
+			"original": "$Answer.ok = $false",
+			"replacement": "[void]0",
+			"reason": "It is false from the start and becomes true only on the last lines of the loop, which cannot fail."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1",
+			"source": "[Console]::Out.WriteLine(($Answer | ConvertTo-Json -Compress -Depth 4))",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The answer is two levels deep: a receipt holds texts and numbers alone."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Seen[$Name] = $true",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "Only the names of this table are looked at, never what they hold."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$SeenSchemes[$Name] = $true",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "Only the names of this table are looked at, never what they hold."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($BaseBytes.Length -eq 4 -and ($Parts[0] -notmatch '^(?:0|[1-9][0-9]{0,2})(?:\\.(?:0|[1-9][0-9]{0,2})){3}$' -or",
+			"original": "'^(?:0|[1-9][0-9]{0,2})(?:\\.(?:0|[1-9][0-9]{0,2})){3}$'",
+			"replacement": "\"\"",
+			"reason": "The text of an address that was read is always of this shape: the comparison on the next line refuses the same ones."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($BaseBytes.Length -eq 4 -and ($Parts[0] -notmatch '^(?:0|[1-9][0-9]{0,2})(?:\\.(?:0|[1-9][0-9]{0,2})){3}$' -or",
+			"original": "-or",
+			"replacement": "-and",
+			"reason": "Both tests refuse exactly the same texts: those that are not the way .NET writes the address."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "($Numeric -notmatch '^(?:0|[1-9][0-9]{0,2})(?:\\.(?:0|[1-9][0-9]{0,2})){3}$' -or",
+			"original": "'^(?:0|[1-9][0-9]{0,2})(?:\\.(?:0|[1-9][0-9]{0,2})){3}$'",
+			"replacement": "\"\"",
+			"reason": "The text of an address that was read is always of this shape: the comparison on the next line refuses the same ones."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "($Numeric -notmatch '^(?:0|[1-9][0-9]{0,2})(?:\\.(?:0|[1-9][0-9]{0,2})){3}$' -or",
+			"original": "-or",
+			"replacement": "-and",
+			"reason": "Both tests refuse exactly the same texts: those that are not the way .NET writes the address."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Mask = if ($Remain -ge 8) { 255 } elseif ($Remain -le 0) { 0 } else { (255 -shl (8 - $Remain)) -band 255 }",
+			"original": "-ge",
+			"replacement": "-gt",
+			"reason": "Exactly 8 bits left give 255 by the last branch too."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Mask = if ($Remain -ge 8) { 255 } elseif ($Remain -le 0) { 0 } else { (255 -shl (8 - $Remain)) -band 255 }",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 1,
+			"reason": "Exactly 8 bits left give 255 by the last branch too."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Mask = if ($Remain -ge 8) { 255 } elseif ($Remain -le 0) { 0 } else { (255 -shl (8 - $Remain)) -band 255 }",
+			"original": "-le",
+			"replacement": "-lt",
+			"reason": "No bit left gives 0 by the last branch too: 255 moved by 8, of which 8 bits are kept."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Mask = if ($Remain -ge 8) { 255 } elseif ($Remain -le 0) { 0 } else { (255 -shl (8 - $Remain)) -band 255 }",
+			"original": "0",
+			"replacement": "$null",
+			"reason": "A mask of nothing keeps no bit, as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "$Proxy.Port -lt 1 -or $Proxy.Port -gt 65535 -or $Proxy.Query -ne '' -or",
+			"original": "65535",
+			"replacement": "65536",
+			"reason": ".NET refuses an address with a larger port before this line."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "throw 'Native current-user configuration was refused.'",
+			"original": "'Native current-user configuration was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($PolicyPath -eq '' -or $UpdaterDefaultsPath -eq '') { throw 'Canonical private policy paths are required.' }",
+			"original": "'Canonical private policy paths are required.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "throw 'Canonical proxy lookup budget was refused.'",
+			"original": "'Canonical proxy lookup budget was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($null -ne $Candidate -and $Candidate -isnot [string]) { throw 'Explicit environment bypass was refused.' }",
+			"original": "'Explicit environment bypass was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "[string]$PolicyPath = '', [string]$UpdaterDefaultsPath = '')",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A path left out is refused: as empty, or as a file that is not there; the refusal is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "[string]$PolicyPath = '', [string]$UpdaterDefaultsPath = '')",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A path left out is refused: as empty, or as a file that is not there; the refusal is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($PolicyPath -eq '' -or $UpdaterDefaultsPath -eq '') { throw 'Canonical private policy paths are required.' }",
+			"original": "$PolicyPath -eq '' -or $UpdaterDefaultsPath -eq ''",
+			"replacement": "$false",
+			"reason": "The file of an empty path cannot be read, two lines below, and the refusal is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($PolicyPath -eq '' -or $UpdaterDefaultsPath -eq '') { throw 'Canonical private policy paths are required.' }",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The file of an empty path cannot be read, two lines below, and the refusal is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($PolicyPath -eq '' -or $UpdaterDefaultsPath -eq '') { throw 'Canonical private policy paths are required.' }",
+			"original": "-or",
+			"replacement": "-and",
+			"reason": "The file of an empty path cannot be read, two lines below, and the refusal is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($PolicyPath -eq '' -or $UpdaterDefaultsPath -eq '') { throw 'Canonical private policy paths are required.' }",
+			"original": "throw 'Canonical private policy paths are required.'",
+			"replacement": "[void]0",
+			"reason": "The file of an empty path cannot be read, two lines below, and the refusal is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($PolicyPath -eq '' -or $UpdaterDefaultsPath -eq '') { throw 'Canonical private policy paths are required.' }",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The file of an empty path cannot be read, two lines below, and the refusal is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if (-not (Test-ErgoptiNetworkInt32 $LookupBudget) -or $LookupBudget -le 0 -or $LookupBudget -gt [int]::MaxValue / 1000) {",
+			"original": "-gt",
+			"replacement": "-ge",
+			"reason": "The limit is 2147483.647, which no whole number equals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($BudgetMs -le 0 -or $Clock.ElapsedMilliseconds -ge $BudgetMs) { return New-ErgoptiRouteRefusal }",
+			"original": "-le",
+			"replacement": "-lt",
+			"reason": "A budget of 0 is refused by the other half: no clock gives less than 0."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_routes.ps1",
+			"source": "if ($Bypass -isnot [string]) { throw 'Explicit environment bypass was refused.' }",
+			"original": "$Bypass -isnot [string]",
+			"replacement": "$false",
+			"reason": "Line 334 has already refused all that is no text."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_pac.ps1",
+			"source": "@($Source.allowed_schemes | Where-Object { $_ -isnot [string] }).Count -ne 0 -or (@($Source.allowed_schemes) -join ',') -cne 'http,https' -or",
+			"original": "$Source.allowed_schemes | Where-Object { $_ -isnot [string] }",
+			"replacement": "[void]0",
+			"reason": "Nothing else a JSON list can hold is written as one of these words: the comparison of the joined list refuses it."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_pac.ps1",
+			"source": "@($Source.allowed_schemes | Where-Object { $_ -isnot [string] }).Count -ne 0 -or (@($Source.allowed_schemes) -join ',') -cne 'http,https' -or",
+			"original": "$_ -isnot [string]",
+			"replacement": "$null",
+			"reason": "Nothing else a JSON list can hold is written as one of these words: the comparison of the joined list refuses it."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_pac.ps1",
+			"source": "@($Source.encodings | Where-Object { $_ -isnot [string] }).Count -ne 0 -or (@($Source.encodings) -join ',') -cne 'utf-8,utf-8-bom,utf-16le-bom,utf-16be-bom' -or",
+			"original": "$Source.encodings | Where-Object { $_ -isnot [string] }",
+			"replacement": "[void]0",
+			"reason": "Nothing else a JSON list can hold is written as one of these words: the comparison of the joined list refuses it."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_pac.ps1",
+			"source": "@($Source.encodings | Where-Object { $_ -isnot [string] }).Count -ne 0 -or (@($Source.encodings) -join ',') -cne 'utf-8,utf-8-bom,utf-16le-bom,utf-16be-bom' -or",
+			"original": "$_ -isnot [string]",
+			"replacement": "$null",
+			"reason": "Nothing else a JSON list can hold is written as one of these words: the comparison of the joined list refuses it."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_pac.ps1",
+			"source": "if ($ManifestOwner.Length -gt $Policy.max_proxy_bytes) { throw 'Native PAC identity bound was refused.' }",
+			"original": "'Native PAC identity bound was refused.'",
+			"replacement": "\"\"",
+			"reason": "Both callers, the routes and the system proxy worker, drop the words of an error: only a refusal is told."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_pac.ps1",
+			"source": "$Identity.source_fingerprint -cnotmatch '^[0-9a-f]{64}$') { throw 'Native PAC source identity was refused.' }",
+			"original": "'Native PAC source identity was refused.'",
+			"replacement": "\"\"",
+			"reason": "Both callers, the routes and the system proxy worker, drop the words of an error: only a refusal is told."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_pac.ps1",
+			"source": "$Reader = [IO.StreamReader]::new($ManifestOwner,[Text.UTF8Encoding]::new($false,$true),$false,1024,$true)",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The size of the reading buffer: the text that is read is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_pac.ps1",
+			"source": "try { $Identity = $Reader.ReadToEnd() | ConvertFrom-Json } finally { $Reader.Dispose() }",
+			"original": "$Reader.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The reader leaves its stream open, and the line 50 closes that stream: only memory is freed."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_network_pac.ps1",
+			"source": "if ($Routes.Count -eq 0) { throw 'Empty PAC route list was refused.' }",
+			"original": "$Routes.Count -eq 0",
+			"replacement": "$false",
+			"reason": "Each part of the text gives a route or an error, and a text has at least one part."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_route_plan.ps1",
+			"source": "Set-StrictMode -Version 2.0",
+			"original": "2.0",
+			"replacement": "3",
+			"reason": "Version 3 adds one refusal, of a place past the end of a list, and neither this file nor the function that loads it, with all it calls, reads one."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_route_plan.ps1",
+			"source": "if ($Authority -ceq '') { return $Refused }",
+			"original": "$Authority -ceq ''",
+			"replacement": "$false",
+			"reason": "The next lines refuse an empty host with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_route_plan.ps1",
+			"source": "if ($Origins.Count -eq 0) { return @{ Ok = $false; Reason = $script:ErgoptiRoutePlanEmpty } }",
+			"original": "$Origins.Count -eq 0",
+			"replacement": "$false",
+			"reason": "PowerShell refuses an empty list for this mandatory argument before the function starts."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_route_plan.ps1",
+			"source": "$Byte = New-Object byte[] 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One byte is asked for at a time, and the first one alone is read."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_route_plan.ps1",
+			"source": "$Known -cnotcontains $Reason -or $Reason -ceq 'relay_unavailable') { return $Unavailable }",
+			"original": "'relay_unavailable'",
+			"replacement": "\"\"",
+			"reason": "The answer this test gives is the very one the last line would give for that reason."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "throw 'Invalid private proxy input.'",
+			"original": "'Invalid private proxy input.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "throw 'No automatic proxy lookup was requested.'",
+			"original": "'No automatic proxy lookup was requested.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "throw 'Invalid private proxy destination.'",
+			"original": "'Invalid private proxy destination.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "throw 'Invalid automatic proxy configuration URL.'",
+			"original": "'Invalid automatic proxy configuration URL.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "throw 'Canonical automatic lookup budget was refused.'",
+			"original": "'Canonical automatic lookup budget was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "if ($Remaining -le 0 -or $Remaining -gt $LookupBudget * 1000) { throw 'Original private proxy deadline was refused.' }",
+			"original": "'Original private proxy deadline was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "if (-not $Native.OwnersRetired) { throw 'Native PAC owners have unacknowledged retirement.' }",
+			"original": "'Native PAC owners have unacknowledged retirement.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "if ($Routes.Count -ne 1) { throw 'Legacy automatic route representation was refused.' }",
+			"original": "'Legacy automatic route representation was refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "if ($InputRecord.pac_url -eq '' -and -not $InputRecord.auto_detect) {",
+			"original": "$InputRecord.pac_url -eq '' -and -not $InputRecord.auto_detect",
+			"replacement": "$false",
+			"reason": "Resolve-ErgoptiFullUrlPac refuses the same pair with the same receipt: before it, the worker only loads its own files and reads the clock."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "if ($InputRecord.pac_url -eq '' -and -not $InputRecord.auto_detect) {",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "Resolve-ErgoptiFullUrlPac refuses the same pair with the same receipt: before it, the worker only loads its own files and reads the clock."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "throw 'No automatic proxy lookup was requested.'",
+			"original": "throw 'No automatic proxy lookup was requested.'",
+			"replacement": "[void]0",
+			"reason": "Resolve-ErgoptiFullUrlPac refuses the same pair with the same receipt: before it, the worker only loads its own files and reads the clock."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "if ($InputRecord.pac_url -ne '') {",
+			"original": "$InputRecord.pac_url -ne ''",
+			"replacement": "$false",
+			"reason": "Get-ErgoptiDestination refuses the same addresses, and more, before any proxy is looked for: the worker only loads its own files and reads the clock until then."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "if ($InputRecord.pac_url -match '[\\x00-\\x1f\\x7f]' -or",
+			"original": "$InputRecord.pac_url -match '[\\x00-\\x1f\\x7f]' -or\n            -not [Uri]::TryCreate($InputRecord.pac_url, [UriKind]::Absolute, [ref]$Pac) -or\n            $Pac.Scheme -notin @('http', 'https') -or $Pac.UserInfo -ne ''",
+			"replacement": "$false",
+			"reason": "Get-ErgoptiDestination refuses the same addresses, and more, before any proxy is looked for: the worker only loads its own files and reads the clock until then."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "-not [Uri]::TryCreate($InputRecord.pac_url, [UriKind]::Absolute, [ref]$Pac) -or",
+			"original": "-or",
+			"replacement": "-and",
+			"reason": "Get-ErgoptiDestination refuses the same addresses, and more, before any proxy is looked for: the worker only loads its own files and reads the clock until then."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "$Pac.Scheme -notin @('http', 'https') -or $Pac.UserInfo -ne '') {",
+			"original": "-or",
+			"replacement": "-and",
+			"reason": "Get-ErgoptiDestination refuses the same addresses, and more, before any proxy is looked for: the worker only loads its own files and reads the clock until then."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "throw 'Invalid automatic proxy configuration URL.'",
+			"original": "throw 'Invalid automatic proxy configuration URL.'",
+			"replacement": "[void]0",
+			"reason": "Get-ErgoptiDestination refuses the same addresses, and more, before any proxy is looked for: the worker only loads its own files and reads the clock until then."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "if (-not (Test-ErgoptiNetworkInt32 $LookupBudget) -or $LookupBudget -lt 1 -or $LookupBudget -gt [int]::MaxValue / 1000) {",
+			"original": "-gt",
+			"replacement": "-ge",
+			"reason": "The limit is 2147483.647, which no whole number equals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_system_proxy_worker.ps1",
+			"source": "$Receipt | ConvertTo-Json -Depth 4 -Compress",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The receipt is two levels deep: a list of answers made of texts and numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_winhttp_transport.ps1",
+			"source": "$Relay.UserInfo -ne '' -or $Relay.Host -eq '' -or $Relay.Port -lt 1 -or $Relay.Port -gt 65535 -or",
+			"original": "65535",
+			"replacement": "65536",
+			"reason": ".NET refuses an address with a larger port before this line."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_winhttp_transport.ps1",
+			"source": "$BodyBytes = [Text.UTF8Encoding]::new($false).GetBytes([string]$InputValue.body)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "The mark is written by a stream, never by GetBytes."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_screen_vision_worker.ps1",
+			"source": "[System.IO.File]::WriteAllText($Partial, ($Answer | ConvertTo-Json -Depth 8 -Compress),",
+			"original": "8",
+			"replacement": "9",
+			"reason": "The deepest answer has four levels: a list of hits made of numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_screen_vision_worker.ps1",
+			"source": "} | Select-Object -First 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Windows has one AsTask that takes an IAsyncOperation`1 alone."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_screen_vision_worker.ps1",
+			"source": "$Uniform = $false",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "The matcher always sets it: in its C# source it is an « out » argument."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_screen_vision_worker.ps1",
+			"source": "if ($Entry.Length -gt $MaxRequestBytes) { throw \"request too large\" }",
+			"original": "\"request too large\"",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "throw 'Invalid screen brightness action policy.'",
+			"original": "'Invalid screen brightness action policy.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "if ($Monitors.Count -gt $Policy.max_displays) { throw 'Too many native backlight providers.' }",
+			"original": "'Too many native backlight providers.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "if ($Matching.Count -ne 1) { throw 'Ambiguous native backlight provider.' }",
+			"original": "'Ambiguous native backlight provider.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "if ($Before -lt 0 -or $Before -gt 100) { throw 'Invalid native backlight reading.' }",
+			"original": "'Invalid native backlight reading.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "if ($Result.ReturnValue -ne 0) { throw 'Native backlight write refused.' }",
+			"original": "'Native backlight write refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "throw 'Native backlight target was not acknowledged.'",
+			"original": "'Native backlight target was not acknowledged.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors drops the words: only a refusal is told, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "$Receipt | ConvertTo-Json -Depth 5 -Compress",
+			"original": "5",
+			"replacement": "6",
+			"reason": "The receipt is two levels deep: a list of levels made of numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_crash_worker.ps1",
+			"source": "[string]$Faults = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only six words are looked for in it, and « mutated » is none of them."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_crash_worker.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false).GetBytes($Document)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "The mark is written by a stream, never by GetBytes."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_crash_fallback_worker.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false).GetBytes($Document)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "The mark is written by a stream, never by GetBytes."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$Value.captured_at_filetime -gt $taskStarted.ToFileTimeUtc()) { throw 'Resident observation identity refused.' }",
+			"original": "'Resident observation identity refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (@($Value.rows).Count -ne $taskObservationIds.Count) { throw 'Resident observation census refused.' }",
+			"original": "'Resident observation census refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskRow.duration_ms -lt 0 -or $taskRow.duration_ms -gt $taskContract.deadline_ms) { throw 'Resident observation projection refused.' }",
+			"original": "'Resident observation projection refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "($taskRow.scope -ceq 'native_readonly' -and $taskRequest.evidence_origin -cne 'resident_driver'))) { throw 'Unexecuted resident evidence cannot pass.' }",
+			"original": "'Unexecuted resident evidence cannot pass.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "@($taskRow.preconditions | Select-Object -Unique).Count -ne $taskContract.resident_observation_preconditions.Count) { throw 'Resident observation preconditions refused.' }",
+			"original": "'Resident observation preconditions refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "@($taskRow.values.PSObject.Properties.Name | Where-Object {$taskFields -cnotcontains $_}).Count) { throw 'Private resident observation fields refused.' }",
+			"original": "'Private resident observation fields refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (($taskNumber -isnot [int] -and $taskNumber -isnot [long]) -or $taskNumber -lt -1) { throw 'Nontechnical resident observation value refused.' }",
+			"original": "'Nontechnical resident observation value refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "@(-1,0,1) -notcontains $taskValues.live_identity)) { throw 'Invalid managed observation flag.' }",
+			"original": "'Invalid managed observation flag.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskContract.resident_native_abi.statuses -notcontains $taskValues.native_status) { throw 'Invalid native observation status.' }",
+			"original": "'Invalid native observation status.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskValues.replayed -gt [uint32]::MaxValue -or $taskValues.last_os_error -gt [uint32]::MaxValue)) { throw 'Invalid native capture domain.' }",
+			"original": "'Invalid native capture domain.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskValues.unknown_count -gt $taskValues.record_count + 1)))) { throw 'Invalid native drain census.' }",
+			"original": "'Invalid native drain census.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "@($taskRow.errors).Count)) { throw 'Contradictory passing resident observation refused.' }",
+			"original": "'Contradictory passing resident observation refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "($taskRow.scope -cne 'runtime_state' -or @($taskValues.Values | Where-Object {$_ -lt 0}).Count)) { throw 'Unobserved resident generations cannot pass.' }",
+			"original": "'Unobserved resident generations cannot pass.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskValues.identity_handle_debt -ne 0)) { throw 'Unobserved managed identity cannot pass.' }",
+			"original": "'Unobserved managed identity cannot pass.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "($taskRow.scope -cne 'native_readonly' -or $Owner.native_started -ne $true -or $Owner.native_quarantined -ne $false -or $taskValues.native_status -ne 0)) { throw 'Inactive native owner cannot supply passing receipts.' }",
+			"original": "'Inactive native owner cannot supply passing receipts.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "($taskValues.token -le 0 -or @($taskValues.Values | Where-Object {$_ -lt 0}).Count)) { throw 'Incomplete native capture cannot pass.' }",
+			"original": "'Incomplete native capture cannot pass.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "(@(0,1) -notcontains $taskValues.can_stop -or @($taskValues.Values | Where-Object {$_ -lt 0}).Count)) { throw 'Incomplete native drain observation cannot pass.' }",
+			"original": "'Incomplete native drain observation cannot pass.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (@($taskRow.errors).Count -gt 1) { throw 'Resident observation errors exceeded their bound.' }",
+			"original": "'Resident observation errors exceeded their bound.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskErrorKeys.Count -ne 1) { throw 'Private resident error payload refused.' }",
+			"original": "'Private resident error payload refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "} else { throw 'Resident observation error refused.' }",
+			"original": "'Resident observation error refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskRequest.redaction_verified -ne $true -or @('0','1') -cnotcontains [string]$taskRequest.compiled) { throw 'Host redaction admission is missing.' }",
+			"original": "'Host redaction admission is missing.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "($taskRequest.evidence_origin -ceq 'worker_control' -and $taskRequest.compiled -eq 1)) { throw 'Invalid collection evidence origin.' }",
+			"original": "'Invalid collection evidence origin.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskValue.Length -gt 100 -or $taskValue -cnotmatch $taskIdentityPatterns[$taskName]) { throw 'Nontechnical identity field refused.' }",
+			"original": "'Nontechnical identity field refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskContract.component_ids -cnotcontains $taskComponent.id -or $taskComponentPaths.ContainsKey($taskComponent.id)) { throw 'Invalid component identity.' }",
+			"original": "'Invalid component identity.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ([Text.Encoding]::UTF8.GetByteCount($taskTitle) -gt 512 -or $taskTitle -match '[\\x00-\\x1f]') { throw 'Invalid translated receiver title.' }",
+			"original": "'Invalid translated receiver title.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (!$taskChild.HasExited) { throw 'UIA child retirement remains pending.' }",
+			"original": "'UIA child retirement remains pending.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "@('acquired','exempt','unavailable') -cnotcontains $taskOwner.mutex) { throw 'Invalid input owner identity.' }",
+			"original": "'Invalid input owner identity.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (@('0','1') -cnotcontains [string]$taskOwner.$taskFlag) { throw 'Invalid input owner custody flag.' }",
+			"original": "'Invalid input owner custody flag.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskHost.HasExited -or $taskHost.StartTime.ToUniversalTime().ToFileTimeUtc() -ne $taskOwner.created_filetime) { throw 'Diagnostic host identity changed.' }",
+			"original": "'Diagnostic host identity changed.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskPhysical.session_id -cne $taskId) { throw 'Foreign physical acknowledgment refused.' }",
+			"original": "'Foreign physical acknowledgment refused.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (@('PASS','FAIL','SKIP') -cnotcontains $taskPhysicalStatus) { throw 'Invalid physical acknowledgment.' }",
+			"original": "'Invalid physical acknowledgment.'",
+			"replacement": "\"\"",
+			"reason": "The handler of errors tells the number alone, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskParent.HasExited -or $taskParent.StartTime.ToUniversalTime().ToFileTimeUtc() -ne $taskTarget.created_filetime) { throw 'UIA owner changed.' }",
+			"original": "'UIA owner changed.'",
+			"replacement": "\"\"",
+			"reason": "The probe tells its step, the number and the type of an error, never its words."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskElement.Current.ProcessId -ne $taskTarget.owner_pid -or $taskElement.Current.IsPassword) { throw 'Foreign UIA target refused.' }",
+			"original": "'Foreign UIA target refused.'",
+			"replacement": "\"\"",
+			"reason": "The probe tells its step, the number and the type of an error, never its words."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (!$script:taskChild.WaitForExit(2000)) { throw 'Owned UIA query retirement was not acknowledged.' }",
+			"original": "'Owned UIA query retirement was not acknowledged.'",
+			"replacement": "\"\"",
+			"reason": "The failure is told by its number, the same for every one of these refusals."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "try { return $taskReader.ReadToEnd() | ConvertFrom-Json } finally { $taskReader.Dispose() }",
+			"original": "$taskReader.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The next line closes the stream it reads: only memory is freed."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "finally { $taskSha.Dispose(); $taskHashStream.Dispose() }",
+			"original": "$taskSha.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The digest is already computed: only memory is freed."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "finally { $taskSha.Dispose() }",
+			"original": "$taskSha.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The digest is already computed: only memory is freed."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskRow.status -ceq 'PASS' -and ($taskRow.scope -ceq 'unexecuted' -or",
+			"original": "'unexecuted'",
+			"replacement": "\"\"",
+			"reason": "A passing row of each kind must name its own scope further down, and none of them is this one: the refusal is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskObserved[$taskRow.id] = $true",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "Only the names of this table are looked at, never what they hold."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskPatternId = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Each way out of the tests below sets it, or is an error."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "} elseif ($taskPatterns -contains [Windows.Automation.LegacyIAccessiblePattern]::Pattern.Id) {",
+			"original": "$taskPatterns -contains [Windows.Automation.LegacyIAccessiblePattern]::Pattern.Id",
+			"replacement": "$false",
+			"reason": "The .NET library has no such class: every one of these is an error at the same step, by its number or by a class that is not there."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "} elseif ($taskPatterns -contains [Windows.Automation.LegacyIAccessiblePattern]::Pattern.Id) {",
+			"original": "$taskPatterns -contains [Windows.Automation.LegacyIAccessiblePattern]::Pattern.Id",
+			"replacement": "$true",
+			"reason": "The .NET library has no such class: every one of these is an error at the same step, by its number or by a class that is not there."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "} elseif ($taskPatterns -contains [Windows.Automation.LegacyIAccessiblePattern]::Pattern.Id) {",
+			"original": "-contains",
+			"replacement": "-notcontains",
+			"reason": "The .NET library has no such class: every one of these is an error at the same step, by its number or by a class that is not there."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "exit $(if($taskMatched){0}else{1})",
+			"original": "0",
+			"replacement": "$null",
+			"reason": "« exit » with nothing ends with 0."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "try { return ([BitConverter]::ToString($taskSha.ComputeHash($Stream))).Replace('-', '').ToLowerInvariant() }",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "These digests are only compared with one another, all written by this line."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskOutput.Position = 0",
+			"original": "$taskOutput.Position = 0",
+			"replacement": "[void]0",
+			"reason": "SetLength on the next line brings the place back to the end of an empty file."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskOutput.Position = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SetLength on the next line brings the place back to the end of an empty file."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskOutput.Write($taskBytes, 0, $taskBytes.Length); $taskOutput.Flush()",
+			"original": "$taskOutput.Flush()",
+			"replacement": "[void]0",
+			"occurrence": 1,
+			"reason": "The stream is closed two lines below, which writes the same bytes."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskOutput.Write($taskBytes, 0, $taskBytes.Length); $taskOutput.Flush()",
+			"original": "$taskOutput.Flush()",
+			"replacement": "[void]0",
+			"occurrence": 2,
+			"reason": "The next line asks for the handle of the file, which writes the waiting bytes first."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskExpected = [IO.MemoryStream]::new($taskBytes, $false)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "The stream is only read."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "finally { $taskExpected.Dispose() }",
+			"original": "$taskExpected.Dispose()",
+			"replacement": "[void]0",
+			"reason": "A stream over memory holds nothing else."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskJson = ($Value | ConvertTo-Json -Depth 16 -Compress).Replace(\"`r`n\", \"`n\") + \"`n\"",
+			"original": "16",
+			"replacement": "17",
+			"reason": "The deepest file has six levels."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskOutput.SetLength(0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The text written next starts at the first byte, and none is empty."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskJson = ($Value | ConvertTo-Json -Depth 16 -Compress).Replace(\"`r`n\", \"`n\") + \"`n\"",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "A compressed text has no line break to replace: those of a value are written \\r and \\n."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskContract.evidence_classes -cnotcontains $Evidence -or $Reason -cnotmatch '^[a-z0-9_]+$') {",
+			"original": "'^[a-z0-9_]+$'",
+			"replacement": "\"\"",
+			"reason": "Every reason is a word of this very script, all of this shape."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "runtime=$taskRequest.runtime; components=@($taskComponents.ToArray())",
+			"original": "$taskComponents.ToArray()",
+			"replacement": "[void]0",
+			"reason": "The list is still empty here: line 374 gives the components."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (Test-CollectionCancelled) { break }",
+			"original": "break",
+			"replacement": "continue",
+			"reason": "Once it is stopped it stays so: every turn left ends here in turn."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskActiveCheck = ''",
+			"original": "$taskActiveCheck = ''",
+			"replacement": "[void]0",
+			"reason": "The row of the components is written by then, which the handler of errors looks for."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskImage.Flush(); $taskImage.Position = 0",
+			"original": "$taskImage.Flush()",
+			"replacement": "[void]0",
+			"reason": "The image is read back through the same stream, and written whole when it closes."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskOwner.pid -isnot [int] -or $taskOwner.pid -le 0 -or $taskOwner.created_filetime -le 0 -or",
+			"original": "-le",
+			"replacement": "-lt",
+			"occurrence": 1,
+			"reason": "The process 0 is refused by the lookup or by its start time."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskOwner.pid -isnot [int] -or $taskOwner.pid -le 0 -or $taskOwner.created_filetime -le 0 -or",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The process 1 is refused by the lookup or by its start time: Windows numbers its processes by four."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskOwner.pid -isnot [int] -or $taskOwner.pid -le 0 -or $taskOwner.created_filetime -le 0 -or",
+			"original": "-le",
+			"replacement": "-lt",
+			"occurrence": 2,
+			"reason": "No process started at that time: line 463 refuses it."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskOwner.pid -isnot [int] -or $taskOwner.pid -le 0 -or $taskOwner.created_filetime -le 0 -or",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "No process started at that time: line 463 refuses it."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskPhysicalStatus = 'UNRUN'; $taskReason = 'physical_step_not_executed'",
+			"original": "'UNRUN'",
+			"replacement": "\"\"",
+			"reason": "The loop above ends when it is stopped or when the user has answered: both set it again."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskPhysicalStatus = 'UNRUN'; $taskReason = 'physical_step_not_executed'",
+			"original": "'physical_step_not_executed'",
+			"replacement": "\"\"",
+			"reason": "The loop above ends when it is stopped or when the user has answered: both set it again."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "elseif ($null -ne $taskPhysical) {",
+			"original": "$null -ne $taskPhysical",
+			"replacement": "$true",
+			"reason": "The loop above ends when it is stopped, which the line before sees, or when the user has answered."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if($null -ne $taskForm){$taskForm.Dispose(); $taskForm=$null}",
+			"original": "$null -ne $taskForm",
+			"replacement": "$false",
+			"occurrence": 2,
+			"reason": "The block that opens the window has always closed it and forgotten it."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskZip = New-Object IO.Compression.ZipArchive($taskStream, [IO.Compression.ZipArchiveMode]::Create, $true)",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "The stream is closed by the next lines all the same, and closing it twice does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($null -ne $taskResidentReceipt) { $taskEvidenceNames += 'resident-observations.json' }",
+			"original": "$null -ne $taskResidentReceipt",
+			"replacement": "$true",
+			"reason": "A file enters by its receipt, and this one has none unless it was written."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "[string]$ProxyRelaySha256 = ''",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "The digest is read only when the path of a relay is given: without its digest, both values are refused as no digest, with the same words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "finally { $hash.Dispose(); $stream.Position = 0 }",
+			"original": "$hash.Dispose()",
+			"replacement": "[void]0",
+			"occurrence": 1,
+			"reason": "The digest is already computed, and no file or lock depends on this object: only a little memory is freed later."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "finally { $hash.Dispose() }",
+			"original": "$hash.Dispose()",
+			"replacement": "[void]0",
+			"occurrence": 1,
+			"reason": "The digest is already computed, and no file or lock depends on this object: only a little memory is freed later."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "finally { $hash.Dispose(); $stream.Position = 0 }",
+			"original": "$hash.Dispose()",
+			"replacement": "[void]0",
+			"occurrence": 2,
+			"reason": "The digest is already computed, and no file or lock depends on this object: only a little memory is freed later."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "finally { $hash.Dispose() }",
+			"original": "$hash.Dispose()",
+			"replacement": "[void]0",
+			"occurrence": 2,
+			"reason": "The digest is already computed, and no file or lock depends on this object: only a little memory is freed later."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "finally { $hash.Dispose() }",
+			"original": "$hash.Dispose()",
+			"replacement": "[void]0",
+			"occurrence": 3,
+			"reason": "The digest is already computed, and no file or lock depends on this object: only a little memory is freed later."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "finally { $hash.Dispose(); $stream.Position = 0 }",
+			"original": "$hash.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The digest is already computed, and no file or lock depends on this object: only a little memory is freed later."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "$reader = [IO.StreamReader]::new($stream, [Text.UTF8Encoding]::new($false, $true), $false, 1024, $true)",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "The size of the reading buffer: the text that is read is the same."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "$reader.Dispose()",
+			"replacement": "[void]0",
+			"occurrence": 1,
+			"reason": "The reader leaves its stream open, and that stream is closed by the program: only memory is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "$stream.Position = 0",
+			"replacement": "[void]0",
+			"occurrence": 1,
+			"reason": "The stream is kept only to hold the file: nothing reads it again."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The stream is kept only to hold the file: nothing reads it again."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "$reader = [IO.StreamReader]::new($stream, [Text.UTF8Encoding]::new($false, $true), $false, 1024, $true)",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The size of the reading buffer: the text that is read is the same."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "$reader.Dispose()",
+			"replacement": "[void]0",
+			"occurrence": 2,
+			"reason": "The reader leaves its stream open, and that stream is closed by the program: only memory is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "$stream.Position = 0",
+			"replacement": "[void]0",
+			"occurrence": 2,
+			"reason": "The stream is kept only to hold the file: nothing reads it again."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The stream is kept only to hold the file: nothing reads it again."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "$reader = [IO.StreamReader]::new($stream, [Text.UTF8Encoding]::new($false, $true), $false, 1024, $true)",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The size of the reading buffer: the text that is read is the same."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "$reader.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The reader leaves its stream open, and that stream is closed by the program: only memory is freed."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "$stream.Position = 0",
+			"replacement": "[void]0",
+			"reason": "The stream is kept only to hold the file: nothing reads it again."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "try { $code = $reader.ReadToEnd() } finally { $reader.Dispose(); $stream.Position = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stream is kept only to hold the file: nothing reads it again."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "$policy = [Text.UTF8Encoding]::new($false, $true).GetString($bytes) | ConvertFrom-Json",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "The first argument is only for writing a mark: GetString keeps a mark whatever it says."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "return [Text.UTF8Encoding]::new($false, $true).GetString($bytes) | ConvertFrom-Json",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "The first argument is only for writing a mark: GetString keeps a mark whatever it says."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "if ($Path -cnotmatch '^[A-Za-z]:\\\\' -or $ExpectedHash -cnotmatch '^[0-9a-f]{64}\\z') { throw 'Model source identity is invalid.' }",
+			"original": "'Model source identity is invalid.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "if ($actual -cne $ExpectedHash) { throw 'The admitted model source changed.' }",
+			"original": "'The admitted model source changed.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "throw 'The originating server requires its typed native creation identity.'",
+			"original": "'The originating server requires its typed native creation identity.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "throw 'The originating server PID was replaced by another process object.'",
+			"original": "'The originating server PID was replaced by another process object.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "$request.runtime -cnotmatch '^[0-9a-f]{32}\\z') { throw 'Model admission requires a literal model and runtime ticket.' }",
+			"original": "'Model admission requires a literal model and runtime ticket.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "if ([Ergopti.Ollama.RuntimeObservation]::ActiveProcesses() -ne 1) { throw 'The model worker requires its sole canonical job.' }",
+			"original": "'The model worker requires its sole canonical job.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "if ($root.identity -cne $request.root_identity) { throw 'The originating model root changed.' }",
+			"original": "'The originating model root changed.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "(Get-OllamaStreamHash $ready) -cne $request.ready_image) { throw 'The exact runtime readiness image changed.' }",
+			"original": "'The exact runtime readiness image changed.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "throw 'Model admission refuses a foreign runtime receipt.'",
+			"original": "'Model admission refuses a foreign runtime receipt.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "if ($receipt.proxy_relay -cnotmatch '^[a-z_]+\\z') { throw 'The receipt names no closed relay refusal.' }",
+			"original": "'The receipt names no closed relay refusal.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "if ($handle -ne [IntPtr]::Zero -and -not [Ergopti.Ollama.ManagedNative]::CloseHandle($handle)) { throw 'The model image retains its exact lease.' }",
+			"original": "'The model image retains its exact lease.'",
+			"replacement": "\"\"",
+			"reason": "Only the type of the error is told, never its words."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": "Set-StrictMode -Version Latest",
+			"original": "Set-StrictMode -Version Latest",
+			"replacement": "[void]0",
+			"reason": "The helper it loads sets the same mode in the same function, and what runs before it uses only variables and properties that always exist."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama-model-pull.ps1",
+			"source": ". ([ScriptBlock]::Create(($functions -join \"`n\")))",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "Each text is a whole function that ends with its brace: what follows starts a new one."
+		},
+		{
+			"file": "{video}/src/windows/record-screen.ps1",
+			"source": "if ($at -ge $Since) { return $at }",
+			"original": "$at",
+			"replacement": "$null",
+			"reason": "Its only caller drops the answer: the step waits for it to come, whatever it says."
+		},
+		{
+			"file": "{video}/src/windows/record-screen.ps1",
+			"source": "if ($existing) { $clips.Remove($existing) }",
+			"original": "$existing",
+			"replacement": "$true",
+			"reason": "Removing nothing from this list, which holds no empty entry, changes nothing."
+		},
+		{
+			"file": "{video}/src/windows/record-screen.ps1",
+			"source": "[IO.File]::WriteAllText($clipsPath, ((($manifest | ConvertTo-Json -Depth 5) -replace \"`r`n\", \"`n\") + \"`n\"), $Utf8)",
+			"original": "5",
+			"replacement": "6",
+			"reason": "The known format of the clips goes down four levels, to the bounds of each part of a clip: neither limit is reached."
+		}
 	]
 }

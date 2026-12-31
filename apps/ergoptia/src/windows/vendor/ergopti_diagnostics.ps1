@@ -490,7 +490,7 @@ try {
 	$taskPhysical = $null
 	if (Test-Path -LiteralPath (Join-Path $taskRoot 'physical.json')) {
 		$taskPhysical = Read-CollectionJson (Join-Path $taskRoot 'physical.json') $taskContract.max_output_bytes
-		if ($taskPhysical.session_id -cne $taskId) { throw 'Foreign physical acknowledgement refused.' }
+		if ($taskPhysical.session_id -cne $taskId) { throw 'Foreign physical acknowledgment refused.' }
 	}
 	foreach ($taskPhysicalId in @('physical_text','physical_display')) {
 		$taskPhysicalStatus = 'UNRUN'; $taskReason = 'physical_step_not_executed'
@@ -498,7 +498,7 @@ try {
 		elseif ($null -ne $taskPhysical) {
 			$taskPhysicalStatus = [string]$taskPhysical.$taskPhysicalId
 			$taskReason = 'explicit_guided_observation'
-			if (@('PASS','FAIL','SKIP') -cnotcontains $taskPhysicalStatus) { throw 'Invalid physical acknowledgement.' }
+			if (@('PASS','FAIL','SKIP') -cnotcontains $taskPhysicalStatus) { throw 'Invalid physical acknowledgment.' }
 		}
 		Add-CollectionResult $taskPhysicalId $taskPhysicalStatus 'physical' $taskReason
 	}
