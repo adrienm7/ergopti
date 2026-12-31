@@ -274,6 +274,11 @@ function checkParts() {
 	assert.match(source, /while !inBar\.exists, !more\.exists, !inKeys\.exists, Date\(\) < limit/);
 	// A slider under the middle of the screen takes each swipe: the page stood still (run 52904894077).
 	assert.ok(!source.includes('.swipeUp()'), 'a page is moved by its margin');
+	assert.match(
+		source,
+		/line\.isHittable && \(!isBelow \|\| line\.frame\.midY < /,
+		'nor under the search'
+	);
 	assert.match(source, /slides = slower > 1 \? 3 : 1$/m, 'Apple silicon drags a slider once');
 	assert.equal(source.match(/\.adjust\(/g).length, 1, 'a slider is dragged by slide alone');
 	const tests = testsOf(source);

@@ -270,13 +270,16 @@ final class KeyboardUITests: XCTestCase {
 	}
 
 	/// Moves the page until a line is in sight, by its left margin. A swipe from the middle may fall on the thumb of a slider,
-	/// which takes the finger, and so does the next one: six of them left the page where it was in run 52904894077.
+	/// which takes the finger, and so does the next one: six of them left the page where it was in run 52904894077. The drag
+	/// stays above a keyboard that is open. A line under the search that floats at the bottom counts as touchable, and the
+	/// search then took the touch (run 52933287235): the line has to be above it.
 	private func reach(_ line: XCUIElement, isBelow: Bool = true) {
-		let (near, far) = (CGVector(dx: 0.02, dy: 0.25), CGVector(dx: 0.02, dy: 0.6))
+		let (near, far) = (CGVector(dx: 0.02, dy: 0.2), CGVector(dx: 0.02, dy: 0.5))
 		let (start, end) = isBelow ? (far, near) : (near, far)
 		let limit = Date().addingTimeInterval(2 * KeyboardUITests.patience)
+		let isInSight = { line.exists && line.isHittable && (!isBelow || line.frame.midY < 0.88 * self.app.frame.height) }
 		var drags = 0
-		while !line.exists || !line.isHittable, Date() < limit {
+		while !isInSight(), Date() < limit {
 			app.coordinate(withNormalizedOffset: start)
 				.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: end))
 			drags += 1
