@@ -16,7 +16,8 @@
  * 1. A cell is pass, FAIL or n/e (not executed, with the runner's reason);
  *    a class with no case at all shows "-", never pass.
  * 2. Fails when the results hold no matrix case: an empty table would read as
- *    a green matrix.
+ *    a green matrix. A case of a class the list lacks fails too: no column shows it.
+ * 3. A case with several results shows the worst one.
  * ==============================================================================
  */
 
@@ -28,6 +29,9 @@ const { shared } = require('../lib/paths.cjs');
 const CLASSES = shared('tests', 'fixtures', 'os_layout_classes.json');
 const CASE = /^(ok|not ok) \d+ - layout matrix \[([^\]]+)\] ([^:]+): (.*?) \(layout-matrix\)(.*)$/;
 
+// What is worse than a pass, or than no result yet, up to the worst.
+const CELLS = ['n/e', 'FAIL'];
+
 /**
  * Builds the Markdown table from TAP text.
  * @param {string} tap The TAP results.
@@ -36,12 +40,14 @@ const CASE = /^(ok|not ok) \d+ - layout matrix \[([^\]]+)\] ([^:]+): (.*?) \(lay
  */
 function summarize(tap, classes) {
 	const rows = new Map();
+	const known = new Set(classes.map((entry) => entry.id));
 	let cases = 0;
 	let failures = 0;
 	for (const line of tap.split(/\r?\n/)) {
 		const match = CASE.exec(line);
 		if (!match) continue;
 		const [, status, id, feature, what, rest] = match;
+		if (!known.has(id)) throw new Error(`no column of the table is for the layout ${id}`);
 		const row = `${feature}: ${what}`;
 		if (!rows.has(row)) rows.set(row, new Map());
 		let cell = 'pass';
@@ -49,7 +55,8 @@ function summarize(tap, classes) {
 			cell = 'FAIL';
 			failures += 1;
 		} else if (rest.includes('# SKIP NOT EXECUTED')) cell = 'n/e';
-		rows.get(row).set(id, cell);
+		const before = rows.get(row).get(id);
+		if (CELLS.indexOf(cell) >= CELLS.indexOf(before)) rows.get(row).set(id, cell);
 		cases += 1;
 	}
 	const header = `| Feature | ${classes.map((c) => c.label).join(' | ')} |`;
@@ -70,14 +77,13 @@ function summarize(tap, classes) {
 	return { markdown, cases, failures };
 }
 
-function main() {
-	const index = process.argv.indexOf('--input');
-	if (index < 0 || !process.argv[index + 1]) {
+function main([flag, file]) {
+	if (flag !== '--input' || !file) {
 		console.error('usage: layout-matrix-summary.cjs --input <test_results.txt>');
 		process.exit(2);
 	}
-	const classes = JSON.parse(fs.readFileSync(CLASSES, 'utf8')).classes;
-	const { markdown, cases } = summarize(fs.readFileSync(process.argv[index + 1], 'utf8'), classes);
+	const classes = JSON.parse(fs.readFileSync(CLASSES)).classes;
+	const { markdown, cases } = summarize(fs.readFileSync(file, 'utf8'), classes);
 	process.stdout.write(markdown);
 	if (cases === 0) {
 		console.error('The results hold no layout matrix case.');
@@ -85,5 +91,5 @@ function main() {
 	}
 }
 
-if (require.main === module) main();
+if (require.main === module) main(process.argv.slice(2));
 module.exports = { summarize };

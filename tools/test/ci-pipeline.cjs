@@ -23,6 +23,8 @@
  * 1. files() follows every `uses: ./.github/workflows/<file>.yml`, recursively,
  *    so a test reads what CI runs rather than a fixed list of paths. A called
  *    file that is missing or empty throws. Those called beside the lanes are left out.
+ *    A local `uses:` written another way than the loader reads throws: left out, its
+ *    jobs or steps would be missing from every check.
  * 2. job(id) returns the unique job body across the whole pipeline and throws
  *    on zero or several matches; locate(id) also names its file and line.
  * 3. step(body, name) returns the unique step of a job and throws when it is
@@ -54,6 +56,7 @@ const fs = require('fs');
 const path = require('path');
 const { deepFreeze, memoizeBySource } = require('../lib/drivers/script-source.cjs');
 const { WORKFLOWS: CALLED_BESIDE } = require('./lib/ci-beside-jobs.cjs');
+const { fail, indentOf, isComment, trimTrailing } = require('./lib/workflow_lines.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ENTRY_REL = '.github/workflows/ci.yml';
@@ -64,6 +67,8 @@ const LOCAL_CALL = /^\s+uses:\s*['"]?\.\/(\.github\/workflows\/[A-Za-z0-9._-]+\.
 // A step running a local composite action, at the step-head or step-key column.
 const LOCAL_ACTION =
 	/^ {6}(?:- | {2})uses:\s*['"]?\.\/(\.github\/actions\/[A-Za-z0-9._-]+)\/?['"]?\s*$/;
+// Any local `uses:` key, whatever follows its path.
+const ANY_LOCAL_USE = /^\s+(?:- )?uses:\s*['"]?\.\//;
 const JOB_KEY = /^ {2}([A-Za-z0-9_][A-Za-z0-9_-]*):\s*(?:#.*)?$/;
 // The only key spelling field(), needsOf() and stepField() read: plain, one per
 // line. A quoted, complex or flow-mapped key would be invisible to them.
@@ -72,46 +77,9 @@ const STEP_HEAD = /^ {6}- [A-Za-z_][A-Za-z0-9_-]*:(?:\s|$)/;
 const STEP_PROPERTY = /^ {8}[A-Za-z_][A-Za-z0-9_-]*:(?:\s|$)/;
 const BLOCK_SCALAR = /^[>|][-+]?$/;
 
-/** Returns the column of the first non-space character, or -1 for a blank line. */
-function indentOf(line) {
-	if (line.trim() === '') return -1;
-	return line.length - line.trimStart().length;
-}
-
-/** True for a full-line YAML comment. */
-function isComment(line) {
-	return line.trimStart().startsWith('#');
-}
-
 /** Escapes a literal for use inside a RegExp. */
 function escapeRegExp(value) {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/** Throws a loader error that names the pipeline. */
-function fail(message) {
-	throw new Error(`[ci-pipeline] ${message}`);
-}
-
-/**
- * Drops trailing blank lines, and trailing comments indented at most `maxIndent`,
- * which belong to whatever follows.
- * @param {string[]} lines
- * @param {number} maxIndent
- * @returns {string[]}
- */
-function trimTrailing(lines, maxIndent) {
-	let end = lines.length;
-	while (end > 0) {
-		const line = lines[end - 1];
-		const ind = indentOf(line);
-		if (ind === -1 || (isComment(line) && ind <= maxIndent)) {
-			end--;
-			continue;
-		}
-		break;
-	}
-	return lines.slice(0, end);
 }
 
 /**
@@ -124,9 +92,7 @@ function trimTrailing(lines, maxIndent) {
  * @returns {string|null}
  */
 function readKey(lines, marker, keyIndent, what) {
-	const at = lines
-		.map((line, index) => (!isComment(line) && marker.test(line) ? index : -1))
-		.filter((index) => index >= 0);
+	const at = lines.flatMap((line, index) => (!isComment(line) && marker.test(line) ? [index] : []));
 	if (at.length === 0) return null;
 	if (at.length > 1) fail(`${what} appears ${at.length} times`);
 	const match = marker.exec(lines[at[0]]);
@@ -136,11 +102,11 @@ function readKey(lines, marker, keyIndent, what) {
 		.trim();
 	if (inline !== '' && !BLOCK_SCALAR.test(inline)) return inline;
 	const folded = [];
-	for (let index = at[0] + 1; index < lines.length; index++) {
-		const ind = indentOf(lines[index]);
+	for (const line of lines.slice(at[0] + 1)) {
+		const ind = indentOf(line);
 		if (ind === -1) continue;
 		if (ind <= keyIndent) break;
-		folded.push(lines[index].trim());
+		folded.push(line.trim());
 	}
 	return folded.join(' ');
 }
@@ -176,11 +142,10 @@ function sliceJobs(source, rel) {
 	let current = null;
 	const close = (end) => {
 		if (!current) return;
-		if (current.properties === 0)
-			fail(`${rel}:${current.line}: job '${current.id}' has no job-level key`);
+		if (!current.hasKey) fail(`${rel}:${current.line}: job '${current.id}' has no job-level key`);
 		current.body = trimTrailing(lines.slice(current.start, end), 2).join('\n');
 		delete current.start;
-		delete current.properties;
+		delete current.hasKey;
 		found.push(current);
 		current = null;
 	};
@@ -196,13 +161,13 @@ function sliceJobs(source, rel) {
 			if (ind !== 2 || !key)
 				fail(`${where}: expected a job key at two spaces, got '${line.trim()}'`);
 			close(index);
-			current = { id: key[1], file: rel, line: index + 1, start: index + 1, properties: 0 };
+			current = { id: key[1], file: rel, line: index + 1, start: index + 1, hasKey: false };
 			continue;
 		}
 		if (!current) fail(`${where}: '${line.trim()}' is indented under jobs: before any job key`);
 		// YAML takes the first key's column for the whole job; the checks read
 		// job keys at four spaces only, so any other column would hide them.
-		if (current.properties === 0 && ind !== 4) {
+		if (!current.hasKey && ind !== 4) {
 			fail(
 				`${where}: job '${current.id}' starts its keys at ${ind} spaces; job keys must sit at exactly 4`
 			);
@@ -214,7 +179,7 @@ function sliceJobs(source, rel) {
 						'write each job key plain and on its own line'
 				);
 			}
-			current.properties++;
+			current.hasKey = true;
 		}
 	}
 	close(index);
@@ -254,12 +219,12 @@ function needsOf(body) {
 	}
 	if (inline !== '') return [inline];
 	const listed = [];
-	for (let index = at + 1; index < lines.length; index++) {
-		const ind = indentOf(lines[index]);
+	for (const line of lines.slice(at + 1)) {
+		const ind = indentOf(line);
 		if (ind === -1) continue;
 		if (ind <= 4) break;
-		const entry = /^\s+-\s*([A-Za-z0-9_-]+)\s*$/.exec(lines[index]);
-		if (!entry) fail(`unreadable needs entry: ${lines[index].trim()}`);
+		const entry = /^\s+-\s*([A-Za-z0-9_-]+)\s*$/.exec(line);
+		if (!entry) fail(`unreadable needs entry: ${line.trim()}`);
 		listed.push(entry[1]);
 	}
 	return listed;
@@ -296,9 +261,9 @@ function sliceSteps(body) {
 		}
 	}
 	const found = [];
-	let start = -1;
+	let start = null;
 	const close = (stop) => {
-		if (start < 0) return;
+		if (start === null) return;
 		const stepLines = trimTrailing(lines.slice(start, stop), 6);
 		const named = stepLines.find((line, index) =>
 			index === 0 ? /^ {6}-\s+name:/.test(line) : /^ {8}name:/.test(line)
@@ -325,7 +290,7 @@ function sliceSteps(body) {
 			continue;
 		}
 		if (ind < 8) fail(`a steps line at ${ind} spaces: '${line.trim()}'`);
-		if (start < 0) fail(`'${line.trim()}' sits under steps: before the first step`);
+		if (start === null) fail(`'${line.trim()}' sits under steps: before the first step`);
 		if (ind === 8 && !STEP_PROPERTY.test(line)) {
 			fail(
 				`a step line the checks cannot read: '${line.trim()}'; write each step key plain and on its own line`
@@ -375,18 +340,15 @@ function runOf(body) {
 	const inline = lines[at].replace(/^\s*-?\s*run:/, '').trim();
 	if (inline !== '' && !BLOCK_SCALAR.test(inline)) return [inline];
 	const block = [];
-	for (let index = at + 1; index < lines.length; index++) {
-		const ind = indentOf(lines[index]);
+	for (const line of lines.slice(at + 1)) {
+		const ind = indentOf(line);
 		if (ind !== -1 && ind <= 8) break;
-		block.push(lines[index]);
+		block.push(line);
 	}
 	const first = block.find((line) => line.trim() !== '');
 	if (!first) fail(`step '${lines[0].trim()}' has an empty run: script`);
 	const indent = indentOf(first);
-	return trimTrailing(
-		block.map((line) => line.slice(indent)),
-		-1
-	);
+	return trimTrailing(block.map((line) => line.slice(indent)));
 }
 
 // ======================================
@@ -404,9 +366,7 @@ function runOf(body) {
  * @returns {string[]}
  */
 function scriptBlock(lines, opener) {
-	const at = lines
-		.map((line, index) => (line.trimStart().startsWith(opener) ? index : -1))
-		.filter((index) => index >= 0);
+	const at = lines.flatMap((line, index) => (line.trimStart().startsWith(opener) ? [index] : []));
 	if (at.length !== 1)
 		fail(`expected one script line starting with '${opener}', found ${at.length}`);
 	const start = at[0];
@@ -430,11 +390,11 @@ function blockExits(block, code) {
 	const last =
 		block.length === 1
 			? block[0].replace(/^[^{]*\{/, '').replace(/\}\s*$/, '')
-			: (block
+			: block
 					.slice(1, -1)
 					.filter((line) => line.trim() !== '' && !isComment(line))
-					.at(-1) ?? '');
-	return new RegExp(`(?:^|;)\\s*exit ${escapeRegExp(code)}$`).test(last.trim());
+					.at(-1);
+	return new RegExp(`(?:^|;)\\s*exit ${escapeRegExp(code)}$`).test(last?.trim());
 }
 
 // ======================================
@@ -457,8 +417,7 @@ function compositeSteps(text, rel) {
 	const at = lines.findIndex((line) => /^ {2}steps:\s*$/.test(line));
 	if (at < 0) fail(`${rel} has no runs.steps block at two spaces`);
 	const body = [];
-	for (let index = at + 1; index < lines.length; index++) {
-		const line = lines[index];
+	for (const line of lines.slice(at + 1)) {
 		const ind = indentOf(line);
 		if (ind !== -1 && ind <= 2 && !isComment(line)) break;
 		body.push(line);
@@ -466,6 +425,21 @@ function compositeSteps(text, rel) {
 	const kept = trimTrailing(body, 2);
 	if (!kept.some((line) => /^ {4}- /.test(line))) fail(`${rel} declares no step`);
 	return kept.map((line) => (line.trim() === '' ? '' : `  ${line}`));
+}
+
+/** Refuses a local `uses:` that neither the workflow reader nor the action reader follows. */
+function refuseUnreadCalls(lines, rel) {
+	let script = null;
+	lines.forEach((line, index) => {
+		const ind = indentOf(line);
+		if (ind === -1) return;
+		// The lines of a block scalar are data: a script may print such a key.
+		if (script !== null && ind > script) return;
+		script = /:\s*[>|][-+]?\s*$/.test(line) ? ind : null;
+		const followed = LOCAL_ACTION.test(line) || line.match(LOCAL_CALL) !== null;
+		if (ANY_LOCAL_USE.test(line) && !followed)
+			fail(`${rel}:${index + 1}: cannot follow the local call '${line.trim()}'`);
+	});
 }
 
 /**
@@ -478,6 +452,7 @@ function compositeSteps(text, rel) {
  */
 function inlineActions(text, rel, readAction) {
 	const lines = text.split('\n');
+	refuseUnreadCalls(lines, rel);
 	const out = [];
 	for (let index = 0; index < lines.length; index++) {
 		out.push(lines[index]);
@@ -490,14 +465,20 @@ function inlineActions(text, rel, readAction) {
 			if (ind !== -1 && !isComment(lines[end]) && ind <= 6) break;
 			end++;
 		}
-		while (end > index + 1 && (indentOf(lines[end - 1]) === -1 || isComment(lines[end - 1]))) end--;
-		for (let copy = index + 1; copy < end; copy++) out.push(lines[copy]);
+		const own = trimTrailing(lines.slice(index + 1, end), Infinity);
+		out.push(...own);
 		const actionRel = `${call[1]}/action.yml`;
-		const steps = compositeSteps(readAction(actionRel, rel), actionRel);
+		const action = readAction(actionRel, rel);
+		// Read at the column its steps take in the job.
+		refuseUnreadCalls(
+			action.split('\n').map((line) => `  ${line}`),
+			actionRel
+		);
+		const steps = compositeSteps(action, actionRel);
 		if (steps.some((line) => LOCAL_ACTION.test(line)))
 			fail(`${actionRel} runs another local action; the loader inlines one level only`);
 		out.push('', `      # ci-pipeline: steps of ${actionRel}`, ...steps);
-		index = end - 1;
+		index += own.length;
 	}
 	return out.join('\n');
 }

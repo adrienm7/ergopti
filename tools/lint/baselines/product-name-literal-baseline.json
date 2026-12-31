@@ -5263,9 +5263,6 @@
 		"tools/test/run-windows-terminal-output-plan.cjs": {
 			"app": 1
 		},
-		"tools/test/scan-log-leaks.cjs": {
-			"app": 1
-		},
 		"tools/test/screen-reader/baseline.json": {
 			"app": 21
 		},

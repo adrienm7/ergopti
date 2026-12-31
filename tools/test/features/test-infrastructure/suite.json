@@ -2397,6 +2397,14 @@
 			"repro": "npm run test:python-tool-tests -- --part=4/4",
 			"platforms": ["linux"],
 			"requires": ["python3"]
+		},
+		{
+			"id": "ci-readers",
+			"ordinal": 1482,
+			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
+			"cmd": "node",
+			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
+			"repro": "npm run test:ci-readers"
 		}
 	]
 }
