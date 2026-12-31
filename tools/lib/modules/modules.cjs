@@ -197,7 +197,9 @@ function validateManifest(manifest, schema) {
 function locationOf(dir) {
 	const parts = dir.split('/');
 	const packages = repoPaths.rel('packages');
-	if (parts.length === 2 && parts[0] === APPS_DIR)
+	// The path manifest may move the application, which stays the one it names.
+	const isApplication = dir === repoPaths.rel(repoPaths.APP_ID);
+	if (isApplication || (parts.length === 2 && parts[0] === APPS_DIR))
 		return { kind: 'app', group: null, parent: null };
 	if (parts.length === 3 && parts[0] === packages && PACKAGE_GROUPS.includes(parts[1]))
 		return { kind: 'package', group: parts[1], parent: null };
