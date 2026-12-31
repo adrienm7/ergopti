@@ -206,6 +206,7 @@ _NBC_RuntimeReceipt(Rig) {
 		AssertEqual(false, Rig.Flow.RuntimeRetired)
 		AssertEqual(0, Rig.Runtime.Stops)
 	}
+	AssertEqual(0, Rig.Logged("retirement was refused..", "ERROR"), "one period ends the line")
 	AssertEqual(1, Rig.Logged("Managed runtime_receipt_cleanup failed: Exact runtime receipt retirement was refused.", "ERROR"),
 		"the refusal is logged")
 	Rig.Finish(Map("ok", true))

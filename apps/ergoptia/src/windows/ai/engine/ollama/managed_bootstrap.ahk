@@ -61,7 +61,7 @@ LLM_Deps_RunManagedInstaller(Model, Epoch, OnReady?, OnFailed?, Silent := false)
 		_LLM_ManagedBootstrap := Flow
 		return Flow.Begin()
 	} catch as Err {
-		LoggerError("LLM.managed", "Managed bootstrap construction failed: {1}.", Err.Message)
+		LoggerError("LLM.managed", "Managed bootstrap construction failed: {1}.", RTrim(Err.Message, "."))
 		return _LLM_Deps_PublishFailure(t("ollama.runtime_repair_failed"), OnFailed?, Epoch)
 	}
 }
@@ -1701,7 +1701,7 @@ class OllamaManagedBootstrap {
 	}
 
 	_Error(Kind, Err) {
-		LoggerError("LLM.managed", "Managed {1} failed: {2}.", Kind, Err.Message)
+		LoggerError("LLM.managed", "Managed {1} failed: {2}.", Kind, RTrim(Err.Message, "."))
 	}
 
 	_Ticket() {

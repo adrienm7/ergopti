@@ -222,7 +222,7 @@ _NBP_EntryRefusals(Path, Lines) {
 	AssertEqual(t("ollama.runtime_repair_failed"), Told[2])
 	Logged := 0
 	for Line in Lines
-		Logged += InStr(Line, "Managed bootstrap construction failed: Managed runtime requires the selected loopback Ollama endpoint..") ? 1 : 0
+		Logged += InStr(Line, "Managed bootstrap construction failed: Managed runtime requires the selected loopback Ollama endpoint.") && !InStr(Line, "endpoint..") ? 1 : 0
 	AssertEqual(1, Logged)
 }
 _NBP_EntryRefusalsCase() {
