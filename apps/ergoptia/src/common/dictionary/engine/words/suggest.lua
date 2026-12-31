@@ -181,7 +181,7 @@ function M:suggest(context, strength, count)
 	end
 	offer_learned(self, places, learned_after, typed, offers)
 	offers.best[typed] = nil
-	if typed == "" and context:starts_sentence() then shape = Letters.TITLE end
+	if typed == "" and context:takes_capital() then shape = Letters.TITLE end
 	local least = self.rules:number("suggestion.min_score", strength)
 	for _, entry in ipairs(Contest.ranked(offers)) do
 		if #chosen == count or entry.score < least then break end

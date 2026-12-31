@@ -177,7 +177,7 @@ final class Stage extends FrameLayout {
 
 	/** How much a floating keyboard hides of the text under it, in percent. */
 	private int solid() {
-		return Store.prefs(getContext()).getInt(SOLID, 100);
+		return Store.prefs(getContext()).getInt(SOLID, Shared.Defaults.FLOAT_SOLID);
 	}
 
 	/** Shows what goes with this place. */

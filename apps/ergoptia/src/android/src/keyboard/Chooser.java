@@ -138,7 +138,7 @@ final class Chooser extends Page {
 		rows = new Rows(
 			c,
 			shown,
-			prefs.getString("layout", Store.LAYOUT),
+			prefs.getString("layout", Shared.Defaults.LAYOUT),
 			colors,
 			width - 2 * gap,
 			gap,

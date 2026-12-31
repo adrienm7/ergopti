@@ -64,8 +64,10 @@ export const KeyvizBoard: React.FC<KeyvizBoardProps> = ({
 			...(key.caption ? { caption: key.caption } : {}),
 			...(key.pressed ? { pressed: true } : {}),
 			style: {
-				'--keyviz-key-bg': `color-mix(in srgb, ${accent} ${lit}%, #2b2e36)`,
-				'--keyviz-key-border': `color-mix(in srgb, ${accent} ${lit}%, rgba(255, 255, 255, 0.12))`
+				'--keyviz-key-bg': `color-mix(in srgb, ${accent} ${lit}%, var(--raised))`,
+				'--keyviz-key-border': `color-mix(in srgb, ${accent} ${lit}%, var(--edge))`,
+				// A key lit in a light color takes the dark ink; a pressed one keeps keyviz's face.
+				...(lit > 50 && !key.pressed ? { '--keyviz-text': 'var(--on-action)' } : {})
 			}
 		};
 	}

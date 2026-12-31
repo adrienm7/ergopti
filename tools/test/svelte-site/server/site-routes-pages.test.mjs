@@ -52,14 +52,14 @@ test('the changelog lists each stable release by its day and tag', async () => {
 	});
 });
 
-const SYSTEMS = ['windows', 'macos', 'linux', 'android'];
+const SYSTEMS = ['windows', 'macos', 'linux', 'android', 'ios'];
 const DOWNLOADS = Object.fromEntries(
 	SYSTEMS.map((id) => [
 		id,
 		{ app: `${id}-app`, appFiles: [`${id}.bin`, 'other'], layout: `${id}-layout` }
 	])
 );
-Object.assign(DOWNLOADS.android, { optional: true, layout: null });
+for (const id of ['android', 'ios']) Object.assign(DOWNLOADS[id], { optional: true, layout: null });
 const downloads = {
 	DOWNLOADS,
 	INSTALL_COMMAND: 'install',

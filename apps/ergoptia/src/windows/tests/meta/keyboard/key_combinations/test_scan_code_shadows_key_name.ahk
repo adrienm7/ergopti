@@ -279,7 +279,7 @@ _HCSC_WalkIncludes(File, State, Seen, Labels, Owned := true) {
 		return
 	Seen[StrLower(File)] := true
 	Owned := Owned && _DriverIsProductionSource(File)
-	Src := FileRead(File, "UTF-8")
+	Src := _DriverHotkeysAsDeclared(FileRead(File, "UTF-8"))
 	Masked := _DriverMaskNonCode(&Src)
 	SplitPath(File, , &Dir)
 	Cursor := Map("dir", Dir, "file", File)

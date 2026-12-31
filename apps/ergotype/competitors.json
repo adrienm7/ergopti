@@ -1,5 +1,69 @@
 {
 	"schema": 1,
+	"ergopti": [
+		{
+			"key": "custom-layouts",
+			"user_features": ["typing-trainer"],
+			"fact": "Any layout of the library, one open in the Lab, or a file.",
+			"source": "{ergotype}/src/web/page.js"
+		},
+		{
+			"key": "french-language",
+			"user_features": ["typing-trainer"],
+			"fact": "Ships French words and French texts.",
+			"source": "{ergotype}/src/web/page.js"
+		},
+		{
+			"key": "adaptive-lessons",
+			"absent": true,
+			"fact": "The exercises are chosen by hand and do not follow the mistakes.",
+			"source": "{ergotype.engine}/src/common/engine/drills.js"
+		},
+		{
+			"key": "ngram-drills",
+			"user_features": ["typing-trainer"],
+			"limit": "Pairs of letters",
+			"fact": "One exercise repeats the most frequent pairs of letters.",
+			"source": "{ergotype.engine}/src/common/engine/drills.js"
+		},
+		{
+			"key": "offline",
+			"user_features": ["typing-trainer"],
+			"fact": "The app opens the same page in a window of its own, with no network.",
+			"source": "{ergotype}/src/web/page.js"
+		},
+		{
+			"key": "statistics-history",
+			"user_features": ["typing-trainer"],
+			"limit": "The last exercise only",
+			"fact": "Speed, accuracy and missed keys are shown at the end, and nothing is kept.",
+			"source": "{ergotype}/src/web/page.js"
+		},
+		{
+			"key": "accounts-required",
+			"ruled_out_by": ["account"],
+			"fact": "No account.",
+			"source": "{ergotype}/src/web/page.js"
+		},
+		{
+			"key": "ads",
+			"ruled_out_by": ["ads"],
+			"fact": "No ads.",
+			"source": "{ergotype}/src/web/page.js"
+		},
+		{
+			"key": "multiplayer",
+			"absent": true,
+			"fact": "There is no race against other people.",
+			"source": "{ergotype}/src/web/page.js"
+		},
+		{
+			"key": "open-source",
+			"project": ["free"],
+			"fact": "Free and open source under the MIT license.",
+			"source": "LICENSE"
+		}
+	],
 	"competitors": [
 		{
 			"id": "monkeytype",

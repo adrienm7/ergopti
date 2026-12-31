@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Learning Page Tests
  * DESCRIPTION:
- * The reading part: its front page, glossary, blog, layouts and one layout's
+ * The reading part: its front page, glossary, layouts and one layout's
  * page.
  * ==============================================================================
  */
@@ -21,7 +21,7 @@ import {
 	texts
 } from '../support/component-page.mjs';
 
-const STUBS = ['Board', 'LayoutMeasures', 'Opening', 'Section', 'Stories'];
+const STUBS = ['Board', 'LayoutMeasures', 'Opening', 'Section', 'Stories', 'SubjectLinks'];
 
 /** A page with the head every one of them carries. */
 async function open(path, data, language = 'en', stubs = {}) {
@@ -41,39 +41,79 @@ const above = (t, navigation, title, lead) => ({
 	parent: { route: navigation.ROUTES.learn, label: t('learn.name') }
 });
 
-/** The front page: the articles, the latest posts, the layouts and the glossary. */
+/** The front page: every article under its subject, then the layouts and the glossary. */
 async function learn() {
-	const data = { articles: ['a'], posts: ['p'], layouts: 5, terms: 80 };
+	const subjects = [
+		{ id: 'metrics', pages: ['m'] },
+		{ id: 'input', pages: ['i', 'j'] }
+	];
+	const documents = [
+		{ id: 'best_layout', url: 'https://example.org/a', language: 'en' },
+		{ id: 'optim7_notes', path: 'documents/b.pdf', language: 'fr', megabytes: 0.3 }
+	];
+	const data = { subjects, layouts: 5, terms: 80, documents };
 	const { out, t, navigation } = await open('learn', data, 'fr');
 	assert.deepEqual(given(out, 'Opening'), [{ title: t('learn.heading'), lead: t('learn.lead') }]);
 	assert.deepEqual(given(out, 'Section'), [
 		{
+			id: 'layouts',
 			tone: 'alt',
-			kicker: t('learn.start.kicker'),
-			title: t('learn.articles'),
-			lead: t('learn.start.lead')
-		},
-		{ kicker: t('learn.blog'), title: t('learn.posts'), lead: t('learn.blog_lead') },
-		{
 			kicker: t('learn.layouts.name'),
 			title: t('learn.layouts.heading'),
 			lead: t('learn.layouts.lead')
 		},
 		{
-			tone: 'alt',
+			id: 'glossary',
 			kicker: t('learn.glossary'),
 			title: t('learn.glossary_title'),
 			lead: t('learn.glossary_lead')
+		},
+		{
+			id: 'documents',
+			tone: 'alt',
+			kicker: t('learn.documents.kicker'),
+			title: t('learn.documents.title'),
+			lead: t('learn.documents.lead')
 		}
 	]);
-	assert.deepEqual(given(out, 'Stories'), [{ pages: ['a'] }, { pages: ['p'] }]);
+	assert.deepEqual(given(out, 'SubjectLinks'), [
+		{
+			subjects,
+			label: t('learn.subjects'),
+			more: [
+				{ id: 'layouts', name: t('learn.layouts.all', { count: 5 }) },
+				{ id: 'glossary', name: t('learn.all_terms', { count: 80 }) },
+				{ id: 'documents', name: t('learn.documents.kicker') }
+			]
+		}
+	]);
+	assert.deepEqual(
+		elements(out, 'section').map((s) => [s.attributes.id, only(s.inner, 'h2').text]),
+		['metrics', 'input'].map((id) => [`category-${id}`, t(`learn.category.${id}`)])
+	);
+	assert.deepEqual(given(out, 'Stories'), [{ pages: ['m'] }, { pages: ['i', 'j'] }]);
 	const { ROUTES } = navigation;
 	assert.deepEqual(
 		elements(out, 'a').map((a) => [a.attributes.href, a.text]),
 		[
-			[`/fr${ROUTES.blog}`, t('learn.all_posts')],
 			[`/fr${ROUTES.layouts}`, t('learn.layouts.all', { count: 5 })],
-			[`/fr${ROUTES.glossary}`, t('learn.all_terms', { count: 80 })]
+			[`/fr${ROUTES.glossary}`, t('learn.all_terms', { count: 80 })],
+			['https://example.org/a', t('learn.documents.items.best_layout.title')],
+			['/documents/b.pdf', t('learn.documents.items.optim7_notes.title')]
+		]
+	);
+	const facts = texts(out, 'p').slice(-3);
+	assert.deepEqual(
+		[facts[0], facts[2]].map((text) => text.replaceAll(/\s+/g, ' ').trim()),
+		['Sur la page de son auteur, en anglais', 'PDF, 0,3 Mo, en français']
+	);
+	assert.deepEqual(
+		elements(out, 'a')
+			.slice(2)
+			.map(({ attributes: { hreflang, rel, type } }) => [hreflang, rel, type]),
+		[
+			['en', 'external', undefined],
+			['fr', undefined, 'application/pdf']
 		]
 	);
 }
@@ -83,20 +123,17 @@ async function glossary() {
 	const term = (slug) => ({ href: `/learn/glossary/${slug}`, title: slug, summary: `S ${slug}` });
 	const data = {
 		groups: [
-			{ id: 'metrics', terms: [term('sfb'), term('sfs')] },
-			{ id: 'input', terms: [term('layer')] }
+			{ id: 'metrics', pages: [term('sfb'), term('sfs')] },
+			{ id: 'input', pages: [term('layer')] }
 		]
 	};
 	const { out, t, navigation } = await open('learn/glossary', data);
 	assert.deepEqual(given(out, 'Opening'), [
 		above(t, navigation, 'learn.glossary', 'learn.glossary_lead')
 	]);
-	assert.equal(only(out, 'nav').attributes['aria-label'], t('learn.glossary'));
-	const jumps = elements(only(out, 'nav').inner, 'a');
-	assert.deepEqual(
-		jumps.map((a) => [a.attributes.href, a.text]),
-		['metrics', 'input'].map((id) => [`#category-${id}`, t(`learn.category.${id}`)])
-	);
+	assert.deepEqual(given(out, 'SubjectLinks'), [
+		{ subjects: data.groups, label: t('learn.glossary') }
+	]);
 	const sections = elements(out, 'section');
 	assert.deepEqual(
 		sections.map((s) => [s.attributes.id, only(s.inner, 'h2').text]),
@@ -108,13 +145,6 @@ async function glossary() {
 	);
 	assert.equal(byAttribute(out, 'a', 'href', '/learn/glossary/sfs').text, 'sfs');
 	assert.deepEqual(texts(out, 'dd'), ['S sfb', 'S sfs', 'S layer']);
-}
-
-/** The blog: every post under the page's title. */
-async function blog() {
-	const { out, t, navigation } = await open('learn/blog', { posts: ['p'] });
-	assert.deepEqual(given(out, 'Opening'), [above(t, navigation, 'learn.blog', 'learn.blog_lead')]);
-	assert.deepEqual(given(out, 'Stories'), [{ pages: ['p'], level: 2 }]);
 }
 
 /** The layouts by language, the comparison after the last group. */
@@ -182,6 +212,13 @@ async function layout() {
 		}
 	]);
 	assert.deepEqual(given(after.inner, 'LayoutMeasures'), [{ tables: data.tables }]);
+	const pressed = { source: '/boards/iso/name' };
+	const filed = { ...data, board: { ...board, pressed } };
+	const keys = await open('learn/layouts/[slug]', filed, 'en', stubs);
+	const [drawn] = given(keys.out, 'Board');
+	assert.deepEqual(drawn.pressed, pressed);
+	// Its keys change the letters: its words no longer say that each is pressed alone.
+	assert.equal(drawn.caption, t('learn.layouts.board.pressed', { layout: 'Name' }));
 	const bare = await open(
 		'learn/layouts/[slug]',
 		{ ...data, board: null, tables: [] },
@@ -195,7 +232,6 @@ async function layout() {
 await run('learning pages', async () => {
 	await learn();
 	await glossary();
-	await blog();
 	await layouts();
 	await alternation();
 	await layout();

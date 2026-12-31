@@ -24,6 +24,20 @@ _TOML_WriteRefusalKey(Path) {
 	return StrLower(StrReplace(String(Path), "/", "\"))
 }
 
+/**
+ * Drops what a cache keyed by path holds of one file. Windows names the same file
+ * in any case and with either slash, while a Map tells those spellings apart: the
+ * writer's spelling alone would leave another reader the content from before.
+ * @param {Map} Cache Changed in place.
+ * @param {String} Path One spelling of the file.
+ */
+_TOML_ForgetSpellings(Cache, Path) {
+	Key := _TOML_WriteRefusalKey(Path)
+	for Spelling in Cache.Clone()
+		if _TOML_WriteRefusalKey(Spelling) == Key
+			Cache.Delete(Spelling)
+}
+
 TOML_RefuseWrites(Path, Reason) {
 	if !(Path is String) || Path == "" || !(Reason is String) || Reason == ""
 		throw ValueError("TOML_RefuseWrites needs a path and a reason")

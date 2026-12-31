@@ -16,7 +16,7 @@ public struct AutomaticSpace: Decodable, Sendable {
 			}
 		}
 
-		func has(_ scalar: Unicode.Scalar?) -> Bool { scalar.map(all.contains) ?? false }
+		func has(_ scalar: Unicode.Scalar) -> Bool { all.contains(scalar) }
 	}
 
 	private enum CodingKeys: String, CodingKey {

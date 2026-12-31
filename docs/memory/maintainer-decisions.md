@@ -795,28 +795,6 @@ shared and the difference injected; a pair is never merged when its meaning
 differs, and keeping one apart needs the maintainer's agreement. Renaming a
 copy so the lexical detector stops matching it is not a deduplication.
 
-## The site's palette reads at 7:1 (2026-12-07)
-
-Approved by the maintainer on 2026-12-07, after the site gate's pixel
-contrast check (`tools/test/lib/htmlcs.cjs`, `measureOnPixels`) measured
-1,122 texts below WCAG 1.4.6: the page background's lightest end let white
-read only 7.02:1 and no color reach 7:1. The site keeps its identity (the
-same hues, gradients and shapes), with these values, which future colors
-must hold to:
-
-- The page background ends at hsl(207 100% 20%), not 32 % (`global.css`).
-- Text gradients are light: `--gradient-blue` #accff8 to #62dee9,
-  `--gradient-purple` #f2dfff to #f1b9ff, the brand name `.namecolor`
-  #a1d1ff, #4af0ff, #c1d6ff, #ffb3fe, #ffbbbb; any new text color on the
-  page needs a luminance of 0.57 or more. Where `--gradient-purple` fills a
-  current tab, its text is dark (#2a0a3a).
-- The cyan call-to-action buttons take dark ink (#00162b) on a lighter
-  gradient (#6cabf2 to #02c9db).
-- The keyboard drawings keep white labels and their finger hues; the bright
-  hues (orange, yellow, green, cyan) take a lower lightness (`Keyboard.css`).
-- The heat scale's ink is black and its red end #ff6e6e
-  (`test-heat-scale.cjs` holds every point of the scale to 7:1).
-
 ## The Encryptor container is authenticated (2026-12-07)
 
 Decided by the maintainer on 2026-12-07, after a flaky Encryptor test showed
@@ -1517,24 +1495,14 @@ re-confirmed decisions already recorded here (change penalty free, Undo with no
 timer, `/ergopti-plus-old` retired, site texts in English, a switch for the
 screen-reader notices).
 
-## Pending leaf rows are sealed; frame receipts keep every check (2026-11-22)
+## Pending leaf rows are sealed (2026-11-22)
 
-The maintainer chose sealed rows (QCM 2026-11-22) over a faster frame that
-took its pending receipts only after the provider ran: that version no longer
-refused a provider editing a nested row of an earlier pending leaf, and was
-dropped. The contract a later change must keep:
-
-- `MenuPopulation.Fill` keeps a leaf's remaining rows in `MenuSealedRows`
-  (`windows/menu/engine/population.ahk`): one store, keyed by the ticket's
-  identity, holds a deep copy no caller references and only hands out fresh
-  copies; `Complete` and `CompleteReplayIdentity` read through it;
-- `MenuRenderer_AppendFrameData` takes its pending receipts before the
-  provider and checks them after every foreign call. A receipt holds each
-  ticket's stamp, which changes when the store is dropped or written again
-  and falls to 0 when a callable or menu of its rows gains an own property;
-- speed comes from sealing, never from checking less: do not move the capture
-  after the provider or skip a check to save cycles. The startup smoke fails a
-  Shortcuts build whose probe moves `menu.frame_pending_open_rows`.
+The maintainer chose sealed rows (QCM 2026-11-22). The contract a later change must keep:
+`MenuPopulation.Fill` keeps a leaf's remaining rows in `MenuSealedRows`
+(`windows/menu/engine/population.ahk`): one store, keyed by the ticket's identity, holds a deep
+copy no caller references and only hands out fresh copies; `Complete` and
+`CompleteReplayIdentity` read through it. The data frames whose receipts stamped those rows had
+no user since 2026-12-20 and were removed on 2026-12-30.
 
 ## The Optimizer's change penalty starts free, at 0 (2026-11-21 to 2026-11-22)
 
@@ -2746,12 +2714,12 @@ available and nothing that acts on typing is active.
 - Shortcut slots (decided by the maintainer on 2026-11-14): a script chord,
   a keyboard slot or the editor shortcut changed while paused is saved at once
   and takes effect only on resume; the chord that resumes stays the one active
-  when the pause began. macOS keeps the change in `script_control`'s deferred
-  table until the resume settles; Linux `script_chords` answers presses from
-  the chords live at pause time while that pause lasts; Windows carries them
-  across a reload while paused in `suspend_restore.chords` beside the suspend
-  marker. Do not apply a paused
-  chord change at once: moving the pause toggle would strand a paused driver.
+  when the pause began, also when the driver reloads in between. macOS keeps
+  the change waiting in `script_chord_state` until the resume settles; Linux
+  `script_chords` and Windows answer presses from the chords live at pause
+  time. Each carries them across a reload beside its pause record. Do not apply
+  a paused chord change at once: moving the pause toggle would strand a paused
+  driver.
 
 macOS and Linux follow it through `edd1-paused-writes` regressions (the
 LMH-003 layout manager gate reverted, the prompt editor's create and clone
@@ -4982,6 +4950,8 @@ from the file (`npm run gen:competitors-readme`), the site comparison tables rea
 `tools/lib/site/competitors/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
 diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
 add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.
+Our own answers are computed, never typed (2026-12-29): the `ergopti` list ties each column to user features or
+project facts, and `own-side.cjs` answers yes, partly (with the systems) or no for the published systems.
 
 ## The source reorganization is a priority and does not wait for v1.3 (2026-12-22)
 
@@ -5156,6 +5126,16 @@ rights, naming that person is clearer. Action: write a French text of the site b
 [TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
 word per idea; `tools/lib/text/french-voice.cjs` is the check.
 
+## Learn is one collection of articles, and shows no date (2026-12-29)
+
+The blog of the site (34 texts with a publication date) and its articles (45 without) are one collection, listed by
+subject on `/learn`: the maintainer found the difference useless, and most of these texts need no regular update. No page
+of Learn shows a date, « updated on » included, nor gives one in its structured data or its social tags. The dates of a
+review and of a source stay in the files. The former addresses forward (`FORMER_POSTS` in `siteNavigation.js`).
+
+Action: add no second collection and no date there; a text that depends on its time names it (« in December 2026 »).
+`test-site-learn-one-collection.cjs`, the content check and the SEO gate (`article-date`) refuse the rest.
+
 ## A key can do something else on one keyboard, not on Windows (2026-12-23)
 
 - Any key of a chosen keyboard runs any catalogue action, so that a small second keyboard serves as a shortcut pad.
@@ -5284,6 +5264,16 @@ on every system, or `phone_parity.toml` says why it cannot.
 
 Action: put no engine migration in a 2.0 item; the list is « After 2.0 » in TODO.md.
 
+## The first site's look is gone, and may not come back (2026-12-29)
+
+The maintainer clicked « Lab » and met the old style: « all of that must go: the CSS, the images, the assets ». Every
+keyboard has one look, the site's: keyviz's « classic » look, its blue-gray board and the rainbow heat scale are deleted.
+The windows of the applications draw the same boards, so they follow. A picture only a README shows lives in `docs/media`,
+never in the published site.
+
+Action: add no second look to keyviz; `test-site-unused-files.cjs` refuses a file of the site nothing uses,
+`test-site-design.cjs` a color outside the tokens.
+
 ## The computers have one word engine, learn at first and wait for their words (2026-12-29)
 
 The maintainer answered three questions about the correction and the completion of Windows, macOS and Linux:
@@ -5309,3 +5299,10 @@ shared cases; each library's size is measured, then held by a ratchet that only 
 and the rejected Lua-everywhere and generated-ports options: `docs/plans/shared-core.md`. Action: follow skill
 `shared-first`; never start a new port of an engine into a system language; never type a default, list, text or rule in
 a system folder.
+
+## A tap-hold delay is rounded to a whole millisecond (2026-12-30)
+
+Question 110, settled by the coordination. A `time_activation_seconds` with a fraction of a millisecond (`0.3005`) is
+applied as 301 ms on Windows, macOS and Linux, and the file keeps the number as written; refusing it was the other
+option. The rule is in `SCHEMA.md` of the tap-hold catalogue. Action: round where the delay is read for the engine,
+never in the file.

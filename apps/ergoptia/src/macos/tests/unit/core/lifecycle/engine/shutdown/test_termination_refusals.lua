@@ -27,7 +27,7 @@ helpers.describe("termination refusals: initialization", function()
 	for _, value in ipairs({ absent, "70", 0, 256, 1.5 }) do
 		cases[#cases + 1] = { "fatal_exit_code", value, "fatal_exit_code must be an integer from 1 to 255" }
 	end
-	for _, name in ipairs({ "capture_publication_admission", "record_stage", "report_update_quit" }) do
+	for _, name in ipairs({ "capture_publication_admission", "capture_pause", "record_stage", "report_update_quit" }) do
 		cases[#cases + 1] = { name, "no function", "must be a function" }
 	end
 	for _, name in ipairs({ "user_exit_deadline_seconds", "reload_deadline_seconds" }) do
@@ -175,7 +175,7 @@ helpers.describe("termination refusals: a refused fence without an owner", funct
 			coordinator.request_reload("menu", "argument")
 			world.take()
 			world.lease(false, "guardian lost")
-			helpers.assert_eq(world.take(), { "reload:lease_fence_refused", "reload:reload_fence_refused", "mark_reload()",
+			helpers.assert_eq(world.take(), { "reload:lease_fence_refused", "reload:reload_fence_refused", "mark_reload(false)",
 				"reload:hs_reload_called", "reload(argument)" })
 			World.assert_log(world, "requested", "error Controlled reload: the exact Karabiner revocation was not proven (guardian lost)")
 			helpers.assert_eq(world.timers[1].stops, 1)

@@ -17,11 +17,12 @@
  *    alone. A combination the layout does not define is refused, the state
  *    stays as it was.
  * 2. Shift keeps an open dead key (its Shift outputs); any other modifier
- *    closes it, as a dead key followed by AltGr would on a real keyboard.
+ *    closes it, as a dead key followed by AltGr would on a real keyboard. Opened
+ *    from the base view, it shows what it gives alone, one character per key.
  * 3. Pure functions over plain objects: the state round-trips through a
  *    select value (layerStateId), so a page stores it as one string.
- * 4. A page that stores only that string loses the view the modifiers were
- *    latched from: releasing them returns its board to every slot.
+ * 4. A page that stores only that string loses the view the keys were pressed
+ *    from: releasing them returns its board to every slot.
  * ==============================================================================
  */
 
@@ -43,6 +44,9 @@ export const MODIFIER_LEGENDS = Object.freeze({
 /** The state of a board that shows every slot of its layout. */
 export const INITIAL_LAYER_STATE = Object.freeze({ layer: 'all', deadKey: null });
 
+// What the base view shows once every key pressed on it is released.
+const BASE_LAYER_STATE = Object.freeze({ layer: 'base', deadKey: null });
+
 // Modifiers that combine with each other; the others stand alone.
 const COMBINING = Object.freeze(['caps', 'shift', 'option']);
 // Layers that are views, not modifier combinations.
@@ -60,9 +64,8 @@ export function layerModifiers(layer) {
 	return layer.split('_').filter((part) => COMBINING.includes(part));
 }
 
-/** The layer of a set of modifiers: their combination id, or every slot. */
+/** The layer of a set of modifiers: their combination id. */
 function layerOf(modifiers) {
-	if (modifiers.length === 0) return 'all';
 	return MODIFIERS.filter((modifier) => modifiers.includes(modifier)).join('_');
 }
 
@@ -85,11 +88,17 @@ export function layerStateAvailable(model, state, overlays = {}) {
 	return Object.prototype.hasOwnProperty.call(model.combinations, state.layer);
 }
 
+/** The state Escape leads to: what was pressed is released, and a view chosen alone is left. */
+function escaped(state, released) {
+	if (state.deadKey === null && state.layer === 'all') return state;
+	return state.deadKey === null && state.layer === 'base' ? INITIAL_LAYER_STATE : released;
+}
+
 /**
  * The state after an action, or the same state when the action is refused.
  * @param {object} model - From parseKeylayout.
  * @param {{layer: string, deadKey: string|null, view?: 'base'}} state - The current
- *   state; `view` is the view its modifiers were latched from.
+ *   state; `view` is the view its keys were pressed from.
  * @param {{modifier?: string, deadKey?: string, escape?: boolean, select?: object}} action -
  *   A modifier key clicked, a dead key clicked, Escape, or a state picked.
  * @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
@@ -97,15 +106,14 @@ export function layerStateAvailable(model, state, overlays = {}) {
  * @throws {Error} On an unknown action or modifier.
  */
 export function nextLayerState(model, state, action, overlays = {}) {
+	// Keys pressed on the base view remember it, to return there once released.
+	const fromBase = state.layer === 'base' || state.view === 'base';
+	const released = fromBase ? BASE_LAYER_STATE : INITIAL_LAYER_STATE;
 	let next;
 	if (action.select) next = action.select;
-	else if (action.escape)
-		next = state.deadKey !== null || state.layer !== 'all' ? INITIAL_LAYER_STATE : state;
+	else if (action.escape) next = escaped(state, released);
 	else if (action.deadKey !== undefined)
-		next =
-			state.deadKey === action.deadKey
-				? INITIAL_LAYER_STATE
-				: { layer: 'all', deadKey: action.deadKey };
+		next = state.deadKey === action.deadKey ? released : { ...released, deadKey: action.deadKey };
 	else if (action.modifier !== undefined) {
 		const modifier = action.modifier;
 		if (!MODIFIERS.includes(modifier)) throw new Error(`keyviz: unknown modifier « ${modifier} »`);
@@ -118,12 +126,8 @@ export function nextLayerState(model, state, action, overlays = {}) {
 			modifiers = on ? [...kept, modifier] : kept;
 		}
 		const deadKey = modifier === 'shift' ? state.deadKey : null;
-		// Modifiers latched from the base view remember it, to return there once
-		// all of them are released.
-		const fromBase = state.layer === 'base' || state.view === 'base';
-		if (!fromBase) next = { layer: layerOf(modifiers), deadKey };
-		else if (modifiers.length === 0) next = { layer: 'base', deadKey };
-		else next = { layer: layerOf(modifiers), deadKey, view: 'base' };
+		if (modifiers.length === 0) next = { ...released, deadKey };
+		else next = { layer: layerOf(modifiers), deadKey, ...(fromBase ? { view: 'base' } : {}) };
 	} else throw new Error('keyviz: unknown layer action');
 	return layerStateAvailable(model, next, overlays) ? next : state;
 }

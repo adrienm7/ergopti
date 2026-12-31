@@ -65,9 +65,6 @@ final class Feel {
 		VOLUME = "soundVolume";
 	/** The vibration of Android rather than one set here; the sounds of Android rather than ours. */
 	static final String ANDROID = "android";
-	static final int FORCE_USUAL = 40,
-		LENGTH_USUAL = 16,
-		VOLUME_USUAL = 40;
 	private static final int STRONGEST = 255;
 	private static final float PERCENT = 100;
 
@@ -91,24 +88,24 @@ final class Feel {
 	}
 
 	private String set() {
-		return prefs.getBoolean(SOUND, false) ? prefs.getString(SET, ANDROID) : ANDROID;
+		return prefs.getBoolean(SOUND, Shared.Defaults.SOUND) ? prefs.getString(SET, Shared.Defaults.SOUND_SET) : ANDROID;
 	}
 
 	void at(Touch t) {
-		if (prefs.getBoolean(SOUND, false)) sound(t, false);
-		if (prefs.getBoolean(VIBRATE, true)) vibrate(t);
+		if (prefs.getBoolean(SOUND, Shared.Defaults.SOUND)) sound(t, false);
+		if (prefs.getBoolean(VIBRATE, Shared.Defaults.VIBRATE)) vibrate(t);
 	}
 
 	/** The same from the settings, where a set just chosen is heard as soon as it is made. */
 	void tried(Touch t) {
 		ready();
-		if (prefs.getBoolean(SOUND, false)) sound(t, true);
-		if (prefs.getBoolean(VIBRATE, true)) vibrate(t);
+		if (prefs.getBoolean(SOUND, Shared.Defaults.SOUND)) sound(t, true);
+		if (prefs.getBoolean(VIBRATE, Shared.Defaults.VIBRATE)) vibrate(t);
 	}
 
 	private void sound(Touch t, boolean waits) {
 		if (t.effect == 0) return;
-		float volume = prefs.getInt(VOLUME, VOLUME_USUAL) / PERCENT;
+		float volume = prefs.getInt(VOLUME, Shared.Defaults.SOUND_VOLUME) / PERCENT;
 		String set = set();
 		if (set.equals(ANDROID)) ((AudioManager) view.getContext().getSystemService(Context.AUDIO_SERVICE)).playSoundEffect(
 			t.effect,
@@ -118,8 +115,9 @@ final class Feel {
 	}
 
 	private void vibrate(Touch t) {
-		Touch felt = prefs.getBoolean(APART, true) || t == Touch.HOLD || t == Touch.STEP ? t : Touch.LETTER;
-		if (prefs.getString(KIND, ANDROID).equals(ANDROID)) {
+		Touch felt =
+			prefs.getBoolean(APART, Shared.Defaults.VIBRATE_APART) || t == Touch.HOLD || t == Touch.STEP ? t : Touch.LETTER;
+		if (prefs.getString(KIND, Shared.Defaults.VIBRATE_KIND).equals(ANDROID)) {
 			view.performHapticFeedback(felt.haptic, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
 			return;
 		}
@@ -127,8 +125,8 @@ final class Feel {
 		if (!motor.hasVibrator()) return;
 		int[] w = wave(
 			felt,
-			prefs.getInt(FORCE, FORCE_USUAL),
-			prefs.getInt(LENGTH, LENGTH_USUAL),
+			prefs.getInt(FORCE, Shared.Defaults.VIBRATE_FORCE),
+			prefs.getInt(LENGTH, Shared.Defaults.VIBRATE_LENGTH),
 			motor.hasAmplitudeControl()
 		);
 		// As a touch, so that Android's own switch for these vibrations still turns them off.

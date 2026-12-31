@@ -345,6 +345,16 @@ public class WordDataTest {
 		Assert.assertNull(corrected(french, "fr", "alors mmmmh", "il"));
 	}
 
+	/** Two halves are joined although nobody knows what stands before the first one. */
+	@Test
+	public void joinedAfterTheUnknown() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		for (String older : new String[] { "", "de" }) {
+			WordEngine.Correction made = french.join(new Context(older, "impor", "tant"), "de", Rules.Strength.NORMAL);
+			Assert.assertEquals(older, "important", made == null ? null : made.text);
+		}
+	}
+
 	/** Each list of endings has its words: one without them is a mistake in the rules. */
 	@Test
 	public void endingsWithoutWords() throws IOException {

@@ -326,7 +326,7 @@ Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre
 
 Par exemple : bjr★ écrit « bonjour ».
 
-Réglages : Effacer annule un remplacement · Montrer l’abréviation · Hotstrings dans les champs sans aide
+Réglages : Effacer annule un remplacement · Montrer l’abréviation · Hotstrings dans les champs sans aide · Hotstrings en chaîne · Entraînement
 
 <a id="word-suggestions"></a>
 
@@ -428,7 +428,7 @@ Réglages : Entourer avec un signe · Parenthèses et crochets · Guillemets et 
 
 ### Des mots appris
 
-Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.
+Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil (et, sur téléphone, dans ses sauvegardes), et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.
 
 Par exemple : Après deux fois le nom d’une rue, ses premières lettres suffisent.
 
@@ -591,7 +591,7 @@ Réglages : Voix par Internet · Vitesse
 
 ### Des images personnelles comme mèmes
 
-Des images du téléphone se retrouvent par les mots choisis pour elles, dans la même page que les GIF. Un appui long fait un autocollant de l’une d’elles. Elles restent sur le téléphone, sauf pour l’application où elles sont insérées.
+Des images du téléphone se retrouvent par les mots choisis pour elles, dans la même page que les GIF. Un appui long fait un autocollant de l’une d’elles. Elles restent sur le téléphone et dans ses sauvegardes, sauf pour l’application où elles sont insérées.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
 - iOS : iOS laisse un clavier insérer du texte seulement, pas d’image.
@@ -802,7 +802,7 @@ Réglages : Anglais · Français · Allemand
 | [Deux touches à la fois](#key-combinations) | Oui | Oui | Oui | Non | Non |
 | [Les touches au bout de la rangée des chiffres](#number-row-keys) | Oui | Oui | Oui | Non | Non |
 | [Un dessin de ce que fait chaque touche](#keyboard-map) | Oui | Oui | Oui | Non | Non |
-| [Des touches propres à chaque clavier](#keys-per-keyboard) | Oui | Oui | Oui | Non | Non |
+| [Des touches propres à chaque clavier](#keys-per-keyboard) | Impossible | Oui | Oui | Non | Non |
 | [Importer depuis un autre outil](#remap-import) | Oui | Oui | Oui | Non | Non |
 | [Des touches pour les jeux](#game-keys) | Oui | Oui | Oui | Non | Non |
 
@@ -876,6 +876,7 @@ Une fenêtre dessine le clavier avec tous les rôles, couches et raccourcis en s
 
 Un clavier peut avoir ses propres rôles, sans changer les autres. C’est utile pour un ordinateur portable utilisé aussi avec un second clavier.
 
+- Windows : Windows nomme le clavier trop tard : une fois la touche transmise, ce qu’elle fait ne peut plus changer.
 - Android, iOS : Fait pour les touches d’un clavier d’ordinateur.
 
 <a id="remap-import"></a>
@@ -1141,7 +1142,7 @@ Réglages : Disposition à émuler · Lettres de Ergopti · Couche AltGr de Ergo
 
 ### S’exercer à taper
 
-De courts exercices apprennent toute disposition, installée ou non. Ils viennent de vrais textes, et suivent les touches encore lentes.
+De courts exercices apprennent toute disposition, installée ou non. Ils viennent de vrais textes, et peuvent se limiter à une rangée, une main ou un doigt. Les touches ratées sont listées à la fin.
 
 - Android, iOS : Fait pour un ordinateur. Le même outil est sur le site.
 
@@ -1422,6 +1423,7 @@ Un petit outil verrouille un fichier avec un mot de passe, et le rouvre. Un fich
 | --- | --- | --- | --- | --- | --- |
 | [L’application en 21 langues](#interface-languages) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Lecteurs d’écran](#phone-screen-reader) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
+| [Le clavier revient sur un nouveau téléphone](#phone-system-backup) | Non | Non | Non | Oui | Oui |
 | [Une pause en un raccourci](#pause-everything) | Oui | Oui | Oui | Non | Non |
 | [Des fenêtres plus faciles à lire](#readable-windows) | Oui | Oui | Oui | Non | Non |
 | [Une batterie faible](#low-battery) | Non | Non | Non | Oui | Oui |
@@ -1447,6 +1449,16 @@ Réglages : Langue de l’application
 ### Lecteurs d’écran
 
 Chaque touche a un nom qu’un lecteur d’écran prononce. Cela vaut pour les lettres, les signes et les boutons de la barre.
+
+<a id="phone-system-backup"></a>
+
+### Le clavier revient sur un nouveau téléphone
+
+Les sauvegardes du téléphone prennent les réglages, les mots appris et les copies. Les adresses, les statistiques, les zones apprises et les images suivent aussi, dans la limite d’Android. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Sans verrouillage de l’écran, Android ne chiffre pas la sauvegarde en ligne : seuls les réglages et les nombres y vont alors. Un seul réglage retire le clavier des sauvegardes.
+
+- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+
+Réglages : Inclure dans les sauvegardes d’iOS
 
 <a id="pause-everything"></a>
 
@@ -1566,7 +1578,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

@@ -5,6 +5,7 @@ locale: en
 title: Which finger types which key on a keyboard?
 summary: On QWERTY, the left hand rests on A, S, D and F and the right hand on J, K, L and the semicolon. Each finger types the keys of its own column, the index fingers take two columns each, and the thumbs press the space bar. The chart and table below give the finger of every key.
 description: A color chart and a table of which finger types each key on a QWERTY keyboard, who gets B and Y, how Shift works, and whether you need all ten fingers.
+category: typing
 sources:
   - title: 'How We Type: Movement Strategies and Performance in Everyday Typing (Feit, Weir and Oulasvirta, CHI 2016)'
     url: https://userinterfaces.aalto.fi/how-we-type/

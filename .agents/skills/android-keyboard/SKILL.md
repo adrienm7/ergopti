@@ -24,3 +24,17 @@ is not written here (skill `shared-first`):
 - An engine (sums, words, glide, emoji search, hotstrings matching) moves to
   the shared Rust core (`docs/plans/shared-core.md`), called through JNI, and
   replays the shared case file; do not grow a Java-only engine.
+
+## Every line and branch is run by a test
+
+`npm run test:android` measures what its suites run and refuses a file that has
+more unrun places than `apps/ergoptia/src/android/tests/coverage.json` admits
+(`tools/coverage/phones/`).
+
+- A new line or side of a condition comes with a test that checks a result.
+  `npm run test:android -- --places` prints what no test runs.
+- What no input reaches is removed. What must stay (an API that may answer
+  null, a line for real hardware) gets a reason in `coverage-reasons.json`,
+  which names its exact text; a reason that matches nothing is refused.
+- `npm run test:android -- --raise` writes the counts that went down. It also
+  tightens the time budgets: leave those out when the machine is slow.

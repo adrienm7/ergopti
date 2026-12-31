@@ -4,8 +4,8 @@
 --- MODULE: Menu Row Followers (macOS)
 --- DESCRIPTION:
 --- An engine that changes what a menu row says has the menu drawn again: the
---- whole menu for « leave my text alone » and the words that came, the branch of
---- the shortcuts alone for the clipboard history.
+--- whole menu for « leave my text alone », the words that came, the permission and the
+--- release that waits, the branch of the shortcuts alone for the clipboard history.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -16,6 +16,8 @@ local function followed(clipboard_history)
 	local doubles = {
 		["hotstrings.engine.matcher.quiet_typing"] = { follow = function(fn) heard.quiet = fn end },
 		["dictionary.engine.word_downloads"] = { follow = function(fn) heard.words = fn end },
+		["menu.ui.builder.accessibility_rows"] = { follow = function(fn) heard.permission = fn end },
+		["updater.ui.changelog"] = { set_pending_install_observer = function(fn) heard.release = fn end },
 		["core.ui.engine.notifications"] = { notify = function(text) heard.said[#heard.said + 1] = text end },
 		["core.i18n.engine.i18n"] = { get = function(key) return key end },
 	}
@@ -43,6 +45,9 @@ helpers.describe("the engines a menu row speaks for (macOS)", function()
 		heard.words()
 		usage()
 		helpers.assert_eq({ heard.menu, heard.shortcuts }, { 3, 1 })
+		heard.permission()
+		heard.release()
+		helpers.assert_eq({ heard.menu, heard.shortcuts }, { 5, 1 })
 	end)
 
 	helpers.it("follow the others when the clipboard history did not load", function()

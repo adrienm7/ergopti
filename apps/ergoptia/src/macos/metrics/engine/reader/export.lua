@@ -179,6 +179,9 @@ function M.get_native_app_category(app_name)
 				bundle_was_readable = true
 				if type(info.LSApplicationCategoryType) == "string" and info.LSApplicationCategoryType ~= "" then
 					local raw = info.LSApplicationCategoryType:gsub("public%.app%-category%.", "")
+					-- Apple files most games under a genre (`action-games`, `word-games`…):
+					-- the page has one category for them all.
+					if raw:sub(-6) == "-games" then raw = "games" end
 					raw = raw:gsub("%-", " ")
 					local cap = raw:sub(1, 1):upper() .. raw:sub(2)
 					resolved = MAC_CATEGORIES_FR[cap] or cap

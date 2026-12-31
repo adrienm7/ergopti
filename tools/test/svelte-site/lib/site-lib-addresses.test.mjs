@@ -80,21 +80,24 @@ async function visitors(site) {
 	const system = await site.import('lib/js/visitorSystem.js');
 	assert.deepEqual(
 		[...system.VISITOR_SYSTEMS],
-		['windows', 'macos', 'linux', 'android', 'arm', 'phone']
+		['windows', 'macos', 'linux', 'android', 'ios', 'arm', 'phone']
 	);
 	assert.ok(Object.isFrozen(system.VISITOR_SYSTEMS));
 	assert.equal(system.DISTRIBUTION_STORAGE_KEY, 'ergopti-distribution');
-	const of = (userAgent, extra = {}) => system.visitorSystem({ userAgent, ...extra });
+	const of = (userAgent, extra = {}) =>
+		system.visitorSystem({ userAgent, ...extra }, () => ({ matches: extra.finger === true }));
 	assert.equal(of('x Android y'), 'android');
 	// Chrome on Android asking for the desktop site names no Android in its agent.
 	assert.equal(of('X11; Linux x86_64', { userAgentData: { platform: 'Android' } }), 'android');
-	for (const agent of ['iPhone', 'iPad', 'iPod', 'Windows NT Mobile'])
-		assert.equal(of(agent), 'phone', agent);
+	for (const agent of ['iPhone', 'iPad', 'iPod']) assert.equal(of(agent), 'ios', agent);
+	assert.equal(of('Windows NT Mobile'), 'phone');
 	assert.equal(of('Windows NT 10', { userAgentData: { mobile: true } }), 'phone');
 	assert.equal(of('Windows NT 10', { userAgentData: { mobile: false } }), 'windows');
 	assert.equal(of('(Macintosh; Intel)'), 'macos');
 	assert.equal(of('(Macintosh; Intel)', { maxTouchPoints: 1 }), 'macos');
-	assert.equal(of('(Macintosh; Intel)', { maxTouchPoints: 2 }), 'phone');
+	assert.equal(of('(Macintosh; Intel)', { maxTouchPoints: 2 }), 'ios');
+	assert.equal(of('X11; Linux', { maxTouchPoints: 2, finger: true }), 'android');
+	assert.equal(of('X11; Linux', { maxTouchPoints: 2 }), 'linux');
 	assert.equal(of('X11; Linux x86_64'), 'linux');
 	assert.equal(of('X11; Linux x86_64', { platform: 'Linux x86_64' }), 'linux');
 	assert.equal(of('X11; Linux aarch64'), 'arm');

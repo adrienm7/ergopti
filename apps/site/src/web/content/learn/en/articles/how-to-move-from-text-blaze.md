@@ -5,6 +5,7 @@ locale: en
 title: How do you move from Text Blaze to Ergoptia?
 summary: Export your folders from the Text Blaze dashboard, then drop the file on Ergoptia’s import window. Texts, dates, the clipboard and the cursor position come across. Forms, formulas and conditions do not.
 description: 'Move your Text Blaze snippets to Ergoptia: how to export your folders, what is imported, what is not, and when it is better to keep Text Blaze.'
+category: text-expansion
 sources:
   - title: Import from Text Blaze
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/textblaze.md

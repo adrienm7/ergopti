@@ -103,7 +103,7 @@ final class ClipCell extends LinearLayout {
 		soft = Palette.readable(colors.dim, colors.key, Palette.TEXT);
 		round = Page.round(c);
 		prefs = Store.prefs(c);
-		clean = prefs.getBoolean(ClipLinks.ON, false);
+		clean = prefs.getBoolean(ClipLinks.ON, Shared.Defaults.CLIP_CLEAN);
 		this.gap = gap;
 		setBackground(colors.edged(colors.key, round, dp));
 		setMinimumHeight(high());

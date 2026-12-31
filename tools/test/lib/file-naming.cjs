@@ -63,7 +63,7 @@ function namesFile(text, file, basenameCounts) {
 		// A basename many folders share (defaults.toml, init.lua) names this file
 		// only beside the nearest folder that tells it apart, spelled just before it
 		// (a path literal or a path.join argument list).
-		if ((basenameCounts().get(base) || 0) < 2) return true;
+		if (!(basenameCounts().get(base) >= 2)) return true;
 		// A test kept beside its module is named by the path its runner knows.
 		const folder = path.posix
 			.dirname(runnerPath(file))
@@ -71,7 +71,7 @@ function namesFile(text, file, basenameCounts) {
 			.reverse()
 			.find((name) => !LAYER_FOLDER_NAMES.has(name));
 		if (folder === undefined) return false;
-		for (let at = text.indexOf(base); at >= 0; at = text.indexOf(base, at + 1))
+		for (let at = text.indexOf(base); at >= 0; at = text.indexOf(base, at + base.length))
 			if (text.slice(Math.max(0, at - FOLDER_PROXIMITY), at).includes(folder)) return true;
 		return false;
 	}
@@ -91,16 +91,15 @@ function indexRuns(texts) {
 	const textsOfRun = new Map();
 	texts.forEach((text, index) => {
 		for (const [run] of text.matchAll(NAME_RUN)) {
-			const known = textsOfRun.get(run);
-			if (!known) textsOfRun.set(run, [index]);
-			else if (known.at(-1) !== index) known.push(index);
+			if (!textsOfRun.has(run)) textsOfRun.set(run, new Set());
+			textsOfRun.get(run).add(index);
 		}
 	});
 	const runs = [...textsOfRun.keys()];
 	const joined = `\n${runs.join('\n')}\n`;
 	return (needle) => {
 		const found = new Set();
-		for (let at = joined.indexOf(needle); at >= 0; ) {
+		for (let at = joined.indexOf(needle); at !== -1; ) {
 			const end = joined.indexOf('\n', at);
 			const run = joined.slice(joined.lastIndexOf('\n', at) + 1, end);
 			for (const index of textsOfRun.get(run)) found.add(index);

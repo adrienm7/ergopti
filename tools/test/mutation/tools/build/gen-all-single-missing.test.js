@@ -28,7 +28,8 @@ test('one declared output that does not exist fails the run', () => {
 				GENERATORS: [GENERATOR],
 				allOutputs: () => GENERATOR.outputs
 			},
-			'./run-generator.cjs': { runGenerator() {} }
+			'./run-generator.cjs': { runGenerator() {} },
+			'./settle-generators.cjs': { settleGenerators: () => false }
 		},
 		globals: {
 			console,

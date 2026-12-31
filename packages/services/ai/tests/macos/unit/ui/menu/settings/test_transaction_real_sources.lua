@@ -622,7 +622,9 @@ helpers.describe("LLM fixed parents: actual shared group topology", function()
 			with_fixture(condition, function(fixture)
 				local rows = fixture.top_level_callbacks().rebuild()
 				for _, parent in ipairs(parents) do
-					local row = assert(find_item(rows, parent.key))
+					-- Off, the grayed group names the category it waits for.
+					local title = condition.paused and parent.key or parent.key .. " — menu.category_off_reason"
+					local row = assert(find_item(rows, title), title)
 					if condition.paused then
 						-- A pause stops typing, not configuration (EDD-1).
 						helpers.assert_nil(row.disabled, "a pause leaves the settings group live")

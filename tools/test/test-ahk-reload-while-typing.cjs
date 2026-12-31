@@ -19,7 +19,10 @@
  * 4. The fourth run gives the driver an object that never lets go. A driver had logged
  *    its last line and then stayed for good while AutoHotkey freed the script's objects;
  *    the successor asked the user whether to wait (real Windows, 2026-12-30).
- * 5. Wine has no WebView2, so the crash that once left no driver is not covered here.
+ * 5. The fifth run holds the launch call until the successor has asked, as a loaded PC
+ *    can. The request, which is never repeated, was refused: no reload came, and
+ *    AutoHotkey asked the user whether to wait (2026-12-31).
+ * 6. Wine has no WebView2, so the crash that once left no driver is not covered here.
  * ==============================================================================
  */
 
@@ -40,24 +43,48 @@ const EVERY_MS = 120;
 const LIFECYCLE = 'core/lifecycle/engine/lifecycle.ahk';
 const FIRST_GATE = '\t\tLeftHoldReleased := false\n';
 const SLOW_GATES_MS = 600;
+const EXIT = 'Ergopti_OnShutdown(reason, code) {\n';
+const LAUNCHER = 'core/lifecycle/engine/reload/successor.ahk';
+const LAUNCHED = '\tRun(Target, WorkingDir, Options, &ProcessId)\n';
 const MEASURES_AT_MOST = 3;
 // The request falls between two keys now and then.
 const SLOW_KEY_RELOADS = 6;
+
+/**
+ * Adds code after a line that a private copy of the driver holds once.
+ * @param {string} windows
+ * @param {string} name The source file.
+ * @param {string} anchor
+ * @param {string} added
+ */
+function addAfter(windows, name, anchor, added) {
+	const file = path.join(windows, name);
+	const source = fs.readFileSync(file, 'utf8');
+	assert.equal(source.split(anchor).length, 2, `${name} must hold ${anchor.trim()} once`);
+	fs.writeFileSync(
+		file,
+		source.replace(anchor, () => anchor + added)
+	);
+}
 
 /**
  * Makes the exit of a private copy of the driver slow, before its first gate.
  * @param {string} windows
  */
 function slowGates(windows) {
-	const file = path.join(windows, LIFECYCLE);
-	const source = fs.readFileSync(file, 'utf8');
-	assert.equal(source.split(FIRST_GATE).length, 2, `${LIFECYCLE} must hold its first gate once`);
-	fs.writeFileSync(
-		file,
-		source.replace(
-			FIRST_GATE,
-			() => `${FIRST_GATE}\t\tDllCall("Sleep", "UInt", ${SLOW_GATES_MS})\n`
-		)
+	addAfter(windows, LIFECYCLE, FIRST_GATE, `\t\tDllCall("Sleep", "UInt", ${SLOW_GATES_MS})\n`);
+}
+
+/**
+ * Holds the launch call of a private copy of the driver until its successor has asked.
+ * @param {string} windows
+ */
+function heldLaunch(windows) {
+	addAfter(windows, LIFECYCLE, EXIT, '\t\tLaunchHeld.Asked := true\n');
+	addAfter(windows, LAUNCHER, LAUNCHED, '\twhile !LaunchHeld.Asked\n\t\tSleep(20)\n');
+	fs.appendFileSync(
+		path.join(windows, LIFECYCLE),
+		'\nclass LaunchHeld {\n\tstatic Asked := false\n}\n'
 	);
 }
 
@@ -100,7 +127,8 @@ async function main() {
 			['as shipped', undefined],
 			[`held back ${SLOW_GATES_MS} ms`, slowGates],
 			[`with keys served in ${SLOW_KEY_MS} ms`, slowKeys, SLOW_KEY_RELOADS],
-			['with an object that never lets go', heldObject]
+			['with an object that never lets go', heldObject],
+			['asked for before the launch returned', heldLaunch]
 		]) {
 			const { gaps, typed, served } = await measure(
 				{ reloads, every: EVERY_MS, prepared: false, wine: true },

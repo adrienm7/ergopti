@@ -86,6 +86,7 @@ export const layout = () => {
  * @param {ReturnType<typeof data>} [given.files] The generated data.
  * @param {object} [given.model] The layout.
  * @param {object[]} [given.layers] The states of the layout's layers, as keyviz lists them.
+ * @param {object[]} [given.reached] The states its keys lead to.
  * @param {object} [given.reference] The keys of the usual layout.
  * @returns {Promise<{module: object, seen: object[]}>} The module and what was drawn or read.
  */
@@ -93,6 +94,7 @@ export async function loadData({
 	files = data(),
 	model = layout(),
 	layers = [],
+	reached = [],
 	reference = {}
 } = {}) {
 	const seen = [];
@@ -109,7 +111,13 @@ export async function loadData({
 				seen.push({ kind: 'choices', args });
 				return layers;
 			},
-			layerStateOptions: (state) => ({ options: state.id })
+			layerStateOptions: (state) => ({ options: state.layer })
+		},
+		'./board-states.server.js': {
+			stateId: ({ layer, deadKey }, deadName) =>
+				[deadKey && `dead ${deadName(deadKey)}`, layer].filter(Boolean).join(' '),
+			reachedStates: (board) => (seen.push({ kind: 'reached', board }), reached),
+			stateDrawing: (drawn, state, id) => note('state', { drawn, state, id })
 		},
 		'#layouts-registry/ergopti/ergopti.keylayout?raw': { default: 'the layout' },
 		[`${json}/site_content.json`]: { default: files.content },

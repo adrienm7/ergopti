@@ -59,7 +59,6 @@ function checkLearnedLimits() {
 	const { learned } = parse(read(CATALOG, 'common', 'constants.toml'));
 	const java = read(repoPaths.abs('ergoptia.android'), 'src', 'keyboard', 'Learned.java');
 	const names = {
-		times: 'TWICE',
 		shortest: 'SHORTEST',
 		longest: 'LONGEST',
 		most_words: 'MOST_WORDS',
@@ -70,6 +69,15 @@ function checkLearnedLimits() {
 		assert.ok(found, `Learned.java: ${constant} is gone`);
 		assert.equal(learned[name], Number(found[1]), `constants.toml [learned] ${name}`);
 	}
+	// How many times is a choice of the user: its default stands with the settings of the phones.
+	const { pages } = JSON.parse(
+		read(repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/settings'), 'pages.json')
+	);
+	const times = Object.values(pages)
+		.flat()
+		.flatMap((section) => section.rows ?? [])
+		.find((row) => row.id === 'learnTimes');
+	assert.equal(learned.times, times?.default, 'constants.toml [learned] times');
 }
 
 /** Replays the recorded cases through the host and compares each answer with its record. */

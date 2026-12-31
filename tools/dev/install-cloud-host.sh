@@ -90,7 +90,7 @@ install_packages() {
 		libglib2.0-dev libgirepository1.0-dev gir1.2-glib-2.0 gir1.2-girepository-2.0 gir1.2-freedesktop
 		libayatana-appindicator3-1
 		# What builds and signs the Android keyboard, which test:android tries without a phone.
-		aapt apksigner dalvik-exchange zipalign
+		aapt apksigner zipalign
 	)
 	say "installing the Ubuntu packages"
 	apt-get update -qq

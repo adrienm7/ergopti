@@ -23,23 +23,23 @@ final class OfferView: UIControl {
 
 	private static let space = "␣"
 
-	/// The offer was held.
-	var onHold: (() -> Void)? {
-		didSet {
-			guard onHold != nil, oldValue == nil else { return }
-			addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
-			accessibilityCustomActions = [
-				UIAccessibilityCustomAction(name: "Oublier") { [weak self] _ in
-					self?.onHold?()
-					return true
-				}
-			]
-		}
+	private var onHold: (() -> Void)?
+
+	/// Gives a long press something to do, under this name for VoiceOver.
+	func hold(_ name: String, _ action: @escaping () -> Void) {
+		onHold = action
+		addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
+		accessibilityCustomActions = [
+			UIAccessibilityCustomAction(name: name) { [weak self] _ in
+				self?.onHold?()
+				return true
+			}
+		]
 	}
 
 	@objc private func held(_ gesture: UILongPressGestureRecognizer) { if gesture.state == .began { onHold?() } }
 
-	private let tip: Tip
+	let tip: Tip
 	private let look: Look
 	private let key: BarChoices.TipKey
 	/// Whether the star writes it, or Space; nil when only a tap does.
@@ -157,7 +157,7 @@ final class OfferView: UIControl {
 		} else {
 			center.x = Size.margin / 2 + side / 2
 		}
-		let sign = written(isStar ? Hotstrings.magic : OfferView.space, dress.ink)
+		let sign = written(isStar ? Hotstrings.magic : KeySign.space, dress.ink)
 		let box = sign.size()
 		sign.draw(at: CGPoint(x: center.x - box.width / 2, y: center.y - box.height / 2))
 	}

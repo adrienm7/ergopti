@@ -37,7 +37,8 @@ final class Guess {
 	/// The same key again within this time goes to its next letter, where no word is looked for, in seconds.
 	private static let again = Double(Tuning.Guess.againMs) / 1000
 
-	private weak var host: Host?
+	/// The big keys, which hold this word: they go together.
+	private unowned let host: Host
 	/// What each key meant, and whether it asked for a capital.
 	private var keys: [(letters: String, isCapital: Bool)] = []
 	/// What the keys wrote: while the text ends with it, they still stand for it.
@@ -48,7 +49,7 @@ final class Guess {
 
 	init(host: Host) { self.host = host }
 
-	private var before: String { host?.before ?? "" }
+	private var before: String { host.before }
 
 	/// Whether the word at the cursor is still the one of the keys.
 	var isLive: Bool {
@@ -60,7 +61,7 @@ final class Guess {
 	func takes(_ value: String, time: Double) -> Bool {
 		let isGroup = Group.isOne(value)
 		if !isGroup, value.count != 1 || value.first?.isLetter != true || !isLive { return false }
-		guard let search = host?.search else {
+		guard let search = host.search else {
 			if isGroup { spell(value, time) }
 			return isGroup
 		}
@@ -91,13 +92,13 @@ final class Guess {
 		let isSame = last.map { $0.key == key && time - $0.at < Guess.again } ?? false
 		turn = isSame ? (turn + 1) % letters.count : 0
 		last = (key, time)
-		host?.write(isSame ? 1 : 0, letters[turn])
+		host.write(isSame ? 1 : 0, letters[turn])
 	}
 
 	/// Writes the likeliest word of the keys, or what they show of a longer one.
 	/// - Parameter kept: How many of the letters shown stay when no word begins with these keys.
 	private func write(_ search: KeySearch, kept: Int) {
-		found = host?.found(String(before.dropLast(shown.count)), count: Guess.most) ?? []
+		found = host.found(String(before.dropLast(shown.count)), count: Guess.most)
 		var text: String
 		if let first = found.first {
 			text = first.isWhole ? first.text : start(first.text)
@@ -109,7 +110,7 @@ final class Guess {
 		text = cased(text)
 		let removed = shown.count
 		shown = text
-		host?.write(removed, text)
+		host.write(removed, text)
 	}
 
 	/// The beginning of a longer word, as many letters as there were keys.
@@ -131,13 +132,13 @@ final class Guess {
 
 	/// Takes the last key back; false when the word is not of these keys.
 	func back() -> Bool {
-		guard isLive, let search = host?.search, search.count == keys.count else { return false }
+		guard isLive, let search = host.search, search.count == keys.count else { return false }
 		search.remove()
 		keys.removeLast()
 		if keys.isEmpty {
 			let removed = shown.count
 			(shown, found) = ("", [])
-			host?.write(removed, "")
+			host.write(removed, "")
 		} else {
 			write(search, kept: keys.count)
 		}

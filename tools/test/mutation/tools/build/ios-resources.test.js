@@ -114,6 +114,7 @@ function plant(box, { rows, skipped, shared }) {
 	);
 	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
 	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', 'speed');
+	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
 	for (const language of ['french', 'english'])
 		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`, language);
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
@@ -147,7 +148,8 @@ function assets(box) {
 	for (const name of ['boards.json', 'scores.tsv', 'emoji-list.txt', 'braille/fr.json'])
 		box.plant(`${out}/assets/${name}`, name);
 	box.plant(`${out}/assets/emoji-license.txt`, 'who');
-	for (const name of ['cases', 'braille', 'braille-likely']) box.plant(`${out}/${name}.tsv`, name);
+	for (const name of ['cases', 'braille', 'braille-likely', 'braille-mixed'])
+		box.plant(`${out}/${name}.tsv`, name);
 }
 
 /** Runs the tool; `settings` is its only argument unless the test gives others. */
@@ -227,10 +229,10 @@ test('all that the keyboard carries is written, and what an earlier build left i
 test('the tests get the cases of every system and the shared data', async (t) => {
 	const { box } = await made(t, { argv: [] });
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
-		...['case.json', 'ergol.keylayout', 'ergopti.keylayout', 'learned_vectors.json'],
-		...['live_wpm_produced_text_vectors.json', 'optimot.keylayout']
+		...['cascade.cases.json', 'case.json', 'ergol.keylayout', 'ergopti.keylayout'],
+		...['learned_vectors.json', 'live_wpm_produced_text_vectors.json', 'optimot.keylayout']
 	]);
-	for (const name of ['cases', 'braille', 'braille-likely'])
+	for (const name of ['cases', 'braille', 'braille-likely', 'braille-mixed'])
 		assert.equal(box.read(`${OUT}/${name}.tsv`), name);
 	const shared = box.json(`${OUT}/shared.json`);
 	assert.deepEqual(shared.clipboard, { days: [{ id: 7, name: 'A week' }], usual: 7 });

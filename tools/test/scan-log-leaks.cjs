@@ -120,6 +120,10 @@ const raw = [];
 for (const name of fs.readdirSync(dir))
 	if (name.endsWith('.log'))
 		raw.push(...fs.readFileSync(path.join(dir, name), 'utf8').split(/\r?\n/));
+if (!raw.some((line) => line.trim())) {
+	console.error(`[FAIL] no line of log in ${path.basename(dir)}`);
+	process.exit(1);
+}
 const redacted = raw.map((line) => Redact.apply(line, rules, context));
 const before = count(raw);
 const after = count(redacted);

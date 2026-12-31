@@ -24,6 +24,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { expand, findRepoRoot } = require('../../lib/repo-paths.cjs');
+const { navigationOwner, proxyRelay } = require('../../lib/source-identities.cjs');
 const { readTables } = require('./migration.cjs');
 
 /** The entries of a table, with the {anchor} a file may start with spelled out. */
@@ -87,61 +88,46 @@ function menuProducerPin(raw, holder, lib) {
 }
 
 /**
- * The identity of the relay sources, as the relay builder computes it: the Go
- * version, then each source of the module by sorted relative path and SHA-256.
+ * The files of a folder of the tree being measured, for source-identities.cjs.
+ * @param {string} folder Absolute path of the folder.
+ * @param {string} root Absolute path their names are counted from.
+ * @returns {{files: string[], read: (file: string) => string, nameOf: (file: string) => string}}
  */
-function relaySourcesPin(_goMod, holder, _lib, goModPath) {
-	const folder = path.dirname(goModPath);
-	const sources = ['proxyrelay', 'cmd/ergopti-proxy-relay'].flatMap((directory) =>
-		fs
-			.readdirSync(path.join(folder, directory))
-			.filter((name) => name.endsWith('.go') && !name.endsWith('_test.go'))
-			.map((name) => `${directory}/${name}`)
-	);
-	const lines = ['go.mod', ...sources]
-		.sort()
-		.map((source) => `${source}\n${sha256(fs.readFileSync(path.join(folder, source)))}\n`);
-	return sha256(`${JSON.parse(holder).go_version}\n${lines.join('')}`);
+function sourcesUnder(folder, root) {
+	return {
+		files: fs
+			.readdirSync(folder, { withFileTypes: true, recursive: true })
+			.filter((entry) => entry.isFile())
+			.map((entry) =>
+				path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/')
+			),
+		read: (file) => fs.readFileSync(path.join(root, file), 'utf8'),
+		nameOf: (file) => file
+	};
 }
 
-/**
- * The identity of the navigation owner's sources and recipe, as the builder's
- * Get-SourceRecipeFingerprint computes it: each fingerprint file by repository
- * path and canonical-LF SHA-256, then the recipe.
- */
+/** The identity of the relay sources, as the relay builder computes it. */
+function relaySourcesPin(_goMod, holder, _lib, goModPath) {
+	const tree = sourcesUnder(path.dirname(goModPath), path.dirname(path.dirname(goModPath)));
+	return proxyRelay(JSON.parse(holder), tree, 'ergopti-proxy-relay.json').source_fingerprint;
+}
+
+/** The identity of the navigation owner's sources and recipe, as its builder computes it. */
 function navigationOwnerPin(builder, holder, _lib, builderPath) {
 	const root = findRepoRoot(path.dirname(builderPath));
-	const posix = (file) => path.relative(root, file).split(path.sep).join('/');
 	const folder = builder.match(/^\$sourceDir = Join-Path \$repoRoot "([^"]+)"$/m);
 	if (!folder) return null;
-	// Recursive, as the builder's Get-ChildItem -Recurse: a component folder
-	// (tray_icon/) is a build input like the rest.
-	const files = fs
-		.readdirSync(path.join(root, folder[1].replaceAll('\\', '/')), {
-			withFileTypes: true,
-			recursive: true
-		})
-		.filter((d) => d.isFile() && (/\.(c|h|def)$/.test(d.name) || d.name === 'CMakeLists.txt'))
-		.map((d) => posix(path.join(d.parentPath, d.name)))
-		.concat(posix(builderPath))
-		.sort();
-	const { fingerprint_files: listed, build_recipe: recipe } = JSON.parse(holder);
+	const manifest = JSON.parse(holder);
+	const home = folder[1].replaceAll('\\', '/');
+	const besides = manifest.fingerprint_files?.filter((file) => !file.startsWith(`${home}/`));
+	const own = path.relative(root, builderPath).split(path.sep).join('/');
+	// The builder is the one source beside its folder; it rejects any other list.
+	if (JSON.stringify(besides) !== JSON.stringify([own])) return null;
+	const fields = navigationOwner(manifest, { ...sourcesUnder(path.join(root, home), root), home });
 	// The builder rejects a manifest whose list differs from the tree's.
-	if (JSON.stringify(listed) !== JSON.stringify(files)) return null;
-	const inputs = files.flatMap((file, i) => {
-		const text = fs
-			.readFileSync(path.join(root, file), 'utf8')
-			.replace(/^\uFEFF/, '')
-			.replace(/\r\n?/g, '\n');
-		return [`input[${i}].path=${file}`, `input[${i}].sha256=${sha256(text).toUpperCase()}`];
-	});
-	const lines = [
-		'ergopti-nav-owner-source-recipe-v1',
-		...inputs,
-		`recipe.executable=${recipe.executable}`,
-		...recipe.arguments.map((argument, i) => `recipe.argument[${i}]=${argument}`)
-	];
-	return sha256(`${lines.join('\n')}\n`).toUpperCase();
+	return JSON.stringify(manifest.fingerprint_files) === JSON.stringify(fields.fingerprint_files)
+		? fields.source_fingerprint_sha256
+		: null;
 }
 
 // Pins of a value derived from a file rather than of its bytes. repin.cjs

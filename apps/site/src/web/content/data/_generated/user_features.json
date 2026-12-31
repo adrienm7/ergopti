@@ -2822,6 +2822,28 @@
 						"android",
 						"ios"
 					]
+				},
+				{
+					"id": "hotLinks",
+					"name": {
+						"en": "Hotstrings in a chain",
+						"fr": "Hotstrings en chaîne"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "lessons",
+					"name": {
+						"en": "Training",
+						"fr": "Entraînement"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
 				}
 			],
 			"repeated": {
@@ -4417,7 +4439,7 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.",
+					"details": "Everything stays on the device (and, on a phone, in its backups), and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": [
 						"learn",
@@ -4428,7 +4450,7 @@
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.",
+					"details": "Tout reste sur l’appareil (et, sur téléphone, dans ses sauvegardes), et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": [
 						"apprentissage",
@@ -6225,7 +6247,7 @@
 				"en": {
 					"name": "Your own pictures as memes",
 					"summary": "Pictures of the phone are found by the words given to them, on the same page as the GIFs.",
-					"details": "A long press makes a sticker of one. They stay on the phone, except for the application where they are inserted.",
+					"details": "A long press makes a sticker of one. They stay on the phone and in its backups, except for the application where they are inserted.",
 					"keywords": [
 						"meme",
 						"sticker",
@@ -6235,7 +6257,7 @@
 				"fr": {
 					"name": "Des images personnelles comme mèmes",
 					"summary": "Des images du téléphone se retrouvent par les mots choisis pour elles, dans la même page que les GIF.",
-					"details": "Un appui long fait un autocollant de l’une d’elles. Elles restent sur le téléphone, sauf pour l’application où elles sont insérées.",
+					"details": "Un appui long fait un autocollant de l’une d’elles. Elles restent sur le téléphone et dans ses sauvegardes, sauf pour l’application où elles sont insérées.",
 					"keywords": [
 						"mème",
 						"autocollant",
@@ -8906,8 +8928,11 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "done",
-					"reason": null,
+					"state": "impossible",
+					"reason": {
+						"en": "Windows names the keyboard too late: once the key is delivered, what it does can no longer change.",
+						"fr": "Windows nomme le clavier trop tard : une fois la touche transmise, ce qu’elle fait ne peut plus changer."
+					},
 					"see": null,
 					"note": null
 				},
@@ -12003,7 +12028,7 @@
 				"en": {
 					"name": "Typing practice",
 					"summary": "Short exercises teach any layout, installed or not.",
-					"details": "They come from real texts, and follow the keys that are still slow.",
+					"details": "They come from real texts, and can keep to one row, one hand or one finger. The keys that were missed are listed at the end.",
 					"keywords": [
 						"typing tutor",
 						"practice",
@@ -12013,7 +12038,7 @@
 				"fr": {
 					"name": "S’exercer à taper",
 					"summary": "De courts exercices apprennent toute disposition, installée ou non.",
-					"details": "Ils viennent de vrais textes, et suivent les touches encore lentes.",
+					"details": "Ils viennent de vrais textes, et peuvent se limiter à une rangée, une main ou un doigt. Les touches ratées sont listées à la fin.",
 					"keywords": [
 						"apprendre à taper",
 						"exercices",
@@ -15483,6 +15508,107 @@
 			}
 		},
 		{
+			"id": "phone-system-backup",
+			"module": "packages/features/touch-keyboard",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "systemBackup",
+					"name": {
+						"en": "Include in the backups of iOS",
+						"fr": "Inclure dans les sauvegardes d’iOS"
+					},
+					"systems": [
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "The keyboard comes back on a new phone",
+					"summary": "The backups of the phone take the settings, the learned words and the copies.",
+					"details": "The addresses, the statistics, the touch areas and the pictures follow too, as far as the limit of Android allows. Private copies, passwords and the keys of the sites never go. Without a screen lock, Android does not encrypt the online backup: only the settings and the numbers go then. One switch takes the keyboard out of the backups.",
+					"keywords": [
+						"backup",
+						"iCloud",
+						"restore",
+						"new phone"
+					]
+				},
+				"fr": {
+					"name": "Le clavier revient sur un nouveau téléphone",
+					"summary": "Les sauvegardes du téléphone prennent les réglages, les mots appris et les copies.",
+					"details": "Les adresses, les statistiques, les zones apprises et les images suivent aussi, dans la limite d’Android. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Sans verrouillage de l’écran, Android ne chiffre pas la sauvegarde en ligne : seuls les réglages et les nombres y vont alors. Un seul réglage retire le clavier des sauvegardes.",
+					"keywords": [
+						"sauvegarde",
+						"iCloud",
+						"restauration",
+						"nouveau téléphone"
+					]
+				}
+			}
+		},
+		{
 			"id": "pause-everything",
 			"module": "apps/ergoptia",
 			"category": "comfort",
@@ -16711,6 +16837,7 @@
 						"phone-home-row",
 						"phone-physical-shortcuts",
 						"phone-two-role-keys",
+						"phone-system-backup",
 						"spoken-keys",
 						"phone-settings-search"
 					]

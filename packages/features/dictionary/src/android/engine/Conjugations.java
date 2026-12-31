@@ -4,6 +4,7 @@ package ergopti.dictionary;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -166,9 +167,12 @@ final class Conjugations {
 		final String reason;
 		/** Whether nothing else can be meant: « il faut que tu fais », « je pense que tu a ». */
 		final boolean isSure;
+		/** Whether a pronoun asks it of a form that only verbs have: « il ai », but not « she aid » nor « une fois parent ». */
+		final boolean isFirm;
 
-		Agreement(String form, String reason, boolean isSure) {
+		Agreement(String form, String reason, boolean isSure, boolean isFirm) {
 			this.isSure = isSure;
+			this.isFirm = isFirm;
 			this.form = form;
 			this.reason = reason;
 		}
@@ -224,10 +228,10 @@ final class Conjugations {
 		return language != null && language.between.contains(word);
 	}
 
-	/** Whether the typed word is the form of a verb its subject asks for: « que je voie ». */
+	/** Whether the typed word is the form of a verb its subject asks for; {@link #isSettled} is asked first. */
 	boolean agrees(Vocabulary vocabulary, Context context, String typed, String next) {
 		Agreement judged = judge(vocabulary, context, typed, next);
-		return judged == RIGHT || judged == SETTLED;
+		return judged == RIGHT;
 	}
 
 	/** Whether only the second mood explains the typed word, and it is right there: « il faut que je voie » is no « vois ». */
@@ -235,14 +239,14 @@ final class Conjugations {
 		return judge(vocabulary, context, typed, next) == SETTLED;
 	}
 
-	private static final Agreement RIGHT = new Agreement(null, null, true);
-	private static final Agreement SETTLED = new Agreement(null, null, true);
+	private static final Agreement RIGHT = new Agreement(null, null, true, true);
+	private static final Agreement SETTLED = new Agreement(null, null, true, true);
 
 	private Agreement judge(Vocabulary vocabulary, Context context, String typed, String next) {
 		Language language = languages.get(vocabulary.language);
 		if (language == null || language.kept.contains(typed) || language.between.contains(typed)) return null;
 		// « a-t-il », « as-tu »: the subject comes after its verb.
-		if (next != null && language.inverted.contains(next)) return null;
+		if (language.inverted.contains(next)) return null;
 		int at = subjectAt(language, vocabulary, context);
 		if (at < 0) return null;
 		if (at > 0 && language.keptApart.contains(typed)) return null;
@@ -261,6 +265,14 @@ final class Conjugations {
 				if (formsFor(language, vocabulary, person, mood, other).agrees) found.words.add(other);
 			}
 		}
+		// « yo esta aquí » is « estoy »: the endings read « esta » as « estar », and make it « esto », a word but no form
+		// of that verb; with its accent left out, « esta » is « está », whose own line tells the person.
+		Set<String> accented = found.agrees || !found.isHeld || language.verbs.containsKey(typed) || isListed(language, found.words)
+			? Collections.<String>emptySet() : accentedForms(language, vocabulary, person, mood, typed);
+		if (!accented.isEmpty()) {
+			found.words.clear();
+			found.words.addAll(accented);
+		}
 		if (!isElidedRight(language, context.second, typed) && isCut(language, typed)) return null;
 		if (found.agrees) {
 			boolean isSecond = mood == Moods.SECOND || (mood == Moods.EITHER && !formsFor(language, vocabulary, person, Moods.FIRST, typed).agrees);
@@ -272,9 +284,32 @@ final class Conjugations {
 		if (!isElidedRight(language, context.second, agreeing)) return null;
 		boolean isNoun = language.personOf(context.back(at)) < 0;
 		boolean opens = context.back(at + 1).equals(Context.START) || language.opensAfter.contains(context.back(at + 1));
-		boolean isSure = mood == Moods.SECOND || (at == 0 && opens && !isNoun && !isHeard && found.isWritten);
+		boolean isSure = mood == Moods.SECOND || (at == 0 && opens && !isHeard && found.isWritten);
 		String reason = mood == Moods.SECOND ? CALLED : isNoun ? NOUN : isSure || isHeard ? OPENED : CONJUGATED;
-		return new Agreement(agreeing, reason, isSure);
+		return new Agreement(agreeing, reason, isSure, isSure || (!isNoun && !isHeard && found.isWritten));
+	}
+
+	/** Whether a verb's own line holds one of these forms: « wir ware » is « waren », that the endings make. */
+	private static boolean isListed(Language language, Set<String> forms) {
+		for (String form : forms) if (language.verbs.containsKey(form)) return true;
+		return false;
+	}
+
+	/** The forms for a person on the lines of the verbs that differ from the typed word by their accents only. */
+	private Set<String> accentedForms(Language language, Vocabulary vocabulary, int person, Moods mood, String typed) {
+		Set<String> forms = new LinkedHashSet<String>();
+		byte[] fold = Vocabulary.bytes(letters.fold(typed));
+		for (int i = vocabulary.firstFold(fold); vocabulary.foldIs(i, fold); i++) {
+			String other = vocabulary.word(vocabulary.placeAtFold(i));
+			List<Line> whole = language.verbs.get(other);
+			// « ich wüssten » is no « wussten »: an accent typed is meant.
+			if (whole == null || !letters.keepsAccents(typed, other)) continue;
+			Forms found = new Forms();
+			for (Line line : whole) found.add(line, person, mood, other, "");
+			// « lui e » is « è », that the accent alone writes.
+			if (!found.agrees) forms.addAll(found.words);
+		}
+		return forms;
 	}
 
 	/** Whether a word is the form some person other than the openers asks for. */
@@ -291,7 +326,7 @@ final class Conjugations {
 		boolean isNounNear = true;
 		for (int at = 0; at < reach; at++) {
 			String word = context.back(at);
-			if (language.personOf(word) >= 0 && isSubject(language, vocabulary, word, context.back(at + 1))) return at;
+			if (language.personOf(word) >= 0 && isSubject(language, vocabulary, word, context.back(at + 1), context.back(at + 2))) return at;
 			if (language.between.contains(word)) {
 				isNounNear &= nouns.isBetween(vocabulary, word);
 				continue;
@@ -400,10 +435,16 @@ final class Conjugations {
 		return false;
 	}
 
-	/** Whether a word is the subject of what follows it, after this word (START at the start, « » when unknown). */
-	private boolean isSubject(Language language, Vocabulary vocabulary, String word, String before) {
+	/**
+	 * Whether a word is the subject of what follows it, after these two words (START at the start, « » when unknown):
+	 * « tú » is not in « más que tú puede ».
+	 */
+	private boolean isSubject(Language language, Vocabulary vocabulary, String word, String before, String further) {
 		if (language.openers.contains(word)) return before.equals(Context.START) || language.opensAfter.contains(before);
-		return before.isEmpty() || (!language.notAfter.contains(before) && !isVerb(language, vocabulary, before));
+		return before.isEmpty()
+			|| (!language.notAfter.contains(before)
+				&& !language.notAfter.contains(further + Subjects.JOINED + before)
+				&& !isVerb(language, vocabulary, before));
 	}
 
 	/** Whether a word is a form of a verb the lines know: « vas » in « vas-tu », « parles » in « parles-tu ». */

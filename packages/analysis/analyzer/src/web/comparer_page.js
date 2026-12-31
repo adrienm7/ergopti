@@ -461,8 +461,9 @@
 	 *   reportHeight: post the page height to a framing parent (the site).
 	 * @returns {{setCorpus: function, addLayouts: function, compare: function, setFormat: function, onResults: function}}
 	 * @throws {Error} On a missing root or a second mount.
+	 * @yields {void} Between two steps: nothing is half drawn there.
 	 */
-	function mount(root, options) {
+	function* mountSteps(root, options) {
 		if (!root || typeof root.append !== 'function')
 			throw new Error('layout_analysis: mount needs an element');
 		if (mounted) throw new Error('layout_analysis: the Comparer is already mounted');
@@ -1349,6 +1350,8 @@
 				showStatus(t('layout_analysis.status.corpus_failed'));
 				return;
 			}
+			// Preparing the tables and scoring the first layouts are two tasks.
+			await TURN.nextTask();
 			if (mine !== generation) return;
 			state.tables = tables;
 			state.rawTables = raw;
@@ -1426,6 +1429,8 @@
 				await TURN.nextTask();
 				if (mine !== generation) return;
 			}
+			await TURN.nextTask();
+			if (mine !== generation) return;
 			state.results = E.rank(scored);
 			setBusy(false);
 			showShortcuts();
@@ -7761,21 +7766,23 @@
 				save();
 				analyse();
 			});
-			// Dynamic labels follow the strings, whenever they land.
-			document.addEventListener('i18n:applied', () => {
-				applyStrings();
-				fillCorpora();
-				fillLayouts();
-				fillWeights();
-				fillIdealLoad();
-				fillShortcuts();
-				fillForms();
-				fillPresets();
-				fillTableOptions();
-				fillHeatChoices();
-				render();
-				analyse();
-			});
+		}
+
+		/** Every label again, once the strings have landed. */
+		function refreshStrings() {
+			applyStrings();
+			fillCorpora();
+			fillLayouts();
+			fillWeights();
+			fillIdealLoad();
+			fillShortcuts();
+			fillForms();
+			fillPresets();
+			fillTableOptions();
+			fillHeatChoices();
+			render();
+			analyse();
+			historyControls.refresh();
 		}
 
 		/**
@@ -7790,8 +7797,9 @@
 					{ type: HEIGHT_MESSAGE, height: document.documentElement.scrollHeight },
 					'*'
 				);
-			post();
+			// The observer tells the first height too, once the page is laid out.
 			if (typeof ResizeObserver === 'function') new ResizeObserver(post).observe(document.body);
+			else post();
 		}
 
 		// ==========================
@@ -8091,11 +8099,15 @@
 			}
 		}
 
-		function start() {
+		function* start() {
+			// Strings that land between two steps are written once the page is whole.
+			const strings = TURN.held(refreshStrings);
+			document.addEventListener('i18n:applied', strings.hear);
 			applyStrings();
 			bindShortcuts();
 			fillCorpora();
 			showTextMode();
+			yield;
 			fillLayouts();
 			fillWeights();
 			fillIdealLoad();
@@ -8117,10 +8129,10 @@
 					!focused || focused === document.body || focused === document.documentElement;
 				return (inside || root.contains(focused)) && root.getClientRects().length > 0;
 			});
-			document.addEventListener('i18n:applied', historyControls.refresh);
 			history.start();
+			yield;
 			wireFrame();
-			analyse();
+			if (!strings.release()) analyse();
 			// The blend compared last time, or the one a link names, is mixed again.
 			if (state.restoreBlend)
 				restoreBlend(state.blendRecipe).catch((error) => {
@@ -8149,7 +8161,8 @@
 				);
 		}
 
-		start();
+		yield;
+		yield* start();
 		if (lastNgrams) setCorpus({ id: MY_TYPING_ID, tables: lastNgrams, default: true });
 		// The « Autres analyseurs » view (comparer/analyser_tab.js): both pages load it.
 		analysers = window.LAYOUT_ANALYSER_TAB.attach(root.querySelector('#la-analysers'), {
@@ -8160,6 +8173,11 @@
 		});
 		mounted = { setCorpus, addLayouts, compare, setFormat, onResults, openSheet, useShared };
 		return mounted;
+	}
+
+	/** Mounts in one go, for a host that uses the page at once: see mountSteps. */
+	function mount(root, options) {
+		return window.ERGOPTI_PAGE_TURN.atOnce(mountSteps(root, options));
 	}
 
 	/** The mounted Comparer; the late-data calls need one. */
@@ -8189,10 +8207,10 @@
 	});
 
 	/** The site's page: mount into its <main>, and size the framing page. */
-	function autostart() {
+	async function autostart() {
 		const root = document.getElementById(STANDALONE_ROOT_ID);
 		if (!root) return;
-		mount(root, { reportHeight: true });
+		await window.ERGOPTI_PAGE_TURN.inTurns(mountSteps(root, { reportHeight: true }));
 		// The layout the site's editor handed over with « Compare with other layouts ».
 		const handed = window.LAYOUT_ANALYSIS_FILES.takeHandoff();
 		if (handed) instance().compare([handed]);

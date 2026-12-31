@@ -6,6 +6,7 @@ translates: none
 title: Quelles touches du clavier servent le plus ?
 summary: La barre d’espace arrive en tête, suivie de E, puis de S, A, N, T, I, R, L et U. Sur un clavier AZERTY, ces dix touches reçoivent plus des deux tiers des frappes d’un texte français. La touche é, sur la rangée des chiffres, sert davantage que le V.
 description: Les touches les plus tapées en français sur un clavier AZERTY, comptées sur un million de phrases et dessinées, avec la place de Maj et du retour arrière.
+category: metrics
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson et Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf
@@ -23,7 +24,7 @@ related_terms:
 related:
   - article:how-to-avoid-same-finger-bigrams
   - article:how-to-choose-a-keyboard-layout
-  - post:corpora-decide-layouts
+  - article:corpora-decide-layouts
 keywords:
   - touches les plus utilisées du clavier
   - lettre la plus utilisée en français

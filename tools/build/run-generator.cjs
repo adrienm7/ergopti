@@ -19,16 +19,29 @@ const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
 const TOOLS = path.join(__dirname, '..');
 const WRITES = path.join(__dirname, 'generated-writes.cjs');
+// A long list of refused files must not end the generator that prints it.
+const OUTPUT_BYTES = 1 << 26;
+
+/**
+ * What starts a generator.
+ * @param {string} script Path relative to tools/, as the registry gives it.
+ * @returns {[string, string[], {cwd: string}]} The program, its arguments and options.
+ */
+function generatorCommand(script) {
+	return [
+		process.execPath,
+		['--require', WRITES, path.join(TOOLS, script)],
+		{ cwd: REPO_ROOT, maxBuffer: OUTPUT_BYTES }
+	];
+}
 
 /**
  * Runs a generator and throws its output with the error when it fails.
  * @param {string} script Path relative to tools/, as the registry gives it.
  */
 function runGenerator(script) {
-	execFileSync(process.execPath, ['--require', WRITES, path.join(TOOLS, script)], {
-		cwd: REPO_ROOT,
-		stdio: 'pipe'
-	});
+	const [program, args, options] = generatorCommand(script);
+	execFileSync(program, args, { ...options, stdio: 'pipe' });
 }
 
 /**
@@ -45,4 +58,4 @@ function generatorEnvironment(environment = process.env) {
 	};
 }
 
-module.exports = { generatorEnvironment, runGenerator };
+module.exports = { generatorCommand, generatorEnvironment, runGenerator };

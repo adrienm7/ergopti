@@ -208,6 +208,31 @@ assert.deepEqual(carriedScans(['planted/*.py'], moved, now), ['planted/*.py'], '
 const outside = standing([['planted/a.py', 'other/a.py']], new Set(['other/a.py']));
 assert.deepEqual(carriedScans(['planted/*.py'], outside, now), ['other/*.py', 'planted/*.py']);
 assert.deepEqual(carriedScans(['planted/lost.py'], moved, now), ['planted/lost.py'], 'seen again');
+// A check of every text file names no extension: the first file of a new one is read all the same.
+const knownBefore = ['planted/one/*.ahk', 'planted/two/*.lua', 'planted/three/*.md'];
+const ofNewKind = ['planted/image/*.dockerfile'];
+const readsNew = (scans) =>
+	Recorder.mayReadUnseen({ scans }, [{ source: 'every file' }], ofNewKind, [
+		...knownBefore,
+		...ofNewKind
+	]);
+assert.ok(readsNew(knownBefore.slice(0, 2)), 'it reads all the tree');
+assert.ok(!readsNew(knownBefore.slice(0, 1)), 'it reads one folder');
+assert.ok(!readsNew([...knownBefore, 'planted/*.dockerfile']), 'held already');
+// Whoever reads files of most kinds sorts them by their content and not by their name, even
+// where most of the folders do not concern it.
+const manyFolders = ['a', 'b', 'c', 'd', 'e'].map((name) => `planted/${name}/*.ahk`);
+const readsOf = (scans, place) =>
+	Recorder.mayReadUnseen(
+		{ scans },
+		[{ source: 'every file' }],
+		[place],
+		[...manyFolders, ...knownBefore.slice(1), place]
+	);
+const twoKinds = [manyFolders[0], 'planted/two/notes.lua'];
+assert.ok(readsOf(twoKinds, ofNewKind[0]), 'it reads most kinds');
+assert.ok(!readsOf(twoKinds.slice(0, 1), ofNewKind[0]), 'it reads one kind');
+assert.ok(!readsOf(twoKinds, 'planted/new/*.ahk'), 'the kind is not a new one');
 const split = ['planted/one/a.ahk', 'planted/one/sub/b.ahk'];
 const knew = ['planted/one/*.ahk'];
 assert.deepEqual(Recorder.addedPlaces(split, knew, new Set()), ['planted/one/sub/*.ahk']);

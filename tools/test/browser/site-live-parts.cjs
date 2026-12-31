@@ -36,7 +36,8 @@ const RELEASE = Object.freeze({
 	[`${LAYOUT_FILE}_macOS.zip`]: 309_047,
 	[`${LAYOUT_FILE}_xkb.zip`]: 54_118
 });
-const SIZES = ['28.6 MB', '40.8 MB', '2.5 MB', '1.7 MB', '309 kB', '54 kB'];
+/** The release has no file for iOS: its button has no size, and the ones after it still have theirs. */
+const SIZES = ['28.6 MB', '40.8 MB', '2.5 MB', null, '1.7 MB', '309 kB', '54 kB'];
 /** Longer than any delay the app uses. */
 const HELD_MS = 700;
 
@@ -77,7 +78,8 @@ async function downloads(page, address, reply) {
 	await page.unrouteAll();
 	await page.route(API, (route) => route.fulfill(reply));
 	await page.goto(`${address}/download`, { waitUntil: 'networkidle' });
-	return page.locator('[data-files]').evaluateAll((buttons) =>
+	// A second choice of file is out of sight until a release holds it.
+	return page.locator('[data-files]:not([data-pending])').evaluateAll((buttons) =>
 		buttons.map((button) => ({
 			href: button.href,
 			height: button.offsetHeight,
