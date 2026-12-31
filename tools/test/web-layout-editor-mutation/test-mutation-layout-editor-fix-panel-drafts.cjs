@@ -141,3 +141,26 @@ test('a panel opened by the redraw keeps what it was drawn with', async () => {
 	await page.openTool('dead_keys');
 	assert.equal(value(page, '#le-dead-id'), '');
 });
+
+test('a panel opened keeps the text its first field was drawn with', async () => {
+	const page = await openSource(`${DEAD_KEYS}
+[exports.windows]
+locale = "fr-FR"
+layout_id = "0000040c"
+dll_name = "ergotest"
+`);
+	await page.openTool('windows');
+	assert.equal(value(page, '#le-win-locale'), 'fr-FR');
+});
+
+test('a chosen file is not written into the new field, which a browser refuses', async () => {
+	const page = await openSource(`
+[[magic]]
+id = "star"
+rules = [{ after = "a", types = "b" }]
+${layer('base', [], 'KeyA = { magic = "star" }')}`);
+	await page.selectKey('KeyA');
+	page.get('#le-magic-file').value = 'C:\\fakepath\\rules.json';
+	redraw(page);
+	assert.equal(value(page, '#le-magic-file'), '');
+});
