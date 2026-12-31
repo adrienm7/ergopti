@@ -1535,11 +1535,7 @@ local function main()
 	-- « pause 15 » in the hotstring palette ends its pause through this owner.
 	require("shortcuts.engine.timed_pause_owner").install(script_actions)
 
-	local pause_restored, pause_detail = require("core.lifecycle.engine.reload.restart_pause").restore(script_actions)
-	if not pause_restored then
-		Logger.error(LOG, "Startup refused: %s.", tostring(pause_detail))
-		return
-	end
+	require("core.lifecycle.engine.reload.restart_pause").restore(script_actions)
 	-- The layout of the live pause state, as macOS applies once its boot settles.
 	require("layouts.engine.emulation.pause_layout_switch").start_safely(script_actions.is_paused())
 

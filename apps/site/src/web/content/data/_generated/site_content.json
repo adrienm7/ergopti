@@ -53700,9 +53700,9 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1498,
+			"js_checks": 1499,
 			"windows_ahk_files": 3978,
-			"macos_lua_files": 5701,
+			"macos_lua_files": 5703,
 			"linux_lua_files": 3441,
 			"shared_lua_files": 4
 		}

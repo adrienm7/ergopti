@@ -1974,6 +1974,13 @@ function M.is_paused()
 	return _is_paused
 end
 
+--- Returns the pause state the user last asked for, settled or not. A reload
+--- carries this one: the resume that reloads on purpose must start awake.
+--- @return boolean
+function M.is_pause_wanted()
+	return desired_pause_state()
+end
+
 --- Returns whether an exact pause-state transaction or retained inverse debt
 --- still owns the boundary between ACTIVE and PAUSED. Unlike `is_paused()`,
 --- this query covers the synthetic-input drain, queued reversal, native

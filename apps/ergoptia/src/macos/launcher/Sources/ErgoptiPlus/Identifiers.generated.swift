@@ -69,6 +69,7 @@ enum Identifiers {
 		static let quarantineAttribute = "com.apple.quarantine"
 		static let leftoverCopyEnv = "ERGOPTI_LAUNCHER_LEFTOVER_COPY"
 		static let updateConsentTokenEnv = "ERGOPTI_UPDATE_CONSENT_TOKEN"
+		static let reloadPauseSetting = "reload_while_paused"
 	}
 	/// The product names of the user texts, by {@name} placeholder.
 	enum ProductNames {

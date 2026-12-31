@@ -2356,7 +2356,7 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1473,
+			"ordinal": 1474,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
@@ -2364,7 +2364,7 @@
 		},
 		{
 			"id": "ahk-written-hotkeys",
-			"ordinal": 1476,
+			"ordinal": 1477,
 			"name": "the Windows driver creates all its hotkeys from the script, none before it can answer a key",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-written-hotkeys.cjs"],
@@ -2372,7 +2372,7 @@
 		},
 		{
 			"id": "start-under-keys",
-			"ordinal": 1480,
+			"ordinal": 1481,
 			"name": "a driver started under the keys lives, answers and leaves no key down (real driver, under Wine)",
 			"cmd": "node",
 			"args": ["tools/test/test-start-under-keys.cjs"],
@@ -2380,7 +2380,7 @@
 		},
 		{
 			"id": "ahk-key-struck-in-a-tap",
-			"ordinal": 1482,
+			"ordinal": 1483,
 			"name": "a tap-hold key struck again as its own tap types is still the driver's: no Caps Lock stays on",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-key-struck-in-a-tap.cjs"],
@@ -2388,7 +2388,7 @@
 		},
 		{
 			"id": "lib-own-side",
-			"ordinal": 1488,
+			"ordinal": 1489,
 			"name": "our own answers in the comparisons are computed from what each product does",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-own-side.cjs"],
@@ -2396,7 +2396,7 @@
 		},
 		{
 			"id": "js-phone-coverage",
-			"ordinal": 1490,
+			"ordinal": 1491,
 			"name": "Phone coverage gate (refuses a line of Android or iOS no test runs, and a reason that names nothing)",
 			"cmd": "node",
 			"args": ["tools/test/test-phone-coverage.cjs"],
@@ -2404,7 +2404,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1491,
+			"ordinal": 1492,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2414,7 +2414,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1492,
+			"ordinal": 1493,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2425,7 +2425,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1493,
+			"ordinal": 1494,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2436,7 +2436,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1494,
+			"ordinal": 1495,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
@@ -2446,7 +2446,7 @@
 		},
 		{
 			"id": "ci-readers",
-			"ordinal": 1496,
+			"ordinal": 1497,
 			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
 			"cmd": "node",
 			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
@@ -2454,7 +2454,7 @@
 		},
 		{
 			"id": "unit-durations-update",
-			"ordinal": 1497,
+			"ordinal": 1498,
 			"name": "one command brings the recorded test durations up to date from a CI run, and keeps those the run left out",
 			"cmd": "node",
 			"args": ["tools/test/test-unit-durations-update.cjs"],
@@ -2462,7 +2462,7 @@
 		},
 		{
 			"id": "push-gates",
-			"ordinal": 1498,
+			"ordinal": 1499,
 			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
 			"cmd": "node",
 			"args": ["--test", "tools/test/push_gates/*.test.cjs"],

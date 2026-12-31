@@ -1884,7 +1884,7 @@
 		},
 		{
 			"id": "windows-key-combination-receivers",
-			"ordinal": 1479,
+			"ordinal": 1480,
 			"name": "the supplemental Windows key combination probe accepts whole, ordered and retained observations only",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-receivers.cjs"],
@@ -1892,7 +1892,7 @@
 		},
 		{
 			"id": "windows-key-combination-publisher",
-			"ordinal": 1481,
+			"ordinal": 1482,
 			"name": "the supplemental Windows key combination probe accepts only the PAC helper its lane published",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-publisher.cjs"],
@@ -1900,7 +1900,7 @@
 		},
 		{
 			"id": "windows-key-combination-command",
-			"ordinal": 1483,
+			"ordinal": 1484,
 			"name": "the supplemental Windows key combination probe runs whole on a planted runtime and says why it refuses",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-command.cjs"],
@@ -1908,7 +1908,7 @@
 		},
 		{
 			"id": "next-word-models",
-			"ordinal": 1484,
+			"ordinal": 1485,
 			"name": "each next-word model is the one its record names, numbers the words of the context.txt beside it, finds more next words than the counts alone and is attributed",
 			"cmd": "node",
 			"args": ["tools/test/test-next-word-models.cjs"],
@@ -1916,7 +1916,7 @@
 		},
 		{
 			"id": "word-two-mistakes-bench",
-			"ordinal": 1485,
+			"ordinal": 1486,
 			"name": "the speed measure of words with two mistakes draws the same words each run, answers as the replay of the tests, times only them and reports their median and 99th percentile",
 			"cmd": "node",
 			"args": ["tools/test/test-word-two-mistakes-bench.cjs"],

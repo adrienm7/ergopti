@@ -963,7 +963,7 @@
 			"text": 2
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/reload/restart_pause.lua": {
-			"text": 8
+			"text": 7
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/runtime_guard.lua": {
 			"text": 1

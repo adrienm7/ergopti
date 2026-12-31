@@ -629,6 +629,26 @@ and gesture bindings of the same actions are out of scope. Action: a new
 binding kind shown there goes through `hint_slot` and its vectors, never a
 per-driver rule.
 
+### project-a-pause-survives-a-reload-and-nothing-else
+
+A driver reloaded while paused starts paused; a quit, a crash or a restart of
+the computer starts awake. The record is written when the reload commits,
+withdrawn when it is refused, and removed before it is applied: one that
+stays would pause every later start. A record that cannot be used is logged and
+costs the pause, never the start. Owners: `reload/suspend_handoff.ahk`,
+`reload/pause_handoff.lua` (macOS), `reload/restart_pause.lua` (Linux). A new
+case goes in `tests/corpus/control/reload_pause_vectors.json`, which the three
+replay.
+
+- macOS reads the state when the reload is requested. A resume may itself
+  reload (the app's Karabiner runtime starts once per Lua state), and that
+  reload refuses the resume: read later, the next driver would stay paused.
+- Linux pauses before it captures a key. Windows and macOS pause just after the
+  boot, so they are awake for a moment.
+- A script chord changed while paused: after a reload, Windows still resumes
+  with the chord of pause time (`suspend_restore.chords`), macOS and Linux with
+  the new one.
+
 ### project-restore-and-clear-read-two-shared-keys
 
 Every row that puts a section back to Ergopti's preset reads
