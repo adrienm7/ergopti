@@ -370,6 +370,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		model.setHand(isLeft: stand.side == .left || sizes.isLeft)
 		let ground = sizes.keys(in: panel.width, isPad: false)
 		model.setWidth(ground.width, centerMargin: sizes.apart)
+		keys.measure()
 		// The hand or the width may have moved the keys.
 		keys.refresh()
 		let isWhole = model.page == .numbers || pageView != nil

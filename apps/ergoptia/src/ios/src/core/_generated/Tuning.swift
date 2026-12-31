@@ -40,6 +40,7 @@ public enum Tuning {
 		public static let letter: Double = 0.46
 		public static let largest: Double = 0.72
 		public static let mostGrown: Double = 1.5
+		public static let least: Int = 24
 	}
 
 	public enum Backup {
@@ -180,6 +181,8 @@ public enum Tuning {
 	}
 
 	public enum Bar {
+		public static let over: Int = 5
+		public static let under: Int = 3
 		public static let button: Int = 44
 		public static let inset: Int = 6
 		public static let textSize: Int = 16

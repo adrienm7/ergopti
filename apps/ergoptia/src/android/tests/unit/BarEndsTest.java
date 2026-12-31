@@ -37,6 +37,55 @@ public class BarEndsTest extends Bench {
 		v.draw(new Canvas(Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888)));
 	}
 
+	/** A finger on the very edge of the bar presses the button there, and a screen reader is told that whole height. */
+	@Test
+	public void theWholeHeightOfTheBarAnswers() throws Exception {
+		for (Object[] screen : SCREENS)
+			for (boolean top : new boolean[] { true, false }) {
+				open(screen);
+				String said = screen[2] + (top ? ", top" : ", bottom");
+				float dp = k.getResources().getDisplayMetrics().density,
+					from = (float) g("barTop"),
+					high = (float) g("bar");
+				AccessibilityNodeProvider parts = v.getAccessibilityNodeProvider();
+				Rect r = new Rect();
+				boolean met = false;
+				for (int i = 0; parts.createAccessibilityNodeInfo(i) != null; i++) {
+					AccessibilityNodeInfo n = parts.createAccessibilityNodeInfo(i);
+					if (!"Masquer le clavier".contentEquals(n.getContentDescription())) continue;
+					n.getBoundsInParent(r);
+					met = true;
+					Assert.assertTrue(said + " " + r, r.height() >= 48 * dp - 1);
+				}
+				Assert.assertTrue(said, met);
+				RectF name = box("nameBox");
+				float y = top ? from + 1 : from + high - 1;
+				ev(android.view.MotionEvent.ACTION_DOWN, name.centerX(), y);
+				ev(android.view.MotionEvent.ACTION_UP, name.centerX(), y);
+				settle();
+				Assert.assertTrue(said + ": the list of layouts opens", fr.getChildCount() > 2 && fr.getChildAt(2) != null);
+			}
+	}
+
+	/** On a phone on its side, the two arrows of one key would be 17 dp high: they stand side by side. */
+	@Test
+	public void theArrowsStayLargeEnoughForAFinger() throws Exception {
+		org.robolectric.RuntimeEnvironment.setQualifiers("w860dp-h390dp-land-xxhdpi");
+		start(2580);
+		settle();
+		int seen = 0;
+		RectF[] two = new RectF[2];
+		for (Board.Key q : ((Board) g("board")).keys)
+			if (q.kind == Board.ARROW_UP || q.kind == Board.ARROW_DOWN) {
+				RectF r = new RectF(q.x, q.y, q.x + q.w, q.y + q.h);
+				Assert.assertTrue("" + r, r.height() * (float) g("rowH") >= 24 * 3 && r.width() * (float) g("unit") >= 24 * 3);
+				two[q.kind == Board.ARROW_UP ? 0 : 1] = r;
+				seen++;
+			}
+		Assert.assertEquals(2, seen);
+		Assert.assertEquals("side by side", two[0].right, two[1].left, .001f);
+	}
+
 	/** On a narrow phone, an everyday one, on its side and unfolded: hide at the left end, the layout at the right one. */
 	@Test
 	public void hideBeginsTheBarAndTheLayoutEndsIt() throws Exception {

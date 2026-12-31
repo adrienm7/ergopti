@@ -199,6 +199,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		return min(wanted, room / CGFloat(model.board.height))
 	}
 
+	/// Tells the model how high its rows are, for the keys that must then stand otherwise.
+	func measure() { model.setRow(Double(rowHeight)) }
+
 	private var isPad: Bool { model.page == .numbers }
 
 	/// Where the keys stand, without the margins the user leaves around them.

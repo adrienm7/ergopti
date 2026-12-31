@@ -207,6 +207,7 @@ public final class KeyboardModel {
 			if settings.flag("fieldKeys"), let first = FieldKeys.first(field) { board.putFieldKeys(first) }
 		}
 		board.free(Float(settings.number("backGap")) / 100)
+		if keysWidth > 0, rowHeight > 0 { board.part(unit: Float(keysWidth) / board.width, row: Float(rowHeight)) }
 	}
 
 	private func letters() -> Board {
@@ -283,12 +284,20 @@ public final class KeyboardModel {
 	/// The width of all the keys, and what stays free beside those between the hands, in points.
 	private var keysWidth = 0.0
 	private var centerMargin = 0.0
+	private var rowHeight = 0.0
 
 	/// Tells the width of all the keys and the margins of those between the hands, in points.
 	public func setWidth(_ width: Double, centerMargin margin: Double) {
 		guard (width, margin) != (keysWidth, centerMargin) else { return }
 		(keysWidth, centerMargin) = (width, margin)
 		if isSplit || bigKeys?.board.isHalved == true { place() }
+	}
+
+	/// Tells the height of a row, in points: too low, two arrows cannot share one key.
+	public func setRow(_ height: Double) {
+		guard height != rowHeight else { return }
+		rowHeight = height
+		place()
 	}
 
 	/// Tells which hand types.

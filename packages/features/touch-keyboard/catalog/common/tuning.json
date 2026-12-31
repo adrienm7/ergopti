@@ -30,7 +30,8 @@
 		"trials": 3,
 		"letter": 0.46,
 		"largest": 0.72,
-		"mostGrown": 1.5
+		"mostGrown": 1.5,
+		"least": 24
 	},
 	"backup": {
 		"shown": 12
@@ -158,6 +159,8 @@
 		"farthest": 0.7
 	},
 	"bar": {
+		"over": 5,
+		"under": 3,
 		"button": 44,
 		"inset": 6,
 		"textSize": 16,

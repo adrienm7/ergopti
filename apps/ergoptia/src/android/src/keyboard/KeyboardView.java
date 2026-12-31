@@ -778,9 +778,14 @@ final class KeyboardView extends View {
 		return shownTools || i >= l.size() ? null : l.get(i);
 	}
 
-	private static Spoken.Part part(String name, RectF r, Runnable press) {
+	private Spoken.Part part(String name, RectF r, Runnable press) {
 		android.graphics.Rect p = new android.graphics.Rect();
 		r.roundOut(p);
+		// A button of the bar is touched over the whole height of the bar.
+		if (r.top == barTop + Shared.Tuning.BAR_OVER * dp && r.bottom == barTop + bar - Shared.Tuning.BAR_UNDER * dp) {
+			p.top = (int) barTop;
+			p.bottom = (int) (barTop + bar);
+		}
 		return new Spoken.Part(name, p, press);
 	}
 
@@ -1213,6 +1218,7 @@ final class KeyboardView extends View {
 				tall,
 			(Math.max(screen * .55f, 260 * dp) - bar) / board.height()
 		);
+		board.parted(unit, rowH, Shared.Tuning.ACCESS_LEAST * dp);
 		boolean under = bar > 0 && !alone && s.getBoolean(BAR_BELOW, Shared.Defaults.BAR_BELOW);
 		keysTop = under ? 3 * dp : bar;
 		barTop = under ? keysTop + board.height() * rowH : 0;
@@ -1965,8 +1971,8 @@ final class KeyboardView extends View {
 		quietBox.setEmpty();
 		speedBox.setEmpty();
 		if (bar == 0) return;
-		float top = barTop + 5 * dp,
-			bottom = barTop + bar - 3 * dp,
+		float top = barTop + Shared.Tuning.BAR_OVER * dp,
+			bottom = barTop + bar - Shared.Tuning.BAR_UNDER * dp,
 			w = getWidth(),
 			button = Math.max(END_WIDTH * dp, Math.min(barKey, END_WIDEST * dp)),
 			round = Math.min(this.round, (bottom - top) / 2);
@@ -2846,8 +2852,15 @@ final class KeyboardView extends View {
 		hand.postDelayed(repeat, 400);
 	}
 
+	/** The height at which a touch of the bar counts: what lies above and below a button is that button's too. */
+	private float inBar(float y) {
+		if (!onBar(y)) return y;
+		return Math.max(barTop + Shared.Tuning.BAR_OVER * dp, Math.min(y, barTop + bar - Shared.Tuning.BAR_UNDER * dp - 1));
+	}
+
 	/** What the suggestion drawn under this point writes, even when others were found since; null elsewhere. */
 	private String offered(float x, float y) {
+		y = inBar(y);
 		for (int i = 0; i < tipBoxes.size(); i++) if (tipBoxes.get(i).contains(x, y)) return drawn.get(i).label;
 		return null;
 	}
@@ -2890,6 +2903,7 @@ final class KeyboardView extends View {
 			buzz(HapticFeedbackConstants.KEYBOARD_TAP);
 			presser = id;
 			swept = Float.NaN;
+			y = inBar(y);
 			if (keysBox.contains(x, y)) {
 				host.raise();
 				return;

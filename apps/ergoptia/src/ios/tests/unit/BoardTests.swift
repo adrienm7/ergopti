@@ -43,6 +43,33 @@ final class BoardTests: XCTestCase {
 		return missing.isEmpty ? nil : "without \(missing)"
 	}
 
+	/// On a phone on its side, a row is too low for two arrows one above the other: they stand side by side there.
+	func testTwoArrowsShareTheWidthWhereTheRowsAreLow() throws {
+		func arrows(row: Double, width: Double = 860) throws -> (up: Key, down: Key, all: Float) {
+			let model = try Fixtures.model(Field(), nil) {
+				$0["split"] = .flag(true)
+				$0["split_row"] = .text("left,updown:2,right,shift,star,space:2,|,space:3,back,word,enter")
+			}
+			model.setWide(true)
+			model.setWidth(width, centerMargin: 0)
+			model.setRow(row)
+			return (
+				try XCTUnwrap(model.board.keys.first { $0.kind == .up }), try XCTUnwrap(model.board.keys.first { $0.kind == .down }),
+				model.board.width
+			)
+		}
+		let (up, down, _) = try arrows(row: 54)
+		XCTAssertEqual(up.x, down.x)
+		XCTAssertEqual(down.y, up.y + up.height)
+		let (left, right, all) = try arrows(row: 34)
+		XCTAssertEqual(left.y, right.y)
+		XCTAssertEqual(right.x, left.x + left.width, accuracy: 0.001)
+		XCTAssertEqual(left.height, 2 * up.height)
+		XCTAssertGreaterThanOrEqual(Double(left.width / all) * 860, 24)
+		let (low, high, _) = try arrows(row: 34, width: 400)
+		XCTAssertEqual(low.x, high.x, "too narrow to share the width")
+	}
+
 	/// Every layout of the library, on every board and with every choice.
 	func testEveryLayoutFitsEveryBoard() throws {
 		let folder = Fixtures.resources.appendingPathComponent("layouts")

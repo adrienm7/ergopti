@@ -152,7 +152,9 @@ struct PreviewView: UIViewRepresentable {
 			let sizes = Sizes(settings, mode, screen: screen)
 			model.setHand(isLeft: sizes.isLeft)
 			model.setWidth(sizes.keys(in: screen.width, isPad: false).width, centerMargin: sizes.apart)
-			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
+			let keys = KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
+			keys.measure()
+			return keys
 		} catch {
 			fatalError("the preview cannot read its data: \(error)")
 		}

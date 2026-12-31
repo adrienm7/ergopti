@@ -41,6 +41,29 @@ public struct Board: Sendable {
 		}
 	}
 
+	/// Puts side by side the two arrows that share one key where the rows are too low for a finger, as on a phone on its
+	/// side: each is then narrower but as high as the others.
+	/// - Parameters:
+	///   - unit: The width of a key, in points.
+	///   - row: The height of a row, in points.
+	mutating func part(unit: Float, row: Float) {
+		let least = Float(Tuning.Access.least)
+		for up in keys.indices where keys[up].kind == .up && keys[up].height * row < least && keys[up].width * unit / 2 >= least {
+			let high = keys[up]
+			guard
+				let down = keys.firstIndex(where: {
+					$0.kind == .down && $0.x == high.x && abs(high.y + high.height - $0.y) < Board.touching
+				})
+			else { continue }
+			for at in [up, down] {
+				keys[at].y = high.y
+				keys[at].height = 2 * high.height
+				keys[at].width = high.width / 2
+			}
+			keys[down].x += high.width / 2
+		}
+	}
+
 	/// What becomes of the rightmost column of letters, ^ and ¨ on many layouts.
 	public enum LastColumn: String, CaseIterable, Sendable {
 		case show, hide, third

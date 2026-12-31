@@ -623,6 +623,27 @@ final class Board {
 		centered = widths.length == 1;
 	}
 
+	/**
+	 * Puts side by side the two arrows that share one key where the rows are too low for a finger, as on a phone on its
+	 * side: each is then narrower but as high as the others.
+	 * @param unit The width of a key.
+	 * @param row The height of a row.
+	 * @param least The least a finger needs, in the same unit.
+	 */
+	void parted(float unit, float row, float least) {
+		for (Key up : keys)
+			if (up.kind == ARROW_UP) for (Key down : keys)
+				if (
+					down.kind == ARROW_DOWN && down.x == up.x && Math.abs(up.y + up.h - down.y) < TOUCHING && up.h * row < least
+				) {
+					if ((up.w * unit) / 2 < least) continue;
+					up.h = down.h = 2 * up.h;
+					down.y = up.y;
+					up.w = down.w = up.w / 2;
+					down.x += up.w;
+				}
+	}
+
 	/** Two keys that share the height of one, as the arrows of a laptop. */
 	static void halves(Key up, Key down, float h) {
 		up.h = down.h = h / 2;
