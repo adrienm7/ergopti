@@ -50,7 +50,7 @@ final class UninstallScriptRunTests: XCTestCase {
 			.replacingOccurrences(of: "/Library/", with: moved("/Library/"))
 			.replacingOccurrences(of: "/bin/launchctl", with: "'" + launchctl.path + "'")
 		// Nothing runs unless every system folder was moved.
-		XCTAssertEqual(script.components(separatedBy: "/Library/").count, script.components(separatedBy: moved("/Library/")).count)
+		try OwnedRuntimeFixtureDirectory.requireMoved(script, below: root)
 		let shell = Process()
 		shell.executableURL = URL(fileURLWithPath: "/bin/sh")
 		shell.arguments = ["-c", script]
@@ -67,6 +67,15 @@ final class UninstallScriptRunTests: XCTestCase {
 		try write("/Library/LaunchDaemons/com.example.other.plist")
 		try write("/Library/Application Support/Other/file")
 		return jobs
+	}
+
+	/// This computer's own folders are safe from these tests, also when the disposable copy is below a Library itself.
+	func testAScriptWithASystemFolderLeftIsNeverRun() throws {
+		let below = URL(fileURLWithPath: "/home/someone/Library/Caches/copy")
+		try OwnedRuntimeFixtureDirectory.requireMoved("rm -rf '\(below.path)/Library/Some'; '\(below.path)/launchctl'", below: below)
+		for left in ["rm -rf /Library/Some", "rm -rf '\(below.path)/Library/Some' /Library/Other"] {
+			XCTAssertThrowsError(try OwnedRuntimeFixtureDirectory.requireMoved(left, below: below), left)
+		}
 	}
 
 	func testTheScriptRemovesEveryRuntimeAndNothingElse() throws {

@@ -182,8 +182,9 @@ final class ManagedPTYPatienceTests: XCTestCase {
 	}
 
 	/// Its side stays open until its guardian is gone: an early hang-up would be a stop.
+	/// A Mac's shell gives a hang-up and a time that ran out the same status: only the seconds tell them apart.
 	func testAGuardianThatHasEndedIsNotHungUpOn() throws {
-		let program = try script("echo 'RETIRED 0 0 1 1 1' >&3; read -r -t 1 word <&3; [ $? -gt 128 ] || exit 3")
+		let program = try script("echo 'RETIRED 0 0 1 1 1' >&3; SECONDS=0; read -r -t 2 word <&3; [ $SECONDS -ge 2 ] || exit 3")
 		XCTAssertEqual(try bridge(program), 0)
 	}
 

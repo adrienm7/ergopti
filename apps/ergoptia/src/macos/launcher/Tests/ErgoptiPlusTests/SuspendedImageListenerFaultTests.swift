@@ -53,8 +53,12 @@ final class SuspendedImageListenerFaultTests: XCTestCase {
 		}
 		XCTAssertEqual(said.last?.hasPrefix("V1 IMAGE_READY "), true)
 		XCTAssertEqual(said.filter { $0.hasPrefix("nothing") }, [])
-		XCTAssertTrue(said.contains("V1 REFUSED \(EMFILE)"))
-		XCTAssertFalse(said.contains("V1 REFUSED \(ESTALE)"))
+		// Before it gets to its channel, a Mac's own check of the image may lack a file too, and only says « not valid ».
+		let channel = try XCTUnwrap(said.firstIndex(of: "V1 REFUSED \(EMFILE)"), "\(said)")
+		XCTAssertFalse(said[channel...].contains("V1 REFUSED \(ESTALE)"), "\(said)")
+		#if os(Linux)
+		XCTAssertFalse(said.contains("V1 REFUSED \(ESTALE)"), "\(said)")
+		#endif
 	}
 
 	/// A folder that is no longer its own is waited for without working, also once nobody talks to it any more.

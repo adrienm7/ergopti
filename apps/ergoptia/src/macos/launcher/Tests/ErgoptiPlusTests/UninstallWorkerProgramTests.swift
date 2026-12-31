@@ -41,8 +41,7 @@ final class UninstallWorkerProgramTests: XCTestCase {
 			.replacingOccurrences(of: "/usr/sbin/lsof", with: "'" + tool.path + "'")
 			.replacingOccurrences(of: "/bin/launchctl", with: "'" + launchctl.path + "'")
 		// Nothing runs unless every system path was moved.
-		XCTAssertEqual(program.components(separatedBy: "/Library/").count,
-			program.components(separatedBy: root.path + "/Library/").count)
+		try OwnedRuntimeFixtureDirectory.requireMoved(program, below: root)
 		XCTAssertFalse(program.contains("/usr/sbin/"))
 		let shell = Process()
 		shell.executableURL = URL(fileURLWithPath: "/bin/sh")

@@ -81,7 +81,12 @@ final class ManagedPTYLimitTests: XCTestCase {
 			if text("ran") != nil { break }
 		}
 		XCTAssertEqual(text("ran"), "ran\n")
-		XCTAssertEqual(answers.last?.hasPrefix("RETIRED 0 0 1 0 "), true, "\(answers)")
+		// The shell of a Mac still says on the terminal that it lacks files for itself.
+		XCTAssertEqual(answers.last?.hasPrefix("RETIRED 0 0 1 "), true, "\(answers)")
+		let enough = try guardian(after: "ulimit -n 64", words + now)
+		XCTAssertEqual(enough.rest().first?.hasPrefix("RETIRED 0 0 1 0 "), true)
+		XCTAssertEqual(enough.exit(), 0)
+		enough.end()
 		XCTAssertTrue(answers.contains("RETIRED 64 64 0 0 -1"), "the copy could not be made: \(answers)")
 		XCTAssertTrue(answers.contains("RETIRED 74 74 1 0 -1"), "the terminal could not be made: \(answers)")
 	}

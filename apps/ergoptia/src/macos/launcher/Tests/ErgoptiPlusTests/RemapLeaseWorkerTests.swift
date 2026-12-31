@@ -3777,6 +3777,8 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 			body: "dd if=/dev/zero bs=65536 count=32 2>/dev/null\nexit 0\n"
 		)
 		defer { try? FileManager.default.removeItem(at: fixture.deletingLastPathComponent()) }
+		// A Mac examines a new program before its first start, however long that takes.
+		_ = PosixLeaseCLIExecutor().execute(cliPath: fixture.path, payload: "{}", timeout: 3, interruption: { .none })
 
 		let started = ProcessInfo.processInfo.systemUptime
 		let result = PosixLeaseCLIExecutor().execute(

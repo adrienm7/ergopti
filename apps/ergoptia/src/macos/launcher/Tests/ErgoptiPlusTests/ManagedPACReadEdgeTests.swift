@@ -61,7 +61,8 @@ final class ManagedPACReadEdgeTests: XCTestCase {
 	/// A read whose server stays silent, ended by the words `end` says to it in its session's place.
 	private func hop(_ end: (ManagedPACSourceOwner, URL, URLSession, URLSessionDataTask) throws -> Void) throws -> ManagedPACSource.Hop? {
 		let release = DispatchSemaphore(value: 0)
-		let server = try ManagedHTTPLocalServer { _ in release.wait(); return Data() }
+		// A Mac may open a second connection for the same read: once released, each is answered.
+		let server = try ManagedHTTPLocalServer { _ in release.wait(); release.signal(); return Data() }
 		servers.append(server)
 		let address = server.url("/a"), reading = try owner(address), ended = DispatchSemaphore(value: 0)
 		let answer = ManagedLocked<ManagedPACSource.Hop?>(nil)

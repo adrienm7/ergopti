@@ -31,7 +31,11 @@ final class ReleaseSwapRefusalTests: XCTestCase {
 		let app = app ?? self.app
 		let lease = Darwin.open(app + ".release-lock", O_RDWR | O_CREAT | O_NONBLOCK, 0o600)
 		defer { Darwin.close(lease) }
-		if lease >= 0 { XCTAssertEqual(ergoptiFlock(lease, LOCK_EX | LOCK_NB), 0) }
+		var kind = stat()
+		// A Mac locks no pipe.
+		if lease >= 0, fstat(lease, &kind) == 0, (kind.st_mode & S_IFMT) == S_IFREG {
+			XCTAssertEqual(ergoptiFlock(lease, LOCK_EX | LOCK_NB), 0)
+		}
 		return ReleaseRenameWorker.run(arguments: ["launcher", kReleaseRenameFlag, "lock", app, script, pid,
 			staged ?? folder.path + "/Staged.app", previous ?? app + ".previous"])
 	}

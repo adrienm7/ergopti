@@ -79,9 +79,12 @@ final class ManagedHTTPAnswerEdgeTests: XCTestCase {
 	}
 
 	/// A refused answer is left at once, whatever its server still means to send. Its encoding is one that Apple does
-	/// not know either: it would fail on its own to undo a known one.
+	/// not know either: it would fail on its own to undo a known one. Its kind is said and its start is not tiny: Apple
+	/// keeps an answer back as long as it guesses the kind.
 	func testARefusedAnswerIsNotWaitedFor() throws {
-		let server = try RawAnswerServer(Data("HTTP/1.1 200 OK\r\nContent-Encoding: unheard-of\r\nContent-Length: 9000\r\n\r\nstart".utf8), staysOpen: true)
+		let start = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Encoding: unheard-of\r\nContent-Length: 9000\r\n\r\n"
+			+ String(repeating: "s", count: 4096)
+		let server = try RawAnswerServer(Data(start.utf8), staysOpen: true)
 		let started = ProcessInfo.processInfo.systemUptime
 		XCTAssertEqual(execute(server.url("http")), 74)
 		XCTAssertEqual(frames.reason, "content_encoding")
