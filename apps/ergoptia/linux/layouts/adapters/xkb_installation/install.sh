@@ -252,6 +252,10 @@ as_root() {
 
 os_field() {
     (
+        # Written by each distribution: a line it did not quote, or a name it never
+        # gave, must not hide the lines before it nor look like a stop of the script.
+        set +eu
+        trap - ERR
         # shellcheck disable=SC1090
         [ -r "$OS_RELEASE_FILE" ] && . "$OS_RELEASE_FILE" 2>/dev/null
         eval "printf '%s' \"\${$1:-}\""

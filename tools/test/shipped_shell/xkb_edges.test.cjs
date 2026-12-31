@@ -108,6 +108,23 @@ function systems() {
 		for (const word of ['arrêté', 'No such file'])
 			assert.ok(!run.stdout.includes(word), run.stdout);
 	});
+	for (const [name, line] of [
+		['a line nobody quoted', 'PRETTY_NAME=Home Linux'],
+		['a name nobody gave', 'PRETTY_NAME="Home $NOPE"']
+	])
+		for (const [id, said] of [
+			['debian', "Sans vérification ; installez libxkbcommon-tools pour l'obtenir"],
+			['homemade', 'Gestionnaire de paquets inconnu']
+		])
+			check(`${id} is known in spite of ${name}`, () => {
+				const at = plantXkb(cases);
+				fs.rmSync(path.join(at.tools, 'xkbcli'));
+				fs.writeFileSync(at.env.ERGOPTI_OS_RELEASE_FILE, `ID=${id}\n${line}\n`);
+				const run = at.run([...CHOSEN, '--offline']);
+				assert.equal(run.status, 0, run.stdout);
+				assert.ok(!run.stdout.includes('arrêté'), run.stdout);
+				assert.ok(plain(run.stdout).includes(said), run.stdout);
+			});
 	check('a read-only /usr is found after other mounts', () => {
 		const at = plantXkb(cases);
 		fs.writeFileSync(
@@ -133,6 +150,27 @@ function systems() {
 		const said = plain(at.run(CHOSEN).stdout);
 		assert.ok(said.includes('\n   Session graphique          : wayland\n'), said);
 		assert.ok(/\n {3}METHOD=(clean|legacy)\n/.test(said), said);
+	});
+}
+
+/** Ways to start it that it does not expect. */
+function starts() {
+	check('a setting of the lists that is locked does not stop it', () => {
+		const at = plantXkb(cases);
+		plant(path.join(at.base, 'locked'), 'readonly FZF_DEFAULT_OPTS=x\n');
+		assert.equal(at.run(CHOSEN, { BASH_ENV: path.join(at.base, 'locked') }).status, 0);
+	});
+	check('a script read from a pipe beside the files is no local copy', () => {
+		const at = plantXkb(cases);
+		const pipe = quote(path.join(at.folder, 'pipe'));
+		const lines = `/usr/bin/mkfifo ${pipe}; /usr/bin/cat ${quote(at.script)} > ${pipe} & exec ${bashExecutable()} ${pipe} "$@"`;
+		const run = spawnSync(bashExecutable(), ['-c', lines, 'x', ...CHOSEN, '--offline'], {
+			cwd: at.base,
+			encoding: 'utf8',
+			env: at.env
+		});
+		assert.equal(run.status, 1);
+		assert.ok(run.stderr.includes('--offline : aucun fichier de disposition local'), run.stderr);
 	});
 }
 
@@ -218,6 +256,7 @@ function repositories() {
 try {
 	endings();
 	systems();
+	starts();
 	removals();
 	repositories();
 } finally {
