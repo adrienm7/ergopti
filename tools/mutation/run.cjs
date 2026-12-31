@@ -65,7 +65,8 @@ const {
 	NOT_RERUN,
 	UNPROVEN
 } = require('./equivalents.cjs');
-const { CACHE_DIR, LISTERS, laneOptions, openLane } = require('./lanes.cjs');
+const { CACHE_DIR, laneOptions } = require('./lane-options.cjs');
+const { LISTERS, openLane } = require('./lanes.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
 const { cappedByFile, DEAD, OTHER_SYSTEM, pending } = require('./verdicts.cjs');
