@@ -139,6 +139,23 @@ _EB_PutBack(Path, Kept) {
 		FileMove(Path . ".kept", Path)
 }
 
+; ROOT CAUSE ENCODED: a test process killed during a boot never put the checkout back,
+; and every later boot of that checkout failed on what it found there. What was set
+; aside is the checkout's own; what stands in its place is the killed boot's.
+_EB_Recover(Driver) {
+	for Name in ["ai_off", "paths.toml"] {
+		Path := Driver . "\_generated\" . Name
+		if !FileExist(Path . ".kept")
+			continue
+		if FileExist(Path)
+			DirExist(Path) ? DirDelete(Path, true) : FileDelete(Path)
+		DirExist(Path . ".kept") ? DirMove(Path . ".kept", Path, "R") : FileMove(Path . ".kept", Path)
+	}
+	for Name in [".ergopti_entry_probe.tmp", ".ergopti_entry_released.tmp"]
+		if FileExist(Driver . "\" . Name)
+			FileDelete(Driver . "\" . Name)
+}
+
 ; The names a start would read beside the driver.
 _EB_BesideDriver(Driver) {
 	Names := Map()
@@ -166,6 +183,7 @@ _EB_Run(Root, Scenario, Options, Extra) {
 	Released := Scenario == "released" || Scenario == "other"
 	Stub := Driver . "\_generated\personal_shortcuts.ahk"
 	Unlock := _EB_Lock(Driver . "\_generated", ENTRY_BOOT_LOCK_STALE_S)
+	_EB_Recover(Driver)
 	Beside := _EB_BesideDriver(Driver)
 	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
 	_EB_Write(Stub, "; Private test forwarding include.`n")
@@ -388,3 +406,24 @@ _EB_KilledOwner() {
 	DirDelete(Folder, true)
 }
 Test("entry boot: a killed test process does not keep the next boot waiting (entry-boot)", _EB_KilledOwner)
+
+_EB_KilledBoot() {
+	Driver := A_Temp . "\ergopti_entry_left_" . ProcessExist() . "_" . A_TickCount
+	Generated := Driver . "\_generated\"
+	for Name in ["ai_off", "paths.toml.kept", "ai_off.kept"]
+		_EB_Write(Generated . Name . (Name == "paths.toml.kept" ? "" : "\who"), Name)
+	_EB_Write(Generated . "paths.toml", "the killed boot's")
+	for Name in [".ergopti_entry_probe.tmp", ".ergopti_entry_released.tmp"]
+		_EB_Write(Driver . "\" . Name, "the killed boot's")
+	_EB_Recover(Driver)
+	AssertEqual("ai_off.kept", FileRead(Generated . "ai_off\who", "UTF-8"), "the checkout has its own choice back")
+	AssertEqual("paths.toml.kept", FileRead(Generated . "paths.toml", "UTF-8"), "and its own folders")
+	Names := ""
+	for Name in _EB_BesideDriver(Driver)
+		Names .= Name . " "
+	AssertEqual("_generated _generated\ai_off _generated\paths.toml ", Names, "nothing of the killed boot is left")
+	_EB_Recover(Driver)
+	AssertEqual("ai_off.kept", FileRead(Generated . "ai_off\who", "UTF-8"), "a checkout in order is left alone")
+	DirDelete(Driver, true)
+}
+Test("entry boot: a killed test process does not spoil the next boot (entry-boot)", _EB_KilledBoot)
