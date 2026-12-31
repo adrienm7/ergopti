@@ -98,6 +98,9 @@ _DLT_Lines() {
 	AssertExact("3", Lines(StrReplace(_DLT_Text(), "`n", "`r`n")), "a file of Windows")
 	AssertExact("3", Lines(StrReplace(_DLT_Text(), "`n", "`r")), "lines that end in a return")
 	AssertExact("3", Lines(Chr(0xFEFF) . _DLT_Text()), "a mark of the encoding")
+	Text(Source) => HotstringReadableSource.Read(Source).text
+	AssertExact(_DLT_Text(, ""), Text(StrReplace(_DLT_Text(), "`n", "`r`n")), "what reads ends its lines one way")
+	AssertExact(Chr(0xFEFF) . _DLT_Text(, ""), Text(Chr(0xFEFF) . _DLT_Text()), "the mark stays where it was")
 	AssertExact("4", Lines('[notes]`nlong = """one`ntwo"""`nbroken`n' . _DLT_Text(, "# a note")), "after a text on two lines")
 	AssertExact("2", Lines('[notes]`nlong = """never closed`n' . _DLT_Text(, "# a note")), "a text that never closes keeps the next lines")
 }
