@@ -27,15 +27,17 @@ Nobody can open it without one of them.
 
 ## A file from somebody else
 
-A backup can hold `.ahk` and `.lua` files, which the program runs, workflows, which can run
-a command, and keys bound to an action that starts a program. A restore therefore:
+A backup can hold `.ahk` files, which the program runs on Windows, `.lua` files, which it
+runs on macOS and Linux, workflows, which can run a command, and keys bound to an action that starts a program. A restore therefore:
 
 - reads the list of the archive before it unpacks it, and refuses an entry that leaves its
   folder or that is a link;
 - asks before it brings code that is not already there, byte for byte. Without an answer
   `restore` changes nothing and answers `asks_code` (is there code, how many such keys);
-- without the code, takes the value of these keys out of `config.toml`: such a key then
-  starts nothing. One whose value is already here is not asked about;
+- asks nothing about code only another system runs, and brings it in: it is there again when
+  the settings go back to that system;
+- without the code, leaves out the code of every system, and takes the value of these keys
+  out of `config.toml`: such a key then starts nothing. One whose value is already here is not asked about;
 - without the code, leaves off the switches of `config.toml` that run it, unless they were
   already on here.
 

@@ -8500,7 +8500,7 @@
 	"dialog.backup.has_words": "Öğrenilen kelimeler",
 	"dialog.backup.has_statistics": "İstatistikler",
 	"dialog.backup.replaces": "Şimdiki ayarlar değiştirilir ve bir kopyaları saklanır. Öğrenilen kelimeler ve istatistikler bu bilgisayardakilere eklenir.",
-	"dialog.backup.asks_code": "Bu dosya kişisel kod içeriyor. Kod yeniden başlatmada çalışacak: yalnızca dosya güvenli bir kaynaktan geliyorsa geri yüklenmelidir.",
+	"dialog.backup.asks_code": "Bu dosya, bu bilgisayarın çalıştıracağı kişisel kod içeriyor: yalnızca dosya güvenli bir kaynaktan geliyorsa geri yüklenmeli.",
 	"dialog.backup.also_launchers": "Program başlatan tuşlar veya hareketler de içeriyor: {n}.",
 	"dialog.backup.asks_launchers": "Bu dosya program başlatan tuşlar veya hareketler içeriyor: {n}. Bunlar yalnızca dosya güvenli bir kaynaktan geliyorsa geri yüklenmelidir.",
 	"dialog.backup.without_code": "Kod olmadan geri yükle",

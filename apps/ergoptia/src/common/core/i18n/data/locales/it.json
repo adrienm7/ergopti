@@ -8500,7 +8500,7 @@
 	"dialog.backup.has_words": "Parole apprese",
 	"dialog.backup.has_statistics": "Statistiche",
 	"dialog.backup.replaces": "Le impostazioni attuali vengono sostituite; ne viene conservata una copia. Le parole apprese e le statistiche si aggiungono a quelle di questo computer.",
-	"dialog.backup.asks_code": "Questo file contiene codice personale. Verrà eseguito al riavvio: va ripristinato solo se il file proviene da una fonte sicura.",
+	"dialog.backup.asks_code": "Questo file contiene codice personale che questo computer eseguirebbe: ripristinarlo solo se il file proviene da una fonte sicura.",
 	"dialog.backup.also_launchers": "Contiene anche tasti o gesti che avviano un programma: {n}.",
 	"dialog.backup.asks_launchers": "Questo file contiene tasti o gesti che avviano un programma: {n}. Vanno ripristinati solo se il file proviene da una fonte sicura.",
 	"dialog.backup.without_code": "Ripristina senza il codice",

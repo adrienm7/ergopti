@@ -223,6 +223,7 @@ end
 local _binding = Binding.new({
 	logger = Logger,
 	log = LOG,
+	system = "linux",
 	defaults = read_defaults,
 	json = { encode = Json.encode, decode = function(text)
 		local ok, value = pcall(Json.decode_lossless, text)

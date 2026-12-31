@@ -14,22 +14,22 @@ local World = require("tests.support.updater.backup_world")
 local Json = require("core.text.engine.json")
 
 local function refused(change, reason)
-	helpers.assert_eq({ Core.rules(World.defaults(change)) }, { nil, reason }, reason)
+	helpers.assert_eq({ Core.rules(World.defaults(change), "linux") }, { nil, reason }, reason)
 end
 
 helpers.describe("configuration backup rules", function()
 	helpers.it("(backup-rules) reads the block into rules", function()
-		local rules = assert(Core.rules(World.defaults()))
+		local rules = assert(Core.rules(World.defaults(), "linux"))
 		helpers.assert_eq(rules, { folder = "backups", manifest = "manifest.json", unfinished = "cut.json",
 			kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
 			extensions = { ".toml", ".json", ".lua" }, excluded = { backups = true, metrics = true }, device_files = {},
-			personal_code = { extensions = { ".lua" }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } })
+			personal_code = { runs = { ".lua" }, extensions = { ".lua" }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } })
 		helpers.assert_eq(Core.SCHEMA_VERSION, 1)
 	end)
 
 	helpers.it("(backup-rules) leaves out the files of this computer that sit among the settings", function()
 		local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
-		local rules = assert(Core.rules(Json.decode(handle:read("*a"))))
+		local rules = assert(Core.rules(Json.decode(handle:read("*a")), "linux"))
 		handle:close()
 		-- The keys of the AI providers, and the store of what this computer alone chose
 		for _, path in ipairs({ require("ai.engine.settings.api_entries").path(), require("core.fs.adapters.storage").path() }) do
@@ -38,7 +38,7 @@ helpers.describe("configuration backup rules", function()
 	end)
 
 	helpers.it("(backup-rules) names the files another computer cannot read", function()
-		local rules = assert(Core.rules(World.defaults(function(b) b.device_files = { "keys.json" } end)))
+		local rules = assert(Core.rules(World.defaults(function(b) b.device_files = { "keys.json" } end), "linux"))
 		helpers.assert_eq(rules.device_files, { ["keys.json"] = true })
 		refused(function(b) b.device_files = { "a/keys.json" } end, "config_backup has an invalid device file")
 	end)
@@ -89,20 +89,23 @@ helpers.describe("configuration backup rules: personal code", function()
 		refused(function(b) b.personal_code = nil end, unsaid)
 		refused(function(b) b.personal_code.extensions = nil end, unsaid)
 		refused(function(b) b.personal_code.extensions = {} end, unsaid)
+		refused(function(b) b.personal_code.extensions.linux = {} end, unsaid)
+		helpers.assert_eq({ Core.rules(World.defaults()) }, { nil, unsaid }, "a computer without a name")
 		refused(function(b) b.personal_code.switches = nil end, unsaid)
 		refused(function(b) b.personal_code.files = nil end, unsaid)
 		refused(function(b) b.personal_code.files = { "a/w.json" } end, "config_backup copies no such file of personal code")
 		refused(function(b) b.personal_code.files = { "w.txt" } end, "config_backup copies no such file of personal code")
 		refused(function(b) b.personal_code.settings_file = "a/b.toml" end, unsaid)
-		refused(function(b) b.personal_code.extensions = { ".sh" } end, "config_backup copies no file of a code extension")
+		refused(function(b) b.personal_code.extensions.windows = { ".sh" } end, "config_backup copies no file of a code extension")
 	end)
 
 	helpers.it("(backup-rules) names the switch that runs the person's code", function()
 		local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
-		local rules = assert(Core.rules(Json.decode(handle:read("*a"))))
+		local rules = assert(Core.rules(Json.decode(handle:read("*a")), "linux"))
 		handle:close()
 		local Workflows = require("shortcuts.engine.workflows.store")
-		helpers.assert_eq(rules.personal_code, { extensions = { ".ahk", ".lua" }, files = { Workflows.WORKFLOWS_FILE, Workflows.APPROVALS_FILE },
+		table.sort(rules.personal_code.extensions)
+		helpers.assert_eq(rules.personal_code, { runs = { ".lua" }, extensions = { ".ahk", ".lua", ".lua" }, files = { Workflows.WORKFLOWS_FILE, Workflows.APPROVALS_FILE },
 			settings_file = "config.toml",
 			switches = { require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED } })
 	end)
@@ -145,7 +148,7 @@ end)
 helpers.describe("configuration backup construction", function()
 	local function ports()
 		local tree = World.tree()
-		return { rules = assert(Core.rules(World.defaults())), roots = { { id = "config", dir = "/cfg" } },
+		return { rules = assert(Core.rules(World.defaults(), "linux")), roots = { { id = "config", dir = "/cfg" } },
 			io = tree.io, json = { encode = Json.encode, decode = Json.decode }, clock = function() end,
 			logger = {} }
 	end
@@ -210,7 +213,7 @@ local function binding_ports(change)
 	local tree = World.tree()
 	local lines = {}
 	local ports = { logger = { error = function(tag, message, ...) lines[#lines + 1] = tag .. " " .. string.format(message, ...) end },
-		log = "tag", defaults = function() return World.defaults() end, json = Json,
+		log = "tag", system = "linux", defaults = function() return World.defaults() end, json = Json,
 		file_ports = function() return tree.io end, clock = function() end,
 		default_roots = function() return { { id = "config", dir = "/cfg" } } end, overrides = function() end }
 	if change then change(ports) end
@@ -250,7 +253,7 @@ helpers.describe("configuration backup binding", function()
 		helpers.assert_eq(lines, { "tag The notice of an undone restore was not shown: refused." })
 		ports.defaults = function() return nil, "unread" end
 		helpers.assert_eq(Binding.new(ports).recover("/cfg"), false)
-		helpers.assert_contains(lines[#lines], "A cut restore cannot be looked for")
+		helpers.assert_contains(lines[#lines], "A cut restore cannot be looked for: unread.")
 	end)
 
 	helpers.it("(backup-binding) refuses a missing port", function()
@@ -266,6 +269,7 @@ helpers.describe("configuration backup binding", function()
 			refuses(function(p) p[name] = nil end, "config_backup_binding needs its ports")
 		end
 		refuses(function(p) p.json = nil end, "config_backup_binding needs a JSON codec")
+		refuses(function(p) p.system = nil end, "config_backup_binding needs the name of its system")
 		local ok = pcall(Binding.new, nil)
 		helpers.assert_eq(ok, false)
 	end)

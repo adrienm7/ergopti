@@ -177,6 +177,11 @@ _UpdBkf_Code(Folder, Rules) {
 	_UpdBkf_Write(Work . "\config.toml", On), _UpdBkf_Write(Work . "\mine.ahk", "mine"), _UpdBkf_Write(Folder . "\mine.ahk", "mine")
 	AssertEqual("", ConfigBackup_HoldsCode(Folder, Work, Rules), "the very code that is here asks nothing")
 	AssertEqual("|" . On . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""))
+	; Code only another system runs comes without a question
+	_UpdBkf_Write(Work . "\other.lua", "x")
+	AssertEqual("", _UpdBkf_Found(Folder, Work, Rules))
+	AssertEqual("|" . On . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""))
+	AssertEqual("x", FileRead(Folder . "\other.lua", "UTF-8"))
 	_UpdBkf_Write(Work . "\mine.ahk", "other")
 	AssertEqual("1 0", _UpdBkf_Found(Folder, Work, Rules))
 	AssertEqual("asks-code|" . Off . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""), "nothing changes without an answer")

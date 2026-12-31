@@ -19,7 +19,7 @@ function M.defaults(change)
 	local block = { folder = "backups", manifest = "manifest.json", unfinished = "cut.json",
 		kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
 		include_extensions = { ".toml", ".JSON", ".lua" }, exclude_dirs = { "backups", "metrics" },
-		personal_code = { extensions = { ".lua" }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } }
+		personal_code = { extensions = { linux = { ".lua" } }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } }
 	if change then change(block) end
 	return { config_backup = block }
 end
@@ -96,7 +96,7 @@ function M.world(options)
 		w.tree.io[name] = function(...) return port(real, ...) end
 	end
 	w.owner = Core.new({
-		rules = assert(Core.rules(M.defaults(options.rules))),
+		rules = assert(Core.rules(M.defaults(options.rules), "linux")),
 		roots = options.roots or { { id = "config", dir = "/cfg" } },
 		io = w.tree.io,
 		json = options.json or { encode = Json.encode, decode = Json.decode },

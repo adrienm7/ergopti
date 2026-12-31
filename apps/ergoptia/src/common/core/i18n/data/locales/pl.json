@@ -8500,7 +8500,7 @@
 	"dialog.backup.has_words": "Nauczone słowa",
 	"dialog.backup.has_statistics": "Statystyki",
 	"dialog.backup.replaces": "Obecne ustawienia zostaną zastąpione, a ich kopia zachowana. Nauczone słowa i statystyki zostaną dodane do tych na tym komputerze.",
-	"dialog.backup.asks_code": "Ten plik zawiera kod osobisty. Uruchomi się przy ponownym starcie: należy go przywracać tylko wtedy, gdy plik pochodzi z bezpiecznego źródła.",
+	"dialog.backup.asks_code": "Ten plik zawiera kod osobisty, który ten komputer by uruchomił: przywracać tylko wtedy, gdy plik pochodzi z bezpiecznego źródła.",
 	"dialog.backup.also_launchers": "Zawiera też klawisze lub gesty, które uruchamiają program: {n}.",
 	"dialog.backup.asks_launchers": "Ten plik zawiera klawisze lub gesty, które uruchamiają program: {n}. Należy je przywracać tylko wtedy, gdy plik pochodzi z bezpiecznego źródła.",
 	"dialog.backup.without_code": "Przywróć bez kodu",

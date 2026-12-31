@@ -8500,7 +8500,7 @@
 	"dialog.backup.has_words": "Mots appris",
 	"dialog.backup.has_statistics": "Statistiques",
 	"dialog.backup.replaces": "Les réglages actuels sont remplacés ; une copie en est gardée. Les mots appris et les statistiques s’ajoutent à ceux de cet ordinateur.",
-	"dialog.backup.asks_code": "Ce fichier contient du code personnel. Il s’exécutera au redémarrage : ne le restaurer que si le fichier vient d’une source sûre.",
+	"dialog.backup.asks_code": "Ce fichier contient du code personnel que cet ordinateur exécuterait : ne le restaurer que si le fichier vient d’une source sûre.",
 	"dialog.backup.also_launchers": "Il contient aussi des touches ou des gestes qui lancent un programme : {n}.",
 	"dialog.backup.asks_launchers": "Ce fichier contient des touches ou des gestes qui lancent un programme : {n}. Ne les restaurer que si le fichier vient d’une source sûre.",
 	"dialog.backup.without_code": "Restaurer sans le code",

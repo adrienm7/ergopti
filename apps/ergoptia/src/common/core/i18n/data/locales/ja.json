@@ -8500,7 +8500,7 @@
 	"dialog.backup.has_words": "学習した単語",
 	"dialog.backup.has_statistics": "統計",
 	"dialog.backup.replaces": "現在の設定は置き換えられ、そのコピーが残ります。学習した単語と統計は、このコンピューターのものに追加されます。",
-	"dialog.backup.asks_code": "このファイルには個人用コードが含まれています。コードは再起動時に実行されます。安全な入手元のファイルの場合にのみ復元してください。",
+	"dialog.backup.asks_code": "このファイルには、このコンピューターが実行する個人用コードが含まれています。安全な提供元のファイルの場合のみ復元してください。",
 	"dialog.backup.also_launchers": "プログラムを起動するキーやジェスチャーも含まれています: {n}。",
 	"dialog.backup.asks_launchers": "このファイルには、プログラムを起動するキーやジェスチャーが含まれています: {n}。安全な入手元のファイルの場合にのみ復元してください。",
 	"dialog.backup.without_code": "コードなしで復元",

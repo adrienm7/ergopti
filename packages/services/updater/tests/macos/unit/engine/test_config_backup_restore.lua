@@ -129,6 +129,11 @@ helpers.describe("macOS configuration restore failures (mac-backup-restore-failu
 			helpers.assert_eq(pcall(owner.restore, record.id), false)
 			world.fail.remove = nil
 			helpers.assert_eq(world.files[CONFIG], "first")
+			world.mkdir("/work")
+			world.files["/work/a.ahk"] = "Windows alone runs it"
+			helpers.assert_eq(owner.holds_code("/work"), false)
+			world.files["/work/a.lua"] = "a Mac runs it (config-code-here)"
+			helpers.assert_eq(owner.holds_code("/work"), { code = true, launchers = 0 })
 			Backup.recover()
 			helpers.assert_eq({ world.files[CONFIG], world.store.llm_api_state_v1 }, { "second" })
 			world.files[CONFIG] = "third"

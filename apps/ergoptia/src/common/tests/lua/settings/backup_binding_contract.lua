@@ -63,6 +63,7 @@ function M.register(helpers, env)
 		local state = { overrides = options.overrides }
 		local binding = Binding.new({
 			logger = log,
+			system = "linux",
 			log = "TEST",
 			defaults = function()
 				calls.defaults = calls.defaults + 1
@@ -138,7 +139,7 @@ function M.register(helpers, env)
 			local binding, _, calls = build({ roots_error = "unreachable" })
 			local state_roots = { { id = "config", dir = "/seam" } }
 			local seamed = Binding.new({
-				logger = logger(), log = "T",
+				logger = logger(), log = "T", system = "linux",
 				defaults = function() return env.defaults end,
 				json = { encode = function() return "{}" end, decode = function() return {} end },
 				file_ports = function() calls.file_ports = calls.file_ports + 1; return io_double() end,

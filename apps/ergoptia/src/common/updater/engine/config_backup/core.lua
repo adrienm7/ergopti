@@ -65,9 +65,10 @@ end
 
 --- Validates the `config_backup` block of the shared updater defaults.
 --- @param defaults table Decoded defaults.json.
+--- @param system string "windows", "macos" or "linux": the computer that reads them.
 --- @return table|nil rules { folder, manifest, unfinished, kinds, extensions, excluded, device_files, personal_code }
 --- @return string|nil error Why the block is unusable.
-function M.rules(defaults)
+function M.rules(defaults, system)
 	local block = type(defaults) == "table" and defaults.config_backup or nil
 	if type(block) ~= "table" then return nil, "updater defaults declare no config_backup block" end
 	local function name(value)
@@ -107,7 +108,7 @@ function M.rules(defaults)
 		if not name(file) then return nil, "config_backup has an invalid device file" end
 		device_files[file] = true
 	end
-	local code, unsaid = PersonalCode.rules(block.personal_code, extensions, name)
+	local code, unsaid = PersonalCode.rules(block.personal_code, extensions, name, system)
 	if not code then return nil, unsaid end
 	return {
 		folder = block.folder,

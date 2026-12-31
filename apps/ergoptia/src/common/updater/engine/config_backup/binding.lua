@@ -40,6 +40,7 @@ M.UNDONE_NOTICE_KEY = "dialog.backup.restore_undone"
 --- Builds one driver's backup binding.
 --- @param ports table {
 ---   logger        table     The driver's logger.
+---   system        string    The computer, as the shared rules name it.
 ---   log           string    Tag passed as the logger's first argument.
 ---   defaults      function  () -> decoded updater defaults | nil, reason.
 ---   json          table     { encode(value) -> string, decode(text) -> value | nil, err }.
@@ -58,6 +59,7 @@ function M.new(ports)
 		and type(ports.clock) == "function" and type(ports.default_roots) == "function"
 		and type(ports.overrides) == "function", "config_backup_binding needs its ports")
 	assert(type(ports.json) == "table", "config_backup_binding needs a JSON codec")
+	assert(type(ports.system) == "string", "config_backup_binding needs the name of its system")
 
 	local binding, untold = {}, false
 
@@ -70,7 +72,7 @@ function M.new(ports)
 		if decoded == nil then
 			err = defaults_err
 		else
-			rules, err = Shared.rules(decoded)
+			rules, err = Shared.rules(decoded, ports.system)
 		end
 		if not rules then
 			ports.logger.error(ports.log, "Configuration backup unavailable: %s.", tostring(err))
@@ -102,9 +104,10 @@ function M.new(ports)
 	--- @param config_dir string The configuration folder.
 	--- @return boolean undone
 	function binding.recover(config_dir)
-		local rules, err = Shared.rules(ports.defaults())
+		local decoded, unread = ports.defaults()
+		local rules, err = Shared.rules(decoded, ports.system)
 		if not rules then
-			ports.logger.error(ports.log, "A cut restore cannot be looked for: %s.", tostring(err))
+			ports.logger.error(ports.log, "A cut restore cannot be looked for: %s.", tostring(unread or err))
 			return false
 		end
 		local _, status = ports.file_ports().read(Shared.marker(config_dir, rules))

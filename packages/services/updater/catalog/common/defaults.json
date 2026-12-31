@@ -98,7 +98,7 @@
 		"exclude_dirs": ["backups", "metrics"],
 		"device_files": ["api_entries.json", "api_keys.json", "storage.json"],
 		"personal_code": {
-			"extensions": [".ahk", ".lua"],
+			"extensions": { "windows": [".ahk"], "macos": [".lua"], "linux": [".lua"] },
 			"files": ["workflows.json", "workflow_approvals.json"],
 			"settings_file": "config.toml",
 			"switches": ["hotstrings.dynamic.user_code.enabled"]

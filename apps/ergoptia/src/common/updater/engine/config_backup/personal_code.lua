@@ -7,7 +7,9 @@
 --- them in only when someone agreed. The Windows mirror is windows/updater/engine/config_backup_code.ahk.
 ---
 --- FEATURES & RATIONALE:
---- 1. Only code that differs from what is here, byte for byte, needs an answer.
+--- 1. Only code that differs from what is here, byte for byte, needs an answer. Code only
+---    another system runs needs none: it comes in for the day the settings go back there. Who
+---    refuses the code refuses that one too.
 --- 2. A person who refuses the code of a file did not agree that its settings start their
 ---    own code either: a switch that was off stays off.
 --- 3. A key bound to an action that starts a program is code too: its value is a line of the
@@ -27,16 +29,23 @@ local Writer = require("core.text.engine.toml_codec.writer")
 --- @param block any The personal_code block.
 --- @param extensions table The extensions a backup copies.
 --- @param is_name function Whether a value names one folder entry.
---- @return table|nil code { extensions, files, settings_file, switches }
+--- @param system string "windows", "macos" or "linux": the computer that reads the rules.
+--- @return table|nil code { runs = the extensions this system runs, extensions = those any
+---   system runs, files, settings_file, switches }
 --- @return string|nil error
-function M.rules(block, extensions, is_name)
-	if type(block) ~= "table" or type(block.extensions) ~= "table" or #block.extensions == 0
+function M.rules(block, extensions, is_name, system)
+	local runs = type(block) == "table" and type(block.extensions) == "table" and block.extensions[system]
+	if type(runs) ~= "table" or #runs == 0
 		or type(block.files) ~= "table" or type(block.switches) ~= "table" or not is_name(block.settings_file) then
 		return nil, "config_backup does not say what personal code is"
 	end
-	for _, extension in ipairs(block.extensions) do
-		if not M.ends_with(extensions, "a" .. extension) then
-			return nil, "config_backup copies no file of a code extension"
+	local anywhere = {}
+	for _, listed in pairs(block.extensions) do
+		for _, extension in ipairs(listed) do
+			if not M.ends_with(extensions, "a" .. extension) then
+				return nil, "config_backup copies no file of a code extension"
+			end
+			anywhere[#anywhere + 1] = extension
 		end
 	end
 	for _, file in ipairs(block.files) do
@@ -44,7 +53,7 @@ function M.rules(block, extensions, is_name)
 			return nil, "config_backup copies no such file of personal code"
 		end
 	end
-	return { extensions = block.extensions, files = block.files, settings_file = block.settings_file, switches = block.switches }
+	return { runs = runs, extensions = anywhere, files = block.files, settings_file = block.settings_file, switches = block.switches }
 end
 
 --- Whether a file name ends with one of these extensions.
@@ -62,9 +71,10 @@ end
 --- The last part of a "/"-separated path, in lowercase.
 local function name_of(path) return path:match("[^/]*$"):lower() end
 
---- Whether a file runs on the computer.
-local function is_code(code, path)
-	if M.ends_with(code.extensions, path) then return true end
+--- Whether a file is code.
+--- @param extensions table code.runs for what this computer runs, code.extensions for any computer.
+local function is_code(code, path, extensions)
+	if M.ends_with(extensions, path) then return true end
 	for _, file in ipairs(code.files) do
 		if name_of(path) == file then return true end
 	end
@@ -235,7 +245,7 @@ end
 function M.holds(code, files, incoming, here)
 	local found = { code = false, launchers = 0 }
 	for _, file in ipairs(files) do
-		local runs, settings = is_code(code, file.path), name_of(file.path) == code.settings_file
+		local runs, settings = is_code(code, file.path, code.runs), name_of(file.path) == code.settings_file
 		if runs or settings then
 			local content, status = incoming(file.path)
 			if content == nil then return nil, "cannot read " .. file.path .. ": " .. tostring(status) end
@@ -274,7 +284,7 @@ function M.admit(code, files, copies, here, with_code)
 	if with_code == nil then return nil, "asks-code", "nobody was asked about its personal code" end
 	local kept, kept_copies = {}, {}
 	for index, file in ipairs(files) do
-		if not is_code(code, file.path) then
+		if not is_code(code, file.path, code.extensions) then
 			local content, detail = copies[index], nil
 			if name_of(file.path) == code.settings_file then
 				content, detail = harmless(content, here(file.path), code.switches)

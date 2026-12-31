@@ -45,7 +45,8 @@ end
 --- @param env table { defaults = decoded common/updater/data/defaults.json }
 function M.register(helpers, env)
 	local Backup = require("updater.engine.config_backup.core")
-	local rules = assert(Backup.rules(env.defaults))
+	-- The computer whose code the cases bring in, unless one names another
+	local HOST = "linux"
 
 	local function fixture(opts)
 		opts = opts or {}
@@ -66,7 +67,7 @@ function M.register(helpers, env)
 		local logger = quiet_logger()
 		local json = codec()
 		local owner = Backup.new({
-			rules = rules,
+			rules = assert(Backup.rules(env.defaults, opts.system or HOST)),
 			roots = opts.roots or {
 				{ id = "config", dir = "/cfg/" },
 				{ id = "settings_store", file = "/state/storage.json" },
@@ -220,12 +221,13 @@ function M.register(helpers, env)
 			helpers.assert_eq(owner.latest("pre_install").id, record.id)
 		end)
 		helpers.it("reads its rules from the shared updater defaults", function()
+			local rules = assert(Backup.rules(env.defaults, HOST))
 			helpers.assert_eq(rules.folder, "backups")
 			helpers.assert_true(rules.excluded[rules.folder] == true, "the backups folder is excluded")
 			local broken = { config_backup = { folder = "backups", manifest = "backup.json",
 				kinds = { pre_install = "a", pre_restore = "b" }, include_extensions = { ".toml" },
 				exclude_dirs = {} } }
-			helpers.assert_eq(Backup.rules(broken), nil)
+			helpers.assert_eq(Backup.rules(broken, HOST), nil)
 		end)
 
 		helpers.it("copies every configuration file, and only those, before writing its manifest", function()

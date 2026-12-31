@@ -8500,7 +8500,7 @@
 	"dialog.backup.has_words": "已学习的词语",
 	"dialog.backup.has_statistics": "统计数据",
 	"dialog.backup.replaces": "当前设置将被替换，并保留一份副本。已学习的词语和统计数据会添加到本电脑已有的内容中。",
-	"dialog.backup.asks_code": "此文件包含个人代码，重新启动时会运行。仅当文件来自安全来源时才应恢复。",
+	"dialog.backup.asks_code": "此文件包含这台电脑会运行的个人代码：只有文件来自安全来源时才恢复。",
 	"dialog.backup.also_launchers": "其中还包含会启动程序的按键或手势：{n}。",
 	"dialog.backup.asks_launchers": "此文件包含会启动程序的按键或手势：{n}。仅当文件来自安全来源时才应恢复它们。",
 	"dialog.backup.without_code": "恢复，但不含代码",

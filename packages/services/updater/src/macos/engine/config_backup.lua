@@ -226,6 +226,7 @@ end
 local _binding = Binding.new({
 	logger = Logger,
 	log = LOG,
+	system = "macos",
 	defaults = read_defaults,
 	json = { encode = JsonCodec.encode, decode = JsonCodec.decode },
 	file_ports = file_ports,

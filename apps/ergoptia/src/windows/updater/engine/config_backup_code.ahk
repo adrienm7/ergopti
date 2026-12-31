@@ -12,7 +12,9 @@
 ;    key bound to an action that starts a program: its value is a line of the
 ;    settings, named « <binding>__<action> » on every system. The actions are
 ;    those the catalogue marks `launches`.
-; 2. What is already here, to the byte, asks nothing.
+; 2. What is already here, to the byte, asks nothing, and neither does code only another
+;    system runs: it comes in for the day the settings go back there. Who refuses the code
+;    refuses that one too.
 ; 3. The settings are read again once changed: whatever still starts a program or
 ;    turns the code of this computer on refuses the whole.
 ; ==============================================================================
@@ -27,9 +29,10 @@
 ; ================================
 ; ================================
 
-; Whether a file runs on the computer.
-_ConfigBackup_IsCode(Relative, Rules) {
-	if _ConfigBackup_EndsWith(Rules["code_extensions"], Relative)
+; Whether a file is code.
+; @param Extensions {Array} code_runs for what this computer runs, code_extensions for any computer.
+_ConfigBackup_IsCode(Relative, Rules, Extensions) {
+	if _ConfigBackup_EndsWith(Extensions, Relative)
 		return true
 	SplitPath(Relative, &Name)
 	for _, CodeFile in Rules["code_files"]
@@ -49,7 +52,7 @@ ConfigBackup_HoldsCode(ConfigDir, Source, Rules := ConfigBackup_Rules()) {
 	Code := false, Launchers := 0
 	for _, Relative in _ConfigBackup_Travelling(Source, Rules) {
 		Incoming := _ConfigBackup_Join(Source, Relative), Current := _ConfigBackup_Join(ConfigDir, Relative)
-		if _ConfigBackup_IsCode(Relative, Rules)
+		if _ConfigBackup_IsCode(Relative, Rules, Rules["code_runs"])
 			Code := Code || !FSSameBytes(Incoming, Current)
 		else if _ConfigBackup_IsSettings(Relative, Rules) {
 			try Launchers += _ConfigBackup_ForeignLaunchers(Incoming, Current).Length
@@ -225,7 +228,7 @@ _ConfigBackup_HoldBack(Incoming, Current, Switches) {
 _ConfigBackup_WithoutCode(ConfigDir, Source, Files, Rules) {
 	Kept := []
 	for _, Relative in Files {
-		if _ConfigBackup_IsCode(Relative, Rules)
+		if _ConfigBackup_IsCode(Relative, Rules, Rules["code_extensions"])
 			continue
 		if _ConfigBackup_IsSettings(Relative, Rules) {
 			Incoming := _ConfigBackup_Join(Source, Relative), Current := _ConfigBackup_Join(ConfigDir, Relative)

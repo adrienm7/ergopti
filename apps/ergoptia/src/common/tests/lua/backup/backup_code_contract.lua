@@ -7,8 +7,8 @@ local M = {}
 
 -- What another computer saved, and the switch that runs the code of a person here
 local SWITCH = { "hotstrings", "dynamic", "user_code", "enabled" }
-local function brought(fixture, files, here)
-	local owner, fs = fixture()
+local function brought(fixture, files, here, system)
+	local owner, fs = fixture({ system = system })
 	for path, content in pairs(here or {}) do fs.add_file("/cfg/" .. path, content) end
 	for path, content in pairs(files) do fs.add_file("/work/settings/" .. path, content) end
 	return owner, fs
@@ -26,7 +26,6 @@ local function register_code(helpers, fixture)
 	helpers.it("knows personal code that is not already here (config-code)", function()
 		for _, case in ipairs({
 			{ { ["config.toml"] = "" }, false },
-			{ { ["autohotkey/personal_shortcuts.ahk"] = "a" }, FOUND },
 			{ { ["deep/er/Mine.LUA"] = "a" }, FOUND },
 			{ { ["personal_dynamic_hotstrings.lua"] = "same" }, false },
 			{ { ["personal_dynamic_hotstrings.lua"] = "same\n" }, FOUND },
@@ -43,6 +42,24 @@ local function register_code(helpers, fixture)
 		local held, reason = owner.holds_code("/work/settings")
 		helpers.assert_nil(held)
 		helpers.assert_contains(reason, "denied")
+	end)
+
+	helpers.it("asks only about code this computer would run (config-code-here)", function()
+		for system, runs in pairs({ windows = { ahk = true }, macos = { lua = true }, linux = { lua = true } }) do
+			for _, extension in ipairs({ "ahk", "lua" }) do
+				local path = "autohotkey/mine." .. extension
+				local owner, fs = brought(fixture, { [path] = "a" }, nil, system)
+				helpers.assert_eq(owner.holds_code("/work/settings"), runs[extension] and FOUND or false, system .. " " .. path)
+				local ok, reason = owner.bring_in("/work/settings")
+				if runs[extension] then
+					helpers.assert_eq({ ok, reason }, { false, "asks-code" }, system .. " " .. path)
+				else
+					helpers.assert_eq({ ok, fs.files["/cfg/" .. path] }, { true, "a" }, "kept for the other computer")
+				end
+			end
+			local owner = brought(fixture, { ["workflows.json"] = "{}" }, nil, system)
+			helpers.assert_eq(owner.holds_code("/work/settings"), FOUND, "a workflow runs on " .. system)
+		end
 	end)
 
 	helpers.it("brings in no code before someone answered (config-code)", function()

@@ -8500,7 +8500,7 @@
 	"dialog.backup.has_words": "Lærte ord",
 	"dialog.backup.has_statistics": "Statistikk",
 	"dialog.backup.replaces": "De nåværende innstillingene erstattes; en kopi av dem beholdes. De lærte ordene og statistikken legges til det som finnes på denne datamaskinen.",
-	"dialog.backup.asks_code": "Denne filen inneholder personlig kode. Den kjøres ved omstart: gjenopprett den bare hvis filen kommer fra en sikker kilde.",
+	"dialog.backup.asks_code": "Denne filen inneholder personlig kode som denne datamaskinen ville kjørt: gjenopprett den bare hvis filen kommer fra en trygg kilde.",
 	"dialog.backup.also_launchers": "Den inneholder også taster eller bevegelser som starter et program: {n}.",
 	"dialog.backup.asks_launchers": "Denne filen inneholder taster eller bevegelser som starter et program: {n}. Gjenopprett dem bare hvis filen kommer fra en sikker kilde.",
 	"dialog.backup.without_code": "Gjenopprett uten koden",
