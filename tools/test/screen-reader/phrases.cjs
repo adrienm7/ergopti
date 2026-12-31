@@ -409,6 +409,16 @@ function liveRegionAppearedProblems(texts) {
 }
 
 /**
+ * A line of a Playwright aria snapshot without the quotes it takes when a name holds
+ * « : » or « # », a sign of YAML: « - 'heading "A: b"' ». Read with them, such a line
+ * held nothing: its heading was not expected, and a Tab walk ended on its control.
+ * @param {string} line
+ * @returns {string}
+ */
+const unquoted = (line) =>
+	line.replace(/^(\s*- )'((?:[^']|'')*)'/, (_, dash, key) => dash + key.replace(/''/g, "'"));
+
+/**
  * Parses the first line of a Playwright aria snapshot of one element
  * (« - checkbox "Name" [checked] ») into its role, name and states.
  * @param {string} snapshot
@@ -416,7 +426,7 @@ function liveRegionAppearedProblems(texts) {
  *   expanded?: boolean, disabled?: boolean, level?: number}|null}
  */
 function parseSnapshotLine(snapshot) {
-	const line = String(snapshot || '').split('\n')[0];
+	const line = unquoted(String(snapshot || '').split('\n')[0]);
 	const match = /^\s*- ([a-z]+)(?: "((?:[^"\\]|\\.)*)")?((?: \[[^\]]+\])*)/.exec(line);
 	if (!match) return null;
 	const control = { role: match[1], name: (match[2] || '').replace(/\\(.)/g, '$1') };
@@ -439,10 +449,12 @@ function parseSnapshotLine(snapshot) {
  * @returns {string} Empty when it holds nothing.
  */
 function chosenValue(snapshot) {
-	const [first, ...options] = String(snapshot || '').split('\n');
+	const [first, ...options] = String(snapshot || '')
+		.split('\n')
+		.map(unquoted);
 	const typed = /^\s*- combobox(?: "(?:[^"\\]|\\.)*")?(?: \[[^\]]+\])*: (.+)$/.exec(first);
 	if (typed) return typed[1].replace(/^(["'])(.*)\1$/, '$2');
-	const chosen = options.find((line) => /^\s*- '?option .*\[selected\]/.test(line));
+	const chosen = options.find((line) => /^\s*- option .*\[selected\]/.test(line));
 	const name = /option "((?:[^"\\]|\\.)*)"/.exec(chosen ?? '');
 	return name ? name[1].replace(/\\(.)/g, '$1') : '';
 }

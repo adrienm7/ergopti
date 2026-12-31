@@ -267,6 +267,19 @@ check(
 	'the option of a native box'
 );
 
+// Playwright quotes a line whose name holds a sign of YAML (« : », « # »).
+const quoted = sr.parseSnapshotLine('- \'combobox "Trigger, text or #category" [expanded]\'');
+check(quoted?.name === 'Trigger, text or #category' && quoted.expanded, 'a quoted control');
+check(
+	sr.parseSnapshotLine("- 'heading \"L''aide : quoi: ?\" [level=2]'")?.name === "L'aide : quoi: ?",
+	'a quoted name with an apostrophe'
+);
+check(
+	sr.chosenValue('- \'combobox "A: b"\':\n  - option "x"\n  - \'option "y: z" [selected]\'') ===
+		'y: z',
+	'a quoted option'
+);
+
 // The choice an arrow moves to, in the list a field drives.
 check(sr.choiceMismatch('Actions, List with 2 items, Copy', 'Copy') === null, 'the choice is said');
 check(sr.choiceMismatch('Copy, 1 of 2', 'Cut') !== null, 'another choice is said');
