@@ -22,6 +22,7 @@ import { pathToFileURL } from 'node:url';
 
 import { stringify } from 'smol-toml';
 
+import products from '#products';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 
@@ -118,7 +119,10 @@ function plant(box, { rows, skipped, shared }) {
 		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`, language);
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
-	box.plant('ergoptia.shared/tests/corpus/keylayout/edge_cases.json', 'edges');
+	box.plant(
+		`${products.name('app', 'slug')}.shared/tests/corpus/keylayout/edge_cases.json`,
+		'edges'
+	);
 	for (const id of ['ergopti', 'ergol', 'optimot'])
 		box.plant(`layouts.registry/${id}/${id}.keylayout`, `keys of ${id}`);
 	box.plant('dictionary.package/catalog/common/charset.txt', 'abc');
