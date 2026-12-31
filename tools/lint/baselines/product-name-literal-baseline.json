@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2268,
-		"total": 10559,
-		"app": 9995,
+		"total": 10555,
+		"app": 9991,
 		"reverse_dns": 221,
 		"lab": 342
 	},
@@ -4218,7 +4218,7 @@
 			"app": 2
 		},
 		"tools/build/windows_bundle_manifest.json": {
-			"app": 116
+			"app": 114
 		},
 		"tools/build/write_build_stamp.sh": {
 			"app": 1
@@ -6810,7 +6810,7 @@
 			"app": 1
 		},
 		"tools/test/test-windows-bundle-manifest.cjs": {
-			"app": 4
+			"app": 2
 		},
 		"tools/test/test-windows-bundle-stamp-encoding.cjs": {
 			"app": 2

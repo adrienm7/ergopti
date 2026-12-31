@@ -54,7 +54,7 @@ paths manifest lists it in `legacy`, which the structure gate reads.
 | `src/windows/`    | The Windows driver<!-- stage:windows --><!-- /stage -->; see its [README](src/windows/README.md)                   |
 | `src/macos/`      | The macOS driver<!-- stage:macos --><!-- /stage --> and its native launcher; see its [README](src/macos/README.md) |
 | `src/linux/`      | The Linux driver<!-- stage:linux --> (beta)<!-- /stage -->; see its [README](src/linux/README.md)                  |
-| `src/extensions/` | Extension packs the drivers enumerate beside `src/common/`                                                         |
+| `src/extensions/` | The example of [Create an extension](https://ergopti.fr/learn/how-to-create-an-extension); no package ships it     |
 | `docs/`           | Architecture, ADRs, security notes and the test strategy of the app                                                |
 | `old/`            | Former releases the site's version history and the layout comparisons still read                                   |
 

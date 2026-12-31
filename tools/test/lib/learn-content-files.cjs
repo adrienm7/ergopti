@@ -76,6 +76,14 @@ function knownFor(files, locale, today) {
 		if (file.locale === locale) slugs[file.kind].add(file.name.replace(/\.md$/, ''));
 	const pages = new Set(Object.keys(readJson('pages.json')).filter((key) => !key.startsWith('$')));
 	const demos = new Set(Object.keys(readJson('demos.json')).filter((key) => !key.startsWith('$')));
+	const shownFiles = new Set(
+		Object.entries(readJson('files.json'))
+			// A file that is gone is no file an article may show.
+			.filter(
+				([key, file]) => !key.startsWith('$') && readRepoFile(repoPaths.expand(file)) !== null
+			)
+			.map(([key]) => key)
+	);
 	const figures = new Map(
 		Object.entries(readJson('figures.json'))
 			.filter(([key]) => !key.startsWith('$'))
@@ -94,7 +102,7 @@ function knownFor(files, locale, today) {
 		languages: new Set(selection.corpora.map((id) => id.split('_')[0]))
 	};
 	const written = { slugs, planned: plannedSets(planned) };
-	return { ...written, ...measured, pages, demos, figures, dataKeys, today };
+	return { ...written, ...measured, pages, demos, shownFiles, figures, dataKeys, today };
 }
 
 module.exports = Object.freeze({ ROOT, collect, knownFor, plannedSets, readJson });

@@ -1,0 +1,6 @@
+{
+	"$comment": "The files of the repository a body may show, by a `::file{name=\"<id>\"}` line. The page prints the file itself at build time, so an example never grows old. Each path starts with an id of manifest/paths.json.",
+	"extension-manifest": "{ergoptia.extensions}/ergopti-demo/manifest.toml",
+	"extension-hotstrings": "{ergoptia.extensions}/ergopti-demo/hotstrings/demo-phrases.toml",
+	"extension-menu": "{ergoptia.extensions}/ergopti-demo/shortcuts/menu.lua"
+}

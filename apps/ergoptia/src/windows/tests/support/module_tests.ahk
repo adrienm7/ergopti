@@ -809,6 +809,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/test_terminator_records.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_terminators.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_typed_word.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/test_user_extension_folder.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_word_expander_commands.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_typography.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_typography_layer.ahk"] := true
@@ -2918,6 +2919,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_terminator_records.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_terminators.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_typed_word.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_user_extension_folder.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_word_expander_commands.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_typography.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_typography_layer.ahk
