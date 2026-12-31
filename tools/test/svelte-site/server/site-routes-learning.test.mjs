@@ -62,7 +62,7 @@ test('a layout’s page adds its measures to the contents only when it has some'
 			page: { contents, lang, folder: 'layouts', slug: 's' },
 			head: 'head',
 			tables,
-			board: 'board of s in fr'
+			board: `board of s in ${lang}`
 		});
 	}
 });

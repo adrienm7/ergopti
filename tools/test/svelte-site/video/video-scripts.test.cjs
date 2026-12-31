@@ -415,6 +415,7 @@ assert.deepEqual(settings, {
 	setJpegQuality: 92,
 	setOverwriteOutput: true,
 	setChromiumOpenGlRenderer: 'angle',
+	setChromiumDarkMode: true,
 	setDelayRenderTimeoutInMilliseconds: 60000,
 	overrideWebpackConfig: bundling
 });

@@ -31,6 +31,7 @@ async function opensTheSearch() {
 	const click = event({});
 	await link.emit('click', click);
 	assert.deepEqual([click.defaultPrevented, finder.opened, field.focused], [true, 1, 1]);
+	await settle();
 	assert.deepEqual(made.imports, ['./search.js']);
 	await close.emit('click');
 	assert.equal(finder.open, false);
