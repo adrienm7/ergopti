@@ -620,6 +620,150 @@
 				"masks": [],
 				"line": "Hotstring collisions: 1 overridden, 0 masked; 'tt' a.one wins over c.three, b.two (order)."
 			}
+		},
+		{
+			"id": "four-sources-one-trigger",
+			"description": "Four sections write one trigger, listed out of their registration order: the first registered wins and the losers follow in that order.",
+			"records": [
+				{
+					"trigger": "tt",
+					"output": "3",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "c.three",
+					"personal": false,
+					"order": 3
+				},
+				{
+					"trigger": "tt",
+					"output": "4",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "d.four",
+					"personal": false,
+					"order": 4
+				},
+				{
+					"trigger": "tt",
+					"output": "1",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "a.one",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "tt",
+					"output": "2",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "b.two",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [
+					{
+						"trigger": "tt",
+						"winner": "a.one",
+						"losers": ["b.two", "c.three", "d.four"],
+						"reason": "order"
+					}
+				],
+				"masks": [],
+				"line": "Hotstring collisions: 1 overridden, 0 masked; 'tt' a.one wins over b.two, c.three, d.four (order)."
+			}
+		},
+		{
+			"id": "four-masks-in-trigger-order",
+			"description": "Four identities hide one short rule: they are named by trigger, whatever their registration order.",
+			"records": [
+				{
+					"trigger": "cxy",
+					"output": "cxy",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "m.identities",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "dxy",
+					"output": "dxy",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "m.identities",
+					"personal": false,
+					"order": 2
+				},
+				{
+					"trigger": "axy",
+					"output": "axy",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "m.identities",
+					"personal": false,
+					"order": 3
+				},
+				{
+					"trigger": "bxy",
+					"output": "bxy",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "m.identities",
+					"personal": false,
+					"order": 4
+				},
+				{
+					"trigger": "xy",
+					"output": "q",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "s.short",
+					"personal": false,
+					"order": 5
+				}
+			],
+			"expected": {
+				"overrides": [],
+				"masks": [
+					{
+						"trigger": "axy",
+						"label": "m.identities",
+						"hidden": "xy",
+						"hidden_label": "s.short"
+					},
+					{
+						"trigger": "bxy",
+						"label": "m.identities",
+						"hidden": "xy",
+						"hidden_label": "s.short"
+					},
+					{
+						"trigger": "cxy",
+						"label": "m.identities",
+						"hidden": "xy",
+						"hidden_label": "s.short"
+					},
+					{
+						"trigger": "dxy",
+						"label": "m.identities",
+						"hidden": "xy",
+						"hidden_label": "s.short"
+					}
+				],
+				"line": "Hotstring collisions: 0 overridden, 4 masked; 'axy' m.identities masks 'xy' s.short (mask); 'bxy' m.identities masks 'xy' s.short (mask); 'cxy' m.identities masks 'xy' s.short (mask); +1 more."
+			}
 		}
 	]
 }
