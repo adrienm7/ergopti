@@ -1525,6 +1525,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-replay-moves.cjs"],
 			"repro": "npm run test:replay-moves"
+		},
+		{
+			"id": "script-references",
+			"always": true,
+			"ordinal": 1491,
+			"name": "every path a script takes from its own place leads to a tracked file or to one a build writes",
+			"cmd": "node",
+			"args": ["tools/test/structure/test-script-references.cjs"],
+			"repro": "npm run test:script-references"
 		}
 	]
 }

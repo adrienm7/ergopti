@@ -401,6 +401,7 @@
 		"test:module-template": "node ./tools/test/test-module-template.cjs",
 		"test:workflow-relative-paths": "node ./tools/test/test-workflow-relative-paths.cjs",
 		"test:checkout-climbs": "node ./tools/test/test-checkout-climbs.cjs",
+		"test:script-references": "node ./tools/test/structure/test-script-references.cjs",
 		"test:module-structure": "node ./tools/test/test-module-structure.cjs",
 		"test:competitors": "node ./tools/test/test-competitors.cjs",
 		"check:advisories": "node ./tools/ci/security/check-advisories.cjs",

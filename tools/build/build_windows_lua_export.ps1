@@ -7,6 +7,7 @@
 param([string]$SourceArchive = '', [switch]$Publish)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1') -Force
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $BuildRoot = Join-Path $RepoRoot 'apps\ergoptia\src\windows\build\native\lua_export'
 $NativeSource = Join-Path $RepoRoot 'apps\ergoptia\src\windows\platform\script_native'
@@ -164,7 +165,7 @@ Confirm-LuaHost 'lua_host' $Fingerprint
 # The host just built answers, in its sandbox, what a driver asks its word engine and the shared word cases as
 # recorded, then exports a layout byte for byte as the site does. It is asked alone: the job that builds the
 # application installs no npm package.
-Invoke-LuaExportBuildCommand 'node' @((Join-Path (Split-Path $PSScriptRoot -Parent) 'test/test-word-engine-host.cjs'),
+Invoke-LuaExportBuildCommand 'node' @((Get-RepoPath -Id 'tools.test' -Child 'test-word-engine-host.cjs'),
 	'--host', (Join-Path $BuildRoot 'lua_host.exe'), '--host-alone')
 # The site's converter, which the export is compared with, runs in a plain Lua, and Windows has none: the whole
 # interpreter of the same archive is built for this comparison alone, in a folder nothing is taken from.

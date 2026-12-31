@@ -494,7 +494,7 @@ function Resolve-LogsDir {
 # ConfigDirPath of the installed paths.toml or of the source run's, else the default.
 function Resolve-ConfigDir {
 	if ($ConfigDir) { return $ConfigDir }
-	$Driver = [IO.Path]::Combine($SharedRoot, '..\..', 'windows', '_generated', 'paths.toml')
+	$Driver = [IO.Path]::Combine($SharedRoot, '..', 'windows', '_generated', 'paths.toml')
 	foreach ($Candidate in (Join-AppDir $ConfigBase $PathsFileSegments), $Driver) {
 		if (-not $Candidate -or -not (Test-Path -LiteralPath $Candidate -PathType Leaf)) { continue }
 		$Text = Get-Content -Raw -Encoding UTF8 -LiteralPath $Candidate

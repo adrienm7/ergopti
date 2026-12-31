@@ -31,7 +31,7 @@ if ($RuntimeVersion -cnotmatch '^2[.]0[.]26(?:[.]0)?$') { throw 'Use pinned Auto
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'Use a fresh output directory to retain existing evidence.' }
 $Repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $WindowsRoot = Join-Path $Repository 'apps/ergoptia/src/windows'
-$NativeRoot = Join-Path $WindowsRoot 'native/nav_event_owner'
+$NativeRoot = Join-Path $WindowsRoot 'platform/native'
 $Probe = Join-Path $WindowsRoot 'tests/hardware/group7_hook_trace.ahk'
 $Header = Join-Path $NativeRoot 'nav_event_owner.h'
 $Dll = Join-Path $WindowsRoot 'vendor/ergopti_nav_owner.dll'
