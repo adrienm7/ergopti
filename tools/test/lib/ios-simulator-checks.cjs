@@ -436,6 +436,16 @@ function checkTouchTimes() {
 	assert.equal(controller.match(/time: view\.moment\)/g).length, 4);
 }
 
+/** In run 52938327436 a field was read 0.2 s after its key, on a Mac that needed 30 s to find one: it still held « Bjr ». */
+function checkWritten() {
+	const tests = fs.readFileSync(
+		repoPaths.abs('ergoptia.ios', 'tests', 'ui', 'KeyboardUITests.swift'),
+		'utf8'
+	);
+	assert.equal(tests.match(/XCTAssertEqual\(text\(field\)/g)?.length, 1, 'a text is waited for');
+	assert.match(tests, /wait\(for: \[comes\], timeout: KeyboardUITests\.patience\)/);
+}
+
 /** A Mac that never had a core to spare is not called calm: what run 52839650263 measured on it read as usual. */
 async function checkQuiet() {
 	const [every, longest, cores] = [30_000, 120_000, 3];
@@ -469,5 +479,6 @@ module.exports = Object.freeze({
 	checkOpenings,
 	checkParts,
 	checkQuiet,
-	checkTouchTimes
+	checkTouchTimes,
+	checkWritten
 });

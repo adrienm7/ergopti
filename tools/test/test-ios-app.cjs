@@ -57,6 +57,7 @@ const {
 	checkQuiet,
 	checkTouchTimes,
 	checkTurned,
+	checkWritten,
 	checkXcode
 } = require('./lib/ios-simulator-checks.cjs');
 
@@ -451,6 +452,7 @@ checkBusiest();
 checkEarly();
 checkQuiet();
 checkTouchTimes();
+checkWritten();
 checkParts();
 checkBuild();
 checkNames();

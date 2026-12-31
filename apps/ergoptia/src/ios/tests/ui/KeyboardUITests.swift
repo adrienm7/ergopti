@@ -139,21 +139,31 @@ final class KeyboardUITests: XCTestCase {
 
 	private func text(_ field: XCUIElement) -> String { field.value as? String ?? "" }
 
+	/// What a key wrote reaches the field through two processes: a busy Mac shows it late, and a text that never comes is
+	/// still a fault.
+	private func expect(_ field: XCUIElement, _ written: String, _ why: String = "") {
+		if text(field) != written {
+			let comes = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", written), object: field)
+			_ = XCTWaiter().wait(for: [comes], timeout: KeyboardUITests.patience)
+		}
+		XCTAssertEqual(text(field), written, why)
+	}
+
 	func testWritesAHotstringAndTakesItBack() {
 		let field = open("try")
 		picture("letters")
 		// « bjr » on Ergopti, by the places of its keys.
 		press("KeyT")
-		XCTAssertEqual(text(field), "B", "a sentence starts with a capital")
+		expect(field, "B", "a sentence starts with a capital")
 		press("KeyC", "Semicolon")
 		picture("bar")
 		press("star")
-		XCTAssertEqual(text(field), "Bonjour ")
+		expect(field, "Bonjour ")
 		picture("hotstring")
 		press("back")
-		XCTAssertEqual(text(field), "Bonjour", "the space goes first")
+		expect(field, "Bonjour", "the space goes first")
 		press("back")
-		XCTAssertEqual(text(field), "Bjr", "the next erasing gives back what was typed")
+		expect(field, "Bjr", "the next erasing gives back what was typed")
 	}
 
 	func testShowsSuggestionsAndEveryPage() {
@@ -209,7 +219,7 @@ final class KeyboardUITests: XCTestCase {
 		press("enter")
 		app.buttons["page-search-close"].tap()
 		openPage("page")
-		XCTAssertEqual(text(field), "🐈")
+		expect(field, "🐈")
 	}
 
 	func testChoosesALayoutOverTheKeys() {
@@ -249,7 +259,7 @@ final class KeyboardUITests: XCTestCase {
 		press("KeyT", "space", "KeyT", "space", "KeyT", "space")
 		let back = key("back").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
 		back.press(forDuration: 0.05, thenDragTo: back.withOffset(CGVector(dx: -2.5 * KeyboardUITests.eraseStep, dy: 0)))
-		XCTAssertEqual(text(field), "B ", "two words went, and the first one stays")
+		expect(field, "B ", "two words went, and the first one stays")
 	}
 
 	func testDrawsTheSizesAndTheBackup() {
@@ -300,7 +310,7 @@ final class KeyboardUITests: XCTestCase {
 	func testGivesANumberFieldItsPad() {
 		let field = open("number")
 		press("text4", "text2")
-		XCTAssertEqual(text(field), "42")
+		expect(field, "42")
 		picture("numbers")
 	}
 
@@ -322,7 +332,7 @@ final class KeyboardUITests: XCTestCase {
 		app.buttons["stand-other"].tap()
 		XCTAssertLessThan(key("back").frame.midX, right, "the keyboard went to the other side")
 		press("KeyT")
-		XCTAssertEqual(text(field), "B")
+		expect(field, "B")
 		let narrow = key("space").frame.width
 		app.buttons["stand-full"].tap()
 		XCTAssertGreaterThan(key("space").frame.width, narrow)
@@ -371,7 +381,7 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertEqual(offer.label, "bbjj")
 		picture("gray-end")
 		press("star")
-		XCTAssertEqual(text(field), "Bbjj bbjj bbjj bbjj")
+		expect(field, "Bbjj bbjj bbjj bbjj")
 	}
 
 	func testWritesWithBigKeys() {
@@ -381,12 +391,12 @@ final class KeyboardUITests: XCTestCase {
 		let sides = key("k0")
 		sides.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
 			.press(forDuration: 0, thenDragTo: sides.coordinate(withNormalizedOffset: CGVector(dx: 2.5, dy: 0.5)))
-		XCTAssertEqual(text(field), "Oé", "a touch, then a slide to the right")
+		expect(field, "Oé", "a touch, then a slide to the right")
 		picture("board-honeycomb")
 		launch(layout: "board-twelve")
 		field = open("try")
 		press("k0", "k6", "k6", "k3", "k6", "k10", "k7")
-		XCTAssertEqual(text(field), "Bonjour", "the words tell which letter of each key")
+		expect(field, "Bonjour", "the words tell which letter of each key")
 		picture("board-twelve")
 	}
 
@@ -422,19 +432,19 @@ final class KeyboardUITests: XCTestCase {
 		}
 		picture("board-morse-two")
 		press("space")
-		XCTAssertEqual(text(field), "A ", "a dot and a dash")
+		expect(field, "A ", "a dot and a dash")
 		field = signal("k0", "k1") {
 			launch("\"braillePause\": 3000", layout: "board-braille")
 			return open("try")
 		}
 		picture("board-braille")
 		press("space")
-		XCTAssertEqual(text(field), "B ", "the points 1 and 2, one after the other")
+		expect(field, "B ", "the points 1 and 2, one after the other")
 		field = signal("k0", "k1", "space") {
 			launch("\"braillePause\": 3000, \"brailleCode\": \"fr_contracted\"", layout: "board-braille")
 			return open("try")
 		}
-		XCTAssertEqual(text(field), "Bien ", "in contracted French the same points are a word")
+		expect(field, "Bien ", "in contracted French the same points are a word")
 	}
 
 	func testDrawsTheOtherWays() {
