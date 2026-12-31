@@ -32,6 +32,35 @@ that no feature describes fails `npm run test:user-features`, which names it.
    `{l:word_languages}` or `{@app}`.
 7. Run `npm run codegen:user-features`, then `npm run test:user-features`.
 
+## Write its guide
+
+Each feature has a guide: a page of the website that says how to use it. It is
+required, so a feature without one fails `npm run test:user-guides`.
+
+1. Open the `user_guides.json` beside the `user-features.json` of the module, or create
+   it. Its format is `manifest/user_guides.schema.json`.
+2. Write the steps, one gesture each, under `computers` and `phones`. A system whose
+   steps differ has its own list, such as `linux` or `ios`, which replaces that of its
+   family. Each system that has the feature needs steps.
+3. Never type the name of a menu, a setting or a window: write a reference, filled with
+   the exact words of the app in the language of the page.
+
+   | Reference        | What it names                                          |
+   | ---------------- | ------------------------------------------------------ |
+   | `{menu:id}`      | an entry of the menu, `{menu:group/id}` if repeated    |
+   | `{setting:path}` | a setting of a computer                                |
+   | `{phone:id}`     | a row of the phones' pages, `{phone:slot:name}` a list |
+   | `{panel:id}`     | a page of the phones' settings                         |
+   | `{window:id}`    | a window of `common/ui`                                |
+   | `{text:key}`     | any text of the locales, such as an action             |
+   | `{feature:id}`   | another feature                                        |
+
+4. Add `tips`, `limits` by system and `related` features only if they help. What the
+   feature is for, its example and why a system lacks it are already in its description.
+5. Write for a beginner: a sentence has 30 words at most and ends with a period, and the
+   French addresses nobody.
+6. Run `npm run codegen:user-features`, then `npm run test:user-guides`.
+
 ## Use the Internet on a phone
 
 The sentence that tells what the Internet is used for is composed from the source of
