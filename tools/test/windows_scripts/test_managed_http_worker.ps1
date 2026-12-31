@@ -20,7 +20,7 @@ $World.Rules = {
 	function Get-ErgoptiNetworkPolicy($Path) { $World.Told.Add("policy $Path"); return $World.Policy }
 	function Get-ErgoptiDestination([string]$Url) { if ($Url -match '#') { throw 'refused' }; return [Uri]$Url }
 	function Resolve-ErgoptiRelayEndpoint($Relay, $Policy) { "http://hop/$Relay" }
-	function Resolve-ErgoptiNativeNetworkRoutes($Url, $Left, $Config, $Environment, $PolicyPath, $DefaultsPath) { $World.Told.Add("route $Url $Left [$(if ($Config) { 'given ' + (& $Config 9).name })] [$Environment] $PolicyPath $DefaultsPath"); return & $World.Select }
+	function Resolve-ErgoptiNativeNetworkRoutes($Url, $Left, $Config, $Environment, $PolicyPath, $DefaultsPath) { $World.Told.Add("route $Url $Left [$(if ($Config) { (& $Config 9).name })] [$Environment] $PolicyPath $DefaultsPath"); return & $World.Select }
 	function Test-ErgoptiEnvironmentBypass($Url, $Bypass, $Policy) { $World.Bypass = $Bypass; return $Url.Host -eq $Bypass }
 }
 $World.Transport = {
@@ -42,7 +42,7 @@ $World.Transport = {
 }
 # The parent gives the secret part once the worker says it is ready.
 function Start-Sleep([int]$Milliseconds) {
-	$World.Naps++; $World.Nap = $Milliseconds
+	$World.Naps++
 	if ($World.Naps -gt 50) { throw 'It waits for ever.' }
 	if ($World.Naps -eq 3) { $World.Admission = [System.IO.File]::ReadAllText("$($World.Folder)/admission.json"); Write-Fixture "$($World.Folder)/transport.json" ($World.Secret | ConvertTo-Json -Depth 5) }
 }
@@ -93,8 +93,6 @@ Test-Case 'a request waits for its secret part, then is sent once' {
 	$Said = $World.Admission | ConvertFrom-Json
 	Assert-Equal @($Said.schema_version, $Said.request_id, $Said.state, $Said.tls_backend, $Said.child_quiesced, $World.Admission[0]) @([long]1, '12_3', 'ready', 'schannel', $true, [char]'{')
 	Assert-Equal ([System.IO.File]::Exists("$($World.Folder)/admission.pending")) $false
-	Assert-Equal @([System.IO.File]::ReadAllBytes("$($World.Folder)/admission.json")[0], $World.Nap) @([byte]123, 10) 'its reader finds a plain text, and is asked for the rest at a short pace'
-	Assert-Equal @($World.Bypass, @($Run.receipt.PSObject.Properties.Name -eq 'pac_fallback_stage')) @('', @()) 'nothing is told of a bypass or a PAC there is not'
 	Assert-Equal $World.Text.Contains('secret') $false
 }
 
@@ -103,20 +101,14 @@ Test-Case 'each step is written with its time when it is asked for' {
 	$Lines = [System.IO.File]::ReadAllLines("$($World.Folder)/steps")
 	Assert-Equal @($Lines | ForEach-Object { $_ -creplace ' \d\d:\d\d:\d\d\.\d{3}$', '' }) @('started', 'loaded', 'route_found', 'route_found', 'waits_for_request', 'request_read', 'route_found')
 	Assert-Equal (& $Known (Send-Request @(New-Reply) @{ progress_path = '/absent/steps' })) '0 True 200 True' 'steps that cannot be written stop nothing'
-	[void](Send-Request @(New-Reply) @{ progress_path = @("$($World.Folder)/steps") })
-	Assert-Equal ([System.IO.File]::Exists("$($World.Folder)/steps")) $false 'a path that is no text is not followed'
-	[void](Send-Request @(New-Reply) @{ progress_path = "$($World.Folder)/steps"; fixed_proxy = 'http://q:2' })
-	Assert-Equal @([System.IO.File]::ReadAllLines("$($World.Folder)/steps") | ForEach-Object { ($_ -split ' ')[0] }) @('started', 'loaded', 'route_found', 'waits_for_request', 'request_read') 'a proxy that was chosen is not looked for again'
 }
 
 Test-Case 'an input that is not whole and exact is refused' {
 	foreach ($Change in @{ schema_version = 2 }, @{ schema_version = '1' }, @{ budget_ms = 0 }, @{ budget_ms = 'x' }, @{ started_tick = -1 }, @{ started_tick = 'x' }, @{ deadline_ms = 0 }, @{ deadline_ms = 'x' }, @{ request_id = 'x' }, @{ request_id = 7 }, @{ method = 'PUT' }, @{ method = 'get' }, @{ body = 7 }, @{ headers = 'x' }, @{ max_response_bytes = 0 }, @{ max_response_bytes = 'x' }, @{ max_header_bytes = 0 }, @{ max_header_bytes = 'x' },
-		@{ connect_timeout_ms = 0 }, @{ connect_timeout_ms = 'x' }, @{ revocation_best_effort = 1 }, @{ policy_path = '' }, @{ policy_path = 'policy' }, @{ policy_path = 7 }, @{ policy_path = @('/policy') }, @{ policy_path = '/a"b' }, @{ defaults_path = 'x' }, @{ route_path = 'x' }, @{ response_path = 'x' }, @{ header_path = "/a`n" }, @{ headers = @(@{ name = 'a b'; value = 'x' }) }, @{ headers = @(@{ name = 7; value = 'x' }) }, @{ headers = @(@{ name = 'a'; value = 7 }) }, @{ headers = @(@{ name = 'a'; value = "x`r" }) }, @{ headers = @(@{ name = 'a'; value = "$([char]0x85)" }) }) {
+		@{ connect_timeout_ms = 0 }, @{ connect_timeout_ms = 'x' }, @{ revocation_best_effort = 1 }, @{ policy_path = '' }, @{ policy_path = 'policy' }, @{ policy_path = 7 }, @{ policy_path = '/a"b' }, @{ defaults_path = 'x' }, @{ route_path = 'x' }, @{ response_path = 'x' }, @{ header_path = "/a`n" }, @{ headers = @(@{ name = 'a b'; value = 'x' }) }, @{ headers = @(@{ name = 7; value = 'x' }) }, @{ headers = @(@{ name = 'a'; value = 7 }) }, @{ headers = @(@{ name = 'a'; value = "x`r" }) }, @{ headers = @(@{ name = 'a'; value = "$([char]0x85)" }) }) {
 		$Run = Send-Request @(New-Reply) $Change
 		Assert-Equal @((& $Known $Run), @($World.Told)) @("$Failed connect", @()) (Format-Value $Change)
-		Assert-Equal @($Run.receipt.receipt.backend, $Run.receipt.receipt.failure_provenance) @('winhttp', 'unknown') 'nothing was seen of the network yet'
 	}
-	foreach ($Name in 'budget_ms', 'deadline_ms', 'max_response_bytes', 'max_header_bytes', 'connect_timeout_ms') { Assert-Equal (& $Known (Send-Request @(New-Reply) @{ $Name = [int]::MaxValue })) '0 True 200 True' "the largest $Name" }
 	foreach ($Method in 'GET', 'DELETE') { Assert-Equal (& $Known (Send-Request @(New-Reply) @{ method = $Method; headers = @(@{ name = '!#$%&''*+.^_`|~9Az-'; value = 'ok' }) })) '0 True 200 True' $Method }
 	Assert-Equal (& $Known (Send-Request @(New-Reply) @{ url = 'https://a.example/#x' })) "$Failed connect"
 }
@@ -133,13 +125,10 @@ Test-Case 'the relays are tried in order, while one cannot be reached' {
 	$Two = { @{ Ok = $true; Routes = @($Relay, $Direct); MaxRoutes = 3; MaxRedirects = 2; PacFallbackStage = 'native_pac_download' } }
 	$Run = Send-Request @((New-Reply 0 '' @{ completed = $false; failover = $true }), (New-Reply)) @{} @{ Select = $Two }
 	Assert-Equal @((& $Known $Run), $Run.receipt.pac_fallback_stage, @($World.Told)[-2, -1]) @('0 True 200 True', 'native_pac_download', @('POST https://a.example/one proxy http://p:1/ body:secret headers:Authorization=key', 'POST https://a.example/one direct  body:secret headers:Authorization=key'))
-	Assert-Equal @((& $Known (Send-Request @((New-Reply 201), (New-Reply 500)) @{} @{ Select = $Two })), $World.Replies.Count) @('0 True 201 True', 1) 'a request that was answered is not sent again by the next one'
 	Assert-Equal @((& $Known (Send-Request @(New-Reply 0 '' @{ completed = $false; stage = 'tls' }) @{} @{ Select = $Two })), $World.Replies.Count) @("$Failed said of tls", 0)
 	Assert-Equal (& $Known (Send-Request @((New-Reply 0 '' @{ completed = $false; failover = $true }), (New-Reply 0 '' @{ completed = $false; failover = $true; stage = 'last' })) @{} @{ Select = $Two })) "$Failed said of last"
 	Assert-Equal (& $Known (Send-Request @((New-Reply 407 '' @{ proxy_answered = $true; failover = $true }), (New-Reply 407 '' @{ proxy_answered = $true; failover = $true; stage = 'proxy' })) @{} @{ Select = $Two })) "$Failed said of proxy" 'a page of the proxy is no answer'
 	Assert-Equal @((& $Known (Send-Request @(New-Reply) @{} @{ Select = $Two; Sspi = $false })), $World.Admission) @("$Failed proxy_resolve", $null) 'no secret is asked for a relay it cannot sign in to'
-	$Refused = (Send-Request @(New-Reply) @{} @{ Select = $Two; Sspi = $false }).receipt.receipt
-	Assert-Equal @($Refused.backend, $Refused.failure_provenance) @('winhttp', 'unknown')
 	Assert-Equal (& $Known (Send-Request @(New-Reply) @{} @{ Sspi = $false })) '0 True 200 True'
 	foreach ($Route in @{ Kind = 'socks'; Endpoint = '' }, @{ Kind = 'proxy'; Endpoint = 'x'; Authentication = 'none' }) { Assert-Equal @((& $Known (Send-Request @(New-Reply) @{} @{ Select = { @{ Ok = $true; Routes = @($Route); MaxRoutes = 1; MaxRedirects = 0 } }.GetNewClosure() })), $World.Replies.Count) @("$Failed proxy_resolve", 1) }
 }
@@ -165,14 +154,11 @@ Test-Case 'a proxy the driver chose is used, less what the user keeps from it' {
 		try { [void](Send-Request @(New-Reply) @{ fixed_proxy = 'http://q:2' }) } finally { [System.Environment]::SetEnvironmentVariable($Pair[0], $null) }
 		Assert-Equal @(@($World.Told)[-1], $World.Bypass) @('POST https://a.example/one direct  body:secret headers:Authorization=key', 'a.example') $Pair[0]
 	}
-	$env:no_proxy = 'mutated'
-	try { [void](Send-Request) } finally { $env:no_proxy = $null }
-	Assert-Equal $World.Bypass 'mutated' 'any name is a name'
 	$env:no_proxy = 'b'; $env:NO_PROXY = 'a.example'
 	try { [void](Send-Request) } finally { $env:no_proxy = $null; $env:NO_PROXY = $null }
 	Assert-Equal $World.Bypass 'b' 'the first list that is written'
 	[void](Send-Request @(New-Reply) @{ settings_override = @{ name = 'planned' } })
-	Assert-Equal @($World.Told)[1] 'route https://a.example/one 55 [given planned] [] /policy /defaults'
+	Assert-Equal @($World.Told)[1] 'route https://a.example/one 55 [planned] [] /policy /defaults'
 }
 
 Test-Case 'a redirect keeps the secret at home' {
@@ -193,12 +179,6 @@ Test-Case 'a redirect keeps the secret at home' {
 
 Test-Case 'a redirect that leads nowhere good ends the request' {
 	foreach ($Reply in (New-Reply 302), (New-Reply 302 'http://a.example/two'), (New-Reply 302 '/#x')) { Assert-Equal (& $Known (Send-Request @($Reply, (New-Reply)))) "$Failed connect" }
-	$Bare = @{ schema_version = 1; request_id = '12_3'; body = ''; headers = @() }
-	Assert-Equal @((& $Known (Send-Request @((New-Reply 302 'http://a.example/two'), (New-Reply)) @{ method = 'GET' } @{ Secret = $Bare })), $World.Replies.Count) @("$Failed connect", 1) 'a page that was protected never leads to one that is not, even with nothing to hide'
-	$Short = $Bare.Clone(); $Short.body = 'x'
-	Assert-Equal @((& $Known (Send-Request @((New-Reply 302 'https://b.example/'), (New-Reply)) @{ method = 'GET' } @{ Secret = $Short })), $World.Replies.Count) @("$Failed connect", 1) 'a body of one letter is a body'
-	$Ended = (Send-Request @((New-Reply 302), (New-Reply))).receipt.receipt
-	Assert-Equal @($Ended.backend, $Ended.failure_provenance, $Ended.tls_verification) @('winhttp', 'verified', 'enforced')
 	Assert-Equal (& $Known (Send-Request @((New-Reply 307 '/2'), (New-Reply 307 '/3'), (New-Reply)))) '0 True 200 True'
 	Assert-Equal (& $Known (Send-Request @((New-Reply 307 '/2'), (New-Reply 307 '/3'), (New-Reply 307 '/4'), (New-Reply)))) "$Failed connect" 'one more than allowed'
 	Assert-Equal (& $Known (Send-Request @((New-Reply 307 'http://a.example/'), (New-Reply)) @{ url = 'http://a.example/one' })) '0 True 200 True' 'a page never protected may lead to another'

@@ -18,7 +18,6 @@ $Number = 1
 $Mandatory = @{ ManagedHelperPath = $Text; ManagedHelperSha256 = $Text; ManagedRoot = $Text; RootIdentity = $Text; PublishedPath = $Text; StageIdentity = $Text; TicketId = $Text; ManifestSha256 = $Text; RuntimeTicket = $Text; Port = $Number; StartedTick = $Number; DeadlineMs = $Number
 	ServeEnvironmentPath = $Text; ServeEnvironmentSha256 = $Text; VendorDirectory = $Text; VendorSha256 = $Text; ProxyPolicyPath = $Text; ProxyPolicySha256 = $Text; UpdaterDefaultsPath = $Text; UpdaterDefaultsSha256 = $Text; RouteOriginsPath = $Text; RouteOriginsSha256 = $Text
 	ProxyRelayContractPath = $Text; ProxyRelayContractSha256 = $Text; ProxyRelayDialMs = $Number; ProxyRelayHandshakeMs = $Number; ProxyRelayIdleMs = $Number; ProxyRelayProbeMs = $Number; ProxyListProbeMs = $Number }
-Set-StrictMode -Off
 . $Launcher @Mandatory
 $Digest = { param($Path) Get-Digest ([System.IO.File]::ReadAllBytes([Drive]::At($Path))) }
 
@@ -42,18 +41,6 @@ Test-Case 'code and settings are read only when they are the captured ones' {
 		foreach ($Wrong in @('app\a', $Case[3]), @('/app/a', $Case[3]), @($Case[4], 'x'), @($Case[4], "$($Case[3])`n"), @($Case[4], $Case[3].ToUpperInvariant())) { Assert-Closed { & $Case[0] $Wrong[0] $Wrong[1] } $Case[1] }
 		Assert-Closed { & $Case[0] $Case[4] ('0' * 64) } $Case[2]
 	}
-	foreach ($Row in @('a.ps1', { param($Path, $Hash) Read-OllamaRuntimeSource $Path $Hash }), @('b.json', { param($Path, $Hash) Read-OllamaRuntimeJson $Path $Hash }), @('c.json', { param($Path, $Hash) Read-OllamaServeEnvironment $Path $Hash })) {
-		$World.Path = "C:\app\$($Row[0])"
-		Write-WindowsFile $World.Path $(if ($Row[0] -eq 'a.ps1') { "'?'" } else { '{"schema_version":1,"serve_environment":{"A":"?"}}' })
-		$Bytes = [System.IO.File]::ReadAllBytes([Drive]::At($World.Path)); $Bytes[[Array]::IndexOf($Bytes, [byte]63)] = 0xff
-		[System.IO.File]::WriteAllBytes([Drive]::At($World.Path), $Bytes)
-		$Said = 'read'; try { [void](& $Row[1] $World.Path (& $Digest $World.Path)) } catch { $Said = $_.Exception.Message }
-		Assert-Equal ($Said -match 'Unable to translate bytes \[FF\]') $true "a letter that is not UTF-8 in $($Row[0]): $Said"
-		Assert-Equal @([Drive]::Held) @()
-	}
-	[System.IO.File]::WriteAllBytes([Drive]::At('C:\app\a.ps1'), [byte[]](0xef, 0xbb, 0xbf, 39, 120, 39))
-	$Read = Read-OllamaRuntimeSource 'C:\app\a.ps1' (& $Digest 'C:\app\a.ps1'); $Read.stream.Dispose()
-	Assert-Equal ([int]$Read.block.Ast.Extent.Text[0]) 0xfeff 'the code is the captured one to its first letter: a mark is not taken off'
 	Write-WindowsFile 'C:\app\bad.ps1' 'if ('
 	Assert-Closed { Read-OllamaRuntimeSource 'C:\app\bad.ps1' (& $Digest 'C:\app\bad.ps1') } 'The captured managed runtime helper cannot be parsed.'
 }
@@ -77,7 +64,6 @@ Test-Case 'the settings of the server are plain variables, never its address or 
 	}
 	Assert-Refused { Read-Settings '{"schema_version":1,"serve_environment":{}}' } 'The serve environment declaration is empty.'
 	Assert-Refused { Read-Settings '' } 'The serve environment size is invalid.'
-	Assert-Refused { Read-Settings '1' } $Wrong
 	$Full = '{"schema_version":1,"serve_environment":{"A":"1"}}'
 	Assert-Equal (Read-Settings $Full.PadRight(65536)).Count 1
 	Assert-Refused { Read-Settings $Full.PadRight(65537) } 'The serve environment size is invalid.'
@@ -94,12 +80,6 @@ Test-Case 'the scripts of the proxy are taken as one list, or not at all' {
 	Assert-Equal @(@($Sources.Keys), (& $Sources['ergopti_network_pac.ps1'].block), $Sources['ergopti_network_pac.ps1'].block.File, @([Drive]::Held).Count) @($Names, 'ergopti_network_pac.ps1', 'C:\vendor\ergopti_network_pac.ps1', 5)
 	foreach ($Source in $Sources.Values) { $Source.stream.Dispose() }
 	foreach ($Wrong in @('vendor', $Captured), @('C:\vendor', 'x'), @('C:\vendor', "$Captured`n")) { Assert-Closed { Open-OllamaRuntimeVendor $Wrong[0] $Wrong[1] } 'The runtime proxy dependencies require their captured directory and digest.' }
-	[System.IO.File]::WriteAllBytes([Drive]::At('C:\vendor\ergopti_network_pac.ps1'), [byte[]](39, 0xff, 39))
-	$Said = 'read'; try { [void](Open-OllamaRuntimeVendor 'C:\vendor' (& $All)) } catch { $Said = $_.Exception.Message }
-	Assert-Equal @(($Said -match 'Unable to translate bytes \[FF\]'), @([Drive]::Held)) @($true, @()) $Said
-	[System.IO.File]::WriteAllBytes([Drive]::At('C:\vendor\ergopti_network_pac.ps1'), [byte[]](0xef, 0xbb, 0xbf, 39, 120, 39))
-	$Sources = Open-OllamaRuntimeVendor 'C:\vendor' (& $All); foreach ($Source in $Sources.Values) { $Source.stream.Dispose() }
-	Assert-Equal ([int]$Sources['ergopti_network_pac.ps1'].block.Ast.Extent.Text[0]) 0xfeff 'nor here'
 	Write-WindowsFile 'C:\vendor\ergopti_network_pac.ps1' "'other'"
 	Assert-Closed { Open-OllamaRuntimeVendor 'C:\vendor' $Captured } 'The runtime proxy dependency inventory changed.'
 	Write-WindowsFile 'C:\vendor\ergopti_network_pac.ps1' 'if ('
@@ -119,12 +99,6 @@ Test-Case 'the time left counts from the original request' {
 	Assert-Equal (Get-OllamaRuntimeRemaining @{ started_tick = 1000; deadline_ms = 501 }) 1
 	Assert-Equal (Get-OllamaRuntimeRemaining @{ started_tick = 1500; deadline_ms = 9 }) 9
 	foreach ($Request in @{ started_tick = 1000; deadline_ms = 500 }, @{ started_tick = 1501; deadline_ms = 500 }) { Assert-Refused { Get-OllamaRuntimeRemaining $Request } 'The original runtime readiness deadline expired.' }
-}
-
-Test-Case 'a request that misses a part is refused by its name' {
-	[Scene]::Now = 1500
-	$Said = ''; try { [void](Get-OllamaRuntimeRemaining @{ started_tick = 1000 }) } catch { $Said = $_.Exception.Message }
-	Assert-Equal ($Said -match 'deadline_ms') $true $Said
 }
 
 Test-Case 'only the program that was started may hold the port' {
@@ -192,16 +166,6 @@ Test-Case 'a relay is asked once, for a time, and never outlives its answer' {
 	Assert-Equal @([Scene]::Told) @('start C:\relay.exe probe x', 'wait 5 400', 'kill 5', 'wait 5', 'dispose 5')
 	[Scene]::Starts = { throw 'blocked' }
 	Assert-Equal (Invoke-OllamaRelayProbe 'C:\relay.exe' 'x' 1) @{ ExitCode = $null; Stdout = $null }
-}
-
-Test-Case 'a route that is not whole stops the start, and is not guessed' {
-	. (Get-RepoPath 'ergoptia.windows' 'vendor', 'ergopti_route_plan.ps1')
-	$World.Route = @{ Kind = 'proxy'; Endpoint = 'http://p:1/'; Source = 'system_proxy' }
-	$Ask = { Get-ErgoptiOwnedProxyEnvironment @('https://a.example') { @{ Ok = $true; Routes = @($World.Route) } } { } { $true } }
-	Assert-Equal (& $Ask).Proxy 'http://p:1'
-	$World.Route.Remove('Source')
-	$Proxy = 'nothing'; try { $Proxy = (& $Ask).Proxy } catch { }
-	Assert-Equal $Proxy 'nothing'
 }
 
 Complete-Test

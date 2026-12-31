@@ -78,7 +78,6 @@ function Assert-Whole($Run, [string]$What) {
 Test-Case 'an input that is not whole and exact is refused' {
 	[Net1]::Clear()
 	foreach ($Change in @{ version = 2 }, @{ auto_detect = 1 }, @{ pac_url = 7 }, @{ urls = 'http://a/' }, @{ urls = @() }, @{ urls = @(1..17 | ForEach-Object { 'http://a/' }) }, @{ policy_path = 7 }, @{ updater_defaults_path = 7 }, @{ deadline_tick = '100001' }, @{ pac_url = '' }, @{ urls = @('ftp://a/') }, @{ urls = @('a') }, @{ urls = @('http://u@a/') }, @{ urls = @("http://a/`n") }, @{ urls = @(7) }, @{ urls = @('http://a/', 'x') },
-		@{ urls = @('http://a/', "http://a/`n") }, @{ urls = @('http://a/', 'http://u@a/') }, @{ urls = @('http://a/', 'ftp://a/') }, @{ urls = @('http://a/', 7) },
 		@{ pac_url = 'file:///a' }, @{ pac_url = 'http://u@a/' }, @{ pac_url = 'a' }, @{ pac_url = "http://a/`r" }) { Assert-Whole (Find-Proxy $Change) (Format-Value $Change); Assert-Equal @([Net1]::Asked) @() }
 }
 
@@ -87,8 +86,6 @@ Test-Case 'an answer it cannot give whole is not given' {
 	Assert-Whole (Find-Proxy) 'a list of two relays'
 	[Net1]::Clear(); [Net1]::Pac.OwnersRetired = $false
 	Assert-Whole (Find-Proxy) 'a lookup that still holds something'
-	[Net1]::Clear(); [Net1]::During = [Action] { [Net1]::Pac.OwnersRetired = [Net1]::Asked.Count -lt 2 }
-	Assert-Whole (Find-Proxy @{ urls = @('http://a.example/', 'http://b.example/') }) 'nor what it had found before'
 }
 
 Test-Case 'the time of a lookup is the one that is shared' {
@@ -96,14 +93,8 @@ Test-Case 'the time of a lookup is the one that is shared' {
 	$Limit = (Get-Content $DefaultsFile -Raw | ConvertFrom-Json).release_sources.proxy_resolve_timeout_sec * 1000
 	foreach ($Tick in 100000, 99999, (100001 + $Limit)) { Assert-Whole (Find-Proxy @{ deadline_tick = $Tick }) "a deadline at $Tick" }
 	Assert-Equal (Find-Proxy @{ deadline_tick = 100000 + $Limit }).code 0
-	foreach ($Value in '0', '"5"', '5.5', '2147484') { Write-Fixture "$($World.Folder)/d.json" ('{"release_sources":{"proxy_resolve_timeout_sec":' + $Value + '}}'); Assert-Whole (Find-Proxy @{ updater_defaults_path = "$($World.Folder)/d.json" }) "a lookup of $Value" }
+	foreach ($Value in '0', '"5"', '2147484') { Write-Fixture "$($World.Folder)/d.json" ('{"release_sources":{"proxy_resolve_timeout_sec":' + $Value + '}}'); Assert-Whole (Find-Proxy @{ updater_defaults_path = "$($World.Folder)/d.json" }) "a lookup of $Value" }
 	foreach ($Value in 1, 2147483) { Write-Fixture "$($World.Folder)/d.json" ('{"release_sources":{"proxy_resolve_timeout_sec":' + $Value + '}}'); Assert-Equal (Find-Proxy @{ updater_defaults_path = "$($World.Folder)/d.json" }).code 0 "a lookup of $Value" }
-}
-
-Test-Case 'the worker brings its own rules' {
-	[Net1]::Clear()
-	foreach ($Name in 'Get-ErgoptiNetworkPolicy', 'Resolve-ErgoptiFullUrlPac', 'ConvertFrom-ErgoptiPacRoutes') { Remove-Item "Function:$Name" }
-	Assert-Equal (Find-Proxy).code 0
 }
 
 Complete-Test

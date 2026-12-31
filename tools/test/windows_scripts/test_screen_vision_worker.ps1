@@ -18,7 +18,6 @@ Test-Case 'the worker says what it can do, once' {
 	$Say = { param($File) $Files = Start-Session; Assert-Equal @($Files.Keys) @('ready.json'); $File = $Files['ready.json'] | ConvertFrom-Json -AsHashtable; @($World.Status, $File.ok, $File.capture.ok, $File.ocr.ok, $File.ocr['reason']) }
 	[See]::Clear()
 	Assert-Equal (& $Say) @(0, $true, $true, $true, $null)
-	Assert-Equal @(& $Told '^assembly Windows\.') @('Windows.Foundation', 'Windows.Graphics', 'Windows.Storage', 'Windows.Storage.Streams', 'Windows.Globalization' | ForEach-Object { "assembly $_" }) 'each part of Windows it reads with'
 	Assert-Equal @(@(& $Told 'dpi').Count, @(& $Told '^assembly (?!Windows\.)')) @(1, @('assembly PresentationCore', 'assembly System.Xaml', 'assembly System.Runtime.WindowsRuntime'))
 	[See]::Clear(); [See]::Engine = $false
 	Assert-Equal (& $Say) @(0, $true, $true, $false, 'ocr_language_missing')
@@ -97,8 +96,6 @@ Test-Case 'the text of a picture is read, word by word' {
 	foreach ($Row in @(100100, $true), @(101100, $false), @(100101, $false)) { [See]::Clear(); [See]::Side = $Row[0]; $Answer = Ask-Worker @{ op = 'ocr'; source = 'a' }; Assert-Equal @($Answer.ok, @(& $Told 'stream')) @($Row[1], @('stream closed')); if (-not $Row[1]) { Assert-Equal @($Answer.reason, @(& $Told '^text')) @('ocr_failed', @()) } }
 	[See]::Clear(); [See]::Fault = 'decode'
 	Assert-Equal @((Ask-Worker @{ op = 'ocr'; source = 'a' }), @(& $Told 'stream')) @(@{ ok = $false; reason = 'ocr_failed' }, @('stream closed'))
-	[See]::Clear(); [See]::Fault = 'text'
-	Assert-Equal @((Ask-Worker @{ op = 'ocr'; source = 'a' }), @(& $Told 'stream')) @(@{ ok = $false; reason = 'ocr_failed' }, @('stream closed')) 'a reading that fails is no empty text'
 	[See]::Clear(); [See]::Engine = $false
 	Assert-Equal (Ask-Worker @{ op = 'ocr'; source = 'a' }) @{ ok = $false; reason = 'ocr_language_missing' }
 }

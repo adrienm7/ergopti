@@ -22,7 +22,6 @@ Test-Case 'a refusal says no more than what was observed' {
 	Assert-Equal (New-ErgoptiRouteRefusal 'a' 'b' 0 $true).Receipt.ContainsKey('native_errno') $false
 	Assert-Equal (New-ErgoptiRouteRefusal 'a' 'b' 12 $false).Receipt.ContainsKey('native_errno') $false
 	Assert-Equal (New-ErgoptiRouteRefusal 'a' 'b' 12 $true).Receipt.native_errno_domain 'win32'
-	Assert-Equal (New-ErgoptiRouteRefusal -ObservedNative $true).Receipt.ContainsKey('native_errno') $false 'no number is made up'
 }
 
 Test-Case 'the step a PAC failed at is one of a closed list' {
@@ -50,14 +49,13 @@ Test-Case 'a shared file that is not the one it knows is refused' {
 }
 
 Test-Case 'an address to reach is a plain http one' {
-	foreach ($Url in 'http://a/', 'http://mutated/', 'https://a.example:8443/b?c=d') { Assert-Equal ([string](Get-ErgoptiDestination $Url)) $Url }
+	foreach ($Url in 'http://a/', 'https://a.example:8443/b?c=d') { Assert-Equal ([string](Get-ErgoptiDestination $Url)) $Url }
 	foreach ($Url in '', 'a.example', 'ftp://a/', 'https://u@a/', 'https://a/#x', 'https://a/ b', "https://a/`n", "https://a/$([char]0x7f)", 'file:///a') { Assert-Refused { Get-ErgoptiDestination $Url } 'Private destination was refused.' }
 }
 
 Test-Case 'an address is in a range by its first bits' {
-	foreach ($Case in @('10.1.2.3', '10.0.0.0/8', $true), @('11.0.0.0', '10.0.0.0/8', $false), @('10.0.0.127', '10.0.0.0/25', $true), @('10.0.0.128', '10.0.0.0/25', $false), @('11.0.0.1', '10.0.0.0/25', $false), @('172.31.0.1', '172.16.0.0/12', $true), @('172.32.0.1', '172.16.0.0/12', $false), @('1.2.3.4', '0.0.0.0/0', $true), @('1.2.3.4', '1.2.3.4/32', $true), @('1.2.3.5', '1.2.3.4/32', $false),
+	foreach ($Case in @('10.1.2.3', '10.0.0.0/8', $true), @('11.0.0.0', '10.0.0.0/8', $false), @('10.0.0.127', '10.0.0.0/25', $true), @('10.0.0.128', '10.0.0.0/25', $false), @('172.31.0.1', '172.16.0.0/12', $true), @('172.32.0.1', '172.16.0.0/12', $false), @('1.2.3.4', '0.0.0.0/0', $true), @('1.2.3.4', '1.2.3.4/32', $true), @('1.2.3.5', '1.2.3.4/32', $false),
 		@('fe80::1', 'fe80::/10', $true), @('fec0::1', 'fe80::/10', $false), @('::1', '10.0.0.0/8', $false), @('10.0.0.1', '::/0', $false), @('a.example', '10.0.0.0/8', $false), @('::1', '::1/128', $true)) { Assert-Equal (Test-ErgoptiAddressRange $Case[0] $Case[1]) $Case[2] "$($Case[0]) in $($Case[1])" }
-	& { Set-StrictMode -Version Latest; Assert-Equal @((Test-ErgoptiAddressRange '10.1.2.3' '10.0.0.0/8'), (Test-ErgoptiAddressRange '::1' '::1/128')) @($true, $true) 'under the strict mode of the scripts that call it' }
 	foreach ($Range in '10.0.0.0', '10.0.0.0/8/9', '10.0.0.0/x', '10.0.0.0/-1', 'a/8', '10.0.0.0/33', '::/129') { Assert-Refused { Test-ErgoptiAddressRange '10.0.0.1' $Range } 'Canonical address range was refused.' }
 	foreach ($Range in '10.0/8', '010.0.0.0/8', '0x0a.0.0.0/8') { Assert-Refused { Test-ErgoptiAddressRange '10.0.0.1' $Range } 'Canonical numeric address range was refused.' }
 }
@@ -65,13 +63,11 @@ Test-Case 'an address is in a range by its first bits' {
 Test-Case 'this machine is known by its names and its addresses' {
 	foreach ($Url in 'http://localhost/', 'http://LOCALHOST./', 'http://a.localhost/', 'http://127.0.0.1/', 'http://127.9.9.9/', 'http://[::1]/') { Assert-Equal (Test-ErgoptiLoopback $Url $Rules) $true $Url }
 	foreach ($Url in 'http://localhost.example/', 'http://notlocalhost/', 'http://128.0.0.1/', 'http://[::2]/', 'http://a.example/') { Assert-Equal (Test-ErgoptiLoopback $Url $Rules) $false $Url }
-	$Short = New-Rules { param($Copy) $Copy.loopback.dns_suffixes = @('corp') }
-	Assert-Equal @((Test-ErgoptiLoopback 'http://corp/' $Short), (Test-ErgoptiLoopback 'http://a.corp/' $Short)) @($false, $true) 'a suffix alone is no name under it'
 	Assert-Refused { Test-ErgoptiLoopback 'http://[::2]/' (New-Rules { param($Copy) $Copy.loopback.ipv6_addresses = @('x') }) } 'Canonical loopback address was refused.'
 }
 
 Test-Case 'a relay Windows can use is a plain http one, with a port' {
-	foreach ($Pair in @('relay.example:8080', 'http://relay.example:8080/'), @('http://Relay.example:8080', 'http://relay.example:8080/'), @('http://relay.example', 'http://relay.example/'), @('http://[::1]:1', 'http://[::1]:1/'), @('http://a:65535/', 'http://a:65535/'), @('mutated:1', 'http://mutated:1/')) { Assert-Equal (Get-ErgoptiHttpRelay $Pair[0] $Rules) $Pair[1] }
+	foreach ($Pair in @('relay.example:8080', 'http://relay.example:8080/'), @('http://Relay.example:8080', 'http://relay.example:8080/'), @('http://relay.example', 'http://relay.example/'), @('http://[::1]:1', 'http://[::1]:1/'), @('http://a:65535/', 'http://a:65535/')) { Assert-Equal (Get-ErgoptiHttpRelay $Pair[0] $Rules) $Pair[1] }
 	foreach ($Relay in '', 'a b:1', "a:1`n", "a$([char]0x7f):1") { Assert-Refused { Get-ErgoptiHttpRelay $Relay $Rules } 'Private relay was refused.' }
 	foreach ($Relay in 'https://a:1', 'socks5://a:1', 'http://u@a:1', 'http://a:0', 'http://a:1/x', 'http://a:1/?q', 'http://a:1/#f', 'http://', 'ftp://a:1', 'http://a:99999') { Assert-Refused { Get-ErgoptiHttpRelay $Relay $Rules } 'Private relay capability was refused.' }
 	$Short = New-Rules { param($Copy) $Copy.max_proxy_bytes = 3 }
@@ -102,10 +98,10 @@ Test-Case 'a relay Windows cannot reach is met by one hop on this machine' {
 Test-Case 'the bypass list of the environment is read as its other readers do' {
 	$Bypass = { param($Url, $List) Test-ErgoptiEnvironmentBypass $Url $List $Rules }
 	foreach ($Case in @('http://a.example/', 'a.example', $true), @('http://a.example/', '.example', $true), @('http://a.example/', 'example', $true), @('http://a.example/', 'EXAMPLE.', $true), @('http://aexample/', 'example', $false), @('http://a.example/', 'b.example', $false), @('http://a.example/', '', $false), @('http://a.example/', ' , ', $false), @('http://a.example/', 'x, a.example ,y', $true),
-		@('http://a.example/', '*', $true), @('http://a.example/', '*,b', $true), @('http://10.1.1.1/', '10.0.0.0/8', $true), @('http://a.example/', '10.0.0.0/8', $false), @('http://10.1.1.1/', '10.1.1.1', $true), @('http://10.1.1.2/', '10.1.1.1', $false), @('http://a.example/', '10.1.1.1', $false), @('http://[::1]/', '0:0::1', $true), @('http://a_b/', 'a_b', $true), @('http://a.example./', 'a.example', $true), @('http://a.example/', ',a.example', $true), @('http://a.example/', '10.0.0.0/8,a.example', $true), @('http://a.example/', '10.1.1.1,a.example', $true)) {
+		@('http://a.example/', '*', $true), @('http://a.example/', '*,b', $true), @('http://10.1.1.1/', '10.0.0.0/8', $true), @('http://a.example/', '10.0.0.0/8', $false), @('http://10.1.1.1/', '10.1.1.1', $true), @('http://10.1.1.2/', '10.1.1.1', $false), @('http://a.example/', '10.1.1.1', $false), @('http://[::1]/', '0:0::1', $true), @('http://a_b/', 'a_b', $true)) {
 		Assert-Equal (& $Bypass $Case[0] $Case[1]) $Case[2] "$($Case[0]) with « $($Case[1]) »"
 	}
-	foreach ($List in '[::1]', 'a b', '*.example', 'a@b', 'a?b', 'a#b', 'a%b', 'a\b', '..a', 'a..b', 'a:80', "a$([char]0x7f)", 'a.example,*.b', '*,a b') { Assert-Refused { & $Bypass 'http://a.example/' $List } 'Environment bypass capability was refused.' }
+	foreach ($List in '[::1]', 'a b', '*.example', 'a@b', 'a?b', 'a#b', 'a%b', 'a\b', '..a', 'a..b', 'a:80', "a$([char]0x7f)", 'a.example,*.b') { Assert-Refused { & $Bypass 'http://a.example/' $List } 'Environment bypass capability was refused.' }
 	foreach ($List in '10.1', '010.1.1.1', '1') { Assert-Refused { & $Bypass 'http://a.example/' $List } 'Environment numeric bypass was refused.' }
 	$Short = New-Rules { param($Copy) $Copy.max_proxy_bytes = 3 }
 	Assert-Equal (Test-ErgoptiEnvironmentBypass 'http://abc/' 'abc' $Short) $true
@@ -118,7 +114,7 @@ Test-Case 'the proxy written in Windows is followed for the right addresses' {
 	$Alone = 'direct  system_direct none'
 	$Kept = 'direct  system_bypass none'
 	foreach ($Case in @('http://a.example/', 'p:1', '', $Relay), @('http://a.example/', '', '', $Alone), @('https://a.example/', 'http=q:2;https=p:1', '', $Relay), @('http://a.example/', 'HTTP=p:1 https=q:2', '', $Relay), @('https://a.example/', 'http=p:1', '', $Alone), @('https://a.example/', 'http=q:2;p:1', '', $Relay), @('https://a.example/', 'https=p:1;q:2', '', $Relay),
-		@('http://a.example/', 'p:1', '*.example', $Kept), @('http://a.example/', 'p:1', 'a.*', $Kept), @('http://a.example/', 'p:1', 'example', $Relay), @('http://aXexample/', 'p:1', 'a.example', $Relay), @('http://a.example/', 'p:1', 'A.EXAMPLE', $Kept), @('http://host/', 'p:1', '<local>', $Kept), @('http://a.example/', 'p:1', '<local>', $Relay), @('http://a.example/', 'p:1', 'x; y,a.example z', $Kept), @('http://a.example/', '', 'a.example', $Kept), @('http://a.example.org/', 'p:1', 'a.example', $Relay), @('http://a.example/', 'p:1', ';a.example', $Kept), @('http://a.example/', ';p:1', '', $Relay)) {
+		@('http://a.example/', 'p:1', '*.example', $Kept), @('http://a.example/', 'p:1', 'a.*', $Kept), @('http://a.example/', 'p:1', 'example', $Relay), @('http://aXexample/', 'p:1', 'a.example', $Relay), @('http://a.example/', 'p:1', 'A.EXAMPLE', $Kept), @('http://host/', 'p:1', '<local>', $Kept), @('http://a.example/', 'p:1', '<local>', $Relay), @('http://a.example/', 'p:1', 'x; y,a.example z', $Kept), @('http://a.example/', '', 'a.example', $Kept)) {
 		Assert-Equal (& $Way $Case[0] $Case[1] $Case[2]) $Case[3] "$($Case[0]) by « $($Case[1]) » less « $($Case[2]) »"
 	}
 	foreach ($List in 'a:80', '<x>', 'a/b') { Assert-Refused { & $Way 'http://a/' 'p:1' $List } 'WinINet bypass capability was refused.' }

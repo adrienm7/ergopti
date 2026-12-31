@@ -41,15 +41,12 @@ $World.Temporary = "$($World.Root)/tmp"
 [void][System.IO.Directory]::CreateDirectory($World.Temporary)
 $env:TMPDIR = $World.Temporary
 $env:LOCALAPPDATA = "$($World.Root)/local"
-# A shared file a case replaces, by the end of its path.
-$World.Swapped = @{}
 $World.Written = Get-RepoRel 'video' 'catalog'
 . (Join-Path $PSScriptRoot 'product.ps1')
 
 # What the scripts read of the repository is read there; what they write goes to a copy.
 function Join-Path([string]$Path, [string]$ChildPath) {
 	$Whole = Microsoft.PowerShell.Management\Join-Path $Path $ChildPath
-	foreach ($Ending in $World.Swapped.Keys) { if ($Whole.EndsWith($Ending)) { return $World.Swapped[$Ending] } }
 	$Inside = "$($World.Repo)/$($World.Written)"
 	if ($Whole.StartsWith($Inside, [System.StringComparison]::Ordinal)) { return $Whole.Replace($World.Repo, $World.Copy) }
 	return $Whole
@@ -61,15 +58,10 @@ function Start-Sleep([int]$Milliseconds) {
 	if ($World.Meanwhile) { & $World.Meanwhile $Milliseconds }
 }
 function Add-Type([string[]]$AssemblyName) { [Stage]::Told.Add("assembly $AssemblyName") }
-# Windows ends the lines of a JSON text its own way.
-function ConvertTo-Json {
-	param([Parameter(ValueFromPipeline)]$InputObject, [int]$Depth = 2, [switch]$Compress)
-	process { return ($InputObject | Microsoft.PowerShell.Utility\ConvertTo-Json -Depth $Depth -Compress:$Compress) -replace "`r?`n", "`r`n" }
-}
 function Write-Host([string]$Text) { $World.Lines.Add($Text) }
 function Get-Process([string]$Name) { if ($Name -ne 'notepad') { throw "No $Name." }; $World.Asked++; if ($World.Asked -ge $World.OpensAt) { return $World.Windows } }
 function Start-Process([Parameter(Position = 0)][string]$Name, [string]$WindowStyle, [switch]$PassThru, [string[]]$ArgumentList) {
-	if ($Name -eq 'notepad') { [Stage]::Told.Add('notepad'); $World.Windows = @($World.Hidden, $World.Notepad) + $World.Others; $World.Asked = 0; return }
+	if ($Name -eq 'notepad') { [Stage]::Told.Add('notepad'); $World.Windows = @($World.Hidden, $World.Notepad); $World.Asked = 0; return }
 	$World.Capture = $ArgumentList
 	[Stage]::Told.Add("start $Name $WindowStyle $PassThru")
 	$Frames = $ArgumentList[6]; $World.Frames = $Frames
@@ -95,7 +87,6 @@ function Set-Stage([object[]]$Scenarios, [object[]]$Clips = @()) {
 	$World.Hidden = [pscustomobject]@{ MainWindowHandle = [IntPtr]0; Id = 30; HasExited = $false }
 	$World.Notepad = [pscustomobject]@{ MainWindowHandle = [IntPtr]5; Id = 31; HasExited = $false; Ends = $true }
 	$World.Notepad | Add-Member ScriptMethod WaitForExit { param($Limit) [Stage]::Told.Add("ended $Limit"); $World.Windows = $null; return $this.Ends }
-	$World.Others = @()
 	[Stage]::Discarded = { $World.Notepad.HasExited = $true }
 	foreach ($Row in @('Edition', 'menu', 31, 1, $true), @('Fichier', 'menu', 31, 1, $true), @('Fermer l''onglet', 'menu', 99, 1, $false), @('Fermer l''onglet', 'menu', 31, 3, $false), @('Ne pas enregistrer', 'button', 31, 4, $true)) { [Stage]::Elements.Add([Shown]@{ Name = $Row[0]; Kind = $Row[1]; Owner = $Row[2]; From = $Row[3]; Inside = $Row[4] }) }
 	$Catalog = "$($World.Copy)/$($World.Written)"

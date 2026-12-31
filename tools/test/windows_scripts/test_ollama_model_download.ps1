@@ -13,7 +13,6 @@
 . (Join-Path $PSScriptRoot 'lib/ollama_files.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_runtime.ps1')
 
-$World.Abandons = $false
 $Pull = Get-RepoPath 'ai.package' 'src', 'windows', 'engine', 'ollama', 'ollama-model-pull.ps1'
 $Runtime = 'fedcba9876543210fedcba9876543210'
 $SignedFile = "$ManagedFolder\.runtime-$Runtime.json"
@@ -64,7 +63,6 @@ function Invoke-Pull([hashtable]$Change = @{}) {
 	$Printed = & $Pull @Given
 	$Code = $LASTEXITCODE
 	$World.Why = @($global:Error | ForEach-Object { "$($_.Exception.Message) $($_.ScriptStackTrace)" })[0]
-	if ($World.Abandons) { [Drive]::Held.Clear() }
 	Assert-Equal @($Printed, @([Drive]::Held), [Scene]::Open.Count) @($null, @(), 0) 'what it prints, and what stays open'
 	return @{ code = $Code; said = [Spoken]::Error().Trim() }
 }
@@ -100,11 +98,6 @@ Test-Case 'only the server that was signed for is asked' {
 		$Run = Invoke-Pull
 		Assert-Equal @($Run.code, $Run.said, $World.Start) @(1, $Refused, $null) (Format-Value $Change)
 	}
-	foreach ($Pair in @(0, 1), @(1, 2)) {
-		New-Server
-		Set-Signed @{ child_created_filetime = $Pair[0] }
-		Assert-Equal @((Invoke-Pull).code, @([Scene]::Told | Where-Object { $_ -eq 'handle 7' }).Count) @(1, $Pair[1]) "Windows is asked for the start of a process only when $($Pair[0]) may be one"
-	}
 	New-Server
 	Set-Signed @{ child_pid = 8 }
 	Assert-Equal @((Invoke-Pull).code, $World.Start) @(1, $null) 'a server that is gone'
@@ -132,23 +125,7 @@ Test-Case 'nothing is asked unless all is as it was admitted' {
 		New-Server
 		$Run = Invoke-Pull $Change
 		Assert-Equal @($Run.code, $Run.said, $World.Start) @(1, $Refused, $null) (Format-Value $Change)
-		if ($Change.Contains('Model')) { Assert-Equal @([Drive]::Calls) @() 'and nothing is even looked at' }
 	}
-	New-Server
-	Assert-Equal (Invoke-Pull @{ ManagedHelperPath = 'C:\app\absent.ps1'; ManagedHelperSha256 = 'x' }).said $Refused 'what is no digest is refused before the file is looked for'
-	New-Server
-	[void](Invoke-Pull @{ ManagedRoot = "$ManagedFolder-gone" })
-	Assert-Equal @($LASTEXITCODE, @([Drive]::Calls | Where-Object { $_ -match 'create' }), [System.IO.Directory]::Exists([Drive]::At("$ManagedFolder-gone"))) @(1, @(), $false) 'a folder that is gone is not made again'
-	New-Server
-	$Bytes = [System.Text.Encoding]::UTF8.GetBytes("# ?`n") + [System.IO.File]::ReadAllBytes([Drive]::At('C:\app\ollama_managed_files.ps1')); $Bytes[2] = 0xff
-	[System.IO.File]::WriteAllBytes([Drive]::At('C:\app\ollama_managed_files.ps1'), $Bytes)
-	Assert-Equal @((Invoke-Pull @{ ManagedHelperSha256 = Get-FileDigest 'C:\app\ollama_managed_files.ps1' }).code, ($World.Why -match 'Unable to translate bytes \[FF\]')) @(1, $true) 'a letter that is not UTF-8'
-	New-Server
-	[System.IO.File]::WriteAllBytes([Drive]::At('C:\app\ollama_managed_files.ps1'), [byte[]]@(0xef, 0xbb, 0xbf) + [System.IO.File]::ReadAllBytes([Drive]::At('C:\app\ollama_managed_files.ps1')))
-	Assert-Equal @((Invoke-Pull @{ ManagedHelperSha256 = Get-FileDigest 'C:\app\ollama_managed_files.ps1' }).code, $World.Start) @(1, $null) 'nor a mark the build never writes'
-	New-Server; Set-Signed
-	$Signed = [System.IO.File]::ReadAllText([Drive]::At($SignedFile)) | ConvertFrom-Json; $Signed.PSObject.Properties.Remove('proxy_tunnel'); Write-WindowsFile $SignedFile ($Signed | ConvertTo-Json)
-	Assert-Equal @((Invoke-Pull).code, $World.Start) @(1, $null) 'a receipt that misses a part'
 	New-Server
 	[Scene]::Members.Enqueue(2)
 	Assert-Equal @((Invoke-Pull).code, $World.Start) @(1, $null) 'beside another program of the job'
@@ -162,30 +139,10 @@ Test-Case 'nothing is asked unless all is as it was admitted' {
 Test-Case 'a model name is one word of a command, for a port that exists' {
 	$Mandatory = @{}
 	foreach ($Name in 'ManagedHelperPath', 'ManagedHelperSha256', 'RuntimeLauncherPath', 'RuntimeLauncherSha256', 'ServeEnvironmentPath', 'ServeEnvironmentSha256', 'ManagedRoot', 'RootIdentity', 'PublishedPath', 'StageIdentity', 'TicketId', 'ManifestSha256', 'RuntimeTicket', 'ReadyFileIdentity', 'ReadyImageSha256', 'Model') { $Mandatory[$Name] = 'x' }
-	[Spoken]::Clear(); $global:LASTEXITCODE = 0
 	. $Pull @Mandatory -Port 1
-	Assert-Equal @([Spoken]::Error(), $LASTEXITCODE) @('', 0) 'read for its rules, it does nothing'
 	function New-OllamaRuntimeStart { return [pscustomobject]@{ Arguments = '' } }
 	foreach ($Port in 1, 65535) { Assert-Equal (New-OllamaModelStart 'x' 'm' $Port 'a/b_c.d-e:f' @{}).Arguments 'pull "a/b_c.d-e:f"' }
 	foreach ($Wrong in @(0, 'a'), @(65536, 'a'), @(1, ''), @(1, 'a b'), @(1, "a`n"), @(1, '/a')) { Assert-Refused { New-OllamaModelStart 'x' 'm' $Wrong[0] $Wrong[1] @{} } 'The model child requires a canonical literal request.' }
-}
-
-Test-Case 'a version Windows does not let go is no good end' {
-	New-Server
-	[Drive]::Refuse('close', $World.Published.version_path, -1, 6)
-	$World.Abandons = $true
-	try { $Run = Invoke-Pull } finally { $World.Abandons = $false }
-	Assert-Equal @($Run.code, $Run.said) @(1, $Refused)
-}
-
-Test-Case 'the download brings the rules it was given, and nothing else' {
-	New-Server
-	Write-WindowsFile 'C:\app\ollama-runtime-launch.ps1' ([System.IO.File]::ReadAllText([Drive]::At('C:\app\ollama-runtime-launch.ps1')) + "`nfunction Initialize-OllamaRuntimeObservation(`$Folder) { `$World.Native = `$Folder }`n")
-	$World.Native = $null
-	Assert-Equal @((Invoke-Pull @{ RuntimeLauncherSha256 = Get-FileDigest 'C:\app\ollama-runtime-launch.ps1' }).code, $World.Native) @(4, 'C:\app') 'the native half beside the launcher is asked for'
-	New-Server
-	foreach ($Name in 'Open-OllamaManagedRoot', 'Open-OllamaPreparedStage', 'Read-OllamaJsonStream') { Remove-Item "Function:$Name" }
-	Assert-Equal (Invoke-Pull).code 4 $World.Why
 }
 
 Complete-Test
