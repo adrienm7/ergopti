@@ -175,6 +175,15 @@ _TWFP_StoppedAsAsked() {
 }
 Test("workflows: an effect that stops as asked is no error (workflow-raising)", _TWFP_StoppedAsAsked)
 
+_TWFP_NestedStoppedAsAsked() {
+	H := _TWFR_Harness(_TWFR_Files("[" . _TWFR_Runs("wf_2") . "]", '[{"kind":"wait","duration_ms":5}]'))
+	_TWFP_Run(H)
+	Lines := TestCaptureLog(() => H.Owner.Abort("wf_1"))
+	AssertFalse(H.Owner.IsRunning())
+	AssertEqual(0, _TWFP_Count(Lines, "[ERROR]"), "a nested workflow that stops with its parent is no error")
+}
+Test("workflows: a nested workflow stopped by its parent is no error (workflow-raising)", _TWFP_NestedStoppedAsAsked)
+
 _TWFP_AnswerWhileStopping() {
 	World := { Done: 0 }
 	Shell(Command, Env, Deadline, Done) {
