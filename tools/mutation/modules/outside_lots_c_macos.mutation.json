@@ -1,0 +1,909 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "c",
+			"mutate": [
+				"{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+				"{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
+				"{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+				"{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+				"{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
+				"{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+				"{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/CPOSIXCompatibility.c",
+				"{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedRuntimeLifecycleContract.c"
+			],
+			"tests": ["{ergoptia.macos}/launcher/Tests/CPOSIXCompatibilityTests/*_test.c"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(info, 0, sizeof(*info));",
+			"original": "memset(info, 0, sizeof(*info))",
+			"replacement": "",
+			"reason": "The answer is used only when proc_pidinfo wrote the whole structure: any other size returns an error, after which no caller reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(info, 0, sizeof(*info));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What the structure is filled with first is never read: a whole answer overwrites all of it, and any other answer returns an error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(physical, 0, sizeof(*physical));",
+			"original": "memset(physical, 0, sizeof(*physical))",
+			"replacement": "",
+			"reason": "Every way out copies « lexical » over « physical »; when both are one structure, the line above has emptied it. No caller keeps the path it asks about inside the structure to fill."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "for (int index = 0; index < count; index++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The place after the last number is in the table, whose count is below its capacity, and calloc left it 0: no process asked about has number 0, which is refused above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "if (pids[index] == pid) { lexical->listed = 1; break; }",
+			"original": "break",
+			"replacement": "",
+			"reason": "Going on only sets « listed » to 1 again."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "errno = 0;",
+			"original": "errno = 0",
+			"replacement": "",
+			"reason": "errno is read only when lstat failed, and a failing lstat sets it.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "errno = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "errno is read only when lstat failed, and a failing lstat sets it: the value put there first is never read.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "uint64_t address = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A region starts and ends on a page: the one the kernel finds from address 1 is the one it finds from address 0, and its end is past both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(&region, 0, sizeof(region));",
+			"original": "memset(&region, 0, sizeof(region))",
+			"replacement": "",
+			"reason": "The region is read only when proc_pidinfo wrote the whole structure: any other size returns before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(&region, 0, sizeof(region));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What fills the region first is never read: a whole answer overwrites it, and any other size returns before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "|| next < region.prp_prinfo.pri_address) { return EOVERFLOW; }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The end equals the start only for a region of no size, which the first condition of this test has refused."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "int type = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "getsockopt answers 0 only after writing the type, and the type is not read when it answers something else."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(local, 0, sizeof(*local)); memset(peer, 0, sizeof(*peer));",
+			"original": "memset(local, 0, sizeof(*local))",
+			"replacement": "",
+			"reason": "getsockname writes the 16 bytes, the padding included; a shorter answer is refused by its size and the address then never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(local, 0, sizeof(*local)); memset(peer, 0, sizeof(*peer));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The 16 bytes getsockname writes cover this filling, and an answer of another size is refused before « local » is read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(local, 0, sizeof(*local)); memset(peer, 0, sizeof(*peer));",
+			"original": "memset(peer, 0, sizeof(*peer))",
+			"replacement": "",
+			"reason": "getpeername writes the 16 bytes, the padding included; a shorter answer is refused by its size and the address then never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(local, 0, sizeof(*local)); memset(peer, 0, sizeof(*peer));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The 16 bytes getpeername writes cover this filling, and an answer of another size is refused before « peer » is read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "size = sizeof(*peer);",
+			"original": "size = sizeof(*peer)",
+			"replacement": "",
+			"reason": "The line above returned unless « size » was the size of « local », which has the same type."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "struct proc_fdinfo *fds = calloc(1, capacity);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The table is twice as large and as zeroed: the kernel is still told « capacity », and nothing past its answer is read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "if (count <= 0 || count >= capacity || count % sizeof(*fds) != 0) { result = EIO; }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A count of 1 is refused all the same: it is no multiple of the eight bytes of an entry.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(&info, 0, sizeof(info));",
+			"original": "memset(&info, 0, sizeof(info))",
+			"replacement": "",
+			"reason": "The facts of the socket are compared only when proc_pidfdinfo wrote the whole structure."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "memset(&info, 0, sizeof(info));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What fills the facts first is never compared: only an answer of the whole size is, and it overwrites them."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "|| before.pbi_start_tvusec != expected->start_microseconds)) { WITNESS_ERROR(2, ESTALE); }",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The stage goes to the diagnostic alone, and this one needs an expected identity: the only caller giving one, ergopti_listener_validate, passes no diagnostic."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
+			"source": "while (1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The loop runs while its condition is not 0, and 2 is not."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
+			"source": "if (count < 0 || (size_t)count >= sizeof(alias->executable)) { return ENAMETOOLONG; }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "snprintf never answers 0 here: the text holds at least « /.ergopti-image- »."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
+			"source": "if (count < 0 || (size_t)count >= sizeof(alias->executable)) { return ENAMETOOLONG; }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "snprintf never answers 0 here, the only count the two limits tell apart: the text holds at least « /.ergopti-image- »."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
+			"source": "(void)snprintf(lease, 64, \".ergopti-lease-%s\", alias->nonce);",
+			"original": "64",
+			"replacement": "65",
+			"reason": "A nonce kept by the creation has 32 characters and its end: the lease name takes 48 bytes and reaches neither limit."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
+			"source": "(void)snprintf(image, 64, \".ergopti-image-%s\", alias->nonce);",
+			"original": "64",
+			"replacement": "65",
+			"reason": "A nonce kept by the creation has 32 characters and its end: the image name takes 48 bytes and reaches neither limit."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
+			"source": "if ((error = identity(alias->lease_fd, &reserved, 1)) != 0) { return error; }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "identity() only asks whether « directory » is 0: the new lease is judged as a folder either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
+			"source": "if ((error = identity(alias->lease_fd, &reserved, 1)) != 0) { return error; }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "identity() only asks whether « directory » is 0: the borrowed lease is judged as a folder either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (*spent) { return *debt; }",
+			"original": "*spent",
+			"replacement": "0",
+			"reason": "A spent descriptor is already -1: the test two lines below returns the same debt, and « spent » is only set again."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (*spent) { return *debt; }",
+			"original": "*debt",
+			"replacement": "0",
+			"reason": "Only the receiving reads the answer, and it never closes a spent connection: one closed by a retirement is at -1, which the check of the producer refuses before. The retirement reads « close_error » itself."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (*fd < 0) { return *debt; }",
+			"original": "*debt",
+			"replacement": "0",
+			"reason": "Only the receiving reads the answer, and there the descriptor was just read from: it is not negative. The retirement reads « close_error » itself."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "ergopti_owned_listener_event *event = calloc(1, sizeof(*event));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The second structure is never touched, and free() gives both back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (directory_length + sizeof(\"/notice\") > sizeof(event->path)) { return ENAMETOOLONG; }",
+			"original": "directory_length + sizeof(\"/notice\") > sizeof(event->path)",
+			"replacement": "0",
+			"reason": "The folder's path always has the 36 characters of its pattern, which mkdtemp keeps: 44 never exceeds 104."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (directory_length + sizeof(\"/notice\") > sizeof(event->path)) { return ENAMETOOLONG; }",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The path always has 36 characters: 36 less 8 is below 104 as 36 and 8 are."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (directory_length + sizeof(\"/notice\") > sizeof(event->path)) { return ENAMETOOLONG; }",
+			"original": "\"/notice\"",
+			"replacement": "\"\"",
+			"reason": "The path always has 36 characters: with 1 as with 8 more it stays below 104."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (directory_length + sizeof(\"/notice\") > sizeof(event->path)) { return ENAMETOOLONG; }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two sides are always 44 and 104, never equal: the path has the length of its pattern."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (directory_length + sizeof(\"/notice\") > sizeof(event->path)) { return ENAMETOOLONG; }",
+			"original": "ENAMETOOLONG",
+			"replacement": "0",
+			"reason": "Never returned: the folder's path has the 36 characters of its pattern, and 44 bytes fit in 104."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "struct sockaddr_un address = {0};",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first field of a macOS socket address is its length, which the code sets below before the address is used; the other fields stay 0."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (length >= sizeof(address.sun_path)) { return ENAMETOOLONG; }",
+			"original": "length >= sizeof(address.sun_path)",
+			"replacement": "0",
+			"reason": "The path always has 43 characters, those of the pattern and of « /notice »: it is never as long as the 104 of the address."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (length >= sizeof(address.sun_path)) { return ENAMETOOLONG; }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The path always has 43 characters: it never has the 104 the two comparisons tell apart."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (length >= sizeof(address.sun_path)) { return ENAMETOOLONG; }",
+			"original": "ENAMETOOLONG",
+			"replacement": "0",
+			"reason": "Never returned: the path always has 43 characters, and the address holds 104."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "memcpy(address.sun_path, event->path, length + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The byte copied more follows the end of the path: calloc left it 0, as it is in the address, and both arrays hold it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (event == NULL || event->close_error != 0 || event->consumed) { return -1; }",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A closing that failed left both descriptors at -1, or the accepted one, which is then the one answered; so did a consumed channel. The answer is -1 without the test.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (elapsed < 0 || elapsed >= (int64_t)budget * 1000000LL) { return ETIMEDOUT; }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A time of exactly the budget is « budget » whole milliseconds spent, which the test two lines below refuses with the same error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "if (elapsed < 0 || elapsed >= (int64_t)budget * 1000000LL) { return ETIMEDOUT; }",
+			"original": "1000000LL",
+			"replacement": "1000001LL",
+			"reason": "The times between the two limits are at least « budget » milliseconds spent, which the test two lines below refuses with the same error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "uid_t uid = (uid_t)-1; gid_t gid = (gid_t)-1; pid_t pid = -1;",
+			"original": "-",
+			"replacement": "",
+			"reason": "The user is compared only once getpeereid succeeded, and it has then written it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "uid_t uid = (uid_t)-1; gid_t gid = (gid_t)-1; pid_t pid = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The user is compared only once getpeereid succeeded: neither the last nor the last but one number is ever read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "uid_t uid = (uid_t)-1; gid_t gid = (gid_t)-1; pid_t pid = -1;",
+			"original": "-",
+			"replacement": "",
+			"reason": "The group is compared only once getpeereid succeeded, and it has then written it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "uid_t uid = (uid_t)-1; gid_t gid = (gid_t)-1; pid_t pid = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The group is compared only once getpeereid succeeded: neither the last nor the last but one number is ever read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "uid_t uid = (uid_t)-1; gid_t gid = (gid_t)-1; pid_t pid = -1;",
+			"original": "-",
+			"replacement": "",
+			"reason": "The process is compared only once getsockopt succeeded, which wrote it; and 1 is launchd, never a child of the launcher.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "uid_t uid = (uid_t)-1; gid_t gid = (gid_t)-1; pid_t pid = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The process is compared only once getsockopt succeeded, which wrote it; and no child has a negative number, -2 no more than -1.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "ergopti_listener_identity actual = {0};",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The check of the image empties this identity before anything else and fills all of it when it succeeds; it is not read otherwise."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "size = sizeof(pid); pid = -1;",
+			"original": "size = sizeof(pid)",
+			"replacement": "",
+			"reason": "The test above returned unless the first answer had left « size » at the size of a process number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "size = sizeof(pid); pid = -1;",
+			"original": "-",
+			"replacement": "",
+			"reason": "No child of the launcher is process 1, launchd: were the number left as it is, it would be refused as -1 is."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "size = sizeof(pid); pid = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No child has a negative number: were the number left as it is, -2 would be refused as -1 is."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "uint32_t current = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "event_remaining writes the time left before it answers 0, and any other answer returns before it is read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "return errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK ? 0 : -event_error();",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "EWOULDBLOCK is EAGAIN on macOS (sys/errno.h), as on Linux: both sides of the operator are the same question about the accepting.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "return errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK ? 0 : -event_error();",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "EWOULDBLOCK is EAGAIN on macOS (sys/errno.h), as on Linux: both sides of the operator are the same question about the reading.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "event->directory_removed = true;",
+			"original": "event->directory_removed = true",
+			"replacement": "",
+			"reason": "Once the folder is gone the channel is freed, or a failed closing makes every later retirement return before this is read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+			"source": "event->directory_removed = true;",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Never read again: the channel is then freed, or a failed closing makes every later retirement return before the folder is asked about."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "|| !owner->identity_valid || owner->leader <= 0) {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A running owner has its monitor and its identity: the start refuses one without, and only a retired owner, refused earlier in this test, loses its monitor.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "return (left > right) - (left < right);",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two differ only for equal numbers, and the kernel lists each process once. A number listed twice still ends beside itself, where it is refused: the sort compares two places, never one with itself."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "return (left > right) - (left < right);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two differ only for equal numbers: a list without doubles is sorted alike, and a double still ends beside itself, where it is refused."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "*nonlive = false;",
+			"original": "*nonlive = false",
+			"replacement": "",
+			"reason": "The only caller, the poll, gives a value that is false already."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "size_t first_count = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "program_group_list writes the first count before it answers 0, and any other answer returns before it is read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "if (info.pbi_pgid != (uint32_t)owner->leader) { return EAGAIN; }",
+			"original": "EAGAIN",
+			"replacement": "0",
+			"reason": "The poll ends the same way on EAGAIN and on 0 with « nonlive » false: a first member of another group settles nothing and is no error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "size_t second_count = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "program_group_list writes the second count before it answers 0, and any other answer returns before it is read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "if (first_count != second_count) { return EAGAIN; }",
+			"original": "EAGAIN",
+			"replacement": "0",
+			"reason": "The poll ends the same way on EAGAIN and on 0 with « nonlive » false: two lists of different lengths settle nothing and are no error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "if (owner->first_pids[index] != owner->second_pids[index]) { return EAGAIN; }",
+			"original": "EAGAIN",
+			"replacement": "0",
+			"reason": "The poll ends the same way on EAGAIN and on 0 with « nonlive » false: a member replaced between the lists settles nothing and is no error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "return EAGAIN;",
+			"original": "EAGAIN",
+			"replacement": "0",
+			"reason": "The poll ends the same way on EAGAIN and on 0 with « nonlive » false: a member changed between the two looks settles nothing and is no error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "if (owner->retired) { return EINVAL; }",
+			"original": "owner->retired",
+			"replacement": "0",
+			"reason": "Its two callers, the cancellation and the poll, return at their first line for a retired owner."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "if (owner->retired) { return EINVAL; }",
+			"original": "EINVAL",
+			"replacement": "0",
+			"reason": "Never returned: the cancellation and the poll, its two callers, return at their first line for a retired owner."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "owner->monitor = -1;",
+			"original": "owner->monitor = -1",
+			"replacement": "",
+			"reason": "The owner is freed after a good closing; after a failed one « monitor_close_refused » returns before the number is read again, and a retired owner gives no identity.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "owner->monitor = -1;",
+			"original": "-",
+			"replacement": "",
+			"reason": "The number is not read again: a good closing frees the owner, a failed one makes « monitor_close_refused » return first, and a retired owner is refused by every other function.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "owner->monitor = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A closed monitor is any negative number, and this one is not even read again: the owner is freed, or « monitor_close_refused » returns first.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "ergopti_owned_program *owner = calloc(1, sizeof(*owner));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The second owner is never touched, and free() gives both back.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "owner->monitor = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The monitor of a plain program is only asked whether it is negative.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "error = tty_descriptor < 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No caller gives terminal 0: it is -1 for none, or above the standard descriptors."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "error = tty_descriptor < 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No caller gives terminal 0: it is -1 for none, or above the standard descriptors, so both limits part them alike."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "if (error == 0 && source_descriptor >= 0) {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "No caller gives source 0: it is -1 for none, or above descriptor 3."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "if (error == 0 && source_descriptor >= 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No caller gives source 0: it is -1 for none, or above descriptor 3, so both limits part them alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "return program_prepare(executable, arguments, environment, -1, -1, owner_out);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A plain program has no terminal: any negative number says so.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "return program_prepare(executable, arguments, environment, -1, -1, owner_out);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A plain program has no source: any negative number says so.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "return program_prepare(executable, arguments, environment, tty_descriptor, -1, owner_out);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A program with a terminal has no source: any negative number says so."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "ergopti_owned_program *owner = calloc(1, sizeof(*owner));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The second owner of a query is never touched, and free() gives both back.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "owner->monitor = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The monitor of a query is only asked whether it is negative.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "ergopti_owned_program *owner = calloc(1, sizeof(*owner));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The second owner of a stream is never touched, and free() gives both back.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "owner->monitor = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The monitor of a stream is only asked whether it is negative.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "if (error != 0) { owner->error_code = error; }",
+			"original": "error != 0",
+			"replacement": "1",
+			"reason": "The error of the owner was set to 0 a few lines above in the same poll: writing 0 there changes nothing.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "bool nonlive = false;",
+			"original": "false",
+			"replacement": "true",
+			"reason": "program_group_nonlive writes false there before anything else."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+			"source": "int status = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The status is read only when waitpid answered the child's number, and it has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
+			"source": "if (elapsed < 0 || elapsed >= (int64_t)budget * 1000000LL) { return ETIMEDOUT; }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A time of exactly the budget is « budget » whole milliseconds spent, which the test two lines below refuses with the same error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
+			"source": "if (elapsed < 0 || elapsed >= (int64_t)budget * 1000000LL) { return ETIMEDOUT; }",
+			"original": "1000000LL",
+			"replacement": "1000001LL",
+			"reason": "The times between the two limits are at least « budget » milliseconds spent, which the test two lines below refuses with the same error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
+			"source": "uint32_t remaining = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "For a suspended child, image_remaining writes the time left before it answers 0, and any other answer returns before it is read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
+			"source": "ergopti_listener_identity mapped = {0};",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The witness of a suspended image empties this identity before anything else and fills all of it when it succeeds; it is not read otherwise.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
+			"source": "if (before.st_dev != after.st_dev || before.st_ino != after.st_ino || before.st_size != after.st_size",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "For a suspended child, both looks were compared with the device and the file asked for: they agree on both, since a macOS device number has the 32 bits compared (dev_t).",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
+			"source": "uint32_t remaining = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "For a running child, image_remaining writes the time left before it answers 0, and any other answer returns before it is read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
+			"source": "ergopti_listener_identity mapped = {0};",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The witness of a running image empties this identity before anything else and fills all of it when it succeeds; it is not read otherwise.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
+			"source": "if (before.st_dev != after.st_dev || before.st_ino != after.st_ino || before.st_size != after.st_size",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "For a running child, both looks were compared with the device and the file asked for: they agree on both, since a macOS device number has the 32 bits compared (dev_t).",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "memset(&before, 0, sizeof(before));",
+			"original": "memset(&before, 0, sizeof(before))",
+			"replacement": "",
+			"reason": "The first facts of the socket are read only when proc_pidfdinfo wrote the whole structure: any other size returns before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "memset(&before, 0, sizeof(before));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What fills the first facts of the socket is never read: a whole answer overwrites it, any other returns before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "memset(&after, 0, sizeof(after));",
+			"original": "memset(&after, 0, sizeof(after))",
+			"replacement": "",
+			"reason": "The second facts of the socket are read only when proc_pidfdinfo wrote the whole structure: any other size returns before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "memset(&after, 0, sizeof(after));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What fills the second facts of the socket is never read: a whole answer overwrites it, any other returns before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "memset(&before, 0, sizeof(before)); memset(&after, 0, sizeof(after));",
+			"original": "memset(&before, 0, sizeof(before))",
+			"replacement": "",
+			"reason": "The first facts of this process are read only when proc_pidinfo wrote the whole structure: any other size returns before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "memset(&before, 0, sizeof(before)); memset(&after, 0, sizeof(after));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What fills the first facts of this process is never read: a whole answer overwrites it, any other returns before.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "memset(&before, 0, sizeof(before)); memset(&after, 0, sizeof(after));",
+			"original": "memset(&after, 0, sizeof(after))",
+			"replacement": "",
+			"reason": "The second facts of this process are read only when proc_pidinfo wrote the whole structure: any other size returns before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "memset(&before, 0, sizeof(before)); memset(&after, 0, sizeof(after));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What fills the second facts of this process is never read: a whole answer overwrites it, any other returns before.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "uint32_t initial = 0, final = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "csops answers 0 only after writing the first status, and any other answer returns before it is read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "uint32_t initial = 0, final = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "csops answers 0 only after writing the last status, and any other answer returns before it is read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "uid_t uid=0;gid_t gid=0;pid_t peer=0;socklen_t size=sizeof(peer);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first user is read only once getpeereid succeeded, and it has then written it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "uid_t uid=0;gid_t gid=0;pid_t peer=0;socklen_t size=sizeof(peer);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first group is read only once getpeereid succeeded, and it has then written it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "uid_t uid=0;gid_t gid=0;pid_t peer=0;socklen_t size=sizeof(peer);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first process is read only once getsockopt succeeded, which wrote it; and 1 would be refused as 0 is.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "struct proc_bsdinfo first={0},last={0};",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first facts of the peer are read only when proc_pidinfo wrote the whole structure; the field changed here is not even read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "struct proc_bsdinfo first={0},last={0};",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The last facts of the peer are read only when proc_pidinfo wrote the whole structure; the field changed here is not even read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "uid_t fresh_uid=0;gid_t fresh_gid=0;pid_t fresh_peer=0;size=sizeof(fresh_peer);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The second user is read only once getpeereid succeeded, and it has then written it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "uid_t fresh_uid=0;gid_t fresh_gid=0;pid_t fresh_peer=0;size=sizeof(fresh_peer);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The second group is read only once getpeereid succeeded, and it has then written it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "uid_t fresh_uid=0;gid_t fresh_gid=0;pid_t fresh_peer=0;size=sizeof(fresh_peer);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The second process is read only once getsockopt succeeded, and it has then written it.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+			"source": "uid_t fresh_uid=0;gid_t fresh_gid=0;pid_t fresh_peer=0;size=sizeof(fresh_peer);",
+			"original": "size=sizeof(fresh_peer)",
+			"replacement": "",
+			"reason": "The first test returned unless « size » was still the size of a process number, the type of both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+			"source": "ergopti_listener_identity found, only = {0};",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The only listener is read when one was counted, and counting it wrote the whole identity."
+		}
+	]
+}
