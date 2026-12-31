@@ -21,7 +21,7 @@ $fixtures = $FixtureRoot
 $receipts = [IO.File]::ReadAllText([IO.Path]::Combine($fixtures, 'receipts.json')) | ConvertFrom-Json
 $payloads = [IO.File]::ReadAllText([IO.Path]::Combine($fixtures, 'payloads.json')) | ConvertFrom-Json
 $token = [Guid]::NewGuid().ToString('N')
-# The evidence folder stands for the Ergopti root: a direct LocalApplicationData
+# The evidence folder stands for the app's root: a direct LocalApplicationData
 # child holding the protected managed root.
 $evidencePath = [IO.Path]::Combine([Environment]::GetFolderPath('LocalApplicationData'), 'ergopti-ollama-test-' + $token)
 $rootPath = [IO.Path]::Combine($evidencePath, 'ollama')

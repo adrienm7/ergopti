@@ -72,7 +72,7 @@ final class PhysicalPage {
 				name = Roles.KEY_NAMES[i];
 			ui.link(
 				name,
-				Roles.said(ui.prefs, id),
+				Roles.said(ui.a, id),
 				"",
 				window(
 					ui,
@@ -145,7 +145,7 @@ final class PhysicalPage {
 	}
 
 	private static void role(Ui w, String id) {
-		w.choice("Tapée", "", Roles.tapKey(id), Roles.TAPS, Roles.TAP_NAMES, Roles.advised(id, false), null);
+		ActionPick.line(w, "Tapée", Roles.TAPS, Roles.TAP_NAMES, Roles.advised(id, false), Roles.tapKey(id), null);
 		w.choice("Maintenue", "", Roles.holdKey(id), Roles.HOLDS, Roles.HOLD_NAMES, Roles.advised(id, true), null);
 		String[] taps = { "Tapée deux fois", "Tapée trois fois" },
 			holds = { "Maintenue après une tape", "Maintenue après deux tapes" };
@@ -161,7 +161,9 @@ final class PhysicalPage {
 
 	private static void again(Ui w, String name, String id, int press, boolean hold, String[] ids, String[] names) {
 		String usual = Roles.shownAgain(w.prefs, id, press, hold);
-		w.choice(name, "", Roles.againKey(id, press, hold), ids, names, usual, null);
+		String key = Roles.againKey(id, press, hold);
+		if (hold) w.choice(name, "", key, ids, names, usual, null);
+		else ActionPick.line(w, name, ids, names, usual, key, null);
 	}
 
 	/** The page of Android where a keyboard takes one of the layouts given to it. */

@@ -10,6 +10,7 @@
 --- Methods of the engine.
 --- ==============================================================================
 
+local Homophones = require("dictionary.engine.words.homophones")
 local Letters = require("dictionary.engine.words.data.letters")
 local Place = require("dictionary.engine.words.place")
 local U = require("dictionary.engine.words.util")
@@ -26,8 +27,18 @@ function M:set_grammar(on)
 	self.grammar = on
 end
 
---- Whether a word may be a verb that disagrees with its subject, before the words around are weighed: a question a
---- computer asks of the word before the last one at each end of word, which must cost next to nothing.
+--- Whether the language names words that are mixed up with this one, or the words before allow another ending of it.
+local function has_alike(self, vocabulary, context, typed)
+	local homophones = self.homophones
+	if #homophones:mixed(vocabulary, typed).list > 0 then return true end
+	for _, group in ipairs(Homophones.RULES) do
+		if #homophones:after(context, group, vocabulary, typed).list > 0 then return true end
+	end
+	return false
+end
+
+--- Whether a word may disagree with the words around it, before they are weighed: a question a computer asks of the
+--- word before the last one at each end of word, which must cost next to nothing.
 --- @param context table The context of that word.
 --- @param next_word string The word after it, in lower case.
 --- @return boolean
@@ -35,11 +46,46 @@ function M:could_agree(context, next_word)
 	local typed = self.letters:to_lower(context.typed)
 	if not self.grammar or typed == nil then return false end
 	for _, vocabulary in ipairs(self.languages) do
-		if vocabulary:place_of(typed) >= 0 and self.conjugations:agreeing(vocabulary, context, typed, next_word) then
+		if vocabulary:place_of(typed) >= 0 and (has_alike(self, vocabulary, context, typed)
+			or self.conjugations:agreeing(vocabulary, context, typed, next_word)) then
 			return true
 		end
 	end
 	return false
+end
+
+--- Whether the language names two words as mixed up: « a » and « à » tell nothing of a person.
+local function is_mixed(self, typed, other)
+	local letters = self.letters
+	local lower, given = letters:to_lower(typed), letters:to_lower(other)
+	for _, vocabulary in ipairs(self.languages) do
+		if given ~= nil and self.homophones:mixed(vocabulary, lower).has[given] then return true end
+	end
+	return false
+end
+
+--- Whether a word may stand between a subject and its verb.
+local function is_between(self, word)
+	local lower = self.letters:to_lower(word)
+	for _, vocabulary in ipairs(self.languages) do
+		if lower ~= nil and self.conjugations:is_between(vocabulary, lower) then return true end
+	end
+	return false
+end
+
+--- Whether the form that agrees is what a word becomes, and not what the words around alone say of it.
+--- @param typed string The word, as typed.
+--- @param alone table|nil What the words around say.
+--- @param agreed table|nil What agreeing() answers.
+--- @return boolean
+function M:is_agreed(typed, alone, agreed)
+	if agreed == nil then return false end
+	if alone == nil then return true end
+	-- « on es voit » is « les », that stands before the verb.
+	if is_between(self, alone.text) then return false end
+	if agreed.is_sure or (alone.kind == U.ACCENT and not is_mixed(self, typed, alone.text)) then return true end
+	-- « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
+	return agreed.text == self.letters:to_lower(alone.text)
 end
 
 --- The form of a verb that agrees with its subject (« tu a » is « tu as »), when it is likelier there.
@@ -54,17 +100,17 @@ function M:agreeing(context, next_word, beyond, strength)
 	local best, most = nil, NEVER
 	for _, vocabulary in ipairs(self.languages) do
 		local own = vocabulary:place_of(typed)
-		local form = nil
-		if own >= 0 then form = self.conjugations:agreeing(vocabulary, context, typed, next_word) end
-		if form ~= nil then
+		local agreement = nil
+		if own >= 0 then agreement = self.conjugations:agreeing(vocabulary, context, typed, next_word) end
+		if agreement ~= nil then
 			local place = Place.judged(self, vocabulary, context, self.user:after(context.second), next_word)
 			if beyond ~= nil then place:reaching(beyond) end
 			if self:is_listed(typed) then place:for_anyone() end
-			local word = vocabulary:place_of(form)
+			local word = vocabulary:place_of(agreement.form)
 			local gained = place:score(word) - place:score(own)
-			if gained >= self:margin(vocabulary, "conjugated", strength) and gained > most then
+			if gained >= self:margin(vocabulary, agreement.reason, strength) and gained > most then
 				most = gained
-				best = { text = vocabulary:shown_of(word), kind = U.GRAMMAR }
+				best = { text = vocabulary:shown_of(word), kind = U.GRAMMAR, is_sure = agreement.is_sure }
 			end
 		end
 	end

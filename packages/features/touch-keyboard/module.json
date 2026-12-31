@@ -2,17 +2,21 @@
 	"schema": 1,
 	"name": "touch-keyboard",
 	"kind": "package",
-	"description": "What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
+	"description": "What the phone keyboards share: the emojis and their search words, the shapes, colors and themes of the keyboard, and its settings. The computers use its emojis.",
 	"entry": "catalog/common/emoji/list.txt",
 	"test": "npm run test:touch-keyboard-data",
 	"platforms": {
-		"windows": "The computers type on real keys; their emoji and settings windows do not read this data yet.",
-		"macos": "The computers type on real keys; their emoji and settings windows do not read this data yet.",
-		"linux": "The computers type on real keys; their emoji and settings windows do not read this data yet.",
+		"windows": true,
+		"macos": true,
+		"linux": true,
 		"android": true,
 		"web": "The site shows the phone keyboard in pictures only; its own keyboard is keyboard-web."
 	},
 	"where": [
+		{
+			"task": "Change how a search ranks the emojis",
+			"path": "src/common/emoji_catalogue.js"
+		},
 		{
 			"task": "Update the emojis and their search words",
 			"path": "catalog/common/emoji/list.txt"
@@ -48,6 +52,10 @@
 		{
 			"task": "Add a setting to the phone keyboards or change its default",
 			"path": "catalog/common/settings/pages.json"
+		},
+		{
+			"task": "Change what a ready-made profile of the phone keyboards sets",
+			"path": "catalog/common/settings/profiles.json"
 		}
 	]
 }

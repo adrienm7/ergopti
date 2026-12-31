@@ -95,7 +95,7 @@ helpers.describe("Engine.stop(): contract", function()
 
 	-- pointer-actions: a scroll bound to the three-finger gesture that armed the
 	-- blocker is posted while those fingers are still down.
-	helpers.it("swallows the fingers' scroll but passes Ergopti's own turn of the wheel (pointer-actions)", function()
+	helpers.it("swallows the fingers' scroll but passes the app's own turn of the wheel (pointer-actions)", function()
 		package.loaded["diagnostics.adapters.event_provenance"] = nil
 		package.loaded["platform.input.synthetic_input"] = nil
 		local Engine = load_engine()

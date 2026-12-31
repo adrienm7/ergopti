@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.keyboard.regeneration_fixture")
 
---- Runs a regeneration that waits for the processes of Ergopti's own runtime.
+--- Runs a regeneration that waits for the processes of the app's own runtime.
 --- @param body function Receives (remap, peers_ready, starts, calls).
 local function with_waiting_peers(body)
 	Fixture.with_remap(nil, function(remap, calls, ports)

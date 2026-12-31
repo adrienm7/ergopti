@@ -50,7 +50,6 @@
 		"wordSign"
 	],
 	"ios": [
-		"apartOpen",
 		"apart_flatOpen",
 		"back",
 		"before",
@@ -68,7 +67,6 @@
 		"pickFilter",
 		"pickOrder",
 		"shape",
-		"slideBack",
 		"split",
 		"split_gap",
 		"stand",

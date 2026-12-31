@@ -23,6 +23,7 @@ const os = require('node:os');
 const path = require('node:path');
 const Handoff = require('../ci/release/managed-ollama-handoff.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { API_PAGE_SIZE } = require('../ci/runner/github-api-page.cjs');
 const { assertSilentImport } = require('./lib/silent-import.cjs');
 const { CONTRACT, sha256, producerTree } = require('./fixtures/ollama-producer-tree.cjs');
 
@@ -248,14 +249,14 @@ async function aListingIsReadWhole() {
 	const pages = (rows) => async (route) => {
 		routes.push(route);
 		const page = Number(route.match(/&?page=(\d+)$/)[1]);
-		return { jobs: rows.slice((page - 1) * 50, page * 50) };
+		return { jobs: rows.slice((page - 1) * 30, page * 30) };
 	};
-	const rows = Array.from({ length: 51 }, (_, id) => ({ id }));
-	assert.equal((await Handoff.listAll('/r', 'jobs', pages(rows))).length, 51);
-	assert.deepEqual(routes, ['/r?per_page=50&page=1', '/r?per_page=50&page=2']);
+	const rows = Array.from({ length: 31 }, (_, id) => ({ id }));
+	assert.equal((await Handoff.listAll('/r', 'jobs', pages(rows))).length, 31);
+	assert.deepEqual(routes, ['/r?per_page=30&page=1', '/r?per_page=30&page=2']);
 	routes.length = 0;
 	await Handoff.listAll('/r?filter=latest', 'jobs', pages([]));
-	assert.deepEqual(routes, ['/r?filter=latest&per_page=50&page=1']);
+	assert.deepEqual(routes, ['/r?filter=latest&per_page=30&page=1']);
 	routes.length = 0;
 	await assert.rejects(
 		Handoff.listAll('/r', 'jobs', pages([{ id: 1 }, { id: 1 }])),
@@ -354,8 +355,8 @@ function theReceiverDownloadsAndInstalls() {
 	const fetched = done.calls.filter(([kind]) => kind === 'fetch').map(([, url]) => url);
 	const run = 'https://api.invalid/repos/o/r/actions/runs/42';
 	assert.deepEqual(fetched.slice(0, 2), [
-		`${run}/jobs?filter=latest&per_page=50&page=1`,
-		`${run}/artifacts?per_page=50&page=1`
+		`${run}/jobs?filter=latest&per_page=30&page=1`,
+		`${run}/artifacts?per_page=30&page=1`
 	]);
 	assert.deepEqual(
 		done.calls.filter(([kind]) => kind === 'pause'),
@@ -401,6 +402,25 @@ function theReceiverRefuses() {
 	);
 	const late = command(['receive', path.join(scratch(), 'h')], { step: 46 * 60000, env });
 	failed(late, /The managed Ollama build handoff never arrived/);
+	// A cell whose toolchain step never ran asks GitHub what stopped it, and downloads nothing.
+	const cell = { name: Handoff.qualifierJobSuffix('amd64'), id: 1 };
+	const stopped = { ...cell, steps: [{ name: 'Keep the evidence', conclusion: 'failure' }] };
+	for (const [jobs, cause] of [
+		[[stopped], /ERGOPTI_OLLAMA_ASSET not set: .*first step that failed is « Keep the evidence »/],
+		[[cell], /ERGOPTI_OLLAMA_ASSET not set: .*GitHub lists no failed step before this one\./],
+		[[], /ERGOPTI_OLLAMA_ASSET not set: .*GitHub lists no failed step before this one\./]
+	]) {
+		const unset = { ...env, ERGOPTI_OLLAMA_ASSET: '' };
+		const done = command(['receive', path.join(scratch(), 'h')], {
+			listings: [{ jobs }],
+			env: unset
+		});
+		failed(done, cause);
+		assert.deepEqual(
+			done.calls.map(([kind, url]) => [kind, url.split('?')[0]]),
+			[['fetch', 'https://api.invalid/repos/o/r/actions/runs/42/jobs']]
+		);
+	}
 	assert.deepEqual(
 		late.calls.filter(([kind]) => kind === 'pause'),
 		[]
@@ -415,9 +435,40 @@ function theReceiverRefuses() {
 	const extra = command(['seal', path.join(root, 'handoff'), 'more'], { env: environment });
 	failed(extra, /^\[FAIL\] managed Ollama handoff: /);
 	assert.ok(!fs.existsSync(path.join(root, 'handoff')), 'nothing is sealed');
-	for (const args of [['seal'], ['receive', 'a', 'b'], ['other', 'a']])
-		failed(command(args), /^\[FAIL\] managed Ollama handoff: /);
+	failed(command(['seal']), /^\[FAIL\] managed Ollama handoff: /);
+	// The command line itself is refused, on a cell that holds every path.
+	failed(command(['receive', 'a', 'b'], { env }), /3 !== 2/);
+	failed(command(['other', 'a'], { env }), /'other' !== 'receive'/);
 	assertSilentImport(SCRIPT);
+}
+
+/** A cell whose toolchain step never ran is named before any handoff is looked for. */
+function aCellWithoutItsToolchainIsNamed() {
+	const directory = path.join(scratch(), 'h');
+	const env = { ...producerTree(scratch(), CONTEXT), ERGOPTI_OLLAMA_ASSET: '' };
+	const jobs = [producer()];
+	const done = command(['receive', directory], {
+		listings: [{ jobs, artifacts: [artifact(2)] }],
+		env
+	});
+	assert.equal(done.status, 1, done.stdout);
+	assert.match(done.stderr, /ERGOPTI_OLLAMA_ASSET not set: the toolchain step of this cell/);
+	// It asks for the cells of its own run, and downloads nothing.
+	const listing = `/repos/o/r/actions/runs/42/jobs?filter=latest&per_page=${API_PAGE_SIZE}&page=1`;
+	assert.deepEqual(done.calls, [['fetch', 'https://api.invalid' + listing]]);
+	// The step that failed in the cell of its own processor is the one named.
+	const qualifier = { status: 'completed', conclusion: 'failure', run_attempt: 2 };
+	const cell = (architecture, name) => ({
+		...qualifier,
+		id: architecture,
+		name: `x / ${Handoff.qualifierJobSuffix(architecture)}`,
+		steps: [{ name, conclusion: 'failure' }]
+	});
+	const named = command(['receive', directory], {
+		listings: [{ jobs: [cell('arm64', 'the other'), cell('amd64', 'the upload')] }],
+		env
+	});
+	assert.match(named.stderr, /The first step that failed is « the upload »/);
 }
 
 process.exitCode = 1;
@@ -432,6 +483,7 @@ process.exitCode = 1;
 	theProducerSeals();
 	theReceiverDownloadsAndInstalls();
 	theReceiverRefuses();
+	aCellWithoutItsToolchainIsNamed();
 	console.log('PASS managed Ollama handoff: its commands, its download and its refusals');
 	process.exitCode = 0;
 })()

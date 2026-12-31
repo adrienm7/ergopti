@@ -42,6 +42,15 @@ actions[#actions + 1] = { id = "layer", label = "Navigation", karabiner_to = {
 	{ set_variable = { name = "layer_active", value = 1 } },
 }, karabiner_to_after_key_up = { { set_variable = { name = "layer_active", value = 0 } } } }
 
+--- The actions of the corpus's dances, for a suite that lays them over the shipped
+--- ones: an emission names its slot, whatever else the rule file holds.
+M.ACTIONS = {}
+for _, action in ipairs(actions) do
+	if action.id:match("^tap_%d$") or action.id:match("^hold_%d$") or action.id == "copy" or action.id == "cut" then
+		M.ACTIONS[#M.ACTIONS + 1] = action
+	end
+end
+
 local function key_def(key)
 	return { id = key, label = key, from = { key_code = key, modifiers = { optional = { "any" } } } }
 end

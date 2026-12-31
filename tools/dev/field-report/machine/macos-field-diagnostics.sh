@@ -8,13 +8,13 @@
 # report so a failure the logs cannot explain still has its context: the
 # 2026-11-15 report counted keys three times, typed one extra byte, spent
 # 785 ms of idle CPU no timer explained and could not say whether a second
-# Ergopti (release and developer app) or a full Karabiner-Elements ran beside
+# Ergoptia (release and developer app) or a full Karabiner-Elements ran beside
 # the driver. Each function prints raw evidence plus machine-readable lines
 # "fact<TAB><type><TAB>key=value..." that tools/dev/field-report/field-report-facts.py
 # turns into env.json, which the analysis reads.
 #
 # FEATURES & RATIONALE:
-# 1. Instances: every Ergopti launcher, embedded Hammerspoon and owned
+# 1. Instances: every Ergoptia launcher, embedded Hammerspoon and owned
 #    runtime helper with its path, version, bundle id, team, start time,
 #    parent, cumulative CPU and memory, at each phase and by the sampler.
 # 2. Other remappers, text expanders and event-tap users (Karabiner-Elements
@@ -24,7 +24,7 @@
 #    terminal may read them (never written), the keyboards and input sources.
 # 3. The idle CPU of each driver process over a quiet window, with a `sample`
 #    of the embedded Hammerspoon when it spends more than the idle budget.
-# 4. The unified log of Ergopti's processes, tccd and launchd since the run
+# 4. The unified log of Ergoptia's processes, tccd and launchd since the run
 #    started, the launchd jobs, the app folders, the installer log lines and
 #    the day's crash reports of the helpers.
 # 5. Never printed: an address, a serial number, a Bluetooth address, typed
@@ -116,7 +116,7 @@ field_mac_instances() {
 }
 
 # Prints the other remappers, text expanders and event-tap users, with
-# Karabiner-Elements in detail: version, its processes beside Ergopti's own
+# Karabiner-Elements in detail: version, its processes beside Ergoptia's own
 # runtime, the devices it grabs and a summary of its configuration.
 # $1: clone root (for the summary helper).
 field_mac_remappers() {
@@ -125,7 +125,7 @@ field_mac_remappers() {
 	[ -d "${FIELD_KARABINER_APP}" ] && version="$(field_plist_value "${FIELD_KARABINER_APP}" CFBundleShortVersionString)"
 	core="$(pgrep -f "org.pqrs/Karabiner-Elements/Karabiner-Core-Service" 2>/dev/null | wc -l | tr -d ' ')"
 	owned="$(pgrep -f "${FIELD_OWNED_RUNTIME_DIR}" 2>/dev/null | wc -l | tr -d ' ')"
-	# Without Ergopti's own runtime, Karabiner-Elements is the driver's backend.
+	# Without Ergoptia's own runtime, Karabiner-Elements is the driver's backend.
 	conflict=no
 	if [ -e "/Library/LaunchDaemons/${ERGOPTI_SERVICE_LABEL_MACOS_CORE}.plist" ] || [ "${owned}" -gt 0 ]; then
 		[ "${core}" -gt 0 ] && conflict=yes
@@ -197,7 +197,7 @@ field_mac_permissions() {
 				"detail=the terminal has no Full Disk Access, so the ${label} TCC database is unreadable"
 			continue
 		fi
-		[ -n "${rows}" ] || { echo "no Ergopti, Hammerspoon or Karabiner entry"; continue; }
+		[ -n "${rows}" ] || { echo "no Ergoptia, Hammerspoon or Karabiner entry"; continue; }
 		printf '%s\n' "${rows}" | while IFS='|' read -r service client value; do
 			case "${value}" in 2) state=granted ;; 3) state=limited ;; 0) state=denied ;; *) state="value_${value}" ;; esac
 			echo "${service} ${client}: ${state}"
@@ -295,10 +295,10 @@ field_mac_idle_cpu() {
 	fi
 }
 
-# Prints the unified log of Ergopti's processes since the run started: their
-# errors and faults, every message of Ergopti's own subsystems, tccd's
-# decisions about Ergopti, Hammerspoon or Karabiner, and launchd's lines about
-# Ergopti's jobs. Hammerspoon's ordinary messages stay out: they can carry the
+# Prints the unified log of Ergoptia's processes since the run started: their
+# errors and faults, every message of Ergoptia's own subsystems, tccd's
+# decisions about Ergoptia, Hammerspoon or Karabiner, and launchd's lines about
+# Ergoptia's jobs. Hammerspoon's ordinary messages stay out: they can carry the
 # console's text. $1: start epoch.
 field_mac_unified_log() {
 	local start
@@ -307,8 +307,8 @@ field_mac_unified_log() {
 		| tail -n 3000
 }
 
-# Prints the state, pid and last exit of Ergopti's launchd jobs and the
-# launchd entries of Ergopti, Hammerspoon and Karabiner.
+# Prints the state, pid and last exit of Ergoptia's launchd jobs and the
+# launchd entries of Ergoptia, Hammerspoon and Karabiner.
 field_mac_services() {
 	local label domain
 	for label in "${ERGOPTI_SERVICE_LABEL_MACOS_CORE}" "${ERGOPTI_SERVICE_LABEL_MACOS_VIRTUAL_HID}" \
@@ -320,11 +320,11 @@ field_mac_services() {
 			fi
 		done
 	done
-	echo "== launchctl list (Ergopti, Hammerspoon, Karabiner)"
+	echo "== launchctl list (Ergoptia, Hammerspoon, Karabiner)"
 	launchctl list 2>/dev/null | grep -iE "ergopti|hammerspoon|pqrs" || echo "none"
 }
 
-# Prints the owner, mode and size of Ergopti's folders (no content).
+# Prints the owner, mode and size of Ergoptia's folders (no content).
 field_mac_app_folders() {
 	local dir
 	# The application folders carry the bundle's name (its file stem).
@@ -337,6 +337,6 @@ field_mac_app_folders() {
 			echo "absent: ${dir}"
 		fi
 	done
-	echo "== installer log lines (pkg installs of Ergopti)"
+	echo "== installer log lines (pkg installs of Ergoptia)"
 	grep -iE "ergoptiplus" /var/log/install.log 2>/dev/null | tail -n 80 || echo "none readable"
 }

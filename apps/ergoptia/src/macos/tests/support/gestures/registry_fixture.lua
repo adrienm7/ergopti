@@ -28,7 +28,7 @@ local LAZY = {
 	"gestures.engine.user_actions", "hotstrings.engine.expander",
 	"hotstrings.engine.expander.control_sentinels", "hotstrings.ui.hotstring_palette", "hs.spaces",
 	"keyboard.adapters.karabiner.ke_variables", "keyboard.adapters.karabiner.lease_controller",
-	"keyboard.engine", "keyboard.engine.runtime.watchers",
+	"keyboard.engine", "keyboard.engine.runtime.watchers", "keyboard.ui.emoji_picker",
 	"menu.engine.item_ref", "menu.engine.manifest_menu", "menu.ui.init",
 	"settings.engine.preferences.preferences",
 	"shortcuts.engine.actions.auto_click", "shortcuts.engine.actions.ocr_capture",

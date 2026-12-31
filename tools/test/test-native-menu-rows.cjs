@@ -290,7 +290,7 @@ function admittedMagicKeySourceMenuRetirement() {
 
 /**
  * The two Karabiner Configuration rows (remap_switch.lua) retired when
- * Ergopti's own runtime became the default. Their retirement is admitted only
+ * the app's own runtime became the default. Their retirement is admitted only
  * while no macOS UI source names the module and no compiled row carries their ids.
  * @param {object} manifest The compiled menu manifest.
  * @returns {Set<string>} The admitted retired source.

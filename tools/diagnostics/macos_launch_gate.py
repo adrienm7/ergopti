@@ -11,7 +11,7 @@ starts, then applies the same machine-checked verdict:
 1. the native launcher acknowledged the Lua logger configuration;
 2. launcher.log carries no FATAL line;
 3. the driver log appears in the configured logs folder (~/Library/Logs/
-   Ergopti, or LogsDirPath) with a completed startup marker and no ERROR line;
+   The app, or LogsDirPath) with a completed startup marker and no ERROR line;
 4. both exact processes are still alive after the observation window;
 5. a normal application Quit ends both processes within a bounded time.
 

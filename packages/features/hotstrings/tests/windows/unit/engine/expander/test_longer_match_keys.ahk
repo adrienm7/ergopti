@@ -87,6 +87,50 @@ _HLK_Contains() {
 }
 Test("longer hotstring: the ones that contain another (longer-hotstring)", _HLK_Contains)
 
+; The first hotstring that fires finds the text to search in already made, and a
+; change of the registry has it made again; no key waits for either.
+_HLK_Prepared() {
+	global HSE_RebuildInProgress, HSE_RegistryTransitionDepth
+	Saved := [HSE_RebuildInProgress, HSE_RegistryTransitionDepth], Calls := []
+	Arm(Fn, Ms) => Calls.Push(Fn.Name . " " . Ms)
+	try _HLK_With([[TimerArmOneShotMs, Arm]], Body)
+	finally HSE_RebuildInProgress := Saved[1], HSE_RegistryTransitionDepth := Saved[2]
+	Body() {
+		global HSE_RebuildInProgress, HSE_RegistryTransitionDepth, HSE_RegistryGeneration, _HSE_LongerIndex
+		HSE_RebuildInProgress := false, HSE_RegistryTransitionDepth := 0
+		_HLK_Register(_HLK_Spec("ab"), _HLK_Spec("abc"))
+		HSE_LongerIndexRefresh()
+		AssertSameText("", _HUI_Join(Calls), "the boot's own registrations ask for nothing")
+		HSE_LongerIndexArm()
+		AssertSameText("HSE_LongerIndexPrepare 1", _HUI_Join(Calls))
+		PreviousCritical := Critical("On")
+		try {
+			AssertTrue(HSE_LongerIndexPrepare() == true)
+			AssertTrue(A_IsCritical, "the hold of the caller is given back")
+		} finally Critical(PreviousCritical)
+		Index := _HSE_LongerIndex
+		AssertTrue(_HSE_LongerIndexCurrent() == Index, "the key that fires builds nothing")
+		AssertTrue(HSE_LongerIndexPrepare() == false && _HSE_LongerIndex == Index, "once is enough")
+		Calls.Length := 0, HSE_RegistryGeneration := 91
+		HSE_InvalidateRegistryProjection()
+		AssertSameText("HSE_LongerIndexPrepare 1", _HUI_Join(Calls), "a change asks for it again")
+		HSE_BeginRegistryTransition()
+		Calls.Length := 0
+		AssertTrue(HSE_LongerIndexPrepare() == false && _HSE_LongerIndex == Index, "not on half a registry")
+		AssertSameText("HSE_LongerIndexPrepare " . TimingsGet("hotstrings", "deferred_registration_gap_ms"), _HUI_Join(Calls))
+		Calls.Length := 0
+		HSE_EndRegistryTransition()
+		AssertSameText("HSE_LongerIndexPrepare 1", _HUI_Join(Calls))
+		AssertTrue(HSE_LongerIndexPrepare() == true && _HSE_LongerIndex.Generation == HSE_RegistryGeneration)
+		; A change during the build.
+		HSE_RegistryGeneration += 1
+		Kept := _HSE_LongerIndex, Old := { Generation: HSE_RegistryGeneration - 1 }
+		_HUI_With([[_HSE_LongerIndexBuild, () => Old]], () => AssertTrue(HSE_LongerIndexPrepare() == false && _HSE_LongerIndex == Kept, "never one that is out of date"))
+		AssertTrue(_HSE_LongerIndexBuild().Generation == HSE_RegistryGeneration)
+	}
+}
+Test("longer hotstring: the text they are searched in is ready before a key needs it (longer-hotstring)", _HLK_Prepared)
+
 _HLK_Possible() {
 	Asked := [], Allows := true
 	Allow(Raw, Spec, Typed) {

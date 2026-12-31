@@ -7,14 +7,14 @@
 --- launcher's own without the launcher environment, armed its keystats timers
 --- and kept writing to the shared log behind a blocking fatal dialog
 --- (hs-second-instance-2026-10-22). The same refusal path ran os.exit in any
---- Hammerspoon, so a user's own Hammerspoon pointed at Ergopti was quit
+--- Hammerspoon, so a user's own Hammerspoon pointed at the app was quit
 --- (hs-foreign-never-killed-2026-10-22).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local Admission = require("core.lifecycle.engine.reload.instance_admission")
 
-helpers.describe("instance admission: a stray Ergopti runtime is refused (hs-second-instance-2026-10-22)", function()
+helpers.describe("instance admission: a stray app runtime is refused (hs-second-instance-2026-10-22)", function()
 	helpers.it("admits only the launcher-managed embedded runtime", function()
 		helpers.assert_eq(Admission.decide("managed", true), Admission.ADMIT)
 	end)

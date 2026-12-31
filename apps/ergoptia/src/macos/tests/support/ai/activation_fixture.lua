@@ -522,7 +522,7 @@ local function build_fixture(backend, save_results, options)
 		runtime_available = function() return options.ollama_installed ~= false end,
 		is_task_running = function() return false end,
 		install_for_selection = ollama_install,
-		-- Ergopti's own Ollama is installed through the issued owned choice (issue #104).
+		-- The app's own Ollama is installed through the issued owned choice (issue #104).
 		install_native_for_selection = function(_, _, _, _, _, callback)
 			return ollama_install(callback)
 		end,
@@ -707,7 +707,7 @@ local function build_fixture(backend, save_results, options)
 		end
 		return strict_result(options.service_dispatch_mode, "service repair dispatch")
 	end
-	-- Installing Ergopti's own Ollama first proves no Ollama request is in flight.
+	-- Installing the app's own Ollama first proves no Ollama request is in flight.
 	service.migration_idle = function() return options.migration_debt ~= true end
 	package.loaded["ai.engine.api.ollama"] = service
 	package.loaded["ai.ui.menu.models.manager_ollama"] = package.loaded["ai.ui.menu.models.manager_ollama"]

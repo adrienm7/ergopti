@@ -20,6 +20,11 @@
  */
 const WEB_GENERATORS = [
 	{
+		// The emojis and their search words for the emoji picker's page.
+		script: 'codegen/touch-keyboard/codegen-emoji-data.cjs',
+		outputs: ['{packages}/features/touch-keyboard/_generated/web/emoji_data.js']
+	},
+	{
 		// The browser keyboard features' CapsWord, magic-key and word-character rules.
 		script: 'build/gen-keyboard-web-rules.cjs',
 		outputs: [

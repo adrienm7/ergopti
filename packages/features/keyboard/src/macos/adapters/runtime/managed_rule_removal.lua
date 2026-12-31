@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- Removes every rule carrying the exact ErgoptiPlus ownership marker from the
 --- user's karabiner.json, in every profile, while every other byte of the file
---- stays as it was. Used when « Ergopti uses Karabiner » is off and by the
---- explicit « Remove Ergopti from Karabiner » command. Also removes, on the
+--- stays as it was. Used when « The app uses Karabiner » is off and by the
+--- explicit « Remove the app from Karabiner » command. Also removes, on the
 --- user's confirmation, the untagged rules an older release left behind that
 --- the merge refuses to replace (remove_legacy_rules).
 ---

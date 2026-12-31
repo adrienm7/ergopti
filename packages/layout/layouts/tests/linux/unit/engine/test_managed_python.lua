@@ -1,7 +1,7 @@
 --- tests/unit/layouts/engine/test_managed_python.lua
 
 --- ==============================================================================
---- MODULE: Ergopti's Own Python (Linux)
+--- MODULE: The app's Own Python (Linux)
 --- DESCRIPTION:
 --- The user XKB installer ran on the host's python3, which the owned-runtimes
 --- registry decided to replace with Ergopti's own pinned build, downloaded on
@@ -122,7 +122,7 @@ end
 
 local ROOT_GNU = DATA .. "/runtime/python/cpython-" .. Pins.version .. "+" .. Pins.build .. "-x86_64-gnu"
 
-h.describe("Ergopti's own Python (managed-python)", function()
+h.describe("The app's own Python (managed-python)", function()
 	h.it("(managed-python) the pin is the reviewed python-build-standalone release for four Linux archives", function()
 		h.assert_eq(Pins.version, "3.11.18")
 		for _, key in ipairs({ "x86_64-gnu", "aarch64-gnu", "x86_64-musl", "aarch64-musl" }) do
@@ -168,7 +168,7 @@ h.describe("Ergopti's own Python (managed-python)", function()
 	end)
 
 	-- The download was a silent wait of about 30 MB after the consent, and any
-	-- failure reached the user only as the generic « needs Ergopti's Python ».
+	-- failure reached the user only as the generic « needs the app's Python ».
 	h.it("(managed-python-progress) the window follows the growing archive, each step and the outcome", function()
 		local deps, world, archive = machine({ hold = true })
 		local events, grow = {}, nil

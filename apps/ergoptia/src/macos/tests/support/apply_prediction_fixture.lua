@@ -115,6 +115,7 @@ function M.run(options)
 	package.loaded["core.timing.engine.timings"] = {
 		sec = function() return 0.05 end,
 		ms = function() return options.pace_ms or 20 end,
+		count = function() return 1 end,
 	}
 
 	local accepted_count = 0

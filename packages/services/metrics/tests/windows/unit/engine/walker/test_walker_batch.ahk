@@ -42,13 +42,18 @@ _WKB_Timings() {
 Test("Keystats walker: the thresholds come from the shared registry, in the workers' order (walker-timings)", _WKB_Run.Bind(_WKB_Timings))
 
 _WKB_FingerMap() {
-	Expected := Map("l_pinky", "AQZ", "l_ring", "SWX", "l_mid", "DEC", "l_idx", "FGRTVB",
-		"r_idx", "HJYUNM", "r_mid", "KI", "r_ring", "LO", "r_pinky", "P")
-	Codes := Map(0xBA, "r_pinky", 0xBC, "r_mid", 0xBE, "r_ring", 0xBF, "r_pinky")
-	for Finger, Letters in Expected
-		for Letter in StrSplit(Letters)
-			Codes[Ord(Letter)] := Finger
-	AssertEqual(_WKB_Text(Codes), _WKB_Text(KLW_VK_FINGER), "touch typing gives each key one finger, modifiers none")
+	; The scan codes of each finger, row by row from the digits. The names are
+	; those of azerty.json: "r_" is the physical left of the board.
+	Expected := Map("r_pinky", [0x29, 0x02, 0x10, 0x1E, 0x56], "r_ring", [0x03, 0x11, 0x1F, 0x2C],
+		"r_mid", [0x04, 0x12, 0x20, 0x2D], "r_idx", [0x05, 0x06, 0x13, 0x14, 0x21, 0x22, 0x2E, 0x2F, 0x30],
+		"l_idx", [0x07, 0x08, 0x15, 0x16, 0x23, 0x24, 0x31, 0x32], "l_mid", [0x09, 0x17, 0x25, 0x33],
+		"l_ring", [0x0A, 0x18, 0x26, 0x34],
+		"l_pinky", [0x0B, 0x0C, 0x0D, 0x19, 0x1A, 0x1B, 0x27, 0x28, 0x2B, 0x35])
+	Codes := Map()
+	for Finger, ScanCodes in Expected
+		for ScanCode in ScanCodes
+			Codes[ScanCode] := Finger
+	AssertEqual(_WKB_Text(Codes), _WKB_Text(FingerByScanCode()), "each character key has one finger, modifiers none")
 }
 Test("Keystats walker: every key belongs to its touch-typing finger (walker-finger-map)", _WKB_Run.Bind(_WKB_FingerMap))
 

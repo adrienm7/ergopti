@@ -177,7 +177,7 @@ helpers.describe("lease controller stop that the worker does not acknowledge", f
 				rig:expect("the fence replaces the acknowledgment", {
 					"cancel 5s", "lease.phase -> phase stopping A", "info | A | disabled", "write 1 STOP\\n",
 					"error | A | stop channel failure",
-					"exposure a Karabiner lease fence that switched Ergopti's rules off",
+					"exposure a Karabiner lease fence that switched the app's rules off",
 					"counted stop channel failure", "memory of it",
 					"warn | A | stop channel failure",
 					"spawn 2 /helper --karabiner-lease-revoke /cli ergopti_mode_A ergopti_revoked_A", "close 1",
@@ -220,7 +220,7 @@ helpers.describe("lease controller stop that the worker does not acknowledge", f
 				"info | A | disabled",
 				"write 1 STOP\\n",
 				"error | A | unknown watchdog protocol line: HELLO",
-				"exposure a Karabiner lease fence that switched Ergopti's rules off",
+				"exposure a Karabiner lease fence that switched the app's rules off",
 				"counted unknown watchdog protocol line: HELLO",
 				"memory of it",
 				"warn | A | unknown watchdog protocol line: HELLO",

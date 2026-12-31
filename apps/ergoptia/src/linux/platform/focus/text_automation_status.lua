@@ -210,7 +210,7 @@ function M.check_desktop_focus(script_state)
 	if _listener then _listener() end
 	return true
 end
---- Names a GNOME Shell that sends no focus report because the Ergopti
+--- Names a GNOME Shell that sends no focus report because the app
 --- extension is missing, disabled, out of date, failed or stale: the focused
 --- application then stays unknown, and the layout switch has no one to ask.
 --- The red row holds while the reader names a problem and leaves the tray

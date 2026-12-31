@@ -34,8 +34,8 @@ class _SHS_Disk {
 			return false
 		return this.Files.Get(Path, false)
 	}
-	Move(From, To, Overwrite := true) {
-		if !this.Admit("move " . From . ">" . To . (Overwrite ? "" : " new"))
+	Move(From, To) {
+		if !this.Admit("move " . From . ">" . To)
 			return false
 		this.Files[To] := this.Files.Delete(From)
 		return true
@@ -296,19 +296,19 @@ _SHS_Consume(Disk, IsSuspended := false, Path := "m") {
 _SHS_AMarkerIsConsumedOnce() {
 	for Row in [
 		; files, paused already, what fails, whether it raises -> answer, calls, reports, files left
-		[["m"], false, "", 0, 1, "exists m.claim,exists m,move m>m.claim new,delete m.claim,before,toggle", "", ""],
-		[["m"], true, "", 0, 1, "exists m.claim,exists m,move m>m.claim new,delete m.claim", "", ""],
+		[["m"], false, "", 0, 1, "exists m.claim,exists m,move m>m.claim,delete m.claim,before,toggle", "", ""],
+		[["m"], true, "", 0, 1, "exists m.claim,exists m,move m>m.claim,delete m.claim", "", ""],
 		[["m.claim"], false, "", 0, 1, "exists m.claim,exists m,delete m.claim,before,toggle", "", ""],
 		[["m", "m.claim"], false, "", 0, 1, "exists m.claim,exists m,delete m,delete m.claim,before,toggle", "", ""],
 		[[], false, "", 0, 1, "exists m.claim,exists m", "", ""],
 		[["m"], false, "exists m.claim", 1, 0, "exists m.claim", "probe m", "m=1"],
 		[["m"], false, "exists m", 1, 0, "exists m.claim,exists m", "probe m", "m=1"],
-		[["m"], false, "move m>m.claim new", 0, 0, "exists m.claim,exists m,move m>m.claim new", "claim m", "m=1"],
-		[["m"], false, "move m>m.claim new", 1, 0, "exists m.claim,exists m,move m>m.claim new", "claim m", "m=1"],
+		[["m"], false, "move m>m.claim", 0, 0, "exists m.claim,exists m,move m>m.claim", "claim m", "m=1"],
+		[["m"], false, "move m>m.claim", 1, 0, "exists m.claim,exists m,move m>m.claim", "claim m", "m=1"],
 		[["m", "m.claim"], false, "delete m", 0, 0, "exists m.claim,exists m,delete m", "coalesce m", "m=1,m.claim=1"],
 		[["m", "m.claim"], false, "delete m", 1, 0, "exists m.claim,exists m,delete m", "coalesce m", "m=1,m.claim=1"],
-		[["m"], false, "delete m.claim", 0, 0, "exists m.claim,exists m,move m>m.claim new,delete m.claim", "consume m.claim", "m.claim=1"],
-		[["m"], false, "delete m.claim", 1, 0, "exists m.claim,exists m,move m>m.claim new,delete m.claim", "consume m.claim", "m.claim=1"]
+		[["m"], false, "delete m.claim", 0, 0, "exists m.claim,exists m,move m>m.claim,delete m.claim", "consume m.claim", "m.claim=1"],
+		[["m"], false, "delete m.claim", 1, 0, "exists m.claim,exists m,move m>m.claim,delete m.claim", "consume m.claim", "m.claim=1"]
 	] {
 		Files := Map()
 		for Path in Row[1]

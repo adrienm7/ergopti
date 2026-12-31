@@ -305,7 +305,7 @@ _KH_PositionModifiers(&Mods) {
 }
 
 ; EVT_KB_DOWN subscriber while a capture is pending. The shared hook ignores
-; Ergopti's own sends (I1); the key must also be physically down, so an
+; the app's own sends (I1); the key must also be physically down, so an
 ; injected key cannot mint a position.
 _KH_ObservePosition(IH, VK, SC) {
 	global _KH_POSITION_PENDING, _KH_POSITION_BUSY, _KH_POSITION_MODIFIER_VKS

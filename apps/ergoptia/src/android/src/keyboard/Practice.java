@@ -72,6 +72,7 @@ public class Practice extends Activity implements KeyboardView.Host {
 			this,
 			// The letter asked for is known: nothing helps the drawing.
 			new java.util.HashMap<Character, Float>(),
+			null,
 			new Way.Host() {
 				public void wrote(String text) {
 					keys.dry();

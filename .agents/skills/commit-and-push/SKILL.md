@@ -100,15 +100,19 @@ explicitly authorizes that exact squash in the current conversation.
 
 ## Before pushing (once authorized)
 
-Run the gates of everything you are about to push, from the rebased branch:
+Fetch, commit, and push from the rebased branch: the `.husky/pre-push` hook runs
+`verify-change` over the pushed range and refuses the push when a gate fails. A
+push to `dev` or `main` is measured whole. A working branch is measured from the
+pushed branch tip it differs from the least, whose tree passed the hook already;
+`--range=origin/dev..HEAD` would repeat hours of those gates. To read the reds
+before pushing, give the command the hook's own range:
 
 ```bash
-node ./tools/test/verify-change.cjs --range=origin/dev..HEAD
+base=$(npm run --silent verdict -- base origin HEAD origin/dev)
+node ./tools/test/verify-change.cjs --range="$base..HEAD"
 ```
 
-The `.husky/pre-push` hook runs the same command over the pushed range and
-refuses the push when a gate fails; run it yourself first so the hook only
-confirms. Never bypass the hook (`--no-verify`) or set its maintainer-only
+Never bypass the hook (`--no-verify`) or set its maintainer-only
 escape `VERIFY_CHANGE_MAINTAINER_SKIP=1`: an agent fixes the red instead. A push
 that turns CI red costs far more than the minutes the gates take.
 

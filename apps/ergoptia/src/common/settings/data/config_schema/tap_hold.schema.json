@@ -132,7 +132,7 @@
 			"properties": {
 				"integration_enabled": {
 					"type": "boolean",
-					"description": "« Ergopti uses Karabiner ». Absent: on."
+					"description": "« The app uses Karabiner ». Absent: on."
 				},
 				"runtime": {
 					"type": "string",

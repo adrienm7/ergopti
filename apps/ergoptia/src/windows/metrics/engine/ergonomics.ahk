@@ -43,6 +43,7 @@
 ; ==============================================================================
 
 #Requires Autohotkey v2.0+
+#Include constants.ahk
 
 
 
@@ -198,6 +199,12 @@ KL_Ergo_CheckHesitation(delay_ms, now, app) {
 ; ============================================
 ; ============================================
 
+; The block's speed over a duration, to one decimal; 0 when no time passed.
+_KL_Ergo_BlockWpm(DurationMs) {
+	Speed := KL_Wpm(KLErgo.block_chars, DurationMs)
+	return Speed > 0 ? Round(Speed, 1) : 0
+}
+
 KL_Ergo_UpdateBlock(delay_ms, now, app, is_bs) {
     ; A gap >= BLOCK_BREAK_MS resets the block
     if (delay_ms >= KLErgoConst.BLOCK_BREAK_MS) {
@@ -213,10 +220,7 @@ KL_Ergo_UpdateBlock(delay_ms, now, app, is_bs) {
         if KLErgo.flow_active {
             flow_dur := (now - delay_ms - KLErgo.flow_start) & 0xFFFFFFFF
             block_ms_flow := (now - delay_ms - KLErgo.block_start) & 0xFFFFFFFF
-            ; A division by zero would lose the key that is being counted
-            wpm_flow := (block_ms_flow > 0)
-                ? Round((KLErgo.block_chars / 5) / (block_ms_flow / 60000), 1)
-                : 0
+            wpm_flow := _KL_Ergo_BlockWpm(block_ms_flow)
             KL_LogErgoEvent("flow_window_end", KLErgo.flow_app, Map(
                 "duration_ms", flow_dur,
                 "wpm",         wpm_flow
@@ -240,7 +244,7 @@ KL_Ergo_UpdateBlock(delay_ms, now, app, is_bs) {
             and ((now - KLErgo.block_start) & 0xFFFFFFFF) >= KLErgoConst.BLOCK_WARN_MS) {
         KLErgo.block_warned := true
         block_ms := (now - KLErgo.block_start) & 0xFFFFFFFF
-        wpm := (block_ms > 0) ? Round((KLErgo.block_chars / 5) / (block_ms / 60000), 1) : 0
+        wpm := _KL_Ergo_BlockWpm(block_ms)
         KL_LogErgoEvent("continuous_typing_block", KLErgo.block_app, Map(
             "duration_ms", block_ms,
             "chars",       KLErgo.block_chars,
@@ -269,7 +273,7 @@ KL_Ergo_CheckFlow(now, app) {
         return
 
     ; Rolling WPM over entire block duration (conservative)
-    wpm := Round((KLErgo.block_chars / 5) / (block_ms / 60000), 1)
+    wpm := _KL_Ergo_BlockWpm(block_ms)
     if (wpm >= KLErgoConst.FLOW_WPM_THRESHOLD) {
         if !KLErgo.flow_active {
             KLErgo.flow_active := true

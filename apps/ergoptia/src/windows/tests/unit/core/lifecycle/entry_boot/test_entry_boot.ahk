@@ -43,9 +43,10 @@ _EB_Profile(Files) {
 	return Root
 }
 
-; Sets the child's environment and returns what puts it back.
+; Sets the child's environment and returns what puts it back. CI is emptied: a build
+; server's smoke takes live input, and these boots read the quarantined one everywhere.
 _EB_Environment(Root, Scenario) {
-	Wanted := Map("LOCALAPPDATA", Root, "ERGOPTI_STARTUP_SMOKE_DIR", Root,
+	Wanted := Map("CI", "", "LOCALAPPDATA", Root, "ERGOPTI_STARTUP_SMOKE_DIR", Root,
 		"ERGOPTI_STARTUP_SMOKE_NONCE", "0123456789abcdef0123456789abcdef",
 		"ERGOPTI_STARTUP_SMOKE_LIVE_INPUT", "", "ERGOPTI_STARTUP_SMOKE_EXPECT_SUSPENDED", "",
 		"ERGOPTI_STARTUP_SMOKE_FULL_SAVE", "", "ERGOPTI_STARTUP_SMOKE_ACK", "",

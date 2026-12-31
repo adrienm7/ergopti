@@ -34,11 +34,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sandbox from '../../../test/support/mutant-sandbox.cjs';
+import chromiumOf from '../../../test/lib/chromium-executable.cjs';
 import { InfrastructureError } from './infrastructure.mjs';
 import { bundle } from './bundle.mjs';
 import { toSource } from './values.mjs';
 import { cleanHtml } from './markup.mjs';
 
+const { chromiumExecutable } = chromiumOf;
 const ORIGIN = 'https://site.test';
 const BUNDLE = '/@bundle/';
 /** Long enough for a loaded machine: only a failing wait lasts so long. */
@@ -50,19 +52,16 @@ const TYPES = {
 	'.svg': 'image/svg+xml'
 };
 
-/** Where a Linux machine keeps its own browser: the hosted runners have the first one. */
-const OWN_BROWSERS = ['/usr/bin/google-chrome', '/usr/bin/chromium'];
+/** Chrome asks for the icon of a page that names none; its headless shell does not. */
+const NO_ICON = '<link rel="icon" href="data:,">';
 
-/** The browser to start: the one named, the one Playwright installed, or the machine's own. */
+/** The answer of an address nobody serves. Chrome fails a request whose 404 has no body. */
+const NOTHING_HERE = { status: 404, body: 'Not found' };
+
+/** The browser to start. */
 function executable(chromium) {
-	const { CHROMIUM_EXECUTABLE, PLAYWRIGHT_BROWSERS_PATH } = process.env;
-	if (CHROMIUM_EXECUTABLE) return CHROMIUM_EXECUTABLE;
-	if (fs.existsSync(chromium.executablePath())) return undefined;
-	const shared =
-		PLAYWRIGHT_BROWSERS_PATH && path.join(PLAYWRIGHT_BROWSERS_PATH, 'chromium_headless_shell');
-	if (shared && fs.existsSync(shared)) return shared;
-	const own = OWN_BROWSERS.find((file) => fs.existsSync(file));
-	if (own) return own;
+	const found = chromiumExecutable(chromium);
+	if (found) return found;
 	throw new InfrastructureError(
 		'No Chromium: run `npx playwright install chromium` or set CHROMIUM_EXECUTABLE'
 	);
@@ -101,7 +100,7 @@ function serve(context, { address, document, files, routes, requests }) {
 			const url = new URL(request.url());
 			if (url.origin === ORIGIN && url.pathname.startsWith(BUNDLE)) {
 				const file = files[decodeURIComponent(url.pathname.slice(BUNDLE.length))];
-				if (!file) return route.fulfill({ status: 404, body: '' });
+				if (!file) return route.fulfill(NOTHING_HERE);
 				const contentType = TYPES[path.extname(url.pathname)];
 				return route.fulfill({
 					...(contentType && { contentType }),
@@ -112,7 +111,7 @@ function serve(context, { address, document, files, routes, requests }) {
 			if (given === undefined && request.isNavigationRequest() && url.pathname === address.pathname)
 				return route.fulfill({ body: document });
 			requests.push({ method: request.method(), url: request.url() });
-			return given === undefined ? route.fulfill({ status: 404, body: '' }) : answer(route, given);
+			return given === undefined ? route.fulfill(NOTHING_HERE) : answer(route, given);
 		}
 	);
 }
@@ -132,7 +131,7 @@ export async function openPage(site, options) {
 	// Every style of the page is in one file.
 	const style = Object.keys(files).find((name) => name.endsWith('.css'));
 	const document =
-		`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>test</title>${style ? `<link rel="stylesheet" href="${BUNDLE}${style}">` : ''}` +
+		`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>test</title>${NO_ICON}${style ? `<link rel="stylesheet" href="${BUNDLE}${style}">` : ''}` +
 		`</head><body>${html}${component ? '<div id="site-root"></div>' : ''}` +
 		`<script type="module" src="${BUNDLE}entry.js"></script></body></html>`;
 

@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- MODULE: Karabiner Stock Process Isolation Guard
 --- DESCRIPTION:
---- Prevents Ergopti from controlling any official Karabiner process or treating
+--- Prevents the app from controlling any official Karabiner process or treating
 --- process identity as proof of ownership.
 --- Karabiner's UI, Core Service, grabber, console server, session monitor,
 --- watchers, updater, icon switcher and VirtualHID helpers are shared with the user's personal rules;
---- process identity therefore cannot establish Ergopti ownership.
+--- process identity therefore cannot establish the app's ownership.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Whole-driver scope catches sibling kill, launch and probe paths instead of
@@ -148,7 +148,7 @@ helpers.describe("Karabiner isolation: runtime", function()
 				.. tostring(gui_callers[1]))
 
 		helpers.assert_eq(#offenders, 0,
-			"Ergopti may revoke only its exact lease/watchdog; official Karabiner "
+			"The app may revoke only its exact lease/watchdog; official Karabiner "
 				.. "processes are shared with personal rules and must never be killed, "
 				.. "auto-launched, launchd-mutated or claimed by process identity. Found: "
 				.. table.concat(offenders, ", "))

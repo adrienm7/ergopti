@@ -2683,7 +2683,7 @@ local function main()
 			-- which character went, or that the buffer had none left to give.
 			local erased = engine:current_buffer():match("[%z\1-\127\194-\244][\128-\191]*$")
 			engine:backspace()
-			require("hotstrings.engine.dynamic.typography.layer").erased(erased)
+			require("hotstrings.engine.dynamic.typography.layer").erased(erased, engine:buffer_length() == 0)
 		else
 			effect = WordReset.apply_control(engine, key_name, detail, _cached_app_id)
 		end

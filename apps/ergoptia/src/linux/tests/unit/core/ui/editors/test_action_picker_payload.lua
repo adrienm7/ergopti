@@ -32,11 +32,11 @@ helpers.describe("action picker payload (Linux)", function()
 			local heading = { type = "heading", level = 1, text = "Own" }
 			local payload = bridge.build_init_payload({ title = "Left tap", label = "Pick", current = "copy", allow_native = true,
 				native_label = "As typed", items = { heading }, send_vocabulary = { "v" }, parameter_strings = { ask = "?" },
-				prompt_choices = { "p" }, vision_choices = { "o" }, language_choices = { "ui" }, default_count = 3,
+				prompt_choices = { "p" }, vision_choices = { "o" }, default_count = 3,
 				edit_current_label = "Edit" })
 			local expected = { title = "Left tap", label = "Pick", current = "copy", allowNative = true, nativeLabel = "As typed",
 				items = { heading }, sendVocabulary = { "v" }, parameterStrings = { ask = "?" }, promptChoices = { "p" },
-				visionChoices = { "o" }, languageChoices = { "ui" }, defaultCount = 3, editCurrentLabel = "Edit" }
+				visionChoices = { "o" }, defaultCount = 3, editCurrentLabel = "Edit" }
 			for field, value in pairs(expected) do helpers.assert_eq(payload[field], value, field) end
 			helpers.assert_eq(bridge.build_init_payload({ allow_native = "yes", items = {} }).allowNative, false)
 		end)

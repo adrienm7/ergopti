@@ -124,7 +124,7 @@ case "$RESOLVED_BUILD/" in
     esac ;;
 esac
 
-echo "=== Ergopti Linux driver assembly ==="
+echo "=== the app's Linux driver assembly ==="
 echo "  Source  : ${LINUX_SRC}"
 echo "  Shared  : ${SHARED_SRC}"
 echo "  Build   : ${BUILD_DIR}"

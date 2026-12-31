@@ -91,7 +91,10 @@ async function sideBySideReads() {
 				{ asked: '/c' }
 			]);
 			assert.deepEqual(readGitHubApis([]), []);
-			assert.throws(() => readGitHubApis(['/a', '/refused', '/c']));
+			assert.throws(
+				() => readGitHubApis(['/a', '/refused', '/c']),
+				({ stdout }) => stdout === ''
+			);
 		} finally {
 			process.env.PATH = inherited;
 			fs.rmSync(folder, { recursive: true, force: true });

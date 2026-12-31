@@ -382,6 +382,10 @@
 		{
 			"id": "gb",
 			"name": "Royaume-Uni"
+		},
+		{
+			"id": "ca",
+			"name": "Canada"
 		}
 	],
 	"wordsFrench": [
@@ -492,6 +496,24 @@
 		{
 			"id": "sacg",
 			"name": "Majuscule, Alt, Ctrl, Système"
+		}
+	],
+	"brailleCode": [
+		{
+			"id": "fr",
+			"name": "Français, lettre par lettre"
+		},
+		{
+			"id": "fr_contracted",
+			"name": "Français abrégé"
+		},
+		{
+			"id": "en",
+			"name": "Anglais, lettre par lettre"
+		},
+		{
+			"id": "en_contracted",
+			"name": "Anglais abrégé"
 		}
 	]
 }

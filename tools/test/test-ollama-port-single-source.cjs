@@ -5,7 +5,7 @@
  * MODULE: Ollama Port Single-Source Guard
  * DESCRIPTION:
  * The default Ollama port lives in exactly ONE place —
- * common/ai/data/defaults.json. Ergopti's own Ollama reads
+ * common/ai/data/defaults.json. The app's own Ollama reads
  * llm_ollama_owned_port on Windows, macOS and Linux, and the stock llm_ollama_port
  * names only the port a user's own Ollama keeps. Linux mirrors both in
  * infra/llm_bridge.lua, pinned by test-linux-llm-defaults-single-source.cjs. The AHK driver loads it
@@ -24,7 +24,7 @@
  * (which would mean the default resolution was silently deleted).
  *
  * The legacy system installers (install/ollama_install.sh and its PowerShell
- * twin) installed a stock Ollama, which Ergopti never uses: both are gone
+ * twin) installed a stock Ollama, which the app never uses: both are gone
  * (owned-runtimes row "Ollama installers (legacy)"), and their absence is
  * checked here.
  * ==============================================================================
@@ -94,7 +94,7 @@ if (!Number.isInteger(ownedSsot) || ownedSsot < 1024 || ownedSsot > 65535 || own
 for (const retired of RETIRED_SYSTEM_INSTALLERS) {
 	if (fs.existsSync(path.join(ROOT, retired))) {
 		console.error(
-			`\x1b[31m[ERROR] ${retired} would install a system Ollama; Ergopti owns its own.\x1b[0m`
+			`\x1b[31m[ERROR] ${retired} would install a system Ollama; the app owns its own.\x1b[0m`
 		);
 		process.exit(1);
 	}

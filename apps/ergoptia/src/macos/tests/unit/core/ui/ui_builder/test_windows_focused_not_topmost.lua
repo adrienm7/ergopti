@@ -6,7 +6,7 @@
 --- The diagnostics window sat at the floating level: every window the user
 --- opened afterwards stayed underneath it, and the focus fallback went further
 --- with bringToFront(true), the screen-saver level. The maintainer rule is that
---- an Ergopti window is shown, raised and focused when it opens or is requested
+--- an app window is shown, raised and focused when it opens or is requested
 --- again, and never given a level. These tests drive the real factory, the real
 --- focus helper and the real diagnostics window against recording natives whose
 --- levels are distinct numbers, so a floating window cannot pass as normal.

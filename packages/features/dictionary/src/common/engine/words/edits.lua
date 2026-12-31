@@ -11,6 +11,7 @@
 
 local Text = require("dictionary.engine.words.text")
 local Letters = require("dictionary.engine.words.data.letters")
+local Triples = require("dictionary.engine.words.data.triples")
 local Distant = require("dictionary.engine.words.distant")
 local Contest = require("dictionary.engine.words.contest")
 local U = require("dictionary.engine.words.util")
@@ -35,27 +36,31 @@ local min, max, slice, end_of_run = U.min, U.max, U.slice, U.end_of_run
 -- ===================================
 
 --- The spellings with one letter of the word changed: taken away, swapped with the next one, or another letter.
-local function changed_at(self, near, typed, heads, tails, i, alphabet, touches, found)
+local function changed_at(self, near, typed, heads, tails, i, between, touches, found)
 	local n = #typed
 	local c = typed[i]
 	local before, after = typed[i - 1] or "", typed[i + 1] or ""
+	if i < n and c ~= after then found(heads[i - 1] .. after .. c .. tails[i + 2], self.cost_swapped) end
+	local letters = between(i - 1, i + 1)
+	if letters == nil then return end
 	local cost = self.cost_doubled
 	if c ~= before and c ~= after then
 		cost = min(self:brushed(near, c, before, touches, i - 1), self:brushed(near, c, after, touches, i - 1))
 	end
 	found(heads[i - 1] .. tails[i + 1], cost)
-	if i < n and c ~= after then found(heads[i - 1] .. after .. c .. tails[i + 2], self.cost_swapped) end
-	for k = 1, #alphabet do
-		local letter = alphabet[k]
+	for k = 1, #letters do
+		local letter = letters[k]
 		if letter ~= c then found(heads[i - 1] .. letter .. tails[i + 1], self:cost_of(near, c, letter, touches, i - 1)) end
 	end
 end
 
 --- The spellings with one more letter before the letter at a place (from 0), or at the end.
-local function added_at(self, typed, heads, tails, i, alphabet, found)
+local function added_at(self, typed, heads, tails, i, between, found)
 	local before, after = typed[i] or "", typed[i + 1] or ""
-	for k = 1, #alphabet do
-		local letter = alphabet[k]
+	local letters = between(i, i + 1)
+	if letters == nil then return end
+	for k = 1, #letters do
+		local letter = letters[k]
 		local cost = self.cost_missing
 		if letter == before or letter == after then cost = self.cost_doubled end
 		found(heads[i] .. letter .. tails[i + 1], cost)
@@ -64,17 +69,18 @@ end
 
 --- Every spelling one mistake away, with what the mistake costs, as Java tries them.
 --- @param typed table The characters of the word.
---- @param alphabet table The letters to try.
+--- @param between function between(last, first): the letters to try after that many letters and before the rest of the
+---   word, from that place; nil when no word has both.
 --- @param touches table|nil Where the finger fell for each letter.
 --- @param found function found(spelling, cost)
-function M:collect_edits(typed, alphabet, touches, found)
+function M:collect_edits(typed, between, touches, found)
 	local near = self.neighbors
 	local n = #typed
 	local heads, tails = { [0] = "" }, { [n + 1] = "" }
 	for i = 1, n do heads[i] = heads[i - 1] .. typed[i] end
 	for i = n, 1, -1 do tails[i] = typed[i] .. tails[i + 1] end
-	for i = 1, n do changed_at(self, near, typed, heads, tails, i, alphabet, touches, found) end
-	for i = 0, n do added_at(self, typed, heads, tails, i, alphabet, found) end
+	for i = 1, n do changed_at(self, near, typed, heads, tails, i, between, touches, found) end
+	for i = 0, n do added_at(self, typed, heads, tails, i, between, found) end
 end
 
 --- What typing one letter for another costs, from where the finger fell when it is known.
@@ -105,12 +111,26 @@ local function is_bare_head(vocabulary, word)
 	return head >= 0 and vocabulary:alone_of(head) > vocabulary:alone_of(word)
 end
 
+--- The letters worth trying between the start and the end of a typed word: those of some word of the language there,
+--- or all of them when a typed letter folds into none or two.
+local function letters_between(vocabulary, typed)
+	local alphabet = vocabulary.alphabet
+	local numbers = {}
+	for i = 1, #typed do
+		local number = vocabulary:fold_number(typed[i])
+		if not number then return function() return alphabet end end
+		numbers[i] = number
+	end
+	return Triples.between(vocabulary.in_a_row, vocabulary.ends, alphabet, vocabulary.alphabet_folds, numbers)
+end
+
 function M:compare_edits(place, typed, capital, touches, contest)
 	local vocabulary = place.vocabulary
 	local costs = {}
 	local keep = U.costs_keeper(costs)
 	local index = vocabulary.index
-	self:collect_edits(chars(typed), vocabulary.alphabet, touches, function(word, cost)
+	local list = chars(typed)
+	self:collect_edits(list, letters_between(vocabulary, list), touches, function(word, cost)
 		local known = index[word]
 		if known then keep(known, cost) end
 	end)
@@ -189,7 +209,7 @@ function M:compare_sounds(place, plain, capital, contest)
 			local at = plain:find(heard, 1, true)
 			while at do
 				local meant = plain:sub(1, at - 1) .. other .. plain:sub(at + #heard)
-				local i = vocabulary:first_fold(meant)
+				local i = vocabulary:has_fold(meant) and vocabulary:first_fold(meant) or vocabulary.count
 				while vocabulary:fold_is(i, meant) do
 					local word = vocabulary:place_at_fold(i)
 					if not (self:is_name(vocabulary, word, capital)

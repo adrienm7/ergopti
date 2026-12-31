@@ -842,7 +842,7 @@ function M.stop_gesture_watcher(watcher)
 		_gestures_engine = nil
 	end
 	if all_stopped then
-		Logger.debug(LOG, "Trackpad CapsWord resources stopped with the Ergopti lease.")
+		Logger.debug(LOG, "Trackpad CapsWord resources stopped with the app's lease.")
 	end
 	return all_stopped
 end

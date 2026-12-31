@@ -96,6 +96,9 @@ return {
 		counters_file = "template_counters.json",
 		borrower = "hotstring_template",
 	},
+	emoji_picker = {
+		state_file = "emoji_picker.json",
+	},
 	hotstring_import = {
 		request_key = "onboarding_import_request",
 		sources_file = "hotstrings/data/import_sources.json",

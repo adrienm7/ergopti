@@ -129,7 +129,7 @@ end
 
 --- Leaves the CLIPBOARD selection without an owner, as it was before a
 --- borrow found it unowned: the ICCCM way to empty it, which macOS
---- (clearContents) matches. The owner Ergopti's writer started receives
+--- (clearContents) matches. The owner the app's writer started receives
 --- SelectionClear and exits; nothing records an empty entry (ADD-2).
 --- @return boolean cleared true once the server reports no owner.
 --- @return string|nil reason "unsupported" without libX11 or a display, "owned" when an owner remains.

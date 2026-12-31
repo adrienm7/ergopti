@@ -19,13 +19,53 @@ public final class WordService {
 		case word(String)
 	}
 
+	/// What the user asked of each language, by its code.
+	public struct Manners: Sendable {
+		/// The country each one is written for, in lower case.
+		public var countries: [String: String] = [:]
+		/// Those whose mistakes are only offered to be corrected.
+		public var unfixed = Set<String>()
+		/// The words never to write by itself, one per line as never_suggested.txt has them.
+		public var coarse: [String: String] = [:]
+		/// What a dot shortens before a name, which has its capital although no sentence starts.
+		public var titles: [String] = []
+
+		public init() {}
+
+		/// The choices of the user.
+		/// - Parameters:
+		///   - languages: Those the keyboard has words of.
+		///   - phone: The languages of the phone, as iOS lists them: « en-GB ».
+		///   - text: Reads a file that the keyboard carries.
+		public init(_ settings: Settings, languages: [String], phone: [String], text: (String) throws -> String) throws {
+			countries = Dictionary(uniqueKeysWithValues: languages.map { ($0, Region.country(of: $0, settings, phone: phone)) })
+			unfixed = Set(languages.filter { !settings.flag("wordsFix_\($0)") })
+			if settings.flag("wordsMild") {
+				for language in languages { coarse[language] = try text("words/never_\(language).txt") }
+			}
+			titles = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8)).titles
+		}
+
+		/// What typing.json holds that this keyboard reads.
+		private struct Typing: Decodable {
+			let titles: [String]
+		}
+	}
+
 	/// What stands before two words that the user parted again, in the text of `learned`.
 	private static let partedMark = "parted\t"
 
 	/// What stands before a word never to offer again, in the same text.
 	private static let bannedMark = "banned\t"
 
+	/// What stands before the day a word was typed last, in the same text.
+	private static let dayMark = "day\t"
+
 	private let engine: WordEngine
+	/// The day each learned word was typed last.
+	private var days: [String: Int] = [:]
+	/// The words by the keys of several letters. It takes nothing until a key asks it.
+	let search: KeySearch
 	/// The words that the user asked never to see again, in lower case.
 	private var banned: Set<String> = []
 	/// The words cut in two that the user gave back, in lower case: they stay two.
@@ -38,6 +78,13 @@ public final class WordService {
 	private let strength: Strength
 	/// Whether French is among the languages the user writes.
 	let writesFrench: Bool
+	/// How many languages the user writes.
+	private let count: Int
+	private let unfixed: Set<String>
+	private let regions: [Region]
+	private let spacing: AutomaticSpace.Spacing
+	/// The capitals of a text in these languages.
+	let capitals: Capitals
 	private var fingers = Fingers()
 
 	/// - Parameters:
@@ -49,34 +96,60 @@ public final class WordService {
 	///   - grammar: Whether the words are made to agree: « tu a fait » is « tu as fait ».
 	///   - learnedAfter: How many times a word is typed before it is offered.
 	///   - learned: What `learned` gave the last time.
+	///   - manners: What the user asked of each language.
 	public init(
 		charset: String, rules: String, images: [WordFile], trees: [WordFile] = [], offered: Set<String>, strength: Strength, grammar: Bool,
-		learnedAfter: Int, learned: String
+		learnedAfter: Int, learned: String, manners: Manners = Manners()
 	) throws {
 		letters = try Letters(charset)
 		let rules = try Rules(rules)
 		user = try UserWords(letters, rules)
 		user.setMinTimes(learnedAfter)
-		let lines = learned.split(separator: "\n")
-		parted = Set(lines.filter { $0.hasPrefix(WordService.partedMark) }.map { String($0.dropFirst(WordService.partedMark.count)) })
-		banned = Set(lines.filter { $0.hasPrefix(WordService.bannedMark) }.map { String($0.dropFirst(WordService.bannedMark.count)) })
-		let marks = [WordService.partedMark, WordService.bannedMark]
-		try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined())
 		let every = try images.map(Vocabulary.init)
 		signs = try rules.signs(offered)
+		let languages = every.filter { offered.contains($0.language) }
+		search = try KeySearch(letters: letters, rules: rules, languages: languages, user: user)
 		engine = try WordEngine(
-			letters: letters, rules: rules, languages: every.filter { offered.contains($0.language) }, guards: every,
+			letters: letters, rules: rules, languages: languages, guards: every,
 			neighbours: KeyNeighbours([]), user: user)
 		engine.grammar = grammar
 		drawing = trees.isEmpty ? nil : Drawn(letters, trees: try trees.map(WordTree.init))
 		self.strength = strength
+		engine.setCoarse(manners.coarse.filter { offered.contains($0.key) }.mapValues { text in
+			Set(text.split(separator: "\n").filter { !$0.hasPrefix("#") }.map(WordService.units))
+		})
+		count = offered.count
+		unfixed = manners.unfixed.intersection(offered)
+		regions = try offered.sorted().compactMap { try Region($0, country: manners.countries[$0] ?? "", rules) }
 		writesFrench = offered.contains("fr")
+		spacing = !writesFrench ? .none : manners.countries["fr"] == Region.canada ? .canadian : .french
+		capitals = Capitals(shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles)
+		try remember(learned)
+	}
+
+	/// Takes what `learned` gave the last time; from a damaged text, nothing at all.
+	public func remember(_ learned: String) throws {
+		let lines = learned.split(separator: "\n")
+		func marked(_ mark: String) -> Set<String> { Set(lines.filter { $0.hasPrefix(mark) }.map { String($0.dropFirst(mark.count)) }) }
+		var days: [String: Int] = [:]
+		for line in lines where line.hasPrefix(WordService.dayMark) {
+			let fields = line.split(separator: "\t")
+			guard fields.count == 3, let day = Int(fields[1]) else { throw KeyboardDataError("learned words: malformed day") }
+			days[String(fields[2])] = day
+		}
+		let marks = [WordService.partedMark, WordService.bannedMark, WordService.dayMark]
+		do { try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined()) } catch {
+			user.clear()
+			throw error
+		}
+		(parted, banned, self.days) = (marked(WordService.partedMark), marked(WordService.bannedMark), days)
 	}
 
 	/// What the user's typing taught, to keep for the next time.
 	public var learned: String {
 		user.save() + parted.sorted().map { "\(WordService.partedMark)\($0)\n" }.joined()
 			+ banned.sorted().map { "\(WordService.bannedMark)\($0)\n" }.joined()
+			+ words.compactMap { word in days[word].map { "\(WordService.dayMark)\($0)\t\(word)\n" } }.joined()
 	}
 
 	/// Never offers a word again, and forgets that it was learned. It may still be typed.
@@ -117,12 +190,38 @@ public final class WordService {
 		return String(word)
 	}
 
+	/// The language of the sentence that ends a text, for who writes several; nil when nothing tells it.
+	public func language(_ before: String) -> String? { count > 1 ? engine.language(of: context(before)) : nil }
+
 	public func startsSentence(_ before: String) -> Bool { context(before).startsSentence }
+
+	// ======= Languages =======
+
+	/// Whether mistakes are corrected in the language of a text, and not only offered to be.
+	func fixes(_ before: String) -> Bool {
+		// Each key asks: the sentence is only read for whoever left a language out.
+		unfixed.isEmpty || !(language(before).map(unfixed.contains) ?? false)
+	}
+
+	/// How a text parts its signs from the words: as French does, unless its last words are plainly in another language.
+	func spacing(of before: String) -> AutomaticSpace.Spacing { engine.isForeign("fr", context(before)) ? .none : spacing }
+
+	/// Whether a word is written here as one of this language: « color » is Spanish too.
+	private func isWritten(_ language: String, _ word: String, _ before: String) -> Bool {
+		guard let known = letters.toLower(WordService.units(word)).map(engine.languages(of:)) else { return false }
+		return known == [language] || (known.contains(language) && language == self.language(before))
+	}
 
 	/// The likeliest words: the next one after a space, else the ends of the one being typed.
 	public func suggest(_ before: String, max: Int) -> [String] {
 		guard max > 0 else { return [] }
 		return allowed(engine.suggest(context(before), strength, count: max + spare).map { written($0.text, before) }, max)
+	}
+
+	/// The words that keys of several letters may have meant at the end of a text.
+	func meant(_ before: String, count: Int) -> [KeySearch.Found] {
+		search.words(context(before), count: count + spare).map { $0.written(written($0.text, before)) }.filter { isAllowed($0.text) }
+			.prefix(count).map { $0 }
 	}
 
 	/// The word the user types most among those that go on with the one that ends a text, in its capitals; or nil.
@@ -251,6 +350,23 @@ public final class WordService {
 		return written(String(decoding: letters.write(WordService.units(made.text), shape), as: UTF16.self), before)
 	}
 
+	/// The word that the last two of a text make when they are one, « some thing », or that a hyphen joins, « porte
+	/// monnaie »; or nil. A short one is an accident: « a way » is not « away ».
+	/// - Parameter isHyphened: Whether a hyphen joins two words in lower case.
+	func whole(_ before: String, isHyphened: (String, String) -> Bool) -> (word: String, parts: String)? {
+		let parts = before.split(omittingEmptySubsequences: false, whereSeparator: \.isWhitespace).suffix(2)
+		guard parts.count == 2, let start = parts.first, let end = parts.last,
+			parts.allSatisfy({ !$0.isEmpty && $0.unicodeScalars.allSatisfy(\.isLetter) }), before.hasSuffix(start + " " + end)
+		else { return nil }
+		let both = String(start + " " + end)
+		if isHyphened(start.lowercased(), end.lowercased()) { return ("\(start)-\(end.lowercased())", both) }
+		guard let one = letters.toLower(WordService.units(WordService.apart(String(start) + end))), one.count >= Tuning.Predictor.wholeLeast,
+			engine.isListed(one)
+		else { return nil }
+		let shape = letters.shape(WordService.units(start))
+		return (written(String(decoding: letters.write(one, shape), as: UTF16.self), before), both)
+	}
+
 	/// The user parted two words again that a correction had joined.
 	func part(_ both: String) { parted.insert(both.lowercased()) }
 
@@ -273,13 +389,16 @@ public final class WordService {
 		letters.toLower(WordService.units(WordService.apart(word))).map(engine.knows) ?? false
 	}
 
+	/// How likely a word is without its sentence, 0 when it does not exist.
+	func likely(_ word: String) -> Int { letters.toLower(WordService.units(WordService.apart(word))).map(engine.likely) ?? 0 }
+
 	/// Whether two words differ by their accents alone.
 	func isSameButAccents(_ a: String, _ b: String) -> Bool {
 		guard let a = letters.toLower(WordService.units(a)), let b = letters.toLower(WordService.units(b)) else { return false }
 		return letters.fold(a) == letters.fold(b)
 	}
 
-	/// A word as it is written: « cœur » in French, and with the apostrophe the user types.
+	/// A word as it is written: « cœur » in French, as the country of the user has it, and with the apostrophe the user types.
 	private func written(_ word: String, _ before: String) -> String {
 		var text = word
 		if writesFrench {
@@ -287,6 +406,7 @@ public final class WordService {
 				text = text.replacing(apart, with: joined)
 			}
 		}
+		for region in regions where isWritten(region.language, word, before) { text = region.write(text, letters) }
 		return before.contains("'") && !before.contains("’") ? text.replacing("’", with: "'") : text
 	}
 
@@ -295,7 +415,9 @@ public final class WordService {
 	/// Remembers the word that ends a text.
 	public func learn(_ before: String) {
 		let context = context(before)
-		if !context.typed.isEmpty { user.learn(context, context.typed) }
+		if context.typed.isEmpty { return }
+		user.learn(context, context.typed)
+		if let word = letters.toLower(context.typed) { days[String(decoding: word, as: UTF16.self)] = LearnedWord.day() }
 	}
 
 	/// The user took back the correction of a word.
@@ -305,6 +427,28 @@ public final class WordService {
 	}
 
 	public var words: [String] { user.all() }
+
+	/// What the app shows of them, and the words never offered.
+	public var known: (words: [LearnedWord], banned: [String]) {
+		(
+			user.known().map { LearnedWord(word: $0.word, times: $0.times, last: $0.last, day: days[$0.word], isKept: $0.isKept) },
+			banned.sorted()
+		)
+	}
+
+	/// Does what the user asked in the app, in the order it was asked.
+	public func fulfil(_ wishes: [String: Wish]) {
+		for (word, wish) in wishes.sorted(by: { ($0.value.date, $0.key) < ($1.value.date, $1.key) }) {
+			banned.remove(word)
+			switch wish.state {
+			case .known(let times, let isKept):
+				user.restore(WordService.units(word), times: times, isKept: isKept)
+				days[word] = LearnedWord.day(wish.date)
+			case .forgotten: forget(word)
+			case .banned: ban(word)
+			}
+		}
+	}
 
 	public func forget(_ word: String) { user.forget(WordService.units(word)) }
 

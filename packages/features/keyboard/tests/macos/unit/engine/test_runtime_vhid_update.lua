@@ -4,7 +4,7 @@
 --- MODULE: Owned Runtime VirtualHIDDevice Driver-Only Update
 --- DESCRIPTION:
 --- Pins keyboard/adapters/runtime/vhid_update.lua with fake ports: the confirmed
---- update downloads the pinned pqrs package into Ergopti's own folder, checks
+--- update downloads the pinned pqrs package into the app's own folder, checks
 --- its size and digest, then runs one privileged shell that checks the digest
 --- and the pqrs installer signature again on a root-owned copy before
 --- /usr/sbin/installer, and finally asks pqrs' manager to activate it.
@@ -117,7 +117,7 @@ helpers.describe("VirtualHIDDevice driver update: the confirmed update", functio
 		helpers.assert_eq(world.commands[8].args, { "forceActivate" })
 	end)
 
-	helpers.it("downloads over https only into Ergopti's folder, bounded by the pinned size", function()
+	helpers.it("downloads over https only into the app's folder, bounded by the pinned size", function()
 		local updater, world = fake()
 		update(updater, pin())
 		local curl = world.commands[3].args

@@ -1024,7 +1024,7 @@ LayoutComposer_InstallDll(Deps, Native) {
 
 /**
  * Uninstalls one layout DLL Ergopti registered, through the elevated helper
- * (one UAC prompt); a DLL Ergopti does not own is left alone.
+ * (one UAC prompt); a DLL the app does not own is left alone.
  * @param {Map} Deps - The composer's collaborators (_LayoutComposer_Deps); the
  *   production ones when it is not a Map.
  * @param {String} Dll - The DLL name.

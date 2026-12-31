@@ -1,10 +1,10 @@
 --- tests/unit/metrics/engine/context_tracker/test_ax_own_process.lua
 
 --- ==============================================================================
---- MODULE: Context Tracker — Ergopti's own windows
+--- MODULE: Context Tracker — the app's own windows
 --- DESCRIPTION:
 --- hs.axuielement refuses an application element for the runtime's own process,
---- so focusing an Ergopti menu, dialog or page logged "Accessibility observer
+--- so focusing an app menu, dialog or page logged "Accessibility observer
 --- setup failed" as a WARNING on every visit (field ledger L31). The maintainer
 --- decided that typing there counts: the event tap still counts it, and only the
 --- secure-field and autocorrect hints are unavailable. That refusal is an INFO
@@ -54,7 +54,7 @@ local function attach_refused(pid)
 	return attached, table.concat(lines, "\n"), stops
 end
 
-helpers.describe("context tracker: Ergopti's own windows (ax-own-process-is-info)", function()
+helpers.describe("context tracker: the app's own windows (ax-own-process-is-info)", function()
 	helpers.it("logs the runtime's own refused element at INFO and rolls the observer back", function()
 		local attached, rendered, stops = attach_refused(OWN_PID)
 		helpers.assert_eq(attached, false, "no observer is attached to the runtime itself")

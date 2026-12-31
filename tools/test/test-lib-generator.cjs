@@ -30,7 +30,13 @@ require.cache[SOURCE] = {
 	exports: { SourceMappingError, toSource: answer('to'), fromSource: answer('from') }
 };
 try {
-	const { kbdSource, physicalKeys, generator, kbdDll } = require('../lib/layouts/generator.cjs');
+	const {
+		kbdSource,
+		physicalKeys,
+		generator,
+		kbdDll,
+		windowsBuild
+	} = require('../lib/layouts/generator.cjs');
 	const keys = JSON.parse(
 		fs.readFileSync(shared('layouts', 'data', 'keycodes', 'physical_keys.json'), 'utf8')
 	);
@@ -51,6 +57,8 @@ try {
 		});
 	}
 	assert.equal(kbdDll('source.cjs').SourceMappingError, SourceMappingError);
+	const build = repoPaths.abs('generator', 'src', 'windows', 'kbd-dll', 'build.cjs');
+	assert.equal(windowsBuild('build.cjs'), require(build));
 	assert.equal(typeof generator('windows-keyboard-layout.cjs').encodeKlc, 'function');
 	assert.throws(() => generator('absent.cjs'), /Cannot find module/);
 } finally {

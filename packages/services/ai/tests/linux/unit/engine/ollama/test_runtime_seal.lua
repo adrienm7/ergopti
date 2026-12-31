@@ -4,7 +4,7 @@
 --- MODULE: Managed Ollama Runtime Seal Regression Cases
 --- DESCRIPTION:
 --- The seal binds every file of the installed tree to the pinned archive, and
---- its retention removes only Ergopti's own earlier release folders.
+--- its retention removes only the app's own earlier release folders.
 ---
 --- ROOT CAUSE ENCODED:
 --- OLL-08: Linux admitted an installed runtime on its metadata alone and never
@@ -80,7 +80,7 @@ helpers.describe("Managed Ollama runtime retention (oll-07)", function()
 		}
 	end
 
-	helpers.it("(oll-07) lists only Ergopti's own earlier release folders, never the pinned one", function()
+	helpers.it("(oll-07) lists only the app's own earlier release folders, never the pinned one", function()
 		local old = "0.24.0-linux-amd64-" .. string.rep("a", 64)
 		local paths = assert(Retention.stale(plan, fs({
 			[old] = { type = "directory", uid = 1000 },

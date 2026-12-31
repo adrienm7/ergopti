@@ -27,17 +27,31 @@ public final class Context {
 
 	/** The words of the text before, in lower case, the last one last: they tell the language. */
 	public final List<String> earlier;
+	/** How many of these stand before the current stretch of words, and the mark that opened it. */
+	private final int cut;
+	private final String opening;
 
 	public Context(String first, String second, String typed) {
-		this("", first, second, typed, Collections.<String>emptyList());
+		this("", first, second, typed, Collections.<String>emptyList(), 0, second);
 	}
 
-	private Context(String third, String first, String second, String typed, List<String> earlier) {
+	private Context(String third, String first, String second, String typed, List<String> earlier, int cut, String opening) {
 		this.third = third;
 		this.first = first;
 		this.second = second;
 		this.typed = typed;
 		this.earlier = earlier;
+		this.cut = cut;
+		this.opening = opening;
+	}
+
+	/**
+	 * A word before the typed one, 0 for the previous one: START or BREAK where the stretch of words begins, « » beyond it.
+	 */
+	String back(int at) {
+		if (earlier.isEmpty()) return at == 0 ? second : at == 1 ? first : at == 2 ? third : "";
+		int place = earlier.size() - 1 - at;
+		return place >= cut ? earlier.get(place) : place == cut - 1 ? opening : "";
 	}
 
 	/**
@@ -59,6 +73,8 @@ public final class Context {
 		String oldest = "";
 		String older = "";
 		String previous = START;
+		String opening = START;
+		int first = 0;
 		int i = 0;
 		while (i < before.length()) {
 			char c = before.charAt(i);
@@ -76,30 +92,40 @@ public final class Context {
 					earlier.add(previous);
 					word = word.substring(mark + 1);
 				}
-				if (end == before.length()) return at(oldest, older, previous, word, earlier);
+				if (end == before.length()) return at(oldest, older, previous, word, earlier, first, opening);
 				if (word.isEmpty()) continue;
 				String lower = letters.toLower(word);
 				oldest = older;
 				older = previous;
 				previous = lower == null ? BREAK : lower;
 				if (lower != null) earlier.add(lower);
+				else {
+					opening = BREAK;
+					first = earlier.size();
+				}
 				continue;
 			}
 			if (".!?…:;\n".indexOf(c) >= 0) {
 				older = "";
 				previous = c == '.' && isShortened(before, i, shortened) ? BREAK : START;
+				// « comme… nous a dit »: what follows an ellipsis may go on with the sentence.
+				opening = c == '…' || (i > 0 && before.charAt(i - 1) == '.') ? BREAK : previous;
+				first = earlier.size();
 			} else if (Character.isDigit(c) || ",()«»\"“”–—".indexOf(c) >= 0) {
 				older = "";
 				previous = BREAK;
+				opening = previous;
+				first = earlier.size();
 			}
 			i++;
 		}
-		return at(oldest, older, previous, "", earlier);
+		return at(oldest, older, previous, "", earlier, first, opening);
 	}
 
-	private static Context at(String oldest, String older, String previous, String typed, List<String> earlier) {
+	private static Context at(String oldest, String older, String previous, String typed, List<String> earlier, int cut,
+			String opening) {
 		String first = known(older, previous);
-		return new Context(first.isEmpty() ? "" : known(oldest, first), first, previous, typed, earlier);
+		return new Context(first.isEmpty() ? "" : known(oldest, first), first, previous, typed, earlier, cut, opening);
 	}
 
 	/** Whether the dot at a place only shortens what stands before it. */
@@ -123,12 +149,13 @@ public final class Context {
 
 	/** The same place in the text with other letters typed. */
 	Context typing(String letters) {
-		return new Context(third, first, second, letters, earlier);
+		return new Context(third, first, second, letters, earlier, cut, opening);
 	}
 
 	/** The context of the previous word, for another one in its place; what stood further away is forgotten. */
 	Context ofPrevious() {
-		return new Context("", third, first.isEmpty() ? BREAK : first, "", Collections.<String>emptyList());
+		String previous = first.isEmpty() ? BREAK : first;
+		return new Context("", third, previous, "", Collections.<String>emptyList(), 0, previous);
 	}
 
 	/** Whether the next word starts a sentence. */

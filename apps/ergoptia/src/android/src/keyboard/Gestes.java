@@ -1,5 +1,6 @@
 package keyboard;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import java.util.Arrays;
 
@@ -14,9 +15,9 @@ final class Gestes {
 		DOWN = "down";
 	static final String[] MOVES = Shared.Gestures.MOVES_ID,
 		MOVE_NAMES = Shared.Gestures.MOVES_NAME;
-	/** The actions of the phone keyboards, those shared with the computers before their last one, a text of the user. */
-	static final String[] IDS = joined(Shared.Gestures.ACTIONS_ID, Actions.IDS),
-		NAMES = joined(Shared.Gestures.ACTIONS_NAME, Actions.NAMES);
+	/** The actions of the phone keyboards; before their last one, a text of the user, those shared with the computers. */
+	static final String[] IDS = joined(joined(Shared.Gestures.ACTIONS_ID, Actions.IDS), Needs.IDS),
+		NAMES = joined(joined(Shared.Gestures.ACTIONS_NAME, Actions.NAMES), Needs.NAMES);
 	/** One finger that slides from a letter, whose moves do nothing until the user chooses; several fingers together. */
 	static final int ALONE = 1,
 		FEWEST = 2,
@@ -36,7 +37,7 @@ final class Gestes {
 		return "gesture_" + fingers + "_" + move;
 	}
 
-	/** The action of a gesture: an identity of IDS, or « text= » and the text. */
+	/** The action of a gesture: an identity of IDS, with what it needs when it needs something (Needs). */
 	static String action(SharedPreferences p, int fingers, String move) {
 		return p.getString(
 			key(fingers, move),
@@ -44,10 +45,13 @@ final class Gestes {
 		);
 	}
 
-	static String name(String action) {
-		return action.startsWith(Bottom.TEXT + "=")
-			? "« " + action.substring(Bottom.TEXT.length() + 1) + " »"
-			: NAMES[Math.max(0, Arrays.asList(IDS).indexOf(action))];
+	static String name(Context c, String action) {
+		return Needs.given(action) != null ? Needs.name(c, action) : NAMES[Math.max(0, Arrays.asList(IDS).indexOf(action))];
+	}
+
+	/** Whether a stored value is an action, with what it needs. */
+	static boolean takes(String action) {
+		return Needs.takes(action) || (Arrays.asList(IDS).contains(action) && !Needs.asks(action));
 	}
 
 	/** Where a finger went from here, when it went this far; or null. */

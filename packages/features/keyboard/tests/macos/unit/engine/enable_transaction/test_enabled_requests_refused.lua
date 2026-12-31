@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Refused And Joined Requests Of The Karabiner Switch
 --- DESCRIPTION:
---- « Ergopti uses Karabiner » answers every request exactly once: a request the
+--- « The app uses Karabiner » answers every request exactly once: a request the
 --- bridge cannot take now is refused with a stable reason and changes nothing, a
 --- request for the state already on its way shares that transition's outcome.
 --- ==============================================================================

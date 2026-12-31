@@ -88,7 +88,7 @@ end)
 -- ==================================
 -- ==================================
 
-helpers.describe("two regenerations caught while Ergopti's own runtime starts", function()
+helpers.describe("two regenerations caught while the app's own runtime starts", function()
 	--- Catches two requests that wait for the runtime's processes.
 	--- @param retained integer Request the layout change sees first and keeps.
 	--- @param body function Receives (calls, peers, answers).

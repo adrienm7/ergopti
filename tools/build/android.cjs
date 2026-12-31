@@ -40,7 +40,8 @@ function run(name, args) {
 function release(folder) {
 	run('build-apk.cjs', []);
 	run('build-bundle.cjs', []);
-	const { APK, OUT, VERSION_NAME } = require(tool('build-apk.cjs'));
+	const { APK, VERSION_NAME } = require(tool('build-apk.cjs'));
+	const { OUT } = require(tool('run-tool.cjs'));
 	fs.mkdirSync(folder, { recursive: true });
 	const signed = fs.readFileSync(path.join(OUT, APK));
 	fs.writeFileSync(path.join(folder, APK), signed);

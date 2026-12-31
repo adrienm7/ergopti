@@ -55,14 +55,54 @@ public struct Tip: Equatable, Sendable {
 		case sum
 		/// What was just copied, or what it holds: the text to write, which the bar may show shorter.
 		case copied(String)
+		/// The text to write for the name being typed, which it takes the place of.
+		case saved(String)
+		/// The selected text changed: the text to write in its place, which the label only names.
+		case changed(String)
 		/// Not a text: the way back to the digits of a field that takes only them.
 		case pad
+		/// Not a text either: the signals that wait on the big keys, and what they lead to.
+		case signals
 	}
 
 	public let label: String
 	public let kind: Kind
 	/// The characters before the cursor it replaces.
 	public let removed: String
+	/// The key the user chose to end a word, when it writes this one.
+	fileprivate(set) var taker: Typist.Options.Taker?
+
+	init(label: String, kind: Kind, removed: String) { (self.label, self.kind, self.removed) = (label, kind, removed) }
+
+	/// The key that writes it right now, or nil when only a tap does.
+	public var writer: Typist.Options.Taker? {
+		switch kind {
+		case .hotstring(left: Hotstrings.magic): return .star
+		case .correction: return .space
+		default: return taker
+		}
+	}
+
+	/// The label in two: what is typed already, then what the key adds, which the bar shows in gray. Nothing is left for the
+	/// second part unless a key ends the word, nor when the label is not the letters typed and more.
+	public var parts: (typed: String, left: String) { taker == nil ? (label, "") : Tip.split(label, typed: removed) }
+
+	static func split(_ label: String, typed: String) -> (typed: String, left: String) {
+		let typed = Tip.bare(typed)
+		guard !typed.isEmpty else { return (label, "") }
+		var end = label.startIndex
+		var read = ""
+		while read.count < typed.count, end < label.endIndex {
+			read += Tip.bare(String(label[end]))
+			end = label.index(after: end)
+		}
+		return read == typed ? (String(label[..<end]), String(label[end...])) : (label, "")
+	}
+
+	/// Letters without their case and their accents, as who types in a hurry leaves them.
+	private static func bare(_ text: String) -> String {
+		text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).replacing("œ", with: "oe").replacing("æ", with: "ae")
+	}
 }
 
 /// Turns keys into text: dead keys, hotstrings, corrections, what Backspace
@@ -78,6 +118,21 @@ public final class Typist {
 		/// What writes the first learned word that the letters begin, besides a tap on it.
 		public enum Taker: String, Sendable {
 			case tap, star, space
+
+			/// What the key writes, nil for a tap.
+			var key: String? {
+				switch self {
+				case .tap: return nil
+				case .star: return Hotstrings.magic
+				case .space: return " "
+				}
+			}
+
+			/// Nil for a key that never ends a word.
+			init?(key: String) {
+				guard let taker = [Taker.star, .space].first(where: { $0.key == key }) else { return nil }
+				self = taker
+			}
 		}
 
 		/// Whether Enter corrects the word before it, which an application then sends.
@@ -112,6 +167,22 @@ public final class Typist {
 		public var guesses = true
 		/// Whether the field takes sentences: neither an address, nor a code.
 		public var takesWords = true
+		/// Whether the field takes text that may be corrected, learned or drawn: one of code asks to be left alone.
+		public var isProse = true
+		/// Whether hotstrings are written in code too; the star always writes them.
+		public var expandsCode = true
+		/// Whether a no-break space ties a unit to its number, and a French sign to its word.
+		public var (tiesUnits, tiesSigns) = (false, false)
+		/// Whether a word whose letters came one by one, slowly, is left as it is.
+		public var trustsSlow = false
+		/// Whether the bar offers changes of a selected text.
+		public var changesSelection = true
+		/// Whether the last two words are offered as the one they make.
+		public var offersWhole = false
+		/// Whether the field is for a search: what is looked for has no period of its own.
+		public var isSearch = false
+		/// Whether the user asked for the text to stay as it is typed: what the star writes and what the bar offers remain.
+		public var isQuiet = false
 
 		public init() {}
 	}
@@ -145,18 +216,18 @@ public final class Typist {
 	}
 
 	/// The words that stay before the emojis and the unfinished hotstrings.
-	private static let ahead = 2
+	private static let ahead = Tuning.Typist.ahead
 	/// The most emojis offered with words.
-	private static let emojis = 2
+	private static let emojis = Tuning.Typist.emojis
 	/// The most names offered with words.
-	private static let mostNames = 2
+	private static let mostNames = Tuning.Typist.mostNames
 	/// How many other words to offer for the one the cursor stands in, for each suggestion the user wants.
-	private static let alternatives = 2
+	private static let alternatives = Tuning.Typist.alternatives
 	/// How many words are judged again: each time one changes, it tells more about the one before.
-	private static let again = 3
+	private static let again = Tuning.Typist.again
 
 	/// How many of the words expected after another one are likely there.
-	private static let likely = 20
+	private static let likely = Tuning.Typist.likely
 
 	/// What ends the sentence of a word, and what only cuts it: both tell what the word was.
 	private static let closes = Set(".;:!?…\n".unicodeScalars.map(String.init))
@@ -177,7 +248,8 @@ public final class Typist {
 	/// The dead key that waits for its letter.
 	public private(set) var deadKey: String?
 	private let hotstrings: Hotstrings
-	private let words: WordService?
+	let words: WordService?
+	let rules: TypingRules
 	private weak var target: TextTarget?
 	/// The signs that go around a selection.
 	let wraps: Wraps
@@ -187,16 +259,29 @@ public final class Typist {
 	private let spaces: AutomaticSpace
 	/// Whether the space before the cursor was written by itself: the next key decides whether it stays.
 	private var hasOwnSpace = false
+	/// The line up to the sign that took our space, while the next key may make a face of it; or nil.
+	private var faced: String?
+	/// The capitals of this field.
+	var capitals: Capitals
+	/// The last text a letter was erased from, and how many times: typed back twice, it is meant.
+	private var erased = (from: "", times: 0)
+	private static let insists = Tuning.Typist.insists
+	/// What a slide from Backspace removed, which one Undo gives back until something else is written.
+	private var slid = ""
 	/// The word just drawn, and what else the trace could be; nil once the text went on.
 	private var drawn: (word: String, others: [String])?
 	/// A selection whose case just changed. iOS lets no keyboard select it again: the next tap finds it before the cursor.
 	private var recased: String?
 	/// A longer selection is no word, and may be a whole page.
-	private static let mostRecased = 2000
+	private static let mostRecased = Tuning.Typist.casedMost
+	/// When the last letters came, in seconds, while nothing else was typed between them.
+	private var pace: [Double] = []
 	/// The words given back by Backspace in this field: never corrected twice.
 	private var refused = Set<String>()
 	/// What a correction wrote in this field, with what was typed.
 	private var mended: [String: String] = [:]
+	/// The word the last key corrected, as it was typed and as it is now.
+	private(set) var corrected: (typed: String, good: String)?
 	/// The words just ended by the keys, the last one first: the next ones may still tell more about them.
 	private var ended: [Part] = []
 	/// The emojis a word names, the usual ones first; nil while emojis are not offered.
@@ -207,15 +292,22 @@ public final class Typist {
 	private var address = ""
 	/// The names of the contacts, none while the user does not want them.
 	public var names = Names()
+	/// What counts the keys; nil while the user does not want it.
+	public var counter: TypingCounter?
+	/// How many characters were written and removed since a key or an offer began its work.
+	private var changed = (written: 0, removed: 0)
 
 	public init(
-		layout: Layout, hotstrings: Hotstrings, spaces: AutomaticSpace, words: WordService?, wraps: Wraps = Wraps(), target: TextTarget
+		layout: Layout, hotstrings: Hotstrings, spaces: AutomaticSpace, rules: TypingRules, words: WordService?, wraps: Wraps = Wraps(),
+		target: TextTarget
 	) {
+		self.rules = rules
 		self.wraps = wraps
 		self.layout = layout
 		self.hotstrings = hotstrings
 		self.spaces = spaces
 		self.words = words
+		capitals = words?.capitals ?? Capitals(shortened: [], titles: [])
 		self.target = target
 	}
 
@@ -225,6 +317,8 @@ public final class Typist {
 		refused = []
 		mended = [:]
 		ended = []
+		erased = ("", 0)
+		capitals.forget()
 		moved()
 		deadKey = nil
 	}
@@ -238,7 +332,7 @@ public final class Typist {
 	/// The cursor moved without a key of ours.
 	public func moved() {
 		(last, undone) = (nil, nil)
-		hasOwnSpace = false
+		(hasOwnSpace, faced, slid) = (false, nil, "")
 		recased = nil
 		drawn = nil
 		words?.lift()
@@ -263,17 +357,21 @@ public final class Typist {
 		guard isHeld else { return false }
 		let head = String(String.UnicodeScalarView(target.before.unicodeScalars.reversed().prefix(while: \.isLetter).reversed()))
 		let tail = String(String.UnicodeScalarView(target.after.unicodeScalars.prefix(while: \.isLetter)))
-		let changed = Casing.next(head + tail)
+		let change = Casing.change(for: head + tail)
+		let changed = change(head + tail)
 		if changed.isSame(as: head + tail) { return false }
 		moved()
 		target.move(tail.count)
 		put((head + tail).utf16.count, changed)
-		target.move(-tail.count)
+		target.move(change(head).count - changed.count)
 		return true
 	}
 
+	/// Whether a word is being written.
+	public var isWriting: Bool { line.last.map { $0.isLetter || $0.isNumber } ?? false }
+
 	/// The line before the cursor: a hotstring never reaches over the start of a line.
-	private var line: String {
+	var line: String {
 		guard let before = target?.before else { return "" }
 		return before.lastIndex(of: "\n").map { String(before[before.index(after: $0)...]) } ?? before
 	}
@@ -289,6 +387,7 @@ public final class Typist {
 	/// - Parameter remove: The UTF-16 units to remove; the app removes whole characters.
 	private func put(_ remove: Int, _ text: String) {
 		guard let target else { return }
+		(changed.written, changed.removed) = (changed.written + text.unicodeScalars.count, changed.removed + remove)
 		var left = remove
 		var text = text
 		for character in target.before.reversed() where left > 0 {
@@ -300,13 +399,37 @@ public final class Typist {
 		if !text.isEmpty { target.insert(text) }
 	}
 
+	/// Puts a text in the place of the end of the line, for a way to write that reads its words again with each key.
+	/// - Parameter isKey: Whether a key that writes asks for it, and not Backspace.
+	func rewrite(_ end: String, _ text: String, isKey: Bool) {
+		moved()
+		isKey ? counted { put(end.utf16.count, text) } : put(end.utf16.count, text)
+	}
+
+	/// Counts what a key or an offer does. A key counts for one character: what it wrote besides, and what that took the
+	/// place of, is the work of the keyboard.
+	private func counted(isKey: Bool = true, _ work: () -> Void) {
+		guard let counter else { return work() }
+		if isKey { counter.key() }
+		changed = (0, 0)
+		work()
+		let own = isKey ? 1 : 0
+		if changed != (own, 0) { counter.wrote(changed.written, over: changed.removed + own) }
+	}
+
 	// ======= Keys =======
 
 	/// Writes what a key gives, through the dead key that waits for it.
-	/// - Parameter touch: Where the finger fell, in key widths, when it says something of the letter meant.
-	public func type(_ value: String, touch: (x: Float, y: Float)? = nil) {
-		(recased, undone) = (nil, nil)
-		drawn = nil
+	/// - Parameters:
+	///   - touch: Where the finger fell, in key widths, when it says something of the letter meant.
+	///   - time: When, in seconds; nil for what no finger typed.
+	public func type(_ value: String, touch: (x: Float, y: Float)? = nil, time: Double? = nil) {
+		// What ends the word still asks how its letters came.
+		let isPaced = time != nil && deadKey == nil && value.unicodeScalars.count == 1 && value.unicodeScalars.first!.isLetter
+		if isPaced { pace = pace.suffix(rules.mostPaced - 1) + [time!] }
+		defer { if !isPaced { pace = [] } }
+		(recased, undone, corrected) = (nil, nil, nil)
+		(drawn, slid) = (nil, "")
 		var value = value
 		if let touch, deadKey == nil { words?.touch(value, x: touch.x, y: touch.y) } else { words?.lift() }
 		if let waiting = deadKey {
@@ -317,8 +440,11 @@ public final class Typist {
 			deadKey = name
 			return
 		}
-		if wrap(with: value) { return }
-		for scalar in value.unicodeScalars { type(one: String(scalar)) }
+		if wrap(with: value) {
+			counter?.key()
+			return
+		}
+		counted { for scalar in value.unicodeScalars { type(one: String(scalar)) } }
 	}
 
 	/// Puts a sign on both sides of the selected text. iOS lets no keyboard select it again: the cursor stays after it.
@@ -332,15 +458,20 @@ public final class Typist {
 	}
 
 	private func type(one key: String) {
+		let sign = key.unicodeScalars.first!
+		capitals.typed(sign, after: line)
+		if goesOn(with: sign) || makesFace(with: sign) { return }
 		if keepsOwnSpace(before: key) {
 			last = nil
 			return
 		}
-		if writesAddress(key) { return }
+		if writesAddress(key) || tie(key) { return }
 		let line = line
 		if options.takesWords {
-			var edit = hotstrings.match(line, key)
+			var edit = hotstrings.match(line, key).flatMap { isInside($0, key) ? nil : $0 }
 			let spelled = edit.flatMap { spelling(line, key, $0) }
+			// Who writes code may want only the hotstrings asked for.
+			if !options.isProse, !options.expandsCode, key != Hotstrings.magic { edit = nil }
 			// The word was given back: its hotstring would write it again.
 			if spelled != nil, refused.contains(words?.word(line) ?? "") { edit = nil }
 			if edit == nil, take(line, with: key) { return }
@@ -355,16 +486,81 @@ public final class Typist {
 		}
 		last = nil
 		let scalars = line.unicodeScalars
-		if key == " ", options.pointsOnDoubleSpace, options.takesWords, scalars.last == " ",
-			scalars.dropLast().last?.isLetterOrDigit == true
+		if key == " ", pointsHere, scalars.last == " ", scalars.dropLast().last?.isLetterOrDigit == true,
+			!SiteName.endsInNumber(String(scalars.dropLast()))
 		{
 			put(1, ". ")
+			last = Change(insert: ". ", restore: "  ", mend: nil)
 		} else if key == Hotstrings.magic, options.takesWords, let letter = scalars.last, letter.isLetterOrDigit {
 			// The star repeats the letter before it when it ends no abbreviation.
 			put(0, String(letter))
 		} else {
 			put(0, key)
 		}
+	}
+
+	/// Whether two spaces are a period here: neither in a code, nor in what is looked for.
+	private var pointsHere: Bool {
+		options.pointsOnDoubleSpace && options.takesWords && options.takesSpaces && !options.isSearch && !options.isQuiet
+	}
+
+	/// Writes the no-break space that goes with a key, when the user wants it.
+	/// - Returns: Whether the key is written too.
+	private func tie(_ key: String) -> Bool {
+		guard options.isProse, options.takesWords, !options.isQuiet, key != "\n", target?.selected?.isEmpty ?? true else { return false }
+		let line = line
+		if options.tiesUnits, let unit = rules.unit(line, key) {
+			last = nil
+			put(unit.removed.utf16.count, unit.text)
+			return true
+		}
+		guard options.tiesSigns, let space = rules.tie(line, key, words?.spacing(of: line) ?? .none) else { return false }
+		if key == " " {
+			last = nil
+			put(0, space)
+			return true
+		}
+		// The sign is typed as usual after its new space: it still tells what the words before should have been.
+		put(1, space)
+		return false
+	}
+
+	// ======= Left as typed =======
+
+	/// A letter right after the sign that ended a word: it was the name of a site, of a file or the start of an address, and
+	/// what was typed comes back with it.
+	private func goesOn(with key: Unicode.Scalar) -> Bool {
+		guard let change = last, let sign = change.insert.unicodeScalars.last, change.restore.unicodeScalars.last == sign,
+			SiteName.goesOn(after: sign, key), target?.selected == nil, stands(change)
+		else { return false }
+		for part in change.mend ?? [] { mended[part.good] = nil }
+		put(change.insert.utf16.count, change.restore + String(key))
+		(last, ended) = (nil, [])
+		return true
+	}
+
+	/// A hotstring that would open inside the name of a site, of a file or of a user; the magic key is always meant.
+	private func isInside(_ edit: Hotstrings.Edit, _ key: String) -> Bool {
+		if key == Hotstrings.magic { return false }
+		let token = token
+		return options.isQuiet || (edit.remove < token.utf16.count && SiteName.has(token))
+	}
+
+	/// « hello » and « :) »: the colon that took the space was the eyes, and its space comes back.
+	private func makesFace(with key: Unicode.Scalar) -> Bool {
+		guard let line = faced else { return false }
+		faced = nil
+		guard line.isSame(as: self.line), spaces.endsFace(key), let eyes = line.unicodeScalars.last else { return false }
+		last = nil
+		put(1, " " + String(eyes) + String(key))
+		return true
+	}
+
+	/// How a mistake is corrected in this text.
+	private func correction(_ line: String) -> Options.Correction {
+		if !options.isProse { return .off }
+		guard options.correction == .auto else { return options.correction }
+		return options.isQuiet || words?.fixes(line) == false ? .offer : .auto
 	}
 
 	// ======= Addresses =======
@@ -404,24 +600,37 @@ public final class Typist {
 
 	/// Ends the word with the first learned one it begins, when the user chose this key for it.
 	private func take(_ line: String, with key: String) -> Bool {
-		guard options.learns, let words else { return false }
-		let end: String
-		switch (options.taker, key) {
-		case (.star, Hotstrings.magic): end = ""
-		// Space leaves a whole word alone.
-		case (.space, " ") where !words.knows(words.word(line)): end = key
-		default: return false
-		}
-		let typed = words.word(line)
-		guard let word = words.learned(from: line) else { return false }
+		guard let (typed, word) = taken(line, by: key), let taker = Options.Taker(key: key) else { return false }
+		let end = taker == .space ? key : ""
 		put(typed.utf16.count, word + end)
 		last = Change(insert: word + end, restore: typed + end, mend: nil)
 		return true
 	}
 
+	/// The word being typed, and the learned one that this key writes in its place.
+	private func taken(_ line: String, by key: String) -> (typed: String, word: String)? {
+		guard options.learns, let words, let taker = Options.Taker(key: key), taker == options.taker,
+			!options.isQuiet || taker == .star
+		else { return nil }
+		let typed = words.word(line)
+		// Space leaves a whole word alone.
+		if taker == .space, words.knows(typed) { return nil }
+		return words.learned(from: line).map { (typed, $0) }
+	}
+
+	/// The same as an offer, for the bar to show what the key will do; a hotstring of that key comes before it.
+	private func takenTip(_ line: String) -> Tip? {
+		guard let key = options.taker.key, let (typed, word) = taken(line, by: key), !typed.isEmpty,
+			hotstrings.match(line, key).map({ isInside($0, key) }) ?? true
+		else { return nil }
+		var tip = Tip(label: word, kind: .word, removed: typed)
+		tip.taker = options.taker
+		return tip
+	}
+
 	/// Writes the space that follows a hotstring or a word of the bar, where one is missing.
 	private func putOwnSpace() {
-		guard let target, options.takesSpaces, spaces.follows(line, before: target.after) else { return }
+		guard let target, options.takesSpaces, !options.isQuiet, spaces.follows(line, before: target.after) else { return }
 		put(0, " ")
 		hasOwnSpace = true
 	}
@@ -433,8 +642,9 @@ public final class Typist {
 		guard hasOwnSpace, line.last == " " else { return false }
 		hasOwnSpace = false
 		if key == " " { return true }
-		if let sign = key.unicodeScalars.first, spaces.isTakenBack(by: sign, line, inFrench: words?.writesFrench ?? false) {
+		if let sign = key.unicodeScalars.first, spaces.isTakenBack(by: sign, line, spacing: words?.spacing(of: line) ?? .none) {
 			put(1, "")
+			if spaces.isEyes(sign) { faced = String(line.dropLast()) + key }
 		}
 		return false
 	}
@@ -444,16 +654,26 @@ public final class Typist {
 
 	/// Ends the line, or sends what the field holds: iOS makes both of a new line.
 	public func enter() {
+		corrected = nil
 		words?.lift()
-		type(one: "\n")
+		slid = ""
+		counted { type(one: "\n") }
 	}
+
+	/// Whether the last Backspace took a replacement back.
+	var hasUndone: Bool { undone != nil }
 
 	/// Backspace: just after a replacement, it takes it back, once the space written after it is gone.
 	/// - Parameter edge: Where the finger fell, in key widths, when it was near the edge of the key.
 	public func back(edge: (x: Float, y: Float)? = nil) {
-		undone = nil
+		counter?.key(erases: true)
+		erase(edge: edge)
+	}
+
+	private func erase(edge: (x: Float, y: Float)? = nil) {
+		(undone, corrected) = (nil, nil)
 		deadKey = nil
-		drawn = nil
+		(drawn, faced, slid) = (nil, nil, "")
 		if hasOwnSpace, line.last == " " {
 			hasOwnSpace = false
 			return put(1, "")
@@ -465,6 +685,8 @@ public final class Typist {
 			undone = change
 			return
 		} else {
+			let line = line
+			erased = (line, line.isSame(as: erased.from) ? erased.times + 1 : 1)
 			words?.erase(edge: edge)
 			put(1, "")
 		}
@@ -481,10 +703,15 @@ public final class Typist {
 	/// Takes back the last replacement, whatever stands before the cursor of the next key.
 	/// iOS gives a keyboard no way to the undo of the app.
 	public func undo() {
+		if !slid.isEmpty {
+			let text = slid
+			moved()
+			return put(0, text)
+		}
 		guard last != nil else { return }
-		if hasOwnSpace { back() }
+		if hasOwnSpace { erase() }
 		// The application may have sent the text since: a mere erasing is no undo.
-		if last.map(stands) ?? false { back() }
+		if last.map(stands) ?? false { erase() }
 	}
 
 	/// Writes again the replacement just taken back.
@@ -496,24 +723,18 @@ public final class Typist {
 	}
 
 	/// Removes the word before the cursor.
-	/// - Returns: What was removed.
-	@discardableResult
-	public func backWord() -> String {
+	public func backWord() {
+		counter?.key(erases: true)
 		moved()
-		let scalars = Array(line.unicodeScalars)
-		guard !scalars.isEmpty else {
-			let end = target?.before.last.map(String.init) ?? ""
-			put(1, "")
-			return end
-		}
-		var from = scalars.count
-		while from > 0, scalars[from - 1].isWhitespace { from -= 1 }
-		let end = from
-		while from > 0, scalars[from - 1].isLetterOrDigit { from -= 1 }
-		if from == end { while from > 0, !scalars[from - 1].isLetterOrDigit, !scalars[from - 1].isWhitespace { from -= 1 } }
-		let removed = String(String.UnicodeScalarView(scalars[from...]))
-		put(removed.utf16.count, "")
-		return removed
+		let text = Array(line)
+		guard !text.isEmpty else { return put(1, "") }
+		put(String(text[Eraser.start(text, text.count)...]).utf16.count, "")
+	}
+
+	/// A slide from Backspace removed this text.
+	func slides(over text: String) {
+		moved()
+		slid = text
 	}
 
 	// ======= Names =======
@@ -530,7 +751,7 @@ public final class Typist {
 
 	/// Learns the word that ends a text, but for a name: those stay with the contacts.
 	private func learn(_ text: String) {
-		guard options.learns, let words else { return }
+		guard options.learns, options.isProse, let words else { return }
 		let word = words.word(text)
 		if isName(word) { return }
 		// The words before are learned with it: a name among them would be written down too.
@@ -550,11 +771,19 @@ public final class Typist {
 
 	/// The word at the end of the text that may be corrected, or nil.
 	private func doubtful(_ line: String) -> String? {
-		guard let word = words?.word(line), !word.isEmpty, !refused.contains(word), !isName(word) else { return nil }
+		guard let word = words?.word(line), !word.isEmpty, !refused.contains(word), !isName(word), !isInsisted(line, word) else {
+			return nil
+		}
+		if options.trustsSlow, rules.isSpelled(pace, letters: word.unicodeScalars.count) { return nil }
 		if let before = line.unicodeScalars.dropLast(word.unicodeScalars.count).last, !before.isWhitespace,
 			!Typist.leads.contains(before)
 		{ return nil }
 		return word
+	}
+
+	/// Whether the word that ends this text holds a letter the user erased and typed again, the same each time.
+	private func isInsisted(_ line: String, _ word: String) -> Bool {
+		erased.times >= Typist.insists && erased.from.utf16.count > line.utf16.count - word.utf16.count && line.hasPrefix(erased.from)
 	}
 
 	/// The word that a hotstring writes instead of the one that ends the text, when it does nothing else; or nil.
@@ -575,7 +804,7 @@ public final class Typist {
 	/// What the last words of a text become once the last one is finished, or nil when nothing changes.
 	/// - Parameter next: What the sign that ends it tells.
 	private func mend(_ line: String, _ next: WordService.Following) -> Mend? {
-		guard options.correction == .auto, let words else { return nil }
+		guard correction(line) == .auto, let words else { return nil }
 		if let missed = missed(line, before: 0, next) { return again(Mend(parts: [missed]), line, next) }
 		let stood = words.word(line)
 		if stood.isEmpty { return nil }
@@ -592,7 +821,22 @@ public final class Typist {
 			}
 		}
 		let last = Part(lead: Typist.lead(line, stood), stood: stood, typed: typed, good: good ?? stood)
-		return again(Mend(parts: [last]), line, next)
+		return again(Mend(parts: [last]), line, next).map { onward($0, line, next) }
+	}
+
+	/// Judges the last word once more when one before it changed, which tells more of it: « les voitures son rouge. » is
+	/// « les voitures sont rouges. ».
+	private func onward(_ mend: Mend, _ line: String, _ next: WordService.Following) -> Mend {
+		guard let words, let last = mend.parts.last, !last.isChanged, last.typed.isSame(as: last.stood),
+			mend.parts.dropLast().contains(where: \.isChanged)
+		else { return mend }
+		let from = mend.parts.map { $0.lead + $0.stood }.joined(separator: " ")
+		let to = mend.parts.map { $0.lead + $0.good }.joined(separator: " ")
+		let text = String(line.unicodeScalars.dropLast(from.unicodeScalars.count)) + to
+		guard doubtful(text) != nil, let good = words.correct(text, next: next) else { return mend }
+		var mend = mend
+		mend.parts[mend.parts.count - 1] = Part(lead: last.lead, stood: last.stood, typed: last.typed, good: good)
+		return mend
 	}
 
 	/// What stands since the last space, when a finger missed one of its letters for the sign or the digit beside it: « ;e
@@ -690,8 +934,10 @@ public final class Typist {
 		var made: Mend?
 		if let space = line.unicodeScalars.last.map(String.init), Typist.spaces.contains(space) {
 			// A sign after a space, « j’ai manger ! »: the word was judged without knowing that its sentence ended.
-			(text, gap) = (String(line.unicodeScalars.dropLast()), space)
-			if !Typist.spaces.contains(key), options.correction == .auto { made = again(Mend(), text, next) }
+			let most = key == "\n" ? line.unicodeScalars.count : 1
+			let count = line.unicodeScalars.reversed().prefix(most).prefix { Typist.spaces.contains(String($0)) }.count
+			(text, gap) = (String(line.unicodeScalars.dropLast(count)), String(String.UnicodeScalarView(line.unicodeScalars.suffix(count))))
+			if !Typist.spaces.contains(key), correction(text) == .auto { made = again(Mend(), text, next) }
 		} else {
 			made = mend(line, next)
 		}
@@ -712,6 +958,7 @@ public final class Typist {
 		}
 		learn(String(text.unicodeScalars.dropLast(from.unicodeScalars.count)) + to)
 		last = Change(insert: to + gap + key, restore: from + gap + key, mend: mend.parts)
+		corrected = mend.parts.last.flatMap { $0.isChanged ? ($0.typed, $0.good) : nil }
 		words?.lift()
 		return true
 	}
@@ -749,6 +996,10 @@ public final class Typist {
 		// Inside an address no word is expected.
 		if takesAddresses, isInAddress(token) { return known }
 		guard options.takesWords else { return [] }
+		if options.changesSelection, options.isProse, let text = target?.selected {
+			let changes = Selection.changes(text, rules.selection)
+			if !changes.isEmpty { return changes.map { Tip(label: $0.label, kind: .changed($0.text), removed: "") } }
+		}
 		let line = line
 		if let around = around(line) { return around }
 		let others = otherDrawn(line)
@@ -760,8 +1011,13 @@ public final class Typist {
 			out.insert(contentsOf: new, at: min(place ?? out.count, out.count))
 		}
 		if let sum = sum(line) { offer([sum]) }
-		if options.correction != .off, let word = doubtful(line), let good = words?.correct(line), !good.isSame(as: word) {
-			let isSure = options.correction == .auto
+		let taken = takenTip(line)
+		if let taken { offer([taken]) }
+		if let whole = whole(line) { offer([whole]) }
+		let correction = correction(line)
+		if correction != .off, let word = doubtful(line), let good = words?.correct(line), !good.isSame(as: word) {
+			// Space writes the learned word, and corrects nothing then.
+			let isSure = correction == .auto && taken?.taker != .space
 			offer([Tip(label: good, kind: isSure ? .correction : .word, removed: word)])
 			if isSure { offer([Tip(label: "« \(word) »", kind: .keep, removed: word)]) }
 		}
@@ -792,6 +1048,12 @@ public final class Typist {
 		return out
 	}
 
+	/// The last two words as the one they make: « porte-monnaie », « something ».
+	private func whole(_ line: String) -> Tip? {
+		guard options.offersWhole, let words, let made = words.whole(line, isHyphened: rules.isHyphened) else { return nil }
+		return Tip(label: made.word, kind: .word, removed: made.parts)
+	}
+
 	/// The result of the sum that ends the line, for the page of signs too, which offers no word.
 	public func sum() -> Tip? { options.takesWords ? sum(line) : nil }
 
@@ -816,7 +1078,7 @@ public final class Typist {
 
 	/// What the word around the cursor could be instead, or nil when the cursor stands after its end.
 	private func around(_ line: String) -> [Tip]? {
-		guard let words, let target else { return nil }
+		guard options.isProse, let words, let target else { return nil }
 		let head = words.word(line)
 		let text = target.after
 		let after = String(String.UnicodeScalarView(text.unicodeScalars.prefix(while: \.isLetter)))
@@ -837,8 +1099,15 @@ public final class Typist {
 		if tip.kind == .address { addresses?.forget(tip.label) } else { words?.ban(tip.label) }
 	}
 
-	/// Writes what the bar offered.
+	/// Writes what the bar offered. A text the user copied is no typing, nor one that they saved or selected.
 	public func take(_ tip: Tip) {
+		switch tip.kind {
+		case .copied, .saved, .changed: write(tip)
+		default: counted(isKey: false) { write(tip) }
+		}
+	}
+
+	private func write(_ tip: Tip) {
 		moved()
 		switch tip.kind {
 		case .keep: return refuse(tip.removed)
@@ -856,7 +1125,13 @@ public final class Typist {
 			learn(String(line.unicodeScalars.dropLast(tip.removed.unicodeScalars.count)) + tip.label)
 		case .sum: return put(0, tip.label)
 		case .copied(let text): return put(0, text)
-		case .pad: preconditionFailure("the pad is a page, not a text")
+		case .saved(let text): return put(tip.removed.utf16.count, text)
+		case .changed(let text):
+			put(0, text)
+			// iOS selects nothing for a keyboard: Shift still finds the text before the cursor.
+			recased = text
+			return
+		case .pad, .signals: preconditionFailure("\(tip.kind) is no text")
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .address:
 			put(tip.removed.utf16.count, tip.label)
@@ -874,7 +1149,7 @@ public final class Typist {
 	private static let joined = Set(",;:!?.…)]»%".unicodeScalars)
 
 	/// Whether a finger that slides over the keys may draw a word here.
-	public var canDraw: Bool { options.takesWords && deadKey == nil && words?.draws == true }
+	public var canDraw: Bool { options.isProse && options.takesWords && deadKey == nil && words?.draws == true }
 
 	/// A word was drawn over the keys: it is written after a space, and Backspace takes it back whole.
 	/// - Parameters:
@@ -892,7 +1167,8 @@ public final class Typist {
 		let found = try words.drawn(trace, keys: keys, after: isApart ? line + " " : line, names: names.texts).map(cased)
 		guard let word = found.first else { return false }
 		let text = (isApart ? " " : "") + word
-		put(0, text)
+		// The finger went down once, as for a key.
+		counted { put(0, text) }
 		if options.erasesDrawn { last = Change(insert: text, restore: "", mend: nil) }
 		drawn = (word, Array(found.dropFirst()))
 		return true

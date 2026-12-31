@@ -162,7 +162,8 @@ function M.register(helpers, options)
 			helpers.it(vector.id, function()
 				local image = M.scene(match_corpus, vector.scene)
 				local template = M.template(match_corpus, vector.template)
-				local match = Matcher.find(image, template, options_for(match_corpus, vector))
+				local match, reason = Matcher.find(image, template, options_for(match_corpus, vector))
+				helpers.assert_eq(reason, vector.reason, vector.id .. " reason")
 				if Json.is_null(vector.expect) then
 					helpers.assert_nil(match, vector.id .. " must not match")
 					return

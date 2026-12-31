@@ -4,7 +4,7 @@
 --- MODULE: Native Configuration Directory Picker
 --- DESCRIPTION:
 --- Owns the Linux folder selection policy shared by onboarding and the paths
---- editor, through Ergopti's own dialog (core/ui/ui/native_dialog.lua). Returns one normalized absolute directory or a precise refusal.
+--- editor, through the app's own dialog (core/ui/ui/native_dialog.lua). Returns one normalized absolute directory or a precise refusal.
 --- ==============================================================================
 
 local M = {}

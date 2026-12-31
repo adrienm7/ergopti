@@ -146,11 +146,11 @@ function aGreenLaneNothingReachesIsLeftOut() {
 	const still = lane({ plan: changes({ files: [] }) });
 	assert.equal(still.decided.runs, false);
 	assert.equal(still.decided.tail, false);
-	assert.equal(still.decided.reason, `green and not affected (no change since ${SHORT})`);
+	assert.equal(still.decided.reason, `not affected (no change since ${SHORT})`);
 	assert.deepEqual(still.scoped, []);
 	const elsewhere = lane({ plan: changes({ lanes: { windows: true } }) });
 	assert.equal(elsewhere.decided.runs, false);
-	assert.equal(elsewhere.decided.reason, `green and not affected (${SINCE})`);
+	assert.equal(elsewhere.decided.reason, `not affected (${SINCE})`);
 	assert.deepEqual(elsewhere.scoped, []);
 }
 
@@ -249,6 +249,40 @@ function theCommonLotsFollowTheirOwnProofs() {
 		`Code: whole, 1 file(s) since ${SHORT}`,
 		`Menus: 1 check(s), 1 file(s) since ${SHORT}`
 	]);
+	assert.deepEqual(result.left, ['Still', 'Format'], 'each lot left out is named');
+}
+
+/** What a branch asks of each red part of dev: does this run hold that job? */
+function aPartRunsWhenItsJobDoes() {
+	const none = { runs: false, tail: false, scope: { rows: EVERY } };
+	const plan = {
+		lanes: {
+			windows: none,
+			macos: none,
+			linux: { runs: true, tail: false, scope: { rows: ['core'] } }
+		},
+		site: { runs: false },
+		android: { runs: true },
+		ios: { runs: false },
+		common: { scope: CommonScope.scopeOf({ menus: [], code: 'full', still: ['a'] }) }
+	};
+	const expected = {
+		'windows:core': false,
+		windows: false,
+		'linux:core': true,
+		'linux:meta': false,
+		linux: false,
+		site: false,
+		android: true,
+		ios: false,
+		'common:menus': false,
+		'common:code': true,
+		'common:still': true
+	};
+	for (const [part, runs] of Object.entries(expected))
+		assert.equal(Parts.partRuns(part, plan), runs, part);
+	plan.lanes.linux.tail = true;
+	assert.equal(Parts.partRuns('linux', plan), true);
 }
 
 partsAreNamedByTheirJobs();
@@ -258,4 +292,5 @@ aGreenLaneNothingReachesIsLeftOut();
 aChangeRunsTheRowsThatCoverIt();
 theLaterStagesRunWithTheSourceTests();
 theCommonLotsFollowTheirOwnProofs();
+aPartRunsWhenItsJobDoes();
 console.log('PASS CI parts: each runs on its own proof and the changes since');

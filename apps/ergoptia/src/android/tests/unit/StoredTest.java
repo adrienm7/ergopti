@@ -3,7 +3,9 @@ package keyboard;
 import android.content.*;
 import android.text.InputType;
 import android.view.KeyEvent;
+import ergopti.dictionary.Vocabulary;
 import java.io.*;
+import java.nio.channels.FileChannel;
 import java.util.*;
 import org.junit.*;
 import org.robolectric.*;
@@ -67,6 +69,22 @@ public class StoredTest extends Bench {
 		Assert.assertTrue(prepared().delete() && new File(prepared(), "full").mkdirs());
 		Assert.assertEquals(want, read().suggest("je suis bonj"));
 		for (String f : k.getCodeCacheDir().list()) Assert.assertFalse(f, f.endsWith(".part"));
+	}
+
+	/** Words opened from their prepared file, whose texts stay there, are written again as they were. */
+	@Test
+	public void preparedWordsAreWrittenAgain() throws Exception {
+		start(1170);
+		ready();
+		try (FileInputStream in = new FileInputStream(prepared())) {
+			byte[] whole = new byte[(int) prepared().length()];
+			new DataInputStream(in).readFully(whole);
+			ByteArrayOutputStream again = new ByteArrayOutputStream();
+			new Vocabulary(in.getChannel().map(FileChannel.MapMode.READ_ONLY, 0, whole.length), Store.letters(k)).write(
+				again
+			);
+			Assert.assertArrayEquals(whole, again.toByteArray());
+		}
 	}
 
 	/** Words that could not be kept are not lost: the next time writes them. */

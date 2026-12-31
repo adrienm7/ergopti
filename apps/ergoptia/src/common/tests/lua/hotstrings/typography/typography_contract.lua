@@ -1,7 +1,7 @@
 --- common/tests/lua/hotstrings/typography/typography_contract.lua
 
 --- The shared typography rules (hotstrings/engine/dynamic/typography.lua) answer every
---- vector of common/tests/corpus/hotstrings/typography_vectors.json with the
+--- vector of common/tests/corpus/hotstrings/typography.cases.json with the
 --- shipped data. The AutoHotkey and TypeScript ports read the same file.
 return function(helpers)
 	local Json = require("core.text.engine.json")
@@ -21,7 +21,7 @@ return function(helpers)
 	end
 
 	local rules = Typography.compile(decode("/hotstrings/data/typography.json"))
-	local corpus = decode("/tests/corpus/hotstrings/typography_vectors.json")
+	local corpus = decode("/tests/corpus/hotstrings/typography.cases.json")
 	assert(#corpus.vectors > 0 and #corpus.neutral > 0 and #corpus.correct > 0, "the vector corpus must not be empty")
 
 	helpers.describe("typography while typing", function()

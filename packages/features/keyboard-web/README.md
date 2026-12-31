@@ -176,7 +176,7 @@ node tools/test/test-keyboard-web-generated.cjs
 `tests/web/unit/` checks the sessions (CapsWord, layer repeat count, repeat
 rule) from the package alone, under Node on any OS. The two `tools/test/`
 gates replay the shared corpora (`caps_word/auto_off_vectors.json`,
-`hotstrings/repeat_key_vectors.json`, `hotstrings/magic_key_vectors.json`, the
+`hotstrings/repeat_key.cases.json`, `hotstrings/magic_key.cases.json`, the
 recommended-file vectors of `keymap_layers/vectors.json`) and hold every
 generated file to its generator and sources.
 

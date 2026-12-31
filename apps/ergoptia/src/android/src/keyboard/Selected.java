@@ -5,14 +5,13 @@ import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
 import java.text.Normalizer;
 import java.util.List;
-import java.util.Locale;
 
 /** What the bar offers for the text selected in the application: another casing, guillemets, a hotstring that writes it. */
 final class Selected {
 
 	static final String ON = "selected";
 	/** A longer text is left alone: it would be read again at each move of the selection. */
-	private static final int LONGEST = 5000;
+	private static final int LONGEST = Shared.Typing.SELECTION_LONGEST;
 	/** How much of the text the bar recalls, beside the way out. */
 	private static final int SHOWN = 16;
 	private static final char NO_BREAK = '\u00a0';
@@ -27,28 +26,6 @@ final class Selected {
 	}
 
 	// ----- The changes -----
-
-	/** Small letters, then a capital at each word, then capitals, then small letters again. */
-	static String turned(String s) {
-		String low = s.toLowerCase(Locale.getDefault()),
-			up = s.toUpperCase(Locale.getDefault()),
-			title = titled(low);
-		if (s.equals(low) && !low.equals(title)) return title;
-		return s.equals(up) || low.equals(title) ? (s.equals(up) ? low : up) : s.equals(title) ? up : low;
-	}
-
-	private static String titled(String low) {
-		StringBuilder b = new StringBuilder();
-		boolean first = true;
-		for (int i = 0; i < low.length(); ) {
-			int c = low.codePointAt(i);
-			b.appendCodePoint(first ? Character.toTitleCase(c) : c);
-			// The apostrophe begins a word (« l’Atlas ») and the hyphen too.
-			first = !Character.isLetterOrDigit(c);
-			i += Character.charCount(c);
-		}
-		return b.toString();
-	}
 
 	/** Puts a text between guillemets, or takes them away. */
 	static String quoted(String s) {
@@ -102,16 +79,23 @@ final class Selected {
 		star.left = Hotstrings.MAGIC;
 		star.change = true;
 		l.add(star);
-		String turned = turned(s),
-			low = s.toLowerCase(Locale.getDefault());
-		if (!turned.equals(s)) change(
+		String next = Words.recased(s);
+		if (!next.equals(s)) change(
 			l,
-			turned.equals(low) ? "abc" : turned.equals(s.toUpperCase(Locale.getDefault())) ? "ABC" : "Abc",
-			turned
+			next.equals(Words.small(s))
+				? Shared.Typing.SELECTION_SMALL
+				: next.equals(Words.capitals(s))
+					? Shared.Typing.SELECTION_CAPITALS
+					: Shared.Typing.SELECTION_TITLED,
+			next
 		);
-		change(l, quoted(s).length() < s.length() ? "Sans « »" : "« »", quoted(s));
-		if (!tidy(s).equals(s)) change(l, "Espaces", tidy(s));
-		if (!bare(s).equals(s)) change(l, "é → e", bare(s));
+		change(
+			l,
+			quoted(s).length() < s.length() ? Shared.Typing.SELECTION_UNQUOTED : Shared.Typing.SELECTION_QUOTED,
+			quoted(s)
+		);
+		if (!tidy(s).equals(s)) change(l, Shared.Typing.SELECTION_SPACES, tidy(s));
+		if (!bare(s).equals(s)) change(l, Shared.Typing.SELECTION_ACCENTS, bare(s));
 		return true;
 	}
 

@@ -67,6 +67,10 @@ on:
         description: True when the change impact plan runs the stages after Unit (always outside a narrowed run)
         required: true
         type: boolean
+      complete:
+        description: True in a complete run, the only manual run that adds the slow native cells
+        required: true
+        type: boolean
     secrets:
       SPARKLE_PUBLIC_KEY:
         description: Sparkle EdDSA public key embedded as SUPublicEDKey; absent for fork pull requests
@@ -90,6 +94,7 @@ env:
   ERGOPTI_DEV_RELEASE_CHANNEL: ${{ inputs.channel }}
   ERGOPTI_DEV_RELEASE_TAG: ${{ inputs.tag }}
   ERGOPTI_DEV_RELEASE_VERSION: ${{ inputs.version }}
+  MACOS_STAGE_COMPLETE: ${{ inputs.complete }}
 
 jobs:
   # One row per domain group of apps/ergoptia/src/macos/tests/support/

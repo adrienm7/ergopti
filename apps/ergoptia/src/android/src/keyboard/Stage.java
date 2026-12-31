@@ -4,10 +4,13 @@ import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Outline;
+import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.inputmethodservice.InputMethodService;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -32,11 +35,11 @@ final class Stage extends FrameLayout {
 	}
 
 	/** The side of a button and the height of the bar under a floating keyboard, wide enough for a finger, in dp. */
-	private static final int BUTTON = 48,
+	private static final int BUTTON = Shared.Tuning.STAGE_BUTTON,
 		ROUND = 14,
 		RAISED = 8;
 	/** How far one step of a screen reader moves a floating keyboard, of Stand.END, and widens it, in dp. */
-	private static final int STEP = 100,
+	private static final int STEP = Shared.Tuning.STAGE_STEP,
 		WIDER = 20;
 
 	private final Host host;
@@ -50,6 +53,9 @@ final class Stage extends FrameLayout {
 	private float[] held;
 	private int wide, tall;
 	private String dressed = "";
+	/** The colors behind the keyboard and in its window, which leave the clear band alone. */
+	private Under backing = new Under(0),
+		window;
 	/** Whether the bar is alone, which stands at the bottom of the screen on its whole width. */
 	private boolean alone;
 
@@ -182,7 +188,8 @@ final class Stage extends FrameLayout {
 		beside.setVisibility(floats || full ? GONE : VISIBLE);
 		rest();
 		boolean bare = full && getPaddingLeft() + getPaddingRight() == 0;
-		setBackgroundColor(floats || bare ? 0 : colors.back);
+		backing = new Under(floats || bare ? 0 : colors.back);
+		setBackground(backing);
 		panel.setClipToOutline(floats);
 		panel.setAlpha(floats ? solid() / 100f : 1);
 		panel.setElevation(floats ? RAISED * dp : 0);
@@ -194,12 +201,9 @@ final class Stage extends FrameLayout {
 		if (getContext() instanceof InputMethodService) {
 			android.app.Dialog window = ((InputMethodService) getContext()).getWindow();
 			// Around a floating keyboard the application stays visible; elsewhere the window keeps the color of its theme.
-			if (window != null) window
-				.getWindow()
-				.setBackgroundDrawable(new ColorDrawable(floats ? 0 : getContext().getColor(R.color.page)));
-			if (window != null && floats && android.os.Build.VERSION.SDK_INT < 30) window
-				.getWindow()
-				.setNavigationBarColor(0);
+			this.window = new Under(floats ? 0 : getContext().getColor(R.color.page));
+			if (window != null) window.getWindow().setBackgroundDrawable(this.window);
+			if (window != null && floats && Build.VERSION.SDK_INT < 30) window.getWindow().setNavigationBarColor(0);
 		}
 	}
 
@@ -290,7 +294,7 @@ final class Stage extends FrameLayout {
 	}
 
 	/** How far past an edge the keyboard follows the finger, in dp, and how long it takes to come back. */
-	private static final int SOFT = 14,
+	private static final int SOFT = Shared.Tuning.STAGE_SOFT,
 		BACK_MS = 120;
 
 	/** The way back from past an edge. */
@@ -449,6 +453,44 @@ final class Stage extends FrameLayout {
 
 	// ----- Where everything goes -----
 
+	/** What a page needs on a screen on its side to keep one line of text under its title, in dp. */
+	private static final int PAGE = Shared.Tuning.STAGE_PAGE;
+	/** The height of the clear band above the keyboard. */
+	private int clear;
+
+	/**
+	 * A clear band above the keys, when they would leave no room to a page once the screen is on its side. Android 12 and
+	 * later keep our window as the screen turns, and take the height it had upright from the page made anew meanwhile: its
+	 * field then had no height, lost the cursor, and the keyboard was gone. A window too high is cut to the screen, but not
+	 * the band, which is the application's: the page has at least that, however late the keys answer.
+	 */
+	private int clear(int high) {
+		android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+		boolean upright = m.heightPixels > m.widthPixels;
+		return Build.VERSION.SDK_INT >= 31 && upright && m.widthPixels - high < px(PAGE) ? px(PAGE) : 0;
+	}
+
+	/** A color that begins under the clear band. */
+	private final class Under extends ColorDrawable {
+
+		Under(int color) {
+			super(color);
+		}
+
+		@Override
+		public void draw(Canvas c) {
+			int all = c.save();
+			c.clipRect(0, clear, getBounds().right, getBounds().bottom);
+			super.draw(c);
+			c.restoreToCount(all);
+		}
+
+		@Override
+		public int getOpacity() {
+			return PixelFormat.TRANSLUCENT;
+		}
+	}
+
 	@Override
 	protected void onMeasure(int ws, int hs) {
 		int screen = MeasureSpec.getSize(ws),
@@ -465,14 +507,23 @@ final class Stage extends FrameLayout {
 				MeasureSpec.makeMeasureSpec(px(Stand.BESIDE), MeasureSpec.EXACTLY),
 				MeasureSpec.makeMeasureSpec(panel.getMeasuredHeight(), MeasureSpec.EXACTLY)
 			);
-			setMeasuredDimension(screen, panel.getMeasuredHeight());
+			band(clear(panel.getMeasuredHeight()));
+			setMeasuredDimension(screen, panel.getMeasuredHeight() + clear);
 			return;
 		}
+		band(0);
 		// The window covers the screen, so that the keyboard can go anywhere; only its own area takes the touches.
 		int tallest = getResources().getDisplayMetrics().heightPixels,
 			h = MeasureSpec.getMode(hs) == MeasureSpec.UNSPECIFIED ? tallest : MeasureSpec.getSize(hs);
 		measureChild(panel, ws, MeasureSpec.makeMeasureSpec(h, MeasureSpec.AT_MOST));
 		setMeasuredDimension(screen, h);
+	}
+
+	private void band(int high) {
+		if (high == clear) return;
+		clear = high;
+		backing.invalidateSelf();
+		if (window != null) window.invalidateSelf();
 	}
 
 	@Override
@@ -502,12 +553,22 @@ final class Stage extends FrameLayout {
 		if (beside.getVisibility() == GONE) return;
 		// The buttons stay next to the keys, where the thumb is, however wide the screen.
 		int at = from + (where.equals(Stand.LEFT) ? pw : x - px(Stand.BESIDE));
-		beside.layout(at, 0, at + px(Stand.BESIDE), h);
+		beside.layout(at, clear, at + px(Stand.BESIDE), h);
 	}
 
-	/** Around a floating keyboard, the application keeps its whole height and takes the touches. */
+	/** Around a floating keyboard and above any other, the application keeps its height and takes the touches. */
 	void insets(InputMethodService.Insets o) {
-		if (!floats()) return;
+		if (!floats()) {
+			// Once Android has put the keys away, it already counts the whole window as the application's.
+			if (getParent() instanceof View && ((View) getParent()).getVisibility() != VISIBLE) return;
+			o.contentTopInsets += clear;
+			o.visibleTopInsets += clear;
+			if (clear == 0 || o.touchableInsets != InputMethodService.Insets.TOUCHABLE_INSETS_FRAME) return;
+			// What takes every touch of the window still leaves those of the band.
+			o.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION;
+			o.touchableRegion.set(0, clear, getWidth(), getHeight());
+			return;
+		}
 		int[] at = new int[2];
 		getLocationInWindow(at);
 		o.contentTopInsets = o.visibleTopInsets = at[1] + getHeight();

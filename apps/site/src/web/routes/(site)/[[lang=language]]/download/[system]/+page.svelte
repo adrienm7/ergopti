@@ -2,6 +2,7 @@
 
 <script>
 	import Community from '#lib/components/site/Community.svelte';
+	import FeatureIdeas from '#lib/components/site/FeatureIdeas.svelte';
 	import FileSteps from '#lib/components/site/FileSteps.svelte';
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import LinuxChooser from '#lib/components/site/LinuxChooser.svelte';
@@ -60,12 +61,7 @@
 		kicker={t('download.systems.android.features.kicker')}
 		title={t('download.systems.android.features.title')}
 	>
-		<Ideas
-			path="download.systems.android.features.items"
-			ids={data.features.ids}
-			values={data.features.values}
-			pairs
-		/>
+		<FeatureIdeas features={data.features} />
 		<p class="next-page actions">
 			<a class="more" {...link(ROUTES.phone)}>{t('phone.link')}</a>
 			<a class="more" {...link(ROUTES.phoneHelp)}>{t('phone.help.name')}</a>

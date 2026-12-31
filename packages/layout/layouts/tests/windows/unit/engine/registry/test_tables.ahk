@@ -4,9 +4,8 @@
 ; MODULE: Layout Tables Tests
 ; DESCRIPTION:
 ; Sanity tests for the data tables produced by layouts/engine/registry/altgr.ahk and
-; layouts/engine/registry/shift_caps.ahk. Includes a regression test for the AltGr
-; dispatch crash (commit 48369d96) that fired every BoundFunc entry through
-; AltGrShiftDispatch and asserted no exception bubbles up.
+; layouts/engine/registry/shift_caps.ahk, then what a key does through the two
+; dispatchers of those tables.
 ; ==============================================================================
 
 ; Build the tables once (idempotent — calling twice is fine), from the Ergopti
@@ -139,53 +138,87 @@ Test("CAPSLOCK_SYMBOLS: every entry is callable", TestLT_CapsLockSymbolsCallable
 
 
 
-; ==========================
-; Regression: AltGr dispatch crash (commit 48369d96)
-; ==========================
+
+; =================================
+; =================================
+; ======= Table dispatchers =======
+; =================================
+; =================================
+
 ; The original AltGrShiftDispatch invoked ``Entry.Plain()`` directly, which
 ; AHK parsed as a method call and silently passed ``Entry`` as an implicit
 ; first argument. For BoundFuncs with all positional params bound (e.g.
 ; WrapTextIfSelected.Bind("X","X","X")) that overflowed and aborted the
-; keystroke handler with "too many parameters passed to function". These
-; tests fire every entry through the dispatcher to catch any regression.
-TestLT_RegressionBaseRows() {
-	ResetStubRecorders()
-	for SC in ALTGR_BASE_ROWS {
-		try {
-			AltGrShiftDispatch(SC, ALTGR_BASE_ROWS, "fake-hotkey-name")
-		} catch as e {
-			throw Error("AltGrShiftDispatch crashed on " . SC . ": " . e.Message)
-		}
-	}
+; keystroke handler with "too many parameters passed to function"
+; (commit 48369d96). The recorder below takes exactly three texts, so it
+; refuses that extra argument too.
+global _TLT_Seen := []
+_TLT_Emit(Left, Text, Right) {
+	global _TLT_Seen
+	_TLT_Seen.Push(Text . (A_IsCritical ? " serialized" : " interruptible"))
 }
-Test("AltGrShiftDispatch: no entry overflows the BoundFunc signature (base rows)",
-	TestLT_RegressionBaseRows)
 
-TestLT_RegressionPlusOverrides() {
-	ResetStubRecorders()
-	for SC in ALTGR_PLUS_OVERRIDES {
-		try {
-			AltGrShiftDispatch(SC, ALTGR_PLUS_OVERRIDES, "fake-hotkey-name")
-		} catch as e {
-			throw Error("AltGrShiftDispatch crashed on Plus " . SC . ": " . e.Message)
-		}
-	}
+_TLT_Joined() {
+	global _TLT_Seen
+	Out := ""
+	for Text in _TLT_Seen
+		Out .= (Out == "" ? "" : ", ") . Text
+	return Out
 }
-Test("AltGrShiftDispatch: no entry overflows the BoundFunc signature (Plus)",
-	TestLT_RegressionPlusOverrides)
 
-TestLT_RegressionNumberRow() {
-	ResetStubRecorders()
-	for SC in ALTGR_NUMBER_ROW {
-		try {
-			AltGrShiftDispatch(SC, ALTGR_NUMBER_ROW, "fake-hotkey-name")
-		} catch as e {
-			throw Error("AltGrShiftDispatch crashed on " . SC . ": " . e.Message)
-		}
+; What one key of a table types, AltGr being physically down or not.
+_TLT_Press(AltGrIsDown, SC) {
+	global _TLT_Seen
+	_TLT_Seen := []
+	KS_IsDown.DefineProp("Call", { Call: (_, Key) => (Key == "SC138" && AltGrIsDown) ? 1 : 0 })
+	AltGrLayerShiftHeld.DefineProp("Call", { Call: (*) => false })
+	try AltGrShiftDispatch(SC, Map("SC010", { Plain: _TLT_Emit.Bind("", "a", ""), Shifted: _TLT_Emit.Bind("", "A", "") }), "hotkey")
+	finally {
+		KS_IsDown.DeleteProp("Call")
+		AltGrLayerShiftHeld.DeleteProp("Call")
+	}
+	AssertFalse(A_IsCritical, "the caller's own state is given back")
+	return _TLT_Joined()
+}
+
+TestLT_AltGrDispatch() {
+	AssertEqual("a serialized", _TLT_Press(true, "SC010"), "a key of the table types its text in one step")
+	AssertEqual("", _TLT_Press(true, "SC011"), "a key the table does not hold types nothing")
+	AssertEqual("", _TLT_Press(false, "SC010"), "a prefix left latched without AltGr down types nothing")
+}
+Test("AltGrShiftDispatch: a key types its entry once, serialized, only with AltGr down (altgr-latch-dispatch-aborts)",
+	TestLT_AltGrDispatch)
+
+; Two keys typed fast must keep their order: a letter is always sent in one
+; uninterruptible step, a symbol when its table asks for it.
+TestLT_ShiftDispatch() {
+	global SHIFTED_LETTERS, _TLT_Seen
+	Saved := SHIFTED_LETTERS
+	SHIFTED_LETTERS := Map("SC010", "Q")
+	Symbols := Map("SC011", _TLT_Emit.Bind("", "&", ""))
+	Held := false
+	SendNewResult.DefineProp("Call", { Call: (_, Text, *) => _TLT_Emit("", Text, "") })
+	GameKeys_TryHold.DefineProp("Call", { Call: (*) => Held })
+	Press(SC, Serialize) {
+		_TLT_Seen := []
+		LayerDispatch(SC, Symbols, Serialize, "hotkey")
+		AssertFalse(A_IsCritical, "the caller's own state is given back")
+		return _TLT_Joined()
+	}
+	try {
+		AssertEqual("Q serialized", Press("SC010", false))
+		AssertEqual("& serialized", Press("SC011", true))
+		AssertEqual("& interruptible", Press("SC011", false), "a symbol that opens a dead key waits for the next key")
+		AssertEqual("", Press("SC012", true), "a key of no table types nothing")
+		Held := true
+		AssertEqual("", Press("SC010", false), "a letter a game holds down is not typed as well")
+	} finally {
+		SendNewResult.DeleteProp("Call"), GameKeys_TryHold.DeleteProp("Call")
+		SHIFTED_LETTERS := Saved
 	}
 }
-Test("AltGrShiftDispatch: no entry overflows the BoundFunc signature (Number row)",
-	TestLT_RegressionNumberRow)
+Test("LayerDispatch: each letter is sent in one uninterruptible step (emit-critical-uneven)",
+	TestLT_ShiftDispatch)
 
 
 

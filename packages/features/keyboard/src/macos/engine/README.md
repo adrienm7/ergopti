@@ -25,11 +25,11 @@ reuses for its own file.
   unloaded, launched or restarted by ErgoptiPlus, and the user's personal rules
   stay active alongside the generated ones.
 - **Owned (decided 2026-09-29, the default).** No Karabiner-Elements
-  application. Ergopti runs its own background runtime: the unmodified pqrs
+  application. Ergoptia runs its own background runtime: the unmodified pqrs
   VirtualHIDDevice plus a self-signed headless fork of Karabiner-Elements
   16.3.0 (Core-Service, Console-User-Server, `karabiner_cli`) that also streams
   the physical keys to the keystats. It runs only while Tap-Hold is on, reads a
-  complete configuration owned by Ergopti instead of the user's
+  complete configuration owned by Ergoptia instead of the user's
   `~/.config/karabiner`, and, through the menu option « close other Karabiner
   instances » (on by default), quits any other active Karabiner while it runs.
   The HS-274 delivery plan lists the work packages that build it.
@@ -66,9 +66,9 @@ reuses for its own file.
   `Contents/Resources/OwnedRuntime/` (the `runtime-artifact` job runs
   `remap_runtime_build.py --package-owned`); the launcher's administrator install
   stages that helper from `<version>/payload/` once the receipt names the pinned digest. `../adapters/runtime/activation.lua` is the
-  maintainer's rule: while Ergopti runs and is not paused ours runs and closes
+  maintainer's rule: while Ergoptia runs and is not paused ours runs and closes
   the user's Karabiner, which a notification and a Tap-Holds row say; a pause
-  or a quit stops ours and gives theirs back when Ergopti closed it. An owned boot also removes the rules
+  or a quit stops ours and gives theirs back when Ergoptia closed it. An owned boot also removes the rules
   an earlier shared-mode build merged into the user's `karabiner.json`. The Swift lease
   worker and guardian accept the owned `ergoptia_remap_cli` next to the shared
   tool, and the guardian record names the runtime. When another
@@ -80,7 +80,7 @@ reuses for its own file.
   a root-owned copy before `/usr/sbin/installer`, and pqrs' manager asks macOS
   to activate it; the driver reloads after the report.
 
-## « Ergopti uses Karabiner »
+## « Ergoptia uses Karabiner »
 
 `[karabiner] integration_enabled` in `tap_hold.toml` is the switch
 (default on, `Config.INTEGRATION_ENABLED_DEFAULT`); a value that is not a
@@ -94,11 +94,11 @@ exact ErgoptiPlus marker removed from `karabiner.json` by
 re-encoding the file, so personal rules stay byte-identical, and it refuses any
 document it cannot prove. Turning the switch off removes the rules only after
 the exact lease reported `STOPPED` and the off decision was persisted. The
-Configuration rows « Ergopti uses Karabiner » and « Remove Ergopti from
+Configuration rows « Ergoptia uses Karabiner » and « Remove Ergoptia from
 Karabiner » acted on the user's own Karabiner-Elements and were deleted with
 the owned default; the key is now only written by hand, and
 `M.set_enabled` keeps its transaction until shared mode is retired; turning it
-off also removes Ergopti's rules from `karabiner.json` when it already is off.
+off also removes Ergoptia's rules from `karabiner.json` when it already is off.
 
 ## Virtual keyboard type
 

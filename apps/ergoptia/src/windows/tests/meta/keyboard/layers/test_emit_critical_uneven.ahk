@@ -15,9 +15,10 @@
 ;
 ; The fix routes the digit-row down/up emits (_DigitRowDown / _DigitRowUp) and
 ; the shifted-symbol emit (_DigitShiftSend) through the SAME Critical("On")
-; contract as _RemapEmit. This is a meta-static test because layout.ahk
-; registers top-level hotkeys and cannot be #Included by the headless runner;
-; it scans source text so a new non-serialised emitter fails the suite.
+; contract as _RemapEmit. That these emitters serialize is checked by running
+; them (test_number_row_send_behaviour.ahk). What stays here is the wiring:
+; layout.ahk registers top-level hotkeys and cannot be #Included by the headless
+; runner, so this scans that each hotkey goes through a serialized emitter.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -26,42 +27,11 @@
 
 
 
-; ======================================
-; ======================================
-; ======= 1/ Source scan helpers =======
-; ======================================
-; ======================================
-
-; Asserts the function FnName exists in the driver source and its body wraps the
-; emit in Critical("On") - the shared atomicity contract. Move-resilient: locates
-; the function via the framework helper (bare name) instead of a pinned read.
-_RECU_AssertEmitterIsCritical(FnName) {
-	Body := _DriverFuncBody(FnName)
-	Assert(Body != "", FnName . " must exist in layout.ahk (remap-emit-critical-uneven)")
-	Assert(InStr(Body, "Critical(") > 0,
-		FnName . " must serialise its SendEvent with Critical so it cannot interleave with a remapped letter's emit (remap-emit-critical-uneven)")
-}
-
-
-
-
-
-; ====================================================
-; ====================================================
-; ======= 2/ Critical-serialization assertions =======
-; ====================================================
-; ====================================================
-
-_RECU_AssertDigitRowEmittersCritical() {
-	_RECU_AssertEmitterIsCritical("_DigitRowDown")
-	_RECU_AssertEmitterIsCritical("_DigitRowUp")
-}
-Test("layout: digit-row emitters are Critical-serialised (remap-emit-critical-uneven)", _RECU_AssertDigitRowEmittersCritical)
-
-_RECU_AssertShiftSymbolEmitterCritical() {
-	_RECU_AssertEmitterIsCritical("_DigitShiftSend")
-}
-Test("layout: shifted-symbol emitter is Critical-serialised (remap-emit-critical-uneven)", _RECU_AssertShiftSymbolEmitterCritical)
+; =========================================
+; =========================================
+; ======= 1/ Emitter of each hotkey =======
+; =========================================
+; =========================================
 
 _RECU_AssertNumberRowRoutesThroughHelpers() {
 	; Move-resilient: scan the modules dir via the framework helper. _DigitRowDown(
