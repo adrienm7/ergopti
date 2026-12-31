@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2142,
-		"total": 9266,
-		"slash": 7881,
+		"files": 2137,
+		"total": 9257,
+		"slash": 7872,
 		"hop": 900,
 		"piecewise": 446,
 		"backslash": 39
@@ -406,21 +406,6 @@
 			"slash": 9
 		},
 		"apps/ergoptia/src/common/ui/version_order.js": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-phrases.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-symbols.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/extensions/ergopti-demo/manifest.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/extensions/ergopti-demo/shortcuts/menu.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/extensions/ergopti-demo/shortcuts/menu.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/ai/ui/menu/llm.lua": {
@@ -5021,7 +5006,7 @@
 			"hop": 1
 		},
 		"tools/test/test-extensions-path-resolves.cjs": {
-			"slash": 18
+			"slash": 16
 		},
 		"tools/test/test-fast-timer-inventory.cjs": {
 			"hop": 1,
@@ -6967,7 +6952,7 @@
 		"tools/test/test-windows-bundle-manifest.cjs": {
 			"hop": 1,
 			"piecewise": 2,
-			"slash": 22
+			"slash": 20
 		},
 		"tools/test/test-windows-bundle-stamp-encoding.cjs": {
 			"hop": 1,
