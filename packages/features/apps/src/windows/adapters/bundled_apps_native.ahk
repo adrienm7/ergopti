@@ -97,7 +97,7 @@ BundledAppsNative_CloseStage(Stage) {
 
 ; Marks a held file as erased on close, or takes the mark away.
 _BundledAppsNative_EraseOnClose(Stage, Erase) {
-	static FILE_DISPOSITION_INFO := 4
+	static FILE_DISPOSITION_INFO := 4 ; system-api: Windows' own number
 	Mark := Buffer(1)
 	NumPut("UChar", Erase, Mark)
 	DllCall("Kernel32\SetFileInformationByHandle", "Ptr", Stage, "Int", FILE_DISPOSITION_INFO,

@@ -313,23 +313,6 @@ local function unseal(context, format, input, stage, kind)
 	return nil
 end
 
---- Starts the shell that erases what a conversion leaves: the private folder, and
---- each file named to it afterwards. It acts once this program lets go of the pipe,
---- which the system does for one that is killed; the signals of a log-out do not
---- end it. A running openssl holds the pipe too, so nothing is written after it.
---- @param private string The private folder.
---- @return file*|nil guard A pipe: write names with guard_file, then close.
-local function start_guard(private)
-	return io.popen("trap '' HUP INT TERM; named=$(" .. SystemCommands.path("cat") .. "); eval \"$named\"; "
-		.. SystemCommands.path("rm") .. " -rf -- " .. quote(private), "w")
-end
-
---- Names one more file to the guard.
-local function guard_file(guard, path)
-	guard:write(SystemCommands.path("rm"), " -f -- ", quote(path), "\n")
-	guard:flush()
-end
-
 --- Converts one file.
 --- @param format table
 --- @param mode string "encrypt" or "decrypt"
@@ -351,7 +334,7 @@ function M.convert(format, mode, input, output, password, openssl)
 	local private = read_output("umask 077; " .. SystemCommands.path("mktemp") .. " -d 2>/dev/null")
 	if not private or private:sub(1, 1) ~= "/" then return false, "private_folder_not_created" end
 	local context = { openssl = openssl, private = private, password_file = private .. "/password" }
-	local guard = start_guard(private)
+	local guard = require("apps.adapters.encryptor_guard").start(private)
 	if not guard then os.remove(private) return false, "private_folder_not_created" end
 	local ok, reason = false, nil
 	local success, err = pcall(function()
@@ -372,11 +355,11 @@ function M.convert(format, mode, input, output, password, openssl)
 		local template = quote((folder == "" and "/" or folder) .. "/." .. base .. ".XXXXXX")
 		local stage = read_output(SystemCommands.path("mktemp") .. " " .. template .. " 2>/dev/null")
 		if not stage or stage == "" then reason = "open_failed" return end
-		guard_file(guard, stage)
+		guard.erase(stage)
 		if mode == "encrypt" then
 			local envelope = read_output(SystemCommands.path("mktemp") .. " " .. template .. " 2>/dev/null")
 			if not envelope or envelope == "" then reason = "open_failed" return end
-			guard_file(guard, envelope)
+			guard.erase(envelope)
 			reason = seal(context, format, input, stage, envelope)
 		else
 			reason = unseal(context, format, input, stage, kind)
@@ -401,7 +384,7 @@ function M.convert(format, mode, input, output, password, openssl)
 		ok = true
 	end)
 	-- Waits for the guard: a published stage has left the name it erases.
-	guard:close()
+	guard.close()
 	if not success then return false, tostring(err) end
 	return ok, reason
 end

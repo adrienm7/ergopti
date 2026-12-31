@@ -104,7 +104,7 @@
 		{
 			"lane": "linux",
 			"mutate": [
-				"{apps.package}/src/linux/{encryptor,encryptor_core}.lua",
+				"{apps.package}/src/linux/{encryptor,encryptor_core,adapters/encryptor_guard}.lua",
 				"{ergoptia.linux}/tap_hold/ui/{menu_tap_holds,dance_rows,delay_prompts,keyboards_editor,remap_capability,home_row,user_file}.lua",
 				"{ergoptia.extensions}/ergopti-demo/shortcuts/menu.lua"
 			],

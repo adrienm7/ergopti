@@ -456,18 +456,10 @@ runScenarios('app cloner script', [
 			for (const name of ["L'équipe", 'Say "hi"', 'Back\\slash', '-dash', 'R&D <1>']) {
 				const run = mac.clone({ name, web: '1', open: 'https://site.example/' });
 				assert.equal(run.status, 0, `${name}: ${run.stdout}${run.stderr}`);
-				const info = readPlist(
-					host,
-					path.join(mac.applications, `${name}.app`, 'Contents/Info.plist')
-				);
-				assert.equal(
-					info.NSCameraUsageDescription,
-					`${name} a besoin de la caméra pour les appels vidéo.`
-				);
-				assert.equal(
-					info.NSMicrophoneUsageDescription,
-					`${name} a besoin du micro pour les appels vidéo.`
-				);
+				const said = readPlist(host, `${mac.applications}/${name}.app/Contents/Info.plist`);
+				const needs = `${name} a besoin `;
+				assert.equal(said.NSCameraUsageDescription, `${needs}de la caméra pour les appels vidéo.`);
+				assert.equal(said.NSMicrophoneUsageDescription, `${needs}du micro pour les appels vidéo.`);
 			}
 		}
 	],
