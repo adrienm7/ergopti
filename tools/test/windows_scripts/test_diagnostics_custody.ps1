@@ -53,6 +53,12 @@ Test-Case 'the app can read the version, the parts and the phase as soon as they
 	Assert-Equal @($Run.said, $Run.progress.phase) @('Existing archive refused.', 'failed')
 }
 
+Test-Case 'a part that changed is a finding, not an error of the check' {
+	New-Session; $World.Meanwhile = { Write-Fixture "$($World.Parts)/driver" 'other' }
+	$Row = (Start-Collector).rows.component_stability
+	Assert-Equal @($Row.status, $Row.reason, $Row.error_code) @('FAIL', 'component_changed_during_collection', 0)
+}
+
 Test-Case 'what was not measured took no time' {
 	New-Session; $Run = Start-Collector
 	Assert-Equal @('redaction', 'hotstrings', 'ai', 'physical_text', 'cleanup' | ForEach-Object { $Run.rows[$_].duration_ms }) @(0, 0, 0, 0, 0)
