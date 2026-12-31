@@ -13,3 +13,5 @@
 - apps/ergoptia/src/windows/menu/ui/builder/rebuild.ahk:550 occurrence undefined: 0 -> 1: not judged, 12305 tests not run; source: global _HSLR_RequestedGeneration := 0
 - apps/ergoptia/src/windows/menu/ui/builder/rebuild.ahk:551 occurrence undefined: 0 -> 1: not judged, 12305 tests not run; source: global _HSLR_PublishedGeneration := 0
 - apps/ergoptia/src/windows/menu/ui/builder/rebuild.ahk:552 occurrence undefined: false -> true: not judged, 12305 tests not run; source: global _HSLR_Active := false
+- total apps/ergoptia/src/windows/menu/ui/builder/menu_init.ahk: {"killed":772,"equivalent":11,"not judged":1}
+- apps/ergoptia/src/windows/menu/ui/builder/menu_init.ahk:265 occurrence undefined: 0 -> 1: not judged, 12321 tests not run; source: global _MI_LayoutDeferred := 0
