@@ -214,7 +214,7 @@ HotstringReminder_OnKeyDown(VK) {
 ; Whether this character is worth a question and the index can answer it.
 _HotstringReminder_Ready(Char) {
 	global _HotstringReminder, HSE_RegistryGeneration
-	if (HSE_ReminderModeCurrent() == "off" || A_IsSuspended || !HotstringOpportunity_IsWordEnd(Char))
+	if (HSE_ReminderModeCurrent() == "off" || A_IsSuspended || QuietTyping_IsOn() || !HotstringOpportunity_IsWordEnd(Char))
 		return false
 	if (_HotstringReminder.Generation != HSE_RegistryGeneration)
 		_HotstringReminder_Schedule()

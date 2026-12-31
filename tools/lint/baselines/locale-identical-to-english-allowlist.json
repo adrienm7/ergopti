@@ -40,6 +40,63 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["fr"]
 		},
+		"clipboard_history.kind.code": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "fr", "nl"]
+		},
+		"clipboard_history.kind.color": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es"]
+		},
+		"clipboard_history.kind.date": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"clipboard_history.kind.link": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "it", "nl", "pl", "pt"]
+		},
+		"clipboard_history.kind.text": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "de", "sv"]
+		},
+		"menu.clipboard_history.value.copies": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"menu.clipboard_history.value.megabytes": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"zh"
+			]
+		},
+		"menu.clipboard_history.value.minute": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"menu.clipboard_history.value.ten_minutes": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"menu.clipboard_history.value.week": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
 		"hotstring_palette.new.trigger_label": {
 			"reason": "loanword-or-cognate",
 			"locales": ["nl"]

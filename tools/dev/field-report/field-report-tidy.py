@@ -88,7 +88,7 @@ def write_readme(folder):
         "",
     ]
     # LF on every OS: Windows text mode would write CRLF.
-    (folder / MAIN / "README.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    (folder / MAIN / "README.md").write_bytes("\n".join(lines).encode("utf-8"))
 
 
 def tidy(folder):

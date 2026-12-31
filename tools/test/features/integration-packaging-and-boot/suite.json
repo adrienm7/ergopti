@@ -545,7 +545,7 @@
 		},
 		{
 			"id": "linux-published-updaters",
-			"ordinal": 1473,
+			"ordinal": 1474,
 			"name": "installed Linux versions from 1.0.10 still accept the tarball the build guarantees",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["{tools.test}/test-linux-published-updaters.cjs"],
@@ -555,11 +555,20 @@
 		},
 		{
 			"id": "js-corpus-tree-pack",
-			"ordinal": 1475,
+			"ordinal": 1476,
 			"name": "corpus characters, pairs and triples read back unchanged and in order",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["{tools.test}/test-corpus-tree-pack.cjs"],
 			"repro": "npm run test:corpus-tree-pack"
+		},
+		{
+			"id": "js-bundle-texts",
+			"ordinal": 1483,
+			"name": "each package leaves out only the texts none of its files names",
+			"cmd": "node",
+			"args": ["{tools.test}/test-bundle-texts.cjs"],
+			"repro": "npm run test:bundle-texts",
+			"requires": ["python3"]
 		}
 	]
 }

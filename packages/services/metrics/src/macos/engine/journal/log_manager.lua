@@ -3319,39 +3319,4 @@ function M.stop(opts)
 	return complete
 end
 
-
-
-
-
--- ============================================================
--- ============================================================
--- ======= 10/ Compatibility shims for the in-flight UI =======
--- ============================================================
--- ============================================================
-
---- Legacy compatibility stubs — no-ops so loading the old UI does not crash.
-
-function M.aggregate_events(_events, _app_name, _date_str) return end
-function M.save_today_index() end
-function M.save_manifest() end
-function M.merge_day_to_db(_date_str, _idx, _manifest) end
-function M.merge_day_to_db_async(_date_str, _idx, _manifest, on_done)
-	if type(on_done) == "function" then
-		Logger.callback(LOG, "Merge-day completion", on_done, true)
-	end
-end
-function M.rebuild_today_from_raw_log() return false end
-function M.rebuild_today_from_raw_log_async(on_done)
-	if type(on_done) == "function" then
-		Logger.callback(LOG, "Rebuild-today completion", on_done, false)
-	end
-end
-function M.rebuild_index_if_needed() end
-function M.rebuild_index_if_needed_async(on_done)
-	if type(on_done) == "function" then
-		Logger.callback(LOG, "Rebuild-index completion", on_done, false)
-	end
-end
-function M.get_mac_serial() return "" end
-
 return M

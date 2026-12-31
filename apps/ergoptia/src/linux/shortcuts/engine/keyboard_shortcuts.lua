@@ -694,29 +694,35 @@ local function match(detail, only_script)
 	local held = type(detail.mods) == "table" and detail.mods or {}
 	load_assignments()
 
-	for slot, action in pairs(_assignments) do
-		local mods, suffix = split_slot(slot)
-		if mods and suffix == key then
-			-- Every required modifier held, and no other. AltGr is excluded from
-			-- the comparison because it selects a layout level rather than forming
-			-- a chord: on a French layout the user holds it to type "@", and a
-			-- shortcut that fired on that would be unusable.
-			local required = required_modifiers(slot)
-			local matches = true
-			for _, name in ipairs({ "ctrl", "shift", "alt", "meta" }) do
-				if (required[name] == true) ~= (held[name] == true) then matches = false end
-			end
-			if matches then
-				return {
-					slot = slot,
-					action = action,
-					held_back = only_script or AiActions.blocked(action),
-				}
+	-- Every required modifier held, and no other. AltGr is excluded from the
+	-- comparison because it selects a layout level rather than forming a chord:
+	-- on a French layout the user holds it to type "@", and a shortcut that
+	-- fired on that would be unusable.
+	local function find(shift)
+		for slot, action in pairs(_assignments) do
+			local mods, suffix = split_slot(slot)
+			if mods and suffix == key then
+				local required = required_modifiers(slot)
+				if (required.ctrl == true) == (held.ctrl == true) and (required.shift == true) == shift
+					and (required.alt == true) == (held.alt == true) and (required.meta == true) == (held.meta == true) then
+					return {
+						slot = slot,
+						action = action,
+						held_back = only_script or AiActions.blocked(action),
+					}
+				end
 			end
 		end
+		return nil
 	end
 
-	return nil
+	local shift = held.shift == true
+	local hit = find(shift)
+	-- The period of a French keyboard is typed with Shift: there Super+. is
+	-- Super+Shift and that key, as the desktops themselves read it. A slot that
+	-- names Shift was asked first.
+	if hit == nil and shift and SIGN_KEYS[key] ~= nil then hit = find(false) end
+	return hit
 end
 
 --- Reads the actual acknowledged capture-source epoch before physical delivery.

@@ -241,11 +241,6 @@ end
 -- ===================================
 -- ===================================
 
---- The same place in the text with other letters typed.
-function Context:typing(letters)
-	return M.new(self.third, self.first, self.second, letters, self.earlier, self.cut, self.opening)
-end
-
 --- A word before the typed one, 0 for the previous one: START or BREAK where the stretch of words begins, « » beyond it.
 --- @param place integer
 --- @return string

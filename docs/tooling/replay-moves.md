@@ -11,12 +11,15 @@ says what moves, and one command makes the result again on any later `dev`.
 ```sh
 npm run replay:moves -- --list                                  # the groups, in order
 npm run replay:moves -- --group tools-build                     # dry run
-npm run replay:moves -- --group tools-build --apply --commit    # act, one commit
+npm run replay:moves -- --group tools-build --apply --commit    # act
 ```
 
 `--apply` asks for a clean tree and stages the result; `--commit` commits it with
 every hook on; `--no-gen` leaves the generators out, to read a rehearsal sooner.
 Several `--group` run in the order of the list, which is the order they land in.
+Give them all to one command: what does not depend on a group is then done once, after
+the last one, in a commit of its own. The fourteen groups of 2026-12 took 54 minutes one
+by one.
 
 ## What a group holds
 
@@ -40,15 +43,17 @@ Everything is data in `tools/maintainer/moves/`:
 3. Renews the path banners, the spelling and the format. A check that quotes a
    respelled line word for word follows it. Then applies the listed
    replacements. The run stops and names every one that no longer fits.
-4. Renews the hash pins of every file it changed, chains included, with the byte
+   A changed package file is copied to its mounts, and the group is committed.
+4. Once, after the last group: renews the hash pins of every file it changed, chains included, with the byte
    count a roster keeps after a hash, and the prints of the French READMEs. A pin
    that was already stale stays for its own gate. A fingerprint computed over
    several files, such as the sources of the Windows navigation DLL, follows too.
-5. Runs the generators, lowers the ratchets whose counts fell (one that rose stops
+5. Once too: runs the generators, lowers the ratchets whose counts fell (one that rose stops
    the run), and stages everything.
 
-After the last group, `npm run record:check-scans -- --moved-since=<commit before
-the first group>` records what the checks read at the new places.
+6. Records what the checks read. A check whose record was up to date before the moves
+   keeps it, its paths moved; only the others are observed again, with those that
+   `observed` names in groups.json: their reads depend on where a file stands.
 
 ## When a replay stops
 
@@ -67,7 +72,7 @@ the first group>` records what the checks read at the new places.
 the landed groups on the branch itself:
 
 ```sh
-bash follow.sh <commit of the first group> <commit of the last group> <group>...
+bash follow.sh <commit of the first group> <last commit of the replay> <group>...
 ```
 
 A conflict stops it before the replay: resolve it, commit, run it again. Then merge

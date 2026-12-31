@@ -122,6 +122,10 @@ _HS_LanguageRows(Args*) => Called("_HS_LanguageRows", Args*)
 _HS_PersonalRows(Args*) => Called("_HS_PersonalRows", Args*)
 _HS_ExtensionRows(Args*) => Called("_HS_ExtensionRows", Args*)
 HotstringPalette_Open(Args*) => Called("HotstringPalette_Open", Args*)
+QuietTyping_IsOn(Args*) => Called("QuietTyping_IsOn", Args*)
+QuietTyping_Toggle(Args*) => Called("QuietTyping_Toggle", Args*)
+LearnedWords_OpenWindow(Args*) => Called("LearnedWords_OpenWindow", Args*)
+GifSearch_OpenWindow(Args*) => Called("GifSearch_OpenWindow", Args*)
 _HS_ComputeGrandTotal(Args*) => Called("_HS_ComputeGrandTotal", Args*)
 _LLM_Menu_LoadAppProfileOverridesFromCache(Args*) => Called("_LLM_Menu_LoadAppProfileOverridesFromCache", Args*)
 LLM_Menu_Init(Args*) => Called("LLM_Menu_Init", Args*)
@@ -199,6 +203,8 @@ LLM_Agent_Setting(Leaf) => Child.answers.Get("agent", "off")
 LLM_Menu_BuildSavedOpts(Cache) => Map("options", "saved")
 LLM_Menu_TrayTitle() => "AI"
 _HS_ScopeCommands() => Map("scope", 1)
+DictionaryMenuCommands() => Map("dictionary", "commands")
+DictionaryMenuGetters() => Map("dictionary", "getters")
 ConfigScopeMenuCommands(Scope, Extra, Options) => Map("scope", Scope)
 MenuRenderer_CategoryGateCommand(Category) => "gate of " . Category
 UpdateSchedule_ModeChoice(Interval) => "mode " . Interval
@@ -415,9 +421,12 @@ Case_Hotstrings() {
 	Built["deferred hotstrings_menu"].Call("target")
 	Expect("build hotstrings_menu Hotstrings Map Map Map target", Calls(), "its first opening builds it")
 	Menus := Built["hotstrings_menu"]
-	Expect("hotstrings_enabled: IsCategoryGated Hotstrings", Reaches(Menus.getters), "its switch reads the Hotstrings one")
+	Expect("hotstrings_enabled: IsCategoryGated Hotstrings`nleave_text_alone_on: QuietTyping_IsOn", Reaches(Menus.getters),
+		"its switch reads the Hotstrings one, and the text left alone its own")
 	Expect("gate of Hotstrings", Menus.commands[MenuCommand.HOTSTRINGS_TOGGLE], "and changes it")
-	Expect("hotstring_palette_open: HotstringPalette_Open", Reaches(Menus.commands), "the quick search opens")
+	Expect("gif_search_open: GifSearch_OpenWindow`nhotstring_palette_open: HotstringPalette_Open"
+		. "`nlearned_words_open: LearnedWords_OpenWindow`nleave_text_alone: QuietTyping_Toggle", Reaches(Menus.commands),
+		"the windows of the group open, and the text is left alone")
 	Expect("delays_colors: _HS_DelaysColorsRows`nhotstring_categories_dynamic: _HS_CategoryRowsDynamic"
 		. "`nhotstring_categories_standard: _HS_CategoryRowsStandard`nhotstring_dictionary_languages: DictionaryMenuRows"
 		. "`nhotstring_disabled_apps: _HS_DisabledAppRows`nhotstring_disabled_entries: _HS_DisabledEntryRows"
@@ -434,6 +443,8 @@ Case_HotstringGroups() {
 		. "`nhotstrings_params: build hotstrings_params_group Hotstrings Map - Map none"
 		. "`nhotstrings_typography: build hotstrings_typography_group Hotstrings Map - Map none",
 		Reaches(Built["hotstrings_menu"].groups), "the three groups of the submenu")
+	Expect("commands getters", Built["hotstrings_dictionary_group"].commands["dictionary"] . " "
+		. Built["hotstrings_dictionary_group"].getters["dictionary"], "the choices of the dictionary come from its rows")
 	Expect("hotstrings.backspace_restore_window_ms: HSE_BackspaceRestoreWindowMsCurrent"
 		. "`nhotstrings.cascade_max_arrows: HSE_CascadeMaxArrowsCurrent`nhotstrings.idle_reset_seconds: HSE_IdleResetSecondsCurrent"
 		. "`nhotstrings.reminder_mode: HSE_ReminderModeCurrent`nhotstrings_arrow_resets_word: HSE_WordResetFlagCurrent arrow_resets_word"

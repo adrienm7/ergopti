@@ -194,10 +194,18 @@ def closure(old, rows, manifest):
     require(not set(PAC) & result.keys(), "PAC produced output became a source pin")
     require(BUILDS <= result.keys(), "Build closure missing")
     require(
-        all(entry["source"] in result or entry["source"] in PAC for entry in manifest["required"]),
+        all(
+            source in result or source in PAC
+            for source in (expand(entry["source"]) for entry in manifest["required"])
+        ),
         "Required asset unclassified",
     )
     return result
+
+
+def expand(source):
+    """The path a required entry names, its {root} of manifest/paths.json written out."""
+    return re.sub(r"\{([^{}]*)\}", lambda match: IDS[match[1]], source)
 
 
 def validate(old, current, receipt, commit, source_tree, expected):

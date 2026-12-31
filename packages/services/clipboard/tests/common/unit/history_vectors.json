@@ -1,5 +1,8 @@
 {
 	"_comment": "What the history of copies keeps, finds and recognizes, replayed by every copy of its rules and then by the shared core. The rules are those of the Android keyboard (branch keyboard-clips-2, clipboard.json): its answers for kinds, parts and links were computed by its Java. Times are milliseconds since 1970 (UTC); 1798761600000 is Friday 1 January 2027 at midnight UTC. A step without an expectation only acts. `kept` lists the history after the step, in the order of the list (the last copy first), a pinned one written with a leading « * », a picture as « [file] ». `found` lists a search, the pinned ones first in their ranks. `differs` names the copies that answer otherwise today, and the decision the core follows: the replay of that copy asserts it still differs.",
+	"field_semantics": {
+		"differs": "The copies that answer otherwise today, each with the name of the decision the core follows. The computers follow every decision: their replays never read it. The replay of a phone asserts that it still differs."
+	},
 	"schema": 1,
 	"decisions": [
 		{

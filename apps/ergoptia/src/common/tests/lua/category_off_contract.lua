@@ -26,6 +26,18 @@ local function live_prefixes(rows, i18n)
 	return prefixes
 end
 
+--- The labels of the rows no category switch turns off.
+--- @param rows table Manifest rows of one menu.
+--- @param i18n table The translation owner.
+--- @return table prefixes
+local function independent_prefixes(rows, i18n)
+	local prefixes = {}
+	for _, row in ipairs(rows) do
+		if row.independent_of_category == true then prefixes[#prefixes + 1] = i18n.get(row.i18n):match("^[^{]*") end
+	end
+	return prefixes
+end
+
 --- @param title string
 --- @param prefixes table
 --- @return boolean
@@ -125,7 +137,7 @@ function M.assert_category(helpers, i18n, manifest_rows, parent, off)
 	local name = tostring(parent.title)
 	helpers.assert_true(parent.disabled ~= true, name .. ": the main-menu row is never greyed")
 	helpers.assert_true(type(parent.menu) == "table", name .. ": the row opens its submenu")
-	local prefixes = live_prefixes(manifest_rows, i18n)
+	local prefixes, independent = live_prefixes(manifest_rows, i18n), independent_prefixes(manifest_rows, i18n)
 	local shown = 0
 	for _, row in ipairs(manifest_rows) do
 		if row.submenu_off_reason_key ~= nil or row.readable_when_off == true then shown = shown + 1 end
@@ -140,6 +152,8 @@ function M.assert_category(helpers, i18n, manifest_rows, parent, off)
 			if starts_with_any(title, prefixes) then
 				live = live + 1
 				helpers.assert_true(row.disabled ~= true, name .. ": stays live: " .. title)
+			elseif starts_with_any(title, independent) then
+				helpers.assert_true(row.disabled ~= true, name .. ": does not depend on the category: " .. title)
 			elseif off then
 				helpers.assert_eq(row.disabled, true, name .. ": greyed while off: " .. title)
 				helpers.assert_nil(row.fn, name .. ": runs nothing while off: " .. title)

@@ -349,8 +349,9 @@ function checkChoiceProjection() {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-menu-choice-'));
 	try {
 		for (const relativePath of [
-			repoPath('{tools.build}/generators/build-menu-manifest.js'),
-			repoPath('{tools.lib}/menu/codegen-startup-tray.cjs'),
+			repoPaths.expand('{tools.build}/generators/build-menu-manifest.js'),
+			repoPaths.rel('tools.build', 'generators/clipboard-menu-choices.cjs'),
+			repoPaths.expand('{tools.lib}/menu/codegen-startup-tray.cjs'),
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
 			repoPath('{ergoptia.shared}/menu/data/startup_tray.toml'),
 			repoPaths.rel('i18n', 'data/locale_order.json'),
@@ -366,6 +367,7 @@ function checkChoiceProjection() {
 			repoPaths.rel('lab.ui', 'update_channels.js'),
 			repoPaths.rel('updater', 'data/defaults.json'),
 			repoPaths.rel('updater', 'data/schedule.js'),
+			repoPaths.rel('ergoptia.shared', 'clipboard/clipboard.json'),
 			repoPaths.rel('i18n', 'data/locales/en.json')
 		]) {
 			const target = path.join(fixture, relativePath);
@@ -5759,15 +5761,18 @@ console.log(
 	}
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-inert-caption-'));
 	try {
-		fs.cpSync(SHARED, path.join(fixture, repoPath('{ergoptia.shared}')), {
+		fs.cpSync(SHARED, path.join(fixture, repoPaths.expand('{ergoptia.shared}')), {
 			recursive: true
 		});
-		fs.mkdirSync(path.join(fixture, repoPath('{tools.build}/generators')), { recursive: true });
-		fs.copyFileSync(
-			repoPaths.abs('tools.build', 'generators/build-menu-manifest.js'),
-			path.join(fixture, repoPath('{tools.build}/generators/build-menu-manifest.js'))
-		);
-		fs.cpSync(repoPaths.abs('tools.lib'), path.join(fixture, repoPath('{tools.lib}')), {
+		fs.mkdirSync(path.join(fixture, repoPaths.expand('{tools.build}/generators')), {
+			recursive: true
+		});
+		for (const name of ['build-menu-manifest.js', 'clipboard-menu-choices.cjs'])
+			fs.copyFileSync(
+				repoPaths.abs('tools.build', 'generators', name),
+				path.join(fixture, repoPaths.expand('{tools.build}/generators'), name)
+			);
+		fs.cpSync(repoPaths.abs('tools.lib'), path.join(fixture, repoPaths.expand('{tools.lib}')), {
 			recursive: true
 		});
 		// The #paths module finds the repository by its path manifest folder.
@@ -6253,12 +6258,15 @@ console.log(
 		fs.cpSync(SHARED, path.join(fixture, repoPath('{ergoptia.shared}')), {
 			recursive: true
 		});
-		fs.mkdirSync(path.join(fixture, repoPath('{tools.build}/generators')), { recursive: true });
-		fs.copyFileSync(
-			repoPaths.abs('tools.build', 'generators/build-menu-manifest.js'),
-			path.join(fixture, repoPath('{tools.build}/generators/build-menu-manifest.js'))
-		);
-		fs.cpSync(repoPaths.abs('tools.lib'), path.join(fixture, repoPath('{tools.lib}')), {
+		fs.mkdirSync(path.join(fixture, repoPaths.expand('{tools.build}/generators')), {
+			recursive: true
+		});
+		for (const name of ['build-menu-manifest.js', 'clipboard-menu-choices.cjs'])
+			fs.copyFileSync(
+				repoPaths.abs('tools.build', 'generators', name),
+				path.join(fixture, repoPaths.expand('{tools.build}/generators'), name)
+			);
+		fs.cpSync(repoPaths.abs('tools.lib'), path.join(fixture, repoPaths.expand('{tools.lib}')), {
 			recursive: true
 		});
 		// The #paths module finds the repository by its path manifest folder.
@@ -8696,8 +8704,9 @@ console.log(
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti command prefix '));
 	try {
 		for (const rel of [
-			repoPath('{tools.build}/generators/build-menu-manifest.js'),
-			repoPath('{tools.lib}/menu/codegen-startup-tray.cjs'),
+			repoPaths.expand('{tools.build}/generators/build-menu-manifest.js'),
+			repoPaths.rel('tools.build', 'generators/clipboard-menu-choices.cjs'),
+			repoPaths.expand('{tools.lib}/menu/codegen-startup-tray.cjs'),
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
 			repoPath('{ergoptia.shared}/menu/data/startup_tray.toml'),
 			repoPaths.rel('i18n', 'data/locale_order.json'),
@@ -8711,6 +8720,7 @@ console.log(
 			...MANIFEST_DEPENDENCIES,
 			repoPath('{tools.lib}/_generated/config_keys.cjs'),
 			repoPaths.rel('updater', 'data/schedule.js'),
+			repoPaths.rel('ergoptia.shared', 'clipboard/clipboard.json'),
 			repoPaths.rel('i18n', 'data/locales/en.json')
 		]) {
 			const destination = path.join(fixture, rel);

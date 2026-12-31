@@ -100,6 +100,14 @@ runs:
     - name: Read the repository paths
       uses: ./.github/actions/repo-paths
 
+    # The computers correct nothing without the words they download from their
+    # own release. The Android job uploads those files, and a release goes on
+    # without that job: this step writes the ones that did not come, then stops
+    # the job when one is not what the applications check.
+    - name: Complete and check the word files the applications download
+      shell: bash
+      run: node ${{ env.P_TOOLS_BUILD }}/release/release-word-files.cjs release-assets
+
     # The release's software bill of materials ({tools.build}/release/build-sbom.cjs),
     # built from the committed lockfiles and vendor manifest, so it needs no
     # network. It fails the job before the preflight when it cannot write

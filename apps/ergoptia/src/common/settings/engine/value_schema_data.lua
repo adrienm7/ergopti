@@ -15,6 +15,7 @@ return {
 		["HOTSTRINGS_CONFIG_ANY_ANY_PRIORITY"] = "hotstrings_config.*.*.priority",
 		["HOTSTRINGS_CONFIG_ANY_DELAY"] = "hotstrings_config.*.delay",
 		["HOTSTRINGS_CONFIG_ANY_PRIORITY"] = "hotstrings_config.*.priority",
+		["HOTSTRINGS_DICTIONARY_LEARN_TIMES"] = "hotstrings.dictionary.learn_times",
 		["HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS"] = "hotstrings.dynamic.user_code.time_activation_seconds",
 		["HOTSTRINGS_EXPANSION_DELAY"] = "hotstrings.expansion_delay",
 		["HOTSTRINGS_IDLE_RESET_SECONDS"] = "hotstrings.idle_reset_seconds",
@@ -61,6 +62,12 @@ return {
 			["unit"] = "ms",
 		},
 		["hotstrings.cascade_max_arrows"] = {
+			["file"] = "config.toml",
+			["max"] = 10,
+			["min"] = 1,
+			["type"] = "integer",
+		},
+		["hotstrings.dictionary.learn_times"] = {
 			["file"] = "config.toml",
 			["max"] = 10,
 			["min"] = 1,

@@ -16,9 +16,6 @@
  * own API (a virtual key, an Android flag) says so on its line:
  * `system-api: <reason>`.
  *
- * The app holds a copy of each package file where its mount puts it. The package
- * file is counted, the copy is not: moving a feature into its package adds nothing.
- *
  * ROOT CAUSE GUARDED:
  * Each system typed its own copy of shared rules, lists and defaults, so the
  * same behavior drifted between five languages (the shared-core plan),
@@ -31,25 +28,16 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const path = require('node:path');
+const { mountFiles } = require('../build/mounts/build-module-mounts.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
-const { mountFiles } = require('../build/mounts/build-module-mounts.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 const { LIST_MIN, findings, systemOf } = require('../lib/quality/system-folder-code.cjs');
 
 /** A package folder for the planted cases, from the manifest. */
 const FIXTURE = `${repoPaths.rel('packages')}/features/x`;
 const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/adapter-only-folder-baseline.json');
-
-/**
- * The app files that repeat a package file this gate counts already.
- * @param {{source: string, mount: string}[]} files Each mounted file and its source.
- * @returns {Set<string>} Repository-relative paths.
- */
-function countedCopies(files) {
-	return new Set(files.filter(({ source }) => systemOf(source)).map(({ mount }) => mount));
-}
-
-const COPIES = countedCopies(mountFiles());
 
 /**
  * Counts what a system-folder file holds that belongs in the shared module.
@@ -58,7 +46,7 @@ const COPIES = countedCopies(mountFiles());
  * @returns {Record<string, number>}
  */
 function count(rel, text) {
-	if (!systemOf(rel) || COPIES.has(rel)) return {};
+	if (!systemOf(rel)) return {};
 	const found = findings(rel, text);
 	const counts = {
 		word_list: found.lists.filter((list) => list.length >= LIST_MIN).length,
@@ -69,31 +57,26 @@ function count(rel, text) {
 	return Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0));
 }
 
-/** The planted cases of the files an application repeats. */
+/** A package's file and the copy the generator writes from it are one file: the source counts. */
 function selfTestCopies() {
-	const java = `${FIXTURE}/src/android/engine/A.java`;
-	const copy = `${repoPaths.rel('ergoptia.android')}/A.java`;
-	const plain = `${FIXTURE}/catalog/common/A.java`;
-	assert.deepEqual(
-		[...countedCopies([{ source: java, mount: copy }])],
-		[copy],
-		'the copy of a counted package file is not counted again'
-	);
+	const copied = mountFiles().filter(({ source }) => systemOf(source));
+	assert.ok(copied.length > 0, 'a system folder of a package is mounted into the app');
+	for (const { mount } of copied)
+		assert.equal(systemOf(mount), null, `${mount} is a generated copy, counted at its source`);
+	const appLinux = `${repoPaths.rel('ergoptia.linux')}/`;
+	const beside = copied.map(({ mount }) => mount).find((mount) => mount.startsWith(appLinux));
 	assert.equal(
-		countedCopies([{ source: plain, mount: copy }]).size,
-		0,
-		'a copy whose source no gate counts stays counted'
+		systemOf(`${path.posix.dirname(beside)}/not_a_mounted_file.lua`),
+		'linux',
+		'a file of the app that no mount writes still counts, even beside a copy'
 	);
 	// The gate keeps its teeth where the code is: in the package's own adapter.
-	const real = mountFiles().find(({ source, mount }) => systemOf(source) && systemOf(mount));
-	const added = 'Title := "Supprimer le mot suivant"';
-	assert.deepEqual(count(real.mount, added), {}, 'the copy says nothing twice');
-	const inPackage = compare({ [real.source]: count(real.source, added) }, {});
-	assert.equal(inPackage.rises.length, 1, "a new text in a package's adapter fails");
+	const { source } = copied[0];
+	const { rises } = compare({ [source]: count(source, 'Title := "Supprimer le mot suivant"') }, {});
+	assert.equal(rises.length, 1, "a new text in a package's adapter fails");
 }
 
 function selfTest() {
-	selfTestCopies();
 	const java = `${FIXTURE}/src/android/engine/A.java`;
 	assert.equal(systemOf(java), 'android');
 	assert.equal(
@@ -101,6 +84,7 @@ function selfTest() {
 		null,
 		'a shared folder is not a system folder'
 	);
+	selfTestCopies();
 	assert.equal(systemOf(`${FIXTURE}/tests/android/A.java`), null, 'tests are not production code');
 	assert.equal(
 		systemOf(`${FIXTURE}/src/macos/launcher/Tests/ATests.swift`),
@@ -171,15 +155,36 @@ function selfTest() {
 	assert.equal(rises.length, 1, 'a new text in a system folder fails');
 }
 
+/** The functions of Windows that write a message, beside a dialog a person reads. */
+function selfTestWindowsLogs() {
+	const ahk = `${FIXTURE}/src/windows/engine/a.ahk`;
+	assert.deepEqual(
+		count(
+			ahk,
+			[
+				'LoggerWarn("Reader", "The history file could not be read: {1}.", Reason)',
+				'KLR_PrefetchDebug(Path, "The cache is refused because " . Reason)',
+				'MsgBox("Supprimer le mot suivant")'
+			].join('\n')
+		),
+		{ text: 1 },
+		'the log functions of Windows hold a developer message, a dialog does not'
+	);
+}
+
 runCli({
 	name: 'adapter-only folders',
 	baselineRel: BASELINE_REL,
 	comment:
 		"Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	exemptGlobs: [],
-	exemptFiles: [BASELINE_REL],
+	// What a generator writes is typed once, in its source.
+	exemptFiles: [BASELINE_REL, ...allOutputs()],
 	count,
-	selfTest,
+	selfTest: () => {
+		selfTest();
+		selfTestWindowsLogs();
+	},
 	riseHint:
 		"move it to the module's catalog/common (data) or the shared core (engine), generated into each system (skill shared-first), or mark a value of this system's own API with « system-api: <reason> » on its line"
 });

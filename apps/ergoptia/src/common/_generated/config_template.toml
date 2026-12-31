@@ -597,9 +597,16 @@ time_activation_seconds = 0.75
 
 
 [hotstrings.dictionary]
-autocorrect = false
+correct = "auto"
+grammar = true
+correct_send = true
+words_bold = "normal"
+words_mild = false
 completion = false
-languages = ["fr"]
+learn = true
+learn_times = 2
+learn_next = true
+languages = ["system"]
 disabled_apps = []
 
 
@@ -780,6 +787,9 @@ script_altgr_escape = "script_quit"
 platform.ahk.meta_star = "open_hotstrings_editor"
 platform.linux.meta_star = "open_hotstrings_editor"
 platform.hs.secondary_star = "open_hotstrings_editor"
+platform.ahk.meta_period = "emoji_picker"
+platform.linux.meta_period = "emoji_picker"
+platform.hs.primary_secondary_space = "emoji_picker"
 
 
 
@@ -1107,6 +1117,26 @@ menubar_icon = "v1"
 
 
 
+[clipboard]
+history_enabled = true
+days = 30
+most = 1000
+longest = 100000
+heaviest = 4000000
+code_minutes = 60
+sensitive_minutes = 60
+private_windows = true
+pictures_enabled = true
+pictures_most = 50
+pictures_days = 7
+picture_megabytes = 16
+pictures_megabytes = 256
+clean_links = false
+
+
+
+
+
 [tap_holds]
 platform.hs.enabled = false
 platform.linux.enabled = false
@@ -1256,6 +1286,7 @@ sections = [
 	"layout.game_chat_vision",
 	"category_enabled",
 	"network",
+	"clipboard",
 	"tap_holds",
 ]
 
@@ -1389,6 +1420,7 @@ sections = [
 	"layout.game_chat_vision",
 	"category_enabled",
 	"ui",
+	"clipboard",
 	"tap_holds",
 	"shortcuts.keys",
 ]
@@ -1528,5 +1560,6 @@ sections = [
 	"layout.game_chat_keys",
 	"layout.game_chat_vision",
 	"category_enabled",
+	"clipboard",
 	"tap_holds",
 ]

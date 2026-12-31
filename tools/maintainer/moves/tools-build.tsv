@@ -49,11 +49,13 @@ tools/build/build_windows_proxy_relay.ps1	tools/build/windows/build_windows_prox
 tools/build/build_windows_screen_vision.ps1	tools/build/windows/build_windows_screen_vision.ps1
 tools/build/build_windows_script_assemblies.ps1	tools/build/windows/build_windows_script_assemblies.ps1
 tools/build/bundle-macos-luasocket.sh	tools/build/macos/bundle-macos-luasocket.sh
+tools/build/bundle-texts.json	tools/build/release/bundle-texts.json
 tools/build/check-appimage-update.cjs	tools/build/linux/appimage/check-appimage-update.cjs
 tools/build/check-elf-glibc-ceiling.cjs	tools/build/linux/check-elf-glibc-ceiling.cjs
 tools/build/check-elf-needed-closure.cjs	tools/build/linux/check-elf-needed-closure.cjs
 tools/build/check_layout_extension_payload.py	tools/build/release/check_layout_extension_payload.py
 tools/build/check_layout_extension_payload_mutation_test.py	tools/build/release/check_layout_extension_payload_mutation_test.py
+tools/build/clipboard-menu-choices.cjs	tools/build/generators/clipboard-menu-choices.cjs
 tools/build/compact-bundle-sources.cjs	tools/build/release/compact-bundle-sources.cjs
 tools/build/compact-lua-payload.cjs	tools/build/release/compact-lua-payload.cjs
 tools/build/compile-macos-applescripts.py	tools/build/macos/compile-macos-applescripts.py
@@ -121,6 +123,7 @@ tools/build/recompress_zip.py	tools/build/release/recompress_zip.py
 tools/build/recompress_zip_mutation_test.py	tools/build/release/recompress_zip_mutation_test.py
 tools/build/release-channel.cjs	tools/build/release/release-channel.cjs
 tools/build/release-minimum-system.cjs	tools/build/release/release-minimum-system.cjs
+tools/build/release-word-files.cjs	tools/build/release/release-word-files.cjs
 tools/build/remap_runtime_artifact.py	tools/build/remap-runtime/artifact/remap_runtime_artifact.py
 tools/build/remap_runtime_auth.hpp	tools/build/remap-runtime/remap_runtime_auth.hpp
 tools/build/remap_runtime_auth_policy.hpp	tools/build/remap-runtime/remap_runtime_auth_policy.hpp

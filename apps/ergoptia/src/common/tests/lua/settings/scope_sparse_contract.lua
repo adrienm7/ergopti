@@ -4,6 +4,7 @@
 return function(helpers)
 	local manifest = require("_generated.features_manifest")
 	local defaults = require("settings.engine.publication.defaults").new(manifest)
+	local Keys = require("settings.engine.keys").KEY
 	local function rows(scope, mode, owned)
 		local indexed = {}
 		for _, operation in ipairs(defaults.scope_operations(scope, mode, owned)) do
@@ -110,7 +111,8 @@ return function(helpers)
 		end)
 		helpers.it("writes every declared off value in the scopes that own it", function()
 			for _, entry in ipairs(manifest.features) do
-				if entry.cleared ~= nil then
+				-- The clipboard history is the exception, proven below.
+				if entry.cleared ~= nil and entry.path ~= Keys.CLIPBOARD_HISTORY_ENABLED then
 					-- The owning scope is the one whose prefix leads the path.
 					local owner = entry.path:match("^(%w+)%.")
 					for _, scope in ipairs({ owner, "global" }) do
@@ -119,6 +121,14 @@ return function(helpers)
 						helpers.assert_eq(operation.value, entry.cleared, scope .. " " .. entry.path)
 					end
 				end
+			end
+		end)
+		helpers.it("clears no setting of the clipboard history, which would erase what was copied", function()
+			for _, scope in ipairs({ "shortcuts", "global" }) do
+				for path in pairs(rows(scope, "clear")) do
+					helpers.assert_true(path:find(Keys.CLIPBOARD .. ".", 1, true) ~= 1, scope .. " " .. path)
+				end
+				helpers.assert_not_nil(rows(scope, "recommended")[Keys.CLIPBOARD_HISTORY_ENABLED], scope .. " restores it")
 			end
 		end)
 	end)

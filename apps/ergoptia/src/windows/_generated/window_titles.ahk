@@ -29,6 +29,7 @@ WindowTitle(Label := "") {
 class WindowApp {
 	static ACTION_PICKER := "action_picker"
 	static CHANGELOG := "changelog"
+	static CLIPBOARD_HISTORY := "clipboard_history"
 	static CONFIG_CLEANUP := "config_cleanup"
 	static DOWNLOAD_WINDOW := "download_window"
 	static EMOJI_PICKER := "emoji_picker"
@@ -36,6 +37,7 @@ class WindowApp {
 	static ERGOTYPE := "ergotype"
 	static ERROR_DIALOG := "error_dialog"
 	static FIELD_REPORT := "field_report"
+	static GIF_SEARCH := "gif_search"
 	static HEALTHCHECK := "healthcheck"
 	static HOME_ROW := "home_row"
 	static HOTSTRING_EDITOR := "hotstring_editor"
@@ -46,6 +48,7 @@ class WindowApp {
 	static KEYBOARDS_EDITOR := "keyboards_editor"
 	static LAYOUT_EDITOR_WINDOW := "layout_editor_window"
 	static LAYOUT_MANAGER := "layout_manager"
+	static LEARNED_WORDS := "learned_words"
 	static METRICS_APPS := "metrics_apps"
 	static METRICS_TYPING := "metrics_typing"
 	static MODEL_BROWSER := "model_browser"

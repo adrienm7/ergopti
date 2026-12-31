@@ -4,7 +4,7 @@
 ; MODULE: Download Completion Tests
 ; DESCRIPTION:
 ; Every way an update's download ends: verified, refused, canceled by the user,
-; by a pause or by its deadline. Each is told once, frees the files and lets the
+; by its deadline. Each is told once, frees the files and lets the
 ; next install start; only a verified download reaches the swap.
 ; ==============================================================================
 
@@ -170,18 +170,19 @@ _TDCO_Paused() {
 	SwapStand_With(Check)
 	Check(Install, Stand) {
 		Worker := _TDCO_Started(Install, true)
+		AssertTrue(Worker.ThroughPause, "its end is told during a pause")
 		Suspend(1)
 		try
-			Log := UpdaterLog_Of(() => Worker.OnDone.Call(0, "READY", ""))
+			Worker.OnDone.Call(0, "READY", "")
 		finally
 			Suspend(0)
-		AssertContains(Log, "[WARNING] [Updater] Update staging completion discarded while suspended.`n")
-		AssertEqual("failed|changelog_window.install_error_download", _TDCO_Told(Install))
-		AssertEqual(0, Stand.Created, "a paused driver is not replaced")
-		_TDCO_Free("a paused completion")
+		AssertEqual("installing| restarting|", Install.Phases[1] . " " . Install.Phases[2])
+		AssertEqual(1, Stand.Created, "the update goes on to its restart")
+		AssertTrue(_Updater_CancelSelfUpdateTransaction("test", false))
+		_TDCO_Free("an update that ended during a pause")
 	}
 }
-Test("updater download: a download that ends during a pause installs nothing", _TDCO_Paused)
+Test("updater download: a download that ends during a pause is installed", _TDCO_Paused)
 
 ; A transaction that lost the record of who asked for it.
 _TDCO_NoRecord() {
@@ -189,7 +190,10 @@ _TDCO_NoRecord() {
 	Check(Install) {
 		global _UpdaterDownloadInProgress, _UpdaterDownloadArtifacts, _UpdaterSelfUpdateEpoch
 		_UpdaterDownloadInProgress := true, _UpdaterDownloadArtifacts := {}
-		Log := UpdaterLog_Of(() => _Updater_PollDownloadAsync(0, "READY", "", "", "", "", "v9.9.9", _UpdaterSelfUpdateEpoch))
+		Drawn := 0
+		Log := UpdaterLog_Of(() => UpdaterDoubles_With([[_Updater_RebuildMenuSoon, (*) => Drawn += 1]],
+			() => _Updater_PollDownloadAsync(0, "READY", "", "", "", "", "v9.9.9", _UpdaterSelfUpdateEpoch)))
+		AssertEqual(1, Drawn, "the tray row offers the update again")
 		AssertContains(Log, "[ERROR] [Updater] Staging completion lacked its original install observation.`n")
 		_TDCO_Free("an unowned completion")
 		_UpdaterDownloadInProgress := true
@@ -223,7 +227,7 @@ _TDCO_Cancelled() {
 		AssertEqual("", UpdaterLog_Of(() => _Updater_CancelSelfUpdateTransaction("nothing", true)), "nothing to cancel, nothing to say")
 		Worker := _TDCO_Started(Install, true)
 		Epoch := _UpdaterSelfUpdateEpoch
-		AssertFalse(_Updater_CancelSelfUpdateTransaction("old", false, false, Epoch - 1), "an older update's cancel")
+		AssertFalse(_Updater_CancelSelfUpdateTransaction("old", false, Epoch - 1), "an older update's cancel")
 		_UpdaterDownloadRetirement := {}
 		AssertFalse(_Updater_CancelSelfUpdateTransaction("busy", false), "a cancel under way")
 		_UpdaterDownloadRetirement := 0
@@ -274,29 +278,28 @@ _TDCO_MenuRebuilt() {
 }
 Test("updater download: the tray is redrawn when a download ends", _TDCO_MenuRebuilt)
 
-_TDCO_PauseCancels() {
+_TDCO_PauseGoesOn() {
 	UpdaterInstall_With(Check)
 	Check(Install) {
-		global _UpdaterPendingManualPauseNoticeCount
+		global _UpdaterDownloadStartedTick, UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
 		Worker := _TDCO_Started(Install)
-		_Updater_MonitorStagingWorker()
-		AssertEqual(0, Worker.Ended, "a running driver lets its download go on")
-		; The worker's own timer would see the pause first.
-		try
-			Log := UpdaterLog_Of(() => (Suspend(1), _Updater_MonitorStagingWorker()))
-		finally
+		Suspend(1)
+		try {
+			AssertTrue(_Updater_QuiesceSelfUpdateForSuspend(), "the pause may go on")
+			_Updater_MonitorStagingWorker()
+			AssertEqual(0, Worker.Ended, "the download the user asked for goes on")
+			AssertTrue(_Updater_SelfUpdateEpochIsCurrent(_UpdaterSelfUpdateEpoch))
+			for Function in [_Updater_RetrySwapCleanupDebt, _Updater_RetryCurlCaptureDebt]
+				UpdaterDoubles_With([[Function, (*) => false]], () => AssertFalse(_Updater_QuiesceSelfUpdateForSuspend(),
+					"what an ended install still holds keeps the pause waiting"))
+			UpdaterDoubles_With([[TickExpired64, (*) => true]], _Updater_MonitorStagingWorker)
+			AssertTrue(Worker.Ended > 0, "its deadline still ends it")
+		} finally
 			Suspend(0)
-		AssertContains(Log, "[ERROR] [Updater] Update transaction synchronously aborted on suspend entry.`n")
-		AssertTrue(Worker.Ended > 0)
-		AssertEqual(1, _UpdaterPendingManualPauseNoticeCount, "the user learns it once the pause ends")
-		_TDCO_Free("a paused download")
-		_TDCO_Started(Install)
-		AssertTrue(_Updater_QuiesceSelfUpdateForSuspend(), "nothing is left to close")
-		for Function in [_Updater_RetrySwapCleanupDebt, _Updater_RetryCurlCaptureDebt]
-			UpdaterDoubles_With([[Function, (*) => false]], () => AssertFalse(_Updater_QuiesceSelfUpdateForSuspend()))
+		_TDCO_Free("a download past its deadline")
 	}
 }
-Test("updater download: a pause ends the download at once", _TDCO_PauseCancels)
+Test("updater download: a pause lets the download go on, its deadline still ends it", _TDCO_PauseGoesOn)
 
 _TDCO_Deadline() {
 	UpdaterInstall_With(Check)

@@ -25,6 +25,13 @@
  *     npm run record:check-scans -- --moved-since=<commit>
  *                                                after a move: a folder that holds only
  *                                                files renamed since is not a new one
+ *     npm run record:check-scans -- --current=<file>
+ *                                                write there the checks whose entry is up to
+ *                                                date, and record nothing
+ *     npm run record:check-scans -- --carried=<file>
+ *                                                after a replayed move: keep those entries,
+ *                                                their paths moved, instead of observing 900
+ *                                                checks again for the paths they spell
  * ==============================================================================
  */
 
@@ -43,9 +50,11 @@ const Guard = require('./lib/read-guard.cjs');
 const { loadInventory } = require('./lib/change-features.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
 const Modules = require('./lib/module-reads.cjs');
+const { carryEntries, fromPlace, namesGoneFile } = require('./lib/carried-scans.cjs');
 
 const { foldersAbove } = Scans;
 const ROOT = repoPaths.REPO_ROOT;
+const RECORD_FILE = path.relative(ROOT, Scans.RECORD).split(path.sep).join('/');
 // Programs that open files without looking at them for the check.
 const COPIES = new Set(['cp', 'tar', 'rsync', 'install', 'git']);
 // Measured over 863 checks: at 0.9 the record is twice as large for the same
@@ -69,15 +78,6 @@ function census(files) {
 		}
 	}
 	return counts;
-}
-
-/** A path from the manifest's most precise place, so that a moved tree keeps its entries. */
-function fromPlace(pattern) {
-	const place = Object.keys(repoPaths.ids)
-		.map((id) => [id, repoPaths.rel(id)])
-		.filter(([, folder]) => pattern.startsWith(`${folder}/`))
-		.sort((one, other) => other[1].length - one[1].length || (one[0] < other[0] ? -1 : 1))[0];
-	return place ? `{${place[0]}}${pattern.slice(place[1].length)}` : pattern;
 }
 
 /**
@@ -160,19 +160,6 @@ const knownPlaces = (tracked) =>
 function addedPlaces(tracked, before, moved) {
 	const fresh = new Set(knownPlaces(tracked.filter((file) => !moved.has(file))));
 	return [...fresh].filter((place) => !before.includes(place));
-}
-
-/**
- * Whether an entry names a file that is there no more: a move left the entry on the
- * old path, and the guard refused 26 checks of one push for it (2026-12-31).
- * @param {string[]} scans What the entry holds.
- * @param {Set<string>} known Every file of the repository.
- * @returns {boolean}
- */
-function namesGoneFile(scans, known) {
-	return scans.some(
-		(scan) => !Scans.isPattern(scan) && !Scans.isName(scan) && !known.has(repoPaths.expand(scan))
-	);
 }
 
 /** The files renamed since a commit, by their present path. */
@@ -320,7 +307,6 @@ async function entryOf(check, source, before, entriesOf) {
 	const seen = process.platform === 'linux' ? await observe(check) : null;
 	if (seen !== null) return { source, scans: entriesOf(seen) };
 	const { passed, files } = await observeNode(check);
-	if (!passed) console.log(`  it did not pass here: ${check.id}`);
 	const scans = [...new Set([...entriesOf(files), ...before])].sort();
 	return { source: passed ? source : null, scans };
 }
@@ -344,6 +330,40 @@ function recordText({ description, known, checks }) {
 	].join('\n');
 }
 
+/** Runs a task on every item, as many at once as the machine has processors. */
+async function inParallel(items, task) {
+	const queue = [...items];
+	const worker = async () => {
+		for (let next = queue.shift(); next; next = queue.shift()) await task(next);
+	};
+	await Promise.all(Array.from({ length: os.availableParallelism() }, worker));
+}
+
+/** Writes the record, each entry completed. */
+function writeRecord(places, entries, complete) {
+	const checks = Object.fromEntries(
+		[...entries]
+			.map(([id, entry]) => [id, complete(id, entry)])
+			.sort(([one], [other]) => (one < other ? -1 : 1))
+	);
+	const description =
+		'Written by record-check-scans.cjs: the files and folders each JS check reads, observed by running it. Do not edit by hand.';
+	fs.writeFileSync(Scans.RECORD, recordText({ description, known: places, checks }));
+}
+
+/**
+ * Observes the checks and writes the record. A check of the CI plan judges the record
+ * itself, which is the old one until then: one that failed is observed once more.
+ */
+async function observeAll(waiting, observeNext, failed, write) {
+	await inParallel(waiting, observeNext);
+	write();
+	const judges = failed().filter(({ check }) => Scans.isRecordedRead(check.id, RECORD_FILE));
+	if (!judges.length) return;
+	await inParallel(judges, observeNext);
+	write();
+}
+
 async function main() {
 	// A file just written counts before it is staged: left out, the record made then
 	// missed the very module it was made for.
@@ -352,12 +372,18 @@ async function main() {
 	const named = byName(tracked);
 	const all = census(tracked);
 	const { checks: old, known: before } = Scans.readRecord();
+	const carriedFile = cliOption('carried');
+	const replayed = carriedFile && JSON.parse(fs.readFileSync(carriedFile, 'utf8'));
+	if (replayed) carryEntries(old, replayed, known);
 	const places = knownPlaces(tracked);
 	const entries = new Map();
 	const waiting = [];
 	const again = new Set(process.argv.slice(2));
 	const since = cliOption('moved-since');
-	const added = addedPlaces(tracked, before, since ? movedSince(since) : new Set());
+	const moved = since ? movedSince(since) : new Set();
+	// To Git, a file a mount still serves at its old place is new at the other.
+	for (const [, to] of replayed?.moves ?? []) moved.add(to);
+	const added = addedPlaces(tracked, before, moved);
 	const branch = { addedModules: Modules.createAddedModules(), beside: Modules.addedBeside() };
 	for (const check of loadInventory(ROOT).checks) {
 		if (check.always === true) continue;
@@ -371,20 +397,17 @@ async function main() {
 		if (isCurrent && !again.has('--all') && !again.has(check.id)) entries.set(check.id, entry);
 		else waiting.push({ check, source });
 	}
+	const currentFile = cliOption('current');
+	if (currentFile) {
+		fs.writeFileSync(currentFile, JSON.stringify([...entries.keys()]));
+		return;
+	}
 	console.log(`${waiting.length} check(s) to observe, ${entries.size} up to date.`);
 	const entriesOf = (files) =>
 		readEntries(
 			files.filter((file) => known.has(file) && Guard.isRead(file)),
 			all
 		);
-	const worker = async () => {
-		for (let next = waiting.shift(); next; next = waiting.shift()) {
-			const { id } = next.check;
-			const heldBefore = old[id]?.scans ?? [];
-			entries.set(id, await entryOf(next.check, next.source, heldBefore, entriesOf));
-		}
-	};
-	await Promise.all(Array.from({ length: os.availableParallelism() }, worker));
 	const sourcesOf = Object.fromEntries(
 		loadInventory(ROOT).checks.map((check) => [check.id, checkSources(check)])
 	);
@@ -392,14 +415,12 @@ async function main() {
 		const missing = Modules.unrecorded({ scans }, sourcesOf[id], branch).map(fromPlace);
 		return { source, scans: withNames([...scans, ...missing], named) };
 	};
-	const checks = Object.fromEntries(
-		[...entries]
-			.map(([id, entry]) => [id, complete(id, entry)])
-			.sort(([one], [other]) => (one < other ? -1 : 1))
-	);
-	const description =
-		'Written by record-check-scans.cjs: the files and folders each JS check reads, observed by running it. Do not edit by hand.';
-	fs.writeFileSync(Scans.RECORD, recordText({ description, known: places, checks }));
+	const write = () => writeRecord(places, entries, complete);
+	const observeNext = async ({ check, source }) =>
+		entries.set(check.id, await entryOf(check, source, old[check.id]?.scans ?? [], entriesOf));
+	const failed = () => waiting.filter(({ check }) => entries.get(check.id).source === null);
+	await observeAll(waiting, observeNext, failed, write);
+	for (const { check } of failed()) console.log(`  it did not pass here: ${check.id}`);
 	console.log(`${entries.size} check(s) recorded.`);
 }
 
@@ -411,7 +432,7 @@ module.exports = {
 	fromPlace,
 	knownPlaces,
 	mayReadAdded,
-	namesGoneFile,
+	observeAll,
 	readEntries,
 	recordText,
 	withNames

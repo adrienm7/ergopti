@@ -153,7 +153,7 @@ enum OwnedRuntimeUninstall {
 	/// its Core stayed stopped, and no repair started it (issue 122). kickstart refuses a job that already runs,
 	/// so its status decides nothing here: the driver's next admission reads whether the Core runs.
 	static func coreStartProgram() -> String {
-		"if [ \"$task_status\" = 0 ]; then /bin/launchctl kickstart system/\(Identifiers.ServiceLabels.macosCore) >/dev/null 2>&1 || :; fi; "
+		"if [ \"$task_status\" = 0 ]; then /bin/launchctl kickstart system/\(Identifiers.ServiceLabels.macosCore) >/dev/null 2>&1 || :; fi; "  // system-api: a command of launchd
 	}
 
 	/// The AppleScript that asks macOS for the administrator prompt.

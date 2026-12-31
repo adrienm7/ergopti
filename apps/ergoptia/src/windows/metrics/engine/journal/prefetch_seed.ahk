@@ -118,6 +118,12 @@ KLPF_HistorySeedAllowsDelta(Seed, Current) {
 		if !Tail.Get("ok", false) || Tail.Get("end_offset", -1) != After["offset"]
 				|| !KLR_LedgerSnapshotIsSame(Tail.Get("snapshot", 0), After["snapshot"])
 			return false
+		; Rows added today do not prove that those of the past days stayed
+		try Continues := KLR_LedgerContinues(LedgerPath, Before["snapshot"])
+		catch Error
+			Continues := false
+		if !Continues
+			return false
 		; Empty or unclassified SQL must not certify that historical rows survived.
 		Dates := KLR_CacheAffectedDates(Map(LedgerPath, Tail))
 		if Dates.Length = 0

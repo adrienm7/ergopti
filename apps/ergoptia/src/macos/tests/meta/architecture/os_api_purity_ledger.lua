@@ -32,7 +32,7 @@ return {
 			["core/fs/engine/dir.lua"] = 2,
 			["core/fs/engine/file_watchers.lua"] = 4,
 			["core/fs/engine/paths.lua"] = 2,
-			["core/i18n/engine/i18n.lua"] = 4,
+			["core/i18n/engine/i18n.lua"] = 3,
 			["core/lifecycle/engine/driver_control.lua"] = 2,
 			["core/lifecycle/engine/launcher_guard.lua"] = 13,
 			["core/logger/engine/logger.lua"] = 4,

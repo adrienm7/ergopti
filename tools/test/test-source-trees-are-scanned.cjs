@@ -142,6 +142,7 @@ const tracked = trackedPaths
 // (["hotstrings", "ai", ...]) holds one real tree name beside it, and a port
 // list ({ "dictionary", "settings", "engine" }) names objects, not folders.
 const SECTION_FOLDERS = new Set([
+	'clipboard',
 	'dictionary',
 	'gestures',
 	'hotstrings',

@@ -34,7 +34,7 @@ const RECEIPT = repoPaths.abs(
 const DATA = 'json toml txt md css keylayout woff2 otf ttf bmp ico png'.split(' ');
 // By choice: they run inside our own windows, and hashing them doubled the work.
 const PAGES = ['js', 'html'];
-const RUN = 'exe dll ps1 ahk kbe sql'.split(' ');
+const RUN = 'exe dll ps1 ahk kbe sql lua'.split(' ');
 // What a program, an archive or a script begins with.
 const CODE_STARTS = ['MZ', 'PK\x03\x04', '#!'];
 

@@ -44,6 +44,11 @@
  *   node move-to-package.cjs <prepared folder>            # dry run
  *   node move-to-package.cjs <prepared folder> --apply
  *
+ *   node move-to-package.cjs <prepared folder> --apply --moves=<file>
+ *                                 # for replay-moves.cjs, which settles several moves at once:
+ *                                 # write the moved files there, regenerate the mounts alone
+ *                                 # and leave the ratchets
+ *
  * --apply stages exactly what it wrote and commits nothing.
  * ==============================================================================
  */
@@ -80,6 +85,7 @@ const {
 	registerFormats,
 	withoutMounted
 } = require('../lib/modules/package-move.cjs');
+const { generatorsOf, readOptions } = require('../lib/modules/package-command.cjs');
 const { readmeParts } = require('../lib/site/site-content.cjs');
 const { GENERATED, stampReadme } = require('../lib/modules/readme-translation.cjs');
 const { README_BEGIN, README_END } = require('../lib/site/competitors/competitors-readme.cjs');
@@ -377,14 +383,15 @@ function lowerRatchets(prettier) {
 
 /**
  * Regenerates every projection of the moved tree.
+ * @param {string[]} generators The programs that write them.
  * @returns {string[]} The generated paths and the lockfile.
  */
-function regenerate() {
+function regenerate(generators) {
 	npm('install', '--package-lock-only', '--ignore-scripts', '--no-audit');
 	run(process.execPath, [
 		repoPaths.abs('tools.codegen', 'repository/codegen-competitors-readme.cjs')
 	]);
-	run(process.execPath, [repoPaths.abs('tools.build', 'generators/gen-all.cjs')]);
+	for (const program of generators) run(process.execPath, [program]);
 	npm('run', '-s', 'sync:agent-skills');
 	const list = 'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))';
 	const registry = require.resolve('../build/generators/generators.cjs');
@@ -398,11 +405,7 @@ function regenerate() {
  * @returns {void}
  */
 function main(argv) {
-	const folders = argv.filter((arg) => !arg.startsWith('--'));
-	const unknown = argv.filter((arg) => arg.startsWith('--') && arg !== '--apply');
-	if (folders.length !== 1 || unknown.length)
-		throw new Error('usage: move-to-package.cjs <prepared folder> [--apply]');
-	const prepared = path.resolve(folders[0]);
+	const { prepared, isApplied, movesFile } = readOptions(argv);
 	const move = readMove(prepared);
 	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
 	if (!isReady(move)) checkReady(move, []);
@@ -435,7 +438,7 @@ function main(argv) {
 	// Once files have moved, a page that cannot be tied would leave the move half done.
 	const pages = [README_FILE, FRENCH_README].map((name) => path.join(prepared, name));
 	if (pages.every((page) => fs.existsSync(page))) tiedFrenchPage(path.relative(ROOT, prepared));
-	if (!argv.includes('--apply')) return console.log('Dry run (add --apply to act).');
+	if (!isApplied) return console.log('Dry run (add --apply to act).');
 
 	for (const { from, to } of files) {
 		const [source, target] = [path.join(ROOT, from), path.join(ROOT, to)];
@@ -467,13 +470,15 @@ function main(argv) {
 	// A new page, or one whose two languages the prepared edits changed together.
 	if (written.includes(`${move.dir}/${FRENCH_README}`)) tieFrenchPage(move.dir);
 	if (written.includes(FORMATS_REL)) run(process.execPath, [FORMATS_GATE, '--record']);
-	const outputs = regenerate();
+	const outputs = regenerate(generatorsOf(Boolean(movesFile)));
 	const preparedRel = path.relative(ROOT, prepared).split(path.sep).join('/');
 	fs.rmSync(prepared, { recursive: true });
 	if (tracked.some((file) => file.startsWith(`${preparedRel}/`))) written.push(preparedRel);
 	const moved = files.flatMap(({ from, to }) => [from, to]);
 	run('git', ['add', '-A', '--', ...new Set([...moved, ...written, ...outputs])]);
-	lowerRatchets(prettier);
+	if (movesFile)
+		fs.writeFileSync(movesFile, JSON.stringify(files.map(({ from, to }) => [from, to])));
+	else lowerRatchets(prettier);
 	console.log('Staged the move; run the gates, then commit it as one commit.');
 }
 

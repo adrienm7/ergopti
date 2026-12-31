@@ -99,6 +99,7 @@ helpers.describe("macOS keyboard group submenus open with their restore and clea
 			{ key = "menu.shortcuts.ctrl_shift_group", prefix = "secondary_shift_" },
 			{ key = "menu.shortcuts.cmd_group", prefix = "primary_" },
 			{ key = "menu.shortcuts.cmd_shift_group", prefix = "primary_shift_" },
+			{ key = "menu.shortcuts.cmd_ctrl_group", prefix = "primary_secondary_" },
 		}) do
 			-- « Raccourcis Ctrl (n) » (maintainer, 2026-12-21): the title counts
 			-- the group's slots that run an action.
@@ -124,6 +125,6 @@ helpers.describe("macOS keyboard group submenus open with their restore and clea
 				end
 			end
 		end
-		helpers.assert_eq(seen, 5, "the five bindable modifier groups are drawn")
+		helpers.assert_eq(seen, 6, "the six bindable modifier groups are drawn")
 	end)
 end)

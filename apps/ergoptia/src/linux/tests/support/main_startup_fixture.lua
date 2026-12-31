@@ -284,6 +284,13 @@ function M.run(options)
 		elseif name == "shortcuts.engine.timed_pause_owner" then
 			-- The hotstring search's timed pause binds to the script actions.
 			return { install = noop, changed = noop }
+		elseif name == "metrics.engine.system.session_sources" then
+			-- The real binding: what this session lacks is written in the log.
+			local module = assert(io.open(assert(package.searchpath(name, package.path)), "rb"))
+			local text = module:read("*a"); module:close()
+			return compile(text)()
+		elseif name == "core.logger.engine.shim" then
+			return env.Logger
 		elseif name == "gestures.adapters.workspace_switcher" then
 			-- No X11 desktop in the fixture: the Wayland workspace reader is asked,
 			-- and this session has none (its own cases: test_workspace_switcher).
@@ -316,7 +323,10 @@ function M.run(options)
 			return { current = function() record("typing.settings"); return {} end }
 		elseif name == "hotstrings.engine.expander.reminder" or name == "dictionary.engine.daemon_start" then
 			-- Their work is deferred past this slice.
-			return { start = noop }
+			return { start = noop, before_key = noop, take_back = noop }
+		elseif name == "clipboard.engine.history_owner" then
+			-- Its own lifecycle: tests/unit/clipboard/engine/test_history_owner.lua.
+			return { start = function() record("clipboard.history") end, stop = noop, session_left = noop }
 		elseif name == "onboarding.ui.startup" then
 			return { run = function(opts)
 				opts.open = function() return nil, "controlled missing config", 2 end

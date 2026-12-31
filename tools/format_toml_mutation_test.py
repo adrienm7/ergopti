@@ -156,6 +156,10 @@ class Structure(unittest.TestCase):
         self.assertEqual(owner.parse_toml_structure("\n\n"), {})
         self.assertEqual(owner.parse_toml_structure("a = 1\nb = 2"), {"": {"a": "1", "b": "2"}})
 
+    def test_a_key_without_a_value_is_refused_with_its_line(self):
+        with self.assertRaisesRegex(ValueError, r"^line 3 is no key and value: empty =$"):
+            owner.parse_toml_structure("[s]\nk = 1\nempty =\n")
+
     def test_sorting_orders_sections_and_keys_but_not_array_items(self):
         result = owner.sort_toml_structure(
             {"b": {"z": "1", "a": "2"}, "a": [{"y": "1", "x": "2"}, "raw"], "c": "dropped"}

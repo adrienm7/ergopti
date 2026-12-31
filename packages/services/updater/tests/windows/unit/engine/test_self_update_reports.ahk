@@ -82,9 +82,9 @@ _TSUP_Reservations() {
 	UpdaterInstall_With(Check)
 	Check(Install) {
 		Request := _Updater_NewRequestContext("manual", false), Given := 0
-		Begin(Paused := false) => UpdaterLog_Of(() => Given := _Updater_BeginDownloadTransaction(Request, Paused, "v9.9.9", "address"))
+		Begin(Paused := false, Asked := Request) => UpdaterLog_Of(() => Given := _Updater_BeginDownloadTransaction(Asked, Paused, "v9.9.9", "address"))
 		Start := "[START] [Updater] Downloading update 'v9.9.9' from address…`n"
-		Refusal := Begin(true)
+		Refusal := Begin(true, _Updater_NewRequestContext("background", false))
 		AssertEqual(1, InStr(Refusal, Start . "[WARNING] [Updater] Download start "), Refusal)
 		AssertContains(Refusal, "before reservation because request policy changed.")
 		AssertEqual("0 0", Given.Reserved . " " . Given.Epoch, "a refused download has no number")

@@ -25,10 +25,11 @@ public final class ReplayLearnedCases {
 	private final LearnedCore.Limits limits;
 	private final int most;
 	private final int keepDay;
+	private final int usual;
 	private final List<String> domains;
 	private LearnedCore.Memory memory = LearnedCore.create();
 
-	/** @param f charset.txt, how many suggestions, the day of keep, the domains, then the limits. */
+	/** @param f charset.txt, how many suggestions, the day of keep, the domains, the limits, then the usual count. */
 	public ReplayLearnedCases(String[] f) throws IOException {
 		letters = new Letters(new String(Files.readAllBytes(Paths.get(f[0])), StandardCharsets.UTF_8));
 		most = Integer.parseInt(f[1]);
@@ -36,6 +37,7 @@ public final class ReplayLearnedCases {
 		domains = Arrays.asList(f[3].split(","));
 		limits = new LearnedCore.Limits(Integer.parseInt(f[4]), Integer.parseInt(f[5]), Integer.parseInt(f[6]),
 			Integer.parseInt(f[7]), Integer.parseInt(f[8]), Integer.parseInt(f[9]));
+		usual = Integer.parseInt(f[10]);
 	}
 
 	private static List<String> one(Object answer) {
@@ -48,12 +50,48 @@ public final class ReplayLearnedCases {
 		return words;
 	}
 
+	/** A file as the stories write it. */
+	private static String file(String text) {
+		return text.replace('/', '\n').replace('→', '\t').replace('␍', '\r');
+	}
+
+	private LearnedShare.Shared read(String text) {
+		return LearnedShare.read(limits, letters, file(text), usual);
+	}
+
+	private static List<String> counts(String refusal, int... all) {
+		List<String> answer = new ArrayList<>(one(refusal));
+		for (int count : all) answer.add(String.valueOf(count));
+		return answer;
+	}
+
+	private List<String> bring(String text) {
+		LearnedShare.Shared file = read(text);
+		LearnedShare.Brought b = LearnedShare.merge(memory, limits, letters, file, keepDay);
+		return counts(file.refusal, b.added, b.raised, b.never, b.known, file.refused, b.full);
+	}
+
 	private List<String> ask(String what, String value) {
 		switch (what) {
 			case "starting":
 				return LearnedCore.starting(memory, limits, letters, value, most);
 			case "following":
 				return LearnedCore.following(memory, limits, letters, value, most);
+			case "bring":
+				return bring(value);
+			case "read":
+				LearnedShare.Shared file = read(value);
+				return counts(file.refusal, file.held.wordCount, file.held.never.size(), file.refused);
+			case "ban":
+				return one(LearnedShare.ban(memory, limits, letters, value));
+			case "text":
+				return one(LearnedShare.text(memory, letters).replace('\n', '/').replace('\t', '→'));
+			case "proposes":
+				return one(LearnedShare.proposes(memory, letters, value));
+			case "never":
+				return words(LearnedShare.never(memory));
+			case "shown":
+				return words(LearnedShare.known(memory, limits, letters));
 			case "known":
 				return words(LearnedCore.known(memory, limits));
 			case "pairs":
@@ -92,6 +130,12 @@ public final class ReplayLearnedCases {
 				break;
 			case "keep":
 				LearnedCore.keep(memory, limits, letters, f[1], keepDay);
+				break;
+			case "never":
+				LearnedCore.neverPropose(memory, f[1]);
+				break;
+			case "allow":
+				LearnedShare.allow(memory, letters, f[1]);
 				break;
 			case "forget":
 				LearnedCore.forget(memory, letters, f[1]);

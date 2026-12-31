@@ -16,6 +16,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 local ActualScenario = require("tests.support.ai.agent_scenario")
 local i18n = require("core.i18n.engine.i18n")
 
@@ -100,16 +101,12 @@ helpers.it("agent configuration refuses a FIFO rather than blocking", function()
 		if relative == "ai/data/agent.json" then return path end
 		return original_shared(relative)
 	end
-	local exited, process = false, nil
-	process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$2" > "$1"', "fixture", path, source } }, function()
-		exited = true
-		process:close()
-	end))
+	local writer = FifoWriter.start(path, source)
 	local ok, config = pcall(Settings.config)
 	Paths.shared, package.loaded["ai.engine.settings.agent_settings"] = original_shared, original_settings
 	os.remove(path)
 	os.remove(dir)
-	while not exited do uv.run("once") end
+	writer.stop()
 	assert(ok, config)
 	helpers.assert_nil(config, "a FIFO must not supply the agent configuration")
 end)

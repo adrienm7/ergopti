@@ -99,4 +99,31 @@ Case_HistoryDeleted() {
 	Same("row trigger_halflife abc 31.0", Calls(), "the next one is not named")
 }
 
-Child_RunCases(Reset, Case_HistoryDeleted, Case_Unused, Case_ThisInstant, Case_NotReady, Case_Timer)
+; Answers whether the statistics are ready through Read, which can act before it does.
+Savings_While(Read) {
+	Keystats.DefineProp("initialized", {Get: (*) => Read.Call()})
+	try KL_Roi_OnHotstring("abc", 3)
+	finally {
+		Suspend(false)
+		Keystats.DefineProp("initialized", {Value: true})
+	}
+	return KLRoi.session_saved_chars . " " . KLRoi.session_fired_count . " " . KLRoi.trigger_last_use.Count
+}
+
+Case_Paused() {
+	Asked := 0
+	Ready() {
+		Asked += 1
+		return true
+	}
+	Suspend(true)
+	Same("0 0 0", Savings_While(Ready), "a paused driver counts nothing")
+	Same(0, Asked, "and looks at nothing more")
+	Same("3 1 1", Savings_While(Ready), "the resume counts again")
+}
+
+Case_PausedMeanwhile() {
+	Same("0 0 0", Savings_While(() => (Suspend(true), true)), "a pause that lands during the call counts nothing either")
+}
+
+Child_RunCases(Reset, Case_HistoryDeleted, Case_Unused, Case_ThisInstant, Case_NotReady, Case_Timer, Case_Paused, Case_PausedMeanwhile)

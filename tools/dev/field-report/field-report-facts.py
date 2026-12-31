@@ -544,7 +544,7 @@ def build(folder, os_tag):
         with (folder / name).open("w", encoding="utf-8", newline="\n") as handle:
             json.dump(document, handle, ensure_ascii=False, indent=1, sort_keys=True)
             handle.write("\n")
-    (folder / TIMELINE_TXT).write_text(text, encoding="utf-8", newline="\n")
+    (folder / TIMELINE_TXT).write_bytes(text.encode("utf-8"))
     instances = env["instances"]
     print(
         "[field-report] Facts: {} driver instance(s) at most at once, {} remapper fact(s), {} permission fact(s), "

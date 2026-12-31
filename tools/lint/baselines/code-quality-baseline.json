@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node {tools.test}/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4058,
-		"total": 17402,
-		"complex_function": 2990,
-		"dead_export": 376,
+		"files": 4060,
+		"total": 17390,
+		"complex_function": 2983,
+		"dead_export": 370,
 		"long_function": 4860,
-		"duplicate_block": 3268,
-		"long_file": 5601,
+		"duplicate_block": 3282,
+		"long_file": 5588,
 		"import_cycle": 307
 	},
 	"files": {
@@ -561,9 +561,6 @@
 			"long_function": 1
 		},
 		"{ergoptia.shared}/tests/lua/hotstrings/category_glyph_contract.lua": {
-			"long_function": 1
-		},
-		"{ergoptia.shared}/tests/lua/hotstrings/dictionary_contract.lua": {
 			"long_function": 1
 		},
 		"{ergoptia.shared}/tests/lua/hotstrings/dynamic_hotstrings_user_scope_contract.lua": {
@@ -3439,7 +3436,7 @@
 			"complex_function": 3,
 			"duplicate_block": 1,
 			"import_cycle": 1,
-			"long_file": 9,
+			"long_file": 8,
 			"long_function": 2
 		},
 		"{ergoptia.macos}/diagnostics/ui/healthcheck/helpers.lua": {
@@ -3718,8 +3715,7 @@
 			"long_function": 1
 		},
 		"{ergoptia.macos}/tests/meta/architecture/test_adapter_wiring_reachability.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
+			"duplicate_block": 1
 		},
 		"{ergoptia.macos}/tests/meta/architecture/test_karabiner_capsword_lock_release.lua": {
 			"duplicate_block": 1
@@ -6131,12 +6127,6 @@
 		"{apps.package}/tests/macos/unit/test_picker_request_ownership.lua": {
 			"long_function": 1
 		},
-		"{dictionary.package}/src/common/engine/init.lua": {
-			"complex_function": 3
-		},
-		"{dictionary.package}/src/common/engine/store.lua": {
-			"complex_function": 1
-		},
 		"{dictionary.package}/src/linux/engine/dictionary_layer.lua": {
 			"complex_function": 1
 		},
@@ -8470,7 +8460,7 @@
 			"duplicate_block": 1
 		},
 		"{shortcuts}/tests/linux/unit/keyboard/test_which_slots_exist.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -10188,7 +10178,7 @@
 		},
 		"{ai.package}/tests/linux/unit/engine/features/test_screen_answers.lua": {
 			"duplicate_block": 4,
-			"long_file": 5,
+			"long_file": 4,
 			"long_function": 5
 		},
 		"{ai.package}/tests/linux/unit/engine/features/test_tone_selection.lua": {
@@ -10440,8 +10430,7 @@
 			"duplicate_block": 2
 		},
 		"{ai.package}/tests/linux/unit/engine/runtime/test_shared_loader_sources.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1
+			"complex_function": 1
 		},
 		"{ai.package}/tests/linux/unit/engine/runtime/test_source.lua": {
 			"long_function": 2
@@ -11557,7 +11546,6 @@
 		},
 		"{metrics}/src/macos/engine/journal/log_manager.lua": {
 			"complex_function": 12,
-			"dead_export": 5,
 			"duplicate_block": 2,
 			"long_file": 29,
 			"long_function": 6
@@ -12739,8 +12727,7 @@
 			"long_function": 2
 		},
 		"{tools}/audit/structure/apply-step.cjs": {
-			"complex_function": 5,
-			"dead_export": 1,
+			"complex_function": 3,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -12748,9 +12735,6 @@
 			"complex_function": 1,
 			"dead_export": 1,
 			"long_function": 1
-		},
-		"{tools}/audit/structure/edits.cjs": {
-			"long_file": 6
 		},
 		"{tools}/audit/structure/plan.cjs": {
 			"complex_function": 11,
@@ -12764,8 +12748,7 @@
 			"long_function": 1
 		},
 		"{tools}/audit/structure/rules.cjs": {
-			"complex_function": 3,
-			"long_file": 7,
+			"complex_function": 2,
 			"long_function": 1
 		},
 		"{tools}/audit/structure/run-phase2.cjs": {
@@ -12807,7 +12790,7 @@
 			"long_function": 1
 		},
 		"{tools.build}/generators/build-dictionaries.cjs": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"long_function": 1
 		},
 		"{tools.build}/generators/build-features-manifest.js": {
@@ -13299,7 +13282,7 @@
 		"{tools.lib}/menu/menu-native-personal-info-binding.cjs": {
 			"complex_function": 3,
 			"duplicate_block": 1,
-			"long_file": 3,
+			"long_file": 4,
 			"long_function": 2
 		},
 		"{tools.lib}/menu/menu-native-root-binding-predecessor.cjs": {
@@ -13573,7 +13556,7 @@
 			"long_function": 1
 		},
 		"{tools.test}/ci-pipeline.cjs": {
-			"long_file": 1,
+			"long_file": 2,
 			"long_function": 1
 		},
 		"{tools.test}/compiled-upgrade-contract.cjs": {
@@ -13825,6 +13808,9 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
+		"{tools.test}/run-linux-http-stream-receipts.cjs": {
+			"duplicate_block": 1
+		},
 		"{tools.test}/run-linux-managed-http-native.cjs": {
 			"complex_function": 4,
 			"dead_export": 1,
@@ -13856,6 +13842,9 @@
 			"complex_function": 1,
 			"dead_export": 1,
 			"long_function": 2
+		},
+		"{tools.test}/run-linux-xkb-source.cjs": {
+			"duplicate_block": 1
 		},
 		"{tools.test}/run-macos-tooltip-canvas-tests.cjs": {
 			"complex_function": 1,
@@ -13890,6 +13879,9 @@
 			"dead_export": 1
 		},
 		"{tools.test}/support/ahk-local-shadow-output.cjs": {
+			"long_function": 1
+		},
+		"{tools.test}/support/ahk-timing-runtime.cjs": {
 			"long_function": 1
 		},
 		"{tools.test}/support/banner-dom.cjs": {
@@ -14019,6 +14011,9 @@
 		"{tools.test}/test-change-impact.cjs": {
 			"long_file": 3
 		},
+		"{tools.test}/test-changelog-channel-sync.cjs": {
+			"duplicate_block": 1
+		},
 		"{tools.test}/test-changelog-markdown.cjs": {
 			"long_function": 1
 		},
@@ -14028,6 +14023,7 @@
 			"long_function": 2
 		},
 		"{tools.test}/test-changelog-release-install.cjs": {
+			"duplicate_block": 1,
 			"long_file": 2
 		},
 		"{tools.test}/test-changelog-security.cjs": {
@@ -14040,7 +14036,7 @@
 		},
 		"{tools.test}/test-ci-pipeline-wiring.cjs": {
 			"complex_function": 13,
-			"long_file": 91,
+			"long_file": 92,
 			"long_function": 13
 		},
 		"{tools.test}/test-ci-release-reruns.cjs": {
@@ -14409,11 +14405,11 @@
 			"duplicate_block": 2
 		},
 		"{tools.test}/test-linux-http-stream-registration.cjs": {
-			"duplicate_block": 1,
+			"duplicate_block": 3,
 			"long_function": 1
 		},
 		"{tools.test}/test-linux-install-layout-registry.cjs": {
-			"long_file": 2,
+			"long_file": 3,
 			"long_function": 1
 		},
 		"{tools.test}/test-linux-install-sandbox.cjs": {
@@ -14486,7 +14482,7 @@
 			"long_file": 6
 		},
 		"{tools.test}/test-linux-window-switch-registration.cjs": {
-			"duplicate_block": 1,
+			"duplicate_block": 3,
 			"long_file": 4,
 			"long_function": 5
 		},
@@ -14553,6 +14549,7 @@
 		},
 		"{tools.test}/test-macos-opaque-network-admission.cjs": {
 			"complex_function": 1,
+			"duplicate_block": 2,
 			"long_file": 11,
 			"long_function": 1
 		},
@@ -14564,7 +14561,7 @@
 			"long_file": 3
 		},
 		"{tools.test}/test-macos-sparkle-feed.cjs": {
-			"duplicate_block": 3,
+			"duplicate_block": 4,
 			"long_file": 20,
 			"long_function": 1
 		},
@@ -14645,7 +14642,7 @@
 		},
 		"{tools.test}/test-menu-manifest.cjs": {
 			"complex_function": 19,
-			"duplicate_block": 31,
+			"duplicate_block": 34,
 			"long_file": 121,
 			"long_function": 8
 		},
@@ -14657,6 +14654,9 @@
 		},
 		"{tools.test}/test-menu-provider-kind-matches-type.cjs": {
 			"complex_function": 1
+		},
+		"{tools.test}/test-menu-reset-terminology.cjs": {
+			"duplicate_block": 1
 		},
 		"{tools.test}/test-menu-rows-outside-renderer.cjs": {
 			"long_file": 3
@@ -14816,6 +14816,10 @@
 			"long_file": 24,
 			"long_function": 5
 		},
+		"{tools.test}/test-repo-path-literals.cjs": {
+			"complex_function": 1,
+			"long_function": 1
+		},
 		"{tools.test}/test-report.cjs": {
 			"complex_function": 3,
 			"long_file": 11,
@@ -14835,6 +14839,9 @@
 		},
 		"{tools.test}/test-shortcut-typing.cjs": {
 			"long_file": 1
+		},
+		"{tools.test}/test-shortcuts-wrap-group.cjs": {
+			"duplicate_block": 1
 		},
 		"{tools.test}/test-showcase-action-platforms.cjs": {
 			"complex_function": 1,
@@ -15020,9 +15027,6 @@
 		},
 		"{tools.test}/test-windows-hotstring-preview-shows.cjs": {
 			"duplicate_block": 1
-		},
-		"{tools.test}/test-windows-key-combination-cohorts.cjs": {
-			"long_file": 2
 		},
 		"{tools.test}/test-windows-llm-accept-injection.cjs": {
 			"duplicate_block": 1

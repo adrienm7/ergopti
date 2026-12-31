@@ -18,8 +18,8 @@
 ---    allowlist: the host opens only the paths it collected, by field id.
 --- 3. The page asks for the first snapshot with "ready"; the probes start then
 ---    (ui.healthcheck.probes) and push their answers into that window only.
---- 4. The module contract check stays: a developer section of the page. Its
----    `wired` flag is a build-time fact kept honest by
+--- 4. The module contract check stays: a developer section of the page. That a
+---    feature reaches each updater adapter is proven by
 ---    tests/meta/architecture/test_adapter_wiring_reachability.lua.
 --- ==============================================================================
 
@@ -174,433 +174,349 @@ end
 --- ==========================================
 --- ==========================================
 
--- Each entry: { id = "require.path", contract = { "method1", "method2", … }, wired = bool }
+-- Each entry: { id = "require.path", contract = { "method1", "method2", … } }
 -- Contract methods are the minimal public surface that must be present for the
--- adapter to be considered operational.
---
--- `wired` records whether at least one non-test, non-healthcheck production file
--- actually calls require() on this adapter (audit F-HIGH-10). A contract-healthy
--- adapter that is NOT wired can load fine and expose every method yet still be
--- completely unreachable from any real feature — the migration onto the port/
--- adapter architecture is incomplete for it. Keeping this flag in lock-step with
--- reality is enforced by tests/meta/architecture/test_adapter_wiring_reachability.lua, which
--- greps production sources for a require("adapters.<id>") call site and fails if
--- the flag disagrees with what it finds.
+-- adapter to be considered operational. An adapter no feature requires would
+-- pass that check too, so tests/meta/architecture/test_adapter_wiring_reachability.lua
+-- looks for a production call site of each updater adapter (audit F-HIGH-10).
 local ADAPTER_SPECS = {
 	-- Reachable interfaces only; native execution and consent are checked separately.
 	{
 		id       = "core.ui.adapters.first_paint",
 		contract = { "hold" },
 		-- Every page window's chrome holds it (core/ui/ui/builder.lua).
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.auto_click_native",
 		contract = { "frontmost", "session_properties", "mouse_position", "set_mouse_position",
 			"absolute_time_ns", "preferred_languages" },
 		-- The pure auto-click ports (platform/system/auto_click_ports.lua) are built when Ctrl+M starts the mode.
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.screen_text_native",
 		contract = { "select_region", "pointer_screen_scale", "pasteboard_write", "pasteboard_read" },
 		-- The « Capture → texte » action (Ctrl+O), through platform/system/screen_text_ports.lua.
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.apple_shortcuts",
 		contract = { "valid_identifier", "validate_reply", "new" },
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.apple_shortcuts_native",
 		contract = { "available", "create", "is_chosen_program", "revalidate_program", "cli_identity" },
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.apple_shortcuts_cli",
 		contract = { "parse_list", "reply", "observed_rows", "bounded_list_command", "list_blocking", "ports" },
 		-- The run_apple_shortcut action and its editor list and run through it.
-		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.field_check_ports",
 		contract = { "new" },
 		-- The Debug menu's field checks build their ports on click.
-		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.field_probe_ports",
 		contract = { "new" },
 		-- Merged into the field check ports; only the field run's probes read it.
-		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.field_run_ports",
 		contract = { "new" },
 		-- Built by diagnostics/engine/field_run/field_run.lua, which starts only in developer source mode.
-		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.runtime_owner_ports",
 		contract = { "new", "unpinned_count" },
 		-- Required by the remap bridge on an owned boot, the default unless `runtime = "shared"`.
-		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.runtime_capture_port",
 		contract = { "new" },
 		-- Built by the owned runtime ports, at every owned boot (the default unless `runtime = "shared"`).
-		wired    = true,
 	},
 	{
 		id       = "layouts.adapters.installed_physical_source",
 		contract = { "new", "module_path" },
 		-- Built by the owned runtime's capture port and the owned runtime field check.
-		wired    = true,
 	},
 	{
 		id       = "keyboard.adapters.karabiner.coexistence",
 		contract = { "new" },
 		-- Built by the owned runtime ports and the field check; acts only when consented.
-		wired    = true,
 	},
 	{
 		id       = "keyboard.adapters.system_switcher_sampler",
 		contract = { "new" },
-		wired    = true,
 	},
 	{
 		id       = "keyboard.adapters.system_switcher_input",
 		contract = { "new" },
-		wired    = true,
 	},
 	{
 		id       = "keyboard.adapters.system_switcher_runtime",
 		contract = { "descriptor" },
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.physical_history_context",
 		contract = { "new" },
 		-- Explicit retained history uses this factory; loading never enables capture.
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.physical_lifecycle_event",
 		contract = { "classify" },
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.physical_context_probe",
 		contract = { "snapshot" },
 		-- Reached by the explicit fenced sampler; loading performs no native read.
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.physical_observation_clock",
 		contract = { "now" },
 		-- Reached by explicit configuration binding; loading never samples time.
-		wired    = true,
 	},
 	{
 		id       = "platform.system.power_source",
 		contract = { "on_battery" },
 		-- Read by the keystats aggregate recovery, which paces its slices by it.
-		wired    = true,
 	},
 	{
 		id       = "ai.adapters.managed_ollama_hint",
 		contract = { "get", "cancel" },
 		-- Structural dispatch wiring; source and image admission stay independent.
-		wired    = true,
 	},
 	{
 		id       = "ai.adapters.managed_ollama_bootstrap",
 		contract = { "prepare" },
-		wired    = true,
 	},
 	{
 		id       = "ai.adapters.managed_ollama_daemon",
 		contract = { "new", "prepare" },
-		wired    = true,
 	},
 	{
 		id       = "ai.adapters.native_python_probe",
 		contract = { "get", "cancel", "onSettled" },
-		wired    = true,
 	},
 	{
 		id       = "ai.adapters.native_bootstrap_pty",
 		contract = { "prepare" },
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.physical_shortcut_hook",
 		contract = { "new" },
 		-- Structural require reachability; runtime native delivery stays unavailable.
-		wired    = true,
 	},
 	{
 		id       = "ai.adapters.prediction_tooltip_port",
 		contract = { "wrap" },
-		wired    = true,
 	},
 	{
 		id       = "core.process.adapters.program_providers",
 		contract = { "create" },
-		wired    = true,
 	},
 	{
 		id       = "core.process.adapters.owned_program_runner",
 		contract = { "available", "spawn" },
-		wired    = true,
 	},
 	{
 		id       = "layouts.adapters.keyboard_source_probe",
 		contract = { "current_source_id", "request" },
-		wired    = true,
 	},
 	{
 		id       = "layouts.adapters.input_source_selector",
 		contract = { "command", "command_named", "upgrade" },
-		wired    = true,
 	},
 	{
 		id       = "core.ui.adapters.webview_result",
 		contract = { "is_error" },
-		wired    = true,
 	},
 	{
 		id       = "onboarding.adapters.accessibility_permission",
 		contract = { "is_trusted", "request_prompt" },
-		wired    = true,
 	},
 	{
 		id       = "onboarding.adapters.accessibility_copies",
 		contract = { "parse", "find" },
 		-- The Accessibility wait asks it for the other copies before any reset.
-		wired    = true,
 	},
 	{
 		id       = "platform.system.screen_capture",
 		contract = { "permission_state", "request_permission", "open_permission_settings",
 			"clipboard_change_count", "clipboard_has_image", "copy_image_file_to_clipboard" },
-		wired    = true,
 	},
 	{
 		id       = "onboarding.adapters.privacy_settings",
 		contract = { "url", "url_for", "os_major" },
-		wired    = true,
 	},
 	{
 		id       = "onboarding.adapters.tcc_grant",
 		contract = { "bundle_id", "reset" },
-		wired    = true,
 	},
 	{
 		id       = "apps.adapters.launcher",
 		contract = { "launch", "launchWithArgs", "isRunning" },
-		wired    = true,
 	},
 	{
 		id       = "platform.focus.running_application",
 		contract = { "by_name", "by_bundle_id", "current" },
 		-- Every application lookup goes through it; none scans windows.
-		wired    = true,
 	},
 	{
 		id       = "core.ui.adapters.own_window",
 		contract = { "webview_window_number", "for_webview", "console", "is_webview_focused" },
 		-- Every webview and console window lookup; none scans other applications.
-		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.boot_fatal",
 		contract = { "report" },
-		wired    = true,
 	},
 	{
 		id       = "clipboard.adapters.clipboard",
 		contract = { "read", "write" },
-		wired    = true,
 	},
 	{
 		id       = "core.logger.adapters.boot_journal",
 		contract = { "append", "write_now", "set_user_log_ready", "describe_path" },
-		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.reload_breadcrumb",
 		contract = { "record", "record_boot", "path" },
-		wired    = true,
 	},
 	{
 		id       = "layouts.adapters.keyboard_layout_files",
 		contract = { "write_new", "remove" },
-		wired    = true,
 	},
 	{
 		id       = "core.crypto.crypto",
 		contract = { "sha256" },
-		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.event_provenance",
 		contract = { "classify", "classify_with_fence", "is_owned" },
-		wired    = true,
 	},
 	{
 		id       = "core.events.clock",
 		contract = { "lateness_ms", "duration_ms" },
 		-- The keymap taps and the physical fence read every key event's lateness.
-		wired    = true,
 	},
 	{
 		id       = "platform.input.keyboard_geometry",
 		contract = { "initialize", "event_type", "form", "native_code", "physical_code" },
-		wired    = true,
 	},
 	{
 		id       = "core.fs.adapters.file_system",
 		contract = { "read", "write", "exists", "prepare_parent_for_create" },
-		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.foreign_ledger_snapshot",
 		contract = { "open", "advance", "start", "poll", "close" },
 		-- Metrics foreign sync verifies source receipts before admitting SQL batches.
-		wired    = true,
 	},
 	{
 		id       = "core.fs.adapters.ledger_append",
 		contract = { "cleanup", "recover", "flush" },
-		wired    = true,
 	},
 	{
 		id       = "core.fs.adapters.write_lock_path",
 		contract = { "for_canonical" },
 		-- Every cooperative publication and removal of adapters.file_system.
-		wired    = true,
 	},
 	{
 		id       = "core.fs.adapters.legacy_folder_migration",
 		contract = { "native_ports", "plan", "rewrites", "run" },
 		-- init.lua moves the old folders once at boot, before paths.toml is read.
-		wired    = true,
 	},
 	{
 		id       = "diagnostics.adapters.metadata_command_stats",
 		contract = { "clock", "record", "snapshot" },
 		-- Slow ingest and slow preferences save reports count the metadata forks.
-		wired    = true,
 	},
 	{
 		id       = "core.ui.adapters.graphics_renderer",
 		contract = { "createWindow", "destroyWindow", "drawBitmap", "show", "hide" },
-		wired    = true,
 	},
 	{
 		id       = "platform.system.info",
 		contract = { "os_version", "runtime_version", "arch", "monitor_count",
 			"main_screen_scale", "keyboard_layout", "elevated", "home" },
-		wired    = true,
 	},
 	{
 		id       = "platform.input.hotkey_registrar",
 		contract = { "bind", "unbind", "setEnabled" },
-		wired    = true,
 	},
 	{
 		id       = "ai.adapters.python_interpreter",
 		contract = { "resolve", "inspect", "native_arch", "parse_header" },
-		wired    = true,
 	},
 	{
 		id       = "core.network.adapters.http_client",
 		contract = { "get", "post" },
-		wired    = true,
 	},
 	{
 		id       = "core.fs.adapters.json_codec",
 		contract = { "encode", "decode" },
-		wired    = true,
 	},
 	{
 		id       = "platform.input.key_state",
 		contract = { "isDown", "isUp" },
-		wired    = true,
 	},
 	{
 		id       = "platform.input.keyboard_hook",
 		contract = { "start", "stop" },
-		wired    = true,
 	},
 	{
 		id       = "core.logger.adapters.log_transport",
 		contract = { "start", "enqueue", "drain", "stop", "status" },
-		wired    = true,
 	},
 	{
 		id       = "platform.input.modifier_injector",
 		contract = { "arm", "disarm", "is_armed" },
-		wired    = true,
 	},
 	{
 		id       = "shortcuts.adapters.mouse_control",
 		contract = { "setPos", "getPos" },
-		wired    = true,
 	},
 	{
 		id       = "core.network.adapters.info",
 		contract = { "getSsidHash", "getSignalStrength", "isInternetReachable", "isVpnActive" },
-		wired    = true,
 	},
 	{
 		id       = "platform.focus.application_notifier",
 		contract = { "send", "new" },
-		wired    = true,
 	},
 	{
 		id       = "platform.system.notifier",
 		contract = { "send" },
-		wired    = true,
 	},
 	{
 		id       = "platform.system.game_chat_ports",
 		contract = { "ports" },
 		-- Game chat mode's collaborators, built when the keymap starts (hotstrings/engine/expander/init.lua).
-		wired    = true,
 	},
 	{
 		id       = "layouts.adapters.input_source_broker",
 		contract = { "subscribe", "unsubscribe", "is_subscribed" },
-		wired    = true,
 	},
 	{
 		id       = "core.process.adapters.lifecycle",
 		contract = { "start", "stop" },
-		wired    = true,
 	},
 	{
 		id       = "platform.focus.secure_field_detector",
 		contract = { "isSecureField", "isSecureApp", "refresh" },
-		wired    = true,
 	},
 	{
 		id       = "keyboard.adapters.one_shot_shift",
 		contract = { "new" },
-		wired    = true,
 	},
 	{
 		id       = "core.process.adapters.shell_runner",
 		contract = { "exec", "spawn" },
-		wired    = true,
 	},
 	{
 		id       = "core.fs.adapters.storage",
 		contract = { "get", "set" },
-		wired    = true,
 	},
 	{
 		id       = "platform.input.synthetic_input",
@@ -609,12 +525,10 @@ local ADAPTER_SPECS = {
 			"current_action_epoch", "register_action_listener", "enter_callback",
 			"leave_callback", "keyboard_characters",
 		},
-		wired    = true,
 	},
 	{
 		id       = "platform.input.synthetic_input_loopback_owner",
 		contract = { "new" },
-		wired    = true,
 	},
 	{
 		id       = "ai.adapters.managed_ollama_pull",
@@ -622,85 +536,69 @@ local ADAPTER_SPECS = {
 			"handles", "prepare", "prepare_owned", "mark_start_attempted",
 			"rollback", "retire", "prepare_cleanup", "finish_cleanup",
 		},
-		wired    = true,
 	},
 	{
 		id       = "core.network.adapters.system_curl",
 		contract = { "check", "message_for", "parse_version", "verdict_for" },
 		-- Every curl start goes through ShellRunner.spawn or TaskLifecycle.native.
-		wired    = true,
 	},
 	{
 		id       = "core.process.adapters.task_environment",
 		contract = { "sanitize" },
-		wired    = true,
 	},
 	{
 		id       = "core.process.adapters.task_lifecycle",
 		contract = { "guard_callback", "create", "native", "start" },
-		wired    = true,
 	},
 	{
 		id       = "core.process.adapters.task_output_turn",
 		contract = { "request" },
 		-- The Karabiner lease ACK deadlines prove a task output turn before failing.
-		wired    = true,
 	},
 	{
 		id       = "platform.input.text_sender",
 		contract = { "send" },
-		wired    = true,
 	},
 	{
 		id       = "core.events.timer_scheduler",
 		contract = { "after", "every" },
-		wired    = true,
 	},
 	{
 		id       = "core.fs.adapters.toml_cache",
 		contract = { "init", "load", "store", "stats" },
-		wired    = true,
 	},
 	{
 		id       = "core.ui.adapters.tooltip_renderer",
 		contract = { "show", "hide" },
-		wired    = true,
 	},
 	{
 		id       = "tray.adapters.menu",
 		contract = { "setIcon", "setMenu", "setTooltip", "destroy" },
-		wired    = true,
 	},
 	{
 		id       = "platform.input.unicode_carrier",
 		contract = { "note_physical_key", "keycode" },
 		-- The keymap taps report held keys; every synthetic text event asks it.
-		wired    = true,
 	},
 	{
 		id       = "updater.adapters.update_launcher",
 		contract = { "request_check" },
-		wired    = true,
 	},
 	{
 		id       = "updater.adapters.host_system",
 		contract = { "version" },
-		wired    = true,
 	},
 	{
 		id       = "core.events.wake_watcher",
 		contract = { "new" },
-		wired    = true,
 	},
 	{
 		id       = "platform.focus.window_info",
 		contract = { "getFocused", "getAll" },
-		wired    = true,
 	},
 	{
 		id       = "platform.focus.window_manager",
 		contract = { "activate", "exists", "kill", "getList" },
-		wired    = true,
 	},
 }
 

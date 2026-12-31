@@ -549,6 +549,21 @@ local function owned_artifact_paths(args)
 	return paths > 0
 end
 
+-- What ManagedHTTPWorker.swift exits with when its session ended on a failure
+local OFFLINE_HTTP_EXIT = 74
+
+--- What the managed HTTP worker leaves on a Mac without a network: its terminal frame, then a refused exit.
+--- @param path string The file its output goes to.
+--- @return table answer { code, stdout, stderr }
+local function offline_http_answer(path)
+	local Protocol = require("core.network.engine.managed_http_protocol")
+	local payload = string.char(Protocol.TAG_TERMINAL) .. '{"version":1,"success":false,"reason":"offline","native_refusal_stage":"native_session_terminal"}'
+	local file = assert(io.open(path, "wb"))
+	assert(file:write(string.pack(">s4", payload)))
+	assert(file:close())
+	return { code = OFFLINE_HTTP_EXIT }
+end
+
 --- Answers one command of the set-up Mac.
 --- @param path string Executable.
 --- @param args table Arguments.
@@ -639,6 +654,11 @@ local function machine_answer(path, args, helper, environment, launcher_environm
 		local curl_args = {}
 		for index = 4, #args do curl_args[#curl_args + 1] = args[index] end
 		return machine_answer("/usr/bin/curl", curl_args, helper, environment, launcher_environment)
+	end
+	-- The managed HTTP worker of the launcher, whose frames the shell sends to a file
+	-- (core/network/adapters/managed_http_worker.lua): the E2E Mac is offline.
+	if path == "/bin/sh" and args[5] == "--managed-http-worker" then
+		return offline_http_answer(args[8])
 	end
 	if path == "/bin/sh" or path == "/bin/zsh" or path == "/bin/bash" then return { code = 0, stdout = "" } end
 	-- The app's own runtime artifact (keyboard/adapters/runtime/artifact_fetch.lua):
@@ -1166,7 +1186,20 @@ local function install_natives(hs, env, arch, machine_root)
 	hs.caffeinate = hs.caffeinate or {}
 	hs.caffeinate.watcher = hs.caffeinate.watcher or { new = watcher_factory(), systemDidWake = 0,
 		systemWillSleep = 1, screensDidSleep = 2, screensDidWake = 3, sessionDidResignActive = 6,
-		screensDidLock = 7, screensDidUnlock = 8 }
+		screensDidLock = 7, screensDidUnlock = 8, sessionDidBecomeActive = 9 }
+	-- The digest of the machine, a context fed and then finished as hs.hash is.
+	hs.hash = { new = function(algorithm)
+		if algorithm ~= "SHA256" then return nil end
+		local chunks, context, digest = {}, {}, nil
+		function context:append(bytes) chunks[#chunks + 1] = bytes; return self end
+		function context:finish()
+			local raw = require("core.crypto.engine.sha256").digest(table.concat(chunks))
+			digest = raw:gsub(".", function(byte) return string.format("%02x", byte:byte()) end)
+			return self
+		end
+		function context:value() return digest end
+		return context
+	end }
 end
 
 --- The button a modal dialog answers with; scenarios replace it for the one

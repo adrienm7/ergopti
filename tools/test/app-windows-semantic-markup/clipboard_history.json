@@ -1,0 +1,56 @@
+{
+	"files": {
+		"index.html": [
+			{
+				"tag": "div",
+				"where": "id=\"app-list\"",
+				"count": 1,
+				"reason": "The buttons of the applications, side by side in the fieldset or group that names them."
+			},
+			{
+				"tag": "div",
+				"where": "id=\"parts\"",
+				"count": 1,
+				"reason": "A group named by ARIA after its title; a fieldset is for the fields of a form, and these buttons paste."
+			},
+			{
+				"tag": "div",
+				"where": "id=\"part-list\"",
+				"count": 1,
+				"reason": "A row of buttons side by side; it means nothing by itself, and a list would announce each action as an item."
+			},
+			{
+				"tag": "div",
+				"where": "<div class=\"buttons\">",
+				"count": 2,
+				"reason": "A row of buttons side by side; it means nothing by itself, and a list would announce each action as an item."
+			},
+			{
+				"tag": "div",
+				"where": "id=\"join-list\"",
+				"count": 1,
+				"reason": "The buttons of the joins, side by side in the group that names them."
+			},
+			{
+				"tag": "div",
+				"where": "id=\"keeping\"",
+				"count": 1,
+				"reason": "A row of buttons side by side; it means nothing by itself, and a list would announce each action as an item."
+			},
+			{
+				"tag": "div",
+				"where": "id=\"confirm\"",
+				"count": 1,
+				"reason": "A group named by ARIA after its question, which asks before everything is forgotten."
+			}
+		],
+		"page/rows.js": [
+			{
+				"tag": "span",
+				"where": "document.createElement('span')",
+				"count": 1,
+				"reason": "The texts of one option of the listbox: an option holds no other structure than text."
+			}
+		]
+	}
+}

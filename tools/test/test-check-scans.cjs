@@ -29,7 +29,8 @@ const Guard = require('./lib/read-guard.cjs');
 const Modules = require('./lib/module-reads.cjs');
 const Recorder = require('./record-check-scans.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { filesRead, knownPlaces, mayReadAdded, namesGoneFile, readEntries, census } = Recorder;
+const { carriedScans, namesGoneFile, standing } = require('./lib/carried-scans.cjs');
+const { census, filesRead, knownPlaces, mayReadAdded, readEntries } = Recorder;
 
 const record = Scans.readRecord();
 const checks = loadInventory(REPO_ROOT).checks.filter((check) => check.always !== true);
@@ -184,6 +185,29 @@ assert.ok(!mayReadAdded(sources, ['planted/three/*.toml']) && !mayReadAdded(sour
 const present = new Set([rel('tools', 'planted.py')]);
 assert.ok(namesGoneFile(['{tools}/planted.py', '{tools}/gone.py'], present));
 assert.ok(!namesGoneFile(['{tools}/planted.py', '{tools}/*.cjs', '**/module.json'], present));
+// A replayed move keeps an entry true: the file is read where it went, and at its old
+// place too while a mount serves it there; a file moved twice is read at the last place.
+const gone = ['planted/a.py', 'planted/b.py', 'planted/box/b.py', 'planted/c.lua'];
+const stands = ['planted/box/a.py', 'planted/far/b.py', 'planted/kit/c.lua'];
+const moves = [
+	[gone[0], stands[0]],
+	[gone[1], gone[2]],
+	[gone[2], stands[1]],
+	[gone[3], stands[2]],
+	['planted/mount.lua', 'planted/kit/mount.lua']
+];
+const now = new Set([...stands, 'planted/mount.lua', 'planted/kit/mount.lua']);
+const moved = standing(moves, now);
+assert.deepEqual(moved.get(gone[1]), [stands[1]]);
+assert.deepEqual(carriedScans(gone.slice(0, 2), moved, now), stands.slice(0, 2));
+assert.deepEqual(carriedScans(['planted/mount.lua'], moved, now), [
+	'planted/kit/mount.lua',
+	'planted/mount.lua'
+]);
+assert.deepEqual(carriedScans(['planted/*.py'], moved, now), ['planted/*.py'], 'held already');
+const outside = standing([['planted/a.py', 'other/a.py']], new Set(['other/a.py']));
+assert.deepEqual(carriedScans(['planted/*.py'], outside, now), ['other/*.py', 'planted/*.py']);
+assert.deepEqual(carriedScans(['planted/lost.py'], moved, now), ['planted/lost.py'], 'seen again');
 const split = ['planted/one/a.ahk', 'planted/one/sub/b.ahk'];
 const knew = ['planted/one/*.ahk'];
 assert.deepEqual(Recorder.addedPlaces(split, knew, new Set()), ['planted/one/sub/*.ahk']);
@@ -193,6 +217,25 @@ assert.deepEqual(
 	['planted/one/sub/*.ahk'],
 	'one new file makes the folder a new one'
 );
+
+// A check of the CI plan judges the record, which is the old one until it is written:
+// once it is, such a check gets a second try; one that fails for its own reason does not.
+async function testSecondTry() {
+	const RECORD_ITEM = rel('tools', 'data', 'check-scans.json');
+	const reads = (id) => Scans.isRecordedRead(id, RECORD_ITEM);
+	const judge = checks.find(({ id }) => reads(id));
+	const other = checks.find(({ id }) => !reads(id));
+	const waiting = [{ check: judge }, { check: other }];
+	const steps = [];
+	const passed = new Set();
+	const observeNext = async ({ check }) => {
+		if (check === judge && steps.includes('write')) passed.add(check);
+		steps.push(check.id);
+	};
+	const failed = () => waiting.filter(({ check }) => !passed.has(check));
+	await Recorder.observeAll(waiting, observeNext, failed, () => steps.push('write'));
+	assert.deepEqual(steps, [judge.id, other.id, 'write', judge.id, 'write']);
+}
 
 // 6a/ The files of one name are said once when nearly all of them were read.
 const modules = ['a', 'b', 'c', 'd'].map((name) => `planted/${name}/module.json`);
@@ -376,4 +419,6 @@ try {
 	fs.rmSync(folder, { recursive: true, force: true });
 }
 
-traced.then(() => console.log(`[OK] ${planted} planted files each run the check that reads them.`));
+traced
+	.then(testSecondTry)
+	.then(() => console.log(`[OK] ${planted} planted files each run the check that reads them.`));

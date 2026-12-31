@@ -20,7 +20,7 @@
 		},
 		{
 			"id": "js-0036",
-			"ordinal": 47,
+			"ordinal": 46,
 			"name": "LLM legacy_ids + BASIC_PROMPT single source",
 			"cmd": "node",
 			"args": ["{tools.test}/test-llm-legacy-basic-prompt-single-source.cjs"],
@@ -28,7 +28,7 @@
 		},
 		{
 			"id": "js-0091",
-			"ordinal": 102,
+			"ordinal": 101,
 			"name": "prompt-builder constants agree across Lua, JS and the generated AHK (all 10)",
 			"cmd": "node",
 			"args": ["{tools.test}/test-prompt-builder-constants-parity.cjs"],
@@ -36,7 +36,7 @@
 		},
 		{
 			"id": "js-0137",
-			"ordinal": 148,
+			"ordinal": 147,
 			"name": "max_tokens single source (no literal default in backend adapters)",
 			"cmd": "node",
 			"args": ["{tools.test}/test-max-tokens-single-source.cjs"],
@@ -52,7 +52,7 @@
 		},
 		{
 			"id": "js-0140",
-			"ordinal": 151,
+			"ordinal": 150,
 			"name": "temperature single source (no literal 0.1 default in macOS adapters)",
 			"cmd": "node",
 			"args": ["{tools.test}/test-temperature-single-source.cjs"],
@@ -92,7 +92,7 @@
 		},
 		{
 			"id": "js-0154",
-			"ordinal": 165,
+			"ordinal": 164,
 			"name": "LLM model + GPT link single source (no re-typed default literals in AHK)",
 			"cmd": "node",
 			"args": ["{tools.test}/test-llm-model-single-source.cjs"],
@@ -100,7 +100,7 @@
 		},
 		{
 			"id": "js-0157",
-			"ordinal": 168,
+			"ordinal": 167,
 			"name": "LLM stop-sequences single source (no re-inlined literals in backends)",
 			"cmd": "node",
 			"args": ["{tools.test}/test-llm-stop-sequences-single-source.cjs"],
@@ -133,7 +133,7 @@
 		},
 		{
 			"id": "js-0209",
-			"ordinal": 220,
+			"ordinal": 219,
 			"name": "Managed native HTTP phase owners preserve original modeled closure protocol",
 			"cmd": "node",
 			"args": ["{tools.test}/test-linux-managed-http-phase-protocol.cjs"],
@@ -149,7 +149,7 @@
 		},
 		{
 			"id": "js-0220",
-			"ordinal": 231,
+			"ordinal": 230,
 			"name": "LLM privacy defaults single-sourced (secure fields blocked, URL bars allowed, all three drivers)",
 			"cmd": "node",
 			"args": ["{tools.test}/test-llm-privacy-defaults-cross-driver.cjs"],
@@ -165,7 +165,7 @@
 		},
 		{
 			"id": "js-0312",
-			"ordinal": 326,
+			"ordinal": 325,
 			"name": "The stock Ollama installer is retired; only the app's runtime is verified",
 			"cmd": "node",
 			"args": ["{tools.test}/test-ollama-stock-installer-retired.cjs"],
@@ -267,7 +267,7 @@
 		},
 		{
 			"id": "js-0327",
-			"ordinal": 343,
+			"ordinal": 342,
 			"name": "Ollama server command preserves exact process ownership",
 			"cmd": "node",
 			"args": ["{tools.test}/test-ollama-server-command.cjs"],
@@ -276,7 +276,7 @@
 		},
 		{
 			"id": "js-macos-python-system-compat",
-			"ordinal": 349,
+			"ordinal": 348,
 			"name": "macOS and shared Python helpers run on Apple's system Python 3.9",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["{tools.test}/test-macos-python-system-compat.cjs"],
@@ -292,7 +292,7 @@
 		},
 		{
 			"id": "js-0339",
-			"ordinal": 355,
+			"ordinal": 354,
 			"name": "one ready-made prompt action per built-in prompt profile",
 			"cmd": "node",
 			"args": ["{tools.test}/test-llm-prompt-actions-single-source.cjs"],
@@ -332,7 +332,7 @@
 		},
 		{
 			"id": "js-0350",
-			"ordinal": 365,
+			"ordinal": 364,
 			"name": "a manual prediction is refused for the same four reasons, with the same notices, on every driver",
 			"cmd": "node",
 			"args": ["{tools.test}/test-manual-prediction-refusals-single-source.cjs"],
@@ -356,7 +356,7 @@
 		},
 		{
 			"id": "js-0378",
-			"ordinal": 387,
+			"ordinal": 386,
 			"name": "managed download failures render safe translated actions with captured owners",
 			"cmd": "node",
 			"args": ["{tools.test}/test-managed-network-failure-ui.cjs"],
@@ -398,7 +398,7 @@
 		},
 		{
 			"id": "js-0456",
-			"ordinal": 435,
+			"ordinal": 434,
 			"name": "managed Ollama PAC route (launcher role, shell admission and daemon environment)",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["{tools.test}/test-managed-proxy-route-contract.cjs"],
@@ -479,7 +479,7 @@
 		},
 		{
 			"id": "go-proxy-relay-gate",
-			"ordinal": 546,
+			"ordinal": 545,
 			"name": "Go proxy sign-in relay gate cannot pass vacuously (missing toolchain, no test files, skipped test)",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["{tools.test}/test-go-proxy-relay-gate.cjs"],
@@ -546,7 +546,7 @@
 		},
 		{
 			"id": "js-prompt-editor-literal-token",
-			"ordinal": 586,
+			"ordinal": 585,
 			"name": "prompt editor preserves literal brace text through its save bridge",
 			"cmd": "node",
 			"args": ["{tools.test}/test-prompt-editor-literal-token.cjs"],
@@ -554,7 +554,7 @@
 		},
 		{
 			"id": "js-llm-provider-retirements",
-			"ordinal": 600,
+			"ordinal": 599,
 			"name": "remote providers keep no retired endpoint or model as a default",
 			"cmd": "node",
 			"args": ["{tools.test}/test-llm-provider-retirements.cjs"],
@@ -570,7 +570,7 @@
 		},
 		{
 			"id": "download-sites",
-			"ordinal": 761,
+			"ordinal": 760,
 			"name": "every driver download is registered with the user action, consent or enabled AI that admits it, and no AI download is reachable with AI off and the default configuration",
 			"cmd": "node",
 			"args": ["{tools.test}/test-download-sites.cjs"],
@@ -578,7 +578,7 @@
 		},
 		{
 			"id": "windows-relay-hop-socks-methods",
-			"ordinal": 764,
+			"ordinal": 763,
 			"name": "the Windows relay hop offers the SOCKS username method only with credentials and goes on only with a method it offered (RFC 1928), refusing 0xFF and any other answer",
 			"cmd": "node",
 			"args": ["{tools.test}/test-windows-relay-hop-socks-methods.cjs"],
@@ -586,7 +586,7 @@
 		},
 		{
 			"id": "ahk-ai-runtime-boundary",
-			"ordinal": 770,
+			"ordinal": 769,
 			"name": "every reference the Windows driver makes into its AI runtime (ai/graph.ahk) without an IsSet guard is in the ledger, which only shrinks",
 			"cmd": "node",
 			"args": ["{tools.test}/test-ahk-ai-runtime-boundary.cjs"],
@@ -594,7 +594,7 @@
 		},
 		{
 			"id": "js-0571",
-			"ordinal": 888,
+			"ordinal": 887,
 			"name": "{docs}/network-connections.md names every external host the code declares",
 			"cmd": "node",
 			"args": ["{tools.test}/test-network-connections-document.cjs"],
@@ -602,7 +602,7 @@
 		},
 		{
 			"id": "js-windows-download-resume",
-			"ordinal": 942,
+			"ordinal": 941,
 			"name": "Windows takes an interrupted download up again where it stopped (Ollama and the app's update)",
 			"cmd": "node",
 			"args": ["{tools.test}/test-windows-download-resume.cjs"],
@@ -610,7 +610,7 @@
 		},
 		{
 			"id": "js-python-network-adapters",
-			"ordinal": 977,
+			"ordinal": 976,
 			"name": "the Python network adapters keep their routes, bounds and owned processes (proxy policy, relay, native HTTP worker)",
 			"cmd": "node",
 			"args": ["{tools.test}/run-python-network-tests.cjs"],
@@ -619,7 +619,7 @@
 		},
 		{
 			"id": "lua-data-codegen",
-			"ordinal": 1124,
+			"ordinal": 1123,
 			"name": "the data the generators hand to the Lua drivers is the shipped one, and a value that is no positive whole number is refused",
 			"cmd": "node",
 			"args": ["{tools.test}/test-lua-data-codegen.cjs"],
@@ -627,7 +627,7 @@
 		},
 		{
 			"id": "ai-catalog-validators",
-			"ordinal": 1199,
+			"ordinal": 1198,
 			"name": "AI provider catalogue and menu persistence contract match the drivers",
 			"cmd": "node",
 			"args": ["{tools.test}/test-ai-catalog-validators.cjs"],
@@ -636,7 +636,7 @@
 		},
 		{
 			"id": "managed-worker-steps",
-			"ordinal": 1341,
+			"ordinal": 1340,
 			"name": "a Windows network worker notes each step with its time, and nothing of the request",
 			"cmd": "node",
 			"args": ["{tools.test}/test-managed-worker-steps.cjs"],

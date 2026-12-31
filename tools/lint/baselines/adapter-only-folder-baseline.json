@@ -1,12 +1,12 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 1542,
-		"total": 14802,
-		"number_constant": 2045,
-		"word_list": 691,
-		"text": 11003,
-		"regex": 1063
+		"files": 1536,
+		"total": 14679,
+		"number_constant": 2031,
+		"word_list": 684,
+		"text": 10904,
+		"regex": 1060
 	},
 	"files": {
 		"{ergoptia.android}/src/keyboard/Actions.java": {
@@ -51,7 +51,7 @@
 		},
 		"{ergoptia.android}/src/keyboard/Chooser.java": {
 			"number_constant": 2,
-			"text": 9,
+			"text": 8,
 			"word_list": 3
 		},
 		"{ergoptia.android}/src/keyboard/Chords.java": {
@@ -85,7 +85,7 @@
 		},
 		"{ergoptia.android}/src/keyboard/ClipPage.java": {
 			"number_constant": 2,
-			"text": 20
+			"text": 19
 		},
 		"{ergoptia.android}/src/keyboard/ClipPictures.java": {
 			"number_constant": 2
@@ -147,7 +147,7 @@
 		},
 		"{ergoptia.android}/src/keyboard/Emojis.java": {
 			"number_constant": 2,
-			"text": 5
+			"text": 4
 		},
 		"{ergoptia.android}/src/keyboard/Eraser.java": {
 			"number_constant": 1
@@ -177,7 +177,7 @@
 		},
 		"{ergoptia.android}/src/keyboard/Gifs.java": {
 			"number_constant": 2,
-			"text": 15
+			"text": 14
 		},
 		"{ergoptia.android}/src/keyboard/Glide.java": {
 			"number_constant": 3
@@ -647,11 +647,10 @@
 			"text": 2
 		},
 		"{ergoptia.ios}/src/keyboard/PageView.swift": {
-			"number_constant": 4,
-			"text": 3
+			"number_constant": 4
 		},
 		"{ergoptia.ios}/src/keyboard/TipsBar.swift": {
-			"text": 3
+			"text": 2
 		},
 		"{ergoptia.ios}/src/shared/Feedback.swift": {
 			"number_constant": 1
@@ -660,8 +659,7 @@
 			"number_constant": 2
 		},
 		"{ergoptia.ios}/src/shared/KeyboardView.swift": {
-			"number_constant": 27,
-			"text": 1
+			"number_constant": 27
 		},
 		"{ergoptia.ios}/src/shared/Look.swift": {
 			"text": 11
@@ -1000,7 +998,7 @@
 		},
 		"{ergoptia.linux}/ergopti_hotstrings.lua": {
 			"number_constant": 2,
-			"text": 84,
+			"text": 82,
 			"word_list": 1
 		},
 		"{ergoptia.linux}/install/compile_bytecode.lua": {
@@ -1525,10 +1523,6 @@
 			"number_constant": 2,
 			"text": 77
 		},
-		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift": {
-			"text": 2,
-			"word_list": 1
-		},
 		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/CatalogUpdateUserDriver.swift": {
 			"text": 2
 		},
@@ -1554,9 +1548,6 @@
 		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/KeyboardGeometry.swift": {
 			"number_constant": 1
 		},
-		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherTimings.generated.swift": {
-			"number_constant": 2
-		},
 		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift": {
 			"number_constant": 5,
 			"text": 2,
@@ -1568,14 +1559,6 @@
 		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift": {
 			"text": 3,
 			"word_list": 2
-		},
-		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift": {
-			"number_constant": 7,
-			"word_list": 2
-		},
-		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift": {
-			"text": 8,
-			"word_list": 3
 		},
 		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift": {
 			"word_list": 1
@@ -1698,7 +1681,7 @@
 		},
 		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift": {
 			"number_constant": 1,
-			"text": 18
+			"text": 17
 		},
 		"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UpdateConsentPolicy.swift": {
 			"text": 3
@@ -1971,7 +1954,7 @@
 		},
 		"{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk": {
 			"number_constant": 1,
-			"regex": 3,
+			"regex": 4,
 			"text": 4,
 			"word_list": 1
 		},
@@ -2313,12 +2296,6 @@
 			"regex": 13,
 			"text": 8,
 			"word_list": 1
-		},
-		"{ergoptia.windows}/dictionary/engine/learned.ahk": {
-			"number_constant": 2
-		},
-		"{ergoptia.windows}/dictionary/engine/learned_addresses.ahk": {
-			"number_constant": 1
 		},
 		"{ergoptia.windows}/menu/engine/dispatcher.ahk": {
 			"number_constant": 3,
@@ -2852,8 +2829,7 @@
 			"text": 4
 		},
 		"{dictionary.package}/src/windows/engine/dictionary.ahk": {
-			"regex": 4,
-			"word_list": 1
+			"regex": 1
 		},
 		"{dictionary.package}/src/windows/engine/layer.ahk": {
 			"text": 1
@@ -3607,7 +3583,7 @@
 		"{keyboard.package}/src/windows/engine/keys/combinations.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 7,
+			"text": 6,
 			"word_list": 1
 		},
 		"{keyboard.package}/src/windows/engine/keys/constants.ahk": {
@@ -4159,8 +4135,8 @@
 			"regex": 2
 		},
 		"{layouts}/src/windows/ui/layout_manager/editor_window.ahk": {
-			"regex": 9,
-			"text": 22
+			"regex": 8,
+			"text": 15
 		},
 		"{layouts}/src/windows/ui/layout_manager/init.ahk": {
 			"number_constant": 1,
@@ -4867,8 +4843,8 @@
 			"text": 3
 		},
 		"{clipboard.package}/src/linux/adapters/clipboard.lua": {
-			"number_constant": 7,
-			"text": 16
+			"number_constant": 6,
+			"text": 9
 		},
 		"{clipboard.package}/src/linux/adapters/owner.lua": {
 			"number_constant": 1,
@@ -4886,7 +4862,6 @@
 			"word_list": 1
 		},
 		"{clipboard.package}/src/linux/adapters/wayland_selection_counter.lua": {
-			"number_constant": 1,
 			"text": 1
 		},
 		"{clipboard.package}/src/linux/adapters/x11_selection_stamp.lua": {
@@ -5315,12 +5290,12 @@
 		"{metrics}/src/windows/engine/reader/cache.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 53
+			"text": 23
 		},
 		"{metrics}/src/windows/engine/reader/db.ahk": {
 			"number_constant": 5,
 			"regex": 6,
-			"text": 214,
+			"text": 185,
 			"word_list": 3
 		},
 		"{metrics}/src/windows/engine/reader/manifest.ahk": {
@@ -5344,7 +5319,7 @@
 		"{metrics}/src/windows/engine/reader/rebuild.ahk": {
 			"number_constant": 3,
 			"regex": 1,
-			"text": 45,
+			"text": 43,
 			"word_list": 1
 		},
 		"{metrics}/src/windows/engine/system/event_owner.ahk": {
@@ -5547,7 +5522,7 @@
 		"{updater.package}/src/windows/engine/self_update.ahk": {
 			"number_constant": 27,
 			"regex": 7,
-			"text": 34,
+			"text": 33,
 			"word_list": 4
 		},
 		"{updater.package}/src/windows/ui/changelog/init.ahk": {

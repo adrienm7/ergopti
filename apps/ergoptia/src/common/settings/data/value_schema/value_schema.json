@@ -114,6 +114,15 @@
 				"manifest": "hotstrings.cascade_max_arrows"
 			}
 		},
+		"hotstrings.dictionary.learn_times": {
+			"file": "config.toml",
+			"type": "integer",
+			"min": 1,
+			"max": 10,
+			"default_from": {
+				"manifest": "hotstrings.dictionary.learn_times"
+			}
+		},
 		"hotstrings.dynamic.user_code.time_activation_seconds": {
 			"file": "config.toml",
 			"type": "decimal",

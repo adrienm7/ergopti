@@ -35,6 +35,11 @@ ValueSchemaData() {
 			"type", "integer",
 			"min", 1,
 			"max", 10),
+		"hotstrings.dictionary.learn_times", Map(
+			"file", "config.toml",
+			"type", "integer",
+			"min", 1,
+			"max", 10),
 		"hotstrings.dynamic.user_code.time_activation_seconds", Map(
 			"file", "config.toml",
 			"type", "decimal",

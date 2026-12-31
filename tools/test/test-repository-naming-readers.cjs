@@ -64,6 +64,27 @@ const { MANIFEST_REL, REPO_ROOT } = repoPaths;
 }
 assert.equal(path.join(REPO_ROOT, repoPaths.rel('tools.test')), __dirname);
 
+// The application is found by its shared anchor, not by the place of that anchor.
+{
+	const script = require.resolve('../lib/repo-paths.cjs');
+	const { [script]: loaded } = require.cache;
+	const { manifest } = repoPaths;
+	const anchors = { 'zz.first': 'zz', ...manifest.anchors };
+	const real = fs.readFileSync;
+	fs.readFileSync = (file, ...rest) =>
+		file === path.join(REPO_ROOT, MANIFEST_REL)
+			? JSON.stringify({ ...manifest, anchors })
+			: real(file, ...rest);
+	delete require.cache[script];
+	try {
+		assert.equal(require(script).APP_ID, repoPaths.APP_ID);
+		assert.equal(require(script).rel('zz.first'), 'zz', 'the planted manifest was read');
+	} finally {
+		fs.readFileSync = real;
+		require.cache[script] = loaded;
+	}
+}
+
 // ==============================
 // ======= 2/ Path ids =======
 // ==============================
@@ -195,6 +216,25 @@ for (const field of ['nope', 'toString'])
 	assert.throws(() => products.name('app', field), {
 		message: `${products.MANIFEST_REL}: products.app has no "${field}".`
 	});
+
+{
+	// The application's names, then those the project shares, the longest first.
+	const { app, layout } = products.manifest.products;
+	products.manifest.products.app = {
+		current: { display: 'New+', file_stem: 'New+Win' },
+		former: [{ display: 'Old' }, { display: 'Old', file_stem: 'Older' }]
+	};
+	products.manifest.products.layout = { current: { display: 'Layo.t', slug: 'none' } };
+	try {
+		assert.equal(products.brandSource(), '(?:New\\+Win|Layo\\.t|Older|New\\+|Old)');
+	} finally {
+		Object.assign(products.manifest.products, { app, layout });
+	}
+}
+assert.ok(
+	repoPaths.manifest.anchors[`${repoPaths.APP_ID}.shared`],
+	'the anchor of the application'
+);
 
 const names = (values) => ({ current: values, former: [] });
 const planted = {

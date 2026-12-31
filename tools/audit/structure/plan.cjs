@@ -54,14 +54,15 @@ const belowApp = (folder, rest) => new RegExp(`^${escapeRegExp(PREFIX + folder)}
 
 // History is not rewritten: dated audit records name the paths of their day.
 // The plan, its appendices, its own tools and tests describe today's tree on
-// purpose (their tables and fixtures name old paths); rules.cjs is rewritten,
-// since its runtime sites name files that move.
+// purpose (their tables and fixtures name old paths); a migration's rules.json
+// is rewritten, since its runtime sites name files that move.
 const NEVER_REWRITTEN = [
 	matching`^{docs.audits}/`,
-	matching`^{docs}/design/structure-plan(/|\.md$)`,
+	matching`^{docs}/design/structure-plan(\.md$|/(?!\d{4}-\d{2}/rules\.json$))`,
 	/^CHANGELOG/,
-	matching`^{tools}/audit/structure/(?!rules\.cjs$)`,
+	matching`^{tools}/audit/structure/`,
 	matching`^{tools.test}/test-structure-[\w-]+\.cjs$`,
+	matching`^{tools.test}/mutation/tools/(?:structure/|lib/structure-)`,
 	// Third-party code, pinned by its vendor digests; its paths are its own.
 	belowApp('common/ui/vendor/', /[^/]+\.js$/),
 	belowApp('windows/vendor/', /(?:ComVar|Promise|UIA|WebView2)\.ahk$/),
@@ -229,9 +230,7 @@ function renamePrefixes(map) {
 		const stem = path.posix.basename(old).replace(/\.lua$/, '');
 		if (oldName && (pinned.has(`${oldTree}|${oldName}`) || pinned.has(`${oldTree}|stem:${stem}`)))
 			continue;
-		const [tree, ...rest] = target.split('/');
-		const [, ...oldRest] = old.split('/');
-		const name = Rules.strippedName(oldRest.join('/'), rest.join('/'));
+		const name = Rules.strippedName(target.split('/').slice(1).join('/'));
 		proposals.set(old, `${path.posix.dirname(target)}/${name}`);
 	}
 	const count = new Map();

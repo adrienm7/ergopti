@@ -125,6 +125,7 @@ local core_mods = {
 	shortcuts_mod = safe_require("shortcuts.engine", "shortcuts engine"),
 	dyn_hot_mod   = safe_require("hotstrings.engine.dynamic", "dynamic hotstrings engine"),
 	capsword_auto_off = safe_require("keyboard.engine.capsword_auto_off", "CapsWord auto-off settings"),
+	clipboard_history = safe_require("clipboard.engine.history_owner", "clipboard history"),
 }
 
 M._active_tasks = {}
@@ -1879,6 +1880,9 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 	ctx.updateMenu   = updateMenu
 	AccessibilityRows.follow(updateMenu)
+	require("menu.ui.row_followers").follow({ update_menu = updateMenu,
+		refresh_shortcuts = function() _refresh_scope.within("shortcuts", updateMenu) end,
+		clipboard_history = core_mods.clipboard_history })
 	ctx.refresh_icon = function() pcall(update_icon) end
 	-- About's check row completes a release whose restart was refused.
 	require("updater.ui.changelog").set_pending_install_observer(updateMenu)

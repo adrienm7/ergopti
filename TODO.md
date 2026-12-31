@@ -44,19 +44,19 @@ Do not start these again. Each leaves the list once it is on `dev`.
 Eleven themes, one session each, in the order advised. Two themes share no folder. The rename
 `_shared` → `common` is on `dev`. Size: S under half a day, M a day, L several days of one session.
 
-| Theme                                         | Size | Folders owned                                                                                                | When                                |
-| --------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| 1. CI, dependencies, test tools               | M    | `.github`, `tools/ci`, `tools/dev`, `tools/data`, the lockfiles                                              | now                                 |
-| 2. Android keyboard                           | L    | `apps/ergoptia/src/android`, `packages/features/touch-keyboard`, `packages/services/clipboard`               | now                                 |
-| 3. Site and user documentation                | M    | `apps/site`, `docs/ERGOPTI_PLUS.md`                                                                          | now                                 |
-| 4. Word engine, grammar, next word            | L    | `packages/features/dictionary`: `catalog`, `src/common`, `src/android`, `src/ios`, `tests`, `docs`           | now                                 |
-| 5. iOS keyboard                               | L    | `apps/ergoptia/src/ios`                                                                                      | now; its shared rows after theme 2  |
-| 6. Small repairs on the computers             | M    | `src/{windows,macos,linux}` outside the dictionary and metrics; `packages/features` of what is named         | now                                 |
-| 7. Words on the computers                     | L    | `packages/features/dictionary/src/{windows,macos,linux}`, the dictionary folders and word menus of the three | after 4 and 6                       |
-| 8. Shared tables replayed on every system     | M    | `tools/test/corpus-replay-ledger.json` and the tests it names, `packages/layout/format`, `packages/analysis` | now                                 |
-| 9. Clipboard history on the computers         | L    | a new shared page, `src/{windows,macos,linux}/clipboard`                                                     | in progress (`computers-clipboard`) |
-| 10. Names: application name, American English | L    | the whole tree                                                                                               | alone, after 1 to 9                 |
-| 11. Structure left after the rename           | L    | `tools/build`, `tools/diagnostics`, `tools/test`, `manifest`, `packages/*/*/module.json`                     | alone, last                         |
+| Theme                                         | Size | Folders owned                                                                                                | When                               |
+| --------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| 1. CI, dependencies, test tools               | M    | `.github`, `tools/ci`, `tools/dev`, `tools/data`, the lockfiles                                              | now                                |
+| 2. Android keyboard                           | L    | `apps/ergoptia/src/android`, `packages/features/touch-keyboard`, `packages/services/clipboard`               | now                                |
+| 3. Site and user documentation                | M    | `apps/site`, `docs/ERGOPTI_PLUS.md`                                                                          | now                                |
+| 4. Word engine, grammar, next word            | L    | `packages/features/dictionary`: `catalog`, `src/common`, `src/android`, `src/ios`, `tests`, `docs`           | now                                |
+| 5. iOS keyboard                               | L    | `apps/ergoptia/src/ios`                                                                                      | now; its shared rows after theme 2 |
+| 6. Small repairs on the computers             | M    | `src/{windows,macos,linux}` outside the dictionary and metrics; `packages/features` of what is named         | now                                |
+| 7. Words on the computers                     | L    | `packages/features/dictionary/src/{windows,macos,linux}`, the dictionary folders and word menus of the three | after 4 and 6                      |
+| 8. Shared tables replayed on every system     | M    | `tools/test/corpus-replay-ledger.json` and the tests it names, `packages/layout/format`, `packages/analysis` | now                                |
+| 9. Bar of suggestions on the computers        | M    | a new shared surface, `src/{windows,macos,linux}/{ai,dictionary}`                                            | after theme 7                      |
+| 10. Names: application name, American English | L    | the whole tree                                                                                               | alone, after 1 to 9                |
+| 11. Structure left after the rename           | L    | `tools/build`, `tools/diagnostics`, `tools/test`, `manifest`, `packages/*/*/module.json`                     | alone, last                        |
 
 ## CI acceptance
 
@@ -109,13 +109,12 @@ in the shared settings: its rows go in a last commit.
 - [ ] **Words offered with the right capital:** none after « : », « ; », « … » and an abbreviation; check it with
       cases (`Capitals`, shared with iOS).
 - [ ] **A long press on a word unknown to all learns it;** it can only be forgotten today.
+- [ ] **Linux: keep the clipboard history's space-used line current** without rebuilding the tray menu at each copy.
 - [ ] **Dictation in one long session** (`EXTRA_SEGMENTED_SESSION`, Android 13) where the engine beeps at each pause.
 - [ ] **First opening after an install:** the window, 51 of 123 ms.
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
-- [ ] **Parity table** (`phone_parity.toml`): rows of `phone_features` with their evidence for clipboard, GIF,
-      sums, dictation, reading aloud, the space before « ? ! : ; » by language, correction by language, country spelling, a letter erased twice, « Masquer les gros mots ».
 - [ ] **Reviews of Reddit, XDA and Android Authority** are missing from `keyboard-reviews.md`: these sites could not
       be read from the cloud.
 
@@ -157,39 +156,25 @@ Theme 4. The rules are data by language in `packages/features/dictionary/catalog
 - [ ] **Train the next-word model for the seven languages** (`tools/build/generators/train-next-word.py`, about 80 minutes a
       language on 4 free cores) and commit `next_word.bin` and `next_word.json` beside each `context.txt`. Only French
       was studied: first 23.7 % against 22.1 %, in three 37.3 % against 35.6 %. Its reader waits for the shared core.
-- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** about 1.8 to 2.1 ms; confirm on a real Mac. LuaJIT is at
-      about 4 ms on the same benchmark.
 
 By choice of the maintainer, coarse words stay out of the counts of `context.txt`: offered while typed and corrected,
 never predicted.
 
 ### The three computers
 
-Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`.
+Theme 7. The three ask the new engine once the words of every language written are there; until then nothing is
+corrected. The correction is on from the start, in the languages of the computer.
 
-- [ ] **Windows:** `words_host.c` serves a named pipe (duplex, first instance, no remote client) and reads the
-      downloaded words from a second root; commit `vendor/words_host.exe` and `words_host.json` from the CI build and
-      list them in the bundle manifest through `manifest/paths.json`; write the AutoHotkey client: checked downloads,
-      correction at Space applied only if nothing was typed since, completion, learning, Backspace keeps. ShellRunner
-      gives a running child no stdin and ignores OnChunk.
-- [ ] **Menus of the three:** the rows of the phone with their ids and defaults: correct (auto, offer, off),
-      `wordsBold`, `learn` (on), `learnTimes` (2), `learnNext`, « Corriger le dernier mot avant l’envoi »,
-      « Masquer les gros mots » (off), and the switch of the grammar.
-- [ ] **Enter, Tab or the shortcut that sends corrects the last word,** and the Backspace that follows gives it back.
-      A letter erased twice at the same place is trusted as typed; a site, a file or the start of an address keeps its
-      letters (check).
-- [ ] **Neighbor keys:** macOS gives none (`keyboard` returns nothing in `word_downloads.lua`): map the active input
-      source to `word_keyboards.json`. Linux knows only the layout it emulates: map the system layout too.
-- [ ] **Learned words:** the page of the phone (see, search, add, remove, export); the shared `learned.lua` is not
-      wired to one.
-- [ ] **Words of the statistics in the completion** (`keyboard-metrics-words`), when the statistics lots of the
-      mutation campaign are on `dev`.
-- [ ] **Retire the old engine** (`common/dictionary/engine/init.lua`, Windows `dictionary.ahk`) once releases publish
-      the word files and the new engine answers on the three.
+- [ ] **Words of the statistics in the completion:** wait for `mutation/metrics-*`, then port the last commits of
+      `keyboard-metrics-words` to `words/user_words.lua` and add its request to the Windows host.
 
 ## Small repairs on the computers
 
 Theme 6.
+
+### All systems
+
+- [ ] **Review of the translations by native readers:** the 21 languages of the clipboard history first.
 
 ### Windows
 
@@ -199,7 +184,13 @@ Theme 6.
       2026-12-29: the script creates these hotkeys once it is ready, with tests that go red without it. Also proves
       `ahk-reload-prepared`.
 - [ ] **Remove `MenuRenderer_AppendFrameData`,** its private helpers, its tests and the `DeclaredFrames` path: no menu
-      declares a frame. After the mutation lot `menu-windows`.
+      declares a frame. The mutation lot is done, so nothing holds it back; `menu-windows-engine.survivors.tsv` goes with it.
+- [ ] **A menu row whose identifier cannot be found** (two rows of one caption): `RegisterMenuItem` says it falls back to
+      AutoHotkey's own delivery, but its wrapper then refuses every click. Remove `RegisterMenuItemInsert` too: nothing calls it.
+- [ ] **Two more tests go red under load:** « scalar dispatch: one-shot disabled-magic-astral »
+      (`test_suppressive_capture_settlement.ahk`, seen by two lots) and « Native clipboard open: null-to-own ».
+- [ ] **`test_dispatcher_delivery_behaviour.ahk` is unstable under load:** « the retry runs only the exact click it was armed
+      for » went red once in a full run and passes alone. Find its race.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
       A low memory priority lets Windows take its pages before the driver's; simpler than a bounded page cache. To
       measure on a PC short of memory.
@@ -223,22 +214,11 @@ reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) recor
 - [ ] **Empty `tools/test/module-template-ledger.json`,** and require a `module.json` in every child of
       `packages/<group>/`.
 
-## Clipboard history on the computers
+## What the phone has and the computers do not
 
-Theme 9, in 2.0 (decided on 2026-12-29); the content was decided on 2026-12-27.
+Theme 9.
 
-- [ ] **History of copies:** on by default, pictures kept, every limit of `clipboard.json` adjustable with the space
-      used shown, pins, search, the parts of a copy offered alone, links without trackers, several copies pasted
-      together.
-  - [ ] Watch: `AddClipboardFormatListener` on Windows, `changeCount` from an owned timer on macOS, `wl-paste --watch`
-        or XFixes on Linux. Never record a copy one of Ergoptia's own borrowers made, nor one marked as excluded.
-  - [ ] Sensitive copies: one hour, in clear in memory only, encrypted at rest (DPAPI, Keychain, `secret-tool`), never
-        in a backup or a log, and a button « Tout oublier maintenant ».
-  - [ ] One shared page on the three hosts, by keyboard, AAA, nothing shown while the session is locked; a pick pastes
-        into the window the user came from and records no copy.
-  - [ ] The action « Historique du presse-papiers », and the menu rows of each limit.
-- [ ] **Other gaps from phone to computers:** « Laisser mon texte tranquille », GIF search (network, only if asked),
-      dictation. One-handed modes are not possible: a computer has no touch layout.
+- [ ] **The bar of suggestions.** One-handed modes are not possible: a computer has no touch layout.
 
 ## Names
 
@@ -380,6 +360,18 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         before, its tick follows a click and the notification names it.
   - [ ] **Two diagnostic tools, on a real Windows PC:** `notepad-callers.ps1 -Interactive` on the real Notepad, and
         `ahk-line-sampler.ahk` in front of a running test suite.
+  - [ ] **The settings put back with an older version, on a real Windows** ([page](docs/plans/mutation-lots/updater-windows-b.md)):
+        install another version from the Versions window, change a setting, restore: the former settings return and the
+        replaced ones are in a `pre-restore` backup. Again with `config.toml` held open by another program: the restore says it
+        failed and names the folder of the replaced settings.
+  - [ ] **The shared Windows interface, on a real Windows** ([page](docs/plans/mutation-lots/core-windows-ui.md)): the text
+        conversion Wine accepts and Windows refuses (`native_text`), the page background before Windows build 19041, and
+        `test_notice_banner_window.ahk` and `test_choice_question.ahk` on a screen at 125 %.
+  - [ ] **The Windows menu, on a real Windows** ([page](docs/plans/mutation-lots/menu-windows-engine.md)): grayed rows, their
+        reasons and the ticks in both themes; submenus that fill while the menu is open.
+  - [ ] **The Go helpers, on a real Windows and a real Mac**: run `tools/mutation/modules/go.mutation.json` there; 246
+        mutants of files built for those systems only (`run_windows`, `sspi_windows`, `network_bootstrap_unsupported`,
+        `gssapi_stub`, `run_other`, `worker_darwin`) could not be judged on Linux.
   - [ ] **The statistics, on a real Mac**: the 17 steps of [metrics-macos](docs/plans/mutation-lots/metrics-macos.md), « To
         try on a real Mac » (steps 12 to 17 try the repair of a history file and the purge question).
   - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
@@ -390,6 +382,8 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
         them back under Wine, then drop its three entries of `ahk-wine-ledger.json`.
   - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
+  - [ ] **Structure tools:** read the tree names from the manifest (`restructure-final.md` 5.1b, point 2); point 1 is done
+        for the 2026-11 migration.
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
         alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
         mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`

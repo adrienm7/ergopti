@@ -785,7 +785,11 @@ KLR_PublishCandidate(candidate, sizes, snapshots) {
 ; the recovery path for a ledger that was compacted, removed, or replaced while
 ; a dashboard was open: the old projection remains live until this candidate is
 ; completely rebuilt and atomically published.
-KLR_BuildColdCandidate(md, logPath) {
+; A ledger that was replaced while it was read (a purge cleaned it, an encryption
+; rewrote it) is read again from its start.
+; @param Restarted {Boolean} Whether this is already the second read: a drive that
+;   gives a file no lasting identity would start again without end.
+KLR_BuildColdCandidate(md, logPath, Restarted := false) {
 		global KLRLastReplayFailure, KLRReplayDiagnosticFn
 		cold_tick := A_TickCount
 		try LedgerPaths := KLR_ListLedgerPaths(md)
@@ -815,6 +819,11 @@ KLR_BuildColdCandidate(md, logPath) {
 		for sql_path in LedgerPaths {
 				loaded_offset := 0
 				if !KLR_ExecLargeFile(db, sql_path, &loaded_offset, &loaded_snapshot) {
+						if !Restarted && IsSet(loaded_snapshot) && loaded_snapshot.Get("replaced", false) {
+								LoggerInfo("KLReader", "A device ledger was replaced while it was read; it is read again.")
+								SQLite_Close(db)
+								return KLR_BuildColdCandidate(md, logPath, true)
+						}
 						KLR_PrefetchDebug(logPath, "KLR ledger load FAILED: " . sql_path)
 						try LoggerError("KLReader", "Metrics DB build failed while loading a device ledger. Dashboard retains its last-good data.")
 						try SQLite_Close(db)
@@ -916,15 +925,18 @@ KLR_ExecLargeFile(db, path, &loaded_offset, &loaded_snapshot := unset) {
 		try {
 				loop {
 						read := KLR_ReadStableLedgerChunk(fh, path, CHUNK_BYTES)
-						if !read["ok"]
+						if !read["ok"] {
+								loaded_snapshot := read
 								return false
+						}
 						Snapshot := read["snapshot"]
 						; Appends may join the next chunk, but a rewrite invalidates bytes
 						; already executed while the writer was allowed between reads.
 						if loaded_snapshot.Get("ok", false)
 								&& (Snapshot["size"] < loaded_snapshot["size"]
 										|| (Snapshot["size"] = loaded_snapshot["size"]
-												&& !KLR_LedgerWriteTimeIsSame(Snapshot, loaded_snapshot))) {
+												? !KLR_LedgerWriteTimeIsSame(Snapshot, loaded_snapshot)
+												: !KLR_LedgerContinues(path, loaded_snapshot))) {
 								KLR_PrefetchDebug(dbgPath, "KLR ledger changed between streamed chunks")
 								return false
 						}
@@ -1127,10 +1139,37 @@ KLR_LedgerSnapshot(path) {
 		if !IsObject(fh)
 				return Map("ok", false)
 		try {
-				return KLR_LedgerSnapshotFromHandle(fh.Handle)
+				Snapshot := KLR_LedgerSnapshotFromHandle(fh.Handle)
+				if Snapshot["ok"]
+						Snapshot["tail"] := _KLR_LedgerTail(fh, Snapshot["size"])
+				return Snapshot
 		} finally {
 				try fh.Close()
 		}
+}
+
+; The digest of the last bytes a ledger holds before End: what tells an append from
+; another content written into the same file, which has other bytes there.
+; @returns {String} "" when they could not be read: such a ledger continues nothing.
+_KLR_LedgerTail(File, End) {
+		Count := Min(End, RegistryLimitsCount("limits", "ledger_read_tail_bytes"))
+		if !Count
+				return "empty"
+		Bytes := Buffer(Count)
+		File.Pos := End - Count
+		return File.RawRead(Bytes, Count) = Count ? CryptoSha256Bytes(Bytes) : ""
+}
+
+; Whether a ledger that grew still holds what was read of it, up to its former end.
+; @param Consumed {Map} The snapshot of the bytes that were read.
+; @throws {KLRLedgerSnapshotError} When the ledger cannot be read: that proves nothing.
+KLR_LedgerContinues(path, Consumed) {
+		try fh := FSOpenStrict(path, "r")
+		catch as err
+				throw KLRLedgerSnapshotError("Metrics ledger could not be compared with what was read: " . err.Message)
+		try Tail := _KLR_LedgerTail(fh, Consumed["size"])
+		finally fh.Close()
+		return Tail != "" && Tail == Consumed["tail"]
 }
 
 KLR_LedgerFileIsSame(left, right) {
@@ -1159,7 +1198,8 @@ KLR_LedgerWriteTimeIsSame(left, right) {
 ; @param Reader {File} Open ledger reader positioned at the next byte boundary.
 ; @param Path {String} Ledger path whose native identity must match Reader.
 ; @param Count {Integer} Maximum characters to read, or -1 for the whole tail.
-; @returns {Map} ok, copied text, and the snapshot observed under the guard.
+; @returns {Map} ok, copied text, and the snapshot observed under the guard;
+;   replaced when Path leads to another file than Reader.
 KLR_ReadStableLedgerChunk(Reader, Path, Count := -1) {
 	Guard := 0
 	try {
@@ -1170,11 +1210,12 @@ KLR_ReadStableLedgerChunk(Reader, Path, Count := -1) {
 		; buffer, so bytes fetched before the guard cannot bypass this read.
 		Snapshot := KLR_LedgerSnapshotFromHandle(Reader.Handle)
 		if !KLR_LedgerFileIsSame(Snapshot, KLR_LedgerSnapshotFromHandle(Guard.Handle))
-			return Map("ok", false)
+			return Map("ok", false, "replaced", true)
 		Text := Count = -1 ? Reader.Read() : Reader.Read(Count)
 		; File.Read may return empty/partial text on a native byte-lock refusal.
 		; The sharing guard fixes the observed EOF for the duration of this read.
 		EndOffset := Reader.Pos
+		Snapshot["tail"] := _KLR_LedgerTail(Guard, Snapshot["size"])
 		if (Count = -1 && EndOffset != Snapshot["size"])
 				|| (StrLen(Text) = 0 && EndOffset < Snapshot["size"])
 			throw Error("Metrics ledger read stopped before its observed end.")
@@ -1339,6 +1380,16 @@ KLR_PrepareIncremental(md, logPath) {
 						try LoggerError("KLReader", "Incremental ledger grew but produced no readable SQL bytes.")
 						return Map("ok", false, "rebuild", false, "changed", changed,
 								"tails", tails)
+				}
+				; Compared once the tail is read: a rewrite before the read is seen here
+				try Continues := !published || KLR_LedgerContinues(sql_path, KLRCache.ledger_snapshots[sql_path])
+				catch KLRLedgerSnapshotError as Failure {
+						try LoggerError("KLReader", "Incremental ledger comparison failed: {1}.", RTrim(Failure.Message, "."))
+						return Map("ok", false, "rebuild", false, "changed", changed, "tails", Map())
+				}
+				if !Continues {
+						try LoggerWarn("KLReader", "Metrics ledger was rewritten in place and grew; rebuilding from source.")
+						return Map("ok", false, "rebuild", true, "changed", true, "tails", Map())
 				}
 				tails[sql_path] := tail
 		}

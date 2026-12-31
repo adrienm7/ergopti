@@ -128,5 +128,7 @@ cases = [
 	"shipped_caps_word_pairs_left_alone_elsewhere",
 	"op_set_if_absent_when",
 	"shipped_metrics_encrypt_off_removed",
-	"shipped_metrics_encrypt_on_kept_as_promise"
+	"shipped_metrics_encrypt_on_kept_as_promise",
+	"shipped_dictionary_switch_on_corrects",
+	"shipped_dictionary_switch_off_leaves_alone"
 ]

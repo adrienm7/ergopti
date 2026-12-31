@@ -311,7 +311,7 @@ check(
 const poll = bodyOf(runner, '_SR_TreePoll');
 check(
 	poll.indexOf('_SR_TreeDrainCaptureDebts()') > 0 &&
-		poll.indexOf('_SR_TreeDrainCaptureDebts()') < poll.indexOf('A_IsSuspended') &&
+		poll.indexOf('_SR_TreeDrainCaptureDebts()') < poll.indexOf('_SR_HeldByPause(state)') &&
 		/_SR_TreeNativeDebts\.Count = 0\s*&& _SR_TreeCaptureDebts\.Count = 0/.test(poll),
 	'_SR_TreePoll must retry held captures and stay armed while one is owned'
 );
