@@ -14,7 +14,9 @@
  *    within 2.8 s of the touch was lost, and most of those ready after 3.1 s were.
  *    No time from the touch tells them apart: in run 52839646389 one ready after 3.4 s came
  *    and one ready after 1.7 s was lost. iOS had begun the first of a process 3.5 to 14.6 s
- *    after the touch, before anything of ours runs.
+ *    after the touch, before anything of ours runs. What fits every run read so far is a
+ *    limit of about 6 s in the application (« Keyboard queue task timeout detected »), which
+ *    one that is busy meanwhile also misses with a keyboard that was ready in time.
  * 2. A keyboard that was hidden comes back to a field that never stopped being edited:
  *    no field asks again. In run 52839650263 iOS said that one came and none was on the
  *    screen, and the count said that nothing was lost.

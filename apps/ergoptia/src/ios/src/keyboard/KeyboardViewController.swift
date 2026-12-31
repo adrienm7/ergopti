@@ -424,6 +424,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// Releases what a page can read again: over its limit, iOS ends a keyboard without a word.
 	override func didReceiveMemoryWarning() {
 		super.didReceiveMemoryWarning()
+		GroundView.forget()
 		guard model != nil else { return }
 		if model.page != .emojis {
 			Self.emojis = nil
