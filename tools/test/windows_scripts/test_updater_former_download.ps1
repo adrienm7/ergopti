@@ -193,6 +193,7 @@ Test-Case 'a failure half way is told by its step, and all is let go' {
 	Assert-Equal @($Run.receipt.stage, $Run.receipt.native_errno, $Run.told[-2, -1]) @('file_write', '112', @('body closed', 'answer closed')) 'a disk that is full'
 	$Run = Get-File -Before { [Shared]::Unclosed = 'app.exe' }
 	Assert-Equal @($Run.said, $Run.receipt.stage, (& $Debts $Run)) @('no close', 'file_write', @())
+	Assert-Equal @((Get-File @((& $Failing 'Timeout'))).stage, (Get-File -Deadline 4).stage, (Get-File @($Cut)).stage, (Get-File -Fault 'body').stage) @('connect', 'connect', 'connect', 'connect') 'the step it stopped at, for the diagnostic of the driver'
 	foreach ($Row in @('body', 'connect', @('input connect')), @('answer', 'http', @('response http'))) { $Run = Get-File -Fault $Row[0]; Assert-Equal @($Run.said, $Run.receipt.stage, (& $Debts $Run), $Run.size) @('no close', $Row[1], $Row[2], $null) $Row[0] }
 }
 

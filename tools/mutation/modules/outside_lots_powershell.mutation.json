@@ -97,7 +97,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
-			"source": "function StartReady($Path,$TimeoutMs,$Probation,$AllowLauncherExit){$Event=$null;$Process=$null;$ProcessWait=$null;$OldReady=[Environment]::GetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\");try{$EventName=\"Local\\Ergoptia.Updater.BootReady.\"+[Guid]::NewGuid().ToString(\"N\");$Event=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset,$EventName);[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$EventName);$Process=Start-Process -FilePath $Path -PassThru;$Exact=$Process.Handle;if($AllowLauncherExit){if(!$Event.WaitOne($TimeoutMs)){throw \"Canonical driver did not acknowledge recovery handoff\"};return $Process};$ProcessWait=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset);$OldSafe=$ProcessWait.SafeWaitHandle;$ProcessWait.SafeWaitHandle=[Microsoft.Win32.SafeHandles.SafeWaitHandle]::new([IntPtr]$Exact,$false);$OldSafe.Dispose();$Wait=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($Event,$ProcessWait),$TimeoutMs);if($Wait -eq 1){throw \"Driver exited before boot-ready\"};if($Wait -ne 0){throw \"Driver boot-ready timeout\"};Start-Sleep -Milliseconds $Probation;$Process.Refresh();if($Process.HasExited){throw \"Driver exited during post-ready probation\"};return $Process}catch{$Failure=$_;if($null -ne $Process -and !(StopExact $Process)){throw \"UNSAFE_CHILD:\"+$Failure.Exception.Message};throw $Failure}finally{[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$OldReady);if($null -ne $ProcessWait){$ProcessWait.Dispose()};if($null -ne $Event){$Event.Dispose()}}}",
+			"source": "$Event=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset,$EventName);[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$EventName);$Process=Start-Process -FilePath $Path -PassThru;$Exact=$Process.Handle;if($AllowLauncherExit){if(!$Event.WaitOne($TimeoutMs)){throw \"Canonical driver did not acknowledge recovery handoff\"};return $Process};$ProcessWait=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset);$OldSafe=$ProcessWait.SafeWaitHandle;$ProcessWait.SafeWaitHandle=[Microsoft.Win32.SafeHandles.SafeWaitHandle]::new([IntPtr]$Exact,$false);$OldSafe.Dispose();$Wait=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($Event,$ProcessWait),$TimeoutMs);if($Wait -eq 1){throw \"Driver exited before boot-ready\"};if($Wait -ne 0){throw \"Driver boot-ready timeout\"};Start-Sleep -Milliseconds $Probation;$Process.Refresh();if($Process.HasExited){throw \"Driver exited during post-ready probation\"};return $Process}catch{$Failure=$_;if($null -ne $Process -and !(StopExact $Process)){throw \"UNSAFE_CHILD:\"+$Failure.Exception.Message};throw $Failure}finally{[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$OldReady);if($null -ne $ProcessWait){$ProcessWait.Dispose()};if($null -ne $Event){$Event.Dispose()}}}",
 			"original": "$Process",
 			"replacement": "$null",
 			"occurrence": 1,
@@ -105,7 +105,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
-			"source": "function StartReady($Path,$TimeoutMs,$Probation,$AllowLauncherExit){$Event=$null;$Process=$null;$ProcessWait=$null;$OldReady=[Environment]::GetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\");try{$EventName=\"Local\\Ergoptia.Updater.BootReady.\"+[Guid]::NewGuid().ToString(\"N\");$Event=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset,$EventName);[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$EventName);$Process=Start-Process -FilePath $Path -PassThru;$Exact=$Process.Handle;if($AllowLauncherExit){if(!$Event.WaitOne($TimeoutMs)){throw \"Canonical driver did not acknowledge recovery handoff\"};return $Process};$ProcessWait=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset);$OldSafe=$ProcessWait.SafeWaitHandle;$ProcessWait.SafeWaitHandle=[Microsoft.Win32.SafeHandles.SafeWaitHandle]::new([IntPtr]$Exact,$false);$OldSafe.Dispose();$Wait=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($Event,$ProcessWait),$TimeoutMs);if($Wait -eq 1){throw \"Driver exited before boot-ready\"};if($Wait -ne 0){throw \"Driver boot-ready timeout\"};Start-Sleep -Milliseconds $Probation;$Process.Refresh();if($Process.HasExited){throw \"Driver exited during post-ready probation\"};return $Process}catch{$Failure=$_;if($null -ne $Process -and !(StopExact $Process)){throw \"UNSAFE_CHILD:\"+$Failure.Exception.Message};throw $Failure}finally{[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$OldReady);if($null -ne $ProcessWait){$ProcessWait.Dispose()};if($null -ne $Event){$Event.Dispose()}}}",
+			"source": "$Event=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset,$EventName);[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$EventName);$Process=Start-Process -FilePath $Path -PassThru;$Exact=$Process.Handle;if($AllowLauncherExit){if(!$Event.WaitOne($TimeoutMs)){throw \"Canonical driver did not acknowledge recovery handoff\"};return $Process};$ProcessWait=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset);$OldSafe=$ProcessWait.SafeWaitHandle;$ProcessWait.SafeWaitHandle=[Microsoft.Win32.SafeHandles.SafeWaitHandle]::new([IntPtr]$Exact,$false);$OldSafe.Dispose();$Wait=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($Event,$ProcessWait),$TimeoutMs);if($Wait -eq 1){throw \"Driver exited before boot-ready\"};if($Wait -ne 0){throw \"Driver boot-ready timeout\"};Start-Sleep -Milliseconds $Probation;$Process.Refresh();if($Process.HasExited){throw \"Driver exited during post-ready probation\"};return $Process}catch{$Failure=$_;if($null -ne $Process -and !(StopExact $Process)){throw \"UNSAFE_CHILD:\"+$Failure.Exception.Message};throw $Failure}finally{[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$OldReady);if($null -ne $ProcessWait){$ProcessWait.Dispose()};if($null -ne $Event){$Event.Dispose()}}}",
 			"original": "$false",
 			"replacement": "$true",
 			"occurrence": 2,
@@ -113,7 +113,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
-			"source": "function StartReady($Path,$TimeoutMs,$Probation,$AllowLauncherExit){$Event=$null;$Process=$null;$ProcessWait=$null;$OldReady=[Environment]::GetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\");try{$EventName=\"Local\\Ergoptia.Updater.BootReady.\"+[Guid]::NewGuid().ToString(\"N\");$Event=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset,$EventName);[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$EventName);$Process=Start-Process -FilePath $Path -PassThru;$Exact=$Process.Handle;if($AllowLauncherExit){if(!$Event.WaitOne($TimeoutMs)){throw \"Canonical driver did not acknowledge recovery handoff\"};return $Process};$ProcessWait=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset);$OldSafe=$ProcessWait.SafeWaitHandle;$ProcessWait.SafeWaitHandle=[Microsoft.Win32.SafeHandles.SafeWaitHandle]::new([IntPtr]$Exact,$false);$OldSafe.Dispose();$Wait=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($Event,$ProcessWait),$TimeoutMs);if($Wait -eq 1){throw \"Driver exited before boot-ready\"};if($Wait -ne 0){throw \"Driver boot-ready timeout\"};Start-Sleep -Milliseconds $Probation;$Process.Refresh();if($Process.HasExited){throw \"Driver exited during post-ready probation\"};return $Process}catch{$Failure=$_;if($null -ne $Process -and !(StopExact $Process)){throw \"UNSAFE_CHILD:\"+$Failure.Exception.Message};throw $Failure}finally{[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$OldReady);if($null -ne $ProcessWait){$ProcessWait.Dispose()};if($null -ne $Event){$Event.Dispose()}}}",
+			"source": "$Event=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset,$EventName);[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$EventName);$Process=Start-Process -FilePath $Path -PassThru;$Exact=$Process.Handle;if($AllowLauncherExit){if(!$Event.WaitOne($TimeoutMs)){throw \"Canonical driver did not acknowledge recovery handoff\"};return $Process};$ProcessWait=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset);$OldSafe=$ProcessWait.SafeWaitHandle;$ProcessWait.SafeWaitHandle=[Microsoft.Win32.SafeHandles.SafeWaitHandle]::new([IntPtr]$Exact,$false);$OldSafe.Dispose();$Wait=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($Event,$ProcessWait),$TimeoutMs);if($Wait -eq 1){throw \"Driver exited before boot-ready\"};if($Wait -ne 0){throw \"Driver boot-ready timeout\"};Start-Sleep -Milliseconds $Probation;$Process.Refresh();if($Process.HasExited){throw \"Driver exited during post-ready probation\"};return $Process}catch{$Failure=$_;if($null -ne $Process -and !(StopExact $Process)){throw \"UNSAFE_CHILD:\"+$Failure.Exception.Message};throw $Failure}finally{[Environment]::SetEnvironmentVariable(\"ERGOPTI_UPDATER_BOOT_READY\",$OldReady);if($null -ne $ProcessWait){$ProcessWait.Dispose()};if($null -ne $Event){$Event.Dispose()}}}",
 			"original": "$Process",
 			"replacement": "$null",
 			"occurrence": 2,
@@ -1105,14 +1105,14 @@
 			"source": "if ($null -ne $Selection -and $Selection.Receipt -is [hashtable]) {",
 			"original": "$null -ne $Selection -and $Selection.Receipt -is [hashtable]",
 			"replacement": "$true",
-			"reason": "A receipt that is no table is replaced by the handler below, which makes one."
+			"reason": "The state holds no receipt yet: one that is no table counts as none, and the handler below makes one."
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
 			"source": "if ($null -ne $Selection -and $Selection.Receipt -is [hashtable]) {",
 			"original": "-and",
 			"replacement": "-or",
-			"reason": "A receipt that is no table is replaced by the handler below, which makes one."
+			"reason": "A receipt that is no table counts as none, and the handler below makes one; without a selection there is no receipt to keep."
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
@@ -1127,21 +1127,21 @@
 			"original": "$State.Receipt = Get-ErgoptiUpdaterFailureReceipt $Native $State",
 			"replacement": "[void]0",
 			"occurrence": 1,
-			"reason": "The handler below makes the same receipt from the same error at the same step."
+			"reason": "The same receipt is made later from the same error at the same step: before the answer is closed when there is one, else by the handler below."
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
 			"source": "if ($Native -is [System.Net.WebException] -and $null -ne $Native.Response) {",
 			"original": "$Native -is [System.Net.WebException] -and $null -ne $Native.Response",
 			"replacement": "$true",
-			"reason": "Without an answer, the receipt is the one the handler below makes, and closing nothing does nothing."
+			"reason": "Without an answer, which another kind of error never has, the handler below makes the same receipt, and closing nothing does nothing."
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
 			"source": "if ($Native -is [System.Net.WebException] -and $null -ne $Native.Response) {",
 			"original": "-and",
 			"replacement": "-or",
-			"reason": "Without an answer, the receipt is the one the handler below makes, and closing nothing does nothing."
+			"reason": "Without an answer, which another kind of error never has, the handler below makes the same receipt, and closing nothing does nothing."
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
@@ -1152,49 +1152,17 @@
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
-			"source": "$State.Stage = 'connect'",
-			"original": "'connect'",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
-		},
-		{
-			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
 			"source": "Add-ErgoptiUpdaterCleanupDebt $State 'request' 'connect' $_.Exception",
 			"original": "'connect'",
 			"replacement": "\"\"",
-			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
-		},
-		{
-			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
-			"source": "$State.Stage = 'connect'",
-			"original": "'connect'",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
-		},
-		{
-			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
-			"source": "$State.Stage = 'connect'",
-			"original": "'connect'",
-			"replacement": "\"\"",
-			"occurrence": 3,
-			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
-		},
-		{
-			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
-			"source": "$State.Stage = 'connect'",
-			"original": "'connect'",
-			"replacement": "\"\"",
-			"occurrence": 4,
-			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
+			"reason": "The word only names the step in the receipt of the debt, where a step that is not known is written « connect »."
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
 			"source": "Close-ErgoptiUpdaterResource $Input 'input' 'connect' $State",
 			"original": "'connect'",
 			"replacement": "\"\"",
-			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
+			"reason": "The word only names the step in the receipt of the debt, where a step that is not known is written « connect »."
 		}
 	]
 }
