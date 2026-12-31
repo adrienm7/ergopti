@@ -76,6 +76,26 @@ helpers.describe("tap-hold file: its text (writer-file-text)", function()
 		end)
 	end)
 
+	helpers.it("writes no text that reads back as other settings", function()
+		session(function(writer, path, state)
+			local decode = TomlCodec.decode
+			for _, change in ipairs({
+				function(document) document.tap_hold.keys.tab.tap_action = "paste" end,
+				function(document) document.tap_hold.keys.tab.tap_action = nil end,
+				function(document) document.tap_hold.keys.caps_lock = {} end,
+			}) do
+				replaced(TomlCodec, "decode", function(text)
+					local document = decode(text)
+					change(document)
+					return document
+				end, function() helpers.assert_eq(writer.set_tap("tab", "copy"), false) end)
+				helpers.assert_eq(logged(state),
+					{ "error '" .. path .. "' rendered an invalid tap-hold candidate — nothing written." })
+				helpers.assert_eq({ read(path), read(path .. ".tmp"), state.reloads }, { nil, nil, 0 })
+			end
+		end)
+	end)
+
 	helpers.it("says why its staging file did not open, whatever else came with the refusal", function()
 		session(function(writer, path, state)
 			local touched = 0

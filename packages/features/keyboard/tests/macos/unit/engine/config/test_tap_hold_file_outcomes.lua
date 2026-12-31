@@ -55,6 +55,34 @@ local function source_of(File)
 		.. "\n\n[box]\n# kept\none = 1\nlist = [1, 2]\n\n[box.inner]\nleaf = \"a\"\n"
 end
 
+--- A file written whole is read back, as one edited line by line is.
+local function whole_cases()
+	helpers.it("publishes no whole file that reads back as other settings", function()
+		session(function(File)
+			local decode = TomlCodec.decode
+			local document, shapes = TomlCodec.decode_with_shapes("[box]\none = 1\n")
+			local writes = {
+				first = function() return File.encode(nil, {}) end,
+				rewritten = function() return File.encode({ writable = true, document = document, before = {} }, {}) end,
+				reset = function() return File.encode_reset(document, shapes, {}) end,
+			}
+			for name, write in pairs(writes) do
+				helpers.assert_eq(type(write()), "string", name)
+				for _, change in ipairs({
+					function() return nil end,
+					function() error("unreadable") end,
+					function(text) local other = decode(text); other.lost = true; return other end,
+				}) do
+					TomlCodec.decode = change
+					local written, detail = pcall(write)
+					TomlCodec.decode = decode
+					helpers.assert_eq({ written, detail }, { false, "the tap-hold file does not read back as the settings it holds" }, name)
+				end
+			end
+		end)
+	end)
+end
+
 local function line_cases()
 	helpers.it("publishes the bytes it read when nothing changed", function()
 		session(function(File, said)
@@ -267,6 +295,7 @@ local function legacy_cases()
 	end)
 end
 
+helpers.describe("Tap-hold file outcomes: whole files (tap-hold-file-outcomes)", whole_cases)
 helpers.describe("Tap-hold file outcomes: lines (tap-hold-file-outcomes)", line_cases)
 helpers.describe("Tap-hold file outcomes: shipped data (tap-hold-file-outcomes)", data_cases)
 helpers.describe("Tap-hold file outcomes: old file (tap-hold-file-outcomes)", legacy_cases)

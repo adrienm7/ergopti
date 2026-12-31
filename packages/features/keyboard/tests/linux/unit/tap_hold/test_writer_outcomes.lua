@@ -130,7 +130,7 @@ local function document_cases()
 			local text = writer.render_scope("clear", document, {}, {})
 			local body = text:sub(assert(text:find("\n\n", 1, true) or text:find("top", 1, true)))
 			for _, line in ipairs({ "top = 1\n", "\n[box]\n", '"a b" = "q\\"uote"\n', '"a.b" = false\n',
-				"list = [1, 2]\n", "whole = 3\n", "part = 1.5\n", "big = 9.007199255e+15\n", "small = -9.007199255e+15\n",
+				"list = [1, 2]\n", "whole = 3\n", "part = 1.5\n", "big = 9007199254740992\n", "small = -9007199254740992\n",
 				"edge = 9007199254740991\n", "\n[box.deeper.leaf]\nx = 1\n", "\n[box.empty]\n" }) do
 				helpers.assert_true(text:find(line, 1, true) ~= nil, line .. " in " .. body)
 			end

@@ -27,6 +27,7 @@ local M = {}
 local FileHead = require("core.fs.engine.file_head")
 local Logger = require("core.logger.engine.logger")
 local Paths = require("core.fs.engine.paths")
+local TableUtil = require("core.text.engine.table_util")
 local TomlCodec = require("core.text.engine.toml.codec")
 local JsonCodec = require("core.fs.adapters.json_codec")
 local SharedFile = require("tap_hold.engine.shared_file")
@@ -377,6 +378,20 @@ local function edited_source(source, document, shapes)
 	return plan.candidate
 end
 
+--- The text of a document written whole, a first file or one no line edit can change.
+--- It is read back as an edited one is: what differs is refused, never published.
+--- @param document table
+--- @param shapes table|nil Shape receipt of the decoded document, when it has one.
+--- @return string
+local function whole_text(document, shapes)
+	local text = shapes and TomlCodec.encode_with_shapes(document, shapes) or TomlCodec.encode(document)
+	local read, reread = pcall(TomlCodec.decode, text)
+	if not read or not TableUtil.deep_equal(reread, document) then
+		error("the tap-hold file does not read back as the settings it holds", 0)
+	end
+	return text
+end
+
 --- The text a save publishes. Over a file it read, the save edits its exact
 --- bytes line by line, so comments, order and another driver's spelling stay;
 --- an edit that cannot be spelled so re-renders the file, and says so.
@@ -389,7 +404,7 @@ function M.encode(file, model)
 	if file == nil then
 		local document = SharedFile.new_file(model, M.context(), table_test(nil))
 		stamp(document)
-		return TomlCodec.encode(document)
+		return whole_text(document)
 	end
 	if not file.writable then
 		error("the tap-hold file was saved by a newer build or carries an unusable version (" .. tostring(file.detail) .. ")", 0)
@@ -401,8 +416,7 @@ function M.encode(file, model)
 		if edited then return edited end
 		Logger.warn(LOG, "The tap-hold change cannot be written line by line; the file is rewritten whole and its comments are not kept.")
 	end
-	if file.shapes then return TomlCodec.encode_with_shapes(file.document, file.shapes) end
-	return TomlCodec.encode(file.document)
+	return whole_text(file.document, file.shapes)
 end
 
 --- The text an explicit reset publishes over a file that parses: every leaf
@@ -421,7 +435,7 @@ function M.encode_reset(document, shapes, model)
 	SharedFile.drop_karabiner_owned(document, M.context(), is_table)
 	SharedFile.apply_karabiner(document, {}, model, M.context(), is_table)
 	stamp(document)
-	return TomlCodec.encode_with_shapes(document, shapes)
+	return whole_text(document, shapes)
 end
 
 

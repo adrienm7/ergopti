@@ -42,6 +42,7 @@ local FileHead = require("core.fs.engine.file_head")
 local Logger = require("core.logger.engine.shim")
 local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
+local TableUtil = require("core.text.engine.table_util")
 local BasicString = require("core.text.engine.toml_codec.basic_string")
 local Engine = require("tap_hold.engine.engine")
 local Manifest = require("menu.engine.manifest_reader")
@@ -152,12 +153,7 @@ local function encode_value(value, shapes, owner, key)
 	local kind = type(value)
 	if kind == "string" then return '"' .. BasicString.escape_body(value) .. '"' end
 	if kind == "boolean" then return tostring(value) end
-	if kind == "number" then
-		if shapes then return TomlCodec.encode_value_with_shapes(value, shapes, owner, key) end
-		if value == math.floor(value) and math.abs(value) < 2 ^ 53 then return string.format("%d", value) end
-		return string.format("%.10g", value)
-	end
-	if kind == "table" then
+	if kind == "number" or kind == "table" then
 		if shapes then return TomlCodec.encode_value_with_shapes(value, shapes, owner, key) end
 		return TomlCodec.encode_value(value)
 	end
@@ -226,7 +222,7 @@ end
 --- @return boolean
 local function write_document(path, document, shapes, expected_source, guard)
 	local text = render_document(document, shapes)
-	if type(TomlCodec.decode(text)) ~= "table" then
+	if not TableUtil.deep_equal(TomlCodec.decode(text), document) then
 		Logger.error(LOG, "'%s' rendered an invalid tap-hold candidate — nothing written.", path)
 		return false
 	end
