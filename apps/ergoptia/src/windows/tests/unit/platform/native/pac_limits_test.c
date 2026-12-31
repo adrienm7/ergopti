@@ -1000,6 +1000,23 @@ static void a_buffer_given_back_at_once(void)
 	}
 }
 
+/* The runtime takes no place on the stack for itself: the script has all but the few
+ * its own call needs, the last one included. */
+static void the_whole_stack(void)
+{
+	static const struct { const char *script, *answer; } rows[] = {
+		{"function FindProxyForURL(){var a=[];a.length=799959;try{(function(){}).apply(null,a);return 'fits';}catch(e){return 'full';}}", "fits"},
+		{"function FindProxyForURL(){var a=[];a.length=799960;try{(function(){}).apply(null,a);return 'fits';}catch(e){return 'full';}}", "full"}
+	};
+	size_t row;
+	for (row = 0; row < sizeof(rows) / sizeof(rows[0]); row++) {
+		ROW("%s", rows[row].answer);
+		begin();
+		limits.max_heap_bytes = 67108864;
+		admitted(execute(NO_HELPERS, rows[row].script), rows[row].answer);
+	}
+}
+
 /* What the interpreter cannot recover from ends the process with 125, without a word. */
 static void an_interpreter_that_cannot_go_on(void)
 {
@@ -1042,6 +1059,7 @@ static const CCase tests[] = {
 		{"a function that is a trap", a_function_that_is_a_trap},
 		{"memory that runs out anywhere", memory_that_runs_out_anywhere},
 		{"a buffer given back at once", a_buffer_given_back_at_once},
+		{"the whole stack", the_whole_stack},
 		{"an interpreter that cannot go on", an_interpreter_that_cannot_go_on}
 	};
 RUN_CASES(tests)

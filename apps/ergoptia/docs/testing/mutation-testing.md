@@ -170,9 +170,10 @@ workers of Windows, the update archive of Linux, the launcher of macOS.
 - `tools/test/lib/c_programs.cjs` names the test programs and how the release
   compiles each source. A new C test is one entry there, one case per row of its
   `tests[]` table; `npm run test:c` runs those no other gate runs.
-- A Linux program carries the address and undefined behavior sanitizers and runs
-  in the namespaces of the shell lane. A Windows one is a real Windows binary under
-  Wine; what only a real Windows shows stays on the hardware checks.
+- A Linux program runs in the namespaces of the shell lane, without sanitizers at
+  first, which is two to three times quicker; a mutant nothing noticed is judged
+  again with the address and undefined behavior sanitizers. A Windows one is a real
+  Windows binary under Wine; what only a real Windows shows stays on the hardware checks.
 - The macOS sources compile against doubles of Apple's headers
   (`tools/test/support/darwin_portable`): the test answers for the kernel, so it
   judges the decisions, never the real layouts.
