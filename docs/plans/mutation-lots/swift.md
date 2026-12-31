@@ -1,6 +1,6 @@
 # Mutation lot swift (macOS launcher): handover
 
-One branch since 30 December: `mutation/swift-fin`. It holds dev `ce3962a68d` (joined on 31 December) and part 2 up to `fab80687e4` and part 3 up to `849a68d3de`, the
+One branch since 30 December: `mutation/swift-fin`. It holds dev `ca72334446` (joined on 31 December), part 2 up to `803b6134f9` and part 3 up to `27aeb96639`, the
 mutation lane (`mutation/swift-lane` `f6817ffd69`) and the launcher lot
 (`mutation/swift-end` `3ba3aa57e5`, which contains `mutation/swift`). The three
 former branches bring nothing more. **It does not go to dev before the Mac run
@@ -15,17 +15,22 @@ it. All were read as wrong assumptions of the tests and repaired (see that day
 below). The second run (52809253041, on `5b554f510e`) passed 1,636 and failed 21, then
 was cut at its 15 minutes, with about 780 tests never started. The seven failures of
 the lease and the web configuration were wrong assumptions too and are repaired; the
-fourteen of the administrator helpers are treated on `mutation/swift-rights`. These
-repairs have run on Linux only.
+fourteen of the administrator helpers were repaired by part 2. The third run
+(52946359518, on `849a68d3de`) ran the tests in parts side by side: the lease passed
+whole (330), the two other parts stopped at nine reds and two tests that waited for
+ever, with about 230 test classes never started. Eight of the nine and both waits were
+wrong assumptions of the tests and are repaired, on Linux only so far. One is not
+explained: `InstalledPhysicalSourceTests` was answered 77 for 70, without a sign that
+the launcher is wrong; the test now says which step refused.
 More than fifty launcher sources differ from dev, many run with administrator rights.
 Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `480ce478cf7a8eb08ee2538ab0bc00b3a28a5e6a`; the commits
+The version to try is `2cb1a895ceacc96856df5d6ac9e4520568483e9e`; the commits
 after it change no file of the launcher.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 480ce478cf7a8eb08ee2538ab0bc00b3a28a5e6a && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 2cb1a895ceacc96856df5d6ac9e4520568483e9e && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -694,11 +699,8 @@ test seen red on Linux:
 
 - `NumberRowSourceProbe.swift` and `ManagedHTTPWorker.swift` are pinned by hash or
   byte for byte; several Lua and Node checks read the launcher's sources.
-- `14087863f5` and `3b0f4b7f40` have their like for the Lua, AutoHotkey and C# matchers
-  in `af5fb7c1cd` (branch `unstable-tests-causes`), which replay one list,
-  `auto_click_refusal_vectors.json`. The launcher answers it alike (tried here on
-  31 December). Its replay joins the suite once that branch is on dev: the list may
-  not come before the replays of Windows and Linux.
+- What reading the screen refuses is one shared list, `auto_click_refusal_vectors.json`:
+  Windows, macOS (`ScreenVisionRefusalVectorsTests`) and Linux all replay it.
 - The push hook builds the launcher's tests on Linux (`swift-launcher-linux`) but runs
   none: after a join of the parts, run them in one process before the push.
 - XCTest keeps every test's object until the run ends: what a property holds is not
