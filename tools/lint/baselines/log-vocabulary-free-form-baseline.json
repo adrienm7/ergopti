@@ -12,7 +12,6 @@
 		"apps/ergoptia/src/windows/core/lifecycle/engine/lifecycle.ahk": 1,
 		"apps/ergoptia/src/windows/diagnostics/engine/reports/snapshot.ahk": 1,
 		"apps/ergoptia/src/windows/platform/input/hook_dispatcher.ahk": 1,
-		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": 3,
 		"packages/features/keyboard/src/macos/engine/runtime/generator.lua": 2,
 		"packages/features/keyboard/src/windows/engine/keys/constants.ahk": 2,
 		"packages/features/shortcuts/src/macos/engine/script_control.lua": 2,
@@ -26,6 +25,7 @@
 		"packages/services/ai/src/windows/engine/prediction/vision_action.ahk": 3,
 		"packages/services/ai/src/windows/ui/menu/api_entries.ahk": 12,
 		"packages/services/metrics/src/windows/engine/reader/rebuild.ahk": 1,
-		"packages/services/updater/src/windows/engine/core.ahk": 1
+		"packages/services/updater/src/windows/engine/core.ahk": 1,
+		"packages/services/updater/src/windows/ui/changelog/init.ahk": 3
 	}
 }

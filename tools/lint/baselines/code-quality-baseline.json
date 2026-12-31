@@ -3335,25 +3335,25 @@
 		"apps/ergoptia/src/linux/tray/adapters/status_notifier_host.lua": {
 			"duplicate_block": 2
 		},
-		"apps/ergoptia/src/linux/updater/ui/changelog/bridge.lua": {
+		"packages/services/updater/src/linux/ui/changelog/bridge.lua": {
 			"complex_function": 3,
 			"long_file": 4,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/linux/updater/ui/download_window/bridge.lua": {
+		"packages/services/updater/src/linux/ui/download_window/bridge.lua": {
 			"complex_function": 7,
 			"import_cycle": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/updater/ui/download_window/install_progress.lua": {
+		"packages/services/updater/src/linux/ui/download_window/install_progress.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/updater/ui/menu_about.lua": {
+		"packages/services/updater/src/linux/ui/menu_about.lua": {
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/updater/ui/update_check.lua": {
+		"packages/services/updater/src/linux/ui/update_check.lua": {
 			"complex_function": 2,
 			"long_function": 3
 		},
@@ -6284,21 +6284,21 @@
 		"apps/ergoptia/src/macos/tray/adapters/menu_window.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/macos/updater/ui/changelog/init.lua": {
+		"packages/services/updater/src/macos/ui/changelog/init.lua": {
 			"complex_function": 5,
 			"long_file": 7,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/updater/ui/download_window/init.lua": {
+		"packages/services/updater/src/macos/ui/download_window/init.lua": {
 			"complex_function": 3,
 			"long_file": 5,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/macos/updater/ui/menu_about.lua": {
+		"packages/services/updater/src/macos/ui/menu_about.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/updater/ui/update_check.lua": {
+		"packages/services/updater/src/macos/ui/update_check.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},

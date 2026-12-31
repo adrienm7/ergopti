@@ -722,7 +722,7 @@
 		"apps/ergoptia/src/linux/tray/adapters/menu.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/linux/updater/ui/changelog/bridge.lua": {
+		"packages/services/updater/src/linux/ui/changelog/bridge.lua": {
 			"slash": 1
 		},
 		"packages/services/ai/src/macos/ui/menu/models/manager.lua": {
@@ -1319,7 +1319,7 @@
 		"apps/ergoptia/src/windows/tray/adapters/menu.ahk": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
+		"packages/services/updater/src/windows/ui/changelog/init.ahk": {
 			"slash": 3
 		},
 		"apps/ergoptia/src/windows/vendor/ergopti_diagnostics.ps1": {

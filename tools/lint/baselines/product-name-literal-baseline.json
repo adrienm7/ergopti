@@ -2638,7 +2638,7 @@
 		"apps/ergoptia/src/windows/tray/state_tip.ahk": {
 			"app": 4
 		},
-		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
+		"packages/services/updater/src/windows/ui/changelog/init.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/vendor/WebView2.ahk": {

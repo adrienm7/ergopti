@@ -1210,16 +1210,6 @@
 		"apps/ergoptia/src/linux/tray/host_check.lua": {
 			"text": 1
 		},
-		"apps/ergoptia/src/linux/updater/ui/changelog/bridge.lua": {
-			"text": 6,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/updater/ui/download_window/bridge.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/updater/ui/update_check.lua": {
-			"text": 3
-		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
 			"text": 3
 		},
@@ -1930,23 +1920,6 @@
 		"apps/ergoptia/src/macos/tray/adapters/menu_font.lua": {
 			"text": 5
 		},
-		"apps/ergoptia/src/macos/updater/ui/changelog/init.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/updater/ui/download_window/init.lua": {
-			"text": 8,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/updater/ui/download_window/javascript.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/updater/ui/download_window/pending_queue.lua": {
-			"number_constant": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/updater/ui/update_check.lua": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/Ergoptia.ahk": {
 			"number_constant": 3,
 			"regex": 1,
@@ -2585,23 +2558,6 @@
 		},
 		"apps/ergoptia/src/windows/tray/bootstrap.ahk": {
 			"regex": 2
-		},
-		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
-			"number_constant": 3,
-			"regex": 3,
-			"text": 14
-		},
-		"apps/ergoptia/src/windows/updater/ui/download_window/init.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/updater/ui/download_window/session.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/updater/ui/update_check.ahk": {
-			"number_constant": 1,
-			"text": 4,
-			"word_list": 2
 		},
 		"packages/features/actions/src/linux/adapters/window_switch.lua": {
 			"number_constant": 1,
@@ -5477,6 +5433,16 @@
 		"packages/services/updater/src/linux/engine/signature_gate.lua": {
 			"text": 16
 		},
+		"packages/services/updater/src/linux/ui/changelog/bridge.lua": {
+			"text": 6,
+			"word_list": 2
+		},
+		"packages/services/updater/src/linux/ui/download_window/bridge.lua": {
+			"text": 3
+		},
+		"packages/services/updater/src/linux/ui/update_check.lua": {
+			"text": 3
+		},
 		"packages/services/updater/src/macos/adapters/update_launcher.lua": {
 			"text": 5
 		},
@@ -5493,6 +5459,23 @@
 			"text": 94
 		},
 		"packages/services/updater/src/macos/engine/relocation_leftover.lua": {
+			"text": 1
+		},
+		"packages/services/updater/src/macos/ui/changelog/init.lua": {
+			"text": 8
+		},
+		"packages/services/updater/src/macos/ui/download_window/init.lua": {
+			"text": 8,
+			"word_list": 1
+		},
+		"packages/services/updater/src/macos/ui/download_window/javascript.lua": {
+			"text": 4
+		},
+		"packages/services/updater/src/macos/ui/download_window/pending_queue.lua": {
+			"number_constant": 1,
+			"text": 2
+		},
+		"packages/services/updater/src/macos/ui/update_check.lua": {
 			"text": 1
 		},
 		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
@@ -5533,6 +5516,23 @@
 			"regex": 7,
 			"text": 33,
 			"word_list": 4
+		},
+		"packages/services/updater/src/windows/ui/changelog/init.ahk": {
+			"number_constant": 3,
+			"regex": 3,
+			"text": 14
+		},
+		"packages/services/updater/src/windows/ui/download_window/init.ahk": {
+			"regex": 1,
+			"text": 1
+		},
+		"packages/services/updater/src/windows/ui/download_window/session.ahk": {
+			"number_constant": 1
+		},
+		"packages/services/updater/src/windows/ui/update_check.ahk": {
+			"number_constant": 1,
+			"text": 4,
+			"word_list": 2
 		}
 	}
 }
