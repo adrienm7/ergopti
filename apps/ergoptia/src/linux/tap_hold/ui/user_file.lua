@@ -20,7 +20,7 @@ function M.read()
 end
 
 --- The text of a file of the shared tree.
---- @param path string Relative to _shared.
+--- @param path string Relative to common.
 --- @return string
 function M.read_shared(path)
 	return assert(require("core.fs.adapters.file_system").read(require("core.fs.engine.paths").shared(path)), path)

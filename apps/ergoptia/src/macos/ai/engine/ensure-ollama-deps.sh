@@ -5,7 +5,7 @@
 # SCRIPT: Verify Ollama Engine
 # DESCRIPTION:
 # Verifies the executable ai/engine/ollama/binary.lua resolved, which is
-# only ever Ergopti's own pinned runtime. Nothing is downloaded here: the
+# only ever Ergoptia's own pinned runtime. Nothing is downloaded here: the
 # stock official release and its installers are retired (owned-runtimes row
 # "Ollama installers (legacy)"), and Ergopti's runtime is installed by
 # ensure-ollama-native-deps.sh after the user's consent. Daemon launch

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Contract — the driver half of the logger, asserted as behaviour
 --- DESCRIPTION:
---- The shared core (_shared/core/logger/engine) owns the line format, the severity
+--- The shared core (common/core/logger/engine) owns the line format, the severity
 --- filter, the ring and the dedup window, and all of that is pinned by a
 --- cross-driver corpus. What the core does NOT own is everything this driver
 --- adds around it: the unified daily file, the errors-only mirror, the

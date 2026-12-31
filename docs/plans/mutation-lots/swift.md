@@ -1,6 +1,6 @@
 # Mutation lot swift (macOS launcher): handover
 
-One branch since 30 December: `mutation/swift-fin`. It holds dev `1eb866e5d9`, the
+One branch since 30 December: `mutation/swift-fin`. It holds dev `ce3962a68d` (joined on 31 December), the
 mutation lane (`mutation/swift-lane` `f6817ffd69`) and the launcher lot
 (`mutation/swift-end` `3ba3aa57e5`, which contains `mutation/swift`). The three
 former branches bring nothing more. **It does not go to dev before the Mac run
@@ -12,17 +12,20 @@ On 30 December a GitHub Mac (macOS 15) compiled the launcher and its administrat
 helpers with Apple's SDK, without error. The launcher tests then ran on macOS 26 for
 the first time: 1,371 passed, 46 failed and one crashed, which hid every test after
 it. All were read as wrong assumptions of the tests and repaired (see that day
-below); the repairs have run on Linux only, and the tests after the crash on no Mac.
-The version below also stops the tests from disturbing each other in one process.
+below). The second run (52809253041, on `5b554f510e`) passed 1,636 and failed 21, then
+was cut at its 15 minutes, with about 780 tests never started. The seven failures of
+the lease and the web configuration were wrong assumptions too and are repaired; the
+fourteen of the administrator helpers are treated on `mutation/swift-rights`. These
+repairs have run on Linux only.
 More than fifty launcher sources differ from dev, many run with administrator rights.
 Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `cb70607535be67ec6584c9c52405193836d0f38c`; the commit after
+The version to try is `8118baec090bbcf02db0c7b3825e4ad5969aed88`; the commit after
 it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift cb70607535be67ec6584c9c52405193836d0f38c && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 8118baec090bbcf02db0c7b3825e4ad5969aed88 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -73,6 +76,7 @@ run it again alone.
 | `2d21731145`               | « dangling link » shown for the log folder                |
 | `0709cb4328`               | a verified helper refused now and then                    |
 | `398e7e52f3`               | a password prompt after the report was canceled           |
+| `14087863f5`, `3b0f4b7f40` | the automatic click no longer finds its picture           |
 
 ## Second pass (27 December)
 
@@ -122,6 +126,20 @@ survived; mutants no test reaches are not in that count.
   write to a child that left kills the process of all the tests. A wait is only asked
   for when its answer is not there yet: hold the answer until the wait began.
 
+## Writing a test with a missing standard input
+
+A file of the launcher may take the number 0. Test it inside `withoutInput`
+(`LeaseGuardianFixture.swift`), which knows three traps:
+
+- On Linux the system opens one file per clock at the first timer, and it may take the
+  number just freed: they are all opened before. A role that runs whole goes in a
+  process of its own instead (`LauncherRoleProcess(…, withoutInput: true)`).
+- A guardian closes its last file a little after it stopped. If the input is already
+  back, that is what it closes, for every later test of the process: the helper waits
+  until the number is free, so a test must free what it took itself.
+- « It fails with a closed number too » does not make an equivalent where the log
+  writes the error number: the text differs.
+
 ## What the first Mac run taught (30 December)
 
 A Mac runs all tests in one process, in the order of their names; the lane gives each
@@ -137,10 +155,42 @@ confirms them or not.
 | A role's ignored SIGTERM reaches the children it starts (deduced)                   | a script of a test ends its own children with SIGKILL                                   |
 | `xctest` is not the program named by the first argument (deduced)                   | ask the Security framework for the running program                                      |
 | A protection space may not keep a scheme in capitals (deduced)                      | the PAC test reads what the Mac kept                                                    |
+| `poll` with no event asked for reports nothing, not even a hang-up (deduced)        | ask for a read, then look for the hang-up                                               |
+| A lock on a named pipe is refused (deduced)                                         | remove the pipe before a wait for « no guardian left »                                  |
+
+One process needs about 20 minutes on a hosted Mac, and the step has 15. The suite is
+therefore built once and runs in three processes side by side
+(`swift_xctest_parts.cjs`, in the diagnostics folder of the tools): the lease, the
+owned runtime and its helpers, and all the rest, which holds what touches the desktop.
+A part that does not finish exactly its own tests leaves the run without its closing
+lines, so it is red. Tried with stand-in programs only: the time on a Mac, and that the
+parts do not disturb each other there, are for the next run to show. On a Mac of your
+own, `npm run test:macos-swift-launcher` still runs one process.
 
 `OwnedRuntimeBuildValidationEntry` refuses every artifact below `/private/var` or
 `/private/tmp`: its own link resolution leads back to the `/var` alias it refuses. No
 build puts one there, so nothing was changed.
+
+To prove on a real Mac: `RemapLeaseGuardian` ignored SIGTERM before its listener was
+registered, which another thread does. A stop asked in between was lost and the
+guardian stayed. A test starts the real guardian twenty times and stops it at once: red
+24 times of 24 on a loaded Linux machine, none of 60 since the repair (`c71af68acd`,
+agreed by the maintainer on 30 December). On a Mac the loss was only read in the code.
+
+Three other roles listened in the former order. They already hold something then, or
+answer a stop with a status of their own, so a signal must not simply end them: a
+recorder keeps it until the listener is registered (`StopSignals.swift`; repairs
+`4cc91a6996`, `1f1c561116`, `5b554f510e`, agreed by the maintainer on 30 December).
+Each has a test seen red first, then green 85 times, 25 of them under load, on Linux only.
+Before the repair, a stop sent on purpose at the instant each began to ignore it,
+200 times on a loaded Linux machine (the other runs missed the instant), then 30 times
+alone:
+
+| Role                                      | Lost of 200 | Heard of 200 | Lost of 30, alone |
+| ----------------------------------------- | ----------- | ------------ | ----------------- |
+| `ManagedPTYWorker.swift:369`              | 64          | 0            | 30                |
+| `ManagedOllamaAPIWorker.swift:245`        | 45          | 0            | 30                |
+| `InstalledPhysicalSourceBridge.swift:134` | 175         | 25           | 30                |
 
 To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
 before the first guard seems to be reported as a refusal; a request of about
@@ -167,6 +217,51 @@ kills (see « Lane faults repaired »), so every score here may be too high, by 
 amount nobody measured. They stay as a list of where survivors are; no figure below
 is a result. The guardian's later 79.69 % and 81.29 % are withdrawn for the same
 reason. Only a run on `eb9ecd6a6f` or later gives a score.
+
+**Valid scores**, on the repaired lane:
+
+| File                                  | Score           | Killed | Timed out | Survived | Never reached | Not run | Measured on               |
+| ------------------------------------- | --------------- | ------ | --------- | -------- | ------------- | ------- | ------------------------- |
+| `RemapLeaseGuardian.swift`            | 89.93 % of 1479 | 1031   | 299       | 69       | 80            | 2       | `a4a56de8d7`, 30 December |
+| `RemapLeaseWorker.swift`              | 93.21 % of 1936 | 1436   | 184       | 60       | 58            | 2       | `fdaf5cce6d`, 30 December |
+| `main.swift`                          | 77.62 % of 724  | 478    | 84        | 46       | 116           | 46      | `f288109d9f`, 30 December |
+| `InstalledPhysicalSourceBridge.swift` | 89.44 % of 540  | 408    | 75        | 33       | 24            | 0       | `5b714af33c`, 30 December |
+| `CatalogUpdateUserDriver.swift`       | 99.07 % of 107  | 106    | 0         | 0        | 1             | 0       | `27e6c23707`, 31 December |
+| `CopyHandover.swift`                  | 71.43 % of 14   | 10     | 0         | 0        | 4             | 0       | `27e6c23707`, 31 December |
+| `EmbeddedChildActivity.swift`         | 90.00 % of 10   | 9      | 0         | 0        | 1             | 0       | `27e6c23707`, 31 December |
+| `EmbeddedEngineRename.swift`          | 19.05 % of 21   | 4      | 0         | 0        | 17            | 0       | `27e6c23707`, 31 December |
+| `EmbeddedFatalReport.swift`           | 100.00 % of 64  | 64     | 0         | 0        | 0             | 0       | `27e6c23707`, 31 December |
+| `EmbeddedProcessExitMonitor.swift`    | 85.11 % of 47   | 27     | 13        | 6        | 1             | 0       | `27e6c23707`, 31 December |
+| `FormerIdentityMigration.swift`       | 94.50 % of 109  | 103    | 0         | 4        | 2             | 0       | `27e6c23707`, 31 December |
+| `InputSourceSelectionWorker.swift`    | 89.61 % of 77   | 67     | 2         | 0        | 8             | 0       | `27e6c23707`, 31 December |
+| `InputSourceUpgradeWorker.swift`      | 95.77 % of 71   | 67     | 1         | 0        | 3             | 0       | `27e6c23707`, 31 December |
+| `KeyboardSourceProbe.swift`           | 94.50 % of 109  | 99     | 4         | 0        | 6             | 0       | `27e6c23707`, 31 December |
+| `KeychainTokenWorker.swift`           | 99.26 % of 135  | 119    | 15        | 1        | 0             | 0       | `27e6c23707`, 31 December |
+| `LauncherConstants.swift`             | 80.00 % of 5    | 4      | 0         | 1        | 0             | 0       | `27e6c23707`, 31 December |
+| `LauncherInstanceOwnership.swift`     | 98.57 % of 70   | 65     | 4         | 1        | 0             | 0       | `27e6c23707`, 31 December |
+| `LauncherLocalization.swift`          | 94.44 % of 54   | 51     | 0         | 3        | 0             | 0       | `27e6c23707`, 31 December |
+| `LoginStartupWorker.swift`            | 98.53 % of 68   | 67     | 0         | 0        | 1             | 0       | `27e6c23707`, 31 December |
+| `MenuFontRegistration.swift`          | 80.00 % of 40   | 32     | 0         | 0        | 8             | 0       | `27e6c23707`, 31 December |
+| `NumberRowSourceProbe.swift`          | 65.12 % of 172  | 111    | 1         | 3        | 57            | 3       | `27e6c23707`, 31 December |
+| `OwnedLogDirectory.swift`             | 96.59 % of 88   | 82     | 3         | 3        | 0             | 0       | `27e6c23707`, 31 December |
+| `POSIXCompatibility.swift`            | 88.89 % of 9    | 6      | 2         | 0        | 1             | 0       | `27e6c23707`, 31 December |
+| `PermissionDragPanel.swift`           | 90.24 % of 82   | 74     | 0         | 0        | 8             | 100     | `27e6c23707`, 31 December |
+| `PreviousCopyRetirement.swift`        | 68.52 % of 54   | 37     | 0         | 0        | 17            | 0       | `27e6c23707`, 31 December |
+| `ReleaseRenameWorker.swift`           | 95.51 % of 245  | 234    | 0         | 3        | 8             | 0       | `27e6c23707`, 31 December |
+| `ScreenVisionMatcher.swift`           | 96.26 % of 481  | 453    | 10        | 18       | 0             | 0       | `27e6c23707`, 31 December |
+| `UninstallWorker.swift`               | 84.76 % of 374  | 301    | 16        | 8        | 49            | 0       | `27e6c23707`, 31 December |
+| `UpdateChannelFeed.swift`             | 88.89 % of 9    | 8      | 0         | 0        | 1             | 0       | `27e6c23707`, 31 December |
+| `UpdatePromptTexts.swift`             | 98.25 % of 57   | 56     | 0         | 0        | 1             | 0       | `27e6c23707`, 31 December |
+| `UpdaterCommandRouter.swift`          | 98.77 % of 162  | 160    | 0         | 1        | 1             | 0       | `27e6c23707`, 31 December |
+| `UserOwnedLocationRelocation.swift`   | 91.61 % of 155  | 142    | 0         | 12       | 1             | 0       | `27e6c23707`, 31 December |
+
+The guardian was at 79.76 % of 1571 on `82cd54676b`. Of the ten points, about five come from the 92
+equivalents, which left the count, and the rest from new tests. The worker was at 81.87 %
+on `6647517ef4`; 126 equivalents left its count since. Neither run judged the
+equivalents again: the final one needs `--check-equivalents`. `main.swift` was at
+71.03 %; what no test here reaches in it is mostly the start of the application
+itself (windows, update panel, fonts), which only a Mac runs. The rows of these
+files in `swift.survivors.tsv` come from these runs; the others are older.
 
 Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.31 %** of the 28,774 judged mutants (18,473 killed, 2,334 timeouts, 5,413 survived, 2,554 never reached), beside 629 the compiler refused and 596 not run. It was 29.51 % before the lot, with the code compiled for tests only still counted.
 
@@ -263,7 +358,11 @@ counts the mutants that lead to a call only a Mac answers.
 ## The split of the survivors
 
 Three parts that share no source file; each session writes its tests in new files
-named after its sources. The counts are the lines of `swift.survivors.tsv`.
+named after its sources. The counts are the lines of `swift.survivors.tsv`
+when the split was made; the guardian has 149 left, the worker 118, `main` 162 and
+the capture bridge 57, and
+the 28 smaller files of this part 260 together (64 survived, 196 are
+reached by no test; most of these need a Mac).
 
 1. **Keys and the start of the application** (1,977, 32 files): `RemapLeaseGuardian`
    (494), `RemapLeaseWorker` (471), `main` (299), `InstalledPhysicalSourceBridge`
@@ -281,10 +380,15 @@ named after its sources. The counts are the lines of `swift.survivors.tsv`.
 
 ## What is left, in three kinds
 
-- **Equivalents: none is recorded.** The configuration's list is empty. Many
-  survivors are one of several looks in a row at the same proof (file still the
-  same, launcher still the same, lock taken): one is equivalent only while the
-  other look stands, and its entry must name that look. I proved none one by one.
+- **Equivalents: 385**, 92 in `RemapLeaseGuardian.swift`, 126 in
+  `RemapLeaseWorker.swift`, 24 in `main.swift`, 74 in
+  `InstalledPhysicalSourceBridge.swift` and 69 in twelve small files. A second reader tried to refute each draft. Of the 114 of
+  the guardian more than twenty were shaken and left the list; of the 129 of the worker
+  three were refuted and left it, ten got a corrected reason; of the 77 of the small
+  files eight were refuted. One refusal showed a
+  difference that is tested now: the error a caller reads after a socket was refused. Many survivors of the other files are one of several looks in a row at
+  the same proof (file still the same, launcher still the same, lock taken): one is
+  equivalent only while the other look stands, and its entry must name that look.
 - **Only a Mac can run them**, not equivalents: Apple Events and the Shortcuts
   catalogue (`OwnedAutomationQueryWorker`), everything after the signed image is
   admitted (`OwnedSuspendedImageGuardian`), service registration, and the tests of
@@ -303,12 +407,13 @@ configuration was judged by a second reader who tried to refute it. One came lat
 (`OwnedSuspendedImageGuardian` 321, the third `&&`): its reason is that of `SuspendedImageProxyRelay` 233.
 
 The fourteen files are at **95.59 %** (9,438 dead of 9,873 judged), measured 31 December with
-`--check-equivalents`. What is not dead is in one of four groups:
+`--check-equivalents`. `ManagedOllamaAPIWorker` and `ManagedPTYWorker` were measured before
+`listenForStopSignals` took over their loop. What is not dead is in one of four groups:
 
 | Group                                       | Mutants              |
 | ------------------------------------------- | -------------------- |
 | (a) a test on Linux can still kill it       | 0                    |
-| (b) only a Mac can judge it                 | 412 and 28 never run |
+| (b) only a Mac can judge it                 | 409 and 28 never run |
 | (c) equivalent, declared with its proof     | 651                  |
 | (d) needs a change of the launcher's source | 22                   |
 
@@ -327,8 +432,8 @@ what a call answers, and in which order, with no change of the launcher.
   signed image, above all the proof that the engine listens.
 - `OwnedSuspendedImageGuardian` 37 and 38, `OwnedProgramWorker` 30, `ManagedBootstrapDownload` 55:
   the kinds of number that Apple's JSON gives. A version written 0.99999999999999999999 would tell.
-- `ManagedOllamaAPIWorker` 216, 246, 248, 328, 353: the stop signals
-  (`ManagedOllamaRoleTests/testEachStopSignalCancelsIt`) and the process list.
+- `ManagedOllamaAPIWorker` 216, 323, 348: the process list and a stop asked from outside
+  (`ManagedOllamaRoleTests/testEachStopSignalCancelsIt`).
 - `LoggerDatagramWorker` 1246: urgent data on a socket.
 
 **A test is missing there**: none covers an engine that really confirms that it listens
@@ -408,19 +513,27 @@ test seen red on Linux:
   ones. `test-macos-owned-runtime-code-hash-rule.cjs` refuses a shipped line that
   gives one another answer.
 - Repeated looks before an administrator prompt are never merged to raise a score.
-- No more shipped change before the Mac result.
+- No more shipped change before the Mac result, but the repair of a proven fault,
+  one commit and one test each, as the maintainer agreed on 30 December.
 - Code compiled for tests only is out of the score, with its reason.
 
 ## Repairs in the branch, each with a test seen red
 
 `118f85b8d1`, `f0ed81cffb`, `20cdd2dd26`, `9b89961e8d`, `f44f5bf0fc`, `cc8d13aa64`,
 `996bfb507e`, `5a867ae77b`, `f4a71df96a`, `2d21731145`, `087971b37b`, `0709cb4328`,
-`398e7e52f3`. All were reproduced on Linux only.
+`398e7e52f3`, `14087863f5`, `3b0f4b7f40`. All were reproduced on Linux only.
 
 ## Pitfalls
 
 - `NumberRowSourceProbe.swift` and `ManagedHTTPWorker.swift` are pinned by hash or
   byte for byte; several Lua and Node checks read the launcher's sources.
+- `14087863f5` and `3b0f4b7f40` have their like for the Lua, AutoHotkey and C# matchers
+  in `af5fb7c1cd` (branch `unstable-tests-causes`), which replay one list,
+  `auto_click_refusal_vectors.json`. The launcher answers it alike (tried here on
+  31 December). Its replay joins the suite once that branch is on dev: the list may
+  not come before the replays of Windows and Linux.
+- A test that refuses `read` before the first woven call makes every mutant look alive:
+  the switch reads its file then. Make one harmless woven call first.
 - `requestRetirement` and `withBootstrapStageRemoval` have no caller in the product.
 - The report role is started by no menu. A menu that starts it must call
   `requestStop()` from its Cancel.

@@ -1019,20 +1019,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/windows/engine/sequences/release_runtime.ahk",
-			"source": "if Subscribed",
-			"original": "Subscribed",
-			"replacement": "(false)",
-			"reason": "HookDispatcher.Register ignores an already registered callback and Stop() runs only at exit, so re-registering changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/windows/engine/sequences/release_runtime.ahk",
-			"source": "Subscribed := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "HookDispatcher.Register ignores an already registered callback and Stop() runs only at exit, so re-registering changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/windows/engine/sequences/release_runtime.ahk",
 			"source": "ShortcutSequencesUnderPartner(KeyId, IsUp := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -2326,6 +2312,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "No reader can tell this boot value apart before an opening assigns it again."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Provider := HasProvider ? ProgramProviderMessage(Msg) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "this value is given only when the message has no \"providerKey\": HasProvider is then false, and _ActPickWeb_Confirm, the one reader, reads Provider under HasProvider alone"
 		}
 	]
 }

@@ -23,6 +23,2834 @@
 	],
 	"equivalents": [
 		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "private let kGuardianMaximumRecordBytes = 256",
+			"original": "256",
+			"replacement": "257",
+			"reason": "No canonical file reaches 256 bytes, and one that is not canonical is refused whatever its size."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "private static let queue = DispatchQueue(label: kRemapGuardianLabel + \".log\")",
+			"original": "\".log\"",
+			"replacement": "\"\"",
+			"reason": "The label of a queue changes no behavior: debuggers and crash reports show it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if let last = lastWrite[key], now - last < minimumInterval { return }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two differ only when two calls are exactly one interval apart on a clock of nanoseconds."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard data.count <= kGuardianMaximumRecordBytes,",
+			"original": "data.count <= kGuardianMaximumRecordBytes",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The parsed fields are written again and compared with the data, and a record written this way never reaches 256 bytes: longer or equal data is refused by that comparison."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard data.count <= kGuardianMaximumRecordBytes,",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 1,
+			"reason": "The parsed fields are written again and compared with the data, and a record written this way never reaches 256 bytes: longer or equal data is refused by that comparison."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "lines[0] == Substring(kGuardianSingletonHeader),",
+			"original": "lines[0] == Substring(kGuardianSingletonHeader)",
+			"replacement": "true",
+			"reason": "The record is written again with the one header there is and compared with the data: another header is refused there."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "lines[5].isEmpty,",
+			"original": "lines[5].isEmpty",
+			"replacement": "true",
+			"reason": "The record written again ends with a line feed: text after the last one is refused by the comparison with the data."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard data.count <= kGuardianMaximumRecordBytes,",
+			"original": "data.count <= kGuardianMaximumRecordBytes",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The parsed fields are written again and compared with the data, and a record written this way never reaches 256 bytes: longer or equal data is refused by that comparison."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard data.count <= kGuardianMaximumRecordBytes,",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 2,
+			"reason": "The parsed fields are written again and compared with the data, and a record written this way never reaches 256 bytes: longer or equal data is refused by that comparison."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "lines[0] == Substring(kGuardianRecordHeader),",
+			"original": "lines[0] == Substring(kGuardianRecordHeader)",
+			"replacement": "true",
+			"reason": "The record is written again with the one header there is and compared with the data: another header is refused there."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "lines[6].isEmpty,",
+			"original": "lines[6].isEmpty",
+			"replacement": "true",
+			"reason": "The record written again ends with a line feed: text after the last one is refused by the comparison with the data."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "ownerPID > 0,",
+			"original": "ownerPID > 0",
+			"replacement": "true",
+			"reason": "A record whose owner is zero or less has no written form, so the comparison with the data refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "ownerPID > 0,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A record whose owner is zero has no written form, so the comparison with the data refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard data.count <= kGuardianMaximumRecordBytes,",
+			"original": "data.count <= kGuardianMaximumRecordBytes",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The parsed fields are written again and compared with the data, and a record written this way never reaches 256 bytes: longer or equal data is refused by that comparison."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard data.count <= kGuardianMaximumRecordBytes,",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 3,
+			"reason": "The parsed fields are written again and compared with the data, and a record written this way never reaches 256 bytes: longer or equal data is refused by that comparison."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "lines[0] == Substring(kGuardianArmedHeader),",
+			"original": "lines[0] == Substring(kGuardianArmedHeader)",
+			"replacement": "true",
+			"reason": "The record is written again with the one header there is and compared with the data: another header is refused there."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "lines[4].isEmpty",
+			"original": "lines[4].isEmpty",
+			"replacement": "true",
+			"reason": "The record written again ends with a line feed: text after the last one is refused by the comparison with the data."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard descriptor >= 0 else { return false }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "flock on a negative number fails with EBADF, which is not the answer of a lock held: false as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "(attributes.st_mode & S_IFMT) == S_IFREG,",
+			"original": "(attributes.st_mode & S_IFMT) == S_IFREG",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The result is only compared with the identity of a regular file this process still holds open: nothing else can have its inode."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "return -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if written > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "write returns zero only when asked for no byte, and the loop runs only while some are left."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard maximumBytes > 0 else { return nil }",
+			"original": "maximumBytes > 0",
+			"replacement": "true",
+			"reason": "The two callers ask for 256 and 16,384 bytes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard maximumBytes > 0 else { return nil }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two callers ask for 256 and 16,384 bytes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard maximumBytes > 0 else { return nil }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The two callers ask for 256 and 16,384 bytes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: maximumBytes + 1)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "pread overwrites every byte that is returned."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: maximumBytes + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One byte over the maximum is enough to refuse the file, and so are two."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard count >= 0, count <= maximumBytes else { return nil }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "An empty file is no record and is never the agent's text: its readers refuse it as they refuse nil."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard count >= 0, count <= maximumBytes else { return nil }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An empty file is no record and is never the agent's text: its readers refuse it as they refuse nil."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard descriptor >= 0 else { return false }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "fsync on a negative number fails, so the answer is false as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "let temporary = directory + \"/.\" + UUID().uuidString + \".tmp\"",
+			"original": "\".tmp\"",
+			"replacement": "\"\"",
+			"reason": "The name holds a fresh UUID and begins with a dot: no reader of the folder looks at its end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard descriptor >= 0 else { return nil }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "flock on a negative number fails in the next guard: nil as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard descriptor >= 0 else { return }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"reason": "fstat on a negative number fails in the next guard: nothing is removed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "private var recordDescriptor: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "private var guardianLockDescriptor: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "private var activationGateDescriptor: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "private var activationGateLocked = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Arming sets it before anything reads it as true, and a lock that is not held is released without effect."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "while ProcessInfo.processInfo.systemUptime < deadline {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "The two differ only when the clock reads exactly the deadline, and then by one more look."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard guardianLockDescriptor >= 0,",
+			"original": "guardianLockDescriptor >= 0",
+			"replacement": "true",
+			"reason": "flock on a negative number fails, so no active generation is found."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if !activationGateLocked {",
+			"original": "!activationGateLocked",
+			"replacement": "true",
+			"reason": "Taking a shared lock this file already holds changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if guardianLockDescriptor >= 0 {",
+			"original": "guardianLockDescriptor >= 0",
+			"replacement": "true",
+			"reason": "close on a negative number fails with EBADF and changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guardianLockDescriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if recordDescriptor >= 0 {",
+			"original": "recordDescriptor >= 0",
+			"replacement": "true",
+			"reason": "close on a negative number fails with EBADF and changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "recordDescriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard activationGateDescriptor >= 0, activationGateLocked else { return }",
+			"original": "activationGateDescriptor >= 0",
+			"replacement": "true",
+			"reason": "The lock is only held while the gate is open: the next condition already implies this one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard activationGateDescriptor >= 0, activationGateLocked else { return }",
+			"original": "activationGateLocked",
+			"replacement": "true",
+			"reason": "Releasing a lock that is not held changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard activationGateDescriptor >= 0 else { return }",
+			"original": "activationGateDescriptor >= 0",
+			"replacement": "true",
+			"reason": "close on a negative number fails with EBADF, and the number becomes the -1 it was."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "activationGateDescriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "private var singletonDescriptor: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "private var activationGateDescriptor: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "private var recordsDirectoryDescriptor: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "safetyTimer?.cancel()",
+			"original": "safetyTimer?.cancel()",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The timer dies with its last reference, and its handler finds no guardian meanwhile."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "terminationSource?.cancel()",
+			"original": "terminationSource?.cancel()",
+			"replacement": "",
+			"reason": "The source dies with its last reference, and its handler finds no guardian meanwhile."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if singletonDescriptor >= 0 {",
+			"original": "singletonDescriptor >= 0",
+			"replacement": "true",
+			"reason": "close on a negative number fails with EBADF and changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if activationGateDescriptor >= 0 {",
+			"original": "activationGateDescriptor >= 0",
+			"replacement": "true",
+			"reason": "close on a negative number fails with EBADF and changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if singletonOwned {",
+			"original": "singletonOwned",
+			"replacement": "true",
+			"reason": "Releasing the lock again changes nothing, and the flag is already false."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if !drainingPublished, singletonOwned {",
+			"original": "singletonOwned",
+			"replacement": "true",
+			"reason": "Releasing a lock that is not held changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "singletonOwned = false",
+			"original": "singletonOwned = false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Nothing reads the flag after this line."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "singletonOwned = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Nothing reads the flag after this line."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "safetyTimer?.cancel()",
+			"original": "safetyTimer?.cancel()",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The next line drops the last reference to the timer, which ends it, and a round already queued does nothing once the guardian stops."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "safetyTimer = nil",
+			"original": "safetyTimer = nil",
+			"replacement": "",
+			"reason": "Nothing reads the timer after this line but the end of the object, where canceling again changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "directorySource = nil",
+			"original": "directorySource = nil",
+			"replacement": "",
+			"reason": "The source is canceled just below; canceling it again at the end of the object changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "recordsDirectoryDescriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every reader of this number asks only whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "recordsDirectoryIdentity = nil",
+			"original": "recordsDirectoryIdentity = nil",
+			"replacement": "",
+			"reason": "It is read by rounds only, and a guardian that stops ignores them."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if left.1 != right.1 { return left.1 && !right.1 }",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The two sides differ here, so the first is true exactly when the second is false."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "return left.0 < right.0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two files of one folder never have the same name, and two equal entries would have no order to see."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard !isTerminating,",
+			"original": "!isTerminating",
+			"replacement": "true",
+			"reason": "Only a round calls this, and a round does nothing once the guardian stops."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard LeaseGuardianRecord.isCanonicalToken(token),",
+			"original": "LeaseGuardianRecord.isCanonicalToken(token)",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "An answer whose token is not canonical is opened, then refused by its parser in the next condition."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "].joined(separator: \":\")",
+			"original": "\":\"",
+			"replacement": "\"?\"",
+			"reason": "The key is compared with others made the same way only."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard descriptor >= 0 else { return false }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"occurrence": 5,
+			"reason": "fstat or pread on a negative number fails, so the next guard gives the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard descriptor >= 0 else { return false }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"occurrence": 6,
+			"reason": "fstat or pread on a negative number fails, so the next guard gives the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "acknowledgement.token == token,",
+			"original": "acknowledgement.token == token",
+			"replacement": "true",
+			"reason": "The reader of the answer already refused another token."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard !isTerminating else { return }",
+			"original": "!isTerminating",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "Only a round calls this, and a round does nothing once the guardian stops."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if descriptor >= 0 { Darwin.close(descriptor) }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "close on a negative number fails with EBADF and changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard descriptor >= 0 else { return nil }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "fstat or pread on a negative number fails, so the next guard gives the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard watches[watch.token] === watch else { return }",
+			"original": "watches[watch.token] === watch",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A watch is cleaned up once, by its own queue, and no other watch takes its place while it is listed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard descriptor >= 0 else { return false }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "fstat or pread on a negative number fails, so the next guard gives the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if singleton >= 0 { Darwin.close(singleton) }",
+			"original": "singleton >= 0",
+			"replacement": "true",
+			"reason": "close on a negative number fails with EBADF and changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if activationGate >= 0 { Darwin.close(activationGate) }",
+			"original": "activationGate >= 0",
+			"replacement": "true",
+			"reason": "close on a negative number fails with EBADF and changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard singleton >= 0, activationGate >= 0 else { return false }",
+			"original": "singleton >= 0",
+			"replacement": "true",
+			"reason": "flock or fstat on a negative number fails, so no active generation is found."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "} while ProcessInfo.processInfo.systemUptime < deadline",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two differ only when the clock reads exactly the deadline, and then by one more look."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard openedNull >= 0 else { return nil }",
+			"original": "openedNull >= 0",
+			"replacement": "true",
+			"reason": "The negative number goes through the branch below, where fcntl fails and the next guard returns nil."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard nullDescriptor > STDERR_FILENO else { return nil }",
+			"original": "nullDescriptor > STDERR_FILENO",
+			"replacement": "true",
+			"reason": "A negative number is refused with EBADF by the first adddup2, which returns nil too."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard nullDescriptor > STDERR_FILENO else { return nil }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The number was copied above the standard ones when it was one of them: it is never the third."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if nullDescriptor > STDERR_FILENO {",
+			"original": "nullDescriptor > STDERR_FILENO",
+			"replacement": "true",
+			"reason": "The guard above already required it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if nullDescriptor > STDERR_FILENO {",
+			"original": "nullDescriptor > STDERR_FILENO",
+			"replacement": "false",
+			"reason": "The file closes itself in the child: it was opened close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if nullDescriptor > STDERR_FILENO {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The guard above already required more."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "if nullDescriptor > STDERR_FILENO {",
+			"original": ">",
+			"replacement": "<=",
+			"reason": "The file closes itself in the child: it was opened close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "guard posix_spawn_file_actions_addclose(&fileActions, nullDescriptor) == 0",
+			"original": "posix_spawn_file_actions_addclose(&fileActions, nullDescriptor) == 0",
+			"replacement": "true",
+			"reason": "The file closes itself in the child: it was opened close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "var childPID: pid_t = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "posix_spawn writes it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "waitpid writes it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "while ProcessInfo.processInfo.systemUptime < deadline {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "The two differ only when the clock reads exactly the deadline, and then by one more look."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseGuardian.swift",
+			"source": "while ProcessInfo.processInfo.systemUptime < terminationDeadline {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two differ only when the clock reads exactly the deadline, and then by one more look."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !path.isEmpty else { return nil }",
+			"original": "!path.isEmpty",
+			"replacement": "true",
+			"reason": "lstat on an empty path fails with ENOENT in the next guard: nil as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard LeaseRuntime.named(by: cliPath) != nil, !cliPath.utf8.contains(0),",
+			"original": "!cliPath.utf8.contains(0)",
+			"replacement": "true",
+			"reason": "The path was just found among the two fixed ones, and neither holds a zero byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard LeaseRuntime.named(by: cliPath) != nil, !cliPath.utf8.contains(0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The path was just found among the two fixed ones, and neither holds a byte below 32."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "heartbeat.isFinite,",
+			"original": "heartbeat.isFinite",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "An infinite interval is above the maximum, and one that is no number is not above zero: the two next conditions refuse both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "heartbeat.isFinite,",
+			"original": "heartbeat.isFinite",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "An infinite interval is above the maximum, and one that is no number is not above zero: the two next conditions refuse both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return LeaseWorkerExit.success.rawValue",
+			"original": "LeaseWorkerExit.success.rawValue",
+			"replacement": "0",
+			"occurrence": 1,
+			"reason": "The success status is zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return LeaseWorkerExit.success.rawValue",
+			"original": "LeaseWorkerExit.success.rawValue",
+			"replacement": "0",
+			"occurrence": 2,
+			"reason": "The success status is zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return LeaseWorkerExit.success.rawValue",
+			"original": "LeaseWorkerExit.success.rawValue",
+			"replacement": "0",
+			"occurrence": 3,
+			"reason": "The success status is zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "pending.removeAll(keepingCapacity: true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "pending.removeAll(keepingCapacity: false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: kProtocolReadBytes)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read overwrites every byte that is counted, and no other is used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK { return .retry }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "EAGAIN and EWOULDBLOCK are one number on macOS and on Linux."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if errno == EAGAIN || errno == EWOULDBLOCK {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "EAGAIN and EWOULDBLOCK are one number on macOS and on Linux."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard let base = rawBuffer.baseAddress else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The buffer always holds the line feed, so it has an address."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if count > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "write returns zero only when asked for no byte, and the loop runs only while some are left."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard flags >= 0 else { return false }",
+			"original": "flags >= 0",
+			"replacement": "true",
+			"reason": "The flags could not be read because the number is not open, so setting them fails too: false as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "queuedCommands.removeAll(keepingCapacity: false)",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The next line closes the channel, and every reader of the queue asks first whether it is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "queuedCommands.removeAll(keepingCapacity: false)",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The next line closes the channel, and every reader of the queue asks first whether it is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "queuedCommands.removeAll(keepingCapacity: false)",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "The next line closes the channel, and every reader of the queue asks first whether it is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "poll writes this field before anything reads it, and the value 1 is no end of the peer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The boundary look sets this field to zero before each poll."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return \"unexpected success\"",
+			"original": "\"unexpected success\"",
+			"replacement": "\"\"",
+			"reason": "Only a result that is not a success is described."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: kCLIDiagnosticReadBytes)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read overwrites every byte, and only their count is used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var diagnosticPipe = [Int32](repeating: -1, count: 2)",
+			"original": "-",
+			"replacement": "",
+			"reason": "pipe writes both numbers, and a pipe that failed ends the run before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var diagnosticPipe = [Int32](repeating: -1, count: 2)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "pipe writes both numbers, and a pipe that failed ends the run before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var diagnosticPipe = [Int32](repeating: -1, count: 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "pipe writes the first two numbers; nothing reads a third."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticReadDescriptor >= 0 { Darwin.close(diagnosticReadDescriptor) }",
+			"original": "diagnosticReadDescriptor >= 0",
+			"replacement": "true",
+			"reason": "pipe succeeded, so the number is one of an open file."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticReadDescriptor >= 0 { Darwin.close(diagnosticReadDescriptor) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number zero is held by the standard input, by a file kept open for the whole run, or by the empty stream opened just before: the pipe never gets it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticReadDescriptor >= 0 { Darwin.close(diagnosticReadDescriptor) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number zero is held by the standard input, by a file kept open for the whole run, or by the empty stream opened just before: the pipe never gets it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticWriteDescriptor >= 0 { Darwin.close(diagnosticWriteDescriptor) }",
+			"original": "diagnosticWriteDescriptor >= 0",
+			"replacement": "true",
+			"reason": "The only negative value is the -1 of a file already closed, and closing it fails without effect."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticWriteDescriptor >= 0 { Darwin.close(diagnosticWriteDescriptor) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number zero is held by the standard input, by a file kept open for the whole run, or by the empty stream opened just before: the pipe never gets it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticWriteDescriptor >= 0 { Darwin.close(diagnosticWriteDescriptor) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number zero is held by the standard input, by a file kept open for the whole run, or by the empty stream opened just before: the pipe never gets it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var childPID: pid_t = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "posix_spawn writes it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "diagnosticWriteDescriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The only reader asks whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "waitpid writes it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if !reachedDiagnosticEOF {",
+			"original": "!reachedDiagnosticEOF",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "After the end of a pipe, another read finds the same end and no byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "sawDiagnosticOutput = sawDiagnosticOutput || count > 0",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "A turn that made progress read at least one byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "madeDiagnosticProgress = count > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A turn that made progress read at least one byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "reachedDiagnosticEOF = true",
+			"original": "reachedDiagnosticEOF = true",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The next turn, or the last look once the tool ended, finds the same end and no byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "reachedDiagnosticEOF = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The next turn, or the last look once the tool ended, finds the same end and no byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if !reachedDiagnosticEOF {",
+			"original": "!reachedDiagnosticEOF",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "After the end of a pipe, another read finds the same end and no byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if errno == EINTR { continue }",
+			"original": "errno == EINTR",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "waitpid with WNOHANG never waits, so no signal interrupts it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "terminateAndReap(childPID: childPID)",
+			"original": "terminateAndReap(childPID: childPID)",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "waitpid with WNOHANG fails with ECHILD only, which returns on the line before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if ProcessInfo.processInfo.systemUptime >= deadline {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The two differ only when the clock of the system reads exactly the deadline, and then by one more look, as if it had read an instant less."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "while ProcessInfo.processInfo.systemUptime < deadline {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two differ only when the clock of the system reads exactly the deadline, and then by one more look, as if it had read an instant less."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Nothing reads the status of a tool that was ended."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "precondition(",
+			"original": "precondition(\n\t\t\tmaximumConsecutiveSpawnFailures > 0,\n\t\t\t\"fence spawn-failure budget must be positive\"\n\t\t)",
+			"replacement": "",
+			"reason": "The two callers that give a budget give the same constant, three."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "maximumConsecutiveSpawnFailures > 0,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two callers that give a budget give the same constant, three."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "\"fence spawn-failure budget must be positive\"",
+			"original": "\"fence spawn-failure budget must be positive\"",
+			"replacement": "\"\"",
+			"reason": "The two callers that give a budget give the same constant, three."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if consecutiveSuccesses == 1, let firstSuccessTime {",
+			"original": "consecutiveSuccesses == 1",
+			"replacement": "true",
+			"reason": "A count that is not one is zero here, and then no first success is known."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "firstSuccessTime = nil",
+			"original": "firstSuccessTime = nil",
+			"replacement": "",
+			"reason": "It is read only once the count is one, and the success that makes it one writes it again."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "transportedMode = actualMode",
+			"original": "transportedMode = actualMode",
+			"replacement": "",
+			"reason": "The mode in the answer equals the one of the request, which was the current mode, and no other order runs meanwhile."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !stopping, inFlight == nil, transportedMode != desiredMode else { return [] }",
+			"original": "!stopping",
+			"replacement": "true",
+			"reason": "Its four callers have already left when the session stops."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !stopping, inFlight == nil, transportedMode != desiredMode else { return [] }",
+			"original": "inFlight == nil",
+			"replacement": "true",
+			"reason": "Its four callers have just cleared the order in flight."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return descriptor >= 0 && writeLeaseLine(command.line, to: descriptor)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard descriptor >= 0 else { return .eof([]) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return descriptor >= 0 && writeLeaseLine(command.line, to: descriptor)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard descriptor >= 0 else { return .eof([]) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if descriptor >= 0 {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if descriptor >= 0 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if descriptor >= 0 {",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"reason": "The only negative value is the -1 of a socket already closed, and closing it fails without effect."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if reaped { return }",
+			"original": "reaped",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Its only caller has already returned when the child was collected."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The system writes it before anything reads it, or nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var childPID: pid_t = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The system writes it before anything reads it, or nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The system writes it before anything reads it, or nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "The system writes it before anything reads it, or nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if waited == -1 && errno == EINTR { continue }",
+			"original": "waited == -1 && errno == EINTR",
+			"replacement": "true",
+			"reason": "waitpid without options fails with ECHILD, which returned above, or with EINTR."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if waited == -1 && errno == EINTR { continue }",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Every other result than a failure returned above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var sockets: (Int32, Int32) = (-1, -1)",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "socketpair writes both numbers, and a failure returns before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var sockets: (Int32, Int32) = (-1, -1)",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "socketpair writes both numbers, and a failure returns before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var sockets: (Int32, Int32) = (-1, -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "socketpair writes both numbers, and a failure returns before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var sockets: (Int32, Int32) = (-1, -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "socketpair writes both numbers, and a failure returns before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard innerDescriptor >= kFirstReservedSocketDescriptor else {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The first copy took the lowest reserved number or found it taken, by a file nothing closes between the two copies: this one is above it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if outerDescriptor != kInnerControlDescriptor {",
+			"original": "outerDescriptor != kInnerControlDescriptor",
+			"replacement": "true",
+			"reason": "The socket was copied above that number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if outerDescriptor != kInnerControlDescriptor {",
+			"original": "outerDescriptor != kInnerControlDescriptor",
+			"replacement": "false",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if outerDescriptor != kInnerControlDescriptor {",
+			"original": "!=",
+			"replacement": "==",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "childCloseDescriptors.append(outerDescriptor)",
+			"original": "childCloseDescriptors.append(outerDescriptor)",
+			"replacement": "",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if innerDescriptor != kInnerControlDescriptor {",
+			"original": "innerDescriptor != kInnerControlDescriptor",
+			"replacement": "true",
+			"reason": "The socket was copied above that number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if innerDescriptor != kInnerControlDescriptor {",
+			"original": "innerDescriptor != kInnerControlDescriptor",
+			"replacement": "false",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if innerDescriptor != kInnerControlDescriptor {",
+			"original": "!=",
+			"replacement": "==",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "childCloseDescriptors.append(innerDescriptor)",
+			"original": "childCloseDescriptors.append(innerDescriptor)",
+			"replacement": "",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return finishAfterRecovery(machine.innerLost(), reason: \"no supervised inner remained\")",
+			"original": "finishAfterRecovery(machine.innerLost(), reason: \"no supervised inner remained\")",
+			"replacement": "0",
+			"reason": "The process of the session is forgotten only on the way to an end, and the loop starts after it was named."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return finishAfterRecovery(machine.innerLost(), reason: \"no supervised inner remained\")",
+			"original": "\"no supervised inner remained\"",
+			"replacement": "\"\"",
+			"reason": "The process of the session is forgotten only on the way to an end, and the loop starts after it was named."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "poll writes this field before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "poll writes this field before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "poll writes this field before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "poll writes this field before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 7,
+			"reason": "poll writes this field before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "descriptors[0].revents = 0",
+			"original": "descriptors[0].revents = 0",
+			"replacement": "",
+			"reason": "poll writes this field again before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "descriptors[1].revents = 0",
+			"original": "descriptors[1].revents = 0",
+			"replacement": "",
+			"reason": "poll writes this field again before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "descriptors[0].revents = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "poll writes this field again before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "descriptors[1].revents = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "poll writes this field again before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "descriptors[0].revents = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "poll writes both fields again before anything reads them."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if pollResult > 0 {",
+			"original": "pollResult > 0",
+			"replacement": "true",
+			"reason": "A poll that found nothing leaves both fields at zero, and each is asked for just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if boundaryPollResult > 0 {",
+			"original": "boundaryPollResult > 0",
+			"replacement": "true",
+			"reason": "A poll that found nothing leaves both fields at zero, and each is asked for just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if pollResult > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A poll that found nothing leaves both fields at zero, and each is asked for just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if boundaryPollResult > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A poll that found nothing leaves both fields at zero, and each is asked for just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if boundaryResult > 0 && leasePollReportsTerminal(boundary.revents) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A poll that found nothing leaves the field at zero, which is no end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "&& !(result > 0 && leasePollReportsTerminal(descriptor.revents))",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A poll that found nothing leaves the field at zero, which is no end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "commandDeadline.clear()",
+			"original": "commandDeadline.clear()",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The recovery that follows clears it and ends the session."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "commandDeadline.clear()",
+			"original": "commandDeadline.clear()",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "This function always ends the session, and nothing reads the deadline afterwards."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "commandDeadline.clear()",
+			"original": "commandDeadline.clear()",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "The end of the session that follows clears it too, and nothing reads it afterwards."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "commandDeadline.clear()",
+			"original": "commandDeadline.clear()",
+			"replacement": "",
+			"occurrence": 5,
+			"reason": "The session ends here: nothing reads the deadline afterwards."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "commandDeadline.clear()",
+			"original": "commandDeadline.clear()",
+			"replacement": "",
+			"occurrence": 6,
+			"reason": "The session ends here: nothing reads the deadline afterwards."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return perform(machine.receiveParent(line: \"MALFORMED\"))",
+			"original": "\"MALFORMED\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "An empty line is no known order either."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return perform(machine.receiveParent(line: \"MALFORMED\"))",
+			"original": "\"MALFORMED\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "An empty line is no known order either."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !liveTransportGateHeld,",
+			"original": "!liveTransportGateHeld",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Orders go one at a time, and the turn is given back when the answer is published, before the next one is sent."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !liveTransportGateHeld,",
+			"original": "!liveTransportGateHeld",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "An answer known at once is given only while no order is in flight, and then the turn was given back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if liveTransportGateHeld, isLeaseLiveAcknowledgementLine(line) {",
+			"original": "liveTransportGateHeld",
+			"replacement": "true",
+			"reason": "Every answer that is about the live session is published while the turn is held."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard let current = inner, current.descriptor >= 0 else { return false }",
+			"original": "current.descriptor >= 0",
+			"replacement": "true",
+			"reason": "A process that is still named has an open socket."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard let current = inner, current.descriptor >= 0 else { return false }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number of the socket is above 3 while it is open."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard let current = inner, current.descriptor >= 0 else { return false }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number of the socket is above 3 while it is open."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard let current = inner, current.descriptor >= 0 else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The loop has just checked that a process is named, and every way to forget it ends the session: it is named, with an open socket, whenever an answer is published."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !lossReported else { return }",
+			"original": "!lossReported",
+			"replacement": "true",
+			"reason": "A session is lost once: what follows the first report ends it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "lossReported = true",
+			"original": "lossReported = true",
+			"replacement": "",
+			"reason": "A session is lost once: what follows the first report ends it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "lossReported = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A session is lost once: what follows the first report ends it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "parentEOFReported = true",
+			"original": "parentEOFReported = true",
+			"replacement": "",
+			"reason": "The machine stops at the first end of the input, and the same condition asks for that first."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "parentEOFReported = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The machine stops at the first end of the input, and the same condition asks for that first."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "inner = nil",
+			"original": "inner = nil",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The process is marked as collected and its socket as closed, so retiring it again does nothing, and the next one replaces it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "inner = nil",
+			"original": "inner = nil",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The session or the revocation ends here, and retiring a collected process again does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard handles(arguments: arguments),",
+			"original": "handles(arguments: arguments)",
+			"replacement": "true",
+			"reason": "A flag that is no role is refused by the parser of the next condition."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "executablePath.hasPrefix(\"/\"),",
+			"original": "executablePath.hasPrefix(\"/\")",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The path of the running program comes from its bundle and is absolute."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guardianRegistration: detached",
+			"original": "detached",
+			"replacement": "false",
+			"reason": "A registration that was never armed holds no file, and the revoker asks it for nothing else."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard let path = candidate, path.hasPrefix(\"/\"), !path.hasSuffix(\"/\"), !path.contains(\"\\0\"), !path.contains(\"\\n\"),",
+			"original": "!path.contains(\"\\0\")",
+			"replacement": "true",
+			"reason": "A name cut at a zero byte is asked for twice, once as a folder and once, the rest of the second name being cut too, as a plain file: one of the two refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard let path = candidate, path.hasPrefix(\"/\"), !path.hasSuffix(\"/\"), !path.contains(\"\\0\"), !path.contains(\"\\n\"),",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "A name cut at a zero byte is asked for twice, once as a folder and once, the rest of the second name being cut too, as a plain file: one of the two refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard lockError == EINTR || lockError == EAGAIN || lockError == EWOULDBLOCK,",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "EAGAIN and EWOULDBLOCK are one number, and only a signal that is already ending this process can interrupt a try that does not wait."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard lockError == EINTR || lockError == EAGAIN || lockError == EWOULDBLOCK,",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "EAGAIN and EWOULDBLOCK are one number, and only a signal that is already ending this process can interrupt a try that does not wait."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "if lockError != EINTR { usleep(lockRetryMicroseconds) }",
+			"original": "lockError != EINTR",
+			"replacement": "true",
+			"reason": "The only change is a pause of one millisecond before the next try after an interruption, and only a signal that is already ending this process can cause one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard let data = line.data(using: .utf8) else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every string converts to UTF-8, so this line is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "let holdsNamedFile = heldKnown && namedKnown",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "When only one look fails, its record stays all zero and cannot match the other's file number, and when both fail the result is false either way."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "!launcherPath.isEmpty,",
+			"original": "!launcherPath.isEmpty",
+			"replacement": "true",
+			"reason": "An empty path has no identity: the next condition refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard let path, !path.isEmpty else { return nil }",
+			"original": "!path.isEmpty",
+			"replacement": "true",
+			"reason": "lstat on an empty path fails with ENOENT in the next guard: nil as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "return (result, result < 0 ? errno : 0)",
+			"original": "result < 0",
+			"replacement": "true",
+			"reason": "The error is read only when no file was opened."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "return (result, result < 0 ? errno : 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two only differ for the number zero, a file that opened, and the error is read only when none was."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "return (result, result < 0 ? errno : 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The two only differ for the number zero, a file that opened, and the error is read only when none was."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "return (result, result < 0 ? errno : 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The error is read only when no file was opened, and this is its value when one was."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "ProcessInfo.processInfo.systemUptime < deadline",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "It asks whether the clock is before the deadline: one more try at the very instant is the only change."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "private var hsExitMonitorGeneration: UInt64 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A number that only tells one watch from the next, whatever it starts from."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "if Date() >= deadline {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "It asks whether the clock reached the deadline: one more look at the very instant is the only change."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard quitHandshakePending else { return }",
+			"original": "quitHandshakePending",
+			"replacement": "true",
+			"reason": "Its two callers ask the same just before, on the same thread."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_DEVICE\")",
+			"original": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_DEVICE\")",
+			"replacement": "",
+			"reason": "The next lines write this same name in the same dictionary."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_DEVICE\")",
+			"original": "\"ERGOPTI_LAUNCHER_DEVICE\"",
+			"replacement": "\"\"",
+			"reason": "The next lines write the name in the same dictionary, and an inherited variable with an empty name, which no program looks up, is all that could be removed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_INODE\")",
+			"original": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_INODE\")",
+			"replacement": "",
+			"reason": "The next lines write this same name in the same dictionary."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_INODE\")",
+			"original": "\"ERGOPTI_LAUNCHER_INODE\"",
+			"replacement": "\"\"",
+			"reason": "The next lines write the name in the same dictionary, and an inherited variable with an empty name, which no program looks up, is all that could be removed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "hsExitMonitorGeneration &+= 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A number that only tells one watch from the next, whatever its step."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "hsExitMonitorGeneration &+= 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A number that only tells one watch from the next, whatever its step."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "hsBootstrapReady = false",
+			"original": "hsBootstrapReady = false",
+			"replacement": "",
+			"reason": "The engine was not ready here: when it was, this same exit returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard let text = value as? String, !text.isEmpty, text.first != \"0\",",
+			"original": "!text.isEmpty",
+			"replacement": "true",
+			"reason": "An empty text is no number: the last condition of this guard refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "text.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }), UInt64(text) != nil else { return false }",
+			"original": "57",
+			"replacement": "58",
+			"reason": "The one more character is the colon, which is in no number: the next condition refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard !line.isEmpty, let object = try? JSONSerialization.jsonObject(with: Data(line)),",
+			"original": "!line.isEmpty",
+			"replacement": "true",
+			"reason": "An empty line is no JSON: the next condition refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The system writes both numbers before anything reads them, and nothing does when it fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The system writes both numbers before anything reads them, and nothing does when it fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The system writes both numbers before anything reads them, and nothing does when it fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The system writes both numbers before anything reads them, and nothing does when it fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "peer.current(), image.current(), let console = system.console(peer) else {",
+			"original": "peer.current()",
+			"replacement": "true",
+			"reason": "The look at the program, right after on the same line, begins with this same look at its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard peer.current(), image.current() else { return settleImage() ? 77 : 70 }",
+			"original": "peer.current()",
+			"replacement": "true",
+			"reason": "The look at the program, right after on the same line, begins with this same look at its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard lease.current() else { return ESTALE }",
+			"original": "lease.current()",
+			"replacement": "true",
+			"reason": "The next call begins with this same look, and its refusal starts no program either: the bridge answers the same."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var readsClosed = false, refusalParked = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Every way out marks it itself or parks the pipes: the closing at the end then skips them, and the parked list of numbers is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var readsClosed = false, refusalParked = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Every way out after this line has closed the three pipes and marked them, or has parked them: the closing at the end finds nothing to do."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !refusalParked {",
+			"original": "!refusalParked",
+			"replacement": "false",
+			"reason": "Every way out after this line has closed the three pipes and marked them, or has parked them: the closing at the end finds nothing to do."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": "inputDescriptor >= 0",
+			"replacement": "true",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": "inputDescriptor >= 0",
+			"replacement": "false",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": ">=",
+			"replacement": "<",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": "closePipe(inputDescriptor)",
+			"replacement": "",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !readsClosed { closePipe(output[0]); closePipe(errors[0]) }",
+			"original": "!readsClosed",
+			"replacement": "false",
+			"reason": "Every way out after this line has closed the two pipes and marked them, or has parked them: this part never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !readsClosed { closePipe(output[0]); closePipe(errors[0]) }",
+			"original": "closePipe(output[0])",
+			"replacement": "",
+			"reason": "Every way out after this line has closed the two pipes and marked them, or has parked them: this part never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !readsClosed { closePipe(output[0]); closePipe(errors[0]) }",
+			"original": "closePipe(errors[0])",
+			"replacement": "",
+			"reason": "Every way out after this line has closed the two pipes and marked them, or has parked them: this part never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !readsClosed { closePipe(output[0]); closePipe(errors[0]) }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every way out after this line has closed the two pipes and marked them, or has parked them: this part never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !readsClosed { closePipe(output[0]); closePipe(errors[0]) }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every way out after this line has closed the two pipes and marked them, or has parked them: this part never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": "inputDescriptor >= 0",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The number is that of the pipe's second end, still open and at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 1,
+			"reason": "The number is that of the pipe's second end, still open and at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The number is that of the pipe's second end, still open and at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Any negative number says that the pipe is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "return settleImage() ? (prepared == 0 ? 70 : 77) : 70",
+			"original": "prepared == 0",
+			"replacement": "false",
+			"reason": "The program is made without an owner only with an error, so the number is never zero here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "return settleImage() ? (prepared == 0 ? 70 : 77) : 70",
+			"original": "70",
+			"replacement": "71",
+			"occurrence": 1,
+			"reason": "The program is made without an owner only with an error, so the number is never zero here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": "readsClosed",
+			"replacement": "true",
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": "readsClosed",
+			"replacement": "false",
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": ">=",
+			"replacement": "<",
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var cooperativeStop = false, cooperativeSent = false, terminalForwarded = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "It is read only once nothing is left to pass on and after the end was seen, and the same turn of the loop has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var cancelled = prepared != 0 || !peer.current() || !image.current()",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The next line asks the same of the program before it lets it run: what this one misses, it refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var cancelled = prepared != 0 || !peer.current() || !image.current()",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The next line asks the same of the program before it lets it run: what this one misses, it refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var activated = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It is read only while nothing is canceled, and the start of the program has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "activated = receipt.active && !receipt.cancelled && receipt.error_code == 0",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The start of a program either says that it runs, not canceled and without error, or says an error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "activated = receipt.active && !receipt.cancelled && receipt.error_code == 0",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The start of a program either says that it runs, not canceled and without error, or says an error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var block = [UInt8](repeating: 0, count: 4096)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The read writes the bytes before they are taken, and only those are."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "Zero returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Zero returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "EAGAIN and EWOULDBLOCK are one number, and no signal can interrupt the call: this role ignores or restarts after all those it catches."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "EAGAIN and EWOULDBLOCK are one number on macOS and on Linux."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "EAGAIN and EWOULDBLOCK are one number, and no signal can interrupt the call: this role ignores or restarts after all those it catches."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 4,
+			"reason": "EAGAIN and EWOULDBLOCK are one number on macOS and on Linux."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "A write of at least one byte to a pipe, a terminal, a socket or a plain file answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A write of at least one byte to a pipe, a terminal, a socket or a plain file answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard count > 0 else { return false }",
+			"original": "count > 0",
+			"replacement": "true",
+			"reason": "A write of at least one byte to a pipe, a terminal, a socket or a plain file answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard count > 0 else { return false }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A write of at least one byte to a pipe, a terminal, a socket or a plain file answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard count > 0 else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A write of at least one byte to a pipe, a terminal, a socket or a plain file answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 && !transmit(inputDescriptor, from: &outbound) { cancelled = true }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number is negative or that of the pipe's second end, at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 && !transmit(inputDescriptor, from: &outbound) { cancelled = true }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is negative or that of the pipe's second end, at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 2,
+			"reason": "The number is negative or that of the pipe's second end, at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The number is negative or that of the pipe's second end, at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Any negative number says that the pipe is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if terminal.retired && inbound.isEmpty { terminalForwarded = true }",
+			"original": "terminal.retired && inbound.isEmpty",
+			"replacement": "true",
+			"reason": "It is read only once nothing is left to pass on and after the end was seen, which is when this line has said yes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if terminal.retired && inbound.isEmpty { terminalForwarded = true }",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "It is read only once nothing is left to pass on and after the end was seen, which is when this line has said yes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "inbound.removeAll(keepingCapacity: true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard receipt.status_valid, receipt.error_code == 0 else { return parkOriginalDebt() }",
+			"original": "receipt.status_valid",
+			"replacement": "true",
+			"reason": "A program is retired only with its status read, which is an exit or a signal: the record then says so, without error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard receipt.status_valid, receipt.error_code == 0 else { return parkOriginalDebt() }",
+			"original": "receipt.error_code == 0",
+			"replacement": "true",
+			"reason": "A program is retired only with its status read, which is an exit or a signal: the record then says so, without error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard receipt.status_valid, receipt.error_code == 0 else { return parkOriginalDebt() }",
+			"original": "parkOriginalDebt()",
+			"replacement": "0",
+			"reason": "A program is retired only with its status read, which is an exit or a signal: the record then says so, without error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var events = [pollfd(fd: outputEOF ? -1 : output[0], events: Int16(POLLIN), revents: 0),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The wait ignores every negative number alike."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: errorEOF ? -1 : errors[0], events: Int16(POLLIN), revents: 0),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The wait ignores every negative number alike."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: cooperativeStop || cancelled || inputEOF ? -1 : STDIN_FILENO, events: Int16(POLLIN), revents: 0),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The wait ignores every negative number alike."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: cancelled || inbound.isEmpty ? -1 : STDOUT_FILENO, events: Int16(POLLOUT), revents: 0)]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The wait ignores every negative number alike."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var events = [pollfd(fd: outputEOF ? -1 : output[0], events: Int16(POLLIN), revents: 0),",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The wait writes this field before it returns, and nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: errorEOF ? -1 : errors[0], events: Int16(POLLIN), revents: 0),",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The wait writes this field before it returns, and nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: cooperativeStop || cancelled || inputEOF ? -1 : STDIN_FILENO, events: Int16(POLLIN), revents: 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The wait writes this field before it returns, and nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: cancelled || inbound.isEmpty ? -1 : STDOUT_FILENO, events: Int16(POLLOUT), revents: 0)]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The wait writes this field before it returns, and nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "var errorCode: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "It is read only after a failure, which writes it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "var rawStatus: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is read only once the end was read, which writes it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "var errorCode: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The read writes it first of all."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "guard !cancelled else {",
+			"original": "!cancelled",
+			"replacement": "true",
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "guard !cancelled, let callback = completion else {",
+			"original": "!cancelled",
+			"replacement": "true",
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "cancelled = true",
+			"original": "cancelled = true",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "cancelled = true",
+			"original": "cancelled = true",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/EmbeddedProcessExitMonitor.swift",
+			"source": "cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Whoever gives the watch up also drops its callback: with none left nothing is called, and a second stop of the source does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InputSourceUpgradeWorker.swift",
+			"source": "guard !replacements.isEmpty, replacements.allSatisfy({",
+			"original": "!replacements.isEmpty",
+			"replacement": "true",
+			"reason": "With nothing to replace there is no last layout, and the function refuses with the same error before any effect."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InputSourceUpgradeWorker.swift",
+			"source": "(arguments.count - 2) % 2 == 0 else { return nil }",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Two less and two more are even together."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeyboardSourceProbe.swift",
+			"source": "private let kMaximumKeyboardSourceCodes = 128",
+			"original": "128",
+			"replacement": "129",
+			"reason": "The keys are at most 128, zero to 127, and one named twice is refused below: a longer list never passes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeyboardSourceProbe.swift",
+			"source": "arguments.count - 3 <= kMaximumKeyboardSourceCodes else { return nil }",
+			"original": "arguments.count - 3 <= kMaximumKeyboardSourceCodes",
+			"replacement": "true",
+			"reason": "The keys are at most 128, zero to 127, and one named twice is refused below: a longer list never passes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeyboardSourceProbe.swift",
+			"source": "arguments.count - 3 <= kMaximumKeyboardSourceCodes else { return nil }",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The keys are at most 128, zero to 127, and one named twice is refused below: a longer list never passes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "var buffer = [UInt8](repeating: 0, count: 4_096)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The read writes the bytes before they are taken, and only those are."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "if count < 0 && errno == EINTR { continue }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Zero returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "if count < 0 && errno == EINTR { continue }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Zero returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "guard count > 0 else { return nil }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Zero returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "if written < 0 && errno == EINTR { continue }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On the descriptors this role is given, a write of at least one byte answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "if written < 0 && errno == EINTR { continue }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "On the descriptors this role is given, a write of at least one byte answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/KeychainTokenWorker.swift",
+			"source": "guard written > 0 else { return false }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "On the descriptors this role is given, a write of at least one byte answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LauncherInstanceOwnership.swift",
+			"source": "private var descriptor: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any negative number says that no lock is held."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LauncherInstanceOwnership.swift",
+			"source": "descriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any negative number says that no lock is held."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LauncherInstanceOwnership.swift",
+			"source": "guard descriptor >= 0 else { return }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"reason": "With no lock held the number is negative: the system refuses both calls, and nothing reads their answers or the error number they leave."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LauncherLocalization.swift",
+			"source": "if text.contains(\"{@\") {",
+			"original": "text.contains(\"{@\")",
+			"replacement": "true",
+			"reason": "A text without a placeholder has nothing to fill and names no unknown product."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/PermissionDragPanel.swift",
+			"source": "while index + 1 < arguments.count {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The number of words is six or eight, and the word looked at is always at an even place: the next one is never the end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard parentFD >= 0 else { return 2 }",
+			"original": "parentFD >= 0",
+			"replacement": "true",
+			"reason": "With a folder that did not open, the next opening fails too and gives the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard opened >= 0 else { return 2 }",
+			"original": "opened >= 0",
+			"replacement": "true",
+			"reason": "With a file that did not open, the copy of its number fails too and gives the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "let opened = openat(parentFD, name, O_RDWR | O_CREAT | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC, 0o600)",
+			"original": "0o600",
+			"replacement": "385",
+			"reason": "The launcher takes a strict file mask at its start, before this role, and the mask takes this bit away."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "let lease = fcntl(opened, F_DUPFD_CLOEXEC, 4)",
+			"original": "4",
+			"replacement": "5",
+			"reason": "Any number above three stays clear of the one the caller closes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard lease >= 0 else { return 2 }",
+			"original": "lease >= 0",
+			"replacement": "true",
+			"reason": "With a copy that failed, the look at the lock fails too and gives the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard lease >= 0 else { return 2 }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The copy was asked for at four or above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard lease >= 0 else { return 2 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The copy was asked for at four or above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard !name.isEmpty, name != \".\", name != \"..\" else { return nil }",
+			"original": "!name.isEmpty",
+			"replacement": "true",
+			"reason": "A path that starts with a slash and does not end with one has a last part."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard opened >= 0 else { return 2 }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The folder opened just before is still open and holds a lower number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard opened >= 0 else { return 2 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The folder opened just before is still open and holds a lower number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard destinationFD >= 0 else { _ = Darwin.close(sourceFD); return 2 }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The folder opened just before is still open and holds a lower number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ReleaseRenameWorker.swift",
+			"source": "guard destinationFD >= 0 else { _ = Darwin.close(sourceFD); return 2 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The folder opened just before is still open and holds a lower number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "var out = [Int](repeating: 0, count: w * h)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every cell is written before the image is given back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "var out = [Int](repeating: 0, count: w * image.height * 2)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every cell is written before the image is given back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "var out = [Int](repeating: 0, count: w * h)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every cell is written before the image is given back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "while f > 1 { f /= 2 }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "One is halved, then doubled again by the next line; the end of any other factor is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "let stride = image.width + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The same width is kept with the tables: each row has one more cell, which nothing reads."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "var sum = [Int](repeating: 0, count: stride * (image.height + 1))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every sum, those of the squares too, is one more: a window adds two of them and takes two away."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "var sum = [Int](repeating: 0, count: stride * (image.height + 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The tables have one more row, which nothing reads."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "if score != other.score { return score > other.score }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two scores differ on this line."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "if y != other.y { return y < other.y }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two rows differ on this line."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "return x < other.x",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No two places are the same: each start of a smaller picture and each place in it give another one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "(image.width - ox) / 2 >= minW",
+			"replacement": "true",
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "(image.height - oy) / 2 >= minH",
+			"replacement": "true",
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "/",
+			"replacement": "*",
+			"occurrence": 1,
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 1,
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "/",
+			"replacement": "*",
+			"occurrence": 2,
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard (image.width - ox) / 2 >= minW, (image.height - oy) / 2 >= minH,",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "A smaller picture that cannot hold the small template is only made for nothing: the search passes over it, and one without a pixel is refused where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "cache[key] = variants",
+			"original": "cache[key] = variants",
+			"replacement": "",
+			"reason": "The kept pictures only spare the time to make them again."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard v.image.width >= small.width, v.image.height >= small.height else { continue }",
+			"original": "v.image.width >= small.width",
+			"replacement": "true",
+			"reason": "A smaller picture that cannot hold the small template was already left out where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "guard v.image.width >= small.width, v.image.height >= small.height else { continue }",
+			"original": "v.image.height >= small.height",
+			"replacement": "true",
+			"reason": "A smaller picture that cannot hold the small template was already left out where it is made."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "if index < options.coarseCandidates {",
+			"original": "index < options.coarseCandidates",
+			"replacement": "true",
+			"reason": "A place put after the last seat is taken away again just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "if index < options.coarseCandidates {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A place put after the last seat is taken away again just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "|| (s == current.score && (y < current.y || (y == current.y && x < current.x)))",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "With the same score, row and column, the place already kept is written again."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ScreenVisionMatcher.swift",
+			"source": "best = ScreenVisionHit(x: x, y: y, width: t.width, height: t.height, score: s, scale: 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The caller writes the scale it asked for before anything reads this one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "guard home.hasPrefix(\"/\"), home != \"/\", path.hasPrefix(home + \"/\"),",
+			"original": "home != \"/\"",
+			"replacement": "true",
+			"reason": "With the home folder `/`, an admitted path would have to start with two slashes, and no such path is its own standardized form: the comparison with the standardized path refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "guard home.hasPrefix(\"/\"), home != \"/\", path.hasPrefix(home + \"/\"),",
+			"original": "\"/\"",
+			"replacement": "\"?\"",
+			"occurrence": 2,
+			"reason": "With the home folder `/`, an admitted path would have to start with two slashes, and no such path is its own standardized form: the comparison with the standardized path refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "!path.hasSuffix(\"/\"),",
+			"original": "!path.hasSuffix(\"/\")",
+			"replacement": "true",
+			"reason": "The shortest form of a path has no slash at its end: the next condition refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "!path.hasSuffix(\"/\"),",
+			"original": "\"/\"",
+			"replacement": "\"?\"",
+			"reason": "The shortest form of a path has no slash at its end, and no folder name of the application ends with this character."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "var event = pollfd(fd: input, events: Int16(POLLIN), revents: 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Nothing reads this field, and the system ignores its input value."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UninstallWorker.swift",
+			"source": "var byte: UInt8 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The read writes the byte before it is taken."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UpdaterCommandRouter.swift",
+			"source": "pendingConsent = nil",
+			"original": "pendingConsent = nil",
+			"replacement": "",
+			"reason": "It is read only when a request waits, and the wait of a request writes it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/UserOwnedLocationRelocation.swift",
+			"source": "var list = [gid_t](repeating: 0, count: Int(count))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The system writes the numbers before they are taken, and only those are."
+		},
+		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
 			"source": "number.int64Value >= 0, number.stringValue == String(number.int64Value)",
 			"original": "number.stringValue == String(number.int64Value)",

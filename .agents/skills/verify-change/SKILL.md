@@ -15,7 +15,7 @@ node ./tools/test/verify-change.cjs           # run every gate this change needs
 node ./tools/test/verify-change.cjs --plan    # just show which gates, and why
 node ./tools/test/verify-change.cjs --all     # explicit full audit, not a micro-commit prerequisite
 node ./tools/test/verify-change.cjs --all --diagnose  # classify extra historical/environment reds
-node ./tools/test/verify-change.cjs --range=origin/dev..HEAD
+node ./tools/test/verify-change.cjs --range=<base>..HEAD  # every file of a range
 ```
 
 It reads the working tree (or a range), maps each file to the gates that can
@@ -33,7 +33,7 @@ Three selections are added to the file rules:
 - **Checks that read a changed file without naming it**, from `tools/data/check-scans.json`
   and their source; on Linux the runner refuses a check that opens any other file.
 - **Feature tests on every OS**: a source under a feature folder (a folder such
-  as `tap_hold/` present in at least two of `_shared/`, `windows/`, `macos/`,
+  as `tap_hold/` present in at least two of `common/`, `windows/`, `macos/`,
   `linux/`), its shared corpus, or a `menu/data/` line naming the feature,
   selects the three driver suites (`ahk-suite`, `hs`, `linux`) and the
   feature's JS checks (`feature-js`, the checks whose test file name names the
@@ -82,8 +82,8 @@ Three selections are added to the file rules:
   with exit 130, and the `pre-push` hook traps INT/TERM/HUP and aborts the push.
   Each gate prints its elapsed time.
 
-Before every push run it over the pushed range
-(`--range=origin/dev..HEAD`); the `.husky/pre-push` hook enforces it.
+The `.husky/pre-push` hook runs it over the range each push adds and enforces it;
+skill `commit-and-push` gives the command that finds this range.
 
 The default change-scoped run is the commit gate. `--all` is an explicit audit;
 it can expose unrelated historical debt. `--all --diagnose` classifies a red as
@@ -115,23 +115,9 @@ A Linux host runs the Windows driver's gates under Wine; install it, and every
 other tool above, with `sudo bash tools/dev/install-cloud-host.sh`. Without Wine
 those gates are deferred with that command, never passed.
 
-- `ahk-parse` loads `Ergoptia.ahk`, `tests/run_all.ahk` and
-  `tests/e2e/run_e2e.ahk`, then starts the real driver in three states (20 s);
-- `ahk-suite` loads the same three, then runs the change's test files and every meta
-  test, over one disposable Wine desktop per CPU;
-- `ahk-e2e` runs the end-to-end corpus.
-
-`tools/test/ahk-wine-ledger.json` lists the tests Wine cannot pass, each with
-its cause. It only shrinks: a red outside it blocks unless the same test is also
-red on the base, and a listed test that passes must be removed from it. Never
-weaken a test to please Wine, and never list a new red: fix it. The Windows CI
-stays the authority, a green under Wine is not a green on Windows. Replay some
-files, or the whole suite, with:
-
-```bash
-node tools/test/run-ahk-wine-suite.cjs --files=<list> --report=<json>
-node tools/test/run-ahk-wine-suite.cjs --all --budget=3600
-```
+What each long gate runs (`ahk-parse`, `ahk-suite`, `ahk-e2e`, `site`, `rename-drill`), what it leaves to CI and
+how to replay it alone: [references/long-gates.md](references/long-gates.md). Never weaken a test to please
+Wine, and never list a new red in its ledger: fix it.
 
 A red that looks random: [references/unstable-tests.md](references/unstable-tests.md).
 
@@ -152,17 +138,19 @@ Guard every source-scanning test with `Assert(Body != "", …)` for this reason.
 
 ## 3. The file-to-gate map, and why each pairing exists
 
-| You touched                                 | Gate that catches it                      | Why it is not obvious                                                                   |
-| ------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| any `.ahk`                                  | `test:ahk-encoding`                       | a lost BOM or a stray CRLF breaks the parser in ways the error message does not explain |
-| `windows/**.ahk`                            | AHK `run_all.ahk`                         | the unit + meta suite                                                                   |
-| `windows/**.ahk` outside `tests/`           | AHK `tests/e2e/run_e2e.ahk`               | behavior, not just structure                                                            |
-| an `ADAPTER_*` map, `_shared/core/ports/**` | **`test:js`**                             | port compliance runs ONLY in the JS gate                                                |
-| `_shared/**`, any shared constant           | **`test:js`** (+ `test:hs`, `test:linux`) | single-source and cross-driver parity checks                                            |
-| `locales/**`, any user-facing string        | **`test:js`**                             | the translations audit                                                                  |
-| `macos/**`                                  | `test:hs`                                 | —                                                                                       |
-| `linux/**`                                  | `test:linux`                              | —                                                                                       |
-| section banners, anything                   | `lint:conventions:strict`                 | already enforced by the pre-commit hook                                                 |
+| You touched                                | Gate that catches it                      | Why it is not obvious                                                                   |
+| ------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| any `.ahk`                                 | `test:ahk-encoding`                       | a lost BOM or a stray CRLF breaks the parser in ways the error message does not explain |
+| `windows/**.ahk`                           | AHK `run_all.ahk`                         | the unit + meta suite                                                                   |
+| `windows/**.ahk` outside `tests/`          | AHK `tests/e2e/run_e2e.ahk`               | behavior, not just structure                                                            |
+| an `ADAPTER_*` map, `common/core/ports/**` | **`test:js`**                             | port compliance runs ONLY in the JS gate                                                |
+| `common/**`, any shared constant           | **`test:js`** (+ `test:hs`, `test:linux`) | single-source and cross-driver parity checks                                            |
+| `locales/**`, any user-facing string       | **`test:js`**                             | the translations audit                                                                  |
+| `macos/**`                                 | `test:hs`                                 | —                                                                                       |
+| `linux/**`                                 | `test:linux`                              | —                                                                                       |
+| a page, or data the site reads             | `test:site`                               | a view that leaves the site makes its geometry list stale                               |
+| `manifest/**`, `tools/maintainer/**`       | `test:rename-drill:linux`                 | the gates of the renamed tree run nowhere else before the push                          |
+| section banners, anything                  | `lint:conventions:strict`                 | already enforced by the pre-commit hook                                                 |
 
 **The row that has actually bitten us:** adding one name to an `ADAPTER_*`
 contract map left the AHK suite at a full 3380/3380 green while the

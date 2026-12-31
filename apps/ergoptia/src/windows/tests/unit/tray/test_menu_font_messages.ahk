@@ -228,6 +228,18 @@ _MWF_SetColours(Indexes, Values) {
 	AssertTrue(DllCall("SetSysColors", "int", Count, "ptr", Which, "ptr", What), "setup: the system colors are set")
 }
 
+; The same font drawn without smoothing: a host that smooths may leave a small sign
+; no pixel in its full color, and a color is then told by none of them.
+_MWF_Unsmoothed(Font) {
+	static LOGFONT_SIZE := 92, QUALITY := 26, NONANTIALIASED_QUALITY := 3
+	LogFont := Buffer(LOGFONT_SIZE, 0)
+	AssertEqual(LOGFONT_SIZE, DllCall("gdi32\GetObjectW", "ptr", Font, "int", LOGFONT_SIZE, "ptr", LogFont), "setup: the font is read")
+	NumPut("uchar", NONANTIALIASED_QUALITY, LogFont, QUALITY)
+	Unsmoothed := DllCall("gdi32\CreateFontIndirectW", "ptr", LogFont, "ptr")
+	AssertTrue(Unsmoothed, "setup: the font is drawn unsmoothed")
+	return Unsmoothed
+}
+
 ; Without visual styles the row is painted with the system's menu colors.
 _MWF_ClassicColours(Tokens) {
 	global _TrayMenuFont
@@ -240,7 +252,10 @@ _MWF_ClassicColours(Tokens) {
 	_TrayMenuFont_ReleaseTheme()
 	_TrayMenuFont.ThemeOpened := true, _TrayMenuFont.ThemeDark := TrayMenuStyle_IsDark()
 	M := _TrayMenuFont_Metrics()
+	Smoothed := {Font: _TrayMenuFont.Font, CheckFont: _TrayMenuFont.CheckFont}
 	try {
+		for Name, Font in Smoothed.OwnProps()
+			_TrayMenuFont.%Name% := _MWF_Unsmoothed(Font)
 		_MWF_SetColours(Indexes, Probe)
 		Rows := Map()
 		for State in [0x0, 0x1, 0x2, 0x3, 0x8]
@@ -253,7 +268,14 @@ _MWF_ClassicColours(Tokens) {
 		AssertEqual(0, _MWF_CountColour(Rows[0], _MWF_Rgb(Probe[2]), 0, M.Gutter), "an unchecked gutter is empty")
 		AssertTrue(_MWF_CountColour(Rows[0x8], _MWF_Rgb(Probe[2]), 0, M.Gutter) > 0,
 			"the classic check mark is drawn in the text color")
-	} finally _MWF_SetColours(Indexes, Saved)
+	} finally {
+		_MWF_SetColours(Indexes, Saved)
+		for Name, Font in Smoothed.OwnProps()
+			if _TrayMenuFont.%Name% != Font {
+				DllCall("gdi32\DeleteObject", "ptr", _TrayMenuFont.%Name%)
+				_TrayMenuFont.%Name% := Font
+			}
+	}
 }
 Test("tray menu font: without visual styles the system colors paint the row (font-paint)",
 	(*) => _TMFS_With(_MWF_ClassicColours))

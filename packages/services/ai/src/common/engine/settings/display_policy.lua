@@ -1,4 +1,4 @@
---- _shared/ai/engine/settings/display_policy.lua
+--- common/ai/engine/settings/display_policy.lua
 
 --- ==============================================================================
 --- MODULE: Prediction Display Polarity

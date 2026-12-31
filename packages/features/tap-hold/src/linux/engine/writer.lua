@@ -65,7 +65,7 @@ local MAX_THRESHOLD_SECONDS = require("core.timing.engine.timings").ms("tap_hold
 -- only ever written when the user sets it: no key ships one.
 local OWNED_KEY_FIELDS = { "tap_action", "hold_modifier", "hold_layer", "enabled", ConfigKeys.LEAF.TIME_ACTIVATION_SECONDS }
 
--- The macOS-only hold of the shared file (_shared/tap_hold/data/SCHEMA.md): a hold
+-- The macOS-only hold of the shared file (common/tap_hold/data/SCHEMA.md): a hold
 -- chosen here replaces it, so every driver holds what the user just chose.
 local FOREIGN_HOLD_FIELD = "hold_action"
 
@@ -408,7 +408,7 @@ local function retired_delays()
 end
 
 --- Brings a decoded document to the current file version in place (see
---- _shared/tap_hold/data/migrations.toml): the per-key delays earlier builds shipped
+--- common/tap_hold/data/migrations.toml): the per-key delays earlier builds shipped
 --- are removed once and the stamp is set, so every write publishes a stamped
 --- file and every delay it keeps is the user's own. A current document is
 --- untouched. A file saved by a newer build, or with an unreadable stamp, is

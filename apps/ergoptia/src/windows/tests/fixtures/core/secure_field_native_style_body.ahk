@@ -29,7 +29,7 @@ _SFS_Main(Mode) {
 	global SFD_FIELD_CACHE, SFD_FIELD_CACHE_TTL_MS, _SFS_DiagnosticErrors
 	Window := 0, HookStopped := false
 	try {
-		Window := Gui(, "Ergopti owned native secure-field style probe")
+		Window := Gui(, "App-owned native secure-field style probe")
 		Receiver := Window.AddEdit("w320", "non_sensitive_probe")
 		Window.Show("w360 h100")
 		WinActivate("ahk_id " . Window.Hwnd)

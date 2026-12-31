@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: RS256 Signer Corpus (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/crypto/rs256_vectors.json through the CNG signer:
+; Replays common/tests/corpus/crypto/rs256_vectors.json through the CNG signer:
 ; SHA-256 digests, RSASSA-PKCS1-v1_5 signatures made by an independent
 ; implementation under PKCS#8 and PKCS#1 test keys of 2048 and 3072 bits, and the
 ; keys refused with their reasons. macOS and Linux replay the same corpus through

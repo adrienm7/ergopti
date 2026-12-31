@@ -5,7 +5,8 @@
 		"OwnedProgramCompatibility.c",
 		"OwnedVHDReportSocketIdentity.c",
 		"LoopbackListenerCompatibility.c",
-		"OwnedSuspendedImageCompatibility.c"
+		"OwnedSuspendedImageCompatibility.c",
+		"StopSignalCompatibility.c"
 	],
 	"macOnlySources": {
 		"ScreenVisionCaptureKit.swift": "ScreenCaptureKit window capture",

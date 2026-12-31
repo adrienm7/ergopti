@@ -41,7 +41,10 @@ public class Bench {
 	private static final int WARM = 6,
 		ROUNDS = 6,
 		SHOWS = 60,
-		COLD = 5;
+		COLD = 5,
+		TURNS = 3;
+	/** The share of a memory by which its turns may differ. */
+	private static final double UNSTEADY = .01;
 	private static final long LOAD_MS = 30000;
 	private static final double MILLION = 1e6;
 	/** Ordinary French, with a mistake, a capital, a hotstring beginning and a word of the other language. */
@@ -373,6 +376,7 @@ public class Bench {
 		}
 		memory();
 		carried();
+		counted(keys);
 		print();
 		followsTheApplication();
 		preparesAgain();
@@ -453,6 +457,37 @@ public class Bench {
 		return all.toString();
 	}
 
+	/** What the typing statistics add to a key: the same text without them, then with them and their speed in the bar. */
+	private void counted(Map<String, float[]> keys) throws Exception {
+		create();
+		show(" (new view)");
+		words();
+		view = (KeyboardView) frame.getChildAt(1);
+		view.shift = 0;
+		// In turns: the processor and the memory change while the bench runs.
+		for (int i = 0; i < WARM + 2 * ROUNDS; i++) {
+			boolean on = i % 2 > 0;
+			Store.prefs(service).edit().putBoolean(Stats.ON, on).putBoolean(Stats.BAR, on).commit();
+			Shadows.shadowOf(Looper.getMainLooper()).idle();
+			String name = on ? "20 key, counted" : "20 key, not counted";
+			for (String letter : TEXT.split("")) {
+				float[] at = keys.get(letter);
+				long bytes = bytes(),
+					t = System.nanoTime();
+				touch(MotionEvent.ACTION_DOWN, at[0], at[1]);
+				touch(MotionEvent.ACTION_UP, at[0], at[1]);
+				told();
+				long end = System.nanoTime(),
+					made = bytes() - bytes;
+				draw.run();
+				if (i < WARM) continue;
+				add(name, "ms", (end - t) / MILLION);
+				add(name + ".bytes", "B", made);
+			}
+		}
+		if (Stats.sum(service, 1, System.currentTimeMillis()).keys == 0) throw new AssertionError("no key was counted");
+	}
+
 	/** One move of the finger that carries a floating keyboard: a phone has 8 ms for its frame, most of it not ours. */
 	private void carried() throws Exception {
 		Store.prefs(service)
@@ -497,20 +532,53 @@ public class Bench {
 		}
 	}
 
-	/** What stays in memory for the words and for the hotstrings. */
+	/** Something the keyboard holds, made anew at each turn. */
+	private interface Held {
+		Object make() throws Exception;
+	}
+
+	/**
+	 * What something keeps in memory: what Java takes back once it is dropped. What was there before says less: remains of
+	 * the keyboards made earlier leave in the meantime, and the same code cost 20 KB more or less.
+	 */
+	private void kept(String name, Held held) throws Exception {
+		long least = Long.MAX_VALUE,
+			most = 0;
+		for (int i = 0; i < TURNS; i++) {
+			Object[] one = { held.make() };
+			long with = used();
+			if (one[0] == null) throw new IllegalStateException(name + ": nothing was made");
+			one[0] = null;
+			long bytes = with - used();
+			least = Math.min(least, bytes);
+			most = Math.max(most, bytes);
+			add(name, "B", bytes);
+		}
+		// A budget held by such a measure would pass or fail by chance.
+		if (most - least > most * UNSTEADY) throw new IllegalStateException(
+			name + ": the measure is not steady, from " + least + " to " + most + " bytes"
+		);
+	}
+
+	/** What stays in memory for the learned words, for the dictionaries and for the hotstrings. */
 	private void memory() throws Exception {
-		java.util.concurrent.Future<Learned> learned = Learned.reading(service);
-		Store.waited(learned);
-		used();
-		long before = used();
-		final Predictor[] p = { new Predictor(service) };
-		p[0].load(learned, () -> {});
-		while (!p[0].ready()) Thread.sleep(5);
-		add("memory: dictionaries", "B", used() - before);
-		before = used();
-		Hotstrings[] h = { Store.hotstrings(service) };
-		add("memory: hotstrings", "B", used() - before);
-		if (p[0] == null || h[0] == null) throw new IllegalStateException();
+		kept("memory: learned words", () -> {
+			Learned l = Store.waited(Learned.reading(service));
+			// The dictionaries ask for them, and some of what answers stays.
+			l.memory();
+			return l;
+		});
+		final java.util.concurrent.Future<Learned> learned = Learned.reading(service);
+		Store.waited(learned).memory();
+		kept("memory: dictionaries", () -> {
+			Predictor p = new Predictor(service);
+			p.load(learned, () -> {});
+			while (!p.ready()) Thread.sleep(5);
+			// The thread that read them holds what it read until it ends.
+			for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
+			return p;
+		});
+		kept("memory: hotstrings", () -> Store.hotstrings(service));
 	}
 
 	private void print() throws Exception {

@@ -5,7 +5,7 @@
  * MODULE: Shared Literal Inventory Ratchet (Rule A)
  * DESCRIPTION:
  * Holds the hand-typed values the drivers declare instead of reading them
- * from _shared (durations, sizes and limits, colours, file and enum names,
+ * from common (durations, sizes and limits, colors, file and enum names,
  * bare timer delays) and the Lua logic macOS and Linux both carry, to the
  * named ledger shared-literal-inventory-ledger.json (docs/design/
  * structure-plan.md, Rule A). The measurement is
@@ -32,12 +32,12 @@ const LEDGER_FILE = path.join(__dirname, 'shared-literal-inventory-ledger.json')
 
 // Sections held empty for good: no ledger update or structure step may fill
 // them. A Lua function the macOS and Linux drivers both carry lives once in
-// _shared (maintainer decision of 2026-12-07, docs/memory/maintainer-decisions.md).
+// common (maintainer decision of 2026-12-07, docs/memory/maintainer-decisions.md).
 const EMPTY_FOREVER = ['macos+linux.lua_function'];
 
 const SECTION_REASONS = {
 	cross_driver_names:
-		'A constant name two or three drivers each declare, measured when Rule A was written; it moves to _shared once.',
+		'A constant name two or three drivers each declare, measured when Rule A was written; it moves to common once.',
 	cross_driver_divergent:
 		'A constant name the drivers declare with different values, measured when Rule A was written; reconcile it, then share it.'
 };
@@ -46,7 +46,7 @@ const SECTION_REASONS = {
 function reasonOf(section) {
 	if (SECTION_REASONS[section]) return SECTION_REASONS[section];
 	const [tree, kind] = section.split('.');
-	return `A hand-typed ${kind} the ${tree} tree declares instead of reading it from _shared, measured when Rule A was written.`;
+	return `A hand-typed ${kind} the ${tree} tree declares instead of reading it from common, measured when Rule A was written.`;
 }
 
 /**
@@ -141,7 +141,7 @@ function main() {
 		assert.deepEqual(ledger[section]?.entries, [], `${section} must stay in the ledger, empty`);
 		for (const entry of found[section] || []) {
 			console.error(
-				`\x1b[31m[ERROR] ${section}: ${entry.id} (${entry.where}): a Lua function both Lua drivers carry belongs in _shared (node tools/audit/shared-literal-inventory.cjs --write lists it).\x1b[0m`
+				`\x1b[31m[ERROR] ${section}: ${entry.id} (${entry.where}): a Lua function both Lua drivers carry belongs in common (node tools/audit/shared-literal-inventory.cjs --write lists it).\x1b[0m`
 			);
 			process.exitCode = 1;
 		}

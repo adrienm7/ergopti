@@ -10,6 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
 #Include %A_ScriptDir%/support/layer_vocabulary.ahk
 #Include %A_ScriptDir%/support/log_capture.ahk
 #Include %A_ScriptDir%/support/platform_child.ahk
@@ -62,11 +63,14 @@ _CWAL_DisarmStopsItsTimers() {
 		_CWAO_ArmWith([], Map("pointer_motion", 1), 3600)
 		AssertTrue(RegExMatch(CapsWordAutoOff.LastPointer, "^-?\d+,-?\d+$"), "the pointer's place is known from the start")
 		Before := CapsWordAutoOff.Generation, Spies := _CWAL_SpyTimers()
-		for , Spy in Spies
-			SetTimer(Spy, 20)
-		AssertFalse(CapsWordAutoOffDisarm(Before - 1), "an older activation disarms nothing")
-		AssertTrue(CapsWordAutoOff.Armed is Map && CapsWordAutoOff.IdleRunning)
-		AssertTrue(CapsWordAutoOffDisarm() > Before, "each activation is newer than the last")
+		TestTimersHeld(ArmThenDisarm)
+		ArmThenDisarm() {
+			for , Spy in Spies
+				SetTimer(Spy, 20)
+			AssertFalse(CapsWordAutoOffDisarm(Before - 1), "an older activation disarms nothing")
+			AssertTrue(CapsWordAutoOff.Armed is Map && CapsWordAutoOff.IdleRunning)
+			AssertTrue(CapsWordAutoOffDisarm() > Before, "each activation is newer than the last")
+		}
 		_CWAL_LetTimersRun()
 		for Name, Spy in Spies
 			AssertEqual(0, Spy.Calls, "the " . Name . " timer is stopped")

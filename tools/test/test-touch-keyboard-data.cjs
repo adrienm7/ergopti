@@ -78,7 +78,8 @@ for (const file of [
 	'hotstrings',
 	'emoji',
 	'mail',
-	'gestures'
+	'gestures',
+	'statistics'
 ])
 	for (const [name, value] of Object.entries(JSON.parse(data(`${file}.json`)))) {
 		if (!Array.isArray(value) || value[0]?.id === undefined) continue;
@@ -118,6 +119,15 @@ for (const theme of ready) {
 		assert.ok(contrastOf(theme.ink, theme[on]) >= least.text, `${named}, ink on ${on}`);
 	assert.ok(contrastOf(theme.accent, theme.key) >= least.sign, `${named}, accent`);
 }
+
+/** Each period of the statistics is longer than the one before, and the last one says how long a day is kept. */
+const { periods } = JSON.parse(data('statistics.json'));
+periods.forEach(({ days: length, name }, i) =>
+	assert.ok(
+		Number.isInteger(length) && length > (periods[i - 1]?.days ?? 0),
+		`statistics.json: « ${name} » is no longer than the period before it`
+	)
+);
 
 /** A name iOS skips must be the one of an action, or iOS would offer a key that does nothing. */
 const { actions, androidOnly } = JSON.parse(data('arrangements.json'));
@@ -171,6 +181,7 @@ assert.equal(settings.size, rows.filter(({ id }) => id).length, 'a setting is de
 const lists = {
 	choices,
 	look: JSON.parse(data('look.json')),
+	themes: JSON.parse(data('themes.json')),
 	clipboard
 };
 /** The groups of signs that wrap a selection: one switch for each group of the computers, on where theirs is. */
@@ -188,12 +199,15 @@ assert.deepEqual(
 	wraps,
 	'pages.json: the signs around a selection follow wrap_symbols.json'
 );
-const TYPES = { switch: 'boolean', slider: 'number' };
+const TYPES = { switch: 'boolean', slider: 'number', color: 'string' };
 for (const row of rows) {
 	if (row.type === 'slot') continue;
 	if (row.type === 'choice') {
-		const [file, name] = row.choices.split('.');
-		const ids = lists[file][name].map(({ id, count }) => id ?? count);
+		const ids = [row.choices].flat().flatMap((list) => {
+			const [file, name] = list.split('.');
+			return lists[file][name].map(({ id, count }) => id ?? count);
+		});
+		if (row.first) ids.push('');
 		assert.ok(ids.includes(row.default), `${row.id}: « ${row.default} » is none of its choices`);
 	} else assert.equal(typeof row.default, TYPES[row.type], row.id);
 	if (row.follows) assert.ok(settings.has(row.follows), `${row.id}: no setting ${row.follows}`);

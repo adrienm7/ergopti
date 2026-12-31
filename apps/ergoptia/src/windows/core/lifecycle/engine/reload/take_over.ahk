@@ -131,11 +131,18 @@ ReloadTakeOver_BindExempt(Name, Callback, Level, Criterion, HotkeyFn := Hotkey,
 	ReloadTakeOver_OwnKeys(() => Bind(Callback, Exempt), State)
 }
 
-; Asks the previous driver for its place, once. Returns when this one may start.
+; Asks the previous driver for its place. Returns when this one may start. A step may
+; survive a question that fails, as a guarded write does: the boot prepares again then,
+; or no later call could take over and this driver would stay beside the previous one.
 _ReloadTakeOver_Ask(Reason, State) {
 	State["reason"] := Reason
-	if IsObject(State["ask"])
-		State["ask"].Call(Reason)
+	if !IsObject(State["ask"])
+		return
+	try State["ask"].Call(Reason)
+	catch as Err {
+		State["stage"] := "preparing"
+		throw Err
+	}
 }
 
 /**

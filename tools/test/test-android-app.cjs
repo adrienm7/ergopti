@@ -15,6 +15,8 @@
  *    could fail.
  * 3. JaCoCo watched the keyboard's package alone: every line of the word engine
  *    counted as untested, whatever ran it.
+ * 4. A run cut by a full disk left a record JaCoCo then added to: every later report stopped
+ *    on it, until someone deleted the file by hand.
  * ==============================================================================
  */
 
@@ -35,7 +37,7 @@ const products = require('../lib/product/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
-const { byClass, ending, fallen, measured, raised, readQueue } = require(
+const { byClass, dropRecords, ending, fallen, measured, raised, readQueue } = require(
 	path.join(TOOLS, 'run-tests.cjs')
 );
 const Lint = require(path.join(TOOLS, 'lint-app.cjs'));
@@ -52,6 +54,15 @@ function checkBudgets() {
 	];
 	assert.deepEqual(Bench.over(rows(1100, 3), budgets), []);
 	assert.equal(Bench.over(rows(1101, 3), budgets).length, 1, 'more than the slack');
+	const [said] = Bench.over([{ name: 'memory', unit: 'B', median: 204800 }], {
+		slack: 10,
+		most: { memory: 102400 }
+	});
+	assert.match(
+		said,
+		/for 112\.6 KiB at most|for 110(?:\.0)? KiB at most/,
+		'the limit that is held, with its slack'
+	);
 	assert.equal(Bench.over(rows(1000, 4), budgets).length, 1, 'one question more');
 	assert.equal(Bench.over(rows(1000, 3).slice(1), budgets).length, 1, 'nothing measured it');
 	assert.deepEqual(Bench.tightened(rows(1050, 2), budgets).most, { memory: 1000, questions: 2 });
@@ -354,9 +365,11 @@ function checkCoverage() {
 	]);
 	checkFloor(csv);
 	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
-	const watched = /OURS = '([^']+)'/.exec(runner)[1].split(':');
-	const engine = repoPaths.abs('dictionary.package', 'src', 'android', 'engine');
-	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), engine])
+	const watched = /OURS =\s*'([^']+)'/.exec(runner)[1].split(':');
+	const engines = ['dictionary.package', 'tap_hold.package', 'shortcuts', 'workflows'].map((id) =>
+		repoPaths.abs(id, 'src', 'android', 'engine')
+	);
+	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), ...engines])
 		for (const file of fs.readdirSync(folder)) {
 			const [, name] = /^package ([\w.]+);/m.exec(fs.readFileSync(path.join(folder, file), 'utf8'));
 			assert.ok(watched.includes(`${name}.*`), `${file}: JaCoCo watches ${name}`);
@@ -410,7 +423,26 @@ function checkQueue() {
 	}
 }
 
+/** A run reads its own records alone, and deletes nothing else. */
+function checkRecords() {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-android-records-'));
+	try {
+		const kept = ['coverage.csv', 'coverage-notes.exec', 'raw.apk'];
+		const records = ['coverage-engine.exec', 'coverage-suites-1.exec', 'coverage-suites-12.exec'];
+		for (const name of [...kept, ...records]) fs.writeFileSync(path.join(folder, name), 'cut');
+		dropRecords(folder);
+		assert.deepEqual(fs.readdirSync(folder).sort(), kept.sort());
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
+	const body = runner.slice(runner.indexOf('async function runSuites('));
+	const dropped = body.indexOf('dropRecords(OUT)');
+	assert.ok(dropped > 0 && dropped < body.indexOf('beside('), 'dropped before a suite writes one');
+}
+
 checkCoverage();
+checkRecords();
 checkQueue();
 checkScope();
 checkPlan();

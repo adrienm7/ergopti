@@ -14,9 +14,9 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/updater/data/"
+local SHARED = helpers.driver_root() .. "/../common/updater/data/"
 
-local PLATFORM_VECTORS = helpers.driver_root() .. "/../_shared/tests/corpus/updater/platform_pick_vectors.json"
+local PLATFORM_VECTORS = helpers.driver_root() .. "/../common/tests/corpus/updater/platform_pick_vectors.json"
 
 local function read_json(name)
 	local handle = assert(io.open(SHARED .. name, "rb"))

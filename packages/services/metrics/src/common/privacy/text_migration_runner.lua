@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/text_migration_runner.lua
+--- common/metrics/engine/privacy/text_migration_runner.lua
 
 --- ==============================================================================
 --- MODULE: Typed-Text Migration Runner (shared)

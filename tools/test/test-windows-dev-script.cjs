@@ -27,7 +27,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = path.join(ROOT, 'tools/dev/run-app/run-windows-dev.ps1');
 const IDENTIFIERS = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
 		'utf8'
 	)
 );
@@ -41,7 +41,7 @@ function check(name, body) {
 }
 
 check('reads the developer variable from the shared identifiers', () => {
-	assert.match(source, /_shared\\core\\text\\data\\identifiers\.json/);
+	assert.match(source, /common\\core\\text\\data\\identifiers\.json/);
 	assert.match(source, /\$Identifiers\.dev_source\.environment/);
 	assert.ok(
 		!source.includes(IDENTIFIERS.dev_source.environment),

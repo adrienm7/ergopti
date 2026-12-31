@@ -44,7 +44,7 @@ _CNR_Config(Proxy := "", Bypass := "", PacUrl := "") {
 }
 
 _CNR_FeedFixture() {
-	return FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\updater\releases_feed.atom", "UTF-8")
+	return FileRead(A_ScriptDir . "\..\..\common\tests\corpus\updater\releases_feed.atom", "UTF-8")
 }
 
 _CNR_InstallChangelog() {

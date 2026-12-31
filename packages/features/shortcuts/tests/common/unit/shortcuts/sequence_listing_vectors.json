@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"description": "Cross-driver vectors of the shortcut sequence listing (ADR 013): what a window that draws the double taps, sequences and releases reads from each driver (_shared/shortcuts/engine/sequences/listing.lua on macOS and Linux, listing.ahk on Windows). A binding is [trigger, action, scope?, apps?]. An expected row lists what is set: count (0 when absent), steps (modifiers are the driver's own ids, one list per driver; physical is false when absent), refused (false when absent), other, scope (\"all\" when absent), apps. A row is enabled exactly when the case runs and it is not refused. \"refused_on\" names the reason of one driver.",
+	"description": "Cross-driver vectors of the shortcut sequence listing (ADR 013): what a window that draws the double taps, sequences and releases reads from each driver (common/shortcuts/engine/sequences/listing.lua on macOS and Linux, listing.ahk on Windows). A binding is [trigger, action, scope?, apps?]. An expected row lists what is set: count (0 when absent), steps (modifiers are the driver's own ids, one list per driver; physical is false when absent), refused (false when absent), other, scope (\"all\" when absent), apps. A row is enabled exactly when the case runs and it is not refused. \"refused_on\" names the reason of one driver.",
 	"cases": [
 		{
 			"id": "every kind of trigger, as it is pressed",

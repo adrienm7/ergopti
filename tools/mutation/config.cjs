@@ -17,8 +17,8 @@
  *    test that came later.
  * 3. Code left out of the measure is named with its reason too: a score never
  *    grows because a file silently left it.
- * 4. An equivalent's file may hold a « * » for a folder whose name a rename changes,
- *    as the excluded files do: it must name exactly one file.
+ * 4. The « file » of an equivalent may write « * » for a folder that bears the
+ *    product's name, as long as it still names exactly one file.
  * 5. The files live together in the modules folder beside this one rather than at each
  *    module root: a driver folder is shipped to users as it stands.
  * ==============================================================================
@@ -44,7 +44,9 @@ function onlyKeys(value, keys, where) {
 
 /** Compiles some globs into one predicate; a plain path is compared, a hundred times quicker. */
 function anyOf(globs) {
-	const plain = new Set(globs.filter((glob) => !WILDCARD.test(glob)));
+	const { normalize } = path.posix;
+	// `a//b` and `a/./b` spell no path git lists: they stay patterns, which match `a/b`.
+	const plain = new Set(globs.filter((glob) => !WILDCARD.test(glob) && normalize(glob) === glob));
 	const wild = globs.filter((glob) => !plain.has(glob));
 	return (file) => plain.has(file) || wild.some((glob) => path.posix.matchesGlob(file, glob));
 }
@@ -58,24 +60,19 @@ function matcher(globs, where) {
 	return (file) => included(file) && !excluded(file);
 }
 
+/** The one file an entry names: « * » may stand for a folder whose name is the product's. */
+function oneFile(file, at) {
+	const place = expand(file);
+	if (!place.includes('*')) return place;
+	const found = fs.globSync(place, { cwd: REPO_ROOT }).map((name) => name.replaceAll('\\', '/'));
+	if (found.length !== 1) throw new Error(`${at}: "${file}" names ${found.length} files, not one`);
+	return found[0];
+}
+
 /** Refuses a reason too short to be one. */
 function explained({ reason }, at) {
 	if (typeof reason !== 'string') throw new Error(`${at}: "reason" is required`);
 	if (reason.length < MIN_REASON) throw new Error(`${at}: the reason explains nothing`);
-}
-
-/**
- * The one file an equivalent names; a « * » in it that leads to none or to several is refused.
- * @param {string} file The path, with its `{id}` templates.
- * @param {string} at Where it is written, for the refusal.
- * @returns {string} The repository-relative path.
- */
-function oneFile(file, at) {
-	const place = expand(file);
-	if (!place.includes('*')) return place;
-	const found = fs.globSync(place, { cwd: REPO_ROOT });
-	if (found.length !== 1) throw new Error(`${at}: "file" names ${found.length} files, not one`);
-	return found[0].split(path.sep).join(path.posix.sep);
 }
 
 /**

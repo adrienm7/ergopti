@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The llm_prompt_prediction action takes an llm_prompt parameter:
 --- "<profile_id>" or "<profile_id>|<count>". This replays
---- _shared/tests/corpus/action_parameters/llm_prompt_vectors.json, which the
+--- common/tests/corpus/action_parameters/llm_prompt_vectors.json, which the
 --- Linux and Windows suites and the picker page replay too, through the real
 --- gesture validator, and checks the native prompt lists the AI menu's prompts.
 ---

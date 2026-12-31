@@ -284,12 +284,12 @@ local function switch_after_install(backend, select_runtime, switch)
 end
 
 --- Labels a local backend row, flagging a runtime that is not installed yet.
---- Stat-only, so building the menu never spawns a process.
 --- @param base string Row label.
 --- @param backend string Backend identifier.
+--- @param ai_off boolean True while the AI is off: only files are looked for.
 --- @return string label
-local function runtime_row_label(base, backend)
-	if runtime_install_offer.is_installed(backend) then return base end
+local function runtime_row_label(base, backend, ai_off)
+	if runtime_install_offer.is_installed(backend, ai_off) then return base end
 	return base .. " (" .. i18n.get("menu.llm.backend_runtime_missing") .. ")"
 end
 
@@ -527,6 +527,7 @@ function M.build(ctx)
 	end
 
 	local rows = {}
+	local ai_off = state.llm_enabled == false
 
 
 	-- =====================================================
@@ -539,7 +540,7 @@ function M.build(ctx)
 	if not is_apple_silicon() then
 		mlx_label = mlx_label .. " (" .. i18n.get("menu.llm.backend_mlx_unsupported") .. ")"
 	else
-		mlx_label = runtime_row_label(mlx_label, "mlx")
+		mlx_label = runtime_row_label(mlx_label, "mlx", ai_off)
 	end
 	table.insert(rows, {
 		label    = mlx_label,
@@ -598,7 +599,7 @@ function M.build(ctx)
 	-- =====================================================
 
 	table.insert(rows, {
-		label    = runtime_row_label(BackendLabels.option("ollama"), "ollama"),
+		label    = runtime_row_label(BackendLabels.option("ollama"), "ollama", ai_off),
 		checked  = (state.llm_backend == "ollama"),
 		disabled = paused or nil,
 		action       = not paused and function()

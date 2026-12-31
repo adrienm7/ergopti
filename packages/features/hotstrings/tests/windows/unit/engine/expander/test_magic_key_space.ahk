@@ -7,11 +7,13 @@
 ; (hotstrings/engine/expander/magic_key_space.ahk) through the watcher's real
 ; character callback and the hotstring dispatcher. A small screen applies every key
 ; and every recorded burst, so each case checks what the application shows. The
-; shared cases (automatic_space_vectors.json) are the ones macOS, Linux and the phone
+; shared cases (automatic_space.cases.json) are the ones macOS, Linux and the phone
 ; keyboard replay.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+
+#Include %A_ScriptDir%/support/core/timers_due.ahk
 
 ; The application's text: what the keys and the recorded bursts left on it.
 class _MagicSpaceScreen {
@@ -246,7 +248,7 @@ TestMagicKeySpace_NextSign() {
 	_MagicSpaceWith(Paused)
 	AssertEqual("Fin,", _MagicSpaceTyped("fin★,"), "nor does a final hotstring")
 }
-Test("(magic-key-space) a sign of the word takes it back", TestMagicKeySpace_NextSign)
+Test("(magic-key-space) a sign of the word takes it back", TestTimersHeld.Bind(TestMagicKeySpace_NextSign))
 
 TestMagicKeySpace_ExpiredWinner() {
 	Check(Screen) {
@@ -478,7 +480,7 @@ _MagicSpaceReplay(Shared) {
 
 TestMagicKeySpace_SharedCases() {
 	global _SharedDir
-	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\automatic_space_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\automatic_space.cases.json", "UTF-8"))
 	LeftOut := Map("suggestion", 0, "field", 0, "after", 0)
 	Replayed := 0
 	for Vector in Corpus["vectors"] {

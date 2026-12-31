@@ -31,7 +31,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ACTIONS = appPath('macos', 'gestures', 'engine', 'actions.lua');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 const src = fs.readFileSync(ACTIONS, 'utf8');
 const sg = [...src.matchAll(/\bsg\(\s*"([\w.]+)"/g)].map((m) => m[1]);

@@ -533,7 +533,7 @@ enum ManagedBootstrapDownload {
 	}
 
 	static func bundledPolicy() -> Data? {
-		let path = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/apps/ergoptia/src/_shared/core/network/data/proxy_policy.json")
+		let path = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/apps/ergoptia/src/common/core/network/data/proxy_policy.json")
 		return try? Data(contentsOf: path)
 	}
 

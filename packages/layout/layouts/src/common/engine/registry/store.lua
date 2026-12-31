@@ -1,4 +1,4 @@
---- _shared/layouts/engine/registry/store.lua
+--- common/layouts/engine/registry/store.lua
 
 --- ==============================================================================
 --- MODULE: Layout Registry Store (Shared)

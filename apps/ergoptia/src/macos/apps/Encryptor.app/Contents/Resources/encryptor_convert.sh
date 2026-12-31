@@ -2,7 +2,7 @@
 # apps/Encryptor.app/Contents/Resources/encryptor_convert.sh
 #
 # Runs one Encryptor conversion: the authenticated container of
-# _shared/apps/data/encryptor/format.json (docs/security/encryptor_format.md),
+# common/apps/data/encryptor/format.json (docs/security/encryptor_format.md),
 # built around OpenSSL AES-256-CBC (PBKDF2-HMAC-SHA256, 600000 iterations).
 #
 # Usage: encryptor_convert.sh encrypt|decrypt INPUT OUTPUT PASSWORD_FILE

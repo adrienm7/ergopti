@@ -230,6 +230,66 @@ test('the report names no more than ten tests', { skip }, () => {
 	assert.deepEqual(report().survivors[0].tests, tests.slice(0, 10));
 });
 
+test('a kill says which test made it, and the report keeps it', { skip }, () => {
+	const killer = { file: 't.py', test: 'one is one' };
+	shop.scenario({
+		verdicts: { [NUMBER]: { killer }, [EQUALS]: { state: 'survived' } }
+	});
+	const { said } = run();
+	const named = said.split('\n').filter((line) => line.startsWith('KILLED'));
+	assert.deepEqual(named, ['KILLED    a.lua:1 number by t.py « one is one »']);
+	const { killed } = report();
+	assert.deepEqual(
+		killed.map((mutant) => [mutant.replacement, mutant.killer]),
+		[['2', killer]]
+	);
+});
+
+test('an AutoHotkey kill without a test is counted, and judged again when asked', { skip }, () => {
+	const killer = { file: 't.py', test: 'one is one' };
+	const verdicts = { [NUMBER]: { killer }, [EQUALS]: { killer } };
+	const unnamed = /^(\d+) kept AutoHotkey kill\(s\) name no test/m;
+	shop.scenario({ verdicts }, [{ lane: 'windows', mutate: ['a.lua'] }]);
+	assert.equal(run().said.match(unnamed)?.[1], '1');
+	run();
+	assert.equal(keys('judge').length, 3, 'the kept kills stay');
+	run('--rejudge-unnamed');
+	assert.deepEqual(keys('judge').slice(3), [RETURNED]);
+	shop.scenario({ verdicts: { ...verdicts, [RETURNED]: { killer } } }, [
+		{ lane: 'windows', mutate: ['a.lua'] }
+	]);
+	assert.doesNotMatch(run().said, unnamed);
+	shop.scenario();
+	assert.doesNotMatch(run().said, unnamed, 'the other lanes name no test');
+});
+
+test('the kept kills in doubt are judged again when asked, and no other', { skip }, () => {
+	const answers = {
+		tests: ['t.py', 'u.py'],
+		verdicts: {
+			[NUMBER]: { tests: ['t.py'] },
+			[EQUALS]: { tests: ['u.py'] },
+			[RETURNED]: { state: 'timeout', tests: ['u.py'] }
+		}
+	};
+	const alleged = /^(\d+) kept kill\(s\) come from one failure no second run confirmed/m;
+	// A tool that confirmed nothing, then this one over the same cache.
+	shop.scenario(answers);
+	run();
+	shop.write('scenario.json', JSON.stringify({ ...answers, confirms: true }));
+	assert.equal(run().said.match(alleged)?.[1], '3');
+	assert.equal(keys('judge').length, 3, 'they stay while nothing is asked');
+	shop.write('unsteady.log', 't.py\r\n\nnone.py\n');
+	const { said } = run('--rejudge-doubtful=unsteady.log');
+	assert.deepEqual(keys('judge').slice(3).sort(), [NUMBER, RETURNED].sort());
+	assert.equal(said.match(alleged)?.[1], '1');
+	run('--rejudge-doubtful=unsteady.log');
+	assert.equal(keys('judge').length, 5, 'what was confirmed is not in doubt');
+	const absent = run('--rejudge-doubtful=absent.log');
+	assert.equal(absent.status, 2);
+	assert.match(absent.said, /absent\.log/);
+});
+
 test('a budget stops the judging and never passes', { skip }, () => {
 	shop.scenario({ delayMs: 1500, settle: {} });
 	const { status, said } = run('--budget=1');

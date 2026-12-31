@@ -4,7 +4,7 @@
 --- MODULE: Prediction Tooltip Port Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the TooltipRenderer port of the shared request
---- plan (_shared/ai/engine/request_plan/ports.lua): show, hide and is_visible over
+--- plan (common/ai/engine/request_plan/ports.lua): show, hide and is_visible over
 --- the prediction tooltip. The engine and the streaming handler describe what to
 --- draw as one named view; this adapter spells it out as the positional
 --- arguments tooltip.show_predictions takes, so the twelve-argument call lives

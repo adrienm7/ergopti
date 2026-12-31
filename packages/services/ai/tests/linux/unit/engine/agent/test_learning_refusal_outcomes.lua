@@ -41,7 +41,7 @@ local function with_learning(source, body)
 		world.learning = require(MODULE)
 		world.scheduler = { after = function() return { armed = true } end, cancel = function() return true end }
 		world.learning._reset_for_test({ path = path, scheduler = world.scheduler })
-		world.config = assert(Json.decode_lossless(assert(read(helpers.driver_root() .. "/../_shared/ai/data/agent.json"))))
+		world.config = assert(Json.decode_lossless(assert(read(helpers.driver_root() .. "/../common/ai/data/agent.json"))))
 		body(world)
 	end)
 	package.loaded[MODULE], package.loaded[LOGGER] = saved[1], saved[2]

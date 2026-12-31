@@ -46,12 +46,10 @@ final class Navigation {
 	static final String[] VALUES = values(new String[] { NONE, LETTER }, Gestes.IDS);
 	private static final String[] NAMES = values(new String[] { "Rien", "La lettre de la touche" }, Gestes.NAMES);
 
-	/** The actions of the gestures, without « nothing », which is there already, nor the text to type in. */
+	/** The actions of the gestures, without « nothing », which is there already. */
 	private static String[] values(String[] first, String[] actions) {
 		List<String> l = new ArrayList<String>(Arrays.asList(first));
-		for (int i = 0; i < Gestes.IDS.length; i++) if (
-			!Gestes.IDS[i].equals(Gestes.NONE) && !Gestes.IDS[i].equals(Bottom.TEXT)
-		) l.add(actions[i]);
+		for (int i = 0; i < Gestes.IDS.length; i++) if (!Gestes.IDS[i].equals(Gestes.NONE)) l.add(actions[i]);
 		return l.toArray(new String[0]);
 	}
 
@@ -97,7 +95,7 @@ final class Navigation {
 		String[] ids = after(ADVISED, VALUES);
 		for (String key : keys()) {
 			String letter = key.equals("alt_gr") ? "AltGr" : l.show(l.at(key, 0));
-			ui.choice(letter, "", KEY + key, ids, after("Conseillé : " + said(key), NAMES), ADVISED, null);
+			ActionPick.line(ui, letter, ids, after("Conseillé : " + said(key), NAMES), ADVISED, KEY + key, null);
 		}
 	}
 

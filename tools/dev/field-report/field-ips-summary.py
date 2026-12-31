@@ -25,7 +25,7 @@ import sys
 REPO_ROOT = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
-IDENTIFIERS = os.path.join(REPO_ROOT, "apps/ergoptia/src/_shared/core/text/data/identifiers.json")
+IDENTIFIERS = os.path.join(REPO_ROOT, "apps/ergoptia/src/common/core/text/data/identifiers.json")
 with open(IDENTIFIERS, encoding="utf-8") as identifiers_file:
     APP = json.load(identifiers_file)["app"]
 

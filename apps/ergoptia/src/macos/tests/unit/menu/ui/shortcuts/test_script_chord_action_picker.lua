@@ -41,7 +41,7 @@ local function open(options, body)
 			picker_parameter_fields = function(gestures, items, binding)
 				seen.fields = { gestures = gestures, items = items, binding = binding }
 				return { send_vocabulary = "v", parameter_strings = "s", prompt_choices = "p", default_count = 2,
-					vision_choices = "vc", language_choices = "lc", edit_current_label = "e" }
+					vision_choices = "vc", edit_current_label = "e" }
 			end,
 			prompt_action_parameter = function(...)
 				seen.prompts[#seen.prompts + 1] = table.pack(...)
@@ -92,7 +92,7 @@ helpers.describe("script chord picker", function()
 			helpers.assert_eq(seen.fields.items, { "items" })
 			helpers.assert_eq(seen.options, { title = "AltGr + Escape", current = "pause", items = { "items" },
 				send_vocabulary = "v", parameter_strings = "s", prompt_choices = "p", default_count = 2,
-				vision_choices = "vc", language_choices = "lc", edit_current_label = "e" })
+				vision_choices = "vc", edit_current_label = "e" })
 		end)
 		open({ prefix = false }, function(seen)
 			helpers.assert_eq(seen.options.current, "none")

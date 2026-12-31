@@ -128,6 +128,11 @@ test('a comparison or a joining after a log name is no call without brackets', (
 		assert.deepEqual(only(source, 'ahk', 'string'), ['"a" -> ""'], source);
 });
 
+test('a bracket left open assigns nothing, whatever the file starts with', () => {
+	for (const source of ['= 1\nx[', '(= 1)\nx[', 'x['])
+		assert.deepEqual(only(source, 'lua', 'assignment'), [], source);
+});
+
 test('names on lines of their own assign nothing', () => {
 	assert.deepEqual(only('x\ny\nz = 1', 'lua', 'assignment'), ['z = 1 -> do end']);
 });

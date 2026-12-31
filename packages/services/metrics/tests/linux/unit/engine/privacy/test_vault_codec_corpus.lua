@@ -10,7 +10,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
 local handle = assert(io.open(helpers.driver_root()
-	.. "/../_shared/tests/corpus/keystats/vault_vectors.json", "rb"))
+	.. "/../common/tests/corpus/keystats/vault_vectors.json", "rb"))
 local vectors = assert(Json.decode(handle:read("*a")), "the vault vectors must decode")
 handle:close()
 

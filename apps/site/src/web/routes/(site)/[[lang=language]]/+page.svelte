@@ -86,7 +86,7 @@
 				</div>
 				<p class="kind">{t(`home.tools.${id}.kind`)}</p>
 				<h3>{t(`products.${id}`)}</h3>
-				<p>{t(`home.tools.${id}.text`)}</p>
+				<p>{data.tools[id] ?? t(`home.tools.${id}.text`)}</p>
 				<a class="more" {...link(route)}>{t(`home.tools.${id}.link`)}</a>
 			</li>
 		{/each}

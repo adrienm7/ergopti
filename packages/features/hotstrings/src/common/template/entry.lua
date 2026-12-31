@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/entry.lua
+--- common/hotstrings/engine/template/entry.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Entry Admission

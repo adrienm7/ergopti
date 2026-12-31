@@ -21,6 +21,8 @@ const BESIDE = Object.freeze({
 	complete: { name: 'Complete checks', needs: ['validate'], when: COMPLETE, awaited: true },
 	// A test red in some rounds only is no fault of the commit.
 	unstable: { name: 'Unstable tests', needs: ['validate'], when: COMPLETE, awaited: false },
+	// The ledger was measured on another host than the one that compares.
+	'lua-coverage': { name: 'Lua coverage', needs: ['validate'], when: COMPLETE, awaited: false },
 	// Its red is the run's, and the next push carries it; the other systems still publish.
 	android: {
 		name: 'Android',
@@ -60,7 +62,9 @@ const CONDITIONS = Object.freeze(
  * they hold no stage of a lane, so the lookups of the pipeline leave them out.
  */
 const WORKFLOWS = Object.freeze(
-	['ci-complete.yml', 'unstable-tests.yml'].map((name) => repoPaths.rel('github.workflows', name))
+	['ci-complete.yml', 'unstable-tests.yml', 'lua-coverage.yml'].map((name) =>
+		repoPaths.rel('github.workflows', name)
+	)
 );
 
 /**

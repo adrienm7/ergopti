@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_lifecycle_observation.lua
+--- common/metrics/engine/capture/physical_lifecycle_observation.lua
 
 --- Emits dormant writer facts; no receipt grants retained history or capture.
 local M = {}

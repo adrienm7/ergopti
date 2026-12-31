@@ -46,7 +46,7 @@ The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says 
 
 The code and the hotstrings are under the MIT license, except three families of data:
 
-- The forgotten French accents (`french_autocorrection.forgotten_accents` and its `_shared` twin): CC BY-SA 4.0,
+- The forgotten French accents (`french_autocorrection.forgotten_accents` and its `common` twin): CC BY-SA 4.0,
   from [Lexique](https://www.lexique.org).
 - The Typst symbol names: Apache 2.0, from [codex](https://github.com/typst/codex).
 - The emoji codes: MIT, shared with [gemoji](https://github.com/wooorm/gemoji).
@@ -65,14 +65,14 @@ the same vectors, so the four engines hold one contract. The hotstring menus,
 the editor and the palette are views and stay in the app.
 
 The drivers still `require("hotstrings.engine.…")` and the tests still read
-the vectors from the app's shared tree: `_shared/hotstrings/engine/` is a
+the vectors from the app's shared tree: `common/hotstrings/engine/` is a
 generated mount of `src/common/` and `_generated/engine/`, and
-`_shared/tests/corpus/hotstrings/` a mount of `tests/common/unit/`; each
+`common/tests/corpus/hotstrings/` a mount of `tests/common/unit/`; each
 driver's `hotstrings/engine/` and `hotstrings/adapters/` are mounts of `src/<os>/`
 (manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files
 here, never the mount; `npm run gen` and the pre-commit hook rewrite it. The
 hotstring catalog is the nested `@ergopti/hotstrings-catalog`
-([catalog/README.md](catalog/README.md)), mounted at `_shared/hotstrings/data/`.
+([catalog/README.md](catalog/README.md)), mounted at `common/hotstrings/data/`.
 
 ## Public API
 
@@ -124,7 +124,7 @@ const undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window
   `finalResult: true` for a `final_result` entry.
 - `parseOutput(output, index.outputVocabulary)` and `toMatcherOutput(...)`:
   the drivers' output grammar (`{U+XXXX}`, `{{}`, `{}}`, `{name N}` keys,
-  line breaks as Enter), ported from `_shared/platform/input/send_input.lua`;
+  line breaks as Enter), ported from `common/platform/input/send_input.lua`;
   a catalog output that presses a key is refused (none ships).
 - Every function throws on another projection format, an unknown section, a
   missing family file or a family file that disagrees with the index.
@@ -175,8 +175,8 @@ node --test "packages/features/hotstrings/tests/web/unit/*.test.js"
 ```
 
 They check that the committed projection is what the generator writes, that
-every section keeps its manifest state, replay `output_token_vectors.json`
-through the output grammar port, and type `catalogue_regression_vectors.json`
+every section keeps its manifest state, replay `output_token.cases.json`
+through the output grammar port, and type `catalogue_regression.cases.json`
 and `family_samples.json` on the projection through hotstrings-web's own
 matcher, imported from its TypeScript sources (Node strips the types).
 
@@ -194,7 +194,7 @@ matcher, imported from its TypeScript sources (Node strips the types).
 - **Cascades and `final_result`**: hotstrings-web matches the text before the
   caret, so an output always chains with what follows, without the drivers'
   `cascade_max_arrows` bound, and a `finalResult` entry's output is matched
-  again (`final_result_vectors.json`: 6 of 10 explicit vectors pass through
+  again (`final_result.cases.json`: 6 of 10 explicit vectors pass through
   hotstrings-web; the four that fail need `final_result`).
 - **Time gates and delays** (`time_activation_seconds`, `delay`): the drivers
   fire a section only within its typing window; the browser fires at once.
@@ -206,10 +206,10 @@ matcher, imported from its TypeScript sources (Node strips the types).
 
 ## How to add…
 
-- A collision or expansion case: add it to `tests/common/unit/vectors.json`;
+- A collision or expansion case: add it to `tests/common/unit/matcher.cases.json`;
   every engine replays it.
 - A template placeholder: add it to `src/common/template/registry.lua` and a
-  case to `tests/common/unit/template_vectors.json`.
+  case to `tests/common/unit/template.cases.json`.
 - A matcher rule: change `src/common/matcher/init.lua` and pin it with a
   vector, since the Windows and browser engines must follow.
 - A hotstring the browser must type the drivers' way: nothing to do on the

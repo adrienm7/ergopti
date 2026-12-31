@@ -203,7 +203,7 @@ final class ManagedBootstrapSystemAnswerTests: XCTestCase {
 		let contents = programBundle().bundleURL.appendingPathComponent("Contents")
 		try XCTSkipIf(FileManager.default.fileExists(atPath: contents.path), "this program has its own")
 		XCTAssertNil(ManagedBootstrapDownload.bundledPolicy())
-		let shared = LuaSourceSelection.driverSubpath.replacingOccurrences(of: "/macos", with: "/_shared")
+		let shared = LuaSourceSelection.driverSubpath.replacingOccurrences(of: "/macos", with: "/common")
 		let rules = contents.appendingPathComponent("Resources/" + shared + "/core/network/data")
 		try FileManager.default.createDirectory(at: rules, withIntermediateDirectories: true)
 		defer { try? FileManager.default.removeItem(at: contents) }
@@ -217,7 +217,7 @@ private extension Data {
 	init(contentsOfShared path: String) {
 		var shared = URL(fileURLWithPath: #filePath)
 		for _ in 0..<5 { shared.deleteLastPathComponent() }
-		self = (try? Data(contentsOf: shared.appendingPathComponent("_shared/" + path))) ?? Data()
+		self = (try? Data(contentsOf: shared.appendingPathComponent("common/" + path))) ?? Data()
 	}
 }
 #endif

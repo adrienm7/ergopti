@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Configuration Backup (macOS)
 --- DESCRIPTION:
---- Binds the shared configuration backup owner (_shared/updater/engine/
+--- Binds the shared configuration backup owner (common/updater/engine/
 --- config_backup.lua, assembled by config_backup/binding.lua) to this driver: the configuration folder of
 --- settings/engine/paths.lua and file ports over the FileSystem adapter's
 --- classified reads, create-only writes and compare-and-publish. The Versions
@@ -12,7 +12,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One rule set: the extensions, the excluded folders and the names come
----    from the config_backup block of _shared/updater/data/defaults.json.
+---    from the config_backup block of common/updater/data/defaults.json.
 --- 2. A link to a folder is neither followed nor copied (it could loop); a link
 ---    to a file is copied through its target.
 --- 3. The remote API entries are configuration Windows backs up (its

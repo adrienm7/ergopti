@@ -290,7 +290,7 @@ helpers.describe("conditional publication retained admission", function()
 			package.loaded["core.fs.adapters.file_system"] = fs
 			package.loaded["keyboard.engine.runtime.config"] = nil
 			local actual = helpers.load_with_stubs("keyboard.engine.runtime.config")
-			-- A Mac on the shared runtime; Ergopti's own runtime is the product default.
+			-- A Mac on the shared runtime; the app's own runtime is the product default.
 			actual.RUNTIME_DEFAULT = "shared"
 			configured.save_user_config = actual.save_user_config
 			package.loaded["keyboard.engine.runtime.config"] = configured
@@ -556,7 +556,7 @@ helpers.describe("conditional publication retained admission", function()
 			package.loaded["core.fs.adapters.file_system"] = fs
 			package.loaded["keyboard.engine.runtime.config"] = nil
 			local actual = helpers.load_with_stubs("keyboard.engine.runtime.config")
-			-- A Mac on the shared runtime; Ergopti's own runtime is the product default.
+			-- A Mac on the shared runtime; the app's own runtime is the product default.
 			actual.RUNTIME_DEFAULT = "shared"
 			configured.save_user_config, configured.load_user_config = actual.save_user_config, actual.load_user_config
 			package.loaded["keyboard.engine.runtime.config"] = configured

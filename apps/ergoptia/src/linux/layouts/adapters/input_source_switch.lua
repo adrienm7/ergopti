@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Lists the desktop session's keyboard layouts and makes one of them active,
 --- for the automatic layout switch on a pause, a resume and a quit
---- (_shared/layouts/engine/layout/pause_switch_policy.lua decides which).
+--- (common/layouts/engine/layout/pause_switch_policy.lua decides which).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Three backends, one id per backend. GNOME (X11 or Wayland) keeps its
@@ -340,7 +340,7 @@ function M.plan(listing, id)
 				M.GNOME_SWITCH_PATH, "--method", M.GNOME_SWITCH_INTERFACE .. ".Activate", "'" .. id .. "'" },
 				expect = "(true,)",
 				missing = { markers = GNOME_MISSING_ERRORS, code = M.GNOME_EXTENSION_MISSING,
-					detail = "the Ergopti GNOME Shell extension (focus@ergopti.fr) is not running: it is installed "
+					detail = "the app's GNOME Shell extension (focus@ergopti.fr) is not running: it is installed "
 						.. "with the driver outside Flatpak and needs a new login after an install or an update" } },
 		}
 	end

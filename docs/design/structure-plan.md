@@ -18,16 +18,16 @@ by the maintainer; they are collected in [Decisions](#decisions).
 
 ## The two rules
 
-**Rule A — everything common lives in `_shared`.** Each OS folder holds only
+**Rule A — everything common lives in `common`.** Each OS folder holds only
 its implementation. Configuration variables and defaults, colors, delays,
 timeouts and durations, thresholds, counts, sizes and limits, path names,
-enum, reason and key names live once in `_shared`; so does every user-facing
+enum, reason and key names live once in `common`; so does every user-facing
 text, translated in every locale (the `i18n` skill), and every piece of logic
 that is not OS-specific (parsers, rule engines, matchers, formatters, state
 machines, data tables).
 
 **Rule B — one simple, feature-first tree in every OS folder.** The top level
-of every driver and of `_shared` is one folder per feature a user can name,
+of every driver and of `common` is one folder per feature a user can name,
 plus `core/` (foundations) and `platform/` (OS bindings no feature owns).
 Inside a feature the same layered sub-folders everywhere. Knowing the Windows
 tree means knowing the macOS and Linux trees; a developer looking for
@@ -36,21 +36,21 @@ than 20 entries (40 in tests).
 
 ## Findings in numbers (measured 2026-11-11 on `dev` at a85f2f75)
 
-| measurement                                                 | value                                                                                                                                                                                                   |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| tracked files under the four trees                          | 10,006                                                                                                                                                                                                  |
-| Rule B today: code folders over 20 entries                  | 27 (worst: `_shared/lua` 113, `linux/infra` 112, `windows/infra` 109, `macos/adapters` 92, `macos/infra` 89, `macos/modules/llm` 68, `windows/modules/keystats` 66, `windows/` and `linux/adapters` 58) |
-| Rule B today: one-entry code folders                        | 32 (plus 40 that mirror a real folder on another driver)                                                                                                                                                |
-| Rule B today: test folders over 40 entries / with one entry | 18 / 97                                                                                                                                                                                                 |
-| Rule B today: top-level folders on one or two drivers       | 4 (`bin`, `desktop_focus`, `install`, `launcher`)                                                                                                                                                       |
-| after the plan: code folders over 20 / with one entry       | 2 / 8 (`_shared/ui`, the webview document root, and `_shared/ai/data`, read by file name; and `_shared/*/data/*` folders codegen reads by path)                                                         |
-| after the plan: test folders over 40 / with one entry       | 15 / 28                                                                                                                                                                                                 |
-| after the plan: top-level folders on one or two drivers     | 2 (`macos/launcher`, `linux/install`); 18 feature sub-folders exist where their code does                                                                                                               |
-| plan size                                                   | 7,930 moves (2,818 of them renames) in 38 steps, 1 retired README, 55,218 reference rewrites (651 to read in review, 0 refused), 32 shared modules taking the `_core` suffix                            |
-| Rule A: hand-typed values in production driver source       | 1,921 (Windows 642, macOS 783, Linux 374, and 122 macOS/Linux logic pairs)                                                                                                                              |
-| Rule A: constant names declared on two or three drivers     | 54, 13 of them with different values                                                                                                                                                                    |
-| Rule A: Lua functions or tables both Lua drivers carry      | 104 functions, 18 data tables                                                                                                                                                                           |
-| hardcoded UI strings at display call sites                  | 0 (the `test-no-hardcoded-ui-strings` baseline is empty)                                                                                                                                                |
+| measurement                                                 | value                                                                                                                                                                                                  |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| tracked files under the four trees                          | 10,006                                                                                                                                                                                                 |
+| Rule B today: code folders over 20 entries                  | 27 (worst: `common/lua` 113, `linux/infra` 112, `windows/infra` 109, `macos/adapters` 92, `macos/infra` 89, `macos/modules/llm` 68, `windows/modules/keystats` 66, `windows/` and `linux/adapters` 58) |
+| Rule B today: one-entry code folders                        | 32 (plus 40 that mirror a real folder on another driver)                                                                                                                                               |
+| Rule B today: test folders over 40 entries / with one entry | 18 / 97                                                                                                                                                                                                |
+| Rule B today: top-level folders on one or two drivers       | 4 (`bin`, `desktop_focus`, `install`, `launcher`)                                                                                                                                                      |
+| after the plan: code folders over 20 / with one entry       | 2 / 8 (`common/ui`, the webview document root, and `common/ai/data`, read by file name; and `common/*/data/*` folders codegen reads by path)                                                           |
+| after the plan: test folders over 40 / with one entry       | 15 / 28                                                                                                                                                                                                |
+| after the plan: top-level folders on one or two drivers     | 2 (`macos/launcher`, `linux/install`); 18 feature sub-folders exist where their code does                                                                                                              |
+| plan size                                                   | 7,930 moves (2,818 of them renames) in 38 steps, 1 retired README, 55,218 reference rewrites (651 to read in review, 0 refused), 32 shared modules taking the `_core` suffix                           |
+| Rule A: hand-typed values in production driver source       | 1,921 (Windows 642, macOS 783, Linux 374, and 122 macOS/Linux logic pairs)                                                                                                                             |
+| Rule A: constant names declared on two or three drivers     | 54, 13 of them with different values                                                                                                                                                                   |
+| Rule A: Lua functions or tables both Lua drivers carry      | 104 functions, 18 data tables                                                                                                                                                                          |
+| hardcoded UI strings at display call sites                  | 0 (the `test-no-hardcoded-ui-strings` baseline is empty)                                                                                                                                               |
 
 ## Rule A: inventory
 
@@ -63,7 +63,7 @@ Swift launcher and the bundled apps excluded) and writes:
   proposed name and mechanism;
 - [rule-a-duplicates.md](structure-plan/rule-a-duplicates.md): the names
   declared on two or three drivers, and the Lua logic macOS and Linux both
-  carry, with the feature's `_shared/<feature>/engine/` as home;
+  carry, with the feature's `common/<feature>/engine/` as home;
 - [rule-a-gates.md](structure-plan/rule-a-gates.md): the existing
   single-source and tree gates, how strict each is, and whether CI runs it.
 
@@ -77,17 +77,17 @@ positive faster than a scanner finds a missed copy). A file's own identity
 Homes are named by today's path, so Rule A work can start before Rule B; the
 second column of each row gives the feature-first path the same file reaches.
 
-| kind                                                 |              count | shared home today → after Rule B                                       | mechanism                                                                      |
-| ---------------------------------------------------- | -----------------: | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| duration (`*_MS`, `*_SEC`, `*_TIMEOUT`, …)           |                537 | `_shared/modules/timings/constants.toml` → `_shared/core/timing/data/` | shared data file read at boot (`Timings.ms/sec`, `TimingsGet`)                 |
-| bare timer delay (`SetTimer`, `Sleep` with a number) |                 18 | the same registry                                                      | shared data file; the call names a registry key                                |
-| limit, size, count, threshold                        |                410 | `constants.toml [limits]` → `_shared/<feature>/data/constants.toml`    | shared data file                                                               |
-| color                                                |                  4 | `_shared/data/native_theme.toml` → `_shared/core/ui/data/`             | shared data file                                                               |
-| path, file and bundle name                           |                174 | `_shared/data/identifiers.json` → `_shared/core/text/data/`            | generated constant (`codegen-identifiers.cjs`)                                 |
-| enum, reason, key name                               |                656 | `_shared/modules/<feature>/*.json` → `_shared/<feature>/data/`         | generated constant table that raises on an unknown name, as `config_keys` does |
-| Lua function both Lua drivers carry                  |                104 | `_shared/<feature>/engine/`                                            | one Lua module both drivers require, under the same module name                |
-| Lua data table both Lua drivers carry                |                 18 | `_shared/<feature>/data/*.json`, or `_shared/<feature>/engine/`        | a data file when AHK needs it too, else one Lua module                         |
-| user-facing text                                     | 0 at display calls | `_shared/data/locales/*.json` → `_shared/core/i18n/data/locales/`      | the `i18n` skill, every locale                                                 |
+| kind                                                 |              count | shared home today → after Rule B                                     | mechanism                                                                      |
+| ---------------------------------------------------- | -----------------: | -------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| duration (`*_MS`, `*_SEC`, `*_TIMEOUT`, …)           |                537 | `common/modules/timings/constants.toml` → `common/core/timing/data/` | shared data file read at boot (`Timings.ms/sec`, `TimingsGet`)                 |
+| bare timer delay (`SetTimer`, `Sleep` with a number) |                 18 | the same registry                                                    | shared data file; the call names a registry key                                |
+| limit, size, count, threshold                        |                410 | `constants.toml [limits]` → `common/<feature>/data/constants.toml`   | shared data file                                                               |
+| color                                                |                  4 | `common/data/native_theme.toml` → `common/core/ui/data/`             | shared data file                                                               |
+| path, file and bundle name                           |                174 | `common/data/identifiers.json` → `common/core/text/data/`            | generated constant (`codegen-identifiers.cjs`)                                 |
+| enum, reason, key name                               |                656 | `common/modules/<feature>/*.json` → `common/<feature>/data/`         | generated constant table that raises on an unknown name, as `config_keys` does |
+| Lua function both Lua drivers carry                  |                104 | `common/<feature>/engine/`                                           | one Lua module both drivers require, under the same module name                |
+| Lua data table both Lua drivers carry                |                 18 | `common/<feature>/data/*.json`, or `common/<feature>/engine/`        | a data file when AHK needs it too, else one Lua module                         |
+| user-facing text                                     | 0 at display calls | `common/data/locales/*.json` → `common/core/i18n/data/locales/`      | the `i18n` skill, every locale                                                 |
 
 **Which mechanism for AHK.** AutoHotkey cannot require Lua, so logic shared
 by the three drivers takes one of two forms: a data file every driver reads
@@ -96,7 +96,7 @@ generated AHK source (`windows/_generated/`, as `config_keys.ahk` already is),
 next to a hand-written port in `windows/<feature>/engine/`. A data table that
 all three use is a data file; a rule engine whose rules are data is a data
 file plus three small interpreters; a closed name set is a generated
-constant. Lua-only logic is one module in `_shared/<feature>/engine/`.
+constant. Lua-only logic is one module in `common/<feature>/engine/`.
 
 ### Biggest duplicates
 
@@ -106,12 +106,12 @@ constant. Lua-only logic is one module in `_shared/<feature>/engine/`.
   `read_shared_json`, `sha256_text`, `extension_roots`, …). Home:
   `packages/layout/layouts/src/common/engine/registry/`.
 - **Field run** (`infra/field_run.lua`): 10 shared functions. Home:
-  `_shared/diagnostics/engine/field_run/`.
+  `common/diagnostics/engine/field_run/`.
 - **Remote LLM API** (`modules/llm/api_remote.lua`): 6. Home:
-  `_shared/ai/engine/api/`.
+  `common/ai/engine/api/`.
 - **Window bridges** (`ui/healthcheck`, `ui/error_dialog`, `ui/onboarding`):
   identical `init_message`, `failure_contract`,
-  `retire_observation`. Home: one bridge helper in `_shared/core/ui/engine/`.
+  `retire_observation`. Home: one bridge helper in `common/core/ui/engine/`.
 - **Updater boot readiness**, **process lifecycle callbacks** and
   **keyboard shortcut defaults**: 3 to 4 functions each.
 - **Constants**: `NS_PER_MS`, `MS_PER_SEC`, `POLL_SECONDS`,
@@ -155,7 +155,7 @@ no entry may be added, and a migrated copy drops its entry in the same change.
 
 1. The logic pairs at similarity 1.00, starting with the layout registry, and
    the values both Lua drivers type identically: one module in
-   `_shared/<feature>/engine/`, both drivers require it (macOS and Linux only,
+   `common/<feature>/engine/`, both drivers require it (macOS and Linux only,
    no AHK risk).
 2. Durations and limits into the timing registry, driver by driver, each with
    the registry read and the baseline lowered.
@@ -166,7 +166,7 @@ no entry may be added, and a migrated copy drops its entry in the same change.
 
 Rule A moves values, Rule B moves files. A Rule A migration of a feature waits
 until that feature's Rule B step has landed: after it, moving a Lua file from
-`<driver>/<feature>/engine/` to `_shared/<feature>/engine/` keeps its module
+`<driver>/<feature>/engine/` to `common/<feature>/engine/` keeps its module
 name, so no caller changes (see [Lua module names](#lua-module-names)).
 
 ## Rule B: current trees
@@ -178,7 +178,7 @@ only.
 
 Today's trees are layer-first: `adapters/`, `infra/`, `modules/`, `platform/`,
 `ui/`. One feature is spread over five folders (gestures: `modules/gestures`,
-`ui/gesture_conflicts`, `ui/menu/menu_gestures`, `adapters/…`, `_shared/lua/gestures`),
+`ui/gesture_conflicts`, `ui/menu/menu_gestures`, `adapters/…`, `common/lua/gestures`),
 `infra/` and `adapters/` are flat and over 89 entries on every driver, and
 the same feature has different names in different layers (`keystats`,
 `metrics_typing`, `wpm`; `llm`, `model_browser`, `menu_llm`; `keymap`,
@@ -229,9 +229,9 @@ OS-specific, by name and on one driver only:
   packages/layout/layouts/_generated/windows/native/    the keyboard DLL sources
   windows/platform/native/   the WH_KEYBOARD_LL navigation-event owner
 
-_shared/                     the same feature names
-  <feature>/engine/          the Lua both Lua drivers require (today _shared/lua/)
-  <feature>/data/            data files (today _shared/modules/ and _shared/data/)
+common/                     the same feature names
+  <feature>/engine/          the Lua both Lua drivers require (today common/lua/)
+  <feature>/data/            data files (today common/modules/ and common/data/)
   ui/<page>/                 web pages stay in the webview document root
   core/<domain>/ …, core/ports/ and core/features.json unchanged
   tests/{corpus,fixtures,lua,conformance}/
@@ -245,49 +245,49 @@ and the Lua shim collisions.
 
 **gestures**
 
-| tree     | today                                                        | after                                                       |
-| -------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
-| windows  | `modules/gestures/actions.ahk`                               | `gestures/engine/actions.ahk`                               |
-| windows  | `modules/gestures/raw_touchpad.ahk`                          | `gestures/adapters/raw_touchpad.ahk`                        |
-| windows  | `ui/gesture_conflicts.ahk`                                   | `gestures/ui/gesture_conflicts.ahk`                         |
-| windows  | `ui/menu/menu_gestures.ahk`                                  | `gestures/ui/menu/menu_gestures.ahk`                        |
-| macos    | `modules/gestures/engine.lua`                                | `gestures/engine/engine.lua`                                |
-| macos    | `modules/gestures/native_app_switcher.lua`                   | `gestures/adapters/native_app_switcher.lua`                 |
-| macos    | `ui/gesture_conflict_notice.lua`                             | `gestures/ui/gesture_conflict_notice.lua`                   |
-| linux    | `modules/gestures/mt_decoder.lua`                            | `gestures/engine/mt_decoder.lua`                            |
-| linux    | `ui/menu/menu_gestures.lua`                                  | `gestures/ui/menu/menu_gestures.lua`                        |
-| \_shared | `lua/gestures/direction.lua`                                 | `gestures/engine/direction.lua`                             |
-| windows  | `tests/unit/modules/gestures/test_display_mirror_toggle.ahk` | `tests/unit/gestures/engine/test_display_mirror_toggle.ahk` |
+| tree    | today                                                        | after                                                       |
+| ------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
+| windows | `modules/gestures/actions.ahk`                               | `gestures/engine/actions.ahk`                               |
+| windows | `modules/gestures/raw_touchpad.ahk`                          | `gestures/adapters/raw_touchpad.ahk`                        |
+| windows | `ui/gesture_conflicts.ahk`                                   | `gestures/ui/gesture_conflicts.ahk`                         |
+| windows | `ui/menu/menu_gestures.ahk`                                  | `gestures/ui/menu/menu_gestures.ahk`                        |
+| macos   | `modules/gestures/engine.lua`                                | `gestures/engine/engine.lua`                                |
+| macos   | `modules/gestures/native_app_switcher.lua`                   | `gestures/adapters/native_app_switcher.lua`                 |
+| macos   | `ui/gesture_conflict_notice.lua`                             | `gestures/ui/gesture_conflict_notice.lua`                   |
+| linux   | `modules/gestures/mt_decoder.lua`                            | `gestures/engine/mt_decoder.lua`                            |
+| linux   | `ui/menu/menu_gestures.lua`                                  | `gestures/ui/menu/menu_gestures.lua`                        |
+| \common | `lua/gestures/direction.lua`                                 | `gestures/engine/direction.lua`                             |
+| windows | `tests/unit/modules/gestures/test_display_mirror_toggle.ahk` | `tests/unit/gestures/engine/test_display_mirror_toggle.ahk` |
 
 **layouts**
 
-| tree     | today                                           | after                                                  |
-| -------- | ----------------------------------------------- | ------------------------------------------------------ |
-| windows  | `modules/keymap/keylayout/keylayout_parser.ahk` | `layouts/engine/keylayout/keylayout_parser.ahk`        |
-| windows  | `ui/layer_editor/init.ahk`                      | `layouts/ui/layer_editor/init.ahk`                     |
-| windows  | `native/keyboard_layout/_generated/kbdergop.c`  | `layouts/native/keyboard_layout/_generated/kbdergop.c` |
-| macos    | `modules/keymap/layout_registry.lua`            | `layouts/engine/registry/layout_registry.lua`          |
-| macos    | `adapters/input_source_selector.lua`            | `layouts/adapters/input_source_selector.lua`           |
-| linux    | `modules/keymap/layout_registry.lua`            | `layouts/engine/registry/layout_registry.lua`          |
-| linux    | `ui/layout_manager/bridge.lua`                  | `layouts/ui/layout_manager/bridge.lua`                 |
-| \_shared | `lua/layouts/registry.lua`                      | `layouts/engine/registry/registry.lua`                 |
-| \_shared | `keymap/layer_actions.toml`                     | `layouts/data/layer_actions.toml`                      |
+| tree    | today                                           | after                                                  |
+| ------- | ----------------------------------------------- | ------------------------------------------------------ |
+| windows | `modules/keymap/keylayout/keylayout_parser.ahk` | `layouts/engine/keylayout/keylayout_parser.ahk`        |
+| windows | `ui/layer_editor/init.ahk`                      | `layouts/ui/layer_editor/init.ahk`                     |
+| windows | `native/keyboard_layout/_generated/kbdergop.c`  | `layouts/native/keyboard_layout/_generated/kbdergop.c` |
+| macos   | `modules/keymap/layout_registry.lua`            | `layouts/engine/registry/layout_registry.lua`          |
+| macos   | `adapters/input_source_selector.lua`            | `layouts/adapters/input_source_selector.lua`           |
+| linux   | `modules/keymap/layout_registry.lua`            | `layouts/engine/registry/layout_registry.lua`          |
+| linux   | `ui/layout_manager/bridge.lua`                  | `layouts/ui/layout_manager/bridge.lua`                 |
+| \common | `lua/layouts/registry.lua`                      | `layouts/engine/registry/registry.lua`                 |
+| \common | `keymap/layer_actions.toml`                     | `layouts/data/layer_actions.toml`                      |
 
 **metrics**
 
-| tree     | today                                     | after                                          |
-| -------- | ----------------------------------------- | ---------------------------------------------- |
-| windows  | `modules/keystats/keystats_reader_db.ahk` | `metrics/engine/reader/keystats_reader_db.ahk` |
-| windows  | `modules/keystats/keystats_walker.ahk`    | `metrics/engine/walker/keystats_walker.ahk`    |
-| windows  | `ui/wpm/wpm_widget.ahk`                   | `metrics/ui/wpm/wpm_widget.ahk`                |
-| windows  | `ui/menu/menu_metrics.ahk`                | `metrics/ui/menu/menu_metrics.ahk`             |
-| macos    | `modules/keystats/sqlite_writer.lua`      | `metrics/engine/journal/sqlite_writer.lua`     |
-| macos    | `modules/keystats/network_watcher.lua`    | `metrics/adapters/network_watcher.lua`         |
-| macos    | `ui/metrics_typing/init.lua`              | `metrics/ui/metrics_typing/init.lua`           |
-| linux    | `modules/keystats/metrics_collector.lua`  | `metrics/engine/metrics_collector.lua`         |
-| linux    | `adapters/wpm_surface.lua`                | `metrics/adapters/wpm_surface.lua`             |
-| \_shared | `lua/keystats/queries.lua`                | `metrics/engine/queries.lua`                   |
-| \_shared | `data/db/schema.sql`                      | `metrics/data/db/schema.sql`                   |
+| tree    | today                                     | after                                          |
+| ------- | ----------------------------------------- | ---------------------------------------------- |
+| windows | `modules/keystats/keystats_reader_db.ahk` | `metrics/engine/reader/keystats_reader_db.ahk` |
+| windows | `modules/keystats/keystats_walker.ahk`    | `metrics/engine/walker/keystats_walker.ahk`    |
+| windows | `ui/wpm/wpm_widget.ahk`                   | `metrics/ui/wpm/wpm_widget.ahk`                |
+| windows | `ui/menu/menu_metrics.ahk`                | `metrics/ui/menu/menu_metrics.ahk`             |
+| macos   | `modules/keystats/sqlite_writer.lua`      | `metrics/engine/journal/sqlite_writer.lua`     |
+| macos   | `modules/keystats/network_watcher.lua`    | `metrics/adapters/network_watcher.lua`         |
+| macos   | `ui/metrics_typing/init.lua`              | `metrics/ui/metrics_typing/init.lua`           |
+| linux   | `modules/keystats/metrics_collector.lua`  | `metrics/engine/metrics_collector.lua`         |
+| linux   | `adapters/wpm_surface.lua`                | `metrics/adapters/wpm_surface.lua`             |
+| \common | `lua/keystats/queries.lua`                | `metrics/engine/queries.lua`                   |
+| \common | `data/db/schema.sql`                      | `metrics/data/db/schema.sql`                   |
 
 ### How a path is classified
 
@@ -309,11 +309,11 @@ and the Lua shim collisions.
    becomes that file in its parent (a one-file `engine/` folds into the
    feature); a folder holding only one folder hands its content up
    (`core/events/adapters/*` → `core/events/*`). Parity wins: a folder that is
-   real on another driver stays a folder everywhere. `_shared` data folders keep
+   real on another driver stays a folder everywhere. `common` data folders keep
    their layout, which codegen reads by path.
 
-**Residuals.** `_shared/ui` (44 pages, the webview document root) and
-`_shared/ai/data` (37 files read by name) stay over the bound. 8 one-entry folders, all `_shared/*/data/*` (a `db/migrations/`
+**Residuals.** `common/ui` (44 pages, the webview document root) and
+`common/ai/data` (37 files read by name) stay over the bound. 8 one-entry folders, all `common/*/data/*` (a `db/migrations/`
 folder is read as a directory; the others are named data sets). 15 test
 folders over 40 entries are behavior suites (Windows LLM servers, updater,
 gestures meta tests) and split when their owner next touches them.
@@ -365,12 +365,12 @@ spells it is rewritten in the same step.
 
 ### Lua module names
 
-`_shared` becomes the shared Lua root: `package.path` gains `_shared/?.lua`
-and `_shared/?/init.lua` beside today's `_shared/lua/?.lua`, so a shared module
+`common` becomes the shared Lua root: `package.path` gains `common/?.lua`
+and `common/?/init.lua` beside today's `common/lua/?.lua`, so a shared module
 is required as `gestures.engine.direction`, exactly like a driver module in
 `<driver>/gestures/engine/`. Two consequences:
 
-- **Moving logic to `_shared` changes no caller.** When Rule A moves
+- **Moving logic to `common` changes no caller.** When Rule A moves
   `packages/layout/layouts/src/macos/engine/registry/layout_registry.lua` to
   `packages/layout/layouts/src/common/engine/registry/layout_registry.lua`, every
   `require("layouts.engine.registry.layout_registry")` keeps working.
@@ -379,29 +379,29 @@ is required as `gestures.engine.direction`, exactly like a driver module in
   driver modules wrap a shared core under a name the mirror makes identical
   (`macos/core/timing/engine/timings.lua` beside the shared
   `timings.lua`). The plan resolves every one the way
-  `_shared/lua/phase_stats_core.lua` already is: the shared module takes the
+  `common/lua/phase_stats_core.lua` already is: the shared module takes the
   `_core` suffix (an `init.lua` becomes `core.lua`), the driver keeps its
   name, and the rewrite points the driver's own `require` at the `_core`
   module. `plan.cjs` fails if any collision is left, and `apply-step.cjs`
   refuses a step that would create one.
 
-There is no period with two shared roots: the first step (`_shared`) moves all
-of `_shared` at once and, in the same commit, turns every reference to the
-shared Lua root into one to `_shared` (`plan.cjs` `SHARED_ROOT_REWRITES`): the
-`package.path` and `LUA_PATH` strings `…/_shared/lua/?.lua`, `SHARED_LUA_DIR`,
+There is no period with two shared roots: the first step (`common`) moves all
+of `common` at once and, in the same commit, turns every reference to the
+shared Lua root into one to `common` (`plan.cjs` `SHARED_ROOT_REWRITES`): the
+`package.path` and `LUA_PATH` strings `…/common/lua/?.lua`, `SHARED_LUA_DIR`,
 `shared .. "/lua/"` and `Paths.shared("lua")`, the literal module loader's
 shared root, the bytecode compiler's `find`, the installers' `SHARED_LUA`, the
 bundle globs. Paths to files and folders that move are rewritten first, as
 ordinary tokens; the switch takes what is left. A path written relative to the
 shared Lua root (`SHARED_LUA_DIR .. "/toml_codec/source_open.lua"`) is rewritten
-relative to `_shared`. `plan.cjs` refuses a map that leaves any file under
-`_shared/lua/`.
+relative to `common`. `plan.cjs` refuses a map that leaves any file under
+`common/lua/`.
 
-The shared test modules move from `_shared/lua/test/` to
-`_shared/tests/lua/<feature>/` and are named from `_shared` like any shared
+The shared test modules move from `common/lua/test/` to
+`common/tests/lua/<feature>/` and are named from `common` like any shared
 module: `test.assertions` becomes `tests.lua.assertions`, with no extra
 `package.path` entry. What is left naming the old test folder as a whole (an
-exclusion glob, a prune, a test-double root) becomes `_shared/tests`.
+exclusion glob, a prune, a test-double root) becomes `common/tests`.
 
 ## Move map, rewrites and steps
 
@@ -425,10 +425,10 @@ everything from the index of the day anyway.
 ### Ordering, one feature at a time
 
 A step moves one feature (or one `core/` or `platform/` domain) on the three
-drivers, its `_shared` part and its tests together, so every step leaves a
+drivers, its `common` part and its tests together, so every step leaves a
 consistent, green tree.
 
-1. **`_shared`** (S00, 864 moves): every shared file to its feature home,
+1. **`common`** (S00, 864 moves): every shared file to its feature home,
    with the switch of the shared Lua root described above. The drivers keep
    their paths in this step; their `require` names of shared modules and
    their shared paths are rewritten.
@@ -447,7 +447,7 @@ consistent, green tree.
 Within the features any order works, because Lua names are root-relative and
 `apply-step.cjs` re-relativizes `#Include` lines against the final location
 of their target; a concurrent change can make a later feature urgent. The
-largest steps (`ai` 1,049 moves, `_shared` 864, `metrics` 798, `hotstrings` 650) can be split by sub-folder if their review is too long.
+largest steps (`ai` 1,049 moves, `common` 864, `metrics` 798, `hotstrings` 650) can be split by sub-folder if their review is too long.
 
 ### Applying a step
 
@@ -583,9 +583,9 @@ plan's target is at or below every count, so the ratchet never blocks a step.
 
 Proposed for phase 2, when the last step lands: extend
 `test-driver-tree-parity.cjs` to an equality check of the feature list and of
-each feature's sub-folders on the three drivers and `_shared`, with the
+each feature's sub-folders on the three drivers and `common`, with the
 OS-specific list of `rules.cjs` as its only allowance; check the top level
-against `_shared/core/features.json`; and turn the bounds ratchet into the
+against `common/core/features.json`; and turn the bounds ratchet into the
 plain 2..20 check with the residual data folders listed as exemptions.
 
 ## Risks
@@ -611,10 +611,10 @@ first segment. The risks are the same kinds, larger:
   (`infra.logger` → `core.logger.engine.logger`) and 2,818 files are renamed;
   the token scan finds the quoted names and `RUNTIME_PREFIXES` /
   `RUNTIME_EDITS` cover the names built at runtime. The shared root moves from
-  `_shared/lua` to `_shared` inside S00, and 32 shared modules take the
+  `common/lua` to `common` inside S00, and 32 shared modules take the
   `_core` suffix so no driver module shares their name.
 - **Shared root resolvers.** The Linux entry point probes
-  `_shared/lua/toml_codec/source_open.lua` to find the shared root, the literal
+  `common/lua/toml_codec/source_open.lua` to find the shared root, the literal
   module loader exports `ERGOPTI_LITERAL_SHARED_ROOT`, the bytecode package
   derives `<shared>/lua/`, and `test-shared-root-resolvers.cjs` pins the
   resolvers; S00 rewrites all of them in one commit, so they never disagree.
@@ -650,18 +650,18 @@ first segment. The risks are the same kinds, larger:
 
 « decided by the maintainer on 2026-11-11: feature-first »
 
-|                                   | layer-first (first version)                                                        | feature-first (this version)                                                                         |
-| --------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| finding a feature                 | five places (`modules/x`, `ui/x`, `ui/menu/menu_x`, `adapters/…`, `_shared/lua/x`) | one folder, `x/`, on every driver and in `_shared`                                                   |
-| what a folder says                | the kind of code (adapter, service, window)                                        | the capability; the kind is the sub-folder (`engine/`, `adapters/`, `ui/`)                           |
-| moving logic to `_shared`         | changes its module name (`infra.x` → `infra.config.x` in another root)             | keeps it (`x.engine.y` in either root)                                                               |
-| ports-and-adapters contract       | visible at the top (`adapters/` implements `core/ports`)                           | inside each feature (`x/adapters/`); `core/ports/` still declares the contracts                      |
-| cost                              | 3,071 moves, 37,131 rewrites, 50 steps                                             | 7,930 moves (2,818 renames), 55,218 rewrites, 38 steps                                               |
-| AHK `#Include` churn              | moderate: neighbors mostly move together                                           | high: most includes change, all mechanical                                                           |
-| cross-feature code                | hidden in `infra/`                                                                 | explicit in `core/` and `platform/`, which every reviewer can see grow                               |
-| folder bounds after the plan      | 5 oversized, 13 one-entry code folders                                             | 0 oversized, 8 one-entry code folders                                                                |
-| one-entry folders kept for parity | about 20 on Linux (`ui/*` bridges)                                                 | 19 to 37 per driver: a feature's uniform sub-folders hold one file where its code is small           |
-| risk of a wrong home              | low: the layer is mechanical                                                       | real: the feature tables in `rules.cjs` decide where a cross-cutting file goes; review them per step |
+|                                   | layer-first (first version)                                                       | feature-first (this version)                                                                         |
+| --------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| finding a feature                 | five places (`modules/x`, `ui/x`, `ui/menu/menu_x`, `adapters/…`, `common/lua/x`) | one folder, `x/`, on every driver and in `common`                                                    |
+| what a folder says                | the kind of code (adapter, service, window)                                       | the capability; the kind is the sub-folder (`engine/`, `adapters/`, `ui/`)                           |
+| moving logic to `common`          | changes its module name (`infra.x` → `infra.config.x` in another root)            | keeps it (`x.engine.y` in either root)                                                               |
+| ports-and-adapters contract       | visible at the top (`adapters/` implements `core/ports`)                          | inside each feature (`x/adapters/`); `core/ports/` still declares the contracts                      |
+| cost                              | 3,071 moves, 37,131 rewrites, 50 steps                                            | 7,930 moves (2,818 renames), 55,218 rewrites, 38 steps                                               |
+| AHK `#Include` churn              | moderate: neighbors mostly move together                                          | high: most includes change, all mechanical                                                           |
+| cross-feature code                | hidden in `infra/`                                                                | explicit in `core/` and `platform/`, which every reviewer can see grow                               |
+| folder bounds after the plan      | 5 oversized, 13 one-entry code folders                                            | 0 oversized, 8 one-entry code folders                                                                |
+| one-entry folders kept for parity | about 20 on Linux (`ui/*` bridges)                                                | 19 to 37 per driver: a feature's uniform sub-folders hold one file where its code is small           |
+| risk of a wrong home              | low: the layer is mechanical                                                      | real: the feature tables in `rules.cjs` decide where a cross-cutting file goes; review them per step |
 
 ## Decisions
 
@@ -696,11 +696,11 @@ Decided by the coordinator on 2026-11-11, to review by the maintainer:
    packages, the `core/ports` catalogue (one specification per port).
 5. Parity wins over the one-entry rule; Rule B compares module names, so a
    one-file module may be a file on one driver and a folder on another.
-6. `_shared/ui/` keeps its pages: it is the webview document root (hosts build
-   `_shared/ui/<page>` at runtime, pages import `../dom_utils.js`, the
+6. `common/ui/` keeps its pages: it is the webview document root (hosts build
+   `common/ui/<page>` at runtime, pages import `../dom_utils.js`, the
    WebViews may read that one tree), and its page names already name their
    feature. It stays over the 20-entry bound as a residual.
-7. `_shared` is the shared Lua root (module names `x.engine.y`); a driver
+7. `common` is the shared Lua root (module names `x.engine.y`); a driver
    module and a shared module with the same name are told apart by the
    shared one taking the `_core` suffix (see [Lua module names](#lua-module-names)).
 

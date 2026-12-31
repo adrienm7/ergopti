@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_position_observation.lua
+--- common/metrics/engine/capture/physical_position_observation.lua
 
 --- Reduces one admitted native press and its exact held roster to editor facts.
 --- This is observation only: it never assigns a shortcut or grants delivery.

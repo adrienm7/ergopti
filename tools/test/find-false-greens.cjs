@@ -642,7 +642,7 @@ function findPcallOnly(file, src) {
  * contracts, so the one event that must fail loudest — the contract went
  * missing — was the one event that produced green.
  *
- * Measured before the guard existed: moving `_shared/tests/corpus/` produced
+ * Measured before the guard existed: moving `common/tests/corpus/` produced
  * one red (the single readability test) and sixteen silent greens across
  * test_corpus_hotstrings.ahk and test_corpus_tap_hold.ahk. The fix is for the
  * LOADER to throw; a consumer never needs this branch.

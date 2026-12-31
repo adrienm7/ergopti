@@ -172,6 +172,23 @@ helpers.describe("SQLite flush worker replaced after a failure", function()
 	end)
 end)
 
+helpers.describe("SQLite flush worker that ended unseen", function()
+	helpers.it("costs the daemon one flush, never its life (sqlite-worker-gone-sigpipe)", function()
+		local Shell = require("core.process.adapters.shell_runner")
+		local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_worker_gone.lua"
+		local status = os.execute(Shell.quote(assert(require("luv").exepath())) .. " " .. Shell.quote(fixture))
+		helpers.assert_true(status == true or status == 0, "a write to an ended worker must fail, not end its writer")
+	end)
+
+	helpers.it("the daemon is protected before it can start a process", function()
+		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
+		local source = file:read("*a")
+		file:close()
+		local protected = assert(source:find("survive_closed_pipes()", 1, true), "the daemon never asks for it")
+		helpers.assert_true(protected < assert(source:find('host_environment").install()', 1, true)))
+	end)
+end)
+
 helpers.describe("SQLite flush worker input ownership", function()
 	helpers.it("cancellation keeps the exact pending write until its callback", function()
 		with_transport(function(process, ports)

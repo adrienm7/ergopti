@@ -17,6 +17,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const { makeTree, REPO } = require('../helpers/script-tree-site.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/repository/codegen-commit-scopes.cjs`;
@@ -110,4 +111,12 @@ test('readJson answers null for an absent file and the current render reads the 
 	fs.rmSync(repo.at(FILES[1]));
 	assert.deepEqual(Object.keys(generator.renderCurrent().vscode), ['conventionalCommits.scopes']);
 	assert.equal(repo.exists(FILES[0]), false);
+});
+
+// A file being built there, untracked, made « bin » a scope for the time of the build,
+// and every check that renders the scopes meanwhile found the three files stale.
+test('what is being built in the driver never becomes a scope', () => {
+	const unfinished = repoPath('{ergoptia.linux}/bin/.build-in-progress/library.so');
+	const { status } = spawnSync('git', ['check-ignore', '-q', unfinished], { cwd: REPO });
+	assert.equal(status, 0, `${unfinished} is ignored`);
 });

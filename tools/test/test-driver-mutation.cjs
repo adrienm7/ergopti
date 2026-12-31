@@ -212,17 +212,18 @@ try {
 		() => read({ schema: 1, targets: [target], equivalents: [explained] }),
 		/counts from 1/
 	);
-	// A folder named after the product is left as a « * », which must still lead to one file.
-	const placed = (file) =>
+	// A folder named by « * » stands for one file: two would make the entry a broad one.
+	const placed = (place) =>
 		read({
 			schema: 1,
 			targets: [target],
-			equivalents: [{ ...equivalent, file, reason: 'Nothing reads this value again.' }]
+			equivalents: [{ ...explained, occurrence: 1, file: place }]
 		}).equivalents[0].file;
-	assert.equal(placed('{tools}/mut*/config.cjs'), `${rel('tools')}/mutation/config.cjs`);
-	assert.equal(placed('{tools}/gone.cjs'), `${rel('tools')}/gone.cjs`);
+	const here = path.relative(REPO_ROOT, __filename).split(path.sep).join('/');
+	const base = path.posix.basename(here);
+	assert.equal(placed(`{tools}/*/${base}`), here);
+	assert.throws(() => placed(`{tools}/*/no-${base}`), /names 0 files, not one/);
 	assert.throws(() => placed('{tools}/mutation/*.cjs'), /names \d+ files, not one/);
-	assert.throws(() => placed('{tools}/*/gone.cjs'), /names 0 files, not one/);
 } finally {
 	fs.rmSync(directory, { recursive: true, force: true });
 }
@@ -314,11 +315,15 @@ function namesNothing({ targets, equivalents = [] }, files) {
 		const [stem] = glob.split(/[*?[{]/);
 		return files.some((file) => file.startsWith(stem) && path.posix.matchesGlob(file, glob));
 	};
+	// Hundreds of entries name a few files: each is looked for once.
+	const gone = new Set(
+		[...new Set(equivalents.map(({ file }) => file))].filter(
+			(file) => !files.includes(expand(file)) && !(file.includes('*') && named(file))
+		)
+	);
 	return [
 		...patterns.filter((pattern) => !named(pattern)),
-		...equivalents
-			.map(({ file }) => file)
-			.filter((file) => !(file.includes('*') ? named(file) : files.includes(expand(file))))
+		...equivalents.map(({ file }) => file).filter((file) => gone.has(file))
 	];
 }
 
@@ -326,11 +331,11 @@ assert.deepEqual(
 	namesNothing(
 		{
 			targets: [{ mutate: ['kept/**/*.lua', 'moved/*.lua'], tests: ['!kept/a.lua', '!gone.lua'] }],
-			equivalents: ['kept/a.lua', 'k*/a.lua', 'moved/a.lua', 'm*/a.lua'].map((file) => ({ file }))
+			equivalents: ['kept/a.lua', '*/a.lua', 'moved/a.lua', '*/b.lua'].map((file) => ({ file }))
 		},
 		['kept/a.lua', 'moved/deeper/a.lua']
 	),
-	['moved/*.lua', '!gone.lua', 'moved/a.lua', 'm*/a.lua']
+	['moved/*.lua', '!gone.lua', 'moved/a.lua', '*/b.lua']
 );
 
 const configs = tracked.filter((file) => file.endsWith(CONFIG_SUFFIX));

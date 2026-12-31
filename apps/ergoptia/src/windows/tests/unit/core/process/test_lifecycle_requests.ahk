@@ -116,6 +116,16 @@ _PLCQ_Exit() {
 }
 Test("ProcessLifecycle: a stuck process ends at once with its reason", _PLCQ_Exit)
 
+_PLCQ_EndSelf() {
+	for Ended in [0, 1] {
+		Calls := NativeRecord_Of(Map("kernel32\GetCurrentProcess", 55, "kernel32\TerminateProcess", Ended),
+			() => PLC_TerminateThisProcess(7))
+		AssertEqual("GetCurrentProcess Ptr|TerminateProcess Ptr 55 UInt 7 Int", _PLCQ_Joined(Calls))
+		AssertEqual(Ended, Calls.Result)
+	}
+}
+Test("ProcessLifecycle: this process ends without its libraries (exit-process-end)", _PLCQ_EndSelf)
+
 _PLCQ_DeadlineCaller() {
 	try
 		PLC_ArmProcessDeadline("text", 10)
@@ -288,8 +298,8 @@ _PLCQ_Library() {
 	global _VendorDir
 	Saved := _VendorDir
 	Rows := [0, 0, Map("values", Map()), Map("values", Map())]
-	State := Map("_LLM_NavEventOwnerStarted", true, "_LLM_NavEventOwnerModule", 4040, "_LLM_TerminalOutputRecords", Map(),
-		"_LLM_TerminalOutputUnknown", 0, "_HSE_TerminalOwner", Map("Id", 31), "_HSE_TerminalReplayPending", 0, "_LLM_NavEventOwnerPort", 0)
+	State := Map("_LLM_NavEventOwnerStarted", true, "_LLM_NavEventOwnerModule", 4040,
+		"_HSE_TerminalOwner", Map("Id", 31), "_HSE_TerminalReplayPending", 0, "_LLM_NavEventOwnerPort", 0)
 	for Key in _NDG_Busy()
 		State[Key] := false
 	Path := "C:\driver\vendor\ergopti_nav_owner.dll"

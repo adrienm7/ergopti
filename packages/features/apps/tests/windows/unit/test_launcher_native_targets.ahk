@@ -130,7 +130,7 @@ _ALNT_Launch(Method, OuterIterations := 1) {
 		while !FileExist(Fixture.Receipt) && TickElapsed(Begin) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(!!FileExist(Fixture.Receipt), "the selected program must execute its real script")
-		Lines := StrSplit(Trim(FileRead(Fixture.Receipt, "UTF-8"), "`r`n"), "`n", "`r")
+		Lines := StrSplit(Trim(TestReadPublished(Fixture.Receipt, "UTF-8"), "`r`n"), "`n", "`r")
 		AssertEqual(StrLower(Fixture.Target), StrLower(Lines[1]), "the native child confirms its image independently")
 		Expected := Method == "args" || Method == "argv" ? Words : []
 		AssertEqual(Expected.Length, Integer(Lines[2]), "the literal native argv length is preserved")

@@ -1,0 +1,268 @@
+{
+	"schema_version": 1,
+	"audited_sha": "830b0a0ac9b81c7fcbf6418b07a0ed2a381e7203",
+	"reviewed_at": "2026-12-01",
+	"owners": [
+		{
+			"id": "windows-repeat",
+			"platform": "windows",
+			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk",
+			"symbol": "HSE_TryRepeatKey(MagicKey)",
+			"sha256": "43ac7435e3c44382a899d0465cc651b62e4014b687d1db7355fa2feb573c9c0d"
+		},
+		{
+			"id": "windows-control",
+			"platform": "windows",
+			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk",
+			"symbol": "_OnPrefixKeyDown",
+			"sha256": "8304731aebf09a27518bff940b0bf673481d580c14ee4d6af65714f5edddceeb"
+		},
+		{
+			"id": "windows-undo",
+			"platform": "windows",
+			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk",
+			"symbol": "HSE_UndoExpansion(Undo",
+			"sha256": "3791176b730db1e3a89b4fb53780c806e2b846c1baf19f10ec2d42b5a9d91d3a"
+		},
+		{
+			"id": "macos-repeat",
+			"platform": "macos",
+			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
+			"symbol": "function M.try_repeat_feature",
+			"sha256": "d9cbfc94880486b2b7cd31406433df6dd126fa1860dcfdfe7df093903205c405"
+		},
+		{
+			"id": "macos-control",
+			"platform": "macos",
+			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
+			"symbol": "hotstrings.shortcut_resets_word",
+			"sha256": "452ebd3e1ed3b3e48c0a3f4b52e1d1edef6737cc0142e4785620e38c28f6adc6"
+		},
+		{
+			"id": "macos-undo",
+			"platform": "macos",
+			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
+			"symbol": "function M.undo_on_backspace",
+			"sha256": "d9cbfc94880486b2b7cd31406433df6dd126fa1860dcfdfe7df093903205c405"
+		},
+		{
+			"id": "linux-repeat",
+			"platform": "linux",
+			"file": "apps/ergoptia/src/linux/hotstrings/engine/repeat_key.lua",
+			"symbol": "function M.resolve",
+			"sha256": "b3882ac3a6481e50baa9b902f22b8cef15344f41a620dfc3dc068bdf48590b16"
+		},
+		{
+			"id": "linux-control",
+			"platform": "linux",
+			"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
+			"symbol": "local undo = _undoable",
+			"sha256": "6ed9b61e54c56ba9fa44be9ed05e48d4b217489b582026c22c70267f8625dce4"
+		},
+		{
+			"id": "windows-dead-legacy",
+			"platform": "windows",
+			"file": "apps/ergoptia/src/windows/layouts/engine/layout.ahk",
+			"symbol": "DeadKey(Mapping)",
+			"sha256": "157501ce115364ab7288c399fbee17ee8ca898518e7fdaae69cfc1ecc962618b"
+		},
+		{
+			"id": "windows-dead-registry",
+			"platform": "windows",
+			"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
+			"symbol": "KeylayoutEmulation_PressNative",
+			"sha256": "e1f033f2ed2e87a3c8820d7d805baa0b44b659603aeed9a19fdaf257802c6c33"
+		},
+		{
+			"id": "macos-dead-native",
+			"platform": "macos",
+			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
+			"symbol": "local chars = e:getCharacters(false)",
+			"sha256": "452ebd3e1ed3b3e48c0a3f4b52e1d1edef6737cc0142e4785620e38c28f6adc6"
+		},
+		{
+			"id": "linux-dead-capture",
+			"platform": "linux",
+			"file": "apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua",
+			"symbol": "local function resolve_press(keycode)",
+			"sha256": "bb6c8ac00fc7edecba4b605aef992414469aaeae983990ba34723de21ce69a79"
+		},
+		{
+			"id": "linux-dead-consume",
+			"platform": "linux",
+			"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
+			"symbol": "local function _dispatch_post_remap(ev, source)",
+			"sha256": "d0a9f7cb2951593a1e013f1d3baea77dc3d6b23721acc266d5189d92bc13acf9"
+		},
+		{
+			"id": "windows-layout-emulation",
+			"platform": "windows",
+			"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
+			"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
+			"sha256": "e1f033f2ed2e87a3c8820d7d805baa0b44b659603aeed9a19fdaf257802c6c33"
+		},
+		{
+			"id": "macos-layout-emulation",
+			"platform": "macos",
+			"file": "apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua",
+			"symbol": "function M.key_down(e, key_code)",
+			"sha256": "8087f0d20cb64d7b6914d6b23f7c1f348e6630af472b71fac8176950b00d0d9d"
+		},
+		{
+			"id": "linux-layout-emulation",
+			"platform": "linux",
+			"file": "apps/ergoptia/src/linux/layouts/engine/registry/emulation.lua",
+			"symbol": "function M.on_key(detail)",
+			"sha256": "e66f3556080e7a110f74ab71ff89e218c32a6e7185350e74cae58741d7e8a044"
+		}
+	],
+	"behaviors": [
+		{
+			"id": "hotstrings.repeat_fallback",
+			"label_key": "menu.hotstrings.repeat_key_toggle",
+			"platforms": {
+				"windows": {
+					"declared": true,
+					"note_key": "inventory.behavior.repeat_condition",
+					"owners": ["windows-repeat"]
+				},
+				"macos": {
+					"declared": true,
+					"note_key": "inventory.behavior.repeat_condition",
+					"owners": ["macos-repeat"]
+				},
+				"linux": {
+					"declared": true,
+					"note_key": "inventory.behavior.repeat_condition",
+					"owners": ["linux-repeat", "linux-control"]
+				}
+			}
+		},
+		{
+			"id": "hotstrings.backspace_restore",
+			"label_key": "inventory.behavior.backspace_restore",
+			"platforms": {
+				"windows": {
+					"declared": true,
+					"note_key": "inventory.behavior.backspace_linux",
+					"owners": ["windows-control", "windows-undo"]
+				},
+				"macos": {
+					"declared": true,
+					"note_key": "inventory.behavior.backspace_linux",
+					"owners": ["macos-control", "macos-undo"]
+				},
+				"linux": {
+					"declared": true,
+					"note_key": "inventory.behavior.backspace_linux",
+					"owners": ["linux-control"]
+				}
+			}
+		},
+		{
+			"id": "hotstrings.repeat_activation_window",
+			"label_key": "inventory.behavior.repeat_activation_window",
+			"platforms": {
+				"windows": {
+					"declared": false,
+					"note_key": "inventory.behavior.repeat_window_untimed",
+					"owners": ["windows-repeat"]
+				},
+				"macos": {
+					"declared": true,
+					"note_key": "inventory.behavior.repeat_window_macos",
+					"owners": ["macos-repeat", "macos-control"]
+				},
+				"linux": {
+					"declared": true,
+					"note_key": "inventory.behavior.repeat_window_macos",
+					"owners": ["linux-repeat", "linux-control"]
+				}
+			}
+		},
+		{
+			"id": "deadkeys.composition",
+			"label_key": "inventory.behavior.dead_composition",
+			"platforms": {
+				"windows": {
+					"declared": true,
+					"note_key": "inventory.behavior.dead_windows_composition",
+					"owners": ["windows-dead-legacy", "windows-dead-registry"]
+				},
+				"macos": {
+					"declared": true,
+					"note_key": "inventory.behavior.dead_macos_composition",
+					"owners": ["macos-dead-native"]
+				},
+				"linux": {
+					"declared": true,
+					"note_key": "inventory.behavior.dead_linux_composition",
+					"owners": ["linux-dead-capture", "linux-dead-consume"]
+				}
+			}
+		},
+		{
+			"id": "deadkeys.unmapped_continuation",
+			"label_key": "inventory.behavior.dead_fallback",
+			"platforms": {
+				"windows": {
+					"declared": true,
+					"note_key": "inventory.behavior.dead_windows_fallback",
+					"owners": ["windows-dead-legacy", "windows-dead-registry"]
+				},
+				"macos": {
+					"declared": true,
+					"note_key": "inventory.behavior.dead_macos_fallback",
+					"owners": ["macos-dead-native"]
+				},
+				"linux": {
+					"declared": true,
+					"note_key": "inventory.behavior.dead_linux_fallback",
+					"owners": ["linux-dead-capture"]
+				}
+			}
+		},
+		{
+			"id": "deadkeys.pending_lifetime",
+			"label_key": "inventory.behavior.dead_lifetime",
+			"platforms": {
+				"windows": {
+					"declared": true,
+					"note_key": "inventory.behavior.dead_windows_lifetime",
+					"owners": ["windows-dead-legacy", "windows-dead-registry"]
+				},
+				"macos": {
+					"declared": true,
+					"note_key": "inventory.behavior.dead_native_lifetime",
+					"owners": ["macos-dead-native"]
+				},
+				"linux": {
+					"declared": true,
+					"note_key": "inventory.behavior.dead_native_lifetime",
+					"owners": ["linux-dead-capture", "linux-dead-consume"]
+				}
+			}
+		},
+		{
+			"id": "layout.emulation",
+			"label_key": "menu.layout.emulated_layout",
+			"platforms": {
+				"windows": {
+					"declared": true,
+					"note_key": "inventory.behavior.layout_emulation",
+					"owners": ["windows-layout-emulation"]
+				},
+				"macos": {
+					"declared": true,
+					"note_key": "inventory.behavior.layout_emulation",
+					"owners": ["macos-layout-emulation", "macos-dead-native"]
+				},
+				"linux": {
+					"declared": true,
+					"note_key": "inventory.behavior.layout_emulation",
+					"owners": ["linux-layout-emulation", "linux-control"]
+				}
+			}
+		}
+	]
+}

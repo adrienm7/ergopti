@@ -4,7 +4,7 @@
 --- MODULE: WindowInfo Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the WindowInfo port contract defined in
---- apps/ergoptia/src/_shared/core/ports/WindowInfo.spec.js. Answers "which
+--- apps/ergoptia/src/common/core/ports/WindowInfo.spec.js. Answers "which
 --- window has focus" through whatever the running session actually offers.
 ---
 --- WHY THE WAYLAND SIDE IS A LIST AND NOT A PATH:
@@ -19,7 +19,7 @@
 ---     listing marks the activated toplevel.
 ---   - GNOME removed Shell.Eval in 41 and admits its Introspect interface to
 ---     allow-listed senders only, and KDE answers only a loaded KWin script:
----     the Ergopti Shell extension and KWin script (linux/platform/desktop_focus/) push
+---     the app's Shell extension and KWin script (linux/platform/desktop_focus/) push
 ---     every focus change to a session-bus name the daemon owns
 ---     (adapters/compositor_focus), read here from memory, without a fork.
 ---   - COSMIC's own toplevel protocol needs a native Wayland client, and

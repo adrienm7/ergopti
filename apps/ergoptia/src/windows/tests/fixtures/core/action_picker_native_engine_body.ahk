@@ -21,7 +21,6 @@ GestureSendKeysErrorText(Kind) => Kind
 SendKeysVocabularyJson() => "[]"
 LLM_Menu_PromptChoices() => []
 LLM_Vision_BackendChoices() => []
-LLM_Translate_ShippedChoices() => []
 GestureClearPickedParameter() => 0
 HotPath_Now() => 0
 HotPath_LogIfSlow(*) => 0

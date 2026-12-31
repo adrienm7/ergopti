@@ -40,7 +40,7 @@ local function position(rows, key)
 end
 
 helpers.describe("macOS tray « Suspendre » row", function()
-	helpers.it("sits right before Reload, unticked while Ergopti runs", function()
+	helpers.it("sits right before Reload, unchecked while the app runs", function()
 		local rows = root(false, { toggle_script_control = function() return true end })
 		local suspend = position(rows, "menu.global.suspend")
 		local reload = position(rows, "menu.global.reload_macos")

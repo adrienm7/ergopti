@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Typing Trainer Window (WebView2 host)
 ; DESCRIPTION:
-; Hosts the typing trainer (_shared/ui/ergotype) in its own window, as macOS and Linux do: the tray root's row and the
+; Hosts the typing trainer (common/ui/ergotype) in its own window, as macOS and Linux do: the tray root's row and the
 ; open_typing_trainer gesture and shortcut open it. The page types through the
 ; layout it trains on itself, so it needs nothing of the driver but the layout
 ; in use and the built-in corpora, which it reads with the Studio's own

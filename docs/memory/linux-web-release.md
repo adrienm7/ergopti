@@ -400,7 +400,7 @@ window and prove changes with `tests/hardware/core/run_atspi_focus.sh`.
 
 ### project-linux-gnome-focus-extension-state-is-asked
 
-The Ergopti GNOME Shell extension reports the focused window as soon as
+The Ergoptia GNOME Shell extension reports the focused window as soon as
 `fr.ergopti.Focus` appears, so a GNOME worker that hears nothing is a fact
 about the Shell, not a quiet desktop. `org.gnome.Shell.Extensions
 GetExtensionInfo` answers an empty dictionary for an extension the running Shell
@@ -614,7 +614,7 @@ stale tree is held, not run. An E2E that clicks rows must click the tree the
 tray was handed (the appindicator stub's `set_menu`), then run `loop.onIdle()`
 before reading the menu again, as `tests/e2e/startup_child.lua` does for the
 delimiter rows. A switched-off feature notice is error-level by design
-(`_shared/menu/engine/feature_notice.lua`), so the start-up child's error-dialog watch
+(`common/menu/engine/feature_notice.lua`), so the start-up child's error-dialog watch
 flags it unless the step names the notice it causes. A refused write through a
 read-only folder needs a non-root user: report it as SKIP under root.
 
@@ -652,7 +652,7 @@ that class is deprecated and cannot be a check item, so a language row would
 lose its tick. The exported item exists only once the widget is in a menu
 already handed to `app_indicator_set_menu`; set the image after the append.
 The XEmbed fallback pops the GtkMenu itself and draws no image. The PNGs are
-generated into `_shared/menu/data/row_icons/` (every package ships `_shared`,
+generated into `common/menu/data/row_icons/` (every package ships `common`,
 none ships `apps/site/src/web/static/img`). Action: a new row image goes through the provider
 row's `image` and `menu/engine/row_icons.lua`; prove it with
 `sni_host.py --expect-icon-data`.
@@ -804,7 +804,7 @@ of its source; to reproduce a race with the identification, delay
 
 GitHub reset one stream three seconds into Ollama's archive (curl exit 92, CI run
 51380628741, 2026-12-23) and that ended the installation. Every managed download
-now asks `_shared/core/network/data/download_retry.json`: it continues at the
+now asks `common/core/network/data/download_retry.json`: it continues at the
 bytes it holds, after a wait that doubles, while the deadline lasts; a download
 that never got an answer (offline, a refused proxy) still fails at once. Twins:
 Linux `core/network/engine/download_retry.lua`, Windows
@@ -965,7 +965,7 @@ depends on.
 
 The Linux JSON store requires an object root, creates its per-process stage
 `storage.json.ergopti-<pid>-<start>.tmp` exclusively (a foreign file under that
-name blocks the mutation and is never removed; a dead Ergopti process's stage
+name blocks the mutation and is never removed; a dead Ergoptia process's stage
 is reaped at start, CFD-1, `core/lifecycle/engine/stage_owner.lua`) and publishes backups by no-replace rename on LuaJIT or checked
 link and unlink on stock Lua. The updater downloads into the inode reserved by
 `os.tmpname`, publishes with no-replace, and reuses its cache on a 304 only
@@ -1293,7 +1293,7 @@ Two boundaries silently broke every tray UI on Linux while unit tests stayed
 green. (1) A native dialog runs inside a menu callback and blocks the event
 loop that forwards the grabbed keyboard, so nothing could be typed into it:
 every blocking dialog must go through `core/ui/ui/modal.lua`
-(`keyboard_hook.while_released`). The dialog is Ergopti's own GTK 3 child
+(`keyboard_hook.while_released`). The dialog is Ergoptia's own GTK 3 child
 process (`core/ui/ui/dialog_host.lua`, LuaJIT FFI, started by `core/ui/ui/native_dialog.lua`
 with the daemon's interpreter), never zenity or kdialog: its command line is
 the zenity subset the sites wrote, exit 0 accepted, 1 canceled, 69 no display
@@ -1340,7 +1340,7 @@ level sends (★), so ^ then ★ types j as on macOS. A text keysym with no
 its text (macOS semantics), since native Compose would cancel; an explicit
 `<when>`, even typing nothing, and a chained-dead-key prefix get none.
 Action: pin a new dead-key shape with a vector in
-`_shared/tests/corpus/keylayout/xkb_conversion_vectors.json` (both converters
+`common/tests/corpus/keylayout/xkb_conversion_vectors.json` (both converters
 replay it) and keep `test_registry_conversion.py`'s written-keysym check green.
 
 ## Release artifacts
@@ -1354,7 +1354,7 @@ tag, notes, and every expected asset explicitly.
 
 An installed package has no .git, so `git rev-parse` or a HEAD read reports
 "unknown" in every release. macOS and Linux package builds write
-`_shared/build_stamp.txt` (`commit=<sha>`) through
+`common/build_stamp.txt` (`commit=<sha>`) through
 `tools/build/write_build_stamp.sh` (the Linux packagers `verify` their copy);
 Windows stamps `BUNDLE_COMMIT` in `infra/bundle.ahk`. Every diagnostic surface
 resolves the commit through one resolver per driver
@@ -1494,10 +1494,10 @@ trusting its "first error", which is only the first stderr line.
 ### project-linux-xkb-installer-runs-on-ergopti-python
 
 The user XKB installer (`ergopti/linux/xkb_installation/user_layout_installer.py`)
-runs on Ergopti's own Python, never the host's python3 (maintainer decision, 1
+runs on Ergoptia's own Python, never the host's python3 (maintainer decision, 1
 November): the python-build-standalone build of the shared managed Python
 release, pinned by SHA-256 and size per machine and C library in
-`_shared/core/network/data/linux_native_runtime.json` `managed_python` (the codegen refuses a
+`common/core/network/data/linux_native_runtime.json` `managed_python` (the codegen refuses a
 version, build or uv release that differs from
 `packages/services/ai/catalog/common/managed_python_release.json`). `layouts/engine/managed_python.lua`
 asks once (owned dialog), downloads through the managed HTTP client, checks size
@@ -1587,7 +1587,7 @@ domain.
 
 ### project-linux-owned-ollama-gets-the-desktop-proxy-as-https-proxy
 
-The Ollama daemon Ergopti starts cannot evaluate a PAC, so a pull behind a
+The Ollama daemon Ergoptia starts cannot evaluate a PAC, so a pull behind a
 PAC-only network failed. `ai/engine/ollama/managed_ollama_proxy.lua` runs a stage in
 the shared runtime repair before the daemon starts: the shared proxy policy
 routes the registry URL, and only a `system` route calls the owned GIO lookup
@@ -1598,7 +1598,7 @@ machine without a desktop proxy add nothing. A GIO lookup that fails or times
 out (an unusable PAC: GIO names no finer step) sends that origin direct with one
 WARNING naming `native_proxy_lookup` or `native_proxy_budget`, stages the shared
 policy's `falls_back_direct` admits from `pac_unavailable_fallback`; a failure of
-Ergopti's own helper child still refuses the start (`runtime_proxy_unavailable`).
+Ergoptia's own helper child still refuses the start (`runtime_proxy_unavailable`).
 Ollama has no failover, so the PAC list is walked before the start like a
 browser does: a relay followed by another entry is kept only when a TCP connect
 completes within `llm.managed_proxy_probe_timeout_ms` (1 s,
@@ -1608,7 +1608,7 @@ than its first PAC entry.
 
 ### project-linux-ollama-runs-on-the-owned-port-only
 
-Ergopti's Linux Ollama listens on `llm_ollama_owned_port` (11435), mirrored as
+Ergoptia's Linux Ollama listens on `llm_ollama_owned_port` (11435), mirrored as
 `ai/engine/bridge.lua` `OLLAMA_OWNED_PORT` and pinned to `defaults.json` by
 `tools/test/test-linux-llm-defaults-single-source.cjs`. The engine origin feeds
 the repair's serve address (`OLLAMA_HOST`) and its `/api/version` readiness
@@ -1617,7 +1617,7 @@ probe, so an origin on the stock port 11434 adopted a user's own daemon there;
 it as an override. The binary is only the per-user pinned runtime of
 `ollama_install_resolver`, and a PATH `ollama` never makes the model page treat
 Ollama as available. Linux has no saved port setting, so no key migrates. Never
-point a test at 11434 to stand for Ergopti's own daemon:
+point a test at 11434 to stand for Ergoptia's own daemon:
 `test_owned_ollama_coexistence.lua` holds a fake system daemon there.
 
 ### project-linux-published-updaters-run-against-today-s-package
@@ -1631,9 +1631,9 @@ under GitHub's own names, inside private network and mount namespaces, so not a
 byte of the published code changes. It needs root for the namespaces only.
 
 What the three accept, read in their `installer.lua`: the archive holds
-`linux`, `_shared`, `bin` and `install.sh`, all of them and nothing else, and
-`_shared/build_stamp.txt` names the release's version. A fifth top-level entry,
-or `_shared` under another name, blocks every installed Linux copy. They ask
+`linux`, `common`, `bin` and `install.sh`, all of them and nothing else, and
+`common/build_stamp.txt` names the release's version. A fifth top-level entry,
+or `common` under another name, blocks every installed Linux copy. They ask
 for a page of 20 releases and refuse a longer answer, look their package up by
 the name of their own time (`linux-release-aliases.cjs`), and need its
 `.sha256`. The signature is reported, never required.

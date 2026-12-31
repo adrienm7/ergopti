@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Incremental Swipe Steps (AutoHotkey port)
 ; DESCRIPTION:
-; Port of _shared/gestures/engine/incremental.lua, the step rule the macOS engine
+; Port of common/gestures/engine/incremental.lua, the step rule the macOS engine
 ; and the Linux tracker count with: how many actions an incremental swipe has
 ; earned over the distance it travelled, and how far it must come back before
 ; it counts as a reversal. Distances are millimetres of travel on the pad.
@@ -16,7 +16,7 @@
 ;    so lift-off drift neither reverses a swipe nor fires the opposite action.
 ; 3. Fail fast: a non-finite or non-positive input throws, as the shared module
 ;    raises, and an action count that would not be finite is refused.
-; 4. Pinned by _shared/tests/corpus/gestures/incremental_steps.json, which the
+; 4. Pinned by common/tests/corpus/gestures/incremental_steps.json, which the
 ;    macOS and Linux suites replay through the shared module and
 ;    tests/unit/gestures/engine/test_incremental_rule.ahk through this
 ;    port, constants included. The constants are the shared timings

@@ -7,6 +7,7 @@ Covers: Folders, Logs, Comparator, Verification, Outputs.
 import contextlib
 import os
 from pathlib import Path
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -106,6 +107,9 @@ class Folders(Case):
         self.hooks["signing_0_1_sign"] = recreate
         self.refused("signed_inventory")
 
+    @unittest.skipIf(
+        sys.version_info < (3, 13), "its paths call each other through what is replaced here"
+    )
     def test_an_expired_tree_listing_is_not_compared_any_further(self):
         clock, usual, ended = Clock(), os.scandir, []
 

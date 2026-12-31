@@ -169,7 +169,7 @@ helpers.describe("composer check window (Linux)", function()
 
 	helpers.it("declares the row once for every platform and routes it in the menu (composer-check)", function()
 		local Json = require("core.text.engine.json")
-		local handle = assert(io.open(helpers.driver_root() .. "/../_shared/menu/data/menu_manifest.json", "rb"))
+		local handle = assert(io.open(helpers.driver_root() .. "/../common/menu/data/menu_manifest.json", "rb"))
 		local manifest = Json.decode(handle:read("*a"))
 		handle:close()
 		local rows = {}

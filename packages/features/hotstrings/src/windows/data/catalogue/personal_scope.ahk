@@ -1,4 +1,4 @@
-﻿; _shared/hotstrings/data/catalogue/personal_scope.ahk
+﻿; common/hotstrings/data/catalogue/personal_scope.ahk
 
 ; ==============================================================================
 ; MODULE: Personal File Scope Admission (Windows Port)

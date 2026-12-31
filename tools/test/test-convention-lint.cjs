@@ -261,7 +261,7 @@ function repository(repo) {
 	write(used, 'a {\n color: #abc; b: #def }\n');
 	git('add', '-A');
 	const hint =
-		'Use a var(--theme-*) token or the generated native palette (_shared/core/ui/data/native_theme.toml).';
+		'Use a var(--theme-*) token or the generated native palette (common/core/ui/data/native_theme.toml).';
 	assert.deepEqual(lint(root).warned, [
 		`${used}:2  2 hex colour literal(s) outside the theme, baseline 0 (2:#abc, 2:#def). ${hint}`
 	]);

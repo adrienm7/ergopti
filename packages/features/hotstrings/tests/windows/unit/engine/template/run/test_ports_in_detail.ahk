@@ -143,7 +143,7 @@ Test("template ports: a browser is asked for its own completion first (template-
 
 _TPD_Forgetting() {
 	HSE_TestReset()
-	try AssertExact("left:gone / prefix:1 = ", _TPD_Calls(() => (_HsTplResetMatcher(), ""), [TypedWord_Leave, "left"], [_ResetPrefixBuffer, "prefix"]))
+	try AssertExact("left:gone / typography: / prefix:1 = ", _TPD_Calls(() => (_HsTplResetMatcher(), ""), [TypedWord_Leave, "left"], [TypographyLayer_Forget, "typography"], [_ResetPrefixBuffer, "prefix"]))
 	finally HSE_TestReset()
 }
 Test("template ports: the word that was typed is left behind (template-ports-detail)", _TPD_Forgetting)

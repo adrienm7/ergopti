@@ -229,7 +229,7 @@ _HOF_PastedOutputIsNotFedBack() {
 
 ; The raw callbacks (the fixture, and the driver's own ê dead key) used to type with SendEvent at the caller's level.
 _HOF_RawCallbacksImpl() {
-	global _HOF_Sends
+	global _HOF_Sends, HSE_Buffer
 	_LSCResetFrom(["a", ".", ".", "."])
 	SendLevel(2)
 	Verdict := _RCF_DotsAfterALetter("")
@@ -240,9 +240,8 @@ _HOF_RawCallbacksImpl() {
 	AssertEqual("…", GetLastSentCharacterAt(-1), "the ring must record what reached the screen")
 
 	_HOF_Sends := []
-	UpdateLastSentCharacter(" ")
-	UpdateLastSentCharacter("ê")
-	UpdateLastSentCharacter("x")
+	HSE_Buffer := " êx"
+	AppState_TouchLastSentKey("ê")
 	Verdict := ShouldActivateDeadkey("êx", "¤", 5)
 	AssertTrue(Verdict.Ok, "the dead key callback must report its expansion")
 	AssertEqual(1, _HOF_Sends.Length, "the dead key is one burst")
@@ -624,14 +623,16 @@ _HOF_PrGateImpl(PressedMsAgo) {
 	CreateHotstring("", "pr", "PR", Map("OnlyText", true, "Priority", HSE_PRIORITY_COMMON,
 		"TimeActivationSeconds", 0.5))
 	; The last letter, `r`, was sent 560 ms ago: past the 0.5 s delay now, inside it
-	; 100 ms ago (the delay runs from the last letter to the expander).
-	LastSentCharacterKeyTime := Map("r", A_TickCount - 560)
+	; 100 ms ago (the delay runs from the last letter to the expander). Both are counted
+	; from one reading of the clock: 40 ms between two readings missed the delay.
+	Now := A_TickCount
+	LastSentCharacterKeyTime := Map("r", Now - 560)
 	for Char in StrSplit("pr")
 		HSE_FeedChar(Char, true)
 	Match := HSE_FeedChar(" ", true)
 	AssertTrue(IsObject(Match), "pr + Space must complete the trigger")
 	Effect := 0
-	GateTick := PressedMsAgo > 0 ? A_TickCount - PressedMsAgo : 0
+	GateTick := PressedMsAgo > 0 ? Now - PressedMsAgo : 0
 	if (PressedMsAgo > 0) {
 		AssertTrue(HSE_DispatchMatch(Match, HSE_LastEndChar, &Effect, false, unset, GateTick),
 			"a Space pressed inside the delay must expand pr to PR although it is typed later")

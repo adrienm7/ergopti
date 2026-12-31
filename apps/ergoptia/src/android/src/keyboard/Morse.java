@@ -15,16 +15,16 @@ final class Morse extends Way {
 	static final String PAUSE = "morsePause",
 		DASH = "morseDash",
 		SOUND = "morseSound";
-	static final int PAUSE_USUAL = 900,
+	static final int PAUSE_USUAL = Shared.Tuning.MORSE_PAUSE_USUAL,
 		DASH_USUAL = 250;
 	private static final String DOT = ".",
 		LONG = "-";
 	/** The longest sign has six signals: more are no letter, whatever follows. */
-	private static final int MOST = 6;
+	private static final int MOST = Shared.Tuning.MORSE_MOST;
 	/** How many of the letters that begin so are shown. */
-	private static final int NEXT = 3;
+	private static final int NEXT = Shared.Tuning.MORSE_NEXT;
 	/** The sound of a dot, in ms, a dash being three of them, and its strength out of 100. */
-	private static final int BEEP = 60,
+	private static final int BEEP = Shared.Tuning.MORSE_BEEP,
 		LOUD = 50;
 
 	private final SharedPreferences prefs;

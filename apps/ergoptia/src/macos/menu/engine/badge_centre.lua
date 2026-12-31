@@ -16,9 +16,12 @@
 ---    open menu's width is measured instead (menu/ui/builder/badge_measure.lua)
 ---    and the pill is centred on it: only the state column on the left of the
 ---    image remains a constant.
---- 2. The Image Keeps Its Width: a measured placement moves the pill inside an
----    image of the same width as the build that was measured, so the corrected
----    build draws a menu of the measured width and the measurement stays true.
+--- 2. The Menu Keeps Its Width: a measured placement moves the pill inside the
+---    image of the build that was measured. When the rows were estimated much
+---    narrower than AppKit drew them, that image ends before the pill's place
+---    (issue 122: a 459-point menu, an image of about 227): it grows to the
+---    pill's right edge (image_reaching), which still ends inside the measured
+---    title column, so the menu keeps the measured width.
 --- 3. Keyed By What Sizes The Menu: a width belongs to the root rows' drawn
 ---    titles, icons and check marks, the row font, whether a row opens a submenu, the pill's
 ---    caption and the macOS version. Any other content is another key, so a
@@ -31,7 +34,7 @@
 
 local M = {}
 
--- The sizes and tolerances, held once in _shared.
+-- The sizes and tolerances, held once in common.
 local Limits = require("menu.engine.badge_centring_limits")
 
 --- The record's format version, part of every signature and of the stored text.
@@ -59,6 +62,19 @@ local MAX_MENU_POINTS = Limits.MAX_MENU_POINTS
 -- ======= 1/ Pill Geometry =======
 -- ================================
 -- ================================
+
+--- The narrowest image that reaches the right edge of a pill centered in a
+--- measured menu. It ends inside the menu's title column as long as half the
+--- pill is narrower than half the menu less its trailing columns, which holds
+--- for every menu that was drawn around the pill.
+--- @param menu_w any Measured width of the open menu, in points.
+--- @param left number Width before the image: the menu's inset and state column.
+--- @param pill_w number Width of the pill.
+--- @return number canvas_w Whole points, 0 when menu_w is not a menu's width.
+function M.image_reaching(menu_w, left, pill_w)
+	if not M.plausible_width(menu_w) then return 0 end
+	return math.ceil(menu_w / 2 - left + pill_w / 2)
+end
 
 --- Where the pill starts in its image so its centre is the menu's middle.
 --- @param menu_w number Measured width of the open menu, in points.

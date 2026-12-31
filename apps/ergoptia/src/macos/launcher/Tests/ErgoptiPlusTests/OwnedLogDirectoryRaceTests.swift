@@ -80,4 +80,14 @@ final class OwnedLogDirectoryRaceTests: XCTestCase {
 		XCTAssertEqual(foreign.refusal, .notOwned(resolvedPath: "/usr"))
 		XCTAssertEqual(openFileCount(), files)
 	}
+
+	func testALinkThatLeadsNowhereIsNamedAsTheUserWroteIt() throws {
+		let folder = root.appendingPathComponent("folder").path, way = root.appendingPathComponent("way").path
+		XCTAssertEqual(mkdir(folder, 0o700), 0)
+		XCTAssertEqual(symlink(folder, way), 0)
+		XCTAssertEqual(symlink(root.path + "/absent", folder + "/logs"), 0)
+		guard case let .failure(failure) = OwnedLogDirectoryResolver.open(way + "/logs") else { return XCTFail("opened") }
+		XCTAssertEqual(failure.refusal, .danglingSymlink(link: way + "/logs"))
+		XCTAssertFalse(FileManager.default.fileExists(atPath: root.path + "/absent"))
+	}
 }

@@ -460,7 +460,7 @@ _MR_OffRuleSettle(OffRule, Result, ManifestKey, StateGetters) {
 
 ; The capability probes of this driver: one per capability ([menu.capabilities]
 ; in menu.toml), registered by the owner of the engine it describes, read at
-; every build. The Lua twin is _shared/menu/engine/capabilities.lua. A probe
+; every build. The Lua twin is common/menu/engine/capabilities.lua. A probe
 ; answers true, false, or "" while it cannot tell; "" and an unregistered
 ; capability leave the rows live. The owner of an engine registering again
 ; replaces its own probe; another owner is refused, so two engines never

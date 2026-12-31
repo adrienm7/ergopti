@@ -148,8 +148,30 @@ macOS and Linux run `packages/features/dictionary/src/common/engine/` (charset, 
 Windows runs the AutoHotkey port `packages/features/dictionary/src/windows/engine/dictionary.ahk`
 over the same data files. `packages/features/dictionary/tests/common/unit/dictionary_vectors.json`
 holds the decisions against the shipped dictionaries, read by
-`_shared/tests/lua/hotstrings/dictionary_contract.lua` (both Lua runners) and
+`common/tests/lua/hotstrings/dictionary_contract.lua` (both Lua runners) and
 the AutoHotkey test, so the three drivers correct and complete identically.
+
+### Words in context
+
+A second engine ranks each word from the words before it, as the phones do.
+[Words in context](../../../../packages/features/dictionary/docs/word-context.md)
+says how it works. It is written three times:
+
+| Port  | Where                                                   | Who runs it         |
+| ----- | ------------------------------------------------------- | ------------------- |
+| Java  | `packages/features/dictionary/src/android/engine/`      | Android             |
+| Swift | `packages/features/dictionary/src/ios/engine/`          | iOS                 |
+| Lua   | `packages/features/dictionary/src/common/engine/words/` | the three computers |
+
+- **For 2.0, the Lua port is the engine of the computers**: Lua 5.4 on macOS,
+  LuaJIT on Linux, the resident host `words_host.exe` on Windows, where
+  `dictionary.ahk` still answers until the host is connected.
+- **Later, one Rust core replaces Lua, Java and Swift.** It takes over a
+  system once it passes the same shared cases there; until then, a rule changes
+  in Java first, then in the two others.
+- The shared cases are `packages/features/dictionary/tests/android/unit/context.cases.json`
+  and the questions drawn from texts kept aside. `npm run test:word-context`
+  asks them to every port and fails on the first answer that differs from Java's.
 
 ## Measurements
 
@@ -169,6 +191,10 @@ laptop, so read them as upper bounds. Budget: `[logger] hotpath_slow_ms = 5`.
 A correction runs once per word end. Long French words with two languages
 selected reach 6.7 ms on Windows here; each driver logs a slow call under
 its own hot-path segment.
+
+The engine of the words in context looks for two mistakes in one word in about
+2 ms at the 99th percentile in Lua 5.4, 0.7 ms at the median; its figures are in
+[Words in context](../../../../packages/features/dictionary/docs/word-context.md).
 
 ## Known limits
 

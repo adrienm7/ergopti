@@ -58,7 +58,7 @@ class Tree(unittest.TestCase):
         root = Path(temporary.name).resolve()
         self.driver = root / "macos"
         self.home = root / "home"
-        shared = root / "_shared"
+        shared = root / "common"
         self.budget = shared / "core/network/data/bootstrap_retry.json"
         self.script = self.driver / "ai/engine/network-retry.sh"
         data = shared / "ai/data"

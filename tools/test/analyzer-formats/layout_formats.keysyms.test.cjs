@@ -103,5 +103,7 @@ module.exports = async () => {
 
 	const dead = read({ AC01: 'a, dead_circumflex', AC02: 'e, 1' });
 	assert.deepStrictEqual(dead.layout.rows.KeyA, ['a', { dead: 'circumflex' }, null, null]);
-	assert.deepStrictEqual(dead.layout.dead, { circumflex: { a: 'â', e: 'ê', ' ': '^' } });
+	assert.deepStrictEqual(dead.layout.dead, {
+		circumflex: { a: 'â', e: 'ê', 1: '¹', ' ': '^' }
+	});
 };

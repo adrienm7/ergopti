@@ -92,11 +92,12 @@ const fields = (value, names) =>
 	);
 
 function validateContext(value) {
-	fields(value, ['source_sha', 'run_id', 'event_name', 'release', 'scenarios']);
+	fields(value, ['source_sha', 'run_id', 'event_name', 'release', 'complete', 'scenarios']);
 	assert.match(value.source_sha, /^[a-f0-9]{40}$/);
 	assert.match(value.run_id, /^[1-9][0-9]*$/);
 	assert.ok(['push', 'pull_request', 'workflow_dispatch'].includes(value.event_name));
 	assert.equal(typeof value.release, 'boolean');
+	assert.equal(typeof value.complete, 'boolean');
 	assert.ok(Array.isArray(value.scenarios) && value.scenarios.length > 0);
 	assert.ok(
 		value.scenarios.every((name) => typeof name === 'string' && /^[a-z][a-z0-9_]*$/.test(name))
@@ -200,8 +201,13 @@ function plan(stage, context) {
 	return testbuildCells(context.scenarios);
 }
 
-/** Whether a person started a run that publishes nothing: it adds the slow native cells. */
-const isManualTrial = (context) => context.event_name === 'workflow_dispatch' && !context.release;
+/**
+ * Whether a person started a complete run that publishes nothing: it adds the slow
+ * native cells. The manual run of a branch that keeps to its changes leaves them out,
+ * so that the few Macs serve several branches at once (maintainer, 2026-12-30).
+ */
+const isManualTrial = (context) =>
+	context.event_name === 'workflow_dispatch' && !context.release && context.complete;
 
 /** The E2E cells that need an Apple silicon Mac. */
 function appleE2eCells(context) {
@@ -785,7 +791,8 @@ function readReceipts(directory, depth = 0) {
 /** The run this process belongs to, as every receipt names it. */
 function environmentContext() {
 	const release = process.env.ERGOPTI_DEV_RELEASE_RELEASE;
-	assert.ok(['true', 'false'].includes(release));
+	const complete = process.env.MACOS_STAGE_COMPLETE;
+	assert.ok([release, complete].every((value) => ['true', 'false'].includes(value)));
 	const profile = release === 'true' ? 'release' : 'ci';
 	const raw = execFileSync(
 		'python3',
@@ -798,6 +805,7 @@ function environmentContext() {
 		run_id: process.env.GITHUB_RUN_ID,
 		event_name: process.env.GITHUB_EVENT_NAME,
 		release: release === 'true',
+		complete: complete === 'true',
 		scenarios: JSON.parse(raw.trim().slice('scenarios='.length))
 	});
 }

@@ -252,7 +252,7 @@ _UpdStg_Removed(Folder) {
 	Capture.Attach(Worker)
 	Owner := _UpdStg_New(Folder . "\new.exe", Folder . "\swap.ps1", Capture)
 	Owner.AcquireExclusive()
-	Held := Owner.Directory["handle"]
+	Held := Owner.Directory["handle"], File := NativeRules_File(Held)
 	Waits(Label) {
 		AssertEqual(false, Owner.Retire(), Label)
 		AssertFalse(Owner.Retired || Owner.Running, Label)
@@ -282,7 +282,7 @@ _UpdStg_Removed(Folder) {
 	AssertFalse(DirExist(Capture.Path))
 	AssertFalse(FileExist(Folder . "\new.exe") || FileExist(Folder . "\swap.ps1"))
 	AssertTrue(DirExist(Folder) != "", "the shared folder stays")
-	AssertFalse(NativeRules_Open(Held))
+	NativeRules_AssertClosed(Held, File)
 	AssertEqual(0, Owner.Directory["handle"])
 	AssertEqual(0, Owner.Capture)
 	AssertTrue(Owner.Retired)

@@ -213,8 +213,8 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 		],
 		[
 			'filtered-package',
-			'--scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$xctest_log"',
-			'--scratch-path "$RUNNER_TEMP/swift-launcher-ci" --filter Other 2>&1 | tee "$xctest_log"'
+			'--transcripts "$RUNNER_TEMP/swift-launcher-evidence/parts" 2>&1 | tee "$xctest_log"',
+			'--transcripts "$RUNNER_TEMP/swift-launcher-evidence/parts" --filter Other 2>&1 | tee "$xctest_log"'
 		]
 	])
 		check(label, () => {

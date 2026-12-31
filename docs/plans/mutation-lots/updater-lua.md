@@ -8,7 +8,7 @@ changes no source, test or list entry.
 ## Scope, lanes, configuration
 
 - `packages/services/updater/src/{common,linux,macos}` and what
-  `apps/ergoptia/src/{_shared,linux,macos}/updater` hold that is not a generated
+  `apps/ergoptia/src/{common,linux,macos}/updater` hold that is not a generated
   mount of the package.
 - Lanes `linux`, `macos` and `node` of
   `tools/mutation/modules/updater-lua.mutation.json`. Every entry of its list names
@@ -105,3 +105,18 @@ Nobody tried these:
 - The node lane places what a check runs by its file name. A module evaluated without
   a name (`eval`) is invisible to it: 76 false survivors came from there, and
   `test-mutation-targets.cjs` now names its ES modules.
+
+## Last pass (30 December)
+
+The tool lists 115 mutants more, all statements ([statement-hole.md](statement-hole.md)): 114
+killed, 1 equivalent, none left. Eleven survived the tests that existed. No shipped code changed
+and no entry of the list is broad.
+
+What the new tests say, which nothing said before:
+
+- Linux: a deadline that fires while the archive is being reserved closes the file and the timer.
+- Linux: a plain cancel stops the running request, and the cleanup of a refused install.
+- Linux: a transfer whose consent went away ends at the answer, not at the next event.
+- Linux: tar is looked at again by a second cancel or report, when its end went unheard.
+- Linux: a boot token already written leaves with its folder.
+- macOS: a changelog page that takes no question is reported in the log, then asked again.

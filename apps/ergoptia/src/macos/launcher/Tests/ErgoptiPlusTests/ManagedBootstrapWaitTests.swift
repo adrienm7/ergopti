@@ -27,7 +27,7 @@ final class ManagedBootstrapWaitTests: XCTestCase {
 	private func bundledPolicy() throws -> Data {
 		var shared = URL(fileURLWithPath: #filePath)
 		for _ in 0..<5 { shared.deleteLastPathComponent() }
-		return try Data(contentsOf: shared.appendingPathComponent("_shared/core/network/data/proxy_policy.json"))
+		return try Data(contentsOf: shared.appendingPathComponent("common/core/network/data/proxy_policy.json"))
 	}
 
 	// MARK: - The wait for the request

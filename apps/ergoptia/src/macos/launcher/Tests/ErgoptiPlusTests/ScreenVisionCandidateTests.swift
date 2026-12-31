@@ -113,4 +113,15 @@ final class ScreenVisionCandidateTests: XCTestCase {
 			XCTAssertEqual(place(Matcher.find(screen, part, options(1, margin: 0.05)).hit), [x, y])
 		}
 	}
+
+	/// The smallest picture stands for a few pixels less than the template: some of its last places lie past the
+	/// end of the screen, and the search passes over them.
+	func testAPlacePastTheEndOfTheScreenIsPassedOver() {
+		let part = noise(35, 35, seed: 10)
+		for (width, height) in [(43, 60), (60, 43), (43, 43)] {
+			var screen = noise(width, height, seed: 11)
+			paste(part, into: &screen, 4, 5)
+			XCTAssertEqual(place(Matcher.find(screen, part, options(0.99, margin: 3, candidates: 10_000)).hit), [4, 5])
+		}
+	}
 }

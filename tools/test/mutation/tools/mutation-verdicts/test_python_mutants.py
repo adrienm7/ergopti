@@ -27,7 +27,13 @@ import python_mutants  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mutation-lanes"))
 from python_recorder_cases import Recorder  # noqa: E402, F401
 from python_server_cases import Loading, Outcomes, Processes  # noqa: E402, F401
-from python_session_cases import Conversation, Measures, Verdicts  # noqa: E402, F401
+from python_session_cases import (  # noqa: E402, F401
+    Conversation,
+    LeftBehind,
+    Measures,
+    Serving,
+    Verdicts,
+)
 
 list_mutants = python_mutants.list_mutants
 

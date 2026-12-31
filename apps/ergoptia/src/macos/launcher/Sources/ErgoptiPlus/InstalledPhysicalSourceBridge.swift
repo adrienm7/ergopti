@@ -130,14 +130,9 @@ enum InstalledPhysicalSourceBridge {
 		let stopLock = NSLock()
 		var stopRequested = false
 		let stopQueue = DispatchQueue(label: "fr.ergopti.installed-source.stop")
-		var stopSources: [DispatchSourceSignal] = []
-		for number in [SIGTERM, SIGINT] {
-			_ = Darwin.signal(number, SIG_IGN)
-			let source = DispatchSource.makeSignalSource(signal: number, queue: stopQueue)
-			source.setEventHandler {
-				stopLock.lock(); stopRequested = true; stopLock.unlock()
-			}
-			source.resume(); stopSources.append(source)
+		// The image and its peer are already held: a stop asked meanwhile must neither end this process nor be lost.
+		let stopSources = listenForStopSignals([SIGTERM, SIGINT], on: stopQueue) {
+			stopLock.lock(); stopRequested = true; stopLock.unlock()
 		}
 		defer { for source in stopSources { source.cancel() } }
 		func stopping() -> Bool {

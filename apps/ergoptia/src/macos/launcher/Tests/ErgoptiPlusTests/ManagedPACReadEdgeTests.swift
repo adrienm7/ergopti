@@ -136,7 +136,7 @@ final class ManagedPACReadEdgeTests: XCTestCase {
 		var shared = URL(fileURLWithPath: #filePath)
 		for _ in 0..<5 { shared.deleteLastPathComponent() }
 		let policy = try JSONSerialization.jsonObject(with: Data(contentsOf:
-			shared.appendingPathComponent("_shared/core/network/data/proxy_policy.json"))) as? [String: Any]
+			shared.appendingPathComponent("common/core/network/data/proxy_policy.json"))) as? [String: Any]
 		XCTAssertEqual(ManagedProxyRouteWorker.maximumSelections, policy?["max_selections"] as? Int)
 	}
 

@@ -8,7 +8,7 @@
 --- the port stayed bound. The first fix added a SESSION_TIMEOUT_SEC watchdog.
 ---
 --- The editor was since rebuilt as a standalone WKWebView app: it loads the
---- shared frontend (_shared/ui/personal_info_editor) and talks over the
+--- shared frontend (common/ui/personal_info_editor) and talks over the
 --- usercontent message bridge, exactly like every other editor. That removes
 --- the HTTP server entirely, so the port-leak class is impossible by
 --- construction. This test guards that stronger invariant: no HTTP server / no

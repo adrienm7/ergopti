@@ -48,7 +48,7 @@ public class EmojiInkTest extends Bench {
 		start(1080);
 		int side = Math.round(EmojiRows.CELL * k.getResources().getDisplayMetrics().density),
 			seen = 0;
-		EmojiRows.Cell cell = new EmojiRows.Cell(k, v.colors);
+		EmojiRows.Cell cell = new EmojiRows.Cell(k, new EmojiRows.Brush(k, v.colors));
 		cell.setLayoutParams(new android.view.ViewGroup.LayoutParams(side, side));
 		StringBuilder cut = new StringBuilder();
 		java.util.List<String> all = new java.util.ArrayList<String>();
@@ -56,7 +56,7 @@ public class EmojiInkTest extends Bench {
 		// What a phone draws as two or three when it does not know them, which is wider than the cell.
 		all.addAll(java.util.Arrays.asList("🧑\u200d🚀", "🧑\u200d🤝\u200d🧑", "WWWWW", "🫡"));
 		for (String s : all) {
-			cell.setText(s);
+			cell.write(s);
 			int exact = View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY);
 			cell.measure(exact, exact);
 			cell.layout(0, 0, side, side);

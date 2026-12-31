@@ -4,7 +4,7 @@
 ; MODULE: Locale (string loading)
 ; DESCRIPTION:
 ; Loads UI string translations from the shared JSON locale files in
-; ``_shared/core/i18n/data/locales/<code>.json`` (through a self-healing .tsv fast-cache)
+; ``common/core/i18n/data/locales/<code>.json`` (through a self-healing .tsv fast-cache)
 ; and exposes a single ``t(key)`` accessor returning the localised string for a
 ; dot-notation key, with the ``★`` marker shown as the configured magic key's
 ; display, « ★ (ù) » (hotstrings/engine/magic_key_rules.ahk). Mirror of ``macos/core/i18n/engine/locale.lua``: this is the string-LOADING +
@@ -13,7 +13,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Shared source of truth: the same JSON files feed the Hammerspoon driver,
-;    so ``_shared/core/i18n/data/locales/`` is the one place UI strings are defined.
+;    so ``common/core/i18n/data/locales/`` is the one place UI strings are defined.
 ; 2. Lazy load + self-healing cache: only the active locale is parsed at boot;
 ;    the EN/FR fallbacks are warmed off the critical path. Each locale is served
 ;    from a flat .tsv regenerated whenever the .json is newer (~23x faster than
@@ -22,7 +22,7 @@
 ; 4. Product names: a value's {@app}, {@layout}... placeholders are filled at
 ;    parse time from the products manifest (Identifiers.ProductNames), so the
 ;    cache keeps the placeholders and a rename needs no cache rebuild. Mirror of
-;    _shared/core/i18n/engine/product_names.lua.
+;    common/core/i18n/engine/product_names.lua.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\product_names.ahk
@@ -78,7 +78,7 @@ global _I18N_TSV_SENTINEL := "#!ergopti-i18n-cache-v3 count="
 ; =================================
 
 ; Resolve the absolute path to a locale JSON file given a locale code.
-; Uses _SharedDir (computed in Ergoptia.ahk) to reach _shared/core/i18n/data/locales/.
+; Uses _SharedDir (computed in Ergoptia.ahk) to reach common/core/i18n/data/locales/.
 _I18nLocalePath(Code) {
 	global _SharedDir
 	return _SharedDir . "\core\i18n\data\locales\" . Code . ".json"
@@ -452,7 +452,7 @@ I18nLookup(Key) {
 }
 
 ; Resolve a candidate key from the active catalogue alone, silently: the Windows
-; form of the shared locale core's has() (_shared/core/i18n/engine/core.lua).
+; form of the shared locale core's has() (common/core/i18n/engine/core.lua).
 ; Every shipped catalogue carries exactly en.json's key set and no blank value
 ; (tools/test/test-locale-catalogue-complete.cjs), so a key the loaded active
 ; catalogue lacks is absent from the fallbacks too. Probing through I18nLookup
@@ -477,7 +477,7 @@ I18nProbe(Key) {
 
 ; Joins a translated label to its value the way the active locale spells it
 ; (French spaces the colon, Chinese and Japanese use a full-width one). The Lua
-; drivers have the same rule in _shared/core/i18n/engine/label_value.lua.
+; drivers have the same rule in common/core/i18n/engine/label_value.lua.
 ; A lookup answering with the key itself has no catalogue behind it: the row
 ; keeps its value, and t() already reported the raw key. All 21 locales hold the
 ; key (tools/test/test-french-punctuation.cjs).

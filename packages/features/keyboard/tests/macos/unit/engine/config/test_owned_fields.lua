@@ -131,7 +131,7 @@ helpers.describe("Remap configuration owned fields", function()
 	helpers.it("does not seed any setting when saving neutral intent", function()
 		with_source("", function(save, state, captured, codec)
 			state.tap_hold_config.escape = { tap = "none", hold = "none" }
-			-- A settings-only candidate carries no « Ergopti uses Karabiner »
+			-- A settings-only candidate carries no « The app uses Karabiner »
 			-- decision; the switch is the remap owner's explicit write.
 			state.enabled = nil
 			helpers.assert_true(save())

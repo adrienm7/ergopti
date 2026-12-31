@@ -358,7 +358,7 @@ var LayoutTargetCompiler = (function () {
 
 	/**
 	 * The converter target the Linux composer host installs a source from
-	 * (_shared/layouts/engine/composer/composer.lua check_target): the source's
+	 * (common/layouts/engine/composer/composer.lua check_target): the source's
 	 * canonical form for the XKB writer and the keys of its fifth level.
 	 * @param {object} source - A validated structured source.
 	 * @param {object} tables - {macKeycodes, physicalKeys, hidUsages}.

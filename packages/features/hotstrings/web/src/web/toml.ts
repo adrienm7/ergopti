@@ -10,7 +10,7 @@
  * `"btw" = { output = "by the way", is_word = true, auto_expand = false,
  * is_case_sensitive = false, final_result = false }`, optionally with
  * `is_case_sensitive_strict` and `priority`, and a `[_meta]` table. A v1 file
- * is mapped as Ergopti's readers do (windows/hotstrings/engine/catalogue/
+ * is mapped as the app's readers do (windows/hotstrings/engine/catalogue/
  * personal_toml_io.ahk): `is_word` is `wordStart`, `auto_expand` is
  * `immediate`, `is_case_sensitive_strict` is `caseSensitive`,
  * `is_case_sensitive` alone is the literal casing (`conformCase: false`), the

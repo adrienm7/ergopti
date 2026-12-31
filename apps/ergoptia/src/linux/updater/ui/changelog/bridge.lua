@@ -2,13 +2,13 @@
 
 --- ==============================================================================
 --- BRIDGE HANDLER: Changelog / Release Notes Viewer
---- Handles JS->Lua messages from _shared/ui/changelog/.
+--- Handles JS->Lua messages from common/ui/changelog/.
 --- Bridge name: "changelog_bridge"
 ---
 --- The page never reaches the network on Linux: this handler fetches the
 --- release list through the shared curl adapter (bounded, proxy variables
 --- honored by curl), trying the GitHub API first and the public Atom feed
---- second (_shared/updater/engine/release_sources.lua), then pushes the result or
+--- second (common/updater/engine/release_sources.lua), then pushes the result or
 --- a translated error key back through window.__hostBridgeResponse.
 ---
 --- The page's subscription banner posts set_channel; the updater manager, the
@@ -17,7 +17,7 @@
 --- pushed to an open page the same way.
 ---
 --- A release's « Install this version » button posts install_release: the
---- shared sequence (_shared/updater/engine/release_install.lua) backs the
+--- shared sequence (common/updater/engine/release_install.lua) backs the
 --- configuration up (updater/engine/config_backup.lua), finds the release in
 --- the list this bridge last fetched from the GitHub API, then downloads,
 --- verifies and installs it through the updater manager's update path and

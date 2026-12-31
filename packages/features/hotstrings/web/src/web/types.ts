@@ -4,8 +4,8 @@
  * The shared data model of the hotstring engine.
  *
  * A hotstring replaces a typed trigger with an output. The fields mirror the
- * Ergopti domain contract (apps/ergoptia/src/_shared/tests/corpus/hotstrings/
- * vectors.json): `wordStart` is the corpus `is_word`, `expand: 'immediate'` is
+ * Ergopti domain contract (apps/ergoptia/src/common/tests/corpus/hotstrings/
+ * matcher.cases.json): `wordStart` is the corpus `is_word`, `expand: 'immediate'` is
  * `auto_expand`, `caseSensitive` is `is_case_sensitive_strict`, and
  * `conformCase: false` is the literal registration (`is_case_sensitive`
  * without strict).

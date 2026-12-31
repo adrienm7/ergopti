@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Engine Corpus Replay (Linux)
 --- DESCRIPTION:
 --- Replays every vector from the golden cross-driver hotstrings corpus
---- (_shared/tests/corpus/hotstrings/vectors.json) through the shared engine
+--- (common/tests/corpus/hotstrings/matcher.cases.json) through the shared engine
 --- (hotstring_engine). This is the FIRST time the shared engine — the production
 --- matcher on Linux — has been exercised against the corpus's UTF-8 and
 --- word-boundary vectors.
@@ -26,7 +26,7 @@ local assert_eq   = helpers.assert_eq
 local assert_nil  = helpers.assert_nil
 
 local driver_root = helpers.driver_root()
-local shared_root = driver_root .. "/../_shared"
+local shared_root = driver_root .. "/../common"
 
 
 
@@ -37,15 +37,15 @@ local shared_root = driver_root .. "/../_shared"
 -- =========================================
 -- =========================================
 
---- Resolves the path to _shared/ from this test file's location.
+--- Resolves the path to common/ from this test file's location.
 local function shared_lua_path()
 	local this = debug.getinfo(1, "S").source:gsub("^@", "")
 	local linux_root = this:match("^(.*[/\\])tests[/\\]")
 	if not linux_root then return nil end
-	return linux_root .. "../../_shared"
+	return linux_root .. "../../common"
 end
 
--- Bootstrap: inject _shared/ into package.path before requiring the engine.
+-- Bootstrap: inject common/ into package.path before requiring the engine.
 local _shared = shared_lua_path()
 if _shared then
 	local entry = _shared .. "/?.lua"
@@ -95,7 +95,7 @@ end
 --- Loads the cross-driver hotstrings corpus from disk.
 --- @return table|nil Parsed corpus table with .vectors and .collision_vectors.
 local function load_corpus()
-	local path = shared_root .. "/tests/corpus/hotstrings/vectors.json"
+	local path = shared_root .. "/tests/corpus/hotstrings/matcher.cases.json"
 
 	local f = io.open(path, "r")
 	if not f then return nil end
@@ -125,7 +125,7 @@ local function split_codepoints(s)
 	return cps
 end
 
-local CORPUS_PATH = shared_root .. "/tests/corpus/hotstrings/vectors.json"
+local CORPUS_PATH = shared_root .. "/tests/corpus/hotstrings/matcher.cases.json"
 
 
 
@@ -136,7 +136,7 @@ local CORPUS_PATH = shared_root .. "/tests/corpus/hotstrings/vectors.json"
 -- ===========================================
 -- ===========================================
 
-describe("Corpus replay: hotstrings/vectors.json — shared engine", function()
+describe("Corpus replay: hotstrings/matcher.cases.json — shared engine", function()
 
 	it("corpus file exists on disk", function()
 		local f = io.open(CORPUS_PATH, "r")
@@ -147,7 +147,7 @@ describe("Corpus replay: hotstrings/vectors.json — shared engine", function()
 	local corpus = load_corpus()
 
 	it("corpus JSON decodes without error", function()
-		assert_true(corpus ~= nil, "hotstrings/vectors.json must decode — is _shared/core/text/engine/json.lua available?")
+		assert_true(corpus ~= nil, "hotstrings/matcher.cases.json must decode — is common/core/text/engine/json.lua available?")
 	end)
 
 	if not corpus then return end

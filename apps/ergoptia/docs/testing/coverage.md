@@ -1,0 +1,51 @@
+<!-- apps/ergoptia/docs/testing/coverage.md -->
+
+# Coverage of the JavaScript and Python sources
+
+One command runs the checks with recorders on and says which lines, functions and
+branches of the sources none of them executes:
+
+```bash
+npm run coverage                                 # every check, about 45 minutes on four cores
+npm run coverage -- --only=<check id or file>    # these checks again, then the figures
+npm run coverage -- --missing                    # the checks no answer is kept of
+npm run coverage -- --report                     # the figures by folder, runs nothing
+npm run coverage -- --report --list=tools/build  # every place left in these files
+npm run coverage -- --report --check             # fails when a file has more left than the floor says
+npm run coverage -- --report --shrink            # writes back what is no longer left
+```
+
+What each check executed is kept in `.coverage-cache/` and counts while the source
+has the same text. After writing a test, `--only` with that test is enough.
+
+## What is measured
+
+Every tracked `.js`, `.cjs`, `.mjs`, `.ts`, `.svelte` and `.py` file, except those
+`tools/test/coverage/scope.cjs` leaves out with a reason. A file a mount copies counts
+in its package.
+
+- A **line** counts when a statement begins on it.
+- A **function** counts when its body was entered.
+- A **branch** is each side of a condition, an `if` without `else` having two, each
+  case, each operand of `&&`, `||` and `??` after the first, and the body of a loop
+  and of a `catch`.
+
+Coverage says that a place ran, never that a test looked at what it did: that is what
+[mutation testing](mutation-testing.md) says.
+
+## What the measure does not see
+
+- **A check that is red** covers nothing. It is named under the table.
+- **A process killed by a signal**, or that ends in `os.exec`, leaves no JavaScript
+  report. Python writes each line as it runs and loses nothing.
+- **A check a recorder disturbs** (it forbids opening a file, or compares its whole
+  environment) is run again without that recorder, to know that it is green. What the
+  disturbed run executed counts. The check is named with the recorder it refuses.
+- **WebKit and Firefox:** only Chromium reports what a page executes. A suite that
+  needs another browser counts up to where this host stopped it.
+- **Other systems:** a check for Windows or macOS alone does not run on Linux.
+- **The browser suites of the built site** need a build this command does not make.
+- **Default values** of parameters: V8 does not count them.
+- **An `if` without `else` in Python:** the recorder keeps lines, so the side that
+  skips the body is not told apart and not listed.
+- **Scripts written inside an HTML page**, and code built from a text at run time.

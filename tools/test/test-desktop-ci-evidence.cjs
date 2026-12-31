@@ -194,6 +194,7 @@ function macRoleBody(body, role, expectedCount) {
 		run_id: '1',
 		event_name: 'push',
 		release: true,
+		complete: true,
 		scenarios: ['clean', 'karabiner_config', 'upgraded']
 	};
 	const rows = ['plan', 'applePlan']
@@ -334,12 +335,12 @@ function coldBootstrapRecord() {
 			'macos/ai/adapters/native_bootstrap_pty.lua',
 			'macos/ai/adapters/python_interpreter.lua',
 			'macos/core/network/adapters/native_http.py',
-			'_shared/core/network/adapters/python_network_proxy_policy.py',
-			'_shared/core/lifecycle/engine/core/native_pty_receipt.lua',
-			'_shared/core/network/data/proxy_policy.json',
-			'_shared/core/network/data/download_retry.json',
-			'_shared/ai/data/managed_python_release.json',
-			'_shared/core/text/data/identifiers.sh',
+			'common/core/network/adapters/python_network_proxy_policy.py',
+			'common/core/lifecycle/engine/core/native_pty_receipt.lua',
+			'common/core/network/data/proxy_policy.json',
+			'common/core/network/data/download_retry.json',
+			'common/ai/data/managed_python_release.json',
+			'common/core/text/data/identifiers.sh',
 			'macos/uv.lock',
 			'macos/pyproject.toml'
 		].map((relative) => [relative, hash(`${repoPaths.rel('ergoptia', 'src')}/` + relative)])
@@ -2865,6 +2866,7 @@ assert.ok(
 		run_id: '1',
 		event_name: 'push',
 		release: true,
+		complete: true,
 		scenarios: ['clean', 'karabiner_config', 'upgraded']
 	}).some((row) => row.role === 'cold-bootstrap-native')
 );
@@ -3172,7 +3174,7 @@ console.log(
 	const workflow = pipeline.file(`${repoPaths.rel('github.workflows')}/ci-macos.yml`);
 	const resolve = `run: bash ${repoPaths.rel('tools.ci')}/runner/swiftpm-resolve.sh ${repoPaths.rel('ergoptia.macos')}/launcher "$RUNNER_TEMP/swift-launcher-ci"`;
 	const swift =
-		/\bswift (?:test|build)\b[^\n]*(?:\\\n[^\n]*)*--scratch-path "\$RUNNER_TEMP\/swift-launcher-ci"/g;
+		/\b(?:swift (?:test|build)|swift_xctest_parts\.cjs)(?=\s)[^\n]*(?:\\\n[^\n]*)*--scratch-path "\$RUNNER_TEMP\/swift-launcher-ci"/g;
 	// The package job runs no role matrix, so its whole job body is the lot.
 	const lots = [
 		['launcher-native', Mac.body(workflow, 'launcher-native')],

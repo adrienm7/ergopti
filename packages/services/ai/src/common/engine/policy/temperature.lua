@@ -1,4 +1,4 @@
---- _shared/ai/engine/policy/temperature.lua
+--- common/ai/engine/policy/temperature.lua
 
 --- ==============================================================================
 --- MODULE: Diversity Temperature — Shared Lua Implementation
@@ -6,7 +6,7 @@
 --- The temperature of each variant when several predictions are asked one
 --- after another. The macOS backends (ai/engine/api/common.lua) and the Linux
 --- engine (ai/engine/local_servers/inference.lua) both compute it here, from the
---- `diversity_temperature` section of _shared/ai/data/inference.json.
+--- `diversity_temperature` section of common/ai/data/inference.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The step depends on the base: a low base gets a bigger step to
@@ -23,7 +23,7 @@
 ---
 --- The AutoHotkey twin is LLM_ApiCommon_GetDiversityTemp and
 --- LLM_ApiCommon_CandidateTemp in windows/ai/engine/api/common.ahk. Pinned by
---- _shared/tests/corpus/llm/temperature_vectors.json (the algorithm) and
+--- common/tests/corpus/llm/temperature_vectors.json (the algorithm) and
 --- candidate_temperature_vectors.json (the shipped ladder).
 --- ==============================================================================
 

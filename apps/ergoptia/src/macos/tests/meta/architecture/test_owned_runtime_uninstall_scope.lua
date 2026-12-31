@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The application uninstall retires the owned Karabiner runtime (ADR 011) with
 --- one administrator command. This guard keeps that command to exactly what the
---- Lua owner and installer declare, so uninstalling Ergopti can never touch the
+--- Lua owner and installer declare, so uninstalling the app can never touch the
 --- official Karabiner-Elements it may sit next to.
 ---
 --- ROOT CAUSE ENCODED: the uninstall runs as root, and its paths were a second

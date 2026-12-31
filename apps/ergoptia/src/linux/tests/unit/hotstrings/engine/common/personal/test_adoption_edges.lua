@@ -65,7 +65,7 @@ helpers.describe("common personal adoption: what stays closed", function()
 	helpers.it("marks only the file that is the primary one, and gives it no capability", function()
 		local out = staged(TEXT, "2")
 		helpers.assert_eq({ out[1].admitted, out[2].reason }, { true, "primary-source-alias" })
-		for _, entry in ipairs({ staged("[[words\nbroken")[1], staged(TEXT, nil, true)[1] }) do
+		for _, entry in ipairs({ staged('[["a.b"]]\n')[1], staged(TEXT, nil, true)[1] }) do
 			helpers.assert_eq({ entry.admitted, entry.exclusive }, { false, false }, entry.reason)
 		end
 	end)

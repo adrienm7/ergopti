@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shared Window Script Loader
  * DESCRIPTION:
- * Runs one script of _shared/ui that publishes on window, with the active mutant
+ * Runs one script of common/ui that publishes on window, with the active mutant
  * carried into its context.
  * ==============================================================================
  */
@@ -18,7 +18,7 @@ const { shared } = require('../../../lib/paths.cjs');
 const { withMutant } = require('../../support/mutant-sandbox.cjs');
 
 /**
- * @param {string} file A script of _shared/ui.
+ * @param {string} file A script of common/ui.
  * @returns {object} The window after the script ran.
  */
 function loadWindowScript(file) {

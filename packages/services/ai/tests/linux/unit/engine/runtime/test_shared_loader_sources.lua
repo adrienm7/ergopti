@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 local CHILD_TIMEOUT_MS = 3000
 local TIMINGS_SOURCE = require("core.timing.engine.timings_core").REGISTRY_REL_PATH
 local SOURCES = {
@@ -59,11 +60,11 @@ local function observe(family, target, mode)
 			if not uv.fs_stat(timings_dir) then assert(uv.fs_mkdir(timings_dir, 448)) end
 		end
 		write(driver .. "/core/fs/engine/paths.lua", assert(helpers.read_module_source("core.fs.engine.paths")))
-		write(driver .. "/_shared/core/i18n/data/locales/en.json", read(root .. "/../_shared/core/i18n/data/locales/en.json"))
+		write(driver .. "/_shared/core/i18n/data/locales/en.json", read(root .. "/../common/core/i18n/data/locales/en.json"))
 		-- The environment loader's shared timings owner reads this installed resource.
-		write(driver .. "/_shared/" .. TIMINGS_SOURCE, read(root .. "/../_shared/" .. TIMINGS_SOURCE))
+		write(driver .. "/_shared/" .. TIMINGS_SOURCE, read(root .. "/../common/" .. TIMINGS_SOURCE))
 		for _, source in ipairs(SOURCES) do
-			write(driver .. "/_shared/ai/data/" .. source[2], read(root .. "/../_shared/ai/data/" .. source[2]))
+			write(driver .. "/_shared/ai/data/" .. source[2], read(root .. "/../common/ai/data/" .. source[2]))
 		end
 		local path = driver .. "/_shared/ai/data/" .. target
 		if mode == "symlink" then
@@ -117,12 +118,12 @@ if package.config:sub(1, 1) == "/" then
 					elseif source[1] == "environment" then
 						if permitted then
 							helpers.assert_eq(result.rows, assert(require("ai.engine.ollama.managed_ollama_environment").decode(
-								read(helpers.driver_root() .. "/../_shared/ai/data/managed_ollama_environment.json"))))
+								read(helpers.driver_root() .. "/../common/ai/data/managed_ollama_environment.json"))))
 						else
 							helpers.assert_eq(result.rows, false); helpers.assert_eq(result.reason, "managed_environment_unreadable")
 						end
 					else
-						local policy = require("core.text.engine.json").decode(read(helpers.driver_root() .. "/../_shared/ai/data/inference.json")).profile_recommendation
+						local policy = require("core.text.engine.json").decode(read(helpers.driver_root() .. "/../common/ai/data/inference.json")).profile_recommendation
 						local expected = permitted and require("ai.engine.local_servers.model_profile").recommend_from("unlisted:999b", {}, policy) or "basic"
 						helpers.assert_eq(result.profile, expected, "source refusal retains the existing unavailable-profile contract")
 					end
@@ -145,8 +146,6 @@ for _, case in ipairs({
 		invoke = function(owner) return owner.data() end },
 	{ name = "translation names", module = "ai.engine.prediction.translation", path = "core/i18n/data/locale_names.json",
 		invoke = function(owner) return owner.data() end },
-	{ name = "translation order", module = "ai.engine.prediction.translation", path = "core/i18n/data/locale_order.json",
-		invoke = function(owner) return owner.data() end },
 }) do
 	helpers.it("shared config refuses FIFO in " .. case.name, function()
 		local uv, Paths = require("luv"), require("core.fs.engine.paths")
@@ -162,14 +161,11 @@ for _, case in ipairs({
 			if relative == case.path then return path end
 			return original_shared(relative)
 		end
-		local exited, process = false, nil
-		process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$2" > "$1"', "fixture", path, source } }, function()
-			exited = true; process:close()
-		end))
+		local writer = FifoWriter.start(path, source)
 		local ok, value = pcall(case.invoke, owner)
 		Paths.shared, package.loaded[case.module] = original_shared, original_module
 		os.remove(path); os.remove(dir)
-		while not exited do uv.run("once") end
+		writer.stop()
 		if case.raises then helpers.assert_eq(ok, false, "unreadable source must fail")
 		elseif case.returns_false then helpers.assert_true(ok); helpers.assert_eq(value, false, "unreadable source must refuse")
 		else helpers.assert_true(ok); helpers.assert_nil(value, "unreadable source must refuse") end

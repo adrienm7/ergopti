@@ -56,9 +56,9 @@ helpers.describe("Shared Ollama migration decision", function()
 	end)
 end)
 
--- Ergopti always uses its own pinned Ollama (maintainer decision, issue #104):
+-- The app always uses its own pinned Ollama (maintainer decision, issue #104):
 -- a user's own Ollama is never selected, reused, run or stopped. `user_ollama`
--- installs one at the stock app path; `native` installs Ergopti's own.
+-- installs one at the stock app path; `native` installs the app's own.
 local function with_offer(selected, callback, native, user_ollama)
 	if user_ollama == nil then user_ollama = true end
 	helpers.with_stub_scope({ "ai.ui.menu.runtime_install_offer", "ai.engine.ollama.binary",
@@ -70,7 +70,7 @@ local function with_offer(selected, callback, native, user_ollama)
 		package.loaded["ai.engine.ollama.binary"] = {
 			resolve = function()
 				if native then return target .. "/ollama", nil, "native_managed" end
-				return nil, "Ergopti's own Ollama runtime is not installed", nil
+				return nil, "The app's own Ollama runtime is not installed", nil
 			end,
 			find_user_installation = function()
 				if user_ollama then return "/Applications/Ollama.app/Contents/Resources/ollama", "app" end
@@ -113,7 +113,7 @@ local function with_offer(selected, callback, native, user_ollama)
 end
 
 helpers.describe("Actual Ollama selection caller (ollama-owned-runtime)", function()
-	helpers.it("(ollama-offer-native) installs Ergopti's own pinned Ollama beside a user's own", function()
+	helpers.it("(ollama-offer-native) installs the app's own pinned Ollama beside a user's own", function()
 		with_offer("ollama.native_offer_install", function(offer, fixture)
 			helpers.assert_true(offer.select_ollama())
 			helpers.assert_eq(fixture.dialogs, 1)
@@ -132,7 +132,7 @@ helpers.describe("Actual Ollama selection caller (ollama-owned-runtime)", functi
 			end)
 		end)
 	end
-	helpers.it("(ollama-offer-owned-reused) reuses Ergopti's own installed runtime without asking", function()
+	helpers.it("(ollama-offer-owned-reused) reuses the app's own installed runtime without asking", function()
 		with_offer("foreign-choice", function(offer, fixture)
 			helpers.assert_true(offer.select_ollama())
 			helpers.assert_eq(fixture.dialogs, 0)
@@ -155,7 +155,7 @@ helpers.describe("Migration currency and ordinary availability", function()
 		helpers.assert_eq(Choice.consume(decision, "/fixture/ollama", "app", target, nil), false)
 	end)
 
-	helpers.it("(ollama-offer-install-button) the install button installs Ergopti's own Ollama without asking again", function()
+	helpers.it("(ollama-offer-install-button) the install button installs the app's own Ollama without asking again", function()
 		with_offer("ollama.native_offer_keep", function(offer, fixture)
 			helpers.assert_true(offer.install_ollama())
 			helpers.assert_eq(fixture.dialogs, 0, "the pressed install button is the user's choice")

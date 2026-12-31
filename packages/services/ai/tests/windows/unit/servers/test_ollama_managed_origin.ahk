@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -64,10 +66,10 @@ _G4B_RequestOrigin(State) {
 			"presence_generation", LLM_AuxGeneration(), "base_url", LLM_OLLAMA_BASE_URL)))
 		Handle := { Origin: "http://127.0.0.1:23456", OriginCustody: Custody, OriginGeneration: LLM_AuxGeneration(), OriginOwned: true }
 		AssertTrue(_LLM_Ollama_StreamOriginCurrent(Handle), "Actual streaming dispatch retains its admitted listener.")
-		F.CurrentValue := false
-		AssertFalse(_LLM_Ollama_StreamOriginCurrent(Handle))
-		AssertFalse(LLM_OllamaOriginMatches(Handle.Origin))
-		AssertThrows(LLM_OllamaRequestOrigin, "A retained withdrawn runtime cannot fall back to a foreign localhost listener.")
+		TestTimersHeld(() => (F.CurrentValue := false,
+			AssertFalse(_LLM_Ollama_StreamOriginCurrent(Handle)),
+			AssertFalse(LLM_OllamaOriginMatches(Handle.Origin)),
+			AssertThrows(LLM_OllamaRequestOrigin, "A retained withdrawn runtime cannot fall back to a foreign localhost listener.")))
 		F.Flow._Tick()
 		AssertEqual(LLM_OllamaRequestOrigin(), LLM_OLLAMA_BASE_URL, "Only settled managed ownership permits external selection again.")
 		LLM_AuxFinish(Owner)
@@ -140,14 +142,14 @@ Test("managed bootstrap: retained READY refuses dead listener (groups247-live-id
 /** A superseded deferred retry must tolerate callbacks cleared by prior success. */
 _G4B_OptionalRetryCallbacks() {
 	global _LLM_Deps_Epoch
-	AssertFalse(LLM_Deps_AsyncCheck("", , , false, _LLM_Deps_Epoch - 1))
+	AssertFalse(LLM_Deps_AsyncCheck("", , , false, _LLM_Deps_Epoch + 1))
 }
 Test("managed bootstrap: stale retry accepts absent callbacks (groups247-optional-callbacks)", _G4B_OptionalRetryCallbacks)
 
 /** Failure publication remains usable after the one-shot callback was retired. */
 _G4B_OptionalFailureCallback() {
 	global _LLM_Deps_Epoch
-	AssertFalse(LLM_Deps_Fail("Synthetic superseded failure", , _LLM_Deps_Epoch - 1))
+	AssertFalse(LLM_Deps_Fail("Synthetic superseded failure", , _LLM_Deps_Epoch + 1))
 }
 Test("managed bootstrap: stale failure accepts absent callback (groups247-optional-callbacks)", _G4B_OptionalFailureCallback)
 

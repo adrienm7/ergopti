@@ -26,7 +26,7 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/run-app/run-linux-dev.sh';
-const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
+const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.sh';
 const DRIVER = 'apps/ergoptia/src/linux';
 const LIBRARY = `${DRIVER}/bin/libergopti_archive_publication.so`;
 const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');

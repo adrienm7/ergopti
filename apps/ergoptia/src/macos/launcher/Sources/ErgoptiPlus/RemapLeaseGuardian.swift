@@ -23,6 +23,7 @@
 //    exact per-user ErgoptiPlus LaunchAgent label through direct launchctl argv.
 // ==============================================================================
 
+import CPOSIXCompatibility
 import Darwin
 import Dispatch
 import Foundation
@@ -45,7 +46,7 @@ let kRegisterRemapGuardianFlag = "--register-remap-guardian"
 let kUnregisterRemapGuardianFlag = "--unregister-remap-guardian"
 let kGuardianLaunchctlUnknownServiceStatus: Int32 = 113
 let kOpenRemapGuardianSettingsFlag = "--open-remap-guardian-settings"
-// One source: _shared/core/text/data/identifiers.json service_labels.macos_remap_guardian.
+// One source: common/core/text/data/identifiers.json service_labels.macos_remap_guardian.
 let kRemapGuardianLabel = Identifiers.ServiceLabels.macosRemapGuardian
 let kRemapGuardianPlistName = kRemapGuardianLabel + ".plist"
 let kRemapGuardianServiceErrorDomain = "SMAppServiceErrorDomain"
@@ -1179,13 +1180,24 @@ final class RemapLeaseGuardianRuntime {
 
 	/// Converts SIGTERM into a serialized exact-token drain request.
 	private func armTerminationObservation() -> Bool {
-		_ = Darwin.signal(SIGTERM, SIG_IGN)
+		// Another thread registers the source. A request ignored before that would be lost: until then it ends this
+		// process, which watches no session yet.
+		_ = Darwin.signal(SIGTERM, SIG_DFL)
+		let registered = DispatchSemaphore(value: 0)
 		let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: stateQueue)
+		source.setRegistrationHandler { registered.signal() }
 		source.setEventHandler { [weak self] in
 			self?.beginTermination(reason: "SIGTERM received")
 		}
 		terminationSource = source
 		source.resume()
+		registered.wait()
+		// A system that listens through its own handler keeps it.
+		switch ergopti_signal_disposition_is_default(SIGTERM) {
+		case 0: break
+		case 1: _ = Darwin.signal(SIGTERM, SIG_IGN)
+		default: return false
+		}
 		return true
 	}
 
@@ -2090,7 +2102,7 @@ enum RemapGuardianRegistrationStatus: String, Equatable {
 	case requiresApproval = "requires_approval"
 	case unavailable
 	/// Exported by the GUI launcher, which never registers the guardian: the
-	/// driver registers it only while « Ergopti uses Karabiner » is on. The
+	/// driver registers it only while « The app uses Karabiner » is on. The
 	/// headless registration and status roles never answer this value.
 	case notRequested = "not_requested"
 }

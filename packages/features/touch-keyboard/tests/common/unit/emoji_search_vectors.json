@@ -5,12 +5,12 @@
 		{
 			"id": "rank",
 			"rule": "Android ranking: an emoji that has every typed word whole comes before one that has a word only by its beginning; then the most used now; then the rank in the usual list; then the fewest words of its shortest matching name; then the order of Unicode.",
-			"was": "The npm package ranked by how a word matches (whole name, word, start, other word) and knew no uses; iOS on dev kept the order of Unicode."
+			"was": "The npm package ranked by how a word matches (whole name, word, start, other word) and knew no uses until 29 December 2026; iOS on dev kept the order of Unicode."
 		},
 		{
 			"id": "split",
 			"rule": "A text is cut into its letters and digits, lower case, without accents, œ as oe, æ as ae, ß as ss.",
-			"was": "The npm package kept æ and cut only on spaces; iOS on dev folded without splitting punctuation."
+			"was": "The npm package kept æ and cut only on spaces until 29 December 2026; iOS on dev folded without splitting punctuation."
 		},
 		{
 			"id": "named",
@@ -56,74 +56,47 @@
 		{
 			"text": "cœur",
 			"most": 5,
-			"found": ["❤️", "😘", "🥰", "😍", "🫀"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["❤️", "😘", "🥰", "😍", "🫀"]
 		},
 		{
 			"text": "COEUR",
 			"most": 5,
-			"found": ["❤️", "😘", "🥰", "😍", "🫀"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["❤️", "😘", "🥰", "😍", "🫀"]
 		},
 		{
 			"text": " heart",
 			"most": 5,
-			"found": ["❤️", "😘", "🥰", "😍", "💕"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["❤️", "😘", "🥰", "😍", "💕"]
 		},
 		{
 			"text": "Herz",
 			"most": 5,
-			"found": ["❤️", "💕", "♥️", "💖", "💗"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["❤️", "💕", "♥️", "💖", "💗"]
 		},
 		{
 			"text": "corazón",
 			"most": 5,
-			"found": ["❤️", "😍", "💕", "💖", "💗"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["❤️", "😍", "💕", "💖", "💗"]
 		},
 		{
 			"text": "corazon",
 			"most": 5,
-			"found": ["❤️", "😍", "💕", "💖", "💗"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["❤️", "😍", "💕", "💖", "💗"]
 		},
 		{
 			"text": "cuore",
 			"most": 5,
-			"found": ["❤️", "😘", "😍", "💔", "❤️‍🩹"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["❤️", "😘", "😍", "💔", "❤️‍🩹"]
 		},
 		{
 			"text": "coração",
 			"most": 5,
-			"found": ["❤️", "🥰", "😍", "💕", "💖"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["❤️", "🥰", "😍", "💕", "💖"]
 		},
 		{
 			"text": "hart",
 			"most": 5,
-			"found": ["❤️", "🥰", "💕", "🫀", "💖"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["❤️", "🥰", "💕", "🫀", "💖"]
 		},
 		{
 			"text": "drapeau fra",
@@ -133,18 +106,12 @@
 		{
 			"text": "feu",
 			"most": 5,
-			"found": ["🔥", "🚥", "🚦", "🎆", "❤️‍🔥"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["🔥", "🚥", "🚦", "🎆", "❤️‍🔥"]
 		},
 		{
 			"text": "lol",
 			"most": 5,
-			"found": ["😂", "🤣", "😀", "😃", "😄"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["😂", "🤣", "😀", "😃", "😄"]
 		},
 		{
 			"text": "météorite",
@@ -169,42 +136,27 @@
 		{
 			"text": "chat",
 			"most": 5,
-			"found": ["🐈", "🙀", "🐈‍⬛", "😺", "😿"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["🐈", "🙀", "🐈‍⬛", "😺", "😿"]
 		},
 		{
 			"text": "chien",
 			"most": 5,
-			"found": ["🐕", "🦮", "🐶", "🐕‍🦺", "🦴"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["🐕", "🦮", "🐶", "🐕‍🦺", "🦴"]
 		},
 		{
 			"text": "soleil",
 			"most": 5,
-			"found": ["😎", "☀️", "🌅", "🌇", "🌞"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["😎", "☀️", "🌅", "🌇", "🌞"]
 		},
 		{
 			"text": "pouce",
 			"most": 5,
-			"found": ["👍", "🤏", "👎", "🫹", "🫺"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["👍", "🤏", "👎", "🫹", "🫺"]
 		},
 		{
 			"text": "rire",
 			"most": 5,
-			"found": ["😂", "🤣", "😀", "😄", "😆"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["😂", "🤣", "😀", "😄", "😆"]
 		},
 		{
 			"text": "merci",
@@ -224,10 +176,7 @@
 		{
 			"text": "f",
 			"most": 5,
-			"found": ["😂", "🤣", "👍", "😭", "🙏"],
-			"differs": {
-				"npm": "rank"
-			}
+			"found": ["😂", "🤣", "👍", "😭", "🙏"]
 		},
 		{
 			"text": "Cœur rouge",

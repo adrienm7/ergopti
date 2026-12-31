@@ -31,7 +31,7 @@ const VECTORS = repoPaths.abs(
 	'tests',
 	'corpus',
 	'hotstrings',
-	'typography_vectors.json'
+	'typography.cases.json'
 );
 // The vectors a person would notice first; the engines replay the others.
 const TYPED = [
@@ -41,7 +41,7 @@ const TYPED = [
 	'a quotation that ends with a sign',
 	'smileys'
 ];
-// Left out of the archive by _shared/core/logger/data/log_export.toml.
+// Left out of the archive by common/core/logger/data/log_export.toml.
 const WITHHELD = /(?:Auto-expand|Terminator-expand): '/;
 
 /** The names of the archives in a folder. */

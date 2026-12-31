@@ -38,7 +38,7 @@ end
 --- Reads independent checkbox states and useful prediction counts.
 --- @return table corpus
 local function auto_raise_corpus()
-	local file = assert(io.open(helpers.driver_root() .. "../_shared/tests/corpus/menus/auto_raise_temperature.json", "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "../common/tests/corpus/menus/auto_raise_temperature.json", "rb"))
 	local raw = file:read("*a")
 	file:close()
 	return assert(require("core.text.engine.json").decode(raw))
@@ -121,7 +121,7 @@ end)
 --- Loads explicit historical display semantics independently of native policy.
 --- @return table
 local function show_all_corpus()
-	local file = assert(io.open(helpers.driver_root() .. "../_shared/tests/corpus/menus/show_all_control.json", "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "../common/tests/corpus/menus/show_all_control.json", "rb"))
 	local raw = file:read("*a")
 	file:close()
 	return assert(require("core.text.engine.json").decode(raw))
@@ -217,7 +217,7 @@ end)
 --- Reads independent automatic-trigger states and declaration identity.
 --- @return table corpus
 local function trigger_corpus()
-	local file = assert(io.open(helpers.driver_root() .. "../_shared/tests/corpus/menus/automatic_trigger_controls.json", "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "../common/tests/corpus/menus/automatic_trigger_controls.json", "rb"))
 	local raw = file:read("*a")
 	file:close()
 	return assert(require("core.text.engine.json").decode(raw))

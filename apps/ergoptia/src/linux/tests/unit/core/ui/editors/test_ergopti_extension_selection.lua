@@ -103,3 +103,48 @@ helpers.describe("Shipped Ergopti native menu (Linux)", function()
 		if not ok then error(err, 0) end
 	end)
 end)
+
+helpers.describe("language packs (linux)", function()
+	-- A category read by one owner and unknown to another is offered for deletion:
+	-- the switch of a language pack was lost that way on Windows.
+	helpers.it("a language pack switched on is known at the next start", function()
+		local Sandbox = require("tests.lua.settings.unused_keys_contract").sandbox
+		local Cleanup = require("settings.ui.menu.unused_keys_cleanup")
+		local names = { "hotstrings.engine.catalogue.config", "hotstrings.engine.matcher.preferences" }
+		local previous = {}
+		for _, name in ipairs(names) do previous[name] = package.loaded[name] end
+		--- A start of the driver on this file, up to its hotstring catalogue.
+		--- @param path string
+		--- @return table Config
+		local function start(path)
+			for _, name in ipairs(names) do package.loaded[name] = nil end
+			local Config = require("hotstrings.engine.catalogue.config")
+			helpers.assert_true(Config._set_config_file_for_test(path))
+			helpers.assert_true(require("hotstrings.engine.matcher.preferences")._set_file_for_test(path))
+			Config.init(require("hotstrings.engine.matcher").new(), nil)
+			local _, committed = Config.load_all()
+			helpers.assert_true(committed, "the shipped catalogue loads")
+			return Config
+		end
+		local ok, err = pcall(Sandbox.with_config, "[hotstrings.groups]\nremoved_category = true\n", function(path)
+			local Config = start(path)
+			local groups = {}
+			for _, pack in ipairs(Config.language_packs()) do
+				for _, id in ipairs(Config.get_category_order()) do
+					if id:sub(1, #pack.id + 1) == pack.id .. "_" then groups[#groups + 1] = id end
+				end
+			end
+			-- The packs' own files, and the category a layout extension alone carries.
+			helpers.assert_true(#groups > 1, "language categories are shipped")
+			helpers.assert_true(table.concat(groups, " "):find("french_distancesreduction", 1, true) ~= nil)
+			for _, id in ipairs(groups) do helpers.assert_true(Config.enable_group(id), id .. " is switched on") end
+			Config = start(path)
+			for _, id in ipairs(groups) do helpers.assert_true(Config.is_group_enabled(id), id .. " is still on") end
+			local offered = {}
+			for _, key in ipairs(Cleanup.find(path).keys) do offered[#offered + 1] = key.section .. "." .. key.key end
+			helpers.assert_eq(offered, { "hotstrings.groups.removed_category" }, "only what no owner knows is offered")
+		end)
+		for _, name in ipairs(names) do package.loaded[name] = previous[name] end
+		if not ok then error(err, 0) end
+	end)
+end)

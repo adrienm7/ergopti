@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: One tap-hold configuration on every OS (Windows side)
 ; DESCRIPTION:
-; The cross-driver corpus _shared/tests/corpus/tap_hold_shared_file/ holds, for
+; The cross-driver corpus common/tests/corpus/tap_hold_shared_file/ holds, for
 ; each driver, the tap_hold.toml its writers write and the config.toml rows
 ; written beside it (<name>.toml, <name>.config.toml). The Linux and macOS
 ; suites pin their own pair and read the others; this suite pins the Windows

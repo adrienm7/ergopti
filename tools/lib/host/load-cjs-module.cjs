@@ -11,7 +11,7 @@
  * `"type": "module"` makes every bare `.js` file ESM. A file whose only export
  * mechanism is `module.exports = {...}` therefore exports NOTHING — `require()`
  * rejects it and `import()` returns an empty namespace, silently. Measured
- * across `_shared/`: **32 modules** are in that state, including every
+ * across `common/`: **32 modules** are in that state, including every
  * `core/ports/*.spec.js` and the whole `modules/tooltip/` set.
  *
  * The port specs are fine in practice because codegen-contracts-json.cjs

@@ -4,7 +4,7 @@
 --- MODULE: Shared Typed-Text Cipher Policy Tests (Linux)
 --- DESCRIPTION:
 --- Pins the policy both drivers' text ciphers share
---- (_shared/metrics/engine/privacy/text_cipher_core.lua) with a scripted primitive: an
+--- (common/metrics/engine/privacy/text_cipher_core.lua) with a scripted primitive: an
 --- open vault seals, raw text is sealed even when it already looks like an
 --- envelope, a text that cannot be sealed is stored in clear rather than lost, a
 --- failed derivation is latched and not retried, an unreadable envelope reads as

@@ -1,4 +1,4 @@
---- _shared/layouts/engine/emulation/shortcut_layout.lua
+--- common/layouts/engine/emulation/shortcut_layout.lua
 
 --- ==============================================================================
 --- MODULE: Shortcuts of Another Layout (Shared)
@@ -9,7 +9,7 @@
 --- in windows/layouts/engine/shortcut_layout.ahk.
 ---
 --- FEATURES & RATIONALE:
---- 1. The keys of each choice are data (_shared/layouts/data/shortcut_layouts.json),
+--- 1. The keys of each choice are data (common/layouts/data/shortcut_layouts.json),
 ---    one table for the three drivers.
 --- 2. Only chords change: no typing layer reads this module.
 --- 3. The letter a user picked for an accented key comes first, then the

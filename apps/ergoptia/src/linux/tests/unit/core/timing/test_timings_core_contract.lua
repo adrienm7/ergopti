@@ -90,7 +90,7 @@ helpers.describe("the refusals of the shared timings reader", function()
 		local ports = complete("done")
 		ports.shared_path = function() return nil end
 		helpers.assert_eq(refusal(function() Timings.new(ports) end),
-			"[timings] the _shared/ tree is unreachable — cannot locate core/timing/data/constants.toml")
+			"[timings] the common/ tree is unreachable — cannot locate core/timing/data/constants.toml")
 		for _, parsed in ipairs({ false, {}, { sections = {} } }) do
 			ports = complete("done")
 			ports.parse = function() return parsed end

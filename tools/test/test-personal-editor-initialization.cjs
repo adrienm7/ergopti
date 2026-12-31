@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(
-	path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui/personal_info_editor/script.js'),
+	path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/personal_info_editor/script.js'),
 	'utf8'
 );
 const messages = [];

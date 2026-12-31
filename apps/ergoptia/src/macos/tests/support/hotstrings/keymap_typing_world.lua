@@ -105,12 +105,16 @@ local function keydown_callback(eventtap)
 	error("the real keymap must install one key-down eventtap", 0)
 end
 
---- A key-down event without modifiers.
-local function key_event(character, keycode)
+--- A key-down event.
+--- @param held table|nil The modifiers held, by their Hammerspoon name.
+local function key_event(character, keycode, held)
+	held = held or {}
 	return with(answering(0, "getProperty"), {
 		getCharacters = function() return character end,
 		getKeyCode = function() return keycode end,
-		getFlags = function() return { cmd = false, ctrl = false, alt = false, shift = false } end,
+		getFlags = function()
+			return { cmd = held.cmd == true, ctrl = held.ctrl == true, alt = held.alt == true, shift = held.shift == true }
+		end,
 	})
 end
 
@@ -141,23 +145,25 @@ end
 --- Builds the keymap and returns a typing driver.
 --- @param options table { secure = the focused field's verdict, keep = module name -> module,
 ---   on_restore = function() run once the case ends }
---- @return table world { effects, keymap, press(character, keycode), type(text), wait(seconds), restore() }
+--- @return table world { effects, keymap, press(character, keycode, held), type(text), wait(seconds), change_window(), restore() }
 function M.new(options)
 	local effects = { emitted = {}, visible = false }
 	install_collaborators(effects, options.keep or {})
 	local Keymap = helpers.load_with_stubs("hotstrings.engine.expander")
 	local hs_stub = _G.hs
 	local Utils = package.loaded["hotstrings.engine.expander.utils"]
-	local originals = { ignored = Utils.is_ignored_window, secure = Utils.is_secure_field }
-	Utils.is_ignored_window = function() return false, 0 end
+	local originals = { ignored = Utils.is_ignored_window, secure = Utils.is_secure_field, moved = Utils.focus_moved_since }
+	local window_generation = 0
+	Utils.is_ignored_window = function() return false, window_generation end
+	Utils.focus_moved_since = function(since) return window_generation > since end
 	Utils.is_secure_field = function() return options.secure == true, 0 end
 	local on_key_down = keydown_callback(hs_stub.eventtap)
 	local now = 100
 	hs_stub.timer.secondsSinceEpoch = function() return now end
 	local w = { effects = effects, keymap = Keymap }
-	function w.press(character, keycode)
+	function w.press(character, keycode, held)
 		now = now + 0.01
-		local consumed = on_key_down(key_event(character, keycode or KEYCODE_LETTER))
+		local consumed = on_key_down(key_event(character, keycode or KEYCODE_LETTER, held))
 		drain(hs_stub.timer.__timers)
 		return consumed
 	end
@@ -165,8 +171,11 @@ function M.new(options)
 		for ch in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do w.press(ch) end
 	end
 	function w.wait(seconds) now = now + seconds end
+	--- Another window takes the focus; the keymap learns it with the next key.
+	function w.change_window() window_generation = window_generation + 1 end
 	function w.restore()
 		Utils.is_ignored_window, Utils.is_secure_field = originals.ignored, originals.secure
+		Utils.focus_moved_since = originals.moved
 		if options.on_restore then options.on_restore() end
 	end
 	-- A fresh word start, as after a terminator.

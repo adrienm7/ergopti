@@ -3,7 +3,7 @@
 // ==============================================================================
 // MODULE: Screen Vision Matcher
 // DESCRIPTION:
-// Swift port of _shared/shortcuts/engine/keep_awake/auto_click_matcher.lua, the matcher
+// Swift port of common/shortcuts/engine/keep_awake/auto_click_matcher.lua, the matcher
 // the Linux driver runs in LuaJIT and the Windows driver in its own twin. The
 // macOS driver runs it here, in the signed launcher, because Hammerspoon's
 // Lua 5.4 took about 0.8 s per scale for an 800 x 600 window.
@@ -18,7 +18,7 @@
 //    only), a coarse pass at every pixel phase,
 //    the strongest coarse candidates (score, then y, then x) refined at full
 //    size, ties kept in row-major order.
-// 3. Pinned by _shared/tests/corpus/keep_awake/auto_click_match_vectors.json,
+// 3. Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json,
 //    which ScreenVisionMatcherTests replays.
 // ==============================================================================
 
@@ -31,7 +31,7 @@ struct ScreenVisionGray: Equatable {
 	var pixels: [Int]
 }
 
-/// The matcher options, the keys of _shared/shortcuts/data/auto_click_defaults.json.
+/// The matcher options, the keys of common/shortcuts/data/auto_click_defaults.json.
 struct ScreenVisionMatchOptions {
 	var threshold: Double
 	var scales: [Double]
@@ -44,6 +44,23 @@ struct ScreenVisionMatchOptions {
 	var captureScale: Double? = nil
 	/// The display scale of the image the template is matched in, nil when unknown.
 	var displayScale: Double? = nil
+}
+
+extension ScreenVisionMatchOptions {
+	/// The options of a request, nil when one is missing or a scale is impossible.
+	init?(request: Any?) {
+		guard let raw = request as? [String: Any],
+			let threshold = (raw["threshold"] as? NSNumber)?.doubleValue,
+			let scales = (raw["scales"] as? [NSNumber])?.map({ $0.doubleValue }), !scales.isEmpty, scales.allSatisfy({ $0 > 0 }),
+			let minPx = raw["coarse_min_px"] as? Int,
+			let margin = (raw["coarse_margin"] as? NSNumber)?.doubleValue,
+			let candidates = raw["coarse_candidates"] as? Int
+		else { return nil }
+		let known = (raw["display_scales"] as? [NSNumber])?.map({ $0.doubleValue }) ?? []
+		guard known.allSatisfy({ ScreenVisionMatcher.percent($0) != nil }) else { return nil }
+		self.init(threshold: threshold, scales: scales, coarseMinPx: minPx,
+			coarseMargin: margin, coarseCandidates: candidates, displayScales: known)
+	}
 }
 
 /// One match, its top-left corner in image pixels.
@@ -139,11 +156,11 @@ enum ScreenVisionMatcher {
 		return ScreenVisionGray(width: w, height: h, pixels: out)
 	}
 
-	/// A display scale in whole percent, nil when it is not a multiple of 1 %.
-	private static func percent(_ scale: Double) -> Int? {
+	/// A display scale in whole percent, nil when it is not a multiple of 1 % or is under it.
+	fileprivate static func percent(_ scale: Double) -> Int? {
 		guard scale > 0, scale <= 1000 else { return nil }
 		let rounded = (scale * 100 + 0.5).rounded(.down)
-		guard abs(scale * 100 - rounded) <= 1e-6 else { return nil }
+		guard rounded >= 1, abs(scale * 100 - rounded) <= 1e-6 else { return nil }
 		return Int(rounded)
 	}
 
@@ -334,13 +351,18 @@ enum ScreenVisionMatcher {
 	}
 
 	/// The best match of a template across scales, or nil; uniform is true when
-	/// no scale could be scored because the template is flat.
+	/// no scale could be scored because the template is flat, or looks flat to the
+	/// coarse pass at every scale it could search.
 	static func find(_ image: ScreenVisionGray, _ template: ScreenVisionGray,
 		_ options: ScreenVisionMatchOptions) -> (hit: ScreenVisionHit?, uniform: Bool) {
 		let integrals = Integrals(image)
 		var variantsCache: [String: [Variant]] = [:]
 		var best: ScreenVisionHit?
 		var uniform = false
+		// A scale the coarse pass cannot see only condemns the template when no
+		// other scale could be searched.
+		var blind = false
+		var searched = false
 		// A template whose capture scale is known is tried at its one exact ratio, an
 		// unknown one at each fixed factor (best score wins), as the shared module.
 		var attempts = options.scales.map { ScaleAttempt(factor: $0, p: nil, q: nil) }
@@ -349,6 +371,10 @@ enum ScreenVisionMatcher {
 			attempts = [ScaleAttempt(factor: Double(r.p) / Double(r.q), p: r.p, q: r.q)]
 		}
 		for attempt in attempts {
+			// Measured before it is made: a picture enlarged far past the image would take all the memory.
+			guard Double(template.width) * attempt.factor < Double(image.width + 1),
+				Double(template.height) * attempt.factor < Double(image.height + 1)
+			else { continue }
 			let resized: ScreenVisionGray?
 			if let p = attempt.p, let q = attempt.q {
 				resized = p == q ? template : resize(template, p: p, q: q)
@@ -362,17 +388,21 @@ enum ScreenVisionMatcher {
 				uniform = true
 				continue
 			}
-			if var hit = findAtScale(image, integrals, prepared, options, &variantsCache),
-				best == nil || hit.score > best!.score {
+			let found = findAtScale(image, integrals, prepared, options, &variantsCache)
+			if found.unseen { blind = true } else { searched = true }
+			if var hit = found.hit, best == nil || hit.score > best!.score {
 				hit.scale = attempt.factor
 				best = hit
 			}
 		}
-		return (best, best == nil && uniform)
+		return (best, best == nil && (uniform || (blind && !searched)))
 	}
 
+	/// The best match of one prepared template at its own size; unseen is true when
+	/// the coarse pass sees a uniform template, which it then does not search.
 	private static func findAtScale(_ image: ScreenVisionGray, _ integrals: Integrals, _ prepared: Prepared,
-		_ options: ScreenVisionMatchOptions, _ cache: inout [String: [Variant]]) -> ScreenVisionHit? {
+		_ options: ScreenVisionMatchOptions, _ cache: inout [String: [Variant]]
+	) -> (hit: ScreenVisionHit?, unseen: Bool) {
 		let t = prepared.image
 		var levels = 0
 		var factor = 1
@@ -388,7 +418,7 @@ enum ScreenVisionMatcher {
 		if levels == 0 {
 			boxes.append((0, 0, maxX, maxY))
 		} else {
-			guard let coarse = Prepared(small) else { return nil }
+			guard let coarse = Prepared(small) else { return (nil, true) }
 			let key = "\(levels):\(small.width):\(small.height)"
 			let variants = cache[key] ?? phaseVariants(image, levels: levels, minW: small.width, minH: small.height)
 			cache[key] = variants
@@ -433,6 +463,6 @@ enum ScreenVisionMatcher {
 				}
 			}
 		}
-		return best
+		return (best, false)
 	}
 }

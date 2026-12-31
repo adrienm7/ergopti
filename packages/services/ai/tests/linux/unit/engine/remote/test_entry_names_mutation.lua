@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: API Entry Names Pins
 --- DESCRIPTION:
---- Pins the branches of _shared/ai/engine/api/entry_names.lua that the shared
+--- Pins the branches of common/ai/engine/api/entry_names.lua that the shared
 --- vectors leave open: non-string addresses, scheme and userinfo stripping, the
 --- order suffix past two and the separation of name and host when counting.
 --- ==============================================================================

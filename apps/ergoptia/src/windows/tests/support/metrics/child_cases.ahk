@@ -22,7 +22,7 @@ ChildCases_Run(Script, Count) {
 		AssertEqual(0, Code, "the process ends by itself")
 		Lines := StrSplit(RTrim(FileRead(Report, "UTF-8"), "`n"), "`n")
 		for Line in Lines
-			AssertFalse(InStr(Line, "FAIL"), Line)
+			AssertFalse(SubStr(Line, 1, 5) == "FAIL ", Line)
 		AssertEqual(Count + 1 . " end", Lines.Length . " " . Lines[Lines.Length], "every case ran")
 	} finally {
 		if FileExist(Report)

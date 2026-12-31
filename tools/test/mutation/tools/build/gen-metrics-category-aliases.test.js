@@ -76,7 +76,7 @@ const BY_LOCALE = {
 };
 const ALIASES = ['Allgemein', 'General', 'Général', 'Nested'];
 const SCRIPT = [
-	'// _shared/ui/_generated/metrics_general_category_aliases.js',
+	'// common/ui/_generated/metrics_general_category_aliases.js',
 	'',
 	'// ==========================================',
 	'// AUTO-GENERATED — do not edit manually',

@@ -39,7 +39,7 @@ local function with_cleanup(callback)
 		end
 		function adapter.read(path)
 			if files[path] ~= nil then return files[path] end
-			if not path:find("/_shared/", 1, true) then return nil end
+			if not path:find("/common/", 1, true) then return nil end
 			local file = assert(io.open(path, "rb"), "a canonical reader asset must exist")
 			local content = assert(file:read("a"))
 			assert(file:close())

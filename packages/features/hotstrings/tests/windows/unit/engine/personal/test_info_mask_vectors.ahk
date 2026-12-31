@@ -3,12 +3,12 @@
 ; ==============================================================================
 ; MODULE: Corpus — the shared preview-masking vectors
 ; DESCRIPTION:
-; Replays _shared/hotstrings/data/personal_info/preview_vectors.toml through this
+; Replays common/hotstrings/data/personal_info/preview_vectors.toml through this
 ; driver's masking path and asserts every expected preview character for
 ; character.
 ;
 ; WHY A CORPUS AND NOT EXPECTATIONS WRITTEN HERE:
-; fields.toml says WHICH fields are secret and _shared/hotstrings/engine/personal_info/mask.lua
+; fields.toml says WHICH fields are secret and common/hotstrings/engine/personal_info/mask.lua
 ; says HOW MUCH of one is hidden, but neither pins the ANSWER. Windows is
 ; AutoHotkey and cannot require the shared Lua, so hotstrings/engine/catalogue/personal_info_mask.ahk
 ; is a PORT rather than a binding — and two implementations in two languages do

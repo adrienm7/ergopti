@@ -40,7 +40,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const WALKER = path.join(WINDOWS, 'tests', 'fixtures', 'menu', 'tray_rows_walker.ahk');
 const FEATURES = path.join(WINDOWS, '_generated', 'features_manifest.ahk');
-const MENU_MANIFEST = path.join(WINDOWS, '..', '_shared', 'menu', 'data', 'menu_manifest.json');
+const MENU_MANIFEST = path.join(WINDOWS, '..', 'common', 'menu', 'data', 'menu_manifest.json');
 const LOCALES = ['fr', 'en'];
 // A real tray holds hundreds of rows: fewer means the walk stopped early.
 const MIN_ROWS = 200;
@@ -82,7 +82,7 @@ function labelValueRows(platform) {
 	const french = fillCatalogue(
 		JSON.parse(
 			fs.readFileSync(
-				path.join(WINDOWS, '..', '_shared', 'core', 'i18n', 'data', 'locales', 'fr.json'),
+				path.join(WINDOWS, '..', 'common', 'core', 'i18n', 'data', 'locales', 'fr.json'),
 				'utf8'
 			)
 		)

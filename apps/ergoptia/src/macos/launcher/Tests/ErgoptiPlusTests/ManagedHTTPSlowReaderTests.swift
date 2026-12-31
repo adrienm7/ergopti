@@ -21,7 +21,7 @@ final class ManagedHTTPSlowReaderTests: XCTestCase {
 	override func setUpWithError() throws {
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("http-slow-" + UUID().uuidString).resolvingSymlinksInPath()
 		let contents = folder.appendingPathComponent("Fixture.app/Contents")
-		let shared = LuaSourceSelection.driverSubpath.replacingOccurrences(of: "/macos", with: "/_shared")
+		let shared = LuaSourceSelection.driverSubpath.replacingOccurrences(of: "/macos", with: "/common")
 		let policy = contents.appendingPathComponent("Resources/" + shared + "/core/network/data/proxy_policy.json")
 		for place in [contents.appendingPathComponent("MacOS"), contents.appendingPathComponent("Frameworks"), policy.deletingLastPathComponent()] {
 			try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)

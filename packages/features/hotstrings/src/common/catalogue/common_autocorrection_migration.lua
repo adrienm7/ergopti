@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/common_autocorrection_migration.lua
+--- common/hotstrings/engine/catalogue/common_autocorrection_migration.lua
 
 --- ==============================================================================
 --- MODULE: Common Autocorrection Override Migration

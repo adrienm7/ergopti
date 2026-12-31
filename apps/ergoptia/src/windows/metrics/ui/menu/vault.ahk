@@ -6,7 +6,7 @@
 ; What the vault rows of the Metrics submenu do: say what is still to be done for
 ; the vault, show a new recovery code, transfer the statistics to a new
 ; computer, import them there, and keep a copy in a chosen folder. The mirror of
-; _shared/metrics/engine/view/vault_commands.lua, which macOS and Linux run.
+; common/metrics/engine/view/vault_commands.lua, which macOS and Linux run.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The recovery code goes from the keyring to one dialog. It is never logged,

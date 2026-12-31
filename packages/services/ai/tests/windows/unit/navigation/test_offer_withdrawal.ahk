@@ -109,7 +109,7 @@ _OWU_Run(Mode) {
 		; Let the actual one-shot hide run while its exact facade and native
 		; protocol still belong to this fixture, then restore the shared suite.
 		Critical("Off")
-		Sleep(20)
+		TestTimersDue(20)
 		Critical("On")
 		for Fn in Installed
 			Fn.DeleteProp("Call")

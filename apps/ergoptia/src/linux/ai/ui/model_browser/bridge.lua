@@ -92,7 +92,7 @@ local function backend_entry(id, fields)
 end
 
 --- Where the Ollama group's "Install Ollama" button stands. Linux installs
---- Ergopti's own Ollama through the AI enable, which offers its download when
+--- the app's own Ollama through the AI enable, which offers its download when
 --- Ollama is missing, so the button acts only while the AI is off.
 --- @param frame table The page projection.
 --- @param blocked string|nil The config.toml refusal reason.

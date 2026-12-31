@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Field Report Window (macOS host)
 --- DESCRIPTION:
---- Hosts the shared field report progress page (_shared/ui/field_report/) in a
+--- Hosts the shared field report progress page (common/ui/field_report/) in a
 --- centered WKWebView for Débogage's « Lancer le field report (tous les
 --- tests) »: the steps of the in-app run as they go, then the verdict, the
 --- counts, the results folder and the buttons to open it in Finder, copy the
@@ -11,7 +11,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The window is built by the shared factory (ui_builder.show_webview): its
----    canonical title, the chrome of every Ergopti window, the locale strings
+---    canonical title, the chrome of every app window, the locale strings
 ---    and the tracking of the reading choices (core.ui.ui.reading_views).
 --- 2. This module only creates the window and forwards messages: the run's
 ---    progress and the actions are field_report_progress.lua's.

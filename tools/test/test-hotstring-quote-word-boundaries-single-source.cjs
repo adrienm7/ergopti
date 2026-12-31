@@ -11,7 +11,7 @@
  * decision-apostrophe-and-foreign-quotes-open-a-word). Windows spells those
  * characters as HOTSTRINGS_QUOTE_WORD_BOUNDARIES
  * (hotstrings/engine/matcher/engine_main.ahk) and macOS and Linux as
- * HOTSTRING_QUOTE_WORD_BOUNDARIES in _shared/core/text/engine/utils_core.lua,
+ * HOTSTRING_QUOTE_WORD_BOUNDARIES in common/core/text/engine/utils_core.lua,
  * which is_hotstring_word_char consults. Until 2026-12-21 only Windows had
  * the set, so "“coeur" became "“cœur" there and stayed as typed on the two
  * Lua drivers. The browser engine (hotstrings-web matcher.ts) and the layout

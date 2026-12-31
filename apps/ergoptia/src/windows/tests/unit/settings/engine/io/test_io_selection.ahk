@@ -94,6 +94,26 @@ _TIOB_ClosedGateSilencesExtensionSections() {
 Test("io selection: closing a category silences the sections drawn elsewhere",
 	_TIOB_With.Bind(Map("Hotstrings", true, "Rolls", true), _TIOB_ClosedGateSilencesExtensionSections))
 
+; The rows of one plan that name a category switch, as « key=value ».
+_TIOB_GateRows(Plan) {
+	Rows := ""
+	for Row in Plan.updates {
+		if Row.Section == "category_enabled"
+			Rows .= (Rows == "" ? "" : " ") . Row.Key . "=" . (Row.HasOwnProp("Value") ? Row.Value : "default")
+	}
+	return Rows
+}
+
+; A choice among the dynamic hotstrings must not rewrite the master switch the user
+; turned off, and a category switch must save itself: a lost row reopens at restart.
+_TIOB_OnlyTheChosenGateIsSaved() {
+	AssertEqual("", _TIOB_GateRows(_ConfigBuildHotstringIntentPlan("dynamic", "", 1)))
+	AssertEqual("rolls=1", _TIOB_GateRows(_ConfigBuildCategoryIntentPlan("Rolls", true)))
+	AssertEqual("hotstrings=1", _TIOB_GateRows(_ConfigBuildCategoryIntentPlan("Hotstrings", true)))
+}
+Test("io selection: a switch saves its own category and no other",
+	_TIOB_With.Bind(Map("Hotstrings", false, "Rolls", true), _TIOB_OnlyTheChosenGateIsSaved))
+
 _TIOB_MissingRuntimeSectionIsNamed() {
 	global Features
 	State := MasterGateState()

@@ -98,7 +98,7 @@ _ScreenVisionWorkerFiles() {
 ; @returns {Boolean} The worker was started (its readiness arrives later).
 ScreenVisionInit() {
 	if ScreenVisionOwner.state != "stopped"
-		throw Error("The screen vision service is already initialised.")
+		throw Error("The screen vision service is already initialized.")
 	LoggerStart("ScreenVision", "Starting the screen vision worker.")
 	Files := _ScreenVisionWorkerFiles()
 	for Name in Files {
@@ -297,7 +297,7 @@ _ScreenVisionPoll() {
 ; Sends one request to the worker; Callback(Answer, Reason) runs once.
 _ScreenVisionRequest(Request, Callback) {
 	if ScreenVisionOwner.state = "stopped"
-		throw Error("The screen vision service is not initialised.")
+		throw Error("The screen vision service is not initialized.")
 	if ScreenVisionOwner.state = "failed" {
 		_ScreenVisionAnswer(Callback, 0, IsObject(ScreenVisionOwner.ready)
 			? ScreenVisionOwner.ready["reason"] : "capture_unavailable")
@@ -307,7 +307,10 @@ _ScreenVisionRequest(Request, Callback) {
 	Final := ScreenVisionOwner.queue . "\" . Id . ".req.json"
 	try {
 		FileAppend(_ScreenVisionJson(Request), Final . ".partial", "UTF-8-RAW")
-		FileMove(Final . ".partial", Final, true)
+		; One left there under this name is worth nothing, and would refuse the move.
+		if FileExist(Final)
+			FileDelete(Final)
+		FileMove(Final . ".partial", Final)
 	} catch as Err {
 		LoggerError("ScreenVision", "A screen vision request could not be queued: {1}.", Err.Message)
 		_ScreenVisionAnswer(Callback, 0, "capture_unavailable")
@@ -341,14 +344,14 @@ _ScreenVisionPart(Name) {
 ; hands to the service (a workflow's embedded image as a template).
 ScreenVisionCacheDir() {
 	if ScreenVisionOwner.state = "stopped" || ScreenVisionOwner.queue == ""
-		throw Error("The screen vision service is not initialised.")
+		throw Error("The screen vision service is not initialized.")
 	return ScreenVisionOwner.queue
 }
 
 ; What works now: Map capture, region, ocr, each Map ok, reason.
 ScreenVisionAvailability() {
 	if ScreenVisionOwner.state = "stopped"
-		throw Error("The screen vision service is not initialised.")
+		throw Error("The screen vision service is not initialized.")
 	Capture := _ScreenVisionPart("capture")
 	return Map("capture", Capture, "region", Capture, "ocr", _ScreenVisionPart("ocr"))
 }

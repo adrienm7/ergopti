@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * The macOS driver, the Linux driver and the shared Lua they both load copy,
  * count, trim, shell-quote and percent-encode only through the shared owners:
- * _shared/core/text/engine/table_util.lua, _shared/core/text/engine/utils_core.lua and, for the parent
- * directory or the last component of a path, _shared/core/fs/engine/native_path.lua.
+ * common/core/text/engine/table_util.lua, common/core/text/engine/utils_core.lua and, for the parent
+ * directory or the last component of a path, common/core/fs/engine/native_path.lua.
  *
  * ROOT CAUSE ENCODED:
  * The cross-OS parity audit (R16, K10) counted 26 deep-copy definitions, the
@@ -43,12 +43,12 @@ const BASELINE_FILE = path.join(__dirname, 'shared-lua-helpers-baseline.json');
 const TREES = [
 	{ dir: 'macos', excluded: 'macos/tests/', minFiles: 300 },
 	{ dir: 'linux', excluded: 'linux/tests/', minFiles: 200 },
-	{ dir: '_shared', excluded: '_shared/tests/', minFiles: 200 }
+	{ dir: 'common', excluded: 'common/tests/', minFiles: 200 }
 ];
 
-const TABLE_OWNER = '_shared/core/text/engine/table_util.lua';
-const TEXT_OWNER = '_shared/core/text/engine/utils_core.lua';
-const PATH_OWNER = '_shared/core/fs/engine/native_path.lua';
+const TABLE_OWNER = 'common/core/text/engine/table_util.lua';
+const TEXT_OWNER = 'common/core/text/engine/utils_core.lua';
+const PATH_OWNER = 'common/core/fs/engine/native_path.lua';
 
 // Reusable regex fragments over comment-free Lua source.
 const NAME = String.raw`([\w.:]+)`;

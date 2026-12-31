@@ -110,8 +110,10 @@ final class OwnedRuntimeCoreJobTests: XCTestCase {
 
 	func testOnlyTheServiceFileAnInstallWritesIsAccepted() throws {
 		XCTAssertTrue(try validates())
+		// A runtime installed before the Core ran from the start of the Mac says so in its file.
+		XCTAssertTrue(try validates { $0["RunAtLoad"] = false })
 		let changes: [(String, Any?)] = [("Label", "other"), ("Label", nil), ("ProgramArguments", [program, "-x"]), ("ProgramArguments", ["/tmp/core"]),
-			("ProgramArguments", nil), ("UserName", "nobody"), ("UserName", nil), ("RunAtLoad", true), ("RunAtLoad", 0), ("RunAtLoad", nil),
+			("ProgramArguments", nil), ("UserName", "nobody"), ("UserName", nil), ("RunAtLoad", "yes"), ("RunAtLoad", 0), ("RunAtLoad", 1), ("RunAtLoad", nil),
 			("KeepAlive", true), ("KeepAlive", 0), ("KeepAlive", nil), ("WorkingDirectory", "/")]
 		for (key, value) in changes { XCTAssertFalse(try validates { $0[key] = value }, "\(key) \(String(describing: value))") }
 		let list = try PropertyListSerialization.data(fromPropertyList: ["x"], format: .xml, options: 0)

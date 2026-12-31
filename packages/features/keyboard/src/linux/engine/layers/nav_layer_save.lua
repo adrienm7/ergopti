@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Saves and applies the user's layers.toml, the compiled form of the
 --- navigation layer the layout editor holds in a source. The shared host logic
---- (_shared/layouts/engine/layers/editor.lua) checks the text against every
+--- (common/layouts/engine/layers/editor.lua) checks the text against every
 --- OS's loader and publishes it atomically; the remap manager then regenerates
 --- its configuration, which reads layers.toml again, so the layer applies.
 ---
@@ -58,7 +58,7 @@ function M.folders(state)
 end
 
 --- The layer loader's context, read from the shipped registry and vocabulary.
---- @param shared_root string The _shared folder.
+--- @param shared_root string The common folder.
 --- @return table ctx
 function M.load_context(shared_root)
 	return LayerEditor.load_context(shared_root)
@@ -126,7 +126,7 @@ end
 --- The registry codes of the keys whose hold enters the navigation layer.
 --- @param state table Daemon state.
 --- @param ctx table The loader context.
---- @param shared_root string The _shared folder.
+--- @param shared_root string The common folder.
 --- @return table codes
 function M.layer_keys(state, ctx, shared_root)
 	local manager = dependency(state, "tap_hold", "tap_hold.engine.manager")

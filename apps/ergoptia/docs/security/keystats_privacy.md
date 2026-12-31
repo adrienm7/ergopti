@@ -113,7 +113,7 @@ While the system's key store has not answered yet, the rows wait in memory for a
 
 **How the stored rows are sealed.** In the background, in small slices that never block typing. A stop at any moment resumes or starts over; a sealed value is never sealed twice, and each new envelope is opened again before the old form is dropped. The ledger is rewritten beside itself, read back whole and flushed before it replaces the old one. Only the rows of this device are converted: another computer's rows are that computer's to seal.
 
-**Proof of the update.** `_shared/tests/corpus/keystats/released_files` holds files the released 1.2.0 wrote on each system: never encrypted, encrypted from the start, and stopped inside its own conversion. `test_released_files_update` (Linux, macOS and Windows) stops the update after every step and reads every text back. What was sealed is looked for in clear in every file after every stop, stages included.
+**Proof of the update.** `common/tests/corpus/keystats/released_files` holds files the released 1.2.0 wrote on each system: never encrypted, encrypted from the start, and stopped inside its own conversion. `test_released_files_update` (Linux, macOS and Windows) stops the update after every step and reads every text back. What was sealed is looked for in clear in every file after every stop, stages included.
 
 **Version 1.** A former option sealed the typed rows under a key derived from the machine's identifier (hardware UUID, `/etc/machine-id`, `MachineGuid`), which any program on the machine can derive too. It is read, to seal those rows again, and written only for `metrics.never_clear`, under a random IV. A version 1 value of another machine is kept as it is.
 
@@ -179,7 +179,7 @@ The header comment in `keystats.ahk` section 13 referenced a `TODO_UIA` note tha
 
 ## 6. Test Coverage
 
-- **Corpus:** `apps/ergoptia/src/_shared/tests/corpus/security/keystats_no_persist_vectors.json` — 10 vectors covering SEC-001 to SEC-010.
+- **Corpus:** `apps/ergoptia/src/common/tests/corpus/security/keystats_no_persist_vectors.json` — 10 vectors covering SEC-001 to SEC-010.
 - **HS unit tests:** `packages/services/metrics/tests/macos/unit/engine/lifecycle/test_privacy.lua` — 12 test cases directly derived from the corpus vectors, covering: secure field guard (3 cases), system auth guard (2 cases), private browsing guard (1 case), normal-field baseline (1 case), buffer flush on field transition (1 case), and filter toggle integrity (3 cases).
 
 ---
@@ -189,3 +189,24 @@ The header comment in `keystats.ahk` section 13 referenced a `TODO_UIA` note tha
 1. **No action required** on the filter implementation — both drivers correctly block secrets before any disk write.
 2. **Consider stripping `text` and `events[].r` fields** before writing `data.sql` if plaintext storage is ever deemed unacceptable. The aggregator (n-gram walker) only needs keycode and delay metadata, not the character itself.
 3. **Monitor the AX observer attach latency** on macOS — on Apple Silicon the observer typically attaches within one event-tap callback. On Intel the latency can occasionally reach 50 ms. The belt-and-suspenders bundle-ID check covers this window.
+
+---
+
+## Phone keyboards
+
+The Android and iOS keyboards count on their own (`Stats.java`, `Statistics.swift`), with the definitions of the
+computers and the same replayed vectors. None of the layers above exists there:
+
+- **On by default,** unlike the computers, by decision of the maintainer: only numbers are kept. The setting « Statistiques
+  de frappe » turns it off, and the speed in the bar stays off until asked for.
+- **Numbers only.** One record per day holds five numbers: keys, errors, milliseconds of typing, characters the
+  keyboard wrote by itself and characters these replaced. No text, no n-gram, no application, no time of day. A day
+  older than the longest period shown (a year) is erased.
+- **Never in a private field.** Android: every password type, a locked screen, and a field that asks for no
+  personalized learning. iOS: a secure field, where the system replaces the keyboard anyway; iOS tells of no other
+  private field. The searches inside our own pages are not counted either.
+- **On the device only.** Android: a private preferences file, outside the settings, the exported backups and the
+  copies of the system. iOS: the folder of the keyboard, and the container shared with the app once full access is
+  given. Nothing sends them.
+- **Erased from their page.** On Android at once, also for the open keyboard. On iOS at once in the app, and in the
+  keyboard the next time it opens or closes.

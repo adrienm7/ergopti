@@ -52,6 +52,19 @@ helpers.describe("healthcheck AppleEvent diagnostic: reentrancy", function()
 		helpers.assert_eq({ world.replies[1].state, world.replies[1].detail }, { "timeout", "deadline_expired" })
 	end)
 
+	case("retires an expired probe whose late reply is its only notice", {}, function(probe, world)
+		world.start()
+		world.now = 10000
+		world.timers[1].callback()
+		helpers.assert_eq({ world.replies[1].state, world.replies[1].cleanup }, { "timeout", "pending" })
+		helpers.assert_eq(probe.active_count(), 1)
+		local task = world.tasks[1]
+		task.settled = true
+		task.completed(0, OK_LINE, "")
+		helpers.assert_eq({ world.replies[1].state, world.replies[1].cleanup }, { "timeout", "settled" })
+		helpers.assert_eq(probe.active_count(), 0, "the next probe is not refused as busy")
+	end)
+
 	case("retires a reply whose settlement notice never comes", {}, function(_, world)
 		world.start()
 		local task = world.tasks[1]

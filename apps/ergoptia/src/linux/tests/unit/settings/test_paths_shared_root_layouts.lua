@@ -9,8 +9,8 @@
 --- that actually ship.
 ---
 --- THE DEFECT THIS PINS:
---- The resolver probed a single candidate, `<driver root>/../_shared`, the
---- SIBLING. That is correct in the checkout (apps/ergoptia/src/{linux,_shared})
+--- The resolver probed a single candidate, `<driver root>/../common`, the
+--- SIBLING. That is correct in the checkout (the driver's folder and the tree's)
 --- and correct in the release tarball, which unpacks `linux/` and `_shared/`
 --- side by side — so every developer, every CI run and the entire test suite
 --- agreed it worked.
@@ -39,6 +39,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local CommonFolder = require("core.fs.engine.common_folder")
 
 local ok_lfs, lfs = pcall(require, "lfs")
 
@@ -215,7 +216,7 @@ local function stage(case, layout)
 	end
 
 	local staged = {}
-	if layout == "sibling" or layout == "both" then staged[#staged + 1] = base .. "/_shared" end
+	if layout == "sibling" or layout == "both" then staged[#staged + 1] = base .. "/" .. CommonFolder.CHECKOUT end
 	if layout == "child" or layout == "both" then staged[#staged + 1] = root .. "/_shared" end
 	for _, dir in ipairs(staged) do
 		if not write_probe(dir) then
@@ -282,7 +283,7 @@ helpers.describe("core.fs.engine.paths: shared_root resolves both shipped layout
 		if fh then fh:close() end
 		unstage(root, staged)
 
-		helpers.assert_eq(resolved, root .. "/../_shared",
+		helpers.assert_eq(resolved, root .. "/../" .. CommonFolder.CHECKOUT,
 			"the sibling layout is what the checkout, the whole test suite and the "
 				.. "release tarball run against — teaching the resolver the packaged "
 				.. "layout must not cost it the common one")
@@ -316,7 +317,7 @@ helpers.describe("core.fs.engine.paths: shared_root resolves both shipped layout
 		local resolved = Paths.shared_root()
 		unstage(root, staged)
 
-		helpers.assert_eq(resolved, root .. "/../_shared",
+		helpers.assert_eq(resolved, root .. "/../" .. CommonFolder.CHECKOUT,
 			"a stale nested copy left by an interrupted build must not quietly take "
 				.. "precedence over the tree the driver was built against; the order "
 				.. "is documented in shared_root(), so it is pinned here")
@@ -327,7 +328,7 @@ helpers.describe("core.fs.engine.paths: shared_root resolves both shipped layout
 		local resolved = Paths.shared_root_from(root)
 		unstage(root, staged)
 
-		helpers.assert_eq(resolved, root .. "/../_shared",
+		helpers.assert_eq(resolved, root .. "/../" .. CommonFolder.CHECKOUT,
 			"a staged update must be validated with the runtime's shared-layout policy, "
 				.. "not a second path formula inside the updater")
 	end)
@@ -365,7 +366,7 @@ helpers.describe("core.fs.engine.paths: an unresolvable tree is named, not guess
 				.. "the language menu came to offer 2 locales out of the 21 that ship")
 		helpers.assert_eq(#messages, 1,
 			"a broken install must be reported, and reported once")
-		helpers.assert_contains(messages[1] or "", root .. "/../_shared",
+		helpers.assert_contains(messages[1] or "", root .. "/../" .. CommonFolder.CHECKOUT,
 			"a message naming one candidate answers half the reader's question, "
 				.. "because the other half is which layout was assumed")
 		helpers.assert_contains(messages[1] or "", root .. "/_shared",

@@ -7,7 +7,7 @@
 --- typed text is grey, the corrected part green and the continuation orange,
 --- and the indentation setting places the cursor mark. That rule used to live
 --- inside the canvas code, where no other driver could read it; it is now
---- _shared/core/ui/engine/tooltip/llm_line.lua, shared with Linux and ported by Windows.
+--- common/core/ui/engine/tooltip/llm_line.lua, shared with Linux and ported by Windows.
 ---
 --- The first half replays the cross-driver corpus against the shared rule. The
 --- second drives the real tooltip and records every styled piece it builds, so

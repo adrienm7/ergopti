@@ -59,6 +59,21 @@ LCW_Resumed() {
 	return Out . "`n" . Result . " pending=" . _PrefixIndexRebuildPending . "`n" . LCW_Trace()
 }
 
+; A whole pause and its resume, with keep-awake running or not when the pause comes.
+LCW_KeepAwake() {
+	global ActivitySimulation
+	Out := ""
+	for Running in [true, false] {
+		LCW_Reset()
+		ActivitySimulation := Running
+		Ergopti_OnSuspendEnter()
+		ActivitySimulation := false, Paused := LCW_Times("StartActivitySimulation")
+		Ergopti_OnSuspendResume()
+		Out .= (A_Index == 1 ? "" : "`n") . (Running ? "running" : "off") . ": started " . Paused . " then " . LCW_Times("StartActivitySimulation")
+	}
+	return Out
+}
+
 LCW_ResumeDebts() {
 	global _PrefixIndexRebuildPending, _LLM_Bridge_Active, _MagicKeyEditorInputHook
 	Out := ""
@@ -82,7 +97,7 @@ LCW_ResumeDebts() {
 	return Out
 }
 
-; The keys a pause waits for, and the toggle's four answers.
+; The keys a pause waits for, and the toggle's answers.
 LCW_Prefixes() {
 	LCW_Reset()
 	Out := _SuspendPrefixesAreClear() . _SuspendHeldPrefixKeys()
@@ -100,7 +115,8 @@ LCW_Prefixes() {
 LCW_Toggles() {
 	global _SuspendPending, _SuspendPendingSince, _DriverSmokeInputQuarantined, _LastSuspendState
 	Out := ""
-	for Row in [["pause"], ["resume"], ["cancel"], ["held", "key SC138 P", 1], ["refused", "LLM_NavEventOwner_QuiesceForLifecycle", 0], ["quarantined"]] {
+	for Row in [["pause"], ["resume"], ["cancel"], ["held", "key SC138 P", 1],
+			["timer refused", "key SC138 P", 1, "SetTimer", "raise"], ["refused", "LLM_NavEventOwner_QuiesceForLifecycle", 0], ["quarantined"]] {
 		LCW_Reset()
 		LCW.Muted := Map("_TrayRootServiceRetainedWork", 1)
 		Label := Row.RemoveAt(1)
@@ -110,7 +126,9 @@ LCW_Toggles() {
 		if Label == "cancel"
 			_SuspendPending := true
 		_DriverSmokeInputQuarantined := Label == "quarantined"
-		ToggleSuspend()
+		try ToggleSuspend()
+		catch as Err
+			Label .= " raises"
 		Out .= (Out == "" ? "" : "`n") . Label . ": suspended=" . A_IsSuspended . " pending=" . _SuspendPending . " since=" . (_SuspendPendingSince > 0) . " " . LCW_Trace()
 			. " <" . LCW_Lines() . ">"
 	}

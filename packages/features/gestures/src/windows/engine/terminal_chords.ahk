@@ -8,7 +8,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Ctrl+C in a terminal is an interrupt. The chords are
-;    _shared/shortcuts/data/actions/terminal_chords.toml's.
+;    common/shortcuts/data/actions/terminal_chords.toml's.
 ; 2. A console window answers for the program it runs (cmd.exe, python.exe), so
 ;    its class names it and not its process.
 ; 3. A window nobody could name may be a terminal: its Copy is Ctrl+Insert,

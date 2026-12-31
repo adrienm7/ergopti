@@ -1,4 +1,4 @@
-// _shared/ui/metrics_hotstrings.js
+// common/ui/metrics_hotstrings.js
 
 /**
  * ==============================================================================

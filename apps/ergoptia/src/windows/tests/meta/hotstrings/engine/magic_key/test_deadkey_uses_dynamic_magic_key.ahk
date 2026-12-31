@@ -30,17 +30,17 @@
 ; ==============================================================================
 
 ; Whether the circumflex dead key fires after Before, with MagicKey configured:
-; the ring holds Before, "ê" then "x", as typed.
+; the engine's text ends with Before, "ê" then "x", as typed.
 _TDUDMK_Fires(MagicKey, Before) {
-	global ScriptInformation
-	Saved := ScriptInformation.Get("MagicKey", "")
+	global ScriptInformation, HSE_Buffer
+	Saved := ScriptInformation.Get("MagicKey", ""), SavedBuffer := HSE_Buffer
 	ScriptInformation["MagicKey"] := MagicKey
 	try {
-		_LSCResetFrom([Before, "ê", "x"])
+		HSE_Buffer := Before . "êx"
 		return ShouldActivateDeadkey("êx", "⁂", 0, true).Ok
 	} finally {
 		ScriptInformation["MagicKey"] := Saved
-		_LSCResetFrom([])
+		HSE_Buffer := SavedBuffer
 	}
 }
 

@@ -4,7 +4,7 @@
 --- MODULE: Remap Action Label Localization Tests
 --- DESCRIPTION:
 --- Eighteen of `keyboard/data/actions.json`'s entries are ALSO rows of the
---- one action registry (`_shared/shortcuts/data/actions/actions.toml`), and those
+--- one action registry (`common/shortcuts/data/actions/actions.toml`), and those
 --- eighteen already carry an `sg_actions.<id>` label in all twenty-one locales.
 --- The French string in the JSON was a second declaration of the same label, so
 --- the remap picker showed French to every user while the gesture picker — which

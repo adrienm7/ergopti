@@ -40,6 +40,7 @@ local function with_registry(data_by_path, callback)
 		local State = helpers.load_with_stubs("hotstrings.engine.expander.state")
 		package.loaded["core.timing.engine.timings"] = {
 			sec = function() return 0.01 end,
+			count = function() return 1 end,
 		}
 		local Registry = require("hotstrings.engine.expander.registry")
 		local state = State.new(

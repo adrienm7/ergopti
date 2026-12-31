@@ -13,7 +13,7 @@
 #   3. every library the daemon binds through FFI loads under the installed
 #      luajit (libatspi, the tray's libayatana-appindicator);
 #   4. the tray icon registers with a StatusNotifierWatcher — the protocol every
-#      modern panel speaks — carrying the Ergopti logo and a menu;
+#      modern panel speaks — carrying the app's logo and a menu;
 #   5. which optional Lua modules the installed luajit can actually require.
 #
 # Run as root inside the container; the checkout is mounted read-only at
@@ -338,7 +338,7 @@ exit \$STATUS
 TRAY
 chmod 0755 "${TRAY_SCRIPT}"
 if as_user "bash ${TRAY_SCRIPT}" >"${SNI_REPORT}.log" 2>&1; then
-	ok "the tray item registered, Active, with the Ergopti logo and its menu"
+	ok "the tray item registered, Active, with the app's logo and its menu"
 else
 	fail "the tray icon did not appear through a StatusNotifier host"
 	grep -vE 'DEBUG|fd limit' "${SNI_REPORT}.log" | tail -15 | sed 's/^/       /'

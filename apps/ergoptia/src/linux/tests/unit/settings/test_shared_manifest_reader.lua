@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Shared Manifest Reader Tests (Linux)
 --- DESCRIPTION:
---- Pins the shared manifest reader (_shared/menu/engine/manifest_reader_core.lua) that
+--- Pins the shared manifest reader (common/menu/engine/manifest_reader_core.lua) that
 --- menu/engine/manifest_reader.lua binds: a missing or malformed generated manifest
 --- raises, the platform hooks run before a value that includes their default
 --- and never for declaration metadata, the absences split by whether they say

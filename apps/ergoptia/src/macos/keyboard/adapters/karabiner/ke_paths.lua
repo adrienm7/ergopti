@@ -66,14 +66,14 @@ M.NON_PRIVILEGED_AGENTS = SUPPORT_DIR
 -- =========================================
 
 --- The two Karabiner runtimes (ADR 011). Shared is the official application the
---- user installed; owned is the Ergopti background runtime. The names are the
+--- user installed; owned is the app's background runtime. The names are the
 --- values of `[karabiner] runtime` in tap_hold.toml.
 M.RUNTIME_SHARED = "shared"
 M.RUNTIME_OWNED = "owned"
 
 -- The owned runtime is compiled with two folder names (app_dirs owned_runtime):
 -- its root-owned system tree is the application's own name, its per-user
--- configuration home stays in the Ergopti data root.
+-- configuration home stays in the app's data root.
 local OWNED_FOLDER = AppDirs.owned_runtime.macos_folder_name
 local OWNED_RUNTIME_DIR = "/Library/Application Support/" .. AppDirs.owned_runtime.macos_system_folder_name .. "/Runtime"
 local OWNED_CONFIG_HOME = "~/Library/Application Support/" .. OWNED_FOLDER
@@ -90,7 +90,7 @@ end
 --- (OwnedRuntimeCoreServiceOwner.swift); the CLI and Console names are the
 --- products of tools/build/owned_runtime_product_build.py. The configuration
 --- lives under the user's Library so that the runtime's Console process, started
---- with XDG_CONFIG_HOME set to CONFIG_HOME, reads a complete file Ergopti owns
+--- with XDG_CONFIG_HOME set to CONFIG_HOME, reads a complete file the app owns
 --- and never the user's ~/.config/karabiner.
 M.OWNED = {
 	RUNTIME_DIR = OWNED_RUNTIME_DIR,
@@ -112,7 +112,7 @@ M.OWNED = {
 	-- still finds the runtime blocked explains it instead of looping
 	-- (ai/ui/owned_runtime_install.lua).
 	INSTALL_JOURNAL = SUPPORT_HOME .. "/RemapRuntime/install-attempt",
-	-- Written when Ergopti closed the user's own Karabiner, cleared once it was
+	-- Written when the app closed the user's own Karabiner, cleared once it was
 	-- given back (keyboard/adapters/runtime/activation.lua).
 	CLOSED_OTHER_MARKER = OWNED_CONFIG_DIR .. "/closed-other-karabiner",
 }

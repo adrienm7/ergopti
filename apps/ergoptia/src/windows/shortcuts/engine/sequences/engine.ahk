@@ -8,8 +8,8 @@
 ; release-left_ctrl-left_shift)
 ; and decides a timed stream of the steps the driver hooks: let through,
 ; swallow, replay a swallowed first press, fire, wait, cancel. Port of
-; _shared/shortcuts/engine/sequences/grammar.lua and engine.lua; the corpus
-; _shared/tests/corpus/shortcuts/sequence_vectors.json replays the three.
+; common/shortcuts/engine/sequences/grammar.lua and engine.lua; the corpus
+; common/tests/corpus/shortcuts/sequence_vectors.json replays the three.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure and tick-driven: times come in, nothing reads a clock or the OS.

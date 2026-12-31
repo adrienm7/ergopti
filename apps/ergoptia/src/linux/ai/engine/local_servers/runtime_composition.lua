@@ -50,7 +50,7 @@ function M.new(deps)
 	local bootstrap=d.timings.ms('llm','dependency_bootstrap_timeout_ms')
 	local probe_timeout=d.timings.ms('llm','local_server_probe_timeout_ms')
 	local poll=d.timings.ms('ui','ollama_deps_poll_ms')
-	-- The free-space rule of _shared/ai/engine/ollama/install_errors.lua, checked
+	-- The free-space rule of common/ai/engine/ollama/install_errors.lua, checked
 	-- before the download starts: the pinned archive, its unpacked runtime and the
 	-- registry margin (OLL-04, OLL-14).
 	local space=d.free_space
@@ -240,7 +240,7 @@ function M.new(deps)
 		end
 		-- A proxy that demands an NTLM/Negotiate sign-in: the relay serves the
 		-- daemon for its lifetime and is the process this service owns, so it
-		-- stops with Ergopti exactly as the daemon did (proxy-auth-relay.md).
+		-- stops with the app's exactly as the daemon did (proxy-auth-relay.md).
 		if options.relay~=nil then
 			local relay=network and network.relay
 			local relay_executable=relay and relay.executable()

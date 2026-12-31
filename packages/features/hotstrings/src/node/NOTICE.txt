@@ -23,7 +23,7 @@ magic_key.text_expansion_symbols_typst
 
 magic_key.text_expansion_emoji_shortcodes
   MIT. Most codes are names of gemoji, https://github.com/wooorm/gemoji; the
-  French ones are Ergopti's own. Its notice:
+  French ones are the app's own. Its notice:
 
   (The MIT License)
 

@@ -1,17 +1,17 @@
---- _shared/keyboard/engine/wrap_pair.lua
+--- common/keyboard/engine/wrap_pair.lua
 
 --- ==============================================================================
 --- MODULE: Wrap Pair Parameter
 --- DESCRIPTION:
 --- Resolves the wrap_pair parameter of the wrap_selection action to the left and
 --- right symbols it names, for the macOS and Linux drivers. The value is either
---- a symbol of the built-in catalogue (_shared/keyboard/data/wrap_symbols/wrap_symbols.json,
+--- a symbol of the built-in catalogue (common/keyboard/data/wrap_symbols/wrap_symbols.json,
 --- opening or closing) or a custom pair written left|right.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Pure: the caller passes the catalogue pairs it already loaded, so the
 ---    module needs neither a JSON decoder nor a path resolver.
---- 2. One rule, pinned by _shared/tests/corpus/action_parameters/wrap_pair_vectors.json,
+--- 2. One rule, pinned by common/tests/corpus/action_parameters/wrap_pair_vectors.json,
 ---    which the Windows suite replays against its own parser too.
 --- ==============================================================================
 
@@ -134,7 +134,7 @@ function M.group_label(name, pairs_list)
 end
 
 --- The catalogue default of a group: only an explicit true switches its pairs
---- on by default (_shared/keyboard/data/wrap_symbols/wrap_symbols.json).
+--- on by default (common/keyboard/data/wrap_symbols/wrap_symbols.json).
 --- @param group table A raw catalogue group.
 --- @return boolean
 function M.group_default(group)

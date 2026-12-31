@@ -60,7 +60,7 @@ helpers.describe("evdev_reader reconciliation requests", function()
 			local calls = 0
 			local tagged = setmetatable({ "a", "b" }, { __index = function() calls = calls + 1 end })
 			for message, slots in pairs({
-				["not a table"] = "a", ["a table with a metatable"] = tagged, ["an empty list"] = {},
+				["not a table"] = "a", ["a number"] = 5, ["a table with a metatable"] = tagged, ["an empty list"] = {},
 				["a named entry"] = { "a", "b", extra = "b" }, ["entry zero"] = { [0] = "b", "a" },
 				["a fractional entry"] = { "a", "b", [1.5] = "b" }, ["a slot twice"] = { "a", "a" },
 				["an unknown slot"] = { "a", "never opened" }, ["a far entry"] = { "a", "b", [40] = "b" },

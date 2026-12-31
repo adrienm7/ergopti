@@ -96,6 +96,8 @@ REPLACEMENT_SECONDS = 240
 READY_SECONDS = 120
 CLEAN_SECONDS = 60
 POLL_SECONDS = 0.5
+# The debugger first downloads the symbols of Windows.
+STACKS_SECONDS = 180
 LOG_LINES = 80
 
 # The share of the processors a slowed start may use, in percent: its first start then
@@ -405,6 +407,25 @@ def crashed(profile):
     return next((line for line in log.splitlines() if CRASH_LINE in line), None)
 
 
+def end_of(process):
+    """Return how the application first started stands: running, or its exit code."""
+    code = process.poll()
+    # Windows writes a crash as an unsigned status, 0xC0000005 for a freed memory.
+    return "still running" if code is None else f"ended with {code & 0xFFFFFFFF:#x}"
+
+
+def print_stacks(process):
+    """Print where each thread of a program that no longer moves stands."""
+    script = repo_root() / rel("tools", "ci/windows/driver-crash-dumps.ps1")
+    arguments = ["-ExecutionPolicy", "Bypass", "-File", str(script), "-Running", str(process.pid)]
+    try:
+        subprocess.run(
+            ["powershell", "-NoProfile", *arguments], check=False, timeout=STACKS_SECONDS
+        )
+    except subprocess.TimeoutExpired:
+        print("  its threads could not be read in time", flush=True)
+
+
 def update(archive, offered, home, hurried=False):
     """Start one application, accept its update and return what is left.
 
@@ -427,7 +448,7 @@ def update(archive, offered, home, hurried=False):
     slowed = Slowed(process, SLOWED_PERCENT) if hurried else None
     desktop, expected = Desktop(), digest(offered)
     stages = ("offered", "timely", "asked", "replaced", "ready", "clean")
-    observed = {"hurried": hurried, **dict.fromkeys(stages, False)}
+    observed = {"hurried": hurried, "process": None, **dict.fromkeys(stages, False)}
     observed["offered"] = bool(wait_for(lambda: OFFER_LINE in read_logs(profile), OFFER_SECONDS))
     if observed["offered"]:
         observed["timely"], observed["asked"] = click(desktop, folder, profile, slowed)
@@ -438,6 +459,9 @@ def update(archive, offered, home, hurried=False):
                 REPLACEMENT_SECONDS,
             )
         )
+        observed["process"] = end_of(process)
+        if not observed["replaced"] and process.poll() is None:
+            print_stacks(process)
     if observed["replaced"]:
         observed["ready"] = bool(
             wait_for(lambda: restarted(profile) and running(folder), READY_SECONDS)
@@ -451,8 +475,8 @@ def update(archive, offered, home, hurried=False):
     observed["folders"] = sorted(entry.name for entry in profile.glob("*"))
     observed["windows"] = [
         f"{desktop.class_of(window)}: {desktop.text_of(window)}"
+        + ("" if desktop.user.IsWindowVisible(window) else " (hidden)")
         for window in desktop.windows(running(folder))
-        if desktop.user.IsWindowVisible(window)
     ]
     return observed
 

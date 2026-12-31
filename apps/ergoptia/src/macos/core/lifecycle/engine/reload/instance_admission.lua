@@ -4,13 +4,13 @@
 --- MODULE: Driver Instance Admission
 --- DESCRIPTION:
 --- Decides, before any module can arm a timer, a watcher or a settings write,
---- whether this Hammerspoon process may run the Ergopti driver.
+--- whether this Hammerspoon process may run the app's driver.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One owner: only the embedded runtime started by the ErgoptiPlus launcher
 ---    runs the driver. The launcher hands it the complete native logger
 ---    authority; nothing else can.
---- 2. A stray Ergopti runtime is refused quietly. macOS can start the embedded
+--- 2. A stray app runtime is refused quietly. macOS can start the embedded
 ---    runtime by itself (a session restore after a restart or an update
 ---    relaunch reopens every app that was running, the nested one included),
 ---    without the launcher's environment. On 2026-10-21 and 2026-10-22 such an
@@ -20,7 +20,7 @@
 ---    dialog: the launcher's instance is the one the user sees.
 --- 3. The user's own Hammerspoon is never killed. A Hammerspoon that is not
 ---    the embedded runtime (a stock install whose configuration points at
----    Ergopti) is told why the driver did not start, and keeps running: an
+---    the app) is told why the driver did not start, and keeps running: an
 ---    os.exit there would quit the user's application.
 --- 4. Pure: the environment mode and whether this is the packaged runtime
 ---    (Updater.is_local_source(), the one owner of that question) are passed

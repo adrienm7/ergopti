@@ -1,4 +1,4 @@
---- _shared/ai/engine/ollama/install_policy.lua
+--- common/ai/engine/ollama/install_policy.lua
 
 --- ==============================================================================
 --- MODULE: Canonical Ollama Installation Policy

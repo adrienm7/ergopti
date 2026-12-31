@@ -32,7 +32,12 @@ const { exerciseLab } = require('./site-lab.cjs');
 const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
 const { exerciseMotion } = require('./site-motion.cjs');
-const { cutByLeaving, recordFailures } = require('./site-page-failures.cjs');
+const {
+	cutByLeaving,
+	networkProcessFate,
+	networkProcesses,
+	recordFailures
+} = require('./site-page-failures.cjs');
 const { exercisePreferences } = require('./site-preferences.cjs');
 
 const { MENU, visit } = newPages;
@@ -96,6 +101,11 @@ const APP_ROUTE = `/${products.name('app', 'route')}`;
 // was shown then, so the address is opened again; one that never opens still fails.
 const BLANK = 'about:blank';
 const OPENINGS = 3;
+// WebKit also ends an opening by an error of its own before the site answers anything, at a
+// different address each time (runs 52691673546, 52704415990, 52713343754). It may still show
+// the page after saying so, hence this wait.
+const INTERNAL_ERROR = 'WebKit encountered an internal error';
+const SHOWN_AFTER_ERROR_MS = 5000;
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 
@@ -187,6 +197,7 @@ async function holdUntilForwarded(page, formerPath) {
 async function openFormer(context, origin, basePath, { from, target }) {
 	const fresh = await context.newPage();
 	const hops = traceHops(fresh);
+	const serving = networkProcesses();
 	try {
 		await holdUntilForwarded(fresh, basePath + from.split(/[?#]/)[0]);
 		// The page is replaced while it opens, and WebKit once told that as an internal
@@ -199,16 +210,22 @@ async function openFormer(context, origin, basePath, { from, target }) {
 		// and once on the runner the commit waitForURL waited 15 s for. The
 		// document itself is asked where it stands until it names the target,
 		// and the page's own menu proves it rendered.
-		const deadline = Date.now() + HANG_BOUND_MS;
+		const opened = Date.now();
+		const deadline = opened + HANG_BOUND_MS;
+		const fate = () => networkProcessFate(serving, networkProcesses());
 		let landed = '';
 		while (landed !== target && Date.now() < deadline) {
 			// A document being replaced has no context left to answer: asked again.
 			landed = await fresh.evaluate(() => location.href).catch(() => landed);
-			if (landed === BLANK && opening.includes('Timeout')) return hops.report() + opening;
+			const refused =
+				opening.includes(INTERNAL_ERROR) && Date.now() - opened > SHOWN_AFTER_ERROR_MS;
+			if (landed === BLANK && (refused || opening.includes('Timeout')))
+				return hops.report() + opening + fate();
 			if (landed !== target) await new Promise((resolve) => setTimeout(resolve, 100));
 		}
 		const where = `Former address ${from} in ${browserName(fresh)}, hops:\n`;
-		assert.equal(landed, target, where + hops.report() + opening);
+		const trace = landed === target ? '' : hops.report() + opening + fate();
+		assert.equal(landed, target, where + trace);
 		await fresh.locator(MENU).waitFor({ state: 'attached' });
 		return '';
 	} finally {
@@ -222,6 +239,7 @@ async function reachFormer(context, origin, basePath, address) {
 	while (stuck.length < OPENINGS) {
 		const hops = await openFormer(context, origin, basePath, address);
 		if (hops === '') return;
+		console.log(`Former address ${address.from} opened again, hops:\n${hops}`);
 		stuck.push(hops);
 	}
 	assert.fail(`Former address ${address.from} never opened, hops:\n${stuck.join('\n')}`);

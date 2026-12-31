@@ -120,7 +120,7 @@ final class LeaseGuardianLogTests: XCTestCase {
 	private var childLog: String { home + "/" + kMacOSLogsHomeRelativePath + "/" + kLauncherLogFileName }
 
 	/// The real guardian, in a private home it also writes its log in.
-	private func withGuardianProcess(_ body: (LauncherRoleProcess) throws -> Void) throws {
+	private func withGuardianProcess(before: () -> Void = {}, _ body: (LauncherRoleProcess) throws -> Void) throws {
 		let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ergopti-guardian-lifetime-" + UUID().uuidString)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
 		XCTAssertEqual(chmod(folder.path, 0o700), 0)
@@ -132,6 +132,7 @@ final class LeaseGuardianLogTests: XCTestCase {
 		for path in [paths.records, paths.acknowledgements] {
 			try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
 		}
+		before()
 		try body(try LauncherRoleProcess([kKarabinerLeaseGuardianLifetimeTestFlag, home], changes: ["HOME": home, "CFFIXED_USER_HOME": home]))
 	}
 	private func wrote(_ words: String) {
@@ -178,9 +179,27 @@ final class LeaseGuardianLogTests: XCTestCase {
 		LeaseGuardianFixture.until("its answer is gone") {
 			!FileManager.default.fileExists(atPath: self.paths.acknowledgementPath(token: self.token))
 		}
+		// A guardian that answered a session listens already: a stop asked now is never lost.
 		XCTAssertEqual(kill(child.process, SIGTERM), 0)
 		XCTAssertEqual(child.exit(), LeaseWorkerExit.success.rawValue)
 		wrote("SIGTERM received; fencing every published exact token")
+	}
+
+	/// launchd may ask a guardian to stop at the very moment it has started: it then drains or simply ends, but it
+	/// never stays. Each round asks as soon as the guardian says it is there, just before it listens.
+	func testAStopAskedAsTheGuardianStartsIsNeverLost() throws {
+		for round in 1...20 {
+			try withGuardianProcess { child in
+				defer { child.end() }
+				LeaseGuardianFixture.until("it is there") {
+					let said = FileManager.default.contents(atPath: self.paths.singletonLock) ?? Data()
+					return String(decoding: said, as: UTF8.self).contains(LeaseGuardianSingletonState.active.rawValue)
+				}
+				XCTAssertEqual(kill(child.process, SIGTERM), 0)
+				guard let end = child.exit() else { return XCTFail("the request of round \(round) was lost") }
+				XCTAssertTrue([LeaseWorkerExit.success.rawValue, -SIGTERM].contains(end), "\(end)")
+			}
+		}
 	}
 
 	func testAGuardianThatCannotStartSaysWhy() throws {
@@ -198,6 +217,18 @@ final class LeaseGuardianLogTests: XCTestCase {
 				changes: ["HOME": home, "CFFIXED_USER_HOME": home])
 			XCTAssertEqual(third.exit(), LeaseWorkerExit.guardianUnavailable.rawValue)
 			wrote("secure directory preparation failed")
+		}
+	}
+
+	/// The number tells a file the user must repair from a limit of the machine.
+	func testAGuardianThatCannotOpenItsFilesNamesTheErrorOfTheSystem() throws {
+		for file in ["guardian.lock", "activation.lock"] {
+			try withGuardianProcess(before: {
+				XCTAssertEqual(symlink("/dev/null", self.paths.root + "/" + file), 0)
+			}, { child in
+				XCTAssertEqual(child.exit(), LeaseWorkerExit.guardianUnavailable.rawValue, file)
+				wrote("exclusive singleton acquisition failed (errno=\(ELOOP))")
+			})
 		}
 	}
 
@@ -230,8 +261,8 @@ final class LeaseGuardianLogTests: XCTestCase {
 			XCTAssertEqual(chmod(paths.records, 0o300), 0)
 			try Data().write(to: URL(fileURLWithPath: paths.records + "/note"))
 			XCTAssertEqual(child.exit(), LeaseWorkerExit.success.rawValue)
-			wrote("records directory scan failed")
 			wrote("records directory scan failed; fencing every published exact token")
+			XCTAssertEqual(lines("records directory scan failed", in: childLog), 2, "the failure itself, then what it leads to")
 		}
 	}
 

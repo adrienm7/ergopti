@@ -11,7 +11,7 @@ local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
 --- Reads one shared JSON file.
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table
 local function read_json(relative)
 	local handle = assert(io.open(helpers.shared(relative), "rb"))

@@ -21,7 +21,7 @@ final class BackupTests: XCTestCase {
 		  "plainPaste": true, "caps": false},
 		 "numbers": {"heightFold": 60, "heightOpen": 44, "cHot": -9652481, "gapOpen": 20, "tips": 5, "height_flatFold": 40},
 		 "texts": {"layout": "bepo", "last": "bepo,ergopti", "lastFold": "third", "shapeOpen": "as-narrow", "theme": "custom",
-		  "rowFold": "shift,space:3,enter", "edgeFold": "keyboard", "standFold": "right", "standOpen": "float",
+		  "rowFold": "shift,space:3,enter", "edgeFold": "keyboard", "long_bepo": "{\\"KeyA\\":\\"é ...\\"}", "standFold": "right", "standOpen": "float",
 		  "mine": "mel★ = Je te rappelle.\\\\nMerci\\nadr = 1, rue = Haute\\n"},
 		 "layouts": {}}
 		"""
@@ -40,6 +40,7 @@ final class BackupTests: XCTestCase {
 		XCTAssertEqual(settings.number("heightOpen"), 44)
 		XCTAssertEqual(settings.text("cHot"), "#6cb6ff")
 		XCTAssertEqual(settings.text("row"), "shift,space:3,enter")
+		XCTAssertEqual(settings.held("bepo"), ["KeyA": "é ..."])
 		XCTAssertEqual(settings.text("beforeFold"), "keyboard")
 		XCTAssertEqual(settings.text("standFold"), "right")
 		XCTAssertEqual(settings.text("standOpen"), "right", "iOS has no floating keyboard of its own: the wide screen follows")

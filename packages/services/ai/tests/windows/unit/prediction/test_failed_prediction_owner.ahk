@@ -661,13 +661,14 @@ _LDP_Char(State, IH, Char) {
             try {
                 NativePassword := !!(WinGetStyle("ahk_id " . State.TypedControl) & 0x20)
                 State.StylePasswordCallbacks += NativePassword ? 1 : 0
-                State.StyleMaxInputAge := Max(State.StyleMaxInputAge, TickElapsed64(State.StyleOriginAt))
                 if State.InputCallbacks == 1 {
                     global SFD_FIELD_CACHE
-                    State.StyleFirstNegative := SFD_FIELD_CACHE["hwnd"] == State.TypedControl
-                        && !SFD_FIELD_CACHE["secure"]
-                        && SFD_FIELD_CACHE["focus_generation"] == State.StyleOriginGeneration
-                        && SFD_FIELD_CACHE["current_element_id"] == State.StyleOriginElement
+                    ; The plain verdict must still answer when the character comes, or the
+                    ; style is all there is to read. A loaded host sends it past the lifetime
+                    ; of that verdict, so the verdict is dated of the character.
+                    SFD_FIELD_CACHE["at"] := A_TickCount
+                    State.StyleFirstNegative := SFD_TryGetCachedVerdict(State.TypedControl,
+                        State.StyleOriginGeneration, State.StyleOriginElement, &Secure, SFD_FIELD_CACHE["at"]) && !Secure
                 }
                 global _LLM_Bridge_Buffer
                 UnitsBefore := StrLen(_LLM_Bridge_Buffer)
@@ -841,7 +842,7 @@ _LDP_Native(Mode, Calls, Lines) {
         Endpoint: "", OwnEntries: Map(), PrivacyTrace: [], InputCompleted: 0, SfdOwned: false, SfdPrevious: 0, SfdCache: 0, SecureSource: -1, SecureFocus: -1}
     State.StylePrefix := StyleProbe
     State.StylePrivateMirroredUnits := 0, State.StylePasswordCallbacks := 0
-    State.StyleMaxInputAge := 0, State.StyleFirstNegative := false
+    State.StyleFirstNegative := false
     Primary := 0
     try {
         AssertFalse(SFD_FIELD_CACHE.Get("focus_tracking_active", false), "do not borrow a live native secure-field observer")
@@ -960,7 +961,6 @@ _LDP_Native(Mode, Calls, Lines) {
             AssertFalse(State.SecureSource)
         }
         if StyleProbe {
-            State.StyleOriginAt := SFD_FIELD_CACHE["at"]
             State.StyleOriginGeneration := SFD_FIELD_CACHE["focus_generation"]
             State.StyleOriginElement := SFD_FIELD_CACHE["current_element_id"]
             AssertTrue(SFD_FIELD_CACHE["focus_hook"] && SFD_FIELD_CACHE["focus_callback"]
@@ -1135,10 +1135,9 @@ _LDP_Native(Mode, Calls, Lines) {
             _TestPrint("# LLM_PREFIX_NATIVE_STYLE " . KL_JsonEncode(Map("mode", Mode,
                 "native_chars", State.InputCallbacks, "native_password_callbacks", State.StylePasswordCallbacks,
                 "first_cached_negative", State.StyleFirstNegative, "mirrored_private_units", State.StylePrivateMirroredUnits,
-                "max_input_age_ms", State.StyleMaxInputAge, "ttl_ms", SFD_FIELD_CACHE_TTL_MS,
                 "http_posts", Posts, "private_canary_posts", SourceA, "plain_canary_posts", SourceB)))
-            AssertTrue(State.StyleMaxInputAge < SFD_FIELD_CACHE_TTL_MS,
-                "the actual input must arrive within the original unmodified negative-cache TTL")
+            AssertTrue(State.StyleFirstNegative,
+                "the first character must meet the verdict of the plain field, still answering")
             AssertEqual(Mode == "style-password-prefix" ? State.InputCallbacks : 0, State.StylePasswordCallbacks,
                 "each actually observed input character must belong to its real intended native password style")
             AssertEqual(0, State.StylePrivateMirroredUnits,

@@ -22,7 +22,7 @@
 ---
 --- WHY THE THRESHOLDS ARE NOT ASSERTED AS LITERALS HERE:
 --- `compute_prefix_counts` in the shared engine already owns them, and
---- `_shared/tests/corpus/dynamic_hotstrings/prefix_vectors.json` is the
+--- `common/tests/corpus/dynamic_hotstrings/prefix_vectors.json` is the
 --- cross-driver corpus that pins them for all three. Restating "4 digits" here
 --- would be a second source that can disagree with the first. What is asserted
 --- is that this driver builds what that count promises.

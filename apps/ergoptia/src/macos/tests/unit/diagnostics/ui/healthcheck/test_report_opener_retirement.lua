@@ -53,4 +53,35 @@ helpers.describe("diagnostics desktop opener: retirement", function()
 		helpers.assert_eq(world.timers[1].cancelled, 1)
 		helpers.assert_eq(world.tasks[1].started, 0)
 	end)
+
+	World.case("keeps no trace of a request refused before its task was built", function(Report, world)
+		world.current = false
+		local alive = setmetatable({}, { __mode = "k" })
+		alive[World.reveal(Report, world)] = true
+		helpers.assert_eq(#world.tasks, 0)
+		collectgarbage()
+		collectgarbage()
+		helpers.assert_nil(next(alive), "the owner still holds a request it refused")
+	end)
+
+	World.case("cancels a refused deadline again when it fires after the request ended", function(Report, world)
+		local request = World.reveal(Report, world)
+		world.tasks[1].settled, world.spawn.stop_refused = true, true
+		request.cancel()
+		local refused = world.timers[1].cancelled
+		world.spawn.stop_refused = false
+		world.timers[1].callback()
+		helpers.assert_eq(world.timers[1].cancelled, refused + 1)
+		world.timers[1].callback()
+		helpers.assert_eq(world.timers[1].cancelled, refused + 1, "an acknowledged cancellation is final")
+	end)
+
+	World.case("cancels again a deadline that fired while armed and refused its first stop", function(Report, world)
+		world.spawn = { stop_refused = true, timer_hook = function()
+			world.tasks[1].settled = true
+			world.timers[1].callback()
+		end }
+		World.reveal(Report, world)
+		helpers.assert_eq(world.timers[1].cancelled, 2)
+	end)
 end)

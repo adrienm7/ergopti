@@ -4,7 +4,7 @@
 # ==============================================================================
 # MODULE: macOS unfinished owned runtime install reset (field reports)
 # DESCRIPTION:
-# Removes what a first install of Ergopti's own Karabiner runtime left behind
+# Removes what a first install of Ergoptia's own Karabiner runtime left behind
 # when it stopped before its services: the published Runtime folder, the
 # install journal and the stage folders of earlier attempts, all under
 # /Library/Application Support/Ergoptia. The installer helper never rolls
@@ -27,8 +27,8 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
 
 fail() { printf '[owned-runtime-reset] REFUSED: %s\n' "$*" >&2; exit 1; }
 log() { printf '[owned-runtime-reset] %s\n' "$*"; }

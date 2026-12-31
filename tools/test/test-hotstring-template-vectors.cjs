@@ -4,11 +4,11 @@
  * ==============================================================================
  * MODULE: Hotstring Template Vectors (JavaScript port)
  * DESCRIPTION:
- * Replays _shared/tests/corpus/hotstrings/template_vectors.json through the
- * JavaScript port of the template engine (_shared/ui/hotstring_template.js) that
+ * Replays common/tests/corpus/hotstrings/template.cases.json through the
+ * JavaScript port of the template engine (common/ui/hotstring_template.js) that
  * powers the personal hotstrings editor. The shared Lua engine replays the same
  * file in the macOS and Linux suites
- * (_shared/tests/lua/hotstrings/template_vectors_contract.lua), so the three
+ * (common/tests/lua/hotstrings/template_vectors_contract.lua), so the three
  * ports cannot drift.
  *
  * FEATURES & RATIONALE:
@@ -30,8 +30,8 @@ const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 
 const read = (relative) => JSON.parse(fs.readFileSync(shared(relative), 'utf8'));
 const registry = read('hotstrings/data/template_variables.json');
-const corpus = read('tests/corpus/hotstrings/template_vectors.json');
-const several = read('tests/corpus/hotstrings/template_results_vectors.json');
+const corpus = read('tests/corpus/hotstrings/template.cases.json');
+const several = read('tests/corpus/hotstrings/template_results.cases.json');
 const { Template, Results } = loadTemplatePage();
 const engine = Template.create(registry);
 

@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Tone Ladder Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/tone_vectors.json through the shared tone
---- ladder (_shared/ai/engine/prediction/tone.lua) that the Linux prediction engine loads for
+--- Replays common/tests/corpus/llm/tone_vectors.json through the shared tone
+--- ladder (common/ai/engine/prediction/tone.lua) that the Linux prediction engine loads for
 --- the more formal and more familiar actions: the next register, which text a
 --- step rewrites, and how the model's answer is read.
 ---
@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/llm/tone_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/llm/tone_vectors.json"
 
 --- Reads and decodes the shared corpus.
 --- @return table corpus

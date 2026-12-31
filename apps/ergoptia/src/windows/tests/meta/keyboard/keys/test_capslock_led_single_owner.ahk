@@ -3,12 +3,12 @@
 ; ==============================================================================
 ; MODULE: CapsLock LED Single-Owner Meta Test
 ; DESCRIPTION:
-; Static source guard for the capslock-led-multiple-owners finding.
+; Native probe for the capslock-led-multiple-owners finding.
 ;
 ; CapsWord and genuine hardware CapsLock own character case and its LED.
 ; Navigation owns a separate tray indicator so an unbound key keeps its native
-; case. ToggleCapsLock delegates to the same CapsLock writer, preserving the
-; single-owner and non-latching guarantees when these modes are interleaved.
+; case. The presses of ToggleCapsLock are run by
+; test_one_shot_shift.ahk, in the keyboard package.
 ;
 ; The native child probe executes the real writer extracted from the driver,
 ; checks all eight mode combinations, and restores the original machine toggle.
@@ -30,16 +30,6 @@
 ; The LED condition (CapsWord or genuine CapsLock intent, never the nav layer, never
 ; a read-back of the bit it writes) is pinned by behaviour in
 ; unit/shortcuts/engine/capsword/test_capsword_state.ahk and by the native probe below.
-
-; ToggleCapsLock must delegate the LED to the single owner instead of driving it
-; directly, so it can never leave the LED disagreeing with CapsWord/layer state.
-_CLSO_ToggleRoutesThroughLed() {
-	Seg := _DriverFuncBody("ToggleCapsLock")
-	Assert(Seg != "", "ToggleCapsLock() declaration must exist in one_shot_shift.ahk")
-	Assert(InStr(Seg, "UpdateCapsLockLED()") > 0,
-		"ToggleCapsLock must route the LED through UpdateCapsLockLED() (the single LED owner) instead of independently overwriting the CapsWord or hardware toggle")
-}
-Test("one_shot_shift: ToggleCapsLock delegates LED to UpdateCapsLockLED (capslock-led-multiple-owners)", _CLSO_ToggleRoutesThroughLed)
 
 ; Execute the actual owner, rather than a copy of its boolean expression. Every
 ; native transition is inspected before restoring the original CapsLock bit.

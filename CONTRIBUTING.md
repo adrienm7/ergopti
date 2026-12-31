@@ -48,12 +48,12 @@ This repo contains:
     `init.lua`)
   - `apps/ergoptia/src/linux/` — Lua hotstrings daemon (entrypoint
     `ergopti_hotstrings.lua`)
-- The **cross-driver shared layer** under `apps/ergoptia/src/_shared/`: the
+- The **cross-driver shared layer** under `apps/ergoptia/src/common/`: the
   hotstring TOML catalogs, locales, the domain spec, and the feature
   manifest that the code generators read.
 
 The drivers are built from a single source of truth: data lives once in
-`_shared/` (TOML / JSON), and `npm run build:domain` / `npm run build:manifest`
+`common/` (TOML / JSON), and `npm run build:domain` / `npm run build:manifest`
 regenerate the per-driver `_generated/` artifacts. There is **no Python
 hotstrings generator** anymore — see
 [Hotstrings & the shared source of truth](#-hotstrings--the-shared-source-of-truth).

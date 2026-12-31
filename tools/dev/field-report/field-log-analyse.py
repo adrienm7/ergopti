@@ -24,7 +24,7 @@ The analysis has four parts:
   tap restarts, and the verdict lines of the field checks;
 - what to fix first: the ten items ranked by severity weight times frequency;
 - the machine, from env.json and timeline.json that
-  tools/dev/field-report/field-report-facts.py wrote beside the logs: two Ergopti drivers
+  tools/dev/field-report/field-report-facts.py wrote beside the logs: two app drivers
   at once or a restart during the run, another remapper or text expander, a
   missing permission or a foreign Secure Event Input, the process that spent
   the idle CPU against the idle budget the code declares, and the slowest
@@ -277,7 +277,7 @@ RELOAD_REQUEST = re.compile(
 # line of its successor once every keyboard owner is installed.
 RELOAD_EXIT = re.compile(r"^Exit requested: reason=(?:Reload|Single)\b")
 RELOAD_KEYS_SERVED = re.compile(r"^Keys served again \d+ ms after the reload's launch\b")
-# The overrun warning every driver writes (_shared/core/logger/engine/perf_budget.lua).
+# The overrun warning every driver writes (common/core/logger/engine/perf_budget.lua).
 OVER_BUDGET = re.compile(r"^Over budget: [\w.:-]+ took \d+ ms \(budget \d+ ms\)\.$")
 LEASE_TOTALS = re.compile(r"(?P<count>\d+) Karabiner lease failure\(s\)")
 
@@ -363,7 +363,7 @@ def toml_key(section, key):
     )
 
 
-TIMINGS = "apps/ergoptia/src/_shared/core/timing/data/constants.toml"
+TIMINGS = "apps/ergoptia/src/common/core/timing/data/constants.toml"
 # A prefix ending with ":" covers every metric of that family.
 BUDGETS = (
     ("boot.total", TIMINGS, toml_key("budgets", "boot_total_ms"), False),
@@ -375,7 +375,7 @@ BUDGETS = (
     ("llm.ttft", TIMINGS, toml_key("budgets", "prediction_display_ms"), False),
     (
         "hotpath:",
-        "apps/ergoptia/src/_shared/core/timing/data/constants.toml",
+        "apps/ergoptia/src/common/core/timing/data/constants.toml",
         r"(?ms)^\[logger\]\s*$(?:(?!^\[).)*?^hotpath_slow_ms\s*=\s*(\d+(?:\.\d+)?)",
         False,
     ),
@@ -1247,7 +1247,7 @@ def machine_findings(env, timeline, idle_budget):
                 {
                     "score": SCORE_MULTIPLE_DRIVERS,
                     "kind": "multiple_drivers",
-                    "what": "{} Ergopti drivers ran at once ({} phase): every key and expansion check of "
+                    "what": "{} app drivers ran at once ({} phase): every key and expansion check of "
                     "this run is suspect".format(
                         len(overlapping), instances.get("max_drivers_at", {}).get("phase")
                     ),

@@ -20,7 +20,7 @@ final class Big {
 
 	/** How the ids of these layouts begin. */
 	static final String NAMED = "board-";
-	static final String[] SIDES = { "n", "ne", "e", "se", "s", "sw", "w", "nw" };
+	static final String[] SIDES = Shared.Tuning.BIG_SIDES;
 	private static final int RECTANGLE = 0,
 		HEXAGON = 1,
 		DISC = 2,
@@ -192,7 +192,7 @@ final class Big {
 	 * The nearest side with a letter is meant, when it is at most this far from where the finger went, in eighths of a turn:
 	 * a side without a letter gives its angle to its neighbors, but a slide the other way is only a touch that slipped.
 	 */
-	private static final double NEAR = 2;
+	private static final double NEAR = Shared.Tuning.BIG_NEAR;
 	/** Where this thumb goes for each side. */
 	final Turns turns = new Turns();
 	/** The side last meant, and how far from it the finger went. */

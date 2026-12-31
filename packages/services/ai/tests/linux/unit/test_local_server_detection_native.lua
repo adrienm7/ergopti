@@ -91,6 +91,23 @@ end
 --- @return number
 local function now_ms() return uv.hrtime() / 1e6 end
 
+--- The processes of this machine, minus the stand-ins another run of this test started:
+--- the scan rightly finds those too, at ports this run does not know.
+--- @param names table Entries of /proc.
+--- @param root string The folder of this run.
+--- @return table
+local function without_other_runs(names, root)
+	local kept = {}
+	for _, name in ipairs(names) do
+		local file = name:match("^%d+$") and io.open("/proc/" .. name .. "/environ", "rb")
+		local environment = file and file:read("*a") or ""
+		if file then file:close() end
+		local ready = environment:match("FAKE_READY=(%C+)")
+		if not ready or ready:sub(1, #root + 1) == root .. "/" then kept[#kept + 1] = name end
+	end
+	return kept
+end
+
 --- Whether a loopback port accepts a connection now.
 --- @param port number
 --- @return boolean
@@ -163,6 +180,11 @@ helpers.describe("Local server detection against real processes (local-server-de
 			end
 			local Ports = helpers.load_module("ai.engine.local_servers.ports")
 			Ports._home = function() return home end
+			local list_proc = Ports._list_proc
+			Ports._list_proc = function()
+				local names, cause = list_proc()
+				return names and without_other_runs(names, root), cause
+			end
 			local Policy = require("ai.engine.local_servers.ports_core")
 			local entries = {}
 			for _, id in ipairs(CATALOGUE.server_order) do

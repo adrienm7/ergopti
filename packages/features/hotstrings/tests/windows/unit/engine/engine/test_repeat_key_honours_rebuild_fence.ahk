@@ -121,7 +121,7 @@ Test("meta hotstrings: every expansion decision site honors the live-rebuild fen
 ; or malformed file throws: a cross-driver contract that can be deleted without
 ; the suite noticing is not a contract.
 _RKF_CorpusVectors(Name) {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\hotstrings\" . Name
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\" . Name
 	if !FileExist(Path)
 		throw Error("shared corpus not found at '" . Path . "'")
 	Corpus := JsonParse(FileRead(Path, "UTF-8"))
@@ -134,7 +134,7 @@ _RKF_ReplaysRepeatKeyCorpus() {
 	global HSE_Buffer, HSE_StartIsWordBoundary
 	_RKF_Reset()
 	try {
-		for Vector in _RKF_CorpusVectors("repeat_key_vectors.json") {
+		for Vector in _RKF_CorpusVectors("repeat_key.cases.json") {
 			HSE_Buffer := Vector["buffer"]
 			HSE_StartIsWordBoundary := !(Vector.Has("start_is_word_boundary") and !Vector["start_is_word_boundary"])
 			Spec := HSE_TryRepeatKey(Vector["magic_key"])
@@ -154,7 +154,7 @@ Test("hotstrings: the repeat key replays the shared repeat_key_vectors corpus (r
 	_RKF_ReplaysRepeatKeyCorpus)
 
 _RKF_ReplaysIdleResetCorpus() {
-	for Vector in _RKF_CorpusVectors("idle_reset_vectors.json") {
+	for Vector in _RKF_CorpusVectors("idle_reset.cases.json") {
 		Last := Vector["last_ms"] is Number ? Vector["last_ms"] : ""
 		AssertEqual(Vector["resets"] ? true : false,
 			HSE_IdleResetsWord(Last, Vector["now_ms"], Vector["idle_seconds"]) ? true : false,

@@ -83,7 +83,7 @@ _GRS_Execute(Folder, ScriptName) {
 			throw Error("The worker did not end in pwsh.")
 		Sleep(25) ; host-bound: the exit code is a file a Linux process writes, unseen by Wine
 	}
-	return Integer(Trim(FileRead(Folder . "\code.txt"), " `r`n"))
+	return Integer(Trim(TestReadPublished(Folder . "\code.txt", "UTF-8-RAW"), " `r`n"))
 }
 
 ; Produces the worker for a result path holding an apostrophe, runs it over the

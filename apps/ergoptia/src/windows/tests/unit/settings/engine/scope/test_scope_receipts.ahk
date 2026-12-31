@@ -71,6 +71,22 @@ _SCR_Live(Fixture, Seams, Held) {
 }
 Test("scope receipt: a live change is committed once its journal is settled", _SCR_Run.Bind(_SCR_Live))
 
+; The change is built from one image of the file: an edit made meanwhile by
+; another program must survive it, and the change must be refused.
+_SCR_EditedMeanwhile(Fixture, Seams, Held) {
+	Edited := Fixture.source . "`n[mine]`nkept = 1`n"
+	Operations() {
+		AssertTrue(FSWriteDurable(Fixture.path, Edited) != 0)
+		return _SCR_Operations()
+	}
+	Fixture.options["live"] := (Rows, Images) => (*) => 1
+	Receipt := ConfigScopeCommitOperations("sample", "clear", Operations, Fixture.options)
+	AssertEqual("refused", Receipt["status"])
+	AssertEqual(Edited, FSReadUtf8Exact(Fixture.path), "the edit made meanwhile is still in the file")
+}
+Test("scope receipt: a file edited while the change is built is kept and the change refused",
+	_SCR_Run.Bind(_SCR_EditedMeanwhile))
+
 _SCR_NotCallable(Fixture, Seams, Held) {
 	Fixture.options["live"] := "no owner"
 	Thrown := ""

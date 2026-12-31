@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: API Provider Catalogue Coverage (Linux)
 --- DESCRIPTION:
---- Checks every concrete provider of _shared/ai/data/api_providers.json
+--- Checks every concrete provider of common/ai/data/api_providers.json
 --- against the shared corpora: an https base_url, a default model, a thinking
 --- dialect its wire format can carry, a thinking-off vector for its default
 --- model (thinking_off_vectors.json) and a listing recorded from the provider
@@ -19,7 +19,7 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 
 local ThinkingOff = require("ai.engine.policy.thinking_off")
 local UrlTemplate = require("ai.engine.api.url_template")

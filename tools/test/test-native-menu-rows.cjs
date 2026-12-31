@@ -201,7 +201,7 @@ function admittedSourceRetirements(driver, traversed) {
 		'_LLM_Menu_MakeLiveModeHandler'
 	]);
 	// The menu declarations live in the tray-menu source, beside the compiled file.
-	const compiled = appPath('_shared/menu/data/menu_manifest.json');
+	const compiled = appPath('common/menu/data/menu_manifest.json');
 	const toml = require('../lib/menu/menu-source.cjs').readMenuSource();
 	assert.ok(toml.trim(), 'retired live-menu admission requires nonempty source declarations');
 	const manifest = JSON.parse(fs.readFileSync(compiled, 'utf8'));
@@ -290,7 +290,7 @@ function admittedMagicKeySourceMenuRetirement() {
 
 /**
  * The two Karabiner Configuration rows (remap_switch.lua) retired when
- * Ergopti's own runtime became the default. Their retirement is admitted only
+ * the app's own runtime became the default. Their retirement is admitted only
  * while no macOS UI source names the module and no compiled row carries their ids.
  * @param {object} manifest The compiled menu manifest.
  * @returns {Set<string>} The admitted retired source.

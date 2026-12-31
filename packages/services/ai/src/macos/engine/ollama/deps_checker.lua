@@ -9,7 +9,7 @@
 --- this module owns its install task, marker parsing, and progress UI.
 ---
 --- FEATURES & RATIONALE:
---- 1. Consent-gated install: Ergopti's own runtime (resolved by ollama_binary)
+--- 1. Consent-gated install: the app's own runtime (resolved by ollama_binary)
 ---    is always reused; it is installed only through
 ---    install_native_for_selection(), after the user selected the Ollama
 ---    backend and accepted the offer. Any other check settles as "missing".
@@ -63,7 +63,7 @@ local PROGRESS_LABELS = {
 -- The evidence line ai/engine/ollama/managed_ollama_runtime.py prints before a
 -- failed install exits 78: closed words the shared install-error classes turn
 -- into the localized cause (a full disk, the network, a corrupted download),
--- _shared/ai/data/ollama_install_errors.json (OLL-05).
+-- common/ai/data/ollama_install_errors.json (OLL-05).
 local INSTALL_FAILURE_PATTERN = "^OLLAMA_INSTALL_FAILURE (%S.*)$"
 -- The closed network fact a failed download printed before its evidence
 -- (native:<reason> or curl:<exit>), classified with the managed-network
@@ -72,7 +72,7 @@ local INSTALL_NETWORK_PATTERN = "^OLLAMA_INSTALL_NETWORK ([%w_:]+)$"
 
 -- Exit codes that carry a closed cause without printing a marker. 64 (EX_USAGE)
 -- is the launcher's managed PTY worker or the managed runtime receiver refusing
--- the installer request Ergopti built; 78 (EX_CONFIG) is the pinned runtime's
+-- the installer request the app built; 78 (EX_CONFIG) is the pinned runtime's
 -- catalogue or admission refusing it. Both used to reach the user as
 -- "Unknown error" (issue #104).
 local EXIT_FAILURE_MESSAGES = {
@@ -121,7 +121,7 @@ local _observed_network_fact = nil
 local _active_tasks = {}
 
 -- The bootstrap's named timers (initial, hide, deadline), owned from request
--- to native settlement by the shared slots (_shared/core/timing/engine/owned_timer_slots.lua).
+-- to native settlement by the shared slots (common/core/timing/engine/owned_timer_slots.lua).
 local _timers = require("core.timing.engine.owned_timer_slots").new({ scheduler = TimerScheduler, logger = Logger, log = LOG })
 local _owned_timers = _timers.slots
 local _task_owner = nil
@@ -534,7 +534,7 @@ local function discard_pending_callbacks()
 	_pending_callbacks = {}
 end
 
---- Asynchronously verifies the Ollama backend, or installs Ergopti's own
+--- Asynchronously verifies the Ollama backend, or installs the app's own
 --- runtime under an issued native choice. Safe to call repeatedly: without a
 --- choice, a resolved runtime is verified and a missing one settles "missing".
 --- @param on_complete function|nil Called exactly once with the terminal result.
@@ -618,7 +618,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		Logger.info(LOG, "Ollama executable found (%s): %s", tostring(resolved_source), resolved_bin)
 	else
 		-- Only install_native_for_selection() installs, under its issued choice.
-		Logger.warn(LOG, "Ergopti's own Ollama is not installed (%s); nothing is downloaded without the offer.",
+		Logger.warn(LOG, "The app's own Ollama is not installed (%s); nothing is downloaded without the offer.",
 			tostring(resolve_err))
 		if not _pause_controller.is_current(token, authorization) then
 			settle_stale_intent()

@@ -81,9 +81,13 @@ final class OwnedRuntimeCoreProvisionOwner {
 			let revision = fields["ErgoptiOwnedCoreIdleAdmissionRevision"] as? String, revision == "1" else { return false }
 		return true
 	}
+	/// The Core runs from the start of the Mac: launchd loads the job again at each boot, and without RunAtLoad
+	/// nothing ever started it after a restart (issue 122). It is safe only because the installed Core is an idle
+	/// one (`idleRevision`): it grabs no keyboard before an authenticated Console asks. A Core that ends is not
+	/// restarted, so a crash cannot loop.
 	private static func plistBytes() throws -> Data {
 		let fields: [String: Any] = ["Label": Identifiers.ServiceLabels.macosCore, "ProgramArguments": [runtimeURL.path + "/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core"],
-			"UserName": "root", "RunAtLoad": false, "KeepAlive": false]
+			"UserName": "root", "RunAtLoad": true, "KeepAlive": false]
 		return try PropertyListSerialization.data(fromPropertyList: fields, format: .xml, options: 0)
 	}
 	/// Until native producer admission closes early auto-grab, first start requires actual global config absence.
@@ -144,7 +148,7 @@ final class OwnedRuntimeCoreProvisionOwner {
 	}
 	/// Service repair of an already published Runtime (MRT-004): the same start as the first install's, from the
 	/// exact owned plist when it is already on disk. A loaded Core job is left as it is and answers nil. The
-	/// first-start fence is unchanged: the Core starts only while its system `core.json` is absent, which Ergopti
+	/// first-start fence is unchanged: the Core starts only while its system `core.json` is absent, which the app
 	/// never writes (it writes the console user's configuration), and a present one is never moved or removed.
 	func repairAndStartCore() throws -> OwnedRuntimeCoreServiceOwner? {
 		try startingCore { try $0.repair() }
@@ -278,7 +282,8 @@ struct OwnedRuntimeCoreStart<Core> {
 		guard bootstrap == 0 else { throw refusal("bootstrap", bootstrap, .cleanupPending) }
 		try requireUnchanged()
 		let kickstart = try run(["kickstart", target])
-		guard kickstart == 0 else { throw refusal("kickstart", kickstart, .cleanupPending) }
+		// The bootstrap already started a job that runs at load: launchd then answers EALREADY to the kickstart.
+		guard kickstart == 0 || kickstart == EALREADY else { throw refusal("kickstart", kickstart, .cleanupPending) }
 		// Real dynamic code, kernel birth, launchd observation and native exit monitor are required separately.
 		let deadline = uptime() + Self.observationTimeout
 		while true {

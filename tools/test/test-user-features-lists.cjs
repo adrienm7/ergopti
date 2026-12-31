@@ -101,7 +101,42 @@ async function fullTextSaysItOnce() {
 	);
 }
 
-Promise.all([finderKeepsLinks(), fullTextSaysItOnce()])
+/** A list that no language changes is whole in the default language, and named in the others. */
+async function listsAreToldOnce() {
+	const { loadConfig } = await import('../site-seo/lib/config.js');
+	const { parseHtml } = await import('../site-seo/lib/html.js');
+	const { buildLlmsFullTxt } = await import('../site-seo/lib/llms.js');
+	const config = loadConfig();
+	const [list] = config.llms.full_once;
+	const scope = parseHtml('<p>teh becomes the</p>');
+	const page = (path) => ({
+		path,
+		url: `${config.origin}${path}`,
+		title: `T ${path}`,
+		description: 'D',
+		indexable: true,
+		noindex: false,
+		scope
+	});
+	const pages = [list, `${list}-more`].flatMap((path) => [page(path), page(`/fr${path}`)]);
+	const told = (locale, own = pages) =>
+		buildLlmsFullTxt(config, own, locale).split('teh becomes the').length - 1;
+	for (const locale of config.locales) {
+		const main = locale.code === config.default_locale;
+		assert.equal(told(locale), main ? 2 : 1, locale.code);
+		const text = buildLlmsFullTxt(config, pages, locale);
+		assert.ok(text.includes(`Source: ${config.origin}${locale.prefix}${list}\n`), locale.code);
+		assert.equal(text.includes(`see ${list} in [llms-full.txt](/llms-full.txt)`), !main);
+	}
+	const french = config.locales.find(({ code }) => code !== config.default_locale);
+	assert.throws(
+		() => told(french, [page(`/fr${list}`)]),
+		/llms\.full_once: \S+ has no page in en/,
+		'nothing is left out that no other text holds'
+	);
+}
+
+Promise.all([finderKeepsLinks(), fullTextSaysItOnce(), listsAreToldOnce()])
 	.then(() => console.log('User feature lists: finder and full text OK'))
 	.catch((error) => {
 		console.error(error);

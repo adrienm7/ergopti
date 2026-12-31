@@ -26,7 +26,7 @@ INPUTS = (
     RUNTIME,
     "apps/ergoptia/src/macos/ai/engine/managed_bootstrap_http.py",
     rel("ai", "adapters/python/managed_ollama_runtime.py"),
-    "apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py",
+    "apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py",
     rel("ai", "adapters/python/managed_source_alias.py"),
     rel("ai", "data/managed_ollama_runtime.json"),
 )

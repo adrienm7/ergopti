@@ -10,10 +10,10 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One source: every name, flag, port and delay comes from
----    _shared/ai/data/mtplx_runtime.json; nothing here repeats one.
+---    common/ai/data/mtplx_runtime.json; nothing here repeats one.
 --- 2. Supported only where MTPLX runs: macOS 14 or later on Apple silicon.
 ---    support() names the reason key of every other Mac.
---- 3. Never the MTPLX app's state: Ergopti's own venv, its own model folder
+--- 3. Never the MTPLX app's state: the app's own venv, its own model folder
 ---    (--cache-dir) and a free port of its own range, never port 8000.
 --- 4. Ready means loaded: a server is ready only when /v1/models lists a model
 ---    MTPLX owns; its id is what the OpenAI requests then name.
@@ -141,7 +141,7 @@ function M.runtime_installed()
 		and host().mode(venv .. "/.last_sync_hash") == "file"
 end
 
---- Ergopti's own model folder (MTPLX's --cache-dir).
+--- The app's own model folder (MTPLX's --cache-dir).
 --- @return string|nil folder
 function M.model_dir()
 	local support = support_dir()
@@ -296,7 +296,7 @@ end
 --- @return boolean running
 function M.is_pulling(repo) return _pulls[repo] ~= nil end
 
---- Pulls one pack into Ergopti's model folder.
+--- Pulls one pack into the app's model folder.
 --- @param repo string Hugging Face repository id.
 --- @param on_progress function|nil Receives (percent).
 --- @param on_done function|nil Receives (ok, err).

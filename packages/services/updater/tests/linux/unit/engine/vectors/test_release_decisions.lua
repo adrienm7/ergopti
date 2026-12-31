@@ -18,7 +18,7 @@ local Identifiers = require("core.text.engine.identifiers")
 local Json = require("core.text.engine.json")
 
 local function shared_json(relative)
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/" .. relative, "rb"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/" .. relative, "rb"))
 	local raw = handle:read("*a")
 	handle:close()
 	return assert(Json.decode(raw), relative .. " must decode")

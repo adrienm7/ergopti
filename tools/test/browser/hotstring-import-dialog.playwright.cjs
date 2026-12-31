@@ -30,7 +30,7 @@ const { APP_FOLDER, APP_SERVE_ROOT, serveStatic } = require('../lib/app-window-h
 const { openFilledEditor } = require('../lib/filled-editor-page.cjs');
 const editors = require('./app-windows-fixtures/editors.cjs');
 
-const PAGE = `/${APP_FOLDER}/_shared/ui/hotstring_editor/index.html`;
+const PAGE = `/${APP_FOLDER}/common/ui/hotstring_editor/index.html`;
 const TARGET = editors.find((window) => window.id === 'hotstring_editor');
 // WebView2 posts through chrome.webview; both WebKit hosts through a handler.
 const ENGINES = [

@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/numbers.lua
+--- common/hotstrings/engine/template/numbers.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Numbers

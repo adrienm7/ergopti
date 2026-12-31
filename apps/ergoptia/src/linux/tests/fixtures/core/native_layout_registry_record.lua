@@ -10,7 +10,7 @@
 local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local root = assert(source:match("^(.*)/tests/fixtures/core/native_layout_registry_record%.lua$"))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
-	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+	.. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
@@ -20,7 +20,7 @@ for _, key in ipairs({ "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XD
 end
 local Shell, Json, uv = require("core.process.adapters.shell_runner"), require("core.text.engine.json"), require("luv")
 local ConfigPaths = require("settings.engine.paths")
--- Ergopti's own Python is installed: the record fixture never downloads it.
+-- The app's own Python is installed: the record fixture never downloads it.
 package.loaded["layouts.engine.managed_python"] = { ensure = function(_, done) done(true, "python3") end }
 local Registry, Runner = require("layouts.engine.registry.registry"), require("core.process.adapters.runner")
 local Reader, Native = require("core.fs.engine.regular_file_reader"), require("core.fs.engine.regular_file_writer")

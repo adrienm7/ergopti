@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Owned Ollama Beside a System Ollama (Linux)
 --- DESCRIPTION:
---- Ergopti runs only its own pinned Ollama, on llm_ollama_owned_port, whether
+--- The app runs only its own pinned Ollama, on llm_ollama_owned_port, whether
 --- or not the user installed one. A system Ollama is simulated for real: an
 --- executable named `ollama` first on PATH and a daemon listening on the stock
 --- port (llm_ollama_port) that answers /api/version like Ollama. The Linux
@@ -27,7 +27,7 @@ local restore = helpers.keep_loaded({ "ai.engine.local_servers.runtime_repair", 
 
 -- Both ports come from the one shared source the drivers read.
 local DEFAULTS = (function()
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/ai/data/defaults.json", "r"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/ai/data/defaults.json", "r"))
 	local text = handle:read("*a"); handle:close()
 	return assert(Json.decode(text))
 end)()
@@ -142,7 +142,7 @@ end
 -- ================================
 -- ================================
 
-helpers.describe("Ergopti's own Ollama beside a system Ollama (linux-owned-ollama)", function()
+helpers.describe("The app's own Ollama beside a system Ollama (linux-owned-ollama)", function()
 	helpers.it("(linux-owned-ollama) the endpoint is the owned port of defaults.json, never the stock one", function()
 		helpers.assert_true(type(OWNED) == "number" and type(STOCK) == "number" and OWNED ~= STOCK,
 			"defaults.json names two distinct ports")
@@ -206,7 +206,7 @@ helpers.describe("Ergopti's own Ollama beside a system Ollama (linux-owned-ollam
 			State._reset()
 			local available, reason, cause = State.capture({ get_cached_models = function() return {} end,
 				get_base_url = function() return "http://127.0.0.1:" .. OWNED end })
-			helpers.assert_eq(cause, "absent", "a system Ollama never stands in for Ergopti's own")
+			helpers.assert_eq(cause, "absent", "a system Ollama never stands in for the app's own")
 			helpers.assert_eq(available, false)
 			helpers.assert_eq(reason, "model_browser.reason_ollama_missing")
 			State._reset()

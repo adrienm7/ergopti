@@ -7,7 +7,7 @@
 --- events and checks that every one of them reaches the session's pairing
 --- counters (core/logger/engine/key_event_health.lua), so the next macOS report says
 --- whether a key-down or a key-up went missing (issues #99 and #100), while
---- Ergopti's own tagged output is never counted as typing (key-event-pairing).
+--- the app's own tagged output is never counted as typing (key-event-pairing).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -145,7 +145,7 @@ helpers.describe("keymap taps feed the key pairing counters (key-event-pairing)"
 		if not ok then error(err, 0) end
 	end)
 
-	helpers.it("never counts Ergopti's own tagged output as typing", function()
+	helpers.it("never counts the app's own tagged output as typing", function()
 		local fixture = load_fixture()
 		local synthetic = require("platform.input.synthetic_input")
 		local tx = synthetic.begin("test.key-pairing", "replacement")

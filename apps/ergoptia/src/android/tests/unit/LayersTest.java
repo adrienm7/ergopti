@@ -28,7 +28,12 @@ public class LayersTest extends Bench {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void gestures() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("caps", false).putBoolean("words_fr", false).commit();
+		Store.prefs(k)
+			.edit()
+			.putBoolean("caps", false)
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.commit();
 		ShadowLooper.idleMainLooper();
 		v.shift = 0;
 		Layout l = (Layout) g("layout");

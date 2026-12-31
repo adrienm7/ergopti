@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/source_store.lua
+--- common/layouts/engine/composer/source_store.lua
 
 --- ==============================================================================
 --- MODULE: Layout Source Store
@@ -60,7 +60,7 @@ local EXPORT_NAME = "^[A-Za-z0-9][A-Za-z0-9_.-]*%.([a-z]+)$"
 -- ===========================
 
 --- Validates the [source] table of the shared layout defaults.
---- @param layout_defaults table Decoded _shared/layouts/data/defaults.json.
+--- @param layout_defaults table Decoded common/layouts/data/defaults.json.
 --- @return table|nil settings { folder, last_file, nav_file, compiled_suffix,
 ---   compiled_format, compiled_version, max_file_bytes, max_name_length,
 ---   export_extensions = { [extension] = true }, pick_extension_list,

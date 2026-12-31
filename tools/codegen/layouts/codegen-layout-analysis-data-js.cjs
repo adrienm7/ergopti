@@ -16,13 +16,13 @@
  *     (the built-in corpora and the license of every corpus text);
  *   - @ergopti/analyzer catalog/common/analyser_models.json (the constants of the
  *     scorers that reproduce other analyzers, analyser_scores.js);
- *   - _shared/layouts/data/keycodes/physical_keys.json (key geometry);
- *   - _shared/layouts/data/keycodes/keyboard_forms.json (the JIS and ABNT boards);
+ *   - common/layouts/data/keycodes/physical_keys.json (key geometry);
+ *   - common/layouts/data/keycodes/keyboard_forms.json (the JIS and ABNT boards);
  *   - the registry layouts and the reference QWERTY and AZERTY, read through
  *     the layout composer model (tools/lib/layouts/layout-composer.cjs).
  *
  * FEATURES & RATIONALE:
- * 1. Classic script: `_shared/ui/*` pages load plain `<script src>` tags and
+ * 1. Classic script: `common/ui/*` pages load plain `<script src>` tags and
  *    the hosts inline them, so the data is a top-level const, not a fetch.
  * 2. One library for the site and the app: registry layouts keep all their
  *    layers and dead keys; an alphabetic block of the library JSON gets the US
@@ -47,6 +47,7 @@ const { publicUrl } = require('../../build/build-site-static.cjs');
 const { derived } = require('../../lib/host/derived-cache.cjs');
 const KeyboardForms = require('../../lib/layouts/keyboard-forms.cjs');
 const { TABLE_READER, tableText } = require('../../lib/layouts/analysis/corpus-table-pack.cjs');
+const { TREE_READER, treeText } = require('../../lib/layouts/analysis/corpus-tree-pack.cjs');
 const { loadComposer, REGISTRY_DIR } = require('../../lib/layouts/layout-composer.cjs');
 const { parse: parseToml } = require('smol-toml');
 
@@ -115,7 +116,7 @@ const KEYCRAFT_REFERENCE_PATH = repoPaths.abs(
 // bundle (tools/ci/security/windows-exe-av-surface.cjs reads the same file).
 const AV_POLICY_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'security/windows-exe-av-surface.json');
 // The Windows suite's shared-purity scanner, which refuses OS calls such as
-// `hs.` in _shared JS; its pattern list is read from the test itself.
+// `hs.` in common JS; its pattern list is read from the test itself.
 // Floor: a parse that lost the list must not read as « nothing forbidden ».
 const MIN_PURITY_PATTERNS = 5;
 const PURITY_TEST_PATH = path.join(
@@ -1153,19 +1154,21 @@ function corpusSource(id, table, licence) {
 		'',
 		TABLE_READER,
 		'',
+		TREE_READER,
+		'',
 		'// eslint-disable-next-line no-var',
 		'var LAYOUT_ANALYSIS_CORPORA = typeof LAYOUT_ANALYSIS_CORPORA === "object" ? LAYOUT_ANALYSIS_CORPORA : {};',
-		`LAYOUT_ANALYSIS_CORPORA[${JSON.stringify(id)}] = {"chars":${tableText(table.chars, patterns)},` +
-			`"bigrams":${tableText(table.bigrams, patterns)},"trigrams":${tableText(table.trigrams, patterns)}` +
+		`LAYOUT_ANALYSIS_CORPORA[${JSON.stringify(id)}] = ${treeText(table, patterns)};`,
+		`Object.assign(LAYOUT_ANALYSIS_CORPORA[${JSON.stringify(id)}], {` +
 			(table.breaks
-				? `,"breaks":{"chars":${tableText(table.breaks.chars, patterns)},` +
+				? `"breaks":{"chars":${tableText(table.breaks.chars, patterns)},` +
 					`"bigrams":${tableText(table.breaks.bigrams, patterns)},` +
-					`"trigrams":${tableText(table.breaks.trigrams, patterns)}}`
+					`"trigrams":${tableText(table.breaks.trigrams, patterns)}},`
 				: '') +
-			(table.analysers ? `,"analysers":${analyserText(table.analysers, patterns)}` : '') +
-			`,"references":${JSON.stringify(table.references)}` +
+			(table.analysers ? `"analysers":${analyserText(table.analysers, patterns)},` : '') +
+			`"references":${JSON.stringify(table.references)}` +
 			(table.words ? `,"words":${tableText(table.words, patterns)}` : '') +
-			'};',
+			'});',
 		''
 	].join('\n');
 }

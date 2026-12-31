@@ -24,7 +24,7 @@ local NAME = "ergopti-diagnostics-macos-2026-09-24T10_00_00Z.md"
 local REPORT = "# Ergoptia diagnostics\n\nconfig_dir: /Users/jdoe/" .. AppDirs.config.macos_relative .. " (jdoe)\n"
 
 --- Reads a shared JSON document.
---- @param rel string Path under _shared/.
+--- @param rel string Path under common/.
 --- @return table
 local function shared_json(rel)
 	local fh = assert(io.open(helpers.shared(rel), "rb"))

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Uninstall Closes The Version / Updates Submenu (Linux tray)
 --- DESCRIPTION:
---- « Désinstaller Ergopti » sat at the bottom of Configuration, between the
+--- « Désinstaller… » sat at the bottom of Configuration, between the
 --- rows that tune the configuration, where removing the application read as
 --- one more setting. It now closes the Version / Updates submenu, set apart by
 --- a separator, next to the build it removes; it keeps its label key and runs
@@ -208,7 +208,7 @@ end)
 
 --- The genuine About producer owns its actual finished child and shared parent.
 local function about_parent_corpus()
-	local file = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/menus/linux_about_parent.json", "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/menus/linux_about_parent.json", "rb"))
 	local result = assert(require("core.text.engine.json").decode(assert(file:read("*a"))))
 	assert(file:close())
 	return result
@@ -223,7 +223,7 @@ local function with_about_parent(code, options, body)
 	local saved = {}
 	for _, name in ipairs(names) do saved[name] = package.loaded[name]; package.loaded[name] = nil end
 	local ok, detail = xpcall(function()
-		local file = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/" .. code .. ".json", "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/../common/core/i18n/data/locales/" .. code .. ".json", "rb"))
 		-- The real translator fills the product names at load: so does this one.
 		local labels = require("core.i18n.engine.product_names").fill_catalogue(
 			assert(require("core.text.engine.json").decode(assert(file:read("*a")))))

@@ -242,6 +242,8 @@ _SFDP_PublicationOwnsAllWrites(PriorCritical, MatchingGeneration, Positive) {
 			"a stale generation cannot replace the current focused element")
 		Secure := true
 		ExpectedHit := Positive || MatchingGeneration
+		; The verdict lives one real second, which the checks above may have spent.
+		Cache["at"] := A_TickCount
 		AssertEqual(ExpectedHit, SFD_TryGetCachedVerdict(82, 7, "new", &Secure))
 		AssertEqual(ExpectedHit ? Positive : true, Secure)
 		OldSecure := true

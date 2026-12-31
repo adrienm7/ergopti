@@ -40,15 +40,15 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCES = [
 	{
 		label: 'shared Lua',
-		file: appPath('_shared', 'ai', 'engine', 'prediction', 'prompt_builder_core.lua'),
+		file: appPath('common', 'ai', 'engine', 'prediction', 'prompt_builder_core.lua'),
 		pattern: /^M\.([A-Z_]+)\s*=\s*([-\d.]+)\s*$/gm,
-		fix: 'edit _shared/ai/engine/prediction/prompt_builder_core.lua'
+		fix: 'edit common/ai/engine/prediction/prompt_builder_core.lua'
 	},
 	{
 		label: 'shared JS',
-		file: appPath('_shared', 'core', 'text', 'data', 'domain', 'PromptBuilder.js'),
+		file: appPath('common', 'core', 'text', 'data', 'domain', 'PromptBuilder.js'),
 		pattern: /^const ([A-Z_]+)\s*=\s*([-\d.]+)\s*;/gm,
-		fix: 'edit _shared/core/text/data/domain/PromptBuilder.js'
+		fix: 'edit common/core/text/data/domain/PromptBuilder.js'
 	},
 	{
 		label: 'generated AHK',

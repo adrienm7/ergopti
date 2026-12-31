@@ -68,7 +68,7 @@ the TOML hotstring files, and offers a Svelte editor for them. The site uses it
 to emulate hotstrings. The desktop engines live in
 [`@ergopti/hotstrings`](../README.md) and the shipped hotstrings in its
 catalog; the tests replay their shared corpus
-(`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`).
+(`apps/ergoptia/src/common/tests/corpus/hotstrings/`).
 
 ## Public API
 
@@ -146,7 +146,7 @@ inserted text and gives back what was typed: the trigger as typed, casing includ
 final magic key, then the terminator when it was echoed (`adn` + Space → `ADN ` → Backspace →
 `adn `). A consumed terminator was never typed and does not come back (`btw★` → `btw`). Past the
 window, after one undo, or after any other key (`clear()`), Backspace deletes only the output's
-last character. This is `_shared/hotstrings/engine/backspace_restore.lua`.
+last character. This is `common/hotstrings/engine/backspace_restore.lua`.
 
 ### TOML v2
 

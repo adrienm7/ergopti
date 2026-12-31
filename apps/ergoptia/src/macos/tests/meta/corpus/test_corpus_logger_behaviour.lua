@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Logger Behaviour Corpus Consumer (Hammerspoon)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/logger/behaviour_vectors.json against the macOS
---- driver logger. The sibling corpus (_shared/core/logger/data/test_vectors.json)
+--- Replays common/tests/corpus/logger/behaviour_vectors.json against the macOS
+--- driver logger. The sibling corpus (common/core/logger/data/test_vectors.json)
 --- pins the LINE FORMAT; this one pins the parts that decide whether a line
 --- exists at all — severity filtering and the ring buffer.
 ---

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Diagnostics page actions, boundaries and refusals Contract (Linux)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/healthcheck_actions_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/healthcheck_actions_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

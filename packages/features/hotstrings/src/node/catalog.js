@@ -42,7 +42,7 @@ const KEY_GROUP = /\{[A-Za-z][A-Za-z0-9_]*( [0-9]+)?\}/;
  * @property {number} count How many hotstrings it holds.
  * @property {string} license The SPDX license of the section.
  * @property {string} credit The credit it asks for.
- * @property {string|null} url Its source, or null when it is Ergopti's own.
+ * @property {string|null} url Its source, or null when it is the app's own.
  */
 
 /**

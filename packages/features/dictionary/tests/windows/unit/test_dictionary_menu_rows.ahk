@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The data of the hotstring_dictionary_languages list row
 ; (dictionary/menu_rows.ahk), the rows macOS and Linux draw from
-; _shared/dictionary/engine/menu_rows.lua: « Langues du dictionnaire » with a
+; common/dictionary/engine/menu_rows.lua: « Langues du dictionnaire » with a
 ; check per shipped dictionary, then « Désactiver dans <application> », each
 ; action writing the toggled, sorted list through the write port.
 ; ==============================================================================

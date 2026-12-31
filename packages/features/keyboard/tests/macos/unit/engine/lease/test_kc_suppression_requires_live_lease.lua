@@ -4,7 +4,7 @@
 --- MODULE: Karabiner Keycode Suppression Lease Boundary
 --- DESCRIPTION:
 --- Proves that Hammerspoon suppresses event-tap keycodes only while an exact
---- Ergopti Karabiner lease is live. A disabled, starting, failed or stopped
+--- the app's Karabiner lease is live. A disabled, starting, failed or stopped
 --- integration must treat identically shaped personal Karabiner output as user
 --- input instead of silently dropping it from keystats metrics.
 --- ==============================================================================
@@ -260,11 +260,11 @@ helpers.describe("karabiner keycode suppression follows the exact live lease", f
 		local _, ctx = load_remap(false)
 
 		helpers.assert_eq(ctx.suppresses_personal_output, false,
-			"disabled Ergopti must not claim an output keycode that personal Karabiner also emits")
+			"disabled app must not claim an output keycode that personal Karabiner also emits")
 		helpers.assert_eq(ctx.gesture_starts, 0,
-			"disabled Ergopti must not probe or mutate personal Karabiner on pointer input")
+			"disabled app must not probe or mutate personal Karabiner on pointer input")
 		helpers.assert_eq(ctx.hotkey_starts, 0,
-			"disabled Ergopti must not capture personal F17 chords")
+			"the disabled app must not capture personal F17 chords")
 	end)
 
 	helpers.it("waits for READY and clears the set on an unexpected watchdog failure", function()

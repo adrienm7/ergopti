@@ -138,6 +138,21 @@ local function reading_cases()
 	end)
 end
 
+local function shortcut_cases()
+	helpers.it("sends the shortcuts of another layout from the shipped table", function()
+		local text = Fixture.deps({ keys = {} }).source("composed").text
+		local registry = { composer_settings = function() return nil end,
+			shipped_layout = function() return { entry = { keycode_convention = "iso" }, text = text } end }
+		local key_a, key_q = 0, 12
+		with_start({ layout = { emulated_layout = "ergol", shortcut_layout = "azerty" }, registry = registry },
+			function(_, _, answer, emulation)
+				helpers.assert_eq(answer, true)
+				local deleted, e = Fixture.press(emulation, key_a, { cmd = true }, "a")
+				helpers.assert_eq({ deleted, e.keycode }, { false, key_q }, "Cmd and the key AZERTY prints Q on is Cmd+Q")
+			end)
+	end)
+end
+
 local function machine_cases()
 	helpers.it("finds a character's key on the input source, else on the US layout", function()
 		with_start({}, function(deps)
@@ -204,4 +219,5 @@ local function machine_cases()
 end
 
 helpers.describe("layout emulation in the driver: what it reads", reading_cases)
+helpers.describe("layout emulation in the driver: the shortcuts", shortcut_cases)
 helpers.describe("layout emulation in the driver: the machine", machine_cases)

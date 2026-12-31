@@ -8,7 +8,7 @@
 --- "resolve" it invokes opts.on_resolve (wired by
 --- models_manager_mlx_download.lua to do_resolve_gated, which prompts an HF
 --- login then retries). But the JS frontend
---- (_shared/ui/download_window/script.js) never had a trigger that posted
+--- (common/ui/download_window/script.js) never had a trigger that posted
 --- "resolve" — doRetry() always posted "retry", so the entire login flow was
 --- permanently unreachable dead code.
 ---
@@ -129,9 +129,9 @@ end)
 
 helpers.describe("download_window script.js: doRetry() posts 'resolve' for a gated error (F-MED-15)", function()
 	local function read_js_source()
-		local path = helpers.driver_root() .. "../_shared/ui/download_window/script.js"
+		local path = helpers.driver_root() .. "../common/ui/download_window/script.js"
 		local fh = io.open(path, "r")
-		helpers.assert_true(fh ~= nil, "_shared/ui/download_window/script.js must be readable")
+		helpers.assert_true(fh ~= nil, "common/ui/download_window/script.js must be readable")
 		local src = fh:read("*a"); fh:close()
 		return src
 	end
