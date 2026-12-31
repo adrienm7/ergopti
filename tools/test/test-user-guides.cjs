@@ -30,6 +30,7 @@ const {
 	siteGuides,
 	waitingProblems
 } = require('../lib/features/user_guides.cjs');
+const { pictureProblems, windowsOf } = require('../lib/features/window_pictures.cjs');
 
 const all = readAll();
 const model = loadUserFeatures(all);
@@ -198,5 +199,15 @@ assert.doesNotMatch(action.systems.linux.steps[0].en, /\[/);
 // The list of the guides to come only shrinks.
 assert.match(waitingProblems(['new'], []).join(), /the feature « new » has no guide/);
 assert.match(waitingProblems([], ['old']).join(), /« old » has its guide/);
+
+// Every window a feature opens is photographed, and no picture stays behind.
+const shownIds = [...new Set([...windowsOf(all.files).values()].flat())];
+assert.ok(shownIds.length > 0);
+assert.deepEqual(pictureProblems(shownIds), []);
+assert.match(pictureProblems(['lamps'], []).join(), /lamps-en-light\.webp is missing/);
+assert.match(
+	pictureProblems([], ['old-fr-dark.webp']).join(),
+	/old-fr-dark\.webp is shown by no guide/
+);
 
 console.log(`User guides: ${Object.keys(guides).length} guides OK, ${missing.length} to write`);

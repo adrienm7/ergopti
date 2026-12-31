@@ -59,7 +59,10 @@ required, so a feature without one fails `npm run test:user-guides`.
    feature is for, its example and why a system lacks it are already in its description.
 5. Write for a beginner: a sentence has 30 words at most and ends with a period, and the
    French addresses nobody.
-6. Run `npm run codegen:user-features`, then `npm run test:user-guides`.
+6. Name the windows the feature opens in its `covers.windows`. One that a fixture of
+   `tools/test/browser/app-windows-fixtures` fills is photographed for the guide:
+   `npm run pictures:windows -- <window>`, never by hand.
+7. Run `npm run codegen:user-features`, then `npm run test:user-guides`.
 
 ## Use the Internet on a phone
 

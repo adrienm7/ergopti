@@ -2845,7 +2845,11 @@
 				"kicker": "To go further",
 				"title": "Features beside it."
 			},
-			"all": "All the features"
+			"all": "All the features",
+			"window": {
+				"alt": "The window “{title}”, filled with an example.",
+				"caption": "{title}, on a computer"
+			}
 		}
 	}
 }

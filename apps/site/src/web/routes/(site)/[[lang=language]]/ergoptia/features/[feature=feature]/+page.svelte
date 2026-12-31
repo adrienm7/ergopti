@@ -10,6 +10,7 @@ the page without a script: the visitor's own only comes first.
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import PhonePictures from '#lib/components/site/PhonePictures.svelte';
 	import Section from '#lib/components/site/Section.svelte';
+	import ThemedPictures from '#lib/components/site/ThemedPictures.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';
 
@@ -54,6 +55,7 @@ the page without a script: the visitor's own only comes first.
 		{#if data.details}<p>{data.details}</p>{/if}
 		{#if data.example}<p>{t('features.system.example')} {data.example}</p>{/if}
 	</section>
+	{#if data.windows.length > 0}<ThemedPictures pictures={data.windows} wide />{/if}
 	{#if data.pictures.length > 0}<PhonePictures pictures={data.pictures} />{/if}
 </Section>
 

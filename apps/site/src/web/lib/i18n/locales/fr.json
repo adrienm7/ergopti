@@ -2845,7 +2845,11 @@
 				"kicker": "Pour aller plus loin",
 				"title": "Les fonctions voisines."
 			},
-			"all": "Toutes les fonctions"
+			"all": "Toutes les fonctions",
+			"window": {
+				"alt": "La fenêtre « {title} », remplie d’un exemple.",
+				"caption": "{title}, sur un ordinateur"
+			}
 		}
 	}
 }

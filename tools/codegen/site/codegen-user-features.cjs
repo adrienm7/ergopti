@@ -31,6 +31,7 @@ const { featureProblems } = require('../../lib/features/user-features-check.cjs'
 const { storeTexts } = require('../../lib/features/store-texts.cjs');
 const { loadGuides, readGuideFiles, siteGuides } = require('../../lib/features/user_guides.cjs');
 const { DOCUMENTS, GUIDES, MODEL, STORE } = require('../../lib/features/user-feature-outputs.cjs');
+const { shownWindows } = require('../../lib/features/window_pictures.cjs');
 const { FAMILIES, userDocumentation, versionsOf } = require('../../lib/features/feature-docs.cjs');
 
 /** This generator, as its outputs and its messages name it. */
@@ -59,7 +60,14 @@ function siteModel(model, registry) {
 function guidesText(all, model) {
 	const { guides, problems } = loadGuides(all.sources, readGuideFiles(all.files), model);
 	if (problems.length > 0) throw new Error(`user guides:\n  ${problems.join('\n  ')}`);
-	return `${JSON.stringify({ generator: SCRIPT, guides: siteGuides(guides) }, null, '\t')}\n`;
+	const windows = shownWindows(all);
+	const shown = Object.fromEntries(
+		Object.entries(siteGuides(guides)).map(([id, guide]) => [
+			id,
+			{ ...guide, windows: windows.get(id) ?? [] }
+		])
+	);
+	return `${JSON.stringify({ generator: SCRIPT, guides: shown }, null, '\t')}\n`;
 }
 
 /**

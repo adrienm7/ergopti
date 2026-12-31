@@ -6,8 +6,15 @@
 	"additionalProperties": false,
 	"required": ["schema", "guides"],
 	"properties": {
-		"schema": { "const": 1 },
-		"guides": { "type": "object", "additionalProperties": { "$ref": "#/$defs/guide" } }
+		"schema": {
+			"const": 1
+		},
+		"guides": {
+			"type": "object",
+			"additionalProperties": {
+				"$ref": "#/$defs/guide"
+			}
+		}
 	},
 	"$defs": {
 		"words": {
@@ -15,22 +22,48 @@
 			"additionalProperties": false,
 			"required": ["en", "fr"],
 			"properties": {
-				"en": { "type": "string", "minLength": 5 },
-				"fr": { "type": "string", "minLength": 5 }
+				"en": {
+					"type": "string",
+					"minLength": 5
+				},
+				"fr": {
+					"type": "string",
+					"minLength": 5
+				}
 			}
 		},
-		"lines": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/words" } },
+		"lines": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"$ref": "#/$defs/words"
+			}
+		},
 		"bySystem": {
 			"type": "object",
 			"additionalProperties": false,
 			"properties": {
-				"computers": { "$ref": "#/$defs/lines" },
-				"phones": { "$ref": "#/$defs/lines" },
-				"windows": { "$ref": "#/$defs/lines" },
-				"macos": { "$ref": "#/$defs/lines" },
-				"linux": { "$ref": "#/$defs/lines" },
-				"android": { "$ref": "#/$defs/lines" },
-				"ios": { "$ref": "#/$defs/lines" }
+				"computers": {
+					"$ref": "#/$defs/lines"
+				},
+				"phones": {
+					"$ref": "#/$defs/lines"
+				},
+				"windows": {
+					"$ref": "#/$defs/lines"
+				},
+				"macos": {
+					"$ref": "#/$defs/lines"
+				},
+				"linux": {
+					"$ref": "#/$defs/lines"
+				},
+				"android": {
+					"$ref": "#/$defs/lines"
+				},
+				"ios": {
+					"$ref": "#/$defs/lines"
+				}
 			}
 		},
 		"guide": {
@@ -42,26 +75,20 @@
 					"$ref": "#/$defs/bySystem",
 					"description": "One gesture a step. The list of a system replaces that of its family."
 				},
-				"tips": { "$ref": "#/$defs/lines" },
-				"limits": { "$ref": "#/$defs/bySystem" },
+				"tips": {
+					"$ref": "#/$defs/lines"
+				},
+				"limits": {
+					"$ref": "#/$defs/bySystem"
+				},
 				"related": {
 					"type": "array",
 					"minItems": 1,
-					"items": { "type": "string", "minLength": 1 },
-					"description": "Features, by id; each of them shows this one in return."
-				},
-				"pictures": {
-					"type": "array",
-					"minItems": 1,
 					"items": {
-						"type": "object",
-						"additionalProperties": false,
-						"required": ["window", "alt"],
-						"properties": {
-							"window": { "type": "string", "minLength": 1 },
-							"alt": { "$ref": "#/$defs/words" }
-						}
-					}
+						"type": "string",
+						"minLength": 1
+					},
+					"description": "Features, by id; each of them shows this one in return."
 				}
 			}
 		}

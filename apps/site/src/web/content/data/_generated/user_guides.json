@@ -31,7 +31,8 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"ai-exclusions": {
 			"ways": [
@@ -57,7 +58,8 @@
 			"tips": [],
 			"related": [
 				"ai-suggestions"
-			]
+			],
+			"windows": []
 		},
 		"ai-rewriting": {
 			"ways": [
@@ -92,7 +94,8 @@
 			"related": [
 				"ai-suggestions",
 				"keyboard-shortcuts"
-			]
+			],
+			"windows": []
 		},
 		"ai-suggestions": {
 			"ways": [
@@ -132,6 +135,17 @@
 				"ai-exclusions",
 				"ai-rewriting",
 				"local-models"
+			],
+			"windows": [
+				{
+					"window": "prompt_editor",
+					"title": {
+						"en": "New profile",
+						"fr": "Nouveau profil"
+					},
+					"width": 560,
+					"height": 500
+				}
 			]
 		},
 		"android-spell-checker": {
@@ -154,7 +168,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"app-behavior": {
 			"ways": [
@@ -186,7 +201,27 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": [
+				{
+					"window": "config_cleanup",
+					"title": {
+						"en": "Unused settings",
+						"fr": "Réglages inutilisés"
+					},
+					"width": 720,
+					"height": 560
+				},
+				{
+					"window": "paths_editor",
+					"title": {
+						"en": "Paths",
+						"fr": "Chemins"
+					},
+					"width": 720,
+					"height": 440
+				}
+			]
 		},
 		"app-cloner": {
 			"ways": [
@@ -214,7 +249,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"automatic-capitals": {
 			"ways": [
@@ -251,7 +287,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"big-keys": {
 			"ways": [
@@ -298,7 +335,8 @@
 			"tips": [],
 			"related": [
 				"phone-layouts"
-			]
+			],
+			"windows": []
 		},
 		"bottom-row": {
 			"ways": [
@@ -335,7 +373,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"braille-keyboard": {
 			"ways": [
@@ -382,7 +421,8 @@
 			"tips": [],
 			"related": [
 				"phone-layouts"
-			]
+			],
+			"windows": []
 		},
 		"brand-capitals": {
 			"ways": [
@@ -436,7 +476,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"caps-word": {
 			"ways": [
@@ -471,7 +512,8 @@
 			"related": [
 				"keyboard-shortcuts",
 				"tap-hold-keys"
-			]
+			],
+			"windows": []
 		},
 		"change-case": {
 			"ways": [
@@ -508,7 +550,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"clipboard-history": {
 			"ways": [
@@ -568,6 +611,17 @@
 			"tips": [],
 			"related": [
 				"sensitive-copies"
+			],
+			"windows": [
+				{
+					"window": "clipboard_history",
+					"title": {
+						"en": "Clipboard history",
+						"fr": "Historique du presse-papiers"
+					},
+					"width": 820,
+					"height": 660
+				}
 			]
 		},
 		"coarse-words": {
@@ -605,7 +659,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"computer-keys": {
 			"ways": [
@@ -627,7 +682,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"dictation": {
 			"ways": [
@@ -665,7 +721,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"earlier-words": {
 			"ways": [
@@ -686,7 +743,8 @@
 			"tips": [],
 			"related": [
 				"phone-correction"
-			]
+			],
+			"windows": []
 		},
 		"email-addresses": {
 			"ways": [
@@ -723,7 +781,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"emoji-style": {
 			"ways": [
@@ -745,7 +804,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"emojis": {
 			"ways": [
@@ -799,7 +859,18 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": [
+				{
+					"window": "emoji_picker",
+					"title": {
+						"en": "Emojis",
+						"fr": "Emojis"
+					},
+					"width": 560,
+					"height": 600
+				}
+			]
 		},
 		"english-corrections": {
 			"ways": [
@@ -853,7 +924,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"enter-key": {
 			"ways": [
@@ -890,7 +962,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"erase-by-words": {
 			"ways": [
@@ -946,7 +1019,8 @@
 					]
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"ergopti-shortcuts": {
 			"ways": [
@@ -1000,7 +1074,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"error-reports": {
 			"ways": [
@@ -1032,7 +1107,36 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": [
+				{
+					"window": "error_dialog",
+					"title": {
+						"en": "Error",
+						"fr": "Erreur"
+					},
+					"width": 560,
+					"height": 460
+				},
+				{
+					"window": "field_report",
+					"title": {
+						"en": "Field report",
+						"fr": "Field report"
+					},
+					"width": 560,
+					"height": 520
+				},
+				{
+					"window": "healthcheck",
+					"title": {
+						"en": "System diagnostics",
+						"fr": "Diagnostic système"
+					},
+					"width": 1060,
+					"height": 720
+				}
+			]
 		},
 		"expansion-preview": {
 			"ways": [
@@ -1064,7 +1168,8 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"expansion-undo": {
 			"ways": [
@@ -1098,7 +1203,8 @@
 			],
 			"related": [
 				"text-expansion"
-			]
+			],
+			"windows": []
 		},
 		"field-keys": {
 			"ways": [
@@ -1143,7 +1249,8 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"file-encryption": {
 			"ways": [
@@ -1175,7 +1282,8 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"finger-chords": {
 			"ways": [
@@ -1222,7 +1330,8 @@
 			"tips": [],
 			"related": [
 				"phone-layouts"
-			]
+			],
+			"windows": []
 		},
 		"finger-loops": {
 			"ways": [
@@ -1288,7 +1397,8 @@
 			],
 			"related": [
 				"phone-layouts"
-			]
+			],
+			"windows": []
 		},
 		"finger-writing": {
 			"ways": [
@@ -1335,7 +1445,8 @@
 			"tips": [],
 			"related": [
 				"phone-layouts"
-			]
+			],
+			"windows": []
 		},
 		"french-corrections": {
 			"ways": [
@@ -1389,7 +1500,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"game-keys": {
 			"ways": [
@@ -1417,7 +1529,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"gif-search": {
 			"ways": [
@@ -1462,6 +1575,17 @@
 			"tips": [],
 			"related": [
 				"own-pictures"
+			],
+			"windows": [
+				{
+					"window": "gif_search",
+					"title": {
+						"en": "GIFs and memes",
+						"fr": "GIF et mèmes"
+					},
+					"width": 760,
+					"height": 760
+				}
 			]
 		},
 		"glued-words": {
@@ -1487,7 +1611,8 @@
 			"tips": [],
 			"related": [
 				"phone-correction"
-			]
+			],
+			"windows": []
 		},
 		"guided-setup": {
 			"ways": [
@@ -1555,7 +1680,18 @@
 				}
 			],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": [
+				{
+					"window": "onboarding",
+					"title": {
+						"en": "Setup",
+						"fr": "Configuration"
+					},
+					"width": 720,
+					"height": 640
+				}
+			]
 		},
 		"home-row-modifiers": {
 			"ways": [
@@ -1590,6 +1726,17 @@
 			"related": [
 				"phone-home-row",
 				"tap-hold-keys"
+			],
+			"windows": [
+				{
+					"window": "home_row",
+					"title": {
+						"en": "Home row modifiers",
+						"fr": "Modificateurs sur la rangée de repos"
+					},
+					"width": 960,
+					"height": 860
+				}
 			]
 		},
 		"hotstring-exceptions": {
@@ -1635,7 +1782,8 @@
 			"tips": [],
 			"related": [
 				"phone-per-application"
-			]
+			],
+			"windows": []
 		},
 		"hotstring-reminder": {
 			"ways": [
@@ -1661,7 +1809,8 @@
 			"tips": [],
 			"related": [
 				"text-expansion"
-			]
+			],
+			"windows": []
 		},
 		"hotstring-search": {
 			"ways": [
@@ -1691,6 +1840,17 @@
 			"tips": [],
 			"related": [
 				"text-expansion"
+			],
+			"windows": [
+				{
+					"window": "hotstring_palette",
+					"title": {
+						"en": "Search hotstrings",
+						"fr": "Rechercher un hotstring"
+					},
+					"width": 600,
+					"height": 480
+				}
 			]
 		},
 		"interface-languages": {
@@ -1715,7 +1875,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"keep-awake": {
 			"ways": [
@@ -1747,7 +1908,18 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": [
+				{
+					"window": "keep_awake_library",
+					"title": {
+						"en": "Anti-sleep library",
+						"fr": "Bibliothèque anti-veille"
+					},
+					"width": 920,
+					"height": 700
+				}
+			]
 		},
 		"key-combinations": {
 			"ways": [
@@ -1781,7 +1953,8 @@
 			],
 			"related": [
 				"keyboard-shortcuts"
-			]
+			],
+			"windows": []
 		},
 		"key-feedback": {
 			"ways": [
@@ -1804,7 +1977,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"key-look": {
 			"ways": [
@@ -1851,7 +2025,8 @@
 			"tips": [],
 			"related": [
 				"keyboard-themes"
-			]
+			],
+			"windows": []
 		},
 		"key-slides": {
 			"ways": [
@@ -1888,7 +2063,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"keyboard-map": {
 			"ways": [
@@ -1915,6 +2091,17 @@
 			"related": [
 				"keyboard-shortcuts",
 				"tap-hold-keys"
+			],
+			"windows": [
+				{
+					"window": "keyboard_map",
+					"title": {
+						"en": "My keyboard",
+						"fr": "Mon clavier"
+					},
+					"width": 1280,
+					"height": 860
+				}
 			]
 		},
 		"keyboard-shapes": {
@@ -1938,7 +2125,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"keyboard-shortcuts": {
 			"ways": [
@@ -1978,6 +2166,17 @@
 				"text-actions",
 				"window-actions",
 				"workflows"
+			],
+			"windows": [
+				{
+					"window": "action_picker",
+					"title": {
+						"en": "Action",
+						"fr": "Action"
+					},
+					"width": 460,
+					"height": 560
+				}
 			]
 		},
 		"keyboard-size": {
@@ -2034,7 +2233,8 @@
 			"related": [
 				"screen-on-its-side",
 				"unfolded-screen"
-			]
+			],
+			"windows": []
 		},
 		"keyboard-themes": {
 			"ways": [
@@ -2073,7 +2273,8 @@
 			"tips": [],
 			"related": [
 				"key-look"
-			]
+			],
+			"windows": []
 		},
 		"keys-per-keyboard": {
 			"ways": [
@@ -2106,6 +2307,17 @@
 			"tips": [],
 			"related": [
 				"tap-hold-keys"
+			],
+			"windows": [
+				{
+					"window": "keyboards_editor",
+					"title": {
+						"en": "Keys of one keyboard",
+						"fr": "Touches d’un seul clavier"
+					},
+					"width": 960,
+					"height": 860
+				}
 			]
 		},
 		"known-names": {
@@ -2143,7 +2355,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"layer-while-held": {
 			"ways": [
@@ -2180,7 +2393,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"layout-emulation": {
 			"ways": [
@@ -2234,6 +2448,26 @@
 				"layout-lab",
 				"layout-switch-on-pause",
 				"typing-trainer"
+			],
+			"windows": [
+				{
+					"window": "emulation_picker",
+					"title": {
+						"en": "Layout to emulate",
+						"fr": "Disposition à émuler"
+					},
+					"width": 440,
+					"height": 520
+				},
+				{
+					"window": "layout_manager",
+					"title": {
+						"en": "Keyboard layouts",
+						"fr": "Dispositions de clavier"
+					},
+					"width": 720,
+					"height": 560
+				}
 			]
 		},
 		"layout-lab": {
@@ -2272,7 +2506,8 @@
 			"tips": [],
 			"related": [
 				"layout-emulation"
-			]
+			],
+			"windows": []
 		},
 		"layout-switch-on-pause": {
 			"ways": [
@@ -2309,7 +2544,8 @@
 			"related": [
 				"layout-emulation",
 				"pause-everything"
-			]
+			],
+			"windows": []
 		},
 		"learned-touches": {
 			"ways": [
@@ -2348,7 +2584,8 @@
 			"tips": [],
 			"related": [
 				"touch-aim"
-			]
+			],
+			"windows": []
 		},
 		"learned-words": {
 			"ways": [
@@ -2404,6 +2641,17 @@
 			"tips": [],
 			"related": [
 				"offline-dictionary"
+			],
+			"windows": [
+				{
+					"window": "learned_words",
+					"title": {
+						"en": "Learned words",
+						"fr": "Mots appris"
+					},
+					"width": 640,
+					"height": 720
+				}
 			]
 		},
 		"leave-my-text": {
@@ -2458,7 +2706,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"letters-near-thumbs": {
 			"ways": [
@@ -2495,7 +2744,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"live-hotstrings": {
 			"ways": [
@@ -2544,6 +2794,17 @@
 			"tips": [],
 			"related": [
 				"personal-hotstrings"
+			],
+			"windows": [
+				{
+					"window": "personal_info_editor",
+					"title": {
+						"en": "Personal information",
+						"fr": "Informations personnelles"
+					},
+					"width": 560,
+					"height": 680
+				}
 			]
 		},
 		"local-models": {
@@ -2574,6 +2835,17 @@
 			"tips": [],
 			"related": [
 				"ai-suggestions"
+			],
+			"windows": [
+				{
+					"window": "model_browser",
+					"title": {
+						"en": "Model catalog",
+						"fr": "Catalogue de modèles"
+					},
+					"width": 900,
+					"height": 580
+				}
 			]
 		},
 		"long-press-signs": {
@@ -2615,7 +2887,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"low-battery": {
 			"ways": [
@@ -2652,7 +2925,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"media-actions": {
 			"ways": [
@@ -2679,7 +2953,8 @@
 			"related": [
 				"keyboard-shortcuts",
 				"touchpad-gestures"
-			]
+			],
+			"windows": []
 		},
 		"morse-keyboard": {
 			"ways": [
@@ -2726,7 +3001,8 @@
 			"tips": [],
 			"related": [
 				"phone-layouts"
-			]
+			],
+			"windows": []
 		},
 		"navigation-layer": {
 			"ways": [
@@ -2752,7 +3028,8 @@
 			"tips": [],
 			"related": [
 				"tap-hold-keys"
-			]
+			],
+			"windows": []
 		},
 		"number-pad": {
 			"ways": [
@@ -2789,7 +3066,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"number-row-keys": {
 			"ways": [
@@ -2813,7 +3091,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"offline-dictionary": {
 			"ways": [
@@ -2843,7 +3122,8 @@
 			"tips": [],
 			"related": [
 				"learned-words"
-			]
+			],
+			"windows": []
 		},
 		"one-button": {
 			"ways": [
@@ -2890,7 +3170,8 @@
 			"tips": [],
 			"related": [
 				"phone-layouts"
-			]
+			],
+			"windows": []
 		},
 		"one-hand": {
 			"ways": [
@@ -2927,7 +3208,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"own-pictures": {
 			"ways": [
@@ -2951,7 +3233,8 @@
 			"tips": [],
 			"related": [
 				"gif-search"
-			]
+			],
+			"windows": []
 		},
 		"own-windows": {
 			"ways": [
@@ -2983,7 +3266,8 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"password-offers": {
 			"ways": [
@@ -3005,7 +3289,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"pause-everything": {
 			"ways": [
@@ -3035,7 +3320,8 @@
 			"tips": [],
 			"related": [
 				"layout-switch-on-pause"
-			]
+			],
+			"windows": []
 		},
 		"personal-hotstrings": {
 			"ways": [
@@ -3074,6 +3360,17 @@
 			"related": [
 				"live-hotstrings",
 				"text-expansion"
+			],
+			"windows": [
+				{
+					"window": "hotstring_editor",
+					"title": {
+						"en": "Personal hotstrings editor",
+						"fr": "Éditeur de hotstrings personnels"
+					},
+					"width": 960,
+					"height": 660
+				}
 			]
 		},
 		"phone-backup": {
@@ -3121,7 +3418,8 @@
 			"tips": [],
 			"related": [
 				"phone-system-backup"
-			]
+			],
+			"windows": []
 		},
 		"phone-caps-word": {
 			"ways": [
@@ -3143,7 +3441,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"phone-correction": {
 			"ways": [
@@ -3204,7 +3503,8 @@
 				"glued-words",
 				"sentence-end",
 				"sound-alike-words"
-			]
+			],
+			"windows": []
 		},
 		"phone-gestures": {
 			"ways": [
@@ -3249,7 +3549,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"phone-home-row": {
 			"ways": [
@@ -3278,7 +3579,8 @@
 			"related": [
 				"home-row-modifiers",
 				"real-keyboard"
-			]
+			],
+			"windows": []
 		},
 		"phone-hotstrings": {
 			"ways": [
@@ -3323,7 +3625,8 @@
 			"related": [
 				"repeat-key",
 				"space-after-star"
-			]
+			],
+			"windows": []
 		},
 		"phone-layouts": {
 			"ways": [
@@ -3376,7 +3679,8 @@
 				"finger-writing",
 				"morse-keyboard",
 				"one-button"
-			]
+			],
+			"windows": []
 		},
 		"phone-per-application": {
 			"ways": [
@@ -3412,7 +3716,8 @@
 			],
 			"related": [
 				"hotstring-exceptions"
-			]
+			],
+			"windows": []
 		},
 		"phone-physical-shortcuts": {
 			"ways": [
@@ -3436,7 +3741,8 @@
 			"tips": [],
 			"related": [
 				"real-keyboard"
-			]
+			],
+			"windows": []
 		},
 		"phone-screen-reader": {
 			"ways": [
@@ -3461,7 +3767,8 @@
 			"tips": [],
 			"related": [
 				"spoken-keys"
-			]
+			],
+			"windows": []
 		},
 		"phone-settings-search": {
 			"ways": [
@@ -3498,7 +3805,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"phone-sums": {
 			"ways": [
@@ -3552,7 +3860,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"phone-system-backup": {
 			"ways": [
@@ -3587,7 +3896,8 @@
 			"tips": [],
 			"related": [
 				"phone-backup"
-			]
+			],
+			"windows": []
 		},
 		"phone-two-role-keys": {
 			"ways": [
@@ -3612,7 +3922,8 @@
 			"related": [
 				"real-keyboard",
 				"tap-hold-keys"
-			]
+			],
+			"windows": []
 		},
 		"phone-workflows": {
 			"ways": [
@@ -3640,7 +3951,8 @@
 			"tips": [],
 			"related": [
 				"workflows"
-			]
+			],
+			"windows": []
 		},
 		"phone-wrap": {
 			"ways": [
@@ -3677,7 +3989,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"private-statistics": {
 			"ways": [
@@ -3733,7 +4046,8 @@
 			"tips": [],
 			"related": [
 				"typing-statistics"
-			]
+			],
+			"windows": []
 		},
 		"readable-windows": {
 			"ways": [
@@ -3771,7 +4085,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"reading-aloud": {
 			"ways": [
@@ -3812,7 +4127,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"real-keyboard": {
 			"ways": [
@@ -3842,7 +4158,8 @@
 				"phone-home-row",
 				"phone-physical-shortcuts",
 				"phone-two-role-keys"
-			]
+			],
+			"windows": []
 		},
 		"remap-import": {
 			"ways": [
@@ -3880,7 +4197,8 @@
 			],
 			"related": [
 				"tap-hold-keys"
-			]
+			],
+			"windows": []
 		},
 		"repeat-key": {
 			"ways": [
@@ -3918,7 +4236,8 @@
 			"tips": [],
 			"related": [
 				"phone-hotstrings"
-			]
+			],
+			"windows": []
 		},
 		"screen-on-its-side": {
 			"ways": [
@@ -3957,7 +4276,8 @@
 			"tips": [],
 			"related": [
 				"keyboard-size"
-			]
+			],
+			"windows": []
 		},
 		"screen-time": {
 			"ways": [
@@ -3983,6 +4303,17 @@
 			"tips": [],
 			"related": [
 				"typing-statistics"
+			],
+			"windows": [
+				{
+					"window": "metrics_apps",
+					"title": {
+						"en": "App time dashboard",
+						"fr": "Temps sur les applications"
+					},
+					"width": 940,
+					"height": 640
+				}
 			]
 		},
 		"screenshots": {
@@ -4018,7 +4349,8 @@
 			"related": [
 				"keyboard-shortcuts",
 				"touchpad-gestures"
-			]
+			],
+			"windows": []
 		},
 		"sensitive-copies": {
 			"ways": [
@@ -4070,7 +4402,8 @@
 			"tips": [],
 			"related": [
 				"clipboard-history"
-			]
+			],
+			"windows": []
 		},
 		"sentence-end": {
 			"ways": [
@@ -4091,7 +4424,8 @@
 			"tips": [],
 			"related": [
 				"phone-correction"
-			]
+			],
+			"windows": []
 		},
 		"shortcut-sequences": {
 			"ways": [
@@ -4129,6 +4463,17 @@
 			],
 			"related": [
 				"keyboard-shortcuts"
+			],
+			"windows": [
+				{
+					"window": "shortcut_sequences_editor",
+					"title": {
+						"en": "Double taps and sequences",
+						"fr": "Doubles appuis et séquences"
+					},
+					"width": 720,
+					"height": 720
+				}
 			]
 		},
 		"sound-alike-words": {
@@ -4168,7 +4513,8 @@
 			"tips": [],
 			"related": [
 				"phone-correction"
-			]
+			],
+			"windows": []
 		},
 		"space-after-star": {
 			"ways": [
@@ -4207,7 +4553,8 @@
 			"tips": [],
 			"related": [
 				"phone-hotstrings"
-			]
+			],
+			"windows": []
 		},
 		"speed-display": {
 			"ways": [
@@ -4267,7 +4614,8 @@
 			"tips": [],
 			"related": [
 				"typing-statistics"
-			]
+			],
+			"windows": []
 		},
 		"split-keyboard": {
 			"ways": [
@@ -4304,7 +4652,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"spoken-keys": {
 			"ways": [
@@ -4328,7 +4677,8 @@
 			"tips": [],
 			"related": [
 				"phone-screen-reader"
-			]
+			],
+			"windows": []
 		},
 		"star-key": {
 			"ways": [
@@ -4365,7 +4715,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"swipe-typing": {
 			"ways": [
@@ -4410,7 +4761,8 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"system-actions": {
 			"ways": [
@@ -4445,7 +4797,8 @@
 			"related": [
 				"keyboard-shortcuts",
 				"touchpad-gestures"
-			]
+			],
+			"windows": []
 		},
 		"tap-hold-keys": {
 			"ways": [
@@ -4489,7 +4842,8 @@
 				"navigation-layer",
 				"phone-two-role-keys",
 				"remap-import"
-			]
+			],
+			"windows": []
 		},
 		"text-actions": {
 			"ways": [
@@ -4524,7 +4878,8 @@
 			"related": [
 				"keyboard-shortcuts",
 				"touchpad-gestures"
-			]
+			],
+			"windows": []
 		},
 		"text-expansion": {
 			"ways": [
@@ -4566,6 +4921,17 @@
 				"hotstring-search",
 				"personal-hotstrings",
 				"word-start"
+			],
+			"windows": [
+				{
+					"window": "hotstrings_config_window",
+					"title": {
+						"en": "Hotstring delays and colors",
+						"fr": "Délais et couleurs des hotstrings"
+					},
+					"width": 740,
+					"height": 660
+				}
 			]
 		},
 		"top-bar": {
@@ -4603,7 +4969,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"touch-aim": {
 			"ways": [
@@ -4642,7 +5009,8 @@
 			"tips": [],
 			"related": [
 				"learned-touches"
-			]
+			],
+			"windows": []
 		},
 		"touchpad-gestures": {
 			"ways": [
@@ -4709,7 +5077,8 @@
 				"system-actions",
 				"text-actions",
 				"window-actions"
-			]
+			],
+			"windows": []
 		},
 		"typed-languages": {
 			"ways": [
@@ -4741,7 +5110,8 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"typing-statistics": {
 			"ways": [
@@ -4799,6 +5169,17 @@
 				"private-statistics",
 				"screen-time",
 				"speed-display"
+			],
+			"windows": [
+				{
+					"window": "metrics_typing",
+					"title": {
+						"en": "Typing metrics",
+						"fr": "Métriques de frappe"
+					},
+					"width": 1020,
+					"height": 680
+				}
 			]
 		},
 		"typing-trainer": {
@@ -4841,7 +5222,8 @@
 			],
 			"related": [
 				"layout-emulation"
-			]
+			],
+			"windows": []
 		},
 		"typography": {
 			"ways": [
@@ -4865,7 +5247,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"unbroken-spaces": {
 			"ways": [
@@ -4902,7 +5285,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"unfolded-screen": {
 			"ways": [
@@ -4941,7 +5325,8 @@
 			"tips": [],
 			"related": [
 				"keyboard-size"
-			]
+			],
+			"windows": []
 		},
 		"updates": {
 			"ways": [
@@ -4973,7 +5358,36 @@
 					"systems": null
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": [
+				{
+					"window": "changelog",
+					"title": {
+						"en": "Releases",
+						"fr": "Versions"
+					},
+					"width": 860,
+					"height": 620
+				},
+				{
+					"window": "download_window",
+					"title": {
+						"en": "Progress",
+						"fr": "Progression"
+					},
+					"width": 460,
+					"height": 420
+				},
+				{
+					"window": "update_check",
+					"title": {
+						"en": "Updates",
+						"fr": "Mises à jour"
+					},
+					"width": 480,
+					"height": 440
+				}
+			]
 		},
 		"window-actions": {
 			"ways": [
@@ -5008,7 +5422,8 @@
 			"related": [
 				"keyboard-shortcuts",
 				"touchpad-gestures"
-			]
+			],
+			"windows": []
 		},
 		"word-start": {
 			"ways": [
@@ -5042,7 +5457,8 @@
 			],
 			"related": [
 				"text-expansion"
-			]
+			],
+			"windows": []
 		},
 		"word-suggestions": {
 			"ways": [
@@ -5098,7 +5514,8 @@
 					]
 				}
 			],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"words-of-a-country": {
 			"ways": [
@@ -5135,7 +5552,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"workflows": {
 			"ways": [
@@ -5178,6 +5596,17 @@
 			"related": [
 				"keyboard-shortcuts",
 				"phone-workflows"
+			],
+			"windows": [
+				{
+					"window": "user_workflows",
+					"title": {
+						"en": "Custom workflows",
+						"fr": "Workflows personnalisés"
+					},
+					"width": 980,
+					"height": 720
+				}
 			]
 		},
 		"wrap-selection": {
@@ -5206,7 +5635,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		},
 		"write-qu": {
 			"ways": [
@@ -5229,7 +5659,8 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [],
+			"windows": []
 		}
 	}
 }

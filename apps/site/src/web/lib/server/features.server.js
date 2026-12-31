@@ -206,7 +206,7 @@ export const guidedFeatures = () => Object.keys(guides);
  * @param {string} id A feature of guidedFeatures().
  * @param {string} [lang] The language of the page's address.
  * @returns {{id: string, name: string, summary: string, details: string|null,
- *   example: string|null, picture: string|null, ways: object[], limits: object[],
+ *   example: string|null, picture: string|null, windows: object[], ways: object[], limits: object[],
  *   tips: object[], states: object[],
  *   related: {id: string, name: string, route: string}[]}} Its words, the ways to use it (the
  *   systems that share one are together), where it exists and the features beside it.
@@ -214,7 +214,7 @@ export const guidedFeatures = () => Object.keys(guides);
 export function featureGuide(id, lang = DEFAULT_LANGUAGE) {
 	const { t, locale } = translator(lang);
 	const together = new Intl.ListFormat(locale, { type: 'conjunction' });
-	const { ways, limits, tips, related } = guides[id];
+	const { ways, limits, tips, related, windows } = guides[id];
 	const named = (other) => model.features.find((feature) => feature.id === other);
 	const feature = named(id);
 	const { name, summary, details = null, example = null } = feature.text[lang];
@@ -232,6 +232,14 @@ export function featureGuide(id, lang = DEFAULT_LANGUAGE) {
 		details,
 		example,
 		picture: feature.picture,
+		windows: windows.map(({ window, title, width, height }) => ({
+			light: `img/windows/${window}-${lang}-light.webp`,
+			dark: `img/windows/${window}-${lang}-dark.webp`,
+			alt: t('features.guide.window.alt', { title: title[lang] }),
+			caption: t('features.guide.window.caption', { title: title[lang] }),
+			width,
+			height
+		})),
 		ways: ways.map(({ systems, steps }) => ({
 			systems,
 			title: t('features.guide.on', { systems: namesOf(systems) }),

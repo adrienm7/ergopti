@@ -104,6 +104,9 @@ const GUIDE = {
 	details: 'More.',
 	example: 'such as',
 	pictures: [{ scene: 'star', width: 10, height: 20 }],
+	windows: [
+		{ light: 'a.webp', dark: 'b.webp', alt: 'The window.', caption: 'Window', width: 30, height: 9 }
+	],
 	ways: [
 		{
 			systems: ['windows', 'linux'],
@@ -150,7 +153,16 @@ async function guide() {
 		elements(out, 'dd').map(({ text }) => text.replace(/\s+/g, ' ').trim()),
 		[t('features.guide.where.since', { word: 'Yes', version: '1.2' }), 'No No room.']
 	);
-	assert.equal(elements(out, 'img').length, 2, 'one picture, in its two looks');
+	assert.deepEqual(
+		elements(out, 'img').map(({ attributes: { src, alt } }) => [src, alt === 'The window.']),
+		[
+			['/a.webp', true],
+			['/b.webp', true],
+			['/img/phone/star-light.png', false],
+			['/img/phone/star-dark.png', false]
+		],
+		'the window then the phone, each in its two looks'
+	);
 	assert.deepEqual(links(out), [
 		[`/fr${navigation.ROUTES.features}`, t('features.guide.all')],
 		['/fr/how/theme', 'Theme']
@@ -161,6 +173,7 @@ async function guide() {
 /** One that has nothing more to say shows no empty title. */
 async function shortGuide() {
 	const short = { ...GUIDE, details: null, example: null, pictures: [], related: [] };
+	short.windows = [];
 	Object.assign(short, { tips: [], limits: [] });
 	const { out } = await open(GUIDE_ROUTE, short);
 	assert.equal(given(out, 'Section').length, 2);

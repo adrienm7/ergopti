@@ -3176,7 +3176,7 @@
 				"android": "0.16.0"
 			},
 			"page": null,
-			"picture": "list",
+			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
