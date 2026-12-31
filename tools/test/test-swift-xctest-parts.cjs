@@ -31,7 +31,8 @@ const LISTED = [
 	'LauncherTests.LeaseSessionTests/testEnds',
 	'LauncherTests.OwnedRuntimeStepsTests/testRemoves',
 	'LauncherTests.KeyboardSourceTests/testSelects',
-	'LauncherTests.KarabinerLeaseTests/testWrites'
+	'LauncherTests.KarabinerLeaseTests/testWrites',
+	'LauncherTests.ManagedAnswerTests/testReads'
 ];
 const TOOLCHAIN = `#!/usr/bin/env node
 const fs = require('node:fs'), path = require('node:path');
@@ -118,7 +119,7 @@ const parts = assign(listedTests(LISTED.join('\n')));
 assert.deepEqual(
 	parts.map((part) => [part.name, part.tests.map((one) => one.test)]),
 	[
-		['lease', ['testRenews', 'testEnds']],
+		['workers', ['testRenews', 'testEnds', 'testReads']],
 		['owned', ['testRemoves']],
 		['desktop', ['testSelects', 'testWrites']]
 	]
@@ -148,7 +149,7 @@ if (process.platform === 'win32') {
 		assert.equal(count(green.text, "'All tests' started"), 1);
 		assert.deepEqual(
 			fs.readdirSync(green.parts).sort(),
-			['desktop.log', 'lease.log', 'owned.log'],
+			['desktop.log', 'owned.log', 'workers.log'],
 			'each transcript is kept'
 		);
 		const folders = ['--package-path', 'launcher', '--scratch-path', 'scratch'];
@@ -164,7 +165,7 @@ if (process.platform === 'win32') {
 				.sort(),
 			[
 				'xcrun xctest -XCTest LauncherTests.KeyboardSourceTests,LauncherTests.KarabinerLeaseTests',
-				'xcrun xctest -XCTest LauncherTests.LeaseSessionTests',
+				'xcrun xctest -XCTest LauncherTests.LeaseSessionTests,LauncherTests.ManagedAnswerTests',
 				'xcrun xctest -XCTest LauncherTests.OwnedRuntimeStepsTests'
 			]
 		);
@@ -173,12 +174,12 @@ if (process.platform === 'win32') {
 			assert.equal(broken.status, 1, scenario);
 			assert.equal(broken.verdict.complete, false, scenario);
 			assert.equal(count(broken.text, "'All tests' passed"), 0, scenario);
-			assert.match(broken.text, /^error: the XCTest part lease did not finish its tests\.$/m);
+			assert.match(broken.text, /^error: the XCTest part workers did not finish its tests\.$/m);
 		}
 		const failed = run('failed');
 		assert.equal(failed.status, 1);
 		assert.equal(count(failed.text, "'All tests' failed"), 1, 'it finished, and it is red');
-		assert.deepEqual(failed.verdict.summary, { tests: 5, failures: 1, unexpected: 0 });
+		assert.deepEqual(failed.verdict.summary, { tests: LISTED.length, failures: 1, unexpected: 0 });
 		assert.ok(
 			failed.verdict.failures.some((one) => one.line === 7),
 			'the cause is named'

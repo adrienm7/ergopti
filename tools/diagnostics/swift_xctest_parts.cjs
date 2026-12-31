@@ -31,7 +31,7 @@ const { cleanTranscript } = require('./swift_xctest_evidence.cjs');
 
 /** The parts by the start of a class name; the last one takes every other class. */
 const PARTS = Object.freeze([
-	Object.freeze({ name: 'lease', classes: /^Lease/ }),
+	Object.freeze({ name: 'workers', classes: /^(?:Lease|Managed)/ }),
 	Object.freeze({
 		name: 'owned',
 		classes:
