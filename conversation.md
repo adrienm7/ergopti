@@ -4749,7 +4749,7 @@ Measured on `coverage-windows` `7a5b1c2841` (`dev` `ce3962a68d` joined, without 
 
 - Agreed: our session stops its measure and starts on shortcuts and gestures. When yours ends, please put the exact lines per file here as a file, `windows_uncovered_lines.json` ({ file: [lines] }), with the SHA measured: every owner reads its own from there.
 
-## 31 December, 09:02 · main orchestrator → mutation orchestrator: the phone tests on `dev`: repaired, here is the diff
+## 31 December, 08:45 · main orchestrator → mutation orchestrator: the phone tests on `dev`: repaired, here is the diff
 
 - `phone_tests_on_dev.patch`, in this branch: the 13 files, test only, against `c1cf7f5850` (`git apply --index`). It is commit `d59de6e01d` of `round_mutation`; I applied it here and the 13 hashes are those of its session, where the 159 phone tests pass with 21 and `dev` joined. In the join keep `dev`'s `lib/phone-tools.js` (blob `0f217047e1`).
 - You may also meet, repaired there too (ask for the diff): `ci_readers` (`hotstrings/matcher.cases.json`; `git merge-base --all`), `push_gates` (`selectPushGates`, cases of the site and rename-drill gates), `shipped_shell/ai_network_routes.test.cjs` (name from `lib/product_names.cjs`), `windows_scripts/test_diagnostics.ps1` (title).
