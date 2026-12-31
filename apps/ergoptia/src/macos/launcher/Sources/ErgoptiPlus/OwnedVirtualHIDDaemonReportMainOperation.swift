@@ -349,6 +349,7 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 	/// Deliberate signed Main CLI request. The administrator prompt is never a resident startup side effect.
 	static func run(arguments: [String], in system: System = System()) -> Int32 {
 		guard handles(arguments: arguments), !Thread.isMainThread else { return 64 }
+		prepareLeaseChildReaping()
 		let owner = acquire(in: system); _ = owner.start()
 		while true {
 			switch owner.poll() {
