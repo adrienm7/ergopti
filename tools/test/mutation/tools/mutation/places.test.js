@@ -53,6 +53,7 @@ test('twins keep their order, and the longest common order is the one followed',
 	assert.deepEqual(went('aab', 'aaab'), { 1: 1, 2: 2, 3: 4 });
 	assert.deepEqual(went('abcde', 'cdeab'), { 3: 1, 4: 2, 5: 3 });
 	assert.deepEqual(went('cab', 'abc'), { 2: 1, 3: 2 });
+	assert.deepEqual(went('ab', 'ba'), { 2: 1 }, 'of two equal orders, the later place');
 });
 
 test('a number is kept, moved with where it went, or new', () => {
@@ -85,6 +86,31 @@ test('what surrounds a change tells it from those that look alike', () => {
 	const [first, ...others] = marksOf(`-- a note\n${refusals('ready', 'open', 'known')}`);
 	assert.notEqual(first, before[0], 'two lines above are read');
 	assert.deepEqual(others, before.slice(1), 'and no further');
+});
+
+test('two written lines on each side of a change tell its place, and no more', () => {
+	const lines = ['a()', 'b()', 'c()', 'return false', 'd()', 'e()', 'f()'];
+	const [mark] = marksOf(lines.join('\n'));
+	const read = lines.map((_, edited) => {
+		if (edited === 3) return false;
+		const [other] = marksOf(lines.map((line, at) => (at === edited ? 'z()' : line)).join('\n'));
+		return other !== mark;
+	});
+	assert.deepEqual(read, [false, true, true, false, true, true, false]);
+	const [second] = marksOf('a()\nreturn false');
+	assert.notEqual(second, marksOf('z()\nreturn false')[0], 'the first line of a text is read');
+	assert.notEqual(marksOf('ab()\nreturn false')[0], marksOf('a\nb()\nreturn false')[0]);
+});
+
+test('a look is told by its line, its change and what replaces it, as twelve digits', () => {
+	const key = lookKey(RETURN);
+	assert.match(key, /^[0-9a-f]{12}$/);
+	for (const part of ['source', 'original', 'replacement'])
+		assert.notEqual(lookKey({ ...RETURN, [part]: 'other' }), key, part);
+	assert.notEqual(
+		lookKey({ source: 'ab', original: 'c', replacement: '' }),
+		lookKey({ source: 'a', original: 'bc', replacement: '' })
+	);
 });
 
 test('a record holds the numbers and every mark', () => {

@@ -27,11 +27,13 @@ const LINES_AROUND = 2;
 const MARK_LENGTH = 6;
 const LOOK_LENGTH = 12;
 
-const digest = (value, length) => createHash('sha256').update(value).digest('hex').slice(0, length);
+/** The start of the digest of some values, each told from the next. */
+const digest = (values, length) =>
+	createHash('sha256').update(JSON.stringify(values)).digest('hex').slice(0, length);
 
 /** What an entry and the mutants it can name have in common, as a short key. */
 const lookKey = ({ source, original, replacement }) =>
-	digest([source, original, replacement].join('\0'), LOOK_LENGTH);
+	digest([source, original, replacement], LOOK_LENGTH);
 
 /**
  * Groups the mutants of a file by what they look like.
@@ -50,7 +52,12 @@ function marksByLook(source, mutants) {
 		const around = written.slice(Math.max(0, at - LINES_AROUND), at + LINES_AROUND + 1);
 		const key = lookKey({ source: text, original, replacement });
 		if (!looks.has(key)) looks.set(key, []);
-		looks.get(key).push(digest(around.map((index) => lines[index]).join('\n'), MARK_LENGTH));
+		looks.get(key).push(
+			digest(
+				around.map((index) => lines[index]),
+				MARK_LENGTH
+			)
+		);
 	}
 	return looks;
 }

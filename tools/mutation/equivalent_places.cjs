@@ -62,18 +62,22 @@ const LISTER_FILES = {
 	'.js': NODE_LISTER
 };
 
-/** The digest of what lists a language: a change there makes its files be listed again. */
-const listerState = memo((extension) =>
+/**
+ * The digest of what lists a language: a change there makes its files be listed again.
+ * @param {string} extension The extension of its files.
+ * @param {string} [folder] Where the listers stand.
+ */
+const listerState = (extension, folder = __dirname) =>
 	digest(
-		LISTER_FILES[extension].map((file) => fs.readFileSync(path.join(__dirname, file))).join('\0'),
+		LISTER_FILES[extension].map((file) => fs.readFileSync(path.join(folder, file), 'utf8')),
 		SEEN_LENGTH
-	)
-);
+	);
+const presentLister = memo((extension) => listerState(extension));
 
 /** The entries of a configuration by the file they name, spelled as the list spells it. */
 function entriesByFile(config) {
 	const byFile = new Map();
-	for (const entry of JSON.parse(fs.readFileSync(config, 'utf8')).equivalents || [])
+	for (const entry of JSON.parse(fs.readFileSync(config)).equivalents || [])
 		byFile.set(entry.file, [...(byFile.get(entry.file) || []), entry]);
 	return byFile;
 }
@@ -112,8 +116,7 @@ function judgeFile({ source, mutants, entries, known }) {
 		const highest = Math.max(1, ...numbers);
 		const recorded = known?.places[key];
 		const former = recorded && unpackPlaces(recorded);
-		const { state, moves } =
-			numbers.length > 0 ? judgeNumbers(former, numbers, present) : { state: 'kept', moves: [] };
+		const { state, moves } = numbers.length > 0 ? judgeNumbers(former, numbers, present) : {};
 		if (new Set(numbers).size < numbers.length || count > Math.max(1, numbers.length))
 			faults.push({ kind: 'twice', entry, text: repeated(numbers) });
 		if (state === 'moved') faults.push({ kind: 'moved', entry, text: moves.map(told).join(', ') });
@@ -145,9 +148,9 @@ function checkConfig(config, record) {
 	for (const [name, entries] of entriesByFile(config)) {
 		const file = expand(name);
 		const source = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
-		const numbers = entries.map((entry) => `${lookKey(entry)}:${entry.occurrence || ''}`);
-		const lister = listerState(path.extname(file));
-		const seen = digest([lister, source, ...numbers.sort()].join('\0'), SEEN_LENGTH);
+		const named = entries.map((entry) => [lookKey(entry), entry.occurrence]);
+		const lister = presentLister(path.extname(file));
+		const seen = digest([lister, source, named], SEEN_LENGTH);
 		const known = record?.files[name];
 		if (known?.seen === seen) {
 			files[name] = known;
@@ -181,8 +184,7 @@ function describe({ kind, entry, file, text }) {
 	);
 }
 
-const readRecord = (file) =>
-	fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+const readRecord = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : null);
 
 /** The configurations of a folder. */
 const configsIn = (folder) =>
@@ -237,4 +239,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { checkPlaces };
+module.exports = { checkPlaces, listerState };

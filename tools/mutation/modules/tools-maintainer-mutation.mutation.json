@@ -632,6 +632,45 @@
 			"replacement": "''",
 			"occurrence": 1,
 			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools}/mutation/places.cjs",
+			"source": "const best = Array.from({ length: before.length + 1 }, () => Array(after.length + 1).fill(0));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the table gets one row more, after the last one the loops read or write"
+		},
+		{
+			"file": "{tools}/mutation/places.cjs",
+			"source": "const best = Array.from({ length: before.length + 1 }, () => Array(after.length + 1).fill(0));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "each row gets one cell more, after the last one the loops read or write"
+		},
+		{
+			"file": "{tools}/mutation/places.cjs",
+			"source": "const best = Array.from({ length: before.length + 1 }, () => Array(after.length + 1).fill(0));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every cell is a border cell plus the pairs found from there, so all of them grow by the same one, and they are only compared with each other"
+		},
+		{
+			"file": "{tools}/mutation/places.cjs",
+			"source": "? best[left + 1][right + 1] + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "every pair counts for two, so each cell, whose border is zero, is doubled, and the cells are only compared with each other"
+		},
+		{
+			"file": "{tools}/mutation/places.cjs",
+			"source": "for (let left = 0, right = 0; left < before.length && right < after.length; )",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "one turn more once the second list is read: no mark equals the missing one, the cell beyond the row is undefined and no number is at least undefined, so right alone grows and the loop ends with the same pairs"
 		}
 	]
 }
