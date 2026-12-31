@@ -1868,6 +1868,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/sequences/test_sequences_watch_pause.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_async_job.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_counted_nul.ahk"] := true
+		Names["unit/shortcuts/engine/take_note/test_pause_during_lookup.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_document_owner.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_probe_decisions.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_pause_lifecycle_owner.ahk"] := true
@@ -3964,6 +3965,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_watch_pause.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_async_job.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_counted_nul.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_pause_during_lookup.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_document_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_probe_decisions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_pause_lifecycle_owner.ahk
