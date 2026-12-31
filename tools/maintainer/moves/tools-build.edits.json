@@ -356,6 +356,12 @@
 	},
 	{
 		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "\t\t\t\tpath.join(REPO_ROOT, 'tools/build', name),\n\t\t\t\tpath.join(fixture, 'tools/build', name)",
+		"new": "\t\t\t\tpath.join(REPO_ROOT, 'tools/build/generators', name),\n\t\t\t\tpath.join(fixture, 'tools/build/generators', name)",
+		"all": true
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
 		"old": "\t\tfs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/_shared'), { recursive: true });\n\t\tfs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });",
 		"new": "\t\tfs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/_shared'), { recursive: true });\n\t\tfs.mkdirSync(path.join(fixture, 'tools/build/generators'), { recursive: true });"
 	},
